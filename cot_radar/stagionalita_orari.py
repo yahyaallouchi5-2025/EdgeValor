@@ -296,7 +296,8 @@ def candele_mensili(sym, ore, uscita, dal=H1_DAL):
 # USA la chiusura delle 16 cade nello stesso giorno; per le crypto (24 ore) il giorno finisce alle 17 di New York.
 # Sabato e domenica non sono giorni di mercato (le poche barre del fine settimana delle crypto vanno nel lunedi').
 # Formato: {"s": simbolo, "d": [["AAAA-MM-GG", o, h, l, c], ...]}.
-D1_GIORNI = 1130   # v9.62 ~3 anni (prima 760): la MA 200 copre tutto il grafico, anche allargato a 2 anni
+D1_GIORNI = 1430   # v9.83 ~4 anni (prima 1130): il grafico toglie le prime 200 candele (servono solo a calcolare la MA 200)
+                   #   e mostra ~3 anni completi di MA 50 / MA 200 / RSI / ATR
 NY = ZoneInfo("America/New_York")
 
 

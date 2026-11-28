@@ -4656,7 +4656,8 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
 .vfc-cor{fill:none;stroke-width:1.5;stroke-linejoin:round}.vfc-cor.usd{stroke:#3ee0cf}.vfc-cor.spx{stroke:#f472b6}
 .vfc-kusd{fill:#3ee0cf}.vfc-kspx{fill:#f472b6}
 .vfc-c0{color:var(--acc);font-weight:700}.vfc-c2{color:var(--s);font-weight:700}
-.vfc-ind .vfc-ii{align-self:center;position:relative}
+.vfc-ind .vfc-ii,.vfc-btn .vfc-ii{align-self:center;position:relative}
+.vfc-btn .vfc-ii>div{position:fixed;left:16px;right:16px;top:auto;width:auto;font:400 12.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:0;color:var(--ink2);z-index:20}
 .vfc-ind .vfc-ii>div{right:auto;left:0;width:min(360px,calc(100vw - 40px));font:400 12.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:0;color:var(--ink2);z-index:20}
 .vfc-ind button[data-i="prof"].on{border-color:#8fb5ff;box-shadow:inset 0 -2px 0 #8fb5ff}
 .vfc-ind button[data-i="cot"].on{border-color:var(--b);box-shadow:inset 0 -2px 0 var(--b)}

@@ -97,6 +97,10 @@
    <div class="vfc-leg"></div><div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    <div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
+  // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
+  //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
+  //   Sul telefono la (i) va accanto ai pulsanti ripristina / schermo intero, fuori dalla riga che scorre.
+  if(SK&&matchMedia("(max-width:640px)").matches){const ii=W0.querySelector(".vfc-ii"),bt=W0.querySelector(".vfc-btn");if(ii&&bt)bt.prepend(ii);}
   const vuoto=tip.innerHTML;
 
   // ---------- dati: orari dal segnale (una settimana prima) a oggi; giornalieri gli ultimi ~2 anni
@@ -120,6 +124,12 @@
    carica(tf).then(B=>{if(S.tf!=tf)return;
     if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
     if(!B||B.length<3){g.innerHTML=`<p class="small vfc-v">${tf=="h"?"Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Candele giornaliere non ancora disponibili (si aggiornano ogni notte)."}</p>`;return;}
+    // v9.83 (Ya, 28/11/2026: "le medie mobili non partono da quando nasce lo storico") nel giornaliero della scheda gli
+    //   indicatori si calcolano su TUTTE le candele del file, poi si tolgono le prime 199 (quelle senza MA 200): da
+    //   sinistra a destra ogni candela a schermo ha MA 50, MA 200, RSI e ATR. Il file ha ~4 anni (stagionalita_orari.py
+    //   D1_GIORNI): restano ~3 anni di grafico completo. Si aggiorna da solo a ogni nuova candela (file della notte).
+    if(SK&&tf=="d"&&!S.tagliato&&B.length>320){const I=indicatori(tf),k=I.m200.findIndex(v=>v!=null);
+     if(k>0){S.tagliato=true;S.B[tf]=B.slice(k);const J={};Object.keys(I).forEach(x=>J[x]=I[x].slice(k));S.I[tf]=J;}}
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
@@ -352,7 +362,15 @@
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
   const pos=e=>{const r=g.getBoundingClientRect();return {x:(e.clientX-r.left)*G.W/r.width,y:(e.clientY-r.top)*G.H/r.height};};
-  g.addEventListener("pointerdown",e=>{if(!S.v[S.tf]||G.W==null)return;const p=pos(e);P.set(e.pointerId,p);
+  // v9.84 (Ya, 28/11/2026: "dopo un po' di zoom il grafico si blocca e si muove tutta la pagina") un dito alzato FUORI
+  //   dal grafico non mandava "pointerup" al grafico: restava nell'elenco P come dito ancora appoggiato, e da li' ogni
+  //   tocco diventava un finto zoom a due dita (pagina ferma, grafico bloccato fino al ricaricamento). Ora:
+  //   1) il primo dito di un gesto nuovo (isPrimary) azzera l'elenco; 2) ogni dito e' "catturato" dal grafico, cosi'
+  //   il rilascio arriva sempre; 3) quando sullo schermo non resta nessun dito (touchend su tutta la finestra) si azzera.
+  g.addEventListener("pointerdown",e=>{if(!S.v[S.tf]||G.W==null)return;const p=pos(e);
+   if(e.isPrimary&&P.size){P.clear();gesto=null;clearTimeout(S.tm);}
+   if(e.pointerType!="mouse")try{g.setPointerCapture(e.pointerId);}catch(_){}
+   P.set(e.pointerId,p);
    if(P.size==2){clearTimeout(S.tm);if(S.ci!=null)nascondi();const [a,b]=[...P.values()];gesto={tipo:"pinch",d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2};return;}
    // zona del tocco: scala dei prezzi (destra) = allunga in verticale; scala del tempo (sotto) = zoom orizzontale
    gesto={tipo:p.x>G.W-G.pr?"asse":p.y>G.H-G.pb?"tempo":"sposta",x:p.x,y:p.y,mosso:false,v:{...S.v[S.tf]},yz:S.yz,yo:S.yo,touch:e.pointerType!="mouse",id:e.pointerId};
@@ -390,6 +408,10 @@
    if(gesto&&gesto.tipo=="pinch"&&P.size==1){const [[id,q]]=[...P.entries()];nuovoSposta(id,q);return;}
    if(!P.size){gesto=null;if(S.ys)S.ys.anima=true;ridisegna();}};   // a gesto finito la scala finisce di adattarsi
   g.addEventListener("pointerup",rilascio);g.addEventListener("pointercancel",e=>{clearTimeout(S.tm);P.delete(e.pointerId);if(!P.size)gesto=null;});
+  g.addEventListener("lostpointercapture",e=>{if(P.has(e.pointerId)&&e.pointerType!="mouse")rilascio(e);});
+  const azzera=e=>{if(!g.isConnected){window.removeEventListener("touchend",azzera);window.removeEventListener("touchcancel",azzera);return;}
+   if(e.touches&&e.touches.length)return;if(P.size||gesto){P.clear();gesto=null;clearTimeout(S.tm);if(S.ys)S.ys.anima=true;ridisegna();}};
+  window.addEventListener("touchend",azzera,{passive:true});window.addEventListener("touchcancel",azzera,{passive:true});
   // iPhone: mentre il dito sposta o fa lo zoom, la pagina sotto non deve muoversi (touch-action da solo non basta su Safari)
   g.addEventListener("touchmove",e=>{if(gesto&&(gesto.mosso||gesto.tipo=="pinch"||gesto.tipo=="mirino"))e.preventDefault();},{passive:false});
   // niente menu del tocco lungo (copia/salva immagine) sul grafico

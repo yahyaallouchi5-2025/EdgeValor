@@ -48,7 +48,7 @@ class TestGiornaliere(unittest.TestCase):
                ts("2026-11-19 23"): [1.1, 1.3, 1.05, 1.25, 60],    # gio 18:00 NY -> venerdi' (dopo le 17)
                ts("2026-11-20 15"): [1.25, 1.26, 1.0, 1.02, 60],   # ven 10:00 NY -> venerdi'
                ts("2026-11-22 23"): [2.0, 2.1, 1.9, 2.05, 60],     # dom 18:00 NY -> lunedi'
-               ts("2023-01-02 12"): [9, 9, 9, 9, 60]}              # troppo vecchia: esclusa
+               ts("2021-01-04 12"): [9, 9, 9, 9, 60]}              # troppo vecchia: esclusa (oltre D1_GIORNI)
         g = S.giornaliere(ore, date(2026, 11, 23))
         self.assertEqual([x[0] for x in g], ["2026-11-19", "2026-11-20", "2026-11-23"])
         self.assertEqual(g[1][1:], [1.1, 1.3, 1.0, 1.02])          # apertura, massimo, minimo, chiusura del venerdi'
