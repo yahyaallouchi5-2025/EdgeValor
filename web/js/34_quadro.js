@@ -150,7 +150,7 @@ try{(function(){
   //  L'avviso in pagina compare SOLO se c'e' un allarme recessione (informazione che serve vedere subito).
   return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">Allarme recessione</span>`:""}
     <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: l'economia ${f[0]}. Dati di ${meseIt(x.mese)}. ${x.allarme?"<b>Allarme recessione</b> attivo":"Nessun allarme recessione"} (regola di Sahm sulla disoccupazione). Anticipatore OCSE: 100 = tendenza di lungo periodo (sopra 100 l'economia corre pi&ugrave; della sua media).`)}</span></div>
-   <div class="qe-main">${mappa}<div class="qe-ind">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
+   <div class="qe-main">${mappa}<div class="qe-ind qe-n${tiles.filter(Boolean).length}">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
  /* v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py -> E.curve[id] = {paese, oggi:{3M,2Y,5Y,10Y,30Y}, anno:{...}, data, it?}).
     Grafico: rendimento per scadenza, oggi (linea piena) e un anno fa (tratteggio); per l'Eurozona Germania e Italia.
     Accanto: pendenza 10-2 anni (non per gli USA: c'e' gia' la scheda "Curva 10-2 anni" da FRED) e spread BTP-Bund.
@@ -162,7 +162,8 @@ try{(function(){
   if(C.it)serie.splice(1,0,[C.it,"it","Italia"]);
   const tutti=serie.flatMap(([o])=>sc.map(k=>o[k]).filter(v=>v!=null));if(sc.length<3||!tutti.length)return "";
   // larghezza reale in px (testo sempre a 10-11 px, mai ingrandito o rimpicciolito dal viewBox); griglia a passi tondi
-  const W=Math.round(Math.max(260,Math.min(640,(el.clientWidth||600)*(innerWidth>700?.6:1)-(innerWidth>700?0:40)))),H=170,L=38,R=14,T=12,B=26;
+  const solo=id=="usa";                                // USA: nessuna scheda accanto (la curva 10-2 e' gia' in alto) -> grafico largo
+  const W=Math.round(Math.max(260,Math.min(solo?1500:1000,(el.clientWidth||600)*(innerWidth>700?(solo?.97:.68):1)-(innerWidth>700?0:40)))),H=170,L=38,R=14,T=12,B=26;
   const passo=Math.max(...tutti)-Math.min(...tutti)>2?1:.5,mn=Math.floor(Math.min(...tutti)/passo)*passo,mx=Math.ceil(Math.max(...tutti)/passo)*passo,rg=Math.max(passo,mx-mn);
   const X=i=>L+(W-L-R)*i/(sc.length-1),Y=v=>T+(H-T-B)*(1-(v-mn)/rg);
   const linea=(o,cl)=>{const p=sc.map((k,i)=>o[k]==null?null:[X(i),Y(o[k])]).filter(Boolean);
@@ -181,7 +182,7 @@ try{(function(){
    t.push(`<div class="qe-i"><small>Spread BTP-Bund 10 anni</small><b>${fx(v*100,0)} pb</b><span>1 anno fa ${fx(v0*100,0)} pb</span>${sp}</div>`);}
   const testo=`Rendimento dei titoli di Stato per scadenza, dalla pi&ugrave; corta (3 mesi) alla pi&ugrave; lunga (30 anni). <b>Curva normale</b> (sale verso destra): il mercato si aspetta crescita. <b>Curva invertita</b> (il breve sopra il lungo): il mercato prevede tagli dei tassi, spesso prima di un rallentamento. Il tratteggio &egrave; la curva di un anno fa.${id=="eur"?" Per l'Eurozona la curva &egrave; quella tedesca (Bund) con l'Italia (BTP) accanto: lo <b>spread</b> &egrave; quanto rende in pi&ugrave; il BTP, in punti base (100 pb = 1%).":""}`;
   return `<div class="qe-sez"><div class="qe-st"><h4>Titoli di Stato</h4>${info(testo)}<small class="qe-ycd">dati del ${C.data.slice(8,10)}/${C.data.slice(5,7)}</small></div>
-   <div class="qe-ycw"><div class="qe-ycg2">${svg}${leg}</div>${t.length?`<div class="qe-ind qe-yci">${t.join("")}</div>`:""}</div></div>`;}
+   <div class="qe-ycw${t.length?"":" solo"}"><div class="qe-ycg2">${svg}${leg}</div>${t.length?`<div class="qe-ind qe-yci">${t.join("")}</div>`:""}</div></div>`;}
  function disegna(){const x=E.economie.find(e=>e.id==sel);
   el.innerHTML=`<div class="qe-sec"><div class="qe-h"><h2>Quadro economico</h2>${infoSez}</div>
    <div class="qe-row${x?" qe-scelta":""}">${E.economie.map(card).join("")}</div>
