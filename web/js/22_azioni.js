@@ -345,10 +345,12 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azdx">${sdBlocco(t)}
    <div class="azdiv" hidden></div>
    <div class="azdiv azins" hidden></div>
+   <div class="azdiv azutl" hidden></div>
+   <div class="azdiv azsen" hidden></div>
    <div class="azprof">${sk("30%",16)}${sk("100%",14,"margin-top:12px")}${sk("90%",14,"margin-top:8px")}<div class="azmini">${Array(4).fill(`<div>${sk("60%",11)}${sk("70%",16)}</div>`).join("")}</div></div></div></div>
    ${stag}<p class="small azfonte">${esc(x.borsa||"")}${x.val?" &middot; prezzi in "+esc(x.val):""}</p>`;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
-  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);
+  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(c.querySelector(".azutl"),c.querySelector(".azsen"),t);
   if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);else tooltip(c.querySelector(".azgraf"),serie(),t.val,ST.per=="max");}
 
  // --- v7.74 PDF DELLA SCHEDA DI UN TITOLO (generatore in 01b_pdf.js, come il PDF dei Portafogli).
@@ -674,6 +676,56 @@ try{(function(){const el=$("azioni");if(!el)return;
     ${tot?`<div class="azinb" role="img" aria-label="Acquisti ${qa}% del valore scambiato dagli insider"><i style="width:${qa}%"></i></div>`:""}
     ${U.length?`<div class="azinl">${U.map(riga).join("")}</div>`:""}`;
    box.hidden=false;});}
+
+ // --- v9.93 UTILI RISPETTO ALLE ATTESE e TONO DELLE NOTIZIE (cot_radar/utili_az.py -> utili/<TICKER>.json, EODHD).
+ // u = ultime uscite [{d data conti, per fine trimestre, st stima, ef effettivo, sorp % sulla stima, quando}],
+ // p = prossima uscita {d, st, quando} | null, s = tono giornaliero [[data, tono -1..+1, articoli]].
+ // Ogni card compare solo se ha dati: niente riquadri vuoti. DEBUG: F12 -> Network -> utili/<TICKER>.json
+ function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
+  fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
+   if(!x)return;
+   if(boxU&&boxU.isConnected)cardUtili(boxU,x);
+   if(boxS&&boxS.isConnected)cardTono(boxS,x.s||[]);});}
+
+ // trimestre dalla data di fine periodo: "2025-09-30" -> "T3 25" (anno fiscale = anno solare della chiusura)
+ const trim=d=>d&&d.length>=7?"T"+Math.ceil(+d.slice(5,7)/3)+" "+d.slice(2,4):"";
+ const QUANDO={prima:"prima dell'apertura",dopo:"dopo la chiusura"};
+
+ function cardUtili(box,x){
+  const U=(x.u||[]).filter(o=>o.sorp!=null).slice(0,8).reverse(),P=x.p;   // dal piu' vecchio al piu' recente
+  if(!U.length&&!P)return;
+  if(!P&&U.length&&(Date.now()-new Date(U[U.length-1].d+"T12:00:00Z"))/864e5>200)return;   // ultimi conti di oltre 200 giorni fa e nessuna data nuova: dato fermo, niente card
+  const sopra=U.filter(o=>o.sorp>0).length;
+  const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Utile per azione di ogni trimestre confrontato con la <b>stima media degli analisti</b>. <b>Barra verde</b>: utile sopra le attese, <b>rossa</b>: sotto, con lo scarto in %. Il giorno dei conti il titolo si muove soprattutto per questa differenza. In alto la data dei prossimi conti con la stima attuale.</div></details>`;
+  const mx=Math.max(5,...U.map(o=>Math.min(40,Math.abs(o.sorp))));           // scala: al massimo 40% (gli estremi non schiacciano le altre)
+  const col=o=>{const h=Math.max(3,Math.min(40,Math.abs(o.sorp))/mx*100),su=o.sorp>=0;
+   return `<div class="azuc" title="${esc(trim(o.per))}: stima ${fx(o.st,2)} &middot; effettivo ${fx(o.ef,2)} (${o.sorp>0?"+":""}${fx(o.sorp,1)}%) &middot; conti del ${gg(o.d)}">
+    <b class="${su?"up":"down"}">${Math.abs(o.sorp)>=100?"&gt;99":(su?"+":"&minus;")+fx(Math.abs(o.sorp),Math.abs(o.sorp)>=10?0:1)}%</b><span class="azub"><i class="${su?"su":"giu"}" style="height:${h}%"></i></span><em>${esc(trim(o.per))}</em></div>`;};
+  box.innerHTML=`<h4 class="aztit">Utili e attese ${info}</h4>
+   <div class="azmini azinm">${P?`<div><span>Prossimi conti</span><b>${gg(P.d)}</b><small>${[QUANDO[P.quando],P.st!=null?"stima "+fx(P.st,2):""].filter(Boolean).join(" &middot; ")||"&nbsp;"}</small></div>`:`<div><span>Prossimi conti</span><b class="flat">&ndash;</b><small>data non ancora annunciata</small></div>`}
+    <div><span>Sopra le attese</span><b class="${U.length&&sopra>=U.length/2?"up":U.length?"down":"flat"}">${U.length?sopra+" su "+U.length:"&ndash;"}</b><small>${U.length>1?"ultimi "+U.length+" trimestri":U.length?"ultimo trimestre":"nessun dato"}</small></div></div>
+   ${U.length?`<div class="azuts" role="img" aria-label="Scarto dell'utile dalla stima negli ultimi ${U.length} trimestri">${U.map(col).join("")}</div>`:""}`;
+  box.hidden=false;}
+
+ function cardTono(box,S){
+  S=S.filter(r=>r[2]>0);if(S.length<5)return;                                   // meno di 5 giorni con notizie: niente card
+  const media=(a)=>{const n=a.reduce((z,r)=>z+r[2],0);return n?a.reduce((z,r)=>z+r[1]*r[2],0)/n:0;};  // media pesata sugli articoli
+  const ult=S.slice(-7),v=media(ult),tutto=media(S),art=S.reduce((z,r)=>z+r[2],0);
+  // il tono delle notizie finanziarie e' quasi sempre positivo (0,5-0,9): il giudizio e' rispetto alla media del titolo
+  const diff=v-tutto,giudizio=Math.abs(diff)<.05?["in linea con il solito","flat"]:diff>0?["pi&ugrave; positivo del solito","up"]:["meno positivo del solito","down"];
+  const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tono medio degli articoli sul titolo, da <b>&minus;1</b> (molto negativo) a <b>+1</b> (molto positivo), pesato sul numero di articoli. Le notizie finanziarie tendono quasi sempre al positivo, quindi conta il <b>confronto con il solito</b> del titolo (media degli ultimi 45 giorni). Ogni barra &egrave; un giorno: <b>verde</b> pi&ugrave; positivo del solito, <b>rossa</b> meno positivo.</div></details>`;
+  const g=new Map(S.map(r=>[r[0],r])),fine=new Date(S[S.length-1][0]+"T12:00:00Z"),gior=[];
+  for(let i=44;i>=0;i--){const d=new Date(fine-i*864e5).toISOString().slice(0,10);gior.push(g.get(d)||[d,null,0]);}   // 45 giorni, anche quelli senza notizie
+  // barre = scarto del giorno dalla media del titolo (sopra la linea: piu' positivo del solito), scala sul giorno piu' lontano
+  // scala robusta: il 90esimo percentile degli scarti (un solo giorno estremo non schiaccia gli altri; le barre oltre si fermano al bordo)
+  const sc=S.map(r=>Math.abs(r[1]-tutto)).sort((p,q)=>p-q),mxd=Math.max(.1,sc[Math.floor(sc.length*.9)]||0);
+  const bar=r=>r[1]==null?`<span class="vuoto" title="${gg(r[0])}: nessuna notizia"></span>`:
+   `<span title="${gg(r[0])}: tono ${r[1]>0?"+":""}${fx(r[1],2)} &middot; ${r[2]} ${r[2]==1?"articolo":"articoli"}"><i class="${r[1]>=tutto?"su":"giu"}" style="height:${Math.max(4,Math.min(1,Math.abs(r[1]-tutto)/mxd)*50)}%"></i></span>`;
+  box.innerHTML=`<h4 class="aztit">Tono delle notizie ${info}</h4>
+   <div class="azmini azinm"><div><span>Ultimi 7 giorni</span><b class="${giudizio[1]}">${v>0?"+":""}${fx(v,2)}</b><small>${giudizio[0]}</small></div>
+    <div><span>Articoli</span><b>${art.toLocaleString(EB_LOC)}</b><small>ultimi 45 giorni</small></div></div>
+   <div class="azsent" role="img" aria-label="Tono giornaliero delle notizie negli ultimi 45 giorni">${gior.map(bar).join("")}</div>`;
+  box.hidden=false;}
 
  function profilo(box,t){if(!box)return;
   fetch(BASE+"profili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(p=>{

@@ -4923,3 +4923,23 @@ body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidd
    alla stessa altezza e sulla stessa linea del riquadro del punteggio (stessa altezza, centrati) */
 .azfzr{align-items:stretch;margin-bottom:10px}.azfzr .azfz{margin-bottom:0}
 .azfzr .pdfbtn{margin-left:auto;height:auto;min-height:0}
+
+/* v9.93 utili rispetto alle attese (barre dello scarto per trimestre) e tono delle notizie (45 barre giornaliere) */
+.azutl,.azsen{margin-top:14px}
+.azutl{container-type:inline-size}
+.azuts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,1.2cqi,6px);margin-top:14px;align-items:end}
+.azuc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.azuc b{font:650 clamp(8px,2.9cqi,10.5px) system-ui;letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap}   /* si rimpicciolisce con la card: mai etichette sovrapposte */
+.azub{position:relative;width:100%;max-width:26px;height:56px;display:flex;align-items:flex-end}
+.azub i{display:block;width:100%;border-radius:4px 4px 2px 2px;transition:opacity .2s}
+.azub i.su{background:var(--b)}.azub i.giu{background:var(--s)}
+.azuc:hover .azub i{opacity:.75}
+.azuc em{font-style:normal;font-size:clamp(8px,2.9cqi,10.5px);color:var(--mute);white-space:nowrap}
+.azsent{display:grid;grid-template-columns:repeat(45,minmax(0,1fr));gap:2px;height:44px;margin-top:14px;position:relative}
+.azsent::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.azsent span{position:relative;height:100%}
+.azsent span i{position:absolute;left:0;right:0;border-radius:2px}
+.azsent span i.su{bottom:50%;background:var(--b)}.azsent span i.giu{top:50%;background:var(--s)}
+.azsent span.vuoto::after{content:"";position:absolute;left:35%;right:35%;top:calc(50% - 1px);height:2px;background:var(--line);border-radius:2px}
+.azsent span:hover i{opacity:.75}
+@media (max-width:600px){.azsent{gap:1px}}
