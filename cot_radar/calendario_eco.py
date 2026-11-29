@@ -68,6 +68,7 @@ TIPI = [
 ]
 _TIPI = [(re.compile(r), v) for r, v in TIPI]
 SOLO_USA = {"NFP", "PCE", "PCE core", "ISM man.", "ISM serv."}
+CONFRONTI = {}                 # "paese|tipo|confronto" -> righe tenute (diagnostica per l'admin)
 SCARTATI = {}                  # "paese|tipo" -> quante righe scartate (solo nomi: per l'admin, mai sul sito)
 MESI = {"jan": "gen", "feb": "feb", "mar": "mar", "apr": "apr", "may": "mag", "jun": "giu", "jul": "lug",
         "aug": "ago", "sep": "set", "oct": "ott", "nov": "nov", "dec": "dic"}
@@ -140,7 +141,10 @@ def normalizza(righe):
         fam, sigla, pref = tp
         if sigla in SOLO_USA and paese != "US":          # es. "Non Farm Payrolls" svizzero: altra cosa, fuori
             continue
-        conf = str(r.get("comparison") or "").lower()
+        conf = re.sub(r"[^a-z]", "", str(r.get("comparison") or "").lower())     # "y/y", "YoY" -> "yoy"
+        if len(CONFRONTI) < 300:                         # diagnostica (solo nomi): quali confronti da' EODHD per ogni tipo
+            kc = f"{paese}|{r.get('type')}|{r.get('comparison')}"
+            CONFRONTI[kc] = CONFRONTI.get(kc, 0) + 1
         unita = "%" if str(r.get("unit") or "").strip() == "%" else str(r.get("scale") or r.get("unit") or "").strip()[:3]
         riga = [t, "GB" if paese == "UK" else paese, fam, sigla, periodo_it(r.get("period")), _num(r.get("estimate")),
                 _num(r.get("actual")), _num(r.get("previous")), unita]
@@ -233,6 +237,8 @@ def aggiorna(cartella=CARTELLA, oggi=None, get=None, adesso=None):
     d["mesi"] = sorted(fatti)
     if SCARTATI:                                     # elenco dei tipi non usati (solo nomi) per controllare i filtri
         d["scartati"] = dict(sorted(SCARTATI.items(), key=lambda x: -x[1])[:250])
+    if CONFRONTI:
+        d["confronti"] = dict(sorted(CONFRONTI.items()))
     # 2) finestra recente: sostituisce le righe di quei giorni (valori usciti, orari spostati, notizie cancellate)
     dal, al = oggi - timedelta(days=INDIETRO), oggi + timedelta(days=AVANTI)
     righe = scarica(dal, al, get)
