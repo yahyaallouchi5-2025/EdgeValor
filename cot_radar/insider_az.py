@@ -24,7 +24,7 @@ from . import azioni as A
 from . import eodhd
 from .log import log
 
-VERSIONE = 3                  # v2: ruoli in italiano, nomi non piu' tutti maiuscoli; v3: vicepresidenti e sigle
+VERSIONE = 4                  # v2: ruoli in italiano; v3: vicepresidenti e sigle; v4: quota venduta, link SEC, anno intero
 GIORNI = 365                  # finestra scaricata (il riepilogo usa 90 e 180 giorni, l'elenco le ultime ULTIME)
 ULTIME = 8
 RIFAI_ORE = 20
@@ -94,18 +94,25 @@ def pulisci(righe, oggi):
         q, p = _num(r.get("transactionAmount")), _num(r.get("transactionPrice"))
         if len(d) != 10 or not q:
             continue
+        dopo = _num(r.get("postTransactionAmount"))      # azioni rimaste dopo l'operazione (campo verificato 29/11)
+        # v4: quota della partecipazione venduta (vendita) o aggiunta (acquisto), in % di quanto aveva PRIMA
+        prima = (dopo + abs(q)) if cod == "S" and dopo is not None else (dopo - abs(q)) if dopo is not None else None
+        quota = round(abs(q) / prima * 100, 1) if prima and prima > 0 else None
+        link = str(r.get("link") or "")
         ops.append({"d": d, "tipo": cod, "nome": nome(r.get("ownerName")),
                     "ruolo": ruolo(r.get("ownerTitle"), r.get("ownerRelationship")),
                     "az": round(abs(q)), "px": round(p, 2) if p else None,
-                    "val": round(abs(q) * p) if p else None})
+                    "val": round(abs(q) * p) if p else None, "quota": quota,
+                    "link": link if link.startswith("https://www.sec.gov/") else None})   # solo link ufficiali SEC
     ops.sort(key=lambda o: o["d"], reverse=True)
     rie = {}
-    for g in (90, 180):
+    for g in (90, 180, 365):                             # v4: anche l'anno intero, per il confronto "rispetto al solito"
         da = (oggi - timedelta(days=g)).isoformat()
         x = [o for o in ops if o["d"] >= da]
         acq, ven = [o for o in x if o["tipo"] == "P"], [o for o in x if o["tipo"] == "S"]
         rie[str(g)] = {"acq": len(acq), "ven": len(ven), "v_acq": sum(o["val"] or 0 for o in acq),
-                       "v_ven": sum(o["val"] or 0 for o in ven), "chi_acq": len({o["nome"] for o in acq})}
+                       "v_ven": sum(o["val"] or 0 for o in ven), "chi_acq": len({o["nome"] for o in acq}),
+                       "chi_ven": len({o["nome"] for o in ven})}
     return rie, ops[:ULTIME]
 
 

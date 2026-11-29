@@ -20,7 +20,8 @@ class TestPulisci(unittest.TestCase):
         rie, ult = I.pulisci(righe, oggi)
         self.assertEqual([o["tipo"] for o in ult], ["P", "S", "P"])           # il premio in azioni (A) non entra
         self.assertEqual(ult[1]["az"], 2000)
-        self.assertEqual(rie["90"], {"acq": 1, "ven": 1, "v_acq": 50000, "v_ven": 80000, "chi_acq": 1})
+        self.assertEqual(rie["90"], {"acq": 1, "ven": 1, "v_acq": 50000, "v_ven": 80000, "chi_acq": 1, "chi_ven": 1})
+        self.assertEqual(rie["365"]["acq"], 2)                                  # v4: anche l'anno intero
         self.assertEqual(rie["180"]["acq"], 1)
 
     def test_ruoli_v3(self):
@@ -32,6 +33,19 @@ class TestPulisci(unittest.TestCase):
         self.assertEqual(ruolo("TenPercentOwner", ""), "Azionista oltre il 10%")
         self.assertEqual(ruolo("See Remarks", "Director"), "Consigliere")
         self.assertEqual(ruolo("General Manager - Garmin Corp.", ""), "Dirigente")
+
+    def test_quota_e_link_v4(self):
+        # v9.95: quota della partecipazione venduta e link SEC (solo se ufficiale)
+        r = [{"transactionDate": "2026-11-20", "transactionCode": "S", "transactionAmount": -250, "transactionPrice": 10,
+              "postTransactionAmount": 750, "ownerName": "X", "link": "https://www.sec.gov/Archives/x.xml"},
+             {"transactionDate": "2026-11-19", "transactionCode": "P", "transactionAmount": 100, "transactionPrice": 10,
+              "postTransactionAmount": 500, "ownerName": "Y", "link": "http://esempio.com/x"},
+             {"transactionDate": "2026-11-18", "transactionCode": "S", "transactionAmount": -10, "transactionPrice": 10,
+              "ownerName": "Z"}]
+        _, u = I.pulisci(r, date(2026, 11, 29))
+        self.assertEqual((u[0]["quota"], u[0]["link"]), (25.0, "https://www.sec.gov/Archives/x.xml"))   # 250 su 1000
+        self.assertEqual((u[1]["quota"], u[1]["link"]), (25.0, None))                                  # 100 su 400
+        self.assertIsNone(u[2]["quota"])                                                               # dato mancante
 
     def test_vuoto(self):
         self.assertEqual(I.pulisci(None, date(2026, 11, 29))[1], [])
