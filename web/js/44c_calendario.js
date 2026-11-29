@@ -44,7 +44,7 @@
     <span class="clo">${e.ora}</span><span class="clt">${esc(e.et)}</span>
     <span class="cln"><b>${esc(e.nome)}</b><small>${e.sotto}</small></span><span class="cld">${e.dx}</span></${e.vai?"button":"div"}>`;
   el.innerHTML=`<div class="clh"><h2>Calendario ${info}</h2></div>
-   <div class="clf"><div class="vfswitch" role="tablist">${TIPI.filter(([t])=>t=="tutti"||conta(t)).map(([t,n])=>`<button data-tipo="${t}" class="${S.tipo==t?"on":""}" role="tab">${n} <small>${conta(t)}</small></button>`).join("")}</div>
+   <div class="clf"><div class="vfswitch" role="tablist">${TIPI.filter(([t])=>t=="tutti"||conta(t)).map(([t,n])=>`<button data-tipo="${t}" class="${S.tipo==t?"on":""}" role="tab">${n}</button>`).join("")}</div>
     <div class="vfswitch" role="tablist">${[[7,"7 giorni"],[35,"5 settimane"]].map(([g,n])=>`<button data-gg="${g}" class="${S.giorni==g?"on":""}" role="tab">${n}</button>`).join("")}</div></div>
    ${giorni.length?giorni.map(g=>`<div class="clg"><h4 class="clgh">${testa(g.g)}</h4><div class="card cll">${g.ev.map(riga).join("")}</div></div>`).join("")
     :`<div class="card cll"><p class="small">Nessun evento in questo periodo.</p></div>`}`;
