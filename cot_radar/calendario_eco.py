@@ -32,7 +32,7 @@ from .log import log
 
 CARTELLA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "storico")
 FILE = "calendario_eco.json"
-VERSIONE = 2                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo (v2: richieste per paese)
+VERSIONE = 3                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo (v2: richieste per paese)
 DAL_STORICO = date(2020, 1, 1)
 ORE_MIN = 6                    # al massimo un download della finestra recente ogni 6 ore
 INDIETRO, AVANTI = 10, 45      # finestra recente (giorni)
@@ -58,6 +58,7 @@ TIPI = [
     (r"^producer price index$|^ppi$", ("inf", "PPI", "mom")),
     (r"^non farm payrolls", ("lav", "NFP", None)),
     (r"^unemployment rate$", ("lav", "Disoc.", None)),
+    (r"^employment change$", ("lav", "Occupati", None)),       # il "NFP" di Canada, Australia, Nuova Zelanda
     (r"^gdp growth rate$", ("cre", "PIL", "qoq")),
     (r"^retail sales$", ("cre", "Vendite", "mom")),
     (r"^ism manufacturing pmi", ("cre", "ISM man.", None)),
@@ -66,6 +67,7 @@ TIPI = [
     (r"^s&p global services pmi", ("cre", "PMI serv.", None)),
 ]
 _TIPI = [(re.compile(r), v) for r, v in TIPI]
+SOLO_USA = {"NFP", "PCE", "PCE core", "ISM man.", "ISM serv."}
 SCARTATI = {}                  # "paese|tipo" -> quante righe scartate (solo nomi: per l'admin, mai sul sito)
 MESI = {"jan": "gen", "feb": "feb", "mar": "mar", "apr": "apr", "may": "mag", "jun": "giu", "jul": "lug",
         "aug": "ago", "sep": "set", "oct": "ott", "nov": "nov", "dec": "dic"}
@@ -136,6 +138,8 @@ def normalizza(righe):
         if not tp or not t:
             continue
         fam, sigla, pref = tp
+        if sigla in SOLO_USA and paese != "US":          # es. "Non Farm Payrolls" svizzero: altra cosa, fuori
+            continue
         conf = str(r.get("comparison") or "").lower()
         unita = "%" if str(r.get("unit") or "").strip() == "%" else str(r.get("scale") or r.get("unit") or "").strip()[:3]
         riga = [t, "GB" if paese == "UK" else paese, fam, sigla, periodo_it(r.get("period")), _num(r.get("estimate")),
@@ -254,7 +258,13 @@ def pubblica(cartella_sito, cartella=CARTELLA, oggi=None):
         return []
     da = (oggi - timedelta(days=GIORNI_SITO)).isoformat()
     per_val = {}
-    for r in d["ev"].values():
+    visti = set()
+    for r in sorted(d["ev"].values()):
+        # PMI: EODHD da' la stima "flash" e poi il dato definitivo dello stesso mese: sul grafico basta la prima
+        k = (r[1], r[3], r[4])
+        if r[3].startswith("PMI") and r[4] and k in visti:
+            continue
+        visti.add(k)
         if r[0][:10] >= da:
             per_val.setdefault(PAESI.get(r[1]), []).append(r)
     os.makedirs(os.path.join(cartella_sito, "calendario"), exist_ok=True)
