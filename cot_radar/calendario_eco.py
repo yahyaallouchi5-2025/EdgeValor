@@ -32,12 +32,13 @@ from .log import log
 
 CARTELLA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "storico")
 FILE = "calendario_eco.json"
-VERSIONE = 1                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo
+VERSIONE = 2                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo (v2: richieste per paese)
 DAL_STORICO = date(2020, 1, 1)
 ORE_MIN = 6                    # al massimo un download della finestra recente ogni 6 ore
 INDIETRO, AVANTI = 10, 45      # finestra recente (giorni)
 GIORNI_SITO = 800              # quanto storico va sul sito (il grafico giornaliero mostra ~2-3 anni)
-LIMITE = 1000                  # righe per richiesta (EODHD); oltre si pagina con offset
+LIMITE = 1000                  # righe per richiesta (EODHD)
+PASSO = 16                     # giorni per richiesta (un paese in 16 giorni sta sempre sotto il limite)
 FERMO_ORE = 48                 # oltre questo senza aggiornamento riuscito -> anomalia per l'admin
 
 # paese EODHD -> valuta (UK compare sia come "UK" sia come "GB")
@@ -65,6 +66,7 @@ TIPI = [
     (r"^s&p global services pmi", ("cre", "PMI serv.", None)),
 ]
 _TIPI = [(re.compile(r), v) for r, v in TIPI]
+SCARTATI = {}                  # "paese|tipo" -> quante righe scartate (solo nomi: per l'admin, mai sul sito)
 MESI = {"jan": "gen", "feb": "feb", "mar": "mar", "apr": "apr", "may": "mag", "jun": "giu", "jul": "lug",
         "aug": "ago", "sep": "set", "oct": "ott", "nov": "nov", "dec": "dic"}
 
@@ -128,6 +130,9 @@ def normalizza(righe):
             continue
         tp = tipo(r.get("type"))
         t = _ora(r.get("date"))
+        if not tp and SCARTATI is not None and len(SCARTATI) < 400:
+            k = f"{paese}|{r.get('type')}"
+            SCARTATI[k] = SCARTATI.get(k, 0) + 1
         if not tp or not t:
             continue
         fam, sigla, pref = tp
@@ -143,20 +148,25 @@ def normalizza(righe):
 
 
 def scarica(dal, al, get=None):
-    """Tutte le notizie tra due date (estremi compresi), pagina per pagina. None se EODHD non risponde."""
+    """Tutte le notizie dei nostri paesi tra due date (estremi compresi). None se EODHD non risponde.
+    v9.86 una richiesta PER PAESE e a blocchi di PASSO giorni: tutto insieme (tutti i paesi del mondo) superava il
+    limite di righe per richiesta e le ultime notizie (banche centrali di fine finestra) restavano fuori."""
     if get is None:
         from . import eodhd
         get = eodhd.get
-    tutte, off = [], 0
-    while True:
-        js = get("economic-events", {"from": dal.isoformat(), "to": al.isoformat(), "limit": str(LIMITE),
-                                     "offset": str(off)})
-        if not isinstance(js, list):
-            return None if off == 0 else tutte
-        tutte += js
-        if len(js) < LIMITE or off > 20 * LIMITE:
-            return tutte
-        off += LIMITE
+    tutte, a, rispose = [], dal, False
+    while a <= al:
+        b = min(al, a + timedelta(days=PASSO - 1))
+        for paese in sorted({"UK" if p == "GB" else p for p in PAESI}):
+            js = get("economic-events", {"from": a.isoformat(), "to": b.isoformat(), "country": paese,
+                                         "limit": str(LIMITE)})
+            if isinstance(js, list):
+                rispose = True
+                tutte += js
+                if len(js) >= LIMITE:
+                    log.warning("calendario economico: %s %s-%s al limite di %d righe", paese, a, b, LIMITE)
+        a = b + timedelta(days=1)
+    return tutte if rispose else None
 
 
 def _leggi(cartella):
@@ -201,11 +211,11 @@ def aggiorna(cartella=CARTELLA, oggi=None, get=None, adesso=None):
     cambiato = False
     # 1) storico mese per mese, solo i mesi mai scaricati (al massimo 36 per giro: il primo riempimento dura pochi giri)
     fatti, nuovi = set(d.get("mesi") or []), 0
-    m = DAL_STORICO
-    fine_storico = oggi - timedelta(days=INDIETRO)
-    while m <= fine_storico and nuovi < 36:
+    m = (oggi - timedelta(days=INDIETRO)).replace(day=1)
+    while m >= DAL_STORICO and nuovi < 18:          # dal mese piu' recente all'indietro: il sito vede subito gli ultimi anni
         chiave = m.strftime("%Y-%m")
         prossimo = (m.replace(day=28) + timedelta(days=4)).replace(day=1)
+        precedente = (m - timedelta(days=1)).replace(day=1)
         if chiave not in fatti:
             righe = scarica(m, prossimo - timedelta(days=1), get)
             if righe is None:
@@ -215,8 +225,10 @@ def aggiorna(cartella=CARTELLA, oggi=None, get=None, adesso=None):
             fatti.add(chiave)
             nuovi += 1
             cambiato = True
-        m = prossimo
+        m = precedente
     d["mesi"] = sorted(fatti)
+    if SCARTATI:                                     # elenco dei tipi non usati (solo nomi) per controllare i filtri
+        d["scartati"] = dict(sorted(SCARTATI.items(), key=lambda x: -x[1])[:250])
     # 2) finestra recente: sostituisce le righe di quei giorni (valori usciti, orari spostati, notizie cancellate)
     dal, al = oggi - timedelta(days=INDIETRO), oggi + timedelta(days=AVANTI)
     righe = scarica(dal, al, get)
