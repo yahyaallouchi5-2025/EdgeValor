@@ -25,11 +25,13 @@ def flussi(ser, settimane=26):
     return [[n[i][0], round(n[i][1] - n[i - 1][1], 2)] for i in range(max(1, len(n) - settimane), len(n))]
 
 
-def posizioni(ser, settimane=160):
+def posizioni(ser, settimane=350):
     """v9.62 (Ya, 27/11/2026) riquadro "Speculatori · % open interest" del grafico: la posizione VERA di ogni settimana
     (netto Non Commercial in % dell'open interest) degli ultimi ~3 anni, cosi' copre tutto il grafico giornaliero
     (prima si ricostruiva a ritroso dai flussi delle ultime 26 settimane: meta' grafico restava vuoto).
-    Formato compatto: [[martedi' di riferimento, %], ...]. Va nel file Premium caricato a richiesta (verifica.json)."""
+    Formato compatto: [[martedi' di riferimento, %], ...]. Va nel file Premium caricato a richiesta (verifica.json).
+    v9.102 (Ya, 29/11: "solito!!", COT Index vuoto all'inizio del grafico): 350 settimane (~6,7 anni, prima 160). Il COT
+    Index guarda i 3 anni PRIMA di ogni candela: con 160 settimane i primi ~3 anni del grafico (~3,3 anni) restavano vuoti."""
     return [[x["date"], round(x["net"] / x["oi"] * 100, 1)] for x in ser[-settimane:] if x.get("oi")]
 
 

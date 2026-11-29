@@ -120,6 +120,10 @@ def main():
         PROVE.append(("oro_d_" + sim, "eod/" + sim, {"from": mese}))
         PROVE.append(("oro_h_" + sim, "intraday/" + sim, {"interval": "1h", "from": str(int(time.time()) - 7 * 86400)}))
     PROVE.append(("oro_future_d", "eod/GC.COMM", {"from": mese}))
+    # v9.102 borse senza ETF (Egitto, Costa d'Avorio...): esiste un indice locale su EODHD?
+    for nome, sim in (("egitto_egx30", "EGX30.INDX"), ("costa_avorio_brvm", "BRVMCI.INDX"), ("nigeria", "NGSE.INDX"),
+                      ("kenya", "NSE20.INDX"), ("marocco", "MASI.INDX"), ("pakistan", "KSE.INDX")):
+        PROVE.append(("idx_" + nome, "eod/" + sim, {"from": mese}))
     # v9.96 curva dei titoli di Stato: quali scadenze esistono per paese (solo righe/campi, mai i valori)
     for paese in ("US", "DE", "IT", "FR", "ES", "UK", "JP", "CA", "AU", "CH"):
         for sc in ("3M", "2Y", "5Y", "10Y", "30Y"):
@@ -134,6 +138,13 @@ def main():
         c, js = get(path, par)
         out["prove"][nome] = {"http": c, "ok": c == 200 and js not in (None, [], {}), "forma": forma(js)}
         print(f"{nome:22s} {c}")
+        time.sleep(0.5)
+    # v9.102 ricerche per nome: solo codice, borsa e tipo dei primi risultati (per trovare il simbolo giusto)
+    out["ricerche"] = {}
+    for q in ("EGX30", "BRVM", "Egypt", "Ivory", "NGSE", "MASI", "KSE100", "Nairobi"):
+        c, js = get("search/" + q, {"limit": "6"})
+        out["ricerche"][q] = [[x.get("Code"), x.get("Exchange"), x.get("Type"), str(x.get("Name"))[:40]]
+                              for x in (js if isinstance(js, list) else [])][:6]
         time.sleep(0.5)
     json.dump(out, open("inventario.json", "w"), indent=1, ensure_ascii=False)
 

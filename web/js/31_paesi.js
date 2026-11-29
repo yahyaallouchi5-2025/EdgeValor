@@ -32,7 +32,9 @@ try{(function(){
   // v8.98 INFLAZIONE DI OGGI (Ya: "la BCE decide per tutti, ma l'inflazione non e' uguale in ogni paese"): ultimo dato
   //   mensile su 12 mesi (campo im = {v, p, v3} da paesi.py). Freccia rossa = in salita rispetto a 3 mesi prima,
   //   verde = in discesa (soglia 0,2 punti). Dato vecchio di oltre 4 mesi: si mostra il mese, in grigio.
-  ["im","Inflazione",r=>r.im?r.im.v:null,r=>infl(r.im),"Inflazione"],
+  // v9.102 (Ya, 29/11: Taiwan senza inflazione) senza il dato mensile del FMI si mostra la media dell'anno stimata dal
+  //   FMI (campo inf del World Economic Outlook) con la nota "stima": mai un trattino se un dato affidabile c'e'
+  ["im","Inflazione",r=>r.im?r.im.v:r.inf,r=>r.im?infl(r.im):r.inf!=null?`<span class="peinf vec" title="Media dell'anno ${A} stimata dal FMI: il dato mensile non &egrave; pubblicato"><b class="${r.inf>=6?"alta":""}">${fx(r.inf,1)}%</b><small>stima ${A}</small></span>`:infl(null),"Inflazione"],
   ["m1","1 mese",r=>B(r).m1,r=>`<b class="${cl(B(r).m1)}">${pct(B(r).m1)}</b>`,"1 mese"],
   ["a1","12 mesi",r=>B(r).a1,r=>`<b class="${cl(B(r).a1)}">${pct(B(r).a1)}</b>`,"12 mesi"],
   ["su","Tendenza",r=>B(r).su==null?null:B(r).su?1:0,r=>B(r).su==null?"&ndash;":B(r).su?`<span class="up">&#9650; Rialzo</span>`:`<span class="down">&#9660; Ribasso</span>`,"Tendenza"],
