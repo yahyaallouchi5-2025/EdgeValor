@@ -4882,4 +4882,18 @@ html.tst .side.v2 .scerca{display:none!important}
 .vfc-cpt{font:600 10px system-ui;fill:#c9b8ff;paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .vfc-cdot{stroke:var(--card);stroke-width:1.5}.vfc-cdot.su{fill:var(--b)}.vfc-cdot.giu{fill:var(--s)}
 .vfc-cpv{font:700 10.5px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:3px}.vfc-cpv.su{fill:var(--b)}.vfc-cpv.giu{fill:var(--s)}
-@media (max-width:640px){.vfc-w.vfc-sk .vfc-tip{height:76px;min-height:76px;flex:none;overflow-y:auto;overscroll-behavior:contain;flex-wrap:nowrap}}
+
+
+/* v9.88 LETTURA DELLA CANDELA in un fumetto sopra il grafico (13c_candele.js mostraFl): il riquadro sotto il grafico resta
+   fisso (solo il suggerimento dei gesti), cosi' il grafico non cambia misura mentre ci si sposta sopra */
+.vfc-w{position:relative}
+.vfc-w .vfc-tip{min-height:0;flex:none}
+.vfc-fl{position:absolute;z-index:6;max-width:min(340px,calc(100% - 24px));display:flex;flex-direction:column;gap:2px;
+ padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card2) 92%,transparent);
+ backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:12px;line-height:1.45;
+ color:var(--ink2);pointer-events:none}
+.vfc-fl[hidden]{display:none}
+.vfc-fl .up{color:var(--b)}.vfc-fl .down{color:var(--s)}.vfc-fl .vfc-tn{color:var(--warn)}.vfc-fl .vfc-tc{color:var(--acc)}
+.vfc-fl .vfc-ce{color:var(--ink2)}.vfc-fl .vfc-tn b{color:var(--ink)}.vfc-fl .vfc-nsu{color:#6cb8ff!important}.vfc-fl .vfc-ngiu{color:#ff9f5a!important}
+.vfc-fl .vfc-rw{color:var(--warn)}
+@media (max-width:640px){.vfc-fl{font-size:10.5px;line-height:1.35;padding:5px 8px;gap:1px;border-radius:8px;max-width:calc(100% - 12px);background:color-mix(in srgb,var(--card2) 86%,transparent)}}

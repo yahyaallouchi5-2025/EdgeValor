@@ -103,6 +103,16 @@
   //   Sul telefono la (i) va accanto ai pulsanti ripristina / schermo intero, fuori dalla riga che scorre.
   if(SK&&matchMedia("(max-width:640px)").matches){const ii=W0.querySelector(".vfc-ii"),bt=W0.querySelector(".vfc-btn");if(ii&&bt)bt.prepend(ii);}
   const vuoto=tip.innerHTML;
+  // v9.88 (Ya, 29/11/2026: "la scritta sotto cambia altezza e il grafico sfarfalla") la LETTURA della candela non va piu'
+  //   nel riquadro sotto il grafico (che cresceva e restringeva il grafico) ma in un fumetto sopra il grafico, accanto al
+  //   mirino, come TradingView: col mouse segue il puntatore, da telefono compare al tocco. Il riquadro sotto resta
+  //   fisso con il solo suggerimento dei gesti: il grafico non cambia piu' misura.
+  const fl=document.createElement("div");fl.className="vfc-fl";fl.hidden=true;fl.setAttribute("role","status");W0.appendChild(fl);
+  function mostraFl(html,px){fl.innerHTML=html;fl.hidden=false;
+   const r=g.getBoundingClientRect(),w0=W0.getBoundingClientRect(),sc=G.W?r.width/G.W:1,x=(r.left-w0.left)+(px??G.W/2)*sc;
+   const w=fl.offsetWidth,lib=r.left-w0.left,dx=r.right-w0.left;
+   let L=x+16;if(L+w>dx-6)L=x-16-w;if(L<lib+4)L=Math.max(lib+4,Math.min(dx-w-4,x-w/2));
+   fl.style.left=Math.round(L)+"px";fl.style.top=Math.round(r.top-w0.top+(G.pt||20)*sc+4)+"px";}
 
   // ---------- v9.86 NOTIZIE DEL CALENDARIO ECONOMICO (Ya, 28/11/2026: "che senso ha vederle cosi' palline? linea
   //   verticale, tipo di notizia, quanto era previsto e quanto e' uscito, selezionabili, e anche le notizie future")
@@ -429,7 +439,7 @@
    if(CAL&&G.nl&&px!=null&&px>G.X(B.length-1)+G.cw/2){const ord=G.nl.filter(([x])=>Math.abs(x-px)<=Math.max(10,G.cw/2)).sort((p,q)=>Math.abs(p[0]-px)-Math.abs(q[0]-px));
     const vic=ord.length?G.nl.filter(([x])=>Math.abs(x-ord[0][0])<1):[];
     if(vic.length){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));
-     tip.innerHTML=`<b>${d?DATA.format(vic[0][1].t):ORA.format(vic[0][1].t)}</b>`+vic.map(([,e])=>descr(e)).join("");return;}}
+     mostraFl(`<b>${d?DATA.format(vic[0][1].t):ORA.format(vic[0][1].t)}</b>`+vic.map(([,e])=>descr(e)).join(""),px);return;}}
    const i=Math.max(G.a0,Math.min(G.a1,Math.round(v.i0+(px-G.pl)/G.cw-.5))),x=B[i];if(!x)return;S.ci=i;
    // prezzo del mirino: dove sta il mouse; col dito (tocco) la chiusura della candela, che e' quella che si legge
    S.cp=py!=null?G.hi-(py-G.pt)/G.PH*(G.hi-G.lo):x.c;mirino();
@@ -437,7 +447,7 @@
    const ep=EP.find(e=>g0>=e.a&&(!e.b||g0<=e.b)),na=ANN.filter(a=>dentro(a.t)),nn=CAL&&!NM?[]:na.map(a=>a.n),cc=COT.some(dentro);
    const nc=CAL&&!NM?filtrate().filter(e=>dentro(e.t)):[];
    const rz=!d&&na.find(a=>a.r);                       // v8.86 modalita' notizie: la reazione misurata (cot_radar/impatto.py)
-   tip.innerHTML=`<b>${d?DATA.format(x.t):ORA.format(x.t)}</b><span>A ${fmt(x.o)} · Max ${fmt(x.h)} · Min ${fmt(x.l)} · C <b class="${x.c>=x.o?"up":"down"}">${fmt(x.c)}</b></span>`+
+   mostraFl(`<b>${d?DATA.format(x.t):ORA.format(x.t)}</b><span>A ${fmt(x.o)} · Max ${fmt(x.h)} · Min ${fmt(x.l)} · C <b class="${x.c>=x.o?"up":"down"}">${fmt(x.c)}</b></span>`+
     (ep?`<span class="${ep.v>0?"up":"down"}">${ep.v>0?"Speculatori: comprano":"Speculatori: vendono"}${ep.forte?" (spinta forte)":""}</span>`:"")+
     (nn.length?`<span class="vfc-tn">${nn.map(esc).join(", ")}</span>`:"")+nc.map(descr).join("")+
     (SK?(()=>{const I=indicatori(S.tf),q=[];if(S.ind.m50&&I.m50[i]!=null)q.push(`MA 50 ${fmt(I.m50[i])}`);if(S.ind.m200&&I.m200[i]!=null)q.push(`MA 200 ${fmt(I.m200[i])}`);
@@ -446,8 +456,8 @@
      if(S.ind.rsi&&I.rsi[i]!=null)q.push(`RSI <b class="${I.rsi[i]>=70||I.rsi[i]<=30?"vfc-rw":""}">${fx(I.rsi[i],0)}</b>`);
      if(S.ind.cor&&d&&S.COR)for(const [k,,nome] of RIF){const c=S.COR[k];if(c&&c[i]!=null)q.push(`${nome} ${c[i]>0?"+":""}${fx(c[i],2)}`);}
      return q.length?`<span>${q.join(" · ")}</span>`:"";})():"")+
-    (rz?`<span>Prima ora <b class="${rz.r[2]>=0?"up":"down"}">${pcM(rz.r[2])}</b> (${fx(rz.r[5],1)}× la stessa ora) · 4 ore ${pcM(rz.r[3])} · 24 ore ${pcM(rz.r[4])}</span>`:"")+(cc?`<span class="vfc-tc">Report COT</span>`:"");}
-  function nascondi(){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));tip.innerHTML=vuoto;}
+    (rz?`<span>Prima ora <b class="${rz.r[2]>=0?"up":"down"}">${pcM(rz.r[2])}</b> (${fx(rz.r[5],1)}× la stessa ora) · 4 ore ${pcM(rz.r[3])} · 24 ore ${pcM(rz.r[4])}</span>`:"")+(cc?`<span class="vfc-tc">Report COT</span>`:""),px);}
+  function nascondi(){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));fl.hidden=true;}
 
   // ---------- gesti: trascina = sposta; due dita / rotella = zoom; scala prezzi = allunga; tocco = lettura
   let raf=0;const ridisegna=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};

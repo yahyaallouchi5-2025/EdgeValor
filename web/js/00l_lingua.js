@@ -139,6 +139,7 @@ Object.assign(EB_EN,{
 "Grafico":"Chart",
 "Giornaliero":"Daily",
 "Lavoro":"Jobs",
+"La lettura della candela ora compare in un fumetto accanto al mirino: il grafico resta sempre della stessa misura mentre ti sposti.":"The candle reading now appears in a tooltip next to the crosshair: the chart always keeps the same size while you move.",
 "0 · Speculatori":"0 · Speculators",
 "Speculatori sulle candele":"Speculators on the candles",
 "Il pulsante COT disegna la posizione degli speculatori direttamente sul grafico del prezzo: sopra lo zero comprano, sotto vendono. Cambia il giorno in cui esce il report. Anche nel grafico orario le medie mobili coprono tutto il grafico.":"The COT button draws the speculators' position right on the price chart: above zero they are buying, below zero selling. It changes on the day the report is released. In the hourly chart too, the moving averages now cover the whole chart.",
