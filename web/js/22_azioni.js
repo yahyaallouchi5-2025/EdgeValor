@@ -663,16 +663,22 @@ try{(function(){const el=$("azioni");if(!el)return;
  function insider(box,t){if(!box)return;
   fetch(BASE+"insider/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
    if(!box.isConnected||!x||!x.r)return;
-   const r=x.r["90"]||{},r6=x.r["180"]||{},U=(x.u||[]).slice(0,5);
-   const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Acquisti e vendite di azioni fatti sul mercato da dirigenti, consiglieri e grandi azionisti dell'azienda (moduli Form 4 depositati alla SEC). <b>Gli acquisti</b> sono il segnale pi&ugrave; letto: chi conosce l'azienda dall'interno compra con soldi suoi. <b>Le vendite</b> sono pi&ugrave; frequenti e spesso programmate (tasse, piani di vendita, diversificazione): da sole dicono poco. Premi in azioni ed esercizio di opzioni non sono contati.</div></details>`;
+   const r=x.r["90"]||{},r6=x.r["180"]||{},ra=x.r["365"],U=(x.u||[]).slice(0,5);
+   // v9.95 vendite rispetto al solito: valore venduto negli ultimi 90 giorni contro la media di 90 giorni dell'anno
+   const solito=ra&&ra.v_ven>0?(r.v_ven||0)/(ra.v_ven/4):null;
+   const giud=solito==null?null:solito>=1.5?["pi&ugrave; del solito","down"]:solito<=.67?["meno del solito","up"]:["nella norma","flat"];
+   const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Acquisti e vendite di azioni fatti sul mercato da dirigenti, consiglieri e grandi azionisti dell'azienda (moduli Form 4 depositati alla SEC). <b>Gli acquisti</b> sono il segnale pi&ugrave; letto: chi conosce l'azienda dall'interno compra con soldi suoi. <b>Le vendite</b> sono pi&ugrave; frequenti e spesso programmate (tasse, piani di vendita, diversificazione): da sole dicono poco. Contano di pi&ugrave; quando sono <b>insolite</b>: pi&ugrave; persone insieme, una parte grande della propria quota, o molto sopra il solito del titolo. Premi in azioni ed esercizio di opzioni non sono contati. Toccando un nome si apre il modulo ufficiale SEC.</div></details>`;
    const tot=(r.v_acq||0)+(r.v_ven||0),qa=tot?Math.round((r.v_acq||0)/tot*100):0;
    if(!r6.acq&&!r6.ven){box.innerHTML=`<h4 class="aztit">Insider ${info}</h4><p class="small">Nessun acquisto o vendita sul mercato negli ultimi 6 mesi.</p>`;box.hidden=false;return;}
+   // v9.95 quota = parte della partecipazione venduta/comprata (es. "8% della quota"); il nome apre il modulo SEC ufficiale
+   const quota=o=>o.quota==null?"":`<small>${fx(o.quota,o.quota<10?1:0)}% della quota</small>`;
    const riga=o=>`<div class="azinr"><span class="azint ${o.tipo=="P"?"up":"down"}">${o.tipo=="P"?"Acquisto":"Vendita"}</span>
-     <span class="azinn"><b>${esc(o.nome||"&ndash;")}</b><small>${esc(o.ruolo||"")}</small></span>
-     <span class="azinv"><b>${o.val!=null?dollari(o.val):"&ndash;"}</b><small>${gg(o.d)}</small></span></div>`;
+     <span class="azinn">${o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener" title="Apri il modulo ufficiale SEC"><b>${esc(o.nome||"&ndash;")}</b></a>`:`<b>${esc(o.nome||"&ndash;")}</b>`}<small>${esc(o.ruolo||"")}</small></span>
+     <span class="azinv"><b>${o.val!=null?dollari(o.val):"&ndash;"}</b><small>${gg(o.d)}</small>${quota(o)}</span></div>`;
    box.innerHTML=`<h4 class="aztit">Insider ${info}</h4>
     <div class="azmini azinm"><div><span>Acquisti 90 giorni</span><b class="${r.acq?"up":"flat"}">${r.acq||0}</b><small>${r.acq?dollari(r.v_acq)+(r.chi_acq>1?" &middot; "+r.chi_acq+" persone":""):"nessuno"}</small></div>
-     <div><span>Vendite 90 giorni</span><b class="${r.ven?"down":"flat"}">${r.ven||0}</b><small>${r.ven?dollari(r.v_ven):"nessuna"}</small></div></div>
+     <div><span>Vendite 90 giorni</span><b class="${r.ven?"down":"flat"}">${r.ven||0}</b><small>${r.ven?dollari(r.v_ven)+(r.chi_ven>1?" &middot; "+r.chi_ven+" persone":""):"nessuna"}</small></div></div>
+    ${giud&&r.ven?`<p class="azinx">Vendite <b class="${giud[1]}">${giud[0]}</b> <span>(${fx(solito,1)}&times; la media dell'anno)</span></p>`:""}
     ${tot?`<div class="azinb" role="img" aria-label="Acquisti ${qa}% del valore scambiato dagli insider"><i style="width:${qa}%"></i></div>`:""}
     ${U.length?`<div class="azinl">${U.map(riga).join("")}</div>`:""}`;
    box.hidden=false;});}

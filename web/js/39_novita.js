@@ -10,6 +10,8 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-29T23:45",t:"Aggiornamento scheda Dashboard",x:"Quadro economico: nel dettaglio di ogni economia la curva dei titoli di Stato, con lo spread BTP-Bund per l'Eurozona.",s:"sig"},
+  {d:"2026-11-29T23:30",t:"Aggiornamento scheda Azionario",x:"Insider: per ogni operazione la parte della quota venduta o comprata, il confronto con le vendite abituali e il link al modulo SEC.",s:"azioni"},
   {d:"2026-11-29T23",t:"Aggiornamento scheda Dashboard",x:"Nel nastro dei prossimi eventi arrivano ISM, inflazione e PIL di Eurozona, Svizzera, Canada e Australia e l'occupazione del Canada. Nel fumetto c'è la stima degli analisti accanto al dato precedente.",s:"sig"},
   {d:"2026-11-29T22",t:"Aggiornamento scheda Azionario",x:"Nella scheda dei titoli arrivano Utili e attese (utile sopra o sotto le stime degli analisti, con la data dei prossimi conti) e il Tono delle notizie degli ultimi 45 giorni.",s:"azioni"},
   {d:"2026-11-29T21",t:"Aggiornamento scheda Azionario",x:"Insider: i ruoli sono ora tradotti in modo preciso (vicepresidente, responsabile legale, CFO…).",s:"azioni"},

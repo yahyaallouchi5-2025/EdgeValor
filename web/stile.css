@@ -4943,3 +4943,28 @@ body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidd
 .azsent span.vuoto::after{content:"";position:absolute;left:35%;right:35%;top:calc(50% - 1px);height:2px;background:var(--line);border-radius:2px}
 .azsent span:hover i{opacity:.75}
 @media (max-width:600px){.azsent{gap:1px}}
+
+/* v9.95 insider: vendite rispetto al solito e link al modulo SEC */
+.azinx{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}.azinx span{color:var(--mute)}
+.azinn a{color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.azinn a:hover b{text-decoration:underline;text-underline-offset:3px}
+.azinv small{white-space:nowrap}
+
+/* v9.96 curva dei titoli di Stato nel dettaglio del Quadro economico */
+.qe-ycw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.qe-ycg2{min-width:0}
+.qe-ycs{max-width:100%;height:auto;display:block;overflow:visible}
+.qe-ycg{stroke:color-mix(in srgb,var(--line) 70%,transparent);stroke-width:1}
+.qe-ycy,.qe-ycx{fill:var(--mute);font:500 10px system-ui}.qe-ycy{text-anchor:end}.qe-ycx{text-anchor:middle}
+.qe-yc{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.qe-yc.oggi{stroke:var(--acc)}.qe-yc.it{stroke:var(--warn)}.qe-yc.anno{stroke:var(--mute);stroke-dasharray:4 4;stroke-width:1.6}
+.qe-ycp{stroke:var(--card);stroke-width:1.5}.qe-ycp.oggi{fill:var(--acc)}.qe-ycp.it{fill:var(--warn)}
+.qe-ych{fill:transparent}.qe-ych:hover{fill:color-mix(in srgb,var(--acc) 8%,transparent)}
+.qe-ycl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12px;color:var(--ink2)}
+.qe-ycl span{display:inline-flex;align-items:center;gap:6px}.qe-ycl i{width:16px;height:0;border-top:2.2px solid var(--acc)}
+.qe-ycl .it i{border-color:var(--warn)}.qe-ycl .anno i{border-top:1.6px dashed var(--mute)}
+.qe-ycd{margin-left:auto;color:var(--mute);font-size:11.5px}
+.qe-yci{grid-template-columns:1fr!important}
+.qe-ycsp{width:100%;height:26px;margin-top:6px;display:block}.qe-ycsp path{fill:none;stroke:var(--warn);stroke-width:1.6;vector-effect:non-scaling-stroke}
+@media (max-width:700px){.qe-ycw{grid-template-columns:1fr}.qe-yci{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:420px){.qe-yci{grid-template-columns:1fr!important}}

@@ -150,7 +150,38 @@ try{(function(){
   //  L'avviso in pagina compare SOLO se c'e' un allarme recessione (informazione che serve vedere subito).
   return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">Allarme recessione</span>`:""}
     <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: l'economia ${f[0]}. Dati di ${meseIt(x.mese)}. ${x.allarme?"<b>Allarme recessione</b> attivo":"Nessun allarme recessione"} (regola di Sahm sulla disoccupazione). Anticipatore OCSE: 100 = tendenza di lungo periodo (sopra 100 l'economia corre pi&ugrave; della sua media).`)}</span></div>
-   <div class="qe-main">${mappa}<div class="qe-ind">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${settHTML}${idx}${cot}`;}
+   <div class="qe-main">${mappa}<div class="qe-ind">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
+ /* v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py -> E.curve[id] = {paese, oggi:{3M,2Y,5Y,10Y,30Y}, anno:{...}, data, it?}).
+    Grafico: rendimento per scadenza, oggi (linea piena) e un anno fa (tratteggio); per l'Eurozona Germania e Italia.
+    Accanto: pendenza 10-2 anni (non per gli USA: c'e' gia' la scheda "Curva 10-2 anni" da FRED) e spread BTP-Bund.
+    Senza dati la sezione non compare. DEBUG: D.economie.curve */
+ const SC=["3M","2Y","5Y","10Y","30Y"],SCN={"3M":"3 mesi","2Y":"2 anni","5Y":"5 anni","10Y":"10 anni","30Y":"30 anni"};
+ const NPAESE={DE:"Germania",IT:"Italia",US:"USA",JP:"Giappone",UK:"Regno Unito",AU:"Australia",CA:"Canada"};
+ function curvaHTML(id){const C=E.curve&&E.curve[id];if(!C)return "";
+  const sc=SC.filter(k=>C.oggi[k]!=null),serie=[[C.oggi,"oggi",NPAESE[C.paese]||C.paese],[C.anno,"anno",(C.it?(NPAESE[C.paese]||C.paese)+" ":"")+"1 anno fa"]];
+  if(C.it)serie.splice(1,0,[C.it,"it","Italia"]);
+  const tutti=serie.flatMap(([o])=>sc.map(k=>o[k]).filter(v=>v!=null));if(sc.length<3||!tutti.length)return "";
+  // larghezza reale in px (testo sempre a 10-11 px, mai ingrandito o rimpicciolito dal viewBox); griglia a passi tondi
+  const W=Math.round(Math.max(260,Math.min(640,(el.clientWidth||600)*(innerWidth>700?.6:1)-(innerWidth>700?0:40)))),H=170,L=38,R=14,T=12,B=26;
+  const passo=Math.max(...tutti)-Math.min(...tutti)>2?1:.5,mn=Math.floor(Math.min(...tutti)/passo)*passo,mx=Math.ceil(Math.max(...tutti)/passo)*passo,rg=Math.max(passo,mx-mn);
+  const X=i=>L+(W-L-R)*i/(sc.length-1),Y=v=>T+(H-T-B)*(1-(v-mn)/rg);
+  const linea=(o,cl)=>{const p=sc.map((k,i)=>o[k]==null?null:[X(i),Y(o[k])]).filter(Boolean);
+   return `<path class="qe-yc ${cl}" d="${p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("")}"/>${cl=="anno"?"":p.map(q=>`<circle class="qe-ycp ${cl}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3"/>`).join("")}`;};
+  const griglia=[];for(let v=mn;v<=mn+rg+1e-9;v+=passo)griglia.push(`<line class="qe-ycg" x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="qe-ycy" x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}">${fx(v,v%1?1:0)}%</text>`);
+  const asse=sc.map((k,i)=>`<text class="qe-ycx" x="${X(i).toFixed(1)}" y="${H-8}">${k.replace("Y","a").replace("M","m")}</text>`).join("");
+  const tip=sc.map((k,i)=>`<rect class="qe-ych" x="${Math.max(L,X(i)-(W-L-R)/(sc.length-1)/2).toFixed(1)}" y="${T}" width="${(Math.min(W-R,X(i)+(W-L-R)/(sc.length-1)/2)-Math.max(L,X(i)-(W-L-R)/(sc.length-1)/2)).toFixed(1)}" height="${H-T-B}"><title>${SCN[k]}: ${serie.filter(([o])=>o[k]!=null).map(([o,,n])=>n+" "+fx(o[k],2)+"%").join(" · ")}</title></rect>`).join("");
+  const svg=`<svg class="qe-ycs" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva dei rendimenti dei titoli di Stato">${griglia.join("")}${asse}${serie.slice().reverse().map(([o,cl])=>linea(o,cl)).join("")}${tip}</svg>`;
+  const leg=`<div class="qe-ycl">${serie.map(([,cl,n])=>`<span class="${cl}"><i></i>${esc(n)}</span>`).join("")}</div>`;
+  const ind=(nome,val,sotto,cl)=>`<div class="qe-i"><small>${nome}</small><b class="${cl||""}">${val}</b><span>${sotto}</span></div>`,t=[];
+  if(id!="usa"&&C.oggi["10Y"]!=null&&C.oggi["2Y"]!=null){const p=C.oggi["10Y"]-C.oggi["2Y"],pa=C.anno["10Y"]!=null&&C.anno["2Y"]!=null?C.anno["10Y"]-C.anno["2Y"]:null;
+   t.push(ind("Pendenza 10-2 anni",(p>0?"+":"")+fx(p,2),(p<0?"invertita":"normale")+(pa!=null?` &middot; 1 anno fa ${pa>0?"+":""}${fx(pa,2)}`:""),p<0?"down":""));}
+  const S=E.curve.spread_it_de;
+  if(id=="eur"&&S&&S.length>1){const v=S[S.length-1][1],v0=S[0][1],sm=Math.min(...S.map(r=>r[1])),sx=Math.max(...S.map(r=>r[1])),sr=Math.max(.05,sx-sm);
+   const sp=`<svg class="qe-ycsp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="${S.map((r,i)=>(i?"L":"M")+(i/(S.length-1)*100).toFixed(1)+" "+(22-(r[1]-sm)/sr*20).toFixed(1)).join("")}"/></svg>`;
+   t.push(`<div class="qe-i"><small>Spread BTP-Bund 10 anni</small><b>${fx(v*100,0)} pb</b><span>1 anno fa ${fx(v0*100,0)} pb</span>${sp}</div>`);}
+  const testo=`Rendimento dei titoli di Stato per scadenza, dalla pi&ugrave; corta (3 mesi) alla pi&ugrave; lunga (30 anni). <b>Curva normale</b> (sale verso destra): il mercato si aspetta crescita. <b>Curva invertita</b> (il breve sopra il lungo): il mercato prevede tagli dei tassi, spesso prima di un rallentamento. Il tratteggio &egrave; la curva di un anno fa.${id=="eur"?" Per l'Eurozona la curva &egrave; quella tedesca (Bund) con l'Italia (BTP) accanto: lo <b>spread</b> &egrave; quanto rende in pi&ugrave; il BTP, in punti base (100 pb = 1%).":""}`;
+  return `<div class="qe-sez"><div class="qe-st"><h4>Titoli di Stato</h4>${info(testo)}<small class="qe-ycd">dati del ${C.data.slice(8,10)}/${C.data.slice(5,7)}</small></div>
+   <div class="qe-ycw"><div class="qe-ycg2">${svg}${leg}</div>${t.length?`<div class="qe-ind qe-yci">${t.join("")}</div>`:""}</div></div>`;}
  function disegna(){const x=E.economie.find(e=>e.id==sel);
   el.innerHTML=`<div class="qe-sec"><div class="qe-h"><h2>Quadro economico</h2>${infoSez}</div>
    <div class="qe-row${x?" qe-scelta":""}">${E.economie.map(card).join("")}</div>
