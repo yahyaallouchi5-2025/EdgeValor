@@ -329,7 +329,7 @@
     G.nl=L;
     // sigle in cima su due righe; una sigla che non entra si salta (la linea resta e si legge col tocco).
     // A sinistra c'e' gia' la scritta "Giornaliero · 1 candela = 1 giorno": le sigle partono dopo
-    const ini=pl+(SK?(d?205:180):0),fine=[ini,ini];let ug=null;
+    const ini=pl,fine=[ini,ini];let ug=null;
     for(const [x,e] of L){const es=esito(e),fu=e.t>Date.now();
      svg+=`<line class="vfc-nl ${es||"no"}${fu?" fut":""}" x1="${x}" x2="${x}" y1="${pt-2}" y2="${pt+PH}"/>`;
      if(ug!=null&&Math.abs(x-ug)<1)continue;                       // stessa candela: una sola sigla (le altre nel tocco)
@@ -413,7 +413,7 @@
     svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(U.c)}</text>`;}
    svg+=destra;                                                 // v9.57 etichette dei riquadri sulla scala di destra
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
-   if(SK)svg+=`<text class="vfc-tfl" x="${pl+6}" y="${pt-8}">${d?"Giornaliero · 1 candela = 1 giorno":"Orario · 1 candela = 1 ora"}</text>`;
+   // v9.90 (Ya, 29/11/2026) tolta la scritta "Giornaliero · 1 candela = 1 giorno": lo dice gia' il selettore Giornaliero/Orario
    // etichetta del mirino (prezzo dove sta il dito o il mouse): sopra a tutto
    svg+=`<g class="vfc-yt" visibility="hidden"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4"></text></g>`;
    svg+=`<rect class="vfc-asse" x="${W-pr}" y="${pt}" width="${pr}" height="${PH}"><title>Trascina in su o in giù per allungare il grafico · doppio clic: scala automatica</title></rect></svg>`;

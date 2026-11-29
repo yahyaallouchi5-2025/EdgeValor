@@ -131,7 +131,7 @@
    // v9.43: la stellina deve essere DAVVERO in primo piano (non coperta dalla schermata di accesso o da altro),
    //   altrimenti la guida partirebbe invisibile e consumerebbe l'unica volta
    const fr=fab.getBoundingClientRect(),sopraTutto=fr.width>0&&fab.contains(document.elementFromPoint(fr.left+fr.width/2,fr.top+fr.height/2));
-   const libera=sopraTutto&&!document.querySelector(".cmodal,.tginv,.ebvoto,.nvchat,.nvguida")&&getComputedStyle(fab).opacity!=="0"&&document.visibilityState=="visible";
+   const libera=sopraTutto&&getComputedStyle(fab).display!=="none"&&!document.querySelector(".cmodal,.tginv,.ebvoto,.nvchat,.nvguida")&&getComputedStyle(fab).opacity!=="0"&&document.visibilityState=="visible";
    if(libera)guida();else if(n<300)setTimeout(prova,2000);};   // fino a 10 minuti (il tempo di accedere)
   setTimeout(prova,3500);}
  // --- faro sull'elemento nuovo ---

@@ -4909,3 +4909,7 @@ html.tst .side.v2 .scerca{display:none!important}
 .azinn{display:flex;flex-direction:column;min-width:0}.azinn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .azinn small,.azinv small{font-size:11px;color:var(--mute)}
 .azinv{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}.azinv b{font-size:13px}
+/* v9.90 (Ya, 29/11/2026: "la stellina delle novita' solo su Dashboard") la bolla delle Novita' compare solo nella
+   scheda Dashboard e mai sopra il grafico a tutto schermo: nelle altre schede copriva i dati */
+body:not(:has(#nav button[data-t="sig"].on)) .nvfab,body:has(#tvmodal:not([hidden])) .nvfab{display:none}
+body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidden])) .nvchat{display:none}
