@@ -4897,3 +4897,15 @@ html.tst .side.v2 .scerca{display:none!important}
 .vfc-fl .vfc-ce{color:var(--ink2)}.vfc-fl .vfc-tn b{color:var(--ink)}.vfc-fl .vfc-nsu{color:#6cb8ff!important}.vfc-fl .vfc-ngiu{color:#ff9f5a!important}
 .vfc-fl .vfc-rw{color:var(--warn)}
 @media (max-width:640px){.vfc-fl{font-size:10.5px;line-height:1.35;padding:5px 8px;gap:1px;border-radius:8px;max-width:calc(100% - 12px);background:color-mix(in srgb,var(--card2) 86%,transparent)}}
+/* v9.89 INSIDER nella scheda del titolo (22_azioni.js insider): stesso riquadro dei dividendi */
+.azins{margin-top:14px}
+.azinm{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:8px}
+.azinb{height:6px;border-radius:99px;background:color-mix(in srgb,var(--s) 55%,transparent);overflow:hidden;margin:12px 0 4px}
+.azinb i{display:block;height:100%;background:var(--b);border-radius:99px}
+.azinl{display:flex;flex-direction:column;margin-top:10px}
+.azinr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.azint{font:700 10.5px system-ui;letter-spacing:.3px;text-transform:uppercase;padding:3px 7px;border-radius:6px;border:1px solid currentColor}
+.azint.up{color:var(--b)}.azint.down{color:var(--s)}
+.azinn{display:flex;flex-direction:column;min-width:0}.azinn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.azinn small,.azinv small{font-size:11px;color:var(--mute)}
+.azinv{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}.azinv b{font-size:13px}

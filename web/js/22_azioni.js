@@ -344,10 +344,11 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="aznews" hidden></div></div>
    <div class="azdx">${sdBlocco(t)}
    <div class="azdiv" hidden></div>
+   <div class="azdiv azins" hidden></div>
    <div class="azprof">${sk("30%",16)}${sk("100%",14,"margin-top:12px")}${sk("90%",14,"margin-top:8px")}<div class="azmini">${Array(4).fill(`<div>${sk("60%",11)}${sk("70%",16)}</div>`).join("")}</div></div></div></div>
    ${stag}<p class="small azfonte">${esc(x.borsa||"")}${x.val?" &middot; prezzi in "+esc(x.val):""}</p>`;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
-  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv"),t);
+  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);
   if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);else tooltip(c.querySelector(".azgraf"),serie(),t.val,ST.per=="max");}
 
  // --- v7.74 PDF DELLA SCHEDA DI UN TITOLO (generatore in 01b_pdf.js, come il PDF dei Portafogli).
@@ -653,6 +654,25 @@ try{(function(){const el=$("azioni");if(!el)return;
      <div><span>Crescita 5 anni</span>${d.cagr5==null?'<b class="flat">n/d</b>':`<b class="${d.cagr5>=0?"up":"down"}">${d.cagr5>0?"+":""}${fx(d.cagr5,1)}% <em>l'anno</em></b>`}</div>
      <div><span>Anni di aumenti</span><b>${d.aumenti??"&ndash;"}${(d.aumenti||0)>=25?' <i class="azarist" title="Dividendo aumentato ogni anno da almeno 25 anni">ARISTOCRATICO</i>':""}</b><small>con dividendo da ${d.anni||0} ${d.anni==1?"anno":"anni"}</small></div></div>
     <div class="azdvb" role="img" aria-label="Dividendi degli ultimi 10 anni">${S.map((x,i)=>`<div title="${x[0]}: ${prezzo(x[1],val)}${i==S.length-1?" (anno in corso)":""}"><i class="${i==S.length-1?"parz":""}" style="height:${Math.max(x[1]?4:0,x[1]/mx*100)}%"></i><em>${String(x[0]).slice(2)}</em></div>`).join("")}</div>`;
+   box.hidden=false;});}
+
+ // --- v9.89 INSIDER (cot_radar/insider_az.py -> insider/<TICKER>.json, EODHD, moduli Form 4 della SEC): acquisti e
+ //     vendite sul mercato di dirigenti, consiglieri e grandi azionisti. Solo titoli USA; senza file: nascosto.
+ function insider(box,t){if(!box)return;
+  fetch(BASE+"insider/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
+   if(!box.isConnected||!x||!x.r)return;
+   const r=x.r["90"]||{},r6=x.r["180"]||{},U=(x.u||[]).slice(0,5);
+   const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Acquisti e vendite di azioni fatti sul mercato da dirigenti, consiglieri e grandi azionisti dell'azienda (moduli Form 4 depositati alla SEC). <b>Gli acquisti</b> sono il segnale pi&ugrave; letto: chi conosce l'azienda dall'interno compra con soldi suoi. <b>Le vendite</b> sono pi&ugrave; frequenti e spesso programmate (tasse, piani di vendita, diversificazione): da sole dicono poco. Premi in azioni ed esercizio di opzioni non sono contati.</div></details>`;
+   const tot=(r.v_acq||0)+(r.v_ven||0),qa=tot?Math.round((r.v_acq||0)/tot*100):0;
+   if(!r6.acq&&!r6.ven){box.innerHTML=`<h4 class="aztit">Insider ${info}</h4><p class="small">Nessun acquisto o vendita sul mercato negli ultimi 6 mesi.</p>`;box.hidden=false;return;}
+   const riga=o=>`<div class="azinr"><span class="azint ${o.tipo=="P"?"up":"down"}">${o.tipo=="P"?"Acquisto":"Vendita"}</span>
+     <span class="azinn"><b>${esc(o.nome||"&ndash;")}</b><small>${esc(o.ruolo||"")}</small></span>
+     <span class="azinv"><b>${o.val!=null?dollari(o.val):"&ndash;"}</b><small>${gg(o.d)}</small></span></div>`;
+   box.innerHTML=`<h4 class="aztit">Insider ${info}</h4>
+    <div class="azmini azinm"><div><span>Acquisti 90 giorni</span><b class="${r.acq?"up":"flat"}">${r.acq||0}</b><small>${r.acq?dollari(r.v_acq)+(r.chi_acq>1?" &middot; "+r.chi_acq+" persone":""):"nessuno"}</small></div>
+     <div><span>Vendite 90 giorni</span><b class="${r.ven?"down":"flat"}">${r.ven||0}</b><small>${r.ven?dollari(r.v_ven):"nessuna"}</small></div></div>
+    ${tot?`<div class="azinb" role="img" aria-label="Acquisti ${qa}% del valore scambiato dagli insider"><i style="width:${qa}%"></i></div>`:""}
+    ${U.length?`<div class="azinl">${U.map(riga).join("")}</div>`:""}`;
    box.hidden=false;});}
 
  function profilo(box,t){if(!box)return;

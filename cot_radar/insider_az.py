@@ -23,7 +23,7 @@ from . import azioni as A
 from . import eodhd
 from .log import log
 
-VERSIONE = 1
+VERSIONE = 2                  # v2: ruoli in italiano, nomi non piu' tutti maiuscoli
 GIORNI = 365                  # finestra scaricata (il riepilogo usa 90 e 180 giorni, l'elenco le ultime ULTIME)
 ULTIME = 8
 RIFAI_ORE = 20
@@ -39,6 +39,30 @@ def _num(v):
         return None
 
 
+RUOLI = [("chief executive", "CEO"), ("chief financial", "CFO"), ("chief operating", "COO"), ("chief technology", "CTO"),
+         ("president", "Presidente"), ("chairman", "Presidente del consiglio"), ("general counsel", "Responsabile legale"),
+         ("10%", "Azionista oltre il 10%"), ("director", "Consigliere"), ("officer", "Dirigente")]
+
+
+def ruolo(titolo, relazione):
+    """'Chief Executive Officer' -> 'CEO'; 'See Remarks' (vuoto di fatto) -> la relazione ('Director' -> 'Consigliere')."""
+    for testo in (titolo, relazione):
+        t = str(testo or "").strip()
+        if not t or "remark" in t.lower():
+            continue
+        for chiave, it in RUOLI:
+            if chiave in t.lower():
+                return it
+        return t[:40]
+    return ""
+
+
+def nome(n):
+    """'KHOSROWSHAHI DARA' -> 'Khosrowshahi Dara' (i nomi tutti maiuscoli dei moduli SEC)."""
+    n = str(n or "").strip()[:60]
+    return n.title() if n.isupper() else n
+
+
 def pulisci(righe, oggi):
     """Risposta EODHD -> (riepilogo, ultime operazioni). Solo acquisti/vendite sul mercato, valori in dollari."""
     ops = []
@@ -52,8 +76,8 @@ def pulisci(righe, oggi):
         q, p = _num(r.get("transactionAmount")), _num(r.get("transactionPrice"))
         if len(d) != 10 or not q:
             continue
-        ops.append({"d": d, "tipo": cod, "nome": str(r.get("ownerName") or "").strip()[:60],
-                    "ruolo": str(r.get("ownerTitle") or r.get("ownerRelationship") or "").strip()[:60],
+        ops.append({"d": d, "tipo": cod, "nome": nome(r.get("ownerName")),
+                    "ruolo": ruolo(r.get("ownerTitle"), r.get("ownerRelationship")),
                     "az": round(abs(q)), "px": round(p, 2) if p else None,
                     "val": round(abs(q) * p) if p else None})
     ops.sort(key=lambda o: o["d"], reverse=True)
