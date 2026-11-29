@@ -4,7 +4,6 @@
  "riepilogo_cot": "2026-11-17",
  "agenda": {
   "arrivo": {
-   "canada-cpi-october-2026": "2026-10-19",
    "uk-cpi-inflation-october-2026": "2026-10-21",
    "australia-cpi-october-2026": "2026-10-28",
    "rbnz-rate-decision-october-2026": "2026-10-28",
@@ -29,7 +28,6 @@
    "us-claims-2026-11-25": "2026-11-25"
   },
   "esito": {
-   "CAD-2026-10-19": "2026-10-19",
    "GBP-2026-10-21": "2026-10-21",
    "AUD-2026-10-28": "2026-10-28",
    "NZD-2026-10-28": "2026-10-28",
@@ -54,5 +52,5 @@
   "rinvio": "2026-11-16-edgevalor"
  },
  "briefing": "2026-11-23",
- "aggiornato": "2026-11-28T14:29Z"
+ "aggiornato": "2026-11-29T08:59Z"
 }
