@@ -434,6 +434,20 @@ def build(data_source=load_all, demo=False, sito=False):
         data.pop("bt")
         # v9.62 posizione degli speculatori settimana per settimana (3 anni): serve solo al grafico, va nel file a richiesta
         pos = {k: a.pop("pos") for k, a in assets.items() if isinstance(a, dict) and "pos" in a}
+        # v9.103 (Ya: COT Index vuoto all'inizio del grafico) il download CFTC del giro copre ~3,3 anni (HISTORY_WEEKS,
+        # serve ai punteggi e non si tocca); la posizione per il grafico si prende dall'ARCHIVIO COT (storico/), piu'
+        # lungo: cosi' il COT Index (3 anni prima di ogni candela) c'e' dalla prima candela. Mai bloccante.
+        try:
+            from .analisi import posizioni
+            from .config import ASSETS as _AS
+            from .cot import cot_series
+            lunghe = cot_series(storico.leggi_cot()) if os.path.isdir(storico.CARTELLA) else {}
+            for k_, code_, *_r in _AS:
+                pl = posizioni(lunghe.get(code_) or [])
+                if len(pl) > len(pos.get(k_) or []):
+                    pos[k_] = pl
+        except Exception:
+            log.warning("posizioni lunghe del COT non lette:\n%s", traceback.format_exc())
         verifica = clean({"reg": data.pop("reg"), "cmp": data.pop("cmp"), "carry_st": data.pop("carry_st"), "pos": pos,
                           "stati": stati_prem})        # v9.67 stati Premium (politica dei tassi): prima -> dopo
         data["verifica"] = "verifica.json?v=" + datetime.now().strftime("%Y%m%d%H%M")
