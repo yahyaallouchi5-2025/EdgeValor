@@ -333,6 +333,36 @@ def candele_giornaliere(sym, ore, uscita, oggi=None):
     return len(righe)
 
 
+# v9.102 SOLO GIORNALIERO DA EOD (Ya, 29/11: "XAUUSD senza TradingView"): EODHD non da' piu' le candele orarie
+# dell'oro e dell'argento spot (verificato con strumenti/prova_eodhd3.py il 29/11: intraday vuoto, giornaliero si'),
+# quindi il file d1 si costruisce dalle chiusure giornaliere EOD. Il grafico di questi simboli e' solo Giornaliero.
+SOLO_EOD = ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX"]
+
+
+def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
+    """Scrive <uscita>/d1/<SIMBOLO>.json dalle candele giornaliere EOD. Restituisce il numero di giorni (0 = niente)."""
+    from . import eodhd
+    get = get or eodhd.get
+    dal = (datetime.now(timezone.utc) - timedelta(days=int(giorni * 1.45))).strftime("%Y-%m-%d")
+    js = get("eod/" + sym, {"from": dal})
+    righe = []
+    for r in js if isinstance(js, list) else []:
+        try:
+            g, o, h, l, c = str(r["date"])[:10], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if c > 0 and datetime.strptime(g, "%Y-%m-%d").weekday() < 5:
+            righe.append([g] + [float(f"{x:.6g}") for x in (o, h, l, c)])
+    righe = righe[-giorni:]
+    if len(righe) < 30:
+        return 0
+    cart = os.path.join(uscita, "d1")
+    os.makedirs(cart, exist_ok=True)
+    with open(os.path.join(cart, sym + ".json"), "w") as fh:
+        json.dump({"s": sym, "d": righe}, fh, separators=(",", ":"))
+    return len(righe)
+
+
 def calcola(cartella, uscita):
     """Calcola tutti i simboli scaricati e scrive <uscita>/<simbolo>.json + indice.json. Controlla l'ora legale."""
     problemi = controlla_ora_legale()
@@ -347,6 +377,11 @@ def calcola(cartella, uscita):
         impatto.perche.annunci(tutte=True, rete=True)
     except Exception as e:                              # noqa: BLE001 - mai bloccante
         log.warning("annunci per l'impatto delle notizie non letti (%s)", e)
+    for sym in SOLO_EOD:                                 # v9.102 oro/argento: grafico giornaliero dalle chiusure EOD
+        try:
+            log.info("candele giornaliere EOD di %s: %d giorni", sym, candele_eod(sym, uscita))
+        except Exception as e:                          # noqa: BLE001 - mai bloccante
+            log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
     for sym, fase, _ in orari.universo():
         ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))   # v7.65 forex vecchio: da ora di New York a UTC
         try:                                            # v8.75 candele per la scheda Live (mai bloccante)
