@@ -10,6 +10,8 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-29T13",t:"Speculatori sulle candele",x:"Il pulsante COT disegna la posizione degli speculatori direttamente sul grafico del prezzo: sopra lo zero comprano, sotto vendono. Cambia il giorno in cui esce il report. Anche nel grafico orario le medie mobili coprono tutto il grafico.",s:""},
+  {d:"2026-11-29T12",t:"Notizie sul grafico",x:"Ogni dato macro è una linea con la sua sigla: previsto, uscito e precedente al tocco, con ▲ se è uscito sopra le attese e ▼ se sotto. Ci sono anche le notizie in arrivo, e i pulsanti accendono le famiglie: tassi, inflazione, lavoro, crescita.",s:""},
   {d:"2026-11-29T07",t:"Aggiornamento grafici",x:"Medie mobili, RSI e ATR presenti su tutto il grafico giornaliero, dalla prima candela. Da telefono la (i) degli indicatori è accanto ai pulsanti in alto, e zoom e spostamenti non si bloccano più.",s:""},
   {d:"2026-11-29T06",t:"Caricamento più pulito",x:"Mentre arrivano i dati, Stagionalità, Notizie, Magnifiche 7 e grafici mostrano la sagoma della scheda. Un dato non ancora arrivato si vede come un trattino.",s:""},
   {d:"2026-11-29T05",t:"Aggiornamento grafici",x:"Speculatori sempre completi nel grafico: fasce verticali e posizione degli ultimi anni, anche quando i dati arrivano dopo l'apertura.",s:""},

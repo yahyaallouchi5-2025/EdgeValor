@@ -151,8 +151,6 @@ def normalizza(righe):
         if len(CONFRONTI) < 300:                         # diagnostica (solo nomi): quali confronti da' EODHD per ogni tipo
             kc = f"{paese}|{r.get('type')}|{r.get('comparison')}"
             CONFRONTI[kc] = CONFRONTI.get(kc, 0) + 1
-        if pref and conf and conf != pref:               # v9.86d CPI su 12 mesi: mai il mensile al suo posto (serie mista)
-            continue
         unita = "%" if str(r.get("unit") or "").strip() == "%" else str(r.get("scale") or r.get("unit") or "").strip()[:3]
         per = periodo_it(r.get("period"))
         if per in MESI.values():                          # mese senza anno: quello del dato (dicembre letto a gennaio = anno prima)
@@ -160,9 +158,13 @@ def normalizza(righe):
         riga = [t, "GB" if paese == "UK" else paese, fam, sigla, per, _num(r.get("estimate")),
                 _num(r.get("actual")), _num(r.get("previous")), unita]
         k = f"{t}|{riga[1]}|{sigla}"
-        p = (2 if pref and conf == pref else 1 if not conf else 0) + (1 if riga[6] is not None else 0)
+        p = (4 if pref and conf == pref else 2 if not conf else 0) + (1 if riga[6] is not None else 0)
         if k not in out or p > peso[k]:
             out[k], peso[k] = riga, p
+            # v9.86e se EODHD non ha il confronto preferito (es. CPI di ottobre solo mensile) si tiene l'altro, ma con
+            #   la sigla che lo dice ("CPI m/m"): mai un mensile spacciato per annuale nella stessa serie
+            if pref and conf and conf != pref:
+                riga[3] = f"{sigla} {conf[0]}/{conf[-1]}".replace("y/y", "a/a")
     return out
 
 
@@ -275,13 +277,14 @@ def pubblica(cartella_sito, cartella=CARTELLA, oggi=None):
         return []
     da = (oggi - timedelta(days=GIORNI_SITO)).isoformat()
     per_val = {}
-    visti = set()
+    visti = {}
     for r in sorted(d["ev"].values()):
-        # PMI: EODHD da' la stima "flash" e poi il dato definitivo dello stesso mese: sul grafico basta la prima
+        # stima "flash" / preliminare e poi dato definitivo dello stesso periodo (PMI, CPI dell'Eurozona, PIL USA in tre
+        # stime): sul grafico basta la prima uscita, quella che muove il mercato
         k = (r[1], r[3], r[4])
-        if r[3].startswith("PMI") and r[4] and k in visti:
+        if r[4] and k in visti and (datetime.fromisoformat(r[0][:10]) - visti[k]).days < 75:
             continue
-        visti.add(k)
+        visti[k] = datetime.fromisoformat(r[0][:10])
         if r[0][:10] >= da:
             per_val.setdefault(PAESI.get(r[1]), []).append(r)
     os.makedirs(os.path.join(cartella_sito, "calendario"), exist_ok=True)

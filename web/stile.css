@@ -4858,3 +4858,28 @@ html.tst .side.v2 .scerca{display:none!important}
 .hdr-r .ln span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr-r .le{flex:none;min-width:66px;text-align:center}
 .hdris .lvuota{padding:18px 12px;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:13px}.hdris .lvuota b{color:var(--ink)}
+/* v9.86 NOTIZIE DEL CALENDARIO ECONOMICO sul grafico (13c_candele.js): linee sottili e semitrasparenti per non coprire
+   le candele; colore dell'esito: azzurro = uscito sopra il previsto, arancio = sotto, grigio = senza previsto o futura */
+.vfc-nl{stroke-width:1;opacity:.42;stroke:var(--mute);stroke-dasharray:2 4}
+.vfc-nl.su{stroke:#6cb8ff}.vfc-nl.giu{stroke:#ff9f5a}.vfc-nl.pari{stroke:var(--ink2)}
+.vfc-nl.fut{stroke:var(--mute);stroke-dasharray:1 5;opacity:.7}
+.vfc-nt{font:650 9.5px system-ui;fill:var(--mute)}.vfc-nt.su{fill:#6cb8ff}.vfc-nt.giu{fill:#ff9f5a}.vfc-nt.pari{fill:var(--ink2)}.vfc-nt.fut{fill:var(--mute);font-style:italic}
+.vfc-tip .vfc-tn b{color:var(--ink)}.vfc-tip .vfc-nsu{color:#6cb8ff!important}.vfc-tip .vfc-ngiu{color:#ff9f5a!important}
+.vfc-tip .vfc-ce{color:var(--ink2);width:100%}
+.vfc-nf{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-2px 0 8px}
+.vfc-nft{font:700 11px system-ui;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);margin-right:3px}
+.vfc-nf button{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);
+ font:600 11.5px system-ui;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.vfc-nf button:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));color:var(--ink)}
+.vfc-nf button.on{color:var(--ink);background:var(--soft);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.vfc-nf button.fut.on{border-style:dashed}
+@media (max-width:640px){.vfc-nf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4px}.vfc-nf::-webkit-scrollbar{display:none}.vfc-nf button{flex:0 0 auto}}
+@media (max-width:640px){.vfc-nft{display:none}.vfc-nf button{height:25px;padding:0 9px;font-size:11px}}
+/* v9.87 SPECULATORI SUL PREZZO (13c_candele.js): area tenue sotto/sopra lo zero, gradino chiaro, valori a sinistra */
+.vfc-cpp rect{opacity:.09}
+.vfc-cz{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
+.vfc-clp{fill:none;stroke:#c9b8ff;stroke-width:1.6;stroke-linejoin:round;opacity:.9}
+.vfc-cpt{font:600 10px system-ui;fill:#c9b8ff;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.vfc-cdot{stroke:var(--card);stroke-width:1.5}.vfc-cdot.su{fill:var(--b)}.vfc-cdot.giu{fill:var(--s)}
+.vfc-cpv{font:700 10.5px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:3px}.vfc-cpv.su{fill:var(--b)}.vfc-cpv.giu{fill:var(--s)}
+@media (max-width:640px){.vfc-w.vfc-sk .vfc-tip{height:76px;min-height:76px;flex:none;overflow-y:auto;overscroll-behavior:contain;flex-wrap:nowrap}}
