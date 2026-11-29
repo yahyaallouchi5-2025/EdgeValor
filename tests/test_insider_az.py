@@ -23,6 +23,16 @@ class TestPulisci(unittest.TestCase):
         self.assertEqual(rie["90"], {"acq": 1, "ven": 1, "v_acq": 50000, "v_ven": 80000, "chi_acq": 1})
         self.assertEqual(rie["180"]["acq"], 1)
 
+    def test_ruoli_v3(self):
+        # v9.92: "Vice President" non e' "Presidente"; le sigle contano; mai inglese grezzo
+        from cot_radar.insider_az import ruolo
+        self.assertEqual(ruolo("Senior Vice President", ""), "Vicepresidente")
+        self.assertEqual(ruolo("SVP, GC and Government Affairs", ""), "Responsabile legale")
+        self.assertEqual(ruolo("EVP & CFO", ""), "CFO")
+        self.assertEqual(ruolo("TenPercentOwner", ""), "Azionista oltre il 10%")
+        self.assertEqual(ruolo("See Remarks", "Director"), "Consigliere")
+        self.assertEqual(ruolo("General Manager - Garmin Corp.", ""), "Dirigente")
+
     def test_vuoto(self):
         self.assertEqual(I.pulisci(None, date(2026, 11, 29))[1], [])
 

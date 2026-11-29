@@ -139,6 +139,7 @@ Object.assign(EB_EN,{
 "Grafico":"Chart",
 "Giornaliero":"Daily",
 "Lavoro":"Jobs",
+"Insider: i ruoli sono ora tradotti in modo preciso (vicepresidente, responsabile legale, CFO…).":"Insider: roles are now labelled precisely (vice president, general counsel, CFO…).",
 "Nuovo COT Index al posto dell'ATR: mostra dove sono gli speculatori nel loro range degli ultimi 3 anni. Sopra 80 ipercomprato, sotto 20 ipervenduto.":"New COT Index in place of the ATR: it shows where speculators stand within their range of the last 3 years. Above 80 overbought, below 20 oversold.",
 "VIX, differenziale USA-Europa e rendimento reale hanno la loro spiegazione semplice nella (i), come lo spread.":"VIX, the US-Europe spread and the real yield now have a simple explanation in the (i), like the credit spread.",
 "COT Index · 3 anni":"COT Index · 3 years",

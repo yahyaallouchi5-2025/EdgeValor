@@ -16,6 +16,7 @@ Se EODHD non risponde resta il file di prima. Titoli non USA: niente file (la sc
 CHIAVE: solo EODHD_API_KEY dai Secrets (eodhd.py non la scrive mai nei log).
 """
 import os
+import re
 import time
 from datetime import date, datetime, timedelta, timezone
 
@@ -23,7 +24,7 @@ from . import azioni as A
 from . import eodhd
 from .log import log
 
-VERSIONE = 2                  # v2: ruoli in italiano, nomi non piu' tutti maiuscoli
+VERSIONE = 3                  # v2: ruoli in italiano, nomi non piu' tutti maiuscoli; v3: vicepresidenti e sigle
 GIORNI = 365                  # finestra scaricata (il riepilogo usa 90 e 180 giorni, l'elenco le ultime ULTIME)
 ULTIME = 8
 RIFAI_ORE = 20
@@ -39,21 +40,38 @@ def _num(v):
         return None
 
 
-RUOLI = [("chief executive", "CEO"), ("chief financial", "CFO"), ("chief operating", "COO"), ("chief technology", "CTO"),
-         ("president", "Presidente"), ("chairman", "Presidente del consiglio"), ("general counsel", "Responsabile legale"),
-         ("10%", "Azionista oltre il 10%"), ("director", "Consigliere"), ("officer", "Dirigente")]
+# v9.92 regole in ordine di priorita' (la prima che combacia vince). Prima della v9.92 "Vice President" e "EVP"
+# diventavano "Presidente" (630 righe su 517 titoli): ora i vicepresidenti hanno la loro voce e le sigle (CFO, GC...) contano.
+RUOLI = [
+    (r"chief executive|\bceo\b", "CEO"),
+    (r"chief financial|\bcfo\b", "CFO"),
+    (r"chief operating|\bcoo\b", "COO"),
+    (r"chief tech|\bcto\b", "CTO"),
+    (r"chief information|\bcio\b", "Responsabile informatico"),
+    (r"general counsel|chief legal|\bgc\b", "Responsabile legale"),
+    (r"chief accounting|chief accting|\bcao\b|controller|comptroller", "Responsabile contabile"),
+    (r"human resources|\bchro\b|chief people", "Responsabile del personale"),
+    (r"\bchair", "Presidente del consiglio"),
+    (r"vice president|\b[es]?vp\b|exec vp", "Vicepresidente"),
+    (r"\bpres(ident)?\b|\bpres\.", "Presidente"),
+    (r"10%|ten ?percent", "Azionista oltre il 10%"),
+    (r"director", "Consigliere"),
+    (r"officer|\bofc?r\b|manager|head\b|secretary|treasurer", "Dirigente"),
+]
 
 
 def ruolo(titolo, relazione):
-    """'Chief Executive Officer' -> 'CEO'; 'See Remarks' (vuoto di fatto) -> la relazione ('Director' -> 'Consigliere')."""
+    """'Chief Executive Officer' -> 'CEO'; 'SVP, GC and ...' -> 'Responsabile legale'; 'Senior Vice President' ->
+    'Vicepresidente'; 'See Remarks' (vuoto di fatto) -> la relazione ('Director' -> 'Consigliere').
+    Un titolo che non combacia con nessuna regola diventa 'Dirigente' (mai testo inglese grezzo nella scheda)."""
     for testo in (titolo, relazione):
         t = str(testo or "").strip()
         if not t or "remark" in t.lower():
             continue
-        for chiave, it in RUOLI:
-            if chiave in t.lower():
+        for regola, it in RUOLI:
+            if re.search(regola, t.lower()):
                 return it
-        return t[:40]
+        return "Dirigente"
     return ""
 
 

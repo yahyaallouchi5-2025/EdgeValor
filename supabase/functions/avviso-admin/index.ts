@@ -1,7 +1,7 @@
-// ---------- avviso-admin (v9.37): le email della sorveglianza al fondatore e al team, senza password su GitHub ----------
+// ---------- avviso-admin (v9.37): le email della sorveglianza al fondatore (solo lui dalla v9.92), senza password su GitHub ----------
 // PERCHE': la sorveglianza (GitHub Actions) mandava le email via SMTP, ma i Secrets SMTP non sono mai stati impostati:
 // le anomalie finivano solo nel registro. Ora il workflow chiama questa funzione, che spedisce con Resend (chiave gia'
-// nei secret di Supabase) all'admin (privato.admin) e in copia al team (privato.riservati, la casella letta da Claude).
+// nei secret di Supabase) solo all'admin (privato.admin). v9.92: tolta la copia al team (privato.riservati).
 // AUTENTICAZIONE SENZA SEGRETI CONDIVISI: il workflow presenta il suo token OIDC di GitHub (permessi id-token: write).
 // Qui si verifica la firma con le chiavi pubbliche di GitHub e che venga proprio dal repository EdgeValor.
 // POST {"oggetto": "...", "testo": "..."}  con  Authorization: Bearer <token OIDC, audience "edgevalor-avvisi">
@@ -39,13 +39,12 @@ Deno.serve(async (req) => {
     const oggetto = String(c.oggetto || "EdgeValor: avviso").slice(0, 160);
     const testo = String(c.testo || "").slice(0, 8000);
     if (!RESEND) return Response.json({ ok: false, errore: "RESEND_API_KEY mancante" }, { status: 500 });
-    // 3) destinatari dal database: admin + team in copia
+    // 3) destinatario dal database: SOLO l'admin (v9.92, Ya 29/11: niente piu' copia al team, le riceve gia' sulla sua casella)
     const admin = await rpc("email_admin") as string;
-    const team = (await rpc("email_team") as string[]).filter((e) => e && e.toLowerCase() != (admin || "").toLowerCase());
     if (!admin) return Response.json({ ok: false, errore: "admin mancante" }, { status: 500 });
     const r = await fetch("https://api.resend.com/emails", { method: "POST",
       headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "EdgeValor sorveglianza <info@edgevalor.com>", to: [admin], cc: team.length ? team : undefined,
+      body: JSON.stringify({ from: "EdgeValor sorveglianza <info@edgevalor.com>", to: [admin],
         subject: oggetto, text: testo + "\n\nRegistro completo: terminale, account fondatore, riga \"Registro anomalie\"." }) });
     if (!r.ok) { console.error("[avviso-admin] Resend HTTP", r.status); return Response.json({ ok: false }, { status: 502 }); }
     return Response.json({ ok: true });

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-29T21",t:"Aggiornamento scheda Azionario",x:"Insider: i ruoli sono ora tradotti in modo preciso (vicepresidente, responsabile legale, CFO…).",s:"azioni"},
   {d:"2026-11-29T20",t:"Aggiornamento grafici",x:"Nuovo COT Index al posto dell'ATR: mostra dove sono gli speculatori nel loro range degli ultimi 3 anni. Sopra 80 ipercomprato, sotto 20 ipervenduto.",s:""},
   {d:"2026-11-29T19",t:"Aggiornamento scheda Mercati",x:"VIX, differenziale USA-Europa e rendimento reale hanno la loro spiegazione semplice nella (i), come lo spread.",s:"mkt"},
   {d:"2026-11-29T18",t:"Aggiornamento scheda Azionario",x:"Nella scheda di ogni titolo USA arrivano gli Insider: acquisti e vendite di dirigenti e consiglieri negli ultimi 90 giorni, con le ultime operazioni.",s:"azioni"},
