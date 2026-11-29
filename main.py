@@ -210,6 +210,11 @@ def main(argv):
             log.info("calendario economico sul sito: %s", ", ".join(calendario_eco.pubblica(folder)) or "nessuna valuta")
         except Exception:
             log.warning("calendario economico non pubblicato:\n%s", traceback.format_exc())
+        try:                                 # v9.101 calendario unico: macro, conti, IPO e split dei prossimi giorni
+            from cot_radar import calendario_unico
+            log.info("calendario unico: %s", calendario_unico.pubblica(folder))
+        except Exception:
+            log.warning("calendario unico non pubblicato:\n%s", traceback.format_exc())
         # LANDING PAGE (vetrina.py) con i numeri veri di questo giro (v7.69: DOPO le azioni, di cui mostra l'anteprima). Isolata: se fallisce il terminale e' gia' salvo
         try:
             from cot_radar import vetrina
