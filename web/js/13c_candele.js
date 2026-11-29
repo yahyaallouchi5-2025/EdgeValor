@@ -312,8 +312,9 @@
     let L=[];for(const e of filtrate()){const xi=pos(e),x=X(xi);if(x<pl-2||x>W-pr+2)continue;L.push([x,e]);}
     // troppe linee per la larghezza (una ogni ~16 px al massimo): si tolgono prima le secondarie (core, PPI, PMI...),
     // poi restano solo i tassi. Avvicinando il grafico (zoom) ricompaiono tutte.
-    const lim=Math.max(8,PW/24);
+    const lim=Math.max(12,PW/14);
     if(L.length>lim)L=L.filter(([,e])=>IMPORTANTI.includes(e.s));
+    if(L.length>lim)L=L.filter(([,e])=>["Tassi","CPI","NFP","Occupati"].includes(e.s));
     if(L.length>lim)L=L.filter(([,e])=>e.s=="Tassi");
     G.nl=L;
     // sigle in cima su due righe; una sigla che non entra si salta (la linea resta e si legge col tocco).
