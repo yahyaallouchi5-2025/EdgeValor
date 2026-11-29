@@ -313,3 +313,45 @@ def anomalie(cartella=CARTELLA, adesso=None):
     if len(vuote) > 5:
         out.append(f"Calendario economico: {len(vuote)} notizie dell'ultima settimana senza valore uscito")
     return out
+
+
+# v9.94 SETTIMANA per il nastro "Prossimi eventi ad alto impatto" della Dashboard (04_dashboard.js).
+# Il nastro nasce dall'agenda FRED + banche centrali (agenda.py): mancano ISM, l'inflazione degli altri paesi, il lavoro
+# di Canada/Australia, il PIL... e non c'e' mai la STIMA degli analisti. Qui si prendono dal calendario EODHD solo i dati
+# ad alto impatto dei prossimi giorni; il frontend li unisce all'agenda (stesso codice e giorno = stesso evento: si
+# aggiunge solo la stima) senza toccare l'agenda usata dagli avvisi Telegram.
+ALTO_IMPATTO = {"CPI", "NFP", "Occupati", "PIL", "ISM man.", "ISM serv.", "PCE"}
+SOLO_USA_NASTRO = {"Vendite", "PPI"}                    # per gli USA contano anche vendite al dettaglio e prezzi alla produzione
+CODICI = {("US", "NFP"): "us-nfp", ("US", "CPI"): "us-cpi", ("US", "PCE"): "us-pce", ("US", "PIL"): "us-gdp",
+          ("US", "Vendite"): "us-retail-sales", ("US", "PPI"): "us-ppi", ("US", "ISM man."): "us-ism-manufacturing",
+          ("US", "ISM serv."): "us-ism-services", ("EU", "CPI"): "eu-cpi", ("UK", "CPI"): "gb-cpi", ("GB", "CPI"): "gb-cpi",
+          ("CA", "CPI"): "ca-cpi", ("AU", "CPI"): "au-cpi"}     # codici dell'agenda: cosi' il fumetto ha anche lo scenario
+NOMI_NASTRO = {"CPI": "Inflazione (CPI)", "NFP": "Occupazione (NFP)", "Occupati": "Occupati", "PIL": "PIL",
+               "ISM man.": "ISM manifatturiero", "ISM serv.": "ISM servizi", "PCE": "Inflazione (PCE)",
+               "Vendite": "Vendite al dettaglio", "PPI": "Prezzi alla produzione (PPI)"}   # nome lungo (fumetto)
+CORTI = {"CPI": "CPI", "NFP": "NFP", "PCE": "PCE", "PPI": "PPI", "Vendite": "Vendite"}          # nome nella pillola
+GIORNI_NASTRO = 8
+PAESI_NASTRO = dict(NOMI_PAESI, UK="Regno Unito", GB="Regno Unito")   # nel nastro come nell'agenda ("CPI Regno Unito")
+
+
+def settimana(cartella=CARTELLA, adesso=None, giorni=GIORNI_NASTRO):
+    """Dati ad alto impatto da adesso a +giorni: [{"utc", "valuta", "codice", "nome", "nomeL", "periodo", "stima", "prec", "unita"}].
+    Una sola uscita per (paese, dato, periodo): la stima flash, quella che muove il mercato. Mai bloccante: [] se vuoto."""
+    adesso = adesso or datetime.now(timezone.utc)
+    da, a = (adesso - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%MZ"), (adesso + timedelta(days=giorni)).strftime("%Y-%m-%dT%H:%MZ")
+    out, visti = [], set()
+    for r in sorted(_leggi(cartella)["ev"].values()):
+        t, paese, _fam, sigla, periodo, est, _act, prev, unita = r[:9]
+        if not (da <= t < a) or paese not in PAESI:
+            continue
+        if sigla not in ALTO_IMPATTO and not (paese == "US" and sigla in SOLO_USA_NASTRO):
+            continue
+        k = (paese, sigla, periodo)
+        if k in visti:
+            continue
+        visti.add(k)
+        out.append({"utc": t, "valuta": PAESI[paese], "codice": CODICI.get((paese, sigla), "eo-%s-%s" % (paese.lower(), sigla)),
+                    "nome": "%s %s" % (CORTI.get(sigla, NOMI_NASTRO.get(sigla, sigla)), PAESI_NASTRO.get(paese, paese)),
+                    "nomeL": "%s %s" % (NOMI_NASTRO.get(sigla, sigla), PAESI_NASTRO.get(paese, paese)),
+                    "periodo": periodo, "stima": est, "prec": prev, "unita": unita})
+    return out

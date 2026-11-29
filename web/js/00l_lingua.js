@@ -143,6 +143,7 @@ Object.assign(EB_EN,{
 "Nuovo COT Index al posto dell'ATR: mostra dove sono gli speculatori nel loro range degli ultimi 3 anni. Sopra 80 ipercomprato, sotto 20 ipervenduto.":"New COT Index in place of the ATR: it shows where speculators stand within their range of the last 3 years. Above 80 overbought, below 20 oversold.",
 "VIX, differenziale USA-Europa e rendimento reale hanno la loro spiegazione semplice nella (i), come lo spread.":"VIX, the US-Europe spread and the real yield now have a simple explanation in the (i), like the credit spread.",
 "COT Index · 3 anni":"COT Index · 3 years",
+"Stima:":"Estimate:","Nel nastro dei prossimi eventi arrivano ISM, inflazione e PIL di Eurozona, Svizzera, Canada e Australia e l'occupazione del Canada. Nel fumetto c'è la stima degli analisti accanto al dato precedente.":"The upcoming-events ticker now includes ISM, inflation and GDP for the Eurozone, Switzerland, Canada and Australia, plus Canadian employment. The tooltip shows the analyst estimate next to the previous figure.",
 "Utili e attese":"Earnings vs estimates","Prossimi conti":"Next earnings","Sopra le attese":"Beat estimates","data non ancora annunciata":"date not yet announced","nessun dato":"no data",
 "prima dell'apertura":"before the open","dopo la chiusura":"after the close",
 "Tono delle notizie":"News tone","Ultimi 7 giorni":"Last 7 days","Articoli":"Articles","ultimi 45 giorni":"last 45 days",
@@ -189,6 +190,11 @@ EB_RX.push(
  [/^Percorso giorno per giorno non ancora disponibile per (.+)\.$/,"Day-by-day path not yet available for $1."],
  [/^, cioè circa (.+) sul prezzo d'ingresso\.$/,", i.e. about $1 on the entry price."],
  [/^va contro di più \(circa (.+)\)\. È il numero da guardare per lo stop: uno stop più stretto viene preso da almeno un trade su 10 anche quando l'idea era giusta\.$/,"goes against more (about $1). It is the number to watch for the stop: a tighter stop is hit by at least one trade in 10 even when the idea was right."],
+ // v9.94 nomi dei dati EODHD nel nastro eventi: "PIL Svizzera" -> "Switzerland GDP", "Inflazione (CPI) Eurozona" -> "Eurozone inflation (CPI)"
+ [/^(CPI|PIL|Occupati|NFP|PCE|PPI|Vendite|Vendite al dettaglio|ISM manifatturiero|ISM servizi|Inflazione \(CPI\)|Inflazione \(PCE\)|Occupazione \(NFP\)|Prezzi alla produzione \(PPI\)) (USA|Eurozona|Regno Unito|Giappone|Canada|Australia|Nuova Zelanda|Svizzera)$/,
+  (_,d,p)=>({"USA":"US","Eurozona":"Eurozone","Regno Unito":"UK","Giappone":"Japan","Canada":"Canada","Australia":"Australia","Nuova Zelanda":"New Zealand","Svizzera":"Switzerland"}[p])+" "+
+  ({"PIL":"GDP","Occupati":"employment change","Vendite":"retail sales","Vendite al dettaglio":"retail sales","ISM manifatturiero":"ISM manufacturing","ISM servizi":"ISM services",
+    "Inflazione (CPI)":"inflation (CPI)","Inflazione (PCE)":"inflation (PCE)","Occupazione (NFP)":"jobs (NFP)","Prezzi alla produzione (PPI)":"producer prices (PPI)"}[d]||d)],
  [/^(\d+) su (\d+)$/,"$1 of $2"],
  [/^ultimi (\d+) trimestri$/,"last $1 quarters"],
  [/^ultimo trimestre$/,"last quarter"],

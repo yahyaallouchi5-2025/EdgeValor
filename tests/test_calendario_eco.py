@@ -69,3 +69,36 @@ class TestArchivio(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSettimana(unittest.TestCase):
+    """v9.94 dati ad alto impatto della settimana per il nastro della Dashboard."""
+
+    def test_filtro_codici_e_flash(self):
+        from datetime import datetime, timezone
+        from cot_radar import calendario_eco as C
+        righe = {
+            "a": ["2026-12-01T15:00Z", "US", "cre", "ISM man.", "nov 2026", 55.0, None, 55.5, ""],
+            "b": ["2026-12-01T10:00Z", "EU", "inf", "CPI", "nov 2026", 3.9, None, 4.0, "%"],
+            "c": ["2026-12-15T10:00Z", "EU", "inf", "CPI", "nov 2026", 3.9, None, 4.0, "%"],    # definitivo: stesso periodo
+            "d": ["2026-12-02T10:00Z", "EU", "lav", "Disoc.", "ott 2026", 6.5, None, 6.5, "%"],  # non ad alto impatto
+            "e": ["2026-12-04T13:30Z", "CA", "lav", "Occupati", "nov 2026", 20.0, None, -4.7, "K"],
+            "f": ["2026-12-20T13:30Z", "US", "lav", "NFP", "dic 2026", 1.0, None, 2.0, "K"],     # oltre gli 8 giorni
+            "g": ["2026-12-03T09:30Z", "UK", "inf", "CPI", "ott 2026", 3.0, None, 3.1, "%"],
+        }
+        vecchio = C._leggi
+        C._leggi = lambda c: {"ev": righe}
+        try:
+            w = C.settimana(adesso=datetime(2026, 11, 29, 17, tzinfo=timezone.utc), giorni=20)
+            w8 = C.settimana(adesso=datetime(2026, 11, 29, 17, tzinfo=timezone.utc))
+        finally:
+            C._leggi = vecchio
+        cod = [x["codice"] for x in w]
+        self.assertEqual(cod.count("eu-cpi"), 1)                     # solo la flash
+        self.assertIn("us-ism-manufacturing", cod)
+        self.assertNotIn("eo-eu-Disoc.", cod)
+        occ = [x for x in w if x["codice"] == "eo-ca-Occupati"][0]
+        self.assertEqual((occ["nome"], occ["stima"], occ["prec"], occ["unita"]), ("Occupati Canada", 20.0, -4.7, "K"))
+        uk = [x for x in w if x["codice"] == "gb-cpi"][0]
+        self.assertEqual((uk["nome"], uk["valuta"]), ("CPI Regno Unito", "GBP"))
+        self.assertNotIn("us-nfp", [x["codice"] for x in w8])       # 20/12 fuori dalla finestra di 8 giorni

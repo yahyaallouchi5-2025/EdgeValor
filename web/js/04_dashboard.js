@@ -70,8 +70,16 @@ try{const VEL=38,SC=(D.agenda&&D.agenda.scenari)||{};
  const romaTxt=u=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})
    .formatToParts(new Date(u.replace("Z",":00Z"))).forEach(x=>{p[x.type]=x.value;});return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;};
  const AG=((D.agenda&&D.agenda.eventi)||[]).filter(e=>!e.uscito&&(e.impatto||"high")=="high");
- const ev=AG.length?AG.map(e=>({quando:e.utc?romaTxt(e.utc):e.data+" 23:59",senzaora:!e.utc,nome:e.nome.replace(/\s*\(.*\)$/,""),
-   nomeL:e.nome,valuta:e.valuta,tipo:e.tipo,cod:e.codice})).sort((a,b)=>a.quando<b.quando?-1:1)
+ /* v9.94 SETTIMANA EODHD (calendario_eco.settimana): dati ad alto impatto che l'agenda FRED non ha (ISM, inflazione e PIL
+    degli altri paesi, lavoro di Canada/Australia) e la STIMA degli analisti. Stesso codice e stesso giorno di un evento
+    dell'agenda = e' lo stesso: gli si aggiunge solo stima e precedente (mai due pillole per lo stesso dato). */
+ const W=(D.agenda&&D.agenda.settimana)||[],evAG=AG.map(e=>({quando:e.utc?romaTxt(e.utc):e.data+" 23:59",senzaora:!e.utc,nome:e.nome.replace(/\s*\(.*\)$/,""),
+   nomeL:e.nome,valuta:e.valuta,tipo:e.tipo,cod:e.codice}));
+ W.forEach(x=>{const q=romaTxt(x.utc),g=evAG.find(e=>e.cod==x.codice&&e.quando.slice(0,10)==q.slice(0,10));
+  const extra={stima:x.stima,precE:x.prec,unita:x.unita||"",periodo:x.periodo};
+  if(g)Object.assign(g,extra);
+  else evAG.push(Object.assign({quando:q,senzaora:false,nome:x.nome,nomeL:x.nomeL||x.nome,valuta:x.valuta,tipo:"dato",cod:x.codice},extra));});
+ const ev=evAG.length?evAG.sort((a,b)=>a.quando<b.quando?-1:1)
    // v7.30 di norma i prossimi 7 giorni; in una settimana senza eventi il nastro NON sparisce: mostra i prossimi 4
    .filter((e,i,tutti)=>{const vicini=tutti.filter(x=>Date.parse(x.quando.slice(0,10))-Date.now()<7.5*864e5);
      return vicini.length?vicini.includes(e):i<4;}):(D.eventi||[]);
@@ -145,10 +153,12 @@ try{const VEL=38,SC=(D.agenda&&D.agenda.scenari)||{};
   const LIV={forte:["Forte","up"],media:[EB_LANG=="en"?"Medium":"Media","flat"],debole:["Debole","down"]};
   // v9.12 valori del precedente scritti all'italiana dal server (+1,8%): in inglese il punto decimale
   const numL=t=>EB_LANG=="en"?String(t).replace(/(\d),(\d)/g,"$1.$2"):t;
+  // v9.94 valore EODHD con la sua unita': 90 + "K" -> "90K", 3.9 + "%" -> "3,9%" (decimali solo se servono)
+  const valE=(v,u)=>Number(v).toLocaleString(EB_LOC,{maximumFractionDigits:2})+(u=="K"?(EB_LANG=="en"?"K":" mila"):esc(u||""));   // 90 + K -> "90 mila" come i precedenti dell'agenda
   const testo=e=>{const s=SC[e.cod]||{},V=esc(e.valuta),r=s.reaz,q=new Date(e.quando.replace(" ","T"));
    return `<div class="eptesta"><span class="evv">${V}</span><b>${esc(e.nomeL||e.nome)}</b></div>
    <div class="small">${GG[q.getDay()]} ${e.quando.slice(8,10)}/${e.quando.slice(5,7)}${e.senzaora?"":" ore "+e.quando.slice(11)}${s.cosa?" &middot; "+esc(s.cosa):""}</div>
-   ${s.prec?`<div class="eprec">Precedente: <b>${esc(numL(s.prec))}</b>${s.periodo?` <span class="small">(${esc(s.periodo)})</span>`:""}</div>`:""}
+   ${e.stima!=null||s.prec||e.precE!=null?`<div class="eprec">${e.stima!=null?`Stima: <b>${valE(e.stima,e.unita)}</b>`:""}${e.stima!=null&&(s.prec||e.precE!=null)?" &middot; ":""}${s.prec?`Precedente: <b>${esc(numL(s.prec))}</b>`:e.precE!=null?`Precedente: <b>${valE(e.precE,e.unita)}</b>`:""}${s.prec&&s.periodo?` <span class="small">(${esc(s.periodo)})</span>`:""}</div>`:""}
    ${s.alto?(s.inv?`<div class="epcaso"><span class="down">&#9650; Sopra</span><span><b class="down">${V} pi&ugrave; debole</b>: ${esc(s.alto)}</span></div>
    <div class="epcaso"><span class="up">&#9660; Sotto</span><span><b class="up">${V} pi&ugrave; forte</b>: ${esc(s.basso)}</span></div>`
    :`<div class="epcaso"><span class="up">&#9650; ${e.tipo=="banca"?"Falco":"Sopra"}</span><span><b class="up">${V} pi&ugrave; forte</b>: ${esc(s.alto)}</span></div>

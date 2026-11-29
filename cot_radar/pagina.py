@@ -383,6 +383,8 @@ def build(data_source=load_all, demo=False, sito=False):
         try:                                                     # v9.85 calendario economico EODHD (linee sui grafici)
             from . import calendario_eco
             calendario_eco.aggiorna()
+            if agenda_out is not None:                           # v9.94 dati della settimana con la stima (nastro Dashboard)
+                agenda_out["settimana"] = calendario_eco.settimana()
             controlli += [{"livello": "WARNING", "fonte": "Calendario economico", "messaggio": m}
                           for m in calendario_eco.anomalie()]
         except Exception:
