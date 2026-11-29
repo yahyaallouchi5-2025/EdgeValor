@@ -115,6 +115,10 @@ def main():
         ("mp_indici_sp", "mp/unicornbay/spglobal/list", {}),
         ("logo", "logo/AAPL.US", {}),
     ]
+    # v9.96 curva dei titoli di Stato: quali scadenze esistono per paese (solo righe/campi, mai i valori)
+    for paese in ("US", "DE", "IT", "FR", "ES", "UK", "JP", "CA", "AU", "CH"):
+        for sc in ("3M", "2Y", "5Y", "10Y", "30Y"):
+            PROVE.append(("gbond_%s%s" % (paese, sc), "eod/%s%s.GBOND" % (paese, sc), {"from": mese}))
     out = {"quando": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "prove": {}}
     c, js = get("user", {})                       # solo tipo di abbonamento e limiti (niente dati personali)
     if isinstance(js, dict):
