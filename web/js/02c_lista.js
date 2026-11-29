@@ -160,6 +160,9 @@ try{(function(){
   const chiudiR=()=>{box.hidden=true;box.innerHTML="";sel=-1;inp.setAttribute("aria-expanded","false");};
   const evid=()=>box.querySelectorAll(".hdr-r").forEach((r,i)=>{r.classList.toggle("sel",i==sel);if(i==sel)r.scrollIntoView({block:"nearest"});});
   function mostraR(){const q=inp.value.trim().toLowerCase();if(q.length<2)return chiudiR();
+   // v9.97 l'elenco delle aziende si carica anche scrivendo, non solo al "focus": se il campo riceve il focus senza
+   // l'evento (pagina non attiva, focus da script, controllo visivo automatico) la ricerca trovava solo i paesi
+   if(!titoli)caricaTitoli().then(()=>{U=null;if(inp.value.trim().length>=2)mostraR();});
    if(!U||(!U.az&&titoli)){U=universo();U.az=!!titoli;}
    const par=q.split(/\s+/);
    const tro=U.filter(x=>par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,10);

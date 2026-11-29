@@ -99,8 +99,9 @@ PROVE = r"""async (schermo)=>{const out=[],dorme=ms=>new Promise(r=>setTimeout(r
    if(b&&fuori(b)&&n++<3)out.push(`fumetto (i) fuori dallo schermo in ${nome}: "${(b.textContent||"").trim().slice(0,40)}"`);d.open=false;}};
  if(schermo=="PC"){const q=document.getElementById("hdq");
   if(!q)out.push("ricerca in alto assente");
-  else{q.focus();q.value="eur";q.dispatchEvent(new Event("input",{bubbles:true}));await dorme(400);
-   const n=document.querySelectorAll("#hdris .hdr-r").length;if(!n)out.push("ricerca in alto: nessun risultato per \"eur\"");
+  else{q.focus();q.value="eur";q.dispatchEvent(new Event("input",{bubbles:true}));
+   // v9.97 fino a 4 secondi: al primo input la pagina scarica l'elenco delle aziende (prima si aspettavano 400 ms)
+   let n=0;for(let i=0;i<20&&!n;i++){await dorme(200);n=document.querySelectorAll("#hdris .hdr-r").length;}if(!n)out.push("ricerca in alto: nessun risultato per \"eur\"");
    q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));q.blur();}}
  prova("pagina",[...document.querySelectorAll("details.info")].slice(0,60));
  const tv=[...document.querySelectorAll("[data-tv]")].find(x=>x.offsetParent);
