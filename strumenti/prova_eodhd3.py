@@ -115,6 +115,11 @@ def main():
         ("mp_indici_sp", "mp/unicornbay/spglobal/list", {}),
         ("logo", "logo/AAPL.US", {}),
     ]
+    # v9.102 oro spot per il grafico senza TradingView: giornaliero e orario di XAUUSD/XAUEUR (solo righe, mai valori)
+    for sim in ("XAUUSD.FOREX", "XAUEUR.FOREX", "XAGUSD.FOREX"):
+        PROVE.append(("oro_d_" + sim, "eod/" + sim, {"from": mese}))
+        PROVE.append(("oro_h_" + sim, "intraday/" + sim, {"interval": "1h", "from": str(int(time.time()) - 7 * 86400)}))
+    PROVE.append(("oro_future_d", "eod/GC.COMM", {"from": mese}))
     # v9.96 curva dei titoli di Stato: quali scadenze esistono per paese (solo righe/campi, mai i valori)
     for paese in ("US", "DE", "IT", "FR", "ES", "UK", "JP", "CA", "AU", "CH"):
         for sc in ("3M", "2Y", "5Y", "10Y", "30Y"):
