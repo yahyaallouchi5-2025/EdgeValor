@@ -943,6 +943,13 @@ def main(argv):
     except Exception:
         import traceback
         log.error("insider dei titoli non aggiornati:\n%s", traceback.format_exc())
+    # v9.90 utili rispetto alle attese e sentiment delle notizie (EODHD): mai bloccante
+    try:
+        from . import utili_az
+        utili_az.aggiorna(cartella, el=titoli)
+    except Exception:
+        import traceback
+        log.error("utili e sentiment dei titoli non aggiornati:\n%s", traceback.format_exc())
     print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in stato.items()}, ensure_ascii=False))
     return 1 if errore_giro else 0
 
