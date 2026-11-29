@@ -72,6 +72,9 @@ def calcola(prima=None):
 ORARI = {"US": ("America/New_York", "09:30", "16:40"), "EU": ("Europe/Berlin", "09:00", "18:10"),
          "TO": ("America/Toronto", "09:30", "16:40"), "AU": ("Australia/Sydney", "10:00", "16:40")}   # v7.23
 RAW_AZ = "https://raw.githubusercontent.com/{repo}/live/live_az.json"
+# v9.100 PREZZI LIVE DEGLI INDICI (Ya, 29/11: "prezzi live di ETF e indici"): gli ETF dell'Azionario erano gia' nel giro
+# (simboli .US/.XETRA come i titoli); gli indici (.INDX) erano esclusi. Ora entrano quelli con una borsa in ORARI.
+BORSA_INDICE = {"GSPC.INDX": "US", "NDX.INDX": "US", "GDAXI.INDX": "EU", "STOXX50E.INDX": "EU", "FTSEMIB.INDX": "EU"}
 
 
 # v7.25 FESTIVITA': per ogni gruppo di ORARI la borsa di riferimento nel calendario (orari_borse.py, da EODHD)
@@ -106,9 +109,14 @@ def azioni_live(prima=None, adesso=None):
     simboli = {}
     for x in A.elenco():
         s = eodhd.simbolo(x["t"])
-        if not s or s.endswith(".INDX"):
+        if not s:
             continue
-        borsa = s.rsplit(".", 1)[1] if s.endswith((".US", ".TO", ".AU")) else "EU"
+        if s.endswith(".INDX"):                        # v9.100 anche gli indici, con l'orario della loro borsa
+            borsa = BORSA_INDICE.get(s)
+            if not borsa:                              # indici asiatici: nessun orario in ORARI, restano sulle chiusure
+                continue
+        else:
+            borsa = s.rsplit(".", 1)[1] if s.endswith((".US", ".TO", ".AU")) else "EU"
         if aperta(borsa, adesso):
             simboli[s] = x["t"]
     rt = tempo_reale(list(simboli)) if simboli else {}
