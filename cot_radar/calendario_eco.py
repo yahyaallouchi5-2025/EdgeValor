@@ -32,7 +32,7 @@ from .log import log
 
 CARTELLA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "storico")
 FILE = "calendario_eco.json"
-VERSIONE = 3                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo (v2: richieste per paese)
+VERSIONE = 4                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo (v2: richieste per paese)
 DAL_STORICO = date(2020, 1, 1)
 ORE_MIN = 6                    # al massimo un download della finestra recente ogni 6 ore
 INDIETRO, AVANTI = 10, 45      # finestra recente (giorni)
@@ -56,18 +56,19 @@ TIPI = [
     (r"^core inflation rate", ("inf", "CPI core", "yoy")),
     (r"^inflation rate$", ("inf", "CPI", "yoy")),
     (r"^producer price index$|^ppi$", ("inf", "PPI", "mom")),
-    (r"^non farm payrolls", ("lav", "NFP", None)),
+    (r"^non farm payrolls$", ("lav", "NFP", None)),
     (r"^unemployment rate$", ("lav", "Disoc.", None)),
     (r"^employment change$", ("lav", "Occupati", None)),       # il "NFP" di Canada, Australia, Nuova Zelanda
     (r"^gdp growth rate$", ("cre", "PIL", "qoq")),
     (r"^retail sales$", ("cre", "Vendite", "mom")),
-    (r"^ism manufacturing pmi", ("cre", "ISM man.", None)),
-    (r"^ism services pmi|^ism non-manufacturing", ("cre", "ISM serv.", None)),
+    (r"^ism manufacturing pmi$", ("cre", "ISM man.", None)),
+    (r"^ism services pmi$|^ism non-manufacturing pmi$", ("cre", "ISM serv.", None)),
     (r"^s&p global manufacturing pmi", ("cre", "PMI man.", None)),
     (r"^s&p global services pmi", ("cre", "PMI serv.", None)),
 ]
 _TIPI = [(re.compile(r), v) for r, v in TIPI]
 SOLO_USA = {"NFP", "PCE", "PCE core", "ISM man.", "ISM serv."}
+SOLO_IN = {"Occupati": {"CA", "AU", "NZ"}}       # l'"Employment Change" dell'Eurozona e' trimestrale: non e' il loro NFP
 CONFRONTI = {}                 # "paese|tipo|confronto" -> righe tenute (diagnostica per l'admin)
 SCARTATI = {}                  # "paese|tipo" -> quante righe scartate (solo nomi: per l'admin, mai sul sito)
 MESI = {"jan": "gen", "feb": "feb", "mar": "mar", "apr": "apr", "may": "mag", "jun": "giu", "jul": "lug",
@@ -95,6 +96,9 @@ def periodo_it(p):
     m = re.match(r"^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$", p)
     if m and m.group(1).lower() in MESI:
         return f"{MESI[m.group(1).lower()]} {m.group(2)}"
+    m = re.match(r"^([A-Za-z]{3})[a-z]*\.?$", p)          # solo il mese ("Jul"): l'anno lo aggiunge normalizza
+    if m and m.group(1).lower() in MESI:
+        return MESI[m.group(1).lower()]
     return ""
 
 
@@ -141,12 +145,19 @@ def normalizza(righe):
         fam, sigla, pref = tp
         if sigla in SOLO_USA and paese != "US":          # es. "Non Farm Payrolls" svizzero: altra cosa, fuori
             continue
+        if sigla in SOLO_IN and paese not in SOLO_IN[sigla]:
+            continue
         conf = re.sub(r"[^a-z]", "", str(r.get("comparison") or "").lower())     # "y/y", "YoY" -> "yoy"
         if len(CONFRONTI) < 300:                         # diagnostica (solo nomi): quali confronti da' EODHD per ogni tipo
             kc = f"{paese}|{r.get('type')}|{r.get('comparison')}"
             CONFRONTI[kc] = CONFRONTI.get(kc, 0) + 1
+        if pref and conf and conf != pref:               # v9.86d CPI su 12 mesi: mai il mensile al suo posto (serie mista)
+            continue
         unita = "%" if str(r.get("unit") or "").strip() == "%" else str(r.get("scale") or r.get("unit") or "").strip()[:3]
-        riga = [t, "GB" if paese == "UK" else paese, fam, sigla, periodo_it(r.get("period")), _num(r.get("estimate")),
+        per = periodo_it(r.get("period"))
+        if per in MESI.values():                          # mese senza anno: quello del dato (dicembre letto a gennaio = anno prima)
+            per = f"{per} {int(t[:4]) - (1 if list(MESI.values()).index(per) + 1 > int(t[5:7]) else 0)}"
+        riga = [t, "GB" if paese == "UK" else paese, fam, sigla, per, _num(r.get("estimate")),
                 _num(r.get("actual")), _num(r.get("previous")), unita]
         k = f"{t}|{riga[1]}|{sigla}"
         p = (2 if pref and conf == pref else 1 if not conf else 0) + (1 if riga[6] is not None else 0)
@@ -220,7 +231,7 @@ def aggiorna(cartella=CARTELLA, oggi=None, get=None, adesso=None):
     # 1) storico mese per mese, solo i mesi mai scaricati (al massimo 36 per giro: il primo riempimento dura pochi giri)
     fatti, nuovi = set(d.get("mesi") or []), 0
     m = (oggi - timedelta(days=INDIETRO)).replace(day=1)
-    while m >= DAL_STORICO and nuovi < 18:          # dal mese piu' recente all'indietro: il sito vede subito gli ultimi anni
+    while m >= DAL_STORICO and nuovi < 36:          # dal mese piu' recente all'indietro: il sito vede subito gli ultimi anni
         chiave = m.strftime("%Y-%m")
         prossimo = (m.replace(day=28) + timedelta(days=4)).replace(day=1)
         precedente = (m - timedelta(days=1)).replace(day=1)
