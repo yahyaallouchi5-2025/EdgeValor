@@ -1,18 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-prova_eodhd3.py - v9.84 IL NOSTRO PIANO EODHD INCLUDE IL CALENDARIO ECONOMICO? (linee delle notizie sui grafici, Ya 28/11/2026)
-Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). La versione precedente (opzioni, studio GEX)
-e' conservata in strumenti/prova_eodhd3_opz.py; quelle piu' vecchie in prova_eodhd3_btc.py e prova_eodhd3_v725.py.
+prova_eodhd3.py - v9.85 INVENTARIO COMPLETO DEL PIANO EODHD: cosa risponde davvero con la nostra chiave?
+Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). Versioni precedenti conservate:
+prova_eodhd3_cal.py (calendario economico, 28/11), prova_eodhd3_opz.py (opzioni), _btc.py, _v725.py.
 
-PERCHE': Ya vuole sui grafici una linea verticale per ogni notizia, con tipo, previsto e uscito, e anche le notizie
-future. Oggi le notizie arrivano da perche.monitoraggio() con solo nome e ora: manca il previsto (consenso) e l'uscito.
-Qui si controlla se l'endpoint economic-events (abbonamento gia' pagato) li fornisce, per quali paesi, e quanto futuro.
+PERCHE' (Ya, 29/11/2026): "interroga sempre la API key: magari offrono qualcosa nel piano che non sappiamo e siamo
+abbonati". Qui si prova OGNI endpoint noto di EODHD (documentazione pubblica) con una richiesta minima e si salva
+solo se risponde: cosi' sappiamo tutto quello che il nostro abbonamento include, senza indovinare.
 
-COSA SCRIVE (ramo pubblico "prova-eodhd3", file calendario_prova.json): SOLO metadati - codice http, righe, NOMI dei
-campi, date min/max, quante righe hanno previsto / uscito / precedente, conteggio per paese e i tipi piu' frequenti.
-Nessun valore numerico di terzi. La chiave arriva solo dall'ambiente (EODHD_API_KEY): mai stampata, mai salvata.
+COSA SCRIVE (ramo "prova-eodhd3", file inventario.json): SOLO metadati - codice http, numero di righe, NOMI dei
+campi. Del profilo utente solo il TIPO di abbonamento e i limiti di chiamate (mai nome, email o altro).
+Nessun prezzo, nessun dato grezzo di terzi. Chiave solo dall'ambiente (EODHD_API_KEY): mai stampata, mai salvata.
 """
-import collections
 import json
 import os
 import time
@@ -28,13 +27,11 @@ if not KEY:
 
 def get(path, par):
     """(codice http, json o None). Nessun URL nei log: contiene la chiave."""
-    q = dict(par)
-    q["api_token"] = KEY
-    q["fmt"] = "json"
+    q = dict(par, api_token=KEY, fmt="json")
     url = "https://eodhd.com/api/" + path + "?" + urllib.parse.urlencode(q)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/prova-calendario"})
-        with urllib.request.urlopen(req, timeout=120) as r:
+        req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/inventario"})
+        with urllib.request.urlopen(req, timeout=90) as r:
             raw = r.read()
             try:
                 return r.status, json.loads(raw)
@@ -47,46 +44,89 @@ def get(path, par):
 
 
 def forma(js):
-    """Solo la forma: righe, campi, date, quante righe hanno i valori, paesi e tipi piu' frequenti."""
-    if not isinstance(js, list):
-        return {"tipo": type(js).__name__, "chiavi": sorted(js)[:20] if isinstance(js, dict) else None}
-    out = {"righe": len(js)}
-    if not js or not isinstance(js[0], dict):
+    """Solo la forma della risposta: tipo, righe, nomi dei campi (mai i valori)."""
+    if js is None:
+        return None
+    if isinstance(js, list):
+        r0 = js[0] if js and isinstance(js[0], dict) else {}
+        return {"righe": len(js), "campi": sorted(r0)[:40]}
+    if isinstance(js, dict):
+        out = {"chiavi": sorted(js)[:40]}
+        dati = js.get("data")
+        if isinstance(dati, list):
+            out["righe"] = len(dati)
+            if dati and isinstance(dati[0], dict):
+                out["campi"] = sorted(dati[0].get("attributes", dati[0]))[:40]
         return out
-    out["campi"] = sorted(js[0])[:40]
-    d = [str(r.get("date", ""))[:16] for r in js if r.get("date")]
-    if d:
-        out["date"] = [min(d), max(d)]
-    for k in ("estimate", "actual", "previous", "change", "change_percentage", "importance", "impact"):
-        if k in js[0]:
-            out["con_" + k] = sum(1 for r in js if r.get(k) not in (None, ""))
-    out["paesi"] = dict(collections.Counter(str(r.get("country")) for r in js).most_common(15))
-    out["tipi"] = [t for t, _ in collections.Counter(str(r.get("type")) for r in js).most_common(25)]
-    out["periodi"] = [t for t, _ in collections.Counter(str(r.get("period")) for r in js).most_common(8)]
-    return out
+    return {"tipo": type(js).__name__}
 
 
 def main():
     oggi = date.today()
-    f = lambda g: (oggi + timedelta(days=g)).isoformat()
+    ieri, mese = (oggi - timedelta(days=3)).isoformat(), (oggi - timedelta(days=30)).isoformat()
+    avanti = (oggi + timedelta(days=30)).isoformat()
     PROVE = [
-        ("passato_7g", {"from": f(-7), "to": f(0), "limit": "1000"}),
-        ("futuro_14g", {"from": f(1), "to": f(14), "limit": "1000"}),
-        ("futuro_45g", {"from": f(15), "to": f(45), "limit": "1000"}),
-        ("usa_30g", {"from": f(-30), "to": f(0), "country": "US", "limit": "1000"}),
-        ("euro_30g", {"from": f(-30), "to": f(0), "country": "EU", "limit": "1000"}),
-        ("uk_30g", {"from": f(-30), "to": f(0), "country": "GB", "limit": "1000"}),
-        ("giappone_30g", {"from": f(-30), "to": f(0), "country": "JP", "limit": "1000"}),
-        ("storico_2015", {"from": "2015-06-01", "to": "2015-06-30", "limit": "1000"}),
-        ("storico_2020", {"from": "2020-06-01", "to": "2020-06-30", "limit": "1000"}),
+        # prezzi e borse
+        ("eod", "eod/AAPL.US", {"from": ieri}),
+        ("live_ritardato", "real-time/AAPL.US", {}),
+        ("us_quote_delayed", "us-quote-delayed", {"s": "AAPL.US"}),
+        ("intraday_5m", "intraday/AAPL.US", {"interval": "5m"}),
+        ("tick", "ticks", {"s": "AAPL", "limit": "5"}),
+        ("bulk_ultimo_giorno", "eod-bulk-last-day/US", {"symbols": "AAPL,MSFT"}),
+        ("dividendi", "div/AAPL.US", {"from": "2025-01-01"}),
+        ("split", "splits/AAPL.US", {"from": "2015-01-01"}),
+        ("borse", "exchanges-list", {}),
+        ("simboli_borsa", "exchange-symbol-list/XETRA", {}),
+        ("dettagli_borsa", "exchange-details/US", {}),
+        ("ricerca", "search/Apple", {"limit": "3"}),
+        ("id_mapping", "id-mapping", {"filter[symbol]": "AAPL.US"}),
+        ("cap_storica", "historical-market-cap/AAPL.US", {"from": mese}),
+        ("tecnici", "technical/AAPL.US", {"function": "sma", "period": "50", "from": mese}),
+        ("screener", "screener", {"limit": "3"}),
+        # fondamentali
+        ("fondamentali_azione", "fundamentals/AAPL.US", {"filter": "General::Code"}),
+        ("fondamentali_etf", "fundamentals/SPY.US", {"filter": "ETF_Data::Holdings_Count"}),
+        ("fondamentali_indice", "fundamentals/GSPC.INDX", {"filter": "General::Code"}),
+        ("bond", "bond-fundamentals/US912828R366", {}),
+        ("insider", "insider-transactions", {"code": "AAPL.US", "limit": "3"}),
+        # calendari
+        ("utili", "calendar/earnings", {"from": oggi.isoformat(), "to": avanti}),
+        ("utili_trend", "calendar/trends", {"symbols": "AAPL.US"}),
+        ("ipo", "calendar/ipos", {"from": oggi.isoformat(), "to": avanti}),
+        ("split_futuri", "calendar/splits", {"from": oggi.isoformat(), "to": avanti}),
+        ("dividendi_futuri", "calendar/dividends", {"filter[date_from]": oggi.isoformat(), "filter[date_to]": avanti}),
+        ("calendario_economico", "economic-events", {"from": mese, "to": oggi.isoformat(), "limit": "5"}),
+        # macro
+        ("macro_paese", "macro-indicator/USA", {"indicator": "gdp_current_usd"}),
+        ("tassi_titoli_stato", "eod/US10Y.GBOND", {"from": ieri}),
+        ("cambi", "eod/EURUSD.FOREX", {"from": ieri}),
+        ("cripto", "eod/BTC-USD.CC", {"from": ieri}),
+        ("indici_cboe", "cboe/indices", {}),
+        ("componenti_indice", "fundamentals/GSPC.INDX", {"filter": "Components"}),
+        # notizie e sentiment
+        ("notizie", "news", {"s": "AAPL.US", "limit": "3"}),
+        ("sentiment", "sentiments", {"s": "AAPL.US", "from": mese}),
+        ("parole_chiave", "news-word-weights", {"s": "AAPL.US", "filter[date_from]": mese, "page[limit]": "5"}),
+        # marketplace (si paga a parte: qui solo per sapere se e' attivo)
+        ("mp_opzioni", "mp/unicornbay/options/eod", {"filter[underlying_symbol]": "SPY", "page[limit]": "2"}),
+        ("mp_tick_us", "mp/unicornbay/tickdata/ticks", {"s": "AAPL", "limit": "2"}),
+        ("mp_esg", "mp/investverte/esg/AAPL", {}),
+        ("mp_praams", "mp/praams/analyse/equity/ticker/AAPL", {}),
+        ("mp_indici_sp", "mp/unicornbay/spglobal/list", {}),
+        ("logo", "logo/AAPL.US", {}),
     ]
     out = {"quando": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "prove": {}}
-    for nome, par in PROVE:
-        c, js = get("economic-events", par)
-        out["prove"][nome] = {"http": c, "forma": forma(js)}
-        print(f"{nome:14s} {c}")
-        time.sleep(1)
-    json.dump(out, open("calendario_prova.json", "w"), indent=1, ensure_ascii=False)
+    c, js = get("user", {})                       # solo tipo di abbonamento e limiti (niente dati personali)
+    if isinstance(js, dict):
+        out["abbonamento"] = {k: js.get(k) for k in ("subscriptionType", "paymentMethod", "apiRequests",
+                                                     "dailyRateLimit", "extraLimit") if k != "paymentMethod"}
+    out["abbonamento_http"] = c
+    for nome, path, par in PROVE:
+        c, js = get(path, par)
+        out["prove"][nome] = {"http": c, "ok": c == 200 and js not in (None, [], {}), "forma": forma(js)}
+        print(f"{nome:22s} {c}")
+        time.sleep(0.5)
+    json.dump(out, open("inventario.json", "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":

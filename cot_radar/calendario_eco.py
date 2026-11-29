@@ -1,0 +1,273 @@
+# -*- coding: utf-8 -*-
+"""
+calendario_eco.py - v9.85 CALENDARIO ECONOMICO CON PREVISTO / USCITO / PRECEDENTE (linee delle notizie sui grafici).
+
+PERCHE' (Ya, 28/11/2026): sui grafici le notizie erano palline senza nome ne' esito. Ya vuole una linea verticale per
+ogni notizia, con il tipo, quanto era previsto e quanto e' uscito, filtrabile, e anche le notizie FUTURE, il tutto
+aggiornato da solo. La prova del 28/11/2026 (strumenti/prova_eodhd3.py) ha confermato che il nostro piano EODHD
+include l'endpoint economic-events con estimate / actual / previous, notizie future fino a ~6 settimane e storico
+almeno dal 2020.
+
+FLUSSO (una sola strada, ogni dato ha un solo compito):
+  1. aggiorna(): al massimo una volta ogni ORE_MIN ore (il sito gira molte volte al giorno) scarica
+       - la finestra recente: da 10 giorni fa a 45 giorni avanti (cosi' entrano i valori USCITI e le notizie future);
+       - una sola volta lo STORICO dal 2020, mese per mese (poi non si richiede piu').
+     Tiene solo i paesi in PAESI e i tipi in TIPI (notizie che muovono il mercato), in forma compatta.
+     Archivio: storico/calendario_eco.json (ramo "storico", come crypto.json). Se EODHD non risponde resta l'archivio.
+  2. pubblica(cartella_sito): scrive <sito>/calendario/<VALUTA>.json con le notizie degli ultimi GIORNI_SITO giorni e
+     quelle future. Il grafico (13c_candele.js) scarica solo le valute dello strumento (EURUSD -> EUR e USD).
+  3. anomalie(): "calendario fermo" o "notizia uscita senza valore": vanno SOLO all'admin (stato del giro / email),
+     mai agli utenti.
+RIGA COMPATTA: [ora UTC "AAAA-MM-GGTHH:MMZ", paese, famiglia, sigla, periodo, previsto, uscito, precedente, unita']
+  famiglia: "tassi" | "inf" (inflazione) | "lav" (lavoro) | "cre" (crescita)
+CHIAVE: solo EODHD_API_KEY dai Secrets (eodhd.py non la scrive mai nei log).
+DEBUG: python -c "from cot_radar import calendario_eco as c; print(c.normalizza([{...}]))"
+"""
+import json
+import os
+import re
+from datetime import date, datetime, timedelta, timezone
+
+from .log import log
+
+CARTELLA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "storico")
+FILE = "calendario_eco.json"
+VERSIONE = 1                   # se cambiano PAESI/TIPI si alza: lo storico si riscarica da capo
+DAL_STORICO = date(2020, 1, 1)
+ORE_MIN = 6                    # al massimo un download della finestra recente ogni 6 ore
+INDIETRO, AVANTI = 10, 45      # finestra recente (giorni)
+GIORNI_SITO = 800              # quanto storico va sul sito (il grafico giornaliero mostra ~2-3 anni)
+LIMITE = 1000                  # righe per richiesta (EODHD); oltre si pagina con offset
+FERMO_ORE = 48                 # oltre questo senza aggiornamento riuscito -> anomalia per l'admin
+
+# paese EODHD -> valuta (UK compare sia come "UK" sia come "GB")
+PAESI = {"US": "USD", "EU": "EUR", "UK": "GBP", "GB": "GBP", "JP": "JPY", "CA": "CAD", "AU": "AUD", "NZ": "NZD",
+         "CH": "CHF"}
+NOMI_PAESI = {"US": "USA", "EU": "Eurozona", "UK": "UK", "GB": "UK", "JP": "Giappone", "CA": "Canada",
+              "AU": "Australia", "NZ": "Nuova Zelanda", "CH": "Svizzera"}
+
+# tipo EODHD (regex sul nome, minuscolo) -> (famiglia, sigla, confronto preferito tra i doppioni dello stesso istante)
+# L'ordine conta: vince la prima regola che combacia. I tipi non elencati non entrano (niente rumore).
+TIPI = [
+    (r"interest rate decision|rate decision|cash rate|bank rate$|policy rate", ("tassi", "Tassi", None)),
+    (r"^core pce price index", ("inf", "PCE core", "yoy")),
+    (r"^pce price index", ("inf", "PCE", "yoy")),
+    (r"^core inflation rate", ("inf", "CPI core", "yoy")),
+    (r"^inflation rate$", ("inf", "CPI", "yoy")),
+    (r"^producer price index$|^ppi$", ("inf", "PPI", "mom")),
+    (r"^non farm payrolls", ("lav", "NFP", None)),
+    (r"^unemployment rate$", ("lav", "Disoc.", None)),
+    (r"^gdp growth rate$", ("cre", "PIL", "qoq")),
+    (r"^retail sales$", ("cre", "Vendite", "mom")),
+    (r"^ism manufacturing pmi", ("cre", "ISM man.", None)),
+    (r"^ism services pmi|^ism non-manufacturing", ("cre", "ISM serv.", None)),
+    (r"^s&p global manufacturing pmi", ("cre", "PMI man.", None)),
+    (r"^s&p global services pmi", ("cre", "PMI serv.", None)),
+]
+_TIPI = [(re.compile(r), v) for r, v in TIPI]
+MESI = {"jan": "gen", "feb": "feb", "mar": "mar", "apr": "apr", "may": "mag", "jun": "giu", "jul": "lug",
+        "aug": "ago", "sep": "set", "oct": "ott", "nov": "nov", "dec": "dic"}
+
+
+def tipo(nome):
+    """'Inflation Rate' -> ("inf", "CPI", "yoy"), None se il tipo non interessa."""
+    n = (nome or "").strip().lower()
+    for r, v in _TIPI:
+        if r.search(n):
+            return v
+    return None
+
+
+def periodo_it(p):
+    """'Oct. 2026' -> 'ott 2026', 'Q3 2026' -> 'T3 2026', 'Nov. 24, 2026' -> '24 nov'. Vuoto se non si legge."""
+    p = (p or "").strip()
+    m = re.match(r"^Q([1-4])\s+(\d{4})$", p)
+    if m:
+        return f"T{m.group(1)} {m.group(2)}"
+    m = re.match(r"^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})$", p)
+    if m and m.group(1).lower() in MESI:
+        return f"{int(m.group(2))} {MESI[m.group(1).lower()]}"
+    m = re.match(r"^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$", p)
+    if m and m.group(1).lower() in MESI:
+        return f"{MESI[m.group(1).lower()]} {m.group(2)}"
+    return ""
+
+
+def _num(v):
+    """Numero arrotondato (4 cifre significative bastano per un'etichetta) o None."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    if x != x or abs(x) == float("inf"):
+        return None
+    return round(x, 3)
+
+
+def _ora(s):
+    """'2026-11-27 13:30:00' (UTC) -> '2026-11-27T13:30Z', None se non si legge."""
+    try:
+        t = datetime.strptime(str(s)[:16], "%Y-%m-%d %H:%M")
+    except ValueError:
+        try:
+            t = datetime.strptime(str(s)[:10], "%Y-%m-%d")
+        except ValueError:
+            return None
+    return t.strftime("%Y-%m-%dT%H:%MZ")
+
+
+def normalizza(righe):
+    """Risposta EODHD -> {chiave: riga compatta}. Tra i doppioni dello stesso istante/paese/sigla (es. CPI mensile e
+    annuale) vince il confronto preferito della sigla."""
+    out, peso = {}, {}
+    for r in righe or []:
+        if not isinstance(r, dict):
+            continue
+        paese = str(r.get("country") or "").upper()
+        if paese not in PAESI:
+            continue
+        tp = tipo(r.get("type"))
+        t = _ora(r.get("date"))
+        if not tp or not t:
+            continue
+        fam, sigla, pref = tp
+        conf = str(r.get("comparison") or "").lower()
+        unita = "%" if str(r.get("unit") or "").strip() == "%" else str(r.get("scale") or r.get("unit") or "").strip()[:3]
+        riga = [t, "GB" if paese == "UK" else paese, fam, sigla, periodo_it(r.get("period")), _num(r.get("estimate")),
+                _num(r.get("actual")), _num(r.get("previous")), unita]
+        k = f"{t}|{riga[1]}|{sigla}"
+        p = (2 if pref and conf == pref else 1 if not conf else 0) + (1 if riga[6] is not None else 0)
+        if k not in out or p > peso[k]:
+            out[k], peso[k] = riga, p
+    return out
+
+
+def scarica(dal, al, get=None):
+    """Tutte le notizie tra due date (estremi compresi), pagina per pagina. None se EODHD non risponde."""
+    if get is None:
+        from . import eodhd
+        get = eodhd.get
+    tutte, off = [], 0
+    while True:
+        js = get("economic-events", {"from": dal.isoformat(), "to": al.isoformat(), "limit": str(LIMITE),
+                                     "offset": str(off)})
+        if not isinstance(js, list):
+            return None if off == 0 else tutte
+        tutte += js
+        if len(js) < LIMITE or off > 20 * LIMITE:
+            return tutte
+        off += LIMITE
+
+
+def _leggi(cartella):
+    try:
+        with open(os.path.join(cartella, FILE), encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("v") == VERSIONE and isinstance(d.get("ev"), dict):
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"v": VERSIONE, "ev": {}, "mesi": [], "agg": None}
+
+
+def _scrivi(cartella, d):
+    os.makedirs(cartella, exist_ok=True)
+    f = os.path.join(cartella, FILE)
+    with open(f + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(f + ".tmp", f)
+
+
+def _mesi_storico(oggi):
+    """Quanti mesi di storico servono (dal 2020 al mese che termina la finestra recente)."""
+    f = oggi - timedelta(days=INDIETRO)
+    return (f.year - DAL_STORICO.year) * 12 + f.month - DAL_STORICO.month + 1
+
+
+def aggiorna(cartella=CARTELLA, oggi=None, get=None, adesso=None):
+    """Aggiorna l'archivio (finestra recente + storico mancante). Restituisce il numero di notizie in archivio.
+    Mai bloccante: se EODHD non risponde l'archivio resta quello di prima."""
+    oggi = oggi or date.today()
+    adesso = adesso or datetime.now(timezone.utc)
+    d = _leggi(cartella)
+    ultimo = d.get("agg")
+    completo = len(d.get("mesi") or []) >= _mesi_storico(oggi)
+    if ultimo and completo:
+        try:
+            if adesso - datetime.fromisoformat(ultimo) < timedelta(hours=ORE_MIN):
+                return len(d["ev"])
+        except ValueError:
+            pass
+    cambiato = False
+    # 1) storico mese per mese, solo i mesi mai scaricati (al massimo 36 per giro: il primo riempimento dura pochi giri)
+    fatti, nuovi = set(d.get("mesi") or []), 0
+    m = DAL_STORICO
+    fine_storico = oggi - timedelta(days=INDIETRO)
+    while m <= fine_storico and nuovi < 36:
+        chiave = m.strftime("%Y-%m")
+        prossimo = (m.replace(day=28) + timedelta(days=4)).replace(day=1)
+        if chiave not in fatti:
+            righe = scarica(m, prossimo - timedelta(days=1), get)
+            if righe is None:
+                log.warning("calendario economico: EODHD non risponde (storico %s)", chiave)
+                break
+            d["ev"].update(normalizza(righe))
+            fatti.add(chiave)
+            nuovi += 1
+            cambiato = True
+        m = prossimo
+    d["mesi"] = sorted(fatti)
+    # 2) finestra recente: sostituisce le righe di quei giorni (valori usciti, orari spostati, notizie cancellate)
+    dal, al = oggi - timedelta(days=INDIETRO), oggi + timedelta(days=AVANTI)
+    righe = scarica(dal, al, get)
+    if righe is None:
+        log.warning("calendario economico: EODHD non risponde (finestra recente): resta l'archivio")
+    else:
+        a, b = dal.isoformat(), (al + timedelta(days=1)).isoformat()
+        d["ev"] = {k: v for k, v in d["ev"].items() if not (a <= v[0][:10] < b)}
+        d["ev"].update(normalizza(righe))
+        d["agg"] = adesso.isoformat(timespec="minutes")
+        cambiato = True
+    if cambiato:
+        _scrivi(cartella, d)
+    log.info("calendario economico: %d notizie in archivio (%d mesi di storico)", len(d["ev"]), len(d["mesi"]))
+    return len(d["ev"])
+
+
+def pubblica(cartella_sito, cartella=CARTELLA, oggi=None):
+    """<sito>/calendario/<VALUTA>.json = {"agg": ..., "ev": [righe in ordine di tempo]}. Restituisce le valute scritte."""
+    oggi = oggi or date.today()
+    d = _leggi(cartella)
+    if not d["ev"]:
+        return []
+    da = (oggi - timedelta(days=GIORNI_SITO)).isoformat()
+    per_val = {}
+    for r in d["ev"].values():
+        if r[0][:10] >= da:
+            per_val.setdefault(PAESI.get(r[1]), []).append(r)
+    os.makedirs(os.path.join(cartella_sito, "calendario"), exist_ok=True)
+    for val, righe in per_val.items():
+        if not val:
+            continue
+        righe.sort(key=lambda r: (r[0], r[3]))
+        with open(os.path.join(cartella_sito, "calendario", val + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"agg": d.get("agg"), "ev": righe}, f, ensure_ascii=False, separators=(",", ":"))
+    return sorted(v for v in per_val if v)
+
+
+def anomalie(cartella=CARTELLA, adesso=None):
+    """Solo per l'admin: calendario fermo da oltre FERMO_ORE, notizie uscite da piu' di un giorno ancora senza valore."""
+    adesso = adesso or datetime.now(timezone.utc)
+    d = _leggi(cartella)
+    out = []
+    try:
+        if not d.get("agg") or adesso - datetime.fromisoformat(d["agg"]) > timedelta(hours=FERMO_ORE):
+            out.append(f"Calendario economico non aggiornato da oltre {FERMO_ORE} ore (ultimo: {d.get('agg') or 'mai'})")
+    except ValueError:
+        out.append("Calendario economico: data di aggiornamento illeggibile")
+    ieri = (adesso - timedelta(days=1)).strftime("%Y-%m-%dT%H:%MZ")
+    sett = (adesso - timedelta(days=8)).strftime("%Y-%m-%dT%H:%MZ")
+    vuote = [r for r in d["ev"].values() if sett <= r[0] <= ieri and r[6] is None and r[2] != "tassi"]
+    if len(vuote) > 5:
+        out.append(f"Calendario economico: {len(vuote)} notizie dell'ultima settimana senza valore uscito")
+    return out

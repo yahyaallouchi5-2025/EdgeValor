@@ -205,6 +205,11 @@ def main(argv):
                 pattern.copia_nel_sito(folder)
         except Exception:
             log.warning("dati azioni non copiati nel sito:\n%s", traceback.format_exc())
+        try:                                 # v9.85 calendario economico per le linee delle notizie sui grafici
+            from cot_radar import calendario_eco
+            log.info("calendario economico sul sito: %s", ", ".join(calendario_eco.pubblica(folder)) or "nessuna valuta")
+        except Exception:
+            log.warning("calendario economico non pubblicato:\n%s", traceback.format_exc())
         # LANDING PAGE (vetrina.py) con i numeri veri di questo giro (v7.69: DOPO le azioni, di cui mostra l'anteprima). Isolata: se fallisce il terminale e' gia' salvo
         try:
             from cot_radar import vetrina

@@ -379,6 +379,14 @@ def build(data_source=load_all, demo=False, sito=False):
     if not demo:
         from .controlli import schede as _schede
         controlli += _schede(quadro_pag)                         # v9.71 numeri vuoti nelle schede del Quadro economico
+    if sito and not demo:
+        try:                                                     # v9.85 calendario economico EODHD (linee sui grafici)
+            from . import calendario_eco
+            calendario_eco.aggiorna()
+            controlli += [{"livello": "WARNING", "fonte": "Calendario economico", "messaggio": m}
+                          for m in calendario_eco.anomalie()]
+        except Exception:
+            log.warning("calendario economico non aggiornato:\n%s", traceback.format_exc())
     log.info("Calcolo fatto: %d strumenti, %d coppie, mercato %s", len(assets), len(pairs), "si" if market else "no")
 
     n_err = raccoglitore.conta("ERROR") + raccoglitore.conta("CRITICAL")
