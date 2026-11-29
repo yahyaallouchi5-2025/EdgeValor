@@ -4913,3 +4913,13 @@ html.tst .side.v2 .scerca{display:none!important}
    scheda Dashboard e mai sopra il grafico a tutto schermo: nelle altre schede copriva i dati */
 body:not(:has(#nav button[data-t="sig"].on)) .nvfab,body:has(#tvmodal:not([hidden])) .nvfab{display:none}
 body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidden])) .nvchat{display:none}
+/* v9.91 COT INDEX (al posto dell'ATR): zona ipercomprata in alto, ipervenduta in basso, linea a gradini */
+.vfc-cxa{fill:color-mix(in srgb,var(--s) 10%,transparent)}.vfc-cxb{fill:color-mix(in srgb,var(--b) 10%,transparent)}
+.vfc-cx{fill:none;stroke:#e0a84f;stroke-width:1.6;stroke-linejoin:round}
+.vfc-rt.cotx{fill:#e0a84f}.vfc-rt.cotx.alto{fill:var(--s)}.vfc-rt.cotx.basso{fill:var(--b)}
+.vfc-ind button[data-i="cotx"].on{border-color:#e0a84f;box-shadow:inset 0 -2px 0 #e0a84f}
+
+/* v9.91 (Ya, 29/11/2026: "il pulsante PDF e' storto") nella testata del titolo il pulsante "Scarica PDF" va a destra,
+   alla stessa altezza e sulla stessa linea del riquadro del punteggio (stessa altezza, centrati) */
+.azfzr{align-items:stretch;margin-bottom:10px}.azfzr .azfz{margin-bottom:0}
+.azfzr .pdfbtn{margin-left:auto;height:auto;min-height:0}

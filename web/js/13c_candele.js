@@ -78,19 +78,19 @@
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,atr:false,cot:true,cor:false}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}>Giornaliero</button><button type="button" data-tf="h"${SK?"":' class="on"'}>Orario</button></div>
     ${SK?`<div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media mobile delle ultime 50 candele"],["m200","MA 200","Media mobile delle ultime 200 candele"],
      ["prof","Profilo","Profilo del prezzo: dove il prezzo e' rimasto piu' a lungo nella parte visibile"],["cot","COT","Posizione netta degli speculatori in % dei contratti aperti"],
-     ["atr","ATR","Volatilita': movimento medio per candela in %, con il regime calma / normale / agitata"],["rsi","RSI","RSI a 14 candele: sopra 70 ipercomprato, sotto 30 ipervenduto"],
+     ["cotx","COT Index","Dove sono gli speculatori nel loro range degli ultimi 3 anni: sopra 80 ipercomprato, sotto 20 ipervenduto"],["rsi","RSI","RSI a 14 candele: sopra 70 ipercomprato, sotto 30 ipervenduto"],
      ["cor","Correlazione","Correlazione a 60 sedute con il dollaro e con l'S&P 500 (solo giornaliero)"]].map(([k,t,ti])=>`<button type="button" data-i="${k}" title="${ti}">${t}</button>`).join("")}
      <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili delle chiusure; sopra la MA 200 = tendenza di fondo al rialzo.
       <b>Profilo</b>: barre a sinistra = quanto tempo il prezzo e' rimasto a ogni livello nella parte visibile; zona piu' chiara = 70% del tempo; <b>POC</b> = il livello piu' frequentato. Il forex non ha un volume centrale, per questo si misura il tempo.
       <b>COT</b>: posizione netta degli speculatori in % dei contratti aperti, disegnata sulle candele con la sua scala a sinistra (sopra lo zero comprano, sotto vendono). Il dato &egrave; del marted&igrave; ma cambia sul grafico solo il venerd&igrave; dell'uscita, come le fasce: niente "senno di poi".
-      <b>ATR</b>: movimento medio di una candela in % del prezzo (14 candele). Colore sotto la linea: <span class="vfc-c0">calma</span>, normale, <span class="vfc-c2">agitata</span> rispetto all'ultimo anno. Serve a dimensionare le posizioni, non &egrave; un segnale.
+      <b>COT Index</b>: dove si trova oggi la posizione degli speculatori tra il minimo (0) e il massimo (100) degli ultimi 3 anni. Sopra 80 = <b>ipercomprato</b> (comprano come quasi mai: posizione affollata), sotto 20 = <b>ipervenduto</b> (vendono come quasi mai: zona scontata). Cambia il giorno di uscita del report.
       <b>RSI</b>: forza delle ultime 14 candele; sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per ogni dato macro delle valute dello strumento, con la sigla in cima. &#9650; = uscito sopra il previsto, &#9660; = sotto; tratteggiata = notizia futura. Tocca o passa sopra una candela per leggere previsto, uscito e precedente. I pulsanti sotto la legenda accendono e spengono le famiglie.
       <b>Correlazione</b>: quanto si muove insieme al dollaro (ETF UUP) e all'S&P 500 nelle ultime 60 sedute: +1 insieme, &minus;1 al contrario, 0 indipendente.</div></details></div>`:""}
@@ -209,7 +209,15 @@
    const cot=new Array(N).fill(null),C=(O.cot||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1);
    if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=tf=="d"?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
      while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10))cot[i]=C[k][1];}}
-   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot};}
+   // v9.91 COT INDEX (Ya, 29/11/2026: al posto dell'ATR, "ipercomprato / ipervenduto degli speculatori"): per ogni report,
+   //   (posizione - minimo) / (massimo - minimo) x 100 sui report degli ultimi 3 anni (almeno 26 report, mezzo anno).
+   //   0 = gli speculatori vendono come mai negli ultimi 3 anni, 100 = comprano come mai. Cambia il giorno di uscita.
+   const CX=C.map(([d0,v],j)=>{const da=addGiorni(d0,-1096),w=[];for(let q=j;q>=0&&C[q][0]>=da;q--)w.push(C[q][1]);
+    if(w.length<26)return [d0,null];const lo=Math.min(...w),hi=Math.max(...w);return [d0,hi>lo?(v-lo)/(hi-lo)*100:50];});
+   const cotx=new Array(N).fill(null);
+   if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=tf=="d"?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+     while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10))cotx[i]=CX[k][1];}}
+   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx};}
   const addGiorni=(g0,n)=>new Date(Date.parse(g0+"T12:00Z")+n*864e5).toISOString().slice(0,10);
   // v9.57 CORRELAZIONE a 60 sedute (solo giornaliero) con il dollaro (ETF UUP) e l'S&P 500, sui rendimenti giornalieri
   //   dei giorni presenti in tutte e due le serie. Le due serie si scaricano solo quando l'indicatore e' acceso.
@@ -227,16 +235,16 @@
   if(SK){const aggiorna=()=>W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
    aggiorna();
    // v9.57 TELEFONO: al massimo 2 riquadri sotto le candele; accendendone un terzo si spegne quello acceso da piu' tempo
-   S.ord=["atr","rsi","cor"].filter(k=>S.ind[k]);
+   S.ord=["cotx","rsi","cor"].filter(k=>S.ind[k]);
    if((box.clientWidth||innerWidth)<600)while(S.ord.length>2){S.ind[S.ord.shift()]=false;}   // anche all'apertura da telefono
    aggiorna();
    W0.querySelectorAll("[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.i;S.ind[k]=!S.ind[k];
-    if(["atr","rsi","cor"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
+    if(["cotx","rsi","cor"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      while(g.clientWidth<600&&S.ord.length>2){S.ind[S.ord.shift()]=false;}}
     aggiorna();
     try{localStorage.setItem("ebInd",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
-   if(!(O.cot&&O.cot.length)){const b=W0.querySelector('[data-i="cot"]');if(b)b.hidden=true;S.ind.cot=false;}}
+   if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;}}
 
   // ---------- geometria comune a disegno e gesti
   const G={};
@@ -250,7 +258,7 @@
    //   correlazione. Le candele tengono sempre almeno il 45% dell'altezza: con tanti riquadri accesi si stringono loro.
    // v9.87 (Ya: "gli speculatori direttamente sul grafico delle candele, con la precedenza") il COT non e' piu' un
    //   riquadro sotto: si disegna sopra le candele (vedi "SPECULATORI SUL PREZZO" in disegna)
-   let att=SK?["atr","rsi","cor"].filter(k=>S.ind[k]):[];const lib=G.H-G.pt-G.pb;
+   let att=SK?["cotx","rsi","cor"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))):[];const lib=G.H-G.pt-G.pb;
    if(W<600&&att.length>2)att=att.filter(k=>(S.ord||[]).slice(-2).includes(k)).slice(0,2);   // telefono: gli ultimi 2 accesi
    W0.dataset.np=att.length;                                     // il CSS allunga il riquadro del grafico con i riquadri accesi
    let ph=att.length?Math.round(Math.max(44,Math.min(86,G.H*.17))):0;
@@ -370,6 +378,15 @@
     const ult=arr=>{for(let i=Math.min(N-1,a1);i>=a0;i--)if(arr[i]!=null)return arr[i];return null;};
     for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${pl+4}" y="${r0+12}">${t}</text>`;
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
+     if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);
+      // zone: sopra 80 ipercomprato (rosso tenue), sotto 20 ipervenduto (verde tenue); linea a gradini come il report
+      let dd="",su=false;for(let i=a0;i<=a1;i++){const v=I.cotx[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YR(v);
+       dd+=(su?"H"+x.toFixed(1)+"V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1))+"H"+(x+cw).toFixed(1);su=true;}
+      svg+=`<rect class="vfc-cxa" x="${pl}" y="${r0}" width="${PW}" height="${YR(80)-r0}"/><rect class="vfc-cxb" x="${pl}" y="${YR(20)}" width="${PW}" height="${r0+h-YR(20)}"/>`+
+       `<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(80)}" y2="${YR(80)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(20)}" y2="${YR(20)}"/>`+
+       `<path class="vfc-cx" d="${dd}"/>`+TXT("COT Index · 3 anni");
+      destra+=(h>=50?[80,20].filter(l=>u==null||Math.abs(YR(l)-YR(u))>=16).map(l=>`<text class="vfc-ax" x="${W-pr+6}" y="${YR(l)+4}">${l}</text>`).join(""):"")+
+       (u!=null?tag(YR(u),fx(u,0),"cotx"+(u>=80?" alto":u<=20?" basso":"")):"");}
      if(P.k=="rsi"){const YR=v=>r0+(100-v)/100*h,u=ult(I.rsi);
       svg+=`<rect class="vfc-rz7" x="${pl}" y="${YR(70)}" width="${PW}" height="${YR(30)-YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(70)}" y2="${YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(30)}" y2="${YR(30)}"/>`+
        `<path class="vfc-rsi" d="${linea(I.rsi,YR)}"/>`+TXT("RSI 14");
@@ -452,7 +469,7 @@
     (nn.length?`<span class="vfc-tn">${nn.map(esc).join(", ")}</span>`:"")+nc.map(descr).join("")+
     (SK?(()=>{const I=indicatori(S.tf),q=[];if(S.ind.m50&&I.m50[i]!=null)q.push(`MA 50 ${fmt(I.m50[i])}`);if(S.ind.m200&&I.m200[i]!=null)q.push(`MA 200 ${fmt(I.m200[i])}`);
      if(S.ind.cot&&I.cot[i]!=null)q.push(`Speculatori ${I.cot[i]>0?"+":""}${fx(I.cot[i],1)}%`);
-     if(S.ind.atr&&I.atr[i]!=null)q.push(`ATR ${fx(I.atr[i],2)}%${I.reg[i]==0?" (calma)":I.reg[i]==2?" (agitata)":""}`);
+     if(S.ind.cotx&&I.cotx[i]!=null)q.push(`COT Index <b class="${I.cotx[i]>=80||I.cotx[i]<=20?"vfc-rw":""}">${fx(I.cotx[i],0)}</b>${I.cotx[i]>=80?" (ipercomprato)":I.cotx[i]<=20?" (ipervenduto)":""}`);
      if(S.ind.rsi&&I.rsi[i]!=null)q.push(`RSI <b class="${I.rsi[i]>=70||I.rsi[i]<=30?"vfc-rw":""}">${fx(I.rsi[i],0)}</b>`);
      if(S.ind.cor&&d&&S.COR)for(const [k,,nome] of RIF){const c=S.COR[k];if(c&&c[i]!=null)q.push(`${nome} ${c[i]>0?"+":""}${fx(c[i],2)}`);}
      return q.length?`<span>${q.join(" · ")}</span>`:"";})():"")+
