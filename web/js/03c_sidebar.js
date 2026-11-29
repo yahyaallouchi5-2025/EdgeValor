@@ -42,7 +42,7 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  const mezzo=document.createElement("div");mezzo.className="smezzo";cerca.after(mezzo);
  const voce=(t,txt)=>{const b=nav.querySelector(`button[data-t="${t}"]`);return b?(b.textContent||txt).trim():txt;};
  const mercatiT=[...nav.querySelectorAll(".ngm button[data-t]")].map(b=>b.dataset.t).concat("mercati");
- const SUB=["pairs","assets","mkt","verifica","stag","notizie"].filter(t=>nav.querySelector(`.ngm button[data-t="${t}"]`));
+ const SUB=["pairs","assets","mkt","verifica","stag","notizie","calend"].filter(t=>nav.querySelector(`.ngm button[data-t="${t}"]`));
  const term=document.createElement("div");term.className="sgruppo snavg";
  term.innerHTML=`<small class="stit2">${T("Principale")}</small>`+
   ["sig","port","azioni"].map(t=>`<button type="button" class="sitem snav" data-vai="${t}">${svg(t)}<span>${voce(t,t)}</span><i class="snuovo" hidden></i></button>`).join("")+
