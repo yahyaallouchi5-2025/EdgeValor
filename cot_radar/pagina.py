@@ -327,6 +327,15 @@ def build(data_source=load_all, demo=False, sito=False):
                                       scarica=not demo)
     except Exception:
         log.warning("quadro economico non calcolato:\n%s", traceback.format_exc())
+    # v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py, EODHD .GBOND) nel dettaglio di ogni economia. Isolata.
+    if quadro_pag and sito and not demo:
+        try:
+            from . import titoli_stato
+            cu = titoli_stato.per_quadro(titoli_stato.aggiorna())
+            if cu:
+                quadro_pag["curve"] = cu
+        except Exception:
+            log.warning("curva dei titoli di Stato non calcolata:\n%s", traceback.format_exc())
     # v7.60 MODALITA' DI MERCATO dell'S&P 500 (modalita.py): nel dettaglio USA del quadro, solo contesto. Isolata.
     try:
         if quadro_pag:
