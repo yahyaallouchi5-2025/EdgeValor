@@ -936,6 +936,13 @@ def main(argv):
     except Exception:
         import traceback
         log.error("notizie dei titoli non aggiornate:\n%s", traceback.format_exc())
+    # v9.89 acquisti e vendite degli insider (EODHD, moduli Form 4 della SEC, solo titoli USA): mai bloccante
+    try:
+        from . import insider_az
+        insider_az.aggiorna(cartella, el=titoli)
+    except Exception:
+        import traceback
+        log.error("insider dei titoli non aggiornati:\n%s", traceback.format_exc())
     print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in stato.items()}, ensure_ascii=False))
     return 1 if errore_giro else 0
 
