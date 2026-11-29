@@ -90,6 +90,11 @@ ETF = {"CHN": "MCHI", "IND": "INDA", "TWN": "EWT", "KOR": "EWY", "IDN": "EIDO", 
        "PHL": "EPHE", "BRA": "EWZ", "MEX": "EWW", "CHL": "ECH", "PER": "EPU", "SAU": "KSA", "ARE": "UAE",
        "QAT": "QAT", "KWT": "KWT", "ZAF": "EZA", "TUR": "TUR", "POL": "EPOL", "GRC": "GREK"}
 ETF.update(ETF_ALTRI)
+# v9.103 (Ya, 29/11: "nonostante l'all-in-one non vanno i dati") paesi senza un ETF affidabile ma con l'INDICE LOCALE su
+# EODHD (verificato con strumenti/prova_eodhd3.py il 29/11): Egitto = EGX30, in lire egiziane (non in dollari come gli
+# ETF). Costa d'Avorio (BRVM), Nigeria, Kenya, Marocco, Pakistan: EODHD non ha l'indice, restano senza borsa.
+INDICI_LOCALI = {"EGY": "^EGX30"}
+ETF.update(INDICI_LOCALI)
 GRUPPI = (("Sviluppati", SVILUPPATI), ("Emergenti", PAESI), ("Frontiera", FRONTIERA))
 MESE, ANNO_B, MEDIA = 21, 252, 200      # sedute: un mese, un anno, media mobile della tendenza (come nei portafogli)
 VECCHIO = 10                            # giorni: oltre, i prezzi sono fermi e la borsa non si mostra

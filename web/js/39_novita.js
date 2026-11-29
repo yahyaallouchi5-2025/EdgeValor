@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-30T10",t:"Aggiornamento tabella Paesi",x:"Egitto: la borsa ora c'è, con l'indice EGX30 (in lire egiziane).",s:"sig"},
   {d:"2026-11-30T09",t:"Correzioni",x:"COT Index completo dall'inizio del grafico e inflazione di Taiwan (stima FMI dell'anno) nella tabella Paesi.",s:""},
   {d:"2026-11-30T08",t:"Nuova scheda Calendario",x:"In Mercati → Calendario, giorno per giorno, i dati macro con stima e precedente e i conti dei titoli dell'Azionario.",s:"calend"},
   {d:"2026-11-29T23:55",t:"Aggiornamento scheda Dashboard",x:"Quadro economico riordinato: le schede degli indicatori e dei titoli di Stato riempiono tutto lo spazio, senza vuoti.",s:"sig"},

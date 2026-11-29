@@ -152,6 +152,7 @@ Object.assign(EB_EN,{
 "Calendario":"Calendar","Conti":"Earnings","Macro":"Macro","Tutti":"All","7 giorni":"7 days","5 settimane":"5 weeks","Prima":"Before","Dopo":"After","oggi":"today","domani":"tomorrow",
 "Nessun evento in questo periodo.":"No events in this period.","Stima utile":"EPS estimate","Stima":"Estimate","Split":"Split","IPO":"IPO",
 "COT Index completo dall'inizio del grafico e inflazione di Taiwan (stima FMI dell'anno) nella tabella Paesi.":"COT Index now complete from the start of the chart, and Taiwan inflation (IMF yearly estimate) in the Countries table.",
+"Aggiornamento tabella Paesi":"Countries table update","Egitto: la borsa ora c'è, con l'indice EGX30 (in lire egiziane).":"Egypt: the stock market is now shown, with the EGX30 index (in Egyptian pounds).",
 "Stima:":"Estimate:","Nel nastro dei prossimi eventi arrivano ISM, inflazione e PIL di Eurozona, Svizzera, Canada e Australia e l'occupazione del Canada. Nel fumetto c'è la stima degli analisti accanto al dato precedente.":"The upcoming-events ticker now includes ISM, inflation and GDP for the Eurozone, Switzerland, Canada and Australia, plus Canadian employment. The tooltip shows the analyst estimate next to the previous figure.",
 "Utili e attese":"Earnings vs estimates","Prossimi conti":"Next earnings","Sopra le attese":"Beat estimates","data non ancora annunciata":"date not yet announced","nessun dato":"no data",
 "prima dell'apertura":"before the open","dopo la chiusura":"after the close",

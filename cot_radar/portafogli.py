@@ -407,9 +407,15 @@ def _scrivi(cartella, ticker, pts):
     os.replace(f + ".tmp", f)
 
 
+SOLO_EODHD = {"^EGX30": "EGX30.INDX"}          # v9.103 indice -> simbolo EODHD (borsa dell'Egitto nella tabella Paesi)
+
+
 def scarica_auto(ticker):
     """v6.97 EODHD come fonte principale degli ETF USA (SPY, QQQ, GLD...) e del Bitcoin; Yahoo per i future (=F)
     e come riserva se EODHD non risponde. Stesso formato di scarica_yahoo: [(data, prezzo rettificato)] o None."""
+    if ticker in SOLO_EODHD:                      # v9.103 indici locali che Yahoo non ha (es. Egitto): solo EODHD
+        from . import eodhd
+        return _valida(eodhd.serie(SOLO_EODHD[ticker], "2000-01-01")) if eodhd.attivo() else None
     from . import fonte                          # v8.76 il fornitore scelto (vedi fonte.py)
     if fonte.attivo() and fonte.simbolo(ticker) and not ticker.startswith("^"):   # indici: sempre Yahoo (dal 1970)
         pts = _valida(fonte.scarica_etf(ticker))
