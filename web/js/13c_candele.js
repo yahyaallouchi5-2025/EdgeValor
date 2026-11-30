@@ -340,13 +340,25 @@
     G.nl=L;
     // sigle in cima su due righe; una sigla che non entra si salta (la linea resta e si legge col tocco).
     // A sinistra c'e' gia' la scritta "Giornaliero · 1 candela = 1 giorno": le sigle partono dopo
-    const ini=pl,fine=[ini,ini];let ug=null;
+    // v9.111 (Ya, 30/11/2026: "Disoc. Disoc. senza data, duplicata") con due valute (es. USDCHF) la sigla porta il paese
+    //   ("Disoc. US" / "Disoc. CH"); stessa notizia e stesso paese vicini = una sola sigla; le notizie IN ARRIVO portano
+    //   la data ("Disoc. US 4 dic") e, se a destra non c'e' spazio, la sigla va a sinistra della linea
+    const ini=pl,fine=[ini,ini],due=VV.length>1,MC=EN?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+     :["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],dataC=t=>{const q=new Date(t);return q.getUTCDate()+" "+MC[q.getUTCMonth()];};
+    const grp=[],fx=new Set();
     for(const [x,e] of L){const es=esito(e),fu=e.t>Date.now();
-     svg+=`<line class="vfc-nl ${es||"no"}${fu?" fut":""}" x1="${x}" x2="${x}" y1="${pt-2}" y2="${pt+PH}"/>`;
-     if(ug!=null&&Math.abs(x-ug)<1)continue;                       // stessa candela: una sola sigla (le altre nel tocco)
-     const t=sig(e.s)+(es=="su"?" ▲":es=="giu"?" ▼":""),w=t.length*5.4+2,r=x+2>=fine[0]+4?0:x+2>=fine[1]+4?1:-1;
-     if(r<0||x+w>W-pr+2)continue;fine[r]=x+2+w;ug=x;
-     svg+=`<text class="vfc-nt ${es||"no"}${fu?" fut":""}" x="${x+2}" y="${r?pt-15:pt-5}">${esc(t)}</text>`;}}
+     // le linee IN ARRIVO si disegnano solo se hanno la loro sigla con la data (niente linee future anonime)
+     if(!fu)svg+=`<line class="vfc-nl ${es||"no"}" x1="${x}" x2="${x}" y1="${pt-2}" y2="${pt+PH}"/>`;
+     if(grp.some(q=>Math.abs(q.x-x)<1))continue;                  // stessa candela: una sola sigla (le altre nel tocco)
+     if(grp.some(q=>q.s==e.s&&q.p==e.p&&Math.abs(q.x-x)<3))continue;
+     grp.push({x,s:e.s,p:e.p,e,es,fu});}
+    for(const q of grp){const {x,e,es,fu}=q,pa=due?" "+(e.p=="GB"?"UK":e.p):"";
+     const t=sig(e.s)+pa+(fu?" "+dataC(e.t):es=="su"?" ▲":es=="giu"?" ▼":""),w=t.length*5.4+2;
+     let x0=x+2,fi="";if(x0+w>W-pr+2){x0=x-2-w;fi=' text-anchor="end"';}
+     const r=x0>=fine[0]+4?0:x0>=fine[1]+4?1:-1;if(r<0||x0<ini)continue;fine[r]=x0+w;
+     if(fu){fx.add(x);svg+=`<line class="vfc-nl no fut" x1="${x}" x2="${x}" y1="${pt-2}" y2="${pt+PH}"/>`;}
+     svg+=`<text class="vfc-nt ${es||"no"}${fu?" fut":""}" x="${fi?x-2:x+2}"${fi} y="${r?pt-15:pt-5}">${esc(t)}</text>`;}
+    G.nl=L.filter(([x,e])=>e.t<=Date.now()||fx.has(x));}
    else G.nl=null;
    // v9.55/v9.57 INDICATORI: MA e profilo sulle candele, riquadri sotto (COT, ATR, RSI, correlazione)
    let destra="";                                               // etichette sulla scala di destra (disegnate fuori dal ritaglio)

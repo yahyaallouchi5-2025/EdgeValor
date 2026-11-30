@@ -72,6 +72,8 @@ Object.assign(EB_EN,{
 "Drawdown tipico":"Typical drawdown",
 "Drawdown # trade su #":"Drawdown # trade in #",
 "Met&agrave; dei trade va contro meno di così.":"Half of the trades go against by less than this.",
+"Notizie sul grafico più chiare":"Clearer news on the chart",
+"Sigle con il paese (es. Disoc. US, CPI CH), le notizie in arrivo con la data, e i filtri accesi con il pallino pieno.":"Labels with the country (e.g. Unemp. US, CPI CH), upcoming news with the date, and active filters with a filled dot.",
 "Indici in tempo reale":"Real-time indices",
 "Nell'Azionario le card di S&P # Nasdaq# FTSE MIB, DAX # ed Euro Stoxx # si aggiornano a borsa aperta, con circa # minuti di ritardo.":"In Stocks, the S&P # Nasdaq# FTSE MIB, DAX # and Euro Stoxx # cards update while the market is open, with about # minutes of delay.",
 "Registro live":"Live record",

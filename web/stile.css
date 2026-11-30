@@ -4871,7 +4871,12 @@ html.tst .side.v2 .scerca{display:none!important}
 .vfc-nf button{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);
  font:600 11.5px system-ui;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .vfc-nf button:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));color:var(--ink)}
-.vfc-nf button.on{color:var(--ink);background:var(--soft);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+/* v9.111 stato acceso/spento chiaro: pallino pieno + colore accento = acceso; pallino vuoto + testo spento = spento */
+.vfc-nf button{display:inline-flex;align-items:center;gap:6px}
+.vfc-nf button::before{content:"";width:7px;height:7px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;opacity:.7;flex:none}
+.vfc-nf button:not(.on){opacity:.75}
+.vfc-nf button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:color-mix(in srgb,var(--acc) 70%,transparent);opacity:1}
+.vfc-nf button.on::before{background:currentColor;opacity:1}
 .vfc-nf button.fut.on{border-style:dashed}
 @media (max-width:640px){.vfc-nf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4px}.vfc-nf::-webkit-scrollbar{display:none}.vfc-nf button{flex:0 0 auto}}
 @media (max-width:640px){.vfc-nft{display:none}.vfc-nf button{height:25px;padding:0 9px;font-size:11px}}

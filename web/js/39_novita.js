@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-01T02",t:"Notizie sul grafico più chiare",x:"Sigle con il paese (es. Disoc. US, CPI CH), le notizie in arrivo con la data, e i filtri accesi con il pallino pieno.",s:"sig"},
   {d:"2026-12-01T01",t:"Indici in tempo reale",x:"Nell'Azionario le card di S&P 500, Nasdaq-100, FTSE MIB, DAX 40 ed Euro Stoxx 50 si aggiornano a borsa aperta, con circa 15 minuti di ritardo.",s:"azioni",q:".azidx"},
   {d:"2026-12-01T00",t:"Registro live",x:"Nello Storico di ogni portafoglio, la vista Live mostra i mesi seguiti dal vivo: risultato, drawdown e S&P 500.",s:"port",p:true,q:".pper"},
   {d:"2026-11-30T23",t:"Spiegazioni più brevi",x:"Le (i) di Dashboard, Portafogli, Macro, Calendario e Volatilità ora dicono in 1-2 righe cos'è il dato e come si legge.",s:"sig"},
