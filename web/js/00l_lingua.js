@@ -2,6 +2,9 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Una sola ricerca":"One search only",
+"Nel menu del telefono resta un solo campo di ricerca. La stellina accanto a ogni risultato lo aggiunge alla watchlist.":"The phone menu now has a single search field. The star next to each result adds it to the watchlist.",
+"Tocca la stellina accanto a un titolo, nella ricerca in alto o nelle tabelle.":"Tap the star next to an item, in the search at the top or in the tables.",
 "Grafici più chiari":"Clearer charts",
 "Tolto il pulsante Future: le notizie in arrivo restano sempre sul grafico, con la linea tratteggiata.":"The Future button has been removed: upcoming news always stay on the chart, with a dashed line.",
 "Dashboard più snella":"Leaner Dashboard",

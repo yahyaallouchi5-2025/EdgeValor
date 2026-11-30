@@ -44,7 +44,10 @@ try{(function(){
 
  /* ----- riquadro dentro la barra laterale, sotto la voce "La mia lista" (#lbox in index.html) ----- */
  const pan=$("lbox"),btn=$("lapri");
- pan.innerHTML=`<label class="lcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Cerca e aggiungi…" aria-label="Cerca azienda, paese, valuta o crypto e aggiungila alla lista" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ // v9.105d (Ya, 30/11/2026: due ricerche una sopra l'altra nella barra laterale del telefono) la ricerca della watchlist e'
+ //   nascosta: resta solo quella in alto ("Cerca titoli, paesi, valute"), che ha gia' la stellina per aggiungere.
+ //   Il campo resta nel codice (hidden) perche' le funzioni qui sotto lo usano.
+ pan.innerHTML=`<label class="lcerca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Cerca e aggiungi…" aria-label="Cerca azienda, paese, valuta o crypto e aggiungila alla lista" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <div class="lscorri"><div id="lris" class="lris" hidden></div><div id="lcorpo" class="lcorpo"></div></div>`;
  const corpo=pan.querySelector("#lcorpo"),cerca=pan.querySelector("#lq"),ris=pan.querySelector("#lris");
  let titoli=null,attesa=null;                                   // elenco delle aziende (azioni/indice.json), letto una volta
@@ -102,7 +105,7 @@ try{(function(){
  ris.addEventListener("keydown",ev=>{if(ev.key=="Enter"&&ev.target.classList.contains("lres"))ev.target.click();});
 
  function disegna(){
-  if(!TIPI.some(t=>L[t].length)){corpo.innerHTML=`<div class="lvuota">${SVG}<b>La lista è vuota</b><span>Cerca qui sopra e aggiungi con un tocco, oppure usa la stellina nelle tabelle.</span></div>`;return;}
+  if(!TIPI.some(t=>L[t].length)){corpo.innerHTML=`<div class="lvuota">${SVG}<b>La lista è vuota</b><span>Tocca la stellina accanto a un titolo, nella ricerca in alto o nelle tabelle.</span></div>`;return;}
   corpo.innerHTML=(L.az.length?`<h3 class="lt">Aziende <small>${L.az.length}</small></h3><div class="lgr">${L.az.map(rigaAz).join("")}</div>`:"")
    +(L.pa.length?`<h3 class="lt">Paesi <small>${L.pa.length}</small></h3><div class="lgr">${L.pa.map(rigaPa).join("")}</div>`:"")
    +(L.fx.length?`<h3 class="lt">Forex <small>${L.fx.length}</small></h3><div class="lgr">${L.fx.map(rigaFx).join("")}</div>`:"")
@@ -181,7 +184,7 @@ try{(function(){
    else if(ev.key=="Enter"&&sel>=0){ev.preventDefault();box.querySelectorAll(".hdr-r")[sel].click();}});
   box.addEventListener("mousedown",ev=>ev.preventDefault());              // il clic non toglie il fuoco al campo prima di arrivare
   box.addEventListener("click",ev=>{const r=ev.target.closest(".hdr-r");if(!r||ev.target.closest(".stl"))return;
-   const [tp,...id]=r.dataset.vai.split(":");inp.value="";chiudiR();inp.blur();vai(tp,id.join(":"));});
-  document.addEventListener("click",ev=>{if(!box.hidden&&!ev.target.closest(".hdcerca"))chiudiR();});}
+   const [tp,...id]=r.dataset.vai.split(":");inp.value="";chiudiR();inp.blur();chiudi();vai(tp,id.join(":"));});   // v9.105d chiudi(): sul telefono si chiude la barra laterale
+  document.addEventListener("click",ev=>{if(!box.hidden&&!ev.target.closest(".hdcerca,.sqwrap"))chiudiR();});}
  window.ebLista={ha,stella,cambia,apri,esporta,importa,cercaQui};
 })();}catch(e){console.error("[EdgeValor] la mia lista:",e);window.ebLista=window.ebLista||{ha:()=>false,stella:()=>"",cambia:()=>false,apri:()=>{}};}

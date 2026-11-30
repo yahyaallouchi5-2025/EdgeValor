@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-30T17",t:"Una sola ricerca",x:"Nel menu del telefono resta un solo campo di ricerca. La stellina accanto a ogni risultato lo aggiunge alla watchlist.",s:"sig"},
   {d:"2026-11-30T16",t:"Grafici più chiari",x:"Tolto il pulsante Future: le notizie in arrivo restano sempre sul grafico, con la linea tratteggiata.",s:"sig"},
   {d:"2026-11-30T15",t:"Dashboard più snella",x:"Tolto il riquadro Prossima rotazione: il conto alla rovescia resta nella scheda Portafogli.",s:"sig"},
   {d:"2026-11-30T14",t:"Menu più semplice",x:"Tolta la scheda Forex. Ogni coppia di valute si apre dalla ricerca in alto e dalla Dashboard.",s:"sig"},

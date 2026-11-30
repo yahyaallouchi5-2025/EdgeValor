@@ -5011,3 +5011,16 @@ button.clr{cursor:pointer;transition:background .15s}button.clr:hover{background
 .kzg{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:601px) and (max-width:1480px){.kzg{grid-template-columns:repeat(2,minmax(0,1fr))}.kzg>.kz4{grid-column:1/-1}}
 @media (max-width:600px){.kzg{grid-template-columns:1fr}.kzg>.kz4{grid-column:auto}}
+/* v9.105d ricerca della watchlist nascosta (resta solo la ricerca in alto) */
+.lcerca[hidden]{display:none}
+/* v9.105d ricerca della barra laterale: campo vero (prima era un pulsante che portava alla ricerca della watchlist) */
+.sqwrap{position:relative}
+.side.v2 .sqwrap .scerca{cursor:text}
+.side.v2 .sqwrap .scerca:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.side.v2 .sqwrap input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:500 14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.side.v2 .sqwrap input::placeholder{color:var(--mute)}
+.side.v2 .sqwrap input::-webkit-search-cancel-button{-webkit-appearance:none}
+.sqwrap .hdris{top:calc(100% + 6px)}
+html.ridotta .side.v2 .sqwrap input{display:none}
+html.tst .side.v2 .sqwrap{display:none}
+@media (max-width:600px){.side.v2 .sqwrap input{font-size:16px}}   /* 16px: iPhone non ingrandisce la pagina al tocco */

@@ -1,7 +1,7 @@
 /* ---------- v9.50 SIDEBAR NUOVA (Ya, 26/11/2026: modello approvato) ----------
    Riordina la barra laterale SENZA cambiare id e funzioni degli elementi che esistono gia' (lista, invita, profilo,
    Telegram, stato dei dati): qui si spostano i nodi e si aggiungono solo le parti nuove. Ordine dall'alto:
-     marchio + riduci | Cerca (apre la watchlist con il campo di ricerca) |
+     marchio + riduci | Cerca (campo vero con i risultati sotto, v9.105d) |
      TERMINALE: Dashboard, Portafogli, Azionario, Mercati (apribile: COT, Macro, Live, Stagionalita', Notizie,
                 Tutti i mercati = la pagina Mercati con le card di oggi) |
      IL MIO SPAZIO: La mia watchlist, Invita amici (+1 mese) |
@@ -25,15 +25,19 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  const brand=side.querySelector(".sbrand"),lista=$("lapri"),gLista=lista&&lista.closest(".sgruppo"),gInvita=$("invita")&&$("invita").closest(".sgruppo"),
   fondo=side.querySelector(".sfondo"),tg=side.querySelector(".stg"),sdati=$("sdati"),stato=$("status");
 
- // ---- 1) CERCA: apre la watchlist e mette il cursore nel suo campo di ricerca (un solo campo, niente doppioni)
- const cerca=document.createElement("button");cerca.type="button";cerca.className="scerca";
- cerca.title=T("Cerca titoli, paesi, valute");cerca.innerHTML=`${svg("cerca")}<span>${T("Cerca titoli, paesi, valute")}</span><kbd>/</kbd>`;
+ // ---- 1) CERCA. v9.105d (Ya, 30/11/2026: "c'e' sopra che porta a quella sotto, lascia uno solo") prima questo era un
+ //   pulsante che apriva la watchlist e metteva il cursore nella SUA ricerca: due campi uno sopra l'altro. Ora e' un campo
+ //   vero, con i risultati sotto (stesso motore della ricerca in alto sul PC: ebLista.cercaQui). Ogni risultato ha la
+ //   stellina per aggiungerlo alla watchlist; un tocco sul risultato apre la scheda e chiude la barra sul telefono.
+ //   Sul PC largo (html.tst) questo campo e' nascosto: c'e' quello della testata.
+ const cerca=document.createElement("div");cerca.className="sqwrap";
+ cerca.innerHTML=`<label class="scerca">${svg("cerca")}<input id="sq" type="search" placeholder="${T("Cerca titoli, paesi, valute")}" aria-label="${T("Cerca titoli, paesi, valute")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sqris"><kbd>/</kbd></label>
+  <div id="sqris" class="hdris" role="listbox" hidden></div>`;
  brand.after(cerca);
- function focusCerca(){const i=$("lbox")&&$("lbox").querySelector("input");if(i){i.focus({preventScroll:true});i.scrollIntoView({block:"nearest"});}}
- // v9.78 (Ya, 28/11/2026: "cerco un titolo e al click non si clicca") con la barra RIDOTTA e la watchlist gia' aperta
- //   (aria-expanded="true" salvato) il clic non riallargava la barra: il campo restava nascosto. Ora la riallarga sempre.
- cerca.onclick=()=>{const hq=$("hdq");if(hq&&h.classList.contains("tst")){hq.focus();return;}    // v9.79 PC: campo in alto
-  if(lista&&(lista.getAttribute("aria-expanded")!="true"||(!mob()&&document.documentElement.classList.contains("ridotta"))))lista.click();setTimeout(focusCerca,60);};
+ try{window.ebLista&&ebLista.cercaQui&&ebLista.cercaQui($("sq"),$("sqris"));}catch(e){console.warn("[EdgeValor] ricerca della barra:",e);}
+ // barra ridotta (solo icone): un clic sulla lente la riallarga e mette il cursore nel campo
+ cerca.addEventListener("click",()=>{const hq=$("hdq");if(hq&&h.classList.contains("tst")){hq.focus();return;}
+  if(!mob()&&document.documentElement.classList.contains("ridotta")&&lista)lista.click();setTimeout(()=>$("sq").focus({preventScroll:true}),60);});
  // "/" sul PC porta alla ricerca (mai mentre si scrive in un campo)
  document.addEventListener("keydown",e=>{if(e.key!="/"||e.ctrlKey||e.metaKey||e.altKey||mob())return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();cerca.click();});
