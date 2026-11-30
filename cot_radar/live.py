@@ -21,6 +21,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -125,6 +126,14 @@ def azioni_live(prima=None, adesso=None):
         if aperta(borsa, adesso):
             simboli[s] = x["t"]
     rt = tempo_reale(list(simboli)) if simboli else {}
+    # v9.113 FTSE MIB: il tempo reale di EODHD non copre Milano (FTSEMIB.INDX non torna mai, controllo del 30/11).
+    #   Per gli indici che EODHD non restituisce si legge l'ultimo prezzo dal grafico Yahoo (stessa fonte di riserva
+    #   gia' usata dall'Azionario, ritardo simile). Se anche Yahoo non risponde, la card resta sulla chiusura.
+    for s, t in simboli.items():
+        if s.endswith(".INDX") and s not in rt:
+            v = yahoo_ultimo(t)
+            if v:
+                rt[s] = v
     oggi = adesso.date().isoformat()
     p = {t: v for t, v in ((prima or {}).get("p") or {}).items()
          if v and v[2] and datetime.fromtimestamp(v[2], timezone.utc).date().isoformat() == oggi}
@@ -133,6 +142,26 @@ def azioni_live(prima=None, adesso=None):
             v = rt[s]
             p[t] = [v["p"], v["prev"], v["t"]]
     return {"quando": int(time.time()), "ritardo_min": 15, "p": p}
+
+
+def yahoo_ultimo(ticker, timeout=15):
+    """v9.113 {"p", "prev", "t"} dall'ultimo prezzo del grafico Yahoo (meta del grafico di oggi), oppure None.
+    Serve solo per gli indici che il tempo reale di EODHD non copre (FTSE MIB)."""
+    from . import azioni as A
+    q = urllib.parse.urlencode({"range": "1d", "interval": "5m"})
+    for h in A.HOST:
+        try:
+            req = urllib.request.Request(A.YAHOO.format(h=h, t=urllib.parse.quote(ticker), q=q),
+                                         headers={"User-Agent": "cot-radar/live"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                m = json.load(r)["chart"]["result"][0]["meta"]
+            p, prev, ts = m.get("regularMarketPrice"), m.get("chartPreviousClose") or m.get("previousClose"), m.get("regularMarketTime")
+            if isinstance(p, (int, float)) and p > 0:
+                return {"p": round(float(p), 4), "prev": round(float(prev), 4) if isinstance(prev, (int, float)) else None,
+                        "t": int(ts) if isinstance(ts, (int, float)) else None}
+        except Exception as e:
+            log.warning("live: Yahoo %s non risponde (%s)", ticker, getattr(e, "code", type(e).__name__))
+    return None
 
 
 def _prima_az(nome="live_az.json"):
