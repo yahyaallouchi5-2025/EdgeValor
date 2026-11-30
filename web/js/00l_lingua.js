@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Dashboard più corta":"Shorter Dashboard","La tabella Paesi mostra i primi #: gli altri con Mostra tutti.":"The Countries table shows the top #: the rest with Show all.",
 ": regole provate sugli anni usati per sceglierle.":": rules tested on the years used to choose them.",
 ": stesse regole sugli anni dopo, con costi e cambi.":": same rules on the following years, with costs and FX.",
 "(ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.":"(amber): rotations recorded in real time. Red zone: worst drawdown of each phase.",
