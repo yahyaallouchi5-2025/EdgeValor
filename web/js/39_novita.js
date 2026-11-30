@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-30T21",t:"Acquisti e vendite record",x:"Il bollino Affollato diventa Acquisti record o Vendite record (3 anni): COT Index a 95 o più, o a 5 o meno.",s:"assets",q:"#ctesta"},
   {d:"2026-11-30T20",t:"Quadro economico in parole semplici",x:"Dentro ogni fase una riga semplice (es. Economia in crescita, prezzi calmi) e lo stato dei prezzi senza termini tecnici.",s:"sig",q:"#quadro"},
   {d:"2026-11-30T19",t:"Report COT più pulito",x:"In cima resta solo la frase su dove scommettono i grandi investitori: le due liste ripetevano le card qui sotto.",s:"assets",q:"#ctesta"},
   {d:"2026-11-30T18",t:"Dashboard: screener dei segnali",x:"Tutti i segnali attivi in una sola tabella, dal più forte, con i filtri per famiglia. Tocca una riga per il grafico.",s:"sig",q:"#scr"},

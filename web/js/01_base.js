@@ -61,6 +61,11 @@ const ETI_NOTA="Posizionamento degli speculatori (dati COT): contesto, non un'in
 // v7.43 AVVISO EDUCATIVO: una riga breve nelle schede con importi, quote o selezioni (Portafogli, Azionario, test del
 //   profilo). v8.00: tolto su richiesta (resta a fondo pagina e nelle condizioni d'uso accettate all'accesso).
 const avvisoEdu=()=>"";const _avvisoEduVecchio=()=>`<p class="avedu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span><b>Solo a scopo educativo</b>, non &egrave; consulenza finanziaria. Puoi perdere il capitale, anche comprando a contanti senza leva.</span><a href="../legale/#rischi" target="_blank" rel="noopener">Rischi</a></p>`;
+// v9.107b (Ya, 30/11/2026: "Affollato" non si capiva, "Posizioni estreme" troppo generico) posizione degli speculatori al
+//   record degli ultimi 3 anni (COT Index >=95 comprando o <=5 vendendo, cot_radar/config.py CROWD_HI/LO): l'etichetta dice
+//   QUALE record. idx = COT Index del mercato (0-100). DEBUG: recordCOT(95) -> "Acquisti record (3 anni)"
+const recordCOT=idx=>idx!=null&&idx<50?"Vendite record (3 anni)":"Acquisti record (3 anni)";
+const RECORD_NOTA="COT Index a 95 o più (acquisti) o a 5 o meno (vendite): posizione più estrema degli ultimi 3 anni. Rischio di inversione più alto.";
 const badge=l=>`<span class="badge" style="--bc:${COL[l]}" title="${ETI_NOTA}">${eti(l)}</span>`;   // pillola: bordo e testo nel colore del segnale
 const pos=s=>Math.max(0,Math.min(100,(s+100)/2));
 const nm=k=>(D.assets[k]||{}).name||k;

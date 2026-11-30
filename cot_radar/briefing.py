@@ -71,7 +71,8 @@ def posizionamento(a):
         t = "orientato allo short"
     else:
         t = "molto short, vicino ai minimi storici recenti"
-    return t + (" (posizione affollata: occhio alle inversioni)" if a.get("crowded") else "")
+    return t + ((" (vendite record degli ultimi 3 anni: occhio alle inversioni)" if (a.get("idx") or 50) < 50 else
+                  " (acquisti record degli ultimi 3 anni: occhio alle inversioni)") if a.get("crowded") else "")   # v9.107b prima "affollata"
 
 
 def flusso(a):
@@ -144,8 +145,8 @@ def messaggio_chiave(dati, oggi):
                  key=lambda x: -abs((x[1].get("idx") or 50) - 50))
     if aff:
         nomi = ", ".join(f"{a.get('it') or k}" for k, a in aff[:3])
-        frasi.append(f"Posizioni speculative molto affollate su: {_esc(nomi)}. Quando tutti sono dalla stessa parte "
-                     "basta poco per un'inversione.")
+        frasi.append(f"Posizione record degli ultimi 3 anni (COT Index a 95 o più, o a 5 o meno) su: {_esc(nomi)}. "
+                     "Rischio di inversione più alto.")   # v9.107b prima "molto affollate"
     ev = eventi_settimana(dati, oggi)
     if ev:
         frasi.append("In agenda: " + ", ".join(f"{_esc(e['nome'])} ({GIORNI[e['d'].weekday()][:3]} {e['d'].day})"
@@ -239,7 +240,7 @@ def sezione_altri(dati):
         if voci:
             righe.append(f"{icona} <b>{nome}</b>: " + " · ".join(
                 f"{'▲' if 'BUY' in a['label'] else '▼'} {_esc(a.get('it') or a['key'])} {a['label']} "
-                f"({_n(a['score'], 1, True)})" + (" ⚠️ affollato" if a.get("crowded") else "")
+                f"({_n(a['score'], 1, True)})" + ((" ⚠️ vendite record 3 anni" if (a.get("idx") or 50) < 50 else " ⚠️ acquisti record 3 anni") if a.get("crowded") else "")
                 for a in voci[:4]))
     return "\n".join(righe) if len(righe) > 1 else None
 

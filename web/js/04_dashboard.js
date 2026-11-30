@@ -283,7 +283,7 @@ document.addEventListener("keydown",e=>{const r=(e.key=="Enter"||e.key==" ")&&e.
    (per i tassi la nota e' gia' nella (i) del titolo "Tassi": qui sarebbe un doppione su ogni scheda) */
 function piede(x,nota,nv){const t=[];
  if(x.div)t.push(`<span class="tag div" title="Una valuta comprata, l'altra venduta">Divergenza</span>`);
- if(x.crowded)t.push(`<span class="tag ko" title="Posizioni agli estremi: rischio di inversione">Affollato</span>`);
+ if(x.crowded)t.push(`<span class="tag ko" title="${RECORD_NOTA}">${recordCOT(x.idx)}</span>`);
  if(x.comm_acc)t.push(`<span class="tag ${x.comm_acc=="conferma"?"ok":"ko"}" title="Chi usa la materia prima per lavoro (hedger), quando &egrave; agli estremi">Operatori commerciali ${x.comm_acc=="conferma"?"a favore":"in contrasto"}</span>`);
  return `<div class="piede">${t.length?`<div class="tags">${t.join("")}</div>`:""}${nota?`<p class="small">${nota}</p>`:""}<div class="pfondo">${nv||""}<span class="appr">Approfondisci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>`;}
 /* v7.95 "Nuovo segnale" in basso, piccolo, accanto ad "Approfondisci" (prima stava accanto all'etichetta):
@@ -315,19 +315,19 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
  const famDi=g=>g=="Valute"?"val":g=="Indici azionari"?"ind":g=="Tassi USA"?"tas":g=="Crypto"?"cry":"mp";
  const righe=[];
  act.forEach(p=>righe.push({tv:"p:"+p.pair,nome:p.pair.slice(0,3)+"/"+p.pair.slice(3),sotto:"Coppia di valute",fam:"val",label:p.label,score:p.score,cot:p.cot,nuovo:p.new,aff:false}));
- oth.forEach(a=>righe.push({tv:"a:"+a.key,nome:accenti(a.it||a.name),sotto:a.group,fam:famDi(a.group),label:a.label,score:a.score,cot:a.cot,nuovo:a.new,aff:a.crowded}));
+ oth.forEach(a=>righe.push({tv:"a:"+a.key,nome:accenti(a.it||a.name),sotto:a.group,fam:famDi(a.group),idx:a.idx,label:a.label,score:a.score,cot:a.cot,nuovo:a.new,aff:a.crowded}));
  righe.sort((x,y)=>Math.abs(y.score)-Math.abs(x.score));
  if(!righe.length){box.remove();return;}
  const S={f:"tutti",tutti:false},PRIMI=10;window.ebScreener={stato:S,righe};
  // barra del punteggio: parte dal centro (0), verso destra in acquisto, verso sinistra in vendita (100 = meta' barra)
  const barra=v=>{const w=Math.min(50,Math.abs(v)/2);return `<span class="scb"><i class="${v>=0?"su":"giu"}" style="${v>=0?"left:50%":"right:50%"};width:${w}%"></i></span>`;};
  const spec=v=>v==null?`<span class="scs">&ndash;</span>`:`<span class="scs ${v>0?"up":"down"}">${v>0?"&#9650; comprano":"&#9660; vendono"}</span>`;
- const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tutti i mercati con un segnale attivo questa settimana, dal pi&ugrave; forte. <b>Punteggio</b> da &minus;100 a +100: posizionamento dei grandi speculatori (COT) e conferma del mercato. <b>Speculatori</b>: cosa fanno i grandi fondi sul future. <b>Pallino</b> accanto al nome = segnale nuovo questa settimana. <b>Affollato</b> = posizioni agli estremi, rischio di inversione. Tocca una riga per il grafico.</div></details>`;
+ const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tutti i mercati con un segnale attivo questa settimana, dal pi&ugrave; forte. <b>Punteggio</b> da &minus;100 a +100: posizionamento dei grandi speculatori (COT) e conferma del mercato. <b>Speculatori</b>: cosa fanno i grandi fondi sul future. <b>Pallino</b> accanto al nome = segnale nuovo questa settimana. <b>Acquisti/Vendite record</b> = COT Index a 95 o più, o a 5 o meno: posizione più estrema degli ultimi 3 anni, rischio di inversione più alto. Tocca una riga per il grafico.</div></details>`;
  function disegna(){const v=S.f=="tutti"?righe:righe.filter(r=>r.fam==S.f),vv=S.tutti?v:v.slice(0,PRIMI);
   box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
    <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>
    ${vv.map(r=>`<div class="scrr clic" role="row" data-tv="${r.tv}" tabindex="0" title="Apri il grafico">
-     <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}</b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff">Affollato</em>`:""}</small></span>
+     <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}</b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff" title="${RECORD_NOTA}">${recordCOT(r.idx)}</em>`:""}</small></span>
      <span>${badge(r.label)}</span>
      <span class="scp num"><b class="${r.score>=0?"up":"down"}">${r.score>0?"+":""}${fx(r.score,0)}</b>${barra(r.score)}</span>
      <span class="scsx">${spec(r.cot)}</span><span class="scv" aria-hidden="true">&#8250;</span></div>`).join("")}</div>

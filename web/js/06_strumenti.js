@@ -4,7 +4,7 @@
      2. (v9.106b tolte le due colonne "Comprano/Vendono di piu'": erano un doppione)
      3. una CARD per strumento: davanti nome in italiano semplice, freccia e UNA parola (Comprano forte, Comprano,
         Neutri, Vendono, Vendono forte), cosa vuol dire (es. sui Treasury "scommettono su tassi in calo"), cursore
-        da "vendono" a "comprano" e il bollino "Affollato" solo quando serve. Un tocco GIRA la card: dietro i numeri
+        da "vendono" a "comprano" e il bollino "Acquisti/Vendite record (3 anni)" solo quando serve (v9.107b, prima "Affollato"). Un tocco GIRA la card: dietro i numeri
         (punteggio, posizione sui 3 anni, netto, 4 settimane, produttori e banche, storico dei segnali) e "Grafico".
    I filtri per settore restano: selS(settore) e' usato anche dai riquadri dei settori della Dashboard.
    Le card che si girano (classi fc-*) le usa anche la scheda Notizie (44b_notizie.js); il tocco le gira qui sotto.
@@ -68,7 +68,7 @@ function carta(a){const s=a.score,[c,t,ic]=livello(s),n=nomeS(a);
  return `<div class="fc c${c}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(n)}: ${t}. Tocca per i numeri"><div class="fc-in">
   <div class="fc-fr"><div class="fc-top"><div><b>${esc(n)}</b><small>${esc(a.group)}</small></div><span class="fc-gira" title="Tocca per i numeri">${fcIco("gira")}</span></div>
    ${a.d_net4?`<span class="fc-tend"><i class="qe-fr ${a.d_net4>0?"up":"down"}">${a.d_net4>0?"&#9650;":"&#9660;"}</i>${a.d_net4>0?"più acquisti":"più vendite"} nel mese</span>`:""}
-   ${a.crowded?`<span class="fc-pill" title="Quasi tutti già dalla stessa parte: spesso è lì che il prezzo gira">Affollato</span>`:""}
+   ${a.crowded?`<span class="fc-pill" title="${RECORD_NOTA}">${recordCOT(a.idx)}</span>`:""}
    <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><strong>${t}</strong><span>${significato(a,c)}</span></div></div>
    <div class="fc-metro"><i class="m${c}" style="left:${posMetro(s,c)}%"></i></div><div class="fc-metro-l"><span>vendono</span><span>comprano</span></div></div>
   <div class="fc-bk"><div class="fc-top"><div><b>${esc(n)}</b><small>I numeri</small></div><span class="fc-azioni"><span class="fc-graf" role="button" tabindex="0" data-tv="a:${a.key}" title="Grafico a candele">${fcIco("graf")}Grafico</span><span class="fc-gira">${fcIco("gira")}</span></span></div>
