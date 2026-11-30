@@ -113,9 +113,12 @@ def azioni_live(prima=None, adesso=None):
     righe = A.elenco()
     gia = {x["t"] for x in righe}
     righe = righe + [{"t": t} for t, _, _ in A.INDICI if t not in gia]
+    milano = []                                        # v9.114 titoli di Milano: EODHD non li copre, prezzo da Yahoo
     for x in righe:
         s = eodhd.simbolo(x["t"])
         if not s:
+            if x["t"].endswith(".MI") and aperta("EU", adesso):
+                milano.append(x["t"])
             continue
         if s.endswith(".INDX"):                        # v9.100 anche gli indici, con l'orario della loro borsa
             borsa = BORSA_INDICE.get(s)
@@ -134,6 +137,18 @@ def azioni_live(prima=None, adesso=None):
             v = yahoo_ultimo(t)
             if v:
                 rt[s] = v
+    # v9.114 Milano (40 titoli) dal grafico Yahoo, uno per volta. Se Yahoo non risponde a 3 titoli di fila ci si ferma:
+    #   il giro non deve allungarsi (restano i prezzi del giro prima o la chiusura).
+    falliti = 0
+    for t in milano:
+        if falliti >= 3:
+            log.warning("live: Yahoo non risponde, salto i titoli di Milano rimasti")
+            break
+        v = yahoo_ultimo(t, timeout=8)
+        falliti = 0 if v else falliti + 1
+        if v:
+            rt[t + "#y"] = v
+            simboli[t + "#y"] = t
     oggi = adesso.date().isoformat()
     p = {t: v for t, v in ((prima or {}).get("p") or {}).items()
          if v and v[2] and datetime.fromtimestamp(v[2], timezone.utc).date().isoformat() == oggi}

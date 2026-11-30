@@ -365,6 +365,8 @@ Object.assign(EB_EN,{
 "bordo oro":"gold border",
 "= effetto affidabile. Orari di Roma.":"= reliable effect. Rome time.",
 "Reazione dei mercati nella prima ora dopo le notizie macro.":"Market reaction in the first hour after macro news.",
+"Borsa di Milano in tempo reale":"Milan stock exchange in real time",
+"Nell'Azionario i # titoli di Milano e il FTSE MIB si aggiornano a borsa aperta, con circa # minuti di ritardo.":"In Stocks, the # Milan stocks and the FTSE MIB update while the market is open, with about # minutes of delay.",
 "Spiegazioni brevi ovunque":"Short explanations everywhere",
 "Anche Azionario, Crypto, Grafico, Stagionalità, Notizie e Report COT: testi in pagina di una riga, spiegazioni in #-# righe nelle (i).":"Also Stocks, Crypto, Chart, Seasonality, News and COT Report: one-line page texts, #-# line explanations in the (i).",
 "#× e #×: con denaro in prestito (tasso BCE + # punti).":"#× and #×: with borrowed money (ECB rate + # points).",
