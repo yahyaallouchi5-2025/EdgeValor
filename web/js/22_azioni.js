@@ -72,7 +72,12 @@ try{(function(){const el=$("azioni");if(!el)return;
   return {p:v[0],g:v[1]?(v[0]/v[1]-1)*100:null,ora:v[2]?new Date(v[2]*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):""};};
  const prezzoCella=t=>{const l=lv(t);return l?`<span class="azlv" title="Prezzo con ~15 min di ritardo, ore ${l.ora}"><i></i>${prezzo(l.p,t.val)}</span>`:prezzo(t.p,t.val);};
  const varCella=t=>{const l=lv(t);return pc(l&&l.g!=null?l.g:t.v1g,2);};
- function aggiornaLive(){document.querySelectorAll("[data-lv]").forEach(c=>{const t=ST.dati&&ST.dati.titoli.find(x=>x.t==c.dataset.lv);if(!t)return;
+ // v9.110 CARD DEGLI INDICI: valore e "oggi" dal prezzo live (live_az.json) quando c'e', altrimenti dalla chiusura
+ const valIdx=i=>{const l=lv(i);return Number(l?l.p:i.p).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"});};
+ const varIdx=i=>{const l=lv(i);return pc(l&&l.g!=null?l.g:i.v1g,2);};
+ function aggiornaLive(){document.querySelectorAll("[data-lvi]").forEach(c=>{const i=ST.dati&&(ST.dati.indici||[]).find(x=>x.t==c.dataset.lvi);if(!i)return;
+   const nuovo=c.dataset.k=="g"?"oggi "+varIdx(i):valIdx(i);if(c.innerHTML!==nuovo)c.innerHTML=nuovo;});
+  document.querySelectorAll("[data-lv]").forEach(c=>{const t=ST.dati&&ST.dati.titoli.find(x=>x.t==c.dataset.lv);if(!t)return;
    if(c.querySelector("details[open]"))return;      // v7.30 fumetto (i) aperto (stato dei mercati): non si ridisegna, si chiuderebbe
    const nuovo=c.dataset.k=="g"?varCella(t):c.dataset.k=="h"?testaPrezzo(t):prezzoCella(t);
    if(c.innerHTML!==nuovo){const l=lv(t),prima=parseFloat(c.dataset.v||"NaN");c.innerHTML=nuovo;
@@ -197,8 +202,8 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azbar"><span class="azmkw" data-mk>${mercatiHTML()}</span>
     <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Cerca titolo o ticker" value="${esc(ST.cerca)}" aria-label="Cerca titolo o ticker" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
     <div class="filters azlist">${[["tutti","Tutti"]].concat(d.listini.map(l=>[l.id,l.nome])).map(x=>`<button data-l="${x[0]}" class="${ST.list==x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
-   <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span>${esc(i.n)}</span><b>${Number(i.p).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"})}</b>
-    <em><span>oggi ${pc(i.v1g,2)}</span><span>anno ${pc(i.vytd)}</span></em>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}</div>`).join("")}</div>
+   <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span>${esc(i.n)}</span><b data-lvi="${esc(i.t)}">${valIdx(i)}</b>
+    <em><span data-lvi="${esc(i.t)}" data-k="g">oggi ${varIdx(i)}</span><span>anno ${pc(i.vytd)}</span></em>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}</div>`).join("")}</div>
    <div class="m7w" data-m7></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div>Media dei titoli del settore: <b>numero grande</b> = rendimento da inizio anno, sotto il rendimento dell'ultimo mese. La <b>barra</b> = quota di titoli in trend rialzista (prezzo sopra la media a 200 giorni): piena = settore forte.</div></details></h3>
    ${/* v7.61 nome corto nella card (una riga per tutte, card allineate); il nome intero resta nel title */""}

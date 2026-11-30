@@ -72,6 +72,8 @@ Object.assign(EB_EN,{
 "Drawdown tipico":"Typical drawdown",
 "Drawdown # trade su #":"Drawdown # trade in #",
 "Met&agrave; dei trade va contro meno di così.":"Half of the trades go against by less than this.",
+"Indici in tempo reale":"Real-time indices",
+"Nell'Azionario le card di S&P # Nasdaq# FTSE MIB, DAX # ed Euro Stoxx # si aggiornano a borsa aperta, con circa # minuti di ritardo.":"In Stocks, the S&P # Nasdaq# FTSE MIB, DAX # and Euro Stoxx # cards update while the market is open, with about # minutes of delay.",
 "Registro live":"Live record",
 "Nello Storico di ogni portafoglio, la vista Live mostra i mesi seguiti dal vivo: risultato, drawdown e S&P 500.":"In each portfolio's History, the Live view shows the months tracked live: return, drawdown and S&P 500.",
 "Il registro live parte con la prima rotazione pubblicata.":"The live record starts with the first published rotation.",

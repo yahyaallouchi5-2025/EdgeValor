@@ -107,7 +107,12 @@ def azioni_live(prima=None, adesso=None):
     from . import azioni as A
     adesso = adesso or datetime.now(timezone.utc)
     simboli = {}
-    for x in A.elenco():
+    # v9.110 gli indici NON sono in azioni_elenco.csv ma in A.INDICI: v9.100 non li vedeva mai (live_az.json senza
+    # ^GSPC ecc., controllo del 30/11). Ora si aggiungono qui, senza doppioni.
+    righe = A.elenco()
+    gia = {x["t"] for x in righe}
+    righe = righe + [{"t": t} for t, _, _ in A.INDICI if t not in gia]
+    for x in righe:
         s = eodhd.simbolo(x["t"])
         if not s:
             continue
