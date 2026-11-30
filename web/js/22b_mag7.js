@@ -81,10 +81,7 @@
      <i class="m7giro" aria-hidden="true">&#8635;</i></div></div></div>`;}
 
  function html(d){const I=d.indici[S.idx];if(!I)return "";
-  return `<h3 class="vft m7tit">Magnifiche 7 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>
-    <b>Peso</b>: valore in borsa delle 7 (Apple, Microsoft, Nvidia, Amazon, Alphabet, Meta, Tesla) sul totale delle aziende dell'indice. &Egrave; calcolato sulle azioni totali: i pesi ufficiali usano solo le azioni scambiate, la differenza &egrave; di 1-2 punti. La linea mostra il peso nell'ultimo anno.<br>
-    <b>Chi ha spinto</b>: il movimento dell'indice diviso fra le 7 e tutte le altre aziende (in punti percentuali, con i pesi di inizio periodo). <b>Pesi uguali</b> = lo stesso indice se ogni azienda contasse uguale: se l'indice sale e i pesi uguali no, la salita la fanno pochi titoli.<br>
-    <b>Card</b>: freccia = trend (prezzo e media a 200 giorni); tocca una card per vedere margine, ROE, P/E (prezzo su utile), flusso di cassa libero sul valore in borsa e crescita dei ricavi.</div></details></h3>
+  return `<h3 class="vft m7tit">Magnifiche 7 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Peso</b>: valore in borsa delle 7 sul totale dell'indice. <b>Chi ha spinto</b>: quanto del movimento dell'indice viene dalle 7 e quanto dalle altre. <b>Pesi uguali</b>: l'indice se ogni azienda contasse uguale. Tocca una card per i fondamentali.</div></details></h3>
    <div class="card m7">
     <div class="m7top"><div class="m7seg" role="group" aria-label="Indice">${[["sp500","S&amp;P 500"],["ndx","Nasdaq-100"]].map(x=>`<button type="button" class="${S.idx==x[0]?"on":""}" data-i="${x[0]}">${x[1]}</button>`).join("")}</div></div>
     <div class="m7cols"><div class="m7s"><h4>Peso nell'indice</h4>${peso(d,I)}</div>

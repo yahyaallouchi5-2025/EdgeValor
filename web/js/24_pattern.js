@@ -90,7 +90,7 @@ try{(function(){const el=$("pattern");if(!el)return;
   // statistica complessiva del timeframe (tutti gli strumenti filtrati)
   let n=0,v=0,m=0;S.forEach(s=>{const st=s[tf].stat;if(st&&st.n){n+=st.n;v+=st.vinti*st.n/100;m+=st.media*st.n;}});
   const tot=n?{v:Math.round(100*v/n),m:m/n}:null;
-  el.innerHTML=`<h2>Pattern Detector</h2><p class="sub">Inversione a 3 candele con assorbimento: la candela 1 va in una direzione, le candele 2 e 3 nella direzione opposta e la candela 3 chiude oltre l'apertura della candela 1, &laquo;assorbendola&raquo; del tutto. Solo candele chiuse, ${S.length} strumenti tra forex e materie prime, aggiornamento ogni 4 ore.</p>
+  el.innerHTML=`<h2>Pattern Detector</h2><p class="sub">Inversione a 3 candele: la terza chiude oltre l'apertura della prima, &laquo;assorbendola&raquo;. ${S.length} strumenti, aggiornamento ogni 4 ore.</p>
    <div class="ptspiega"><div>${schema("BUY")}<span>${badge("BUY")} candela 1 SELL, poi 2 candele BUY: la 3 chiude sopra l'apertura della 1</span></div>
     <div>${schema("SELL")}<span>${badge("SELL")} candela 1 BUY, poi 2 candele SELL: la 3 chiude sotto l'apertura della 1</span></div></div>
    ${studio(d.studio)}

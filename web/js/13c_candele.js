@@ -87,13 +87,13 @@
      ["prof","Profilo","Profilo del prezzo: dove il prezzo e' rimasto piu' a lungo nella parte visibile"],["cot","COT","Posizione netta degli speculatori in % dei contratti aperti"],
      ["cotx","COT Index","Dove sono gli speculatori nel loro range degli ultimi 3 anni: sopra 80 ipercomprato, sotto 20 ipervenduto"],["rsi","RSI","RSI a 14 candele: sopra 70 ipercomprato, sotto 30 ipervenduto"],
      ["cor","Correlazione","Correlazione a 60 sedute con il dollaro e con l'S&P 500 (solo giornaliero)"]].map(([k,t,ti])=>`<button type="button" data-i="${k}" title="${ti}">${t}</button>`).join("")}
-     <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili delle chiusure; sopra la MA 200 = tendenza di fondo al rialzo.
-      <b>Profilo</b>: barre a sinistra = quanto tempo il prezzo e' rimasto a ogni livello nella parte visibile; zona piu' chiara = 70% del tempo; <b>POC</b> = il livello piu' frequentato. Il forex non ha un volume centrale, per questo si misura il tempo.
-      <b>COT</b>: posizione netta degli speculatori in % dei contratti aperti, disegnata sulle candele con la sua scala a sinistra (sopra lo zero comprano, sotto vendono). Il dato &egrave; del marted&igrave; ma cambia sul grafico solo il venerd&igrave; dell'uscita, come le fasce: niente "senno di poi".
-      <b>COT Index</b>: dove si trova oggi la posizione degli speculatori tra il minimo (0) e il massimo (100) degli ultimi 3 anni. Sopra 80 = <b>ipercomprato</b> (comprano come quasi mai), sotto 20 = <b>ipervenduto</b> (vendono come quasi mai: zona scontata). Cambia il giorno di uscita del report.
-      <b>RSI</b>: forza delle ultime 14 candele; sopra 70 ipercomprato, sotto 30 ipervenduto.
-      <b>Notizie</b>: una linea per ogni dato macro delle valute dello strumento, con la sigla in cima. &#9650; = uscito sopra il previsto, &#9660; = sotto; tratteggiata = notizia futura. Tocca o passa sopra una candela per leggere previsto, uscito e precedente. I pulsanti sotto la legenda accendono e spengono le famiglie.
-      <b>Correlazione</b>: quanto si muove insieme al dollaro (ETF UUP) e all'S&P 500 nelle ultime 60 sedute: +1 insieme, &minus;1 al contrario, 0 indipendente.</div></details></div>`:""}
+     <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
+      <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
+      <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
+      <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
+      <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
+      <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
+      <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.</div></details></div>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div><div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    <div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;

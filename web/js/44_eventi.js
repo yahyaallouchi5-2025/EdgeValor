@@ -43,7 +43,7 @@
  function disegna(){if(!ADMIN()){el.innerHTML="";return;}
   // la (i) del titolo la aggiunge 01_base.js: il paragrafo "sub" subito dopo l'<h2> diventa la spiegazione nascosta
   el.innerHTML=`<h2>Eventi <span class="tag evtag">anteprima admin</span></h2>
-   <p class="sub">Come si muovono i titoli intorno ai fatti noti, OLTRE l'S&amp;P 500. <b>Prima</b> = nei 60 giorni prima dell'evento; <b>dopo</b> = nei 5 e 60 giorni dopo. Il grafico è il percorso tipico (mediana dei casi): verde acqua l'attesa, bianco il dopo. <b>Regge</b> = stessa direzione nella grande maggioranza dei casi; con meno di 5 casi è un racconto, non una regola. Studio su 408 aziende dell'S&amp;P 500 dal 2008: si mostrano solo i gruppi che reggono e hanno una ragione economica.</p>
+   <p class="sub">Come si muovono i titoli, rispetto all'S&amp;P 500, nei 60 giorni prima e dopo un fatto noto. <b>Regge</b> = stessa direzione nella grande maggioranza dei casi.</p>
    <div class="evgrid">${CARD.map((c,i)=>`<article class="evc">
     <header><div><small>${c.chi}</small><h3>${c.t}</h3></div><span class="evb ${c.g[0]}">${c.g[1]} · ${c.n} ${c.n==1?"caso":"eventi"}</span>
      <button type="button" class="info" data-apri="evi${i}" data-k="evi${i}" aria-expanded="false" aria-label="Dettagli">i</button></header>

@@ -27,17 +27,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  const COL=["var(--s)","var(--warn)","color-mix(in srgb,var(--b) 55%,var(--warn))","var(--b)"];     // colore di ogni punteggio
  const P=X.punteggio,S=X.storico||{};
  const valF=f=>f.v3==null?"n/d":f.unita=="pt"?(f.v3>0?"+":"")+fx(f.v3,2)+" pt":pc(f.v3);
- const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>
-  <b>Cosa misura</b>: tre fattori macro negli ultimi 3 mesi. Ognuno vale un punto quando &egrave; favorevole:
-  <b>condizioni finanziarie</b> che si allentano (indice NFCI della Fed di Chicago in discesa), <b>dollaro</b> (DXY) in discesa,
-  <b>credito high yield</b> (ETF HYG) in salita.<br><br>
-  <b>Cosa dice la storia</b>: dal ${X.dal}, mese per mese, con 3 punti su 3 Bitcoin il mese dopo ha reso in media
-  ${pc((S["3"]||{}).media)} (positivo ${(S["3"]||{}).pos}% dei mesi); con 0 punti ${pc((S["0"]||{}).media)} (${(S["0"]||{}).pos}%).
-  Il risultato tiene nei periodi 2011-16, 2017-21 e 2022-26.<br><br>
-  <b>Cosa non conta</b>: S&amp;P 500, Nasdaq, oro, tassi e decisioni della Fed non anticipano la direzione di Bitcoin.
-  S&amp;P 500 e oro dicono solo <b>con chi si muove</b>: con l'S&amp;P 500 il legame &egrave; cresciuto dal 2020; con l'oro
-  compare nei momenti di stress (VIX sopra 25 o S&amp;P 500 sotto la media a 200 giorni).<br><br>
-  Statistica sul passato, non una previsione n&eacute; un consiglio di investimento.</div></details></h2>`;
+ const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: <b>condizioni finanziarie</b> in allentamento, <b>dollaro</b> in discesa, <b>credito high yield</b> in salita. Dal ${X.dal} con 3 su 3 Bitcoin ha reso in media ${pc((S["3"]||{}).media)} il mese dopo, con 0 su 3 ${pc((S["0"]||{}).media)}.</div></details></h2>`;
  // --- 1) semicerchio del punteggio: 3 archi, accesi quelli guadagnati, lancetta sul punteggio
  function semicerchio(){const cx=110,cy=104,r=82,arco=(a0,a1)=>{const p=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))];
    const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;};
@@ -95,9 +85,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
    ${prezzi}<g class="bmmira" style="display:none"><line y1="${T}" y2="${H-B}"/><circle r="4"/></g></svg>
    <div class="bmtip" hidden></div>
    <div class="bmleg">${[3,2,1,0].map(k=>`<button type="button" class="bmlb${SPENTI.has(k)?" spento":""}" data-k="${k}" aria-pressed="${!SPENTI.has(k)}" title="Mostra o nascondi"><i class="bmf${k}"></i>${k} su 3</button>`).join("")}
-    <details class="info bmleginfo"><summary title="Cosa sono" aria-label="Cosa sono i colori">i</summary><div>Il colore di sfondo &egrave; il <b>punteggio macro</b> di quella settimana: quanti dei 3 fattori della bussola erano favorevoli a Bitcoin.
-     <b>3 su 3</b> = tutti favorevoli (storicamente il mese dopo &egrave; andato meglio), <b>0 su 3</b> = nessuno. Tocca una voce per nasconderla o mostrarla.<br><br>
-     <b>Top e bottom</b>: massimi e minimi delle chiusure settimanali, solo dopo movimenti di almeno il 20%. Il pallino verde &egrave; il prezzo di oggi.</div></details>
+    <details class="info bmleginfo"><summary title="Cosa sono" aria-label="Cosa sono i colori">i</summary><div>Sfondo = <b>punteggio macro</b> della settimana: quanti dei 3 fattori erano favorevoli (3 su 3 = tutti). <b>Top e bottom</b>: massimi e minimi dopo movimenti di almeno il 20%. Pallino verde = prezzo di oggi.</div></details>
     <em>Bitcoin settimanale, scala logaritmica</em></div></div>`;}
  // mirino: linea verticale tratteggiata sulla settimana piu' vicina al mouse/dito, con data, prezzo e punteggio
  function mirino(){const g=box.querySelector(".bmgraf");if(!g||!GR)return;const svg=g.querySelector("svg"),m=g.querySelector(".bmmira"),tip=g.querySelector(".bmtip");
@@ -163,10 +151,6 @@ function termometro(el){const T=D.btcsent;if(!el||!T||(!T.fng&&!T.cot)||el.query
  const riga=(nome,x)=>x&&x.indice!=null?`<div class="bmtr"><div class="bmtrn"><b>${nome}</b><span>${x.indice}/100 &middot; ${parola(x.indice)}</span></div>${scala(x.indice,x.indice<=20?"var(--s)":x.indice>=80?"var(--b)":"var(--n)")}</div>`:"";
  const cot=C?`<div class="bmtbox"><div class="bmtt"><span>Futures Bitcoin (CME)</span><em>COT</em></div>
    ${riga("Piccoli trader",C.retail)}${riga("Grandi speculatori",C.spec)}<small>Posizione rispetto all'ultimo anno &middot; report del ${gg(C.d)}</small></div>`:"";
- const html=`<div class="bmtm"><h2>Termometro del sentiment <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>
-  <b>Fear &amp; Greed</b>: umore del mercato crypto da 0 (paura estrema) a 100 (avidit&agrave; estrema).<br><br>
-  <b>Futures Bitcoin del CME</b>: posizioni settimanali (COT). Il numero dice dove sono oggi rispetto all'ultimo anno: 0 = il punto pi&ugrave; pessimista, 100 = il pi&ugrave; ottimista.<br><br>
-  <b>&Egrave; contesto, non un segnale</b>: nel nostro studio dal 2018 il sentiment non ha anticipato Bitcoin in modo stabile (la regola &laquo;compra con la paura estrema&raquo; ha funzionato nel 2018-21 e non nel 2022-26).
-  Unico indizio coerente, ma piccolo: grandi speculatori molto ottimisti, mese dopo leggermente pi&ugrave; debole.</div></details></h2>
+ const html=`<div class="bmtm"><h2>Termometro del sentiment <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Fear &amp; Greed</b>: umore del mercato crypto da 0 (paura estrema) a 100 (avidit&agrave; estrema). <b>Futures CME</b>: posizioni degli speculatori rispetto all'ultimo anno, 0 = minimo, 100 = massimo. Contesto, non un segnale.</div></details></h2>
   <div class="bmtg">${fng}${cot}</div></div>`;
  el.insertAdjacentHTML("beforeend",html);}

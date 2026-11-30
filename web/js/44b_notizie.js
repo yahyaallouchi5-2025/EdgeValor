@@ -82,7 +82,7 @@
 
  function struttura(){
   el.innerHTML=`<h2>Notizie</h2>
-   <p class="sub">Come reagiscono i mercati alle notizie macro più importanti. <b>Dollaro forte</b> o <b>debole</b> = come ha reagito il dollaro nella prima ora dopo la notizia, misurato su tutte le coppie di valute (per le banche centrali fuori dagli USA, la loro valuta): è l'esito letto dal prezzo. <b>90 volte su 100</b> = in 90 notizie su 100 con quell'esito il mercato è andato in quella direzione nella prima ora. <b>Quanto muove</b> = quanto è grande la prima ora rispetto alla stessa ora negli altri giorni. Tocca una card per vedere i numeri. Se il mercato era chiuso all'ora della notizia (azioni USA alle 14:30) la notizia non si conta. Registro di quello che è successo, non una previsione.</p>
+   <p class="sub">Reazione dei mercati nella prima ora dopo le notizie macro. <b>90 volte su 100</b>: quante volte, con quell'esito, il mercato &egrave; andato in quella direzione.</p>
    <div class="nm-mk" role="group" aria-label="Mercato"></div>
    <div class="chero nm-hero"></div>
    <div class="fc-grid nm-cards"></div>

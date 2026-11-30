@@ -27,10 +27,7 @@ try{(function(){
       Solo confronto descrittivo: i cicli sono pochi, la (i) lo dice. */
  function halving(c,A){const {pc,cl}=A,q=Math.min(100,c.giorno/c.durata*100),mese=new Date(c.prossimo+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short",year:"numeric"});
   const pct=v=>v==null?"&ndash;":`<span class="${cl(v)}">${pc(v,0)}</span>`;
-  return `<div class="cyhv"><div class="cyhvt"><b>Ciclo dell'halving</b><details class="info"><summary title="Cos'&egrave;" aria-label="Informazioni">i</summary><div>
-    Ogni 210.000 blocchi (circa 4 anni) il premio dei miner per ogni blocco si dimezza: nascono meno bitcoin nuovi. Il prossimo halving &egrave; stimato con un blocco ogni 10 minuti.<br>
-    La tabella confronta lo <b>stesso giorno</b> dopo l'halving nei cicli passati: rendimento dal giorno dell'halving, distanza dal massimo raggiunto fino a quel giorno e quanti giorni dopo l'halving &egrave; arrivato il picco del ciclo.
-    Sono solo 3 cicli completi: &egrave; un confronto, non una previsione.</div></details><span title="Bitcoin nuovi per ogni blocco">${fx(c.premio,3)} BTC/blocco</span></div>
+  return `<div class="cyhv"><div class="cyhvt"><b>Ciclo dell'halving</b><details class="info"><summary title="Cos'&egrave;" aria-label="Informazioni">i</summary><div>Ogni 210.000 blocchi (circa 4 anni) il premio dei miner si dimezza. La tabella confronta lo <b>stesso giorno</b> dopo l'halving nei cicli passati: rendimento, distanza dal massimo e giorni al picco. Solo 3 cicli completi.</div></details><span title="Bitcoin nuovi per ogni blocco">${fx(c.premio,3)} BTC/blocco</span></div>
    <div class="cyhvb" role="img" aria-label="Giorno ${c.giorno} di circa ${c.durata}"><i style="width:${q.toFixed(1)}%"></i><em style="left:${q.toFixed(1)}%"></em></div>
    <div class="cyhvl"><span>giorno <b>${c.giorno.toLocaleString(EB_LOC)}</b> di ~${c.durata.toLocaleString(EB_LOC)}</span><span>prossimo &asymp; ${mese}</span></div>
    <table class="cyhvtab"><tr><th>Ciclo</th><th title="Rendimento dal giorno dell'halving a oggi (stesso giorno del ciclo)">Dall'halving</th><th title="Distanza dal massimo del ciclo raggiunto fino a quel giorno">Dal max</th><th title="Giorni dall'halving al massimo dell'intero ciclo">Picco</th></tr>
