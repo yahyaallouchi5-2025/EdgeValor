@@ -2092,8 +2092,11 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         for a, b in zip(giorni_c[:-1], giorni_c[1:]):
             if g.date[a] >= LIVE_V3_DAL:
                 r_c, dd_c = mese_tratto(curva, giorni[0], a, b - 1)
-                chiusi.setdefault(g.date[a], {"mese": g.date[a][:7], "dal": g.date[a], "al": g.date[b - 1],
-                                              "profili": {}})["profili"][prof["id"]] = {"r": round(r_c, 1), "dd": round(dd_c, 1)}
+                # v9.109 anche l'S&P 500 nello stesso mese (colonna del registro live in Storico > Live)
+                cfr_c = confronto_sp(g, curva, giorni[0], a, b - 1) if b - 1 < len(g.date) else None
+                chiusi.setdefault(g.date[a], {"mese": g.date[a][:7], "dal": g.date[a], "al": g.date[min(b, len(g.date)) - 1],
+                                              "profili": {}})["profili"][prof["id"]] = {"r": round(r_c, 1), "dd": round(dd_c, 1),
+                                                                                         **({"sp": cfr_c[0]["r"]} if cfr_c else {})}
         comp = [{"k": k, "nome": TUTTI[k][2], "strumento": TUTTI[k][3], "classe": TUTTI[k][4],
                  "peso": round(w * 100, 1), "score": info.get(k, {}).get("score"),
                  "trend": info.get(k, {}).get("trend"), "vol": round(info[k]["vol"] * 100, 1) if k in info else None}

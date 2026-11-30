@@ -360,7 +360,24 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=x.profili[p.id];return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}
 </div>`;}
 
- function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
+ // v9.109 REGISTRO LIVE (Ya, 30/11/2026: "aggiungi registro live, traccera' le mensilita' in live") vista "Live" dello
+//   Storico: un mese per riga dalla prima rotazione pubblicata, mai riscritto. Mesi chiusi da P.chiusure (registro
+//   chiusure del backend); il mese in corso da p.corrente (provvisorio fino a fine mese). In cima il totale composto.
+//   Colonne: mese, risultato, drawdown del mese, S&P 500 nello stesso mese (quando c'e').
+function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
+ const righe=(P.chiusure||[]).filter(x=>x.profili&&x.profili[p.id]).map(x=>{const r=x.profili[p.id];
+  return {nome:MES(MESI[+x.mese.slice(5)-1])+" "+x.mese.slice(0,4),r:r.r,dd:r.dd,sp:r.sp!=null?r.sp:(x.sp&&x.sp.r!=null?x.sp.r:null),corso:false};});
+ const c=p.corrente;
+ if(c&&c.live&&!righe.some(x=>x.nome.startsWith(MES(c.mese))&&x.nome.endsWith(c.al.slice(0,4))))
+  righe.push({nome:MES(c.mese)+" "+c.al.slice(0,4),r:c.r,dd:c.dd,sp:c.sp&&c.sp.r!=null?c.sp.r:null,corso:true});
+ if(!righe.length)return `<div class="small" style="padding:30px;text-align:center">Il registro live parte con la prima rotazione pubblicata.</div>`;
+ const tot=(righe.reduce((a,x)=>a*(1+(x.r||0)/100),1)-1)*100,spOk=righe.every(x=>x.sp!=null),
+  totSp=spOk?(righe.reduce((a,x)=>a*(1+x.sp/100),1)-1)*100:null,sg=v=>v==null?"&ndash;":pc(v),cl=v=>v==null?"":v>=0?"up":"down";
+ return `<div class="plr">
+  <div class="plr-tot"><span>Dal ${p.live_dal?gg(p.live_dal):"avvio"}</span><b class="${cl(tot)}">${pc(tot)}</b>${totSp!=null?`<em>S&amp;P 500 ${pc(totSp)}</em>`:""}</div>
+  <div class="plr-t"><div class="plr-r plr-h"><span>Mese</span><span class="num">Risultato</span><span class="num">Drawdown</span><span class="num"><span class="plr-pc">S&amp;P 500</span><span class="plr-tl">S&amp;P</span></span></div>
+  ${righe.slice().reverse().map(x=>`<div class="plr-r"><span>${x.nome}${x.corso?` <em class="plr-c">In corso</em>`:""}</span><b class="num ${cl(x.r)}">${sg(x.r)}</b><span class="num down">${sg(x.dd)}</span><span class="num ${cl(x.sp)}">${sg(x.sp)}</span></div>`).join("")}</div></div>`;}
+function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   // v6.52: la colonna Live compare solo quando ci sono dati live (prima era una colonna di "in arrivo")
   const col=[["Storico",st.storico,`fino al 2015`],["Verifica",st.oos,`dal 2016`]].concat(st.live?[["Live",st.live,p.live_dal?`dal ${gg(p.live_dal)}`:"dall'avvio"]]:[]).concat([[R.corto?"Riferimento":"S&amp;P 500",b.oos,R.corto||"dal 2016"]]);
   const r=(t,f)=>`<tr><th>${t}</th>${col.map(c=>`<td>${c[1]?f(c[1]):'<span class="small">n/d</span>'}</td>`).join("")}</tr>`;
@@ -1135,8 +1152,8 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    <div class="pgrid plkgrid">${contro(p)}</div>`}`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
-   <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
-   <div class="card pgraf">${curva(p)}</div>
+   <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
+   <div class="card pgraf">${per=="live"?registroLive(p):curva(p)}</div>
    ${tabella(p)}
    ${simulatoreHTML(p)}
    ${crisiHTML(p)}

@@ -5074,3 +5074,20 @@ html.tst .side.v2 .sqwrap{display:none}
 .qe-c .qe-cm{display:block;font-size:10.5px;line-height:1.3;font-weight:500;color:var(--mute);max-width:16ch;margin:2px auto 0}
 .qe-c.on .qe-cm{color:var(--ink2)}
 .qe-c{padding:8px 6px}
+
+/* v9.109 registro live dei portafogli (Storico > Live) */
+.plr{display:flex;flex-direction:column;gap:14px;padding:4px 2px}
+.plr-tot{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.plr-tot span{font:600 12px system-ui;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+.plr-tot b{font-size:28px;font-variant-numeric:tabular-nums}
+.plr-tot em{font-style:normal;font-size:13px;color:var(--mute)}
+.plr-t{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.plr-r{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr 1fr;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.plr-r:first-child{border-top:0}
+.plr-h{font:600 11px system-ui;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);background:rgba(255,255,255,.02)}
+.plr-r .num{text-align:right;font-variant-numeric:tabular-nums}
+.plr-c{font-style:normal;font-size:11px;font-weight:700;color:var(--warn);margin-left:6px;white-space:nowrap}
+/* registro live: intestazione corta e switch su una riga da telefono */
+.plr-tl{display:none}
+@media (max-width:600px){.plr-r{padding:10px 12px;gap:6px;font-size:14px}.plr-tot b{font-size:24px}.plr-pc{display:none}.plr-tl{display:inline}.plr-h{letter-spacing:.3px;font-size:10.5px}
+ .vfswitch.pper{flex-wrap:nowrap}.vfswitch.pper button{flex:1 1 0;min-width:0;justify-content:center;padding-left:6px;padding-right:6px;white-space:nowrap}}

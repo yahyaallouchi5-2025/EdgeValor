@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-01T00",t:"Registro live",x:"Nello Storico di ogni portafoglio, la vista Live mostra i mesi seguiti dal vivo: risultato, drawdown e S&P 500.",s:"port",p:true,q:".pper"},
   {d:"2026-11-30T23",t:"Spiegazioni più brevi",x:"Le (i) di Dashboard, Portafogli, Macro, Calendario e Volatilità ora dicono in 1-2 righe cos'è il dato e come si legge.",s:"sig"},
   {d:"2026-11-30T22",t:"Dashboard più corta",x:"La tabella Paesi mostra i primi 5: gli altri con Mostra tutti.",s:"sig",q:"#peblocco"},
   {d:"2026-11-30T21",t:"Acquisti e vendite record",x:"Il bollino Affollato diventa Acquisti record o Vendite record (3 anni): COT Index a 95 o più, o a 5 o meno.",s:"assets",q:"#ctesta"},
