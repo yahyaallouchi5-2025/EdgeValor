@@ -2,6 +2,8 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Menu più semplice":"Simpler menu",
+"Tolta la scheda Forex. Ogni coppia di valute si apre dalla ricerca in alto e dalla Dashboard.":"The Forex tab has been removed. Every currency pair opens from the search at the top and from the Dashboard.",
 "Versione inglese completata":"English version completed",
 "Tradotti i testi del Quadro economico, della curva dei titoli di Stato, degli eventi macro e degli avvisi COT.":"The texts of the Economic picture, the government bond curve, macro events and COT notices are now translated.",
 "l'uscita. Dopo il dato la riga \"Notizie\" delle card mostra se la sorpresa rafforza o penalizza il segnale.":"the release. After the release the \"News\" row of the cards shows whether the surprise strengthens or weakens the signal.",

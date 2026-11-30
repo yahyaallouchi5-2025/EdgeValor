@@ -2,7 +2,7 @@
    Riordina la barra laterale SENZA cambiare id e funzioni degli elementi che esistono gia' (lista, invita, profilo,
    Telegram, stato dei dati): qui si spostano i nodi e si aggiungono solo le parti nuove. Ordine dall'alto:
      marchio + riduci | Cerca (apre la watchlist con il campo di ricerca) |
-     TERMINALE: Dashboard, Portafogli, Azionario, Mercati (apribile: Forex, COT, Macro, Live, Stagionalita', Notizie,
+     TERMINALE: Dashboard, Portafogli, Azionario, Mercati (apribile: COT, Macro, Live, Stagionalita', Notizie,
                 Tutti i mercati = la pagina Mercati con le card di oggi) |
      IL MIO SPAZIO: La mia watchlist, Invita amici (+1 mese) |
      in fondo, fissi: Telegram, stato dei dati, card del profilo (il suo menu si apre SOPRA la card, non spinge nulla).
@@ -42,7 +42,7 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  const mezzo=document.createElement("div");mezzo.className="smezzo";cerca.after(mezzo);
  const voce=(t,txt)=>{const b=nav.querySelector(`button[data-t="${t}"]`);return b?(b.textContent||txt).trim():txt;};
  const mercatiT=[...nav.querySelectorAll(".ngm button[data-t]")].map(b=>b.dataset.t).concat("mercati");
- const SUB=["pairs","assets","mkt","verifica","stag","notizie","calend"].filter(t=>nav.querySelector(`.ngm button[data-t="${t}"]`));
+ const SUB=["assets","mkt","verifica","stag","notizie","calend"].filter(t=>nav.querySelector(`.ngm button[data-t="${t}"]`));
  const term=document.createElement("div");term.className="sgruppo snavg";
  term.innerHTML=`<small class="stit2">${T("Principale")}</small>`+
   ["sig","port","azioni"].map(t=>`<button type="button" class="sitem snav" data-vai="${t}">${svg(t)}<span>${voce(t,t)}</span><i class="snuovo" hidden></i></button>`).join("")+

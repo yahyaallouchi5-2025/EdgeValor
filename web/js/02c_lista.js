@@ -113,12 +113,15 @@ try{(function(){
    const dove=r||$("peblocco");if(!dove)return;dove.scrollIntoView({behavior:"smooth",block:"center"});
    if(r){r.classList.add("levid");setTimeout(()=>r.classList.remove("levid"),2200);}},120);}
  // forex e mercati: si va alla scheda e si apre il grafico della riga, se in quel momento e' visibile in tabella
+ // v9.105 scheda Forex nascosta: una coppia cercata apre subito il suo grafico (prima apriva la riga nella tabella Forex)
+ //   Aperto dopo un attimo: lo stesso clic, arrivando al documento, chiuderebbe subito il grafico ("clic fuori").
+ function vaiFx(id){if(typeof apriGrafico=="function")setTimeout(()=>apriGrafico("p:"+id),60);else vaiRiga("pairs","p:"+id);}
  function vaiRiga(scheda,tv){try{go(scheda);}catch(e){}
   setTimeout(()=>{const r=[...document.querySelectorAll(`[data-tv="${tv}"]`)].find(x=>x.offsetParent);if(r){r.scrollIntoView({block:"center"});r.click();}},150);}
  corpo.addEventListener("click",ev=>{const r=ev.target.closest(".lrig.clic");if(!r)return;chiudi();
   if(r.dataset.az){if(window.ebApriTitolo)ebApriTitolo(r.dataset.az);}
   else if(r.dataset.pa)vaiPaese(r.dataset.pa);
-  else if(r.dataset.fx)vaiRiga("pairs","p:"+r.dataset.fx);
+  else if(r.dataset.fx)vaiFx(r.dataset.fx);
   else vaiRiga("assets","a:"+r.dataset.me);});
  corpo.addEventListener("keydown",ev=>{if(ev.key=="Enter"&&ev.target.classList.contains("lrig"))ev.target.click();});
  /* APRE / CHIUDE il riquadro sotto la voce. La scelta resta nel browser (localStorage "ebListaAperta").
@@ -154,7 +157,7 @@ try{(function(){
     della watchlist (universo()). Frecce su/giu' per scegliere, Invio per aprire, Esc per chiudere.
     USO: ebLista.cercaQui(input, riquadroRisultati)  (03d_testata.js) */
  function vai(tp,id){if(tp=="az"){if(window.ebApriTitolo)ebApriTitolo(id);}else if(tp=="pa")vaiPaese(id);
-  else if(tp=="fx")vaiRiga("pairs","p:"+id);else vaiRiga("assets","a:"+id);
+  else if(tp=="fx")vaiFx(id);else vaiRiga("assets","a:"+id);
   try{window.ebStat&&ebStat.ev("cerca",{tipo:tp});}catch(e){}}
  function cercaQui(inp,box){let sel=-1;
   const chiudiR=()=>{box.hidden=true;box.innerHTML="";sel=-1;inp.setAttribute("aria-expanded","false");};

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-11-30T14",t:"Menu più semplice",x:"Tolta la scheda Forex. Ogni coppia di valute si apre dalla ricerca in alto e dalla Dashboard.",s:"sig"},
   {d:"2026-11-30T13",t:"Versione inglese completata",x:"Tradotti i testi del Quadro economico, della curva dei titoli di Stato, degli eventi macro e degli avvisi COT.",s:"sig"},
   {d:"2026-11-30T12",t:"Fase economica più precisa",x:"L'inflazione cambia direzione solo se si muove di oltre 0,3 punti in 6 mesi. Se resta sopra il 3% conta come ancora alta.",s:"sig"},
   {d:"2026-11-30T10",t:"Aggiornamento tabella Paesi",x:"Egitto: la borsa ora c'è, con l'indice EGX30 (in lire egiziane).",s:"sig"},
