@@ -1,7 +1,7 @@
 /* ---------- 06_strumenti.js - v8.91 SCHEDA COT IN VERSIONE SEMPLICE (Ya, 23/11/2026) ----------
    Prima: una riga per strumento con un paragrafo pieno di numeri. Ora, per chi non e' esperto:
      1. in alto una FRASE: cosa comprano e cosa vendono soprattutto i grandi investitori questa settimana;
-     2. due colonne "Comprano di piu'" / "Vendono di piu'" (i primi 5, con una barra);
+     2. (v9.106b tolte le due colonne "Comprano/Vendono di piu'": erano un doppione)
      3. una CARD per strumento: davanti nome in italiano semplice, freccia e UNA parola (Comprano forte, Comprano,
         Neutri, Vendono, Vendono forte), cosa vuol dire (es. sui Treasury "scommettono su tassi in calo"), cursore
         da "vendono" a "comprano" e il bollino "Affollato" solo quando serve. Un tocco GIRA la card: dietro i numeri
@@ -51,12 +51,11 @@ function testata(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.co
  const su=L.filter(a=>a.score>=15).slice(0,5),giu=L.filter(a=>a.score<=-15).reverse().slice(0,5);
  const tre=l=>l.slice(0,3).map(a=>esc(nomeS(a))).join(", ").replace(/, ([^,]*)$/,(EN_S?" and ":" e ")+"$1");
  const data=L.map(a=>a.date).filter(Boolean).sort().pop();
- const riga=a=>`<li><span><i class="qe-fr ${a.score>0?"up":"down"}">${a.score>0?"&#9650;":"&#9660;"}</i> ${esc(nomeS(a))}</span><i><i style="width:${Math.min(100,Math.abs(a.score)).toFixed(0)}%"></i></i></li>`;
  $("ctesta").innerHTML=`<div class="chero"><small>Report COT${data?" · "+new Date(data+"T12:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long"}):""}</small>
    <h3>Dove scommettono i grandi investitori</h3>
-   <p>${su.length?`Questa settimana comprano soprattutto <b class="ch-su">${tre(su)}</b>.`:""} ${giu.length?`Vendono soprattutto <b class="ch-giu">${tre(giu)}</b>.`:""}</p></div>
-  <div class="clanes"><div class="clane cl-su"><h4>Comprano di più</h4><ol>${su.map(riga).join("")}</ol></div>
-   <div class="clane cl-giu"><h4>Vendono di più</h4><ol>${giu.map(riga).join("")}</ol></div></div>`;}
+   <p>${su.length?`Questa settimana comprano soprattutto <b class="ch-su">${tre(su)}</b>.`:""} ${giu.length?`Vendono soprattutto <b class="ch-giu">${tre(giu)}</b>.`:""}</p></div>`;}
+// v9.106b (Ya, 30/11/2026: "lascia solo Dove scommettono i grandi investitori, hai un duplicato esagerato") tolte le due
+//   colonne "Comprano di piu'" / "Vendono di piu'": ripetevano la frase qui sopra e le card qui sotto.
 
 // v9.21 (Ya) il pallino sta nella fascia del segnale (5 fasce da 20%: vendono forte | vendono | neutri | comprano | comprano forte)
 // e dentro la fascia si sposta col punteggio; colore per segnale (stile.css .fc-metro i.m1..m5). Niente animazioni: niente sfarfallio.

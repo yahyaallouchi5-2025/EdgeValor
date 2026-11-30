@@ -36,6 +36,8 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  brand.after(cerca);
  try{window.ebLista&&ebLista.cercaQui&&ebLista.cercaQui($("sq"),$("sqris"));}catch(e){console.warn("[EdgeValor] ricerca della barra:",e);}
  // barra ridotta (solo icone): un clic sulla lente la riallarga e mette il cursore nel campo
+ // v9.106b per "Mostrami" delle Novita': sul telefono apre la barra laterale (dove sta la ricerca); sul PC non serve
+ window.ebApriRicerca=()=>{if(h.classList.contains("tst")||!mob())return;h.classList.add("sideon");const o=$("sombra");if(o)o.hidden=false;};
  cerca.addEventListener("click",()=>{const hq=$("hdq");if(hq&&h.classList.contains("tst")){hq.focus();return;}
   if(!mob()&&document.documentElement.classList.contains("ridotta")&&lista)lista.click();setTimeout(()=>$("sq").focus({preventScroll:true}),60);});
  // "/" sul PC porta alla ricerca (mai mentre si scrive in un campo)

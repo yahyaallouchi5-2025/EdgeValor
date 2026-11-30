@@ -135,7 +135,12 @@
    if(libera)guida();else if(n<300)setTimeout(prova,2000);};   // fino a 10 minuti (il tempo di accedere)
   setTimeout(prova,3500);}
  // --- faro sull'elemento nuovo ---
+ // v9.106b (Ya, 30/11/2026: "Mostrami illumina a caso") n.pre = nome di una funzione che prepara la vista prima del faro
+ //   (es. ebApriRicerca apre la barra laterale sul telefono); n.q puo' avere piu' selettori: si illumina il primo VISIBILE
+ //   (cosi' la stessa novita' funziona su PC, dove la ricerca e' in testata, e sul telefono, dove e' nella barra).
+ const visibile=q=>{if(!q)return null;const L=[...document.querySelectorAll(q)];return L.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})||null;};
  function mostra(n){if(typeof go=="function"&&n.s)go(n.s);
+  if(n.pre&&typeof window[n.pre]=="function")setTimeout(()=>window[n.pre](),120);
   // v8.79 n.fn = nome di una funzione della scheda che apre da sola il punto giusto e restituisce l'elemento da
   //   illuminare (es. ebLiveMostra: strumento, "I segnali di X", candele). La scheda Live carica i dati a parte:
   //   si aspetta fino a 6 secondi che la funzione esista e risponda, poi si illumina la scheda intera.
@@ -143,7 +148,7 @@
     if(el)faro(n,el);else if((t+=300)<6000)setTimeout(prova,300);else faro(n,document.getElementById(n.s));};
    setTimeout(prova,250);return;}
   setTimeout(()=>{if(n.apri){const a=document.querySelector(n.apri);if(a)a.click();}   // v8.40 apre prima il dettaglio che contiene l'elemento
-   faro(n,n.q&&document.querySelector(n.q)||document.getElementById(n.s));},250);}
+   faro(n,visibile(n.q)||document.getElementById(n.s));},n.pre?500:250);}
  // porta l'elemento in vista e lo illumina per qualche secondo
  function faro(n,el){if(!el)return;{
    const y=el.getBoundingClientRect().top+scrollY-Math.max(120,innerHeight*.3);scrollTo({top:y,behavior:"smooth"});

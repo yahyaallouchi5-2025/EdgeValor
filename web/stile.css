@@ -5021,7 +5021,7 @@ button.clr{cursor:pointer;transition:background .15s}button.clr:hover{background
 .side.v2 .sqwrap input::placeholder{color:var(--mute)}
 .side.v2 .sqwrap input::-webkit-search-cancel-button{-webkit-appearance:none}
 .sqwrap .hdris{top:calc(100% + 6px)}
-html.ridotta .side.v2 .sqwrap input{display:none}
+@media (min-width:901px){html.ridotta .side.v2 .sqwrap input{display:none}}   /* v9.106b solo PC: sul telefono la barra "ridotta" non esiste (prima il campo spariva) */
 html.tst .side.v2 .sqwrap{display:none}
 @media (max-width:600px){.side.v2 .sqwrap input{font-size:16px}}   /* 16px: iPhone non ingrandisce la pagina al tocco */
 

@@ -2,6 +2,8 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Report COT più pulito":"Cleaner COT report",
+"In cima resta solo la frase su dove scommettono i grandi investitori: le due liste ripetevano le card qui sotto.":"At the top only the sentence on where the large investors are betting remains: the two lists repeated the cards below.",
 "Tutti i mercati con un segnale attivo questa settimana, dal più forte.":"All markets with an active signal this week, strongest first.",
 "da # a # posizionamento dei grandi speculatori (COT) e conferma del mercato.":"from # to # positioning of the large speculators (COT) and market confirmation.",
 "Dashboard: screener dei segnali":"Dashboard: signal screener",
