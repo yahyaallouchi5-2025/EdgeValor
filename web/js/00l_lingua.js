@@ -2,6 +2,32 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"e conta come alta solo sopra il #% (sopra la fascia di tolleranza delle banche centrali). Accanto a ogni dato c'è il":"and counts as high only above #% (above the central banks' tolerance band). Next to each figure is the",
+"a cui si riferisce: i dati economici escono con uno o due mesi di ritardo, e quello mostrato è l'ultimo pubblicato dalla fonte.":"it refers to: economic data come out one or two months late, and the one shown is the latest published by the source.",
+"(solo USA): GDPNow della Fed di Atlanta, la crescita del trimestre in corso stimata in tempo reale (annualizzata). Si aggiorna con i dati della settimana; di solito si scosta dal PIL ufficiale di circa # punti.":"(US only): the Atlanta Fed's GDPNow, the current quarter's growth estimated in real time (annualized). It updates with the week's data; it usually differs from official GDP by about # points.",
+"attivo (regola di Sahm sulla disoccupazione). Anticipatore OCSE: # = tendenza di lungo periodo (sopra # l'economia corre più della sua media).":"active (Sahm rule on unemployment). OECD leading indicator: # = long-term trend (above # the economy is running faster than its average).",
+"Curva dei rendimenti dei titoli di Stato":"Government bond yield curve",
+"Rendimento dei titoli di Stato per scadenza, dalla più corta (# mesi) alla più lunga (# anni).":"Government bond yields by maturity, from the shortest (# months) to the longest (# years).",
+"(sale verso destra): il mercato si aspetta crescita.":"(rising to the right): the market expects growth.",
+"(il breve sopra il lungo): il mercato prevede tagli dei tassi, spesso prima di un rallentamento. Il tratteggio è la curva di un anno fa.":"(short above long): the market expects rate cuts, often before a slowdown. The dashed line is the curve one year ago.",
+"Media dell'anno # stimata dal FMI: il dato mensile non è pubblicato":"# annual average estimated by the IMF: the monthly figure is not published",
+": quanto rende un titolo di Stato americano a # anni dopo aver tolto l'inflazione attesa.":": how much a #-year US Treasury yields after removing expected inflation.",
+", lasciare i soldi in obbligazioni conviene di più: oro e azioni tecnologiche tendono a soffrire.":", keeping money in bonds pays more: gold and tech stocks tend to suffer.",
+": misura la paura in Borsa, cioè quanto gli investitori si aspettano che le azioni americane si muovano nel prossimo mese.":": measures fear in the stock market, i.e. how much investors expect US stocks to move over the next month.",
+": paura forte. Quando sale in fretta, di solito le azioni stanno scendendo.":": strong fear. When it rises fast, stocks are usually falling.",
+": quanto rendono in più i titoli di Stato americani a # anni rispetto a quelli europei.":": how much more #-year US Treasuries yield than European government bonds.",
+", tenere dollari conviene di più e il dollaro tende a rafforzarsi contro l'euro.":", holding dollars pays more and the dollar tends to strengthen against the euro.",
+", succede il contrario: l'euro tende a salire.":", the opposite happens: the euro tends to rise.",
+"Fase economica più precisa":"More precise economic phase",
+"L'inflazione cambia direzione solo se si muove di oltre # punti in # mesi. Se resta sopra il #% conta come ancora alta.":"Inflation changes direction only if it moves by more than # points in # months. If it stays above #% it counts as still high.",
+"Stabile sopra il #%":"Stable above #%",
+"Disinflazione":"Disinflation",
+"Reflazione":"Reflation",
+"Deflazione":"Deflation",
+": in salita se quella annua è più alta di # mesi prima di oltre # punti; se si muove meno è":": rising if the annual rate is higher than # months earlier by more than # points; if it moves less it is",
+"stabile":"stable",
+"e conta come alta solo sopra il #% (sopra la fascia di tolleranza delle banche centrali).":"and counts as high only above #% (above the central banks' tolerance band).",
+": rallenta, inflazione in salita o stabile sopra il #%.":": slowing, inflation rising or stable above #%.",
 "Ogni segnale del terminale viene registrato nel momento in cui nasce e poi misurato sui prezzi reali: quanto va contro (drawdown), quanto guadagna, come finisce.":"Every terminal signal is recorded the moment it is born and then measured on real prices: how far it goes against (drawdown), how much it gains, how it ends.",
 "Ogni segnale è legato al precedente con un'impronta digitale: se qualcuno cambiasse il passato, il registro risulterebbe non integro. Impronta attuale":"Each signal is linked to the previous one by a digital fingerprint: if anyone changed the past, the log would no longer be intact. Current fingerprint",
 "Durata del trade":"Trade duration",
@@ -193,6 +219,10 @@ Object.assign(EB_EN,{
 "Nuovo grafico del segnale: Giornaliero con # anni di storia e Orario, con COT e notizie. Si sposta, si ingrandisce e va a schermo intero.":"New signal chart: Daily with # years of history and Hourly, with COT and news. It pans, zooms and goes full screen."
 });
 EB_RX.push(
+ // v9.104 Quadro economico, dettaglio di un paese: ": l'economia rallenta, inflazione in salita. Dati di settembre 2026."
+ [/^: l'economia (cresce|rallenta), inflazione in (salita|calo)\. Dati di (\S+) (\d{4})\.$/,(_,c,i,m,a)=>{
+   const M={gennaio:"January",febbraio:"February",marzo:"March",aprile:"April",maggio:"May",giugno:"June",luglio:"July",agosto:"August",settembre:"September",ottobre:"October",novembre:"November",dicembre:"December"};
+   return `: the economy is ${c=="cresce"?"growing":"slowing"}, inflation ${i=="salita"?"rising":"falling"}. ${M[m]||m} ${a} data.`;}],
  [/^I segnali di (.+)$/,"Signals of $1"],
  [/^Nessun trade su (.+) già concluso con questa durata\. Prova «Al cambio segnale» o una durata più breve\.$/,"No trade on $1 closed yet with this duration. Try «At signal change» or a shorter duration."],
  [/^Sett\. (\d+)$/,"Wk $1"],

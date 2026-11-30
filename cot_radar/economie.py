@@ -6,7 +6,8 @@ Canada. Solo CONTESTO, non un segnale operativo (lo studio storico di quadro.py:
 STESSA REGOLA PER TUTTE (cosi' si confrontano tra loro)
   crescita SU    = indicatore anticipatore OCSE (CLI, "amplitude adjusted") piu' alto di 3 mesi prima
                    (Eurozona: media di Germania, Francia, Italia e Spagna pesata per il PIL)
-  inflazione SU  = inflazione annua piu' alta di 6 mesi prima (BIS; USA da FRED)
+  inflazione SU  = inflazione annua piu' alta di 6 mesi prima di oltre 0,3 punti, oppure ferma sopra il 3% (BIS; USA
+                   da FRED; v9.104, vedi SOGLIA_INFL)
   -> Ripresa (su, giu'), Espansione (su, su), Stagflazione (giu', su), Rallentamento (giu', giu')  [quadro.REGIMI]
      (v9.68: "Rallentamento" si chiamava "Recessione"; la crescita ha una soglia minima, vedi SOGLIA_CLI)
   ALLARME RECESSIONE = regola di Sahm sulla disoccupazione (OCSE; USA da FRED) >= 0,5 punti;
@@ -194,6 +195,49 @@ def direzione(cli, soglia=SOGLIA_CLI):
     return out
 
 
+# v9.104 INFLAZIONE CON SOGLIA E LIVELLO (Ya, 30/11/2026: "come devono essere i dati quando un'economia e' in
+#   espansione, stagflazione o reflazione? In base a cosa?"). Fonti: Investment Clock (Merrill Lynch) = direzione di
+#   crescita e inflazione rispetto al loro andamento; Dalio (Principles): "solo due forze, crescita e inflazione, ognuna
+#   sale o scende"; CFA Economics (Business Cycle Phase Characteristics) e OCSE (CLI sopra/sotto 100 = sopra/sotto il
+#   trend). Prima bastava un decimo in piu' o in meno in 6 mesi per cambiare fase (es. 4,0 -> 3,9).
+#   1) SOGLIA_INFL: una variazione a 6 mesi dentro +/-0,3 punti = inflazione FERMA (la direzione resta quella di prima,
+#      come per la crescita). Sullo storico dal 1995 i cambi di fase scendono del 12-31% nelle 6 economie
+#      (Eurozona 65 -> 48, Giappone 74 -> 51, USA 77 -> 68): una fase dura in media 5-6 mesi invece di 4-5.
+#   2) INFL_ALTA: inflazione ferma ma sopra il 3% (oltre la fascia di tolleranza delle banche centrali, 2% +/- 1) con la
+#      crescita in calo = Stagflazione, non Rallentamento: l'Investment Clock la descrive come "inflazione ancora alta".
+SOGLIA_INFL = 0.30
+INFL_ALTA = 3.0
+
+
+def direzione_infl(cpi, soglia=SOGLIA_INFL):
+    """{mese: True se l'inflazione sale} con la soglia: variazione a 6 mesi oltre +soglia = sale, sotto -soglia = scende,
+    in mezzo = resta la direzione del mese prima (al primo mese disponibile decide il segno)."""
+    out, prec = {}, None
+    for m in sorted(cpi):
+        m6 = Q.mm(m, -6)
+        if m6 not in cpi:
+            continue
+        d = cpi[m] - cpi[m6]
+        prec = True if d > soglia else False if d < -soglia else (prec if prec is not None else d > 0)
+        out[m] = prec
+    return out
+
+
+def regime(cresce, sale, infl, infl6):
+    """Fase del ciclo. Inflazione 'su' = in salita (con la soglia, direzione_infl) oppure ferma sopra INFL_ALTA."""
+    ferma = abs(infl - infl6) <= SOGLIA_INFL
+    return Q.REGIMI[(cresce, bool(sale) or (ferma and infl >= INFL_ALTA))]
+
+
+def tipo_infl(infl, infl6, sale):
+    """Stato dell'inflazione sotto il riquadro: Deflazione, Stabile (sopra il 3%), Disinflazione, Reflazione, In salita."""
+    if infl < 0:
+        return "Deflazione"
+    if abs(infl - infl6) <= SOGLIA_INFL:
+        return "Stabile sopra il 3%" if infl >= INFL_ALTA else "Stabile"
+    return "Disinflazione" if not sale else ("Reflazione" if infl6 < 2 else "In salita")
+
+
 def fase(cli, cpi, une, oggi_mese=None):
     """Stato di un'economia con le sue serie mensili {'AAAA-MM': v}. None se mancano i dati essenziali."""
     cli, cpi, une = solo_mesi(cli), solo_mesi(cpi), solo_mesi(une)
@@ -204,12 +248,14 @@ def fase(cli, cpi, une, oggi_mese=None):
     try:
         dire = direzione(cli)                           # v9.68 con la soglia minima (SOGLIA_CLI)
         cresce = dire[m_cli]
-        sale = cpi[m_cpi] > cpi[Q.mm(m_cpi, -6)]
+        dinf = direzione_infl(cpi)                      # v9.104 con la soglia minima (SOGLIA_INFL)
+        sale = dinf[m_cpi]
     except KeyError:
         return None
     infl, infl6 = cpi[m_cpi], cpi[Q.mm(m_cpi, -6)]
-    tipo = "Deflazione" if infl < 0 else ("Disinflazione" if not sale else ("Reflazione" if infl6 < 2 else "In salita"))
-    out = {"regime": Q.REGIMI[(cresce, sale)], "cresce": cresce, "sale": sale, "tipo_infl": tipo,
+    out = {"regime": regime(cresce, sale, infl, infl6), "cresce": cresce, "sale": sale,
+           "tipo_infl": tipo_infl(infl, infl6, sale),
+           "infl_ferma": abs(infl - infl6) <= SOGLIA_INFL,            # v9.104 freccia grigia nella scheda
            "mese": min(m_cli, m_cpi), "mese_cli": m_cli, "mese_cpi": m_cpi,
            "cli": round(cli[m_cli], 2), "cli3": round(cli[Q.mm(m_cli, -3)], 2),
            "ferma": abs(cli[m_cli] - cli[Q.mm(m_cli, -3)]) <= SOGLIA_CLI,     # v9.68 movimento dentro la soglia
@@ -218,8 +264,8 @@ def fase(cli, cpi, une, oggi_mese=None):
     #   mesi di fila (studi/risultati_conferma_stati.txt: con 2 mesi i cambi che durano meno di 3 mesi scendono dal
     #   43% al 10%). Solo per l'avviso: la scheda mostra sempre la fase di oggi.
     try:
-        storia = [(m, Q.REGIMI[(dire[m], cpi[m] > cpi[Q.mm(m, -6)])])
-                  for m in sorted(cli) if m in cpi and m in dire and Q.mm(m, -6) in cpi][-36:]
+        storia = [(m, regime(dire[m], dinf[m], cpi[m], cpi[Q.mm(m, -6)]))
+                  for m in sorted(cli) if m in cpi and m in dire and m in dinf][-36:]
         cur, serie, ultimo = None, 0, None
         for i, (m, r) in enumerate(storia):
             serie = serie + 1 if i and storia[i - 1][1] == r else 1
@@ -248,12 +294,12 @@ def storico_usa(cli, cartella):
     if not (cli and cpi_i and spx):
         return None
     yoy = {m: (cpi_i[m] / cpi_i[Q.mm(m, -12)] - 1) * 100 for m in cpi_i if Q.mm(m, -12) in cpi_i}
-    tab = {}
+    tab, dc, di = {}, direzione(cli), direzione_infl(yoy)       # v9.104 stessa regola della scheda (con le soglie)
     for m in sorted(x for x in spx if x >= Q.STORICO_DAL):
         u, n = Q.mm(m, -1), Q.mm(m, 1)                 # a fine mese m si conosce il dato del mese prima
-        if not all(k in cli for k in (u, Q.mm(u, -3))) or not all(k in yoy for k in (u, Q.mm(u, -6))) or n not in spx:
+        if u not in dc or u not in di or n not in spx:
             continue
-        reg = Q.REGIMI[(cli[u] > cli[Q.mm(u, -3)], yoy[u] > yoy[Q.mm(u, -6)])]
+        reg = regime(dc[u], di[u], yoy[u], yoy[Q.mm(u, -6)])
         r = {"sp": spx[n] / spx[m] - 1 + 0.02 / 12}
         if m in d10 and n in d10:
             r["tr"] = d10[m] / 1200 - 8 * (d10[n] - d10[m]) / 100
