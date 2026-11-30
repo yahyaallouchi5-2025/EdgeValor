@@ -38,7 +38,7 @@ class QuadroEconomico(unittest.TestCase):
         tassi = serie("2024-01", [4.0] * 30)
         q = Q.calcola({"CPIAUCSL": cpi, "INDPRO": serie("2024-01", [100] * 30), "UNRATE": serie("2024-01", [4.0] * 30),
                        "DGS10": tassi, "DGS2": tassi})
-        self.assertEqual(q["tipo_infl"], "Deflazione")
+        self.assertEqual(q["tipo_infl"], "Sotto zero")                                    # v9.107 parole semplici
 
     def test_dati_mancanti(self):
         self.assertIsNone(Q.calcola({}))

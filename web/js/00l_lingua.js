@@ -2,6 +2,15 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"In calo":"Falling","Sotto zero":"Below zero","Stabile":"Stable",
+"Economia in crescita, prezzi calmi":"Growing economy, calm prices","Economia in crescita, prezzi in salita":"Growing economy, rising prices",
+"Economia che frena, prezzi in calo":"Slowing economy, falling prices","Economia che frena, prezzi alti":"Slowing economy, high prices",
+"attivo.":"active.",
+": un termometro che anticipa i cambi di ritmo dell'economia; sopra # corre più della sua media.":": a thermometer that anticipates changes in the economy's pace; above # it runs faster than its average.",
+": quanto salgono i prezzi in un anno.":": how much prices rise in a year.",
+": quanto regge il lavoro; se la regola di Sahm arriva a # scatta l'allarme recessione.":": how well the job market holds up; if the Sahm rule reaches # the recession alarm goes off.",
+"Quadro economico in parole semplici":"Economic picture in plain words",
+"Dentro ogni fase una riga semplice (es. Economia in crescita, prezzi calmi) e lo stato dei prezzi senza termini tecnici.":"Inside each phase a plain line (e.g. Growing economy, calm prices) and the price trend without technical terms.",
 "Report COT più pulito":"Cleaner COT report",
 "In cima resta solo la frase su dove scommettono i grandi investitori: le due liste ripetevano le card qui sotto.":"At the top only the sentence on where the large investors are betting remains: the two lists repeated the cards below.",
 "Tutti i mercati con un segnale attivo questa settimana, dal più forte.":"All markets with an active signal this week, strongest first.",
@@ -242,6 +251,11 @@ Object.assign(EB_EN,{
 "Nuovo grafico del segnale: Giornaliero con # anni di storia e Orario, con COT e notizie. Si sposta, si ingrandisce e va a schermo intero.":"New signal chart: Daily with # years of history and Hourly, with COT and news. It pans, zooms and goes full screen."
 });
 EB_RX.push(
+ // v9.107 dettaglio di un paese del Quadro: ": economia che frena, prezzi alti. Dati di ottobre 2026. Nessun allarme recessione."
+ [/^: economia (in crescita|che frena), prezzi (calmi|in salita|in calo|alti)\. Dati di (\S+) (\d{4})\.( Nessun allarme recessione\.)?$/,(_,c,p,m,a,n)=>{
+   const M={gennaio:"January",febbraio:"February",marzo:"March",aprile:"April",maggio:"May",giugno:"June",luglio:"July",agosto:"August",settembre:"September",ottobre:"October",novembre:"November",dicembre:"December"};
+   const P={calmi:"calm prices","in salita":"rising prices","in calo":"falling prices",alti:"high prices"};
+   return `: ${c=="in crescita"?"growing":"slowing"} economy, ${P[p]}. ${M[m]||m} ${a} data.${n?" No recession alarm.":""}`;}],
  // v9.104 avviso COT/Fed rinviato per festivita': "COT rinviato" + "a lun 30/11 ore 21:30 per festività USA (Giorno del Ringraziamento): fino ad allora ..."
  [/^(.+) rinviato$/,"$1 postponed"],
  [/^a (\S+) (\S+) ore (\S+) per festività USA \((.+)\)(: fino ad allora restano i segnali dell'ultimo report)?\.$/,(m,g,d,o,f,c)=>"to "+((typeof EB_GG_IT!="undefined"&&EB_GG_IT[g])||g)+" "+d+" at "+o+" because of a US holiday ("+((typeof EB_FESTE_IT!="undefined"&&EB_FESTE_IT[f])||f)+")"+(c?": until then the signals of the latest report remain":"")+"."],

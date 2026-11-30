@@ -5069,3 +5069,8 @@ html.tst .side.v2 .sqwrap{display:none}
  .scn b{white-space:normal;font-size:15px}
 }
 .scrh h2 .info{vertical-align:middle}
+
+/* v9.107 micro-etichetta dentro i riquadri della mappa del Quadro economico */
+.qe-c .qe-cm{display:block;font-size:10.5px;line-height:1.3;font-weight:500;color:var(--mute);max-width:16ch;margin:2px auto 0}
+.qe-c.on .qe-cm{color:var(--ink2)}
+.qe-c{padding:8px 6px}

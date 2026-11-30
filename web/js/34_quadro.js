@@ -14,8 +14,9 @@ try{(function(){
  const meseIt=m=>m?MESI[+m.slice(5,7)-1]+" "+m.slice(0,4):"";
  const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
  // le 4 fasi: frase breve, classe colore, nome internazionale ("Investment Clock")
- const FASI={Ripresa:["cresce, inflazione in calo","qe-esp","Recovery"],Espansione:["cresce, inflazione in salita","qe-rec","Overheat"],
-             Rallentamento:["rallenta, inflazione in calo","qe-sta","Reflation"],Stagflazione:["rallenta, inflazione in salita","qe-sur","Stagflation"]};
+ // v9.107 (Ya, 30/11/2026: "etichette basilari, per chiunque") il 4o elemento e' la MICRO-ETICHETTA dentro il riquadro della mappa
+ const FASI={Ripresa:["cresce, inflazione in calo","qe-esp","Recovery","Economia in crescita, prezzi calmi"],Espansione:["cresce, inflazione in salita","qe-rec","Overheat","Economia in crescita, prezzi in salita"],
+             Rallentamento:["rallenta, inflazione in calo","qe-sta","Reflation","Economia che frena, prezzi in calo"],Stagflazione:["rallenta, inflazione in salita","qe-sur","Stagflation","Economia che frena, prezzi alti"]};
  const ORD=["Ripresa","Espansione","Rallentamento","Stagflazione"];   // v9.68 "Rallentamento" si chiamava "Recessione"           // in alto: crescita su; a destra: inflazione su
  // mercati collegati a ogni economia (punteggio COT della Dashboard: D.assets[chiave].score da -100 a +100)
  const COLLEGATI={usa:["DXY","SP500","US10Y"],eur:["EUR","EAFE"],jpn:["JPY"],gbr:["GBP"],aus:["AUD","COPPER","GOLD"],can:["CAD","WTI"]};
@@ -51,7 +52,7 @@ try{(function(){
  const st=E.storico,cel=x=>x?`<td class="num ${x[0]>=0?"up":"down"}">${pc(x[0])}</td>`:`<td class="num">n/d</td>`;
  const tab=st?`<table class="qe-tab"><tr><th>Fase</th><th class="num">S&amp;P 500</th><th class="num">Treasury</th><th class="num">Oro</th></tr>${ORD.filter(r=>st[r]).map(r=>`<tr><td>${r}</td>${cel(st[r].sp)}${cel(st[r].tr)}${cel(st[r].oro)}</tr>`).join("")}</table>`:"";
  const infoSez=info(`<b>Fase del ciclo</b> di ogni economia, con la stessa regola per tutte. <b>Crescita</b>: in salita se l'indicatore anticipatore dell'OCSE (CLI) &egrave; pi&ugrave; alto di 3 mesi prima (Eurozona: media di Germania, Francia, Italia e Spagna pesata per il PIL). <b>Inflazione</b>: in salita se quella annua &egrave; pi&ugrave; alta di 6 mesi prima di oltre 0,3 punti; se si muove meno &egrave; <b>stabile</b> e conta come alta solo sopra il 3% (sopra la fascia di tolleranza delle banche centrali). Accanto a ogni dato c'&egrave; il <b>mese</b> a cui si riferisce: i dati economici escono con uno o due mesi di ritardo, e quello mostrato &egrave; l'ultimo pubblicato dalla fonte.<br><br>
-   <b>Ripresa</b> (Recovery): cresce, inflazione in calo. <b>Espansione</b> (Overheat): cresce, inflazione in salita. <b>Stagflazione</b>: rallenta, inflazione in salita o stabile sopra il 3%. <b>Rallentamento</b> (Reflation): rallenta, inflazione in calo; non &egrave; una recessione del PIL. La crescita cambia direzione solo se l'indicatore OCSE si muove di oltre 0,1 punti in 3 mesi.<br><br>
+   <b>Ripresa</b>: economia in crescita, prezzi calmi. <b>Espansione</b>: economia in crescita, prezzi in salita. <b>Rallentamento</b>: economia che frena, prezzi in calo (non &egrave; una recessione). <b>Stagflazione</b>: economia che frena, prezzi alti (in salita o fermi sopra il 3%). La crescita cambia direzione solo se l'indicatore OCSE si muove di oltre 0,1 punti in 3 mesi.<br><br>
    <b>Allarme recessione</b>: regola di Sahm, cio&egrave; la disoccupazione (media 3 mesi) salita di almeno 0,5 punti dal minimo dell'ultimo anno; per gli USA anche curva dei tassi invertita con spread delle aziende pi&ugrave; indebitate in salita.<br><br><b>PIL stimato</b> (solo USA): GDPNow della Fed di Atlanta, la crescita del trimestre in corso stimata in tempo reale (annualizzata). Si aggiorna con i dati della settimana; di solito si scosta dal PIL ufficiale di circa 1,7 punti.<br><br>
    ${tab?`<b>USA, com'&egrave; andata</b>: rendimento medio annuo del mese dopo, per fase, dal 1990 (oro dal 2004).${tab}`:""}
    <b>Solo contesto, non un segnale</b>: i mercati si muovono prima dei dati economici (in recessione l'S&amp;P 500 ha spesso gi&agrave; ripreso a salire). I portafogli seguono il filtro di trend sui prezzi.`,"qe-is");
@@ -128,7 +129,7 @@ try{(function(){
  function dettaglio(x){const f=FASI[x.regime],b=borsa&&borsa.economie&&borsa.economie[x.id],nomiS=(borsa&&borsa.settori)||{};
   const ind=(nome,val,sotto,freccia)=>`<div class="qe-i"><small>${nome}</small><b>${val}${freccia||""}</b><span>${sotto}</span></div>`;
   const mappa=`<div class="qe-mappa" role="img" aria-label="Fase: ${x.regime}"><span class="qe-ax qe-ay">Crescita &#9650;</span>
-    ${ORD.map(r=>`<div class="qe-c ${FASI[r][1]}${r==x.regime?" on":""}"><b>${r}</b>${r==x.regime?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}
+    ${ORD.map(r=>`<div class="qe-c ${FASI[r][1]}${r==x.regime?" on":""}"><b>${r}</b><small class="qe-cm">${FASI[r][3]}</small>${r==x.regime?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}
     <span class="qe-ax qe-ax2">Inflazione &#9654;</span></div>`;
   // v7.64 "100 = media" spostato nel fumetto (i) dell intestazione: le schede non vanno a capo
   const tiles=[ind("Anticipatore OCSE",fx(x.cli,1),`${msa(x.mese_cli)}3 mesi fa ${fx(x.cli3,1)}`,fr(x.cli,x.cli3,"bene")),
@@ -149,7 +150,7 @@ try{(function(){
   // v7.64 intestazione senza rumore: fase e bandiera; descrizione, mese dei dati e allarme nel fumetto (i).
   //  L'avviso in pagina compare SOLO se c'e' un allarme recessione (informazione che serve vedere subito).
   return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">Allarme recessione</span>`:""}
-    <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: l'economia ${f[0]}. Dati di ${meseIt(x.mese)}. ${x.allarme?"<b>Allarme recessione</b> attivo":"Nessun allarme recessione"} (regola di Sahm sulla disoccupazione). Anticipatore OCSE: 100 = tendenza di lungo periodo (sopra 100 l'economia corre pi&ugrave; della sua media).`)}</span></div>
+    <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: ${f[3].toLowerCase()}. Dati di ${meseIt(x.mese)}.${x.allarme?" <b>Allarme recessione</b> attivo.":" Nessun allarme recessione."}<br><br><b>Anticipatore OCSE</b>: un termometro che anticipa i cambi di ritmo dell'economia; sopra 100 corre pi&ugrave; della sua media. <b>Inflazione</b>: quanto salgono i prezzi in un anno. <b>Disoccupazione</b>: quanto regge il lavoro; se la regola di Sahm arriva a 0,5 scatta l'allarme recessione.`)}</span></div>
    <div class="qe-main">${mappa}<div class="qe-ind qe-n${tiles.filter(Boolean).length}">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
  /* v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py -> E.curve[id] = {paese, oggi:{3M,2Y,5Y,10Y,30Y}, anno:{...}, data, it?}).
     Grafico: rendimento per scadenza, oggi (linea piena) e un anno fa (tratteggio); per l'Eurozona Germania e Italia.

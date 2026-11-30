@@ -230,12 +230,13 @@ def regime(cresce, sale, infl, infl6):
 
 
 def tipo_infl(infl, infl6, sale):
-    """Stato dell'inflazione sotto il riquadro: Deflazione, Stabile (sopra il 3%), Disinflazione, Reflazione, In salita."""
+    """Stato dell'inflazione sotto il riquadro, in parole semplici (v9.107, Ya: niente gergo; prima Deflazione,
+    Disinflazione, Reflazione): Sotto zero, Stabile, Stabile sopra il 3%, In calo, In salita."""
     if infl < 0:
-        return "Deflazione"
+        return "Sotto zero"
     if abs(infl - infl6) <= SOGLIA_INFL:
         return "Stabile sopra il 3%" if infl >= INFL_ALTA else "Stabile"
-    return "Disinflazione" if not sale else ("Reflazione" if infl6 < 2 else "In salita")
+    return "In calo" if not sale else "In salita"
 
 
 def fase(cli, cpi, une, oggi_mese=None):

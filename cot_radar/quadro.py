@@ -15,8 +15,8 @@ REGOLE
   crescita SU    = produzione industriale sopra di 12 mesi prima  e  regola di Sahm sotto 0,5
   inflazione SU  = inflazione annua piu' alta di 6 mesi prima
   -> Ripresa (crescita su, inflazione giu'), Espansione (su, su), Stagflazione (giu', su), Rallentamento (giu', giu')
-  STATO DELL'INFLAZIONE (sotto il riquadro Inflazione): Deflazione (sotto zero), Disinflazione (in calo),
-  Reflazione (in salita partendo da sotto il 2%), In salita (in salita partendo da sopra il 2%)
+  STATO DELL'INFLAZIONE (sotto il riquadro Inflazione), v9.107 in parole semplici: Sotto zero, In calo, In salita
+  (la scheda usa economie.tipo_infl, che aggiunge Stabile / Stabile sopra il 3%)
   regola di Sahm = media 3 mesi della disoccupazione meno il minimo delle medie 3 mesi dei 12 mesi prima
                    (>= 0,5 punti: storicamente ha segnato l'inizio di ogni recessione USA dal 1970)
   ALLARME RECESSIONE = Sahm >= 0,5  oppure  (curva 10-2 anni invertita negli ultimi 12 mesi e spread high yield
@@ -105,7 +105,7 @@ def stato(cpi, une, ind, d10, d2, hy, u):
     spread_su = hy_ora is not None and hy_prima is not None and hy_ora - hy_prima > 1.0
     allarme = s >= SAHM_SOGLIA or (invertita and spread_su)
     # stato dell'inflazione: il 2% e' l'obiettivo della Fed
-    tipo = "Deflazione" if infl < 0 else ("Disinflazione" if not sale else ("Reflazione" if infl6 < 2 else "In salita"))
+    tipo = "Sotto zero" if infl < 0 else ("In calo" if not sale else "In salita")      # v9.107 parole semplici
     return {"mese": u, "regime": REGIMI[(cresce, sale)], "tipo_infl": tipo, "cresce": cresce, "sale": sale,
             "infl": round(infl, 1), "infl6": round(infl6, 1), "prod": round(prod, 1),
             "disoc": une.get(u), "sahm": round(s, 2), "curva": None if curva is None else round(curva, 2),
