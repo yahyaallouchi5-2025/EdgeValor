@@ -377,11 +377,7 @@ def calcola(cartella, uscita):
         impatto.perche.annunci(tutte=True, rete=True)
     except Exception as e:                              # noqa: BLE001 - mai bloccante
         log.warning("annunci per l'impatto delle notizie non letti (%s)", e)
-    for sym in SOLO_EOD:                                 # v9.102 oro/argento: grafico giornaliero dalle chiusure EOD
-        try:
-            log.info("candele giornaliere EOD di %s: %d giorni", sym, candele_eod(sym, uscita))
-        except Exception as e:                          # noqa: BLE001 - mai bloccante
-            log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
+    # v9.107c le candele EOD di oro/argento (SOLO_EOD) ora le scrive orari.main, il passo che ha la chiave EODHD
     for sym, fase, _ in orari.universo():
         ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))   # v7.65 forex vecchio: da ora di New York a UTC
         try:                                            # v8.75 candele per la scheda Live (mai bloccante)

@@ -237,6 +237,15 @@ def main(argv):
         log.error("orari: manca EODHD_API_KEY")
         return 1
     aggiorna(cartella, tempo, fase)
+    # v9.107c CANDELE GIORNALIERE DI ORO E ARGENTO (stagionalita_orari.SOLO_EOD): si scrivono QUI, perche' solo questo
+    #   passo del workflow ha la chiave EODHD. Prima stavano in stagionalita_orari.calcola, che gira in un passo senza
+    #   chiave: eodhd.get restituiva None e il file d1/XAUUSD.FOREX.json non nasceva mai. Mai bloccante.
+    from . import stagionalita_orari as so
+    for sym in so.SOLO_EOD:
+        try:
+            log.info("candele giornaliere EOD di %s: %d giorni", sym, so.candele_eod(sym, os.path.join(cartella, "pubblico")))
+        except Exception as e:                          # noqa: BLE001
+            log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
     return 0
 
 
