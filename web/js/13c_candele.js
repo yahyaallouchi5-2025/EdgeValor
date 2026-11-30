@@ -59,6 +59,13 @@
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
  const ICO={meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
+ // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
+ Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
+  vert:'<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',trend:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
+  zona:'<path d="M3 8h18M3 16h18"/><path d="M3 8h18v8H3z" opacity=".35"/>',rett:'<rect x="5" y="7" width="14" height="10" rx="1"/>',
+  fib:'<path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/>',misura:'<path d="M4 16l12-12 4 4-12 12z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
+  magn:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',occhio:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'});
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
@@ -81,6 +88,10 @@
   const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
+  // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
+  //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
+  const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
+   ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2]];
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}>Giornaliero</button><button type="button" data-tf="h"${SK?"":' class="on"'}>Orario</button></div>
     ${SK?`<div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media mobile delle ultime 50 candele"],["m200","MA 200","Media mobile delle ultime 200 candele"],
@@ -95,8 +106,8 @@
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.</div></details></div>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
-   <div class="vfc-leg"></div><div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
-   <div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
+   <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTOOL.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
+   ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
@@ -426,6 +437,9 @@
        if(C)for(const [k,,nome] of RIF){if(!C[k])continue;svg+=`<path class="vfc-cor ${k}" d="${linea(C[k],YK)}"/>`;const u=ult(C[k]);et+=`<tspan class="vfc-k${k}"> ● </tspan>${nome}${u!=null?" "+(u>0?"+":"")+fx(u,2):""}`;}
        svg+=`<text class="vfc-rl" x="${pl+4}" y="${r0+12}">${W<600?"Correl. 60 s.":"Correlazione 60 sedute"}${C===undefined||S.CORc?" · carico…":C===null?" · non disponibile":""}${et}</text>`;
        if(h>=50)destra+=`<text class="vfc-ax" x="${W-pr+6}" y="${YK(1)+8}">+1</text><text class="vfc-ax" x="${W-pr+6}" y="${YK(0)+4}">0</text><text class="vfc-ax" x="${W-pr+6}" y="${YK(-1)}">&minus;1</text>`;}}}}
+   // v9.116 DISEGNI dell'utente: nello stesso <svg> e nello stesso passaggio del grafico (si muovono con lui, niente
+   //   sfarfallio), ritagliati sull'area dei prezzi; le etichette di prezzo e data vanno sulle scale (dlab, dopo)
+   let dlab="";if(SK){const r=disegniSvg(X,Y,v);svg+=r.svg;dlab=r.lab;}
    svg+=`<line class="vfc-x" x1="0" x2="0" y1="${pt}" y2="${H-pb}" visibility="hidden"/><line class="vfc-y" x1="${pl}" x2="${W-pr}" y1="0" y2="0" visibility="hidden"/></g>`;
    // v8.88 SCALA DEI PREZZI COME TRADINGVIEW: livelli "tondi" (passo 1, 2 o 5 x 10^n, circa uno ogni 48 px) che restano
    // fermi mentre si sposta il grafico (prima 5 livelli calcolati sui bordi: i numeri cambiavano a ogni fotogramma)
@@ -440,10 +454,11 @@
    const U=B[N-1],yu=Y(U.c);
    // v9.55 il numero della scala sotto l'etichetta dell'ultimo prezzo non si scrive (prima si vedeva mezzo, coperto)
    for(let p=Math.ceil(lo/passo)*passo;p<=hi;p+=passo){const y=Y(p);if(y<pt+6||y>pt+PH-4)continue;
-    svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
+    svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
    if(yu>=pt&&yu<=pt+PH){const c=U.c>=U.o?"su":"giu";
     svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(U.c)}</text>`;}
-   svg+=destra;                                                 // v9.57 etichette dei riquadri sulla scala di destra
+   svg+=destra;
+   svg+=dlab;                                                   // v9.116 prezzi e date dei disegni sulle scale                                                 // v9.57 etichette dei riquadri sulla scala di destra
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
    // v9.90 (Ya, 29/11/2026) tolta la scritta "Giornaliero · 1 candela = 1 giorno": lo dice gia' il selettore Giornaliero/Orario
    // etichetta del mirino (prezzo dove sta il dito o il mouse): sopra a tutto
@@ -452,7 +467,7 @@
    let el=g.querySelector("svg.vfc-s0");
    if(!el){g.innerHTML=`<svg class="vfc-s0" width="100%" role="img" aria-label="Grafico"></svg>`;el=g.firstChild;}
    el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.setAttribute("height",H);el.innerHTML=svg.replace(/<\/svg>$/,"");
-   G.X=X;G.B=B;G.a0=a0;G.a1=a1;
+   G.X=X;G.B=B;G.a0=a0;G.a1=a1;if(SK&&DS.sel!=null)stileDC();
    // la linea della candela letta resta dove era (prima spariva a ogni ridisegno: tremolio)
    if(S.ci!=null&&S.ci>=a0&&S.ci<=a1)mirino();}
   // mirino stile TradingView: linea verticale sulla candela, linea orizzontale al prezzo, prezzo sulla scala
@@ -496,6 +511,165 @@
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
   const pos=e=>{const r=g.getBoundingClientRect();return {x:(e.clientX-r.left)*G.W/r.width,y:(e.clientY-r.top)*G.H/r.height};};
+  // ---------- v9.116 DISEGNI (come TradingView): linee, fasce, rettangoli, Fibonacci e misura
+  //   Ogni punto si salva come (istante, prezzo), non in pixel: con zoom, spostamento e cambio Giornaliero/Orario il
+  //   disegno resta sulla candela e sul prezzo giusti. Si salvano in questo browser per strumento (localStorage
+  //   "ebDis:<simbolo>"), mai sul server. Telefono: la barra compare solo a schermo intero (CSS), i disegni si vedono sempre.
+  //   Uso: scegli lo strumento, tocca il grafico (1 punto per le linee, 2 punti per le altre: tocca e trascina, oppure
+  //   tocca due volte); dopo il disegno si torna al cursore. Col cursore: tocca un disegno per sceglierlo, trascina i
+  //   pallini o il disegno per spostarlo, Canc / cestino per cancellarlo. Magnete acceso: i punti si agganciano a
+  //   apertura, massimo, minimo o chiusura della candela piu' vicina (entro 14 px).
+  //   DEBUG: F12 -> Console -> localStorage.getItem("ebDis:<simbolo>")
+  const DKEY="ebDis:"+s[0],FIB=[0,.236,.382,.5,.618,.786,1];
+  // palette di TradingView: blu, rosso, verde, giallo, viola, arancio, azzurro, bianco
+  const COLD=["#2962ff","#f23645","#089981","#ffb300","#9c27b0","#ff6d00","#00bcd4","#d1d4dc"];
+  const CHIARI=["#ffb300","#00bcd4","#d1d4dc"];                 // su questi colori il testo delle etichette e' scuro
+  let DIS=[];try{const v=JSON.parse(localStorage.getItem(DKEY)||"[]");if(Array.isArray(v))DIS=v.filter(x=>x&&x.k&&Array.isArray(x.p));}catch(_){}
+  const DS={tool:"cur",magn:true,nasc:false,sel:null,bozza:null,drag:null,cest:0};
+  try{const v=JSON.parse(localStorage.getItem("ebDisOpz")||"null");if(v){DS.magn=v.magn!==false;DS.nasc=!!v.nasc;}}catch(_){}
+  const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}};
+  const NPUNTI=Object.fromEntries(DTOOL.map(x=>[x[0],x[2]]));
+  // istante <-> posizione (indice di candela con decimali); oltre l'ultima candela si prosegue col passo medio recente
+  const passoT=()=>{const B=S.B[S.tf],N=B.length;return N>1?(B[N-1].t-B[Math.max(0,N-21)].t)/Math.min(20,N-1):(S.tf=="d"?864e5:36e5);};
+  const i2t=i=>{const B=S.B[S.tf],N=B.length;if(i<=0)return B[0].t+i*passoT();if(i>=N-1)return B[N-1].t+(i-(N-1))*passoT();
+   const k=Math.floor(i);return B[k].t+(i-k)*(B[k+1].t-B[k].t);};
+  const t2i=t=>{const B=S.B[S.tf],N=B.length;if(t<=B[0].t)return (t-B[0].t)/passoT();if(t>=B[N-1].t)return N-1+(t-B[N-1].t)/passoT();
+   let a=0,b=N-1;while(b-a>1){const c=(a+b)>>1;B[c].t<=t?a=c:b=c;}return a+(t-B[a].t)/Math.max(1,B[b].t-B[a].t);};
+  const px2i=px=>S.v[S.tf].i0+(px-G.pl)/G.cw-.5,py2p=py=>G.hi-(py-G.pt)/G.PH*(G.hi-G.lo);
+  const p2y=p=>G.pt+(G.hi-p)/(G.hi-G.lo)*G.PH,t2x=t=>G.pl+(t2i(t)-S.v[S.tf].i0+.5)*G.cw;
+  // punto del grafico sotto il dito/mouse: x sul centro della candela, prezzo agganciato (magnete) se vicino
+  function punto(px,py){const B=S.B[S.tf],N=B.length;let i=Math.round(px2i(px)),p=py2p(py);
+   if(DS.magn&&i>=0&&i<N){const x=B[i];let m=null,dm=14;for(const q of [x.o,x.h,x.l,x.c]){const dd=Math.abs(p2y(q)-py);if(dd<dm){dm=dd;m=q;}}if(m!=null)p=m;}
+   return {t:i2t(i),y:p};}
+  const ddata=t=>S.tf=="d"?DATA.format(t):ORA.format(t);
+  const pcD=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":"")+fx(v,2)+"%";};
+  // un disegno in SVG; sel = scelto (pallini per trascinare). Linee orizzontali e verticali su mezzo pixel: nitide
+  function unDisegno(D,sel,bozza){const {pl,pr,pt,PH,W}=G,R=W-pr,k=D.k,P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y),p:q}));
+   const cl=`vfc-d${sel?" sel":""}${bozza?" boz":""}`,h=v=>Math.round(v)+.5;let o="",lab="";
+   // v9.116 colore, spessore e tratteggio scelti dall'utente (palette di TradingView); stile in linea = vince sul CSS
+   const col=COLD.includes(D.c)?D.c:COLD[0],wd=(D.w||2)+(sel?.5:0),ds=D.s?";stroke-dasharray:6 4":bozza?";stroke-dasharray:4 3":"";
+   const SA=` style="stroke:${col};stroke-width:${wd}${ds}"`,SAF=` style="stroke:${col};stroke-width:${wd}${ds};fill:${col};fill-opacity:.12"`,SF=` style="fill:${col}"`,ST=` style="fill:${CHIARI.includes(col)?"#131722":"#fff"}"`;
+   const tagP=(y,txt,c)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-dtag ${c||""}"${SF} x="${R+1}" y="${y-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-dtt"${ST} x="${R+6}" y="${y+4}">${txt}</text>`);
+   const tagT=(x,txt)=>{if(x<pl||x>R)return "";const w=txt.length*6.2+10,x0=Math.max(pl,Math.min(R-w,x-w/2));
+    return `<rect class="vfc-dtag"${SF} x="${x0}" y="${pt+PH+3}" width="${w}" height="17" rx="3"/><text class="vfc-dtt"${ST} x="${x0+5}" y="${pt+PH+15}">${txt}</text>`;};
+   if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmt(P[0].p.y),sel?"on":"");}
+   else if(k=="vert"){const x=h(P[0].x);o+=`<line class="${cl}"${SA} x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}"/>`;lab+=tagT(x,ddata(P[0].p.t));}
+   else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
+    if(k=="trend")o+=`<line class="${cl}"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;
+    if(k=="zona"||k=="rett"){const X1=k=="zona"?pl:h(x1),X2=k=="zona"?R:h(x2);
+     o+=`<rect class="${cl} vfc-df"${SAF} x="${X1}" y="${h(y1)}" width="${Math.max(1,X2-X1)}" height="${Math.max(1,h(y2)-h(y1))}"/>`;
+     const lo=Math.min(a.p.y,b.p.y),hi=Math.max(a.p.y,b.p.y),tx=k=="zona"?pl+6:Math.max(pl+4,x1+4);
+     if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmt(lo)} – ${fmt(hi)} · ${pcD(lo,hi)}</text>`;
+     lab+=tagP(h(y1),fmt(hi),"z")+tagP(h(y2),fmt(lo),"z");}
+    if(k=="fib"){const xa=h(x1);for(const f of FIB){const pr0=b.p.y+(a.p.y-b.p.y)*f,y=h(p2y(pr0));if(y<pt||y>pt+PH)continue;
+      o+=`<line class="${cl} vfc-dfl${f==.5||f==.618?" k":""}"${SA} x1="${xa}" x2="${R}" y1="${y}" y2="${y}"/><text class="vfc-dlt"${SF} x="${xa+4}" y="${y-3}">${fx(f*100,1)}% · ${fmt(pr0)}</text>`;}
+     o+=`<line class="${cl} vfc-dgu"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;}
+    if(k=="misura"){const su=b.p.y>=a.p.y,nc=Math.round(Math.abs(t2i(b.p.t)-t2i(a.p.t)));
+     o+=`<rect class="vfc-dm ${su?"su":"giu"}" x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}"/><line class="vfc-dmg ${su?"su":"giu"}" x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;
+     const t=`${pcD(a.p.y,b.p.y)} · ${(b.p.y-a.p.y>0?"+":"")+fmt(b.p.y-a.p.y)} · ${nc} ${nc==1?"candela":"candele"}`,w=t.length*6.3+12;
+     const bx=Math.max(pl+2,Math.min(R-w-2,(x1+x2)/2-w/2)),by=su?Math.max(pt+2,y1-24):Math.min(pt+PH-22,y2+4);
+     o+=`<rect class="vfc-dmb ${su?"su":"giu"}" x="${bx}" y="${by}" width="${w}" height="20" rx="4"/><text class="vfc-dmt" x="${bx+6}" y="${by+14}">${t}</text>`;}}
+   else if(P.length==1)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${P[0].y}" r="4"/>`;
+   if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${k=="oriz"?(pl+R)/2:q.x}" cy="${k=="vert"?pt+PH/2:q.y}" r="5"/>`;
+   return {o,lab};}
+  let DY=[];                                                   // altezze delle etichette dei disegni sulla scala
+  function disegniSvg(){DY=[];if(!G.cw)return {svg:"",lab:""};let o="",lab="";
+   const tutti=DS.nasc?[]:DIS.map((D,i)=>[D,DS.sel===i,false]);if(DS.bozza)tutti.push([DS.bozza,true,true]);
+   for(const [D,sel,b] of tutti){const r=unDisegno(D,sel,b);o+=r.o;lab+=r.lab;}
+   return {svg:o?`<g class="vfc-dg" clip-path="url(#vfcdc${esc(z.id)})"><clipPath id="vfcdc${esc(z.id)}"><rect x="${G.pl}" y="${G.pt}" width="${G.PW}" height="${G.PH}"/></clipPath>${o}</g>`:"",lab};}
+  // distanza (px) da un disegno: per sceglierlo col cursore; maniglia = indice del punto se vicino a un pallino
+  function colpito(px,py,tol){let best=null;
+   DIS.forEach((D,i)=>{if(DS.nasc)return;const P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y)}));let dd=1e9,man=-1;
+    const seg=(a,b)=>{const L=(b.x-a.x)**2+(b.y-a.y)**2,u=L?Math.max(0,Math.min(1,((px-a.x)*(b.x-a.x)+(py-a.y)*(b.y-a.y))/L)):0;return Math.hypot(px-a.x-u*(b.x-a.x),py-a.y-u*(b.y-a.y));};
+    if(D.k=="oriz")dd=Math.abs(py-P[0].y);else if(D.k=="vert")dd=Math.abs(px-P[0].x);
+    else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
+     if(D.k=="trend")dd=seg(a,b);
+     else if(D.k=="zona")dd=py>=y1&&py<=y2?0:Math.min(Math.abs(py-y1),Math.abs(py-y2));
+     else if(D.k=="rett"||D.k=="misura")dd=px>=x1&&px<=x2&&py>=y1&&py<=y2?0:Math.min(seg({x:x1,y:y1},{x:x2,y:y1}),seg({x:x1,y:y2},{x:x2,y:y2}),seg({x:x1,y:y1},{x:x1,y:y2}),seg({x:x2,y:y1},{x:x2,y:y2}));
+     else if(D.k=="fib"){dd=seg(a,b);const ys=FIB.map(f=>p2y(D.p[1].y+(D.p[0].y-D.p[1].y)*f));
+      if(px>=x1-tol)for(const y of ys)dd=Math.min(dd,Math.abs(py-y));}
+     P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4)man=j;});}
+    if(D.k!="oriz"&&D.k!="vert"&&P.length>1)P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4){man=j;dd=0;}});
+    if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};});
+   return best;}
+  // barretta di stile del disegno scelto (come TradingView): colore, spessore, tratteggio, cancella
+  const dc=document.createElement("div");dc.className="vfc-dc";dc.hidden=true;dc.setAttribute("role","toolbar");dc.setAttribute("aria-label","Stile del disegno");
+  dc.innerHTML=COLD.map(c=>`<button type="button" class="vfc-dcc" data-c="${c}" style="--c:${c}" title="Colore" aria-label="Colore ${c}"></button>`).join("")+
+   `<i class="vfc-dcs"></i>`+[1,2,3].map(w=>`<button type="button" data-w="${w}" title="Spessore ${w}" aria-label="Spessore ${w}"><svg viewBox="0 0 24 24"><path d="M4 12h16" style="stroke-width:${w+.5}"/></svg></button>`).join("")+
+   `<button type="button" data-ds title="Linea tratteggiata" aria-label="Linea tratteggiata"><svg viewBox="0 0 24 24"><path d="M3 12h4M10 12h4M17 12h4"/></svg></button><i class="vfc-dcs"></i>`+
+   `<button type="button" data-dd title="Cancella il disegno" aria-label="Cancella il disegno">${ico("cestino")}</button>`;
+  if(SK)W0.appendChild(dc);
+  dc.addEventListener("pointerdown",e=>e.stopPropagation());
+  dc.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button"),D=DIS[DS.sel];if(!b||!D)return;
+   if(b.dataset.c)D.c=b.dataset.c;else if(b.dataset.w)D.w=[0,1.2,2,3][+b.dataset.w];else if(b.dataset.ds!=null)D.s=!D.s;else if(b.dataset.dd!=null){cancella();return;}
+   DS.ult={c:D.c,w:D.w,s:D.s};salvaD();aggiornaDT();ridisegna();});
+  function stileDC(){const D=DS.sel!=null&&!DS.nasc?DIS[DS.sel]:null;dc.hidden=!D;if(!D)return;
+   dc.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",(D.c||COLD[0])==b.dataset.c));
+   dc.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",(D.w||2)==[0,1.2,2,3][+b.dataset.w]));
+   dc.querySelector("[data-ds]").classList.toggle("on",!!D.s);
+   const r=g.getBoundingClientRect(),w0=W0.getBoundingClientRect();dc.style.top=(r.top-w0.top+8)+"px";
+   dc.style.left=Math.max(4,Math.min(w0.width-dc.offsetWidth-4,(r.left-w0.left)+r.width/2-dc.offsetWidth/2))+"px";}
+  function aggiornaDT(){const tb=W0.querySelector(".vfc-dt");if(!tb)return;
+   tb.querySelectorAll("[data-dt]").forEach(b=>{const on=b.dataset.dt==DS.tool;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+   const bm=tb.querySelector('[data-dx="magn"]'),bo=tb.querySelector('[data-dx="occhio"]'),bc=tb.querySelector('[data-dx="cestino"]');
+   bm.classList.toggle("on",DS.magn);bm.setAttribute("aria-pressed",DS.magn);bo.classList.toggle("off",DS.nasc);bo.setAttribute("aria-pressed",!DS.nasc);
+   bc.disabled=!DIS.length;bc.classList.toggle("conf",DS.cest>0);
+   bc.title=DS.sel!=null?"Cancella il disegno scelto":DS.cest?"Tocca di nuovo per cancellare tutti i disegni":"Cancella tutti i disegni";
+   g.classList.toggle("vfc-gd1",DS.tool!="cur");stileDC();}
+  function strumento(k){DS.tool=k;DS.bozza=null;DS.drag=null;if(k!="cur")DS.sel=null;aggiornaDT();ridisegna();}
+  function fineDisegno(D){if(DS.ult&&D.k!="misura")Object.assign(D,DS.ult);if(D.k!="misura"){DIS.push(D);DS.sel=DIS.length-1;salvaD();}else DS.misura=D;DS.bozza=D.k=="misura"?D:null;
+   DS.tool="cur";aggiornaDT();ridisegna();}
+  function cancella(){if(DS.sel!=null){DIS.splice(DS.sel,1);DS.sel=null;DS.cest=0;}
+   else if(DS.cest){DIS=[];DS.cest=0;}else{DS.cest=1;clearTimeout(DS.tc);DS.tc=setTimeout(()=>{DS.cest=0;aggiornaDT();},3000);}
+   salvaD();aggiornaDT();ridisegna();}
+  if(SK){const tb=W0.querySelector(".vfc-dt");
+   tb.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.dt){strumento(b.dataset.dt==DS.tool&&b.dataset.dt!="cur"?"cur":b.dataset.dt);return;}
+    const x=b.dataset.dx;if(x=="magn"){DS.magn=!DS.magn;salvaD();aggiornaDT();}
+    else if(x=="occhio"){DS.nasc=!DS.nasc;DS.sel=null;salvaD();aggiornaDT();ridisegna();}
+    else if(x=="cestino")cancella();});
+   const tastoD=e=>{if(!g.isConnected){removeEventListener("keydown",tastoD);return;}
+    if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;
+    if((e.key=="Delete"||e.key=="Backspace")&&DS.sel!=null){e.preventDefault();cancella();}
+    else if(e.key=="Escape"&&(DS.bozza||DS.tool!="cur"||DS.sel!=null)){DS.sel=null;strumento("cur");e.stopPropagation();}};
+   addEventListener("keydown",tastoD,true);}
+  // gesti dei disegni: ascoltati PRIMA di quelli del grafico (fase di cattura); se il gesto e' un disegno il grafico
+  //   non si sposta. Col cursore e nessun disegno toccato, tutto resta come prima (sposta, zoom, mirino).
+  function dGiu(e){if(!SK||!S.v[S.tf]||G.W==null||e.button>0)return;const p=pos(e);
+   if(p.x>G.W-G.pr||p.y>G.pt+G.PH||p.y<G.pt)return;            // scale e riquadri sotto: gesti normali
+   if(e.isPrimary===false)return;
+   const touch=e.pointerType!="mouse",tol=touch?14:6;
+   if(touch&&!S.full&&DS.tool=="cur")return;                     // telefono fuori dallo schermo intero: il dito scorre la pagina
+   if(DS.misura&&DS.tool=="cur"){DS.misura=null;DS.bozza=null;ridisegna();}
+   if(DS.tool!="cur"){const q=punto(p.x,p.y),n=NPUNTI[DS.tool];
+    if(n==1){fineDisegno({k:DS.tool,p:[q]});DS.drag={i:DS.sel,man:0,id:e.pointerId,touch};}
+    else if(DS.bozza&&DS.bozza.k==DS.tool){DS.bozza.p[1]=q;const D=DS.bozza;DS.bozza=null;fineDisegno(D);}
+    else{DS.bozza={k:DS.tool,p:[q,q]};DS.drag={boz:true,x:p.x,y:p.y,id:e.pointerId,touch};ridisegna();}
+    try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();return;}
+   const c=colpito(p.x,p.y,tol);
+   if(!c){if(DS.sel!=null){DS.sel=null;aggiornaDT();ridisegna();}return;}
+   DS.sel=c.i;DS.cest=0;aggiornaDT();
+   DS.drag={i:c.i,man:c.man,x:p.x,y:p.y,orig:DIS[c.i].p.map(q=>({...q})),id:e.pointerId,touch,mosso:false};
+   try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();ridisegna();}
+  function dMuovi(e){if(!SK||G.W==null)return;const p=pos(e);
+   if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
+    if(d.boz){if(DS.bozza)DS.bozza.p[1]=punto(p.x,p.y);ridisegna();return;}
+    const D=DIS[d.i];if(!D)return;
+    if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
+    else if(d.orig){const di=(p.x-d.x)/G.cw,dp=-(p.y-d.y)/G.PH*(G.hi-G.lo);
+     D.p=d.orig.map(q=>({t:D.k=="oriz"?q.t:i2t(Math.round(t2i(q.t)+di)),y:D.k=="vert"?q.y:q.y+dp}));}
+    else if(d.man===0)D.p[0]=punto(p.x,p.y);
+    d.mosso=true;ridisegna();return;}
+   if(DS.bozza&&DS.bozza.k!="misura"&&e.pointerType=="mouse"){DS.bozza.p[1]=punto(p.x,p.y);ridisegna();}}   // anteprima col mouse
+  function dSu(e){if(!DS.drag||e.pointerId!==DS.drag.id)return;const d=DS.drag,p=pos(e);DS.drag=null;e.stopImmediatePropagation();
+   if(d.boz&&DS.bozza){const mosso=Math.hypot(p.x-d.x,p.y-d.y)>(d.touch?12:6);
+    if(mosso){const D=DS.bozza;DS.bozza=null;fineDisegno(D);}                 // tocca e trascina: fatto
+    // altrimenti si aspetta il secondo tocco (la bozza resta, col mouse segue il puntatore)
+    return;}
+   salvaD();ridisegna();}
+  g.addEventListener("pointerdown",dGiu,true);g.addEventListener("pointermove",dMuovi,true);
+  g.addEventListener("pointerup",dSu,true);g.addEventListener("pointercancel",e=>{if(DS.drag&&e.pointerId===DS.drag.id){DS.drag=null;ridisegna();}},true);
+
   // v9.84 (Ya, 28/11/2026: "dopo un po' di zoom il grafico si blocca e si muove tutta la pagina") un dito alzato FUORI
   //   dal grafico non mandava "pointerup" al grafico: restava nell'elenco P come dito ancora appoggiato, e da li' ogni
   //   tocco diventava un finto zoom a due dita (pagina ferma, grafico bloccato fino al ricaricamento). Ora:
