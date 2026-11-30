@@ -5005,3 +5005,9 @@ button.clr{cursor:pointer;transition:background .15s}button.clr:hover{background
 @media (max-width:600px){.clf{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:14px}
  .clf .vfswitch{display:flex!important;width:100%;flex-wrap:nowrap}.clf .vfswitch button{flex:1 1 0;white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0}}
 .clf .vfswitch{margin-bottom:0}
+
+/* v9.105 riquadri in cima alla Dashboard: ora sono 3 (tolta "Prossima rotazione", gia' nei Portafogli).
+   PC largo: 3 in fila. Tablet e PC stretto: 2 in fila e il terzo (Nuovi dati COT) a tutta larghezza, senza buchi. Telefono: 1 colonna. */
+.kzg{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:601px) and (max-width:1480px){.kzg{grid-template-columns:repeat(2,minmax(0,1fr))}.kzg>.kz4{grid-column:1/-1}}
+@media (max-width:600px){.kzg{grid-template-columns:1fr}.kzg>.kz4{grid-column:auto}}

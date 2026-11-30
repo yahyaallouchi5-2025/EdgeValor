@@ -2,6 +2,8 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Dashboard più snella":"Leaner Dashboard",
+"Tolto il riquadro Prossima rotazione: il conto alla rovescia resta nella scheda Portafogli.":"The Next rotation box has been removed: the countdown stays in the Portfolios tab.",
 "Menu più semplice":"Simpler menu",
 "Tolta la scheda Forex. Ogni coppia di valute si apre dalla ricerca in alto e dalla Dashboard.":"The Forex tab has been removed. Every currency pair opens from the search at the top and from the Dashboard.",
 "Versione inglese completata":"English version completed",
