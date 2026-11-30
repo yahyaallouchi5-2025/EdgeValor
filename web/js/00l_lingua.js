@@ -2,6 +2,8 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Grafici più chiari":"Clearer charts",
+"Tolto il pulsante Future: le notizie in arrivo restano sempre sul grafico, con la linea tratteggiata.":"The Future button has been removed: upcoming news always stay on the chart, with a dashed line.",
 "Dashboard più snella":"Leaner Dashboard",
 "Tolto il riquadro Prossima rotazione: il conto alla rovescia resta nella scheda Portafogli.":"The Next rotation box has been removed: the countdown stays in the Portfolios tab.",
 "Menu più semplice":"Simpler menu",

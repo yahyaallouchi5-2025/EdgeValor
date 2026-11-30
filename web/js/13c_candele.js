@@ -122,7 +122,10 @@
   //   (registro: NFP, CPI, banche centrali), quindi il grafico non resta mai senza.
   //   Esito = uscito rispetto al previsto: "sopra le attese" (▲) o "sotto" (▼); grigio se il previsto non c'e'.
   //   Non e' "buono" o "cattivo": un'inflazione sopra le attese e' una notizia diversa da un PIL sopra le attese.
-  const FAM=[["tassi","Tassi"],["inf","Inflazione"],["lav","Lavoro"],["cre","Crescita"],["fut","Future"]];
+  // v9.105c (Ya, 30/11/2026: "Future lo clicco e non fa niente") tolto il pulsante "Future": le notizie in arrivo sono
+  //   i prossimi giorni, cioe' pochi pixel a destra dell'ultima candela, e accenderle o spegnerle non si vedeva.
+  //   Ora restano sempre sul grafico (linea tratteggiata) e si leggono col tocco ("in arrivo").
+  const FAM=[["tassi","Tassi"],["inf","Inflazione"],["lav","Lavoro"],["cre","Crescita"]];
   const EN=EB_LANG=="en",T=(it,en)=>EN?en:it;      // il tocco ha frasi con numeri: tradotte qui (il dizionario fa i pulsanti)
   const PAESE=EN?{US:"US",EU:"Euro area",GB:"UK",JP:"Japan",CA:"Canada",AU:"Australia",NZ:"New Zealand",CH:"Switzerland"}
    :{US:"USA",EU:"Eurozona",GB:"UK",JP:"Giappone",CA:"Canada",AU:"Australia",NZ:"Nuova Zelanda",CH:"Svizzera"};
@@ -130,7 +133,7 @@
   const PER_EN={gen:"Jan",feb:"Feb",mar:"Mar",apr:"Apr",mag:"May",giu:"Jun",lug:"Jul",ago:"Aug",set:"Sep",ott:"Oct",nov:"Nov",dic:"Dec"};
   const per=p=>!EN||!p?p:p.replace(/^T(\d)/,"Q$1").replace(/[a-z]{3}/,m=>PER_EN[m]||m);
   const IMPORTANTI=["Tassi","CPI","NFP","Occupati","PCE","PIL"];             // quando le linee sarebbero troppe restano solo queste
-  S.nf={tassi:true,inf:true,lav:true,cre:false,fut:true};
+  S.nf={tassi:true,inf:true,lav:true,cre:false};
   try{const v=JSON.parse(localStorage.getItem("ebNot")||"null");if(v&&typeof v=="object")for(const k in S.nf)if(typeof v[k]=="boolean")S.nf[k]=v[k];}catch(_){}
   let CAL=null;
   const esito=e=>e.a==null||e.e==null?"":e.a>e.e?"su":e.a<e.e?"giu":"pari";
@@ -140,7 +143,7 @@
     pv=e.e!=null?` · ${T("previsto","forecast")} ${numN(e.e,e.u)}`:"",pc=e.pr!=null?` · ${cor?T("prec.","prev."):T("precedente","previous")} ${numN(e.pr,e.u)}`:"";
    if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv}${pc}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):""}</span>`;
    return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv} · ${T("uscito","actual")} <b class="vfc-n${es}">${numN(e.a,e.u)}</b>${pc}${es=="su"?" · ▲ "+(cor?"":T("sopra le attese","above forecast")):es=="giu"?" · ▼ "+(cor?"":T("sotto le attese","below forecast")):es=="pari"?" · "+T("in linea","in line"):""}</span>`;};
-  const filtrate=()=>CAL?CAL.filter(e=>S.nf[e.f]&&(S.nf.fut||e.t<=Date.now())):[];
+  const filtrate=()=>CAL?CAL.filter(e=>S.nf[e.f]):[];
   let nfBox=null;
   function filtri(){if(NM||!CAL)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
     leg.after(nfBox);
