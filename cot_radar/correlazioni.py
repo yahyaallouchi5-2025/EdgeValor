@@ -35,10 +35,10 @@ ASSET = [
     ("GLD", "Oro", "Metalli"), ("SLV", "Argento", "Metalli"), ("PPLT", "Platino", "Metalli"), ("CPER", "Rame", "Metalli"),
     ("USO", "Petrolio WTI", "Energia"), ("UNG", "Gas naturale", "Energia"),
     ("CORN", "Mais", "Agricole"), ("WEAT", "Grano", "Agricole"), ("SOYB", "Soia", "Agricole"),
-    ("BTC-USD", "Bitcoin", "Cripto"), ("ETH-USD", "Ether", "Cripto"),
+    ("BTC-USD", "Bitcoin", "Crypto"), ("ETH-USD", "Ether", "Crypto"),
     ("UUP", "Dollaro USA", "Dollaro"),
 ]
-GRUPPI = ["Indici", "Settori USA", "Obbligazioni", "Metalli", "Energia", "Agricole", "Cripto", "Dollaro"]
+GRUPPI = ["Indici", "Settori USA", "Obbligazioni", "Metalli", "Energia", "Agricole", "Crypto", "Dollaro"]   # v9.108 "Cripto" -> "Crypto", come nel resto del terminale
 FAMIGLIA = {"Indici": "azioni", "Settori USA": "azioni"}   # gruppi dello stesso mondo, esclusi dalle liste di coppie
 BREVE, LUNGA = 63, 252          # giorni di borsa: ~3 mesi e ~1 anno
 SERIE_SETT = 156                # punti settimanali della correlazione mobile con l'S&P 500 (~3 anni)

@@ -117,7 +117,7 @@ try{(function(){const el=$("stag");if(!el)return;
    else if(R.vista=="sett")tab=R.forma=="hm"?griglia([...Array(53).keys()].map(i=>["Sett. "+(i+1),String(i+1),X.sett[String(i+1)]]),String(a.sett),14,7):tabella([...Array(53).keys()].map(i=>["Settimana "+(i+1),String(i+1),X.sett[String(i+1)]]),String(a.sett));
    else{const r=MM.map((m,i)=>[MML[i][0].toUpperCase()+MML[i].slice(1),String(i+1),X.mese[String(i+1)]]);tab=R.forma=="hm"?griglia(r,String(a.m),12,4):tabella(r,String(a.m));}
    corpo=oggi+`<div class="card sr-det"><div class="sr-barra"><div class="vfswitch sr-sw">${[["ora","Orario"],["giorno","Giornaliero"],["sett","Settimanale"],["mese","Mensile"]].filter(([k])=>!(soloG&&k=="ora")).map(([k,t])=>`<button data-v="${k}" class="${k==R.vista?"on":""}">${t}</button>`).join("")}</div>
-    <div class="vfswitch sr-sw sr-forma">${[["hm","Heatmap"],["tab","Tabella"]].map(([k,t])=>`<button data-f="${k}" class="${k==R.forma?"on":""}">${t}</button>`).join("")}</div></div>
+    <div class="vfswitch sr-sw sr-forma">${[["hm","Mappa"],["tab","Tabella"]].map(([k,t])=>`<button data-f="${k}" class="${k==R.forma?"on":""}">${t}</button>`).join("")}</div></div>
     ${sub}${tab}<p class="small sr-nota">Ora di Roma, ora legale inclusa &middot; dati dal ${gg(R.vista!="ora"&&X.dal_g?X.dal_g:meta.dal)} al ${gg(R.vista!="ora"&&X.al_g?X.al_g:meta.al)}${meta.breve&&!(R.vista!="ora"&&X.dal_g)?" &middot; <b>storia breve</b>":""}${R.forma=="hm"?"":" &middot; in grigio le righe neutre; evidenziata quella di adesso"}.</p></div>`;}
   box.innerHTML=`<div class="vfsez">
    <div class="card vfcomandi"><div class="vfriga"><span class="vfetich">Strumento</span><select id="srsel" class="vfsel">${opz}</select></div></div>${corpo}</div>`;

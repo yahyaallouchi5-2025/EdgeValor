@@ -31,7 +31,7 @@
   (D.split||[]).filter(e=>e.nostro).forEach(e=>out.push({g:e.d,o:"23:56",ora:"&ndash;",tipo:"split",et:"Split",nome:e.n,sotto:e.t,
    dx:`<b>${fx(e.vecchie,0)} &rarr; ${fx(e.nuove,0)}</b> azioni`,vai:e.t}));
   return out.sort((a,b)=>a.g<b.g?-1:a.g>b.g?1:a.o<b.o?-1:a.o>b.o?1:0);}
- const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Macro</b>: i dati economici che muovono di pi&ugrave; valute e indici, con la <b>stima</b> degli analisti e il dato <b>precedente</b>. <b>Conti</b>: la data dei risultati trimestrali dei titoli dell'Azionario, prima dell'apertura o dopo la chiusura della borsa, con la stima dell'utile per azione. <b>IPO</b>: nuove quotazioni con il prezzo indicato. <b>Split</b>: frazionamenti delle azioni (es. 1 &rarr; 10: ogni azione diventa 10, il prezzo si divide per 10, il valore non cambia). Orari in ora italiana.</div></details>`;
+ const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Macro</b>: dati economici ad alto impatto, con stima e dato precedente. <b>Conti</b>: data dei risultati trimestrali e stima dell'utile per azione.<br><b>IPO</b>: nuove quotazioni. <b>Split</b>: frazionamento delle azioni (il valore non cambia). Orari italiani.</div></details>`;
  function disegna(){const D=S.D;if(!D){el.innerHTML=`<h2>Calendario</h2><p class="sub">Caricamento&hellip;</p>`;return;}
   const oggi=oggiRoma(),og=`${oggi.a}-${String(oggi.m+1).padStart(2,"0")}-${String(oggi.g).padStart(2,"0")}`;
   const fino=new Date(Date.UTC(oggi.a,oggi.m,oggi.g+S.giorni)).toISOString().slice(0,10);

@@ -22,9 +22,9 @@ try{(function(){
   const dv=x.v3==null?0:x.v-x.v3,fr=dv>=.2?["down","&#9650;"]:dv<=-.2?["up","&#9660;"]:["",""],vec=vecchio(x.p);
   const tit=`Inflazione su 12 mesi, ${quando(x.p)}${x.v3!=null?` · 3 mesi prima ${pct(x.v3).replace("+","")}`:""}`;
   return `<span class="peinf${vec?" vec":""}" title="${tit}"><b class="${x.v>=6?"alta":""}">${fx(x.v,1)}%</b><i class="pefr ${fr[0]}">${fr[1]}</i>${vec?`<small>${quando(x.p)}</small>`:""}</span>`;}
- // FILTRI: [etichetta, prova sulla riga]. "Tutti" sempre per primo
- const FIL=[["Tutti",r=>true],["In crescita",r=>r.stato=="crescita"],["In decrescita",r=>r.stato=="decrescita"],
-            ["Borsa al rialzo",r=>B(r).su===true],["Borsa al ribasso",r=>B(r).su===false],["Agitati",r=>B(r).reg=="agitata"]];
+ // FILTRI: [etichetta, prova sulla riga]. "Tutti" sempre per primo. v9.108 senza numeri e con etichette esplicite (Ya)
+ const FIL=[["Tutti",r=>true],["Economia in crescita",r=>r.stato=="crescita"],["Economia in calo",r=>r.stato=="decrescita"],
+            ["Borsa al rialzo",r=>B(r).su===true],["Borsa al ribasso",r=>B(r).su===false],["Borsa agitata",r=>B(r).reg=="agitata"]];
  // COLONNE: [chiave, titolo, valore per l'ordinamento, HTML della cella, etichetta corta per il telefono]
  const REG={calma:["Calma","up"],normale:["Normale","flat"],agitata:["Agitata","down"]};
  const COL=[
@@ -38,8 +38,8 @@ try{(function(){
   ["m1","1 mese",r=>B(r).m1,r=>`<b class="${cl(B(r).m1)}">${pct(B(r).m1)}</b>`,"1 mese"],
   ["a1","12 mesi",r=>B(r).a1,r=>`<b class="${cl(B(r).a1)}">${pct(B(r).a1)}</b>`,"12 mesi"],
   ["su","Tendenza",r=>B(r).su==null?null:B(r).su?1:0,r=>B(r).su==null?"&ndash;":B(r).su?`<span class="up">&#9650; Rialzo</span>`:`<span class="down">&#9660; Ribasso</span>`,"Tendenza"],
-  ["vb","Vol. breve",r=>B(r).vb,r=>vol(B(r).vb),"Vol. breve"],
-  ["vl","Vol. lunga",r=>B(r).vl,r=>vol(B(r).vl),"Vol. lunga"],
+  ["vb","Vol. 1 mese",r=>B(r).vb,r=>vol(B(r).vb),"Vol. mese"],
+  ["vl","Vol. 1 anno",r=>B(r).vl,r=>vol(B(r).vl),"Vol. anno"],
   ["reg","Regime",r=>({calma:0,normale:1,agitata:2})[B(r).reg],r=>{const g=REG[B(r).reg];return g?`<span class="pereg ${g[1]}">${g[0]}</span>`:"&ndash;";},"Regime"]];
  const PRIMI=5;let tutti=false;                             // v9.107d all'inizio i primi 5 (prima 10, Dashboard piu' corta): il resto con "Mostra tutti"
  let sel="Tutti",ord="pil",giu=true;                        // si apre ordinata per PIL, dal piu' alto
@@ -52,20 +52,20 @@ try{(function(){
   P=Object.assign({},P0,{paesi:l});return tutti3;};
  const disegna=()=>{const tre=vista();
   let g=$("pegruppi");if(tre&&!g){$("pefiltri").insertAdjacentHTML("beforebegin",'<div class="filters pegruppi" id="pegruppi"></div>');g=$("pegruppi");}
-  if(g){g.innerHTML=GR.map(x=>`<button data-g="${x}" class="${x==gruppo?"on":""}">${x} <small>${x=="Tutti"?P0.paesi.length:P0.paesi.filter(r=>r.gr==x).length}</small></button>`).join("");
+  if(g){g.innerHTML=GR.map(x=>`<button data-g="${x}" class="${x==gruppo?"on":""}">${x}</button>`).join("");
    g.querySelectorAll("button").forEach(b=>b.onclick=()=>{gruppo=b.dataset.g;tutti=false;filtri();disegna();});}
   const f=FIL.find(x=>x[0]==sel)[1],c=COL.find(x=>x[0]==ord),v=P.paesi.filter(f);
   // ordinamento: i paesi senza il dato vanno sempre in fondo
   v.sort((a,b)=>{const x=c[2](a),y=c[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return giu?y-x:x-y;});
   $("pefiltri").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.f==sel));
   const vis=tutti?v:v.slice(0,PRIMI);
-  $("pegrid").innerHTML=v.length?testa()+vis.map(riga).join("")+(v.length>PRIMI?`<button class="pepiu" id="pepiu">${tutti?"Mostra meno":`Mostra tutti (${v.length})`}</button>`:""):`<div class="card vuota">Nessun paese in questo gruppo.</div>`;
+  $("pegrid").innerHTML=v.length?testa()+vis.map(riga).join("")+(v.length>PRIMI?`<button class="pepiu" id="pepiu">${tutti?"Mostra meno":"Mostra tutti"}</button>`:""):`<div class="card vuota">Nessun paese in questo gruppo.</div>`;
   // v7.93 Basic: le prime 5 economie per PIL; la tabella completa e' Premium (P.n_tot = paesi in tutto)
   if(!EB_PREMIUM&&P.n_tot>P.paesi.length)$("pegrid").insertAdjacentHTML("beforeend",ebBlocco(`Altri ${P.n_tot-P.paesi.length} paesi`,"Tabella completa con economia, borsa e volatilità di ogni paese.",{cls:"pelk"}));
   if($("pepiu"))$("pepiu").onclick=()=>{tutti=!tutti;disegna();};
   $("pegrid").querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{if(ord==b.dataset.o)giu=!giu;else{ord=b.dataset.o;giu=true;}disegna();});};
  // i conteggi dei filtri seguono il gruppo scelto
- const filtri=()=>{vista();$("pefiltri").innerHTML=FIL.map(([n,f])=>`<button data-f="${n}">${n} <small>${P.paesi.filter(f).length}</small></button>`).join("");
+ const filtri=()=>{vista();$("pefiltri").innerHTML=FIL.map(([n,f])=>`<button data-f="${n}">${n}</button>`).join("");
   $("pefiltri").querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.f;disegna();});};
  filtri();
  const gg=d=>d?d.split("-").reverse().join("/"):"",ult=P.paesi.map(r=>B(r).t).filter(Boolean).sort().pop();

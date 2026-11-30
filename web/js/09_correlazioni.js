@@ -34,7 +34,7 @@ try{(function(){const C=D.corr_px,el=$("cpx");if(!el)return;
  let fin="m63",vista="gruppi";
  const A=C.asset,idx={};A.forEach((a,i)=>idx[a.k]=i);
  const nome=k=>idx[k]!=null?A[idx[k]].nome:k,grp=k=>idx[k]!=null?A[idx[k]].g:"";
- const GC={"Indici":"var(--c1)","Settori USA":"var(--acc)","Obbligazioni":"var(--c4)","Metalli":"var(--warn)","Energia":"var(--c2)","Agricole":"#a3e635","Cripto":"var(--c5)","Dollaro":"var(--c3)"};
+ const GC={"Indici":"var(--c1)","Settori USA":"var(--acc)","Obbligazioni":"var(--c4)","Metalli":"var(--warn)","Energia":"var(--c2)","Agricole":"#a3e635","Cripto":"var(--c5)","Crypto":"var(--c5)","Dollaro":"var(--c3)"};
  const cv=v=>v==null?"n/d":(v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),2);
  const sfondo=v=>{if(v==null)return"transparent";const a=Math.min(1,Math.abs(v));return v>0?`rgba(34,163,90,${a})`:`rgba(224,82,77,${a})`;};
  const pall=g=>`<i class="cpall" style="background:${GC[g]||"var(--c3)"}"></i>`;

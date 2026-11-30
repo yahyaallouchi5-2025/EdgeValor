@@ -162,11 +162,11 @@ ARCHIVIO_EXTRA = ["ECBDFR", "DTB3",       # v7.14: + T-bill 3 mesi (Treasury cop
 # (chiave, nome, codice FRED, unita'). "diff" non esiste su FRED: e' calcolato come tasso USA 2a - tasso euro 2a (BCE).
 DRIVERS = [
     ("us2y", "Tasso USA 2 anni", "DGS2", "pb"),
-    ("real", "Rendimento reale USA 10a", "DFII10", "pb"),
-    ("be", "Inflazione attesa USA 10a", "T10YIE", "pb"),
+    ("real", "Rendimento reale USA 10 anni", "DFII10", "pb"),
+    ("be", "Inflazione attesa USA 10 anni", "T10YIE", "pb"),
     ("vix", "VIX (paura)", "VIXCLS", "pt"),
-    ("hy", "Spread obbligazioni high yield", "BAMLH0A0HYM2", "pb"),
-    ("diff", "Differenziale 2a USA - Europa", None, "pb"),
+    ("hy", "Spread high yield", "BAMLH0A0HYM2", "pb"),
+    ("diff", "Differenziale tassi USA-Europa 2 anni", None, "pb"),
 ]
 
 # Tutte le serie FRED da scaricare -> fattore di scala. RRPONTSYD e' in miliardi: x1000 per avere milioni
