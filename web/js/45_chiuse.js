@@ -30,6 +30,7 @@
  // 2) Dashboard. v8.65 (Ya, 22/11/2026): "Nuovi dati COT" e' aperta al Basic (conto alla rovescia e data del report:
  //    nessun dato Premium). Resta solo senza collegamento alla scheda COT, che e' chiusa (niente ponti).
  document.querySelectorAll("#kpis .kz4").forEach(a=>{["href","data-scorri","data-vai","title"].forEach(n=>a.removeAttribute(n));a.classList.add("kzferma");a.onclick=null;});
+ const scr=$("scr");if(scr)scr.remove();      // v9.106 screener dei segnali: Premium (il lucchetto e' qui sotto)
  const da=$("topaz"),a=$("peblocco");
  if(da&&a&&da.parentNode==a.parentNode){let n=da.nextSibling;while(n&&n!=a){const p=n.nextSibling;n.remove();n=p;}
   a.insertAdjacentHTML("beforebegin",`<h2>Posizionamento</h2>${ebBlocco("Dove puntano gli speculatori","Forex, materie prime, indici, tassi e crypto: i segnali attivi di questa settimana.",{velo:true,righe:6,cls:"plk-scheda"})}`);}

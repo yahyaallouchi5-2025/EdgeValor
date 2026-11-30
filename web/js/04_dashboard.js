@@ -28,7 +28,7 @@ try{
  const testa=(k,t,q)=>`<div class="kzt"><span class="kzico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg></span><h3>${t}</h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div><p class="kzq">${q}</p>`;
  const tot=su+giu||1,ang=r==null?0:Math.max(-1,Math.min(1,r/100))*80;
  $("kpis").className="kzg";
- $("kpis").innerHTML=`<a class="kz kz1" href="#cards" data-scorri="cards" title="Vai al posizionamento">${testa("seg","Posizionamento","Dove puntano oggi gli speculatori?")}
+ $("kpis").innerHTML=`<a class="kz kz1" href="#scr" data-scorri="scr" title="Vai al posizionamento">${testa("seg","Posizionamento","Dove puntano oggi gli speculatori?")}
    <div class="kzb"><div class="kzbig">${su+giu}</div>${strong?`<span class="kzforti" title="${strong} posizionament${strong==1?"o":"i"} pi&ugrave; fort${strong==1?"e":"i"}">&#9733;${strong}</span>`:""}</div>
    <div class="kzsplit"><i class="su" style="width:${su/tot*100}%"></i><i class="giu" style="width:${giu/tot*100}%"></i></div>
    <div class="kzleg"><span><b class="up">&#9650; ${su}</b> al rialzo</span><span>al ribasso <b class="dn">&#9660; ${giu}</b></span></div></a>
@@ -41,7 +41,7 @@ try{
   <a class="kz kz4" href="#assets" data-vai="assets" title="Vedi la forza di ogni strumento">${testa("cot","Nuovi dati COT","Quando arrivano i dati nuovi?")}
    <div class="kzcd" data-cd="cot"></div><div class="kzprog"><i data-pr="cot"></i></div><div class="kzquando"><b>${esc(cot.next||"n/d")}</b>${cot.last?` &middot; dati del ${esc(String(cot.last).replace(/^\w+ /,"").slice(0,5))}`:""}</div></a>`;
  // clic su "Segnali attivi": scorre alle card dei segnali nella stessa scheda
- const s1=$("kpis").querySelector("[data-scorri]");if(s1)s1.onclick=e=>{e.preventDefault();const t=$("cards");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};
+ const s1=$("kpis").querySelector("[data-scorri]");if(s1)s1.onclick=e=>{e.preventDefault();const t=$("scr")||$("cards");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};
  const z=n=>String(n).padStart(2,"0");
  function cd(k,da,a){const box=$("kpis").querySelector(`[data-cd=${k}]`),bar=$("kpis").querySelector(`[data-pr=${k}]`);if(!box)return false;
   if(!a){box.innerHTML='<span class="small">data non disponibile</span>';return true;}
@@ -301,6 +301,42 @@ var oth=Object.values(D.assets).filter(a=>a.group!="Valute"&&a.label!="NEUTRO").
 const FAM=[["ac-mp",["Energia","Metalli","Cereali","Soft","Bestiame"]],["ac-ind",["Indici azionari"]],["ac-tas",["Tassi USA"]],["ac-cry",["Crypto"]]];
 FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.includes(a.group));
  el.innerHTML=v.length?v.map(acard).join(""):`<div class="card vuota">Nessun segnale attivo questa settimana.</div>`;});
+
+/* v9.106 SCREENER DEI SEGNALI (Ya, 30/11/2026: "le card restano, ma viste come uno screener"; anteprima approvata).
+   Tutti i segnali attivi (valute, materie prime, indici, tassi, crypto) in UNA tabella compatta (#scr, sotto i riquadri),
+   al posto delle 5 griglie di card (restano nel codice, nascoste in #vecchiecard).
+   Riga: nome (+ pallino "segnale nuovo"), segnale, punteggio con barra, speculatori (comprano/vendono), freccia.
+   Un tocco sulla riga apre il grafico: data-tv, stesso gestore delle card (12_grafico.js).
+   Filtri per famiglia senza numeri; dal punteggio piu' forte; i primi PRIMI, poi "Mostra tutti".
+   Telefono: due righe (nome; segnale colorato + famiglia) e il punteggio a destra.
+   Basic: i dati non ci sono e 45_chiuse.js toglie il riquadro. DEBUG: ebScreener.stato */
+(function(){try{const box=$("scr");if(!box)return;
+ const FAMS=[["tutti","Tutti"],["val","Valute"],["mp","Materie prime"],["ind","Indici"],["tas","Tassi"],["cry","Crypto"]];
+ const famDi=g=>g=="Valute"?"val":g=="Indici azionari"?"ind":g=="Tassi USA"?"tas":g=="Crypto"?"cry":"mp";
+ const righe=[];
+ act.forEach(p=>righe.push({tv:"p:"+p.pair,nome:p.pair.slice(0,3)+"/"+p.pair.slice(3),sotto:"Coppia di valute",fam:"val",label:p.label,score:p.score,cot:p.cot,nuovo:p.new,aff:false}));
+ oth.forEach(a=>righe.push({tv:"a:"+a.key,nome:accenti(a.it||a.name),sotto:a.group,fam:famDi(a.group),label:a.label,score:a.score,cot:a.cot,nuovo:a.new,aff:a.crowded}));
+ righe.sort((x,y)=>Math.abs(y.score)-Math.abs(x.score));
+ if(!righe.length){box.remove();return;}
+ const S={f:"tutti",tutti:false},PRIMI=10;window.ebScreener={stato:S,righe};
+ // barra del punteggio: parte dal centro (0), verso destra in acquisto, verso sinistra in vendita (100 = meta' barra)
+ const barra=v=>{const w=Math.min(50,Math.abs(v)/2);return `<span class="scb"><i class="${v>=0?"su":"giu"}" style="${v>=0?"left:50%":"right:50%"};width:${w}%"></i></span>`;};
+ const spec=v=>v==null?`<span class="scs">&ndash;</span>`:`<span class="scs ${v>0?"up":"down"}">${v>0?"&#9650; comprano":"&#9660; vendono"}</span>`;
+ const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tutti i mercati con un segnale attivo questa settimana, dal pi&ugrave; forte. <b>Punteggio</b> da &minus;100 a +100: posizionamento dei grandi speculatori (COT) e conferma del mercato. <b>Speculatori</b>: cosa fanno i grandi fondi sul future. <b>Pallino</b> accanto al nome = segnale nuovo questa settimana. <b>Affollato</b> = posizioni agli estremi, rischio di inversione. Tocca una riga per il grafico.</div></details>`;
+ function disegna(){const v=S.f=="tutti"?righe:righe.filter(r=>r.fam==S.f),vv=S.tutti?v:v.slice(0,PRIMI);
+  box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
+   <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>
+   ${vv.map(r=>`<div class="scrr clic" role="row" data-tv="${r.tv}" tabindex="0" title="Apri il grafico">
+     <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}</b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff">Affollato</em>`:""}</small></span>
+     <span>${badge(r.label)}</span>
+     <span class="scp num"><b class="${r.score>=0?"up":"down"}">${r.score>0?"+":""}${fx(r.score,0)}</b>${barra(r.score)}</span>
+     <span class="scsx">${spec(r.cot)}</span><span class="scv" aria-hidden="true">&#8250;</span></div>`).join("")}</div>
+   ${v.length>PRIMI?`<button type="button" class="scpiu">${S.tutti?"Mostra meno":"Mostra tutti"}</button>`:""}`;
+  box.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{S.f=b.dataset.sf;S.tutti=false;disegna();});
+  const pb=box.querySelector(".scpiu");if(pb)pb.onclick=()=>{S.tutti=!S.tutti;disegna();if(!S.tutti)box.scrollIntoView({block:"start",behavior:"smooth"});};}
+ // tastiera: Invio su una riga = clic (apre il grafico)
+ box.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList.contains("scrr"))e.target.click();});
+ disegna();}catch(e){console.error("[EdgeValor] screener dei segnali:",e);}})();
 /* ANELLI ALLINEATI: il diametro dell'anello = altezza del blocco a sinistra (nome + pillola).
    ResizeObserver ricalcola quando la scheda diventa visibile, cambia larghezza o il nome va a capo. */
 (function(){const allinea=sx=>{const a=sx.parentElement.querySelector(".anello"),h=Math.round(sx.getBoundingClientRect().height);

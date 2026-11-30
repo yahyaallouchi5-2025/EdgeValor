@@ -2,6 +2,12 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Tutti i mercati con un segnale attivo questa settimana, dal più forte.":"All markets with an active signal this week, strongest first.",
+"da # a # posizionamento dei grandi speculatori (COT) e conferma del mercato.":"from # to # positioning of the large speculators (COT) and market confirmation.",
+"Dashboard: screener dei segnali":"Dashboard: signal screener",
+"Tutti i segnali attivi in una sola tabella, dal più forte, con i filtri per famiglia. Tocca una riga per il grafico.":"All active signals in one table, strongest first, with filters by family. Tap a row for the chart.",
+"Segnali attivi":"Active signals","▲ comprano":"▲ buying","▼ vendono":"▼ selling","Mostra meno":"Show less","Coppia di valute":"Currency pair",
+"Apri il grafico":"Open the chart","Segnale nuovo questa settimana":"New signal this week",
 "Una sola ricerca":"One search only",
 "Nel menu del telefono resta un solo campo di ricerca. La stellina accanto a ogni risultato lo aggiunge alla watchlist.":"The phone menu now has a single search field. The star next to each result adds it to the watchlist.",
 "Tocca la stellina accanto a un titolo, nella ricerca in alto o nelle tabelle.":"Tap the star next to an item, in the search at the top or in the tables.",
