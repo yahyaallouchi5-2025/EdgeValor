@@ -2,6 +2,12 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Versione inglese completata":"English version completed",
+"Tradotti i testi del Quadro economico, della curva dei titoli di Stato, degli eventi macro e degli avvisi COT.":"The texts of the Economic picture, the government bond curve, macro events and COT notices are now translated.",
+"l'uscita. Dopo il dato la riga \"Notizie\" delle card mostra se la sorpresa rafforza o penalizza il segnale.":"the release. After the release the \"News\" row of the cards shows whether the surprise strengthens or weakens the signal.",
+"per lo scenario: cosa misura, stima degli analisti (quando c'è) e dato precedente, cosa succede alla valuta se esce sopra o sotto il precedente e quanto reagisce di solito il mercato. Reazione tipica = quante delle ultime uscite hanno mosso il tasso USA a # anni più di una giornata normale (solo dati USA).":"for the scenario: what it measures, the analysts' estimate (when available) and the previous figure, what happens to the currency if it comes out above or below the previous one and how much the market usually reacts. Typical reaction = how many of the latest releases moved the US #-year rate more than a normal day (US data only).",
+": i segnali COT passati sono stati divisi in \"stagionalita' a favore\" e \"contraria\", calcolata solo con gli anni precedenti a ogni segnale. Backtest non disponibile. I segnali di strumenti e coppie si sovrappongono nel tempo, quindi il numero di casi \"indipendenti\" e' piu' basso di quanto sembra. Il punteggio originale resta nell'anello; la correzione compare nella riga sotto i riquadri.":": past COT signals were split into \"seasonality in favour\" and \"against\", computed only with the years before each signal. Backtest not available. Signals on instruments and pairs overlap in time, so the number of \"independent\" cases is lower than it looks. The original score stays in the ring; the adjustment appears in the row below the boxes.",
+"tocca per aprirlo":"tap to open",
 "e conta come alta solo sopra il #% (sopra la fascia di tolleranza delle banche centrali). Accanto a ogni dato c'è il":"and counts as high only above #% (above the central banks' tolerance band). Next to each figure is the",
 "a cui si riferisce: i dati economici escono con uno o due mesi di ritardo, e quello mostrato è l'ultimo pubblicato dalla fonte.":"it refers to: economic data come out one or two months late, and the one shown is the latest published by the source.",
 "(solo USA): GDPNow della Fed di Atlanta, la crescita del trimestre in corso stimata in tempo reale (annualizzata). Si aggiorna con i dati della settimana; di solito si scosta dal PIL ufficiale di circa # punti.":"(US only): the Atlanta Fed's GDPNow, the current quarter's growth estimated in real time (annualized). It updates with the week's data; it usually differs from official GDP by about # points.",
@@ -219,6 +225,9 @@ Object.assign(EB_EN,{
 "Nuovo grafico del segnale: Giornaliero con # anni di storia e Orario, con COT e notizie. Si sposta, si ingrandisce e va a schermo intero.":"New signal chart: Daily with # years of history and Hourly, with COT and news. It pans, zooms and goes full screen."
 });
 EB_RX.push(
+ // v9.104 avviso COT/Fed rinviato per festivita': "COT rinviato" + "a lun 30/11 ore 21:30 per festività USA (Giorno del Ringraziamento): fino ad allora ..."
+ [/^(.+) rinviato$/,"$1 postponed"],
+ [/^a (\S+) (\S+) ore (\S+) per festività USA \((.+)\)(: fino ad allora restano i segnali dell'ultimo report)?\.$/,(m,g,d,o,f,c)=>"to "+((typeof EB_GG_IT!="undefined"&&EB_GG_IT[g])||g)+" "+d+" at "+o+" because of a US holiday ("+((typeof EB_FESTE_IT!="undefined"&&EB_FESTE_IT[f])||f)+")"+(c?": until then the signals of the latest report remain":"")+"."],
  // v9.104 Quadro economico, dettaglio di un paese: ": l'economia rallenta, inflazione in salita. Dati di settembre 2026."
  [/^: l'economia (cresce|rallenta), inflazione in (salita|calo)\. Dati di (\S+) (\d{4})\.$/,(_,c,i,m,a)=>{
    const M={gennaio:"January",febbraio:"February",marzo:"March",aprile:"April",maggio:"May",giugno:"June",luglio:"July",agosto:"August",settembre:"September",ottobre:"October",novembre:"November",dicembre:"December"};
