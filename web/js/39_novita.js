@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-01T05",t:"Segnali attivi più ordinati",x:"Su PC le colonne della tabella sono distribuite su tutta la larghezza, con le intestazioni allineate ai valori.",s:"sig",q:"#scr"},
   {d:"2026-12-01T04",t:"Borsa di Milano in tempo reale",x:"Nell'Azionario i 40 titoli di Milano e il FTSE MIB si aggiornano a borsa aperta, con circa 15 minuti di ritardo.",s:"azioni",q:".azidx"},
   {d:"2026-12-01T03",t:"Spiegazioni brevi ovunque",x:"Anche Azionario, Crypto, Grafico, Stagionalità, Notizie e Report COT: testi in pagina di una riga, spiegazioni in 1-2 righe nelle (i).",s:"sig"},
   {d:"2026-12-01T02",t:"Notizie sul grafico più chiare",x:"Sigle con il paese (es. Disoc. US, CPI CH), le notizie in arrivo con la data, e i filtri accesi con il pallino pieno.",s:"sig"},

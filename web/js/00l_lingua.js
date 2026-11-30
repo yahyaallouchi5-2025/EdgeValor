@@ -365,6 +365,8 @@ Object.assign(EB_EN,{
 "bordo oro":"gold border",
 "= effetto affidabile. Orari di Roma.":"= reliable effect. Rome time.",
 "Reazione dei mercati nella prima ora dopo le notizie macro.":"Market reaction in the first hour after macro news.",
+"Segnali attivi più ordinati":"Tidier active signals",
+"Su PC le colonne della tabella sono distribuite su tutta la larghezza, con le intestazioni allineate ai valori.":"On PC the table columns are spread across the full width, with headers aligned to the values.",
 "Borsa di Milano in tempo reale":"Milan stock exchange in real time",
 "Nell'Azionario i # titoli di Milano e il FTSE MIB si aggiornano a borsa aperta, con circa # minuti di ritardo.":"In Stocks, the # Milan stocks and the FTSE MIB update while the market is open, with about # minutes of delay.",
 "Spiegazioni brevi ovunque":"Short explanations everywhere",
