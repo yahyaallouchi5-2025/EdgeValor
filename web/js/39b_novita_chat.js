@@ -138,13 +138,23 @@
  // v9.106b (Ya, 30/11/2026: "Mostrami illumina a caso") n.pre = nome di una funzione che prepara la vista prima del faro
  //   (es. ebApriRicerca apre la barra laterale sul telefono); n.q puo' avere piu' selettori: si illumina il primo VISIBILE
  //   (cosi' la stessa novita' funziona su PC, dove la ricerca e' in testata, e sul telefono, dove e' nella barra).
+ // v9.117 (Ya, 01/12/2026: "Disegna sul grafico" illuminava Prossimi eventi e Quadro) novita' DENTRO il grafico di uno
+ //   strumento: si apre il grafico del primo mercato dei Segnali attivi e si illumina il punto giusto appena c'e'.
+ //   Da telefono la barra di disegno compare solo a schermo intero: si illumina il pulsante dello schermo intero.
+ const nelGrafico=sel=>()=>{const m=document.getElementById("tvmodal");
+  // si apre una coppia di valute (ha sempre le nostre candele; altri mercati possono usare TradingView, senza barra)
+  if(!m||m.hidden){if(!nelGrafico.aperto){nelGrafico.aperto=true;setTimeout(()=>{nelGrafico.aperto=false;},6000);
+    if(typeof apriGrafico=="function")apriGrafico("p:EURUSD");}return null;}
+  if(!m.querySelector(".vfc-g svg"))return null;                 // candele non ancora disegnate: si aspetta
+  for(const q of sel.split("|")){const e=visibile("#tvmodal "+q);if(e)return e;}return null;};
+ window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");
  const visibile=q=>{if(!q)return null;const L=[...document.querySelectorAll(q)];return L.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})||null;};
  function mostra(n){if(typeof go=="function"&&n.s)go(n.s);
   if(n.pre&&typeof window[n.pre]=="function")setTimeout(()=>window[n.pre](),120);
   // v8.79 n.fn = nome di una funzione della scheda che apre da sola il punto giusto e restituisce l'elemento da
   //   illuminare (es. ebLiveMostra: strumento, "I segnali di X", candele). La scheda Live carica i dati a parte:
   //   si aspetta fino a 6 secondi che la funzione esista e risponda, poi si illumina la scheda intera.
-  if(n.fn){let t=0;const prova=()=>{const f=window[n.fn],el=f&&document.getElementById("vfdati")&&f();
+  if(n.fn){let t=0;const prova=()=>{const f=window[n.fn],el=f&&(n.fn!="ebLiveMostra"||document.getElementById("vfdati"))&&f();
     if(el)faro(n,el);else if((t+=300)<6000)setTimeout(prova,300);else faro(n,document.getElementById(n.s));};
    setTimeout(prova,250);return;}
   setTimeout(()=>{if(n.apri){const a=document.querySelector(n.apri);if(a)a.click();}   // v8.40 apre prima il dettaglio che contiene l'elemento
