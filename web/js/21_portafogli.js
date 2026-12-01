@@ -49,6 +49,10 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  try{const c=+localStorage.getItem("ebSimCap");if(c>0)simCap=c;simOrz=localStorage.getItem("ebSimOrz")||simOrz;simLeva=localStorage.getItem("ebSimLeva")||simLeva;}catch(e){}
  const RISK={conservativo:["Basso","r1"],moderato:["Medio","r2"],aggressivo:["Alto","r3"]};
  const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ // v9.142 (Ya, 01/12/2026: "In apertura" ancora alle 22): la rotazione si esegue alle 09:00 italiane del suo giorno;
+ //   da quel momento i testi passano al passato/presente anche se i prezzi del giorno non sono ancora arrivati
+ const partita=ymd=>!!ymd&&Date.now()>=oraRoma(ymd,9).getTime();
+ const siEsegue=ymd=>`${partita(ymd)?"eseguita":"si esegue"} all'apertura del ${gg(ymd)}`;
  // v7.36 migliaia SEMPRE con il punto: Intl it-IT non separa i numeri di 4 cifre ("5000 €" accanto a "10.000 €")
  // v9.10 migliaia con il separatore della lingua scelta: 10.000 in italiano, 10,000 in inglese (le caselle leggono solo le cifre)
  const mil=v=>{const n=Math.round(v),t=String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,EB_LANG=="en"?",":".");return (n<0?"-":"")+t;};
@@ -368,7 +372,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    <div class="pmc-k pk3 pkm">
     ${/* v7.66 mese chiuso, il nuovo non e' ancora partito: stessi tre riquadri, al centro "In apertura" (lampeggia in bianco) */""}
     ${tk("Media storica","",m&&m.media!=null?pc(m.media):"n/d",m&&m.media>=0?"up":"down","negli anni passati")}
-    <div class="pk pk-m pk-ap"><div class="pk-h"><span>${MES(c.mese)}</span><em>In apertura</em></div><b class="pk-v">${gg(c.dal)}</b><div class="pk-f">giorno di ingresso</div></div>
+    <div class="pk pk-m${partita(c.dal)?"":" pk-ap"}"><div class="pk-h"><span>${MES(c.mese)}</span><em>${partita(c.dal)?"In corso":"In apertura"}</em></div><b class="pk-v">${gg(c.dal)}</b><div class="pk-f">giorno di ingresso</div></div>
     ${tk("Anni positivi","",wr==null?"n/d":wr+"%",wr!=null&&wr>=50?"up":"",m&&m.n?`${m.positivi} ${(m.mese||c.mese)} su ${m.n}`:pos)}</div>
    ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=x.profili[p.id];return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}</div>`;
   return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio <span class="pbprof">${esc(p.nome)}</span><details class="info pmci"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Risultato del mese</b>: dalla chiusura del ${gg(c.dal)} all'ultima chiusura (${gg(c.al)}); a borsa aperta include la variazione di oggi.<br><b>Barra</b>: confronto con lo stesso mese degli anni passati (minimo, media, massimo).</div></details></h3>
@@ -772,7 +776,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   //   l'S&P 500 e il suo grafico; il riepilogo degli ultimi 12 mesi va IN FONDO, dopo l'elenco dei mesi
   return `<div class="prot${tutteRot?" aperta":""}">${p.rotazioni.map((r,i)=>`<div class="protr${i>=3?" pextra":""}"><b>${gg(r.data)}</b><div class="pgrs">
    ${gr("pin","Entrati",r.entrati)}${gr("pout","Usciti",r.usciti)}${gr("pten","Restano",r.tenuti)}${!r.entrati.length&&!r.usciti.length&&!r.tenuti.length?'<div class="small">tutto in liquidit&agrave;</div>':""}</div>
-   <span class="pliq${r.liquidita?"":" zero"}" title="Quota tenuta in liquidit&agrave; in questa rotazione">liquidit&agrave; ${r.liquidita||0}%</span>${r.attesa?`<div class="prisul small"><span class="pmc-b">si esegue all'apertura del ${gg(r.data)}</span></div>`:dettMese(perMese[r.data.slice(0,7)],i==0?p.corrente:null,fonteMese(r.data.slice(0,7),p.id),perMese[r.data.slice(0,7)]?r.data.slice(0,7):"cor")}</div>`).join("")}
+   <span class="pliq${r.liquidita?"":" zero"}" title="Quota tenuta in liquidit&agrave; in questa rotazione">liquidit&agrave; ${r.liquidita||0}%</span>${r.attesa?`<div class="prisul small"><span class="pmc-b">${siEsegue(r.data)}</span></div>`:dettMese(perMese[r.data.slice(0,7)],i==0?p.corrente:null,fonteMese(r.data.slice(0,7),p.id),perMese[r.data.slice(0,7)]?r.data.slice(0,7):"cor")}</div>`).join("")}
    ${p.rotazioni.length>3?`<button class="ptutte">${tutteRot?"Mostra meno":`Mostra tutte (${p.rotazioni.length})`}</button>`:""}</div>${cfrTesta(p)}`;}
 
  // --- CONFRONTO DEI 3 PROFILI mese per mese (v6.56): stessi mesi chiusi delle rotazioni, i tre profili affiancati,
@@ -1034,7 +1038,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    p.rotazioni.slice(0,6).forEach(r=>{const L=[];
     if(r.entrati.length)L.push(["+ "+r.entrati.map(nomeK).join(", "),C.up]);if(r.usciti.length)L.push(["− "+r.usciti.map(nomeK).join(", "),C.down]);
     if(r.tenuti.length)L.push(["= "+r.tenuti.map(nomeK).join(", "),C.ink]);if(!L.length)L.push(["tutto in liquidità",C.mute]);
-    const mm=perMese[r.data.slice(0,7)],ris=r.attesa?`si esegue all'apertura del ${gg(r.data)}`:mm?`${fonteMese(r.data.slice(0,7),p.id)?"Live":"Simulato"} · risultato ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).r)} · drawdown ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).dd)}`:(p.corrente&&!p.corrente.attesa&&p.corrente.r!=null&&r===p.rotazioni[0])?`In corso ${pc(p.corrente.r)} · drawdown ${pc(p.corrente.dd)}`:"mese in corso";
+    const mm=perMese[r.data.slice(0,7)],ris=r.attesa?siEsegue(r.data):mm?`${fonteMese(r.data.slice(0,7),p.id)?"Live":"Simulato"} · risultato ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).r)} · drawdown ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).dd)}`:(p.corrente&&!p.corrente.attesa&&p.corrente.r!=null&&r===p.rotazioni[0])?`In corso ${pc(p.corrente.r)} · drawdown ${pc(p.corrente.dd)}`:"mese in corso";
     const righe=L.flatMap(l=>d.righe(l[0],LW-70-185,8).map(t2=>[t2,l[1]])),h=Math.max(16,righe.length*11)+10;
     y=d.serve(y,h,T);d.testo(M,y+10,gg(r.data),{s:8.5,b:true});righe.forEach((q,i)=>d.testo(M+70,y+10+i*11,q[0],{s:8,c:q[1]}));
     d.testo(PW-M,y+10,ris,{s:7.6,c:mm?(mm.r>=0?C.up:C.down):C.mute,a:"r",b:!!mm});if(r.liquidita)d.testo(PW-M,y+21,`liquidità ${r.liquidita}%`,{s:7,c:C.mute,a:"r"});
@@ -1174,7 +1178,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   // v7.64 RESET sempre disponibile se il test e' stato iniziato o concluso, anche quando l'esito e' "liquidita'"
   //  (prima il bottone compariva solo con un profilo scelto: chi aveva avuto "liquidita'" non poteva azzerare)
   const liq=!prof&&test.passo>3&&test.tol<0;
-  return `<div class="pcell"><span class="pdl">${P.attesa?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
+  return `<div class="pcell"><span class="pdl">${P.attesa&&!partita(P.prossima)?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
     <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
    <div class="pcell pcell-prof"><span class="pdl">Questionario</span>

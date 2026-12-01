@@ -1971,6 +1971,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     if not giorni:
         return None
     ultimo_rib = giorni[-1]
+    reale = oggi is None                   # v9.142 giro vero (non un test con una data finta): conta anche l'ora
     oggi = oggi or date.today()
     # v6.62 ROTAZIONE IN ATTESA: e' iniziato un mese nuovo ma i prezzi arrivano solo fino all'ultima chiusura del mese
     # prima (es. domenica 1 novembre: ultimo prezzo venerdi' 30 ottobre). La rotazione del primo giorno di borsa usa
@@ -1980,7 +1981,16 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     if oggi.strftime("%Y-%m") > g.date[-1][:7]:
         attesa = primo_feriale(oggi.year, oggi.month).isoformat()
     rif = date.fromisoformat(attesa or g.date[ultimo_rib])          # rotazione in vigore (o in partenza)
-    prossima = attesa or primo_feriale(rif.year + (rif.month == 12), rif.month % 12 + 1).isoformat()
+    # v9.142 (Ya, 01/12/2026 ore 22: "In apertura" e "prossimo controllo 01/12" a sera): la rotazione in attesa si
+    # esegue alle 09:00 italiane del suo giorno. Da quel momento il mese e' PARTITO anche se i prezzi del giorno non
+    # sono ancora arrivati: la prossima rotazione diventa quella del mese dopo e la pagina scrive "In corso".
+    partita = False
+    if attesa and reale:
+        from zoneinfo import ZoneInfo
+        ora_it = datetime.now(ZoneInfo("Europe/Rome"))
+        partita = (ora_it.date().isoformat(), ora_it.hour) >= (attesa, 9)
+    prossima = attesa if (attesa and not partita) else \
+        primo_feriale(rif.year + (rif.month == 12), rif.month % 12 + 1).isoformat()
     VIRT = len(g.date)                     # indice "virtuale" del giorno di rotazione in attesa (non ancora nei prezzi)
     giorni_c = giorni + [VIRT] if attesa else giorni               # per chiudere anche l'ultimo mese
     # il mese appena finito va nel registro PERMANENTE delle chiusure solo se i prezzi arrivano all'ultimo giorno
@@ -2208,7 +2218,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     out = {
         "aggiornato": g.date[-1], "rotazione": attesa or g.date[ultimo_rib], "prossima": prossima,
         "az_fino": AZ_FINO,                                   # v7.29 per "Cosa fare oggi" (quota azioni -> S&P 500)
-        **({"attesa": True, "decisa_al": g.date[-1]} if attesa else {}),
+        **({"attesa": True, "decisa_al": g.date[-1]} if attesa else {}), **({"partita": True} if partita else {}),
         "dal": g.date[giorni[0]], "oos_dal": OOS_DAL, "fonte": "Yahoo Finance (prezzi rettificati)",
         "profili": out_prof, "chiusure": chiusure,
         "reale": traccia_reale(lives, sp_p, LIVE_V3_DAL),   # v9.41 mesi chiusi dal vivo, per la home pubblica
