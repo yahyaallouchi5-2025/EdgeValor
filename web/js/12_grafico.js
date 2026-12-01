@@ -59,7 +59,7 @@ function tre(f){const u=f.slice(-3),tot=u.reduce((s,x)=>s+x[1],0),su=u.filter(x=
  return {u,tot,txt:n<2?"flussi misti, nessuna direzione chiara":`${verso} ${forza} (${n} su 3)`,col:n<2?"var(--ink2)":tot>=0?"var(--sb)":"var(--ss)"};}
 /* posizione netta attuale in % dell'open interest: >0 net long, <0 net short */
 function netto(k,inv){const a=D.assets[k]||{};if(a.pct_oi==null)return "";const v=inv?-a.pct_oi:a.pct_oi;
- return `${esc(k)} <b style="color:${v>=0?"var(--sb)":"var(--ss)"}">net ${v>=0?"long":"short"} ${fx(Math.abs(v),1)}%</b>`;}
+ return `${esc(k)} <b style="color:${v>=0?"var(--sb)":"var(--ss)"}">${v>=0?"al rialzo":"al ribasso"} ${fx(Math.abs(v),1)}%</b>`;}
 /* v6.80 CHI TIENE LA VALUTA (report TFF, cot_radar/categorie.py): banche dealer e hedge fund. Informativo.
    Per il dollaro si usa l'indice del dollaro (DXY). Compare nel riepilogo sotto il grafico, solo per chi e' a un
    estremo di 3 anni (indice >= 80 o <= 20). */
@@ -68,7 +68,7 @@ function tffValuta(g){const C=D.categorie;if(!C)return null;return C.valute[g]||
 /* riga "Conferme" del pannello: Commercials, open interest, affidabilita' storica */
 function conferme(k,p){const parti=[],col=v=>v=="conferma"?"var(--sb)":v=="contrasto"?"var(--ss)":"var(--ink)";
  const gambe=p?[p.base,p.quote]:[k];
- const cm=gambe.map(g=>{const c=(D.assets[g]||{}).comm;return c?`${esc(g)} ${c.idx>=80?"molto long":c.idx<=20?"molto short":"neutri"} (${c.idx})`:null;}).filter(Boolean);
+ const cm=gambe.map(g=>{const c=(D.assets[g]||{}).comm;return c?`${esc(g)} ${c.idx>=80?"al rialzo":c.idx<=20?"al ribasso":"neutri"} (${c.idx})`:null;}).filter(Boolean);
  const acc=p?p.comm_acc:(D.assets[k]||{}).comm_acc;
  if(cm.length)parti.push(`<b>Commercials:</b> ${cm.join(" &middot; ")}${acc?` &rarr; <b style="color:${col(acc)}">${acc}</b>`:""}`);
  const oi=gambe.map(g=>{const o=(D.assets[g]||{}).oi4;return o?`${esc(g)} ${o.d_oi>=0?"+":""}${fx(o.d_oi,1)}% <span class="lungo">(${esc(o.txt)})</span>`:null;}).filter(Boolean);
@@ -108,11 +108,11 @@ const NOMEV={USD:"dollaro",EUR:"euro",GBP:"sterlina",JPY:"yen",CHF:"franco",CAD:
 /* colore di un pezzo del contesto: verde se concorda con il segnale, rosso se contro, normale se neutro/senza segnale */
 const ctxCol=(verso,vs)=>!verso||!vs?"var(--ink)":verso==vs?"var(--sb)":"var(--ss)";
 /* v9.133 CARD COMMERCIALS (Ya, 01/12/2026: "Normale cosa? troppo generico"): il COT Index dei Commercials (0-100 sugli
-   ultimi 3 anni) con il numero, e una parola sola: Molto long (da 80), Molto short (fino a 20), Neutri in mezzo.
+   ultimi 3 anni) con il numero, e una parola sola: Al rialzo (da 80), Al ribasso (fino a 20), Neutri in mezzo.
    Se sono agli estremi e il segnale c'e', la parola dice se sono a favore o contro. Coppie: un numero per valuta. */
 function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).filter(x=>x[1]&&x[1].idx!=null);
  if(!c.length)return {t:"Commercials",v:"n/d",c:"",s:"dato non disponibile"};
- const par=i=>i>=80?"Molto long":i<=20?"Molto short":"Neutri",due=c.length>1;
+ const par=i=>i>=80?"Al rialzo":i<=20?"Al ribasso":"Neutri",due=c.length>1;
  const v=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${x.idx}`).join(" · "):`${par(c[0][1].idx)} · ${c[0][1].idx}/100`;
  const s=acc?c.map(([g,x])=>`${due?g+" ":""}${par(x.idx).toLowerCase()} ${x.idx}/100`).join(" · "):"COT Index 3 anni · estremi sotto 20 e sopra 80";
  return {t:"Commercials",v,c:acc=="conferma"?"su":acc=="contrasto"?"giu":"",s};}

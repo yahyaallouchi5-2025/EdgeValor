@@ -39,9 +39,9 @@ def commercials(ser):
         return None
     idx = round(cot_index(v))
     if idx >= 80:
-        txt, verso = "molto long (spesso vicino ai minimi del prezzo)", 1
+        txt, verso = "al rialzo (spesso vicino ai minimi del prezzo)", 1
     elif idx <= 20:
-        txt, verso = "molto short (spesso vicino ai massimi del prezzo)", -1
+        txt, verso = "al ribasso (spesso vicino ai massimi del prezzo)", -1
     else:
         txt, verso = "nella norma", 0
     return {"pct": round(v[-1], 1), "idx": idx, "txt": txt, "verso": verso}

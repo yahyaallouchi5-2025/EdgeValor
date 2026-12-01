@@ -123,7 +123,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  const nomeD=()=>V.d=="fine"?"fino al cambio di segnale":"dopo "+durata(V.d);
 
  /* ---- STUDIO DEL DRAWDOWN (calcolato in cot_radar/motore.py, funzione drawdown) ----
-    Obiettivo: quanto il trade va contro prima di andare (o non andare) dove deve, rispetto alla volatilita'
+    Obiettivo: quanto il segnale va contro prima di andare (o non andare) dove deve, rispetto alla volatilita'
     di quel mercato e al guadagno. Per ogni durata (1..20 giorni + "al cambio segnale") Python manda una riga
     compatta; i nomi dei campi sono nella lista dd_campi (spiegati in motore.DD_CAMPI). */
  function ddGruppo(F){const g=F&&F.dd;if(!g)return null;return V.strum=="tutti"?g.tutti:(g.strumento||{})[V.strum]||null;}
@@ -135,20 +135,20 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
 
  /* quattro riquadri: drawdown assoluto mediano e P90, in volatilita', guadagno contro drawdown (+ esito in piccolo) */
  function kpiDD(o,u){
-  if(!o)return `<div class="card vfvuoto small">Nessun trade ${V.strum=="tutti"?"":"su "+esc(V.strum)+" "}con questa durata gi&agrave; concluso in questo storico.</div>`;
+  if(!o)return `<div class="card vfvuoto small">Nessun segnale ${V.strum=="tutti"?"":"su "+esc(V.strum)+" "}con questa durata gi&agrave; concluso in questo storico.</div>`;
   const ptb=x=>u&&x!=null?"&asymp; "+fmtPt(x,u):"";
   return `<div class="grid k4 vfkpi">
-   ${kcard("dki1","Drawdown tipico",pc(o.mae50),ptb(o.p50)||"mediana",`Met&agrave; dei trade va contro meno di cos&igrave;${u&&o.p50!=null?" (circa "+fmtPt(o.p50,u)+")":""}.`,"down")}
-   ${kcard("dki2","Drawdown 1 trade su 10",pc(o.mae90),ptb(o.p90)||"1 trade su 10",`1 trade su 10 va contro di pi&ugrave;${u&&o.p90!=null?" (circa "+fmtPt(o.p90,u)+")":""}.<br>Riferimento per lo stop: uno stop pi&ugrave; stretto viene toccato almeno 1 volta su 10.`,"down")}
+   ${kcard("dki1","Drawdown tipico",pc(o.mae50),ptb(o.p50)||"mediana",`Met&agrave; dei segnali va contro meno di cos&igrave;${u&&o.p50!=null?" (circa "+fmtPt(o.p50,u)+")":""}.`,"down")}
+   ${kcard("dki2","Drawdown 1 segnale su 10",pc(o.mae90),ptb(o.p90)||"1 segnale su 10",`1 segnale su 10 va contro di pi&ugrave;${u&&o.p90!=null?" (circa "+fmtPt(o.p90,u)+")":""}.<br>Riferimento per lo stop: uno stop pi&ugrave; stretto viene toccato almeno 1 volta su 10.`,"down")}
    ${kcard("dki3","In volatilit&agrave;",vx(o.v50),"1 su 10: "+vx(o.v90),`Drawdown misurato in settimane normali di quel mercato (1&times; = una settimana).<br>Permette di confrontare mercati diversi sulla stessa scala.`)}
-   ${kcard("dki4","Verso il segnale / drawdown",`<span class="up">${pc(o.mfe50)}</span> / <span class="down">${pc(o.mae50)}</span>`,o.prima!=null?"verso il segnale prima nel "+o.prima+"%":"mediane",`Escursione tipica nella direzione degli speculatori e drawdown mediano (mediane). ${o.prima!=null?"L'escursione massima arriva prima del drawdown massimo nel <b>"+o.prima+"%</b> dei trade. ":""}${o.gmin?"Il punto peggiore arriva di solito al <b>"+Math.round(o.gmin)+"&deg; giorno</b> di mercato.":""}`,"vfgd")}</div>
+   ${kcard("dki4","Verso il segnale / drawdown",`<span class="up">${pc(o.mfe50)}</span> / <span class="down">${pc(o.mae50)}</span>`,o.prima!=null?"verso il segnale prima nel "+o.prima+"%":"mediane",`Escursione tipica nella direzione degli speculatori e drawdown mediano (mediane). ${o.prima!=null?"L'escursione massima arriva prima del drawdown massimo nel <b>"+o.prima+"%</b> dei segnali. ":""}${o.gmin?"Il punto peggiore arriva di solito al <b>"+Math.round(o.gmin)+"&deg; giorno</b> di mercato.":""}`,"vfgd")}</div>
    <p class="small vfesito">Chiusura nel verso del segnale: <b>${o.hit}%</b> &middot; risultato medio <b class="${col(o.resa)}">${pc(o.resa)}</b> al netto dei costi.</p>`;}
 
  /* GRAFICO GIORNO PER GIORNO (v7.97, rifatto da zero, stile "app di trading"):
     - curve morbide senza griglia: VERDE sopra lo zero = guadagno massimo tipico, ROSSO sotto = drawdown tipico,
-      BIANCO spesso = risultato tipico (tutte mediane dei trade arrivati a quel giorno);
+      BIANCO spesso = risultato tipico (tutte mediane dei segnali arrivati a quel giorno);
     - i NUMERI GRANDI in alto seguono il mouse o il dito: giorno, risultato, guadagno max, drawdown e "1 su 10"
-      (P90, solo se quel giorno ha almeno P90_MIN trade: con pochi trade sarebbe solo il trade peggiore);
+      (P90, solo se quel giorno ha almeno P90_MIN segnali: con pochi segnali sarebbe solo il segnale peggiore);
     - senza mouse i numeri mostrano l'ultimo giorno; scala automatica, niente pulsanti di zoom;
     - durata visibile: 1 / 2 / 4 settimane (mai oltre l'ultimo giorno con dati).
     Le curve usano una spline "monotona": passano per i punti senza inventare picchi tra un giorno e l'altro. */
@@ -164,7 +164,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   return `<div class="card vfgraf" id="vfgraf"><div class="vfgtesta"><b>Giorno per giorno <button type="button" class="info" data-apri="vfgrinfo" data-k="vfgraf" aria-label="Mostra o nascondi la spiegazione">i</button></b>
     <div class="vfgcomandi"><div class="vfseg vfgx">${[[5,"1 sett."],[10,"2 sett."],[20,"4 sett."]].map(([g,t])=>`<button data-gx="${g}" class="${GG.giorni==g?"on":""}"${g>5&&maxD<=g/2?" disabled":""}>${t}</button>`).join("")}</div>
     <div class="vfseg vfunita"><button data-u="pct" class="${vol?"":"on"}">in %</button><button data-u="vol" class="${vol?"on":""}">in volatilit&agrave;</button></div></div></div>
-   <p id="vfgrinfo" class="sub infotesto${infoAperte.has("vfgraf")?" aperta":""}">Per ogni giorno dopo l'ingresso: <b>verde</b> = quanto il prezzo va al massimo nella direzione degli speculatori, <b>rosso</b> = quanto va contro, <b>bianco</b> = come sta andando (mediane). <b>1 su 10</b> = il drawdown superato solo da un trade su dieci: compare con almeno ${P90_MIN} trade per giorno. Scorri sul grafico con il mouse o il dito per leggere ogni giorno.</p>
+   <p id="vfgrinfo" class="sub infotesto${infoAperte.has("vfgraf")?" aperta":""}">Per ogni giorno dopo l'ingresso: <b>verde</b> = quanto il prezzo va al massimo nella direzione degli speculatori, <b>rosso</b> = quanto va contro, <b>bianco</b> = come sta andando (mediane). <b>1 su 10</b> = il drawdown superato solo da un segnale su dieci: compare con almeno ${P90_MIN} segnali per giorno. Scorri sul grafico con il mouse o il dito per leggere ogni giorno.</p>
    <div class="vfgkpi" aria-live="polite"></div>
    <div class="vfgarea"><svg class="vfgsvg" role="img" aria-label="Escursione verso il segnale, drawdown e risultato giorno per giorno"></svg></div></div>`;}
 
@@ -207,7 +207,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   const cur=svg.querySelector(".vfgcur"),pu=svg.querySelector(".vfgpunto"),hit=svg.querySelector(".vfghit");
   const leggi=p=>{kpi.innerHTML=`<div class="vfgk1"><small>${p.d%5==0?p.d/5+(p.d==5?" settimana":" settimane"):"Giorno "+p.d} &middot; risultato</small><b class="${p.r>=0?"su":"giu"}">${f(p.r)}</b></div>
     <div><small>Verso il segnale</small><em class="su">${f(p.mx)}</em></div><div><small>Drawdown</small><em class="giu">${f(p.mn)}</em></div>
-    <div><small>1 su 10</small>${p.mb!=null?`<em class="giu tenue">fino a ${f(p.mb)}</em>`:`<em class="muto">&mdash;</em>`}</div><div class="vfgn"><small>Trade</small><em>${p.n.toLocaleString(EB_LOC)}</em></div>`;};
+    <div><small>1 su 10</small>${p.mb!=null?`<em class="giu tenue">fino a ${f(p.mb)}</em>`:`<em class="muto">&mdash;</em>`}</div><div class="vfgn"><small>Segnali</small><em>${p.n.toLocaleString(EB_LOC)}</em></div>`;};
   const vero=pts.slice(1),ris=svg.querySelector(".vfgris"),lung=ris.getTotalLength();
   // y della linea bianca in un punto x qualsiasi (ricerca sulla curva): il pallino scorre liscio, non a scatti
   const ySu=x=>{let a=0,b=lung;for(let i=0;i<14;i++){const m=(a+b)/2;if(ris.getPointAtLength(m).x<x)a=m;else b=m;}return ris.getPointAtLength((a+b)/2).y;};
@@ -236,7 +236,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  /* FASCE: quanti trade sono andati contro meno di mezza settimana tipica, tra mezza e una, tra una e due, oltre */
  function fasce(o){if(!o||o.h1==null)return "";
   const f=[["sotto 0,5&times; (rumore di mercato)",o.h1,"var(--b)"],["da 0,5&times; a 1&times;",o.h2,"var(--warn)"],["da 1&times; a 2&times;",o.h3,"var(--s)"],["oltre 2&times; (movimento direzionale contro)",o.h4,"var(--ss)"]];
-  return `<h3 class="vft">Distribuzione del drawdown in volatilit&agrave; <span class="small">(drawdown massimo ${nomeD()}, in multipli del movimento settimanale mediano di quel mercato, misurato prima dell'ingresso: 1&times; = una settimana normale. Sotto 0,5&times; &egrave; rumore di mercato, oltre 2&times; &egrave; un movimento direzionale contro il trade)</span></h3>
+  return `<h3 class="vft">Distribuzione del drawdown in volatilit&agrave; <span class="small">(drawdown massimo ${nomeD()}, in multipli del movimento settimanale mediano di quel mercato, misurato prima dell'ingresso: 1&times; = una settimana normale. Sotto 0,5&times; &egrave; rumore di mercato, oltre 2&times; &egrave; un movimento direzionale contro il segnale)</span></h3>
   <div class="card vffasce">${f.map(([t,v,c])=>`<div class="vffascia"><span>${t}</span><div class="vfbar"><i style="width:${v}%;background:${c}"></i></div><b>${v}%</b></div>`).join("")}</div>`;}
 
  /* ANNUNCI MACRO USA: il drawdown e' piu' grande quando c'e' un annuncio? Il giorno peggiore cade sugli annunci? */
@@ -244,15 +244,15 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   if(V.d=="fine")return tit+`<p class="small">Disponibile per le durate da 1 giorno a 4 settimane: serve il percorso giorno per giorno.</p>`;
   if(!o||o.pg==null)return tit+`<p class="small">Dati non disponibili per questa scelta.</p>`;
   const conf=o.ev_n>=30&&o.no_n>=30,pochi=o.n<60,dd=o.pg-o.pa;
-  const giud=pochi?["troppo pochi trade per un giudizio",""]:dd>=5?["pi&ugrave; del caso: gli annunci pesano sul drawdown","down"]:dd<=-5?["meno del caso",""]:["in linea con il caso: il drawdown non viene soprattutto dagli annunci",""];
+  const giud=pochi?["troppo pochi segnali per un giudizio",""]:dd>=5?["pi&ugrave; del caso: gli annunci pesano sul drawdown","down"]:dd<=-5?["meno del caso",""]:["in linea con il caso: il drawdown non viene soprattutto dagli annunci",""];
   return tit+`<div class="grid k2 vfann">
-   <div class="card kpi"><h3>Drawdown con e senza annunci</h3>${conf?`<div class="vfrighe"><div class="vfr"><span>con almeno un annuncio nel trade</span><b class="down">${pc(o.ev50)}</b></div><div class="vfr"><span>senza annunci</span><b class="down">${pc(o.no50)}</b></div></div><div class="note">drawdown mediano &middot; ${o.ev_n.toLocaleString(EB_LOC)} trade con annunci, ${o.no_n.toLocaleString(EB_LOC)} senza</div>`
-    :`<div class="note">Con questa durata quasi ogni trade contiene un annuncio (solo ${o.no_n} senza): il confronto non &egrave; affidabile. Prova una durata pi&ugrave; breve.</div>`}</div>
-   <div class="card kpi"><h3>Il giorno peggiore del trade</h3><div class="big">${o.pg}%</div><div class="note">cade su un giorno con annuncio; per puro caso sarebbe il <b>${o.pa}%</b> &rarr; <span class="${giud[1]}">${giud[0]}</span></div></div></div>`;}
+   <div class="card kpi"><h3>Drawdown con e senza annunci</h3>${conf?`<div class="vfrighe"><div class="vfr"><span>con almeno un annuncio durante il segnale</span><b class="down">${pc(o.ev50)}</b></div><div class="vfr"><span>senza annunci</span><b class="down">${pc(o.no50)}</b></div></div><div class="note">drawdown mediano &middot; ${o.ev_n.toLocaleString(EB_LOC)} segnali con annunci, ${o.no_n.toLocaleString(EB_LOC)} senza</div>`
+    :`<div class="note">Con questa durata quasi ogni segnale contiene un annuncio (solo ${o.no_n} senza): il confronto non &egrave; affidabile. Prova una durata pi&ugrave; breve.</div>`}</div>
+   <div class="card kpi"><h3>Il giorno peggiore del segnale</h3><div class="big">${o.pg}%</div><div class="note">cade su un giorno con annuncio; per puro caso sarebbe il <b>${o.pa}%</b> &rarr; <span class="${giud[1]}">${giud[0]}</span></div></div></div>`;}
 
  /* blocco completo del drawdown per la finestra scelta (live o backtest): F = statistiche, campi = nomi dei campi */
  function bloccoDD(F,campi,unitaPunti){const lista=ddGruppo(F),o=ddRiga(lista,campi),u=V.strum=="tutti"?null:(unitaPunti||{})[V.strum];
-  return `<h3 class="vft">Drawdown assoluto del trade <span class="small">(quanto il trade va contro dall'ingresso. Assoluto = misurato dal prezzo d'ingresso, non dal massimo raggiunto. Mediano = la met&agrave; dei trade va contro meno di cos&igrave;; P90 (90&deg; percentile) = 1 trade su 10 va contro di pi&ugrave;. In volatilit&agrave; = drawdown diviso il movimento di una settimana normale di quel mercato, misurato prima dell'ingresso: cos&igrave; mercati diversi si confrontano. ${u?"Punti = drawdown in "+(u=="$"?"dollari":u)+" sul prezzo d'ingresso di ogni trade.":"Scegli uno strumento per vedere anche i punti (pip, punti indice, dollari)."})</span></h3>
+  return `<h3 class="vft">Drawdown assoluto del segnale <span class="small">(quanto il segnale va contro dall'ingresso. Assoluto = misurato dal prezzo d'ingresso, non dal massimo raggiunto. Mediano = la met&agrave; dei segnali va contro meno di cos&igrave;; P90 (90&deg; percentile) = 1 segnale su 10 va contro di pi&ugrave;. In volatilit&agrave; = drawdown diviso il movimento di una settimana normale di quel mercato, misurato prima dell'ingresso: cos&igrave; mercati diversi si confrontano. ${u?"Punti = drawdown in "+(u=="$"?"dollari":u)+" sul prezzo d'ingresso di ogni segnale.":"Scegli uno strumento per vedere anche i punti (pip, punti indice, dollari)."})</span></h3>
   <p class="small vfcontesto">Durata <b>${durata(V.d)}</b> &middot; ${V.strum=="tutti"?"tutti gli strumenti":"<b>"+esc(V.strum)+"</b>"}${V.fin=="bt"?" &middot; storico: "+{tutti:"tutto",sviluppo:"sviluppo",holdout:"holdout (ultimi 2 anni)"}[V.per]:""}</p>`+
   kpiDD(o,u)+graficoDD(lista,campi)+fasce(o)+annunci(o);}
 
@@ -263,7 +263,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
     La tabella "Per strumento" ha 3 colonne in piu' (prof) e quindi le sue larghezze (.vfcolp). */
  function tabella(titolo,gr,ordine,min,prof){const ks=(ordine||Object.keys(gr||{})).filter(k=>gr&&gr[k]&&st(gr[k])&&st(gr[k]).n>=(min||1));
   if(!ks.length)return "";
-  return `<h3 class="vft">${titolo}</h3><div class="tablewrap"><table class="compatta vfcol${prof?" vfcolp":""}"><colgroup>${(prof?[19,8,6,9,8,9,9,7,8,9,8]:[22,9,8,12,11,15,15,8]).map(w=>`<col style="width:${w}%">`).join("")}</colgroup><tr><th></th><th class="num">Segnali</th><th class="num" title="Trade chiusi nella direzione degli speculatori">Nel verso</th><th class="num">Probabile tra</th><th class="num">Resa media</th><th class="num" title="Media delle escursioni massime nella direzione del segnale (le schede in alto usano invece la mediana)">Verso il segnale medio</th><th class="num" title="Media dei drawdown massimi (le schede in alto usano invece la mediana: i casi estremi pesano meno)">Drawdown max medio</th><th class="num">Rapporto</th>${prof?`<th class="num" title="Volatilita' annua dell'ultimo anno">Volatilit&agrave; annua</th><th class="num" title="Movimento tipico in una settimana (mediana), ultimo anno">Mossa tipica sett.</th><th class="num" title="Drawdown medio diviso la mossa settimanale tipica: sotto 1 = drawdown nella norma per quel mercato, sopra 1 = il segnale soffre piu' del normale rumore">Drawdown / mossa</th>`:""}</tr>
+  return `<h3 class="vft">${titolo}</h3><div class="tablewrap"><table class="compatta vfcol${prof?" vfcolp":""}"><colgroup>${(prof?[19,8,6,9,8,9,9,7,8,9,8]:[22,9,8,12,11,15,15,8]).map(w=>`<col style="width:${w}%">`).join("")}</colgroup><tr><th></th><th class="num">Segnali</th><th class="num" title="Segnali chiusi nella direzione degli speculatori">Nel verso</th><th class="num">Probabile tra</th><th class="num">Resa media</th><th class="num" title="Media delle escursioni massime nella direzione del segnale (le schede in alto usano invece la mediana)">Verso il segnale medio</th><th class="num" title="Media dei drawdown massimi (le schede in alto usano invece la mediana: i casi estremi pesano meno)">Drawdown max medio</th><th class="num">Rapporto</th>${prof?`<th class="num" title="Volatilita' annua dell'ultimo anno">Volatilit&agrave; annua</th><th class="num" title="Movimento tipico in una settimana (mediana), ultimo anno">Mossa tipica sett.</th><th class="num" title="Drawdown medio diviso la mossa settimanale tipica: sotto 1 = drawdown nella norma per quel mercato, sopra 1 = il segnale soffre piu' del normale rumore">Drawdown / mossa</th>`:""}</tr>
    ${ks.map(k=>{const x=st(gr[k]),p=prof&&prof[k];return `<tr><td><b>${esc(eti(k))}</b></td><td class="num">${x.n.toLocaleString(EB_LOC)}</td><td class="num"><b>${x.hit}%</b></td><td class="num small">${x.ic[0]}&ndash;${x.ic[1]}%</td><td class="num ${col(x.resa)}">${pc(x.resa)}</td><td class="num up">${pc(x.mfe)}</td><td class="num down">${pc(x.mae)}</td><td class="num">${x.rapporto==null?"n/d":x.rapporto.toLocaleString(EB_LOC)}</td>${prof?(p?`<td class="num">${fx(p.ann,1)}%</td><td class="num">${fx(p.sett,2)}%</td><td class="num ${Math.abs(x.mae)/p.sett>1.5?"down":""}">${fx(Math.abs(x.mae)/p.sett,2)}&times;</td>`:'<td class="num small" colspan="3">n/d</td>'):""}</tr>`;}).join("")}</table></div>${prof?`<p class="small"><b>Drawdown / mossa</b> sopra 1,5 = il segnale soffre pi&ugrave; del normale movimento di quello strumento.</p>`:""}`;}
 
  /* confronto dei tre modi di entrare: calcolato a 1, 2 e 4 settimane (5, 10, 20 sedute) */
@@ -290,9 +290,9 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   const cop=ks.filter(k=>/^[A-Z]{6}$/.test(k)).sort(),alt=ks.filter(k=>!/^[A-Z]{6}$/.test(k)).sort();
   const opt=l=>l.map(k=>`<option value="${k}"${k==V.strum?" selected":""}>${k}</option>`).join("");
   const str=`<div class="vfriga"><span class="vfetich">Strumento</span><select id="vfstrum" class="vfsel"><option value="tutti">Tutti gli strumenti</option>${cop.length?`<optgroup label="Cambi">${opt(cop)}</optgroup>`:""}${alt.length?`<optgroup label="Indici, energia, crypto">${opt(alt)}</optgroup>`:""}</select></div>`;
-  return `<div class="card vfcomandi">${per}${str}<div class="vfriga"><span class="vfetich">Durata del trade ${infoBtn("vfinfodurata","Come si misura la durata")}</span><div class="filters vforz">${[[5,"1 settimana"],[10,"2 settimane"],[15,"3 settimane"],[20,"4 settimane"],["fine","al cambio segnale"]].map(([k,t])=>`<button data-h="${k}" class="${V.d==k?"on":""}">${t}</button>`).join("")}</div></div>
+  return `<div class="card vfcomandi">${per}${str}<div class="vfriga"><span class="vfetich">Durata del segnale ${infoBtn("vfinfodurata","Come si misura la durata")}</span><div class="filters vforz">${[[5,"1 settimana"],[10,"2 settimane"],[15,"3 settimane"],[20,"4 settimane"],["fine","al cambio segnale"]].map(([k,t])=>`<button data-h="${k}" class="${V.d==k?"on":""}">${t}</button>`).join("")}</div></div>
    <div class="vfriga vfslider"><span class="vfetich">oppure</span><input type="range" id="vfgiorni" min="1" max="20" step="1" value="${V.d=="fine"?20:V.d}" aria-label="Giorni di mercato dopo l'ingresso"><b id="vfgtesto">${durata(V.d)}</b></div>
-   ${infoP("vfinfodurata",`I giorni sono <b>giorni di mercato</b> (5 per settimana: sabato e domenica non contano). L'ingresso &egrave; la prima chiusura dopo l'uscita del segnale; drawdown, escursione verso il segnale e risultato sono misurati <b id="vfdurtesto">${nomeD()}</b> dall'ingresso. "Al cambio segnale" = il trade si chiude quando il segnale cambia (al massimo dopo 12 settimane).`)}</div>`;}
+   ${infoP("vfinfodurata",`I giorni sono <b>giorni di mercato</b> (5 per settimana: sabato e domenica non contano). L'ingresso &egrave; la prima chiusura dopo l'uscita del segnale; drawdown, escursione verso il segnale e risultato sono misurati <b id="vfdurtesto">${nomeD()}</b> dall'ingresso. "Al cambio segnale" = la misura si ferma quando il segnale cambia (al massimo dopo 12 settimane).`)}</div>`;}
 
  /* SEZIONI NUMERATE (v6.49): la scheda e' lunga, quindi il contenuto e' diviso in tre blocchi con un numero,
     un titolo e una riga che dice a cosa serve. Cosi' si capisce dove si e' e cosa si sta guardando. */
@@ -300,7 +300,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   <div><h2>${titolo}</h2><p class="small">${sotto}</p></div></div>${dentro}</div>`;
 
  function datiLive(){const P=R.stat,ap=R.aperti||[],ch=R.chiusi||[];
-  return blocco(1,"Quanto va contro","Prima dei guadagni: quanto il trade scende sotto l'ingresso, giorno per giorno.",
+  return blocco(1,"Quanto va contro","Prima dei guadagni: quanto il segnale scende sotto l'ingresso, giorno per giorno.",
     bloccoDD(P,R.dd_campi,R.unita)+`<p class="small">I segnali gi&agrave; attivi all'avvio del registro sono esclusi.</p>`)
    +blocco(2,"Com'&egrave; andata","Gli stessi segnali divisi per etichetta, per volatilit&agrave; e per strumento.",
     tabella("Per etichetta",P.etichetta,["STRONG BUY","BUY","SELL","STRONG SELL"])+tabella("Per volatilit&agrave; al momento del segnale",P.vol,["calma","normale","agitata"])+varianti(P.riass)+tabella("Per strumento",P.strumento,null,1,R.profilo))
@@ -310,10 +310,10 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
      ${ch.length>12?`<button class="vfaltro" id="vfaltro">Mostra tutti (${ch.length})</button>`:""}`);}
 
  /* ---- v8.62 LIVE A SCREENER ----
-    1) barra unica: strumento (menu + chip per famiglia, con il numero di segnali) e durata del trade (chip, niente cursore);
+    1) barra unica: strumento (menu + chip per famiglia, con il numero di segnali) e durata del segnale (chip, niente cursore);
     2) senza strumento: nessun numero ("—"), solo l'invito a scegliere; il confronto di tutti gli strumenti sta chiuso in fondo;
     3) con lo strumento: 4 numeri, grafico giorno per giorno del solo strumento, sezioni chiudibili, i suoi segnali.
-    Dati identici a prima (R.stat): cambia solo l'ordine. Sotto i 10 trade le statistiche di coda (P90, fasce) non si mostrano. */
+    Dati identici a prima (R.stat): cambia solo l'ordine. Sotto i 10 segnali le statistiche di coda (P90, fasce) non si mostrano. */
  const MIN_STAT=10;
  const FAM=k=>["BTC","ETH"].includes(k)?"Crypto":["WTI","BRENT","NATGAS","GOLD","SILVER","PLATINUM","COPPER","PALLADIUM"].includes(k)?"Materie prime"
    :["SP500","NASDAQ","DOW","RUSSELL","EM","EAFE","DAX","NIKKEI","VIX"].includes(k)?"Indici":/^[A-Z]{6}$/.test(k)?"Cambi":"Indici";
@@ -322,14 +322,14 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   const fam=["Cambi","Indici","Materie prime","Crypto"].map(f=>[f,ks.filter(k=>FAM(k)==f).sort()]).filter(x=>x[1].length);
   const opt=fam.map(([f,l])=>`<optgroup label="${f}">${l.map(k=>`<option value="${k}"${k==V.sl?" selected":""}>${k}</option>`).join("")}</optgroup>`).join("");
   return `<div class="card vfsc"><div class="vfsc-r"><div class="vfsc-s"><span class="vfetich">Strumento</span><select id="vfsl" class="vfsel"><option value=""${V.sl?"":" selected"}>Scegli uno strumento&hellip;</option>${opt}</select></div>
-   <div><span class="vfetich">Durata del trade ${infoBtn("vfinfodurata","Come si misura la durata")}</span><div class="vfchip vforz">${[[5,"1 sett."],[10,"2 sett."],[15,"3 sett."],[20,"4 sett."],["fine","Al cambio segnale"]].map(([k,t])=>`<button data-h="${k}" class="${String(V.d)==String(k)?"on":""}">${t}</button>`).join("")}</div></div></div>
-   ${infoP("vfinfodurata",`I giorni sono <b>giorni di mercato</b> (5 per settimana). L'ingresso &egrave; la prima chiusura dopo il segnale; risultato, escursione verso il segnale e drawdown sono misurati <b id="vfdurtesto">${nomeD()}</b> dall'ingresso. "Al cambio segnale" = il trade si chiude quando il segnale cambia (al massimo 12 settimane).`)}
+   <div><span class="vfetich">Durata del segnale ${infoBtn("vfinfodurata","Come si misura la durata")}</span><div class="vfchip vforz">${[[5,"1 sett."],[10,"2 sett."],[15,"3 sett."],[20,"4 sett."],["fine","Al cambio segnale"]].map(([k,t])=>`<button data-h="${k}" class="${String(V.d)==String(k)?"on":""}">${t}</button>`).join("")}</div></div></div>
+   ${infoP("vfinfodurata",`I giorni sono <b>giorni di mercato</b> (5 per settimana). L'ingresso &egrave; la prima chiusura dopo il segnale; risultato, escursione verso il segnale e drawdown sono misurati <b id="vfdurtesto">${nomeD()}</b> dall'ingresso. "Al cambio segnale" = la misura si ferma quando il segnale cambia (al massimo 12 settimane).`)}
    <div class="vfsc-g">${fam.map(([f,l])=>`<div><small>${f}</small><div class="vfchip vfchip-s">${l.map(k=>`<button data-sl="${k}" class="${k==V.sl?"on":""}">${k}<i>${segnaliDi(k).length}</i></button>`).join("")}</div></div>`).join("")}</div></div>`;}
  // sezione chiudibile: titolo, riepilogo a destra, contenuto (si ricorda se l'utente l'ha aperta)
  const SEZ=new Set();
  const sezione=(id,titolo,destra,dentro)=>`<details class="vfx" data-x="${id}"${SEZ.has(id)?" open":""}><summary><b>${titolo}</b><span>${destra||""}</span></summary><div class="vfx-c">${dentro}</div></details>`;
  function confronto(){const P=R.stat;
-  return sezione("tutti","Tutti gli strumenti a confronto",`${Object.keys(P.strumento||{}).length} strumenti &middot; ${R.n_chiusi} trade chiusi`,
+  return sezione("tutti","Tutti gli strumenti a confronto",`${Object.keys(P.strumento||{}).length} strumenti &middot; ${R.n_chiusi} segnali chiusi`,
    tabella("Per strumento",P.strumento,null,1,R.profilo)+tabella("Per etichetta",P.etichetta,["STRONG BUY","BUY","SELL","STRONG SELL"])
    +tabella("Per volatilit&agrave; al momento del segnale",P.vol,["calma","normale","agitata"])+varianti(P.riass));}
  /* v8.74 IL PERCHE' DI UN SEGNALE (cot_radar/perche.py): un tocco sulla riga apre gli annunci usciti durante il trade
@@ -339,13 +339,13 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  function perche(z){const N=z.nt;
   // v8.79 le candele orarie non dipendono dagli annunci: il riquadro .vfc c'e' sempre (prima spariva insieme agli annunci)
   const vfc=`<div class="vfc" data-c="${esc(z.id)}"></div>`;
-  if(!N)return `<div class="vfpq vfpq-v small">${(z.m||{}).ingresso?"Annunci in arrivo con il prossimo aggiornamento.":"Annunci non disponibili: il trade non ha ancora un prezzo d'ingresso."}</div>${vfc}`;
+  if(!N)return `<div class="vfpq vfpq-v small">${(z.m||{}).ingresso?"Annunci in arrivo con il prossimo aggiornamento.":"Annunci non disponibili: il segnale non ha ancora un prezzo d'ingresso."}</div>${vfc}`;
   const pg=N.pg,ev=N.ev||[];
   const peg=pg?`<div class="vfpq-pg"><small>Giorno peggiore</small><b>${gm(pg.d)}</b><b class="down">${pc(pg.m)}</b><span>${pg.ev.length?"con "+pg.ev.map(esc).join(", "):"nessun annuncio"}</span></div>`
    :`<div class="vfpq-pg"><small>Giorno peggiore</small><span>nessuna seduta contro</span></div>`;
   const lista=ev.length?`<div class="vfpq-ev">${ev.map(e=>`<span class="vfpq-c"><b>${esc(e.n)}</b><span>${gm(e.d)}</span><b class="${col(e.m)}">${pc(e.m)}</b></span>`).join("")}</div>`
-   :`<div class="vfpq-ev"><span class="small">Nessun annuncio durante il trade</span></div>`;
-  return `<div class="vfpq">${peg}<div class="vfpq-a"><small>Annunci durante il trade ${infoBtn("vfpqi-"+z.id,"Come si legge")}</small>${lista}</div>
+   :`<div class="vfpq-ev"><span class="small">Nessun annuncio durante il segnale</span></div>`;
+  return `<div class="vfpq">${peg}<div class="vfpq-a"><small>Annunci durante il segnale ${infoBtn("vfpqi-"+z.id,"Come si legge")}</small>${lista}</div>
    ${infoP("vfpqi-"+z.id,"Per ogni annuncio: il giorno e quanto si è mosso il prezzo nella seduta in cui è uscito, nel verso del segnale (in % del prezzo d'ingresso). Contano NFP, CPI e Fed per tutti gli strumenti; BCE, Bank of England, Bank of Japan, Bank of Canada, RBA, RBNZ e SNB per le coppie con la loro valuta. Giorno peggiore = la seduta che è andata più contro.")}</div>${vfc}`;}
  function datiLiveNuova(){const P=R.stat;
   if(!V.sl)return `<div class="card vfvuoto2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Scegli uno strumento</b><p>Vedrai come sono andati i suoi segnali, giorno per giorno.</p></div>
@@ -356,18 +356,18 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   //   del prezzo dopo ogni segnale COT (verso la direzione degli speculatori e contro), non un conto di guadagni
   const testa=`<div class="vfsl-t"><span class="vfsl-n">${esc(k)}</span></div>`,nSeg=sg.filter(z=>!/NEUTRO/i.test(z.etichetta||"")).length;
   const kp=x?`<div class="grid k4 vfkpi">
-   ${kcard("vlk1","Risultato",pc(x.resa),"medio, al netto dei costi",`Risultato medio dei trade ${nomeD()}, tolti i costi stimati di ingresso e uscita.`,col(x.resa))}
+   ${kcard("vlk1","Risultato",pc(x.resa),"medio, al netto dei costi",`Risultato medio dei segnali ${nomeD()}, tolti i costi stimati di ingresso e uscita.`,col(x.resa))}
    ${kcard("vlk2","Segnali COT",nSeg.toLocaleString(EB_LOC),"registrati dal vivo",`Segnali di acquisto o vendita degli speculatori su ${esc(k)} registrati dal terminale dopo ogni report COT. I neutri non contano.`)}
    ${kcard("vlk3","Verso il segnale",pc(x.mfe),"escursione media",`Quanto il prezzo si &egrave; mosso in media nella direzione degli speculatori dopo il segnale, nel punto pi&ugrave; lontano.`,"up")}
-   ${kcard("vlk4","Drawdown",pc(x.mae),"medio, sotto l'ingresso",`Quanto il trade &egrave; sceso in media sotto il prezzo d'ingresso prima dell'uscita.`,x.mae<0?"down":"")}</div>`
-   :`<div class="card vfvuoto small">Nessun trade su ${esc(k)} gi&agrave; concluso con questa durata. Prova &laquo;Al cambio segnale&raquo; o una durata pi&ugrave; breve.</div>`;
+   ${kcard("vlk4","Drawdown",pc(x.mae),"medio, sotto l'ingresso",`Quanto il segnale &egrave; sceso in media sotto il prezzo d'ingresso prima dell'uscita.`,x.mae<0?"down":"")}</div>`
+   :`<div class="card vfvuoto small">Nessun segnale su ${esc(k)} gi&agrave; concluso con questa durata. Prova &laquo;Al cambio segnale&raquo; o una durata pi&ugrave; breve.</div>`;
   // grafico del solo strumento: si dice fino a quando e quando restano meno trade
   let gr=graficoDD(lista,R.dd_campi);
   if(gr){const righe=[];for(let d=1;d<=20;d++){const r=ddRiga(lista,R.dd_campi,d);if(r)righe.push([d,r.n]);}
    const cala=righe.find(([d,n])=>n<righe[0][1]);
-   gr=gr.replace('<p id="vfgrinfo"',`<p class="small vfgnota">Se il trade fosse tenuto fino a 4 settimane${cala?`. Dal giorno ${cala[0]} restano ${cala[1]} trade`:""}.</p><p id="vfgrinfo"`);}
+   gr=gr.replace('<p id="vfgrinfo"',`<p class="small vfgnota">Se il segnale fosse seguito fino a 4 settimane${cala?`. Dal giorno ${cala[0]} restano ${cala[1]} segnali`:""}.</p><p id="vfgrinfo"`);}
   else gr=`<div class="card vfvuoto small">Percorso giorno per giorno non ancora disponibile per ${esc(k)}.</div>`;
-  const coda=o&&o.n>=MIN_STAT?kpiDD(o,u)+fasce(o):`<p class="small">Servono almeno ${MIN_STAT} trade per misurare la coda del drawdown (P90) e le fasce in volatilit&agrave;: per ora ${o?o.n:0}.</p>`;
+  const coda=o&&o.n>=MIN_STAT?kpiDD(o,u)+fasce(o):`<p class="small">Servono almeno ${MIN_STAT} segnali per misurare la coda del drawdown (P90) e le fasce in volatilit&agrave;: per ora ${o?o.n:0}.</p>`;
   const ann=o?annunci(o):`<p class="small">Dati non disponibili per questa scelta.</p>`;
   const f2=v=>v==null?"&mdash;":pc(v);
   const righeS=sg.sort((a,b)=>(b.generato||"").localeCompare(a.generato||"")).map(z=>{const m=z.m||{},f=(m.A||{}).fine,ing=m.ingresso,aperto=!z.chiuso&&!(m.fine||{}).motivo;
@@ -378,7 +378,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
     <tr class="vfdett"${ap?"":" hidden"}><td colspan="6">${perche(z)}</td></tr>`;}).join("");
   const tabS=`<p class="small vfhint">Tocca un segnale: annunci e candele orarie</p><div class="tablewrap"><table class="compatta vfslt"><tr><th>Segnale</th><th>Data</th><th class="num">Al cambio</th><th class="num vfnt">Verso il segnale</th><th class="num vfnt">Drawdown</th><th class="num vfdur">Durata</th></tr>${righeS}</table></div>`;
   return testa+kp+gr
-   +sezione("coda","Quanto va contro",o&&o.n>=MIN_STAT?`${o.n} trade`:`servono almeno ${MIN_STAT} trade`,coda)
+   +sezione("coda","Quanto va contro",o&&o.n>=MIN_STAT?`${o.n} segnali`:`servono almeno ${MIN_STAT} segnali`,coda)
    +sezione("ann","Annunci macro USA",V.d=="fine"?"solo durate da 1 a 4 settimane":"",ann)
    +sezione("seg",`I segnali di ${esc(k)}`,String(sg.length),tabS)
    +confronto();}

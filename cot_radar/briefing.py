@@ -62,15 +62,15 @@ def posizionamento(a):
     if i is None:
         return None
     if i >= 85:
-        t = "molto long, vicino ai massimi storici recenti"
+        t = "molto al rialzo, vicino ai massimi storici recenti"
     elif i >= 60:
-        t = "orientato al long"
+        t = "orientato al rialzo"
     elif i > 40:
         t = "equilibrato"
     elif i > 15:
-        t = "orientato allo short"
+        t = "orientato al ribasso"
     else:
-        t = "molto short, vicino ai minimi storici recenti"
+        t = "molto al ribasso, vicino ai minimi storici recenti"
     return t + ((" (vendite record degli ultimi 3 anni: occhio alle inversioni)" if (a.get("idx") or 50) < 50 else
                   " (acquisti record degli ultimi 3 anni: occhio alle inversioni)") if a.get("crowded") else "")   # v9.107b prima "affollata"
 

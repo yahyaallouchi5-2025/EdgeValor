@@ -12,6 +12,7 @@
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
+  {d:"2026-12-02T08",t:"Linguaggio dei segnali",x:"Nella scheda Live si parla di segnali COT, non di trade; Commercials e speculatori puntano al rialzo o al ribasso.",s:"verifica"},
   {d:"2026-12-02T07",t:"Live: segnali COT, non guadagni",x:"La scheda mostra quanti segnali COT sono stati registrati e quanto il prezzo si è mosso verso la direzione degli speculatori e contro.",s:"verifica"},
   {d:"2026-12-02T06",t:"Grafici completi da sinistra a destra",x:"Candele, posizione degli speculatori, COT Index e correlazioni partono tutti dalla stessa candela.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-02T05",t:"Ricerca più precisa",x:"Nella ricerca XAU/USD e XAG/USD compaiono tra i Metalli, non più tra le valute."},
