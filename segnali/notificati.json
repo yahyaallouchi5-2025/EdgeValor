@@ -1,10 +1,9 @@
 {
- "ultimo_n": 129,
- "hash": "4574dcdaebbe361562dc64a29b00e1374bd4c25493212760b5a204b9f39093f7",
- "riepilogo_cot": "2026-11-17",
+ "ultimo_n": 146,
+ "hash": "a6b94029b4ab7386da36ae906edef063249d78ca690f5a61c0df34b4a597915d",
+ "riepilogo_cot": "2026-11-24",
  "agenda": {
   "arrivo": {
-   "uk-cpi-inflation-october-2026": "2026-10-21",
    "australia-cpi-october-2026": "2026-10-28",
    "rbnz-rate-decision-october-2026": "2026-10-28",
    "bank-of-canada-rate-decision-october-2026": "2026-10-28",
@@ -28,7 +27,6 @@
    "us-claims-2026-11-25": "2026-11-25"
   },
   "esito": {
-   "GBP-2026-10-21": "2026-10-21",
    "AUD-2026-10-28": "2026-10-28",
    "NZD-2026-10-28": "2026-10-28",
    "CAD-2026-10-28": "2026-10-28",
@@ -52,5 +50,5 @@
   "rinvio": "2026-11-16-edgevalor"
  },
  "briefing": "2026-11-30",
- "aggiornato": "2026-11-30T14:29Z"
+ "aggiornato": "2026-12-01T05:02Z"
 }
