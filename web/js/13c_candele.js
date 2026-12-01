@@ -65,7 +65,8 @@
   zona:'<path d="M3 8h18M3 16h18"/><path d="M3 8h18v8H3z" opacity=".35"/>',rett:'<rect x="5" y="7" width="14" height="10" rx="1"/>',
   fib:'<path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/>',misura:'<path d="M4 16l12-12 4 4-12 12z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
   magn:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',occhio:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ind:'<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>'});
+  cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ind:'<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'});
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
@@ -88,6 +89,16 @@
   const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
+  // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
+  //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
+  //   ribasso, corpo, bordi e ombre, colore in base alla chiusura precedente, sfondo, griglia orizzontale e verticale
+  //   con colore e stile, mirino, linea dell'ultimo prezzo, filigrana col nome. Restano in questo browser ("ebGraf").
+  const GS0={tipo:"candele",su:"",giu:"",corpo:true,bordi:false,ombre:true,prec:false,sfondo:"pred",grad:false,gh:true,gv:true,gcol:"",gst:"",xcol:"",xst:"tratteggio",prezzo:true,fil:false};
+  const GTEMI={"EdgeValor":{su:"",giu:""},"TradingView":{su:"#089981",giu:"#f23645"},"Classico":{su:"#26a69a",giu:"#ef5350"},"Daltonici":{su:"#2962ff",giu:"#ff6d00"},"Monocromo":{su:"#d1d4dc",giu:"#5d606b"}};
+  const GCOL=["","#089981","#26a69a","#22c55e","#2962ff","#00bcd4","#f23645","#ef5350","#ff6d00","#ffb300","#9c27b0","#d1d4dc","#5d606b"];
+  const GSF={pred:"",nero:"#000000",notte:"#0b1430",grafite:"#1b1f27",blu:"#0f1b2d"};
+  let GS=Object.assign({},GS0);try{const v=JSON.parse(localStorage.getItem("ebGraf")||"null");if(v&&typeof v=="object")for(const k in GS0)if(typeof v[k]==typeof GS0[k])GS[k]=v[k];}catch(_){}
+  const salvaGS=()=>{try{localStorage.setItem("ebGraf",JSON.stringify(GS));}catch(_){}};
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
@@ -100,6 +111,8 @@
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["svolta","Svolta confermata","COT all'estremo e prezzo oltre la media a 10 settimane"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
+     <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
+     <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
       <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
       <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
@@ -280,6 +293,48 @@
     if(!pop.hidden&&!pop.contains(e.target)&&!bI.contains(e.target))chiudiP();};
    const escP=e=>{if(e.key=="Escape"&&!pop.hidden){chiudiP();e.stopPropagation();}};
    document.addEventListener("pointerdown",fuoriP,true);addEventListener("keydown",escP,true);}
+  // v9.125 PANNELLO IMPOSTAZIONI (ingranaggio): stesso comportamento del menu Indicatori (clic fuori o Esc chiude)
+  function applicaGS(){const st=W0.style,v=(k,x)=>x?st.setProperty(k,x):st.removeProperty(k);
+   v("--cs-su",GS.su);v("--cs-giu",GS.giu);v("--cs-bg",GSF[GS.sfondo]||"");v("--cs-grid",GS.gcol);v("--cs-x",GS.xcol);
+   const c=W0.classList;c.toggle("gs-nocorpo",!GS.corpo);c.toggle("gs-bordi",GS.bordi);c.toggle("gs-noombre",!GS.ombre);c.toggle("gs-noh",!GS.gh);
+   c.toggle("gs-nov",!GS.gv);c.toggle("gs-noprezzo",!GS.prezzo);c.toggle("gs-grad",GS.grad);c.toggle("gs-sf",!!GSF[GS.sfondo]||GS.grad);
+   ["continua","tratteggio","punti"].forEach(t=>{c.toggle("gs-g-"+t,GS.gst==t);c.toggle("gs-x-"+t,GS.xst==t);});}
+  function pannelloGS(){const sw=(k,lista)=>`<div class="gs-sws">${lista.map(x=>`<button type="button" class="gs-c${(GS[k]||"")==x?" on":""}" data-k="${k}" data-v="${x}" title="${x||"Predefinito"}" style="${x?"--c:"+x:""}"${x?"":' data-pred="1"'}></button>`).join("")}<label class="gs-cp" title="Altro colore"><input type="color" data-k="${k}" value="${GS[k]||"#26a69a"}"><span>+</span></label></div>`;
+   const sws=(k,t)=>`<button type="button" class="gs-t${GS[k]?" on":""}" data-b="${k}"><span>${t}</span><i class="vfc-sw"></i></button>`;
+   const chip=(k,lista)=>`<div class="gs-ch">${lista.map(([v,t])=>`<button type="button" class="${GS[k]==v?"on":""}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
+   const stili=[["continua","Continua"],["tratteggio","Tratteggio"],["punti","Punti"]];
+   return `<div class="vfc-pt">Tema</div><div class="gs-ch">${Object.keys(GTEMI).map(t=>`<button type="button" data-tema="${t}" class="${GTEMI[t].su==GS.su&&GTEMI[t].giu==GS.giu?"on":""}">${t}</button>`).join("")}</div>
+    <div class="vfc-pt">Tipo di grafico</div>${chip("tipo",[["candele","Candele"],["vuote","Candele vuote"],["barre","Barre"],["linea","Linea"],["area","Area"]])}
+    <div class="vfc-pt">Candele</div><div class="gs-r"><span>Rialzo</span>${sw("su",GCOL.slice(0,6))}</div><div class="gs-r"><span>Ribasso</span>${sw("giu",[""].concat(GCOL.slice(6)))}</div>
+    ${sws("corpo","Corpo")}${sws("bordi","Bordi")}${sws("ombre","Ombre")}${sws("prec","Colore sulla chiusura precedente")}
+    <div class="vfc-pt">Sfondo</div>${chip("sfondo",[["pred","Predefinito"],["nero","Nero"],["notte","Notte"],["blu","Blu"],["grafite","Grafite"]])}${sws("grad","Sfumatura")}
+    <div class="vfc-pt">Griglia</div>${sws("gh","Linee orizzontali")}${sws("gv","Linee verticali")}<div class="gs-r"><span>Colore</span>${sw("gcol",["","#2a3550","#3d4a66","#5d606b","#1f6f6a","#4a3d66"])}</div>${chip("gst",[["","Predefinita"]].concat(stili))}
+    <div class="vfc-pt">Mirino</div><div class="gs-r"><span>Colore</span>${sw("xcol",["","#d1d4dc","#2962ff","#ffb300","#2ec4b6","#f23645"])}</div>${chip("xst",stili)}
+    <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
+    <button type="button" class="gs-reset">Ripristina predefinite</button>`;}
+  if(SK){const bS=W0.querySelector(".vfc-setb"),pS=W0.querySelector(".vfc-setp");
+   const disegnaP=()=>{const t=pS.scrollTop;pS.innerHTML=pannelloGS();pS.scrollTop=t;};
+   const cambia=()=>{salvaGS();applicaGS();disegnaP();ridisegna();};
+   const chiudiS=()=>{if(pS.hidden)return;pS.hidden=true;bS.setAttribute("aria-expanded","false");bS.classList.remove("on");};
+   bS.onclick=e=>{e.stopPropagation();if(!pS.hidden){chiudiS();return;}
+    {const pI=W0.querySelector(".vfc-pop:not(.vfc-setp)");if(pI&&!pI.hidden){pI.hidden=true;const bI=W0.querySelector(".vfc-indb");if(bI){bI.classList.remove("on");bI.setAttribute("aria-expanded","false");}}}
+    disegnaP();pS.hidden=false;bS.setAttribute("aria-expanded","true");bS.classList.add("on");};
+   pS.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
+    else if(b.dataset.b)GS[b.dataset.b]=!GS[b.dataset.b];
+    else if(b.dataset.k)GS[b.dataset.k]=b.dataset.v;
+    else if(b.classList.contains("gs-reset"))GS=Object.assign({},GS0);
+    else return;
+    if(!GS.corpo&&!GS.bordi&&GS.tipo!="linea"&&GS.tipo!="area")GS.bordi=true;   // senza corpo restano i bordi: la candela non sparisce
+    cambia();});
+   pS.addEventListener("input",e=>{const i=e.target;if(i.type=="color"&&i.dataset.k){GS[i.dataset.k]=i.value;salvaGS();applicaGS();ridisegna();}});
+   pS.addEventListener("change",e=>{if(e.target.type=="color")disegnaP();});
+   const fuoriS=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriS,true);return;}
+    if(!pS.hidden&&!pS.contains(e.target)&&!bS.contains(e.target))chiudiS();};
+   document.addEventListener("pointerdown",fuoriS,true);addEventListener("keydown",e=>{if(e.key=="Escape"&&!pS.hidden){chiudiS();e.stopPropagation();}},true);
+   // aprendo il menu Indicatori si chiude il pannello impostazioni
+   {const bI=W0.querySelector(".vfc-indb");if(bI)bI.addEventListener("click",()=>chiudiS());}
+   applicaGS();}
   if(SK){const aggiorna=()=>{W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
     const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};
    aggiorna();
@@ -350,8 +405,16 @@
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
     if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
    const corpo=Math.max(1,Math.min(11,cw*.64));
-   for(let i=a0;i<=a1;i++){const x=B[i],c=x.c>=x.o?"vfc-su":"vfc-giu",y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
-    svg+=`<line class="${c}" x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}"/><rect class="${c}" x="${X(i)-corpo/2}" y="${y1}" width="${corpo}" height="${Math.max(1,y2-y1)}"/>`;}
+   // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
+   if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");
+    svg+=`<text class="vfc-fil" x="${pl+PW/2}" y="${pt+PH/2}" text-anchor="middle" dominant-baseline="middle" style="font-size:${Math.round(Math.min(PW*.8/(nm.length*.62),PH/3.2))}px">${esc(nm)}</text>`;}
+   const tipoG=SK?GS.tipo:"candele",colDi=i=>{const x=B[i],r=SK&&GS.prec&&i>0?x.c>=B[i-1].c:x.c>=x.o;return r?"vfc-su":"vfc-giu";};
+   if(tipoG=="linea"||tipoG=="area"){let dd="";for(let i=a0;i<=a1;i++)dd+=(i>a0?"L":"M")+X(i).toFixed(1)+" "+Y(B[i].c).toFixed(1);
+    if(tipoG=="area")svg+=`<path class="vfc-gar" d="${dd}L${X(a1).toFixed(1)} ${pt+PH}L${X(a0).toFixed(1)} ${pt+PH}Z"/>`;
+    svg+=`<path class="vfc-gli" d="${dd}"/>`;}
+   else for(let i=a0;i<=a1;i++){const x=B[i],c=colDi(i),y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
+    if(tipoG=="barre"){const t=Math.max(2,corpo/2);svg+=`<path class="vfc-bar ${c}" d="M${X(i)} ${Y(x.h)}V${Y(x.l)}M${X(i)-t} ${Y(x.o)}H${X(i)}M${X(i)} ${Y(x.c)}H${X(i)+t}"/>`;continue;}
+    svg+=`<line class="${c}" x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}"/><rect class="${c}${tipoG=="vuote"&&x.c>=x.o?" vuota":""}" x="${X(i)-corpo/2}" y="${y1}" width="${corpo}" height="${Math.max(1,y2-y1)}"/>`;}
    const tMin=B[a0].t-(d?864e5:DUR()),tMax=B[a1].t+(d?864e5:DUR());
    // etichetta di una linea: a destra della linea, oppure a sinistra se uscirebbe dal grafico (mai tagliata)
    const etichetta=(x,y,cl,nome,r1)=>{const extra=r1==null?"":" "+pcM(r1),w=(nome.length+extra.length)*6.3+4,sx=x+3+w>W-pr;

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-01T23",t:"Impostazioni del grafico personalizzabili",x:"Con l'ingranaggio accanto a Indicatori scegli tipo di grafico, colori delle candele, sfondo, griglia e mirino, come su TradingView.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-01T21",t:"Svolta confermata e grafico a 4 ore",x:"Sul grafico giornaliero ▼ e ▲ segnano le svolte confermate: COT all'estremo e prezzo oltre la media a 10 settimane. Nuovo timeframe a 4 ore.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-01T19",t:"Portafogli più ordinati",x:"La scelta del portafoglio è in cima alla pagina; tolto il riquadro della rotazione, già indicata dal conto alla rovescia.",s:"port",q:".pseg"},
   {d:"2026-12-01T18",t:"Grafico del Live",x:"Nello Storico, la vista Live mostra il portafoglio e l'S&P 500 giorno per giorno dall'avvio, sopra la tabella dei mesi.",s:"port",q:".pper"},
