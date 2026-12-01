@@ -1131,18 +1131,14 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
  //   rotazione = data + barra dei giorni di borsa, ribilanciamento = 4 riquadri del conto alla rovescia, profilo = nome + pulsanti.
  // v7.64 conto alla rovescia SENZA riquadri: numeri sulla riga dei valori (data e "Scegli un portafoglio"),
  //  unita' sulla riga dei piedi (barra dei giorni di borsa e bottone del test) -> tutto allineato in orizzontale.
- function testa(){const c=(P.profili[0]||{}).corrente||{};
-  const rot=P.attesa
-   ?`<span class="pdl">Nuova rotazione</span><div class="pcv"><b class="pcb acc">${gg(P.rotazione)}</b><small>decisa sulla chiusura del ${gg(P.decisa_al)}</small></div>
-     <div class="pcpiede"><span class="pcpiede-t">Si applica all'apertura del ${gg(P.prossima)}</span></div>`
-   :`<span class="pdl">Rotazione in corso</span><div class="pcv"><b class="pcb">${gg(P.rotazione)}</b></div>
-     <div class="pcpiede">${c.gg&&c.tot?`<span class="pcpiede-t">Giorno di borsa <b>${c.gg}</b> di ${c.tot}</span><span class="pcpiede-bar"><i style="width:${Math.min(100,c.gg/c.tot*100).toFixed(0)}%"></i></span>`:""}</div>`;
+ // v9.123 (Ya) tolta la cella "Nuova rotazione / Rotazione in corso": ripeteva il conto alla rovescia. Restano
+ //   il conto alla rovescia e il questionario; la scelta del portafoglio sta sopra, come prima cosa della pagina.
+ function testa(){
   const prof=test.esito?(P.profili.find(x=>x.id==test.esito)||{}).nome||"":"";
   // v7.64 RESET sempre disponibile se il test e' stato iniziato o concluso, anche quando l'esito e' "liquidita'"
   //  (prima il bottone compariva solo con un profilo scelto: chi aveva avuto "liquidita'" non poteva azzerare)
   const liq=!prof&&test.passo>3&&test.tol<0;
-  return `<div class="pcell">${rot}</div>
-   <div class="pcell"><span class="pdl">${P.attesa?"Si esegue tra":"Prossima rotazione"}</span>
+  return `<div class="pcell"><span class="pdl">${P.attesa?"Si esegue tra":"Prossima rotazione"}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
     <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
    <div class="pcell pcell-prof"><span class="pdl">Questionario</span>
@@ -1152,9 +1148,9 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
  function disegna(){const p=P.profili.find(x=>x.id==sel);
   el.innerHTML=`<h2>Portafogli modello</h2><p class="sub">Tre profili di rischio, solo acquisti, controllo ogni mese. Numeri in euro, costi inclusi. Come funziona: Guida, sezione 9.</p>
-   <div class="ptop">${testa()}</div>
    <div class="pseg-lab" id="pseg-lab">Seleziona un portafoglio</div>
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
+   <div class="ptop">${testa()}</div>
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
    ${vista=="oggi"?`<label class="pcap pcapbar">Il tuo capitale <input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Capitale da investire in euro"> &euro;</label>`:""}</div>
    ${vista=="oggi"?`

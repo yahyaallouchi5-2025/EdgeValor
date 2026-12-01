@@ -2244,7 +2244,7 @@ b.qe-esp{color:var(--b)}b.qe-rec{color:var(--acc)}b.qe-sta{color:var(--s)}b.qe-s
    del selettore dei profili sotto, cosi' i bordi sono allineati in verticale. Spazio fisso tra i blocchi: 24 px
    (16 px tra selettore e barra strumenti, che vanno letti insieme). */
 #port{--pgap:24px}
-.ptop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 var(--pgap)}
+.ptop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 var(--pgap)}
 /* v7.37 ogni cella: 3 righe ad ALTEZZA FISSA uguali per tutte (etichetta | valore | piede), testi in alto:
    cosi' etichette, valori e piedi delle 3 celle cadono sulla stessa linea orizzontale. */
 .pcell{--rk:16px;--rv:52px;--rf:36px;display:grid;grid-template-rows:var(--rk) var(--rv) var(--rf);row-gap:10px;align-content:start;
@@ -2309,7 +2309,7 @@ html.ptmod-on{overflow:hidden}
 .ptest-o button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card));
  box-shadow:0 0 0 1px var(--acc),0 0 28px color-mix(in srgb,var(--acc) 42%,transparent),inset 0 0 18px color-mix(in srgb,var(--acc) 12%,transparent)}
 .ptest-o button.on b{color:#fff}
-@media (max-width:900px){.ptop{grid-template-columns:1fr 1fr}.pcell-prof{grid-column:1/-1}}  /* tablet: 2 + profilo sotto */
+@media (max-width:900px){.ptop{grid-template-columns:1fr 1fr}}  /* tablet: 2 + profilo sotto */
 @media (max-width:640px){
  .ptop{grid-template-columns:1fr;gap:10px}
  .pcell{--rv:50px;--rf:40px;row-gap:8px;padding:14px 16px}
