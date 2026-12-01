@@ -8,6 +8,7 @@ name: Orari
 on:
   schedule:
     - cron: "17 2 * * *"
+    - cron: "43 13 * * *"   # v9.134 riserva: GitHub a volte salta il giro notturno (01/12/2026); un giro in piu' aggiunge solo i giorni mancanti
   workflow_dispatch:
 permissions:
   contents: write
