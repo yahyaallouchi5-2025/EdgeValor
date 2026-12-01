@@ -413,6 +413,17 @@ def build(data_source=load_all, demo=False, sito=False):
         "cot_ultimo": max((str(a["date"])[:10] for a in assets.values() if a.get("date")), default=None),
         "controlli": controlli, "demo": demo, "storico": rie_storico, "archivio_cot": rie_cot, "archivi_extra": rie_extra,
     }
+    # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
+    # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
+    annunci_pros = {}
+    try:
+        from . import perche
+        adesso_utc = datetime.now(timezone.utc)
+        for t, n, _v in perche.annunci(tutte=True):
+            if t > adesso_utc and (n not in annunci_pros or t.strftime("%Y-%m-%dT%H:%MZ") < annunci_pros[n]):
+                annunci_pros[n] = t.strftime("%Y-%m-%dT%H:%MZ")
+    except Exception:
+        log.warning("prossime uscite delle notizie non calcolate:\n%s", traceback.format_exc())
     meta = {"now": datetime.now().strftime("%d/%m/%Y %H:%M"), "w": WEIGHTS, "strong": STRONG, "normal": NORMAL,
             "divmin": DIVERGENCE_MIN, "mw": MACRO_WEIGHT, "regw": REG_WEEKS, "demo": demo,
             "version": __version__}
@@ -422,7 +433,7 @@ def build(data_source=load_all, demo=False, sito=False):
             "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "fore": fore,
             "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
             "tv": {k: {"s": v[0], "inv": v[1]} for k, v in TV_SYMBOLS.items()}, "tvp": TV_PAIRS,
-            "neutri7": neutri7(reg, t0_utc), "stati": stati_pag}
+            "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros}
     # "stato" pubblico = solo esito e fonti; "admin" = segnaposto che main.py sostituisce con il registro
     # completo (cifrato sul sito, in chiaro sul PC). Vedi cot_radar/admin.py
     # JSON compatto (senza spazi dopo virgole e due punti): stessa informazione, pagina piu' leggera

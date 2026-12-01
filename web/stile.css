@@ -5297,3 +5297,29 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .azfz0{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;border:0;background:none;color:var(--b);cursor:pointer}
 .azfz0:hover{background:var(--soft)}.azfz0:disabled{color:var(--mute);opacity:.5;cursor:default;background:none}
 @media (max-width:640px){.azfb{height:40px}.azfw{position:static}.azclt{position:relative}.azclt:has(.azfw){align-items:center}.azfp{left:0;right:0;width:auto;top:100%}.azfg{grid-template-columns:80px 1fr}}
+
+/* ---- v9.140 NOTIZIE ESSENZIALE (44b_notizie.js): una riga per notizia = nome | tacche | volte il normale | prossima uscita ---- */
+#notizie .nz-h{display:flex;align-items:center;gap:10px}#notizie .nz-h h2{margin:0}
+#notizie .nz-sub{margin:6px 0 14px}
+#notizie .nz-mw{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}#notizie .nz-mw .nm-mk,#notizie .nz-sw{display:contents}
+#notizie .nz-list{padding:0;overflow:hidden}
+#notizie .nz-r{display:grid;grid-template-columns:minmax(0,1fr) 92px 130px 150px;align-items:center;gap:14px;padding:14px 22px;border-top:1px solid rgba(38,66,107,.55);transition:background .15s}
+#notizie .nz-r:first-child{border-top:0}#notizie .nz-r:hover{background:rgba(46,196,182,.05)}
+#notizie .nz-n b{display:block;font-size:15px;color:var(--ink)}#notizie .nz-n small{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.4}
+#notizie .nz-t{display:flex;gap:4px}#notizie .nz-t i{display:block;width:18px;height:8px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+#notizie .nz-t i.on{background:var(--warn);border-color:var(--warn)}
+#notizie .nz-x{text-align:right}#notizie .nz-x b{display:block;font:800 19px/1.1 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+#notizie .nz-x small{font-size:12.5px;color:var(--mute)}
+#notizie .nz-p{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#notizie .nz-p span{display:inline-block;padding:4px 9px;border-radius:8px;background:var(--soft);color:var(--ink2);font-weight:600;white-space:nowrap}
+#notizie .nz-p span.vic{background:rgba(233,180,76,.14);color:var(--warn)}
+#notizie .nz-alt{margin:12px 2px 0;font-size:13px;color:var(--mute)}
+#notizie .nz-vuoto{padding:16px 22px;margin:0}
+@media (max-width:640px){
+ #notizie .nz-r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n x" "t p";row-gap:8px;padding:14px 16px}
+ #notizie .nz-n{grid-area:n}#notizie .nz-x{grid-area:x}#notizie .nz-t{grid-area:t}#notizie .nz-p{grid-area:p}
+ /* telefono: mercati su una riga che scorre, "Altri mercati" sotto a tutta larghezza */
+ #notizie .nz-mw{display:block}
+ #notizie .nz-mw .nm-mk{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -16px 8px;padding:0 16px}#notizie .nz-mw .nm-mk::-webkit-scrollbar{display:none}
+ #notizie .nz-mw .nm-mk button{flex:0 0 auto}
+ #notizie .nz-sw{display:block}#notizie .nz-sw .nm-sel{width:100%;max-width:none;padding:10px 12px}}
