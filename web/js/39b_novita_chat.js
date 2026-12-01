@@ -39,7 +39,7 @@
    <div class="nvcorpo">${N.some(n=>n.cambio)?"":`<p class="nvvuoto" data-g="m">Nessun cambio di stato negli ultimi 60 giorni.</p>`}${N.map((n,i)=>`<div class="nvmsg${n.d>vista?" nvnew":""}" data-g="${n.cambio?"m":"p"}" style="--i:${i}">
     <div class="nvmeta"><time>${gg(n.d)}</time>${n.d>vista?'<em>Nuovo</em>':""}${n.p?'<em class="p">Premium</em>':""}</div>
     <b>${esc(n.t)}</b><p>${esc(n.x)}</p>${n.s?`<button type="button" class="nvvai" data-i="${i}">Mostrami <span aria-hidden="true">→</span></button>`:""}</div>`).join("")}</div>`;
-  document.body.appendChild(chat);vicino();requestAnimationFrame(()=>chat.classList.add("on"));fab.classList.add("aperto");
+  document.body.appendChild(chat);vicino();const c0=chat;requestAnimationFrame(()=>{if(chat===c0)c0.classList.add("on");});   // v9.133 doppio tocco veloce: la chat puo' essere gia' chiusafab.classList.add("aperto");
   chat.dataset.tab=tab;
   chat.querySelectorAll(".nvtab button").forEach(b=>b.onclick=()=>{chat.dataset.tab=b.dataset.tab;chat.querySelectorAll(".nvtab button").forEach(x=>x.setAttribute("aria-selected",x==b));chat.querySelector(".nvcorpo").scrollTop=0;});
   chat.querySelector(".nvx").onclick=chiudi;
