@@ -122,6 +122,13 @@
  // v9.09 lingua inglese aperta a tutti (ok di Ya, 24/11/2026): niente piu' ritorno forzato all'italiano
  function soloItaliano(){return;if(typeof EB_LANG=="undefined"||EB_LANG!="en")return;
   try{localStorage.removeItem("ebLang");}catch(e){}location.reload();}
+ // v9.141 codice casuale del dispositivo: archiviazione locale "ebDisp" + cookie tecnico "eb_disp" (1 anno).
+ //   Se uno dei due viene cancellato si ricopia dall'altro. Nessun dato personale: il database ne salva solo l'impronta.
+ function dispositivo(){let id=null;try{id=localStorage.getItem("ebDisp");}catch(e){}
+  if(!id||!/^[a-f0-9-]{20,64}$/.test(id)){const m=document.cookie.match(/(?:^|; )eb_disp=([a-f0-9-]{20,64})/);id=m?m[1]:null;}
+  if(!id)id=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  try{localStorage.setItem("ebDisp",id);}catch(e){}
+  document.cookie=`eb_disp=${id}; max-age=31536000; path=/; SameSite=Lax; Secure`;return id;}
  async function carica(){if(!S){soloItaliano();return aggiorna();}aggiorna();
   try{const r=await db("profili?select=prova_fino,premium_fino,sempre_premium,codice_invito,numero");P=(r&&r[0])||null;}
   catch(e){console.warn("[EdgeValor] account: profilo non letto",e);}
@@ -130,6 +137,13 @@
   // il database lo accetta solo per account nuovi e senza invitante, poi il codice ricordato si cancella
   try{const c=localStorage.getItem("ebInvito");if(c){await db("rpc/registra_invito",{method:"POST",body:JSON.stringify({p_codice:c})});localStorage.removeItem("ebInvito");}}
   catch(e){console.warn("[EdgeValor] account: invito non registrato",e);}
+  // v9.141 UNA PROVA PER DISPOSITIVO: una volta per sessione si manda il codice del dispositivo; se il database risponde
+  //   true (lo stesso dispositivo ha gia' dato una prova a un altro account) la prova di questo account e' chiusa
+  try{if(sessionStorage.getItem("ebDispOk")!=="1"){
+    const chiusa=await db("rpc/registra_dispositivo",{method:"POST",body:JSON.stringify({p_id:dispositivo()})});
+    sessionStorage.setItem("ebDispOk","1");
+    if(chiusa===true&&P){P.prova_fino=new Date().toISOString();aggiorna();avviso("La prova Premium è già stata usata su questo dispositivo");}}}
+  catch(e){console.warn("[EdgeValor] account: dispositivo non registrato",e);}
   // v7.95 voce Admin: si chiede al database "sono admin?" (l'email dell'admin non e' mai nel codice del sito)
   let certo=true;                        // false se la domanda al database non e' riuscita (allora non si tocca la lingua)
   try{ADM=(await db("rpc/sono_admin",{method:"POST",body:"{}"}))===true;}catch(e){ADM=false;certo=false;}
