@@ -109,7 +109,7 @@ def esito(storico, pts, coppia=False, storico_q=None):
     """Statistiche del backtest. storico = {data: punteggio}; pts = prezzi (per una coppia: base/quotata).
     Per le coppie (coppia=True) il punteggio e' (base - quotata)/2 come nella dashboard."""
     n = hit = 0
-    resa = []
+    resa, dal = [], None
     for d, sc in sorted(storico.items()):
         if coppia:
             if d not in storico_q:
@@ -126,12 +126,13 @@ def esito(storico, pts, coppia=False, storico_q=None):
         if not a or not b or b[0] > (date.fromisoformat(g1) + timedelta(days=7)).isoformat():
             continue                                    # manca il prezzo (o il futuro non c'e' ancora)
         r = (b[1] / a[1] - 1) * 100 * (1 if sc > 0 else -1)   # resa nel verso del segnale
+        dal = dal or g0                                 # v9.133 primo segnale contato: la pagina mostra da quando
         n += 1
         hit += r > 0
         resa.append(r)
     if not n:
         return None
-    return {"n": n, "hit": round(100 * hit / n), "resa": round(sum(resa) / n, 2), "pochi": n < MIN_SEGNALI}
+    return {"n": n, "hit": round(100 * hit / n), "resa": round(sum(resa) / n, 2), "pochi": n < MIN_SEGNALI, "dal": dal}
 
 
 def affidabilita(series_per_chiave, fred, pairs):

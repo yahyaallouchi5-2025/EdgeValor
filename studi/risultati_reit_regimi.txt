@@ -1,0 +1,39 @@
+
+### TUTTO 2006-oggi
+regime                            mesi REIT %/anno  S&P %/anno  REIT-S&P  REIT batte S&P  peggior mese REIT
+tassi: fermi                        86        12.6        19.9      -7.3             41%             -22.7%
+tassi: in discesa                   78         8.7        14.8      -6.1             40%             -20.5%
+tassi: in salita                    80         4.2         2.3       2.0             54%             -31.7%
+inflazione: alta (oltre 3%)         72        -1.3         1.9      -3.1             44%             -31.7%
+inflazione: bassa (fino a 3%)      171        13.2        17.0      -3.8             45%             -20.5%
+trend REIT: sopra la media 10 mesi   165         7.2         9.9      -2.7             46%             -31.7%
+trend REIT: sotto la media 10 mesi    79        11.5        17.3      -5.8             42%             -22.7%
+curva: invertita                    33         5.9        17.9     -12.0             30%             -12.9%
+curva: normale                     211         9.0        11.4      -2.4             47%             -31.7%
+
+### STORICO 2006-2015
+regime                            mesi REIT %/anno  S&P %/anno  REIT-S&P  REIT batte S&P  peggior mese REIT
+tassi: fermi                        40        10.6         9.2       1.4             55%             -22.7%
+tassi: in discesa                   43        19.0        15.2       3.9             47%             -20.5%
+tassi: in salita                    31        -3.7        -2.9      -0.8             48%             -31.7%
+inflazione: alta (oltre 3%)         26        -9.1       -12.3       3.2             54%             -31.7%
+inflazione: bassa (fino a 3%)       88        15.7        14.7       1.0             49%             -20.5%
+trend REIT: sopra la media 10 mesi    81         9.0         9.3      -0.3             49%             -31.7%
+trend REIT: sotto la media 10 mesi    33        11.0         4.8       6.2             52%             -22.7%
+curva: normale                     106         9.6         7.5       2.0             51%             -31.7%
+
+### FUORI CAMPIONE 2016-oggi
+regime                            mesi REIT %/anno  S&P %/anno  REIT-S&P  REIT batte S&P  peggior mese REIT
+tassi: fermi                        46        14.3        29.9     -15.5             28%              -8.4%
+tassi: in discesa                   35        -2.9        14.4     -17.3             31%             -19.4%
+tassi: in salita                    49         9.6         5.7       3.9             57%             -12.9%
+inflazione: alta (oltre 3%)         46         3.5        10.8      -7.4             39%             -12.9%
+inflazione: bassa (fino a 3%)       83        10.6        19.4      -8.8             41%             -19.4%
+trend REIT: sopra la media 10 mesi    84         5.5        10.5      -5.0             43%              -8.4%
+trend REIT: sotto la media 10 mesi    46        11.9        27.2     -15.3             35%             -19.4%
+curva: invertita                    25         4.9        19.4     -14.5             28%             -12.9%
+curva: normale                     105         8.4        15.4      -7.0             43%             -19.4%
+
+### REGOLA SEMPLICE: REIT solo con trend sopra la media 10 mesi E tassi non in salita
+storico 2006-2015          regola SI:  59 mesi REIT  16.5%/anno (S&P  16.2)  | regola NO:  55 mesi REIT   2.5%/anno (S&P  -0.3)
+fuori campione 2016-oggi   regola SI:  59 mesi REIT   3.2%/anno (S&P  15.0)  | regola NO:  71 mesi REIT  11.6%/anno (S&P  17.2)

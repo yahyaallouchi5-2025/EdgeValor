@@ -432,8 +432,12 @@
      if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+DUR()){const x=X(k)+cw*.55;
       svg+=`<line class="vfc-rz ${B[k].c>=B[k-1].c?"su":"giu"}" x1="${x}" x2="${x}" y1="${Y(B[k-1].c)}" y2="${Y(B[k].c)}"/>`;}}}
     for(const [t,cl,nome] of (NM?[]:[[t0,"sgn","Segnale"],[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]))if(!isNaN(t)&&t>=tMin&&t<=tMax)L.push([t,cl,nome]);
-    let ux=-99,r=0;L.sort((p,q)=>p[0]-q[0]).forEach(([t,cl,nome,r1])=>{const k=idx(t),x=X(k+Math.max(0,Math.min(1,(t-B[k].t)/DUR()))-.5);r=x-ux<48?(r+1)%3:0;ux=x;
-     svg+=`<line class="vfc-l ${cl}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`+etichetta(x,pt-7+r*11,cl,nome,r1);});}
+    // v9.133 (Ya, 01/12/2026: "US CPI e' andato sotto") etichette vicine: due righe SOPRA il grafico (come le notizie del
+    //   calendario), mai dentro le candele; se non c'e' posto nemmeno nella seconda la scritta si salta (la linea resta).
+    const fine2=[-99,-99];L.sort((p,q)=>p[0]-q[0]).forEach(([t,cl,nome,r1])=>{const k=idx(t),x=X(k+Math.max(0,Math.min(1,(t-B[k].t)/DUR()))-.5);
+     svg+=`<line class="vfc-l ${cl}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`;if(!nome)return;
+     const w=(nome.length+(r1==null?0:pcM(r1).length+1))*6.3+4,x0=x+3+w>W-pr?x-3-w:x+3,r=x0>=fine2[0]+6?0:x0>=fine2[1]+6?1:-1;
+     if(r<0)return;fine2[r]=x0+w;svg+=etichetta(x,r?pt-15:pt-5,cl,nome,r1);});}
    // v9.86 LINEE DELLE NOTIZIE (calendario economico): passate e future, filtrate, con sigla ed esito in cima
    if(CAL){const ultimoG=B[N-1].g,dopo=(g0)=>{let k=0,dd=new Date(Date.parse(ultimoG+"T12:00Z"));const fine=Date.parse(g0+"T12:00Z");
      while(dd.getTime()<fine){dd=new Date(dd.getTime()+864e5);if(dd.getUTCDay()%6)k++;}return k;};

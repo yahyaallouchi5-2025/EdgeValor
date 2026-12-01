@@ -107,6 +107,15 @@ function contesto(p){if(!p||!p.base||!p.quote)return null;const b=p.base,q=p.quo
 const NOMEV={USD:"dollaro",EUR:"euro",GBP:"sterlina",JPY:"yen",CHF:"franco",CAD:"dollaro canadese",AUD:"dollaro australiano",NZD:"dollaro neozelandese",MXN:"peso",ZAR:"rand",BRL:"real"};
 /* colore di un pezzo del contesto: verde se concorda con il segnale, rosso se contro, normale se neutro/senza segnale */
 const ctxCol=(verso,vs)=>!verso||!vs?"var(--ink)":verso==vs?"var(--sb)":"var(--ss)";
+/* v9.133 CARD COMMERCIALS (Ya, 01/12/2026: "Normale cosa? troppo generico"): il COT Index dei Commercials (0-100 sugli
+   ultimi 3 anni) con il numero, e una parola sola: Molto long (da 80), Molto short (fino a 20), Neutri in mezzo.
+   Se sono agli estremi e il segnale c'e', la parola dice se sono a favore o contro. Coppie: un numero per valuta. */
+function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).filter(x=>x[1]&&x[1].idx!=null);
+ if(!c.length)return {t:"Commercials",v:"n/d",c:"",s:"dato non disponibile"};
+ const par=i=>i>=80?"Molto long":i<=20?"Molto short":"Neutri",due=c.length>1;
+ const v=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${x.idx}`).join(" · "):`${par(c[0][1].idx)} · ${c[0][1].idx}/100`;
+ const s=acc?c.map(([g,x])=>`${due?g+" ":""}${par(x.idx).toLowerCase()} ${x.idx}/100`).join(" · "):"COT Index 3 anni · estremi sotto 20 e sopra 80";
+ return {t:"Commercials",v,c:acc=="conferma"?"su":acc=="contrasto"?"giu":"",s};}
 function lettura(spec,f,p,k,inv){
  const pc1=x=>`${x>=0?"+":"&minus;"}${fx(Math.abs(x),1)}%`,verde="var(--sb)",rosso="var(--ss)";
  const t=tre(f),[ud,uv]=f[f.length-1],ven=new Date(ud);ven.setDate(ven.getDate()+3);
@@ -195,9 +204,12 @@ function lettura(spec,f,p,k,inv){
  // --- v9.55 LE 4 CARD "Lettura di oggi" (al posto della riga "Riepilogo:" che si apriva da sola)
  const carte=[{t:"Speculatori",v:n3<2?"Direzione mista":`${compra?"Acquisti":"Vendite"} ${n3==3?(compra?"concentrati":"concentrate"):"prevalenti"}`,
    c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`},
-  {t:"Commercials",v:acc=="conferma"?"A favore":acc=="contrasto"?"Contro":cm.length?"Agli estremi":"Nella norma",c:acc=="conferma"?"su":acc=="contrasto"?"giu":"",s:cmTesto}];
+  cartaComm(gambe,acc)];
  if(g1)carte.push({t:"Stagionalità",v:(parolaG||(x=>x[0]))(g1),c:g1[1]==verde?"su":g1[1]==rosso?"giu":"neutro",s:"settimana del COT"});
- if(e)carte.push({t:"Storico",v:`${e.hit}%`,c:e.pochi?"":e.hit>=60?"su":e.hit<50?"giu":"",s:`su ${e.n} segnali · resa ${pc1(e.resa)}`});
+ // v9.133 (Ya, 01/12/2026: "storico di quanti anni? sotto i 10 anni non conviene mostrarlo") la card dice da quando
+ //   conta i segnali e compare solo con almeno 10 anni di storia (es. Bitcoin, COT dal 2018: niente card)
+ const anniE=e&&e.dal?(Date.now()-Date.parse(e.dal+"T12:00Z"))/(365.25*864e5):0;
+ if(e&&anniE>=10)carte.push({t:"Storico",v:`${e.hit}% riusciti`,c:e.pochi?"":e.hit>=60?"su":e.hit<50?"giu":"",s:`${e.n} segnali dal ${e.dal.slice(0,4)} · resa media ${pc1(e.resa)} in 4 settimane`});
  return {carte,dett};}
 /* SINTESI DEI FLUSSI COT in una riga (al posto delle barre, che si aprono con un clic):
    quante settimane in acquisto/vendita, da quante settimane di fila nello stesso verso,
@@ -217,20 +229,37 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const f=flussiDi(spec);if(!f.length){box.innerHTML=`<p class="sk-vuoto">Nessun dato COT per questo strumento.</p>`;return;}
  const k=spec.slice(2),p=spec[0]=="p"?D.pairs.find(x=>x.pair==k)||{}:null,inv=spec[0]=="a"&&invDi(k);
  const L=lettura(spec,f,p,k,inv),[ud]=f[f.length-1];
- // barre dei flussi: verde = comprano, rosso = vendono; le ultime 3 settimane piene, le altre attenuate
- const max=Math.max(...f.map(x=>Math.abs(x[1])),0.01),W=600,H=70,bw=W/f.length;
- const barre=f.map(([d,v],i)=>{const h=Math.abs(v)/max*(H/2-3),y=v>=0?H/2-h:H/2,recente=i>=f.length-3;
-  return `<rect x="${(i*bw+bw*.17).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.66).toFixed(1)}" height="${Math.max(h,.8).toFixed(1)}" rx="1.5"
-   fill="${v>=0?"var(--sb)":"var(--ss)"}" opacity="${recente?1:.42}"><title>marted&igrave; ${fd(d)}: ${v>=0?"+":""}${fx(v)}% open interest</title></rect>`;}).join("");
+ // v9.133 GRAFICO DEI FLUSSI ALTO (Ya, 01/12/2026: "lavorare in verticale, al passaggio sulle barre percentuale e data
+ //   dell'uscita del COT"): 200 px di altezza, scala in % a sinistra, mesi sotto, fumetto con uscita, dato del martedi'
+ //   e variazione; le ultime 3 settimane piene, le altre attenuate. Stessi dati di prima.
+ const max=Math.max(...f.map(x=>Math.abs(x[1])),0.01),sc=[.5,1,2,2.5,5,10,20].find(q=>q*2>=max)||Math.ceil(max),top=sc*2,W=600,H=200,bw=W/f.length;
+ const Yf=v=>H/2-v/top*(H/2-4),ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
+ const barre=f.map(([d,v],i)=>{const y0=Yf(Math.max(v,0)),y1=Yf(Math.min(v,0)),recente=i>=f.length-3;
+  return `<rect data-i="${i}" x="${(i*bw+bw*.16).toFixed(1)}" y="${y0.toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(y1-y0,1).toFixed(1)}" rx="2"
+   fill="${v>=0?"var(--sb)":"var(--ss)"}" opacity="${recente?1:.5}"/>`;}).join("");
+ const griglia=[sc,-sc].map(q=>`<line x1="0" x2="${W}" y1="${Yf(q).toFixed(1)}" y2="${Yf(q).toFixed(1)}" class="sk-flr"/>`).join("");
  const fascia=`<rect x="${((f.length-3)*bw).toFixed(1)}" y="0" width="${(3*bw).toFixed(1)}" height="${H}" fill="var(--soft)" opacity=".7"/>`;
+ const MM=EB_LANG=="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+ const mesi=f.map(([d],i)=>i&&d.slice(5,7)!=f[i-1][0].slice(5,7)?`<span style="left:${((i+.5)/f.length*100).toFixed(2)}%">${MM[+d.slice(5,7)-1]}</span>`:"").join("");
+ const sgn=v=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v))+"%";
  // il titolo dentro il testo completo si toglie: e' gia' il titolo della riga (niente doppioni)
  const senzaTitolo=h=>h.replace(/^(<div class="(?:tatt|rnv[^"]*)"><p>|<div class="rnv[^"]*">)?\s*<b>[^<]{2,48}<\/b>\s*(<span class="small">[^<]*<\/span>)?\s*(\([^)]{0,60}\))?\s*:?\s*/,(m,a)=>a||"");
  const carta=c=>`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;
  box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: direzione dei grandi fondi nelle ultime 3 settimane. <b>Commercials</b>: chi produce o usa il sottostante; conta agli estremi. <b>Stagionalit&agrave;</b>: la settimana negli anni passati. <b>Storico</b>: quante volte segnali simili hanno funzionato.</div></details></h3>
    <div class="sk-carte">${L.carte.map(carta).join("")}</div></div>
   <div class="sk-sez"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
-   <div class="sk-fl"><p>${sintesiFlussi(f)}</p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--line)"/>${barre}</svg>
-   <div class="sk-as"><span>${fd(f[0][0])}</span><span>${fd(ud)}</span></div></div></div>`;
+   <div class="sk-fl"><p>${sintesiFlussi(f)}</p>
+    <div class="sk-flg"><div class="sk-fly">${[sc,0,-sc].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),sc%1?1:0)+"%":"0"}</span>`).join("")}</div>
+     <div class="sk-flp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}${griglia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="sk-fl0"/>${barre}</svg>
+      <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div>`;
+ // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
+ const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
+ if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];
+   rs.forEach((x,j)=>x.classList.toggle("on",j==i));
+   tip.innerHTML=`<b>Uscita ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em><small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
+   tip.hidden=false;const x=(i+.5)/f.length*r.width,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";};
+  const via=()=>{tip.hidden=true;rs.forEach(x=>x.classList.remove("on"));};
+  fp.addEventListener("pointermove",mostra);fp.addEventListener("pointerdown",mostra);fp.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});}
  // v9.120 righe di dettaglio (Speculatori in dettaglio, Banche, Contratti aperti, Contesto, Lettura tattica) tolte su richiesta di Ya
  /* i link [data-vai] (es. "Approfondisci" della stagionalita') sono gestiti da un unico ascoltatore globale (vedi navigazione) */
  }catch(e){box.innerHTML="";console.error("[EdgeValor] pannello COT:",e);try{window.ebErrore&&ebErrore("Scheda: lettura",e);}catch(_){}}}   // se si rompe sparisce il pannello, non il grafico

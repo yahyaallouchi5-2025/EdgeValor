@@ -39,7 +39,7 @@ try{
   const inf=!dir&&SPIEGA[d.key]?`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>${SPIEGA[d.key]}</div></details>`:dir?`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Spread high yield</b>: rendimento extra delle obbligazioni delle aziende pi&ugrave; indebitate rispetto ai titoli di Stato.<br>Si allarga = credito pi&ugrave; caro e rischio in salita; si restringe = credito pi&ugrave; facile.</div></details>`:"";
   return `<div class="card"><h3>${d.name}${inf}</h3><div class="kpi"><div class="big">${val}${dir?` <span class="tag ${dir[1]} hydir">${dir[0]}</span>`:""}</div></div>
   <div class="kv"><span>1 settimana</span><b>${sg(d.d1,1)}${u}</b><span>4 settimane</span><b class="${cls}">${sg(d.d4,1)}${u}</b><span>Forza del movimento</span><b>${Math.abs(d.z4)>=1.5?'forte':Math.abs(d.z4)>=.75?'media':'debole'}</b></div>${spark(d.spark,"var(--c1)")}</div>`;};
- let h=`<h2>Il mercato in questo momento</h2><p class="sub">Ultimo dato: ${fd(X.anchor)}.</p>
+ let h=`<h2>Il mercato in questo momento</h2>${/* v9.133 tolta la riga "Ultimo dato" (e la sua (i)): Ya, 01/12/2026 */""}
  ${climaHTML(r,X)}
  <div class="grid k3">${X.drivers.map(dcard).join("")}</div>
  <h2>Quanto &egrave; gi&agrave; scontato nei prezzi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Mossa che i driver indicavano nelle ultime 4 settimane, confrontata con quella reale del prezzo.<br>Se il prezzo &egrave; rimasto indietro, lo scarto diventa il punteggio Mercato.</div></details></h2>

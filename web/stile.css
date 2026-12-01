@@ -4586,6 +4586,21 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .sk-fl{padding:10px 11px;border-radius:11px;background:var(--soft);border:1px solid var(--line)}
 .sk-fl p{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--ink2)}
 .sk-fl svg{display:block;width:100%;height:64px}
+/* v9.133 grafico dei flussi alto con scala, mesi e fumetto */
+.sk-flg{display:flex;gap:6px;margin-top:4px}
+.sk-fly{flex:none;position:relative;height:200px;font-size:10.5px;color:var(--mute);text-align:right;min-width:30px}
+.sk-fly span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.sk-flp{position:relative;flex:1;min-width:0;touch-action:pan-y}
+.sk-fl .sk-flp svg{height:200px;cursor:crosshair}
+.sk-flp rect[data-i]{transition:opacity .12s}
+.sk-flp rect[data-i].on{opacity:1!important;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sk-flr{stroke:var(--line);stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.sk-fl0{stroke:color-mix(in srgb,var(--ink) 35%,transparent);vector-effect:non-scaling-stroke}
+.sk-flm{position:relative;height:16px;margin-top:4px;font-size:10.5px;color:var(--mute)}
+.sk-flm span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.sk-tip{position:absolute;top:-8px;transform:translateY(-100%);z-index:5;pointer-events:none;padding:7px 10px;border-radius:9px;background:var(--card2,#0b1324);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap;display:flex;flex-direction:column;gap:1px}
+.sk-tip[hidden]{display:none}
+.sk-tip b{font-size:12.5px;color:var(--ink)}.sk-tip em{font-style:normal;font-weight:700;font-size:13px}.sk-tip small{font-size:11px;color:var(--mute)}
 .sk-as{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:var(--mute)}
 .sk-acc{margin-top:14px;border-top:1px solid var(--line)}
 .sk-r{border-bottom:1px solid var(--line)}
@@ -4616,6 +4631,10 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .vfc-w.vfc-sk .vfc-g{overflow:hidden}
 .vfc-sk .vfc-b.su,.vfc-sk .vfc-b.giu{opacity:.07}.vfc-sk .vfc-b.forte{opacity:.13}
 .sk-carte .sk-c:last-child:nth-child(odd){grid-column:1/-1}
+/* v9.133 card dispari: una riga bassa (titolo e valore a sinistra, dettaglio a destra), non una card alta per un dato solo */
+.sk-carte .sk-c:last-child:nth-child(odd){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;padding:8px 11px}
+.sk-carte .sk-c:last-child:nth-child(odd) small{margin:0}
+.sk-carte .sk-c:last-child:nth-child(odd) em{margin:0 0 0 auto}
 @media (max-width:640px){
  .vfc-w.vfc-sk .vfc-t{gap:8px}
  .vfc-w.vfc-sk .vfc-seg{order:0;width:auto;margin-left:0}.vfc-w.vfc-sk .vfc-seg button{flex:none;padding:6px 12px}
