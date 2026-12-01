@@ -1148,16 +1148,18 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
  //  unita' sulla riga dei piedi (barra dei giorni di borsa e bottone del test) -> tutto allineato in orizzontale.
  // v9.123 (Ya) tolta la cella "Nuova rotazione / Rotazione in corso": ripeteva il conto alla rovescia. Restano
  //   il conto alla rovescia e il questionario; la scelta del portafoglio sta sopra, come prima cosa della pagina.
+ // v9.127 (Ya) data della rotazione accanto all'etichetta del conto alla rovescia: "lun 04/01 · 09:00"
+ const dataRot=ymd=>{if(!ymd)return "";const [y,m,d]=ymd.split("-");return `<em class="pcd">${giorno(ymd).slice(0,3)} ${d}/${m} &middot; 09:00</em>`;};
  function testa(){
   const prof=test.esito?(P.profili.find(x=>x.id==test.esito)||{}).nome||"":"";
   // v7.64 RESET sempre disponibile se il test e' stato iniziato o concluso, anche quando l'esito e' "liquidita'"
   //  (prima il bottone compariva solo con un profilo scelto: chi aveva avuto "liquidita'" non poteva azzerare)
   const liq=!prof&&test.passo>3&&test.tol<0;
-  return `<div class="pcell"><span class="pdl">${P.attesa?"Si esegue tra":"Prossima rotazione"}</span>
+  return `<div class="pcell"><span class="pdl">${P.attesa?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
     <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
    <div class="pcell pcell-prof"><span class="pdl">Questionario</span>
-    <div class="pcv">${prof?`<b class="pcb acc">${esc(prof)}</b><small>scelto con il test, su ${eur(test.cap||capitale)}</small>`:liq?`<b class="pcb">Liquidit&agrave;</b>`:`<b class="pcb">Scegli un portafoglio</b>`}</div>
+    <div class="pcv">${prof?`<b class="pcb acc">${esc(prof)}</b><small>scelto con il test, su ${eur(test.cap||capitale)}</small>`:liq?`<b class="pcb">Liquidit&agrave;</b>`:`<b class="pcb">Non sai quale scegliere?</b>`}</div>
     <div class="pcpiede"><button type="button" class="ptest-apri${prof||liq?"":" nuovo"}">${prof||liq?"Rifai il test":"Trova il tuo profilo"}<span aria-hidden="true">&rarr;</span></button></div></div>`;}
  // nome del giorno della settimana ("lunedi'") di una data AAAA-MM-GG
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
@@ -1263,7 +1265,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    //   primo_feriale). Prima qui compariva la pastiglia "IN CORSO" fino all'aggiornamento serale dei dati.
    if(ms<=0){const nx=dopo(box.dataset.t);if(!nx){clearInterval(timer);return;}
     box.dataset.t=nx;fine=oraRoma(nx,9);
-    const cel=box.parentElement,lab=cel&&cel.querySelector(".pdl");if(lab)lab.textContent="Prossima rotazione";
+    const cel=box.parentElement,lab=cel&&cel.querySelector(".pdl");if(lab)lab.innerHTML="Prossima rotazione"+dataRot(nx);
     box.title=gg(nx)+" all'apertura delle borse europee (09:00 ora italiana)";
     const pt=el.querySelector(".pcpiede-t");if(pt&&/^Si applica all'apertura/.test(pt.textContent))pt.textContent="Applicata all'apertura del "+gg(P.prossima);
     return tick();}

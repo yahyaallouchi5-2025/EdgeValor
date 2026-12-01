@@ -5237,3 +5237,6 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .ptest-min{margin:8px 0 0;font:600 12.5px system-ui;color:var(--ss,#f26d6d)}.ptest-min[hidden],.pcap-min[hidden]{display:none}
 .pcap-min{font:600 12px system-ui;color:var(--ss,#f26d6d)}
 .ptest-ok:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+/* v9.127 data della rotazione a destra dell'etichetta del conto alla rovescia */
+.pcell>.pdl{display:flex;justify-content:space-between;gap:10px}
+.pcd{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink2,var(--ink))}
