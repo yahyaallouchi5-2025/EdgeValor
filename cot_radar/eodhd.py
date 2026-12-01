@@ -113,16 +113,22 @@ def get(percorso, parametri=None, timeout=60, tentativi=TENTATIVI):
     return None
 
 
-def serie(sym, dal, periodo="d"):
-    """[(data, prezzo RETTIFICATO per dividendi e frazionamenti)] dal giorno `dal`; periodo "d" o "m" (mensile)."""
+def serie(sym, dal, periodo="d", hl=None):
+    """[(data, prezzo RETTIFICATO per dividendi e frazionamenti)] dal giorno `dal`; periodo "d" o "m" (mensile).
+    hl: lista da riempire con [data, massimo/chiusura, minimo/chiusura] (v9.131 ATR vero, vedi azioni.rapporti_hl)."""
     js = get("eod/" + sym, {"from": dal, "period": periodo})
     if not isinstance(js, list):
         return None
+    from .azioni import rapporti_hl
     out = {}
     for x in js:
         v = x.get("adjusted_close") or x.get("close")
         if x.get("date") and v and v > 0:
             out[x["date"][:7] if periodo == "m" else x["date"]] = round(float(v), 6)
+            if hl is not None and periodo == "d":
+                r = rapporti_hl(x["date"], x.get("high"), x.get("low"), x.get("close"))
+                if r:
+                    hl.append(r)
     return sorted(out.items()) or None
 
 
@@ -132,15 +138,16 @@ def scarica_azione(t, intervallo="1d", periodo="2y"):
     sym = simbolo(t)
     if not sym:
         return None
+    hl = []                                               # v9.131 massimi/minimi per l'ATR vero
     if intervallo == "1mo":
         pts = serie(sym, "1970-01-01", "m")
     else:
         giorni = 10 if periodo == "5d" else 740           # 5 giorni di borsa ~ 10 di calendario; 2 anni ~ 740
-        pts = serie(sym, (date.today() - timedelta(days=giorni)).isoformat())
+        pts = serie(sym, (date.today() - timedelta(days=giorni)).isoformat(), hl=hl)
     if not pts:
         return None
     borsa = sym.rsplit(".", 1)[1]
-    meta = {"valuta": VALUTA.get(borsa), "fonte": "eodhd"}   # nome e borsa restano quelli gia' salvati
+    meta = {"valuta": VALUTA.get(borsa), "fonte": "eodhd", "hl": hl}   # nome e borsa restano quelli gia' salvati
     return meta, pts
 
 

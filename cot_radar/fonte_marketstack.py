@@ -138,15 +138,21 @@ def _per_simbolo(sym, percorso, parametri):
 
 
 # ------------------------------------------------------------------ stesse funzioni di eodhd.py
-def serie(sym, dal, periodo="d"):
-    """[(data, prezzo RETTIFICATO)] dal giorno `dal`; periodo "m" = ultimo prezzo di ogni mese."""
+def serie(sym, dal, periodo="d", hl=None):
+    """[(data, prezzo RETTIFICATO)] dal giorno `dal`; periodo "m" = ultimo prezzo di ogni mese.
+    hl: lista da riempire con [data, massimo/chiusura, minimo/chiusura] (v9.131 ATR vero, vedi azioni.rapporti_hl)."""
     _, righe = _per_simbolo(sym, "eod", {"date_from": dal, "sort": "ASC"})
+    from .azioni import rapporti_hl
     out = {}
     for x in righe or []:
         v = x.get("adj_close") or x.get("close")
         d = str(x.get("date") or "")[:10]
         if d and isinstance(v, (int, float)) and v > 0:
             out[d[:7] if periodo == "m" else d] = round(float(v), 6)
+            if hl is not None and periodo == "d":
+                r = rapporti_hl(d, x.get("high"), x.get("low"), x.get("close"))
+                if r:
+                    hl.append(r)
     return sorted(out.items()) or None
 
 
@@ -154,15 +160,16 @@ def scarica_azione(t, intervallo="1d", periodo="2y"):
     """Stesso formato di azioni.scarica: ({meta}, [(data, prezzo)]) oppure None."""
     if not candidati(t):
         return None
+    hl = []                                            # v9.131 massimi/minimi per l'ATR vero
     if intervallo == "1mo":
         pts = serie(t, "2000-01-01", "m")              # Marketstack: storico dal 2000 per i titoli principali
     else:
         giorni = 10 if periodo == "5d" else 740
-        pts = serie(t, (date.today() - timedelta(days=giorni)).isoformat())
+        pts = serie(t, (date.today() - timedelta(days=giorni)).isoformat(), hl=hl)
     if not pts:
         return None
     suf = _suffisso(_trovati.get(t, t)) or ""
-    return {"valuta": VALUTA.get(suf), "fonte": "marketstack"}, pts
+    return {"valuta": VALUTA.get(suf), "fonte": "marketstack", "hl": hl}, pts
 
 
 def scarica_etf(t):

@@ -376,3 +376,64 @@ class Ampiezza(unittest.TestCase):
         self.assertEqual(a["tot"], {"su": 1, "lat": 1, "giu": 1, "n": 3})
         self.assertEqual([x["nome"] for x in a["aree"]], ["USA", "Europa", "Asia"])
         self.assertEqual(a["aree"][1]["giu"], 1)
+
+
+class TestAtrVero(unittest.TestCase):
+    """v9.131 ATR vero (massimo/minimo salvati come rapporto sulla chiusura): stessa formula dell'API tecnica di EODHD."""
+
+    def test_rapporti(self):
+        self.assertEqual(A.rapporti_hl("2026-01-02", 110, 90, 100), ["2026-01-02", 1.1, 0.9])
+        self.assertIsNone(A.rapporti_hl("2026-01-02", 90, 110, 100))      # massimo sotto il minimo
+        self.assertIsNone(A.rapporti_hl("2026-01-02", None, 90, 100))
+        self.assertIsNone(A.rapporti_hl("2026-01-02", 99, 90, 100))       # chiusura sopra il massimo
+
+    def test_unisci(self):
+        v = [["2026-01-0%d" % i, 1.01, 0.99] for i in range(1, 6)]
+        n = [["2026-01-05", 1.02, 0.98], ["2026-01-06", 1.03, 0.97]]
+        u = A.unisci_hl(v, n, n=4)
+        self.assertEqual([x[0] for x in u], ["2026-01-03", "2026-01-04", "2026-01-05", "2026-01-06"])
+        self.assertEqual(u[2], ["2026-01-05", 1.02, 0.98])                # il giorno nuovo sostituisce il vecchio
+
+    def test_atr_costante(self):
+        # prezzo fermo a 100, massimo 102 e minimo 98 ogni giorno: true range 4 -> ATR 4%
+        d = [("2026-%02d-%02d" % (1 + i // 28, 1 + i % 28), 100.0) for i in range(80)]
+        hl = [[g, 1.02, 0.98] for g, _ in d]
+        self.assertAlmostEqual(A.atr_vero(d, hl), 4.0)
+        self.assertEqual(A.tecnica(d, hl)["atr"], 4.0)
+        self.assertIsNone(A.atr_vero(d, hl[:20]))                         # troppo pochi giorni
+        self.assertEqual(A.tecnica(d)["atr"], 0.0)                         # senza massimi/minimi: solo chiusure
+
+    def test_gap(self):
+        # il true range conta il salto dalla chiusura del giorno prima (gap), come EODHD
+        d = [("2026-01-%02d" % (i + 1), 100.0 if i % 2 == 0 else 110.0) for i in range(28)] + \
+            [("2026-02-%02d" % (i + 1), 100.0 if i % 2 == 0 else 110.0) for i in range(28)]
+        hl = [[g, 1.0, 1.0] for g, _ in d]                                 # massimo = minimo = chiusura
+        self.assertGreater(A.atr_vero(d, hl), 9)
+
+
+class TestAtrVeroGiro(unittest.TestCase):
+    """v9.131 primo giro: una copia senza "hl" si riscarica intera UNA volta; poi tornano i 5 giorni uniti alla copia."""
+
+    def test_giro(self):
+        import tempfile
+        cart = tempfile.mkdtemp()
+        os.makedirs(os.path.join(cart, "grezzi"))
+        oggi = date(2026, 12, 2)
+        d = [((oggi - timedelta(days=400 - i)).isoformat(), 100.0 + i % 3) for i in range(400)]
+        A._scrivi(os.path.join(cart, "grezzi", "AAA.json"),
+                  {"t": "AAA", "d": d[:-1], "agg": "2026-12-01", "agg_ora": "23:00", "agg_full": "2026-11-30",
+                   "agg_m": "2026-11-30", "m": [("2020-%02d" % m, 1.0) for m in range(1, 13)] * 2})
+        chiesti = []
+
+        def sca(t, intervallo="1d", periodo="2y"):
+            chiesti.append(periodo)
+            righe = d if periodo == "2y" else d[-5:]
+            return {"valuta": "USD", "hl": [[g, 1.01, 0.99] for g, _ in righe]}, righe
+        A.aggiorna(cart, ["AAA"], oggi=oggi, scarica=sca, pausa=0)
+        rec = A._leggi(os.path.join(cart, "grezzi", "AAA.json"))
+        self.assertEqual(chiesti[0], "2y")                                 # niente "hl": scarico completo
+        self.assertEqual(len(rec["hl"]), A.HL_N)
+        chiesti.clear()
+        A.aggiorna(cart, ["AAA"], oggi=oggi + timedelta(days=1), scarica=sca, pausa=0)
+        self.assertEqual(chiesti[0], "5d")                                 # poi solo gli ultimi giorni
+        self.assertEqual(len(A._leggi(os.path.join(cart, "grezzi", "AAA.json"))["hl"]), A.HL_N)

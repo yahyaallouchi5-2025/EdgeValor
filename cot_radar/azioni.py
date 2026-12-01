@@ -161,6 +161,57 @@ def min_punti(intervallo, periodo):
     return 1 if periodo == "5d" else 20
 
 
+# v9.131 ATR VERO (verifica del 01/12/2026 con l'API tecnica di EODHD): prima l'ATR dei titoli usava solo le chiusure
+#   (media delle variazioni assolute) e mostrava circa META' dell'ATR reale (AAPL 1,1% contro 2,3%). Ora si salvano
+#   massimo e minimo degli ultimi HL_N giorni come RAPPORTO sulla chiusura dello stesso giorno: [data, max/chius, min/chius].
+#   Un rapporto non cambia quando dividendi o frazionamenti rettificano i prezzi passati, quindi si applica alla chiusura
+#   rettificata della copia (stessa base di EODHD). Formula = EODHD: true range con la chiusura prima, media di Wilder 14.
+HL_N = 70                                       # 70 sedute: la media di Wilder a 14 e' gia' stabile (peso iniziale < 2%)
+
+
+def _i(lista, j):
+    """Elemento j della lista (None se manca)."""
+    return lista[j] if lista and j < len(lista) else None
+
+
+def rapporti_hl(d, h, l, c):
+    """[data, massimo/chiusura, minimo/chiusura] dai prezzi NON rettificati di un giorno; None se i dati non tornano."""
+    try:
+        h, l, c = float(h), float(l), float(c)
+    except (TypeError, ValueError):
+        return None
+    if not (c > 0 and h >= l > 0 and h >= c * 0.999 and l <= c * 1.001):
+        return None
+    return [d, round(h / c, 4), round(l / c, 4)]
+
+
+def unisci_hl(vecchio, nuovo, n=HL_N):
+    """Copia dei massimi/minimi aggiornata: i giorni nuovi sostituiscono quelli vecchi, restano gli ultimi n."""
+    m = {r[0]: r for r in (vecchio or []) if isinstance(r, list) and len(r) == 3}
+    m.update({r[0]: r for r in (nuovo or [])})
+    return [m[k] for k in sorted(m)][-n:]
+
+
+def atr_vero(d, hl, n=14):
+    """ATR di Wilder (n sedute) in % dell'ultima chiusura, dai rapporti massimo/minimo; None con meno di 3*n giorni."""
+    r = {x[0]: x for x in hl or []}
+    tr, prec = [], None
+    for g, c in d:
+        x = r.get(g)
+        if x and prec:
+            h, lo = c * x[1], c * x[2]
+            tr.append(max(h - lo, abs(h - prec), abs(lo - prec)))
+        elif tr:                                       # buco nei massimi/minimi: si ricomincia (niente medie spezzate)
+            tr = []
+        prec = c
+    if len(tr) < 3 * n:
+        return None
+    a = sum(tr[:n]) / n
+    for v in tr[n:]:
+        a = (a * (n - 1) + v) / n
+    return round(a / d[-1][1] * 100, 2) if d[-1][1] else None
+
+
 def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATIVI, attesa=2):
     """({meta}, [(data, prezzo rettificato)]) da Yahoo, oppure None dopo `tentativi` prove fallite.
     meta = nome, valuta, borsa (dal grafico: nessun cookie o crumb richiesto)."""
@@ -182,11 +233,16 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
             m = res["meta"]
             ind = res["indicators"]
             valori = (ind.get("adjclose") or [{}])[0].get("adjclose") or ind["quote"][0]["close"]
-            out = {}
-            for ts, v in zip(res.get("timestamp") or [], valori):
+            qt = (ind.get("quote") or [{}])[0]
+            out, hl = {}, []
+            for j, (ts, v) in enumerate(zip(res.get("timestamp") or [], valori)):
                 if v is not None and v > 0:
                     d = data_yahoo(ts, m)                   # v7.64 fuso della borsa (vedi calcoli.data_yahoo)
                     out[d[:7] if intervallo == "1mo" else d] = round(float(v), 4)
+                    if intervallo == "1d":                  # v9.131 massimo e minimo per l'ATR vero (vedi rapporti_hl)
+                        r = rapporti_hl(d, *(_i(qt.get(k), j) for k in ("high", "low", "close")))
+                        if r:
+                            hl.append(r)
             pts = _valida(sorted(out.items()), min_punti(intervallo, periodo))
             if pts and intervallo == "1mo" and not mensile_ok(pts):
                 log.warning("Yahoo %s: storico mensile non mensile (granularita' %s)", ticker, m.get("dataGranularity"))
@@ -196,7 +252,7 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                 pts, valuta = [(d, round(v / 100, 4)) for d, v in pts], "GBP"
             if pts:
                 return {"nome": m.get("longName") or m.get("shortName"), "valuta": valuta,
-                        "borsa": m.get("fullExchangeName") or m.get("exchangeName")}, pts
+                        "borsa": m.get("fullExchangeName") or m.get("exchangeName"), "hl": hl[-HL_N:]}, pts
             # Risposta arrivata ma inutilizzabile: per lo storico MENSILE e' sempre la stessa (titolo quotato da poco o con
             # buchi), quindi riprovare e' solo tempo perso -> ci si ferma subito e aggiorna() usa i prezzi giornalieri.
             if intervallo == "1mo":
@@ -381,7 +437,8 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
             f = os.path.join(cartella, "grezzi", _nome_file(t) + ".json")
             vecchio = _leggi(f) or {}
         completo = (oggi.weekday() == giorno_mensile(t) and vecchio.get("agg_full", "") < (oggi - timedelta(days=3)).isoformat()) \
-            or vecchio.get("agg_full", "") < (oggi - timedelta(days=8)).isoformat() or len(vecchio.get("d") or []) < 200
+            or vecchio.get("agg_full", "") < (oggi - timedelta(days=8)).isoformat() or len(vecchio.get("d") or []) < 200 \
+            or "hl" not in vecchio      # v9.131 primo giro con l'ATR vero: 2 anni in UNA richiesta (come i 5 giorni)
         d = None
         if di_fila < DI_FILA:
             if not completo:
@@ -399,9 +456,12 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
                 d = nuovo[1] if nuovo else None
         if nuovo and d:
             di_fila, ultimi = 0, []
-            meta = nuovo[0]
+            meta = dict(nuovo[0])
+            hl = meta.pop("hl", None)                 # v9.131 massimi/minimi: uniti alla copia (5 giorni nuovi + vecchi)
             rec = dict(vecchio, t=t, agg=oggi.isoformat(), agg_ora=datetime.now(timezone.utc).strftime("%H:%M"), d=d,
                        **{k: v for k, v in meta.items() if v})
+            if completo or hl:                         # dopo uno scarico completo "hl" c'e' sempre (anche vuoto):
+                rec["hl"] = unisci_hl(None if completo else vecchio.get("hl"), hl)   # niente scarichi completi a ripetizione
             if completo:
                 rec["agg_full"] = oggi.isoformat()
             # storico mensile: nel giorno del titolo (al massimo una volta a settimana) o se e' vecchio di oltre 10 giorni.
@@ -517,13 +577,13 @@ def stato_trend(prezzo, sma50, sma200):
     return 0
 
 
-def tecnica(d):
+def tecnica(d, hl=None):
     """v7.7 ANALISI TECNICA del titolo (chiusure giornaliere [(data, prezzo)]), calcolata qui sui prezzi
     dell'archivio (stesse formule dell'API tecnica di EODHD, senza chiamate in piu'):
       - SMA 50 / SMA 200 e TREND (stato_trend) con i giorni di borsa da cui dura;
       - RSI 14 (Wilder): sopra 70 ipercomprato, sotto 30 ipervenduto;
-      - ATR 14 % sulle chiusure (abbiamo solo le chiusure): movimento medio di un giorno, media di Wilder delle
-        variazioni assolute in %; utile per la distanza di uno stop;
+      - ATR 14 % (v9.131 ATR vero con massimo e minimo, vedi atr_vero; senza massimi/minimi media di Wilder delle
+        variazioni assolute delle chiusure): movimento medio di un giorno; utile per la distanza di uno stop;
       - posizione nel range di 52 settimane (0 = minimo, 100 = massimo)."""
     c = [v for _, v in d]
     if len(c) < 60:
@@ -536,10 +596,12 @@ def tecnica(d):
             if stato_trend(c[i], _sma(c, 50, i + 1), _sma(c, 200, i + 1)) != tr:
                 break
             gg += 1
-    var = [abs(c[i] / c[i - 1] - 1) * 100 for i in range(1, len(c)) if c[i - 1]]
-    atr = sum(var[:14]) / 14 if len(var) >= 14 else None
-    for x in var[14:]:
-        atr = (atr * 13 + x) / 14
+    atr = atr_vero(d, hl)                               # v9.131 ATR vero (stessa formula di EODHD)
+    if atr is None:                                     # copia senza massimi/minimi (es. primo giro): solo chiusure
+        var = [abs(c[i] / c[i - 1] - 1) * 100 for i in range(1, len(c)) if c[i - 1]]
+        atr = sum(var[:14]) / 14 if len(var) >= 14 else None
+        for x in var[14:]:
+            atr = (atr * 13 + x) / 14
     ult = d[-1][0]
     anno = [v for x, v in d if x >= (date.fromisoformat(ult) - timedelta(days=365)).isoformat()]
     lo, hi = min(anno), max(anno)
@@ -619,7 +681,7 @@ def pubblica(cartella, stato=None, titoli=None):
             log.info("stato del titolo %s non calcolato (%s)", x["t"], type(e).__name__)
         det = {"t": x["t"], "n": rec.get("nome") or x["nome"], "s": x["s"], "l": x["l"], "val": rec.get("valuta"),
                "borsa": rec.get("borsa"), "d": rec["d"], "m": rec.get("m") or [], "stag": stag,
-               "tec": tecnica(rec["d"]), "stato": stt}                     # v7.7 analisi tecnica, v8.04 stato
+               "tec": tecnica(rec["d"], rec.get("hl")), "stato": stt}                     # v7.7 analisi tecnica, v8.04 stato
         _scrivi(os.path.join(cartella, "pubblico", "titoli", _nome_file(x["t"]) + ".json"), det)
         mensili[x["t"]] = [v for _, v in (rec.get("m") or [])[:-1]]   # SMART DISCOUNT: solo mesi chiusi
         dettagli += 1
