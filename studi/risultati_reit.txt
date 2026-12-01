@@ -1,0 +1,33 @@
+REND% annuo, DRAWDOWN max %, VOLATILITA' %, CALMAR (rend/drawdown) - in euro, costi inclusi
+                               | storico 2006-2015       | fuori campione 2016-oggi | tutto
+
+=== CONSERVATIVO ===
+attuale                        |   4.8   -8.2   5.7  0.59 |   4.7   -6.5   5.0  0.73 |   4.8   -8.2   5.4  0.59
+REIT USA 5% da azioni          |   4.9   -7.3   5.7  0.67 |   4.4   -6.2   4.9  0.71 |   4.6   -7.3   5.3  0.63
+REIT USA 5% da liquidita       |   5.1   -8.5   6.1  0.60 |   4.7   -6.6   5.3  0.71 |   4.9   -8.5   5.7  0.57
+REIT USA 10% da azioni         |   5.0   -7.9   5.8  0.63 |   4.1   -7.7   4.9  0.53 |   4.5   -7.9   5.4  0.57
+REIT USA 10% da liquidita      |   5.5   -8.7   6.6  0.63 |   5.0   -7.0   5.6  0.72 |   5.2   -8.7   6.1  0.60
+REIT mondo exUSA 5% da azioni  |   4.6   -7.8   5.6  0.59 |   4.4   -6.0   4.8  0.73 |   4.5   -7.8   5.2  0.57
+
+=== MODERATO ===
+attuale                        |   5.3   -9.8   6.9  0.54 |   6.0   -7.1   6.3  0.85 |   5.7   -9.8   6.6  0.58
+REIT USA 5% da azioni          |   5.5   -9.0   6.9  0.61 |   5.7   -7.0   6.1  0.81 |   5.6   -9.0   6.5  0.62
+REIT USA 5% da liquidita       |   5.7   -9.7   7.4  0.59 |   5.9   -7.8   6.5  0.76 |   5.8   -9.7   7.0  0.60
+REIT USA 10% da azioni         |   5.5   -8.7   6.9  0.64 |   5.5   -7.2   6.0  0.76 |   5.5   -8.7   6.4  0.64
+REIT USA 10% da liquidita      |   6.1  -10.0   7.9  0.61 |   6.1   -8.6   6.9  0.71 |   6.1  -10.0   7.4  0.61
+REIT mondo exUSA 5% da azioni  |   5.2   -9.3   6.7  0.56 |   5.7   -6.6   6.0  0.86 |   5.5   -9.3   6.3  0.59
+
+=== AGGRESSIVO ===
+attuale                        |   9.4  -12.4  10.1  0.76 |  12.2  -11.5   9.4  1.06 |  10.8  -12.4   9.8  0.87
+REIT USA 5% da azioni          |   9.8  -12.0   9.8  0.82 |  11.8  -11.3   9.3  1.04 |  10.8  -12.0   9.5  0.90
+REIT USA 5% da liquidita       |  10.0  -12.7  10.2  0.79 |  12.3  -11.9   9.7  1.03 |  11.2  -12.7   9.9  0.88
+REIT USA 10% da azioni         |  10.0  -11.6   9.7  0.86 |  11.3  -11.3   9.1  1.00 |  10.7  -11.7   9.4  0.91
+REIT USA 10% da liquidita      |  11.1  -11.9  10.3  0.94 |  11.6  -11.8   9.5  0.99 |  11.3  -11.9   9.9  0.95
+REIT mondo exUSA 5% da azioni  |   9.4  -12.7  10.0  0.74 |  11.6  -11.4   9.2  1.02 |  10.5  -12.7   9.6  0.83
+
+=== STRUMENTI DA SOLI (in euro, comprati e tenuti) ===
+REIT USA (VNQ)                 |   7.1  -72.3  37.5  0.10 |   5.7  -42.0  20.7  0.14 |   6.3  -72.3  29.5  0.09
+S&P 500 (SPY)                  |   8.6  -51.3  22.1  0.17 |  14.3  -33.5  18.5  0.43 |  11.7  -51.3  20.2  0.23
+REIT mondo exUSA (RWX)         |   1.6  -71.8  23.5  0.02 |   0.9  -42.6  15.3  0.02 |   1.2  -71.8  19.5  0.02
+
+Correlazione mensile dal 2007: VNQ-SPY 0.74  VNQ-IEF 0.14  VNQ-GLD 0.13  SPY-IEF -0.07

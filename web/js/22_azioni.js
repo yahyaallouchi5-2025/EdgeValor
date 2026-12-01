@@ -13,8 +13,21 @@ const NOME_CARD={cstap:"Prima necessità"};
 try{(function(){const el=$("azioni");if(!el)return;
  const BASE="../azioni/",PAG=50;                       // titoli per pagina della tabella
  const ST={dati:null,list:"tutti",set:"tutti",ord:"pt",dir:-1,cerca:"",pag:1,per:"1a",tit:null};
- try{const s=JSON.parse(localStorage.getItem("ebAzioni2")||"{}");if(s.list)ST.list=s.list;if(s.ord){ST.ord=s.ord=="sd"?"sdo":s.ord;ST.dir=s.ord=="sd"?1:(s.dir||-1);}ST.soloSu=!!s.soloSu;}catch(e){}
- const salva=()=>{try{localStorage.setItem("ebAzioni2",JSON.stringify({list:ST.list,ord:ST.ord,dir:ST.dir,soloSu:ST.soloSu}));}catch(e){}};
+ // v9.132 SCREENER (Ya, 01/12/2026): un pulsante "Filtri" con i criteri calcolati ogni sera da cot_radar/azioni.py
+ //   (nessuna API esterna). Una scelta per gruppo; un secondo tocco la toglie. Sostituisce "Solo trend rialzista"
+ //   (che diventa Trend > Rialzista: chi lo aveva acceso lo ritrova acceso).
+ const FILTRI=[
+  ["tr","Trend",[["su","Rialzista",t=>t.tr==1],["lat","Laterale",t=>t.tr==0],["giu","Ribassista",t=>t.tr==-1]]],
+  ["fz","Forza",[["forte","Forte",t=>t.pt>=65],["neutro","Neutro",t=>t.pt>=35&&t.pt<65],["debole","Debole",t=>t.pt!=null&&t.pt<35]]],
+  ["dy","Dividendo",[["2","Da 2%",t=>t.dy>=2],["4","Da 4%",t=>t.dy>=4]]],
+  ["dm","Dal massimo",[["vic","Entro il 10%",t=>t.sdo!=null&&t.sdo>=-10],["sc","Oltre il 30%",t=>t.sdo!=null&&t.sdo<=-30]]],
+  ["a1","1 anno",[["pos","Positivo",t=>t.v1a>0],["neg","Negativo",t=>t.v1a<0]]]];
+ ST.f={};
+ try{const s=JSON.parse(localStorage.getItem("ebAzioni2")||"{}");if(s.list)ST.list=s.list;if(s.ord){ST.ord=s.ord=="sd"?"sdo":s.ord;ST.dir=s.ord=="sd"?1:(s.dir||-1);}
+  if(s.f&&typeof s.f=="object")ST.f=s.f;else if(s.soloSu)ST.f={tr:"su"};}catch(e){}
+ const salva=()=>{try{localStorage.setItem("ebAzioni2",JSON.stringify({list:ST.list,ord:ST.ord,dir:ST.dir,f:ST.f}));}catch(e){}};
+ const nFiltri=()=>FILTRI.filter(g=>ST.f[g[0]]).length;
+ const passaF=t=>FILTRI.every(([k,,op])=>{const v=ST.f[k];if(!v)return true;const o=op.find(x=>x[0]==v);return !o||o[2](t);});
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  // v7.27 STATO DEL TITOLO (cot_radar/eventi_titoli.py): tolto dalla borsa, prezzi fermi, frazionamento recente
  const evChip=t=>t.ev=="dl"?` <em class="azdq azevc dl" title="Tolto dalla borsa: prezzi fermi al ${gg(t.data)}">Delistato</em>`
@@ -111,7 +124,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  function filtrati(conSettore){const q=ST.cerca.trim().toLowerCase();
   return ST.dati.titoli.filter(t=>(ST.list=="tutti"||t.l.includes(ST.list))&&(!conSettore||ST.set=="tutti"||t.s==ST.set)
    &&(!q||t.t.toLowerCase().includes(q)||(t.n||"").toLowerCase().includes(q))
-   &&(!conSettore||!ST.soloSu||t.tr==1));}          // v7.10 filtro "solo trend rialzista" (solo tabella, non i settori)
+   &&(!conSettore||passaF(t)));}          // v9.132 filtri dello screener (solo tabella, non i settori)
  const media=a=>{const x=a.filter(v=>v!=null);return x.length?x.reduce((s,v)=>s+v,0)/x.length:null;};
 
  function spark(sp,cls){if(!sp||sp.length<2)return "";const W=96,H=28;
@@ -143,7 +156,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const base=filtrati(false),righe=ordinati(filtrati(true)),T="Azionario per settore";
   const NOMI_ORD={rk:"posizione",n:"nome",pt:"forza",sdo:"sconto dal massimo",p:"prezzo",v1g:"1 giorno",v1m:"1 mese",v3m:"3 mesi",vytd:"da gennaio",v1a:"1 anno",st_pos:"stagionalità",t200:"media 200 giorni"};
   const filtri=[ST.list!="tutti"?"Listino: "+nomeList(ST.list):"Tutti i listini",ST.set!="tutti"?"Settore: "+nomeSet(ST.set):"Tutti i settori",
-   ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
+   ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",...FILTRI.filter(g=>ST.f[g[0]]).map(([k,n,op])=>n+": "+(op.find(x=>x[0]==ST.f[k])||[,""])[1]),`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
   const d=E.Doc({land:true});d.pagina();const {M,PW}=d,LW=PW-2*M;
   const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
   const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR "};   // simboli che il PDF sa scrivere
@@ -213,7 +226,9 @@ try{(function(){const el=$("azioni");if(!el)return;
      return `<button class="azsc${ST.set==s.id?" on":""}" data-s="${s.id}" title="${esc(s.nome)}"><span><i>${esc(NOME_CARD[s.id]||s.nome)}</i><small>${t.length}</small></span><b class="${y>=0?"up":"down"}">${y==null?"n/d":(y>0?"+":"")+fx(y,1)+"%"}</b>
       <em>1 mese ${m==null?"n/d":(m>0?"+":"")+fx(m,1)+"%"}</em><span class="azbr" title="${sopra}% dei titoli sopra la media a 200 giorni"><i style="width:${sopra}%"></i></span><small class="azbrt">${sopra}% in trend rialzista</small></button>`;}).join("")}</div>
    <div class="azclt"><h3 class="vft azcl">${ST.set=="tutti"?"Classifica":esc(nomeSet(ST.set))} <span class="small">${righe.length} titoli${ST.cerca?" per &laquo;"+esc(ST.cerca)+"&raquo;":""}</span></h3>
-    ${EB_PREMIUM?`<button type="button" class="aztrf${ST.soloSu?" on":""}" aria-pressed="${!!ST.soloSu}" title="Mostra solo i titoli in trend rialzista">${trIcon(1)}Solo trend rialzista</button>${window.ebPdf?ebPdf.bottone():""}`:""}</div>
+    ${EB_PREMIUM?`<div class="azfw"><button type="button" class="azfb${nFiltri()?" on":""}" aria-expanded="${!!ST.fOpen}" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtri</span><i class="azfn">${nFiltri()||""}</i></button>
+     <div class="azfp" ${ST.fOpen?"":"hidden"} role="dialog" aria-label="Filtri">${FILTRI.map(([k,nome,op])=>`<div class="azfg"><span class="azft">${nome}</span><div class="azfc">${op.map(([v,t])=>`<button type="button" data-fk="${k}" data-fv="${v}" class="${ST.f[k]==v?"on":""}" aria-pressed="${ST.f[k]==v}">${t}</button>`).join("")}</div></div>`).join("")}
+      <div class="azff"><span><b>${righe.length.toLocaleString(EB_LOC)}</b> titoli</span><button type="button" class="azfz0" ${nFiltri()?"":"disabled"}>Azzera</button></div></div></div>${window.ebPdf?ebPdf.bottone():""}`:""}</div>
    ${EB_PREMIUM?`<div class="tablewrap"><table class="aztab"><tr>${COL.map(c=>`<th class="${c[2]?"num":""} ${c[3]||""}${c[0]!="sp"?" azo":""}${ST.ord==c[0]?" on":""}" ${c[0]!="sp"?`data-o="${c[0]}"`:""}${c[0]=="sdo"?` title="Quanto il prezzo &egrave; sotto il massimo dell'ultimo anno. &Egrave; un'informazione, non un segnale: nei nostri dati lo sconto da solo non ha fatto rendere di pi&ugrave;."`:""}${c[0]=="st_pos"?` title="Stagionalit&agrave; di ${mese}: quota di anni positivi e rendimento medio del mese"`:""}${c[0]=="t200"?` title="Distanza dalla media a 200 giorni: positivo = trend rialzista"`:""}${c[0]=="pt"?` title="Punteggio 0-100: forza 12 e 3 mesi, trend e stagionalit&agrave; del mese"`:""}>${c[1]}${ST.ord==c[0]?(ST.dir>0?" &uarr;":" &darr;"):""}</th>`).join("")}</tr>
     ${vis.map(t=>`<tr class="clic" data-t="${esc(t.t)}" tabindex="0"><td class="num azrk">${t.rk}</td><td class="aznome">${ebLista.stella("az",t.t)}<b><i class="aznm">${esc(t.n)}</i>${trIcon(t.tr)}</b><span><i class="aztk">${esc(t.t)} &middot; ${t.l.map(nomeList).join(", ")}</i>${t.dq?` <em class="azdq" title="Seconda quotazione della stessa societ&agrave; (principale: ${esc(t.dq)})">2&ordf; quot.</em>`:""}${evChip(t)}${statoChip(t)}</span></td>
      <td>${forza(t.pt)}</td><td class="num">${sdCella(t)}</td><td class="num" data-lv="${esc(t.t)}">${prezzoCella(t)}</td><td class="num" data-lv="${esc(t.t)}" data-k="g">${varCella(t)}</td><td class="num">${pc(t.v1m)}</td><td class="num azh">${pc(t.v3m)}</td><td class="num azh azh4">${pc(t.vytd)}</td>
@@ -253,7 +268,14 @@ try{(function(){const el=$("azioni");if(!el)return;
   sg.addEventListener("mousedown",e=>{const r=e.target.closest(".azsr");if(r){e.preventDefault();scegli(r.dataset.i=="tutti"?"tutti":+r.dataset.i);}});   // mousedown: scatta prima che il campo perda il fuoco
   document.addEventListener("click",e=>{if(!e.target.closest(".azcw"))chiudiSg();});
   el.querySelectorAll(".azlist button,.azi").forEach(b=>{const f=()=>{ST.list=ST.list==b.dataset.l&&b.classList.contains("azi")?"tutti":b.dataset.l;ST.pag=1;salva();disegna();};b.onclick=f;b.onkeydown=e=>{if(e.key=="Enter")f();};});
-  const tf=el.querySelector(".aztrf");if(tf)tf.onclick=()=>{ST.soloSu=!ST.soloSu;ST.pag=1;salva();disegna();el.querySelector(".azcl").scrollIntoView({behavior:"smooth",block:"start"});};
+  // v9.132 pannello Filtri: si apre/chiude dal pulsante, con un clic fuori o con Esc; resta aperto mentre si sceglie
+  const fb=el.querySelector(".azfb"),fp=el.querySelector(".azfp");
+  if(fb){fb.onclick=e=>{e.stopPropagation();ST.fOpen=!ST.fOpen;fp.hidden=!ST.fOpen;fb.setAttribute("aria-expanded",String(ST.fOpen));};
+   fp.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-fk]");
+    if(b){const k=b.dataset.fk;ST.f[k]=ST.f[k]==b.dataset.fv?"":b.dataset.fv;}else if(e.target.closest(".azfz0"))ST.f={};else return;
+    ST.pag=1;salva();disegna();});
+   if(!ST.fEv){ST.fEv=1;document.addEventListener("pointerdown",e=>{if(ST.fOpen&&!e.target.closest(".azfw")){ST.fOpen=false;const p=document.querySelector(".azfp"),b=document.querySelector(".azfb");if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");}},true);
+    addEventListener("keydown",e=>{if(e.key=="Escape"&&ST.fOpen){ST.fOpen=false;const p=document.querySelector(".azfp"),b=document.querySelector(".azfb");if(p)p.hidden=true;if(b){b.setAttribute("aria-expanded","false");b.focus();}}});}}
   el.querySelectorAll(".azsc").forEach(b=>b.onclick=()=>{ST.set=b.dataset.s;ST.pag=1;disegna();el.querySelector(".azcl").scrollIntoView({behavior:"smooth",block:"start"});});
   el.querySelectorAll("th.azo").forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(ST.ord==k)ST.dir=-ST.dir;else{ST.ord=k;ST.dir=(k=="n"||k=="rk"||k=="sdo")?1:-1;}ST.pag=1;salva();disegna();});
   el.querySelectorAll(".aztab tr[data-t]").forEach(r=>{r.onclick=()=>apri(r.dataset.t);r.onkeydown=e=>{if(e.key=="Enter")apri(r.dataset.t);};});
