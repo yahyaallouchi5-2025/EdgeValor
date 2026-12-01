@@ -360,6 +360,16 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=x.profili[p.id];return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}
 </div>`;}
 
+ // v9.122 (Ya: "voglio vederlo a grafico linea") GRAFICO DEL LIVE: portafoglio e S&P 500 giorno per giorno dalla prima
+ //   rotazione pubblicata, mesi concatenati (serieTot: ogni mese riparte da dove e' finito il precedente). Stesso disegno
+ //   e cursore del grafico delle Rotazioni. Senza serie giornaliere (piano senza dettaglio) non si mostra.
+ function serieLive(p){const dal=p.live_dal||"9999";
+  const mesi=(p.mesi_chiusi||[]).filter(m=>m.serie&&m.serie.length>1&&m.dal>=dal).sort((a,b)=>a.dal<b.dal?-1:1);
+  const c=p.corrente;if(c&&!c.attesa&&c.serie&&c.serie.length>1&&!mesi.some(m=>m.dal==c.dal))mesi.push(c);
+  return mesi.length?serieTot(mesi):[];}
+ function graficoLive(p){const s=serieLive(p);if(s.length<3)return "";
+  const box=el.querySelector(".pgraf"),W=Math.max(300,Math.round(((box&&box.clientWidth)||el.clientWidth||700)-28)),H=W<600?220:280;
+  return `<div class="plr-g" data-w="${W}"><div class="pleg"><span><i class="lp"></i>Portafoglio ${esc(p.nome.toLowerCase())}</span><span><i class="lb"></i>S&amp;P 500</span></div>${graficoCfr(s,W,H)}</div>`;}
  // v9.109 REGISTRO LIVE (Ya, 30/11/2026: "aggiungi registro live, traccera' le mensilita' in live") vista "Live" dello
 //   Storico: un mese per riga dalla prima rotazione pubblicata, mai riscritto. Mesi chiusi da P.chiusure (registro
 //   chiusure del backend); il mese in corso da p.corrente (provvisorio fino a fine mese). In cima il totale composto.
@@ -375,6 +385,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   totSp=spOk?(righe.reduce((a,x)=>a*(1+x.sp/100),1)-1)*100:null,sg=v=>v==null?"&ndash;":pc(v),cl=v=>v==null?"":v>=0?"up":"down";
  return `<div class="plr">
   <div class="plr-tot"><span>Dal ${p.live_dal?gg(p.live_dal):"avvio"}</span><b class="${cl(tot)}">${pc(tot)}</b>${totSp!=null?`<em>S&amp;P 500 ${pc(totSp)}</em>`:""}</div>
+  ${graficoLive(p)}
   <div class="plr-t"><div class="plr-r plr-h"><span>Mese</span><span class="num">Risultato</span><span class="num">Drawdown</span><span class="num"><span class="plr-pc">S&amp;P 500</span><span class="plr-tl">S&amp;P</span></span></div>
   ${righe.slice().reverse().map(x=>`<div class="plr-r"><span>${x.nome}${x.corso?` <em class="plr-c">In corso</em>`:""}</span><b class="num ${cl(x.r)}">${sg(x.r)}</b><span class="num down">${sg(x.dd)}</span><span class="num ${cl(x.sp)}">${sg(x.sp)}</span></div>`).join("")}</div></div>`;}
 function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
@@ -475,10 +486,12 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   const chiudi=()=>{box.classList.remove("on");document.removeEventListener("keydown",tasto);setTimeout(()=>box.remove(),200);if(prima&&prima.focus)prima.focus();};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.onclick=e=>{if(e.target==box)chiudi();};box.querySelector(".pcfm-x").onclick=chiudi;box.querySelector(".pcfm-box").focus();
-  // cursore: data e valori del giorno piu' vicino al puntatore (mouse e dito)
-  const svg=box.querySelector(".pcfg-svg"),tip=box.querySelector(".pcfg-tip"),cur=box.querySelector(".pcfg-c"),n=d.serie.length;
+  cursoreCfr(box,d.serie,W);}
+ // cursore: data e valori del giorno piu' vicino al puntatore (mouse e dito). v9.122 funzione a parte: la usa anche il Live
+ function cursoreCfr(box,serie,W){
+  const svg=box.querySelector(".pcfg-svg"),tip=box.querySelector(".pcfg-tip"),cur=box.querySelector(".pcfg-c"),n=serie.length;if(!svg||n<2)return;
   const muovi=e=>{const r=svg.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;
-   const i=Math.max(0,Math.min(n-1,Math.round((px-46)/(W-46-14)*(n-1)))),x=46+i/(n-1)*(W-46-14),s=d.serie[i];
+   const i=Math.max(0,Math.min(n-1,Math.round((px-46)/(W-46-14)*(n-1)))),x=46+i/(n-1)*(W-46-14),s=serie[i];
    cur.setAttribute("x1",x);cur.setAttribute("x2",x);cur.style.display="";tip.hidden=false;
    tip.innerHTML=`<span>${gg(s[0])}</span><i class="lp"></i><b class="${s[1]>=0?"up":"down"}">${pc(s[1])}</b><i class="lb"></i><b class="${s[2]>=0?"up":"down"}">${pc(s[2])}</b>`;
    const xp=x/W*r.width;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,xp-tip.offsetWidth/2))+"px";};
@@ -1166,6 +1179,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   // clic su un titolo delle azioni scelte: apre la sua scheda nell'Azionario (azioni.js)
   el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});
   el.querySelectorAll(".pper button").forEach(b=>b.onclick=()=>{per=b.dataset.per;ridisegna(".pper");});
+  {const g=el.querySelector(".plr-g");if(g&&p)cursoreCfr(g,serieLive(p),+g.dataset.w);}   // v9.122 cursore del grafico Live
   legaCfr();legaSez();
   const bt=el.querySelector(".ptutte");if(bt)bt.onclick=()=>{tutteRot=!tutteRot;ridisegna(".ptutte");};
   el.querySelectorAll(".pcf-apri").forEach(b=>b.onclick=()=>apriCfr(cfrDati[b.dataset.k]));   // v8.54 grafico del confronto
