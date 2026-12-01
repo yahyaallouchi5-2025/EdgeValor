@@ -133,6 +133,12 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
 
  // --- una riga del portafoglio: nome, strumento UCITS da comprare (ISIN copiabile), motivo, peso, importo in euro.
  //     Per "Azioni scelte": elenco dei 5 titoli (registrati, oppure ANTEPRIMA provvisoria del mese prossimo).
+ // v9.128 (Ya: "Acquisto diretto o lo cancelliamo o lo fondiamo, non si capisce cosa comprare"): le QUOTE da comprare stanno
+ //   sulla riga di ogni mercato del Portafoglio del mese; la card "Acquisto diretto" non c'e' piu'. In fondo alla card: stato
+ //   dei prezzi, investito / resta sul conto e "Come comprare su Scalable" (con la commissione del broker).
+ let PIANO=null;
+ const quoteTxt=r=>!r?"":r.cash?`<b>${eur(r.obi)}</b> restano sul conto`:r.q==null?"prezzo in arrivo":r.q===0?(r.az?"non acquistabile":"1 quota costa di pi&ugrave;"):`<b>${r.q} ${r.az?(r.q==1?"azione":"azioni"):(r.q==1?"quota":"quote")}</b> &middot; ${eur(r.q*r.prezzo)}`;
+ const rigaPiano=k=>PIANO&&PIANO.righe.find(r=>!r.az&&r.k==k);
  function riga(c,p){const col=CL[c.classe]||"var(--c3)";
   const mot=c.k=="CASH"?"Liquidit&agrave; fissa del profilo + pesi dei mercati in pausa."
    :c.k=="AZ"?`filtro di mercato: S&amp;P 500 ${pc(c.trend)} sopra la media a 200 giorni`
@@ -149,14 +155,14 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    const quota=lista.length?c.peso/lista.length:0;
    if(lista.length)tit=`<div class="paz">${reg?"":`<div class="paz-ante"><b>Anteprima per ${MESI[+an.mese.slice(5,7)-1]}</b> &middot; calcolata il ${gg(an.al)} con i prezzi di oggi. La lista definitiva si fissa l'ultimo giorno di borsa dopo la chiusura ed entra il ${gg(P.prossima)}.</div>`}
     ${lista.map((x,ix)=>{const b=borsa(x.t),sett=(SETT[x.s]||[x.s||""])[0];return `<button class="paz-r clic" data-az="${esc(x.t)}" title="Apri nell'Azionario">
-     <span class="paz-id"><b>${esc(x.t)}</b><span class="paz-n">${esc(x.n)}</span>${x.sost?`<span class="paz-sost" title="${esc(x.sost_n||x.sost)} (${esc(x.sost)}) non si compra su Scalable: sostituito dal candidato acquistabile successivo, stessi filtri">al posto di ${esc(x.sost_n||x.sost)}</span>`:""}<span class="paz-isin" data-isinaz="${esc(x.t)}" hidden></span></span><span class="paz-s">${esc(sett)}</span><span class="paz-b${b[1]?"":" no"}" title="${b[1]?"Borsa di quotazione":"Di solito non acquistabile dai broker europei per privati"}">${b[0]}</span><span class="paz-p"><b>${fx(quota,quota<1?2:1)}%</b><em data-peso="${quota}">${eur(capitale*quota/100)}</em></span></button>${ix==VISIBILI-1&&lista.length>VISIBILI+1?`<details class="paz-piu"><summary>Altre ${lista.length-VISIBILI} azioni</summary><div class="paz">`:""}${ix==lista.length-1&&lista.length>VISIBILI+1?"</div></details>":""}`;}).join("")}</div>`;
+     <span class="paz-id"><b>${esc(x.t)}</b><span class="paz-n">${esc(x.n)}</span>${x.sost?`<span class="paz-sost" title="${esc(x.sost_n||x.sost)} (${esc(x.sost)}) non si compra su Scalable: sostituito dal candidato acquistabile successivo, stessi filtri">al posto di ${esc(x.sost_n||x.sost)}</span>`:""}<span class="paz-isin" data-isinaz="${esc(x.t)}" hidden></span></span><span class="paz-s">${esc(sett)}</span><span class="paz-b${b[1]?"":" no"}" title="${b[1]?"Borsa di quotazione":"Di solito non acquistabile dai broker europei per privati"}">${b[0]}</span><span class="paz-p"><b>${fx(quota,quota<1?2:1)}%</b><em data-peso="${quota}">${eur(capitale*quota/100)}</em>${PREM?`<span class="pq" data-tk="${esc(x.t)}">${quoteTxt(PIANO&&PIANO.righe.find(r=>r.az&&r.tk==x.t))}</span>`:""}</span></button>${ix==VISIBILI-1&&lista.length>VISIBILI+1?`<details class="paz-piu"><summary>Altre ${lista.length-VISIBILI} azioni</summary><div class="paz">`:""}${ix==lista.length-1&&lista.length>VISIBILI+1?"</div></details>":""}`;}).join("")}</div>`;
    else tit=`<div class="small paz-vuoto">Le azioni (fino a 20) si scelgono l'ultimo giorno di borsa del mese, dopo la chiusura, ed entrano con la rotazione del ${gg(P.prossima)}.</div>`;}
   // l'elenco dei titoli sta su una riga a parte della griglia, a tutta larghezza (leggibile anche su telefono)
   return `<div class="prow${c.k=="AZ"?" prow-az":""}"><i style="background:${col}"></i><div class="pnome"><b>${esc(c.nome)}<details class="info pmot"><summary title="Perch&eacute; &egrave; in portafoglio" aria-label="Perch&eacute; &egrave; in portafoglio">i</summary><div>${motD}${c.ue&&c.ue.nota?`<br>${esc(c.ue.nota)}`:""}</div></details></b>${ue}</div>
-   <div class="ppeso"><b>${fx(c.peso,1)}%</b><span class="peur">${eur(capitale*c.peso/100)}</span><span class="pbar"><i style="width:${Math.min(100,c.peso*2.5)}%;background:${col}"></i></span></div>${tit}</div>`;}
+   <div class="ppeso${PREM&&c.k!="AZ"&&rigaPiano(c.k)&&(rigaPiano(c.k).cash||rigaPiano(c.k).q!=null)?" con-q":""}"><b>${fx(c.peso,1)}%</b><span class="peur">${eur(capitale*c.peso/100)}</span>${PREM&&c.k!="AZ"?`<span class="pq" data-k="${c.k}">${quoteTxt(rigaPiano(c.k))}</span>`:""}<span class="pbar"><i style="width:${Math.min(100,c.peso*2.5)}%;background:${col}"></i></span></div>${tit}</div>`;}
 
  // --- composizione del mese raggruppata per macro-classe (Azionario, Obbligazionario, Materie prime, Cripto, Liquidita')
- function composizione(p){const mesi=MESI[+P.rotazione.slice(5,7)-1];
+ function composizione(p){const mesi=MESI[+P.rotazione.slice(5,7)-1];PIANO=PREM?piano(p):null;
   const gruppi=MACRO.map(g=>({n:g[0],r:p.composizione.filter(c=>g[1].includes(c.classe))})).filter(g=>g.r.length);
   // esposizione al dollaro: mercati quotati in USD (indici USA, Treasury, oro, Bitcoin) + azioni USA tra le scelte
   const USD=["SP500","NASDAQ","DOW","RUSSELL","US10Y","USBOND","GOLD","SILVER","PLATINUM","BTC","ETH"];
@@ -166,6 +172,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
     <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
     </div>${ciambella(p.composizione)}</div>
    ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
+   ${PREM?`<div class="pacq-f" id="pacq">${acquistoPiede(p)}</div>`:""}
    <div class="pfx"><span>Esposizione al dollaro stimata <b>${fx(usd,0)}%</b></span><details class="info"><summary title="Valute e strumenti" aria-label="Valute e strumenti">i</summary><div><b>Cambio</b>: gli strumenti in euro su mercati USA si muovono anche con EUR/USD.<br><b>Strumenti</b>: ETF ed ETC acquistabili in Europa; cerca l'ISIN nell'app del broker.</div></details></div></div>`;}
 
  // --- v6.91 ACQUISTO DIRETTO A QUOTE INTERE (Scalable e gli altri broker: con l'ordine normale si comprano solo quote
@@ -201,12 +208,12 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    // v7.1 LIQUIDITA' SUL CONTO: niente ETF overnight da comprare, la quota resta sul conto del broker (interessi)
    // v7.5 regola BCE: tasso sui depositi sotto zero = niente XEON (perde ogni giorno), si resta sul conto a 0%
    if(c.k=="CASH"){const t=P.tasso_bce,neg=t!=null&&t<=0;
-    righe.push({cash:true,neg,nome:"Liquidità sul conto",obi,real:obi,q:null,prezzo:null,
+    righe.push({k:"CASH",cash:true,neg,nome:"Liquidità sul conto",obi,real:obi,q:null,prezzo:null,
      nota:t==null?null:neg?`tasso BCE ${fx(t,2)}%: niente XEON`:`oppure XEON (LU0290358497) &middot; tasso BCE ${fx(t,2)}%`});return;}
    const u=strumentoAcq(c,cap),pr=u&&prezzoLive(u.lk,u.prezzo);   // v7.1: intraday se c'e'
-   if(!pr){righe.push({nome:u?u.nome:c.nome,isin:u&&u.isin,q:null,prezzo:null,obi});return;}
+   if(!pr){righe.push({k:c.k,nome:u?u.nome:c.nome,isin:u&&u.isin,q:null,prezzo:null,obi});return;}
    const q=Math.floor(obi/(pr*MARG));spesa+=q*pr;
-   righe.push({nome:u.nome,isin:u.isin,q,prezzo:pr,obi,nota:q?null:`1 quota costa di pi&ugrave;: resta sul conto`});});
+   righe.push({k:c.k,nome:u.nome,isin:u.isin,q,prezzo:pr,obi,nota:q?null:`1 quota costa di pi&ugrave;: resta sul conto`});});
   const scost=righe.reduce((a,r)=>a+Math.abs((r.real??(r.q||0)*(r.prezzo||0))-r.obi),0)/2/(cap||1)*100;
   return {righe,spesa,resto:cap-spesa,scost};}
  // v7.33 CAPITALE MINIMO di un profilo: il piu' piccolo importo (griglia sotto) con cui, a quote intere e ai prezzi di oggi,
@@ -227,6 +234,19 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
   if(aperta)return `<span class="plive" title="I prezzi di oggi arrivano entro pochi minuti"><i></i>Xetra aperta &middot; prezzi di chiusura ${quando}</span>`;
   const riapre=eu&&eu.prossima?` &middot; riapre ${ebMercati.oraIt(eu.prossima)}`:"";
   return `<span class="pacq-st"><span class="azmk off"><i></i>${eu&&eu.festivo?"Borse chiuse per festivit&agrave;":"Xetra chiusa"}${riapre}</span><span class="small">prezzi di chiusura ${quando}</span></span>`;}
+ // piede della card del mese: stato dei prezzi, investito / resta sul conto, come comprare (con le commissioni)
+ function acquistoPiede(p){const pi=PIANO||piano(p);if(!pi.righe.length)return "";
+  const L=window.ebLive,tt=L&&L.ue?Math.max(0,...Object.values(L.ue).map(v=>v.t||0)):0,dt=tt?new Date(tt*1000):null,
+   oggi=dt&&dt.toDateString()==new Date().toDateString(),
+   ora=dt?(oggi?"":dt.toLocaleDateString(EB_LOC,{day:"2-digit",month:"2-digit"})+" ")+dt.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):null;
+  return `<div class="pacq-tot"><span>Da comprare <b>${eur(pi.spesa)}</b></span><span>Resta sul conto <b>${eur(pi.resto)}</b></span></div>
+   <div class="pacq-stato">${statoPrezzi(ora,oggi,dt)}</div>
+   <details class="pacq-come"><summary>Come comprare su Scalable</summary><ol>
+    <li>Copia l'<b>ISIN</b> (o il ticker per le azioni) e cercalo nella barra di ricerca.</li>
+    <li>Premi <b>Acquista</b>, passa a <b>Numero di titoli</b> e scrivi le quote indicate sulla riga.</li>
+    <li><b>Prepara ordine</b>, controlla il totale e conferma in orario di borsa (09:00-17:30).</li>
+    <li><b>Versamenti mensili</b>: inseriscili in &laquo;Il mio conto&raquo;, che indica dove mettere i soldi nuovi.</li></ol></details>
+   ${commHTML(p,pi)?`<details class="pacq-come"><summary>Costi del broker</summary>${commHTML(p,pi)}</details>`:""}`;}
  function acquistoHTML(p){const pi=piano(p);if(!pi.righe.length)return "";
   // orario dei PREZZI (non della corsa): a borse chiuse e' l'ultima seduta, quindi si mostra anche la data
   const L=window.ebLive,tt=L&&L.ue?Math.max(0,...Object.values(L.ue).map(v=>v.t||0)):0,dt=tt?new Date(tt*1000):null,
@@ -1173,7 +1193,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    ${vista=="oggi"?`
    ${hero(p)}
    ${corso(p)}
-   ${PREM?`<div class="card pacq${acqAperto?"":" pacq-chiuso"}" id="pacq">${acquistoHTML(p)}</div>
+   ${PREM?`
    <div class="pgrid">${composizione(p)}${contro(p)}</div>`:`${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:6})}
    <div class="pgrid plkgrid">${contro(p)}</div>`}`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
@@ -1212,12 +1232,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   crEventi(p);
   contoEventi(p);
   const acq=el.querySelector("#pacq");
-  if(acq){const gira=()=>{acqAperto=!acqAperto;try{localStorage.setItem("ebAcqAperto",acqAperto?"1":"0");}catch(e){}
-    acq.classList.toggle("pacq-chiuso",!acqAperto);
-    acq.querySelectorAll(".pacq-h,.pacq-tg").forEach(x=>x.setAttribute("aria-expanded",acqAperto));};
-   acq.addEventListener("click",e=>{if(e.target.closest(".pacq-h,.pacq-tg"))gira();});
-   commEventi(acq,p);                                     // v8.30 commissione del broker
-   acq.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.closest(".pacq-h")){e.preventDefault();gira();}});}
+  if(acq)commEventi(acq,p);                                // v8.30 commissione del broker
   liveOggi(p);
   tipMesi(el.querySelector(".pcontro"),p);
   conto();
@@ -1293,7 +1308,11 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
  function aggiornaEuro(p){const pesi=[];MACRO.forEach(g=>p.composizione.filter(c=>g[1].includes(c.classe)).forEach(c=>pesi.push(c.peso)));
   el.querySelectorAll(".pcomp .peur").forEach((e,i)=>{e.textContent=eur(capitale*(pesi[i]||0)/100);});
   el.querySelectorAll(".paz-p em").forEach(e=>{e.textContent=eur(capitale*(+e.dataset.peso||0)/100);});
-  const a=el.querySelector("#pacq");if(a){const aperti=[...a.querySelectorAll("details")].map(d=>d.open);a.innerHTML=acquistoHTML(p);   // v6.91
+  if(!PREM)return;PIANO=piano(p);
+  el.querySelectorAll(".pcomp .pq[data-k]").forEach(e=>{const r=rigaPiano(e.dataset.k);e.innerHTML=quoteTxt(r);
+   if(e.parentElement)e.parentElement.classList.toggle("con-q",!!r&&(r.cash||r.q!=null));});   // con le quote l'importo teorico si nasconde
+  el.querySelectorAll(".pcomp .pq[data-tk]").forEach(e=>{e.innerHTML=quoteTxt(PIANO.righe.find(r=>r.az&&r.tk==e.dataset.tk));});
+  const a=el.querySelector("#pacq");if(a&&!a.contains(document.activeElement)){const aperti=[...a.querySelectorAll("details")].map(d=>d.open);a.innerHTML=acquistoPiede(p);   // v6.91
    a.querySelectorAll("details").forEach((d,i)=>{d.open=!!aperti[i];});}}
  // tooltip del grafico del rischio del mese: anno, rendimento, max drawdown
  function tipMesi(card,p){if(!card||!p.mese)return;const m=p.mese,box=card.querySelector(".phmbox"),tip=card.querySelector(".phmtip");if(!box)return;

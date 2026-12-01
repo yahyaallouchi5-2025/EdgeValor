@@ -5240,3 +5240,16 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 /* v9.127 data della rotazione a destra dell'etichetta del conto alla rovescia */
 .pcell>.pdl{display:flex;justify-content:space-between;gap:10px}
 .pcd{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink2,var(--ink))}
+/* v9.128 quote da comprare sulla riga del mercato (fusione con "Acquisto diretto") e piede della card del mese */
+.ppeso .pq{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.ppeso .pq b{color:var(--acc);font-weight:700}
+.paz-p .pq{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap}.paz-p .pq b{color:var(--acc)}
+.pacq-f{margin-top:6px}.pacq-f .pacq-tot{align-items:center}.pacq-f .pacq-tot b{color:var(--ink)}
+.pacq-f .pcomm{margin-top:12px}
+/* v9.128 con le quote calcolate non serve anche l'importo teorico: una sola cifra in euro per riga */
+.ppeso.con-q .peur{display:none}.ppeso .pq{font-size:13px}
+/* v9.128 piede: totali, poi stato dei prezzi sotto, allineato a sinistra; istruzioni e costi in due sezioni richiudibili */
+.pacq-stato{margin-top:6px;font-size:12px}.pacq-stato .pacq-st{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pacq-f .pacq-come{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pacq-f .pacq-come+.pacq-come{margin-top:0}
+.pacq-f .pacq-come .pcomm{margin-top:8px}
+@media (max-width:600px){.ppeso .pq{white-space:normal;text-align:right;line-height:1.3}}
