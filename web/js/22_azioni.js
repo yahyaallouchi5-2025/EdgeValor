@@ -130,7 +130,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return `<span class="azpt fz${l[0]}" title="Forza ${v} su 100: ${l[1]}"><span class="azptb"><i style="width:${v}%"></i></span><span class="azptv"><b>${v}</b><small>${l[1]}</small></span></span>`;};
  // blocco della forza nella scheda del titolo: etichetta, punteggio, posizione in classifica e (i)
  function forzaTesta(t){const l=forzaLiv(t.pt);if(!l)return "";const n=ST.dati.titoli.length;
-  return `<div class="azfz fz${l[0]}"><span class="azfzl">${l[1]}</span><span class="azfzn"><b>${t.pt}</b>/100${t.rk?` &middot; ${t.rk.toLocaleString(EB_LOC)}&ordm; di ${n.toLocaleString(EB_LOC)}`:""}</span><details class="info"><summary title="Cosa misura" aria-label="Cosa misura">i</summary><div><b>Forza 0-100</b>: confronto con tutti i titoli su rendimento a 12 e 3 mesi, trend e stagionalit&agrave; del mese. <b>Forte</b> da 65, <b>Debole</b> sotto 35. Non &egrave; un consiglio.</div></details></div>`;}
+  return `<div class="azfz fz${l[0]}"><span class="azfzl">${l[1]}</span><span class="azfzn"><b>${t.pt}</b>/100${t.rk?` &middot; ${t.rk.toLocaleString(EB_LOC)}&ordm; di ${n.toLocaleString(EB_LOC)}`:""}</span><details class="info"><summary title="Cosa misura" aria-label="Cosa misura">i</summary><div><b>Forza 0-100</b>: confronto con tutti i titoli su rendimento a 12 e 3 mesi, trend e stagionalit&agrave; del mese. <b>Forte</b> da 65, <b>Debole</b> sotto 35.</div></details></div>`;}
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 
  // --- v6.78 PDF DELL'AZIONARIO (generatore in 01b_pdf.js): quello che si vede con i filtri attivi (listino, settore,
@@ -291,7 +291,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    fatto=`&minus;${Math.abs(s.dd)}% dal massimo dei 2 anni &middot; cassa libera <b class="${s.fcf>0?"up":"down"}" style="white-space:nowrap">${s.fcf<0?"&minus;":"+"}${f(Math.abs(s.fcf))}</b>`;
    rischio=con?barra("Un altro &minus;50% entro 2 anni",29,33,"3 su 10",47,"senza cassa: 5 su 10","up")
               :barra("Un altro &minus;50% entro 2 anni",46,48,"5 su 10",31,"con cassa: 3 su 10","down");
-   info=(con?"Il titolo ha perso almeno il 60% dal massimo dei 2 anni, ma l'ultimo bilancio mostra un flusso di cassa libero positivo (cassa operativa meno investimenti): l'azienda si finanzia da sola. Nella storia (2010-2024) questi casi hanno fatto come il mercato e solo 3 su 10 sono scesi di un altro 50%. Non &egrave; un segnale di acquisto: &egrave; il filtro che separa lo sconto dalla trappola."
+   info=(con?"Il titolo ha perso almeno il 60% dal massimo dei 2 anni, ma l'ultimo bilancio mostra un flusso di cassa libero positivo (cassa operativa meno investimenti): l'azienda si finanzia da sola. Nella storia (2010-2024) questi casi hanno fatto come il mercato e solo 3 su 10 sono scesi di un altro 50%. &Egrave; il filtro che separa lo sconto dalla trappola."
               :"Il titolo ha perso almeno il 60% dal massimo dei 2 anni e l'ultimo bilancio mostra un flusso di cassa libero negativo: l'azienda brucia cassa. Nella storia (2010-2024) il titolo tipico ha fatto dal 20% al 24% in meno del mercato nell'anno dopo e 5 su 10 sono scesi di un altro 50% entro 2 anni.")
     +" Solo aziende USA con bilancio SEC recente; banche e assicurazioni escluse.";}
   c.insertAdjacentHTML("afterbegin",`<div class="azstato"><div class="azsth"><em class="az-st ${STT[s.k][1]} big">${STT[s.k][0]}</em>

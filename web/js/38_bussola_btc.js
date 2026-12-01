@@ -126,7 +126,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
       <b>${valF(f)}</b><small>3 mesi &middot; favorevole se ${f.verso=="giu"?"scende":"sale"}</small>${spark(f.spark,f.fav)}</div>`).join("")}</div></div>
    ${grafico()}
    <div class="bmdue">${barre()}${legami()}</div>
-   <p class="small bmpie">${X.vecchio?"Fonti non disponibili oggi: ultimo calcolo valido del ":"Dati al "}${gg(X.agg)}. Statistica sul passato, non un consiglio.</p></div>`;
+   <p class="small bmpie">${X.vecchio?"Fonti non disponibili oggi: ultimo calcolo valido del ":"Dati al "}${gg(X.agg)}.</p></div>`;
   mirino();}
  disegna();new MutationObserver(metti).observe(el,{childList:true});
  let lw=0;new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>40){lw=w;disegna();}}).observe(box);

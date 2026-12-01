@@ -55,7 +55,7 @@ DOMANDE = [
     ("Cosa sono i portafogli modello?",
      "Sono tre portafogli di ETF di EdgeValor (conservativo, moderato e aggressivo) con un filtro di trend, provati "
      "sullo storico con costi e tasse italiane inclusi e il drawdown sempre accanto al rendimento. Ruotano il primo "
-     "giorno di borsa del mese. Sono un esempio didattico del metodo, non un consiglio personale."),
+     "giorno di borsa del mese. Sono un esempio didattico del metodo."),
     ("Devo avere esperienza?",
      "No. EdgeValor traduce ogni dato in una lettura immediata (direzione, forza, mese favorevole o no) con colori e "
      "frecce, e ogni scheda ha una (i) che spiega come leggerla. Chi ha esperienza trova anche i numeri completi e le verifiche."),

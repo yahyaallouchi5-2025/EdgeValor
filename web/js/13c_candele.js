@@ -575,7 +575,10 @@
     if(k=="zona"||k=="rett"){const X1=k=="zona"?pl:h(x1),X2=k=="zona"?R:h(x2);
      o+=`<rect class="${cl} vfc-df"${SAF} x="${X1}" y="${h(y1)}" width="${Math.max(1,X2-X1)}" height="${Math.max(1,h(y2)-h(y1))}"/>`;
      const lo=Math.min(a.p.y,b.p.y),hi=Math.max(a.p.y,b.p.y),tx=k=="zona"?pl+6:Math.max(pl+4,x1+4);
-     if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmt(lo)} – ${fmt(hi)} · ${pcD(lo,hi)}</text>`;
+     // v9.119 prezzo alto in alto, prezzo basso in basso; la % va dal primo punto al secondo (giu' = negativa) e sta sul lato del secondo punto
+     const pc=pcD(a.p.y,b.p.y),giu=b.p.y<a.p.y,tA=fmt(hi)+(giu?"":" · "+pc),tB=fmt(lo)+(giu?" · "+pc:"");
+     if(y2-y1>=34)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${tA}</text><text class="vfc-dlt"${SF} x="${tx}" y="${h(y2)-5}">${tB}</text>`;
+     else if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmt(a.p.y)} → ${fmt(b.p.y)} · ${pc}</text>`;
      lab+=tagP(h(y1),fmt(hi),"z")+tagP(h(y2),fmt(lo),"z");}
     if(k=="fib"){const xa=h(x1);for(const f of FIB){const pr0=b.p.y+(a.p.y-b.p.y)*f,y=h(p2y(pr0));if(y<pt||y>pt+PH)continue;
       o+=`<line class="${cl} vfc-dfl${f==.5||f==.618?" k":""}"${SA} x1="${xa}" x2="${R}" y1="${y}" y2="${y}"/><text class="vfc-dlt"${SF} x="${xa+4}" y="${y-3}">${fx(f*100,1)}% · ${fmt(pr0)}</text>`;}
