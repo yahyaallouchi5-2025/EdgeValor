@@ -1178,7 +1178,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   // v7.64 RESET sempre disponibile se il test e' stato iniziato o concluso, anche quando l'esito e' "liquidita'"
   //  (prima il bottone compariva solo con un profilo scelto: chi aveva avuto "liquidita'" non poteva azzerare)
   const liq=!prof&&test.passo>3&&test.tol<0;
-  return `<div class="pcell"><span class="pdl">${P.attesa&&!partita(P.prossima)?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
+  return `<div class="pcell"><span class="pdl">${P.attesa&&!P.partita?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
     <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
    <div class="pcell pcell-prof"><span class="pdl">Questionario</span>
