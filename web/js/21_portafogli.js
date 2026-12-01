@@ -1221,16 +1221,24 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   const [y,m,d]=ymd.split("-").map(Number),g=Date.UTC(y,m-1,d,h);
   const parti=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(g));
   const hr=+parti.find(x=>x.type=="hour").value;return new Date(g-((hr-h+24)%24)*3600e3);}
+ // primo giorno feriale del mese successivo a 'ymd' (salta sabato, domenica e il 1 gennaio): come primo_feriale in portafogli.py
+ function dopo(ymd){try{const [y,m]=ymd.split("-").map(Number);const d=new Date(Date.UTC(y,m,1));
+  while(d.getUTCDay()==0||d.getUTCDay()==6||(d.getUTCMonth()==0&&d.getUTCDate()==1))d.setUTCDate(d.getUTCDate()+1);
+  return d.toISOString().slice(0,10);}catch(e){return null;}}
  function conto(){clearInterval(timer);const box=el.querySelector(".pcount");if(!box||!box.dataset.t)return;
   let fine;try{fine=oraRoma(box.dataset.t,9);}catch(e){return;}
   const q=[...box.querySelectorAll(".pcn")],z=n=>String(n).padStart(2,"0");
   const tick=()=>{if(!document.body.contains(box)){clearInterval(timer);return;}
    const ms=fine-Date.now();
-   // v6.81: arrivata l'ora (09:00 di Roma del giorno di rotazione): al posto dei riquadri la pastiglia IN CORSO
-   if(ms<=0){box.innerHTML='<span class="pcora"><i class="pcdot"></i>IN CORSO</span>';box.classList.add("ora");
-    {const u=box.parentElement&&box.parentElement.querySelector(".pcunit");if(u)u.remove();}   // via le unita' sotto
-    {const lab=box.parentElement&&box.parentElement.querySelector(".pdl");if(lab)lab.textContent="Rotazione";}
-    box.title="Rotazione in corso: si esegue oggi all'apertura delle borse europee (09:00 ora italiana)";clearInterval(timer);return;}
+   // v9.121 (Ya) il conto alla rovescia non sparisce mai: arrivata l'ora (09:00 di Roma del giorno di rotazione)
+   //   riparte subito verso la rotazione successiva (primo giorno feriale del mese dopo, stessa regola del backend
+   //   primo_feriale). Prima qui compariva la pastiglia "IN CORSO" fino all'aggiornamento serale dei dati.
+   if(ms<=0){const nx=dopo(box.dataset.t);if(!nx){clearInterval(timer);return;}
+    box.dataset.t=nx;fine=oraRoma(nx,9);
+    const cel=box.parentElement,lab=cel&&cel.querySelector(".pdl");if(lab)lab.textContent="Prossima rotazione";
+    box.title=gg(nx)+" all'apertura delle borse europee (09:00 ora italiana)";
+    const pt=el.querySelector(".pcpiede-t");if(pt&&/^Si applica all'apertura/.test(pt.textContent))pt.textContent="Applicata all'apertura del "+gg(P.prossima);
+    return tick();}
    const t=Math.floor(ms/1000),v=[Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60];
    v.forEach((n,i)=>{if(q[i])q[i].textContent=z(n);});};
   tick();timer=setInterval(()=>{if(!document.hidden)tick();},1000);}

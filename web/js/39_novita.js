@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-01T16",t:"Conto alla rovescia sempre attivo",x:"Nel giorno di rotazione, dalle 09:00 il conto alla rovescia passa subito alla rotazione successiva.",s:"port",q:".pcount"},
   {d:"2026-12-01T14",t:"Fascia e rettangolo più chiari",x:"Il prezzo alto compare in alto e quello basso in basso; la % segue il verso del disegno: verso il basso è negativa.",s:"sig",fn:"ebNovDisegno"},
   {d:"2026-12-01T12",t:"Menu Indicatori",x:"Un solo pulsante Indicatori apre l'elenco da accendere o spegnere e i filtri delle notizie: il grafico ha più spazio.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-01T06",t:"Disegna sul grafico",fn:"ebNovDisegno",x:"Linee orizzontali e verticali, tendenza, fascia di prezzo, rettangolo, Fibonacci e misura, con colori a scelta. Da telefono a schermo intero.",s:"sig"},

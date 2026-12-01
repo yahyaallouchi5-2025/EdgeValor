@@ -204,12 +204,12 @@ const SEC_BREVE={"Indici azionari":"Indici","Tassi USA":"Tassi USA"};
 const SEC_SCALA=60,meno=t=>String(t).replace("-","−");
 function settori(righe){$("sectors").innerHTML=`<div class="secv" style="--cols:${righe.length}">`+righe.map(r=>{
   const hn=Math.min(1,Math.abs(r.avg)/SEC_SCALA).toFixed(3),pos=Math.round(r.avg)>=0,v=meno(fmt(r.avg));
-  return `<div class="sec" data-g="${r.g}" data-v="${v}" role="button" tabindex="0" style="--bc:${COL[lab(r.avg*1.6)]}" title="${r.g}: ${v}">
+  return `<div class="sec" data-g="${r.g}" data-v="${v}" style="--bc:${COL[lab(r.avg*1.6)]}" title="${r.g}: ${v}">
    <div class="secv-area" style="--hn:${hn}"><div class="secv-meta su">${pos?`<span class="sec-n">${v}</span><i></i>`:""}</div><div class="secv-meta giu">${pos?"":`<i></i><span class="sec-n">${v}</span>`}</div></div>
    <span class="sec-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${SEC_IC[r.g]||""}</svg></span>
    <b>${SEC_BREVE[r.g]||r.g}</b><small><b class="su">${r.up}&#9650;</b> <b class="giu">${r.dn}&#9660;</b></small></div>`;}).join("")+`</div>`;
- document.querySelectorAll(".sec").forEach(x=>{x.onclick=()=>{go("assets");selS(x.dataset.g);};
-  x.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();x.click();}};});}
+ // v9.121 (Ya) settori solo da leggere: niente clic verso le schede, il percorso al COT passa dalla card "Nuovi dati COT"
+ }
 settori(SEC.filter(g=>byS[g]).map(g=>{const l=byS[g];
  return {g,avg:l.reduce((x,a)=>x+a.score,0)/l.length,n:l.length,up:l.filter(a=>a.score>=M.normal).length,dn:l.filter(a=>a.score<=-M.normal).length};}));
 window.ebSettori=settori;
