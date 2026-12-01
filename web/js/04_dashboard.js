@@ -214,7 +214,7 @@ settori(SEC.filter(g=>byS[g]).map(g=>{const l=byS[g];
  return {g,avg:l.reduce((x,a)=>x+a.score,0)/l.length,n:l.length,up:l.filter(a=>a.score>=M.normal).length,dn:l.filter(a=>a.score<=-M.normal).length};}));
 window.ebSettori=settori;
 var L5=["STRONG BUY","BUY","NEUTRO","SELL","STRONG SELL"];
-(function(){const n=L5.map(l=>D.pairs.filter(p=>p.label==l&&!/^XA[UG]/.test(p.pair)).length)   // v9.135 oro e argento non sono valute,tot=n.reduce((a,b)=>a+b,0)||1;
+(function(){const n=L5.map(l=>D.pairs.filter(p=>p.label==l&&!/^XA[UG]/.test(p.pair)).length),tot=n.reduce((a,b)=>a+b,0)||1;   // v9.135 oro e argento non sono valute
  $("summary").innerHTML=`<div class="fxd">
   <div class="fxd-t"><b>${tot}</b><span>${T("coppie")}</span></div>
   <div class="fxd-bar" aria-hidden="true">${L5.map((l,i)=>n[i]?`<i style="--bc:${COL[l]};flex:${n[i]}"></i>`:"").join("")}</div>
