@@ -72,7 +72,7 @@ try{(function(){
  const pt=v=>v==null?"n/d":(v>0?"+":"")+fx(v,0);
  function rigaFx(c){const p=(D.pairs||[]).find(x=>x.pair==c);
   if(!p)return `<div class="lrig" data-fx="${esc(c)}"><div class="ln"><b>${esc(cop(c))}</b><span>Non più in elenco</span></div>${stella("fx",c)}</div>`;
-  return `<div class="lrig clic" data-fx="${esc(c)}" tabindex="0" role="button"><div class="ln"><b>${esc(cop(c))}</b><span>Forex</span></div>
+  return `<div class="lrig clic" data-fx="${esc(c)}" tabindex="0" role="button"><div class="ln"><b>${esc(cop(c))}</b><span>${metallo(c)?metallo(c):"Forex"}</span></div>
    <div class="lv"><small>Punti</small><b class="${cl(p.score)}">${pt(p.score)}</b></div>${stella("fx",c)}</div>`;}
  function rigaMe(k){const a=(D.assets||{})[k];
   if(!a)return `<div class="lrig" data-me="${esc(k)}"><div class="ln"><b>${esc(k)}</b><span>Non più in elenco</span></div>${stella("me",k)}</div>`;
@@ -81,9 +81,11 @@ try{(function(){
 
  /* ----- ricerca universale: [tipo, id, nome, dettaglio, testo in cui cercare] ----- */
  const ETI={az:"Azienda",pa:"Paese",fx:"Forex",me:"Mercato"};
+ const metallo=c=>/^XAU/.test(c)?"Oro spot":/^XAG/.test(c)?"Argento spot":null;   // v9.135
  function universo(){const u=[];
   ((D.paesi||{}).paesi||[]).forEach(r=>u.push(["pa",r.iso,r.nome,(r.gr?r.gr+" · ":"")+(r.area||"Paese"),(r.nome+" "+r.iso+" "+(r.etf||"")).toLowerCase()]));
-  (D.pairs||[]).forEach(p=>u.push(["fx",p.pair,cop(p.pair),"Forex",(p.pair+" "+cop(p.pair)+" forex").toLowerCase()]));
+  // v9.135 (Ya, 01/12/2026: "categoria forex???") XAU/USD e XAG/USD sono metalli, non valute
+  (D.pairs||[]).forEach(p=>{const m=metallo(p.pair);u.push(["fx",p.pair,cop(p.pair),m||"Forex",(p.pair+" "+cop(p.pair)+" "+(m?m+(p.pair[2]=="U"?" oro gold":" argento silver"):"forex")).toLowerCase(),m?"Metalli":null]);});
   Object.entries(D.assets||{}).forEach(([k,a])=>u.push(["me",k,a.it||a.name||k,a.group||"Mercato",(k+" "+(a.it||"")+" "+(a.name||"")+" "+(a.group||"")).toLowerCase()]));
   (titoli||[]).forEach(t=>u.push(["az",t.t,t.n,t.t,(t.n+" "+t.t).toLowerCase()]));
   return u;}
@@ -95,7 +97,7 @@ try{(function(){
   // prima chi INIZIA con il testo cercato, poi chi lo contiene; al massimo 12 risultati
   const tro=U.filter(x=>par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,12);
   corpo.hidden=true;ris.hidden=false;
-  ris.innerHTML=tro.length?tro.map(x=>`<div class="lres${ha(x[0],x[1])?" on":""}" data-add="${x[0]}:${esc(x[1])}" tabindex="0" role="button"><em class="le le-${x[0]}">${ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
+  ris.innerHTML=tro.length?tro.map(x=>`<div class="lres${ha(x[0],x[1])?" on":""}" data-add="${x[0]}:${esc(x[1])}" tabindex="0" role="button"><em class="le le-${x[5]?"me":x[0]}">${x[5]||ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
     
    :`<div class="lvuota"><b>Nessun risultato</b><span>${titoli?"Prova con il nome o con la sigla.":"Sto caricando l'elenco delle aziende…"}</span></div>`;}
  cerca.addEventListener("input",risultati);
@@ -172,7 +174,7 @@ try{(function(){
    if(!U||(!U.az&&titoli)){U=universo();U.az=!!titoli;}
    const par=q.split(/\s+/);
    const tro=U.filter(x=>par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,10);
-   box.innerHTML=tro.length?tro.map(x=>`<div class="hdr-r" data-vai="${x[0]}:${esc(x[1])}" role="option"><em class="le le-${x[0]}">${ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
+   box.innerHTML=tro.length?tro.map(x=>`<div class="hdr-r" data-vai="${x[0]}:${esc(x[1])}" role="option"><em class="le le-${x[5]?"me":x[0]}">${x[5]||ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
     :`<div class="lvuota"><b>${T("Nessun risultato")}</b><span>${titoli?T("Prova con il nome o con la sigla."):T("Sto caricando l'elenco delle aziende…")}</span></div>`;
    box.hidden=false;sel=tro.length?0:-1;evid();inp.setAttribute("aria-expanded","true");}
   inp.addEventListener("input",mostraR);
