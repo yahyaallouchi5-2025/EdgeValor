@@ -35,12 +35,16 @@
   USDBRL:["USDBRL.FOREX"],USDMXN:["USDMXN.FOREX"],USDZAR:["USDZAR.FOREX"],BRENT:["BNO.US","ETF BNO sul petrolio Brent"],
   // v9.55 agricoli e benzina (fase 5 di cot_radar/orari.py): finche' i file non ci sono, la scheda usa TradingView
   CORN:["CORN.US","ETF CORN sul mais"],SOY:["SOYB.US","ETF SOYB sulla soia"],WHEAT:["WEAT.US","ETF WEAT sul grano"],
-  SUGAR:["CANE.US","ETF CANE sullo zucchero"],GASOLINE:["UGA.US","ETF UGA sulla benzina"]};
+  SUGAR:["CANE.US","ETF CANE sullo zucchero"],GASOLINE:["UGA.US","ETF UGA sulla benzina"],
+  // v9.102 oro e argento SPOT (Ya, 29/11: "XAUUSD senza TradingView"): solo candele giornaliere (EODHD non da' l'orario)
+  XAUUSD:["XAUUSD.FOREX"],XAGUSD:["XAGUSD.FOREX"],XAUEUR:["XAUEUR.FOREX"]};
+ const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX"]);   // niente pulsante Orario
  const FX=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"],VAL=["EUR","GBP","JPY","CHF","CAD","AUD","NZD","MXN","BRL","ZAR","USD"];
  function simbolo(k){if(SIM[k])return SIM[k];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];
   return null;}
- const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]:["USD"];
+ const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]
+   :/^X(AU|AG)/.test(k||"")&&VAL.includes(k.slice(3))?[k.slice(3)]:["USD"];   // v9.102 oro/argento: notizie della valuta di quotazione
  const cache={};                                     // url -> Promise(dati | null)
  const leggi=url=>cache[url]||(cache[url]=fetch(url).then(r=>r.ok?r.json():null).catch(()=>null));
  const mesi=(a,b)=>{const out=[];const d=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1));
@@ -86,7 +90,7 @@
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
@@ -216,6 +220,7 @@
      if(k>0){(S.tag=S.tag||{})[tf]=true;S.B[tf]=B.slice(k);const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
+  if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
   function legSK(tf){return (tf=="d"?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`<span><i class="lg-lcot"></i>Report COT</span>${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+

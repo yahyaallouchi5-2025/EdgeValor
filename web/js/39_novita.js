@@ -12,6 +12,8 @@
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
+  {d:"2026-12-02T04",t:"Portafogli più snelli",x:"Tolte le sezioni «Quanto resta dopo le tasse» e «Rischio e costi a confronto».",s:"port"},
+  {d:"2026-12-02T03",t:"Oro e argento spot",x:"XAU/USD e XAG/USD hanno il grafico EdgeValor con candele giornaliere, fasce degli speculatori e indicatori.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-02T02",t:"Pannello del grafico più chiaro",x:"Commercials con il loro COT Index, storico con gli anni dei segnali e flussi di 26 settimane più grandi, con data e variazione al passaggio sulle barre.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-02T01",t:"Screener nell'Azionario",x:"Il pulsante Filtri sopra la classifica seleziona i titoli per trend, forza, dividendo, distanza dal massimo e rendimento a 1 anno.",s:"azioni",p:true},
   {d:"2026-12-02T00",t:"ATR dei titoli più preciso",x:"L'ATR nella scheda del titolo ora usa massimo e minimo di ogni giorno: stesso calcolo di TradingView.",s:"azioni"},

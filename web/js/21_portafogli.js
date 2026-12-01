@@ -419,7 +419,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   return `<div class="tablewrap ptab"><table><tr><th class="ptab0">Risultati<span>per periodo <details class="info pti"><summary title="Periodi" aria-label="Periodi">i</summary><div><b>Storico</b> (fino al 2015) e <b>Verifica</b> (dal 2016): il modello sui prezzi reali, con costi e cambi. <b>Live</b>: rotazioni registrate dal vivo da novembre 2026. <b>Riferimento</b>: stessa quota di azioni del profilo in azioni mondiali, il resto in Treasury.${st.live?"":` La colonna Live compare dopo la prima rotazione.`}</div></details></span></th>${col.map(c=>`<th>${c[0]}<span>${c[2]}</span></th>`).join("")}</tr>
    ${r("Rendimento annuo",x=>x.cagr==null?pc(x.totale)+" tot.":pc(x.cagr))}
    ${r("Max drawdown",x=>`<b class="down">${pc(x.maxdd)}</b>`)}${r("Peggior mese",x=>x.peggior_mese?pc(x.peggior_mese[1]):"n/d")}${r("Mesi positivi",x=>(x.mesi_pos??"n/d")+"%")}</table></div>
-   ${tasseHTML(p)}`;}
+   ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Quanto resta dopo le tasse" (tasseHTML resta per il PDF) */""}`;}
  // --- v7.8 DOPO LE TASSE (cot_radar/portafogli.py simula_tasse): regime amministrato italiano, dal primo ribilancio
  // v7.19 CONFRONTO dopo le tasse (portafogli.py tasse_profilo): profilo, meta' S&P 500 + meta' profilo, solo S&P 500.
  //     Tre numeri per riga (rendimento netto, drawdown peggiore con barra, tempo per tornare in pari): niente altro.
@@ -837,7 +837,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    return neg.map(a=>`${esc(a.nome)} ${pc(a.r)}`).join(" &middot; ");};
   const cel=v=>(v=v==null?null:(Math.round(v*10)/10||0),v==null)?'<td class="num">&ndash;</td>':`<td class="num"><span class="pcf ${v>=0?"su":"giu"}" style="--a:${Math.min(1,Math.abs(v)/6)}">${pc(v)}</span></td>`;
   const ym=k=>M[+k.slice(5)-1]+" "+k.slice(0,4);
-  return `<h3 class="vft">Confronto dei 3 profili <span class="small">(ultimi ${mesi.length} mesi chiusi, stesso periodo per tutti)</span></h3>
+  return `<p class="small pcfr-per">Ultimi ${mesi.length} mesi chiusi, stesso periodo per tutti.</p>${/* v9.134 titolo interno tolto: e' gia' nella sezione */""}
    <div class="card pcfr">
     <div class="vfswitch pcfsw" role="tablist" aria-label="Profilo in evidenza">${PR.map(x=>`<button data-c="${x.id}" class="${x.id==evid?"on":""}">${x.nome}</button>`).join("")}</div>
     <div class="tablewrap"><table class="compatta pcft"><tr><th>Mese</th>${PR.map(x=>`<th class="num${x.id==evid?" ev":""}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}<th class="pcfw">Perch&eacute; negativo <span class="small">(${esc(pe.nome)})</span></th></tr>
@@ -1202,7 +1202,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    ${tabella(p)}
    ${simulatoreHTML(p)}
    ${crisiHTML(p)}
-   <details class="psez" data-sez="rischio"${SEZ.rischio?" open":""}><summary><h3 class="vft">Rischio e costi a confronto</h3><details class="info prinfo" onclick="event.stopPropagation()"><summary title="Come si leggono" aria-label="Come si leggono">i</summary><div><b>S&amp;P 500</b>: un solo ETF comprato e tenuto, come confronto. <b>Max drawdown</b>: perdita pi&ugrave; grande dal massimo al minimo. <b>Mesi per recuperare</b>: tempo per tornare al massimo. <b>Peggiori 12 mesi</b>: il risultato pi&ugrave; basso su un anno. <b>Drawdown in 1 anno su 10</b>: perdita massima di un anno brutto, non il peggiore. <b>CVaR</b>: perdita media del 5% dei mesi peggiori. <b>Sortino</b>: rendimento sulle sole oscillazioni negative (sopra 1 = buono). <b>Calmar</b>: rendimento annuo diviso il drawdown massimo. <b>Beta</b>: rischio dell'S&amp;P 500 preso (1 = come l'indice). <b>Alfa</b>: rendimento in pi&ugrave; rispetto al rischio preso (t sopra 2 = affidabile). <b>Capitale scambiato</b> e <b>Costo annuo</b>: quanto si compra e vende in un anno e quanto costa (0,10%).</div></details><span class="small">i 3 profili affiancati</span></summary>${rischioCfr()}</details>
+   ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese</span></summary>${confronto()}</details>`:""}
    ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni <span class="pbprof">${esc(p.nome)}</span><details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
