@@ -147,7 +147,7 @@
     if(typeof apriGrafico=="function")apriGrafico("p:EURUSD");}return null;}
   if(!m.querySelector(".vfc-g svg"))return null;                 // candele non ancora disegnate: si aspetta
   for(const q of sel.split("|")){const e=visibile("#tvmodal "+q);if(e)return e;}return null;};
- window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");
+ window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");window.ebNovIndicatori=nelGrafico(".vfc-indb");
  const visibile=q=>{if(!q)return null;const L=[...document.querySelectorAll(q)];return L.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})||null;};
  function mostra(n){if(typeof go=="function"&&n.s)go(n.s);
   if(n.pre&&typeof window[n.pre]=="function")setTimeout(()=>window[n.pre](),120);

@@ -5140,3 +5140,41 @@ html.tst .side.v2 .sqwrap{display:none}
 .vfc-dc .vfc-dcc.on{background:var(--c);box-shadow:0 0 0 2px var(--bg,#050b17),0 0 0 4px var(--c)}
 .vfc-dcs{width:1px;align-self:stretch;margin:2px 3px;background:var(--line)}
 @media (max-width:640px){.vfc-dc{gap:1px;padding:3px 4px;flex-wrap:nowrap}.vfc-dc button{width:26px;height:28px}.vfc-dc button svg{width:16px;height:16px}.vfc-dc .vfc-dcc{width:18px;height:18px;margin:0 1px}.vfc-dcs{margin:2px 1px}}
+
+/* v9.118 MENU INDICATORI (come TradingView): un pulsante con il numero degli accesi, pannello con interruttori */
+.vfc-indw{position:relative;display:inline-flex}
+.vfc-indb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
+.vfc-indb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.vfc-indb:hover,.vfc-indb.on{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));background:var(--soft)}
+.vfc-indn{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);font:700 11px/18px system-ui;text-align:center}
+.vfc-indn:empty{display:none}
+.vfc-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:320px;max-height:min(70vh,520px);overflow:auto;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card2,#0b1324);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.vfc-pop[hidden]{display:none}
+.vfc-pt{font:700 10.5px system-ui;letter-spacing:.7px;text-transform:uppercase;color:var(--mute);padding:6px 8px 4px}
+.vfc-pt[hidden]{display:none}
+.vfc-pop .vfc-ind{display:flex;flex-direction:column;gap:1px;flex-wrap:nowrap;overflow:visible}
+.vfc-pop .vfc-ind button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:9px;cursor:pointer;color:var(--ink)}
+.vfc-pop .vfc-ind button[hidden]{display:none}
+.vfc-pop .vfc-ind button:hover{background:var(--soft)}
+.vfc-pop .vfc-ind button span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vfc-pop .vfc-ind button b{font:600 13px system-ui}
+.vfc-pop .vfc-ind button small{font:400 11.5px/1.35 system-ui;color:var(--mute)}
+.vfc-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mute)}
+[data-i="m50"] .vfc-dot{background:#5b9bff}[data-i="m200"] .vfc-dot{background:#f3c75f}[data-i="prof"] .vfc-dot{background:#8fb5ff}
+[data-i="cot"] .vfc-dot{background:var(--b)}[data-i="cotx"] .vfc-dot{background:#e0a84f}[data-i="rsi"] .vfc-dot{background:#b48cff}[data-i="cor"] .vfc-dot{background:#f472b6}
+.vfc-sw{position:relative;width:32px;height:18px;flex:none;border-radius:9px;background:rgba(255,255,255,.12);transition:background .15s}
+.vfc-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#c9d3e6;transition:transform .15s,background .15s}
+.vfc-pop .vfc-ind button.on .vfc-sw{background:color-mix(in srgb,var(--acc) 75%,transparent)}
+.vfc-pop .vfc-ind button.on .vfc-sw::after{transform:translateX(14px);background:#fff}
+.vfc-pop .vfc-ind button:not(.on) b{color:var(--ink2,var(--ink))}
+.vfc-popn .vfc-nf{margin:2px 0 4px;padding:0 6px;flex-wrap:wrap}
+.vfc-popn .vfc-nft{display:none}
+@media (max-width:640px){.vfc-w.vfc-sk .vfc-indw{order:0;position:static}.vfc-indb{height:36px;padding:0 10px}.vfc-indb span{display:none}.vfc-pop{left:0;right:0;width:auto;top:auto;margin-top:6px}
+ .vfc-w.vfc-sk .vfc-t{position:relative}.vfc-w.vfc-sk .vfc-pop{position:absolute;top:100%}.vfc-popn .vfc-nf{overflow:visible;flex-wrap:wrap}}
+.vfc-pop .vfc-ind button[data-i].on,.vfc-pop .vfc-ind button[data-i]{box-shadow:none;border:0;background:none}
+.vfc-pop .vfc-ind button[data-i]:hover{background:var(--soft)}
+.vfc-w.vfc-sk .vfc-pop .vfc-ind{order:0;width:auto;flex-wrap:nowrap;overflow:visible;-webkit-mask:none;mask:none;padding:0}
+.vfc-w.vfc-sk .vfc-pop .vfc-ind button{flex:none}
+/* v9.118 (Ya, 01/12/2026) nella scheda niente riquadro dei gesti sotto il grafico: lo spazio va al grafico; i gesti
+   sono nella (i) degli indicatori */
+.vfc-w.vfc-sk .vfc-tip{display:none}

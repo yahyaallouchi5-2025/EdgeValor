@@ -65,7 +65,7 @@
   zona:'<path d="M3 8h18M3 16h18"/><path d="M3 8h18v8H3z" opacity=".35"/>',rett:'<rect x="5" y="7" width="14" height="10" rx="1"/>',
   fib:'<path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/>',misura:'<path d="M4 16l12-12 4 4-12 12z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
   magn:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',occhio:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'});
+  cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ind:'<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>'});
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
@@ -94,17 +94,20 @@
    ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2]];
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}>Giornaliero</button><button type="button" data-tf="h"${SK?"":' class="on"'}>Orario</button></div>
-    ${SK?`<div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media mobile delle ultime 50 candele"],["m200","MA 200","Media mobile delle ultime 200 candele"],
-     ["prof","Profilo","Profilo del prezzo: dove il prezzo e' rimasto piu' a lungo nella parte visibile"],["cot","COT","Posizione netta degli speculatori in % dei contratti aperti"],
-     ["cotx","COT Index","Dove sono gli speculatori nel loro range degli ultimi 3 anni: sopra 80 ipercomprato, sotto 20 ipervenduto"],["rsi","RSI","RSI a 14 candele: sopra 70 ipercomprato, sotto 30 ipervenduto"],
-     ["cor","Correlazione","Correlazione a 60 sedute con il dollaro e con l'S&P 500 (solo giornaliero)"]].map(([k,t,ti])=>`<button type="button" data-i="${k}" title="${ti}">${t}</button>`).join("")}
+    ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
+     <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],
+     ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
+     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
+     ["cor","Correlazione","Legame con dollaro e S&P 500"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
+     <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
       <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
       <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
       <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
       <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
-      <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.</div></details></div>`:""}
+      <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
+      <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTOOL.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
@@ -157,7 +160,7 @@
   const filtrate=()=>CAL?CAL.filter(e=>S.nf[e.f]):[];
   let nfBox=null;
   function filtri(){if(NM||!CAL)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
-    leg.after(nfBox);
+    {const pn=W0.querySelector(".vfc-popn");if(pn){pn.appendChild(nfBox);W0.querySelector(".vfc-ptn").hidden=false;}else leg.after(nfBox);}
     nfBox.onclick=e=>{const b=e.target.closest("[data-nf]");if(!b)return;e.stopPropagation();S.nf[b.dataset.nf]=!S.nf[b.dataset.nf];
      try{localStorage.setItem("ebNot",JSON.stringify(S.nf));}catch(_){}filtri();ridisegna();};}
    nfBox.innerHTML=`<span class="vfc-nft">Notizie</span>`+FAM.map(([k,t])=>`<button type="button" data-nf="${k}" class="${k}${S.nf[k]?" on":""}" aria-pressed="${!!S.nf[k]}">${t}</button>`).join("");}
@@ -246,7 +249,20 @@
        for(let t=0;t<n;t++){const u=xs[t]-mx,v=ys[t]-my;sxy+=u*v;sxx+=u*u;syy+=v*v;}c[i]=sxx&&syy?sxy/Math.sqrt(sxx*syy):null;}}
      out[k]=c;});
     S.COR=out;S.CORc=false;ridisegna();}).catch(()=>{S.COR=null;S.CORc=false;});}
-  if(SK){const aggiorna=()=>W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
+  // v9.118 MENU INDICATORI (Ya, 01/12/2026: "un'icona Indicatori, al clic appare cosa aggiungere o togliere, come
+  //   TradingView"): un solo pulsante con il numero di indicatori accesi; il pannello elenca indicatori (interruttore)
+  //   e filtri delle notizie. Si chiude con un clic fuori, con Esc o di nuovo sul pulsante. Gli stessi pulsanti
+  //   [data-i] di prima: la logica degli indicatori non cambia.
+  if(SK){const bI=W0.querySelector(".vfc-indb"),pop=W0.querySelector(".vfc-pop");
+   const chiudiP=()=>{if(pop.hidden)return;pop.hidden=true;bI.setAttribute("aria-expanded","false");bI.classList.remove("on");};
+   bI.onclick=e=>{e.stopPropagation();if(!pop.hidden){chiudiP();return;}pop.hidden=false;bI.setAttribute("aria-expanded","true");bI.classList.add("on");};
+   pop.addEventListener("click",e=>e.stopPropagation());
+   const fuoriP=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriP,true);removeEventListener("keydown",escP);return;}
+    if(!pop.hidden&&!pop.contains(e.target)&&!bI.contains(e.target))chiudiP();};
+   const escP=e=>{if(e.key=="Escape"&&!pop.hidden){chiudiP();e.stopPropagation();}};
+   document.addEventListener("pointerdown",fuoriP,true);addEventListener("keydown",escP,true);}
+  if(SK){const aggiorna=()=>{W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
+    const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};
    aggiorna();
    // v9.57 TELEFONO: al massimo 2 riquadri sotto le candele; accendendone un terzo si spegne quello acceso da piu' tempo
    S.ord=["cotx","rsi","cor"].filter(k=>S.ind[k]);
