@@ -242,10 +242,9 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
   return `<div class="pacq-tot"><span>Da comprare <b>${eur(pi.spesa)}</b></span><span>Resta sul conto <b>${eur(pi.resto)}</b></span></div>
    <div class="pacq-stato">${statoPrezzi(ora,oggi,dt)}</div>
    <details class="pacq-come"><summary>Come comprare su Scalable</summary><ol>
-    <li>Copia l'<b>ISIN</b> (o il ticker per le azioni) e cercalo nella barra di ricerca.</li>
-    <li>Premi <b>Acquista</b>, passa a <b>Numero di titoli</b> e scrivi le quote indicate sulla riga.</li>
-    <li><b>Prepara ordine</b>, controlla il totale e conferma in orario di borsa (09:00-17:30).</li>
-    <li><b>Versamenti mensili</b>: inseriscili in &laquo;Il mio conto&raquo;, che indica dove mettere i soldi nuovi.</li></ol></details>
+    <li>Copia l'<b>ISIN</b> della riga e cercalo.</li>
+    <li><b>Acquista</b> &rarr; <b>Numero di titoli</b>: scrivi le quote della riga.</li>
+    <li>Conferma in orario di borsa (09:00-17:30).</li></ol></details>
    ${commHTML(p,pi)?`<details class="pacq-come"><summary>Costi del broker</summary>${commHTML(p,pi)}</details>`:""}`;}
  function acquistoHTML(p){const pi=piano(p);if(!pi.righe.length)return "";
   // orario dei PREZZI (non della corsa): a borse chiuse e' l'ultima seduta, quindi si mostra anche la data
