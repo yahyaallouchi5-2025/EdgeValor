@@ -85,7 +85,7 @@
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
@@ -93,17 +93,18 @@
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
    ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2]];
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
-    <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}>Giornaliero</button><button type="button" data-tf="h"${SK?"":' class="on"'}>Orario</button></div>
+    <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}><span class="tfl">Giornaliero</span><span class="tfs">1G</span></button><button type="button" data-tf="4h"><span class="tfl">4 ore</span><span class="tfs">4H</span></button><button type="button" data-tf="h"${SK?"":' class="on"'}><span class="tfl">1 ora</span><span class="tfs">1H</span></button></div>
     ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
      <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
-     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
+     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["svolta","Svolta confermata","COT all'estremo e prezzo oltre la media a 10 settimane"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
       <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
       <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
       <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
+      <b>Svolta confermata</b> (&#9660; / &#9650;, solo giornaliero): COT Index sopra 80 (o sotto 20) e chiusura settimanale sotto (o sopra) la media di 10 settimane. Segnala che la svolta &egrave; iniziata; arriva dopo il massimo o il minimo.
       <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
@@ -171,6 +172,9 @@
   // ---------- dati: orari dal segnale (una settimana prima) a oggi; giornalieri gli ultimi ~2 anni
   function carica(tf){
    if(S.B[tf])return Promise.resolve(S.B[tf]);
+   // v9.124 (Ya) 4 ORE: stesse candele orarie raggruppate per blocchi di 4 ore UTC (apertura della prima, chiusura dell'ultima)
+   if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=Math.floor(x.t/144e5)*144e5,u=B[B.length-1];
+     if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
      B.sort((a,b)=>a.t-b.t);return S.B.h=B;});
@@ -188,7 +192,7 @@
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
     if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
-    if(!B||B.length<3){g.innerHTML=`<p class="small vfc-v">${tf=="h"?"Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Candele giornaliere non ancora disponibili (si aggiornano ogni notte)."}</p>`;return;}
+    if(!B||B.length<3){g.innerHTML=`<p class="small vfc-v">${tf!="d"?"Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Candele giornaliere non ancora disponibili (si aggiornano ogni notte)."}</p>`;return;}
     // v9.83 (Ya, 28/11/2026: "le medie mobili non partono da quando nasce lo storico") nel giornaliero della scheda gli
     //   indicatori si calcolano su TUTTE le candele del file, poi si tolgono le prime 199 (quelle senza MA 200): da
     //   sinistra a destra ogni candela a schermo ha MA 50, MA 200, RSI e ATR. Il file ha ~4 anni (stagionalita_orari.py
@@ -196,7 +200,7 @@
     // v9.87 (Ya, 29/11/2026: "ogni indicatore deve seguire il prezzo dall'inizio alla fine") anche nell'ORARIO: si
     //   scaricano ~100 giorni di candele orarie (prima 45) e si tolgono le prime senza MA 200, come nel giornaliero
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),k=I.m200.findIndex(v=>v!=null);
-     if(k>0){(S.tag=S.tag||{})[tf]=true;S.B[tf]=B.slice(k);const J={};Object.keys(I).forEach(x=>J[x]=I[x].slice(k));S.I[tf]=J;}}
+     if(k>0){(S.tag=S.tag||{})[tf]=true;S.B[tf]=B.slice(k);const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
@@ -234,7 +238,22 @@
    const cotx=new Array(N).fill(null);
    if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=tf=="d"?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
      while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10))cotx[i]=CX[k][1];}}
-   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx};}
+   // v9.124 SVOLTA CONFERMATA (studio del 01/12/2026, 27 mercati 2006-2026): il COT Index entra sopra 80 (o sotto 20) e
+   //   entro 8 settimane una chiusura SETTIMANALE passa sotto (o sopra) la media delle ultime 10 chiusure settimanali.
+   //   Segno sulla candela dell'ultimo giorno di quella settimana. Solo giornaliero (il COT e' settimanale).
+   const sv=[];
+   if(tf=="d"&&CX.length&&N>60){const sett=[];
+    for(let i=0;i<N;i++){const w=addGiorni(B[i].g,-((new Date(B[i].g+"T12:00Z").getUTCDay()+6)%7));
+     if(sett.length&&sett[sett.length-1].w==w)sett[sett.length-1].i=i;else sett.push({w,i});}
+    let st0=null,att={},k=-1;
+    for(let j=0;j<sett.length;j++){const x=sett[j],fine=B[x.i].g;
+     while(k+1<CX.length&&CX[k+1][0]<=fine)k++;const v=k>=0?CX[k][1]:null;
+     const z=v==null?null:v>=80?"max":v<=20?"min":null;if(z&&z!=st0)att[z]=j;st0=z;
+     if(j<9)continue;let m=0;for(let q=j-9;q<=j;q++)m+=B[sett[q].i].c;m/=10;
+     for(const t of Object.keys(att)){if(j-att[t]>8){delete att[t];continue;}
+      if(t=="max"?B[x.i].c<m:B[x.i].c>m){sv.push({i:x.i,t});delete att[t];}}}}
+   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv};}
+  const DUR=()=>S.tf=="4h"?144e5:36e5;                          // v9.124 durata di una candela intraday (1 ora o 4 ore)
   const addGiorni=(g0,n)=>new Date(Date.parse(g0+"T12:00Z")+n*864e5).toISOString().slice(0,10);
   // v9.57 CORRELAZIONE a 60 sedute (solo giornaliero) con il dollaro (ETF UUP) e l'S&P 500, sui rendimenti giornalieri
   //   dei giorni presenti in tutte e due le serie. Le due serie si scaricano solo quando l'indicatore e' acceso.
@@ -274,7 +293,7 @@
     aggiorna();
     try{localStorage.setItem("ebInd",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
-   if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;}}
+   if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"],[data-i="svolta"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;S.ind.svolta=false;}}
 
   // ---------- geometria comune a disegno e gesti
   const G={};
@@ -333,7 +352,7 @@
    const corpo=Math.max(1,Math.min(11,cw*.64));
    for(let i=a0;i<=a1;i++){const x=B[i],c=x.c>=x.o?"vfc-su":"vfc-giu",y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
     svg+=`<line class="${c}" x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h)}" y2="${Y(x.l)}"/><rect class="${c}" x="${X(i)-corpo/2}" y="${y1}" width="${corpo}" height="${Math.max(1,y2-y1)}"/>`;}
-   const tMin=B[a0].t-(d?864e5:36e5),tMax=B[a1].t+(d?864e5:36e5);
+   const tMin=B[a0].t-(d?864e5:DUR()),tMax=B[a1].t+(d?864e5:DUR());
    // etichetta di una linea: a destra della linea, oppure a sinistra se uscirebbe dal grafico (mai tagliata)
    const etichetta=(x,y,cl,nome,r1)=>{const extra=r1==null?"":" "+pcM(r1),w=(nome.length+extra.length)*6.3+4,sx=x+3+w>W-pr;
     return `<text class="vfc-lt ${cl}" x="${sx?x-3:x+3}" y="${y}"${sx?' text-anchor="end"':""}>${esc(nome)}${extra?`<tspan class="${r1>=0?"vfc-rs":"vfc-rg"}">${extra}</tspan>`:""}</text>`;};
@@ -347,16 +366,16 @@
     const L=[];for(const t of COT)if(t>=tMin&&t<=tMax)L.push([t,"cot",SK?"":"COT"]);
     for(const a of (CAL&&!NM?[]:ANN))if(a.t>=tMin&&a.t<=tMax){L.push([a.t,"ev",a.n,a.r&&a.r[2]]);
      // v8.86 traccia della reazione: barretta dalla chiusura dell'ora prima alla chiusura della candela della notizia
-     if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+36e5){const x=X(k)+cw*.55;
+     if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+DUR()){const x=X(k)+cw*.55;
       svg+=`<line class="vfc-rz ${B[k].c>=B[k-1].c?"su":"giu"}" x1="${x}" x2="${x}" y1="${Y(B[k-1].c)}" y2="${Y(B[k].c)}"/>`;}}}
     for(const [t,cl,nome] of (NM?[]:[[t0,"sgn","Segnale"],[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]))if(!isNaN(t)&&t>=tMin&&t<=tMax)L.push([t,cl,nome]);
-    let ux=-99,r=0;L.sort((p,q)=>p[0]-q[0]).forEach(([t,cl,nome,r1])=>{const k=idx(t),x=X(k+Math.max(0,Math.min(1,(t-B[k].t)/36e5))-.5);r=x-ux<48?(r+1)%3:0;ux=x;
+    let ux=-99,r=0;L.sort((p,q)=>p[0]-q[0]).forEach(([t,cl,nome,r1])=>{const k=idx(t),x=X(k+Math.max(0,Math.min(1,(t-B[k].t)/DUR()))-.5);r=x-ux<48?(r+1)%3:0;ux=x;
      svg+=`<line class="vfc-l ${cl}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`+etichetta(x,pt-7+r*11,cl,nome,r1);});}
    // v9.86 LINEE DELLE NOTIZIE (calendario economico): passate e future, filtrate, con sigla ed esito in cima
    if(CAL){const ultimoG=B[N-1].g,dopo=(g0)=>{let k=0,dd=new Date(Date.parse(ultimoG+"T12:00Z"));const fine=Date.parse(g0+"T12:00Z");
      while(dd.getTime()<fine){dd=new Date(dd.getTime()+864e5);if(dd.getUTCDay()%6)k++;}return k;};
     const pos=e=>{if(d){const g0=giornoDi(e.t);return g0<=ultimoG?idxG(g0):N-1+dopo(g0);}
-     if(e.t<=B[N-1].t){const k=idx(e.t);return k+Math.max(0,Math.min(1,(e.t-B[k].t)/36e5))-.5;}return N-1+(e.t-B[N-1].t)/36e5-.5;};
+     if(e.t<=B[N-1].t){const k=idx(e.t);return k+Math.max(0,Math.min(1,(e.t-B[k].t)/DUR()))-.5;}return N-1+(e.t-B[N-1].t)/DUR()-.5;};
     let L=[];for(const e of filtrate()){const xi=pos(e),x=X(xi);if(x<pl-2||x>W-pr+2)continue;L.push([x,e]);}
     // troppe linee per la larghezza (una ogni ~16 px al massimo): si tolgono prima le secondarie (core, PPI, PMI...),
     // poi restano solo i tassi. Avvicinando il grafico (zoom) ricompaiono tutte.
@@ -414,6 +433,8 @@
        et(pt+14,"+"+fx(m/1.12,0)+"%")+et(z0-4,"0 · Speculatori")+et(pt+PH-6,"−"+fx(m/1.12,0)+"%");
       if(u!=null){const yu=YC(u);svg+=`<circle class="vfc-cdot ${u>=0?"su":"giu"}" cx="${X(Math.min(N-1,a1))}" cy="${yu}" r="3"/>`+
        `<text class="vfc-cpv ${u>=0?"su":"giu"}" x="${X(Math.min(N-1,a1))+6}" y="${yu+4}">${u>0?"+":""}${fx(u,1)}%</text>`;}}}
+    if(S.ind.svolta&&d&&I.sv)for(const e of I.sv){if(e.i<a0||e.i>a1)continue;const x=X(e.i),c=B[e.i],su=e.t=="min",y=su?Y(c.l)+10:Y(c.h)-10,r=7;
+     svg+=`<path class="vfc-sv ${su?"su":"giu"}" d="M${(x-r).toFixed(1)} ${(su?y+r:y-r).toFixed(1)}L${(x+r).toFixed(1)} ${(su?y+r:y-r).toFixed(1)}L${x.toFixed(1)} ${(su?y-r*.4:y+r*.4).toFixed(1)}Z"/>`;}
     if(S.ind.m200)svg+=`<path class="vfc-ma m200" d="${linea(I.m200,Y)}"/>`;
     if(S.ind.m50)svg+=`<path class="vfc-ma m50" d="${linea(I.m50,Y)}"/>`;
     const tag=(y,txt,cl)=>`<rect class="vfc-rt ${cl}" x="${W-pr+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(y+4).toFixed(1)}">${txt}</text>`;
@@ -506,7 +527,7 @@
    const i=Math.max(G.a0,Math.min(G.a1,Math.round(v.i0+(px-G.pl)/G.cw-.5))),x=B[i];if(!x)return;S.ci=i;
    // prezzo del mirino: dove sta il mouse; col dito (tocco) la chiusura della candela, che e' quella che si legge
    S.cp=py!=null?G.hi-(py-G.pt)/G.PH*(G.hi-G.lo):x.c;mirino();
-   const dentro=t=>d?giornoDi(t)==x.g:t>=x.t&&t<x.t+36e5,g0=d?x.g:new Date(x.t).toISOString().slice(0,10);
+   const dentro=t=>d?giornoDi(t)==x.g:t>=x.t&&t<x.t+DUR(),g0=d?x.g:new Date(x.t).toISOString().slice(0,10);
    const ep=EP.find(e=>g0>=e.a&&(!e.b||g0<=e.b)),na=ANN.filter(a=>dentro(a.t)),nn=CAL&&!NM?[]:na.map(a=>a.n),cc=COT.some(dentro);
    const nc=CAL&&!NM?filtrate().filter(e=>dentro(e.t)):[];
    const rz=!d&&na.find(a=>a.r);                       // v8.86 modalita' notizie: la reazione misurata (cot_radar/impatto.py)
@@ -516,6 +537,7 @@
     (SK?(()=>{const I=indicatori(S.tf),q=[];if(S.ind.m50&&I.m50[i]!=null)q.push(`MA 50 ${fmt(I.m50[i])}`);if(S.ind.m200&&I.m200[i]!=null)q.push(`MA 200 ${fmt(I.m200[i])}`);
      if(S.ind.cot&&I.cot[i]!=null)q.push(`Speculatori ${I.cot[i]>0?"+":""}${fx(I.cot[i],1)}%`);
      if(S.ind.cotx&&I.cotx[i]!=null)q.push(`COT Index <b class="${I.cotx[i]>=80||I.cotx[i]<=20?"vfc-rw":""}">${fx(I.cotx[i],0)}</b>${I.cotx[i]>=80?" (ipercomprato)":I.cotx[i]<=20?" (ipervenduto)":""}`);
+     if(S.ind.svolta&&d&&I.sv){const e=I.sv.find(z=>z.i==i);if(e)q.push(`<b class="vfc-svt ${e.t=="min"?"su":"giu"}">Svolta confermata ${e.t=="min"?"&#9650; al rialzo":"&#9660; al ribasso"}</b>`);}
      if(S.ind.rsi&&I.rsi[i]!=null)q.push(`RSI <b class="${I.rsi[i]>=70||I.rsi[i]<=30?"vfc-rw":""}">${fx(I.rsi[i],0)}</b>`);
      if(S.ind.cor&&d&&S.COR)for(const [k,,nome] of RIF){const c=S.COR[k];if(c&&c[i]!=null)q.push(`${nome} ${c[i]>0?"+":""}${fx(c[i],2)}`);}
      return q.length?`<span>${q.join(" · ")}</span>`:"";})():"")+
@@ -546,7 +568,7 @@
   const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}};
   const NPUNTI=Object.fromEntries(DTOOL.map(x=>[x[0],x[2]]));
   // istante <-> posizione (indice di candela con decimali); oltre l'ultima candela si prosegue col passo medio recente
-  const passoT=()=>{const B=S.B[S.tf],N=B.length;return N>1?(B[N-1].t-B[Math.max(0,N-21)].t)/Math.min(20,N-1):(S.tf=="d"?864e5:36e5);};
+  const passoT=()=>{const B=S.B[S.tf],N=B.length;return N>1?(B[N-1].t-B[Math.max(0,N-21)].t)/Math.min(20,N-1):(S.tf=="d"?864e5:DUR());};
   const i2t=i=>{const B=S.B[S.tf],N=B.length;if(i<=0)return B[0].t+i*passoT();if(i>=N-1)return B[N-1].t+(i-(N-1))*passoT();
    const k=Math.floor(i);return B[k].t+(i-k)*(B[k+1].t-B[k].t);};
   const t2i=t=>{const B=S.B[S.tf],N=B.length;if(t<=B[0].t)return (t-B[0].t)/passoT();if(t>=B[N-1].t)return N-1+(t-B[N-1].t)/passoT();

@@ -5176,3 +5176,10 @@ html.tst .side.v2 .sqwrap{display:none}
 /* v9.118 (Ya, 01/12/2026) nella scheda niente riquadro dei gesti sotto il grafico: lo spazio va al grafico; i gesti
    sono nella (i) degli indicatori */
 .vfc-w.vfc-sk .vfc-tip{display:none}
+/* v9.124 SVOLTA CONFERMATA sul grafico: triangolo sopra il massimo (rosso) o sotto il minimo (verde) della candela */
+.vfc-sv{stroke:var(--bg,#0b1120);stroke-width:1.2;stroke-linejoin:round}.vfc-sv.su{fill:var(--sb)}.vfc-sv.giu{fill:var(--ss)}
+.vfc-svt.su{color:var(--sb)}.vfc-svt.giu{color:var(--ss)}
+/* v9.124 timeframe: nome intero da PC, sigla da telefono (1G / 4H / 1H) per tenere Indicatori sulla stessa riga */
+.vfc-seg .tfs{display:none}
+@media (max-width:600px){.vfc-seg .tfl{display:none}.vfc-seg .tfs{display:inline}}
+[data-i="svolta"] .vfc-dot{background:linear-gradient(90deg,var(--ss) 50%,var(--sb) 50%)}
