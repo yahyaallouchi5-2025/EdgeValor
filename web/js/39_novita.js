@@ -12,7 +12,6 @@
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
-  {d:"2026-12-02T11",t:"Una prova per dispositivo",x:"La prova Premium si attiva una sola volta per dispositivo, oltre che per email.",s:""},
   {d:"2026-12-02T10",t:"Notizie essenziali",x:"Per ogni mercato le notizie che lo muovono di più, quante volte più di un'ora normale e quando escono.",s:"notizie",p:true},
   {d:"2026-12-02T09",t:"Mercati più snello",x:"Tolta la scheda Calendario: i dati macro della settimana restano nella Dashboard, la data dei conti nella scheda del titolo.",s:"mercati"},
   {d:"2026-12-02T08",t:"Linguaggio dei segnali",x:"Nella scheda Live si parla di segnali COT, non di trade; Commercials e speculatori puntano al rialzo o al ribasso.",s:"verifica"},

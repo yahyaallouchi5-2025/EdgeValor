@@ -138,11 +138,12 @@
   try{const c=localStorage.getItem("ebInvito");if(c){await db("rpc/registra_invito",{method:"POST",body:JSON.stringify({p_codice:c})});localStorage.removeItem("ebInvito");}}
   catch(e){console.warn("[EdgeValor] account: invito non registrato",e);}
   // v9.141 UNA PROVA PER DISPOSITIVO: una volta per sessione si manda il codice del dispositivo; se il database risponde
-  //   true (lo stesso dispositivo ha gia' dato una prova a un altro account) la prova di questo account e' chiusa
+  //   true (lo stesso dispositivo ha gia' dato una prova a un altro account) la prova di questo account e' chiusa.
+  //   Controllo riservato: nessuna voce nelle Novita' e nessun messaggio all'utente (Ya, 01/12/2026)
   try{if(sessionStorage.getItem("ebDispOk")!=="1"){
     const chiusa=await db("rpc/registra_dispositivo",{method:"POST",body:JSON.stringify({p_id:dispositivo()})});
     sessionStorage.setItem("ebDispOk","1");
-    if(chiusa===true&&P){P.prova_fino=new Date().toISOString();aggiorna();avviso("La prova Premium è già stata usata su questo dispositivo");}}}
+    if(chiusa===true&&P){P.prova_fino=new Date().toISOString();aggiorna();}}}   /* nessun avviso: il piano resta Basic in silenzio (Ya) */
   catch(e){console.warn("[EdgeValor] account: dispositivo non registrato",e);}
   // v7.95 voce Admin: si chiede al database "sono admin?" (l'email dell'admin non e' mai nel codice del sito)
   let certo=true;                        // false se la domanda al database non e' riuscita (allora non si tocca la lingua)
