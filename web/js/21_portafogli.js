@@ -38,7 +38,12 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const SETT={tech:["Tecnologia"],tlc:["Comunicazione"],cdis:["Beni voluttuari"],cstap:["Prima necessità"],salute:["Salute"],fin:["Finanza"],ind:["Industria"],mat:["Materiali"],ener:["Energia"],util:["Servizi pubblici"],imm:["Immobiliare"]};
  // capitale per calcolare gli importi in euro di ogni riga (salvato nel browser)
- let capitale=10000;try{const c=+localStorage.getItem("ebCapitale");if(c>0)capitale=c;}catch(e){}
+ // v9.126 (Ya) CAPITALE MINIMO 10.000 EURO in tutta la scheda: sotto, alcuni ETF a quote intere non si comprano nel peso giusto
+ const CAP_MIN=10000;
+ // v9.126 (Ya) accanto a "media dal 2006" il rendimento FUORI CAMPIONE (dal 2016, anni non usati per tarare le regole)
+ const oosT=(p,testo)=>{const o=((p.stat_eur&&p.stat_eur.oos)||(p.stat&&p.stat.oos)||{}).cagr;if(o==null||!P.oos_dal)return "";
+  const s=`fuori campione dal ${P.oos_dal.slice(0,4)}: ${pc(o)}`;return testo?` (${s})`:` <i class="poos">(${s})</i>`;};
+ let capitale=10000;try{const c=+localStorage.getItem("ebCapitale");if(c>0)capitale=Math.max(CAP_MIN,c);}catch(e){}
  // v6.100 SIMULATORE: capitale, orizzonte e leva scelti dall'utente (ricordati nel browser)
  let simCap=100000,simOrz="5",simLeva="1.0";
  try{const c=+localStorage.getItem("ebSimCap");if(c>0)simCap=c;simOrz=localStorage.getItem("ebSimOrz")||simOrz;simLeva=localStorage.getItem("ebSimLeva")||simLeva;}catch(e){}
@@ -858,7 +863,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
     <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div><b>Volatilit&agrave;</b>: oscillazione annua del portafoglio; le azioni sono il ${azP}% del capitale e il ${azR}% del rischio.${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce.`:""}</div></details></div>`:"";
   const te=p.stat_eur&&p.stat_eur.totale,finale=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null   /* v6.57: 10.000 EURO -> si usa la curva in euro */,anno=(t.dal||"").slice(0,4);
   return `<div class="card phero"><div class="phtesta"><h3>${esc(p.nome)}${infoProfilo(p,t)}</h3><div class="phazioni"><span class="prisk ${rk[1]}">Rischio ${rk[0].toLowerCase()}</span>${PREM&&window.ebPdf?ebPdf.bottone():""}</div></div>
-   <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}</span></div>
+   <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}${oosT(p)}</span></div>
     <div><em>Max drawdown</em><b class="down">${pc(t.maxdd)}</b><span>dal picco al minimo</span></div>
     <div><em>10.000 € nel ${anno}</em><b>${eur(finale)}</b><span>valore di oggi${p.stat_eur&&p.stat_eur.totale?" (in euro)":""}</span></div>
     <div><em>Mesi positivi</em><b>${t.mesi_pos??"n/d"}%</b><span>su tutti i mesi</span></div></div>
@@ -889,7 +894,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   y+=22;y+=d.paragrafo(M,y,txt(p.descr),LW,{s:9.5})+6;
   // quattro numeri chiave (come la card principale della pagina)
   const te=p.stat_eur&&p.stat_eur.totale,fin=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null;
-  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno,C.up],["Max drawdown",pc(t.maxdd),"dal picco al minimo",C.down],
+  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno+oosT(p,true),C.up],["Max drawdown",pc(t.maxdd),"dal picco al minimo",C.down],
    ["10.000 € nel "+anno,eur(fin),"valore di oggi"+(te?" (in euro)":""),C.ink],["Mesi positivi",(t.mesi_pos??"n/d")+"%","su tutti i mesi",C.ink]];
   const bw=(LW-24)/4;K.forEach((k,i)=>{const x=M+i*(bw+8);d.rett(x,y,bw,56,{f:C.soft,r:7});
    d.testo(x+11,y+16,k[0],{s:7.8,c:C.mute});d.testo(x+11,y+36,k[1],{s:15,b:true,c:k[3]});d.testo(x+11,y+48,k[2],{s:7.2,c:C.mute});});
@@ -1041,39 +1046,46 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
  //                    con un drawdown non piu' ampio di quello accettato.
  //   Profilo finale = il PIU' PRUDENTE tra i due limiti (regola MiFID). "Non accetto perdite" = solo liquidita'.
  //   Esito salvato SOLO in questo browser (localStorage "ebTest"). DEBUG: F12 -> Console -> localStorage.ebTest
- const ORZ=[[1,"Meno di 2 anni","soldi che potrebbero servirti presto"],[3,"Da 2 a 5 anni","un obiettivo a medio termine"],[5,"Oltre 5 anni","risparmio di lungo periodo"]];
+ // v9.126 (Ya) orizzonte in 4 fasce; il numero e' la durata della simulazione usata (sim.leve["1.0"]: 1, 3, 5, 10 anni)
+ const ORZ=[[1,"Meno di 2 anni","con la rotazione mensile potresti dover vendere in perdita"],[3,"Da 2 a 3 anni",""],[5,"Da 3 a 5 anni",""],[10,"Oltre 5 anni",""]];
  let test={passo:0};try{const t=JSON.parse(localStorage.getItem("ebTest")||"null");if(t)test=Object.assign({passo:t.esito?4:0},t);}catch(e){}
  const salvaTest=()=>{try{localStorage.setItem("ebTest",JSON.stringify(test));}catch(e){}};
  const statT=(p,cap)=>{const c=compatto(cap)&&p.compatto&&p.compatto.stat&&p.compatto.stat.totale;return c||((p.stat_eur||{}).totale)||p.stat.totale;};
  const simT=(p,anni)=>(((p.sim||{}).leve||{})["1.0"]||{})[String(anni)]||null;
  function esitoTest(){const prof=P.profili,cap=test.cap;
   if(test.tol<0)return {liq:true};
+  if(test.anni<=1)return {liq:true,breve:true};      // v9.126 (Ya) meno di 2 anni: nessun portafoglio
   // limite dell'orizzonte: il profilo piu' rischioso con perdita <= 5% dei periodi in quella durata
   let lo=-1;prof.forEach((p,i)=>{const s=simT(p,test.anni);if(s&&s.perdita!=null&&s.perdita<=5)lo=i;});
   const i=Math.min(lo<0?0:lo,test.tol);
   return {p:prof[i],breve:lo<0,limite:lo<0||lo<test.tol?"orizzonte":test.tol<prof.length-1?"perdita":null};}
  function testHTML(){const prof=P.profili,cap=test.cap||capitale,nP=3;
-  const info=`<details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Tre risposte: il <b>capitale</b> sceglie la versione (compatta sotto ${eur((P.compatto||{}).sotto||10000)}), l'<b>orizzonte</b> e la <b>perdita accettata</b> si confrontano con lo storico di ogni profilo. Vale il limite pi&ugrave; prudente. Non conosce la tua situazione completa.</div></details>`;
+  const info=`<details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Tre risposte confrontate con lo storico di ogni portafoglio: <b>capitale</b> (minimo ${eur(CAP_MIN)}), <b>orizzonte</b> e <b>perdita temporanea</b> che accetti. Vale il limite pi&ugrave; prudente.</div></details>`;
   const dots=`<div class="ptest-dots" aria-hidden="true">${[1,2,3].map(n=>`<i class="${Math.max(1,test.passo)>=n?"on":""}"></i>`).join("")}</div>`;
   const testa=(t)=>`<div class="ptest-t"><span class="ptest-k" id="ptest-tit">Trova il tuo profilo</span>${test.passo<=nP?`<span class="ptest-n">${Math.max(1,test.passo)} di ${nP}</span>`:""}${info}<button type="button" class="ptest-x" data-t="chiudi" aria-label="Chiudi">&times;</button></div>${test.passo<=nP?dots:""}<h3>${t}</h3>`;
   const piede=`<div class="ptest-b">${test.passo>1&&test.passo<=nP?`<button type="button" class="ptest-ind" data-t="ind">&larr; Indietro</button>`:"<span></span>"}<button type="button" class="ptest-salta" data-t="chiudi">${test.passo>nP?"Chiudi":"Esci"}</button></div>`;
-  if(test.passo<=1){const ch=[2000,5000,10000,25000];
+  if(test.passo<=1){const ch=[10000,15000,25000,50000];
    return `<div class="ptest">${testa("Quanto vuoi investire?")}<div class="ptest-o c4">${ch.map(v=>`<button type="button" data-cap="${v}" class="${cap==v?"on":""}">${eur(v)}</button>`).join("")}</div>
-    <label class="ptest-lib">Altro importo <input type="text" inputmode="numeric" value="${ch.includes(cap)?"":mil(cap)}" placeholder="es. 7.500" aria-label="Altro importo in euro"> &euro;<button type="button" class="ptest-ok" data-t="cap">Avanti</button></label>${piede}</div>`;}
+    <label class="ptest-lib">Altro importo <input type="text" inputmode="numeric" value="${ch.includes(cap)?"":mil(cap)}" placeholder="es. 30.000" aria-label="Altro importo in euro"> &euro;<button type="button" class="ptest-ok" data-t="cap">Avanti</button></label>
+    <p class="ptest-min" hidden>Minimo ${eur(CAP_MIN)}</p>${piede}</div>`;}
   if(test.passo==2)
-   return `<div class="ptest">${testa("Fra quanto tempo potrebbero servirti questi soldi?")}<div class="ptest-o">${ORZ.map(o=>`<button type="button" data-anni="${o[0]}" class="${test.anni==o[0]?"on":""}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join("")}</div>${piede}</div>`;
+   return `<div class="ptest">${testa("Per quanto tempo puoi lasciare questi soldi investiti senza toccarli?")}<div class="ptest-o">${ORZ.map(o=>{
+     const per=prof.map(p=>{const s=simT(p,o[0]);return s&&s.perdita!=null?`${esc(p.nome)} ${fx(s.perdita,0)}%`:null;}).filter(Boolean);
+     return `<button type="button" data-anni="${o[0]}" class="${test.anni==o[0]?"on":""}"><b>${o[1]}</b><small>${o[2]?o[2]+" &middot; ":""}${!per.length?"":prof.every(p=>{const s=simT(p,o[0]);return s&&s.perdita===0;})?"nessun portafoglio in perdita su queste durate dal 2006":"in perdita: "+per.join(" &middot; ")}</small></button>`;}).join("")}</div>${piede}</div>`;
   if(test.passo==3){
-   return `<div class="ptest">${testa(`Il tuo conto da ${eur(cap)} scende in poche settimane. Fino a quale perdita resti investito senza vendere?`)}
+   return `<div class="ptest">${testa(`Se il conto da ${eur(cap)} scende, fino a quale perdita temporanea resti investito senza vendere?`)}
     <div class="ptest-o">${prof.map((p,i)=>{const dd=statT(p,cap).maxdd;return `<button type="button" data-tol="${i}" class="${test.tol==i?"on":""}"><b>&minus;${eur(Math.abs(dd)/100*cap).replace(" €","")} &euro;</b><small>&minus;${fx(Math.abs(dd),1)}%: il drawdown peggiore del profilo ${esc(p.nome)}</small></button>`;}).join("")}
-     <button type="button" data-tol="-1" class="${test.tol==-1?"on":""}"><b>Nessuna perdita</b><small>non accetto che il conto scenda</small></button></div>${piede}</div>`;}
+     <button type="button" data-tol="-1" class="${test.tol==-1?"on":""}"><b>Nessuna perdita</b><small>nessun portafoglio: i soldi restano in liquidit&agrave;</small></button></div>${piede}</div>`;}
   // RISULTATO
   const r=esitoTest();
-  if(r.liq)return `<div class="ptest esito">${testa("Per te: liquidit&agrave;, non un portafoglio")}<p class="ptest-p">Tutti i portafogli hanno avuto periodi in perdita. Se non accetti che il conto scenda, tieni i soldi sul conto o in un ETF monetario come <b>XEON</b> (rende circa il tasso BCE, oscillazioni minime).</p><div class="ptest-b"><button type="button" class="ptest-ind" data-t="rifai">Rifai il test</button><button type="button" class="ptest-salta" data-t="chiudi">Chiudi</button></div></div>`;
+  if(r.liq)return `<div class="ptest esito">${testa("Nessun portafoglio compatibile con le tue risposte")}<p class="ptest-p">${r.breve
+   ?`Con meno di 2 anni ogni portafoglio &egrave; stato in perdita in circa 1 periodo su 8, e la rotazione mensile pu&ograve; costringere a vendere in perdita.`
+   :`Tutti i portafogli hanno avuto periodi in perdita.`} Senza oscillazioni restano il conto deposito o un ETF monetario, che rende circa il tasso BCE.</p><div class="ptest-b"><button type="button" class="ptest-ind" data-t="rifai">Rifai il test</button><button type="button" class="ptest-salta" data-t="chiudi">Chiudi</button></div></div>`;
   const p=r.p,st=statT(p,cap),sm=simT(p,test.anni),orz=ORZ.find(o=>o[0]==test.anni);
   const motivo=r.breve?`Con un orizzonte sotto i 2 anni ogni profilo ha chiuso in perdita in circa 1 anno su 8: per i soldi che ti servono a breve &egrave; pi&ugrave; adatta la liquidit&agrave; (XEON).`
    :r.limite=="orizzonte"?`Deciso dall'<b>orizzonte</b>: con ${orz[1].toLowerCase()} i profili pi&ugrave; rischiosi hanno chiuso in perdita troppo spesso.`
    :r.limite=="perdita"?`Deciso dalla <b>perdita che accetti</b>: i profili pi&ugrave; rischiosi hanno avuto drawdown pi&ugrave; ampi.`:`Compatibile sia con il tuo orizzonte sia con la perdita che accetti.`;
-  return `<div class="ptest esito">${testa(`Il profilo adatto a te: <span class="ptest-pr">${esc(p.nome)}</span>`)}
+  return `<div class="ptest esito">${testa(`Profilo compatibile con le tue risposte: <span class="ptest-pr">${esc(p.nome)}</span>`)}
    <div class="ptest-r">
     <div><small>Drawdown peggiore</small><b class="down">&minus;${fx(Math.abs(st.maxdd),1)}%</b><span>&minus;${eur(Math.abs(st.maxdd)/100*cap)} su ${eur(cap)}${st.recupero_mesi?` &middot; recuperato in ${st.recupero_mesi} mesi`:""}</span></div>
     ${sm?`<div><small>Dopo ${test.anni==1?"1 anno":test.anni+" anni"}</small><b>${eur(sm.p5*cap)}</b><span>nel 5% dei casi peggiori &middot; in perdita nel ${fx(sm.perdita,0)}% dei periodi</span></div>`:""}
@@ -1116,7 +1128,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   box.querySelectorAll("[data-anni]").forEach(b=>b.onclick=()=>scegli(b,()=>{test.anni=+b.dataset.anni;vai(3);}));
   box.querySelectorAll("[data-tol]").forEach(b=>b.onclick=()=>scegli(b,()=>{test.tol=+b.dataset.tol;vai(4);}));
   box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
-   if(t=="cap"){const v=+String(box.querySelector(".ptest-lib input").value).replace(/\D/g,"");if(v>=100){test.cap=v;vai(2);}else box.querySelector(".ptest-lib input").focus();}
+   if(t=="cap"){const i=box.querySelector(".ptest-lib input"),v=+String(i.value).replace(/\D/g,"");if(v>=CAP_MIN){test.cap=v;vai(2);}else{i.classList.add("err");const m=box.querySelector(".ptest-min");if(m)m.hidden=false;i.focus();}}
    else if(t=="ind")vai(Math.max(1,test.passo-1));
    else if(t=="chiudi")chiudiTest();
    else if(t=="reset"){resetTest();chiudiTest();}
@@ -1125,7 +1137,10 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
     sel=r.p.id;capitale=test.cap;try{localStorage.setItem("ebProfilo",sel);localStorage.setItem("ebCapitale",capitale);}catch(e){}
     chiudiTest();vista="oggi";disegna();try{if(typeof etichetteInfo=="function")etichetteInfo(el);}catch(e){}
     const h=el.querySelector(".phero");if(h){h.scrollIntoView({behavior:"smooth",block:"start"});h.classList.add("pglow");setTimeout(()=>h.classList.remove("pglow"),1800);}}});
-  const inp=box.querySelector(".ptest-lib input");if(inp)inp.onkeydown=e=>{if(e.key=="Enter")box.querySelector('[data-t="cap"]').click();};}
+  const inp=box.querySelector(".ptest-lib input");if(inp){inp.onkeydown=e=>{if(e.key=="Enter")box.querySelector('[data-t="cap"]').click();};
+   // mentre si scrive: rosso e "Avanti" spento sotto il minimo
+   const ctl=()=>{const v=+inp.value.replace(/\D/g,""),ko=inp.value.trim()!=""&&v<CAP_MIN;inp.classList.toggle("err",ko);
+    const m=box.querySelector(".ptest-min");if(m)m.hidden=!ko;const b=box.querySelector('[data-t="cap"]');if(b)b.disabled=ko||!v;};inp.oninput=ctl;ctl();}}
  // v7.37 BARRA IN ALTO: ogni cella ha 3 righe ad altezza fissa (etichetta 16px | valore 52px | piede 36px, vedi .pcell in stile.css)
  //   cosi' etichette, valori e piedi delle 3 celle stanno sulla stessa linea. Ogni cella riempie la sua larghezza:
  //   rotazione = data + barra dei giorni di borsa, ribilanciamento = 4 riquadri del conto alla rovescia, profilo = nome + pulsanti.
@@ -1152,7 +1167,7 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
    <div class="ptop">${testa()}</div>
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
-   ${vista=="oggi"?`<label class="pcap pcapbar">Il tuo capitale <input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Capitale da investire in euro"> &euro;</label>`:""}</div>
+   ${vista=="oggi"?`<label class="pcap pcapbar">Il tuo capitale <input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Capitale da investire in euro"> &euro;<span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span></label>`:""}</div>
    ${vista=="oggi"?`
    ${hero(p)}
    ${corso(p)}
@@ -1186,8 +1201,11 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
   el.querySelectorAll(".pisin").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.isin);}catch(e){}
    b.classList.add("ok");b.querySelector("code").textContent="Copiato";setTimeout(()=>{b.classList.remove("ok");b.querySelector("code").textContent=b.dataset.isin;},1500);});
   // capitale: ricalcola gli importi in euro mentre si scrive (solo cifre), salvato nel browser
-  const ci=el.querySelector(".pcap input");if(ci){ci.oninput=()=>{const v=+ci.value.replace(/\D/g,"");capitale=v||0;
-   aggiornaEuro(p);};ci.onblur=()=>{ci.value=mil(capitale);try{localStorage.setItem("ebCapitale",capitale);}catch(e){}};}
+  const ci=el.querySelector(".pcap input");if(ci){const mm=el.querySelector(".pcap-min");
+   // v9.126 sotto 10.000 il campo diventa rosso e i calcoli restano sull'ultimo capitale valido; uscendo dal campo torna valido
+   ci.oninput=()=>{const v=+ci.value.replace(/\D/g,""),ko=v<CAP_MIN;ci.classList.toggle("err",ko);if(mm)mm.hidden=!ko;
+    if(!ko){capitale=v;aggiornaEuro(p);}};
+   ci.onblur=()=>{ci.classList.remove("err");if(mm)mm.hidden=true;ci.value=mil(capitale);try{localStorage.setItem("ebCapitale",capitale);}catch(e){}};}
   simEventi(p);
   crEventi(p);
   contoEventi(p);
