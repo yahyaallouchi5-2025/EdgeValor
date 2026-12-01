@@ -12,6 +12,7 @@
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
+  {d:"2026-12-02T09",t:"Mercati più snello",x:"Tolta la scheda Calendario: i dati macro della settimana restano nella Dashboard, la data dei conti nella scheda del titolo.",s:"mercati"},
   {d:"2026-12-02T08",t:"Linguaggio dei segnali",x:"Nella scheda Live si parla di segnali COT, non di trade; Commercials e speculatori puntano al rialzo o al ribasso.",s:"verifica"},
   {d:"2026-12-02T07",t:"Live: segnali COT, non guadagni",x:"La scheda mostra quanti segnali COT sono stati registrati e quanto il prezzo si è mosso verso la direzione degli speculatori e contro.",s:"verifica"},
   {d:"2026-12-02T06",t:"Grafici completi da sinistra a destra",x:"Candele, posizione degli speculatori, COT Index e correlazioni partono tutti dalla stessa candela.",s:"sig",fn:"ebNovIndicatori"},
@@ -49,7 +50,7 @@
   {d:"2026-11-30T12",t:"Fase economica più precisa",x:"L'inflazione cambia direzione solo se si muove di oltre 0,3 punti in 6 mesi. Se resta sopra il 3% conta come ancora alta.",s:"sig",q:"#quadro"},
   {d:"2026-11-30T10",t:"Aggiornamento tabella Paesi",x:"Egitto: la borsa ora c'è, con l'indice EGX30 (in lire egiziane).",s:"sig",q:"#peblocco"},
   {d:"2026-11-30T09",t:"Correzioni",x:"COT Index completo dall'inizio del grafico e inflazione di Taiwan (stima FMI dell'anno) nella tabella Paesi.",s:""},
-  {d:"2026-11-30T08",t:"Nuova scheda Calendario",x:"In Mercati → Calendario, giorno per giorno, i dati macro con stima e precedente e i conti dei titoli dell'Azionario.",s:"calend"},
+  {d:"2026-11-30T08",t:"Nuova scheda Calendario",x:"In Mercati → Calendario, giorno per giorno, i dati macro con stima e precedente e i conti dei titoli dell'Azionario.",s:""},
   {d:"2026-11-29T23:55",t:"Aggiornamento scheda Dashboard",x:"Quadro economico riordinato: le schede degli indicatori e dei titoli di Stato riempiono tutto lo spazio, senza vuoti.",s:"sig",q:"#quadro"},
   {d:"2026-11-29T23:45",t:"Aggiornamento scheda Dashboard",x:"Quadro economico: nel dettaglio di ogni economia la curva dei titoli di Stato, con lo spread BTP-Bund per l'Eurozona.",s:"sig",q:"#quadro"},
   {d:"2026-11-29T23:30",t:"Aggiornamento scheda Azionario",x:"Insider: per ogni operazione la parte della quota venduta o comprata, il confronto con le vendite abituali e il link al modulo SEC.",s:"azioni"},
