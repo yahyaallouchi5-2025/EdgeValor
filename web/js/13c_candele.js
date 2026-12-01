@@ -216,8 +216,12 @@
     //   D1_GIORNI): restano ~3 anni di grafico completo. Si aggiorna da solo a ogni nuova candela (file della notte).
     // v9.87 (Ya, 29/11/2026: "ogni indicatore deve seguire il prezzo dall'inizio alla fine") anche nell'ORARIO: si
     //   scaricano ~100 giorni di candele orarie (prima 45) e si tolgono le prime senza MA 200, come nel giornaliero
-    if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),k=I.m200.findIndex(v=>v!=null);
-     if(k>0){(S.tag=S.tag||{})[tf]=true;S.B[tf]=B.slice(k);const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
+    // v9.136 (Ya, 01/12/2026: "come sempre mancano i dati", oro spot) il grafico parte dal primo giorno in cui ci sono
+    //   TUTTE le serie: MA 200, posizione COT e COT Index (le fasce e il riquadro COT non partono piu' a meta' grafico).
+    //   Le serie assenti per lo strumento (es. niente COT) non contano.
+    if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
+      k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150?k0:pri(I.m200);   // mai meno di 150 candele
+     if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
   if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);   // v9.102 solo giornaliero
@@ -276,15 +280,17 @@
   // v9.57 CORRELAZIONE a 60 sedute (solo giornaliero) con il dollaro (ETF UUP) e l'S&P 500, sui rendimenti giornalieri
   //   dei giorni presenti in tutte e due le serie. Le due serie si scaricano solo quando l'indicatore e' acceso.
   const RIF=[["usd","UUP.US","Dollaro"],["spx","GSPC.INDX","S&P 500"]];
-  function correlazioni(){if(S.COR!==undefined||S.CORc)return;const B=S.B.d;if(!B||!B.length)return;S.CORc=true;
-   Promise.all(RIF.map(r=>r[1]==s[0]?Promise.resolve(null):leggi(BASE_D+r[1]+".json"))).then(L=>{const B=S.B.d,N=B.length,out={};
+  function correlazioni(){if(S.COR!==undefined||S.CORc)return;if(!S.B.d||!S.B.d.length)return;S.CORc=true;
+   // v9.136 calcolo su TUTTE le candele del file (anche quelle tolte a sinistra), poi si taglia: la correlazione parte
+   //   dalla prima candela a schermo invece che 40 sedute dopo
+   Promise.all(RIF.map(r=>r[1]==s[0]?Promise.resolve(null):leggi(BASE_D+r[1]+".json"))).then(L=>{const T=(S.Bt||{}).d,B=T?T.B:S.B.d,K=T?T.k:0,N=B.length,out={};
     RIF.forEach(([k],j)=>{const d=L[j];if(!d||!d.d){out[k]=null;return;}const M=new Map(d.d.map(r=>[r[0],r[4]])),c=new Array(N).fill(null),xs=[],ys=[];
      for(let i=1;i<N;i++){const a=M.get(B[i].g),b=M.get(B[i-1].g);
       if(a&&b&&B[i-1].c){xs.push(B[i].c/B[i-1].c-1);ys.push(a/b-1);}else{c[i]=c[i-1];continue;}   // giorno senza dato: resta l'ultimo valore
       if(xs.length>60){xs.shift();ys.shift();}
       if(xs.length>=40){const n=xs.length,mx=xs.reduce((p,q)=>p+q,0)/n,my=ys.reduce((p,q)=>p+q,0)/n;let sxy=0,sxx=0,syy=0;
        for(let t=0;t<n;t++){const u=xs[t]-mx,v=ys[t]-my;sxy+=u*v;sxx+=u*u;syy+=v*v;}c[i]=sxx&&syy?sxy/Math.sqrt(sxx*syy):null;}}
-     out[k]=c;});
+     out[k]=c.slice(K);});
     S.COR=out;S.CORc=false;ridisegna();}).catch(()=>{S.COR=null;S.CORc=false;});}
   // v9.118 MENU INDICATORI (Ya, 01/12/2026: "un'icona Indicatori, al clic appare cosa aggiungere o togliere, come
   //   TradingView"): un solo pulsante con il numero di indicatori accesi; il pannello elenca indicatori (interruttore)

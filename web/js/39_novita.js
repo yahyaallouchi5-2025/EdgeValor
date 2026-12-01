@@ -12,6 +12,7 @@
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
+  {d:"2026-12-02T06",t:"Grafici completi da sinistra a destra",x:"Candele, posizione degli speculatori, COT Index e correlazioni partono tutti dalla stessa candela.",s:"sig",fn:"ebNovIndicatori"},
   {d:"2026-12-02T05",t:"Ricerca più precisa",x:"Nella ricerca XAU/USD e XAG/USD compaiono tra i Metalli, non più tra le valute."},
   {d:"2026-12-02T04",t:"Portafogli più snelli",x:"Tolte le sezioni «Quanto resta dopo le tasse» e «Rischio e costi a confronto».",s:"port"},
   {d:"2026-12-02T03",t:"Oro e argento spot",x:"XAU/USD e XAG/USD hanno il grafico EdgeValor con candele giornaliere, fasce degli speculatori e indicatori.",s:"sig",fn:"ebNovIndicatori"},
