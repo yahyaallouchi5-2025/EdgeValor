@@ -130,6 +130,13 @@
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTOOL.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
+  // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
+  const LB=document.createElement("span");LB.className="vfc-lb";LB.hidden=true;
+  if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
+  function statoPrezzo(LV){if(!LV){LB.hidden=true;return;}
+   const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
+    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
+   const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
   //   Sul telefono la (i) va accanto ai pulsanti ripristina / schermo intero, fuori dalla riga che scorre.
@@ -573,7 +580,11 @@
     svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
    if(yu>=pt&&yu<=pt+PH){const c=PU>=U.o?"su":"giu";
     svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(PU)}</text>`
-     +(LV?`<text class="vfc-vivt${LV.ws?" on":""}" x="${W-pr-6}" y="${yu-6}" text-anchor="end">${LV.ws?(typeof T=="function"?T("in diretta"):"in diretta"):(typeof T=="function"?T("alle"):"alle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"})}</text>`:"");}
+;}
+   // v9.164 (Ya, 02/12/2026: "sotto l'icona dello schermo intero") stato del prezzo a destra della riga della legenda:
+   //   "In diretta" con il pallino che pulsa (WebSocket) oppure "Prezzo delle HH:MM" (giro ogni 15 minuti). Fuori dal
+   //   disegno: non copre mai candele, notizie o valori delle linee.
+   statoPrezzo(LV);
    svg+=destra;
    svg+=dlab;                                                   // v9.116 prezzi e date dei disegni sulle scale                                                 // v9.57 etichette dei riquadri sulla scala di destra
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
@@ -641,7 +652,8 @@
   //   Solo il fondatore. Se la connessione cade si riprova con attese crescenti (5 s -> 60 s); se il ponte risponde
   //   "non autorizzato" / "chiave mancante" / "simbolo senza tempo reale" non si riprova. Pagina nascosta o grafico
   //   chiuso = connessione chiusa. Senza WebSocket resta il prezzo del giro live (ogni 15 minuti).
-  const WSOK=/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s[0]);
+  // v9.164 prova del 02/12/2026 sul ponte: forex, oro e argento spot, crypto ed ETF USA in diretta; XAU/EUR e indici no
+  const WSOK=/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s[0])&&s[0]!="XAUEUR.FOREX";
   const RT={ws:null,attesa:5000,stop:false,tm:0};
   const qui=()=>box.isConnected&&W0.isConnected&&W0.offsetParent!==null;   // grafico presente E visibile (pannello aperto)
   function rtChiudi(){try{RT.ws&&RT.ws.close();}catch(_){}RT.ws=null;}
