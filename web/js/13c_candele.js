@@ -566,12 +566,14 @@
    const dec=Math.max(0,-Math.floor(Math.log10(passo)+1e-9)+(String(+(passo/Math.pow(10,Math.floor(Math.log10(passo)+1e-9))).toFixed(1)).includes(".5")?1:0));G.dec=dec;
    const fmtA=v=>v.toLocaleString(EB_LOC,{minimumFractionDigits:dec,maximumFractionDigits:dec});
    // ultimo prezzo: linea tratteggiata ed etichetta colorata sulla scala (verde se l'ultima candela sale, rossa se scende)
-   const U=B[N-1],yu=Y(U.c);
+   // v9.162 con il prezzo live (fondatore) l'ultimo prezzo e' quello del giro, non la chiusura dell'ultima candela
+   const U=B[N-1],LV=S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,PU=LV?LV.p:U.c,yu=Y(PU);
    // v9.55 il numero della scala sotto l'etichetta dell'ultimo prezzo non si scrive (prima si vedeva mezzo, coperto)
    for(let p=Math.ceil(lo/passo)*passo;p<=hi;p+=passo){const y=Y(p);if(y<pt+6||y>pt+PH-4)continue;
     svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
-   if(yu>=pt&&yu<=pt+PH){const c=U.c>=U.o?"su":"giu";
-    svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(U.c)}</text>`;}
+   if(yu>=pt&&yu<=pt+PH){const c=PU>=U.o?"su":"giu";
+    svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(PU)}</text>`
+     +(LV?`<text class="vfc-vivt" x="${W-pr-6}" y="${yu-6}" text-anchor="end">${typeof T=="function"?T("alle"):"alle"} ${new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"})}</text>`:"");}
    svg+=destra;
    svg+=dlab;                                                   // v9.116 prezzi e date dei disegni sulle scale                                                 // v9.57 etichette dei riquadri sulla scala di destra
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
@@ -624,6 +626,15 @@
 
   // ---------- gesti: trascina = sposta; due dita / rotella = zoom; scala prezzi = allunga; tocco = lettura
   let raf=0;const ridisegna=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};
+  // v9.162 PREZZO DI ADESSO (Ya, 02/12/2026: "mettili in tempo reale"): l'etichetta dell'ultimo prezzo segue il prezzo
+  //   del giro live (live.json "graf", 33_live.js -> evento eb-live), con l'ora accanto. Candele e indicatori restano sulle
+  //   chiusure (nessun dato riscritto). Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
+  const vivo=()=>{if(!box.isConnected){removeEventListener("eb-live",vivo);return;}
+   const x=document.documentElement.classList.contains("eb-admin")&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
+   const n=x&&x.p>0&&x.t?{p:x.p,t:x.t}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
+   S.vivo=n;if(S.B[S.tf])ridisegna();};
+  addEventListener("eb-live",vivo);setTimeout(vivo,0);
+  window.ebCandele.vivo=vivo;                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
   const pos=e=>{const r=g.getBoundingClientRect();return {x:(e.clientX-r.left)*G.W/r.width,y:(e.clientY-r.top)*G.H/r.height};};

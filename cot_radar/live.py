@@ -31,6 +31,16 @@ from . import portafogli as P
 from .log import log
 
 GRUPPO = 15                    # simboli per richiesta real-time
+# v9.162 PREZZO DEL GRAFICO (Ya, 02/12/2026: "mettili in tempo reale"): gli strumenti che hanno il grafico EdgeValor
+#   (13c_candele.js, mappa SIM + coppie forex) entrano nello stesso giro. Costo: 1 chiamata per simbolo a giro (~55 x ~64
+#   giri = ~3.500 chiamate al giorno, il piano ne ha 100.000). Forex e crypto: ritardo ~1 minuto; ETF e indici ~15-20.
+#   In live.json sotto "graf": {codice EODHD: {p, prev, t}}. Per ora la pagina lo mostra solo al fondatore.
+_VALUTE = ["EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "JPY"]
+GRAFICO = ([a + b + ".FOREX" for i, a in enumerate(_VALUTE) for b in _VALUTE[i + 1:]]
+           + ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX", "USDBRL.FOREX", "USDMXN.FOREX", "USDZAR.FOREX",
+              "BTC-USD.CC", "ETH-USD.CC", "GSPC.INDX", "NDX.INDX", "DJI.INDX", "N225.INDX",
+              "GLD.US", "SLV.US", "IWM.US", "EEM.US", "EFA.US", "USO.US", "UNG.US", "CPER.US", "BNO.US",
+              "CORN.US", "SOYB.US", "WEAT.US", "CANE.US", "UGA.US"])
 
 
 def tempo_reale(simboli):
@@ -60,11 +70,13 @@ def calcola(prima=None):
     usa = sorted({P._ticker(u[0]) for u in P.UNIVERSO} | {P.LIQUIDITA[1]})
     mappa_usa = {eodhd.simbolo(t): t for t in usa if eodhd.simbolo(t)}
     tutti = list(simboli_ue.values()) + list(mappa_usa) + ["EURUSD.FOREX"]
+    tutti += [s for s in GRAFICO if s not in tutti]          # v9.162 una sola richiesta per simbolo, anche se in comune
     rt = tempo_reale(tutti)
     return {"quando": int(time.time()), "ritardo_min": 15,
             "ue": {k: rt[s] for k, s in simboli_ue.items() if s in rt},
             "usa": {t: rt[s] for s, t in mappa_usa.items() if s in rt},
-            "eurusd": rt.get("EURUSD.FOREX"), "simboli_ue": simboli_ue}
+            "eurusd": rt.get("EURUSD.FOREX"), "simboli_ue": simboli_ue,
+            "graf": {s: rt[s] for s in GRAFICO if s in rt}}      # v9.162 prezzo dell'ultimo giro per i grafici
 
 
 # borse aperte (ora locale) per i titoli dell'Azionario: (fuso, apertura, chiusura + ritardo dei prezzi)

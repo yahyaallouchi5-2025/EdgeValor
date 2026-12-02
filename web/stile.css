@@ -5416,3 +5416,5 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 section h2+:not(p):not(.sub):not(details){margin-top:14px}
 /* titolo dentro una testata (titolo + (i)): stesso spazio verso il corpo della sezione */
 .vltesta~.vfcorpo{margin-top:14px}
+/* v9.162 ora del prezzo live accanto all'etichetta dell'ultimo prezzo (grafico, per ora solo fondatore) */
+.vfc-vivt{fill:var(--mute);font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--card2);stroke-width:3px}
