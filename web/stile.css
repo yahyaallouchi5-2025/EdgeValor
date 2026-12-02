@@ -5370,7 +5370,7 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 /* v9.154 "Dall'ultima visita" nella mia lista (02e_lista_novita.js) - prima solo per il fondatore */
 .lnovp{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--acc);color:#04211e;font:800 11px/1 system-ui;font-style:normal}
 .lnovp[hidden]{display:none}
-.lnov{margin:0 0 6px}
+.lnov{margin:0 0 14px}   /* v9.156 spazio prima delle voci della lista */
 .lnov-l{display:grid;gap:4px}
 .lnov-r{display:flex;gap:10px;align-items:flex-start;padding:8px 8px 8px 6px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
 .lnov-r:hover{background:color-mix(in srgb,var(--acc) 7%,transparent);border-color:var(--line)}
@@ -5408,7 +5408,8 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .rsk-cot{margin:6px 0 0;font-size:12.5px;font-weight:600}
 .rsk-cot.con{color:var(--sb)}.rsk-cot.contro{color:var(--s)}.rsk-cot.neu{color:var(--mute)}
 /* v9.156 "La settimana" per famiglia nella Dashboard (04e_settimana.js) - prima solo per il fondatore */
-.setw{margin:16px 0 0;padding:16px 18px}
+.rsk{padding-bottom:16px}   /* v9.156 ultimo riquadro del pannello: non attaccato al bordo */
+.setw{margin:16px 0 40px;padding:16px 18px}   /* v9.156 spazio sotto il riquadro come tra le altre sezioni della Dashboard (Ya: mai testo attaccato a una card) */
 .setw-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .setw-h h2{margin:0;font-size:17px}
 .setw-tab{display:flex;gap:4px;margin-left:auto;padding:3px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
@@ -5421,5 +5422,5 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .setw-r p{margin:0;font-size:14px;color:var(--ink2);line-height:1.5}.setw-r p b{color:var(--ink)}.setw-r small{color:var(--mute)}
 .setw-n{display:flex;flex-wrap:wrap;gap:6px 14px}
 .setw-nn b{color:var(--warn)!important}
-@media (max-width:600px){.setw{padding:14px}.setw-tab{margin-left:0;width:100%}.setw-tab button{flex:1;padding:7px 4px}
+@media (max-width:600px){.setw{padding:14px;margin-bottom:32px}.setw-tab{margin-left:0;width:100%}.setw-tab button{flex:1;padding:7px 4px}
  .setw-r{grid-template-columns:1fr;gap:4px}}
