@@ -625,11 +625,6 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .ptip{position:absolute;top:10px;padding:7px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
 .ptip span{color:var(--mute)}
 /* tabella dei periodi */
-.ptab{margin:22px 0 6px}.ptab table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ptab th,.ptab td{padding:11px 14px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-.ptab th:first-child{text-align:left;color:var(--ink2);font-weight:600}
-.ptab tr:first-child th{color:var(--ink);font-size:14px}.ptab tr:first-child th span{display:block;font-size:11.5px;color:var(--mute);font-weight:500}
-.ptab tr:not(:first-child):hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
 /* rotazioni ed esclusi */
 .pbasso{gap:24px;align-items:start}
 .prot{display:flex;flex-direction:column;gap:10px}
@@ -646,7 +641,7 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .pnota{margin-top:26px;max-width:900px}
 @media (max-width:1000px){.pgrid{grid-template-columns:1fr}}
 @media (max-width:760px){.pprof{grid-template-columns:1fr}.pcard small{min-height:0}.prow{grid-template-columns:6px minmax(0,1fr) 92px}
- .protr{grid-template-columns:1fr}.ptab th,.ptab td{padding:9px 8px;font-size:13px}.ptorta{width:104px;height:104px}}
+ .protr{grid-template-columns:1fr}.ptorta{width:104px;height:104px}}
 .pleg{display:flex;flex-wrap:wrap;gap:8px 20px;padding:8px 10px 6px;font-size:12.5px;color:var(--ink2)}
 .pleg span{display:flex;align-items:center;gap:8px}.pleg i{width:22px;height:0;border-top:2.5px solid var(--acc)}
 .pleg i.lb{border-top:2px dashed var(--c3)}.pleg i.ll{border-top:3px solid var(--warn);box-shadow:0 0 6px rgba(233,180,76,.6)}
@@ -654,7 +649,6 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .prot .pextra{display:none}.prot.aperta .pextra{display:grid}
 .ptutte{align-self:flex-start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 16px;font:600 13px system-ui;cursor:pointer;transition:border-color .2s}
 .ptutte:hover{border-color:var(--acc)}
-.ptab th:first-child{position:sticky;left:0;background:var(--card2);z-index:1}
 
 /* ============ AZIONI PER SETTORE (web/azioni.js) ============ */
 /* scheletro di attesa: blocchi che "respirano" finche' arrivano i dati */
@@ -1082,13 +1076,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .evnastro.fermo{-webkit-mask-image:none;mask-image:none;cursor:default}.evnastro.fermo .evtrack{transform:none!important;flex-wrap:wrap;gap:10px;width:auto}
 @media (max-width:600px){.evfonte{margin-left:0;flex-basis:100%}.evp{font-size:12.5px;padding:8px 12px}}
 
-/* ---- tabella statistiche portafoglio su telefono: niente colonna "appiccicata" che copre i valori ---- */
-@media (max-width:600px){
- .ptab{overflow-x:visible}.ptab table{table-layout:fixed;width:100%}
- .ptab th:first-child{position:static;width:27%;white-space:normal;background:none;font-size:11px;line-height:1.25;overflow-wrap:normal;word-break:keep-all}
- .ptab th,.ptab td{padding:9px 3px;font-size:12.5px;white-space:normal;word-break:normal;overflow-wrap:anywhere}
- .ptab tr:first-child th{font-size:11px;line-height:1.2;overflow-wrap:normal;word-break:keep-all;letter-spacing:0}.ptab tr:first-child th span{font-size:10px;margin-top:2px}
-}
 
 /* ---------- RIQUADRI IN ALTO della Dashboard (v6.40, web/js/04_dashboard.js) ----------
    4 riquadri cliccabili: ognuno con colore e icona propri (--c), domanda semplice, disegno al posto del solo numero. */
@@ -1323,7 +1310,6 @@ h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35)
 .azfatti b{font-size:14.5px;line-height:1.35}
 
 /* v6.52: tabella dei risultati con titolo nella prima colonna; rotazioni con risultato e dettaglio del mese */
-.ptab th.ptab0{text-align:left}
 .prisul{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--ink2)}
 .pdet{margin-top:8px}.pdet summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px}
 .pdet summary:hover{text-decoration:underline}

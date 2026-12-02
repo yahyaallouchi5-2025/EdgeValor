@@ -416,14 +416,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   ${graficoLive(p)}
   <div class="plr-t"><div class="plr-r plr-h"><span>Mese</span><span class="num">Risultato</span><span class="num">Drawdown</span><span class="num"><span class="plr-pc">S&amp;P 500</span><span class="plr-tl">S&amp;P</span></span></div>
   ${righe.slice().reverse().map(x=>`<div class="plr-r"><span>${x.nome}${x.corso?` <em class="plr-c">In corso</em>`:""}</span><b class="num ${cl(x.r)}">${sg(x.r)}</b><span class="num down">${sg(x.dd)}</span><span class="num ${cl(x.sp)}">${sg(x.sp)}</span></div>`).join("")}</div></div>`;}
-function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
-  // v6.52: la colonna Live compare solo quando ci sono dati live (prima era una colonna di "in arrivo")
-  const col=[["Storico",st.storico,`fino al 2015`],["Verifica",st.oos,`dal 2016`]].concat(st.live?[["Live",st.live,p.live_dal?`dal ${gg(p.live_dal)}`:"dall'avvio"]]:[]).concat([[R.corto?"Riferimento":"S&amp;P 500",b.oos,R.corto||"dal 2016"]]);
-  const r=(t,f)=>`<tr><th>${t}</th>${col.map(c=>`<td>${c[1]?f(c[1]):'<span class="small">n/d</span>'}</td>`).join("")}</tr>`;
-  return `<div class="tablewrap ptab"><table><tr><th class="ptab0">Risultati<span>per periodo <details class="info pti"><summary title="Periodi" aria-label="Periodi">i</summary><div><b>Storico</b> (fino al 2015) e <b>Verifica</b> (dal 2016): il modello sui prezzi reali, con costi e cambi. <b>Live</b>: rotazioni registrate dal vivo da novembre 2026. <b>Riferimento</b>: stessa quota di azioni del profilo in azioni mondiali, il resto in Treasury.${st.live?"":` La colonna Live compare dopo la prima rotazione.`}</div></details></span></th>${col.map(c=>`<th>${c[0]}<span>${c[2]}</span></th>`).join("")}</tr>
-   ${r("Rendimento annuo",x=>x.cagr==null?pc(x.totale)+" tot.":pc(x.cagr))}
-   ${r("Max drawdown",x=>`<b class="down">${pc(x.maxdd)}</b>`)}${r("Peggior mese",x=>x.peggior_mese?pc(x.peggior_mese[1]):"n/d")}${r("Mesi positivi",x=>(x.mesi_pos??"n/d")+"%")}</table></div>
-   ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Quanto resta dopo le tasse" (tasseHTML resta per il PDF) */""}`;}
+// v9.158 (Ya, 02/12/2026) tolta la tabella "Risultati per periodo" dalla pagina: rendimento annuo e drawdown per fase
+ //   sono gia' nel grafico e in cima alla scheda (doppione). Resta nel PDF (versione propria piu' sotto).
  // --- v7.8 DOPO LE TASSE (cot_radar/portafogli.py simula_tasse): regime amministrato italiano, dal primo ribilancio
  // v7.19 CONFRONTO dopo le tasse (portafogli.py tasse_profilo): profilo, meta' S&P 500 + meta' profilo, solo S&P 500.
  //     Tre numeri per riga (rendimento netto, drawdown peggiore con barra, tempo per tornare in pari): niente altro.
@@ -1203,7 +1197,6 @@ function tabella(p){const st=p.stat,R=rifP(p),b=R.stat||{};
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
    <div class="card pgraf">${per=="live"?registroLive(p):curva(p)}</div>
-   ${tabella(p)}
    ${simulatoreHTML(p)}
    ${crisiHTML(p)}
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-02T20",t:"Portafogli più snelli",x:"Tolta la tabella dei risultati per periodo: rendimento e drawdown di ogni fase restano nel grafico.",s:"port"},
   {d:"2026-12-02T18",t:"La settimana, rischio a leva e novità della lista",x:"In Dashboard il riepilogo della settimana per Forex, Oro, Indici e Crypto; nel grafico il calcolo di stop, leva e controvalore; nella tua lista cosa è cambiato dall'ultima visita.",s:"sig"},
   {d:"2026-12-02T14",t:"Tema nero grafite e Report COT a gruppi",x:"Colori più scuri e riposanti; nel Report COT gli strumenti sono raccolti per settore; sul telefono la Dashboard è più compatta.",s:"assets"},
   {d:"2026-12-02T13",t:"Report COT, Crypto e Paesi per tutti",x:"Il report COT, la tabella delle criptovalute e quella completa dei Paesi sono aperti anche nel piano Basic.",s:"assets"},
