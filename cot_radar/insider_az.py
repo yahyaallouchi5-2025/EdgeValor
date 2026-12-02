@@ -119,7 +119,10 @@ def pulisci(righe, oggi):
 def aggiorna(cartella, el=None, oggi=None):
     """Aggiorna pubblico/insider/ per i titoli USA. Restituisce {"aggiornati", "saltati"}."""
     from .config import EODHD_COMPLETO
-    if not eodhd.attivo() or not EODHD_COMPLETO:      # v9.143 piano senza insider: i file restano come sono
+    if not EODHD_COMPLETO:                            # v9.144 piano senza insider: stessi dati dai moduli Form 4 della SEC
+        from . import insider_sec
+        return insider_sec.aggiorna(cartella, el=el, oggi=oggi)
+    if not eodhd.attivo():
         return {"aggiornati": 0, "saltati": 0}
     oggi = oggi or date.today()
     elenco = el if el is not None else A.elenco()

@@ -687,7 +687,7 @@ try{(function(){const el=$("azioni");if(!el)return;
 
  // --- v9.89 INSIDER (cot_radar/insider_az.py -> insider/<TICKER>.json, EODHD, moduli Form 4 della SEC): acquisti e
  //     vendite sul mercato di dirigenti, consiglieri e grandi azionisti. Solo titoli USA; senza file: nascosto.
- function insider(box,t){if(!box||D.eodhd_completo===false)return;   // v9.143 piano senza insider: riquadro nascosto
+ function insider(box,t){if(!box)return;   // v9.144 dati dai moduli Form 4 della SEC (insider_sec.py)
   fetch(BASE+"insider/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
    if(!box.isConnected||!x||!x.r)return;
    const r=x.r["90"]||{},r6=x.r["180"]||{},ra=x.r["365"],U=(x.u||[]).slice(0,5);
@@ -717,7 +717,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
   fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
    if(!x)return;
-   if(boxU&&boxU.isConnected&&D.eodhd_completo!==false)cardUtili(boxU,x);   // v9.143 piano senza utili: card nascosta
+   if(boxU&&boxU.isConnected)cardUtili(boxU,x);
    if(boxS&&boxS.isConnected)cardTono(boxS,x.s||[]);});}
 
  // trimestre dalla data di fine periodo: "2025-09-30" -> "T3 25" (anno fiscale = anno solare della chiusura)
@@ -735,7 +735,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    return `<div class="azuc" title="${esc(trim(o.per))}: stima ${fx(o.st,2)} &middot; effettivo ${fx(o.ef,2)} (${o.sorp>0?"+":""}${fx(o.sorp,1)}%) &middot; conti del ${gg(o.d)}">
     <b class="${su?"up":"down"}">${Math.abs(o.sorp)>=100?"&gt;99":(su?"+":"&minus;")+fx(Math.abs(o.sorp),Math.abs(o.sorp)>=10?0:1)}%</b><span class="azub"><i class="${su?"su":"giu"}" style="height:${h}%"></i></span><em>${esc(trim(o.per))}</em></div>`;};
   box.innerHTML=`<h4 class="aztit">Utili e attese ${info}</h4>
-   <div class="azmini azinm">${P?`<div><span>Prossimi conti</span><b>${gg(P.d)}</b><small>${[QUANDO[P.quando],P.st!=null?"stima "+fx(P.st,2):""].filter(Boolean).join(" &middot; ")||"&nbsp;"}</small></div>`:`<div><span>Prossimi conti</span><b class="flat">&ndash;</b><small>data non ancora annunciata</small></div>`}
+   <div class="azmini azinm">${P?`<div><span>Prossimi conti</span><b>${gg(P.d)}</b><small>${[P.stim?"data stimata":"",QUANDO[P.quando],P.st!=null?"stima "+fx(P.st,2):""].filter(Boolean).join(" &middot; ")||"&nbsp;"}</small></div>`:`<div><span>Prossimi conti</span><b class="flat">&ndash;</b><small>data non ancora annunciata</small></div>`}
     <div><span>Sopra le attese</span><b class="${U.length&&sopra>=U.length/2?"up":U.length?"down":"flat"}">${U.length?sopra+" su "+U.length:"&ndash;"}</b><small>${U.length>1?"ultimi "+U.length+" trimestri":U.length?"ultimo trimestre":"nessun dato"}</small></div></div>
    ${U.length?`<div class="azuts" role="img" aria-label="Scarto dell'utile dalla stima negli ultimi ${U.length} trimestri">${U.map(col).join("")}</div>`:""}`;
   box.hidden=false;}
