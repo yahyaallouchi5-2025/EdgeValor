@@ -179,7 +179,14 @@ def scarica_simbolo(cartella, sym, usa_1m, st, scadenza, ora=None):
     # 2) barre orarie da ottobre 2020 (o dall'ultima ora salvata) a oggi
     if (st.get("fatto_1m") or not usa_1m) and time.time() < scadenza:
         t = max(st.get("fino_1h", SOGLIA_1H), SOGLIA_1H)
-        t = max(t - 2 * 86400, SOGLIA_1H)               # riprende 2 giorni prima: l'ultima ora era forse incompleta
+        # v9.145 RIPRESA DALL'ULTIMA CANDELA VERA (Ya, 02/12: "le candele... vengano aggiornate"): EODHD consegna le
+        #   ore degli ETF USA anche con un giorno di ritardo (02/12 alle 06:24 UTC SPY si fermava ancora al 30/11).
+        #   Prima si ripartiva da fino_1h (l'ora del giro), quindi un giorno arrivato tardi non si riprendeva piu'.
+        #   Ora si riparte dall'ultima candela salvata, ma al massimo 10 giorni prima (simboli fermi da mesi: niente
+        #   richieste inutili); poi sempre 2 giorni indietro, perche' l'ultima ora era forse incompleta.
+        if ore:
+            t = max(min(t, max(ore) + 3600), t - 10 * 86400)
+        t = max(t - 2 * 86400, SOGLIA_1H)
         while t < ora and time.time() < scadenza:
             b = pezzo(sym, "1h", t, min(t + PEZZO_1H, ora))
             if b is None:
@@ -241,6 +248,14 @@ def main(argv):
     #   passo del workflow ha la chiave EODHD. Prima stavano in stagionalita_orari.calcola, che gira in un passo senza
     #   chiave: eodhd.get restituiva None e il file d1/XAUUSD.FOREX.json non nasceva mai. Mai bloccante.
     from . import stagionalita_orari as so
+    # v9.145 ULTIMI GIORNI EOD DEGLI ETF USA (riserva del grafico giornaliero): se le ore di EODHD arrivano in
+    #   ritardo, il giornaliero prende i giorni mancanti dalla candela EOD ufficiale (so.ultimi_eod). Mai bloccante.
+    for sym, _, _ in universo():
+        if sym.endswith(".US"):
+            try:
+                so.salva_ultimi_eod(sym, cartella)
+            except Exception as e:                      # noqa: BLE001
+                log.warning("ultimi giorni EOD di %s non salvati (%s)", sym, e)
     for sym in so.SOLO_EOD:
         try:
             log.info("candele giornaliere EOD di %s: %d giorni", sym, so.candele_eod(sym, os.path.join(cartella, "pubblico")))

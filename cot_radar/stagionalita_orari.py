@@ -321,9 +321,45 @@ def giornaliere(ore, oggi=None):
     return [[d.isoformat()] + [float(f"{v:.6g}") for v in x] for d, x in sorted(g.items())]
 
 
-def candele_giornaliere(sym, ore, uscita, oggi=None):
-    """Scrive <uscita>/d1/<SIMBOLO>.json. Restituisce il numero di giorni scritti (0 = niente file)."""
+# v9.145 RISERVA EOD PER GLI ULTIMI GIORNI: le ore degli ETF USA da EODHD possono arrivare con un giorno di ritardo;
+# il passo con la chiave (orari.main) salva gli ultimi 15 giorni EOD in <cartella>/_eod/<SIMBOLO>.json e qui si
+# aggiungono al giornaliero SOLO i giorni dopo l'ultima giornata costruita dalle ore (mai sostituite).
+def salva_ultimi_eod(sym, cartella, get=None):
+    from . import eodhd
+    get = get or eodhd.get
+    dal = (datetime.now(timezone.utc) - timedelta(days=15)).strftime("%Y-%m-%d")
+    js = get("eod/" + sym, {"from": dal})
+    righe = []
+    for r in js if isinstance(js, list) else []:
+        try:
+            g, v = str(r["date"])[:10], [float(r[k]) for k in ("open", "high", "low", "close")]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if v[3] > 0 and datetime.strptime(g, "%Y-%m-%d").weekday() < 5:
+            righe.append([g] + [float(f"{x:.6g}") for x in v])
+    if righe:
+        cart = os.path.join(cartella, "_eod")
+        os.makedirs(cart, exist_ok=True)
+        with open(os.path.join(cart, sym + ".json"), "w") as fh:
+            json.dump(righe, fh, separators=(",", ":"))
+    return len(righe)
+
+
+def ultimi_eod(sym, cartella):
+    """[[giorno, o, h, l, c]] salvati da salva_ultimi_eod ([] se non ci sono)."""
+    try:
+        with open(os.path.join(cartella, "_eod", sym + ".json")) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return []
+
+
+def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
+    """Scrive <uscita>/d1/<SIMBOLO>.json. Restituisce il numero di giorni scritti (0 = niente file).
+    extra = giorni EOD di riserva: si aggiungono solo quelli dopo l'ultimo giorno costruito dalle ore."""
     righe = giornaliere(ore, oggi)
+    if righe and extra:
+        righe += [r for r in sorted(extra) if r[0] > righe[-1][0]]
     if not righe:
         return 0
     cart = os.path.join(uscita, "d1")
@@ -382,7 +418,7 @@ def calcola(cartella, uscita):
         ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))   # v7.65 forex vecchio: da ora di New York a UTC
         try:                                            # v8.75 candele per la scheda Live (mai bloccante)
             candele_mensili(sym, ore, uscita)
-            candele_giornaliere(sym, ore, uscita)       # v8.84 grafico giornaliero
+            candele_giornaliere(sym, ore, uscita, extra=ultimi_eod(sym, cartella))   # v8.84 grafico giornaliero (+ v9.145 riserva EOD)
         except (OSError, ValueError) as e:
             log.warning("candele orarie mensili di %s non scritte (%s)", sym, e)
         try:                                            # v8.86 impatto delle notizie macro (mai bloccante)

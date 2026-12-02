@@ -36,6 +36,21 @@ class TestCandele(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(d, "h1")))
 
 
+    def test_riserva_eod(self):
+        """v9.145 i giorni EOD si aggiungono solo dopo l'ultimo giorno costruito dalle ore."""
+        with tempfile.TemporaryDirectory() as d:
+            S.salva_ultimi_eod("X.US", d, get=lambda *a: [
+                {"date": "2026-11-20", "open": 9, "high": 9, "low": 9, "close": 9},
+                {"date": "2026-11-23", "open": 1.5, "high": 3, "low": 1.4, "close": 2.5}])
+            ex = S.ultimi_eod("X.US", d)
+            self.assertEqual(len(ex), 2)
+            S.candele_giornaliere("X.US", {ts("2026-11-20 15"): [1, 2, 0.5, 1.5, 60]}, d,
+                                  __import__("datetime").date(2026, 11, 23), extra=ex)
+            self.assertEqual(json.load(open(os.path.join(d, "d1", "X.US.json")))["d"],
+                             [["2026-11-20", 1.0, 2.0, 0.5, 1.5], ["2026-11-23", 1.5, 3.0, 1.4, 2.5]])
+            self.assertEqual(S.ultimi_eod("Y.US", d), [])
+
+
 if __name__ == "__main__":
     unittest.main()
 
