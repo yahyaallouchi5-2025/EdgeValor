@@ -13,6 +13,10 @@
 # Scrive solo nel ramo "dati-cot": il sito e il ramo main non cambiano.
 # Fonte pubblica: publicreporting.cftc.gov (esportazione completa di ogni report, nessuna chiave).
 # Orari (UTC): sabato 06:20 (dopo il report del venerdi') e martedi' 05:20 (settimane di festa USA, report di lunedi').
+# v9.152 (Ya, 02/12/2026: "deve essere fluido, non devo aspettare l'anomalia") GIRI DI RECUPERO: se il primo giro fallisce
+#   (CFTC lenta o giu') si riprova da solo sabato 10:20 e 16:20, domenica 07:20 e martedi' 11:20. Ogni giro prima
+#   controlla: se l'archivio ha gia' l'ultimo report pubblicato dalla CFTC si ferma subito (nessun lavoro doppio).
+#   La spia delle anomalie si accende solo se fallisce anche l'ultimo tentativo.
 # A mano: Actions -> "Dati COT completi" -> Run workflow.
 name: Dati COT completi
 on:
@@ -20,6 +24,10 @@ on:
   schedule:
     - cron: "20 6 * * 6"
     - cron: "20 5 * * 2"
+    - cron: "20 10 * * 6"     # v9.152 recuperi
+    - cron: "20 16 * * 6"
+    - cron: "20 7 * * 0"
+    - cron: "20 11 * * 2"
   push:
     branches: [main]
     paths: ['.github/workflows/dati-cot.yml']
@@ -60,6 +68,20 @@ jobs:
                       if not b:
                           return
                       g.write(b)
+          # v9.152 gia' aggiornato? ultimo report della CFTC contro l'archivio del ramo "dati-cot": se coincidono, finito
+          try:
+              ultimo = tenta(lambda: json.load(apri(f"{BASE}/resource/6dca-aqww.json?$select=max(report_date_as_yyyy_mm_dd)")), "ultimo report")[0]
+              ultimo = list(ultimo.values())[0][:10]
+              gia = json.load(apri("https://raw.githubusercontent.com/${{ github.repository }}/dati-cot/manifest.json"))["report"]["legacy_futures"]["al"]
+              print("ultimo report CFTC", ultimo, "- archivio", gia)
+              if gia >= ultimo:
+                  print("archivio gia' aggiornato: niente da fare")
+                  open("GIA_FATTO", "w").close()
+                  raise SystemExit(0)
+          except SystemExit:
+              raise
+          except Exception as e:                                       # controllo non riuscito: si scarica comunque
+              print("controllo dell'archivio non riuscito:", type(e).__name__)
           man = {"creato_utc": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "fonte": BASE, "report": {}}
           for nome, ds in REPORT.items():
               attese = int(tenta(lambda: json.load(apri(f"{BASE}/resource/{ds}.json?$select=count(*)")), nome + " conteggio")[0]["count"])
@@ -81,6 +103,7 @@ jobs:
               print(f"{nome}: {righe} righe, {len(mercati)} mercati, {min(date)} -> {max(date)}, {len(colonne)} colonne")
           json.dump(man, open("manifest.json", "w"), indent=1)
           PY
+          if [ -f GIA_FATTO ]; then exit 0; fi
           git init -q && git checkout -q -b dati-cot && git add . \
             && git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "dati COT completi (tutti i report CFTC)" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" dati-cot
