@@ -1,0 +1,72 @@
+Dati: 1926-07-01 - 2026-09-30, 26338 giorni, 1203 mesi
+  leva 1.0x: rendimento annuo composto 1926-2026  9.75%  azzeramento: False
+  leva 1.3x: rendimento annuo composto 1926-2026 10.47%  azzeramento: False
+  leva 1.5x: rendimento annuo composto 1926-2026 11.18%  azzeramento: False
+  leva 2.0x: rendimento annuo composto 1926-2026 12.39%  azzeramento: False
+
+=== Orizzonte 10 anni ===
+-- partenze 1927-2026 (finestre che finiscono entro 2026)
+  1.0x UNICA n=1076  multiplo med  2.87 (10% peggiori 1.40)  IRR med  11.1% (p10   3.4%)  DD conto med   -34% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  4.9%
+  1.0x PAC   n=1076  multiplo med  1.82 (10% peggiori 1.25)  IRR med  11.5% (p10   4.3%)  DD conto med   -30% peggio  -63%  peggior perdita sul versato  -70%  finestre in perdita  1.9%
+  1.3x UNICA n=1076  multiplo med  3.15 (10% peggiori 1.20)  IRR med  12.1% (p10   1.8%)  DD conto med   -43% peggio  -92%  peggior perdita sul versato  -92%  finestre in perdita  7.0%
+  1.3x PAC   n=1076  multiplo med  1.99 (10% peggiori 1.18)  IRR med  13.2% (p10   3.3%)  DD conto med   -39% peggio  -78%  peggior perdita sul versato  -80%  finestre in perdita  3.7%
+  1.5x UNICA n=1076  multiplo med  3.45 (10% peggiori 1.10)  IRR med  13.2% (p10   0.9%)  DD conto med   -48% peggio  -95%  peggior perdita sul versato  -95%  finestre in perdita  8.4%
+  1.5x PAC   n=1076  multiplo med  2.14 (10% peggiori 1.17)  IRR med  14.6% (p10   3.0%)  DD conto med   -45% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  4.6%
+  2.0x UNICA n=1076  multiplo med  4.27 (10% peggiori 0.84)  IRR med  15.6% (p10  -1.7%)  DD conto med   -60% peggio  -98%  peggior perdita sul versato  -98%  finestre in perdita 13.6%
+  2.0x PAC   n=1076  multiplo med  2.54 (10% peggiori 1.08)  IRR med  17.7% (p10   1.5%)  DD conto med   -58% peggio  -93%  peggior perdita sul versato  -91%  finestre in perdita  7.2%
+-- partenze 1927-1975 (finestre che finiscono entro 1975)
+  1.0x UNICA n= 468  multiplo med  2.62 (10% peggiori 1.17)  IRR med  10.1% (p10   1.6%)  DD conto med   -28% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  7.7%
+  1.0x PAC   n= 468  multiplo med  1.76 (10% peggiori 1.21)  IRR med  10.9% (p10   3.7%)  DD conto med   -25% peggio  -63%  peggior perdita sul versato  -70%  finestre in perdita  2.1%
+  1.3x UNICA n= 468  multiplo med  2.98 (10% peggiori 0.96)  IRR med  11.5% (p10  -0.4%)  DD conto med   -36% peggio  -92%  peggior perdita sul versato  -92%  finestre in perdita 10.5%
+  1.3x PAC   n= 468  multiplo med  1.95 (10% peggiori 1.18)  IRR med  12.8% (p10   3.2%)  DD conto med   -32% peggio  -78%  peggior perdita sul versato  -80%  finestre in perdita  4.7%
+  1.5x UNICA n= 468  multiplo med  3.31 (10% peggiori 0.86)  IRR med  12.7% (p10  -1.5%)  DD conto med   -41% peggio  -95%  peggior perdita sul versato  -95%  finestre in perdita 12.4%
+  1.5x PAC   n= 468  multiplo med  2.13 (10% peggiori 1.17)  IRR med  14.4% (p10   3.1%)  DD conto med   -37% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  5.6%
+  2.0x UNICA n= 468  multiplo med  4.36 (10% peggiori 0.58)  IRR med  15.9% (p10  -5.4%)  DD conto med   -51% peggio  -98%  peggior perdita sul versato  -98%  finestre in perdita 15.6%
+  2.0x PAC   n= 468  multiplo med  2.61 (10% peggiori 1.10)  IRR med  18.2% (p10   1.8%)  DD conto med   -49% peggio  -93%  peggior perdita sul versato  -91%  finestre in perdita  8.5%
+-- partenze 1976-2026 (finestre che finiscono entro 2026)
+  1.0x UNICA n= 488  multiplo med  3.36 (10% peggiori 1.63)  IRR med  12.9% (p10   5.0%)  DD conto med   -34% peggio  -55%  peggior perdita sul versato  -54%  finestre in perdita  3.5%
+  1.0x PAC   n= 488  multiplo med  1.94 (10% peggiori 1.33)  IRR med  12.7% (p10   5.5%)  DD conto med   -32% peggio  -48%  peggior perdita sul versato  -44%  finestre in perdita  2.0%
+  1.3x UNICA n= 488  multiplo med  3.88 (10% peggiori 1.53)  IRR med  14.5% (p10   4.3%)  DD conto med   -43% peggio  -66%  peggior perdita sul versato  -66%  finestre in perdita  5.1%
+  1.3x PAC   n= 488  multiplo med  2.17 (10% peggiori 1.29)  IRR med  14.8% (p10   4.9%)  DD conto med   -41% peggio  -61%  peggior perdita sul versato  -55%  finestre in perdita  3.5%
+  1.5x UNICA n= 488  multiplo med  4.31 (10% peggiori 1.48)  IRR med  15.7% (p10   4.0%)  DD conto med   -48% peggio  -73%  peggior perdita sul versato  -72%  finestre in perdita  5.7%
+  1.5x PAC   n= 488  multiplo med  2.32 (10% peggiori 1.27)  IRR med  16.1% (p10   4.7%)  DD conto med   -47% peggio  -67%  peggior perdita sul versato  -61%  finestre in perdita  4.5%
+  2.0x UNICA n= 488  multiplo med  5.19 (10% peggiori 1.26)  IRR med  17.9% (p10   2.3%)  DD conto med   -60% peggio  -87%  peggior perdita sul versato  -86%  finestre in perdita  8.2%
+  2.0x PAC   n= 488  multiplo med  2.65 (10% peggiori 1.19)  IRR med  18.5% (p10   3.4%)  DD conto med   -59% peggio  -80%  peggior perdita sul versato  -74%  finestre in perdita  6.1%
+
+=== Orizzonte 20 anni ===
+-- partenze 1927-2026 (finestre che finiscono entro 2026)
+  1.0x UNICA n= 956  multiplo med  7.72 (10% peggiori 3.88)  IRR med  10.8% (p10   7.0%)  DD conto med   -48% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  0.0%
+  1.0x PAC   n= 956  multiplo med  3.43 (10% peggiori 2.02)  IRR med  11.1% (p10   6.6%)  DD conto med   -39% peggio  -63%  peggior perdita sul versato  -70%  finestre in perdita  0.0%
+  1.3x UNICA n= 956  multiplo med  8.79 (10% peggiori 3.70)  IRR med  11.5% (p10   6.8%)  DD conto med   -60% peggio  -92%  peggior perdita sul versato  -92%  finestre in perdita  0.1%
+  1.3x PAC   n= 956  multiplo med  3.92 (10% peggiori 1.92)  IRR med  12.2% (p10   6.1%)  DD conto med   -52% peggio  -78%  peggior perdita sul versato  -80%  finestre in perdita  0.0%
+  1.5x UNICA n= 956  multiplo med 10.11 (10% peggiori 3.82)  IRR med  12.3% (p10   6.9%)  DD conto med   -66% peggio  -95%  peggior perdita sul versato  -95%  finestre in perdita  1.0%
+  1.5x PAC   n= 956  multiplo med  4.36 (10% peggiori 1.90)  IRR med  13.1% (p10   6.0%)  DD conto med   -58% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  0.0%
+  2.0x UNICA n= 956  multiplo med 13.14 (10% peggiori 3.62)  IRR med  13.7% (p10   6.7%)  DD conto med   -78% peggio  -98%  peggior perdita sul versato  -98%  finestre in perdita  2.2%
+  2.0x PAC   n= 956  multiplo med  5.70 (10% peggiori 1.80)  IRR med  15.2% (p10   5.5%)  DD conto med   -73% peggio  -93%  peggior perdita sul versato  -91%  finestre in perdita  0.4%
+-- partenze 1927-1975 (finestre che finiscono entro 1975)
+  1.0x UNICA n= 348  multiplo med  9.60 (10% peggiori 2.44)  IRR med  12.0% (p10   4.6%)  DD conto med   -37% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  0.0%
+  1.0x PAC   n= 348  multiplo med  4.13 (10% peggiori 2.23)  IRR med  12.6% (p10   7.4%)  DD conto med   -30% peggio  -63%  peggior perdita sul versato  -70%  finestre in perdita  0.0%
+  1.3x UNICA n= 348  multiplo med 13.91 (10% peggiori 2.08)  IRR med  14.1% (p10   3.7%)  DD conto med   -47% peggio  -92%  peggior perdita sul versato  -92%  finestre in perdita  0.3%
+  1.3x PAC   n= 348  multiplo med  5.57 (10% peggiori 2.45)  IRR med  15.1% (p10   8.2%)  DD conto med   -40% peggio  -78%  peggior perdita sul versato  -80%  finestre in perdita  0.0%
+  1.5x UNICA n= 348  multiplo med 18.83 (10% peggiori 1.91)  IRR med  15.8% (p10   3.3%)  DD conto med   -53% peggio  -95%  peggior perdita sul versato  -95%  finestre in perdita  2.9%
+  1.5x PAC   n= 348  multiplo med  7.19 (10% peggiori 2.70)  IRR med  17.1% (p10   9.1%)  DD conto med   -47% peggio  -84%  peggior perdita sul versato  -84%  finestre in perdita  0.0%
+  2.0x UNICA n= 348  multiplo med 38.57 (10% peggiori 1.31)  IRR med  20.0% (p10   1.4%)  DD conto med   -65% peggio  -98%  peggior perdita sul versato  -98%  finestre in perdita  6.0%
+  2.0x PAC   n= 348  multiplo med 13.57 (10% peggiori 3.28)  IRR med  22.2% (p10  10.7%)  DD conto med   -62% peggio  -93%  peggior perdita sul versato  -91%  finestre in perdita  0.6%
+-- partenze 1976-2026 (finestre che finiscono entro 2026)
+  1.0x UNICA n= 368  multiplo med  7.03 (10% peggiori 4.24)  IRR med  10.2% (p10   7.5%)  DD conto med   -55% peggio  -55%  peggior perdita sul versato  -48%  finestre in perdita  0.0%
+  1.0x PAC   n= 368  multiplo med  3.21 (10% peggiori 2.06)  IRR med  10.5% (p10   6.7%)  DD conto med   -46% peggio  -53%  peggior perdita sul versato  -44%  finestre in perdita  0.0%
+  1.3x UNICA n= 368  multiplo med  8.45 (10% peggiori 4.15)  IRR med  11.3% (p10   7.4%)  DD conto med   -66% peggio  -66%  peggior perdita sul versato  -64%  finestre in perdita  0.0%
+  1.3x PAC   n= 368  multiplo med  3.53 (10% peggiori 2.00)  IRR med  11.3% (p10   6.5%)  DD conto med   -60% peggio  -65%  peggior perdita sul versato  -55%  finestre in perdita  0.0%
+  1.5x UNICA n= 368  multiplo med  9.90 (10% peggiori 4.34)  IRR med  12.1% (p10   7.6%)  DD conto med   -72% peggio  -73%  peggior perdita sul versato  -72%  finestre in perdita  0.0%
+  1.5x PAC   n= 368  multiplo med  3.91 (10% peggiori 2.00)  IRR med  12.2% (p10   6.5%)  DD conto med   -67% peggio  -71%  peggior perdita sul versato  -61%  finestre in perdita  0.0%
+  2.0x UNICA n= 368  multiplo med 12.56 (10% peggiori 4.19)  IRR med  13.5% (p10   7.4%)  DD conto med   -84% peggio  -87%  peggior perdita sul versato  -86%  finestre in perdita  0.0%
+  2.0x PAC   n= 368  multiplo med  4.75 (10% peggiori 1.84)  IRR med  13.8% (p10   5.7%)  DD conto med   -80% peggio  -84%  peggior perdita sul versato  -74%  finestre in perdita  0.5%
+
+=== Scenari: 1.000 investiti (somma unica) contro 1.000 in 120 rate da 8,33 (PAC), 10 anni ===
+ 1929-09: 1.0x unica    556 (dd -84%) PAC   1277 (dd -47%) | 1.3x unica    350 (dd -92%) PAC   1254 (dd -58%) | 1.5x unica    255 (dd -95%) PAC   1252 (dd -65%) | 2.0x unica     97 (dd -98%) PAC   1195 (dd -77%)
+ 1973-01: 1.0x unica   2055 (dd -48%) PAC   1992 (dd -18%) | 1.3x unica   1801 (dd -60%) PAC   2002 (dd -24%) | 1.5x unica   1691 (dd -66%) PAC   2042 (dd -30%) | 2.0x unica   1395 (dd -78%) PAC   2113 (dd -45%)
+ 1987-08: 1.0x unica   3763 (dd -33%) PAC   2659 (dd -31%) | 1.3x unica   4315 (dd -42%) PAC   3164 (dd -39%) | 1.5x unica   4844 (dd -47%) PAC   3623 (dd -44%) | 2.0x unica   6217 (dd -59%) PAC   5040 (dd -56%)
+ 2000-03: 1.0x unica    970 (dd -55%) PAC   1112 (dd -47%) | 1.3x unica    755 (dd -66%) PAC   1021 (dd -60%) | 1.5x unica    646 (dd -73%) PAC    972 (dd -67%) | 2.0x unica    400 (dd -87%) PAC    829 (dd -80%)
+ 2007-10: 1.0x unica   2103 (dd -55%) PAC   1966 (dd -30%) | 1.3x unica   2244 (dd -66%) PAC   2295 (dd -40%) | 1.5x unica   2376 (dd -72%) PAC   2589 (dd -47%) | 2.0x unica   2538 (dd -84%) PAC   3444 (dd -61%)
+ 2010-01: 1.0x unica   3551 (dd -20%) PAC   2041 (dd -19%) | 1.3x unica   4578 (dd -26%) PAC   2394 (dd -25%) | 1.5x unica   5552 (dd -30%) PAC   2715 (dd -29%) | 2.0x unica   8630 (dd -39%) PAC   3683 (dd -38%)
+ 2016-11: 

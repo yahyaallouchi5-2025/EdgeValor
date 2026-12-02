@@ -1,0 +1,164 @@
+STUDIO BANDE E MOMENTUM (v9.151) - risultati in R per operazione, al netto dei costi
+Storico fino al 2018, fuori campione dal 2019. Promossa: fuori campione t>=2, PF>=1,15, storico dello stesso segno.
+
+=== Azioni (ETF) (20: DIA, EEM, EFA, EWG, EWJ, FXI, IWM, QQQ, SPY, XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |  1303 -0.073  -2.4     |   902 -0.168  -4.7  0.68   40%  -156.1
+B1 compressione Bollinger q30      |  1629 -0.049  -1.8     |  1101 -0.133  -4.0  0.75   41%  -150.7
+B2 ritorno alla media k2.0         |   926 +0.118  +3.4     |   668 +0.074  +1.8  1.16   50%   -13.8
+B2 ritorno alla media k2.5         |   362 +0.062  +1.1     |   263 +0.140  +2.0  1.31   52%    -9.0   <- PASSA
+M1 momentum 120g                   |  1657 +0.257  +2.2     |  1187 -0.107  -1.6  0.83   26%  -129.8
+M1 momentum 250g                   |  1106 +0.385  +1.9     |   728 -0.077  -0.9  0.88   24%  -122.6
+M1 momentum 60g                    |  2362 +0.031  +0.8     |  1628 -0.121  -2.9  0.78   29%  -201.6
+M2 Donchian 20g                    |  2230 -0.148  -4.3     |  1490 -0.080  -1.9  0.87   33%  -128.0
+M2 Donchian 55g                    |  1021 +0.124  +0.8     |   708 -0.193  -2.8  0.75   23%  -139.9
+R2 RSI2 <10                        |  7055 +0.058  +2.0     |  4648 -0.006  -0.6  0.98   65%   -51.4
+R2 RSI2 <5                         |  6697 +0.064  +2.1     |  4380 -0.010  -0.9  0.97   65%   -56.3
+
+=== Crypto (9: ADA-USD, BCH-USD, BNB-USD, BTC-USD, DOGE-USD, ETH-USD, LTC-USD, SOL-USD, XRP-USD)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |   111 +0.091  +0.8     |   525 +0.221  +2.5  1.58   44%   -12.5   <- PASSA
+B1 compressione Bollinger q30      |   129 +0.074  +0.7     |   674 +0.236  +3.1  1.61   45%   -16.6   <- PASSA
+B2 ritorno alla media k2.0         |    68 -0.004  -0.0     |   454 -0.015  -0.3  0.96   50%   -24.0
+B2 ritorno alla media k2.5         |    39 +0.021  +0.2     |   217 -0.165  -2.6  0.67   42%   -40.6
+M1 momentum 120g                   |   133 +1.770  +1.2     |   553 +2.573  +1.9  6.78   35%   -14.5
+M1 momentum 250g                   |    68 +1.266  +2.0     |   481 +2.643  +1.6  5.92   26%   -47.6
+M1 momentum 60g                    |   151 +1.616  +1.7     |   862 +0.580  +2.8  2.33   30%   -35.4   <- PASSA
+M2 Donchian 20g                    |   118 +2.413  +1.5     |   670 +0.686  +3.8  2.27   36%   -22.7   <- PASSA
+M2 Donchian 55g                    |    54 +1.510  +1.7     |   321 +1.285  +2.8  3.04   32%   -20.9   <- PASSA
+R2 RSI2 <10                        |   547 +0.004  +0.2     |  2936 -0.016  -1.5  0.92   65%   -58.9
+R2 RSI2 <5                         |   499 -0.007  -0.3     |  2754 -0.016  -1.5  0.92   65%   -57.0
+
+=== Forex incroci (21: AUDCAD, AUDCHF, AUDJPY, AUDNZD, CADCHF, CADJPY, CHFJPY, EURAUD, EURCAD, EURCHF, EURGBP, EURJPY, EURNZD, GBPAUD, GBPCAD, GBPCHF, GBPJPY, GBPNZD, NZDCAD, NZDCHF, NZDJPY)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |  1026 +0.013  +0.5     |   915 -0.064  -2.2  0.84   39%   -80.6
+B1 compressione Bollinger q30      |  1254 -0.003  -0.1     |  1136 -0.082  -3.2  0.79   40%  -114.8
+B2 ritorno alla media k2.0         |   696 -0.076  -2.3     |   589 +0.046  +1.5  1.15   57%   -24.3
+B2 ritorno alla media k2.5         |   272 -0.047  -0.9     |   202 +0.151  +2.6  1.51   61%    -8.3
+M1 momentum 120g                   |  1516 -0.111  -2.3     |  1367 -0.114  -3.2  0.75   26%  -186.9
+M1 momentum 250g                   |  1135 -0.064  -1.1     |  1013 -0.181  -3.6  0.62   24%  -184.1
+M1 momentum 60g                    |  1873 -0.065  -1.8     |  1797 -0.130  -4.7  0.70   28%  -234.3
+M2 Donchian 20g                    |  1410 -0.077  -2.2     |  1298 -0.202  -6.1  0.65   28%  -263.3
+M2 Donchian 55g                    |   711 -0.216  -3.3     |   620 -0.234  -3.8  0.67   25%  -164.3
+R2 RSI2 <10                        |  5250 -0.033  -4.5     |  4941 -0.009  -1.2  0.95   65%   -67.3
+R2 RSI2 <5                         |  5006 -0.033  -4.3     |  4719 -0.010  -1.4  0.95   65%   -72.6
+
+=== Forex principali (7: AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, USDJPY)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |   291 -0.014  -0.3     |   298 -0.039  -0.7  0.90   41%   -14.3
+B1 compressione Bollinger q30      |   361 -0.030  -0.7     |   373 -0.064  -1.3  0.85   40%   -23.8
+B2 ritorno alla media k2.0         |   174 -0.028  -0.5     |   190 +0.059  +1.0  1.18   54%    -7.2
+B2 ritorno alla media k2.5         |    59 +0.138  +1.4     |    63 +0.051  +0.5  1.14   44%    -5.6
+M1 momentum 120g                   |   360 +0.116  +0.9     |   422 -0.133  -1.7  0.72   25%   -79.9
+M1 momentum 250g                   |   327 -0.011  -0.1     |   326 -0.077  -0.6  0.84   27%   -59.1
+M1 momentum 60g                    |   507 +0.120  +1.3     |   549 -0.103  -1.8  0.76   30%   -85.0
+M2 Donchian 20g                    |   417 -0.049  -0.6     |   414 -0.140  -2.3  0.74   34%   -78.1
+M2 Donchian 55g                    |   200 +0.110  +0.5     |   226 -0.290  -2.3  0.60   22%   -78.0
+R2 RSI2 <10                        |  1504 +0.004  +0.3     |  1493 -0.021  -1.5  0.90   65%   -43.5
+R2 RSI2 <5                         |  1425 +0.007  +0.5     |  1435 -0.013  -1.0  0.94   65%   -34.8
+
+=== Materie prime (ETF) (12: BNO, CANE, CORN, CPER, DBA, GLD, SLV, SOYB, UGA, UNG, USO, WEAT)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |   356 +0.054  +0.9     |   441 +0.010  +0.2  1.02   41%   -25.5
+B1 compressione Bollinger q30      |   423 +0.043  +0.8     |   537 +0.046  +0.8  1.09   42%   -18.6
+B2 ritorno alla media k2.0         |   235 +0.066  +1.1     |   300 +0.016  +0.3  1.03   49%   -11.8
+B2 ritorno alla media k2.5         |    80 +0.109  +1.0     |   117 -0.007  -0.1  0.99   49%   -10.4
+M1 momentum 120g                   |   448 +0.116  +0.6     |   645 -0.098  -0.5  0.87   28%  -166.4
+M1 momentum 250g                   |   304 +0.150  +0.6     |   403 +0.028  +0.1  1.03   23%  -125.3
+M1 momentum 60g                    |   624 +0.049  +0.4     |   912 -0.240  -1.4  0.68   26%  -260.1
+M2 Donchian 20g                    |   568 +0.075  +0.9     |   743 +0.052  +0.6  1.08   30%   -30.5
+M2 Donchian 55g                    |   256 +0.174  +0.8     |   346 +0.247  +1.2  1.31   25%   -30.5
+R2 RSI2 <10                        |  1831 -0.002  -0.1     |  2376 +0.002  +0.2  1.01   65%   -34.4
+R2 RSI2 <5                         |  1753 -0.002  -0.1     |  2272 +0.007  +0.5  1.02   66%   -30.1
+
+=== Metalli (2: XAGUSD, XAUUSD)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |    54 -0.162  -1.6     |    15 +0.221  +0.8  1.70   47%    -1.3
+B1 compressione Bollinger q30      |    64 -0.117  -1.2     |    24 -0.082  -0.4  0.81   38%    -3.5
+B2 ritorno alla media k2.0         |    32 -0.039  -0.3     |     9 +0.069  +0.3  1.29   56%    -1.8
+B2 ritorno alla media k2.5         |    13 -0.064  -0.4     |     7 -0.018  -0.1  0.94   71%    -1.9
+M1 momentum 120g                   |    72 +0.265  +1.3     |    16 -0.277  -1.1  0.52   25%    -6.6
+M1 momentum 250g                   |    71 -0.237  -2.3     |     8 -0.485  -2.1  0.20   25%    -3.9
+M1 momentum 60g                    |    89 +0.010  +0.1     |    17 +0.309  +0.5  1.69   24%    -4.4
+M2 Donchian 20g                    |    80 -0.153  -1.1     |    16 +0.568  +0.9  2.22   44%    -3.4
+M2 Donchian 55g                    |    39 -0.272  -1.3     |     9 +0.697  +0.8  2.52   44%    -2.0
+R2 RSI2 <10                        |   256 -0.038  -1.1     |   101 +0.036  +0.7  1.19   70%    -3.6
+R2 RSI2 <5                         |   240 -0.045  -1.2     |    95 +0.019  +0.3  1.09   69%    -4.0
+
+=== Obbligazioni (ETF) (5: HYG, IEF, LQD, SHY, TLT)
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |   371 -0.098  -1.7     |   211 -0.095  -1.1  0.83   43%   -38.2
+B1 compressione Bollinger q30      |   453 -0.103  -2.0     |   268 -0.131  -1.5  0.78   40%   -43.5
+B2 ritorno alla media k2.0         |   251 +0.040  +0.6     |   142 +0.007  +0.1  1.01   49%   -15.9
+B2 ritorno alla media k2.5         |   101 +0.175  +1.7     |    54 -0.027  -0.2  0.94   46%   -10.7
+M1 momentum 120g                   |   538 -0.126  -1.7     |   287 +0.177  +0.6  1.29   27%   -26.4
+M1 momentum 250g                   |   402 -0.247  -2.8     |   233 +0.505  +1.1  1.87   26%   -25.6
+M1 momentum 60g                    |   774 -0.107  -1.7     |   404 +0.035  +0.2  1.06   26%   -31.7
+M2 Donchian 20g                    |   610 -0.150  -2.4     |   359 +0.007  +0.1  1.01   29%   -28.3
+M2 Donchian 55g                    |   303 -0.283  -2.7     |   161 +0.408  +1.1  1.51   27%   -18.6
+R2 RSI2 <10                        |  2007 -0.039  -2.7     |  1204 +0.005  +0.3  1.02   64%   -29.0
+R2 RSI2 <5                         |  1913 -0.038  -2.6     |  1151 +0.010  +0.5  1.04   65%   -28.6
+
+=== TUTTI I MERCATI INSIEME
+strategia                          | storico: n  media  t   | fuori campione: n  media   t    PF  vinte  DD(R)
+B1 compressione Bollinger q20      |  3512 -0.029  -1.7     |  3307 -0.036  -1.6  0.92   41%  -218.2
+B1 compressione Bollinger q30      |  4313 -0.028  -1.8     |  4113 -0.028  -1.4  0.94   41%  -242.8
+B2 ritorno alla media k2.0         |  2382 +0.032  +1.6     |  2352 +0.037  +1.9  1.09   52%   -38.6
+B2 ritorno alla media k2.5         |   926 +0.048  +1.5     |   923 +0.035  +1.1  1.08   51%   -27.7
+M1 momentum 120g                   |  4724 +0.114  +1.8     |  4477 +0.238  +1.4  1.43   27%  -347.2
+M1 momentum 250g                   |  3413 +0.107  +1.4     |  3192 +0.355  +1.4  1.61   25%  -206.7
+M1 momentum 60g                    |  6380 +0.032  +1.0     |  6169 -0.030  -0.7  0.94   28%  -626.1
+M2 Donchian 20g                    |  5433 -0.043  -1.0     |  4990 +0.014  +0.4  1.02   32%  -287.4
+M2 Donchian 55g                    |  2584 +0.010  +0.1     |  2391 +0.093  +1.2  1.13   26%  -190.1
+R2 RSI2 <10                        | 18450 +0.008  +0.7     | 17699 -0.008  -1.7  0.97   65%  -160.2
+R2 RSI2 <5                         | 17533 +0.010  +0.8     | 16806 -0.007  -1.6  0.97   65%  -157.1
+
+PROMOSSE (prima del controllo del parametro vicino):
+  Azioni (ETF) - B2 ritorno alla media k2.5: 263 operazioni, +0.140 R ciascuna, t 2.0, PF 1.31
+  Crypto - B1 compressione Bollinger q20: 525 operazioni, +0.221 R ciascuna, t 2.5, PF 1.58
+  Crypto - B1 compressione Bollinger q30: 674 operazioni, +0.236 R ciascuna, t 3.1, PF 1.61
+  Crypto - M1 momentum 60g: 862 operazioni, +0.580 R ciascuna, t 2.8, PF 2.33
+  Crypto - M2 Donchian 20g: 670 operazioni, +0.686 R ciascuna, t 3.8, PF 2.27
+  Crypto - M2 Donchian 55g: 321 operazioni, +1.285 R ciascuna, t 2.8, PF 3.04
+
+=== ROBUSTEZZA (studio_bande_momentum_robustezza.py)
+B1 compressione Bollinger q30    costi doppi fuori campione: n 674 media +0.215 t 2.8 PF 1.54
+B2 ritorno alla media k2.0       costi doppi fuori campione: n 668 media +0.062 t 1.5 PF 1.13
+B2 ritorno alla media k2.5       costi doppi fuori campione: n 263 media +0.128 t 1.8 PF 1.28
+M1 momentum 60g                  costi doppi fuori campione: n 862 media +0.560 t 2.7 PF 2.24
+M2 Donchian 20g                  costi doppi fuori campione: n 670 media +0.665 t 3.7 PF 2.20
+M2 Donchian 55g                  costi doppi fuori campione: n 321 media +1.264 t 2.8 PF 2.96
+
+B1 compressione Bollinger q30
+  per anno: 2014:+0.30(11) 2015:+0.05(17) 2016:-0.29(25) 2017:-0.34(19) 2018:+0.33(57) 2019:+0.02(91) 2020:+0.47(63) 2021:+0.91(78) 2022:+0.29(82) 2023:+0.05(102) 2024:+0.40(77) 2025:-0.15(103) 2026:+0.14(78)
+  per mercato (fuori campione): ADA-USD:+0.55 BCH-USD:-0.12 BNB-USD:+0.38 BTC-USD:+0.09 DOGE-USD:+0.71 ETH-USD:+0.20 LTC-USD:+0.06 SOL-USD:+0.22 XRP-USD:+0.05
+
+B2 ritorno alla media k2.0
+  per anno: 2004:-0.38(3) 2005:-0.01(66) 2006:-0.02(43) 2007:-0.02(60) 2008:+0.38(37) 2009:+0.33(73) 2010:-0.27(52) 2011:+0.15(65) 2012:+0.03(69) 2013:+0.49(88) 2014:-0.02(90) 2015:+0.18(60) 2016:+0.08(72) 2017:+0.49(81) 2018:-0.30(67) 2019:-0.06(80) 2020:+0.11(84) 2021:+0.32(104) 2022:-0.31(78) 2023:+0.12(74) 2024:+0.19(85) 2025:+0.31(71) 2026:-0.12(92)
+  per mercato (fuori campione): DIA:-0.08 EEM:+0.12 EFA:-0.02 EWG:-0.05 EWJ:+0.10 FXI:+0.17 IWM:+0.14 QQQ:-0.16 SPY:+0.08 XLB:+0.19 XLC:+0.47 XLE:+0.07 XLF:+0.21 XLI:+0.21 XLK:-0.07 XLP:+0.36 XLRE:+0.10 XLU:+0.00 XLV:-0.31 XLY:-0.04
+
+B2 ritorno alla media k2.5
+  per anno: 2004:-1.13(1) 2005:-0.01(23) 2006:-0.04(10) 2007:-0.23(30) 2008:-0.08(10) 2009:+0.23(20) 2010:-0.63(21) 2011:+0.18(23) 2012:+0.31(21) 2013:+0.47(42) 2014:-0.29(45) 2015:+0.38(21) 2016:+0.45(31) 2017:+0.48(27) 2018:-0.31(37) 2019:+0.15(37) 2020:-0.05(34) 2021:+0.36(53) 2022:-0.31(24) 2023:+0.33(25) 2024:+0.17(32) 2025:+0.72(31) 2026:-0.55(27)
+  per mercato (fuori campione): DIA:-0.21 EEM:+0.00 EFA:+0.01 EWG:-0.07 EWJ:+0.53 FXI:+0.26 IWM:+0.17 QQQ:-0.24 SPY:-0.03 XLB:+0.38 XLC:+1.00 XLE:+0.33 XLF:+0.34 XLI:+0.19 XLK:-0.21 XLP:+0.36 XLRE:+0.65 XLU:-0.38 XLV:-0.02 XLY:+0.19
+
+M1 momentum 60g
+  per anno: 2014:+2.48(6) 2015:+0.04(22) 2016:-0.20(42) 2017:+10.38(22) 2018:+0.14(59) 2019:+0.98(75) 2020:+3.18(98) 2021:-0.08(85) 2022:-0.21(119) 2023:+0.35(150) 2024:+0.56(138) 2025:+0.08(107) 2026:+0.10(90)
+  per mercato (fuori campione): ADA-USD:+0.77 BCH-USD:+0.08 BNB-USD:+1.32 BTC-USD:+0.76 DOGE-USD:+1.06 ETH-USD:+0.97 LTC-USD:+0.08 SOL-USD:+0.25 XRP-USD:+0.13
+
+M2 Donchian 20g
+  per anno: 2014:+1.29(9) 2015:+0.99(12) 2016:+0.43(19) 2017:+10.86(23) 2018:+0.06(55) 2019:+0.20(69) 2020:+3.45(63) 2021:+0.84(62) 2022:-0.06(93) 2023:+0.97(99) 2024:+0.88(103) 2025:-0.21(104) 2026:+0.23(77)
+  per mercato (fuori campione): ADA-USD:+1.08 BCH-USD:+0.11 BNB-USD:+1.45 BTC-USD:+0.84 DOGE-USD:+1.03 ETH-USD:+0.53 LTC-USD:+0.14 SOL-USD:+0.44 XRP-USD:+0.62
+
+M2 Donchian 55g
+  per anno: 2014:+3.80(3) 2015:+1.37(7) 2016:+0.80(10) 2017:+3.14(15) 2018:+0.29(19) 2019:+1.28(29) 2020:+5.33(43) 2021:+2.16(27) 2022:+0.11(37) 2023:+0.67(62) 2024:+0.88(43) 2025:-0.09(47) 2026:+0.27(33)
+  per mercato (fuori campione): ADA-USD:+3.38 BCH-USD:+0.00 BNB-USD:+3.10 BTC-USD:+1.81 DOGE-USD:+1.64 ETH-USD:+0.83 LTC-USD:+0.15 SOL-USD:+1.16 XRP-USD:-0.02
+
+CONCLUSIONE (02/12/2026)
+  - VANTAGGIO VERO: rottura di Donchian (20 e 55 giorni) sulle CRYPTO. Fuori campione positivo con i due parametri,
+    con costi doppi, in 8-9 mercati su 9 e in 6-7 anni su 8 dal 2019 (negativi 2022 e 2025). E' il trend following: pochi colpi
+    grandi pagano molte piccole perdite (vinte 32-36%). Limiti: le monete si muovono insieme (le operazioni non sono
+    indipendenti: il t vero e' piu' basso), gli anni 2017 e 2020 pesano molto, il costo del finanziamento dei derivati
+    a leva (funding) non e' contato.
+  - Compressione di Bollinger sulle crypto: positiva ma piu' debole (+0,2 R), anni alterni.
+  - Ritorno alla media con il trend sugli ETF azionari: debole (t 1,5-2,0), non basta da solo.
+  - FOREX e METALLI: nessun vantaggio con bande e momentum, al netto dei costi (metalli: dati orari solo fino al 2020).

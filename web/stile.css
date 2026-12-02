@@ -5368,7 +5368,6 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
  .kz2>.kzn{font-size:11.5px;line-height:1.35;color:var(--mute)}
 }
 /* v9.154 "Dall'ultima visita" nella mia lista (02e_lista_novita.js) - prima solo per il fondatore */
-html:not(.eb-admin) #lnov,html:not(.eb-admin) .lnovp{display:none!important}
 .lnovp{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--acc);color:#04211e;font:800 11px/1 system-ui;font-style:normal}
 .lnovp[hidden]{display:none}
 .lnov{margin:0 0 6px}
@@ -5383,7 +5382,6 @@ html:not(.eb-admin) #lnov,html:not(.eb-admin) .lnovp{display:none!important}
 .lnov-r span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.35}
 .lnov-r small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 /* v9.155 calcolatore del rischio a leva (12d_rischio.js) nel pannello del grafico - prima solo per il fondatore */
-html:not(.eb-admin) .rsk{display:none!important}
 .rsk-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .rsk-in label{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);min-width:0}
 .rsk-in label:focus-within{border-color:var(--acc)}
@@ -5410,7 +5408,6 @@ html:not(.eb-admin) .rsk{display:none!important}
 .rsk-cot{margin:6px 0 0;font-size:12.5px;font-weight:600}
 .rsk-cot.con{color:var(--sb)}.rsk-cot.contro{color:var(--s)}.rsk-cot.neu{color:var(--mute)}
 /* v9.156 "La settimana" per famiglia nella Dashboard (04e_settimana.js) - prima solo per il fondatore */
-html:not(.eb-admin) #settimana{display:none!important}
 .setw{margin:16px 0 0;padding:16px 18px}
 .setw-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .setw-h h2{margin:0;font-size:17px}
