@@ -81,6 +81,24 @@ UA = {"User-Agent": "cot-radar/sorveglianza"}
 
 
 # --------------------------------------------------------------------------- regole (pure, testate)
+GIORNI_PORT = 2          # v9.159 giorni di borsa senza prezzi nei portafogli prima dell'anomalia
+
+
+def giorni_borsa_persi(adesso, al):
+    """v9.159 giorni dal lunedi' al venerdi' dopo 'al' (AAAA-MM-GG) fino a IERI compreso: il prezzo di chiusura di oggi
+    arriva solo a sera, quindi oggi non conta. Venerdi' -> lunedi' = 0."""
+    try:
+        d = datetime.strptime(str(al)[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return 0
+    ieri, n = adesso.date() - timedelta(days=1), 0
+    while d < ieri:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return n
+
+
 def soglia_ore(adesso, base):
     """Ore massime di "vecchiaia" accettate: base nei feriali, ORE_FINE_SETTIMANA da sabato a lunedi' alle 12 UTC."""
     wd = adesso.weekday()                      # 0 = lunedi'
@@ -205,6 +223,15 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
         #   Restano anomalia "cache" / "assente" / "manutenzione" (fonte giu' del tutto).
         if k != "fred_riserva" and v not in ("online", "parziale"):
             out.append("Fonte %s non raggiunta nell'ultimo aggiornamento: in uso i dati salvati (%s)." % (k.upper(), v))
+    # 11) v9.159 PORTAFOGLI (Ya, 02/12/2026: "ci tengo al portafoglio, tutto collegato alla spia"): prezzi fermi o scheda
+    #   di riserva. Il sito puo' ricostruirsi "ok" con i prezzi dei portafogli fermi: qui si guarda la data vera.
+    if (stato or {}).get("port_riserva"):
+        out.append("Portafogli: calcolo non riuscito, online l'ultima scheda salvata con l'avviso di manutenzione.")
+    pal = (stato or {}).get("port_al")
+    if pal:
+        g = giorni_borsa_persi(adesso, pal)
+        if g > GIORNI_PORT:
+            out.append("Portafogli: prezzi fermi al %s (%d giorni di borsa senza aggiornamento)." % (pal, g))
     # 9-10) v9.13 COT: report uscito ma non nel sito; riepilogo settimanale su Telegram non partito
     ultimo = (stato or {}).get("cot_ultimo")
     if ultimo:
@@ -306,7 +333,7 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Azionario", ("Azionario", "azioni/indice", "Titoli tolti", "Prezzi fermi da")),
         ("Prezzi live", ("Prezzi live", "live.json")), ("Workflow", ("Ultimo giro",)), ("Archivio", ("Archivio",)),
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
-        ("Terminale", ("Terminale: ",)))
+        ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)))
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un

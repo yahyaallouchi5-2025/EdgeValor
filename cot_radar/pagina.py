@@ -259,6 +259,7 @@ def build(data_source=load_all, demo=False, sito=False):
     # PORTAFOGLI MODELLO a rotazione mensile (portafogli.py): conservativo, moderato, aggressivo.
     # Isolati come il resto: se Yahoo o il calcolo falliscono manca solo la scheda "Portafogli".
     port, px, sat = None, None, None
+    port_riserva = False                              # v9.159 True = mostrata l'ultima scheda salvata
     try:
         righe = righe_cot or cache["cot"]["data"]
         px = portafogli.prezzi_demo() if demo else portafogli.prezzi()
@@ -288,6 +289,7 @@ def build(data_source=load_all, demo=False, sito=False):
     if port is None and not demo:
         # calcolo fallito o prezzi assenti: resta online l'ultima scheda buona, con l'avviso di manutenzione
         port = portafogli.di_riserva()
+        port_riserva = True
         if port:
             log.error("portafogli: mostrata l'ultima scheda salvata (%s) con avviso di manutenzione", port.get("aggiornato"))
     # FORECASTER (forecaster.py, v6.65): previsioni e sfidanti registrati PRIMA di ogni mese e verificati dopo.
@@ -413,6 +415,10 @@ def build(data_source=load_all, demo=False, sito=False):
         # v9.13 data dell'ultimo COT nel sito: la sorveglianza controlla che il report uscito sia arrivato
         "cot_ultimo": max((str(a["date"])[:10] for a in assets.values() if a.get("date")), default=None),
         "controlli": controlli, "demo": demo, "storico": rie_storico, "archivio_cot": rie_cot, "archivi_extra": rie_extra,
+        # v9.159 (Ya, 02/12/2026: "il portafoglio deve essere collegato alla spia") ultimo giorno di prezzi dei
+        #   portafogli e scheda di riserva: la sorveglianza segnala prezzi fermi anche quando il sito si ricostruisce "ok"
+        "port_al": ((((port or {}).get("profili") or [{}])[0].get("corrente") or {}).get("al")),
+        "port_riserva": bool(port and port_riserva),
     }
     # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
     # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
