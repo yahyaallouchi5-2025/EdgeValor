@@ -43,3 +43,10 @@ def test_scheda_di_riserva_anomalia():
 
 def test_stato_vecchio_senza_campo_nessun_errore():
     assert _p(datetime(2026, 12, 2, 15, tzinfo=timezone.utc)) == []
+
+
+def test_campi_portafogli_restano_nello_stato_pubblico():
+    # v9.160: senza questi campi nello stato.json pubblico la spia dei portafogli non scatterebbe mai
+    from cot_radar.admin import pubblico
+    s = pubblico({"creato": "x", "esito": "ok", "port_al": "2026-12-01", "port_riserva": False, "voci": ["interno"]})
+    assert s["port_al"] == "2026-12-01" and s["port_riserva"] is False and "voci" not in s
