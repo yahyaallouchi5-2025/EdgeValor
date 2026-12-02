@@ -39,7 +39,7 @@ $("foot").innerHTML=`<div class="legale"><b>AVVERTENZA E RISCHIO DI INVESTIMENTO
  <p>I modelli e le elaborazioni hanno natura statistica e non garantiscono risultati futuri. Le performance passate non sono indicative di quelle future.</p>
  <p>Investire comporta il rischio di perdere parte o tutto il capitale. Nel caso di strumenti a leva, futures, forex e CFD, le perdite possono anche superare il capitale inizialmente investito.</p>
  <p>Ogni decisione di investimento deve essere valutata autonomamente dall&rsquo;utente, che ne assume la piena responsabilit&agrave;.</p></div>
- <div>Fonti: CFTC Commitments of Traders (Legacy, Futures Only) &middot; FRED, Federal Reserve Bank of St. Louis &middot; Banca Centrale Europea, ECB Data Portal. Generato il ${M.now}.</div>
+ <!-- v9.151 (regola di Ya) le fonti non stanno nel piè di pagina: sono elencate solo nella pagina legale -->
  <div><a href="../legale/">Termini di utilizzo, diritto d'autore e privacy</a> &middot; &copy; ${new Date().getFullYear()} EdgeValor, tutti i diritti riservati.</div>`;
 }catch(e){fail('Metodo','guide',e);}
 

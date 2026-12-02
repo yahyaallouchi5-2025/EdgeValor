@@ -74,8 +74,21 @@ function carta(a){const s=a.score,[c,t,ic]=livello(s),n=nomeS(a);
   <div class="fc-bk"><div class="fc-top"><div><b>${esc(n)}</b><small>I numeri</small></div><span class="fc-azioni"><span class="fc-graf" role="button" tabindex="0" data-tv="a:${a.key}" title="Grafico a candele">${fcIco("graf")}Grafico</span><span class="fc-gira">${fcIco("gira")}</span></span></div>
    <dl class="fc-kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></div>`;}
 
+/* v9.151 GRUPPI PER SETTORE (Ya, 02/12/2026: ottimizzazioni grafiche approvate). Con il filtro "Tutti" le 55 card erano una
+   pagina lunghissima sul telefono: ora ogni settore e' una riga che si apre (nome, quanti comprano e quanti vendono) e
+   dentro ci sono le stesse card di prima. Su PC il primo settore parte aperto, sul telefono tutti chiusi. Con un filtro scelto: tutte le card come prima. */
+function gruppi(L){const per={};L.forEach(a=>{(per[a.group]=per[a.group]||[]).push(a);});
+ return SEC.filter(g=>per[g]).map((g,i)=>{const l=per[g],su=l.filter(a=>a.score>=15).length,giu=l.filter(a=>a.score<=-15).length;
+  return `<details class="cgr"${i==0&&innerWidth>600?" open":""}><summary><b>${esc(g)}</b><span class="cgr-n">${l.length}</span>
+   <span class="cgr-c">${su?`<i class="up">&#9650; ${su}</i>`:""}${giu?`<i class="dn">&#9660; ${giu}</i>`:""}${!su&&!giu?`<i class="neu">&#9654; neutri</i>`:""}</span>
+   <span class="cgr-v" aria-hidden="true"></span></summary><div class="fc-grid">${l.map(carta).join("")}</div></details>`;}).join("");}
 function drawAssets(){testata();
  const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&(SF=="Tutti"||a.group==SF)).sort((a,b)=>b.score-a.score);
- $("alist").innerHTML=`<div class="fc-grid">${L.map(carta).join("")}</div>`+(NOTE[SF]?`<p class="small" style="margin:10px 0 0">${NOTE[SF]}</p>`:"");}
+ // v9.151 i bottoni dei settori in alto ripetevano i gruppi (doppione): restano nascosti; da un settore aperto dalla
+ //   Dashboard (selS) si torna a tutti con il bottone qui sotto
+ $("sfilters").hidden=true;
+ $("alist").innerHTML=(SF=="Tutti"?`<div class="cgrs">${gruppi(L)}</div>`
+  :`<button type="button" class="cgr-tutti" onclick="selS('Tutti')">&larr; Tutti i settori</button><h3 class="cgr-tit">${esc(SF)}</h3><div class="fc-grid">${L.map(carta).join("")}</div>`)
+  +(NOTE[SF]?`<p class="small" style="margin:10px 0 0">${NOTE[SF]}</p>`:"");}
 drawAssets();
 }catch(e){fail('Strumenti','assets',e);}

@@ -29,7 +29,7 @@ try{
  const tot=su+giu||1,ang=r==null?0:Math.max(-1,Math.min(1,r/100))*80;
  $("kpis").className="kzg";
  $("kpis").innerHTML=`<a class="kz kz1" href="#scr" data-scorri="scr" title="Vai al posizionamento">${testa("seg","Posizionamento","Dove puntano oggi gli speculatori?")}
-   <div class="kzb"><div class="kzbig">${su+giu}</div>${strong?`<span class="kzforti" title="${strong} posizionament${strong==1?"o":"i"} pi&ugrave; fort${strong==1?"e":"i"}">&#9733;${strong}</span>`:""}</div>
+   <div class="kzb"><div class="kzn"><div class="kzbig">${su+giu}</div><small>attivi</small></div>${strong?`<div class="kzn"><span class="kzforti" title="${strong} posizionament${strong==1?"o":"i"} pi&ugrave; fort${strong==1?"e":"i"}">&#9733;${strong}</span><small>forti</small></div>`:""}</div>
    <div class="kzsplit"><i class="su" style="width:${su/tot*100}%"></i><i class="giu" style="width:${giu/tot*100}%"></i></div>
    <div class="kzleg"><span><b class="up">&#9650; ${su}</b> al rialzo</span><span>al ribasso <b class="dn">&#9660; ${giu}</b></span></div></a>
   <a class="kz kz2" href="#mkt" data-vai="mkt" title="Vai al clima di mercato" style="--clima:${rc}">${testa("clima","Clima del mercato","Gli investitori hanno paura o fiducia?")}

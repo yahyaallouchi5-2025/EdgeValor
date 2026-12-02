@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-02T14",t:"Tema nero grafite e Report COT a gruppi",x:"Colori più scuri e riposanti; nel Report COT gli strumenti sono raccolti per settore, con quanti comprano e quanti vendono.",s:"assets"},
   {d:"2026-12-02T13",t:"Report COT, Crypto e Paesi per tutti",x:"Il report COT, la tabella delle criptovalute e quella completa dei Paesi sono aperti anche nel piano Basic.",s:"assets"},
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
