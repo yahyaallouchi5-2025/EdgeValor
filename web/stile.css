@@ -5328,8 +5328,8 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
    v9.151 OTTIMIZZAZIONI GRAFICHE (Ya, 02/12/2026: "procedi con le ottimizzazioni grafiche e il dark mode")
    ========================================================================== */
 /* Dashboard, Posizionamento: ogni numero ha la sua etichetta sotto ("attivi", "forti") */
-.kzn{display:flex;flex-direction:column;gap:5px}
-.kzn small{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.2px;line-height:1}
+.kznum{display:flex;flex-direction:column;gap:5px}
+.kznum small{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.2px;line-height:1}
 /* Report COT: gruppi per settore che si aprono */
 .cgrs{display:grid;gap:10px}
 .cgr{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--card),var(--card2));overflow:hidden}
@@ -5351,3 +5351,19 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .cgr-tutti{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink2);font:600 13.5px system-ui;cursor:pointer;transition:border-color .15s,color .15s}
 .cgr-tutti:hover{border-color:var(--acc);color:var(--ink)}
 .cgr-tit{margin:14px 2px 12px;font-size:17px}
+/* telefono: Posizionamento e Clima affiancati, Nuovi dati COT sotto a tutta larghezza (prima tre riquadri impilati
+   occupavano uno schermo intero prima dei contenuti). Domanda sotto il titolo nascosta: il titolo basta. */
+@media (max-width:600px){
+ .kzg{grid-template-columns:1fr 1fr;gap:10px}
+ .kzg .kz4{grid-column:1/-1}
+ .kz1 .kzq,.kz2 .kzq{display:none}
+ .kz1,.kz2{padding:13px 13px 12px;gap:9px}
+ .kz1 .kzt h3,.kz2 .kzt h3{font-size:12.5px}
+ .kz1 .kzico,.kz2 .kzico{width:28px;height:28px;border-radius:8px}.kz1 .kzico svg,.kz2 .kzico svg{width:15px;height:15px}
+ .kz1 .kzb{min-height:0;gap:14px}.kz1 .kzbig,.kz1 .kzforti{font-size:28px}
+ .kz1 .kzleg{font-size:12px;flex-direction:column;gap:3px}.kz1 .kzleg span{white-space:nowrap}
+ .kz2 .kzbc{flex-direction:column;align-items:flex-start;gap:6px;min-height:0}
+ .kz2 .kzgauge{width:96px}.kz2 .kzestremi{font-size:9px;letter-spacing:.3px}
+ .kz2 .kzstato{font-size:19px}
+ .kz2>.kzn{font-size:11.5px;line-height:1.35;color:var(--mute)}
+}
