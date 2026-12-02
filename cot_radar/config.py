@@ -277,3 +277,11 @@ TV_SYMBOLS = {
 }
 # coppie che non sono "FX:" + nome
 TV_PAIRS = {"XAUUSD": "OANDA:XAUUSD", "XAGUSD": "OANDA:XAGUSD", "USDBRL": "FX_IDC:USDBRL"}
+
+
+# v9.143 INTERRUTTORE UNICO DEL PIANO EODHD (Ya, 02/12/2026: piano EOD + Intraday al posto dell'All-In-One).
+# False = il piano NON comprende calendario economico, utili/stime, insider, titoli di Stato (.GBOND), fondamentali:
+#   il server non li chiede piu' (si salvano chiamate e non si toccano gli archivi) e il sito nasconde quelle parti.
+#   I dati gia' salvati restano (copie anche nei rami scorta-azioni-2026-12-02 e scorta-storico-2026-12-02).
+# True = tutto riacceso (All-In-One o fonte sostitutiva). Verifica: Actions -> Prova EODHD 3 (inventario.json).
+EODHD_COMPLETO = False

@@ -96,7 +96,8 @@ def aggiorna(cartella, el=None, oggi=None):
     fatti, simboli = 0, list(da_fare)
     for i in range(0, len(simboli), BLOCCO):
         gruppo = simboli[i:i + BLOCCO]
-        cal = eodhd.get("calendar/earnings", {"symbols": ",".join(gruppo), "from": (oggi - timedelta(days=730)).isoformat(),
+        from .config import EODHD_COMPLETO       # v9.143 piano senza calendario utili: niente chiamata
+        cal = None if not EODHD_COMPLETO else eodhd.get("calendar/earnings", {"symbols": ",".join(gruppo), "from": (oggi - timedelta(days=730)).isoformat(),
                                               "to": (oggi + timedelta(days=120)).isoformat()}, timeout=60, tentativi=2)
         sen = eodhd.get("sentiments", {"s": ",".join(gruppo), "from": (oggi - timedelta(days=GIORNI_SENT)).isoformat(),
                                        "to": oggi.isoformat()}, timeout=60, tentativi=2)
@@ -109,6 +110,9 @@ def aggiorna(cartella, el=None, oggi=None):
         sen = {str(k).upper(): v for k, v in (sen or {}).items()} if isinstance(sen, dict) else {}
         for sym in gruppo:
             u, p = utili(per_sym.get(sym, []), oggi)
+            if not isinstance(cal, dict):             # v9.143 calendario non arrivato: utili e prossima uscita del file di prima
+                prima = A._leggi(os.path.join(cartella, "pubblico", "utili", A._nome_file(da_fare[sym]) + ".json")) or {}
+                u, p = prima.get("u") or [], prima.get("p")
             s = sentiment(sen.get(sym.upper()))
             if not u and not p and not s:
                 continue

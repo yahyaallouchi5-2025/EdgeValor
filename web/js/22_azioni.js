@@ -687,7 +687,7 @@ try{(function(){const el=$("azioni");if(!el)return;
 
  // --- v9.89 INSIDER (cot_radar/insider_az.py -> insider/<TICKER>.json, EODHD, moduli Form 4 della SEC): acquisti e
  //     vendite sul mercato di dirigenti, consiglieri e grandi azionisti. Solo titoli USA; senza file: nascosto.
- function insider(box,t){if(!box)return;
+ function insider(box,t){if(!box||D.eodhd_completo===false)return;   // v9.143 piano senza insider: riquadro nascosto
   fetch(BASE+"insider/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
    if(!box.isConnected||!x||!x.r)return;
    const r=x.r["90"]||{},r6=x.r["180"]||{},ra=x.r["365"],U=(x.u||[]).slice(0,5);
@@ -717,7 +717,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
   fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
    if(!x)return;
-   if(boxU&&boxU.isConnected)cardUtili(boxU,x);
+   if(boxU&&boxU.isConnected&&D.eodhd_completo!==false)cardUtili(boxU,x);   // v9.143 piano senza utili: card nascosta
    if(boxS&&boxS.isConnected)cardTono(boxS,x.s||[]);});}
 
  // trimestre dalla data di fine periodo: "2025-09-30" -> "T3 25" (anno fiscale = anno solare della chiusura)

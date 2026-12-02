@@ -328,7 +328,8 @@ def build(data_source=load_all, demo=False, sito=False):
     except Exception:
         log.warning("quadro economico non calcolato:\n%s", traceback.format_exc())
     # v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py, EODHD .GBOND) nel dettaglio di ogni economia. Isolata.
-    if quadro_pag and sito and not demo:
+    from .config import EODHD_COMPLETO               # v9.143 interruttore del piano EODHD (vedi config.py)
+    if quadro_pag and sito and not demo and EODHD_COMPLETO:
         try:
             from . import titoli_stato
             cu = titoli_stato.per_quadro(titoli_stato.aggiorna())
@@ -388,7 +389,7 @@ def build(data_source=load_all, demo=False, sito=False):
     if not demo:
         from .controlli import schede as _schede
         controlli += _schede(quadro_pag)                         # v9.71 numeri vuoti nelle schede del Quadro economico
-    if sito and not demo:
+    if sito and not demo and EODHD_COMPLETO:                    # v9.143 solo col piano completo
         try:                                                     # v9.85 calendario economico EODHD (linee sui grafici)
             from . import calendario_eco
             calendario_eco.aggiorna()
@@ -433,7 +434,7 @@ def build(data_source=load_all, demo=False, sito=False):
             "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "fore": fore,
             "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
             "tv": {k: {"s": v[0], "inv": v[1]} for k, v in TV_SYMBOLS.items()}, "tvp": TV_PAIRS,
-            "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros}
+            "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros, "eodhd_completo": EODHD_COMPLETO}
     # "stato" pubblico = solo esito e fonti; "admin" = segnaposto che main.py sostituisce con il registro
     # completo (cifrato sul sito, in chiaro sul PC). Vedi cot_radar/admin.py
     # JSON compatto (senza spazi dopo virgole e due punti): stessa informazione, pagina piu' leggera
