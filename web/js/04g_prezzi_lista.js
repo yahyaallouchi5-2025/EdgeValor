@@ -1,0 +1,79 @@
+/* ---------- 04g_prezzi_lista.js - v9.165 PREZZO ACCANTO AL NOME nei "Segnali attivi" (Ya, 02/12/2026) ----------
+   Ya: "a fianco del Bitcoin il prezzo che fluttua, che si vede il cambio prezzo in tempo reale; stessa cosa per tutti
+   gli altri mercati che lo includono".
+   COSA SI VEDE accanto al nome di ogni riga dello screener (#scr, 04_dashboard.js):
+     - mercati con il prezzo VERO dello strumento (coppie forex, oro e argento spot, Bitcoin, Ether, indici S&P 500 /
+       Nasdaq 100 / Dow / Nikkei): prezzo + variazione di oggi;
+     - mercati seguiti con un ETF (Russell 2000 = IWM, petrolio = USO, grano = WEAT...): SOLO la variazione di oggi,
+       perche' il prezzo dell'ETF e' un altro numero (IWM ~ 1/10 dell'indice) e confonderebbe;
+     - mercati senza dati (es. grano rosso duro di Kansas, tassi): niente.
+   DA DOVE ARRIVA IL PREZZO
+     1) giro live ogni ~15 minuti (live.json "graf", 33_live.js -> evento eb-live): prezzo e chiusura di ieri (prev);
+     2) TEMPO REALE dal WebSocket di EODHD attraverso il ponte Supabase prezzi-ws (la chiave non arriva mai nel browser):
+        UNA sola connessione con tutti i simboli delle righe mostrate (forex, crypto, ETF USA). A ogni cambio il prezzo
+        diventa per un attimo verde (sale) o rosso (scende); "In diretta" o l'ora del giro nel fumetto al passaggio.
+   Connessione chiusa con la pagina nascosta o lo screener fuori vista; se cade si riprova (5 s -> 60 s).
+   Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
+   DEBUG: F12 -> Console -> ebPrezziLista.stato() */
+try{(function(){
+ const PONTE="wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws";
+ const ADM=()=>document.documentElement.classList.contains("eb-admin");
+ const WSOK=s=>/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s)&&s!="XAUEUR.FOREX";
+ const P={};                                       // simbolo -> {p, prev, t, ws}
+ const RT={ws:null,lista:"",attesa:5000,stop:false,tm:0};
+ // riga dello screener (data-px = "p:EURUSD" / "a:GOLD") -> {s: simbolo dei prezzi, dir: true se e' il prezzo del mercato}
+ function mappa(tv){const t=tv.slice(0,1),k=tv.slice(2);
+  if(t=="p")return {s:k+".FOREX",dir:true};
+  if(k=="GOLD")return {s:"XAUUSD.FOREX",dir:true};             // oro e argento: prezzo spot (quello che si vede sui broker)
+  if(k=="SILVER")return {s:"XAGUSD.FOREX",dir:true};
+  const x=window.ebCandele&&ebCandele.simbolo?ebCandele.simbolo(k):null;if(!x)return null;
+  return {s:x[0],dir:!/^ETF/.test(x[1]||"")};}                  // nota "ETF ..." = prezzo dell'ETF, non del mercato
+ const cifre=v=>{const a=Math.abs(v);return a>=10000?0:a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;};
+ const num=(v,d)=>v.toLocaleString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const ora=t=>new Date(t*1000).toLocaleTimeString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
+ const T_=x=>typeof T=="function"?T(x):x;
+ const righe=()=>[...document.querySelectorAll("#scr .scpx[data-px]")];
+ // disegna i prezzi nelle righe mostrate (lampo verde/rosso se il prezzo e' cambiato)
+ function disegna(){if(!ADM())return;
+  for(const el of righe()){const m=mappa(el.dataset.px),x=m&&P[m.s];
+   if(!x||!(x.p>0)){el.hidden=true;continue;}
+   const v=x.prev>0?(x.p/x.prev-1)*100:null,pc=v==null?"":`<em class="${v>=0?"up":"down"}">${v>0?"+":v<0?"−":""}${num(Math.abs(v),2)}%</em>`;
+   if(!m.dir&&!pc){el.hidden=true;continue;}
+   const h=(m.dir?num(x.p,cifre(x.p)):"")+pc;
+   if(el.innerHTML!==h){const pr=+el.dataset.p||0;el.innerHTML=h;
+    if(pr&&x.p!==pr){el.classList.remove("f-su","f-giu");void el.offsetWidth;el.classList.add(x.p>pr?"f-su":"f-giu");
+     clearTimeout(el._tf);el._tf=setTimeout(()=>el.classList.remove("f-su","f-giu"),450);}}
+   el.dataset.p=x.p;el.hidden=false;
+   el.title=(m.dir?"":T_("Variazione di oggi dell'ETF che segue il mercato")+" · ")+(x.ws?T_("In diretta"):T_("Prezzo delle")+" "+ora(x.t));}
+  rtControlla();}
+ // giro live (ogni ~15 minuti): prezzo e chiusura di ieri; il prezzo in diretta (se arriva) ha la precedenza
+ function giro(){const g=window.ebLive&&ebLive.graf;if(!g)return;
+  for(const s in g){const x=g[s];if(!x||!(x.p>0))continue;const q=P[s]||(P[s]={});q.prev=x.prev>0?x.prev:q.prev;
+   if(!(q.ws&&Date.now()/1000-q.t<120)){q.p=x.p;q.t=x.t;q.ws=0;}}
+  disegna();}
+ // ---------- tempo reale: una connessione con i simboli delle righe mostrate
+ const visibile=()=>{const b=document.getElementById("scr");return !!b&&b.offsetParent!==null&&!document.hidden;};
+ function voluti(){return [...new Set(righe().map(el=>{const m=mappa(el.dataset.px);return m&&WSOK(m.s)?m.s:null;}).filter(Boolean))].slice(0,40).join(",");}
+ function rtChiudi(){const w=RT.ws;RT.ws=null;RT.lista="";try{w&&w.close();}catch(_){}
+  for(const s in P)if(P[s].ws){P[s].ws=0;}}
+ async function rtApri(){if(RT.stop||RT.ws||!ADM()||!visibile()||!window.ebAccount)return;
+  const L=voluti();if(!L)return;
+  const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!visibile())return;
+  const ws=new WebSocket(PONTE+"?s="+encodeURIComponent(L)+"&token="+encodeURIComponent(tk));RT.ws=ws;RT.lista=L;
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
+   if(m.errore){if(/autorizzato|mancante/.test(m.errore))RT.stop=true;console.warn("[EdgeValor] prezzi in diretta:",m.errore);return;}
+   if(m.s&&m.p>0){RT.attesa=5000;const q=P[m.s]||(P[m.s]={});q.p=m.p;q.t=m.t||Math.floor(Date.now()/1000);q.ws=1;pianifica();}};
+  ws.onclose=()=>{if(RT.ws===ws){RT.ws=null;RT.lista="";for(const s in P)P[s].ws=0;pianifica();}
+   if(RT.stop||!visibile())return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}
+ // cambia l'elenco (filtro, "Mostra tutti") -> si riapre con i simboli nuovi; screener nascosto -> si chiude
+ function rtControlla(){if(!ADM())return;if(!visibile()){if(RT.ws)rtChiudi();return;}
+  const L=voluti();if(RT.ws&&L!==RT.lista){rtChiudi();}if(!RT.ws)rtApri();}
+ // al massimo un disegno per fotogramma (molti prezzi in arrivo insieme)
+ let raf=0;const pianifica=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};
+ addEventListener("eb-live",giro);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)rtChiudi();else rtControlla();});
+ setInterval(rtControlla,5000);                                  // cambio di scheda / screener tornato in vista
+ window.ebPrezziLista=function(){giro();disegna();};             // lo chiama lo screener dopo ogni disegno
+ window.ebPrezziLista.stato=()=>({prezzi:P,attivo:!!(RT.ws&&RT.ws.readyState==1),simboli:RT.lista,fermo:RT.stop});
+ setTimeout(()=>window.ebPrezziLista(),0);
+})();}catch(e){console.warn("[EdgeValor] prezzi della lista",e);}

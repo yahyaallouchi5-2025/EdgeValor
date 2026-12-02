@@ -71,7 +71,15 @@
   magn:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',occhio:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ind:'<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'});
+ // v9.165 posizione long / short (come TradingView): zona dell'obiettivo e zona dello stop con la freccia del verso
+ Object.assign(ICO,{lungo:'<path d="M5 4h14v9H5zM5 13h14v7H5z"/><path d="M12 11V6M9.5 8.5 12 6l2.5 2.5"/>',
+  corto:'<path d="M5 4h14v7H5zM5 11h14v9H5z"/><path d="M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
+  giu:'<path d="M7 10l5 5 5-5"/>'});
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+ // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
+ const ADM=()=>document.documentElement.classList.contains("eb-admin");
+ const POS=new Set(["lungo","corto"]);                              // disegni "posizione" (calcolatore sul grafico)
+ const TFN={d:"Daily","4h":"H4",h:"H1"};                           // nomi brevi del timeframe (menu a tendina)
 
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
  window.ebCandele=function(box,z){try{
@@ -90,7 +98,7 @@
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
@@ -106,11 +114,16 @@
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
-   ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2]];
+   ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2],
+   // v9.165 (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul grafico come su TradingView")
+   ["lungo","Posizione long: ingresso, stop, obiettivo e quanto aprire",1],["corto","Posizione short: ingresso, stop, obiettivo e quanto aprire",1]];
+  const DTV=DTOOL.filter(([k])=>!POS.has(k)||ADM());                 // strumenti mostrati (posizioni: per ora solo il fondatore)
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}><span class="tfl">Giornaliero</span><span class="tfs">1G</span></button><button type="button" data-tf="4h"><span class="tfl">4 ore</span><span class="tfs">4H</span></button><button type="button" data-tf="h"${SK?"":' class="on"'}><span class="tfl">1 ora</span><span class="tfs">1H</span></button></div>
+    <div class="vfc-tfw"><button type="button" class="vfc-tfb" aria-haspopup="true" aria-expanded="false" title="Timeframe"><span>${TFN[S.tf]}</span>${ico("giu")}</button>
+     <div class="vfc-tfm" hidden role="menu" aria-label="Timeframe">${["d","4h","h"].map(k=>`<button type="button" role="menuitemradio" data-tf="${k}"${S.tf==k?' class="on"':""}>${TFN[k]}</button>`).join("")}</div></div>
     ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
-     <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],
+     <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["svolta","Svolta confermata","COT all'estremo e prezzo oltre la media a 10 settimane"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
@@ -118,6 +131,7 @@
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
+      <span class="vfc-iadm"><b>Livelli 55 giorni</b>: massimo e minimo delle ultime 55 sedute; una chiusura oltre il livello &egrave; una rottura.</span>
       <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
       <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
       <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
@@ -127,7 +141,7 @@
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
       <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
-   <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTOOL.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
+   <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
@@ -210,6 +224,7 @@
    const n=Math.min(N,(S.full?innerWidth:g.clientWidth)<560?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
+   {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(tf=="d"?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
     :tf=="d"?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
     :`<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
@@ -231,7 +246,18 @@
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
-  if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);   // v9.102 solo giornaliero
+  if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);
+  // v9.165 TIMEFRAME A TENDINA (Ya, 02/12/2026: "Daily, H4, H1: prima clicchi e spunta quale scegliere, meno rumore"):
+  //   un solo pulsante col timeframe attuale; il menu ha gli stessi pulsanti [data-tf] (stessa logica di prima).
+  //   Si chiude con la scelta, con un clic fuori o con Esc. Per ora solo il fondatore (CSS), gli altri vedono i tre pulsanti.
+  {const bT=W0.querySelector(".vfc-tfb"),mT=W0.querySelector(".vfc-tfm");
+   const chiudiT=()=>{if(mT.hidden)return;mT.hidden=true;bT.setAttribute("aria-expanded","false");bT.classList.remove("on");};
+   bT.onclick=e=>{e.stopPropagation();if(bT.classList.contains("solo"))return;if(!mT.hidden){chiudiT();return;}mT.hidden=false;bT.setAttribute("aria-expanded","true");bT.classList.add("on");};
+   mT.addEventListener("click",()=>chiudiT(),true);           // cattura: i pulsanti [data-tf] fermano il clic
+   const fuoriT=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriT,true);return;}if(!mT.hidden&&!mT.contains(e.target)&&!bT.contains(e.target))chiudiT();};
+   document.addEventListener("pointerdown",fuoriT,true);
+   addEventListener("keydown",e=>{if(e.key=="Escape"&&!mT.hidden){chiudiT();e.stopPropagation();}},true);
+   if(SOLO_D.has(s[0]))bT.classList.add("solo");}                    // solo giornaliero: niente freccia, niente menu   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
   function legSK(tf){return (tf=="d"?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`<span><i class="lg-lcot"></i>Report COT</span>${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
@@ -282,6 +308,17 @@
      for(const t of Object.keys(att)){if(j-att[t]>8){delete att[t];continue;}
       if(t=="max"?B[x.i].c<m:B[x.i].c>m){sv.push({i:x.i,t});delete att[t];}}}}
    return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv};}
+  // v9.165 LIVELLI 55 GIORNI (Ya, 02/12/2026: "i livelli vanno mostrati comunque sul grafico a candele, serve un
+  //   indicatore, non si capisce dove bisogna entrare"): massimo e minimo delle 55 sedute PRECEDENTI (canale di Donchian;
+  //   sulle crypto e' la regola che ha retto alla verifica: 321 operazioni). Sempre dalle candele giornaliere, anche
+  //   quando si guarda l'orario o il 4 ore. Ritorna {up, dn} allineati alle candele giornaliere mostrate (S.B.d) e i livelli
+  //   di oggi {su, giu} (le 55 sedute chiuse prima di oggi). Senza candele giornaliere (o meno di 57) -> null.
+  function livelli(){const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d,off=T?T.k:0;if(!B||B.length<57)return null;
+   const k=B.length+":"+B[B.length-1].t+":"+off;if(S.L55&&S.L55.k==k)return S.L55;
+   const N=B.length,up=[],dn=[];let su=null,giu=null;
+   for(let i=55;i<=N;i++){let h=-Infinity,l=Infinity;for(let j=i-55;j<i;j++){if(B[j].h>h)h=B[j].h;if(B[j].l<l)l=B[j].l;}
+    if(i<N){if(i>=off){up[i-off]=h;dn[i-off]=l;}}else{su=h;giu=l;}}
+   return S.L55={k,up,dn,su,giu};}
   const DUR=()=>S.tf=="4h"?144e5:36e5;                          // v9.124 durata di una candela intraday (1 ora o 4 ore)
   const addGiorni=(g0,n)=>new Date(Date.parse(g0+"T12:00Z")+n*864e5).toISOString().slice(0,10);
   // v9.57 CORRELAZIONE a 60 sedute (solo giornaliero) con il dollaro (ETF UUP) e l'S&P 500, sui rendimenti giornalieri
@@ -353,6 +390,7 @@
    // aprendo il menu Indicatori si chiude il pannello impostazioni
    {const bI=W0.querySelector(".vfc-indb");if(bI)bI.addEventListener("click",()=>chiudiS());}
    applicaGS();}
+  if(SK&&!ADM()){const b=W0.querySelector('[data-i="liv"]');if(b)b.hidden=true;S.ind.liv=false;}   // v9.165 livelli: per ora solo il fondatore
   if(SK){const aggiorna=()=>{W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
     const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};
    aggiorna();
@@ -400,6 +438,9 @@
    let lo=Math.min(...vis.map(x=>x.l)),hi=Math.max(...vis.map(x=>x.h));
    // v9.87 come TradingView: la scala automatica comprende anche le medie mobili accese (prima uscivano dal grafico
    //   e finivano sopra le scritte in alto quando il prezzo si era allontanato molto dalla MA 200)
+   const L55=SK&&S.ind.liv&&ADM()?livelli():null;let LY=[],L55T=[];   // v9.165 livelli 55 giorni (LY = altezze delle etichette, L55T = etichette da mettere sulla scala)
+   if(SK&&S.ind.liv&&ADM()&&!S.B.d&&!S.l55c){S.l55c=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
+   if(L55&&d)for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
    if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const mid=(lo+hi)/2+S.yo;let half=(hi-lo)/2*1.08*S.yz||hi*.001;
    lo=mid-half;hi=mid+half;
    // v8.88 SCALA MORBIDA (telefono, Ya 23/11/2026: "sfarfalla"): mentre si trascina o si fa lo zoom la scala non salta
@@ -524,6 +565,21 @@
     if(S.ind.m50)svg+=`<path class="vfc-ma m50" d="${linea(I.m50,Y)}"/>`;
     const tag=(y,txt,cl)=>`<rect class="vfc-rt ${cl}" x="${W-pr+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(y+4).toFixed(1)}">${txt}</text>`;
     const ult=arr=>{for(let i=Math.min(N-1,a1);i>=a0;i--)if(arr[i]!=null)return arr[i];return null;};
+    // v9.165 LIVELLI 55 GIORNI: giornaliero = linea a gradini (storia, si vedono le rotture passate) + livello di oggi fino
+    //   alla scala; orario / 4 ore = solo i livelli di oggi, da bordo a bordo. Etichetta col prezzo sulla scala; se il
+    //   livello e' fuori dalla vista l'etichetta resta sul bordo con la freccia (il livello non sparisce mai).
+    if(L55){const R=W-pr;
+     for(const [arr,v,cl,nome] of [[L55.up,L55.su,"su","Max 55 g"],[L55.dn,L55.giu,"giu","Min 55 g"]]){if(v==null)continue;
+      let dd="";
+      if(d){let su=false;for(let i=a0;i<=a1;i++){const u=arr[i];if(u==null){su=false;continue;}const x=X(i)-cw/2,y=Y(u).toFixed(1);
+        dd+=(su?"L"+x.toFixed(1)+" "+y:"M"+x.toFixed(1)+" "+y)+"H"+(x+cw).toFixed(1);su=true;}
+       if(a1>=N-1){const x=X(N-1)+cw/2,y=Y(v).toFixed(1);dd+=(dd?"L":"M")+x.toFixed(1)+" "+y+"H"+R;}}
+      else dd=`M${pl} ${Y(v).toFixed(1)}H${R}`;
+      svg+=`<path class="vfc-l55 ${cl}" d="${dd}"/>`;
+      const y=Y(v);
+      if(y>=pt&&y<=pt+PH){svg+=`<text class="vfc-l55t ${cl}" x="${R-6}" y="${(cl=="su"?y-5:y+13).toFixed(1)}" text-anchor="end">${nome}</text>`;
+       L55T.push([y,tag(y,fmt(v),"l55 "+cl)]);}
+      else{const ye=y<pt?pt+9:pt+PH-9;L55T.push([ye,tag(ye,(y<pt?"▲":"▼")+fmt(v),"l55 "+cl)]);}}}
     for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${pl+4}" y="${r0+12}">${t}</text>`;
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);
@@ -562,6 +618,7 @@
    // v9.116 DISEGNI dell'utente: nello stesso <svg> e nello stesso passaggio del grafico (si muovono con lui, niente
    //   sfarfallio), ritagliati sull'area dei prezzi; le etichette di prezzo e data vanno sulle scale (dlab, dopo)
    let dlab="";if(SK){const r=disegniSvg(X,Y,v);svg+=r.svg;dlab=r.lab;}
+   for(const [y,t] of L55T)if(!DY.some(q=>Math.abs(q-y)<18)){destra+=t;LY.push(y);}   // v9.165 mai sopra le etichette dei disegni
    svg+=`<line class="vfc-x" x1="0" x2="0" y1="${pt}" y2="${H-pb}" visibility="hidden"/><line class="vfc-y" x1="${pl}" x2="${W-pr}" y1="0" y2="0" visibility="hidden"/></g>`;
    // v8.88 SCALA DEI PREZZI COME TRADINGVIEW: livelli "tondi" (passo 1, 2 o 5 x 10^n, circa uno ogni 48 px) che restano
    // fermi mentre si sposta il grafico (prima 5 livelli calcolati sui bordi: i numeri cambiavano a ogni fotogramma)
@@ -577,7 +634,7 @@
    const U=B[N-1],LV=S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,PU=LV?LV.p:U.c,yu=Y(PU);
    // v9.55 il numero della scala sotto l'etichetta dell'ultimo prezzo non si scrive (prima si vedeva mezzo, coperto)
    for(let p=Math.ceil(lo/passo)*passo;p<=hi;p+=passo){const y=Y(p);if(y<pt+6||y>pt+PH-4)continue;
-    svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
+    svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)||LY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
    if(yu>=pt&&yu<=pt+PH){const c=PU>=U.o?"su":"giu";
     svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(PU)}</text>`
 ;}
@@ -711,6 +768,39 @@
    return {t:i2t(i),y:p};}
   const ddata=t=>S.tf=="d"?DATA.format(t):ORA.format(t);
   const pcD=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":"")+fx(v,2)+"%";};
+  // ---------- v9.165 POSIZIONE LONG / SHORT (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul
+  //   grafico come su TradingView; deve calcolare in tempo reale, in base al mercato in diretta"). Prende il posto del
+  //   riquadro "Rischio a leva". Un tocco sul grafico mette la posizione: ingresso = prezzo toccato (magnete), stop a
+  //   1,5 volte il movimento di un giorno normale (ATR 14 giornaliero), obiettivo a 2 volte il rischio, larga 20 candele.
+  //   Punti: p[0] = ingresso (istante d'inizio), p[1] = stop, p[2] = obiettivo (istante di fine). Maniglie: ingresso,
+  //   stop, obiettivo (solo in verticale) e bordo destro (solo in orizzontale); trascinando la zona si sposta tutto.
+  //   CALCOLO (stesso del vecchio riquadro): rischio in euro = capitale x rischio %; controvalore = rischio in euro /
+  //   distanza dello stop in %; leva = controvalore / capitale. Il risultato "Ora" usa il prezzo in diretta (WebSocket)
+  //   o quello dell'ultimo giro. Capitale e rischio % restano in questo browser ("ebRischio", stessi del riquadro).
+  const OPZR=()=>{try{return Object.assign({cap:10000,pct:1},JSON.parse(localStorage.getItem("ebRischio")||"{}"));}catch(_){return {cap:10000,pct:1};}};
+  const salvaR=o=>{try{localStorage.setItem("ebRischio",JSON.stringify(o));}catch(_){}};
+  const eur=v=>v==null||!isFinite(v)?"–":Math.round(v).toLocaleString(EB_LOC,{useGrouping:"always"})+" €";   // 1.287 € (in italiano 4 cifre non avrebbero il punto)
+  const pcP=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),2)+"%";};
+  // ATR 14 giornaliero in % dell'ultima chiusura (dalle candele giornaliere, se ci sono)
+  function atrG(){const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d;if(!B||B.length<16)return null;let a=null;
+   for(let i=1;i<B.length;i++){const x=B[i],pc=B[i-1].c,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));a=a==null?tr:i<=14?(a*(i-1)+tr)/i:(a*13+tr)/14;}
+   const c=B[B.length-1].c;return c>0?a/c:null;}
+  function nuovaPos(k,q){const dir=k=="lungo"?1:-1,a=atrG(),dist=a?q.y*a*1.5:(G.hi-G.lo)*.08,t1=i2t(t2i(q.t)+(G.W<600?12:20));
+   return {k,p:[{t:q.t,y:q.y},{t:t1,y:q.y-dir*dist},{t:t1,y:q.y+dir*2*dist}]};}
+  // geometria in pixel (larghezza minima 90 px: con lo zoom indietro la posizione resta leggibile)
+  function geoPos(D){const x0=t2x(D.p[0].t);return {x0,x1:Math.max(x0+90,t2x(D.p[1].t)),yE:p2y(D.p[0].y),yS:p2y(D.p[1].y),yT:p2y(D.p[2].y)};}
+  // prezzo di adesso: in diretta (WebSocket) / ultimo giro (fondatore), altrimenti l'ultima chiusura
+  function prezzoOra(){const B=S.B[S.tf];if(!B||!B.length)return null;const U=B[B.length-1];
+   return S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo.p:U.c;}
+  // conti della posizione: rischio, obiettivo, controvalore, leva, risultato di adesso, esito sulle candele
+  function contiPos(D){const dir=D.k=="lungo"?1:-1,E=D.p[0].y,Sp=D.p[1].y,Tg=D.p[2].y,o=OPZR(),dS=Math.abs(E-Sp);
+   const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,rischio=o.cap*o.pct/100,ctrv=rp>0?rischio/rp:null,ora=prezzoOra();
+   const R=ora!=null&&dS?dir*(ora-E)/dS:null;
+   // esito sulle candele dopo quella d'ingresso, fino al bordo destro: tocca prima lo stop o l'obiettivo?
+   let esito="";const B=S.B[S.tf];if(B){const i0=Math.floor(t2i(D.p[0].t))+1,i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
+    for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],st=dir>0?x.l<=Sp:x.h>=Sp,ob=dir>0?x.h>=Tg:x.l<=Tg;
+     if(st){esito="stop";break;}if(ob){esito="obiettivo";break;}}}
+   return {dir,E,Sp,Tg,rp,rr,rischio,ctrv,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito};}
   // un disegno in SVG; sel = scelto (pallini per trascinare). Linee orizzontali e verticali su mezzo pixel: nitide
   function unDisegno(D,sel,bozza){const {pl,pr,pt,PH,W}=G,R=W-pr,k=D.k,P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y),p:q}));
    const cl=`vfc-d${sel?" sel":""}${bozza?" boz":""}`,h=v=>Math.round(v)+.5;let o="",lab="";
@@ -720,6 +810,28 @@
    const tagP=(y,txt,c)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-dtag ${c||""}"${SF} x="${R+1}" y="${y-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-dtt"${ST} x="${R+6}" y="${y+4}">${txt}</text>`);
    const tagT=(x,txt)=>{if(x<pl||x>R)return "";const w=txt.length*6.2+10,x0=Math.max(pl,Math.min(R-w,x-w/2));
     return `<rect class="vfc-dtag"${SF} x="${x0}" y="${pt+PH+3}" width="${w}" height="17" rx="3"/><text class="vfc-dtt"${ST} x="${x0+5}" y="${pt+PH+15}">${txt}</text>`;};
+   // v9.165 posizione long / short: zona verde dell'obiettivo, zona rossa dello stop, linea d'ingresso, prezzo di adesso.
+   //   Etichette fuori dalle zone (come TradingView): obiettivo dal suo lato, stop dall'altro, riepilogo sulla linea d'ingresso.
+   if(POS.has(k)&&D.p.length==3){const {x0,x1,yE,yS,yT}=geoPos(D),c=contiPos(D),w=x1-x0,cp=G.W<600;
+    o+=`<rect class="vfc-pz ob" x="${x0}" y="${Math.min(yE,yT)}" width="${w}" height="${Math.max(1,Math.abs(yT-yE))}"/>`+
+     `<rect class="vfc-pz st" x="${x0}" y="${Math.min(yE,yS)}" width="${w}" height="${Math.max(1,Math.abs(yS-yE))}"/>`+
+     `<line class="vfc-pb ob" x1="${x0}" x2="${x1}" y1="${h(yT)}" y2="${h(yT)}"/><line class="vfc-pb st" x1="${x0}" x2="${x1}" y1="${h(yS)}" y2="${h(yS)}"/>`+
+     `<line class="vfc-pe" x1="${x0}" x2="${x1}" y1="${h(yE)}" y2="${h(yE)}"/>`;
+    if(c.ora!=null){const yo=p2y(c.ora);if(yo>=pt&&yo<=pt+PH&&c.R!=null)o+=`<line class="vfc-po ${c.R>=0?"su":"giu"}" x1="${x0}" x2="${x1}" y1="${h(yo)}" y2="${h(yo)}"/>`;}
+    const etq=(y,txt,cl,sopra)=>{const ww=txt.length*6.3+12,bx=Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),by=sopra?y-24:y+4;
+     return `<rect class="vfc-dmb ${cl}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="4"/><text class="vfc-dmt" x="${(bx+6).toFixed(1)}" y="${(by+14).toFixed(1)}">${esc(txt)}</text>`;};
+    const sopraT=yT<yE,piu=v=>(v>=0?"+":"−")+eur(Math.abs(v));
+    o+=etq(yT,cp?`${fmt(c.Tg)} · ${fx(c.rr,1)}R · ${piu(c.rischio*c.rr)}`:`Obiettivo ${fmt(c.Tg)} · ${pcP(c.E,c.Tg)} · ${fx(c.rr,1)}R · ${piu(c.rischio*c.rr)}`,"su",sopraT);
+    o+=etq(yS,cp?`${fmt(c.Sp)} · ${piu(-c.rischio)}`:`Stop ${fmt(c.Sp)} · ${pcP(c.E,c.Sp)} · ${piu(-c.rischio)}`,"giu",!sopraT);
+    const es=c.esito=="stop"?" · stop toccato":c.esito=="obiettivo"?" · obiettivo raggiunto":"";
+    const ora=c.R==null?"":cp?` · ${piu(c.eR)}`:` · ora ${piu(c.eR)} (${c.R>=0?"+":"−"}${fx(Math.abs(c.R),2)}R)`;
+    const tp=`${c.dir>0?"Long":"Short"} · apri ${eur(c.ctrv)}${!cp&&c.leva>1?" · leva "+fx(c.leva,1)+"×":""}${es||ora}`,ww=tp.length*6.3+12;
+    const bx=x1+8+ww<=R-2?x1+8:x0-8-ww>=pl+2?x0-8-ww:Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),cl=es?(c.esito=="stop"?"giu":"su"):c.R==null?"":c.R>=0?"su":"giu";
+    o+=`<rect class="vfc-pmb ${cl}" x="${bx.toFixed(1)}" y="${(yE-10).toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="10"/><text class="vfc-pmt" x="${(bx+6).toFixed(1)}" y="${(yE+4).toFixed(1)}">${esc(tp)}</text>`;
+    const tg=(y,txt,c2)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-ptag ${c2}" x="${R+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-ptt" x="${R+6}" y="${(y+4).toFixed(1)}">${txt}</text>`);
+    lab+=tg(yT,fmt(c.Tg),"su")+tg(yS,fmt(c.Sp),"giu")+tg(yE,fmt(c.E),"ent");
+    if(sel)for(const [x,y] of [[x0,yE],[x0,yS],[x0,yT],[x1,yE]])o+=`<circle class="vfc-dh vfc-ph" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`;
+    return {o,lab};}
    if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmt(P[0].p.y),sel?"on":"");}
    else if(k=="vert"){const x=h(P[0].x);o+=`<line class="${cl}"${SA} x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}"/>`;lab+=tagT(x,ddata(P[0].p.t));}
    else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
@@ -750,7 +862,12 @@
    return {svg:o?`<g class="vfc-dg" clip-path="url(#vfcdc${esc(z.id)})"><clipPath id="vfcdc${esc(z.id)}"><rect x="${G.pl}" y="${G.pt}" width="${G.PW}" height="${G.PH}"/></clipPath>${o}</g>`:"",lab};}
   // distanza (px) da un disegno: per sceglierlo col cursore; maniglia = indice del punto se vicino a un pallino
   function colpito(px,py,tol){let best=null;
-   DIS.forEach((D,i)=>{if(DS.nasc)return;const P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y)}));let dd=1e9,man=-1;
+   DIS.forEach((D,i)=>{if(DS.nasc)return;
+    if(POS.has(D.k)&&D.p.length==3){const {x0,x1,yE,yS,yT}=geoPos(D);let dd=1e9,man=-1;
+     [[x0,yE],[x0,yS],[x0,yT],[x1,yE]].forEach(([x,y],j)=>{if(man<0&&Math.hypot(px-x,py-y)<=tol+4){man=j;dd=0;}});
+     if(man<0&&px>=x0&&px<=x1&&py>=Math.min(yS,yT)&&py<=Math.max(yS,yT))dd=0;
+     if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};return;}
+    const P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y)}));let dd=1e9,man=-1;
     const seg=(a,b)=>{const L=(b.x-a.x)**2+(b.y-a.y)**2,u=L?Math.max(0,Math.min(1,((px-a.x)*(b.x-a.x)+(py-a.y)*(b.y-a.y))/L)):0;return Math.hypot(px-a.x-u*(b.x-a.x),py-a.y-u*(b.y-a.y));};
     if(D.k=="oriz")dd=Math.abs(py-P[0].y);else if(D.k=="vert")dd=Math.abs(px-P[0].x);
     else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
@@ -768,13 +885,22 @@
   dc.innerHTML=COLD.map(c=>`<button type="button" class="vfc-dcc" data-c="${c}" style="--c:${c}" title="Colore" aria-label="Colore ${c}"></button>`).join("")+
    `<i class="vfc-dcs"></i>`+[1,2,3].map(w=>`<button type="button" data-w="${w}" title="Spessore ${w}" aria-label="Spessore ${w}"><svg viewBox="0 0 24 24"><path d="M4 12h16" style="stroke-width:${w+.5}"/></svg></button>`).join("")+
    `<button type="button" data-ds title="Linea tratteggiata" aria-label="Linea tratteggiata"><svg viewBox="0 0 24 24"><path d="M3 12h4M10 12h4M17 12h4"/></svg></button><i class="vfc-dcs"></i>`+
+   // v9.165 posizione scelta: capitale e rischio % (al posto di colori e spessori)
+   `<span class="vfc-dcp"><label><span>Capitale</span><input type="number" inputmode="decimal" min="100" step="100" data-pk="cap" aria-label="Capitale in euro"><em>€</em></label>`+
+   `<label><span>Rischio</span><input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" data-pk="pct" aria-label="Rischio in percentuale"><em>%</em></label></span>`+
    `<button type="button" data-dd title="Cancella il disegno" aria-label="Cancella il disegno">${ico("cestino")}</button>`;
   if(SK)W0.appendChild(dc);
   dc.addEventListener("pointerdown",e=>e.stopPropagation());
+  // capitale e rischio della posizione: salvati nel browser, la posizione si ricalcola subito
+  dc.addEventListener("change",e=>{const i=e.target;if(!i.dataset||!i.dataset.pk)return;const o=OPZR(),v=parseFloat(String(i.value).replace(",","."));
+   if(isFinite(v)&&v>0){o[i.dataset.pk]=i.dataset.pk=="pct"?Math.min(10,Math.max(.1,v)):Math.min(1e9,Math.max(100,v));salvaR(o);}
+   i.value=o[i.dataset.pk];ridisegna();});
   dc.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button"),D=DIS[DS.sel];if(!b||!D)return;
    if(b.dataset.c)D.c=b.dataset.c;else if(b.dataset.w)D.w=[0,1.2,2,3][+b.dataset.w];else if(b.dataset.ds!=null)D.s=!D.s;else if(b.dataset.dd!=null){cancella();return;}
    DS.ult={c:D.c,w:D.w,s:D.s};salvaD();aggiornaDT();ridisegna();});
   function stileDC(){const D=DS.sel!=null&&!DS.nasc?DIS[DS.sel]:null;dc.hidden=!D;if(!D)return;
+   dc.classList.toggle("pos",POS.has(D.k));
+   if(POS.has(D.k)){const o=OPZR();dc.querySelectorAll("[data-pk]").forEach(i=>{if(document.activeElement!==i)i.value=o[i.dataset.pk];});}
    dc.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",(D.c||COLD[0])==b.dataset.c));
    dc.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",(D.w||2)==[0,1.2,2,3][+b.dataset.w]));
    dc.querySelector("[data-ds]").classList.toggle("on",!!D.s);
@@ -813,7 +939,8 @@
    if(touch&&!S.full&&DS.tool=="cur")return;                     // telefono fuori dallo schermo intero: il dito scorre la pagina
    if(DS.misura&&DS.tool=="cur"){DS.misura=null;DS.bozza=null;ridisegna();}
    if(DS.tool!="cur"){const q=punto(p.x,p.y),n=NPUNTI[DS.tool];
-    if(n==1){fineDisegno({k:DS.tool,p:[q]});DS.drag={i:DS.sel,man:0,id:e.pointerId,touch};}
+    if(n==1&&POS.has(DS.tool)){fineDisegno(nuovaPos(DS.tool,q));}          // v9.165 posizione: pronta con un tocco
+    else if(n==1){fineDisegno({k:DS.tool,p:[q]});DS.drag={i:DS.sel,man:0,id:e.pointerId,touch};}
     else if(DS.bozza&&DS.bozza.k==DS.tool){DS.bozza.p[1]=q;const D=DS.bozza;DS.bozza=null;fineDisegno(D);}
     else{DS.bozza={k:DS.tool,p:[q,q]};DS.drag={boz:true,x:p.x,y:p.y,id:e.pointerId,touch};ridisegna();}
     try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();return;}
@@ -826,7 +953,14 @@
    if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
     if(d.boz){if(DS.bozza)DS.bozza.p[1]=punto(p.x,p.y);ridisegna();return;}
     const D=DIS[d.i];if(!D)return;
-    if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
+    if(POS.has(D.k)&&d.man!=null&&d.man>=0&&d.orig){const q=punto(p.x,p.y),dir=D.k=="lungo"?1:-1,E0=D.p[0].y,eps=Math.abs(E0)*1e-4;
+     // ingresso: si sposta (anche nel tempo); stop e obiettivo solo in verticale e sempre dal loro lato; bordo destro solo in orizzontale
+     if(d.man==0){D.p[0]={t:q.t,y:q.y};const tm=i2t(t2i(q.t)+1);if(D.p[1].t<tm)D.p[1].t=D.p[2].t=tm;
+      if(dir*(D.p[1].y-q.y)>=0)D.p[1].y=q.y-dir*Math.abs(d.orig[1].y-d.orig[0].y);if(dir*(D.p[2].y-q.y)<=0)D.p[2].y=q.y+dir*Math.abs(d.orig[2].y-d.orig[0].y);}
+     else if(d.man==1)D.p[1].y=dir>0?Math.min(q.y,E0-eps):Math.max(q.y,E0+eps);
+     else if(d.man==2)D.p[2].y=dir>0?Math.max(q.y,E0+eps):Math.min(q.y,E0-eps);
+     else if(d.man==3){const t=Math.max(q.t,i2t(t2i(D.p[0].t)+1));D.p[1].t=D.p[2].t=t;}}
+    else if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
     else if(d.orig){const di=(p.x-d.x)/G.cw,dp=-(p.y-d.y)/G.PH*(G.hi-G.lo);
      D.p=d.orig.map(q=>({t:D.k=="oriz"?q.t:i2t(Math.round(t2i(q.t)+di)),y:D.k=="vert"?q.y:q.y+dp}));}
     else if(d.man===0)D.p[0]=punto(p.x,p.y);

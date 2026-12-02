@@ -327,12 +327,13 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
   box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
    <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>
    ${vv.map(r=>`<div class="scrr clic" role="row" data-tv="${r.tv}" tabindex="0" title="Apri il grafico">
-     <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}</b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff" title="${RECORD_NOTA}">${recordCOT(r.idx)}</em>`:""}</small></span>
+     <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}<span class="scpx" data-px="${r.tv}" hidden></span></b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff" title="${RECORD_NOTA}">${recordCOT(r.idx)}</em>`:""}</small></span>
      <span>${badge(r.label)}</span>
      <span class="scp num"><b class="${r.score>=0?"up":"down"}">${r.score>0?"+":""}${fx(r.score,0)}</b>${barra(r.score)}</span>
      <span class="scsx">${spec(r.cot)}</span><span class="scv" aria-hidden="true">&#8250;</span></div>`).join("")}</div>
    ${v.length>PRIMI?`<button type="button" class="scpiu">${S.tutti?"Mostra meno":"Mostra tutti"}</button>`:""}`;
   box.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{S.f=b.dataset.sf;S.tutti=false;disegna();});
+  if(window.ebPrezziLista)ebPrezziLista();                   // v9.165 prezzo accanto al nome (04g_prezzi_lista.js)
   const pb=box.querySelector(".scpiu");if(pb)pb.onclick=()=>{S.tutti=!S.tutti;disegna();if(!S.tutti)box.scrollIntoView({block:"start",behavior:"smooth"});};}
  // tastiera: Invio su una riga = clic (apre il grafico)
  box.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList.contains("scrr"))e.target.click();});
