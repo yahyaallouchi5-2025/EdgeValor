@@ -5418,3 +5418,4 @@ section h2+:not(p):not(.sub):not(details){margin-top:14px}
 .vltesta~.vfcorpo{margin-top:14px}
 /* v9.162 ora del prezzo live accanto all'etichetta dell'ultimo prezzo (grafico, per ora solo fondatore) */
 .vfc-vivt{fill:var(--mute);font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--card2);stroke-width:3px}
+.vfc-vivt.on{fill:var(--acc,#2bb5a0)}   /* v9.163 prezzo dal WebSocket: "in diretta" */

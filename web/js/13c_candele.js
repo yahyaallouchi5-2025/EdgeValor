@@ -573,7 +573,7 @@
     svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
    if(yu>=pt&&yu<=pt+PH){const c=PU>=U.o?"su":"giu";
     svg+=`<line class="vfc-ul ${c}" x1="${pl}" x2="${W-pr}" y1="${yu}" y2="${yu}"/><rect class="vfc-ut ${c}" x="${W-pr+1}" y="${yu-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-utt" x="${W-pr+6}" y="${yu+4}">${fmt(PU)}</text>`
-     +(LV?`<text class="vfc-vivt" x="${W-pr-6}" y="${yu-6}" text-anchor="end">${typeof T=="function"?T("alle"):"alle"} ${new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"})}</text>`:"");}
+     +(LV?`<text class="vfc-vivt${LV.ws?" on":""}" x="${W-pr-6}" y="${yu-6}" text-anchor="end">${LV.ws?(typeof T=="function"?T("in diretta"):"in diretta"):(typeof T=="function"?T("alle"):"alle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"})}</text>`:"");}
    svg+=destra;
    svg+=dlab;                                                   // v9.116 prezzi e date dei disegni sulle scale                                                 // v9.57 etichette dei riquadri sulla scala di destra
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
@@ -631,10 +631,39 @@
   //   chiusure (nessun dato riscritto). Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
   const vivo=()=>{if(!box.isConnected){removeEventListener("eb-live",vivo);return;}
    const x=document.documentElement.classList.contains("eb-admin")&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
+   if(S.vivo&&S.vivo.ws)return;                                  // v9.163 c'e' il tempo reale: il giro di 15 minuti non serve
    const n=x&&x.p>0&&x.t?{p:x.p,t:x.t}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
    S.vivo=n;if(S.B[S.tf])ridisegna();};
   addEventListener("eb-live",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
+  // v9.163 TEMPO REALE (Ya, 02/12/2026: "implementa il WebSocket sul grafico"): forex, crypto ed ETF USA ricevono il
+  //   prezzo dal WebSocket di EODHD attraverso il ponte Supabase prezzi-ws (la chiave non arriva mai nel browser).
+  //   Solo il fondatore. Se la connessione cade si riprova con attese crescenti (5 s -> 60 s); se il ponte risponde
+  //   "non autorizzato" / "chiave mancante" / "simbolo senza tempo reale" non si riprova. Pagina nascosta o grafico
+  //   chiuso = connessione chiusa. Senza WebSocket resta il prezzo del giro live (ogni 15 minuti).
+  const WSOK=/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s[0]);
+  const RT={ws:null,attesa:5000,stop:false,tm:0};
+  const qui=()=>box.isConnected&&W0.isConnected&&W0.offsetParent!==null;   // grafico presente E visibile (pannello aperto)
+  function rtChiudi(){try{RT.ws&&RT.ws.close();}catch(_){}RT.ws=null;}
+  async function rtApri(){
+   if(RT.stop||RT.ws||!WSOK||!qui()||document.hidden)return;
+   if(!document.documentElement.classList.contains("eb-admin")||!window.ebAccount)return;
+   const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!qui())return;
+   const ws=new WebSocket("wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?s="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
+   RT.ws=ws;
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
+    if(m.errore){if(/autorizzato|mancante|senza tempo reale/.test(m.errore))RT.stop=true;console.warn("[EdgeValor] tempo reale:",m.errore);return;}
+    if(m.p>0){RT.attesa=5000;S.vivo={p:m.p,t:m.t||Math.floor(Date.now()/1000),ws:1};if(S.B[S.tf])ridisegna();}};
+   ws.onclose=()=>{if(RT.ws===ws)RT.ws=null;if(S.vivo&&S.vivo.ws)S.vivo.ws=0;
+    if(RT.stop||!W0.isConnected)return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}
+  if(WSOK){setTimeout(rtApri,300);
+   const rtVis=()=>{if(!W0.isConnected){document.removeEventListener("visibilitychange",rtVis);rtChiudi();return;}
+    if(document.hidden)rtChiudi();else rtApri();};
+   document.addEventListener("visibilitychange",rtVis);
+   // ogni 5 s: grafico tolto -> si chiude per sempre; nascosto -> si chiude; di nuovo visibile -> si riapre
+   const rtGuardia=setInterval(()=>{if(!W0.isConnected){clearInterval(rtGuardia);rtChiudi();return;}
+    if(!qui()||document.hidden)rtChiudi();else rtApri();},5000);}
+  window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
   const pos=e=>{const r=g.getBoundingClientRect();return {x:(e.clientX-r.left)*G.W/r.width,y:(e.clientY-r.top)*G.H/r.height};};
