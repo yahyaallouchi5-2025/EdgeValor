@@ -320,7 +320,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  if(D.cmp||!window.ebCaricaVerifica)parti();else{let senza=false;
   ebCaricaVerifica().then(ok=>{if(!fatto)return parti();if(ok&&senza&&TV.spec===spec&&!$("tvmodal").hidden){fatto=false;parti();}},parti);
   setTimeout(()=>{if(!fatto){senza=true;parti();}},2500);}}
-function apriGrafico(spec){TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);
+function apriGrafico(spec){TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);if(window.ebRischio)ebRischio(spec);   // v9.155 calcolatore del rischio (12d_rischio.js)
  $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${info.label?badge(info.label):""} ${avvisoNotizia(spec)} <span class="small">punteggio ${fmt(info.score)}</span>`;
  $("tvsotto").innerHTML=`${esc(info.sotto)}`+   /* simbolo TradingView tolto: si vede gia' nel grafico */(info.inv?` &middot; <b style="color:var(--warn)">grafico quotato al contrario: posizionamento al RIALZO = grafico che SCENDE</b>`:"");
  $("tvlink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(info.sym||"");

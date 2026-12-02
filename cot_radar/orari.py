@@ -256,6 +256,12 @@ def main(argv):
                 so.salva_ultimi_eod(sym, cartella)
             except Exception as e:                      # noqa: BLE001
                 log.warning("ultimi giorni EOD di %s non salvati (%s)", sym, e)
+    # v9.157 stime degli analisti e sorprese (FMP): solo se c'e' la chiave FMP_API_KEY, altrimenti non fa nulla
+    try:
+        from . import stime_fmp
+        stime_fmp.aggiorna(cartella)
+    except Exception as e:                              # noqa: BLE001 - mai bloccante
+        log.warning("stime FMP non aggiornate (%s)", type(e).__name__)
     for sym in so.SOLO_EOD:
         try:
             log.info("candele giornaliere EOD di %s: %d giorni", sym, so.candele_eod(sym, os.path.join(cartella, "pubblico")))

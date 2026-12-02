@@ -258,6 +258,16 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                 out.append("Stagionalita' oraria non ricalcolata da %d ore (ultimo calcolo %s ora italiana)." % (h, orari["agg"]))
         except (TypeError, KeyError, ValueError):
             out.append("Indice della stagionalita' oraria non leggibile.")
+        # v9.157 STIME FMP: se il file esiste (chiave inserita) deve essere di al massimo 3 giorni
+        #   (main mette in orari["_stime"] il file letto dal ramo "orari"; None = chiave non ancora inserita)
+        try:
+            st = orari.get("_stime")
+            if isinstance(st, dict) and st.get("agg"):
+                h = _ore(adesso, datetime.strptime(st["agg"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc))
+                if h > 72:
+                    out.append("Stime delle notizie (FMP) non aggiornate da %d ore." % h)
+        except (TypeError, ValueError, KeyError):
+            pass
         # v9.148 CANDELE ORARIE FERME (Ya, 02/12: "dove manca un collegamento alla spia di anomalia, collegalo"): un
         #   simbolo ancora vivo (ultima candela negli ultimi 60 giorni) ma fermo da 5 giorni o piu' = download rotto
         #   (i 23 ETF USA del 02/12 erano fermi di 1 giorno per un ritardo di EODHD: sotto la soglia, si riprendono da soli).
@@ -637,6 +647,8 @@ def main(argv):
     from . import orari_borse
     archivio = _prova(lambda: _json(SITO + "archivio.json?t=%d" % adesso.timestamp()))
     orari = _prova(lambda: _json(ORARI)) or {}
+    if isinstance(orari, dict):                         # v9.157 stime FMP (solo se il file esiste)
+        orari["_stime"] = _prova(lambda: _json(ORARI.replace("/indice.json", "/stime/calendario.json")))
     cursore = _prova(lambda: _json(CURSORE_TG))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google())
