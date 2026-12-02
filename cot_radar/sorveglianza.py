@@ -254,6 +254,18 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                 out.append("Stagionalita' oraria non ricalcolata da %d ore (ultimo calcolo %s ora italiana)." % (h, orari["agg"]))
         except (TypeError, KeyError, ValueError):
             out.append("Indice della stagionalita' oraria non leggibile.")
+        # v9.148 CANDELE ORARIE FERME (Ya, 02/12: "dove manca un collegamento alla spia di anomalia, collegalo"): un
+        #   simbolo ancora vivo (ultima candela negli ultimi 60 giorni) ma fermo da 5 giorni o piu' = download rotto
+        #   (i 23 ETF USA del 02/12 erano fermi di 1 giorno per un ritardo di EODHD: sotto la soglia, si riprendono da soli).
+        try:
+            oggi = adesso.date()
+            fermi_h = sorted(x["s"] for x in orari.get("simboli") or []
+                             if x.get("al") and 5 <= (oggi - datetime.strptime(x["al"][:10], "%Y-%m-%d").date()).days <= 60)
+            if fermi_h:
+                out.append("Candele orarie ferme da 5 giorni o piu': %s." % ", ".join(fermi_h[:12])
+                           + (" e altre" if len(fermi_h) > 12 else ""))
+        except (TypeError, KeyError, ValueError, AttributeError):
+            pass
     # 5) v9.39 i titoli TOLTI DALLA BORSA non sono piu' un'anomalia: il terminale li gestisce gia' da solo (etichetta
     #    "tolto dalla borsa", fuori da vetrina, titoli in sconto e portafogli). Finiscono tra le "Riparate da sole"
     #    (eventi_automatici) e Claude li toglie dall'elenco nel suo controllo del registro. Restano anomalia i PREZZI

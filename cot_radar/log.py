@@ -49,8 +49,16 @@ class Raccoglitore(logging.Handler):
         self.voci = []
 
     def emit(self, record):
+        msg = record.getMessage()
+        livello = record.levelname
+        # v9.148 SEZIONE ROTTA = ERRORE (Ya, 02/12: collegare tutto alla spia delle anomalie). Un avviso "... non
+        #   calcolata/o" con il Traceback vuol dire che una scheda e' rimasta all'ultimo dato salvato: prima contava come
+        #   semplice avviso (esito "ok") e la stagionalita' e' rimasta ferma dal 29/11 al 02/12 senza nessuna spia.
+        #   Ora l'esito diventa "errori" -> pagina "parziale" -> registro anomalie ed email all'admin.
+        if livello == "WARNING" and "Traceback" in msg and ("non calcolat" in msg or "non costruit" in msg):
+            livello = "ERROR"
         self.voci.append({"ora": self.formatTime(record, "%H:%M:%S") if hasattr(self, "formatTime") else "",
-                          "livello": record.levelname, "modulo": record.module, "messaggio": record.getMessage()})
+                          "livello": livello, "modulo": record.module, "messaggio": msg})
 
     def formatTime(self, record, fmt):
         return logging.Formatter().formatTime(record, fmt)

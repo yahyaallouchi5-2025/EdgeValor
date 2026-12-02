@@ -1,5 +1,5 @@
 /* ---------- 45_chiuse.js - v8.08 SCHEDE CHIUSE AL BASIC (Ya, 18/11/2026) ----------
-   Per chi NON ha Premium (EB_PREMIUM falso) queste schede sono chiuse: COT, Forex, Macro, Crypto, Volatilita',
+   Per chi NON ha Premium (EB_PREMIUM falso) queste schede sono chiuse: Forex, Macro, Volatilita' (COT e Crypto aperti dalla v9.148),
    Stagionalita', Correlazioni, Live. I loro dati NON sono nella pagina (premium.py li cifra e lascia contenitori vuoti):
    qui si mette solo la grafica del lucchetto. Ultimo file: lavora dopo che le altre schede si sono disegnate.
    COSA FA:
@@ -14,9 +14,7 @@
 (function(){try{
  if(EB_PREMIUM)return;
  const CHIUSE={
-  assets:["COT","Posizionamento dei grandi speculatori su ogni strumento, con forza e conferme."],
   pairs:["Forex","Tutte le coppie di valute ordinate per punteggio, con carry e divergenze."],
-  btc:["Crypto","Bussola macro di Bitcoin, sentiment e tabella completa delle criptovalute."],
   volat:["Volatilità","Quanto si muove ogni strumento: regime di adesso, settimana, giorno e mese."],
   stag:["Stagionalità","Gli effetti stagionali affidabili, strumento per strumento."],
   corr:["Correlazioni","Chi si muove insieme e chi al contrario, tra prezzi e flussi."],
@@ -29,7 +27,8 @@
   s.innerHTML=`<h2>${t}</h2>${ebBlocco(t,x,{velo:true,righe:7,cls:"plk-scheda"})}`;}
  // 2) Dashboard. v8.65 (Ya, 22/11/2026): "Nuovi dati COT" e' aperta al Basic (conto alla rovescia e data del report:
  //    nessun dato Premium). Resta solo senza collegamento alla scheda COT, che e' chiusa (niente ponti).
- document.querySelectorAll("#kpis .kz4").forEach(a=>{["href","data-scorri","data-vai","title"].forEach(n=>a.removeAttribute(n));a.classList.add("kzferma");a.onclick=null;});
+ // v9.148 (Ya, 02/12/2026) report COT e Crypto APERTI al Basic (dati pubblici altrove): la card "Nuovi dati COT" torna a
+ //   portare alla scheda COT. In Crypto resta Premium solo la bussola macro di Bitcoin (lucchetto in 38_bussola_btc.js).
  const scr=$("scr");if(scr)scr.remove();      // v9.106 screener dei segnali: Premium (il lucchetto e' qui sotto)
  const da=$("topaz"),a=$("peblocco");
  if(da&&a&&da.parentNode==a.parentNode){let n=da.nextSibling;while(n&&n!=a){const p=n.nextSibling;n.remove();n=p;}

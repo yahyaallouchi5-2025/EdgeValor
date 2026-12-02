@@ -35,14 +35,14 @@ class Premium(unittest.TestCase):
     def tearDown(self):
         PR.azzera()
 
-    def test_basic_paesi_tre_gruppi(self):
-        # v8.70 con i 3 gruppi il Basic vede le 5 economie che crescono di piu' tra tutti i paesi
+    def test_basic_paesi_completi(self):
+        # v9.148 la tabella dei Paesi e' tutta Basic (dato pubblico altrove): nessun taglio, nessun lucchetto
         d = copy.deepcopy(DATI)
-        d["paesi"]["paesi"] += [{"iso": "S%d" % i, "pil": 50 + i, "gr": "Sviluppati"} for i in range(3)] + \
-                               [{"iso": "F1", "pil": 99, "gr": "Frontiera"}]
-        b, _ = PR.separa(d)
-        self.assertEqual([r["iso"] for r in b["paesi"]["paesi"]], ["F1", "S2", "S1", "S0", "8"])
-        self.assertEqual(b["paesi"]["n_tot"], 13)                                # il lucchetto conta tutti i paesi
+        d["paesi"]["paesi"] += [{"iso": "F1", "pil": 99, "gr": "Frontiera"}]
+        b, toppe = PR.separa(d)
+        self.assertEqual(len(b["paesi"]["paesi"]), len(d["paesi"]["paesi"]))
+        self.assertNotIn("n_tot", b["paesi"])
+        self.assertFalse(any(t[0][0] == "paesi" for t in toppe))
 
     def test_basic_tiene_andamento_e_mappa(self):
         b, toppe = PR.separa(DATI)
@@ -53,14 +53,13 @@ class Premium(unittest.TestCase):
         self.assertNotIn("asset", p["mesi_chiusi"][0])
         self.assertEqual(p["mese"], {"media": 1.2})
         self.assertNotIn("strumenti", b["port"])
-        # v8.07 schede chiuse al Basic: stagionalita' e COT escono per intero, resta il contenitore vuoto
+        # v8.07 schede chiuse al Basic: la stagionalita' esce per intero, resta il contenitore vuoto
         self.assertEqual(b["stag"], {})
-        self.assertEqual(b["assets"], {})
-        self.assertTrue(any(t[0] == ["stag"] for t in toppe) and any(t[0] == ["assets"] for t in toppe))
+        self.assertTrue(any(t[0] == ["stag"] for t in toppe))
         self.assertFalse(any(t[0][0] == "stag" and len(t[0]) > 1 for t in toppe))      # niente toppe doppie
-        self.assertNotIn("EUR", json.dumps(b["assets"]))
-        self.assertEqual([r["iso"] for r in b["paesi"]["paesi"]], ["8", "7", "6", "5", "4"])   # crescita piu' alta
-        self.assertEqual(b["paesi"]["n_tot"], 9)
+        # v9.148 report COT aperto al Basic
+        self.assertEqual(b["assets"], DATI["assets"])
+        self.assertFalse(any(t[0] == ["assets"] for t in toppe))
         self.assertIn("composizione", DATI["port"]["profili"][0])                  # l'originale non si tocca
         self.assertTrue(any(t[0] == ["port", "profili", 0, "composizione"] for t in toppe))
 
@@ -75,7 +74,6 @@ class Premium(unittest.TestCase):
             for k in perc[:-1]:
                 o = o[k]
             o[perc[-1]] = v
-        b["paesi"].pop("n_tot")
         self.assertEqual(b, DATI)
         self.assertNotIn("SP500", json.dumps(blocco))
 

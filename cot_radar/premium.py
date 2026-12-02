@@ -33,8 +33,8 @@ import zlib
 from .config import SUPABASE_PUBBLICA, SUPABASE_URL
 from .log import log
 
-CRYPTO_BASIC = 5          # Crypto: le prime 5 monete restano in Basic, la tabella completa e' Premium
-PAESI_BASIC = 5           # Paesi emergenti: le 5 economie che crescono di piu' (PIL) restano in Basic, la tabella completa e' Premium
+CRYPTO_BASIC = 5          # (fino alla v9.147) Crypto: prime 5 monete in Basic. Dalla v9.148 la tabella e' tutta Basic
+PAESI_BASIC = 5           # (fino alla v9.147) Paesi: 5 economie in Basic. Dalla v9.148 la tabella e' tutta Basic
 # campi Premium di ogni portafoglio modello (l'andamento, le statistiche e i rischi restano in Basic)
 PORT_PREMIUM = ("composizione", "base", "ammessi", "esclusi", "rischio_quote", "rotazioni", "compatto", "cfr_sp")   # v8.55 + riepilogo S&P 500
 # campi Premium della stagionalita' di ogni strumento: "Adesso" (finestra, settimana) e dettaglio (mesi, giorni).
@@ -42,8 +42,12 @@ PORT_PREMIUM = ("composizione", "base", "ammessi", "esclusi", "rischio_quote", "
 STAG_PREMIUM = ("finestra", "sett", "mesi", "giorni")
 
 # v8.07 blocchi di dati interamente Premium -> valore vuoto lasciato al Basic (stessa forma, nessun dato)
-CHIUSE = {"assets": {}, "pairs": [], "order": [], "corr": {"keys": [], "m": []}, "corr_px": None, "stag": {}, "vol": {}, "tat": {},
-          "crypto": None, "btcsent": None, "carry": None, "categorie": None, "tv": {}, "tvp": {}, "fed": None,
+# v9.148 (Ya, 02/12/2026: "cio' che e' gratis altrove ed e' pubblico non va chiuso"): APERTI AL BASIC il report COT
+#   (assets, order, tv per la lista e il grafico dello strumento), la scheda Crypto (crypto, btcsent: tabella completa e
+#   sentiment) e la tabella completa dei Paesi. Restano Premium la bussola macro di Bitcoin (btcmacro), il Forex e il
+#   Posizionamento della Dashboard (segnali con conferme di macro, stagionalita' e notizie: il valore del terminale).
+CHIUSE = {"pairs": [], "corr": {"keys": [], "m": []}, "corr_px": None, "stag": {}, "vol": {}, "tat": {},
+          "carry": None, "categorie": None, "tvp": {}, "fed": None,
           "neutri7": []}                                     # v8.66 tornati neutri: parte del Posizionamento (Premium)
 
 _PUB = None               # (id, chiave) della costruzione in corso: una sola chiave per pagina e file delle azioni
@@ -127,18 +131,7 @@ def separa(data):
     for k, s in (d.get("stag") or {}).items():
         for c in STAG_PREMIUM:
             togli(s, ["stag", k], c)
-    pa = d.get("paesi") or {}
-    if isinstance(pa.get("paesi"), list) and len(pa["paesi"]) > PAESI_BASIC:
-        toppe.append([["paesi", "paesi"], pa["paesi"]])
-        # v8.70 il Basic vede le 5 economie che crescono di piu' tra tutti i paesi (3 gruppi); il resto e' Premium
-        pa["paesi"] = sorted(pa["paesi"], key=lambda r: -(r.get("pil") if isinstance(r.get("pil"), (int, float)) else -1e9))[:PAESI_BASIC]
-        pa["n_tot"] = len(toppe[-1][1])               # quante righe ha la tabella completa (per il lucchetto)
-    # v8.01 Crypto: Basic vede le prime CRYPTO_BASIC monete (per capitalizzazione), la tabella completa e' Premium
-    cr = d.get("crypto") or {}
-    if isinstance(cr.get("monete"), list) and len(cr["monete"]) > CRYPTO_BASIC:
-        toppe.append([["crypto", "monete"], cr["monete"]])
-        cr["monete"] = cr["monete"][:CRYPTO_BASIC]
-        cr["n_tot"] = len(toppe[-1][1])
+    # v9.148 Paesi (tabella completa) e Crypto (tutte le monete) aperti al Basic: niente tagli qui
     # v8.07 SCHEDE CHIUSE AL BASIC (Ya, 18/11/2026): COT, Forex, Crypto, Volatilita', Stagionalita' e Correlazioni sono
     # Premium per intero. I loro dati escono dalla pagina e al loro posto resta un contenitore VUOTO della stessa forma
     # (cosi' il terminale non si rompe e mostra il lucchetto: vedi 45_chiuse.js). Le toppe gia' create qui sopra per
