@@ -5424,3 +5424,9 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .setw-nn b{color:var(--warn)!important}
 @media (max-width:600px){.setw{padding:14px;margin-bottom:32px}.setw-tab{margin-left:0;width:100%}.setw-tab button{flex:1;padding:7px 4px}
  .setw-r{grid-template-columns:1fr;gap:4px}}
+/* v9.157 SPAZIO SOTTO I TITOLI DI SEZIONE (Ya, 02/12/2026: "usa la distanza", mai un titolo attaccato ai filtri o alla
+   card che segue). Regola unica per tutte le schede: tra un titolo h2 e l'elemento che lo segue almeno 14px,
+   come tra "Segnali attivi" e le sue linguette. Esclusi i sottotitoli (p / .sub), che restano vicini al titolo. */
+section h2+:not(p):not(.sub):not(details){margin-top:14px}
+/* titolo dentro una testata (titolo + (i)): stesso spazio verso il corpo della sezione */
+.vltesta~.vfcorpo{margin-top:14px}
