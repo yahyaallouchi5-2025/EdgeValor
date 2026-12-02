@@ -44,6 +44,8 @@ SERIE = {
     # v9.12 aggiunti gli ordini di beni durevoli e i sussidi di disoccupazione settimanali (calendario FRED)
     "us-durable": ("Beni durevoli USA (ordini)", "USD", "dato", False),
     "us-claims": ("Sussidi di disoccupazione USA", "USD", "dato", False),
+    # v9.147 offerte di lavoro JOLTS (FRED release 192, 10:00 di New York): data della prossima uscita per la scheda Notizie
+    "us-jolts": ("Offerte di lavoro USA (JOLTS)", "USD", "dato", False),
     "us-ism-manufacturing": ("ISM manifatturiero USA", "USD", "dato", False),
     "us-ism-services": ("ISM servizi USA", "USD", "dato", False),
     "eu-cpi": ("CPI Eurozona (stima flash)", "EUR", "dato", False),
@@ -108,7 +110,8 @@ def normalizza(e):
 #      Bank of Japan: nessun orario fisso (di solito verso mezzogiorno a Tokyo) -> solo il giorno.
 #      Fed e BCE restano in notizie.CALENDARIO (entrano anche nel correttivo del punteggio).
 FRED_RELEASE = {"us-cpi": 10, "us-ppi": 46, "us-nfp": 50, "us-retail-sales": 9, "us-gdp": 53, "us-pce": 54,
-                "us-durable": 95, "us-claims": 180}
+                "us-durable": 95, "us-claims": 180, "us-jolts": 192}
+FRED_ORA = {"us-jolts": 10}     # v9.147 ora di New York diversa dalle 08:30
 
 
 def uscita_valida(codice, giorno):
@@ -185,7 +188,8 @@ def dati_fred(oggi=None, chiave=None, leggi=None):
         for x in js.get("release_dates") or []:
             g = str(x.get("date") or "")[:10]
             if da <= g <= a and uscita_valida(codice, g):
-                out.append(_evento(codice, g, _utc_locale(g, 8, 30, "America/New_York")))
+                ora = FRED_ORA.get(codice, 8)
+                out.append(_evento(codice, g, _utc_locale(g, ora, 30 if ora == 8 else 0, "America/New_York")))
     return out
 
 
@@ -294,7 +298,12 @@ def costruisci(fred, ecb, pairs, adesso=None, scarica_fn=scarica, cache=CACHE, f
             x["verdetto"] = verdetto(e["z"], x)
         out.append(e)
     out.sort(key=lambda x: (x["data"], x["utc"] or "99"))
-    return {"fonte": fonte, "credito": CREDITO, "aggiornato": adesso.strftime("%Y-%m-%dT%H:%MZ"), "eventi": out}
+    # v9.147 "_futuri": TUTTE le uscite future lette (fino a ORIZZONTE giorni), solo codice e ora UTC: servono alla
+    #   scheda Notizie per la prossima data di ogni notizia. pagina.py la toglie prima di scrivere la pagina.
+    futuri_tutti = [{"codice": e["codice"], "data": e["data"], "utc": e["utc"]} for e in eventi
+                    if e.get("utc") and e.get("data") and e["data"] >= oggi.isoformat()]
+    return {"fonte": fonte, "credito": CREDITO, "aggiornato": adesso.strftime("%Y-%m-%dT%H:%MZ"), "eventi": out,
+            "_futuri": futuri_tutti}
 
 
 def calendario_motore(agenda):

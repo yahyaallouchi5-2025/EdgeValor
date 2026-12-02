@@ -107,7 +107,9 @@ def pubblica(cartella_sito, cartella=CARTELLA, adesso=None):
     except Exception:
         nomi = {}
     c, fresca = _cache(cartella, adesso)
-    if not fresca and eodhd.attivo():
+    from .config import EODHD_COMPLETO
+    # v9.147 IPO e split futuri non sono nel piano EOD + Intraday (403): niente chiamate a vuoto, resta la copia salvata
+    if not fresca and eodhd.attivo() and EODHD_COMPLETO:
         da, a = (oggi - timedelta(days=1)).isoformat(), (oggi + timedelta(days=GIORNI)).isoformat()
         ji = eodhd.get("calendar/ipos", {"from": da, "to": a}, timeout=60, tentativi=2)
         js = eodhd.get("calendar/splits", {"from": da, "to": a}, timeout=60, tentativi=2)

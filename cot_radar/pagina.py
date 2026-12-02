@@ -417,12 +417,27 @@ def build(data_source=load_all, demo=False, sito=False):
     # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
     # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
     annunci_pros = {}
+    futuri_fred = (agenda_out or {}).pop("_futuri", None) or []   # v9.147 mai nella pagina (vedi agenda.costruisci)
     try:
         from . import perche
         adesso_utc = datetime.now(timezone.utc)
         for t, n, _v in perche.annunci(tutte=True):
             if t > adesso_utc and (n not in annunci_pros or t.strftime("%Y-%m-%dT%H:%MZ") < annunci_pros[n]):
                 annunci_pros[n] = t.strftime("%Y-%m-%dT%H:%MZ")
+        # v9.147 VENDITE, PPI, PCE, PIL e JOLTS: le date future non sono in perche.annunci (ALFRED da' solo i rilasci
+        #   passati): si prendono dal calendario FRED dell'agenda (date ufficiali). PIL: solo la PRIMA stima (gennaio,
+        #   aprile, luglio, ottobre dal giorno 20), la stessa misurata dal registro delle Notizie (uscite_usa.pulisci).
+        fred_n = {"us-retail-sales": "Vendite USA", "us-ppi": "PPI USA", "us-pce": "PCE USA", "us-gdp": "PIL USA",
+                  "us-jolts": "JOLTS USA"}
+        adesso_s = adesso_utc.strftime("%Y-%m-%dT%H:%MZ")
+        for e in futuri_fred:
+            n, u, g = fred_n.get(e.get("codice")), e.get("utc"), e.get("data") or ""
+            if not n or not u or u <= adesso_s:
+                continue
+            if n == "PIL USA" and not (int(g[5:7]) in (1, 4, 7, 10) and int(g[8:10]) >= 20):
+                continue
+            if n not in annunci_pros or u < annunci_pros[n]:
+                annunci_pros[n] = u
     except Exception:
         log.warning("prossime uscite delle notizie non calcolate:\n%s", traceback.format_exc())
     meta = {"now": datetime.now().strftime("%d/%m/%Y %H:%M"), "w": WEIGHTS, "strong": STRONG, "normal": NORMAL,

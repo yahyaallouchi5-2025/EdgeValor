@@ -55,6 +55,7 @@ COSA = {
     "us-pce": ("Inflazione PCE core (senza cibo ed energia), la misura preferita dalla Fed; nello stesso comunicato redditi e spese delle famiglie", "inflazione"),
     "us-durable": ("Ordini di beni durevoli: quanto investono imprese e famiglie", "crescita"),
     "us-claims": ("Nuove richieste di sussidio di disoccupazione nella settimana", "sussidi"),
+    "us-jolts": ("Offerte di lavoro aperte negli USA (JOLTS)", "lavoro"),      # v9.147
     "us-ppi": ("Prezzi alla produzione: anticipano l'inflazione", "inflazione"),
     "us-gdp": ("Crescita dell'economia (PIL)", "crescita"),
     "us-retail-sales": ("Spesa dei consumatori nei negozi", "crescita"),
@@ -78,6 +79,7 @@ FRED = {
     "us-ppi": ("PPIFIS", "yoy", 46), "us-gdp": ("A191RL1Q225SBEA", "livello", 53), "us-retail-sales": ("RSAFS", "mom", 9),
     "fomc": ("DFEDTARU", "fed", 101), "ecb": ("ECBDFR", "tasso", None),
     "us-durable": ("DGORDER", "mom", 95), "us-claims": ("ICSA", "migliaia", 180),
+    "us-jolts": ("JTSJOL", "milioni", 192),        # v9.147 la serie e' in migliaia di posti: si mostra in milioni
 }
 
 
@@ -109,6 +111,8 @@ def precedente(serie, trasf, extra=None):
         return f"{_num(v)}% annualizzato", periodo
     if trasf == "migliaia":                              # v9.12 sussidi settimanali: persone in migliaia, settimana al giorno
         return f"{v / 1000:.0f} mila", f"settimana al {d[8:10]}/{d[5:7]}"
+    if trasf == "milioni":                               # v9.147 JOLTS: posti aperti (serie in migliaia)
+        return f"{v / 1000:.2f} milioni di posti".replace(".", ","), periodo
     if trasf == "fed":                                   # forchetta dei Fed Funds: limite basso e alto
         basso = (extra or [[None, None]])[-1][1]
         testo = f"{basso:.2f}-{v:.2f}%" if basso is not None else f"{v:.2f}%"
