@@ -452,7 +452,9 @@ def build(data_source=load_all, demo=False, sito=False):
         try:
             from .analisi import posizioni
             from .config import ASSETS as _AS
-            from .cot import cot_series
+            # v9.146 niente "from .cot import cot_series" qui: l'import dentro build() rendeva cot_series una variabile
+            #   locale e la stagionalita' (riga ~151, prima di qui) falliva con UnboundLocalError dal 29/11. Basta
+            #   l'import in cima al file.
             lunghe = cot_series(storico.leggi_cot()) if os.path.isdir(storico.CARTELLA) else {}
             for k_, code_, *_r in _AS:
                 pl = posizioni(lunghe.get(code_) or [])

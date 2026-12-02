@@ -655,6 +655,11 @@ def con_soglia(vecchi, obiettivo, soglia=SOGLIA):
             return dict(obiettivo)
         return {k: vecchi[k] for k in obiettivo}
     resto, tot = 1.0 - sum(fermi.values()), sum(muovi.values()) or 1.0
+    # v9.146 ENTRA UN MERCATO MA TUTTI GLI ALTRI SONO VICINI AL PESO: i "fermi" valgono gia' il 100% e al nuovo
+    #   restava ~0 (anche -1e-16: peso negativo -> divisione per zero nelle tasse, portafogli non calcolati il 02/12).
+    #   Una rotazione va comunque fatta: si ribilancia tutto sul modello.
+    if resto <= 1e-9 and any(w > 0 for w in muovi.values()):
+        return dict(obiettivo)
     out = dict(fermi)
     out.update({k: resto * w / tot for k, w in muovi.items()})
     return out
@@ -937,8 +942,8 @@ def simula_tasse(g, pianificati, dal_i, sostituisci=None, fx=None, tassi=None):
                     v, obiettivo = quote.get(k, 0.0), netto * nuovi.get(k, 0)
                     if k == "CASH":
                         costo[k] = obiettivo
-                    elif obiettivo < v:
-                        costo[k] = costo.get(k, v) * (obiettivo / v)
+                    elif obiettivo < v and v > 0:             # v9.146 mai dividere per una quota nulla
+                        costo[k] = costo.get(k, v) * (max(obiettivo, 0.0) / v)
                     else:
                         costo[k] = costo.get(k, 0.0) + (obiettivo - v)
                 quote = {k: netto * w for k, w in nuovi.items()}
