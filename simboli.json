@@ -1,0 +1,327 @@
+{
+ "quando": "2026-12-03 10:07 UTC",
+ "simboli": {
+  "DXY.INDX": {
+   "mercato": "DXY",
+   "http": 200,
+   "righe": 756,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "DX.COMM": {
+   "mercato": "DXY",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "DX-Y.NYB.INDX": {
+   "mercato": "DXY",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "USDX.INDX": {
+   "mercato": "DXY",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "UUP.US": {
+   "mercato": "DXY",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "VIX.INDX": {
+   "mercato": "VIX",
+   "http": 200,
+   "righe": 756,
+   "dal": "2024-01-02",
+   "al": "2026-12-03"
+  },
+  "ZT.COMM": {
+   "mercato": "US2Y",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "US2Y.GBOND": {
+   "mercato": "US2Y",
+   "http": 403,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "SHY.US": {
+   "mercato": "US2Y",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "ZF.COMM": {
+   "mercato": "US5Y",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "US5Y.GBOND": {
+   "mercato": "US5Y",
+   "http": 403,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "IEI.US": {
+   "mercato": "US5Y",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "ZN.COMM": {
+   "mercato": "US10Y",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "US10Y.GBOND": {
+   "mercato": "US10Y",
+   "http": 403,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "IEF.US": {
+   "mercato": "US10Y",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "ZB.COMM": {
+   "mercato": "USBOND",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "US30Y.GBOND": {
+   "mercato": "USBOND",
+   "http": 403,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "TLT.US": {
+   "mercato": "USBOND",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "UB.COMM": {
+   "mercato": "ULTRA",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "ZROZ.US": {
+   "mercato": "ULTRA",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "EDV.US": {
+   "mercato": "ULTRA",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "ZQ.COMM": {
+   "mercato": "FEDFUNDS",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "SR3.COMM": {
+   "mercato": "SOFR",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "HO.COMM": {
+   "mercato": "HEATOIL",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "XPTUSD.FOREX": {
+   "mercato": "PLATINUM",
+   "http": 200,
+   "righe": 833,
+   "dal": "2024-01-02",
+   "al": "2026-12-03"
+  },
+  "PL.COMM": {
+   "mercato": "PLATINUM",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "PPLT.US": {
+   "mercato": "PLATINUM",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "XPDUSD.FOREX": {
+   "mercato": "PALLADIUM",
+   "http": 200,
+   "righe": 830,
+   "dal": "2024-01-02",
+   "al": "2026-12-03"
+  },
+  "PA.COMM": {
+   "mercato": "PALLADIUM",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "PALL.US": {
+   "mercato": "PALLADIUM",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  },
+  "ZL.COMM": {
+   "mercato": "SOYOIL",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "ZM.COMM": {
+   "mercato": "SOYMEAL",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "KE.COMM": {
+   "mercato": "KCWHEAT",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "ZR.COMM": {
+   "mercato": "RICE",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "KC.COMM": {
+   "mercato": "COFFEE",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "CC.COMM": {
+   "mercato": "COCOA",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "CT.COMM": {
+   "mercato": "COTTON",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "OJ.COMM": {
+   "mercato": "OJ",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "LE.COMM": {
+   "mercato": "CATTLE",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "GF.COMM": {
+   "mercato": "FEEDER",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "HE.COMM": {
+   "mercato": "HOGS",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "DC.COMM": {
+   "mercato": "MILK",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "CL.COMM": {
+   "mercato": "_controllo",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "GC.COMM": {
+   "mercato": "_controllo",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "NG.COMM": {
+   "mercato": "_controllo",
+   "http": 404,
+   "righe": 0,
+   "dal": null,
+   "al": null
+  },
+  "GLD.US": {
+   "mercato": "_controllo",
+   "http": 200,
+   "righe": 733,
+   "dal": "2024-01-02",
+   "al": "2026-12-02"
+  }
+ }
+}
