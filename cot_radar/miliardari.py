@@ -256,7 +256,7 @@ def confronta(ora, prima):
     pesi = [r["peso"] for r in righe]
     rie = {"tot": round(tot), "n": len(righe), "top10": round(sum(pesi[:10]), 1), "opzioni": len(opz),
            "nuove": sum(r["var"] == "nuova" for r in righe), "aumentate": sum(r["var"] == "aumentata" for r in righe),
-           "ridotte": sum(r["var"] == "ridotta" for r in righe), "vendute": len(vendute),
+           "ridotte": sum(r["var"] == "ridotta" for r in righe), "n_vendute": len(vendute),
            "tot_prima": round(sum(q["val"] for q in pr.values())) if prima else None}
     return righe, vendute, rie
 

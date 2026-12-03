@@ -33,7 +33,7 @@ def test_confronta_variazioni_e_vendute():
     v = {r["cusip"]: (r["var"], r["pct"]) for r in righe}
     assert v["A"] == ("aumentata", 100.0) and v["B"][0] == "invariata" and v["D"][0] == "nuova"
     assert [x["cusip"] for x in vendute] == ["C"]
-    assert righe[0]["cusip"] == "A" and righe[0]["peso"] == 66.67 and rie["n"] == 3 and rie["vendute"] == 1
+    assert righe[0]["cusip"] == "A" and righe[0]["peso"] == 66.67 and rie["n"] == 3 and rie["n_vendute"] == 1
 
 
 def test_chiave_classi_diverse():
