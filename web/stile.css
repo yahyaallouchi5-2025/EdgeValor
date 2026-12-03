@@ -5489,3 +5489,7 @@ html.eb-admin .rsk{display:none}
 .vfc-leg .vfc-fb:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
 .vfc-leg .vfc-fb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .vfc-leg .vfc-fb.off{opacity:.45;text-decoration:line-through}
+
+/* v9.178 pulsante "A" della scala automatica (fondatore) */
+.vfc-btn .vfc-auto{font:700 12px/1 "Inter",system-ui;min-width:28px;opacity:.55}
+.vfc-btn .vfc-auto.on{opacity:1;color:var(--acc)}

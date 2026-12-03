@@ -182,7 +182,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
       <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; arancio = pi&ugrave; lontano dalla media di 9 giorni su 10 degli ultimi 2 anni (sopra o sotto). Il valore di oggi si aggiorna ogni 15 minuti.</span>
       <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
-    <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
+    <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
@@ -291,7 +291,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
     if(b-a<20){a=Math.max(0,N-120);b=N;}return {i0:a,i1:b+1};}
    const tel=(S.full?innerWidth:g.clientWidth)<560,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):tel?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
-  function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;
+  function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;{const b=W0.querySelector("[data-auto]");if(b){b.classList.add("on");b.setAttribute("aria-pressed",true);}}
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
@@ -504,7 +504,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    G.PW=G.W-G.pl-G.pr;G.PH=lib-att.length*(ph+10);
    G.panes=att.map((k,j)=>({k,y0:G.pt+G.PH+10+j*(ph+10),h:ph}));G.rh=0;}
   // limiti della vista: almeno 12 candele, al massimo tutte (+ un po' di spazio vuoto a destra, come TradingView)
-  function limita(v,N){let n=v.i1-v.i0;n=Math.max(12,Math.min(N+12,n));
+  function limita(v,N){let n=v.i1-v.i0;n=Math.max(ADM()?5:12,Math.min(N+12,n));
    if(v.i1-v.i0!=n){const c=(v.i0+v.i1)/2;v.i0=c-n/2;v.i1=c+n/2;}
    if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+n*.3){v.i0-=v.i1-(N+n*.3);v.i1=N+n*.3;}}
 
@@ -519,11 +519,12 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    const L55=SK&&S.ind.liv&&ADM()?livelli():null;let LY=[],L55T=[];   // v9.165 livelli 55 giorni (LY = altezze delle etichette, L55T = etichette da mettere sulla scala)
    if(SK&&S.ind.liv&&ADM()&&!S.B.d&&!S.l55c){S.l55c=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
    if(L55&&S.tf=="d")for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
-   if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const mid=(lo+hi)/2+S.yo;let half=(hi-lo)/2*1.08*S.yz||hi*.001;
-   lo=mid-half;hi=mid+half;
+   if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const MAN=ADM()&&S.man;                         // v9.178 scala MANUALE (come TradingView): minimo e massimo fissi
+   if(MAN){lo=S.man.lo;hi=S.man.hi;}else{const mid=(lo+hi)/2+S.yo;let half=(hi-lo)/2*1.08*S.yz||hi*.001;
+   lo=mid-half;hi=mid+half;}
    // v8.88 SCALA MORBIDA (telefono, Ya 23/11/2026: "sfarfalla"): mentre si trascina o si fa lo zoom la scala non salta
    // alla nuova misura in un colpo, ci va per gradi (35% a ogni fotogramma) e si ferma quando e' arrivata.
-   if(S.ys&&(gesto||S.ys.anima)){const k=.35,dl=lo-S.ys.lo,dh=hi-S.ys.hi;
+   if(!MAN&&S.ys&&(gesto||S.ys.anima)){const k=.35,dl=lo-S.ys.lo,dh=hi-S.ys.hi;
     if(Math.abs(dl)+Math.abs(dh)>(hi-lo)*.004){lo=S.ys.lo+dl*k;hi=S.ys.hi+dh*k;S.ys.anima=true;requestAnimationFrame(()=>ridisegna());}
     else S.ys.anima=false;}
    S.ys={lo,hi,anima:S.ys?S.ys.anima:false};G.lo=lo;G.hi=hi;G.cw=cw;
@@ -542,7 +543,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    for(let i=a0;i<=a1;i++){const x=B[i],k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
     if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
-   const corpo=Math.max(1,Math.min(11,cw*.64));
+   const corpo=Math.max(1,Math.min(ADM()?64:11,cw*(ADM()?.72:.64)));   // v9.178 fondatore: le candele crescono con lo zoom (come TradingView)
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
    if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");
     svg+=`<text class="vfc-fil" x="${pl+PW/2}" y="${pt+PH/2}" text-anchor="middle" dominant-baseline="middle" style="font-size:${Math.round(Math.min(PW*.8/(nm.length*.62),PH/3.2))}px">${esc(nm)}</text>`;}
@@ -1105,7 +1106,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    P.set(e.pointerId,p);
    if(P.size==2){clearTimeout(S.tm);if(S.ci!=null)nascondi();const [a,b]=[...P.values()];gesto={tipo:"pinch",d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2};return;}
    // zona del tocco: scala dei prezzi (destra) = allunga in verticale; scala del tempo (sotto) = zoom orizzontale
-   gesto={tipo:p.x>G.W-G.pr?"asse":p.y>G.H-G.pb?"tempo":"sposta",x:p.x,y:p.y,mosso:false,v:{...S.v[S.tf]},yz:S.yz,yo:S.yo,touch:e.pointerType!="mouse",id:e.pointerId};
+   gesto={tipo:p.x>G.W-G.pr?"asse":p.y>G.H-G.pb?"tempo":"sposta",x:p.x,y:p.y,mosso:false,v:{...S.v[S.tf]},yz:S.yz,yo:S.yo,touch:e.pointerType!="mouse",id:e.pointerId,m0:{lo:G.lo,hi:G.hi}};
    // v8.88 DITO FERMO 0,35 s = MIRINO (come TradingView da telefono): poi trascinando si legge candela per candela
    if(gesto.touch&&gesto.tipo=="sposta"){const gg=gesto;clearTimeout(S.tm);
     S.tm=setTimeout(()=>{if(gesto===gg&&!gg.mosso){gg.tipo="mirino";gg.mosso=true;try{g.setPointerCapture(gg.id);}catch(_){}leggiCandela(gg.x,gg.y);}},350);}});
@@ -1126,14 +1127,22 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
     // sulla scala del tempo solo il gesto orizzontale fa lo zoom
     if(gesto.tipo=="asse"&&!vert)gesto.tipo="sposta";
     if(gesto.tipo=="tempo"&&vert)gesto.tipo="sposta";
-    gesto.x=p.x;gesto.y=p.y;                                   // si parte da qui: niente scatto iniziale
+    gesto.x=p.x;gesto.y=p.y;gesto.y0=p.y;gesto.m0={lo:G.lo,hi:G.hi};if(S.man)gesto.m0b={...S.man};   // si parte da qui: niente scatto iniziale
     gesto.mosso=true;dx=0;dy=0;try{g.setPointerCapture(e.pointerId);}catch(_){}}
    if(gesto.touch&&S.ci!=null)nascondi();                     // trascinando col dito la lettura si chiude
+   // v9.178 fondatore, COME TRADINGVIEW: trascinare la scala dei prezzi la rende manuale (minimo e massimo fissi) e la
+   //   allunga o la stringe attorno al centro; poi il grafico si sposta libero anche in verticale. "A" o doppio clic
+   //   sulla scala = di nuovo automatica.
+   if(gesto.tipo=="asse"&&ADM()){const c=(gesto.m0.lo+gesto.m0.hi)/2,h=(gesto.m0.hi-gesto.m0.lo)/2*Math.max(.05,Math.min(40,Math.exp(dy*.006)));
+    S.man={lo:c-h,hi:c+h};autoBtn();ridisegna();return;}
    if(gesto.tipo=="asse"){S.yz=Math.max(.1,Math.min(20,gesto.yz*Math.exp(dy*.006)));ridisegna();return;}
    if(gesto.tipo=="tempo"){const v=S.v[S.tf],f=Math.exp(-dx*.006),dst=gesto.v.i1,n0=gesto.v.i1-gesto.v.i0;   // ancorato a destra
     v.i1=dst;v.i0=dst-n0*f;ridisegna();return;}
    const v=S.v[S.tf];v.i0=gesto.v.i0-dx/G.cw;v.i1=gesto.v.i1-dx/G.cw;
-   if(S.yz!=1||gesto.yo)S.yo=gesto.yo+dy*(G.hi-G.lo)/G.PH;        // scala manuale: si sposta anche in verticale
+   if(ADM()&&(!gesto.touch||S.full)){                                  // v9.178 come TradingView: trascinando in verticale la scala diventa manuale
+    if(!S.man&&Math.abs(p.y-gesto.y0)>6){S.man={...gesto.m0};gesto.m0b={...gesto.m0};autoBtn();}
+    if(S.man&&gesto.m0b){const sh=dy*(gesto.m0b.hi-gesto.m0b.lo)/G.PH;S.man={lo:gesto.m0b.lo+sh,hi:gesto.m0b.hi+sh};}}
+   else if(S.yz!=1||gesto.yo)S.yo=gesto.yo+dy*(G.hi-G.lo)/G.PH;        // scala manuale: si sposta anche in verticale
    ridisegna();if(e.pointerType=="mouse")leggiCandela(p.x,p.y);});
   const rilascio=e=>{const p=P.get(e.pointerId);P.delete(e.pointerId);clearTimeout(S.tm);
    if(gesto&&gesto.tipo=="sposta"&&!gesto.mosso&&p)leggiCandela(p.x);
@@ -1149,12 +1158,15 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
   // niente menu del tocco lungo (copia/salva immagine) sul grafico
   g.addEventListener("contextmenu",e=>{if(gesto&&gesto.touch)e.preventDefault();});
   g.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size)nascondi();});
-  g.addEventListener("dblclick",e=>{const p=pos(e);if(p.x>G.W-G.pr){S.yz=1;S.yo=0;ridisegna();}});
+  g.addEventListener("dblclick",e=>{const p=pos(e);if(p.x>G.W-G.pr){S.yz=1;S.yo=0;S.man=null;autoBtn();ridisegna();}});
+  // v9.178 pulsante "A": acceso = scala automatica; un clic con la scala manuale la riporta automatica
+  function autoBtn(){const b=W0.querySelector("[data-auto]");if(!b)return;const on=!S.man;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);}
+  {const b=W0.querySelector("[data-auto]");if(b)b.onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.man=S.man?null:{lo:G.lo,hi:G.hi};S.yz=1;S.yo=0;S.ys=null;autoBtn();ridisegna();};}
   g.addEventListener("wheel",e=>{if(!S.v[S.tf]||G.W==null)return;e.preventDefault();const p=pos(e);
    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const v=S.v[S.tf],sh=e.deltaX/G.cw*.6;v.i0+=sh;v.i1+=sh;ridisegna();}
    else zoom(Math.exp(e.deltaY*.0015),p.x);},{passive:false});
   W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();zoom(b.dataset.z>0?.7:1/.7);});
-  W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
+  W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.man=null;autoBtn();S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
 
   // ---------- schermo intero (Esc, tasto indietro o lo stesso pulsante per uscire)
   const bf=W0.querySelector("[data-f]");

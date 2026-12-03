@@ -309,12 +309,13 @@ function livelliCOT(spec){try{const st=storicoPos(spec);if(st&&st.length>26)retu
  const ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
  const out=new Array(f.length);let v=ora;for(let i=f.length-1;i>=0;i--){out[i]=[ven(f[i][0]),+v.toFixed(2)];v-=f[i][1];}
  return out;}catch(e){return null;}}
-function usaTV(){const pan=$("tvpannello");pan.classList.add("contv");pan.classList.remove("nostro");
+function usaTV(){const pan=$("tvpannello");pan.classList.add("contv");pan.classList.remove("nostro");$("tvlink").style.display="";
  // v9.55 se il grafico incorporato non e' il future, lo si dice in testata (una volta sola)
  const k=TV.spec.slice(2),w=TV.spec[0]=="a"?WIDGET[k]:null,so=$("tvsotto");
  if(w&&so&&!so.querySelector(".tvcfd"))so.insertAdjacentHTML("beforeend",` &middot; <span class="tvcfd">grafico: ${esc(w[1]||"prezzo CFD del future")}</span>`);
  disegnaTV();}
 function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.classList.add("nostro");pan.classList.remove("contv");
+ $("tvlink").style.display="none";   // v9.178 (Ya, 03/12/2026: "togli TradingView dove c'e' il nostro grafico") il link resta solo dove serve TradingView
  // sagoma di attesa (come per TradingView) mentre arrivano candele e, per il Premium, fasce e notizie (verifica.json)
  box.innerHTML=`<div class="tvsk" aria-hidden="true"><div class="tvsk-top"><i class="sk" style="width:180px;height:26px"></i><i class="sk" style="width:150px;height:26px"></i></div>
   <div class="tvsk-corpo"><div class="tvsk-barre">${Array(26).fill(0).map((_,i)=>`<i class="sk" style="height:${22+((i*37)%62)}%"></i>`).join("")}</div>
