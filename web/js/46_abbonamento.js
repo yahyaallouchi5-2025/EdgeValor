@@ -2,7 +2,7 @@
    Finestra "Passa a Premium" / "Il tuo abbonamento". L'utente deve aver fatto l'accesso: l'abbonamento PayPal porta con se'
    il suo ID (custom_id) e la funzione Supabase "paypal" attiva Premium SOLO dopo aver riletto lo stato vero da PayPal.
    FLUSSO:
-     1) scelta del piano (prezzi da EB_PREZZI, 01c_prezzi.js: 27,00 / 19,99 fino al 30/11/2026, poi 39,99 / 29,99);
+     1) scelta del piano (prezzi da EB_PREZZI, 01c_prezzi.js: 27,00 / 19,99 fino al 30/11/2026, poi 39,99 / 29,99; dal 04/12/2026 12,90 / 99 l'anno);
      2) casella obbligatoria "Accetto le condizioni. Si rinnova da solo, disdici quando vuoi." (senza spunta niente pagamento);
      3) pulsanti PayPal (conto PayPal o carta) -> abbonamento creato -> ?azione=attiva -> Premium attivo;
      4) chi ha gia' un abbonamento vede stato, prossimo rinnovo e "Disdici abbonamento";

@@ -31,7 +31,11 @@ from zoneinfo import ZoneInfo
 CAMBIO = datetime(2026, 12, 1, tzinfo=ZoneInfo("Europe/Rome"))  # v9.14 nuovo listino e prova di 7 giorni
 NUOVI = datetime.now(ZoneInfo("Europe/Rome")) >= CAMBIO
 LISTINO_VECCHIO, LISTINO_NUOVO = (27.00, 19.99), (39.99, 29.99)
-MENSILE, ANNUALE = LISTINO_NUOVO if NUOVI else LISTINO_VECCHIO   # euro al mese: mensile, e annuale (pagato in un'unica rata)
+# v9.182 (Ya, 04/12/2026, variante B): 12,90 EUR al mese oppure 99 EUR all'anno in un solo pagamento (8,25 al mese).
+#   Decisione: prezzo vicino ai terminali generici finche' non c'e' uno storico live lungo; chi era gia' abbonato
+#   resta sul suo piano PayPal.
+LISTINO_B = (12.90, 99.00 / 12)
+MENSILE, ANNUALE = LISTINO_B   # euro al mese: mensile, e annuale (pagato in un'unica rata)
 PROVA = 7 if datetime.now(ZoneInfo("Europe/Rome")) >= datetime(2026, 11, 24, 20, 40, tzinfo=ZoneInfo("Europe/Rome")) else 14   # v9.20 (Ya) 7 giorni da oggi
 #                                  # giorni di prova Premium per chi si registra (privato.nuovo_utente)
 RISP = round((1 - ANNUALE / MENSILE) * 100)                  # sconto dell'annuale in %
@@ -51,6 +55,9 @@ CSS = """
 .sotto{min-height:22px;margin:0 0 20px;font-size:14.5px;color:var(--mute)}.sotto b{color:var(--su,#4fd6a3)}
 .piano.pro .ptag{color:#2a1d00;border-color:transparent;background:linear-gradient(135deg,#ffe7a3,#f3c75f 55%,#c9962b);box-shadow:0 4px 14px rgba(243,199,95,.25)}
 .piano .btn{margin-top:26px;width:100%}.piano ul{flex:1;align-content:start}
+.piano li.no{color:var(--mute);opacity:.75;text-decoration:none}.piano li.no::before{filter:grayscale(1);opacity:.5}
+.passi .dato i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(46,196,182,.14);color:var(--acc);font:800 13.5px "Inter",system-ui;font-style:normal;margin-bottom:10px}
+.nota .vivo{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4fd6a3;box-shadow:0 0 0 4px rgba(79,214,163,.18);margin-right:10px;vertical-align:1px}
 .nota{margin-top:22px;text-align:center;color:var(--mute);font-size:14.5px}
 .modulo{max-width:520px;margin:0 auto;padding:30px 32px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(11,29,66,.7),rgba(7,20,49,.5))}
 .modulo h3{font:750 22px/1.25 "Inter Display","Inter",system-ui;margin:0 0 6px}.modulo p{margin:0 0 18px;color:var(--ink2);font-size:15.5px}
@@ -86,33 +93,35 @@ def testata(qui):
 FRECCIA = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 
 PREZZI = f"""
-<div class="titsez"><small>Piani e prezzi</small><h1>Prova Premium gratis per <span data-prova>{PROVA}</span> giorni.</h1>
- <p>Ti registri con l'email, nessuna carta richiesta. Poi scegli tu.</p></div>
+<div class="titsez"><small>EdgeValor Premium</small><h1>Investi in euro, con le tasse italiane già calcolate.</h1>
+ <p>Portafogli pronti per il tuo broker: ISIN da copiare, pesi e rotazioni ogni mese. Bastano 10 minuti al mese.</p></div>
 <div class="cambio" role="group" aria-label="Durata"><button type="button" data-d="m">Mensile</button><button type="button" class="on" data-d="a">Annuale <em>&minus;{RISP}%</em></button></div>
 <div class="piani">
- <div class="piano"><span class="ptag">Basic</span><h3>Capire i mercati</h3>
-  <div class="prezzo"><b>0 &euro;</b><span>per sempre</span></div><p class="sotto">Nessuna carta richiesta.</p>
-  <ul><li>Quadro economico</li><li>Clima di mercato</li><li>Posizionamento COT</li><li>Notizie macro</li><li>Andamento dei portafogli</li><li>Settori e ricerca dei titoli</li><li>Newsletter su Telegram</li></ul>
-  <a class="btn sec" href="/accedi/">Crea il tuo account</a></div>
- <div class="piano pro"><span class="ptag">Premium</span><h3>Sblocca tutte le potenzialità del terminale</h3>
-  <div class="prezzo"><s data-vecchio>{eu(MENSILE)} &euro;</s><b data-prezzo>{eu(ANNUALE)} &euro;</b><span>al mese</span></div>
-  <p class="sotto" data-sotto>{eu(ANNO_TOT)} &euro; all'anno &middot; <b>risparmi {eu(ANNO_RISP)} &euro; (&minus;{RISP}%)</b></p>
-  <p class="piu">Tutto Basic, più:</p>
-  <ul><li><b>Azionario globale e portafogli</b> completi</li><li><b>Composizione e pesi</b> di ogni portafoglio</li><li><b>Acquisto guidato</b> con il rischio del mese</li><li><b>Selezione di oggi</b>: le aziende con l'edge</li><li><b>Scheda completa</b> di ogni azienda</li><li><b>COT completo, Forex e Crypto</b></li><li><b>Macro e Live</b></li><li><b>Stagionalità, volatilità e correlazioni</b></li><li><b>Paesi</b> (sviluppati, emergenti e di frontiera), tabella completa</li></ul>
-  <a class="btn pri" href="/terminale/?premium=1">{FRECCIA}Attiva Premium</a>
+ <div class="piano"><span class="ptag">Basic</span><h3>Per conoscere il terminale</h3>
+  <div class="prezzo"><b>0 &euro;</b><span>sempre</span></div><p class="sotto">Nessuna carta richiesta.</p>
+  <ul><li>Report COT e posizionamento degli speculatori</li><li>Quadro economico e clima del mercato</li><li>Paesi, crypto e notizie</li><li>Canale Telegram</li><li class="no">Portafogli modello e ISIN</li><li class="no">Selezione quantitativa delle azioni</li><li class="no">Prezzi in tempo reale</li></ul>
+  <a class="btn sec" href="/accedi/">Crea l'account</a></div>
+ <div class="piano pro"><span class="ptag">Premium</span><h3>Consigliato</h3>
+  <div class="prezzo"><b data-prezzo>{eu(ANNUALE)} &euro;</b><span>al mese</span></div>
+  <p class="sotto" data-sotto>{eu(ANNO_TOT)} &euro; all'anno, in un solo pagamento &middot; <b>mensile {eu(MENSILE)} &euro;</b></p>
+  <ul><li>3 portafogli modello in euro, con ISIN per il tuo broker</li><li>Tasse italiane, bollo e zainetto già nei numeri</li><li>Selezione quantitativa delle azioni, con tutte le uscite</li><li>Grafici in tempo reale, livelli e calcolo del rischio</li><li>Stagionalità, volatilità e correlazioni</li><li>Opportunità su Telegram</li></ul>
+  <a class="btn pri" href="/terminale/?premium=1">{FRECCIA}Prova Premium per <span data-prova>{PROVA}</span> giorni</a>
   <p class="sotto" style="margin:12px 0 0;text-align:center">Paghi con PayPal o carta. Si rinnova da solo, disdici quando vuoi.</p></div>
 </div>
+<div class="titsez" style="margin-top:64px;margin-bottom:22px"><h2 style="font:800 28px/1.2 'Inter Display','Inter',system-ui;margin:0">Come funziona</h2></div>
+<div class="per passi">
+ <div class="dato"><i>1</i><b>Scegli il profilo</b><p>Conservativo, Moderato o Aggressivo, in base al rischio che accetti.</p></div>
+ <div class="dato"><i>2</i><b>Copia gli ISIN</b><p>Ogni mese strumenti e pesi da comprare, con gli ordini già calcolati sul tuo capitale.</p></div>
+ <div class="dato"><i>3</i><b>Segui i risultati netti</b><p>Rendimenti dopo tasse, costi e cambio, registrati mese per mese.</p></div>
+</div>
+<p class="nota"><span class="vivo"></span>Registro live dal 1° novembre 2026 &middot; disdici quando vuoi</p>
 <script>(function(){{
- // v9.14 listino del momento: se la pagina e' stata costruita prima del 1/12 ma la si apre dopo, i numeri cambiano qui
- var CAMBIO=Date.parse("2026-12-01T00:00:00+01:00"),NUOVO=Date.now()>=CAMBIO;
- var L=NUOVO?[{LISTINO_NUOVO[0]},{LISTINO_NUOVO[1]},7]:[{LISTINO_VECCHIO[0]},{LISTINO_VECCHIO[1]},{PROVA}];   // v9.20 prova dal listino Python (7 dal 24/11)
- var e=function(v){{return v.toFixed(2).replace(".",",")+" \\u20ac"}},M=e(L[0]),A=e(L[1]),R=Math.round((1-L[1]/L[0])*100);
- var S=document.querySelector("[data-sotto]"),T=e(L[1]*12)+" all'anno &middot; <b>risparmi "+e((L[0]-L[1])*12)+" (&minus;"+R+"%)</b>";
- document.querySelector("[data-prezzo]").textContent=A;document.querySelector("[data-vecchio]").textContent=M;S.innerHTML=T;
- document.querySelector("[data-prova]").textContent=L[2];document.querySelector(".cambio em").innerHTML="&minus;"+R+"%";
+ // v9.182 listino unico: 12,90 al mese oppure 99 all'anno (8,25 al mese); il pulsante Mensile/Annuale cambia i numeri
+ var e=function(v){{return v.toFixed(2).replace(".",",")+" \\u20ac"}},M=e({MENSILE}),A=e({ANNUALE}),TOT=e({ANNO_TOT});
+ var S=document.querySelector("[data-sotto]"),TA=TOT+" all'anno, in un solo pagamento &middot; <b>mensile "+M+"</b>";
  document.querySelectorAll(".cambio button").forEach(function(b){{b.onclick=function(){{var a=b.dataset.d=="a";
   document.querySelectorAll(".cambio button").forEach(function(x){{x.classList.toggle("on",x==b)}});
-  document.querySelector("[data-prezzo]").textContent=a?A:M;document.querySelector("[data-vecchio]").hidden=!a;S.innerHTML=a?T:"Paghi mese per mese.";}}}});
+  document.querySelector("[data-prezzo]").textContent=a?A:M;S.innerHTML=a?TA:"Paghi mese per mese &middot; <b>annuale "+A+" al mese</b>";}}}});
 }})();</script>
 """
 

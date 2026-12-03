@@ -245,7 +245,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    ora=dt?(oggi?"":dt.toLocaleDateString(EB_LOC,{day:"2-digit",month:"2-digit"})+" ")+dt.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):null;
   return `<div class="pacq-tot"><span>Da comprare <b>${eur(pi.spesa)}</b></span><span>Resta sul conto <b>${eur(pi.resto)}</b></span></div>
    <div class="pacq-stato">${statoPrezzi(ora,oggi,dt)}</div>
-   <details class="pacq-come"><summary>Come comprare su Scalable</summary><ol>
+   <details class="pacq-come"><summary>Come comprare (esempio: Scalable)</summary><ol>
     <li>Copia l'<b>ISIN</b> della riga e cercalo.</li>
     <li><b>Acquista</b> &rarr; <b>Numero di titoli</b>: scrivi le quote della riga.</li>
     <li>Conferma in orario di borsa (09:00-17:30).</li></ol></details>
@@ -263,7 +263,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
     <div class="pacq-q">${r.cash?`<b>${eur(r.obi)}</b><span>resta sul conto</span>`:r.q==null?`<span class="small">prezzo n/d &middot; ${eur(r.obi)}</span>`:`<b>${r.q} ${r.q==1?"quota":"quote"}</b><span>${r.prezzo?"&times; "+fx(r.prezzo,2)+" € = "+eur(r.q*r.prezzo):""}</span>`}</div></div>`).join("")}</div>
    <div class="pacq-tot"><span>Investito <b>${eur(pi.spesa)}</b></span><span>Resta sul conto <b>${eur(pi.resto)}</b></span></div>
    ${commHTML(p,pi)}
-   <details class="pacq-come"><summary>Come comprare su Scalable</summary><ol>
+   <details class="pacq-come"><summary>Come comprare (esempio: Scalable)</summary><ol>
     <li>Copia l'<b>ISIN</b> (o il ticker per le azioni) e cercalo nella barra di ricerca.</li>
     <li>Premi <b>Acquista</b>: la borsa proposta (es. European Investor Exchange) va bene.</li>
     <li>Passa da <b>Importo target</b> alla scheda <b>Numero di titoli</b> e scrivi le quote indicate qui sopra (con l'importo Scalable arrotonda per difetto alle quote intere).</li>

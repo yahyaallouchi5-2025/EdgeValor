@@ -52,7 +52,9 @@
   const bf=blackFriday(y);metti("black","black","Black Friday",piu(bf,-4),piu(bf,3),{bf});
   // offerta: 2026 = tariffa bloccata (sale il listino); dopo = -33% sull'annuale il primo anno (piano PayPal da creare)
   // v9.18 tutte pronte: il piano PayPal promozionale esiste (EB_PREZZI.PROMO)
-  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=true;});
+  // v9.182 listino B (12,90 / 99): il piano promozionale 239,88 non ha piu' senso -> campagne "sconto" spente finche'
+  //   non si decide una nuova offerta con il suo piano PayPal (resta solo il Black Friday 2026, gia' concluso)
+  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=c.offerta=="blocco";});
   return L;}
  // campagna in corso adesso (o quella richiesta in anteprima dall'admin)
  let forzata=null;
