@@ -139,9 +139,10 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,dxy:false,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,dxy:false,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:false}};   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
+  S.ind.svolta=false;                                             // v9.176 tolta: anche se era salvata accesa
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
   //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
   //   ribasso, corpo, bordi e ombre, colore in base alla chiusura precedente, sfondo, griglia orizzontale e verticale
@@ -166,7 +167,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
     ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
      <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
-     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["svolta","Svolta confermata","COT all'estremo e prezzo oltre la media a 10 settimane"],["rsi","RSI","Forza delle ultime 14 candele"],
+     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
@@ -176,7 +177,6 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
       <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
       <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
       <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
-      <b>Svolta confermata</b> (&#9660; / &#9650;, solo giornaliero): COT Index sopra 80 (o sotto 20) e chiusura settimanale sotto (o sopra) la media di 10 settimane. Segnala che la svolta &egrave; iniziata; arriva dopo il massimo o il minimo.
       <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
@@ -265,8 +265,16 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
-     B.sort((a,b)=>a.t-b.t);return S.B.h=B;});
+     B.sort((a,b)=>a.t-b.t);return oreRecenti(B).then(()=>S.B.h=B);});
    return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})));}
+  // v9.176 ORE DI OGGI (Ya, 03/12/2026: "candela lunghissima su H1 e H4"): i file orari arrivano una volta per notte;
+  //   per fondatore e abbonati le ore mancanti arrivano dall'API intraday di EODHD attraverso il ponte prezzi-ws
+  //   (chiave mai nel browser). Si aggiungono solo le ore DOPO l'ultima del file. Se non arrivano, niente candela unica.
+  function oreRecenti(B){const L=B.length?B[B.length-1].t:0;
+   if(!LOKG()||!window.ebAccount||Date.now()-L<2*36e5)return Promise.resolve();
+   return ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk)):null)
+    .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d.b)||[]){const t=x[0]*1000;if(t>(B.length?B[B.length-1].t:0))B.push({t,o:x[1],h:x[2],l:x[3],c:x[4]});}})
+    .catch(()=>{});}
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
@@ -550,7 +558,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
      // v8.86 traccia della reazione: barretta dalla chiusura dell'ora prima alla chiusura della candela della notizia
      if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+DUR()){const x=X(k)+cw*.55;
       svg+=`<line class="vfc-rz ${B[k].c>=B[k-1].c?"su":"giu"}" x1="${x}" x2="${x}" y1="${Y(B[k-1].c)}" y2="${Y(B[k].c)}"/>`;}}}
-    for(const [t,cl,nome] of (NM?[]:[[t0,"sgn","Segnale"],[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]))if(!isNaN(t)&&t>=tMin&&t<=tMax)L.push([t,cl,nome]);
+    for(const [t,cl,nome] of (NM||SK?[]:[[t0,"sgn","Segnale"],[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]))   /* v9.176 scheda: niente "Segnale" sull'ultima candela */if(!isNaN(t)&&t>=tMin&&t<=tMax)L.push([t,cl,nome]);
     // v9.133 (Ya, 01/12/2026: "US CPI e' andato sotto") etichette vicine: due righe SOPRA il grafico (come le notizie del
     //   calendario), mai dentro le candele; se non c'e' posto nemmeno nella seconda la scritta si salta (la linea resta).
     const fine2=[-99,-99];L.sort((p,q)=>p[0]-q[0]).forEach(([t,cl,nome,r1])=>{const k=idx(t),x=X(k+Math.max(0,Math.min(1,(t-B[k].t)/DUR()))-.5);
@@ -797,10 +805,12 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
    if(S.tf=="d"?L.g==g:GIOR(S.tf)?PERIODO(S.tf,L.g)==PERIODO(S.tf,g):L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
    if(GIOR(S.tf)?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
+   if(!GIOR(S.tf)&&ini-L.t>(S.tf=="4h"?144e5:36e5))return;            // v9.176 mancano ore: niente candela unica che le copre
    const x={t:ini,o:L.c,h:Math.max(L.c,V.p),l:Math.min(L.c,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
   addEventListener("eb-live",vivo);setTimeout(vivo,0);
-  window.ebCandele.vivo=vivo;                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
+  window.ebCandele.vivo=vivo;
+  window.ebCandele.candele=()=>({tf:S.tf,B:S.B[S.tf]});           // DEBUG v9.176: candele del timeframe aperto                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
   // v9.163 TEMPO REALE (Ya, 02/12/2026: "implementa il WebSocket sul grafico"): forex, crypto ed ETF USA ricevono il
   //   prezzo dal WebSocket di EODHD attraverso il ponte Supabase prezzi-ws (la chiave non arriva mai nel browser).
   //   Solo il fondatore. Se la connessione cade si riprova con attese crescenti (5 s -> 60 s); se il ponte risponde
