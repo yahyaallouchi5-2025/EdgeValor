@@ -5501,7 +5501,8 @@ html.eb-admin .rsk{display:none}
 .sk-dw{display:flex;gap:6px;align-self:center}
 .sk-dg{display:flex;flex-direction:column;align-items:center;gap:2px}.sk-dg i{font:600 10px/1 "Inter",system-ui;color:var(--mute);font-style:normal}
 .sk-carte svg.sk-dn{flex:none;display:block;width:44px;height:44px;max-width:none}.sk-dn circle{fill:none;stroke-width:5}
-.sk-dnb{stroke:color-mix(in srgb,currentColor 14%,transparent)}.sk-dnz{stroke:color-mix(in srgb,currentColor 26%,transparent)}
+.sk-dn{--dn-neutro:color-mix(in srgb,var(--ink) 72%,transparent)}.sk-carte{--dn-neutro:color-mix(in srgb,var(--ink) 72%,transparent)}
+.sk-dnb{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}
 .sk-dna{stroke-linecap:round;transition:stroke-dasharray .4s ease}
 .sk-dn text{font:800 12px "Inter",system-ui;fill:var(--ink)}
 .sk-c b.sk-big span{margin-left:5px}

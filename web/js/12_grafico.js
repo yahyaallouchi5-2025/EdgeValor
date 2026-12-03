@@ -110,11 +110,11 @@ const ctxCol=(verso,vs)=>!verso||!vs?"var(--ink)":verso==vs?"var(--sb)":"var(--s
 /* v9.133 CARD COMMERCIALS (Ya, 01/12/2026: "Normale cosa? troppo generico"): il COT Index dei Commercials (0-100 sugli
    ultimi 3 anni) con il numero, e una parola sola: Al rialzo (da 80), Al ribasso (fino a 20), Neutri in mezzo.
    Se sono agli estremi e il segnale c'e', la parola dice se sono a favore o contro. Coppie: un numero per valuta. */
-/* v9.179 CIAMBELLA (Ya, 03/12/2026: "una ciambella al posto di 23/100"): valore 0-100 sull'anello, le zone estreme
-   (sotto 20 e sopra 80) segnate in tenue, il numero al centro. col = colore dell'arco. */
+/* v9.179 CIAMBELLA (Ya, 03/12/2026: "una ciambella al posto di 23/100"): valore 0-100 sull'anello, numero al centro.
+   v9.180 (Ya: "guarda il colore, la sfumatura") tolte le zone estreme in tenue: si sovrapponevano all'arco e lo
+   sporcavano. Anello di fondo uniforme, arco pieno; neutro = grigio chiaro ben visibile. col = colore dell'arco. */
 function ciambella(v,col,r=17){const C=2*Math.PI*r,c=r+5,L=Math.max(0,Math.min(100,v))/100*C;
  return `<svg class="sk-dn" width="${2*c}" height="${2*c}" viewBox="0 0 ${2*c} ${2*c}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" class="sk-dnb"/>
-  <circle cx="${c}" cy="${c}" r="${r}" class="sk-dnz" stroke-dasharray="${(C*.2).toFixed(2)} ${(C*.6).toFixed(2)} ${(C*.2).toFixed(2)} 0" transform="rotate(-90 ${c} ${c})"/>
   <circle cx="${c}" cy="${c}" r="${r}" class="sk-dna" style="stroke:${col}" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>
   <text x="${c}" y="${c+4.5}" text-anchor="middle">${Math.round(v)}</text></svg>`;}
 const ADMg=()=>document.documentElement.classList.contains("eb-admin");
@@ -124,7 +124,7 @@ function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).f
  const v=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${x.idx}`).join(" · "):`${par(c[0][1].idx)} · ${c[0][1].idx}/100`;
  const s=acc?c.map(([g,x])=>`${due?g+" ":""}${par(x.idx).toLowerCase()} ${x.idx}/100`).join(" · "):"COT Index 3 anni · estremi sotto 20 e sopra 80";
  const cl=acc=="conferma"?"su":acc=="contrasto"?"giu":"";
- if(ADMg()){const colI=()=>cl=="su"?"var(--sb)":cl=="giu"?"var(--ss)":"var(--mute)";   // arco dello stesso colore della scritta   // v9.179 ciambelle (fondatore)
+ if(ADMg()){const colI=()=>cl=="su"?"var(--sb)":cl=="giu"?"var(--ss)":"var(--dn-neutro)";   // arco dello stesso colore della scritta   // v9.179 ciambelle (fondatore)
   const p0=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${par(x.idx).toLowerCase()}`).join(" · "):par(c[0][1].idx);
   return {t:"Commercials",c:cl+" sk-don",html:`<div class="sk-dt"><small>Commercials</small><b>${p0}</b><em>COT Index</em></div>
    <div class="sk-dw">${c.map(([g,x])=>`<span class="sk-dg">${ciambella(x.idx,colI(x.idx))}${due?`<i>${g}</i>`:""}</span>`).join("")}</div>`};}
@@ -276,7 +276,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
    const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
    const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
    // v9.179 ciambella = percentile di oggi sui 2 anni prima (arancio agli estremi)
-   const h=u.p!=null?`<div class="sk-dt"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"}</b><em>${v} sulla media a 50 giorni</em></div><div class="sk-dw">${ciambella(u.p,al||ba?"var(--warn)":"var(--mute)")}</div>`
+   const h=u.p!=null?`<div class="sk-dt"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"}</b><em>${v} sulla media a 50 giorni</em></div><div class="sk-dw">${ciambella(u.p,al||ba?"var(--warn)":"var(--dn-neutro)")}</div>`
     :`<small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em>`;
    let el=cc.querySelector(".sk-dxy");if(!el){el=document.createElement("div");cc.appendChild(el);}
    el.className="sk-c sk-dxy"+(al||ba?" neutro":"")+(u.p!=null?" sk-don":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
