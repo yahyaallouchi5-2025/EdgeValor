@@ -414,8 +414,11 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  return `<div class="plr">
   <div class="plr-tot"><span>Dal ${p.live_dal?gg(p.live_dal):"avvio"}</span><b class="${cl(tot)}">${pc(tot)}</b>${totSp!=null?`<em>S&amp;P 500 ${pc(totSp)}</em>`:""}</div>
   ${graficoLive(p)}
-  <div class="plr-t"><div class="plr-r plr-h"><span>Mese</span><span class="num">Risultato</span><span class="num">Drawdown</span><span class="num"><span class="plr-pc">S&amp;P 500</span><span class="plr-tl">S&amp;P</span></span></div>
-  ${righe.slice().reverse().map(x=>`<div class="plr-r"><span>${x.nome}${x.corso?` <em class="plr-c">In corso</em>`:""}</span><b class="num ${cl(x.r)}">${sg(x.r)}</b><span class="num down">${sg(x.dd)}</span><span class="num ${cl(x.sp)}">${sg(x.sp)}</span></div>`).join("")}</div></div>`;}
+  <div class="plr-t"><div class="plr-r plr-h"><span>Mese</span><span class="num">Risultato</span><span class="num">Drawdown</span></div>
+  ${righe.slice().reverse().map(x=>`<div class="plr-r"><span>${x.nome}${x.corso?` <em class="plr-c">In corso</em>`:""}</span><b class="num ${cl(x.r)}">${sg(x.r)}</b><span class="num down">${sg(x.dd)}</span></div>`).join("")}</div></div>`;}
+// v9.168 (Ya, 03/12/2026: "solo rumore") tolta la colonna S&P dei mesi live: il confronto con l'S&P 500 resta nel totale
+//   in alto e nella linea tratteggiata del grafico. Tolto anche il Simulatore dalla pagina (simulatoreHTML resta nel
+//   codice, non piu' chiamato: i dati p.sim servono ancora al test del profilo).
 // v9.158 (Ya, 02/12/2026) tolta la tabella "Risultati per periodo" dalla pagina: rendimento annuo e drawdown per fase
  //   sono gia' nel grafico e in cima alla scheda (doppione). Resta nel PDF (versione propria piu' sotto).
  // --- v7.8 DOPO LE TASSE (cot_radar/portafogli.py simula_tasse): regime amministrato italiano, dal primo ribilancio
@@ -1197,7 +1200,6 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
    <div class="card pgraf">${per=="live"?registroLive(p):curva(p)}</div>
-   ${simulatoreHTML(p)}
    ${crisiHTML(p)}
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese</span></summary>${confronto()}</details>`:""}

@@ -55,10 +55,25 @@ def test_avvia_una_volta_con_area():
         return True
     mem, adesso = {}, datetime(2026, 12, 2, 22, 40, tzinfo=timezone.utc)
     m = so.giri_mancati(adesso, AZ, ORARI)
-    f = so.avvia_mancati(m, mem, adesso, "tok", chiama)
+    f = so.avvia_mancati(m, mem, adesso, "tok", chiama, in_corso=lambda wf, tk: 0)
     assert len(f) == 1 and chiamate[0][0].endswith("/workflows/azioni.yml/dispatches")
     assert chiamate[0][1] == {"ref": "main", "inputs": {"area": "usa"}}
-    assert so.avvia_mancati(m, mem, adesso, "tok", chiama) == [] and len(chiamate) == 1   # mai due volte
+    assert so.avvia_mancati(m, mem, adesso, "tok", chiama, in_corso=lambda wf, tk: 0) == [] and len(chiamate) == 1
+
+
+def test_un_avvio_per_workflow_e_niente_se_in_corso():
+    # 03/12/2026: europa e usa mancanti insieme -> si avvia solo il primo; con un giro in corso nessuno
+    chiamate = []
+    def chiama(url, token, corpo):
+        chiamate.append(corpo)
+        return True
+    az = {"aree": dict(AZ["aree"], europa={"quando": "2026-12-02 15:26"})}
+    adesso = datetime(2026, 12, 2, 22, 40, tzinfo=timezone.utc)
+    m = so.giri_mancati(adesso, az, ORARI)
+    assert len(m) == 2
+    assert so.avvia_mancati(m, {}, adesso, "tok", chiama, in_corso=lambda wf, tk: 1) == [] and chiamate == []
+    f = so.avvia_mancati(m, {}, adesso, "tok", chiama, in_corso=lambda wf, tk: 0)
+    assert len(f) == 1 and chiamate == [{"ref": "main", "inputs": {"area": "europa"}}]
 
 
 def test_prezzi_del_grafico_pochi_simboli():

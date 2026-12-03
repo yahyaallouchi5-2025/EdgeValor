@@ -5092,7 +5092,7 @@ html.tst .side.v2 .sqwrap{display:none}
 .plr-tot b{font-size:28px;font-variant-numeric:tabular-nums}
 .plr-tot em{font-style:normal;font-size:13px;color:var(--mute)}
 .plr-t{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.plr-r{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr 1fr;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.plr-r{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
 .plr-r:first-child{border-top:0}
 .plr-h{font:600 11px system-ui;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);background:rgba(255,255,255,.02)}
 .plr-r .num{text-align:right;font-variant-numeric:tabular-nums}

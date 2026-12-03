@@ -594,14 +594,31 @@ def ripara(prob, prec, adesso, token, chiama=None, in_corso=None):
     return mem, azioni
 
 
-def avvia_mancati(mancati, mem, adesso, token, chiama=None):
+def attivi(wf, token):
+    """v9.168 giri del workflow in coda o in corso (GitHub tiene UN solo giro in attesa per gruppo: un secondo avvio
+    cancella quello in attesa; il 03/12 l'avvio "europa" e' stato cancellato dall'avvio "usa" partito subito dopo)."""
+    n = 0
+    for st in ("queued", "in_progress"):
+        js = _prova(lambda: _json("https://api.github.com/repos/%s/actions/workflows/%s/runs?status=%s&per_page=5"
+                                  % (REPO, wf, st), token))
+        n += len((js or {}).get("workflow_runs") or [])
+    return n
+
+
+def avvia_mancati(mancati, mem, adesso, token, chiama=None, in_corso=None):
     """v9.166 avvia UNA volta ogni giro programmato non partito (workflow_dispatch, con l'area per le Azioni).
-    mancati = giri_mancati(...); mem = memoria delle riparazioni (chiave "giro_<nome>_<data>"). -> azioni fatte."""
+    mancati = giri_mancati(...); mem = memoria delle riparazioni (chiave "giro_<nome>_<data>"). -> azioni fatte.
+    v9.168 al massimo UN avvio per workflow a giro, e nessuno se quel workflow ha gia' un giro in coda o in corso:
+    l'area dopo si avvia al controllo dell'ora successiva."""
     chiama = chiama or _api
-    fatte, ora = [], adesso.strftime("%Y-%m-%dT%H:%M:%SZ")
+    in_corso = in_corso or attivi
+    fatte, ora, usati = [], adesso.strftime("%Y-%m-%dT%H:%M:%SZ"), set()
     for nome, wf, area_g, t, minuti in mancati:
         k = "giro_%s_%s" % (nome.replace(" ", "_"), t.strftime("%Y-%m-%d"))
-        if k in mem or not token:
+        if k in mem or not token or wf in usati:
+            continue
+        usati.add(wf)
+        if in_corso(wf, token):
             continue
         corpo = {"ref": "main", "inputs": {"area": area_g}} if area_g else {"ref": "main"}
         if chiama("https://api.github.com/repos/%s/actions/workflows/%s/dispatches" % (REPO, wf), token, corpo):
