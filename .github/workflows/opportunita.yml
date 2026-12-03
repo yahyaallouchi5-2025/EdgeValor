@@ -1,0 +1,46 @@
+# opportunita.yml - v9.173 MESSAGGI TELEGRAM "OPPORTUNITA'" SULLE CRYPTO (cot_radar/opportunita.py, Ya 03/12/2026).
+# Ogni mattina dopo le 08:00 italiane: livelli del lunedi', livello in vista, rottura confermata, operazione chiusa.
+# Piu' giri di riserva (GitHub a volte ritarda o salta i giri): il cursore nel ramo "storico" evita i doppioni;
+# se le candele di ieri non sono ancora nel ramo "orari" il giro non manda nulla e ci riprova il giro dopo.
+name: Opportunita
+on:
+  schedule:
+    - cron: "53 6 * * *"     # 07:53 ora solare (il codice manda dalle 07:45)
+    - cron: "23 9 * * *"     # riserva
+    - cron: "23 14 * * *"    # riserva dopo il giro "orari" delle 13:43
+    - cron: "41 18 * * *"    # ultima riserva (dopo il giro "orari" delle 18:11)
+  workflow_dispatch:
+permissions:
+  contents: write            # per salvare il cursore nel ramo "storico"
+concurrency:
+  group: opportunita
+  cancel-in-progress: false
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Cursore (ramo "storico")
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin storico && git worktree add -q -B storico storico origin/storico
+      - name: Messaggi Opportunita'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_OPPORTUNITA_CHAT_ID: ${{ secrets.TELEGRAM_OPPORTUNITA_CHAT_ID }}
+        run: python -m cot_radar.opportunita storico
+      - name: Salva il cursore
+        if: always()
+        run: |
+          cd storico
+          [ -f segnali/opportunita.json ] || exit 0
+          git add -- segnali/opportunita.json
+          if git diff --cached --quiet; then echo "cursore invariato"; exit 0; fi
+          git commit -qm "opportunita: cursore $(date -u +%F)"
+          for i in 1 2 3; do git push -q origin storico && exit 0; git pull -q --rebase origin storico || true; sleep 5; done
+          echo "::warning::cursore non salvato: possibile messaggio ripetuto al prossimo giro"
