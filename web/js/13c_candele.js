@@ -37,10 +37,16 @@
   CORN:["CORN.US","ETF CORN sul mais"],SOY:["SOYB.US","ETF SOYB sulla soia"],WHEAT:["WEAT.US","ETF WEAT sul grano"],
   SUGAR:["CANE.US","ETF CANE sullo zucchero"],GASOLINE:["UGA.US","ETF UGA sulla benzina"],
   // v9.102 oro e argento SPOT (Ya, 29/11: "XAUUSD senza TradingView"): solo candele giornaliere (EODHD non da' l'orario)
-  XAUUSD:["XAUUSD.FOREX"],XAGUSD:["XAGUSD.FOREX"],XAUEUR:["XAUEUR.FOREX"]};
+  XAUUSD:["XAUUSD.FOREX"],XAGUSD:["XAGUSD.FOREX"],XAUEUR:["XAUEUR.FOREX"],
+  // v9.170 (Ya, 03/12/2026: "non voglio piu' dipendere da TradingView") mercati del COT che avevano solo TradingView e
+  //   hanno gia' le candele nel ramo "orari": VIX, dollaro (ETF UUP), Treasury (ETF con la stessa direzione dei future)
+  VIX:["VIX.INDX","Indice VIX"],DXY:["UUP.US","ETF UUP sul dollaro"],US2Y:["SHY.US","ETF SHY sui Treasury 1-3 anni"],
+  US10Y:["IEF.US","ETF IEF sui Treasury 7-10 anni"],USBOND:["TLT.US","ETF TLT sui Treasury 20+ anni"]};
  const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX"]);   // niente pulsante Orario
  const FX=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"],VAL=["EUR","GBP","JPY","CHF","CAD","AUD","NZD","MXN","BRL","ZAR","USD"];
- function simbolo(k){if(SIM[k])return SIM[k];
+ const NUOVI_SIM=new Set(["VIX","DXY","US2Y","US10Y","USBOND"]);    // v9.170 per ora solo il fondatore (poi a tutti)
+ function simbolo(k){if(NUOVI_SIM.has(k)&&!document.documentElement.classList.contains("eb-admin"))return null;
+  if(SIM[k])return SIM[k];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];
   return null;}
  // v9.169 DOLLARO (DXY) RICOSTRUITO (Ya, 03/12/2026: "studiare il DXY: estensione in % e correlazioni"; studio in
@@ -94,7 +100,11 @@
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
  const ADM=()=>document.documentElement.classList.contains("eb-admin");
  const POS=new Set(["lungo","corto"]);                              // disegni "posizione" (calcolatore sul grafico)
- const TFN={d:"Daily","4h":"H4",h:"H1"};                           // nomi brevi del timeframe (menu a tendina)
+ const TFN={m:"Monthly",w:"Weekly",d:"Daily","4h":"H4",h:"H1"};    // nomi brevi del timeframe (menu a tendina)
+ // v9.170 (Ya, 03/12/2026: "il time frame mensile e settimanale su tutti gli strumenti") settimanale e mensile si
+ //   costruiscono dalle candele giornaliere: valgono come il giornaliero per date, fasce degli speculatori e notizie
+ const GIOR=tf=>tf=="d"||tf=="w"||tf=="m";
+ const PERIODO=(tf,g)=>{if(tf=="m")return g.slice(0,7);const x=new Date(g+"T12:00Z");x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10);};
 
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
  window.ebCandele=function(box,z){try{
@@ -136,7 +146,7 @@
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}><span class="tfl">Giornaliero</span><span class="tfs">1G</span></button><button type="button" data-tf="4h"><span class="tfl">4 ore</span><span class="tfs">4H</span></button><button type="button" data-tf="h"${SK?"":' class="on"'}><span class="tfl">1 ora</span><span class="tfs">1H</span></button></div>
     <div class="vfc-tfw"><button type="button" class="vfc-tfb" aria-haspopup="true" aria-expanded="false" title="Timeframe"><span>${TFN[S.tf]}</span>${ico("giu")}</button>
-     <div class="vfc-tfm" hidden role="menu" aria-label="Timeframe">${["d","4h","h"].map(k=>`<button type="button" role="menuitemradio" data-tf="${k}"${S.tf==k?' class="on"':""}>${TFN[k]}</button>`).join("")}</div></div>
+     <div class="vfc-tfm" hidden role="menu" aria-label="Timeframe">${["m","w","d","4h","h"].map(k=>`<button type="button" role="menuitemradio" data-tf="${k}"${S.tf==k?' class="on"':""}>${TFN[k]}</button>`).join("")}</div></div>
     ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
      <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
@@ -227,6 +237,12 @@
   function carica(tf){
    if(S.B[tf])return Promise.resolve(S.B[tf]);
    // v9.124 (Ya) 4 ORE: stesse candele orarie raggruppate per blocchi di 4 ore UTC (apertura della prima, chiusura dell'ultima)
+   // v9.170 SETTIMANALE / MENSILE: candele giornaliere raggruppate per settimana (lunedi') o mese; la candela porta la
+   //   data del primo giorno del periodo (g), cosi' fasce, COT e notizie si agganciano come nel giornaliero
+   if(tf=="w"||tf=="m")return carica("d").then(Dd=>{const T=S.Bt&&S.Bt.d,src=T?T.B:Dd,B=[];
+     for(const x of src||[]){const k=PERIODO(tf,x.g),u=B[B.length-1];
+      if(u&&u.k==k){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({k,t:x.t,g:x.g,o:x.o,h:x.h,l:x.l,c:x.c});}
+     return S.B[tf]=B;});
    if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=Math.floor(x.t/144e5)*144e5,u=B[B.length-1];
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
@@ -237,12 +253,12 @@
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
     if(b-a<20){a=Math.max(0,N-120);b=N;}return {i0:a,i1:b+1};}
-   const n=Math.min(N,(S.full?innerWidth:g.clientWidth)<560?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
+   const tel=(S.full?innerWidth:g.clientWidth)<560,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):tel?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
-   leg.innerHTML=SK?legSK(tf):NM?(tf=="d"?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
-    :tf=="d"?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
+   leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
+    :GIOR(tf)?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
     :`<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
@@ -274,9 +290,9 @@
    const fuoriT=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriT,true);return;}if(!mT.hidden&&!mT.contains(e.target)&&!bT.contains(e.target))chiudiT();};
    document.addEventListener("pointerdown",fuoriT,true);
    addEventListener("keydown",e=>{if(e.key=="Escape"&&!mT.hidden){chiudiT();e.stopPropagation();}},true);
-   if(SOLO_D.has(s[0]))bT.classList.add("solo");}                    // solo giornaliero: niente freccia, niente menu   // v9.102 solo giornaliero
+   }                                                                 // v9.170 anche lo spot solo giornaliero ha settimanale e mensile   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
-  function legSK(tf){return (tf=="d"?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+  function legSK(tf){return (GIOR(tf)?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`<span><i class="lg-lcot"></i>Report COT</span>${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
@@ -300,7 +316,7 @@
    const USC=MON&&MON.cot?MON.cot.map(t=>String(t).slice(0,10)).sort():[];
    const reale=v=>{if(!USC.length)return v;const mar=addGiorni(v,-3);for(const u of USC)if(u>=mar&&u<=addGiorni(v,7))return u;return v;};
    const cot=new Array(N).fill(null),C=(O.cot||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1);
-   if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=tf=="d"?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+   if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
      while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10))cot[i]=C[k][1];}}
    // v9.91 COT INDEX (Ya, 29/11/2026: al posto dell'ATR, "ipercomprato / ipervenduto degli speculatori"): per ogni report,
    //   (posizione - minimo) / (massimo - minimo) x 100 sui report degli ultimi 3 anni (almeno 26 report, mezzo anno).
@@ -308,7 +324,7 @@
    const CX=C.map(([d0,v],j)=>{const da=addGiorni(d0,-1096),w=[];for(let q=j;q>=0&&C[q][0]>=da;q--)w.push(C[q][1]);
     if(w.length<26)return [d0,null];const lo=Math.min(...w),hi=Math.max(...w);return [d0,hi>lo?(v-lo)/(hi-lo)*100:50];});
    const cotx=new Array(N).fill(null);
-   if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=tf=="d"?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+   if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
      while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10))cotx[i]=CX[k][1];}}
    // v9.124 SVOLTA CONFERMATA (studio del 01/12/2026, 27 mercati 2006-2026): il COT Index entra sopra 80 (o sotto 20) e
    //   entro 8 settimane una chiusura SETTIMANALE passa sotto (o sopra) la media delle ultime 10 chiusure settimanali.
@@ -435,7 +451,7 @@
    //   il riquadro .vfc-g occupa lo spazio rimasto (flex) e il disegno prende esattamente la sua altezza
    const libero=SK&&!full?g.clientHeight:0;
    G.W=W;G.H=full?Math.max(260,innerHeight-W0.querySelector(".vfc-t").offsetHeight-leg.offsetHeight-tip.offsetHeight-70):libero>=200?Math.floor(libero):W<500?240:300;
-   G.pl=6;G.pr=62;G.pt=24;G.pb=S.tf=="d"?34:22;
+   G.pl=6;G.pr=62;G.pt=24;G.pb=GIOR(S.tf)?34:22;
    // v9.57 RIQUADRI sotto le candele (stessa scala del tempo, 10 px tra uno e l'altro), nell'ordine COT, ATR, RSI,
    //   correlazione. Le candele tengono sempre almeno il 45% dell'altezza: con tanti riquadri accesi si stringono loro.
    // v9.87 (Ya: "gli speculatori direttamente sul grafico delle candele, con la precedenza") il COT non e' piu' un
@@ -452,7 +468,7 @@
    if(v.i1-v.i0!=n){const c=(v.i0+v.i1)/2;v.i0=c-n/2;v.i1=c+n/2;}
    if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+n*.3){v.i0-=v.i1-(N+n*.3);v.i1=N+n*.3;}}
 
-  function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;const v=S.v[S.tf],N=B.length,d=S.tf=="d";
+  function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
    misure();limita(v,N);const {W,H,pl,pr,pt,pb,PW,PH}=G,n=v.i1-v.i0,cw=PW/n;
    const X=i=>pl+(i-v.i0+.5)*cw,a0=Math.max(0,Math.floor(v.i0)),a1=Math.min(N-1,Math.ceil(v.i1));
    const vis=B.slice(a0,a1+1);if(!vis.length)return;
@@ -462,7 +478,7 @@
    //   e finivano sopra le scritte in alto quando il prezzo si era allontanato molto dalla MA 200)
    const L55=SK&&S.ind.liv&&ADM()?livelli():null;let LY=[],L55T=[];   // v9.165 livelli 55 giorni (LY = altezze delle etichette, L55T = etichette da mettere sulla scala)
    if(SK&&S.ind.liv&&ADM()&&!S.B.d&&!S.l55c){S.l55c=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
-   if(L55&&d)for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
+   if(L55&&S.tf=="d")for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
    if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const mid=(lo+hi)/2+S.yo;let half=(hi-lo)/2*1.08*S.yz||hi*.001;
    lo=mid-half;hi=mid+half;
    // v8.88 SCALA MORBIDA (telefono, Ya 23/11/2026: "sfarfalla"): mentre si trascina o si fa lo zoom la scala non salta
@@ -480,7 +496,8 @@
    for(const e of EP){const ia=d?idxG(e.a):idx(Date.parse(e.a+"T00:00Z")),ib=e.b?(d?idxG(e.b):idx(Date.parse(e.b+"T23:59Z"))):N-1;
     if(ib<a0||ia>a1)continue;svg+=`<rect class="vfc-b ${e.v>0?"su":"giu"}${e.forte?" forte":""}" x="${X(ia)-cw/2}" y="${pt}" width="${(ib-ia+1)*cw}" height="${PH}"/>`;}
    // separatori e etichette del tempo (mai sovrapposte): mesi nel giornaliero (giorni se molto ingrandito), giorni nell'orario
-   const fmtT=d?(n>45?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(n>45?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);
+   const mesi=d&&(n>45||S.tf!="d");                               // v9.170 settimanale e mensile: sempre i mesi
+   const fmtT=d?(mesi?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(mesi?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);
    let prima=a0>0?chiave(B[a0-1]):"",ultEt=-99,ultSep=-99;
    for(let i=a0;i<=a1;i++){const x=B[i],k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
@@ -593,7 +610,7 @@
     if(L55){const R=W-pr;
      for(const [arr,v,cl,nome] of [[L55.up,L55.su,"su","Max 55 g"],[L55.dn,L55.giu,"giu","Min 55 g"]]){if(v==null)continue;
       let dd="";
-      if(d){let su=false;for(let i=a0;i<=a1;i++){const u=arr[i];if(u==null){su=false;continue;}const x=X(i)-cw/2,y=Y(u).toFixed(1);
+      if(S.tf=="d"){let su=false;for(let i=a0;i<=a1;i++){const u=arr[i];if(u==null){su=false;continue;}const x=X(i)-cw/2,y=Y(u).toFixed(1);
         dd+=(su?"L"+x.toFixed(1)+" "+y:"M"+x.toFixed(1)+" "+y)+"H"+(x+cw).toFixed(1);su=true;}
        if(a1>=N-1){const x=X(N-1)+cw/2,y=Y(v).toFixed(1);dd+=(dd?"L":"M")+x.toFixed(1)+" "+y+"H"+R;}}
       else dd=`M${pl} ${Y(v).toFixed(1)}H${R}`;
@@ -620,7 +637,7 @@
      if(P.k=="atr"){let m=0;for(let i=a0;i<=a1;i++)if(I.atr[i]!=null)m=Math.max(m,I.atr[i]);m=m*1.15||1;const YA=v=>r0+h-(v/m)*(h-14),u=ult(I.atr);
       // regime: striscia colorata alla base, una cella per candela
       for(let i=a0;i<=a1;i++){const rg=I.reg[i];if(rg==null||rg==1)continue;svg+=`<rect class="vfc-rg${rg}" x="${(X(i)-cw/2).toFixed(1)}" y="${r0+h-4}" width="${(cw+.4).toFixed(1)}" height="4"/>`;}
-      svg+=`<path class="vfc-atr" d="${linea(I.atr,YA)}"/>`+TXT(S.tf=="d"?"ATR 14 · % al giorno":"ATR 14 · % all'ora");
+      svg+=`<path class="vfc-atr" d="${linea(I.atr,YA)}"/>`+TXT(S.tf=="d"?"ATR 14 · % al giorno":S.tf=="w"?"ATR 14 · % a settimana":S.tf=="m"?"ATR 14 · % al mese":"ATR 14 · % all'ora");
       if(u!=null)destra+=tag(YA(u),fx(u,2)+"%","atr");}
      if(P.k=="cot"){let m=0;for(let i=a0;i<=a1;i++)if(I.cot[i]!=null)m=Math.max(m,Math.abs(I.cot[i]));m=(m||1)*1.15;
       const YC=v=>r0+h/2-(v/m)*(h/2-6),z0=YC(0);let pos="",neg="",dd="",su=false,px=null;
@@ -710,7 +727,7 @@
    ct.setAttribute("visibility","visible");}
 
   // ---------- lettura di una candela (data, prezzi, speculatori, notizie e COT di quella candela)
-  function leggiCandela(px,py){const B=S.B[S.tf],v=S.v[S.tf];if(!B||G.cw==null)return;const d=S.tf=="d";
+  function leggiCandela(px,py){const B=S.B[S.tf],v=S.v[S.tf];if(!B||G.cw==null)return;const d=GIOR(S.tf);
    // v9.86 a destra dell'ultima candela: le notizie future piu' vicine al dito / mouse (entro mezza candela o 10 px)
    if(CAL&&G.nl&&px!=null&&px>G.X(B.length-1)+G.cw/2){const ord=G.nl.filter(([x])=>Math.abs(x-px)<=Math.max(10,G.cw/2)).sort((p,q)=>Math.abs(p[0]-px)-Math.abs(q[0]-px));
     const vic=ord.length?G.nl.filter(([x])=>Math.abs(x-ord[0][0])<1):[];
@@ -755,11 +772,11 @@
   //   da quando il grafico e' aperto. Nessun dato salvato: alla riapertura si ricomincia dai file. Solo il fondatore.
   function candelaViva(){const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!ADM())return;
    const t=V.t*1000,L=B[B.length-1];let ini,g=null;
-   if(S.tf=="d"){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
+   if(GIOR(S.tf)){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
    else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
-   if(S.tf=="d"?L.g==g:L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
-   if(S.tf=="d"?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
-   const x={t:ini,o:L.c,h:Math.max(L.c,V.p),l:Math.min(L.c,V.p),c:V.p,viva:1};if(g)x.g=g;B.push(x);
+   if(S.tf=="d"?L.g==g:GIOR(S.tf)?PERIODO(S.tf,L.g)==PERIODO(S.tf,g):L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
+   if(GIOR(S.tf)?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
+   const x={t:ini,o:L.c,h:Math.max(L.c,V.p),l:Math.min(L.c,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
   addEventListener("eb-live",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
@@ -825,7 +842,7 @@
   function punto(px,py){const B=S.B[S.tf],N=B.length;let i=Math.round(px2i(px)),p=py2p(py);
    if(DS.magn&&i>=0&&i<N){const x=B[i];let m=null,dm=14;for(const q of [x.o,x.h,x.l,x.c]){const dd=Math.abs(p2y(q)-py);if(dd<dm){dm=dd;m=q;}}if(m!=null)p=m;}
    return {t:i2t(i),y:p};}
-  const ddata=t=>S.tf=="d"?DATA.format(t):ORA.format(t);
+  const ddata=t=>GIOR(S.tf)?DATA.format(t):ORA.format(t);
   const pcD=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":"")+fx(v,2)+"%";};
   // ---------- v9.165 POSIZIONE LONG / SHORT (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul
   //   grafico come su TradingView; deve calcolare in tempo reale, in base al mercato in diretta"). Prende il posto del
