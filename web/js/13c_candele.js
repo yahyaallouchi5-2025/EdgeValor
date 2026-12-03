@@ -40,11 +40,14 @@
   XAUUSD:["XAUUSD.FOREX"],XAGUSD:["XAGUSD.FOREX"],XAUEUR:["XAUEUR.FOREX"],
   // v9.170 (Ya, 03/12/2026: "non voglio piu' dipendere da TradingView") mercati del COT che avevano solo TradingView e
   //   hanno gia' le candele nel ramo "orari": VIX, dollaro (ETF UUP), Treasury (ETF con la stessa direzione dei future)
-  VIX:["VIX.INDX","Indice VIX"],DXY:["UUP.US","ETF UUP sul dollaro"],US2Y:["SHY.US","ETF SHY sui Treasury 1-3 anni"],
-  US10Y:["IEF.US","ETF IEF sui Treasury 7-10 anni"],USBOND:["TLT.US","ETF TLT sui Treasury 20+ anni"]};
- const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX"]);   // niente pulsante Orario
+  VIX:["VIX.INDX","Indice VIX"],DXY:["DXY.INDX","Indice del dollaro"],US2Y:["SHY.US","ETF SHY sui Treasury 1-3 anni"],
+  US5Y:["IEI.US","ETF IEI sui Treasury 3-7 anni"],US10Y:["IEF.US","ETF IEF sui Treasury 7-10 anni"],
+  USBOND:["TLT.US","ETF TLT sui Treasury 20+ anni"],ULTRA:["ZROZ.US","ETF ZROZ sui Treasury 25+ anni"],
+  // v9.171 platino e palladio spot (solo candele giornaliere EOD, come oro e argento)
+  PLATINUM:["XPTUSD.FOREX"],PALLADIUM:["XPDUSD.FOREX"]};
+ const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US"]);   // niente pulsante Orario
  const FX=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"],VAL=["EUR","GBP","JPY","CHF","CAD","AUD","NZD","MXN","BRL","ZAR","USD"];
- const NUOVI_SIM=new Set(["VIX","DXY","US2Y","US10Y","USBOND"]);    // v9.170 per ora solo il fondatore (poi a tutti)
+ const NUOVI_SIM=new Set(["VIX","DXY","US2Y","US5Y","US10Y","USBOND","ULTRA","PLATINUM","PALLADIUM"]);    // v9.170 per ora solo il fondatore (poi a tutti)
  function simbolo(k){if(NUOVI_SIM.has(k)&&!document.documentElement.classList.contains("eb-admin"))return null;
   if(SIM[k])return SIM[k];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];

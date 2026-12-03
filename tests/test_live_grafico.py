@@ -16,5 +16,5 @@ def test_graf_in_live_json_senza_doppioni():
         d = live.calcola({"simboli_ue": {}})
     assert len(chiesti) == len(set(chiesti))                   # una chiamata per simbolo
     assert "EURUSD.FOREX" in d["graf"] and "BTC-USD.CC" in d["graf"] and "XAUUSD.FOREX" in d["graf"]
-    assert len(live.GRAFICO) == len(set(live.GRAFICO)) and len([s for s in live.GRAFICO if s.endswith(".FOREX")]) == 34
+    assert len(live.GRAFICO) == len(set(live.GRAFICO)) and len([s for s in live.GRAFICO if s.endswith(".FOREX")]) == 36   # v9.171 + platino e palladio
     assert d["graf"]["EURUSD.FOREX"]["p"] == 1.1

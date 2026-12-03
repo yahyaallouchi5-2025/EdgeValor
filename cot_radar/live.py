@@ -40,7 +40,9 @@ GRAFICO = ([a + b + ".FOREX" for i, a in enumerate(_VALUTE) for b in _VALUTE[i +
            + ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX", "USDBRL.FOREX", "USDMXN.FOREX", "USDZAR.FOREX",
               "BTC-USD.CC", "ETH-USD.CC", "GSPC.INDX", "NDX.INDX", "DJI.INDX", "N225.INDX",
               "GLD.US", "SLV.US", "IWM.US", "EEM.US", "EFA.US", "USO.US", "UNG.US", "CPER.US", "BNO.US",
-              "CORN.US", "SOYB.US", "WEAT.US", "CANE.US", "UGA.US"])
+              "CORN.US", "SOYB.US", "WEAT.US", "CANE.US", "UGA.US",
+              # v9.171 mercati del COT passati dal grafico di TradingView al nostro
+              "VIX.INDX", "DXY.INDX", "SHY.US", "IEI.US", "IEF.US", "TLT.US", "ZROZ.US", "XPTUSD.FOREX", "XPDUSD.FOREX"])
 
 
 def tempo_reale(simboli):

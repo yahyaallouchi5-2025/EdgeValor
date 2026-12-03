@@ -372,7 +372,11 @@ def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
 # v9.102 SOLO GIORNALIERO DA EOD (Ya, 29/11: "XAUUSD senza TradingView"): EODHD non da' piu' le candele orarie
 # dell'oro e dell'argento spot (verificato con strumenti/prova_eodhd3.py il 29/11: intraday vuoto, giornaliero si'),
 # quindi il file d1 si costruisce dalle chiusure giornaliere EOD. Il grafico di questi simboli e' solo Giornaliero.
-SOLO_EOD = ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX"]
+SOLO_EOD = ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX",
+            # v9.171 (Ya, 03/12/2026: "non voglio piu' dipendere da TradingView") mercati del COT senza grafico nostro:
+            #   platino e palladio spot, indice del dollaro vero, Treasury 3-7 anni (ETF IEI) e Ultra Bond (ETF ZROZ).
+            #   Verificati con strumenti/prova_eodhd3.py il 03/12: EOD si' (i future .COMM non ci sono nel piano)
+            "XPTUSD.FOREX", "XPDUSD.FOREX", "DXY.INDX", "IEI.US", "ZROZ.US"]
 
 
 def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
