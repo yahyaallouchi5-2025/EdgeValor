@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Mercato chiuso":"Market closed","Prezzi in tempo reale":"Real-time prices","Per gli abbonati Premium i prezzi di grafici e Segnali attivi si muovono in diretta. Fuori orario compare «Mercato chiuso»; le crypto restano sempre aperte.":"For Premium subscribers, prices in charts and Active signals move live. Outside trading hours you see «Market closed»; crypto stays always open.",
 "Portafogli senza doppioni":"Portfolios without duplicates","Tolti il Simulatore e la colonna S&P dei mesi live: il confronto con l'S&P 500 resta in alto e nel grafico.":"Removed the Simulator and the S&P column of the live months: the S&P 500 comparison stays at the top and in the chart.",
 "Variazione di oggi dell'ETF che segue il mercato":"Today's change of the ETF tracking the market","Livelli 55 giorni":"55-day levels","Massimo e minimo degli ultimi 55 giorni":"High and low of the last 55 days",
 "Vol. # mese":"Vol. # month","Vol. # anno":"Vol. # year","Vol. mese":"Vol. month","Vol. anno":"Vol. year",

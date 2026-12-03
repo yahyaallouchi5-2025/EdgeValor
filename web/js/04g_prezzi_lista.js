@@ -13,11 +13,30 @@
         UNA sola connessione con tutti i simboli delle righe mostrate (forex, crypto, ETF USA). A ogni cambio il prezzo
         diventa per un attimo verde (sale) o rosso (scende); "In diretta" o l'ora del giro nel fumetto al passaggio.
    Connessione chiusa con la pagina nascosta o lo screener fuori vista; se cade si riprova (5 s -> 60 s).
-   Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
+   v9.174 (Ya 03/12/2026, OK di EODHD dalla chat assistenza): fondatore + ABBONATI PAGANTI (non la prova). Lo decide il
+   server (public.mio_prezzi_live / interruttore privato.interruttori 'prezzi_live_abbonati': spento = solo il fondatore).
+   v9.174 MERCATO CHIUSO (Ya: "quando si staccano i mercati, venerdi' sera; BTC lavora anche nel weekend"): fuori orario
+   niente connessione e la scritta "Mercato chiuso" al posto di "In diretta". Crypto sempre aperte.
    DEBUG: F12 -> Console -> ebPrezziLista.stato() */
 try{(function(){
  const PONTE="wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws";
  const ADM=()=>document.documentElement.classList.contains("eb-admin");
+ // ---------- v9.174 chi riceve i prezzi in diretta: fondatore subito, abbonati dopo la risposta del server
+ let OK=null,chiesto=0;
+ function chiedi(){if(OK!==null||ADM()||!window.ebAccount||!ebAccount.rpc||Date.now()-chiesto<30000)return;chiesto=Date.now();
+  ebAccount.rpc("mio_prezzi_live").then(v=>{if(v===true){OK=true;dispatchEvent(new Event("eb-live-ok"));giro();}else if(v===false)OK=false;}).catch(()=>{});}
+ const LOK=()=>ADM()||OK===true;
+ window.ebLiveOk=()=>{chiedi();return LOK();};
+ window.ebLiveOk.rinnova=()=>{OK=null;chiesto=0;chiedi();};      // dopo l'accesso o un nuovo abbonamento (e per i test)
+ // ---------- v9.174 orari dei mercati (ora di New York / Tokyo; festivi esclusi): crypto sempre aperte
+ const parti=(tz)=>{const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()))o[x.type]=x.value;
+  return {g:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),m:(+o.hour%24)*60+ +o.minute};};
+ window.ebMercatoAperto=function(sym){sym=String(sym||"");if(/\.CC$/.test(sym))return true;
+  if(/\.FOREX$/.test(sym)||sym=="DXY.INDX"){const t=parti("America/New_York");      // forex e metalli: domenica 17:00 -> venerdi' 17:00 di New York
+   return !(t.g==6||(t.g==5&&t.m>=1020)||(t.g==0&&t.m<1020));}
+  if(sym=="N225.INDX"){const t=parti("Asia/Tokyo");return t.g>=1&&t.g<=5&&t.m>=540&&t.m<930;}
+  if(/\.(US|INDX)$/.test(sym)){const t=parti("America/New_York");return t.g>=1&&t.g<=5&&t.m>=570&&t.m<960;}
+  return true;};
  const WSOK=s=>/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s)&&s!="XAUEUR.FOREX";
  const P={};                                       // simbolo -> {p, prev, t, ws}
  const RT={ws:null,lista:"",attesa:5000,stop:false,tm:0};
@@ -34,7 +53,7 @@ try{(function(){
  const T_=x=>typeof T=="function"?T(x):x;
  const righe=()=>[...document.querySelectorAll("#scr .scpx[data-px]")];
  // disegna i prezzi nelle righe mostrate (lampo verde/rosso se il prezzo e' cambiato)
- function disegna(){if(!ADM())return;
+ function disegna(){if(!window.ebLiveOk())return;
   chiusureMancanti();
   for(const el of righe()){const m=mappa(el.dataset.px),x=m&&P[m.s];
    if(!x||!(x.p>0)){el.hidden=true;continue;}
@@ -45,7 +64,7 @@ try{(function(){
     if(pr&&x.p!==pr){el.classList.remove("f-su","f-giu");void el.offsetWidth;el.classList.add(x.p>pr?"f-su":"f-giu");
      clearTimeout(el._tf);el._tf=setTimeout(()=>el.classList.remove("f-su","f-giu"),450);}}
    el.dataset.p=x.p;el.hidden=false;
-   el.title=(m.dir?"":T_("Variazione di oggi dell'ETF che segue il mercato")+" · ")+(x.ws?T_("In diretta"):T_("Prezzo delle")+" "+ora(x.t));}
+   el.title=(m.dir?"":T_("Variazione di oggi dell'ETF che segue il mercato")+" · ")+(!ebMercatoAperto(m.s)?T_("Mercato chiuso"):x.ws?T_("In diretta"):T_("Prezzo delle")+" "+ora(x.t));}
   rtControlla();}
  // v9.166 CHIUSURA DI IERI dalle candele giornaliere per i simboli che il giro live non ha (oro e argento spot: l'API
  //   EODHD a 15 minuti non li da', il WebSocket si'): senza, il prezzo in diretta non avrebbe la variazione di oggi.
@@ -64,10 +83,10 @@ try{(function(){
   disegna();}
  // ---------- tempo reale: una connessione con i simboli delle righe mostrate
  const visibile=()=>{const b=document.getElementById("scr");return !!b&&b.offsetParent!==null&&!document.hidden;};
- function voluti(){return [...new Set(righe().map(el=>{const m=mappa(el.dataset.px);return m&&WSOK(m.s)?m.s:null;}).filter(Boolean))].slice(0,40).join(",");}
+ function voluti(){return [...new Set(righe().map(el=>{const m=mappa(el.dataset.px);return m&&WSOK(m.s)&&ebMercatoAperto(m.s)?m.s:null;}).filter(Boolean))].slice(0,40).join(",");}
  function rtChiudi(){const w=RT.ws;RT.ws=null;RT.lista="";try{w&&w.close();}catch(_){}
   for(const s in P)if(P[s].ws){P[s].ws=0;}}
- async function rtApri(){if(RT.stop||RT.ws||!ADM()||!visibile()||!window.ebAccount)return;
+ async function rtApri(){if(RT.stop||RT.ws||!LOK()||!visibile()||!window.ebAccount)return;
   const L=voluti();if(!L)return;
   const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!visibile())return;
   const ws=new WebSocket(PONTE+"?s="+encodeURIComponent(L)+"&token="+encodeURIComponent(tk));RT.ws=ws;RT.lista=L;
@@ -77,13 +96,13 @@ try{(function(){
   ws.onclose=()=>{if(RT.ws===ws){RT.ws=null;RT.lista="";for(const s in P)P[s].ws=0;pianifica();}
    if(RT.stop||!visibile())return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}
  // cambia l'elenco (filtro, "Mostra tutti") -> si riapre con i simboli nuovi; screener nascosto -> si chiude
- function rtControlla(){if(!ADM())return;if(!visibile()){if(RT.ws)rtChiudi();return;}
+ function rtControlla(){if(!LOK())return;if(!visibile()){if(RT.ws)rtChiudi();return;}
   const L=voluti();if(RT.ws&&L!==RT.lista){rtChiudi();}if(!RT.ws)rtApri();}
  // al massimo un disegno per fotogramma (molti prezzi in arrivo insieme)
  let raf=0;const pianifica=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};
  addEventListener("eb-live",giro);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)rtChiudi();else rtControlla();});
- setInterval(rtControlla,5000);                                  // cambio di scheda / screener tornato in vista
+ setInterval(()=>{chiedi();rtControlla();},5000);                                  // cambio di scheda / screener tornato in vista
  window.ebPrezziLista=function(){giro();disegna();};             // lo chiama lo screener dopo ogni disegno
  window.ebPrezziLista.stato=()=>({prezzi:P,attivo:!!(RT.ws&&RT.ws.readyState==1),simboli:RT.lista,fermo:RT.stop});
  setTimeout(()=>window.ebPrezziLista(),0);

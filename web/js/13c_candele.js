@@ -113,6 +113,8 @@
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
  const ADM=()=>document.documentElement.classList.contains("eb-admin");
+// v9.174 prezzi in diretta: fondatore + abbonati paganti (04g_prezzi_lista.js chiede al server); mercato aperto o chiuso
+const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
  const POS=new Set(["lungo","corto"]);                              // disegni "posizione" (calcolatore sul grafico)
  const TFN={m:"Monthly",w:"Weekly",d:"Daily","4h":"H4",h:"H1"};    // nomi brevi del timeframe (menu a tendina)
  // v9.170 (Ya, 03/12/2026: "il time frame mensile e settimanale su tutti gli strumenti") settimanale e mensile si
@@ -186,8 +188,10 @@
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
   const LB=document.createElement("span");LB.className="vfc-lb";LB.hidden=true;
+  const APERTO=()=>!window.ebMercatoAperto||ebMercatoAperto(s[0]);   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
   function statoPrezzo(LV){if(!LV){LB.hidden=true;return;}
+   if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
     :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
    const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
@@ -776,7 +780,7 @@
   //   del giro live (live.json "graf", 33_live.js -> evento eb-live), con l'ora accanto. Candele e indicatori restano sulle
   //   chiusure (nessun dato riscritto). Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
   const vivo=()=>{if(!box.isConnected){removeEventListener("eb-live",vivo);return;}
-   const x=document.documentElement.classList.contains("eb-admin")&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
+   const x=LOKG()&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
    if(S.vivo&&S.vivo.ws)return;                                  // v9.163 c'e' il tempo reale: il giro di 15 minuti non serve
    const n=x&&x.p>0&&x.t?{p:x.p,t:x.t}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
    S.vivo=n;candelaViva();if(S.B[S.tf])ridisegna();};
@@ -787,7 +791,7 @@
   //   Giorno: data UTC per crypto e forex (come le candele EODHD), giorno di borsa di New York per indici ed ETF;
   //   1 ora / 4 ore: inizio dell'ora o del blocco di 4 ore UTC. Massimo e minimo della candela nuova sono quelli visti
   //   da quando il grafico e' aperto. Nessun dato salvato: alla riapertura si ricomincia dai file. Solo il fondatore.
-  function candelaViva(){const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!ADM())return;
+  function candelaViva(){const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!LOKG())return;
    const t=V.t*1000,L=B[B.length-1];let ini,g=null;
    if(GIOR(S.tf)){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
    else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
@@ -805,11 +809,12 @@
   // v9.164 prova del 02/12/2026 sul ponte: forex, oro e argento spot, crypto ed ETF USA in diretta; XAU/EUR e indici no
   const WSOK=/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s[0])&&s[0]!="XAUEUR.FOREX";
   const RT={ws:null,attesa:5000,stop:false,tm:0};
+  addEventListener("eb-live-ok",()=>{vivo();if(WSOK&&box.isConnected)rtApri();});   // v9.174 risposta del server arrivata dopo
   const qui=()=>box.isConnected&&W0.isConnected&&W0.offsetParent!==null;   // grafico presente E visibile (pannello aperto)
   function rtChiudi(){try{RT.ws&&RT.ws.close();}catch(_){}RT.ws=null;}
   async function rtApri(){
    if(RT.stop||RT.ws||!WSOK||!qui()||document.hidden)return;
-   if(!document.documentElement.classList.contains("eb-admin")||!window.ebAccount)return;
+   if(!LOKG()||!APERTO()||!window.ebAccount)return;                // v9.174 abbonati; mercato chiuso = niente connessione
    const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!qui())return;
    const ws=new WebSocket("wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?s="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
    RT.ws=ws;
@@ -824,7 +829,7 @@
    document.addEventListener("visibilitychange",rtVis);
    // ogni 5 s: grafico tolto -> si chiude per sempre; nascosto -> si chiude; di nuovo visibile -> si riapre
    const rtGuardia=setInterval(()=>{if(!W0.isConnected){clearInterval(rtGuardia);rtChiudi();return;}
-    if(!qui()||document.hidden)rtChiudi();else rtApri();},5000);}
+    if(!qui()||document.hidden||!APERTO())rtChiudi();else rtApri();},5000);}
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
