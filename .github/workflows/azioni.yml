@@ -48,6 +48,19 @@ jobs:
           SCELTA: ${{ github.event.inputs.area }}
         run: |
           set +e
+          # v9.166 GIRO PROGRAMMATO IN RITARDO: GitHub a volte avvia i giri giornalieri con molte ore di ritardo (il
+          #   02/12/2026 il giro "usa" e' partito alle 16:59 UTC, prima della chiusura di Wall Street). Oltre 3 ore dopo
+          #   il suo orario il giro programmato non parte: lo ha gia' avviato la sorveglianza (cot_radar/sorveglianza.py,
+          #   giri programmati non partiti) e un giro fuori orario scriverebbe prezzi non di chiusura.
+          if [ -n "$ORARIO" ]; then
+            MM=${ORARIO%% *}; RESTO=${ORARIO#* }; HH=${RESTO%% *}
+            SLOT=$(date -u -d "today $HH:$MM" +%s); ADESSO=$(date +%s)
+            [ "$SLOT" -gt "$ADESSO" ] && SLOT=$((SLOT - 86400))
+            if [ $((ADESSO - SLOT)) -gt 10800 ]; then
+              echo "Giro programmato delle $HH:$MM UTC partito con $(( (ADESSO - SLOT) / 60 )) minuti di ritardo: saltato."
+              echo "codice=0" >> "$GITHUB_OUTPUT"; echo "salta=1" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           # area del giro: dall'orario (giri automatici) o dalla scelta a mano (Run workflow); se no tutte
           case "$ORARIO" in
             "35 10 * * 1-5") AREA=asia ;;
