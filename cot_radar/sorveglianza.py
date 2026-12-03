@@ -78,6 +78,8 @@ ORARI = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/indice.js
 ORE_ORARI = 54           # la stagionalita' oraria si ricalcola ogni notte (anche nel fine settimana)
 MARGINE_ARCHIVIO = 11    # giorni: i cambi della Fed escono una volta a settimana (fino a 11 giorni di distanza)
 ETICHETTA = "sorveglianza"
+CURSORE_OPP = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/opportunita.json"   # v9.173
+ORE_OPPORTUNITA = 30
 CURSORE_TG = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/notificati.json"   # v9.13 riepilogo COT
 ORE_COT = 5              # v9.13 ore dopo l'uscita ufficiale del COT prima di dire "non ancora nel sito"
 ORE_RIEPILOGO = 12       # v9.13 ore dopo l'uscita del COT entro cui deve partire il riepilogo Telegram (di notte attende)
@@ -260,11 +262,20 @@ def ponte_tempo_reale(prova=None):
 
 
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
-             cursore=None, accesso=None, az_stato=None, ponte=None):
+             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
     stato = stato.json del sito; indice = azioni/indice.json; live = live.json; giri = {nome: (conclusione, url)};
     cursore = notificati.json (v9.13, riepilogo COT su Telegram)."""
     out = []
+    # 15) v9.173 messaggi Telegram "Opportunita'" (opportunita.py): il cursore registra l'ultimo giro riuscito
+    if isinstance(opp, dict) and opp.get("ultimo_giro"):
+        try:
+            ultimo = datetime.strptime(opp["ultimo_giro"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            if (adesso - ultimo).total_seconds() > ORE_OPPORTUNITA * 3600:
+                out.append("Opportunità Telegram: nessun giro riuscito da %d ore (candele crypto in ritardo o workflow "
+                           "fermo)" % ((adesso - ultimo).total_seconds() // 3600))
+        except (TypeError, ValueError):
+            pass
     # 0) v9.35 accesso con Google (frase gia' pronta da accesso_google(); None = funziona)
     if accesso:
         out.append(accesso)
@@ -404,7 +415,7 @@ def eventi_automatici(eventi):
 
 # --------------------------------------------------------------------------- registro anomalie (v9.13)
 AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fonti", ("Fonte ",)),
-        ("COT", ("Report COT", "Data dell'ultimo COT")), ("Telegram", ("Riepilogo COT",)),
+        ("COT", ("Report COT", "Data dell'ultimo COT")), ("Telegram", ("Riepilogo COT", "Opportunità Telegram")),
         ("Azionario", ("Azionario", "azioni/indice", "Titoli tolti", "Prezzi fermi da")),
         ("Prezzi live", ("Prezzi live", "live.json")), ("Workflow", ("Ultimo giro",)), ("Archivio", ("Archivio",)),
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
@@ -788,7 +799,8 @@ def main(argv):
     cursore = _prova(lambda: _json(CURSORE_TG))
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
-                    accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale())
+                    accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale(),
+                    opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())))
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))

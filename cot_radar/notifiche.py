@@ -271,11 +271,14 @@ def in_parole(testo):
     return testo
 
 
-def invia_telegram(token, chat, testo):
-    """True se Telegram ha accettato il messaggio. Il token non compare mai nei log."""
+def invia_telegram(token, chat, testo, tastiera=None):
+    """True se Telegram ha accettato il messaggio. Il token non compare mai nei log.
+    tastiera = reply_markup JSON (pulsanti sotto il messaggio, v9.173 opportunita.py)."""
     testo = in_parole(testo)
-    dati = urllib.parse.urlencode({"chat_id": chat, "text": testo, "parse_mode": "HTML",
-                                   "disable_web_page_preview": "true"}).encode()
+    campi = {"chat_id": chat, "text": testo, "parse_mode": "HTML", "disable_web_page_preview": "true"}
+    if tastiera:
+        campi["reply_markup"] = tastiera
+    dati = urllib.parse.urlencode(campi).encode()
     # v8.60 RIPROVA: il 21/11 un errore di rete momentaneo ha fatto saltare l'invio del mattino e il messaggio e'
     # partito solo 7 ore dopo (al giro successivo del sito). Ora 3 tentativi (subito, dopo 20 e dopo 60 secondi),
     # SOLO se Telegram non era raggiungibile: un rifiuto (HTTP) non si ripete, per non mandare doppioni.
