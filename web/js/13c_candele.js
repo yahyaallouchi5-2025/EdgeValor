@@ -48,7 +48,7 @@
  const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US"]);   // niente pulsante Orario
  const FX=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"],VAL=["EUR","GBP","JPY","CHF","CAD","AUD","NZD","MXN","BRL","ZAR","USD"];
  const NUOVI_SIM=new Set(["VIX","DXY","US2Y","US5Y","US10Y","USBOND","ULTRA","PLATINUM","PALLADIUM"]);    // v9.170 per ora solo il fondatore (poi a tutti)
- function simbolo(k){if(NUOVI_SIM.has(k)&&!document.documentElement.classList.contains("eb-admin"))return null;
+ function simbolo(k){                                               // v9.183 nuovi mercati aperti a tutti
   if(SIM[k])return SIM[k];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];
   return null;}
@@ -112,9 +112,11 @@
   giu:'<path d="M7 10l5 5 5-5"/>'});
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
- const ADM=()=>document.documentElement.classList.contains("eb-admin");
+ // v9.183 (Ya, 03/12/2026: "procedi") novita' del grafico aperte a tutti: ADM() resta come interruttore unico
+ const ADM=()=>true;
+ const FOND=()=>document.documentElement.classList.contains("eb-admin");   // account fondatore (solo per i prezzi live)
 // v9.174 prezzi in diretta: fondatore + abbonati paganti (04g_prezzi_lista.js chiede al server); mercato aperto o chiuso
-const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
+const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
  const POS=new Set(["lungo","corto"]);                              // disegni "posizione" (calcolatore sul grafico)
  const TFN={m:"Monthly",w:"Weekly",d:"Daily","4h":"H4",h:"H1"};    // nomi brevi del timeframe (menu a tendina)
  // v9.170 (Ya, 03/12/2026: "il time frame mensile e settimanale su tutti gli strumenti") settimanale e mensile si
@@ -1190,6 +1192,6 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.179 p = percentile di oggi (0-100) rispetto ai 500 giorni prima: la ciambella della card Dollaro
   const pct=r=>{if(!r||r.e==null)return r;const n=X.e.length,st=X.e.slice(Math.max(50,n-501),n-1).filter(x=>x!=null);
    if(st.length>=120)r.p=Math.round(st.filter(x=>x<r.e).length/st.length*100);return r;};
-  const L=document.documentElement.classList.contains("eb-admin")?dxyVivo(X):null;if(L)return pct(L);    // v9.172 valore di adesso
+  const L=LOKG()?dxyVivo(X):null;if(L)return pct(L);    // v9.172 valore di adesso
   const i=X.g.length-1;return pct({e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]});});
 }catch(e){console.warn("[EdgeValor] grafico",e);}})();

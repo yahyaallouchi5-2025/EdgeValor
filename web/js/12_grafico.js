@@ -117,7 +117,7 @@ function ciambella(v,col,r=17){const C=2*Math.PI*r,c=r+5,L=Math.max(0,Math.min(1
  return `<svg class="sk-dn" width="${2*c}" height="${2*c}" viewBox="0 0 ${2*c} ${2*c}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" class="sk-dnb"/>
   <circle cx="${c}" cy="${c}" r="${r}" class="sk-dna" style="stroke:${col}" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>
   <text x="${c}" y="${c+4.5}" text-anchor="middle">${Math.round(v)}</text></svg>`;}
-const ADMg=()=>document.documentElement.classList.contains("eb-admin");
+const ADMg=()=>true;                                   // v9.183 Lettura di oggi con le ciambelle aperta a tutti
 function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).filter(x=>x[1]&&x[1].idx!=null);
  if(!c.length)return {t:"Commercials",v:"n/d",c:"",s:"dato non disponibile"};
  const par=i=>i>=80?"Al rialzo":i<=20?"Al ribasso":"Neutri",due=c.length>1;
@@ -271,7 +271,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  // v9.169 DOLLARO nella Lettura di oggi (solo fondatore): distanza del DXY dalla media a 50 giorni rispetto ai 2 anni
  //   prima (13c_candele.js, ebCandele.dxy). Contesto per oro, argento e crypto; non e' un segnale (studi/studio_dxy.py).
  //   v9.172 arancio quando e' esteso (sopra o sotto: e' un estremo, non un "bene/male"); si aggiorna a ogni giro live
- if(document.documentElement.classList.contains("eb-admin")&&window.ebCandele&&ebCandele.dxy){
+ if(window.ebCandele&&ebCandele.dxy){                    // v9.183 card Dollaro per tutti
   const dollaro=()=>{if(!box.isConnected){removeEventListener("eb-live",dollaro);return;}ebCandele.dxy().then(u=>{
    const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
    const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
