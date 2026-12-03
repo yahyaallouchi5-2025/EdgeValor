@@ -65,8 +65,19 @@
    for(let i=0;i<g.length;i++){let s=0;if(i>=50){for(let j=i-50;j<i;j++)s+=v[j];e.push((v[i]/(s/50)-1)*100);}else e.push(null);
     const st=e.slice(Math.max(50,i-500),i).filter(x=>x!=null).sort((a,b)=>a-b);
     hi.push(st.length>=120?st[Math.floor(st.length*.9)]:null);lo.push(st.length>=120?st[Math.floor(st.length*.1)]:null);}
-   return {g,e,hi,lo};}).catch(()=>null);
+   return {g,e,hi,lo,v};}).catch(()=>null);
   return DXYm;}
+ // v9.172 DXY DI ADESSO (Ya, 03/12/2026: "come mai il DXY non si muove?"): le candele giornaliere dei cambi arrivano
+ //   una volta per notte; durante il giorno il valore di oggi si ricalcola dai 5 cambi del giro live (live.json "graf",
+ //   ogni ~15 minuti), contro la media delle 50 sedute chiuse PRIMA di oggi. Fascia normale = quella dell'ultimo giorno.
+ //   X = dxyDati(); -> {g: data di oggi (UTC), e, hi, lo} oppure null (giro live assente o cambi mancanti).
+ function dxyVivo(X){const G=window.ebLive&&ebLive.graf;if(!X||!G)return null;
+  const K=Object.keys(DXYP),tot=K.reduce((a,k)=>a+Math.abs(DXYP[k]),0),q=K.map(k=>G[k+".FOREX"]);
+  if(q.some(x=>!x||!(x.p>0)))return null;
+  const v=Math.exp(K.reduce((a,k,j)=>a+DXYP[k]/tot*Math.log(q[j].p),0)),oggi=new Date(Math.max(...q.map(x=>x.t||0))*1000).toISOString().slice(0,10);
+  let i=X.g.length;while(i>0&&X.g[i-1]>=oggi)i--;if(i<50)return null;
+  let sm=0;for(let j=i-50;j<i;j++)sm+=X.v[j];const n=Math.min(i,X.g.length-1);
+  return {g:oggi,e:(v/(sm/50)-1)*100,hi:X.hi[n],lo:X.lo[n]};}
  const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]
    :/^X(AU|AG)/.test(k||"")&&VAL.includes(k.slice(3))?[k.slice(3)]:["USD"];   // v9.102 oro/argento: notizie della valuta di quotazione
  const cache={};                                     // url -> Promise(dati | null)
@@ -167,7 +178,7 @@
       <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
-      <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; rosso = pi&ugrave; in alto di 9 giorni su 10 degli ultimi 2 anni, verde = pi&ugrave; in basso.</span>
+      <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; arancio = pi&ugrave; lontano dalla media di 9 giorni su 10 degli ultimi 2 anni (sopra o sotto). Il valore di oggi si aggiorna ogni 15 minuti.</span>
       <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
@@ -376,7 +387,10 @@
   function dxyGrafico(){if(S.DXY!==undefined||S.DXYc||!S.B.d||!S.B.d.length)return;S.DXYc=true;
    dxyDati().then(X=>{if(!X){S.DXY=null;S.DXYc=false;return;}const idx=new Map(X.g.map((g,i)=>[g,i])),B=S.B.d,e=[],hi=[],lo=[];let u=-1;
     for(let i=0;i<B.length;i++){const j=idx.get(B[i].g);if(j!=null)u=j;e.push(u>=0?X.e[u]:null);hi.push(u>=0?X.hi[u]:null);lo.push(u>=0?X.lo[u]:null);}
-    S.DXY={e,hi,lo};S.DXYc=false;ridisegna();}).catch(()=>{S.DXY=null;S.DXYc=false;});}
+    const L=dxyVivo(X);if(L&&B.length){let k=B.length-1;while(k>0&&B[k].g>L.g)k--;if(B[k].g==L.g||k==B.length-1){e[k]=L.e;hi[k]=L.hi;lo[k]=L.lo;}}
+    S.DXY={e,hi,lo};S.DXYc=false;ridisegna();}).catch(()=>{S.DXY=null;S.DXYc=false;});
+   // v9.172 a ogni giro live (~15 minuti) il DXY di oggi si ricalcola (una sola volta per grafico il collegamento)
+   if(!S.DXYl){S.DXYl=1;const r=()=>{if(!box.isConnected){removeEventListener("eb-live",r);return;}S.DXY=undefined;if(S.ind.dxy)ridisegna();};addEventListener("eb-live",r);}}
   // v9.118 MENU INDICATORI (Ya, 01/12/2026: "un'icona Indicatori, al clic appare cosa aggiungere o togliere, come
   //   TradingView"): un solo pulsante con il numero di indicatori accesi; il pannello elenca indicatori (interruttore)
   //   e filtri delle notizie. Si chiude con un clic fuori, con Esc o di nuovo sul pulsante. Gli stessi pulsanti
@@ -666,7 +680,7 @@
          `<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YD(0).toFixed(1)}" y2="${YD(0).toFixed(1)}"/><path class="vfc-dxl" d="${dd}"/>`+
          TXT(W<600?"DXY · dist. media 50 g":"Dollaro (DXY) · distanza dalla media a 50 giorni");
         const u=ult(X2.e),k=Math.min(N-1,a1);
-        if(u!=null){const cl=X2.hi[k]!=null&&u>=X2.hi[k]?"dxa":X2.lo[k]!=null&&u<=X2.lo[k]?"dxz":"dx";destra+=tag(YD(u),(u>0?"+":"")+fx(u,2)+"%",cl);}}}}
+        if(u!=null){const cl=(X2.hi[k]!=null&&u>=X2.hi[k])||(X2.lo[k]!=null&&u<=X2.lo[k])?"dxa":"dx";/* v9.172 arancio = esteso */destra+=tag(YD(u),(u>0?"+":"")+fx(u,2)+"%",cl);}}}}
      if(P.k=="cor"){const YK=v=>r0+h/2-v*(h/2-6);
       svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YK(0)}" y2="${YK(0)}"/>`;
       if(S.tf!="d")svg+=TXT("Correlazione · solo nel grafico giornaliero");
@@ -1134,5 +1148,7 @@
  window.ebCandele.cache=cache;
  window.ebCandele.simbolo=simbolo;          // v9.55 la scheda chiede se abbiamo le candele di uno strumento
  // v9.169 ultimo valore del DXY per la "Lettura di oggi" (12_grafico.js): {e, hi, lo, g} | null
- window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;const i=X.g.length-1;return {e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]};});
+ window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;
+  const L=document.documentElement.classList.contains("eb-admin")?dxyVivo(X):null;if(L)return L;    // v9.172 valore di adesso
+  const i=X.g.length-1;return {e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]};});
 }catch(e){console.warn("[EdgeValor] grafico",e);}})();

@@ -254,10 +254,15 @@ function disegnaCOT(spec){const box=$("tvcot");try{
       <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div>`;
  // v9.169 DOLLARO nella Lettura di oggi (solo fondatore): distanza del DXY dalla media a 50 giorni rispetto ai 2 anni
  //   prima (13c_candele.js, ebCandele.dxy). Contesto per oro, argento e crypto; non e' un segnale (studi/studio_dxy.py).
- if(document.documentElement.classList.contains("eb-admin")&&window.ebCandele&&ebCandele.dxy)ebCandele.dxy().then(u=>{
-  const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected||cc.querySelector(".sk-dxy"))return;
-  const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
-  cc.insertAdjacentHTML("beforeend",`<div class="sk-c sk-dxy ${al?"giu":ba?"su":""}"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em></div>`);}).catch(()=>{});
+ //   v9.172 arancio quando e' esteso (sopra o sotto: e' un estremo, non un "bene/male"); si aggiorna a ogni giro live
+ if(document.documentElement.classList.contains("eb-admin")&&window.ebCandele&&ebCandele.dxy){
+  const dollaro=()=>{if(!box.isConnected){removeEventListener("eb-live",dollaro);return;}ebCandele.dxy().then(u=>{
+   const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
+   const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
+   const h=`<small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em>`;
+   let el=cc.querySelector(".sk-dxy");if(!el){el=document.createElement("div");cc.appendChild(el);}
+   el.className="sk-c sk-dxy"+(al||ba?" neutro":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
+  dollaro();addEventListener("eb-live",dollaro);}
  // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];

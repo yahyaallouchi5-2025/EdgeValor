@@ -5480,6 +5480,6 @@ html.eb-admin .rsk{display:none}
 .scpx.f-su{color:var(--b);transition:none}.scpx.f-giu{color:var(--s);transition:none}
 @media (max-width:600px){.scpx{margin-left:1px;font-size:12px}}
 /* v9.169 riquadro Dollaro (DXY) sotto le candele (fondatore): fascia normale blu tenue, estremi colorati */
-.vfc-dxb{fill:#5b9bff;opacity:.08}.vfc-dxa rect{fill:var(--s);opacity:.14}.vfc-dxz rect{fill:var(--b);opacity:.14}
+.vfc-dxb{fill:#5b9bff;opacity:.08}.vfc-dxa rect,.vfc-dxz rect{fill:var(--warn);opacity:.14}   /* v9.172 arancio = esteso */
 .vfc-dxl{fill:none;stroke:#5b9bff;stroke-width:1.5;stroke-linejoin:round}
-.vfc-rt.dx{fill:#5b9bff}.vfc-rt.dxa{fill:var(--s)}.vfc-rt.dxz{fill:var(--b)}
+.vfc-rt.dx{fill:#5b9bff}.vfc-rt.dxa,.vfc-rt.dxz{fill:var(--warn)}
