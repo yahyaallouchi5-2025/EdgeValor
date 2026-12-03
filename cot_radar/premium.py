@@ -239,6 +239,15 @@ def proteggi_azioni(dest):
     if os.path.isfile(p):
         _scrivi(p, file_premium(_leggi(p)))
         n += 1
+    p = os.path.join(dest, "miliardari.json")          # v9.184 portafogli 13F: il Basic vede chi sono e le prime 3
+    if os.path.isfile(p):
+        d = _leggi(p)
+        basic = {k: d[k] for k in ("v", "agg") if k in d}
+        basic["investitori"] = [dict({k: v for k, v in s.items() if k not in ("pos", "vendute", "mosse")},
+                                     pos=(s.get("pos") or [])[:3]) for s in d.get("investitori") or []]
+        basic["piu_presenti"] = (d.get("piu_presenti") or [])[:5]
+        _scrivi(p, file_premium(d, basic))
+        n += 1
     p = os.path.join(dest, "top.json")
     if os.path.isfile(p):
         d = _leggi(p)

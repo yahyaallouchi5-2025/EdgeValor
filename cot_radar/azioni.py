@@ -1005,6 +1005,13 @@ def main(argv):
     except Exception:
         import traceback
         log.error("insider dei titoli non aggiornati:\n%s", traceback.format_exc())
+    # v9.184 portafogli dei grandi investitori dai moduli 13F della SEC (miliardari.py): mai bloccante
+    try:
+        from . import miliardari
+        miliardari.aggiorna(cartella)
+    except Exception:
+        import traceback
+        log.error("portafogli 13F non aggiornati:\n%s", traceback.format_exc())
     # v9.90 utili rispetto alle attese e sentiment delle notizie (EODHD): mai bloccante
     try:
         from . import utili_az
