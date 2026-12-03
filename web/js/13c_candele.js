@@ -244,6 +244,7 @@
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
       k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150?k0:pri(I.m200);   // mai meno di 150 candele
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
+    candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
   if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);
@@ -578,8 +579,8 @@
       svg+=`<path class="vfc-l55 ${cl}" d="${dd}"/>`;
       const y=Y(v);
       if(y>=pt&&y<=pt+PH){svg+=`<text class="vfc-l55t ${cl}" x="${R-6}" y="${(cl=="su"?y-5:y+13).toFixed(1)}" text-anchor="end">${nome}</text>`;
-       L55T.push([y,tag(y,fmt(v),"l55 "+cl)]);}
-      else{const ye=y<pt?pt+9:pt+PH-9;L55T.push([ye,tag(ye,(y<pt?"▲":"▼")+fmt(v),"l55 "+cl)]);}}}
+       L55T.push([y,fmt(v),"l55 "+cl]);}
+      else{const ye=y<pt?pt+9:pt+PH-9;L55T.push([ye,(y<pt?"▲":"▼")+fmt(v),"l55 "+cl,1]);}}}
     for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${pl+4}" y="${r0+12}">${t}</text>`;
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);
@@ -618,7 +619,6 @@
    // v9.116 DISEGNI dell'utente: nello stesso <svg> e nello stesso passaggio del grafico (si muovono con lui, niente
    //   sfarfallio), ritagliati sull'area dei prezzi; le etichette di prezzo e data vanno sulle scale (dlab, dopo)
    let dlab="";if(SK){const r=disegniSvg(X,Y,v);svg+=r.svg;dlab=r.lab;}
-   for(const [y,t] of L55T)if(!DY.some(q=>Math.abs(q-y)<18)){destra+=t;LY.push(y);}   // v9.165 mai sopra le etichette dei disegni
    svg+=`<line class="vfc-x" x1="0" x2="0" y1="${pt}" y2="${H-pb}" visibility="hidden"/><line class="vfc-y" x1="${pl}" x2="${W-pr}" y1="0" y2="0" visibility="hidden"/></g>`;
    // v8.88 SCALA DEI PREZZI COME TRADINGVIEW: livelli "tondi" (passo 1, 2 o 5 x 10^n, circa uno ogni 48 px) che restano
    // fermi mentre si sposta il grafico (prima 5 livelli calcolati sui bordi: i numeri cambiavano a ogni fotogramma)
@@ -632,6 +632,12 @@
    // ultimo prezzo: linea tratteggiata ed etichetta colorata sulla scala (verde se l'ultima candela sale, rossa se scende)
    // v9.162 con il prezzo live (fondatore) l'ultimo prezzo e' quello del giro, non la chiusura dell'ultima candela
    const U=B[N-1],LV=S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,PU=LV?LV.p:U.c,yu=Y(PU);
+   // v9.165/v9.166 etichette dei livelli 55 giorni sulla scala: mai sopra quelle dei disegni; se toccano l'etichetta
+   //   dell'ultimo prezzo (Ya, 03/12: "55.180,7" copriva il prezzo di Bitcoin) si spostano appena sopra o sotto
+   for(let [y,txt,cl,bordo] of L55T){if(yu>=pt&&yu<=pt+PH&&Math.abs(y-yu)<18)y=Math.max(pt+9,Math.min(pt+PH-9,y>=yu?yu+18:yu-18));
+    if(Math.abs(y-yu)<17&&yu>=pt&&yu<=pt+PH)y=y>=yu?yu-18:yu+18;           // al bordo: dall'altra parte
+    if(DY.some(q=>Math.abs(q-y)<18)||LY.some(q=>Math.abs(q-y)<18))continue;LY.push(y);
+    destra+=`<rect class="vfc-rt ${cl}" x="${W-pr+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+(bordo?3:6)}" y="${(y+4).toFixed(1)}"${bordo?' style="font-size:9.5px;letter-spacing:-.2px"':""}>${txt}</text>`;}
    // v9.55 il numero della scala sotto l'etichetta dell'ultimo prezzo non si scrive (prima si vedeva mezzo, coperto)
    for(let p=Math.ceil(lo/passo)*passo;p<=hi;p+=passo){const y=Y(p);if(y<pt+6||y>pt+PH-4)continue;
     svg+=`<line class="vfc-gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+(Math.abs(y-yu)<15||DY.some(q=>Math.abs(y-q)<15)||LY.some(q=>Math.abs(y-q)<15)?"":`<text class="vfc-ax" x="${W-pr+6}" y="${y+4}">${fmtA(p)}</text>`);}
@@ -701,7 +707,22 @@
    const x=document.documentElement.classList.contains("eb-admin")&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
    if(S.vivo&&S.vivo.ws)return;                                  // v9.163 c'e' il tempo reale: il giro di 15 minuti non serve
    const n=x&&x.p>0&&x.t?{p:x.p,t:x.t}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
-   S.vivo=n;if(S.B[S.tf])ridisegna();};
+   S.vivo=n;candelaViva();if(S.B[S.tf])ridisegna();};
+  // v9.166 CANDELA IN CORSO (Ya, 03/12/2026: "la candela corrente in fase di chiusura in base al time frame selezionato
+  //   non si vede"). Le candele dei file arrivano fino all'ultima CHIUSA (giornaliere ogni notte, orarie a fine ora):
+  //   con il prezzo di adesso (WebSocket o giro live) l'ultima candela del timeframe aperto si aggiorna (chiusura,
+  //   massimo, minimo) o, se e' iniziato un periodo nuovo, se ne aggiunge una che parte dalla chiusura precedente.
+  //   Giorno: data UTC per crypto e forex (come le candele EODHD), giorno di borsa di New York per indici ed ETF;
+  //   1 ora / 4 ore: inizio dell'ora o del blocco di 4 ore UTC. Massimo e minimo della candela nuova sono quelli visti
+  //   da quando il grafico e' aperto. Nessun dato salvato: alla riapertura si ricomincia dai file. Solo il fondatore.
+  function candelaViva(){const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!ADM())return;
+   const t=V.t*1000,L=B[B.length-1];let ini,g=null;
+   if(S.tf=="d"){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
+   else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
+   if(S.tf=="d"?L.g==g:L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
+   if(S.tf=="d"?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
+   const x={t:ini,o:L.c,h:Math.max(L.c,V.p),l:Math.min(L.c,V.p),c:V.p,viva:1};if(g)x.g=g;B.push(x);
+   const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
   addEventListener("eb-live",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
   // v9.163 TEMPO REALE (Ya, 02/12/2026: "implementa il WebSocket sul grafico"): forex, crypto ed ETF USA ricevono il
@@ -722,7 +743,7 @@
    RT.ws=ws;
    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
     if(m.errore){if(/autorizzato|mancante|senza tempo reale/.test(m.errore))RT.stop=true;console.warn("[EdgeValor] tempo reale:",m.errore);return;}
-    if(m.p>0){RT.attesa=5000;S.vivo={p:m.p,t:m.t||Math.floor(Date.now()/1000),ws:1};if(S.B[S.tf])ridisegna();}};
+    if(m.p>0){RT.attesa=5000;S.vivo={p:m.p,t:m.t||Math.floor(Date.now()/1000),ws:1};candelaViva();if(S.B[S.tf])ridisegna();}};
    ws.onclose=()=>{if(RT.ws===ws)RT.ws=null;if(S.vivo&&S.vivo.ws)S.vivo.ws=0;
     if(RT.stop||!W0.isConnected)return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}
   if(WSOK){setTimeout(rtApri,300);
