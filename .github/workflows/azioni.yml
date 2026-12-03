@@ -11,6 +11,9 @@ on:
     - cron: "35 10 * * 1-5"    # ASIA   (11:35/12:35 in Italia): Tokyo, Hong Kong, Cina, India chiuse
     - cron: "15 17 * * 1-5"    # EUROPA (18:15/19:15 in Italia): Milano, Francoforte, Parigi... chiuse
     - cron: "35 21 * * 1-5"    # USA    (22:35/23:35 in Italia): chiusura USA + 30-90 minuti (+ 5 azioni, bilanci SEC)
+    # v9.166 RISERVA USA (02/12/2026: GitHub non ha avviato il giro delle 21:35): alle 02:53/03:53 in Italia riparte
+    #   SOLO se il ramo "azioni" non e' stato scritto nelle ultime 4,5 ore (cioe' il giro USA non c'e' stato)
+    - cron: "53 1 * * 2-6"     # USA di riserva
   workflow_dispatch:
     inputs:
       area:
@@ -50,12 +53,20 @@ jobs:
             "35 10 * * 1-5") AREA=asia ;;
             "15 17 * * 1-5") AREA=europa ;;
             "35 21 * * 1-5") AREA=usa ;;
+            "53 1 * * 2-6")
+              # riserva: se il ramo "azioni" e' stato scritto da meno di 4,5 ore il giro USA c'e' gia' stato -> niente
+              ULT=$(git log -1 --format=%ct FETCH_HEAD 2>/dev/null || echo 0)
+              if [ $(( $(date +%s) - ULT )) -lt 16200 ]; then
+                echo "Giro USA gia' fatto: la riserva non serve."; echo "codice=0" >> "$GITHUB_OUTPUT"; echo "salta=1" >> "$GITHUB_OUTPUT"; exit 0
+              fi
+              AREA=usa ;;
             *) AREA=${SCELTA:-tutte} ;;
           esac
           echo "Giro: $AREA"
           python -m cot_radar.azioni dati_azioni --area "$AREA"
           echo "codice=$?" >> "$GITHUB_OUTPUT"
       - name: Salva nel ramo "azioni" (un solo commit, sovrascritto)
+        if: steps.az.outputs.salta != '1'
         run: |
           cd dati_azioni
           git init -q -b azioni
