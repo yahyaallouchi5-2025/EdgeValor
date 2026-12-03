@@ -2,8 +2,8 @@
    Prima: una riga per strumento con un paragrafo pieno di numeri. Ora, per chi non e' esperto:
      1. in alto una FRASE: cosa comprano e cosa vendono soprattutto i grandi investitori questa settimana;
      2. (v9.106b tolte le due colonne "Comprano/Vendono di piu'": erano un doppione)
-     3. una CARD per strumento: davanti nome in italiano semplice, freccia e UNA parola (Comprano forte, Comprano,
-        Neutri, Vendono, Vendono forte), cosa vuol dire (es. sui Treasury "scommettono su tassi in calo"), cursore
+     3. una CARD per strumento: davanti nome in italiano semplice, freccia e UNA parola (Pressione in acquisto, Comprano,
+        Neutri, Vendono, Pressione in vendita), cosa vuol dire (es. sui Treasury "scommettono su tassi in calo"), cursore
         da "vendono" a "comprano" e il bollino "Acquisti/Vendite record (3 anni)" solo quando serve (v9.107b, prima "Affollato"). Un tocco GIRA la card: dietro i numeri
         (punteggio, posizione sui 3 anni, netto, 4 settimane, produttori e banche, storico dei segnali) e "Grafico".
    I filtri per settore restano: selS(settore) e' usato anche dai riquadri dei settori della Dashboard.
@@ -27,7 +27,7 @@ const NOMI_EN={EAFE:"Europe & Asia stocks",EM:"Emerging stocks",VIX:"Volatility 
 const EN_S=typeof EB_LANG!="undefined"&&EB_LANG=="en";
 const nomeS=a=>EN_S?(NOMI_EN[a.key]||a.name):NOMI_S[a.key]||(typeof accenti=="function"?accenti(a.it||a.name):(a.it||a.name));
 // cinque livelli dal punteggio: classe colore, parola, freccia
-const livello=s=>s>=40?[5,"Comprano forte","su"]:s>=15?[4,"Comprano","su"]:s>-15?[3,"Neutri","piatto"]:s>-40?[2,"Vendono","giu"]:[1,"Vendono forte","giu"];
+const livello=s=>s>=40?[5,"Pressione in acquisto","su"]:s>=15?[4,"Comprano","su"]:s>-15?[3,"Neutri","piatto"]:s>-40?[2,"Vendono","giu"]:[1,"Pressione in vendita","giu"];
 // cosa vuol dire, in parole (per tassi e VIX "comprare" non e' intuitivo)
 function significato(a,c){if(c==3)return "nessuna direzione netta";const su=c>3;
  if(a.group=="Tassi USA")return su?"scommettono su tassi in calo":"scommettono su tassi in rialzo";
@@ -57,7 +57,7 @@ function testata(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.co
 // v9.106b (Ya, 30/11/2026: "lascia solo Dove scommettono i grandi investitori, hai un duplicato esagerato") tolte le due
 //   colonne "Comprano di piu'" / "Vendono di piu'": ripetevano la frase qui sopra e le card qui sotto.
 
-// v9.21 (Ya) il pallino sta nella fascia del segnale (5 fasce da 20%: vendono forte | vendono | neutri | comprano | comprano forte)
+// v9.21 (Ya) il pallino sta nella fascia del segnale (5 fasce da 20%: pressione in vendita | vendono | neutri | comprano | pressione in acquisto)
 // e dentro la fascia si sposta col punteggio; colore per segnale (stile.css .fc-metro i.m1..m5). Niente animazioni: niente sfarfallio.
 const FASCE={1:[-100,-40,4,20],2:[-40,-15,22,38],3:[-15,15,42,58],4:[15,40,62,78],5:[40,100,80,96]};
 function posMetro(s,c){const [a,b,x,y]=FASCE[c],t=Math.max(0,Math.min(1,((+s||0)-a)/(b-a)));return (x+t*(y-x)).toFixed(1);}

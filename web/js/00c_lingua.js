@@ -83,7 +83,7 @@ Object.assign(EB_EN,{
 "Bovini da ingrasso":"Feeder cattle",
 "Posizioni agli estremi: rischio di inversione":"Positions at extremes: reversal risk",
 "Farina di soia":"Soybean meal",
-"La settimana scorsa era: FORTE RIBASSO":"Last week it was: STRONG BEARISH",
+"La settimana scorsa era: PRESSIONE AL RIBASSO":"Last week it was: STRONG BEARISH",
 "Caffè":"Coffee",
 "Indici di borsa (USA, Europa/Asia, emergenti) e VIX con un segnale attivo, dal piu' forte.":"Stock indices (US, Europe/Asia, emerging) and VIX with an active signal, strongest first.",
 "VIX (volatilità)":"VIX (volatility)",

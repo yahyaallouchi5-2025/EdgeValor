@@ -216,7 +216,7 @@ class Parole(unittest.TestCase):
 
     def test_etichette_tradotte(self):
         t = notifiche.in_parole("▼ <b>Petrolio WTI</b>: nuovo segnale <b>STRONG SELL</b>\n▲ EUR/USD: <b>BUY</b> +31.0, era SELL")
-        self.assertEqual(t, "▼ <b>Petrolio WTI</b>: nuovo posizionamento <b>FORTE RIBASSO</b>\n"
+        self.assertEqual(t, "▼ <b>Petrolio WTI</b>: nuovo posizionamento <b>PRESSIONE AL RIBASSO</b>\n"
                             "▲ EUR/USD: <b>RIALZO</b> +31.0, era RIBASSO")
 
     def test_non_tocca_altre_parole(self):

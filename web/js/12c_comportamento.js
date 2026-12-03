@@ -42,7 +42,7 @@ window.ebComportamento=function(box){try{
   if(x.lett=="corto")return "Lo storico prima del 2015 è troppo corto per un giudizio: i numeri sono solo descrittivi.";
   return "Il risultato non si distingue dal caso: <b>seguire gli speculatori da soli non dà un vantaggio</b> su questo strumento.";}
 
- const COP=[["Flusso","Flusso forte","Flusso normale"],["Volatilità","Mercato calmo","Mercato agitato"],["Spinta","Prima spinta","Ripetizione"],
+ const COP=[["Flusso","Flusso ampio","Flusso normale"],["Volatilità","Mercato calmo","Mercato agitato"],["Spinta","Prima spinta","Ripetizione"],
   ["Open interest","OI in aumento","OI in calo"],["Prezzo","Prezzo già a favore","Prezzo contro"],["OI + prezzo","Denaro nuovo col prezzo","Ricoperture"]];
  function condizioni(x){const C=x.cond||{},ok=COP.filter(([,a,b])=>C[a]||C[b]);
   const riga=(t,g)=>{if(!g)return `<div class="cm-cr"><span>${t}</span><b>&ndash;</b></div>`;const c=g.pos>=55?"cm-su":g.pos<=45?"cm-giu":"";
@@ -55,7 +55,7 @@ window.ebComportamento=function(box){try{
 
  function dettaglio(){const k=V.k,x=S[k];if(!x)return "";const l=LETT[x.lett],d=x.durd;
   const ent=e=>[e.oi_su===true?"OI in aumento":e.oi_su===false?"OI in calo":null,e.px_fav===true?"prezzo già a favore":e.px_fav===false?"prezzo contro":null].filter(Boolean).join(" · ");
-  const ep=(x.ultimi||[]).map(e=>`<div class="cm-ep"><div class="cm-e1">${gg(e.inizio)} &rarr; ${gg(e.fine)}</div><div class="${e.verso>0?"up":"down"} cm-e2">${e.verso>0?"Comprano":"Vendono"}${e.forte?" &middot; forte":""}</div>
+  const ep=(x.ultimi||[]).map(e=>`<div class="cm-ep"><div class="cm-e1">${gg(e.inizio)} &rarr; ${gg(e.fine)}</div><div class="${e.verso>0?"up":"down"} cm-e2">${e.forte?(e.verso>0?"Pressione in acquisto":"Pressione in vendita"):(e.verso>0?"Comprano":"Vendono")}</div>
    <div class="cm-e3">${e.sett} sett.</div><div class="cm-e4 ${e.ris>0?"up":"down"}"><b>${pct(e.ris)}</b></div><div class="cm-e5 down">${pct(e.mae)}</div>
    ${ent(e)?`<div class="cm-e6">All'ingresso: ${ent(e)}</div>`:""}</div>`).join("");
   return `<div class="cm-dt"><span class="cm-nome">${esc(nome(k))}</span><span class="cm-fam">${x.fam}</span><span class="cm-pill ${l[1]}">${l[0]}</span></div>

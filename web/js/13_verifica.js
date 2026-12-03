@@ -27,7 +27,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  const oraIt=u=>{if(!u)return"";const t=new Date(u.replace("Z",":00Z"));
   return t.toLocaleDateString(EB_LOC,{timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",year:"numeric"})+" ore "+t.toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});};
  const sett=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/864e5/7));
- const MOT={neutro:"tornato NEUTRO",inversione:"segnale invertito",indebolito:"tornato da forte a normale","12 settimane":"limite di 12 settimane"};
+ const MOT={neutro:"tornato NEUTRO",inversione:"segnale invertito",indebolito:"pressione rientrata","12 settimane":"limite di 12 settimane"};
 
  /* tabellina dei risultati: periodo, risultato, guadagno massimo e drawdown massimo lungo il percorso */
  function cella(t){return t?`<td class="num"><b class="${col(t.res)}">${pc(t.res)}</b></td><td class="num up">${pc(t.mfe)}</td><td class="num down">${pc(t.mae)}</td><td>${t.provvisorio?'<span class="vfic" title="ancora in corso">&#9719;</span>':t.vinto?'<span class="vfok">&#10003;</span>':'<span class="vfko">&#10007;</span>'}</td>`
@@ -43,7 +43,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   return g==0||g==6?"in attesa della chiusura di luned\u00ec (weekend)":"in attesa della prima chiusura dopo il segnale";};
  /* scheda di un segnale nel formato approvato */
  function scheda(s,sim){const m=s.m||{},A=m.A||{},ing=m.ingresso;
-  const testa=`<div class="vfh"><span class="pair">${esc(s.strumento)}</span> ${badge(s.etichetta)}${s.iniziale?' <span class="tag" title="Era gia\' attivo quando il registro e\' partito: escluso dalle statistiche">gi&agrave; attivo all\'avvio</span>':''}${s.padre?' <span class="tag" title="Fase forte di un posizionamento gia\' aperto">fase forte</span>':''}${volTag(s.vol)}</div>`;
+  const testa=`<div class="vfh"><span class="pair">${esc(s.strumento)}</span> ${badge(s.etichetta)}${s.iniziale?' <span class="tag" title="Era gia\' attivo quando il registro e\' partito: escluso dalle statistiche">gi&agrave; attivo all\'avvio</span>':''}${s.padre?' <span class="tag" title="Fase di pressione di un posizionamento gia\' aperto">fase di pressione</span>':''}${volTag(s.vol)}</div>`;
   let h=`<div class="vfr"><span>Segnale generato</span><b>${esc(s.generato_it)}</b></div>`+
    (ing?`<div class="vfr"><span>Ingresso</span><b>${prezzo(ing.prezzo)} <span class="small">&middot; ${oraIt(ing.utc)}${m.prov_dal&&ing.data>=m.prov_dal?" &middot; provvisorio":""}</span></b></div>`
        :`<div class="vfr"><span>Ingresso</span><span class="small">${esc(attesa(s,m))}</span></div>`);

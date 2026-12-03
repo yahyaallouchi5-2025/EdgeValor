@@ -55,7 +55,7 @@ const verb=s=>s>=20?["COMPRANO","up","▲"]:s<=-20?["VENDONO","down","▼"]:["ne
 // v7.42 ETICHETTE DI POSIZIONAMENTO: nei dati restano BUY/SELL (cosi' regole e registro non cambiano), in pagina si
 //   legge il POSIZIONAMENTO degli speculatori. Motivo (scheda Verifica): dal 1987 questi segnali non hanno mostrato
 //   un vantaggio misurabile (48% di esiti giusti a 4 settimane), quindi sono contesto e non un'indicazione operativa.
-const ETI={"STRONG BUY":"FORTE RIALZO","BUY":"RIALZO","NEUTRO":"NEUTRO","SELL":"RIBASSO","STRONG SELL":"FORTE RIBASSO"};
+const ETI={"STRONG BUY":"PRESSIONE AL RIALZO","BUY":"RIALZO","NEUTRO":"NEUTRO","SELL":"RIBASSO","STRONG SELL":"PRESSIONE AL RIBASSO"};
 const eti=l=>ETI[l]||l;
 const ETI_NOTA="Posizionamento degli speculatori (dati COT): contesto, non un'indicazione operativa";
 // v7.43 AVVISO EDUCATIVO: una riga breve nelle schede con importi, quote o selezioni (Portafogli, Azionario, test del

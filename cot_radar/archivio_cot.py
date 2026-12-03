@@ -28,7 +28,7 @@ from .log import log
 
 CARTELLA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "storico", "cot_settimane")
 # stesse parole del terminale (web/js: ETI)
-ETI = {"STRONG BUY": "Forte rialzo", "BUY": "Rialzo", "SELL": "Ribasso", "STRONG SELL": "Forte ribasso", "NEUTRO": "Neutro"}
+ETI = {"STRONG BUY": "Pressione al rialzo", "BUY": "Rialzo", "SELL": "Ribasso", "STRONG SELL": "Pressione al ribasso", "NEUTRO": "Neutro"}
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
         "novembre", "dicembre"]
 FRECCIA = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'

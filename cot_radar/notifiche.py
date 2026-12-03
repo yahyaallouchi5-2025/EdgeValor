@@ -258,7 +258,7 @@ def da_avvisare(eventi, cursore, adesso):
 # v7.42 ETICHETTE DI POSIZIONAMENTO: nei dati e nel registro restano BUY/SELL; nei messaggi (come in pagina) si legge
 # il posizionamento degli speculatori. Motivo: nel backtest dal 1987 i segnali COT non hanno mostrato un vantaggio
 # misurabile, quindi sono contesto e non indicazioni operative. La traduzione avviene all'ultimo passo, prima dell'invio.
-_PAROLE = (("STRONG BUY", "FORTE RIALZO"), ("STRONG SELL", "FORTE RIBASSO"), ("BUY", "RIALZO"), ("SELL", "RIBASSO"),
+_PAROLE = (("STRONG BUY", "PRESSIONE AL RIALZO"), ("STRONG SELL", "PRESSIONE AL RIBASSO"), ("BUY", "RIALZO"), ("SELL", "RIBASSO"),
            ("nuovo segnale", "nuovo posizionamento"), ("chiuso il segnale", "chiuso il posizionamento"),
            ("Durata del segnale", "Durata del posizionamento"))
 

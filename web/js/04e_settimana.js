@@ -17,7 +17,7 @@ try{(function(){
  const FAM=[["Forex",null,"EURUSD.FOREX","EURUSD.FOREX"],["Oro","GOLD","XAUUSD.FOREX","GLD.US"],["Indici","SP500","GSPC.INDX","SPY.US"],["Crypto","BTC","BTC-USD.CC","BTC-USD.CC"]];
  const NOMI={"NFP USA":"Occupazione USA (NFP)","CPI USA":"Inflazione USA (CPI)","Vendite USA":"Vendite al dettaglio USA","PPI USA":"Prezzi alla produzione USA",
   "PCE USA":"Inflazione PCE USA","JOLTS USA":"Offerte di lavoro USA"};
- const liv=s=>s==null?null:s>=40?"comprano forte":s>=15?"comprano":s>-15?"neutri":s>-40?"vendono":"vendono forte";
+ const liv=s=>s==null?null:s>=40?"pressione in acquisto":s>=15?"comprano":s>-15?"neutri":s>-40?"vendono":"pressione in vendita";
  const LOC=typeof EB_LOC!="undefined"?EB_LOC:"it-IT";
  const GG=new Intl.DateTimeFormat(LOC,{timeZone:"Europe/Rome",weekday:"short",day:"2-digit",month:"2-digit"}),HH=new Intl.DateTimeFormat(LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
  const num=(v,c=1)=>v.toLocaleString(LOC,{minimumFractionDigits:c,maximumFractionDigits:c});

@@ -5058,7 +5058,7 @@ html.tst .side.v2 .sqwrap{display:none}
 .scb i.su{background:var(--b)}.scb i.giu{background:var(--s)}
 .scs{font-size:13px;color:var(--mute)}.scs.up{color:var(--b)}.scs.down{color:var(--s)}
 .scv{color:var(--mute);font-size:20px;line-height:1}
-.scrr .badge{font-size:11px}
+.scrr .badge{font-size:11px;min-width:172px;text-align:center;box-sizing:border-box}   /* v9.181 pillole tutte uguali e allineate */
 @media (max-width:760px){
  .scrr{grid-template-columns:minmax(0,1fr) auto 86px 14px;gap:10px;padding:12px 14px}
  .scsx{display:none}

@@ -26,7 +26,7 @@ class TestArchivioCot(unittest.TestCase):
             url = A.crea(sito, HOME, c)
             self.assertEqual(len(url), 2)
             h = open(os.path.join(sito, "cot", "2026-11-10", "index.html"), encoding="utf-8").read()
-            self.assertIn("Forte rialzo", h)
+            self.assertIn("Pressione al rialzo", h)
             self.assertIn("Caffè", h)
             self.assertIn('href="/faq/"', h)                 # collegamenti del piede resi assoluti
 

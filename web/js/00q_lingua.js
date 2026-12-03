@@ -172,7 +172,7 @@ Object.assign(EB_EN,{
 "Verifica dei segnali":"Signal validation",
 "Era già attivo quando il registro è partito":"It was already active when the log started",
 "Era gia' attivo quando il registro e' partito: escluso dalle statistiche":"It was already active when the log started: excluded from the statistics",
-"Fase forte di un posizionamento gia' aperto":"Strong phase of a position already open",
+"Fase di pressione di un posizionamento gia' aperto":"Strong phase of a position already open",
 "Giorni di mercato dopo l'ingresso":"Market days after the entry",
 "(occupazione NFP e inflazione CPI dal #, decisioni della Fed dal #, date ufficiali. Un giorno \"con annuncio\" è una seduta la cui chiusura arriva dopo l'annuncio: per i cambi, chiusi alle # di New York, la Fed delle # conta il giorno dopo. Con i soli prezzi di chiusura il picco dentro la giornata non si vede. BCE non inclusa)":"(NFP employment and CPI inflation since #, Fed decisions since #, official dates. A day \"with an announcement\" is a session whose close comes after the announcement: for currencies, closed at # New York time, the # Fed counts the next day. With closing prices only, the intraday peak cannot be seen. ECB not included)",
 // --- portafogli

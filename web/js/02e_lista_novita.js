@@ -3,7 +3,7 @@
    Nessun dato nuovo da scaricare: si confronta lo STATO di oggi di ogni voce con la "foto" salvata nel browser.
 
    STATO DI OGNI VOCE (solo cambi che si capiscono in una parola):
-     me (mercato COT)  -> speculatori: Comprano forte / Comprano / Neutri / Vendono / Vendono forte (stesse soglie del
+     me (mercato COT)  -> speculatori: Pressione in acquisto / Comprano / Neutri / Vendono / Pressione in vendita (stesse soglie del
                           Report COT, 06_strumenti.js: 40 e 15 punti) + "Acquisti/Vendite record" quando compare il bollino
      fx (coppia forex) -> etichetta del segnale (Premium: D.pairs; per il Basic e' vuoto e non si confronta nulla)
      pa (paese)        -> economia (in crescita / in calo) e borsa (sopra / sotto la media)
@@ -22,8 +22,8 @@ try{(function(){
  const leggi=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}};
  const scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
  const lista=()=>{try{return window.ebLista&&ebLista.esporta?ebLista.esporta():{az:[],pa:[],fx:[],me:[]};}catch(e){return {az:[],pa:[],fx:[],me:[]};}};
- const livello=s=>s>=40?"Comprano forte":s>=15?"Comprano":s>-15?"Neutri":s>-40?"Vendono":"Vendono forte";
- const ETI_FX={"STRONG BUY":"Rialzo forte",BUY:"Rialzo",NEUTRO:"Neutro",SELL:"Ribasso","STRONG SELL":"Ribasso forte"};
+ const livello=s=>s>=40?"Pressione in acquisto":s>=15?"Comprano":s>-15?"Neutri":s>-40?"Vendono":"Pressione in vendita";
+ const ETI_FX={"STRONG BUY":"Pressione al rialzo",BUY:"Rialzo",NEUTRO:"Neutro",SELL:"Ribasso","STRONG SELL":"Pressione al ribasso"};
  let titoli=null;                                              // azioni/indice.json, letto solo se ci sono aziende in lista
 
  // stato di oggi di ogni voce: {chiave: [nome, stato, verso]} (verso +1 migliora, -1 peggiora, 0 neutro)

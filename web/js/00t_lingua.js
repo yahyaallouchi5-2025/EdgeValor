@@ -21,7 +21,7 @@ EB_RX.unshift(
  [/^(\S+) debole$/,"$1 weak"],[/^(\S+) forte$/,"$1 strong"],
  [/^· Notizia: (.+) →$/,(m,a)=>"· News: "+(EB_EN[a]||a)+" →"],
  [/^comprano (\S+)$/,"buying $1"],[/^vendono (\S+)$/,"selling $1"],[/^neutri su (\S+)$/,"neutral on $1"],
- [/^(.+): (NEUTRO|RIALZO|RIBASSO|FORTE RIALZO|FORTE RIBASSO)$/,(m,a,b)=>(EB_EN[a]||a)+": "+EB_EN[b]]
+ [/^(.+): (NEUTRO|RIALZO|RIBASSO|PRESSIONE AL RIALZO|PRESSIONE AL RIBASSO)$/,(m,a,b)=>(EB_EN[a]||a)+": "+EB_EN[b]]
 );
 // frasi ricorrenti dentro testi con nomi variabili (si sostituiscono dentro il testo, dalla piu' lunga)
 const EB_FR=[

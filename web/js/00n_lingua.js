@@ -74,7 +74,7 @@ Object.assign(EB_EN,{
 "Questa settimana comprano soprattutto":"This week they are mainly buying",
 ". Vendono soprattutto":". They are mainly selling","Vendono soprattutto":"They are mainly selling",
 "Comprano di più":"Buying the most","Vendono di più":"Selling the most",
-"Comprano forte":"Buying strongly","Vendono forte":"Selling strongly","Comprano":"Buying","Vendono":"Selling","Neutri":"Neutral",
+"Pressione in acquisto":"Buying pressure","Pressione in vendita":"Selling pressure","Comprano":"Buying","Vendono":"Selling","Neutri":"Neutral",
 "comprano":"buying","vendono":"selling",
 "scommettono sul rialzo":"betting on a rise","scommettono sul ribasso":"betting on a fall",
 "scommettono su tassi in calo":"betting on falling rates","scommettono su tassi in rialzo":"betting on rising rates",
@@ -150,7 +150,7 @@ Object.assign(EB_EN,{
   [/^(.+) su tutti gli strumenti$/,(m,d)=>(EB_EN[d]||d)+" on all instruments"],
   [/^(.+) \(fino al (\d{4})\)$/,(m,s,a)=>s+" (until "+a+")"],
   // v8.91 testi con nomi variabili delle card e delle frasi
-  [/^(.+): (Comprano forte|Comprano|Neutri|Vendono forte|Vendono)\. Tocca per i numeri$/,(m,a,b)=>a+": "+EB_EN[b]+". Tap for the numbers"],
+  [/^(.+): (Pressione in acquisto|Comprano|Neutri|Pressione in vendita|Vendono)\. Tocca per i numeri$/,(m,a,b)=>a+": "+EB_EN[b]+". Tap for the numbers"],
   [/^(.+): tocca per i numeri$/,(m,a)=>(EB_EN[a]||a)+": tap for the numbers"],
   [/^Cosa muove (.+)$/,(m,a)=>"What moves "+(a=="l'oro"?"gold":(EB_EN[a]||a))],
   [/^\. Esempio: dopo (.+), se il (.+) esce forte$/,(m,a,b)=>". Example: after "+(a=="la Fed"?"the Fed":(EB_EN[a]||a))+", if the "+(V[b]||b)+" comes out strong"],

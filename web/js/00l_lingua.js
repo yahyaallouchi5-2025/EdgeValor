@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Etichette più professionali":"More professional labels","Al posto di «forte» ora si legge «Pressione al rialzo», «Pressione al ribasso», «Pressione in acquisto» e «Pressione in vendita». Pillole dei segnali allineate.":"Instead of «strong» you now read «Bullish pressure», «Bearish pressure», «Buying pressure» and «Selling pressure». Signal pills aligned.","PRESSIONE AL RIALZO":"BULLISH PRESSURE","PRESSIONE AL RIBASSO":"BEARISH PRESSURE","Pressione al rialzo":"Bullish pressure","Pressione al ribasso":"Bearish pressure","pressione in acquisto":"buying pressure","pressione in vendita":"selling pressure","speculatori: pressione in acquisto":"speculators: buying pressure","speculatori: pressione in vendita":"speculators: selling pressure",
 "Grafico più pulito":"Cleaner chart","Tolto l'indicatore Svolta confermata. Per gli abbonati Premium le candele H1 e H4 arrivano fino all'ora in corso.":"Removed the Confirmed turn indicator. For Premium subscribers, H1 and H4 candles now run up to the current hour.",
 "Treasury coperti dal cambio":"Currency-hedged Treasuries","Da gennaio i Treasury 10 anni del modello passano alla classe EUR Hedged: meno oscillazioni dovute al dollaro. Chi ha già l'ETF attuale lo tiene.":"From January the model's 10-year Treasuries switch to the EUR Hedged class: less swing from the dollar. If you already hold the current ETF, keep it.","Gli ETF quotati in euro seguono comunque il dollaro: lo toglie solo una classe «EUR Hedged».":"ETFs listed in euro still follow the dollar: only an «EUR Hedged» class removes it.",
 "Mercato chiuso":"Market closed","Prezzi in tempo reale":"Real-time prices","Per gli abbonati Premium i prezzi di grafici e Segnali attivi si muovono in diretta. Fuori orario compare «Mercato chiuso»; le crypto restano sempre aperte.":"For Premium subscribers, prices in charts and Active signals move live. Outside trading hours you see «Market closed»; crypto stays always open.",
@@ -352,8 +353,8 @@ Object.assign(EB_EN,{
 "Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Hourly candles not yet available (updated every night).",
 "Speculatori: comprano":"Speculators: buying",
 "Speculatori: vendono":"Speculators: selling",
-"Speculatori: comprano (spinta forte)":"Speculators: buying (strong push)",
-"Speculatori: vendono (spinta forte)":"Speculators: selling (strong push)",
+"Speculatori: pressione in acquisto":"Speculators: buying pressure",
+"Speculatori: pressione in vendita":"Speculators: selling pressure",
 "Nuovo grafico del segnale: Giornaliero con # anni di storia e Orario, con COT e notizie. Si sposta, si ingrandisce e va a schermo intero.":"New signal chart: Daily with # years of history and Hourly, with COT and news. It pans, zooms and goes full screen.",
 // v9.112 revisione delle (i): frasi brevi nuove
 "su = mercati del settore in media in acquisto, giù = in vendita.":"up = the sector's markets on average buying, down = selling.",

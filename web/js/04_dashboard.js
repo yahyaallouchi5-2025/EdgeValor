@@ -252,7 +252,7 @@ function sgStag(st){if(!st)return "";
 /* riga NOTIZIE (v7.73): due soli stati, il resto non compare.
    1) IN ATTESA: c'e' un dato ad alto impatto entro 7 giorni sulle valute dello strumento (lampo giallo, giorno e ora di Roma)
    2) ESITO (solo coppie forex): dopo l'uscita, la reazione MISURATA dal motore notizie (notizie.py: movimento del tasso
-      a 2 anni della valuta, che si dimezza ogni giorno) diventa FORTE RIALZO / RIALZO / NEUTRO / RIBASSO / FORTE RIBASSO.
+      a 2 anni della valuta, che si dimezza ogni giorno) diventa PRESSIONE AL RIALZO / RIALZO / NEUTRO / RIBASSO / PRESSIONE AL RIBASSO.
       Soglie sul correttivo "adj" della coppia: sotto 5 punti = reazione nella norma, da 10 = molto marcata.
       Per materie prime, indici, tassi e crypto l'esito NON c'e': il legame dato -> prezzo non e' mai stato provato.
    Quali dati sono: solo al passaggio del mouse o toccando la riga (elenco .sgd), come chiesto.
@@ -356,7 +356,7 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
 (function(){
  const fai=()=>{const L=(D.neutri7||[]).filter(n=>{const p=D.pairs.find(x=>x.pair==n.s),a=D.assets[n.s];return (p||a)&&(p||a).label=="NEUTRO";});
   document.querySelectorAll(".neu7").forEach(x=>x.remove());if(!L.length)return;
-  const ver=l=>/BUY/.test(l||"")?1:-1,ETI2={"STRONG BUY":"Forte rialzo",BUY:"Rialzo",SELL:"Ribasso","STRONG SELL":"Forte ribasso"};
+  const ver=l=>/BUY/.test(l||"")?1:-1,ETI2={"STRONG BUY":"Pressione al rialzo",BUY:"Rialzo",SELL:"Ribasso","STRONG SELL":"Pressione al ribasso"};
   const NOR=(D.meta||{}).normal||25;
   // cosa hanno fatto gli speculatori su un singolo strumento/valuta nella direzione v
   const flusso=(a,v,su)=>{if(!a)return "";const dl=a.d_long||0,ds=a.d_short||0,dove=su?" su "+esc(su):"";
