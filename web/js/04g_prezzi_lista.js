@@ -35,6 +35,7 @@ try{(function(){
  const righe=()=>[...document.querySelectorAll("#scr .scpx[data-px]")];
  // disegna i prezzi nelle righe mostrate (lampo verde/rosso se il prezzo e' cambiato)
  function disegna(){if(!ADM())return;
+  chiusureMancanti();
   for(const el of righe()){const m=mappa(el.dataset.px),x=m&&P[m.s];
    if(!x||!(x.p>0)){el.hidden=true;continue;}
    const v=x.prev>0?(x.p/x.prev-1)*100:null,pc=v==null?"":`<em class="${v>=0?"up":"down"}">${v>0?"+":v<0?"−":""}${num(Math.abs(v),2)}%</em>`;
@@ -46,6 +47,16 @@ try{(function(){
    el.dataset.p=x.p;el.hidden=false;
    el.title=(m.dir?"":T_("Variazione di oggi dell'ETF che segue il mercato")+" · ")+(x.ws?T_("In diretta"):T_("Prezzo delle")+" "+ora(x.t));}
   rtControlla();}
+ // v9.166 CHIUSURA DI IERI dalle candele giornaliere per i simboli che il giro live non ha (oro e argento spot: l'API
+ //   EODHD a 15 minuti non li da', il WebSocket si'): senza, il prezzo in diretta non avrebbe la variazione di oggi.
+ //   Una lettura sola per simbolo; vale l'ultima candela chiusa PRIMA di oggi (l'ultima del file e' quella in corso).
+ const chiesti=new Set();
+ function chiusureMancanti(){if(typeof EB_RAW=="undefined")return;
+  for(const el of righe()){const m=mappa(el.dataset.px);if(!m||!m.dir||chiesti.has(m.s)||(P[m.s]&&P[m.s].prev>0))continue;
+   if(!(window.ebLive&&ebLive.graf)||ebLive.graf[m.s])continue;           // solo i simboli che il giro live non hachiesti.add(m.s);
+   fetch(EB_RAW+"orari/pubblico/d1/"+m.s+".json").then(r=>r.ok?r.json():null).then(d=>{const oggi=new Date().toISOString().slice(0,10);
+    const c=((d&&d.d)||[]).filter(x=>x[0]<oggi).pop();if(!c||!(c[4]>0))return;
+    const q=P[m.s]||(P[m.s]={});if(!(q.prev>0)){q.prev=c[4];pianifica();}}).catch(()=>{});}}
  // giro live (ogni ~15 minuti): prezzo e chiusura di ieri; il prezzo in diretta (se arriva) ha la precedenza
  function giro(){const g=window.ebLive&&ebLive.graf;if(!g)return;
   for(const s in g){const x=g[s];if(!x||!(x.p>0))continue;const q=P[s]||(P[s]={});q.prev=x.prev>0?x.prev:q.prev;

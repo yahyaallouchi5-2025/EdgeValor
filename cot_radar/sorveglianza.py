@@ -18,6 +18,12 @@ COSA CONTROLLA (workflow sorveglianza.yml, ogni ora)
   8) v9.13 fonti dell'ultimo aggiornamento (COT, FRED, BCE) non raggiunte: il sito usa i dati salvati;
   9) v9.13 report COT uscito ma non ancora nel sito (calendario CFTC con le festivita' USA);
  10) v9.13 riepilogo COT settimanale su Telegram non inviato (cursore notificati.json del ramo "storico").
+ 12) v9.166 GIRI PROGRAMMATI NON PARTITI (Azioni Asia / Europa / USA, Orari): GitHub a volte avvia i giri giornalieri
+     con ore di ritardo o li salta (02/12/2026: il giro Azioni USA delle 21:35 UTC non e' partito). Un'ora dopo
+     l'orario, se il giro non ha scritto i suoi dati, la sorveglianza lo AVVIA da sola (una volta, riparazione nel
+     registro); anomalia con email solo se dopo ORE_GIRO_MANCATO ore i dati non ci sono ancora.
+ 13) v9.166 prezzi del grafico nel giro live (live.json "graf"): almeno MIN_GRAF simboli a borsa aperta;
+ 14) v9.166 ponte del tempo reale (Supabase prezzi-ws): risponde e ha la chiave EODHD.
 
 REGISTRO ANOMALIE (v9.13, solo per il fondatore)
   Ogni giro scrive anomalie.json nel ramo "anomalie": anomalie aperte (da quando), chiuse (con durata), ultimi giri
@@ -81,6 +87,17 @@ UA = {"User-Agent": "cot-radar/sorveglianza"}
 
 
 # --------------------------------------------------------------------------- regole (pure, testate)
+# v9.166 giri programmati da sorvegliare: (nome, workflow, ora UTC, giorni 0=lunedi', area da passare, dato da guardare,
+#   minuti PRIMA dell'orario da cui un giro vale: per le Azioni la chiusura delle borse dell'area (un giro partito prima
+#   della chiusura non ha i prezzi di chiusura: Asia 08:00 UTC, Europa 16:35, USA 21:05), per gli Orari 12 ore)
+PIANO = (("Azioni Asia", "azioni.yml", "10:35", (0, 1, 2, 3, 4), "asia", "asia", 155),
+         ("Azioni Europa", "azioni.yml", "17:15", (0, 1, 2, 3, 4), "europa", "europa", 40),
+         ("Azioni USA", "azioni.yml", "21:35", (0, 1, 2, 3, 4), "usa", "usa", 30),
+         ("Orari", "orari.yml", "02:17", (0, 1, 2, 3, 4, 5, 6), None, "orari", 720))
+ATTESA_GIRO = 60         # minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui
+ORE_GIRO_MANCATO = 3     # ore dopo l'orario: se i dati non ci sono ancora e' un'anomalia (email)
+MIN_GRAF = 40            # v9.166 simboli minimi nei prezzi del grafico (giro live: ~51 su 55)
+PONTE = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws"
 GIORNI_PORT = 2          # v9.159 giorni di borsa senza prezzi nei portafogli prima dell'anomalia
 
 
@@ -196,8 +213,54 @@ def accesso_google(prova=None):
     return None
 
 
+def ultimo_orario(adesso, hhmm, giorni):
+    """v9.166 ultimo istante (UTC) dell'orario hh:mm di un giorno ammesso, entro gli ultimi 3 giorni; None se nessuno."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    for d in range(3):
+        t = (adesso - timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0)
+        if t <= adesso and t.weekday() in giorni:
+            return t
+    return None
+
+
+def giri_mancati(adesso, az_stato=None, orari=None):
+    """v9.166 giri programmati che non hanno scritto i loro dati: [(nome, workflow, area, orario UTC, minuti passati)].
+    az_stato = stato.json del ramo "azioni" (aree: {asia|europa|usa: {quando: ora italiana}}); orari = indice del ramo
+    "orari" (agg: ora italiana). Si guarda solo da ATTESA_GIRO minuti a 20 ore dopo l'orario; dati illeggibili = niente
+    (ci pensano i controlli di freschezza 2 e 7)."""
+    out = []
+    for nome, wf, hhmm, giorni, area, dato, prima in PIANO:
+        t = ultimo_orario(adesso, hhmm, giorni)
+        if t is None:
+            continue
+        minuti = (adesso - t).total_seconds() / 60
+        if minuti < ATTESA_GIRO or minuti > 20 * 60:
+            continue
+        try:
+            q = (orari or {})["agg"] if dato == "orari" else (az_stato or {})["aree"][dato]["quando"]
+            ultimo = _roma(q[:16], "%Y-%m-%d %H:%M")
+        except (TypeError, KeyError, ValueError):
+            continue
+        if ultimo < t - timedelta(minutes=prima):       # giro fatto prima della chiusura (o troppo vecchio) = mancato
+            out.append((nome, wf, area, t, minuti))
+    return out
+
+
+def ponte_tempo_reale(prova=None):
+    """v9.166 controllo del ponte Supabase prezzi-ws (GET senza WebSocket: {ok, chiave}). None = funziona."""
+    try:
+        js = prova() if prova else _json(PONTE)
+    except Exception as e:
+        return "Tempo reale: il ponte prezzi-ws non risponde (%s)." % type(e).__name__
+    if not (js or {}).get("ok"):
+        return "Tempo reale: il ponte prezzi-ws risponde con un errore."
+    if not js.get("chiave"):
+        return "Tempo reale: manca la chiave EODHD nei Secrets delle Edge Functions."
+    return None
+
+
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
-             cursore=None, accesso=None):
+             cursore=None, accesso=None, az_stato=None, ponte=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
     stato = stato.json del sito; indice = azioni/indice.json; live = live.json; giri = {nome: (conclusione, url)};
     cursore = notificati.json (v9.13, riepilogo COT su Telegram)."""
@@ -265,8 +328,20 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
             m = (adesso.timestamp() - float(live["quando"])) / 60
             if m > MIN_LIVE:
                 out.append("Prezzi live fermi da %d minuti a borsa aperta." % m)
+            # 13) v9.166 prezzi del grafico (giro fresco ma con pochi simboli = richiesta EODHD rotta a meta')
+            elif "graf" in live and len(live.get("graf") or {}) < MIN_GRAF:
+                out.append("Prezzi del grafico: solo %d simboli nel giro live (attesi almeno %d)."
+                           % (len(live.get("graf") or {}), MIN_GRAF))
         except (TypeError, KeyError, ValueError):
             out.append("live.json non leggibile a borsa aperta.")
+    # 12) v9.166 giri programmati non partiti: anomalia solo dopo ORE_GIRO_MANCATO ore (prima li avvia la riparazione)
+    for nome, wf, area_g, t, minuti in giri_mancati(adesso, az_stato, orari):
+        if minuti >= ORE_GIRO_MANCATO * 60:
+            out.append("Giro \"%s\" delle %s UTC non fatto: GitHub non l'ha avviato e il riavvio non ha scritto i dati."
+                       % (nome, t.strftime("%H:%M")))
+    # 14) v9.166 ponte del tempo reale (frase gia' pronta da ponte_tempo_reale(); None = funziona)
+    if ponte:
+        out.append(ponte)
     # 4) workflow
     for nome, g in sorted((giri or {}).items()):
         concl, url, passo = (tuple(g) + (None, None, None))[:3]          # v9.31 terzo valore: passo fallito
@@ -333,7 +408,8 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Azionario", ("Azionario", "azioni/indice", "Titoli tolti", "Prezzi fermi da")),
         ("Prezzi live", ("Prezzi live", "live.json")), ("Workflow", ("Ultimo giro",)), ("Archivio", ("Archivio",)),
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
-        ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)))
+        ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
+        ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")))
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un
@@ -518,6 +594,22 @@ def ripara(prob, prec, adesso, token, chiama=None, in_corso=None):
     return mem, azioni
 
 
+def avvia_mancati(mancati, mem, adesso, token, chiama=None):
+    """v9.166 avvia UNA volta ogni giro programmato non partito (workflow_dispatch, con l'area per le Azioni).
+    mancati = giri_mancati(...); mem = memoria delle riparazioni (chiave "giro_<nome>_<data>"). -> azioni fatte."""
+    chiama = chiama or _api
+    fatte, ora = [], adesso.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for nome, wf, area_g, t, minuti in mancati:
+        k = "giro_%s_%s" % (nome.replace(" ", "_"), t.strftime("%Y-%m-%d"))
+        if k in mem or not token:
+            continue
+        corpo = {"ref": "main", "inputs": {"area": area_g}} if area_g else {"ref": "main"}
+        if chiama("https://api.github.com/repos/%s/actions/workflows/%s/dispatches" % (REPO, wf), token, corpo):
+            mem[k] = ora
+            fatte.append("%s: giro delle %s UTC non partito, avviato in automatico." % (nome, t.strftime("%H:%M")))
+    return fatte
+
+
 def _eta_ore(adesso, iso):
     try:
         return (adesso - datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).total_seconds() / 3600
@@ -677,8 +769,9 @@ def main(argv):
     if isinstance(orari, dict):                         # v9.157 stime FMP (solo se il file esiste)
         orari["_stime"] = _prova(lambda: _json(ORARI.replace("/indice.json", "/stime/calendario.json")))
     cursore = _prova(lambda: _json(CURSORE_TG))
+    az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
-                    accesso=accesso_google())
+                    accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale())
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))
@@ -692,6 +785,8 @@ def main(argv):
     if "--prova" not in argv:
         # v9.31 prima si prova a riparare da soli, poi si decide se scrivere al fondatore
         mem, azioni = ripara(prob, prec, adesso, token)
+        # v9.166 giri programmati non partiti: si avviano da qui (una volta per giro)
+        azioni += avvia_mancati(giri_mancati(adesso, az_stato, orari), mem, adesso, token)
         # v9.39 titoli tolti dalla borsa: una riga sola per titolo tra le "Riparate da sole" (mai ripetuta)
         gia = {x.get("testo") for x in prec.get("azioni") or [] if isinstance(x, dict)}
         azioni = azioni + [a for a in eventi_automatici(eventi) if a not in gia]
