@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-03T17",t:"Treasury coperti dal cambio",x:"Da gennaio i Treasury 10 anni del modello passano alla classe EUR Hedged: meno oscillazioni dovute al dollaro. Chi ha già l'ETF attuale lo tiene.",s:"port"},
   {d:"2026-12-03T16",t:"Prezzi in tempo reale",x:"Per gli abbonati Premium i prezzi di grafici e Segnali attivi si muovono in diretta. Fuori orario compare «Mercato chiuso»; le crypto restano sempre aperte.",s:"sig"},
   {d:"2026-12-03T10",t:"Portafogli senza doppioni",x:"Tolti il Simulatore e la colonna S&P dei mesi live: il confronto con l'S&P 500 resta in alto e nel grafico.",s:"port"},
   {d:"2026-12-02T20",t:"Portafogli più snelli",x:"Tolta la tabella dei risultati per periodo: rendimento e drawdown di ogni fase restano nel grafico.",s:"port"},

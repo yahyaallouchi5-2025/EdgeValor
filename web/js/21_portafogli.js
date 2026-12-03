@@ -612,7 +612,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  let mioConto={righe:[],altri:[],liq:0,vers:0,flussi:[]},contoEdit=false,flAdd=false;
  try{const c=JSON.parse(localStorage.getItem("ebConto")||"null");if(c&&Array.isArray(c.righe))mioConto=Object.assign({righe:[],altri:[],liq:0,vers:0,flussi:[]},c);}catch(e){}
  const salvaConto=()=>{try{localStorage.setItem("ebConto",JSON.stringify(mioConto));}catch(e){}};
- const EQUIV={SP500C:"SP500"};                       // strumento -> mercato del modello
+ const EQUIV={SP500C:"SP500",US10Y_H:"US10Y"};       // strumento -> mercato del modello (v9.175 Treasury coperti = stesso mercato)
  const strum=k=>(P.strumenti||{})[k]||null;
  const num=v=>{const x=parseFloat(String(v||"").replace(/\./g,"").replace(",","."));return isFinite(x)&&x>0?x:0;};
  const SOGLIA_ORD=0.02;                               // ordini sotto il 2% del conto: scarto tollerato (niente micro-scambi)
@@ -880,7 +880,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const rkNota=RQ?`<div class="phrk3"><div><em>Volatilit&agrave;</em><b>${fx(RQ.vol,1)}%</b><span>l'anno</span></div>
     ${RQ.mese95!=null?`<div><em>Mese difficile</em><b class="${RQ.mese95<0?"down":""}">${pc(RQ.mese95)}</b><span>${mEur} &middot; 1 mese su 20</span>${RQ.es95!=null&&RQ.es95<RQ.mese95?`<span>peggiori <i class="down">${pc(RQ.es95)}</i></span>`:""}</div>`:""}
     ${RQ.cambio!=null?`<div><em>Rischio dal cambio</em><b>${RQ.cambio}%</b><span>euro / dollaro</span></div>`:""}
-    <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div><b>Volatilit&agrave;</b>: oscillazione annua del portafoglio; le azioni sono il ${azP}% del capitale e il ${azR}% del rischio.${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce.`:""}</div></details></div>`:"";
+    <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div><b>Volatilit&agrave;</b>: oscillazione annua del portafoglio; le azioni sono il ${azP}% del capitale e il ${azR}% del rischio.${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce. Gli ETF quotati in euro seguono comunque il dollaro: lo toglie solo una classe «EUR Hedged».`:""}</div></details></div>`:"";
   const te=p.stat_eur&&p.stat_eur.totale,finale=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null   /* v6.57: 10.000 EURO -> si usa la curva in euro */,anno=(t.dal||"").slice(0,4);
   return `<div class="card phero"><div class="phtesta"><h3>${esc(p.nome)}${infoProfilo(p,t)}</h3><div class="phazioni"><span class="prisk ${rk[1]}">Rischio ${rk[0].toLowerCase()}</span>${PREM&&window.ebPdf?ebPdf.bottone():""}</div></div>
    <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}${oosT(p)}</span></div>

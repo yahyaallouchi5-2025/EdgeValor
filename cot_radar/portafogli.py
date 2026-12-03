@@ -121,6 +121,11 @@ STRUMENTI_UE = {
              "include anche il Canada: è l'equivalente UCITS più vicino all'MSCI EAFE"),
     "EM": ("iShares Core MSCI EM IMI UCITS ETF (Acc)", "IE00BKM4GZ66", None),
     "US10Y": ("iShares $ Treasury Bond 7-10yr UCITS ETF (Acc)", "IE00B3VWN518", None),
+    # v9.175 TREASURY COPERTI DAL CAMBIO (Ya, 03/12/2026; studi/studio_trimestrale_tasse_copertura.py): dalla rotazione
+    #   di gennaio 2027 il modello compra la classe EUR Hedged. Chi ha gia' la classe senza copertura NON vende
+    #   ("prima l'acquisto"): i due ETF contano come lo stesso mercato (EQUIV in 21_portafogli.js).
+    "US10Y_H": ("iShares $ Treasury Bond 7-10yr UCITS ETF EUR Hedged (Acc)", "IE000K1VI152",
+                "coperto dal cambio: segue i Treasury senza l'effetto euro/dollaro"),
     "GOLD": ("iShares Physical Gold ETC", "IE00B4ND3602", None),
     "BTC": ("iShares Bitcoin ETP", "XS2940466316", None),
     "COPPER": ("WisdomTree Copper (ETC)", "GB00B15KXQ89", "segue i future sul rame: il prezzo include il costo del rinnovo dei contratti"),
@@ -687,7 +692,7 @@ def simula_prudente(g, pianificati, dal_i, al_i=None, sostituisci=None, fx=None,
         selezione): toglie il possibile vantaggio del bias di sopravvivenza (lo storico usa i titoli di OGGI).
     Stessi pesi, stesse date e stessi costi di simula()."""
     al_i = len(g.date) - 1 if al_i is None else al_i
-    sost = sostituisci or {}
+    sost = _coperti(g, fx, sostituisci)                 # v9.175 Treasury coperti nei numeri in euro
     cambio, tasso, ult_fx, ult_t = [], [], None, 0.0
     for d in g.date:
         ult_fx = (fx or {}).get(d, ult_fx)
@@ -870,7 +875,7 @@ ALIQUOTA, ALIQ_STATO, QUOTA_STATO, BOLLO, ANNI_ZAINETTO = 0.26, 0.125, 0.4808, 0
 def simula_tasse(g, pianificati, dal_i, sostituisci=None, fx=None, tassi=None):
     """Come simula_prudente (euro, acquisto alla chiusura, costi) ma con le tasse italiane del regime amministrato.
     -> (curva netta [(data, valore)], valore netto se si vende tutto l'ultimo giorno, tasse pagate in totale)."""
-    sost = sostituisci or {}
+    sost = _coperti(g, fx, sostituisci)                 # v9.175
     cambio, tasso, ult_fx, ult_t = [], [], None, 0.0
     for d in g.date:
         ult_fx = (fx or {}).get(d, ult_fx)
@@ -1332,6 +1337,60 @@ def tasso_liquidita(t):
     return t if t > 0 else 0.0
 
 
+# --------------------------------------------------------------------------- v9.175 TREASURY COPERTI DAL CAMBIO
+# Studio (regole fissate prima, risultati_trimestrale_copertura.txt): la quota Treasury 10 anni (US10Y) in un ETF
+# coperto EUR migliora rendimento/volatilita' su tutti e tre i profili (verifica 2016+: 0,96->0,98, 0,98->1,00,
+# 1,28->1,34). Rendimento coperto = rendimento dell'ETF in dollari + (tasso BCE - T-bill USA 3 mesi) - 0,10% l'anno,
+# senza effetto del cambio. Nei calcoli e' il prezzo sintetico "IEF_H" (in dollari, costruito in modo che convertito
+# in euro renda come la classe coperta). La LINEA LIVE non si riscrive: dal LIVE_V3_DAL al COPERTI_DAL "IEF_H" rende
+# esattamente come IEF senza copertura (i mesi gia' vissuti restano quelli comprati davvero).
+COPERTI_DAL = "2027-01-01"
+TER_COPERTURA = 0.10
+
+
+def tassi_usa(cartella=CARTELLA):
+    """{data: T-bill USA a 3 mesi in %} dall'archivio FRED (storico/DTB3.csv). Vuoto se manca."""
+    try:
+        with open(os.path.join(cartella, "DTB3.csv"), encoding="utf-8") as f:
+            rd = csv.reader(f)
+            next(rd, None)
+            return {r[0]: float(r[1]) for r in rd if len(r) == 2 and r[1] not in ("", ".")}
+    except (OSError, ValueError):
+        return {}
+
+
+def ief_coperto(ief, fx, te, tb, live_dal=None, coperti_dal=COPERTI_DAL):
+    """Punti [(data, prezzo)] di IEF -> prezzo sintetico "IEF_H" (vedi sopra). [] se mancano cambio o tassi."""
+    if not (ief and fx and te and tb):
+        return []
+    live_dal = live_dal or LIVE_V3_DAL
+    out, ult_fx, ult_te, ult_tb, prec = [], None, None, None, None
+    for d, p in ief:
+        ult_fx, ult_te, ult_tb = fx.get(d, ult_fx), te.get(d, ult_te), tb.get(d, ult_tb)
+        if not (ult_fx and p and ult_te is not None and ult_tb is not None):
+            continue
+        if prec is None:
+            out.append((d, p))
+        else:
+            d0, p0, fx0, v0 = prec
+            fattore = p / p0
+            if not (live_dal <= d < coperti_dal):              # periodo con la copertura (storico e dal COPERTI_DAL)
+                gg = (date.fromisoformat(d) - date.fromisoformat(d0)).days
+                fattore *= ult_fx / fx0 * (1 + (ult_te - ult_tb - TER_COPERTURA) / 100) ** (gg / 365)
+            out.append((d, v0 * fattore))
+        prec = (d, p, ult_fx, out[-1][1])
+    return out
+
+
+def _coperti(g, fx, sost):
+    """Con il cambio (numeri in euro) la quota US10Y usa il prezzo coperto, se c'e'. Senza cambio: invariato."""
+    if fx and "IEF_H" in g.p:
+        s = dict(sost or {})
+        s.setdefault("US10Y", "IEF_H")
+        return s
+    return sost or {}
+
+
 def tassi_eur(cartella=CARTELLA):
     """{data: tasso BCE sui depositi in %} dall'archivio FRED (storico/ECBDFR.csv, v6.59). Vuoto se manca."""
     try:
@@ -1488,7 +1547,10 @@ def quote_rischio(g, pesi, fx=None, giorni=RISCHIO_GIORNI, fino=None):
     for k, w in pesi.items():
         if k == "CASH" or w <= 0:
             continue
-        R[k] = serie(_ticker("SP500" if k == "AZ" else k))
+        t = _ticker("SP500" if k == "AZ" else k)
+        if k == "US10Y" and fx and "IEF_H" in g.p and g.date[fino] >= COPERTI_DAL:
+            t = "IEF_H"                                      # v9.175 coperti dal cambio
+        R[k] = serie(t)
     if not R:
         return None
     n = len(next(iter(R.values())))
@@ -1523,14 +1585,16 @@ def _proforma(g, pesi, fx, i0, fino):
     for j in range(i0 - 1, fino + 1):
         ult = (fx or {}).get(g.date[j], ult)
         cambio.append(ult)
-    righe = [(w, _ticker("SP500" if k == "AZ" else k)) for k, w in pesi.items() if k != "CASH" and w > 0]
+    cop = fx and "IEF_H" in g.p and g.date[fino] >= COPERTI_DAL      # v9.175 Treasury coperti: niente cambio
+    righe = [(w, "IEF_H" if (cop and k == "US10Y") else _ticker("SP500" if k == "AZ" else k))
+             for k, w in pesi.items() if k != "CASH" and w > 0]
     tot, parte = [], []
     for n, j in enumerate(range(i0, fino + 1)):
         f = cambio[n] / cambio[n + 1] - 1 if cambio[n] and cambio[n + 1] else 0.0     # dollaro contro euro, quel giorno
         a = b = 0.0
         for w, t in righe:
             a += w * ((1 + g.rend(t, j)) * (1 + f) - 1)
-            b += w * f
+            b += 0.0 if t == "IEF_H" else w * f
         tot.append(a)
         parte.append(b)
     return tot, parte
@@ -2017,6 +2081,11 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     # si ripiega sui dollari (stesso acquisto prudente). liq = 100 euro in liquidita', per "oltre la liquidita'".
     eur_ok = bool(fx and te)
     fxp, tep = (fx, te) if eur_ok else (None, None)
+    if eur_ok and "IEF" in px:                          # v9.175 Treasury coperti dal cambio
+        ih = ief_coperto(px["IEF"], fx, te, tassi_usa(cartella))
+        if ih:
+            px_tutti["IEF_H"] = ih
+            g = Griglia(px_tutti)
     liq = indice_liquidita(g, te, giorni[0]) if eur_ok else None
     bench_p = simula_prudente(g, {i: dict(BENCH) for i in giorni}, giorni[0], fx=fxp, tassi=tep) if "IEF" in px else None
     # v7.56 RIFERIMENTO "tutto S&P 500" (comprato una volta e tenuto): la scelta piu' semplice, misurata come i profili
@@ -2117,11 +2186,14 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                  "trend": info.get(k, {}).get("trend"), "vol": round(info[k]["vol"] * 100, 1) if k in info else None}
                 for k, w in sorted(pesi.items(), key=lambda x: (x[0] == "CASH", -x[1]))]
         for c in comp:
-            u = STRUMENTI_UE.get(c["k"])
+            ku = "US10Y_H" if c["k"] == "US10Y" and mese_rot >= COPERTI_DAL[:7] else c["k"]   # v9.175
+            u = STRUMENTI_UE.get(ku)
             if u:
                 c["ue"] = {"nome": u[0], "isin": u[1], "nota": u[2]}
-                if (pue or {}).get(c["k"]):                 # v6.91: prezzo di 1 quota in euro (Xetra), indicativo
-                    c["ue"].update({"prezzo": pue[c["k"]]["p"], "sym": pue[c["k"]]["sym"], "pd": pue[c["k"]]["d"]})
+                if c["k"] == "US10Y" and ku == "US10Y":
+                    c["ue"]["nota"] = "dal 1° gennaio 2027 il modello compra la classe coperta dal cambio (EUR Hedged, IE000K1VI152): chi ha già questo ETF lo tiene"
+                if (pue or {}).get(ku):                     # v6.91: prezzo di 1 quota in euro (Xetra), indicativo
+                    c["ue"].update({"prezzo": pue[ku]["p"], "sym": pue[ku]["sym"], "pd": pue[ku]["d"]})
             if c["k"] == "AZ":
                 c["titoli"] = titoli_az
                 # v6.91 ACQUISTO DIRETTO: prezzo di 1 azione in euro (USD convertiti col cambio BCE/FRED dell'ultimo

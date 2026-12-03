@@ -1,0 +1,46 @@
+STUDIO MENSILE vs TRIMESTRALE (dopo le tasse) e TREASURY COPERTI - 2026-12-03
+Periodo 2006-01-03 - 2026-12-02. Misura del sito: euro, liquidita' al tasso BCE, acquisto prudente, azioni scelte = S&P 500, costi 0,10%. STUDIO = fino al 2015, VERIFICA = dal 2016.
+
+=== Conservativo ===
+A) falsi segnali (esce e rientra entro 2 mesi): mensile 34 su 73 uscite (1.6 l'anno) | trimestrale 0 su 40 (0.0 l'anno)
+   M: netto annuo studio  3.57%  dd   -9.0% | verifica  3.44%  dd   -7.3%
+   T: netto annuo studio  3.65%  dd   -8.4% | verifica  3.27%  dd  -10.0%
+   ESITO trimestrale: scartato (resta il mensile)
+B) Treasury senza copertura : studio  4.70% vol  5.7 dd   -8.1 R/V 0.825 | verifica  4.80% vol  5.0 dd   -6.4 R/V 0.960
+B) Treasury coperti (H)     : studio  4.30% vol  4.7 dd   -6.8 R/V 0.915 | verifica  4.40% vol  4.5 dd   -7.2 R/V 0.978
+   ESITO Treasury coperti: ENTRA
+
+=== Moderato ===
+A) falsi segnali (esce e rientra entro 2 mesi): mensile 44 su 95 uscite (2.1 l'anno) | trimestrale 0 su 52 (0.0 l'anno)
+   M: netto annuo studio  4.03%  dd  -12.1% | verifica  4.42%  dd   -9.5%
+   T: netto annuo studio  4.10%  dd  -11.3% | verifica  4.03%  dd  -15.4%
+   ESITO trimestrale: scartato (resta il mensile)
+B) Treasury senza copertura : studio  5.40% vol  6.8 dd   -9.5 R/V 0.794 | verifica  6.10% vol  6.2 dd   -7.0 R/V 0.984
+B) Treasury coperti (H)     : studio  5.20% vol  6.3 dd   -8.9 R/V 0.825 | verifica  5.90% vol  5.9 dd   -7.7 R/V 1.000
+   ESITO Treasury coperti: ENTRA
+
+=== Aggressivo ===
+A) falsi segnali (esce e rientra entro 2 mesi): mensile 59 su 122 uscite (2.8 l'anno) | trimestrale 0 su 67 (0.0 l'anno)
+   M: netto annuo studio  7.02%  dd  -15.4% | verifica  9.04%  dd  -16.8%
+   T: netto annuo studio  9.00%  dd  -18.8% | verifica  7.98%  dd  -23.6%
+   ESITO trimestrale: scartato (resta il mensile)
+B) Treasury senza copertura : studio  9.40% vol 10.1 dd  -12.5 R/V 0.931 | verifica 12.40% vol  9.7 dd  -13.6 R/V 1.278
+B) Treasury coperti (H)     : studio  9.40% vol 10.0 dd  -12.5 R/V 0.940 | verifica 12.60% vol  9.4 dd  -11.0 R/V 1.340
+   ESITO Treasury coperti: ENTRA
+
+ESITI: conservativo_T no, conservativo_H ENTRA, moderato_T no, moderato_H ENTRA, aggressivo_T no, aggressivo_H ENTRA
+
+NOTE SUI FALSI SEGNALI: con il controllo trimestrale il conteggio "rientro entro 2 mesi" e' zero per costruzione
+(il controllo dopo arriva a 3 mesi). Il dato utile e' il netto dopo le tasse: il trimestrale perde in verifica su
+tutti e tre i profili (drawdown -10,0 / -15,4 / -23,6 contro -7,3 / -9,5 / -16,8): i falsi segnali del mensile
+costano meno dei crolli che il trimestrale non evita. RESTA IL CONTROLLO MENSILE.
+
+ALTRI DUE INTERVENTI VERIFICATI (03/12/2026)
+1) Bias di sopravvivenza delle azioni: le curve del sito contano la quota "Azioni scelte" come S&P 500 (sostituisci
+   AZ -> SPY in tutti i numeri del Portafoglio), quindi lo storico mostrato NON contiene il bias. La regola delle
+   azioni (fino a 20) e' stata provata con tutte le azioni USA, anche fallite o comprate (studi/studio_numero_variabile.py,
+   ramo studio-delistate): 10,8% (2005-15) e 10,1% (2016+) contro 8,6% e 8,2% dell'S&P 500 con lo stesso filtro.
+3) ETC e materie prime nel modello delle tasse: gia' "redditi diversi" al 26% con lo zainetto (perdite degli ETF
+   azionari usabili contro i guadagni di ETC/ETP; 4 anni). ETP su Bitcoin: dal 2026 le cripto DIRETTE pagano il 33%,
+   gli ETP restano titoli (redditi diversi al 26%) secondo le guide pubblicate; manca una circolare specifica, il modello
+   resta al 26% e va ricontrollato se arriva un chiarimento ufficiale.
