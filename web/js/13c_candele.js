@@ -43,6 +43,21 @@
  function simbolo(k){if(SIM[k])return SIM[k];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];
   return null;}
+ // v9.169 DOLLARO (DXY) RICOSTRUITO (Ya, 03/12/2026: "studiare il DXY: estensione in % e correlazioni"; studio in
+ //   studi/studio_dxy.py): formula ufficiale ICE con 5 dei 6 cambi (manca la corona svedese, 4,2%: pesi rinormalizzati),
+ //   dalle candele giornaliere dei cambi. Distanza % dalla media a 50 giorni; fascia normale = 10-90% dei valori delle
+ //   500 sedute PRECEDENTI (almeno 120). Una sola lettura per pagina (promessa in memoria). -> {g, e, hi, lo} | null
+ const DXYP={EURUSD:-0.576,USDJPY:0.136,GBPUSD:-0.119,USDCAD:0.091,USDCHF:0.036};let DXYm=null;
+ function dxyDati(){if(DXYm)return DXYm;
+  const K=Object.keys(DXYP),tot=K.reduce((a,k)=>a+Math.abs(DXYP[k]),0);
+  DXYm=Promise.all(K.map(k=>leggi(BASE_D+k+".FOREX.json"))).then(L=>{if(L.some(d=>!d||!d.d))return null;
+   const M=L.map(d=>new Map(d.d.map(r=>[r[0],r[4]]))),g=[...M[0].keys()].filter(x=>M.every(m=>m.get(x)>0)).sort();
+   const v=g.map(x=>Math.exp(K.reduce((a,k,j)=>a+DXYP[k]/tot*Math.log(M[j].get(x)),0))),e=[],hi=[],lo=[];
+   for(let i=0;i<g.length;i++){let s=0;if(i>=50){for(let j=i-50;j<i;j++)s+=v[j];e.push((v[i]/(s/50)-1)*100);}else e.push(null);
+    const st=e.slice(Math.max(50,i-500),i).filter(x=>x!=null).sort((a,b)=>a-b);
+    hi.push(st.length>=120?st[Math.floor(st.length*.9)]:null);lo.push(st.length>=120?st[Math.floor(st.length*.1)]:null);}
+   return {g,e,hi,lo};}).catch(()=>null);
+  return DXYm;}
  const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]
    :/^X(AU|AG)/.test(k||"")&&VAL.includes(k.slice(3))?[k.slice(3)]:["USD"];   // v9.102 oro/argento: notizie della valuta di quotazione
  const cache={};                                     // url -> Promise(dati | null)
@@ -98,7 +113,7 @@
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,dxy:false,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:true}};   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
@@ -126,7 +141,7 @@
      <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["svolta","Svolta confermata","COT all'estremo e prezzo oltre la media a 10 settimane"],["rsi","RSI","Forza delle ultime 14 candele"],
-     ["cor","Correlazione","Legame con dollaro e S&P 500"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
+     ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
@@ -139,6 +154,7 @@
       <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
       <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
       <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
+      <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; rosso = pi&ugrave; in alto di 9 giorni su 10 degli ultimi 2 anni, verde = pi&ugrave; in basso.</span>
       <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button><button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
@@ -337,6 +353,11 @@
        for(let t=0;t<n;t++){const u=xs[t]-mx,v=ys[t]-my;sxy+=u*v;sxx+=u*u;syy+=v*v;}c[i]=sxx&&syy?sxy/Math.sqrt(sxx*syy):null;}}
      out[k]=c.slice(K);});
     S.COR=out;S.CORc=false;ridisegna();}).catch(()=>{S.COR=null;S.CORc=false;});}
+  // v9.169 DOLLARO (DXY) allineato alle candele giornaliere mostrate (giorni senza dato, es. weekend crypto: ultimo valore)
+  function dxyGrafico(){if(S.DXY!==undefined||S.DXYc||!S.B.d||!S.B.d.length)return;S.DXYc=true;
+   dxyDati().then(X=>{if(!X){S.DXY=null;S.DXYc=false;return;}const idx=new Map(X.g.map((g,i)=>[g,i])),B=S.B.d,e=[],hi=[],lo=[];let u=-1;
+    for(let i=0;i<B.length;i++){const j=idx.get(B[i].g);if(j!=null)u=j;e.push(u>=0?X.e[u]:null);hi.push(u>=0?X.hi[u]:null);lo.push(u>=0?X.lo[u]:null);}
+    S.DXY={e,hi,lo};S.DXYc=false;ridisegna();}).catch(()=>{S.DXY=null;S.DXYc=false;});}
   // v9.118 MENU INDICATORI (Ya, 01/12/2026: "un'icona Indicatori, al clic appare cosa aggiungere o togliere, come
   //   TradingView"): un solo pulsante con il numero di indicatori accesi; il pannello elenca indicatori (interruttore)
   //   e filtri delle notizie. Si chiude con un clic fuori, con Esc o di nuovo sul pulsante. Gli stessi pulsanti
@@ -391,16 +412,16 @@
    // aprendo il menu Indicatori si chiude il pannello impostazioni
    {const bI=W0.querySelector(".vfc-indb");if(bI)bI.addEventListener("click",()=>chiudiS());}
    applicaGS();}
-  if(SK&&!ADM()){const b=W0.querySelector('[data-i="liv"]');if(b)b.hidden=true;S.ind.liv=false;}   // v9.165 livelli: per ora solo il fondatore
+  if(SK&&!ADM()){W0.querySelectorAll('[data-i="liv"],[data-i="dxy"]').forEach(b=>b.hidden=true);S.ind.liv=false;S.ind.dxy=false;}   // v9.165 livelli: per ora solo il fondatore
   if(SK){const aggiorna=()=>{W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
     const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};
    aggiorna();
    // v9.57 TELEFONO: al massimo 2 riquadri sotto le candele; accendendone un terzo si spegne quello acceso da piu' tempo
-   S.ord=["cotx","rsi","cor"].filter(k=>S.ind[k]);
+   S.ord=["cotx","rsi","cor","dxy"].filter(k=>S.ind[k]);
    if((box.clientWidth||innerWidth)<600)while(S.ord.length>2){S.ind[S.ord.shift()]=false;}   // anche all'apertura da telefono
    aggiorna();
    W0.querySelectorAll("[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.i;S.ind[k]=!S.ind[k];
-    if(["cotx","rsi","cor"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
+    if(["cotx","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      while(g.clientWidth<600&&S.ord.length>2){S.ind[S.ord.shift()]=false;}}
     aggiorna();
     try{localStorage.setItem("ebInd",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
@@ -419,7 +440,7 @@
    //   correlazione. Le candele tengono sempre almeno il 45% dell'altezza: con tanti riquadri accesi si stringono loro.
    // v9.87 (Ya: "gli speculatori direttamente sul grafico delle candele, con la precedenza") il COT non e' piu' un
    //   riquadro sotto: si disegna sopra le candele (vedi "SPECULATORI SUL PREZZO" in disegna)
-   let att=SK?["cotx","rsi","cor"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))):[];const lib=G.H-G.pt-G.pb;
+   let att=SK?["cotx","rsi","cor","dxy"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))):[];const lib=G.H-G.pt-G.pb;
    if(W<600&&att.length>2)att=att.filter(k=>(S.ord||[]).slice(-2).includes(k)).slice(0,2);   // telefono: gli ultimi 2 accesi
    W0.dataset.np=att.length;                                     // il CSS allunga il riquadro del grafico con i riquadri accesi
    let ph=att.length?Math.round(Math.max(44,Math.min(86,G.H*.17))):0;
@@ -609,6 +630,23 @@
       const u=ult(I.cot);
       svg+=`<g class="vfc-cp">${pos}</g><g class="vfc-cn">${neg}</g><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${z0}" y2="${z0}"/><path class="vfc-cl" d="${dd}"/>`+TXT("Speculatori · % open interest");
       destra+=(h>=50?`<text class="vfc-ax" x="${W-pr+6}" y="${z0+4}">0</text>`:"")+(u!=null?tag(YC(u),(u>0?"+":"")+fx(u,1)+"%",u>=0?"su":"giu"):"");}
+     // v9.169 DOLLARO (DXY): distanza % dalla media a 50 giorni, fascia normale (10-90% dei 2 anni prima) in blu tenue,
+     //   giorni oltre la fascia colorati (rosso = dollaro esteso in alto, verde = in basso). Solo nel giornaliero.
+     if(P.k=="dxy"){
+      if(S.tf!="d")svg+=TXT(W<600?"DXY · solo nel giornaliero":"Dollaro (DXY) · solo nel grafico giornaliero");
+      else{dxyGrafico();const X2=S.DXY;
+       if(!X2)svg+=TXT("Dollaro (DXY)"+(X2===null?" · non disponibile":" · carico…"));
+       else{let m=2;for(let i=a0;i<=a1;i++)for(const a of [X2.e,X2.hi,X2.lo])if(a[i]!=null)m=Math.max(m,Math.abs(a[i]));m*=1.1;
+        const YD=v=>r0+h/2-v/m*(h/2-5);let su="",giu="",band="",band2="",dd="",on=false;
+        for(let i=a0;i<=a1;i++){const v=X2.e[i];if(v==null){on=false;continue;}const x=X(i);
+         dd+=(on?"L":"M")+x.toFixed(1)+" "+YD(v).toFixed(1);on=true;
+         if(X2.hi[i]!=null){band+=(band?"L":"M")+x.toFixed(1)+" "+YD(X2.hi[i]).toFixed(1);band2=" L"+x.toFixed(1)+" "+YD(X2.lo[i]).toFixed(1)+band2;
+          const r=`<rect x="${(x-cw/2).toFixed(1)}" y="${r0}" width="${(cw+.4).toFixed(1)}" height="${h}"/>`;if(v>=X2.hi[i])su+=r;else if(v<=X2.lo[i])giu+=r;}}
+        svg+=(band?`<path class="vfc-dxb" d="${band}${band2} Z"/>`:"")+`<g class="vfc-dxa">${su}</g><g class="vfc-dxz">${giu}</g>`+
+         `<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YD(0).toFixed(1)}" y2="${YD(0).toFixed(1)}"/><path class="vfc-dxl" d="${dd}"/>`+
+         TXT(W<600?"DXY · dist. media 50 g":"Dollaro (DXY) · distanza dalla media a 50 giorni");
+        const u=ult(X2.e),k=Math.min(N-1,a1);
+        if(u!=null){const cl=X2.hi[k]!=null&&u>=X2.hi[k]?"dxa":X2.lo[k]!=null&&u<=X2.lo[k]?"dxz":"dx";destra+=tag(YD(u),(u>0?"+":"")+fx(u,2)+"%",cl);}}}}
      if(P.k=="cor"){const YK=v=>r0+h/2-v*(h/2-6);
       svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YK(0)}" y2="${YK(0)}"/>`;
       if(S.tf!="d")svg+=TXT("Correlazione · solo nel grafico giornaliero");
@@ -1075,4 +1113,6 @@
  }catch(e){console.warn("[EdgeValor] grafico",e);box.innerHTML="";try{window.ebErrore&&ebErrore("Grafico candele",e);}catch(_){}}};
  window.ebCandele.cache=cache;
  window.ebCandele.simbolo=simbolo;          // v9.55 la scheda chiede se abbiamo le candele di uno strumento
+ // v9.169 ultimo valore del DXY per la "Lettura di oggi" (12_grafico.js): {e, hi, lo, g} | null
+ window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;const i=X.g.length-1;return {e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]};});
 }catch(e){console.warn("[EdgeValor] grafico",e);}})();

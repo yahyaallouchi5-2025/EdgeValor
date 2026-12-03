@@ -252,6 +252,12 @@ function disegnaCOT(spec){const box=$("tvcot");try{
     <div class="sk-flg"><div class="sk-fly">${[sc,0,-sc].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),sc%1?1:0)+"%":"0"}</span>`).join("")}</div>
      <div class="sk-flp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}${griglia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="sk-fl0"/>${barre}</svg>
       <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div>`;
+ // v9.169 DOLLARO nella Lettura di oggi (solo fondatore): distanza del DXY dalla media a 50 giorni rispetto ai 2 anni
+ //   prima (13c_candele.js, ebCandele.dxy). Contesto per oro, argento e crypto; non e' un segnale (studi/studio_dxy.py).
+ if(document.documentElement.classList.contains("eb-admin")&&window.ebCandele&&ebCandele.dxy)ebCandele.dxy().then(u=>{
+  const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected||cc.querySelector(".sk-dxy"))return;
+  const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
+  cc.insertAdjacentHTML("beforeend",`<div class="sk-c sk-dxy ${al?"giu":ba?"su":""}"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em></div>`);}).catch(()=>{});
  // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];
