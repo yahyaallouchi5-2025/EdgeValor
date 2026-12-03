@@ -1,6 +1,6 @@
 {
  "giorno": "2026-12-03",
- "giri": 1,
+ "giri": 2,
  "prezzi": {
   "BTC": {
    "d": "2026-12-02",
@@ -62,6 +62,12 @@
    "p": 151.105,
    "sym": "SXRM.XETRA"
   },
+  "US10Y_H": {
+   "d": "2026-12-02",
+   "fonte": "eodhd",
+   "p": 4.9495,
+   "sym": "CEMF.XETRA"
+  },
   "WTI": {
    "d": "2026-12-02",
    "fonte": "eodhd",
@@ -78,6 +84,7 @@
   "GB00B15KXQ89": "OD7C.XETRA",
   "GB00B15KXV33": "OD7F.XETRA",
   "IE0006WW1TQ4": "EXUS.XETRA",
+  "IE000K1VI152": "CEMF.XETRA",
   "IE00B3VWN518": "SXRM.XETRA",
   "IE00B4ND3602": "PPFB.XETRA",
   "IE00B53SZB19": "SXRV.XETRA",
