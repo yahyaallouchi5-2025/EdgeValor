@@ -110,12 +110,25 @@ const ctxCol=(verso,vs)=>!verso||!vs?"var(--ink)":verso==vs?"var(--sb)":"var(--s
 /* v9.133 CARD COMMERCIALS (Ya, 01/12/2026: "Normale cosa? troppo generico"): il COT Index dei Commercials (0-100 sugli
    ultimi 3 anni) con il numero, e una parola sola: Al rialzo (da 80), Al ribasso (fino a 20), Neutri in mezzo.
    Se sono agli estremi e il segnale c'e', la parola dice se sono a favore o contro. Coppie: un numero per valuta. */
+/* v9.179 CIAMBELLA (Ya, 03/12/2026: "una ciambella al posto di 23/100"): valore 0-100 sull'anello, le zone estreme
+   (sotto 20 e sopra 80) segnate in tenue, il numero al centro. col = colore dell'arco. */
+function ciambella(v,col,r=17){const C=2*Math.PI*r,c=r+5,L=Math.max(0,Math.min(100,v))/100*C;
+ return `<svg class="sk-dn" width="${2*c}" height="${2*c}" viewBox="0 0 ${2*c} ${2*c}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" class="sk-dnb"/>
+  <circle cx="${c}" cy="${c}" r="${r}" class="sk-dnz" stroke-dasharray="${(C*.2).toFixed(2)} ${(C*.6).toFixed(2)} ${(C*.2).toFixed(2)} 0" transform="rotate(-90 ${c} ${c})"/>
+  <circle cx="${c}" cy="${c}" r="${r}" class="sk-dna" style="stroke:${col}" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>
+  <text x="${c}" y="${c+4.5}" text-anchor="middle">${Math.round(v)}</text></svg>`;}
+const ADMg=()=>document.documentElement.classList.contains("eb-admin");
 function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).filter(x=>x[1]&&x[1].idx!=null);
  if(!c.length)return {t:"Commercials",v:"n/d",c:"",s:"dato non disponibile"};
  const par=i=>i>=80?"Al rialzo":i<=20?"Al ribasso":"Neutri",due=c.length>1;
  const v=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${x.idx}`).join(" · "):`${par(c[0][1].idx)} · ${c[0][1].idx}/100`;
  const s=acc?c.map(([g,x])=>`${due?g+" ":""}${par(x.idx).toLowerCase()} ${x.idx}/100`).join(" · "):"COT Index 3 anni · estremi sotto 20 e sopra 80";
- return {t:"Commercials",v,c:acc=="conferma"?"su":acc=="contrasto"?"giu":"",s};}
+ const cl=acc=="conferma"?"su":acc=="contrasto"?"giu":"";
+ if(ADMg()){const colI=()=>cl=="su"?"var(--sb)":cl=="giu"?"var(--ss)":"var(--mute)";   // arco dello stesso colore della scritta   // v9.179 ciambelle (fondatore)
+  const p0=acc=="conferma"?"A favore":acc=="contrasto"?"Contro":due?c.map(([g,x])=>`${g} ${par(x.idx).toLowerCase()}`).join(" · "):par(c[0][1].idx);
+  return {t:"Commercials",c:cl+" sk-don",html:`<div class="sk-dt"><small>Commercials</small><b>${p0}</b><em>COT Index</em></div>
+   <div class="sk-dw">${c.map(([g,x])=>`<span class="sk-dg">${ciambella(x.idx,colI(x.idx))}${due?`<i>${g}</i>`:""}</span>`).join("")}</div>`};}
+ return {t:"Commercials",v,c:cl,s};}
 function lettura(spec,f,p,k,inv){
  const pc1=x=>`${x>=0?"+":"&minus;"}${fx(Math.abs(x),1)}%`,verde="var(--sb)",rosso="var(--ss)";
  const t=tre(f),[ud,uv]=f[f.length-1],ven=new Date(ud);ven.setDate(ven.getDate()+3);
@@ -205,7 +218,9 @@ function lettura(spec,f,p,k,inv){
  const carte=[{t:"Speculatori",v:n3<2?"Direzione mista":`${compra?"Acquisti":"Vendite"} ${n3==3?(compra?"concentrati":"concentrate"):"prevalenti"}`,
    c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`},
   cartaComm(gambe,acc)];
- if(g1)carte.push({t:"Stagionalità",v:(parolaG||(x=>x[0]))(g1),c:g1[1]==verde?"su":g1[1]==rosso?"giu":"neutro",s:"settimana del COT"});
+ if(g1&&ADMg()&&s1){const m=s1.med,ok=s1.robusto&&m!=null&&m!=0;   // v9.179 Rialzista / Ribassista con la % (fondatore)
+  carte.push({t:"Stagionalità",c:ok?(m>0?"su":"giu"):"neutro",html:`<small>Stagionalità</small><b class="sk-big">${ok?(m>0?"Rialzista":"Ribassista"):"Neutra"}${m!=null?`<span>${pc1(m)}</span>`:""}</b>${s1.n?`<em>${s1.su} anni su ${s1.n}</em>`:""}`});}   /* Ya: niente chiacchiere sulle card */
+ else if(g1)carte.push({t:"Stagionalità",v:(parolaG||(x=>x[0]))(g1),c:g1[1]==verde?"su":g1[1]==rosso?"giu":"neutro",s:"settimana del COT"});
  // v9.133 (Ya, 01/12/2026: "storico di quanti anni? sotto i 10 anni non conviene mostrarlo") la card dice da quando
  //   conta i segnali e compare solo con almeno 10 anni di storia (es. Bitcoin, COT dal 2018: niente card)
  const anniE=e&&e.dal?(Date.now()-Date.parse(e.dal+"T12:00Z"))/(365.25*864e5):0;
@@ -244,9 +259,10 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const sgn=v=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v))+"%";
  // il titolo dentro il testo completo si toglie: e' gia' il titolo della riga (niente doppioni)
  const senzaTitolo=h=>h.replace(/^(<div class="(?:tatt|rnv[^"]*)"><p>|<div class="rnv[^"]*">)?\s*<b>[^<]{2,48}<\/b>\s*(<span class="small">[^<]*<\/span>)?\s*(\([^)]{0,60}\))?\s*:?\s*/,(m,a)=>a||"");
- const carta=c=>`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;
- box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: direzione dei grandi fondi nelle ultime 3 settimane. <b>Commercials</b>: chi produce o usa il sottostante; conta agli estremi. <b>Stagionalit&agrave;</b>: la settimana negli anni passati. <b>Storico</b>: quante volte segnali simili hanno funzionato.</div></details></h3>
-   <div class="sk-carte">${L.carte.map(carta).join("")}</div></div>
+ const carta=c=>c.html?`<div class="sk-c ${c.c||""}">${c.html}</div>`:`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;
+ box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: direzione dei grandi fondi nelle ultime 3 settimane. <b>Commercials</b>: chi produce o usa il sottostante; conta agli estremi. <b>Stagionalit&agrave;</b>: la settimana del COT negli anni passati (mediana e anni in rialzo). <b>Storico</b>: quante volte segnali simili hanno funzionato.${ADMg()?" <b>Ciambella Commercials</b>: COT Index a 3 anni (0-100), estremi sotto 20 e sopra 80. <b>Ciambella Dollaro</b>: quanti giorni su 100 (ultimi 2 anni) il dollaro era meno lontano dalla sua media a 50 giorni; il numero accanto &egrave; la distanza di oggi.":""}</div></details></h3>
+   <div class="sk-carte">${(()=>{const pic=L.carte.filter(c=>!/sk-don/.test(c.c||""));   // v9.179 card sola nella riga: tutta larghezza
+     if(ADMg()&&pic.length%2)pic[pic.length-1].c=(pic[pic.length-1].c||"")+" sk-sola";return L.carte.map(carta).join("");})()}</div></div>
   <div class="sk-sez"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
    <div class="sk-fl"><p>${sintesiFlussi(f)}</p>
     <div class="sk-flg"><div class="sk-fly">${[sc,0,-sc].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),sc%1?1:0)+"%":"0"}</span>`).join("")}</div>
@@ -259,9 +275,11 @@ function disegnaCOT(spec){const box=$("tvcot");try{
   const dollaro=()=>{if(!box.isConnected){removeEventListener("eb-live",dollaro);return;}ebCandele.dxy().then(u=>{
    const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
    const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
-   const h=`<small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em>`;
+   // v9.179 ciambella = percentile di oggi sui 2 anni prima (arancio agli estremi)
+   const h=u.p!=null?`<div class="sk-dt"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"}</b><em>${v} sulla media a 50 giorni</em></div><div class="sk-dw">${ciambella(u.p,al||ba?"var(--warn)":"var(--mute)")}</div>`
+    :`<small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em>`;
    let el=cc.querySelector(".sk-dxy");if(!el){el=document.createElement("div");cc.appendChild(el);}
-   el.className="sk-c sk-dxy"+(al||ba?" neutro":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
+   el.className="sk-c sk-dxy"+(al||ba?" neutro":"")+(u.p!=null?" sk-don":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
   dollaro();addEventListener("eb-live",dollaro);}
  // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];

@@ -1187,6 +1187,9 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
  window.ebCandele.simbolo=simbolo;          // v9.55 la scheda chiede se abbiamo le candele di uno strumento
  // v9.169 ultimo valore del DXY per la "Lettura di oggi" (12_grafico.js): {e, hi, lo, g} | null
  window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;
-  const L=document.documentElement.classList.contains("eb-admin")?dxyVivo(X):null;if(L)return L;    // v9.172 valore di adesso
-  const i=X.g.length-1;return {e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]};});
+  // v9.179 p = percentile di oggi (0-100) rispetto ai 500 giorni prima: la ciambella della card Dollaro
+  const pct=r=>{if(!r||r.e==null)return r;const n=X.e.length,st=X.e.slice(Math.max(50,n-501),n-1).filter(x=>x!=null);
+   if(st.length>=120)r.p=Math.round(st.filter(x=>x<r.e).length/st.length*100);return r;};
+  const L=document.documentElement.classList.contains("eb-admin")?dxyVivo(X):null;if(L)return pct(L);    // v9.172 valore di adesso
+  const i=X.g.length-1;return pct({e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]});});
 }catch(e){console.warn("[EdgeValor] grafico",e);}})();

@@ -5493,3 +5493,16 @@ html.eb-admin .rsk{display:none}
 /* v9.178 pulsante "A" della scala automatica (fondatore) */
 .vfc-btn .vfc-auto{font:700 12px/1 "Inter",system-ui;min-width:28px;opacity:.55}
 .vfc-btn .vfc-auto.on{opacity:1;color:var(--acc)}
+
+/* v9.179 Lettura di oggi: ciambelle a destra, testi allineati come nelle altre card (fondatore) */
+.sk-carte .sk-c.sk-don,.sk-carte .sk-c.sk-don:last-child:nth-child(odd){grid-column:1/-1;order:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start;padding:9px 11px}
+.sk-carte .sk-c.sk-don:last-child:nth-child(odd) small{margin:0 0 3px}.sk-carte .sk-c.sk-don:last-child:nth-child(odd) em{margin:2px 0 0}
+.sk-dt{min-width:0}
+.sk-dw{display:flex;gap:6px;align-self:center}
+.sk-dg{display:flex;flex-direction:column;align-items:center;gap:2px}.sk-dg i{font:600 10px/1 "Inter",system-ui;color:var(--mute);font-style:normal}
+.sk-carte svg.sk-dn{flex:none;display:block;width:44px;height:44px;max-width:none}.sk-dn circle{fill:none;stroke-width:5}
+.sk-dnb{stroke:color-mix(in srgb,currentColor 14%,transparent)}.sk-dnz{stroke:color-mix(in srgb,currentColor 26%,transparent)}
+.sk-dna{stroke-linecap:round;transition:stroke-dasharray .4s ease}
+.sk-dn text{font:800 12px "Inter",system-ui;fill:var(--ink)}
+.sk-c b.sk-big span{margin-left:5px}
+.sk-carte .sk-c.sk-sola{grid-column:1/-1}
