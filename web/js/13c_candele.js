@@ -188,7 +188,18 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
   const LB=document.createElement("span");LB.className="vfc-lb";LB.hidden=true;
-  const APERTO=()=>!window.ebMercatoAperto||ebMercatoAperto(s[0]);   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
+  const APERTO=()=>!window.ebMercatoAperto||ebMercatoAperto(s[0]);
+  // v9.177 FASCE A SCELTA (Ya, 03/12/2026: "rendili cliccabili, se voglio concentrarmi solo sul sell o sul buy"):
+  //   "Speculatori comprano" / "vendono" nella legenda sono interruttori delle fasce verdi / rosse (ricordati nel
+  //   browser). Per ora solo il fondatore; per gli altri la legenda resta com'era.
+  const FBS={su:true,giu:true};try{const v=JSON.parse(localStorage.getItem("ebFasce")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
+  const fbOn=k=>!ADM()||FBS[k];
+  const FB=()=>[["su","Speculatori comprano"],["giu","vendono"]].map(([k,t])=>ADM()
+   ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
+   :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
+  leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
+   try{localStorage.setItem("ebFasce",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
+   b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
   function statoPrezzo(LV){if(!LV){LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
@@ -284,7 +295,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
-    :GIOR(tf)?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
+    :GIOR(tf)?`${FB()}<span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
     :`<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
@@ -318,7 +329,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    addEventListener("keydown",e=>{if(e.key=="Escape"&&!mT.hidden){chiudiT();e.stopPropagation();}},true);
    }                                                                 // v9.170 anche lo spot solo giornaliero ha settimanale e mensile   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
-  function legSK(tf){return (GIOR(tf)?`<span><i class="lg-su"></i>Speculatori comprano</span><span><i class="lg-giu"></i>vendono</span><span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+  function legSK(tf){return (GIOR(tf)?`${FB()}<span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`<span><i class="lg-lcot"></i>Report COT</span>${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
@@ -523,7 +534,7 @@ const LOKG=()=>ADM()||!!(window.ebLiveOk&&ebLiveOk());
    let svg=`<defs><clipPath id="vfcclip${esc(z.id)}"><rect x="${pl}" y="0" width="${PW}" height="${H}"/></clipPath></defs><g clip-path="url(#vfcclip${esc(z.id)})">`;
    // fasce degli speculatori (sotto a tutto): giornaliero e orario
    for(const e of EP){const ia=d?idxG(e.a):idx(Date.parse(e.a+"T00:00Z")),ib=e.b?(d?idxG(e.b):idx(Date.parse(e.b+"T23:59Z"))):N-1;
-    if(ib<a0||ia>a1)continue;svg+=`<rect class="vfc-b ${e.v>0?"su":"giu"}${e.forte?" forte":""}" x="${X(ia)-cw/2}" y="${pt}" width="${(ib-ia+1)*cw}" height="${PH}"/>`;}
+    if(ib<a0||ia>a1||!fbOn(e.v>0?"su":"giu"))continue;svg+=`<rect class="vfc-b ${e.v>0?"su":"giu"}${e.forte?" forte":""}" x="${X(ia)-cw/2}" y="${pt}" width="${(ib-ia+1)*cw}" height="${PH}"/>`;}
    // separatori e etichette del tempo (mai sovrapposte): mesi nel giornaliero (giorni se molto ingrandito), giorni nell'orario
    const mesi=d&&(n>45||S.tf!="d");                               // v9.170 settimanale e mensile: sempre i mesi
    const fmtT=d?(mesi?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(mesi?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);

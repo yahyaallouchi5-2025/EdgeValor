@@ -5483,3 +5483,9 @@ html.eb-admin .rsk{display:none}
 .vfc-dxb{fill:#5b9bff;opacity:.08}.vfc-dxa rect,.vfc-dxz rect{fill:var(--warn);opacity:.14}   /* v9.172 arancio = esteso */
 .vfc-dxl{fill:none;stroke:#5b9bff;stroke-width:1.5;stroke-linejoin:round}
 .vfc-rt.dx{fill:#5b9bff}.vfc-rt.dxa,.vfc-rt.dxz{fill:var(--warn)}
+
+/* v9.177 interruttori delle fasce nella legenda (fondatore) */
+.vfc-leg .vfc-fb{all:unset;cursor:pointer;display:inline-flex;align-items:center;padding:2px 6px;margin:-2px -2px;border-radius:6px;transition:background .15s,opacity .15s}
+.vfc-leg .vfc-fb:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.vfc-leg .vfc-fb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.vfc-leg .vfc-fb.off{opacity:.45;text-decoration:line-through}
