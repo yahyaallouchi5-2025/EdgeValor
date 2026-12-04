@@ -1,0 +1,89 @@
+/* ---------- 22c_miliardari.js - v9.186 GRANDI INVESTITORI nella scheda Azionario (Ya, 04/12/2026: "ok") ----------
+   COSA MOSTRA (dati: ../azioni/miliardari.json, calcolato ogni sera da cot_radar/miliardari.py dai moduli SEC):
+     1) TRE RIQUADRI DI CONFRONTO: societa' presenti in piu' portafogli, piu' comprate e piu' ridotte o vendute nel
+        trimestre (i pallini = quanti investitori su tutti);
+     2) UNA CARD PER INVESTITORE: valore dichiarato, numero di titoli, peso delle prime 10, prime 3 posizioni;
+     3) DETTAGLIO al clic (si apre sotto la riga della card): Posizioni / Vendute / Mosse recenti (13D, 13G, Form 4).
+   BASIC: il file Basic ha solo le prime 3 posizioni e niente vendute o mosse: il dettaglio mostra il blocco Premium.
+   FONDATORE PRIMA: si vede solo con la classe "eb-admin" (36_account.js). Per aprirlo a tutti: PER_TUTTI=true.
+   AGGANCIO: 22_azioni.js mette <div data-gi> sotto le Magnifiche 7 e chiama ebGrandi.monta(div) a ogni ridisegno;
+     la card aperta e la linguetta restano in memoria.
+   DEBUG (F12 -> Console): ebGrandi.dati() = ultimo file letto; gli errori iniziano con "[EdgeValor] grandi". */
+(function(){try{
+ const PER_TUTTI=false;
+ const URL="../azioni/miliardari.json";
+ const S={dati:null,prom:null,aperto:null,tab:"pos"};
+ const ok=()=>PER_TUTTI||document.documentElement.classList.contains("eb-admin");
+ const data=d=>d?d.split("-").reverse().join("/"):"";
+ const pc=v=>v==null?"n/d":fx(v,1)+"%";
+ // valori in dollari: miliardi o milioni, una cifra decimale
+ const usd=v=>v==null?"n/d":v>=1e9?fx(v/1e9,1)+" mld $":fx(v/1e6,0)+" mln $";
+ // ticker: cliccabile se il titolo e' nell'elenco del terminale (si apre la sua scheda)
+ const tk=t=>!t?'<span class="gi-tk gi-nt">—</span>':window.ebHaTitolo&&ebHaTitolo(t)
+  ?`<button type="button" class="gi-tk gi-ap" data-az="${esc(t)}">${esc(t)}</button>`:`<span class="gi-tk">${esc(t)}</span>`;
+
+ function carica(){if(S.prom)return S.prom;
+  return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
+   .then(d=>{if(!d||!d.investitori||!d.investitori.length)throw new Error("file vuoto");S.dati=d;return d;})
+   .catch(e=>{console.warn("[EdgeValor] grandi: dati non disponibili",e);S.prom=null;return null;});}
+
+ // pallini: quanti investitori (su tutti) hanno la societa'
+ function pall(n,N){return `<span class="gi-dots" title="${n} investitori su ${N}">${Array.from({length:N},(_,i)=>`<i${i<n?' class="on"':""}></i>`).join("")}</span>`;}
+ function confronto(d){const N=d.investitori.length;
+  const col=(t,c,l)=>!l||!l.length?"":`<div class="card gi-cc ${c}"><b>${t}</b>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
+  return `<div class="gi-cons">${col("Più presenti","",d.piu_presenti)}${col("Più comprati nel trimestre","su",d.piu_comprati)}${col("Ridotti o venduti","giu",d.piu_venduti)}</div>`;}
+
+ const barra=(p,max)=>`<div class="gi-bar"><i style="width:${Math.max(2,Math.min(100,p/(max||1)*100)).toFixed(1)}%"></i></div>`;
+ function card(s){const m=(s.pos[0]||{}).peso||1;
+  return `<button type="button" class="card gi-iv${S.aperto==s.id?" on":""}" data-gi="${esc(s.id)}" aria-expanded="${S.aperto==s.id}">
+   <div class="gi-ih"><div><b>${esc(s.chi)}</b><span>${esc(s.fondo)}</span></div><span class="gi-pill">${esc(s.stile)}</span></div>
+   <div class="gi-km"><div><span>Valore</span><b>${usd(s.tot)}</b></div><div><span>Titoli</span><b>${s.n}</b></div><div><span>Prime 10</span><b>${pc(s.top10)}</b></div></div>
+   <div class="gi-t3">${s.pos.slice(0,3).map(r=>`<div class="gi-r"><span class="gi-tk">${esc(r.t||"—")}</span>${barra(r.peso,m)}<em>${pc(r.peso)}</em></div>`).join("")}</div>
+   <div class="gi-mv"><span>Nuove <b>${s.nuove??0}</b></span><span>Aumentate <b>${s.aumentate??0}</b></span><span>Vendute <b>${s.n_vendute??0}</b></span></div></button>`;}
+
+ const VAR=r=>r.var=="nuova"?'<span class="gi-vr nuova">Nuova</span>':r.var=="aumentata"?`<span class="gi-vr su">+${pc(r.pct)}</span>`
+  :r.var=="ridotta"?`<span class="gi-vr giu">−${pc(Math.abs(r.pct))}</span>`:r.var=="invariata"?'<span class="gi-vr">Invariata</span>':"";
+ function mossa(m){return m.form=="4"?`<span class="gi-vr ${m.tipo=="acquisto"?"su":"giu"}">${m.tipo=="acquisto"?"Acquisto":"Vendita"}</span>`
+  :`<span class="gi-vr">Quota ${fx(m.quota,1)}%</span>`;}
+ function dettaglio(s){
+  const basic=!s.vendute&&!s.mosse;                        // file Basic: solo le prime 3 posizioni
+  const T=[["pos","Posizioni"],["ven",`Vendute${s.vendute?` (${s.n_vendute??s.vendute.length})`:""}`],["mos",`Mosse recenti${s.mosse?` (${s.mosse.length})`:""}`]];
+  const m=(s.pos[0]||{}).peso||1;let corpo="";
+  if(basic&&S.tab!="pos")corpo=ebBlocco("Vendute e mosse recenti","Tutte le posizioni, cosa è stato venduto e i depositi degli ultimi giorni.");
+  else if(S.tab=="pos")corpo=`<table class="gi-tab"><thead><tr><th>Titolo</th><th class="gi-hm">Società</th><th>Peso</th><th class="n gi-hm">Valore</th><th class="n">Trimestre</th></tr></thead><tbody>
+   ${s.pos.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-hm gi-nm">${esc(r.nome)}</td><td><div class="gi-pb">${barra(r.peso,m)}<span>${pc(r.peso)}</span></div></td><td class="n gi-hm">${usd(r.val)}</td><td class="n">${VAR(r)}</td></tr>`).join("")}</tbody></table>
+   ${basic?ebBlocco("Tutte le posizioni",`${s.n} titoli con peso, valore e variazione sul trimestre.`):s.n>s.pos.length?`<p class="gi-nota">Prime ${s.pos.length} posizioni su ${s.n}.</p>`:""}`;
+  else if(S.tab=="ven")corpo=s.vendute.length?`<table class="gi-tab"><thead><tr><th>Titolo</th><th>Società</th><th class="n">Valore prima</th></tr></thead><tbody>
+   ${s.vendute.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-nm">${esc(r.nome)}</td><td class="n">${usd(r.val_prima)}</td></tr>`).join("")}</tbody></table>`:'<p class="gi-nota">Nessuna posizione venduta del tutto nel trimestre.</p>';
+  else corpo=s.mosse.length?`<table class="gi-tab"><thead><tr><th>Data</th><th>Società</th><th class="n">Deposito</th></tr></thead><tbody>
+   ${s.mosse.map(x=>`<tr><td class="gi-dt">${data(x.d)}</td><td class="gi-nm">${x.t?tk(x.t)+" ":""}${esc(x.nome)}</td><td class="n"><a href="${esc(x.link)}" target="_blank" rel="noopener">${mossa(x)}</a></td></tr>`).join("")}</tbody></table>`
+   :`<p class="gi-nota">Nessun deposito 13D, 13G o Form 4 dopo il ${data(s.periodo)}.</p>`;
+  return `<div class="card gi-det"><div class="gi-dh"><h4>${esc(s.chi)} · ${esc(s.fondo)}</h4><a href="${esc(s.link)}" target="_blank" rel="noopener">Deposito SEC del ${data(s.depositato)} ↗</a></div>
+   <div class="gi-tabs" role="tablist">${T.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>${corpo}</div>`;}
+
+ function colonne(){return innerWidth<=560?1:innerWidth<=900?2:3;}
+ function disegna(box){const d=S.dati,L=d.investitori,C=colonne(),ia=L.findIndex(s=>s.id==S.aperto);
+  // il dettaglio va dopo l'ultima card della riga di quella aperta
+  const dopo=ia<0?-1:Math.min(L.length-1,Math.floor(ia/C)*C+C-1);
+  const per=L[0]&&L[0].periodo;
+  box.innerHTML=`<h3 class="vft gi-tit">Grandi investitori <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Posizioni</b>: azioni USA dichiarate alla SEC (modulo 13F) a fine trimestre; il modulo esce fino a 45 giorni dopo. <b>Mosse recenti</b>: quote oltre il 5% (13D, 13G) e acquisti o vendite di chi ha oltre il 10% (Form 4), dichiarati in pochi giorni.</div></details><span class="small">trimestre al ${data(per)}</span></h3>
+   ${confronto(d)}<div class="gi-gr">${L.map((s,i)=>card(s)+(i==dopo?dettaglio(L[ia]):"")).join("")}</div>`;
+  box.querySelectorAll(".gi-iv").forEach(b=>b.onclick=()=>{S.aperto=S.aperto==b.dataset.gi?null:b.dataset.gi;S.tab="pos";disegna(box);
+   const c=box.querySelector(".gi-det");if(c&&c.getBoundingClientRect().top>innerHeight-80)c.scrollIntoView({behavior:"smooth",block:"nearest"});});
+  box.querySelectorAll(".gi-tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;disegna(box);});
+  box.querySelectorAll(".gi-ap").forEach(b=>b.onclick=e=>{e.stopPropagation();window.ebApriTitolo&&ebApriTitolo(b.dataset.az);});}
+
+ let attesa=null,cl=0;
+ function monta(box){if(!box)return;
+  if(!ok()){   // l'account si legge dopo la scheda: si riprova quando compare la classe eb-admin
+   if(!attesa){attesa=new MutationObserver(()=>{if(ok()){attesa.disconnect();attesa=null;monta(document.querySelector("[data-gi]"));}});
+    attesa.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
+   return;}
+  if(S.dati){disegna(box);return;}
+  if(!box.innerHTML.trim())box.innerHTML=ebSk(4,46);
+  carica().then(d=>{if(d)disegna(box);else box.innerHTML="";});}
+ // cambiando larghezza (telefono girato) il dettaglio si rimette sotto la riga giusta
+ addEventListener("resize",()=>{const c=colonne();if(c==cl||!S.dati||!S.aperto)return;cl=c;const b=document.querySelector("[data-gi]");if(b&&b.isConnected)disegna(b);});
+
+ window.ebGrandi={monta,dati:()=>S.dati};
+}catch(e){console.warn("[EdgeValor] grandi",e);}})();

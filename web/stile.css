@@ -5505,3 +5505,53 @@ html.eb-admin .rsk{display:none}
 .sk-dn text{font:800 12px "Inter",system-ui;fill:var(--ink)}
 .sk-c b.sk-big span{margin-left:5px}
 .sk-carte .sk-c.sk-sola{grid-column:1/-1}
+/* --- v9.186 GRANDI INVESTITORI (22c_miliardari.js) nella scheda Azionario: prima solo per il fondatore --- */
+.gi-tit .small{margin-left:auto;font-weight:500}
+.gi-cons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.gi-cc{padding:14px 16px;margin:0}
+.gi-cc>b{display:block;font:600 11.5px system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.gi-cr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--soft)}
+.gi-cr:first-of-type{border-top:0}
+.gi-tk{font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);text-align:left}
+.gi-nt{color:var(--mute)}
+button.gi-tk{all:unset;cursor:pointer;font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--acc);border-bottom:1px dashed color-mix(in srgb,var(--acc) 45%,transparent)}
+button.gi-tk:hover{color:var(--ink)}
+.gi-nm{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gi-dots{display:flex;gap:3px}.gi-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.gi-dots i.on{background:var(--acc)}.gi-cc.su .gi-dots i.on{background:var(--b)}.gi-cc.giu .gi-dots i.on{background:var(--s)}
+.gi-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gi-iv{display:flex;flex-direction:column;margin:0;padding:16px;text-align:left;color:inherit;font:inherit;width:100%;cursor:pointer;
+ transition:border-color .15s,transform .15s,background .15s}
+.gi-iv:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));transform:translateY(-1px)}
+.gi-iv.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.gi-ih{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gi-ih b{display:block;font-size:15px;color:var(--ink)}.gi-ih span{color:var(--mute);font-size:12px}
+.gi-pill{font:600 11px system-ui;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink2)!important;white-space:nowrap}
+.gi-km{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px}
+.gi-km span{display:block;color:var(--mute);font-size:11px}.gi-km b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.gi-r{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:8px;margin-top:6px;font-size:12px}
+.gi-r em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.gi-bar{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}.gi-bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.gi-mv{display:flex;gap:14px;margin-top:auto;padding-top:12px;font-size:12px;color:var(--mute)}.gi-mv b{color:var(--ink2);font-weight:600}
+.gi-det{grid-column:1/-1;margin:0;padding:18px;background:var(--card2)}
+.gi-dh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gi-dh h4{margin:0;font-size:16px}.gi-dh a{color:var(--acc);font-size:12px;text-decoration:none}.gi-dh a:hover{text-decoration:underline}
+.gi-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.gi-tabs button{border:1px solid var(--line);background:none;cursor:pointer;padding:7px 12px;border-radius:9px;font:600 13px system-ui;color:var(--mute);transition:border-color .15s,color .15s}
+.gi-tabs button:hover{color:var(--ink)}
+.gi-tabs button.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.gi-tab{width:100%;border-collapse:collapse}
+.gi-tab th{font:600 11px system-ui;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+.gi-tab td{padding:9px 6px;border-bottom:1px solid var(--soft);vertical-align:middle;font-variant-numeric:tabular-nums}
+.gi-tab .n{text-align:right}.gi-tab td.gi-nm{max-width:0;width:100%}.gi-tab a{text-decoration:none}
+.gi-dt{white-space:nowrap;color:var(--ink2)}
+.gi-pb{display:grid;grid-template-columns:minmax(60px,1fr) 46px;gap:8px;align-items:center;min-width:120px}
+.gi-pb span{text-align:right}
+.gi-vr{font:600 11px system-ui;padding:3px 8px;border-radius:99px;white-space:nowrap;color:var(--mute);background:var(--soft)}
+.gi-vr.nuova{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.gi-vr.su{color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.gi-vr.giu{color:var(--s);background:color-mix(in srgb,var(--s) 14%,transparent)}
+.gi-nota{color:var(--mute);font-size:12px;margin:12px 0 0}
+.gi-det .plk{margin-top:12px}
+@media (max-width:900px){.gi-gr{grid-template-columns:repeat(2,minmax(0,1fr))}.gi-cons{grid-template-columns:1fr}}
+@media (max-width:560px){.gi-gr{grid-template-columns:1fr}.gi-hm{display:none}.gi-det{padding:14px 12px}.gi-tabs button{padding:7px 10px;font-size:12.5px}}
