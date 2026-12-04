@@ -5593,3 +5593,6 @@ button.gi-tk:hover{color:var(--ink)}
 /* --- v9.191 TESTATA: Novita' diventa la campanella (solo icona, numero sull'angolo); Guida e Assistenza solo icone --- */
 .hddx .hdbtn{width:40px;padding:0;justify-content:center}.hddx .hdbtn span{display:none}
 .hddx .hdbtn .hdnum{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;font-size:10.5px;box-shadow:0 0 0 2px var(--bg)}
+/* v9.192 card dei portafogli strette (PC con finestra media): linea piu' corta, niente a capo */
+.pdx-c{container-type:inline-size}
+@container (max-width:270px){.pdx-sp{width:70px}.pdx-v{font-size:24px}.pdx-ct em{display:none}.pdx-cb small{white-space:nowrap}}
