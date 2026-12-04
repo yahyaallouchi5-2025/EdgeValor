@@ -80,7 +80,7 @@ try{(function(){
    <div class="lv"><small>Punti</small><b class="${cl(a.score)}">${pt(a.score)}</b></div>${stella("me",k)}</div>`;}
 
  /* ----- ricerca universale: [tipo, id, nome, dettaglio, testo in cui cercare] ----- */
- const ETI={az:"Azienda",pa:"Paese",fx:"Forex",me:"Mercato"};
+ const ETI={az:"Azienda",pa:"Paese",fx:"Forex",me:"Mercato",cr:"Cripto"};
  const metallo=c=>/^XAU/.test(c)?"Oro spot":/^XAG/.test(c)?"Argento spot":null;   // v9.135
  function universo(){const u=[];
   ((D.paesi||{}).paesi||[]).forEach(r=>u.push(["pa",r.iso,r.nome,(r.gr?r.gr+" · ":"")+(r.area||"Paese"),(r.nome+" "+r.iso+" "+(r.etf||"")).toLowerCase()]));
@@ -88,6 +88,9 @@ try{(function(){
   (D.pairs||[]).forEach(p=>{const m=metallo(p.pair);u.push(["fx",p.pair,cop(p.pair),m||"Forex",(p.pair+" "+cop(p.pair)+" "+(m?m+(p.pair[2]=="U"?" oro gold":" argento silver"):"forex")).toLowerCase(),m?"Metalli":null]);});
   Object.entries(D.assets||{}).forEach(([k,a])=>u.push(["me",k,a.it||a.name||k,a.group||"Mercato",(k+" "+(a.it||"")+" "+(a.name||"")+" "+(a.group||"")).toLowerCase()]));
   (titoli||[]).forEach(t=>u.push(["az",t.t,t.n,t.t,(t.n+" "+t.t).toLowerCase()]));
+  // v9.202 (Ya: "ho cercato Near Protocol e non esce") MONETE CRIPTO della scheda Crypto: si aprono nel grafico a candele.
+  //   Bitcoin ed Ether ci sono gia' come mercati del COT (D.assets): niente doppioni.
+  ((D.crypto||{}).monete||[]).filter(m=>!(D.assets||{})[m.s]).forEach(m=>u.push(["cr",m.s,m.n,(m.cat||"Cripto")+" · "+m.s,(m.n+" "+m.s+" crypto cripto "+(m.cat||"")).toLowerCase()]));
   return u;}
  let U=null;
  function risultati(){const q=cerca.value.trim().toLowerCase();
@@ -95,7 +98,7 @@ try{(function(){
   if(!U||(!U.az&&titoli)){U=universo();U.az=!!titoli;}
   const par=q.split(/\s+/);
   // prima chi INIZIA con il testo cercato, poi chi lo contiene; al massimo 12 risultati
-  const tro=U.filter(x=>par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,12);
+  const tro=U.filter(x=>x[0]!="cr"&&par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,12);
   corpo.hidden=true;ris.hidden=false;
   ris.innerHTML=tro.length?tro.map(x=>`<div class="lres${ha(x[0],x[1])?" on":""}" data-add="${x[0]}:${esc(x[1])}" tabindex="0" role="button"><em class="le le-${x[5]?"me":x[0]}">${x[5]||ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
     
@@ -162,7 +165,9 @@ try{(function(){
     della watchlist (universo()). Frecce su/giu' per scegliere, Invio per aprire, Esc per chiudere.
     USO: ebLista.cercaQui(input, riquadroRisultati)  (03d_testata.js) */
  function vai(tp,id){if(tp=="az"){if(window.ebApriTitolo)ebApriTitolo(id);}else if(tp=="pa")vaiPaese(id);
-  else if(tp=="fx")vaiFx(id);else vaiRiga("assets","a:"+id);
+  else if(tp=="fx")vaiFx(id);
+  else if(tp=="cr"){if(typeof apriGrafico=="function")setTimeout(()=>apriGrafico("c:"+id),60);}   // v9.202 cripto: grafico a candele
+  else vaiRiga("assets","a:"+id);
   try{window.ebStat&&ebStat.ev("cerca",{tipo:tp});}catch(e){}}
  function cercaQui(inp,box){let sel=-1;
   const chiudiR=()=>{box.hidden=true;box.innerHTML="";sel=-1;inp.setAttribute("aria-expanded","false");};
@@ -174,7 +179,7 @@ try{(function(){
    if(!U||(!U.az&&titoli)){U=universo();U.az=!!titoli;}
    const par=q.split(/\s+/);
    const tro=U.filter(x=>par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length).slice(0,10);
-   box.innerHTML=tro.length?tro.map(x=>`<div class="hdr-r" data-vai="${x[0]}:${esc(x[1])}" role="option"><em class="le le-${x[5]?"me":x[0]}">${x[5]||ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${stella(x[0],x[1])}</div>`).join("")
+   box.innerHTML=tro.length?tro.map(x=>`<div class="hdr-r" data-vai="${x[0]}:${esc(x[1])}" role="option"><em class="le le-${x[5]?"me":x[0]}">${x[5]||ETI[x[0]]}</em><div class="ln"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div>${x[0]=="cr"?"":stella(x[0],x[1])}</div>`).join("")
     :`<div class="lvuota"><b>${T("Nessun risultato")}</b><span>${titoli?T("Prova con il nome o con la sigla."):T("Sto caricando l'elenco delle aziende…")}</span></div>`;
    box.hidden=false;sel=tro.length?0:-1;evid();inp.setAttribute("aria-expanded","true");}
   inp.addEventListener("input",mostraR);

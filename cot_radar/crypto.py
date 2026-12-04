@@ -322,6 +322,77 @@ def ciclo_halving(s, oggi):
             "offerta": round(off), "premio": premio, "cicli": cicli}
 
 
+# --------------------------------------------------------------------------- v9.205 studio dei drawdown (Ya, 04/12/2026)
+# "Ogni volta che hanno subito un drawdown dal massimo del X%, quanto hanno reso dopo e in quanto tempo": misura quanto
+# e' volatile una moneta. Un EPISODIO = la prima chiusura in cui il prezzo e' sotto il massimo raggiunto fino a quel
+# giorno di almeno la soglia; si conta UNA volta per ciclo (il ciclo ricomincia con un nuovo massimo storico).
+# Per ogni episodio: rendimento a 3, 6 e 12 mesi dalla chiusura dell'episodio, drawdown ulteriore (punto piu' basso prima
+# di tornare al massimo, rispetto al prezzo dell'episodio), giorni per tornare al massimo di prima (None = non ancora).
+SOGLIE_DD = (30, 50, 70, 80, 90)
+ORIZZ_DD = (90, 180, 365)
+
+
+def episodi_dd(serie, soglie=SOGLIE_DD, orizzonti=ORIZZ_DD):
+    """serie = [(data 'AAAA-MM-GG', chiusura, ...)] in ordine -> {soglia: [episodio]}."""
+    d = [date.fromisoformat(x[0][:10]) for x in serie]
+    p = [float(x[1]) for x in serie]
+    pos = {x: i for i, x in enumerate(d)}
+
+    def avanti(i, giorni):                      # prima chiusura disponibile a `giorni` di calendario dall'episodio
+        t = d[i] + timedelta(days=giorni)
+        if t > d[-1]:
+            return None
+        for k in range(7):
+            j = pos.get(t + timedelta(days=k))
+            if j is not None:
+                return j
+        return None
+    out = {}
+    for soglia in soglie:
+        ev, mx, imx, fatto = [], p[0] if p else 0, 0, False
+        for i in range(1, len(p)):
+            if p[i] > mx:
+                mx, imx, fatto = p[i], i, False
+                continue
+            if fatto or mx <= 0 or p[i] > mx * (1 - soglia / 100):
+                continue
+            fatto = True
+            rend = {}
+            for g in orizzonti:
+                j = avanti(i, g)
+                rend[g] = round((p[j] / p[i] - 1) * 100, 1) if j is not None else None
+            rec = next((j for j in range(i + 1, len(p)) if p[j] >= mx), None)
+            fine = rec if rec is not None else len(p)
+            ev.append({"d": d[i].isoformat(), "max": d[imx].isoformat(), "r": rend,
+                       "rec": (d[rec] - d[i]).days if rec is not None else None,
+                       "fondo": round((min(p[i:fine]) / p[i] - 1) * 100, 1)})
+        out[soglia] = ev
+    return out
+
+
+def _med(v):
+    v = sorted(x for x in v if x is not None)
+    if not v:
+        return None
+    m = len(v) // 2
+    return round(v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2, 1)
+
+
+def sintesi_dd(ep):
+    """{soglia: [episodi]} -> {"30": {n, r3, r6, r12, n12, pos12, fondo, rec, nrec, ultimo}} (mediane)."""
+    out = {}
+    for soglia, ev in ep.items():
+        if not ev:
+            continue
+        r12 = [e["r"][365] for e in ev if e["r"].get(365) is not None]
+        rec = [e["rec"] for e in ev if e["rec"] is not None]
+        out[str(soglia)] = {"n": len(ev), "r3": _med(e["r"].get(90) for e in ev), "r6": _med(e["r"].get(180) for e in ev),
+                            "r12": _med(r12), "n12": len(r12), "pos12": sum(1 for x in r12 if x > 0),
+                            "fondo": _med(e["fondo"] for e in ev), "rec": _med(rec), "nrec": len(rec),
+                            "ultimo": ev[-1]["d"]}
+    return out
+
+
 def calcola(dati, oggi=None):
     """Blocco della pagina: {agg, fond, monete:[...]} ordinate per capitalizzazione (o per volume), oppure None."""
     if not dati or len(dati) < MIN_MONETE:
@@ -330,7 +401,7 @@ def calcola(dati, oggi=None):
     # volume: in dollari o in monete? si decide su Bitcoin (vedi intestazione)
     b = (dati.get("BTC") or {}).get("serie") or []
     in_dollari = bool(b) and sum(x[2] for x in b[-30:]) / max(1, len(b[-30:])) > 1e9
-    righe = []
+    righe, tutti_dd = [], {}
     for sig, nome, _, anno, cat, desc, desc_en in MONETE:
         x = dati.get(sig)
         if not x:
@@ -360,6 +431,7 @@ def calcola(dati, oggi=None):
         w = list(sett.values())[-SETT:]
         righe.append({
             "s": sig, "n": nome, "cat": cat, "anno": anno, "desc": desc, "desc_en": desc_en,
+            "sym": x.get("sym"),                    # v9.202 simbolo EODHD: il terminale ci apre il grafico a candele
             "p": _arrot(p), "data": s[-1][0],
             "v1g": _var(s, 1), "v7g": _var(s, 7), "v30g": _var(s, 30), "v1a": _var(s, 365),
             "vytd": round((p / anno_c[-1][1] - 1) * 100, 2) if anno_c else None,
@@ -376,6 +448,14 @@ def calcola(dati, oggi=None):
             "sett": [[d, _arrot(c)] for d, c in w],
             "dal": s[0][0][:4],
         })
+        # v9.205 studio dei drawdown della moneta (tutta la storia disponibile); episodi tenuti per la sintesi di tutte
+        try:
+            ep = episodi_dd(s)
+            righe[-1]["dd_st"] = sintesi_dd(ep)
+            for k, v in ep.items():
+                tutti_dd.setdefault(k, []).extend(v)
+        except Exception as e:                         # mai bloccante per la scheda
+            log.warning("crypto: studio dei drawdown di %s non calcolato (%s)", sig, type(e).__name__)
         if sig == "BTC":
             try:
                 righe[-1]["ciclo"] = ciclo_halving(s, oggi)
@@ -390,7 +470,7 @@ def calcola(dati, oggi=None):
     for r in righe:
         r["quota"] = round(r["mcap"] / tot * 100, 1) if tot and r["mcap"] else None
     return {"agg": max(r["data"] for r in righe), "fond": con_cap, "ordine": "mcap" if con_cap else "volume",
-            "monete": righe}
+            "monete": righe, "dd_tutte": sintesi_dd(tutti_dd)}    # v9.205 stesso studio su tutte le monete insieme
 
 
 # --------------------------------------------------------------------------- salvataggio e pagina

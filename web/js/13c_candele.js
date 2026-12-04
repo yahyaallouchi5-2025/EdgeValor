@@ -45,11 +45,17 @@
   USBOND:["TLT.US","ETF TLT sui Treasury 20+ anni"],ULTRA:["ZROZ.US","ETF ZROZ sui Treasury 25+ anni"],
   // v9.171 platino e palladio spot (solo candele giornaliere EOD, come oro e argento)
   PLATINUM:["XPTUSD.FOREX"],PALLADIUM:["XPDUSD.FOREX"]};
- const SOLO_D=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US"]);   // niente pulsante Orario
+ const SOLO_D0=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US"]);   // niente pulsante Orario
+ // v9.202 cripto: candele orarie solo per le 9 di cot_radar/orari.py (CRYPTO); le altre monete solo giornaliere
+ const ORA_CC=new Set(["BTC","ETH","XRP","LTC","BCH","ADA","SOL","DOGE","BNB"].map(c=>c+"-USD.CC"));
+ const SOLO_D={has:x=>SOLO_D0.has(x)||(/\.CC$/.test(x||"")&&!ORA_CC.has(x))};
  const FX=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY"],VAL=["EUR","GBP","JPY","CHF","CAD","AUD","NZD","MXN","BRL","ZAR","USD"];
  const NUOVI_SIM=new Set(["VIX","DXY","US2Y","US5Y","US10Y","USBOND","ULTRA","PLATINUM","PALLADIUM"]);    // v9.170 per ora solo il fondatore (poi a tutti)
  function simbolo(k){                                               // v9.183 nuovi mercati aperti a tutti
   if(SIM[k])return SIM[k];
+  // v9.202 (Ya, 04/12/2026) MONETE CRIPTO della tabella (D.crypto.monete): simbolo EODHD dal file, candele giornaliere
+  //   scritte da cot_radar/orari.py (cripto_solo_d). Le 9 principali hanno anche le orarie (ORA_CC).
+  const cm=((typeof D!="undefined"&&D.crypto&&D.crypto.monete)||[]).find(x=>x.s==k&&x.sym);if(cm)return [cm.sym];
   if(k&&k.length==6&&FX.includes(k.slice(0,3))&&FX.includes(k.slice(3)))return [k+".FOREX"];
   return null;}
  // v9.169 DOLLARO (DXY) RICOSTRUITO (Ya, 03/12/2026: "studiare il DXY: estensione in % e correlazioni"; studio in
@@ -336,8 +342,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    addEventListener("keydown",e=>{if(e.key=="Escape"&&!mT.hidden){chiudiT();e.stopPropagation();}},true);
    }                                                                 // v9.170 anche lo spot solo giornaliero ha settimanale e mensile   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
-  function legSK(tf){return (GIOR(tf)?`${FB()}<span><i class="lg-cot"></i>Report COT</span>${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
-    :`<span><i class="lg-lcot"></i>Report COT</span>${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
+  // v9.202 monete cripto senza COT (tutte tranne Bitcoin ed Ether): niente voci "Speculatori" e "Report COT" in legenda
+  const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento];
+  function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+'<span><i class="lg-cot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+    :`${NOCOT?"":'<span><i class="lg-lcot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
   //   la MA 200 della prima candela a schermo usa le 199 precedenti). RSI 14 e ATR 14 con la media di Wilder, come TradingView.
@@ -645,7 +653,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       svg+=`<g class="vfc-cp vfc-cpp">${pos}</g><g class="vfc-cn vfc-cpp">${neg}</g><line class="vfc-cz" x1="${pl}" x2="${W-pr}" y1="${z0}" y2="${z0}"/><path class="vfc-clp" d="${dd}"/>`+
        et(pt+14,"+"+fx(m/1.12,0)+"%")+et(z0-4,"0 · Speculatori")+et(pt+PH-6,"−"+fx(m/1.12,0)+"%");
       if(u!=null){const yu=YC(u);svg+=`<circle class="vfc-cdot ${u>=0?"su":"giu"}" cx="${X(Math.min(N-1,a1))}" cy="${yu}" r="3"/>`+
-       `<text class="vfc-cpv ${u>=0?"su":"giu"}" x="${X(Math.min(N-1,a1))+6}" y="${yu+4}">${u>0?"+":""}${fx(u,1)}%</text>`;}}}
+       (()=>{const xd=X(Math.min(N-1,a1)),tx=`${u>0?"+":""}${fx(u,1)}%`,lw=tx.length*6.6+8,sx=xd+6+lw>pl+PW;   // v9.208 vicino alla scala: testo a sinistra del punto
+        return `<text class="vfc-cpv ${u>=0?"su":"giu"}" x="${sx?xd-6:xd+6}" y="${yu+4}"${sx?' text-anchor="end"':""}>${tx}</text>`;})();}}}
     if(S.ind.svolta&&d&&I.sv)for(const e of I.sv){if(e.i<a0||e.i>a1)continue;const x=X(e.i),c=B[e.i],su=e.t=="min",y=su?Y(c.l)+10:Y(c.h)-10,r=7;
      svg+=`<path class="vfc-sv ${su?"su":"giu"}" d="M${(x-r).toFixed(1)} ${(su?y+r:y-r).toFixed(1)}L${(x+r).toFixed(1)} ${(su?y+r:y-r).toFixed(1)}L${x.toFixed(1)} ${(su?y-r*.4:y+r*.4).toFixed(1)}Z"/>`;}
     if(S.ind.m200)svg+=`<path class="vfc-ma m200" d="${linea(I.m200,Y)}"/>`;
@@ -809,7 +818,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const vivo=()=>{if(!box.isConnected){removeEventListener("eb-live",vivo);return;}
    const x=LOKG()&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
    if(S.vivo&&S.vivo.ws)return;                                  // v9.163 c'e' il tempo reale: il giro di 15 minuti non serve
-   const n=x&&x.p>0&&x.t?{p:x.p,t:x.t}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
+   const n=x&&x.p>0&&x.t?{p:x.p,t:x.t,prev:x.prev>0?x.prev:0}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
    S.vivo=n;candelaViva();if(S.B[S.tf])ridisegna();};
   // v9.166 CANDELA IN CORSO (Ya, 03/12/2026: "la candela corrente in fase di chiusura in base al time frame selezionato
   //   non si vede"). Le candele dei file arrivano fino all'ultima CHIUSA (giornaliere ogni notte, orarie a fine ora):
@@ -826,6 +835,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(GIOR(S.tf)?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
    // v9.176 mancano ore: niente candela unica che le copre. v9.195 (Ya: "il prezzo si muove senza la candela corrente")
    //   la candela dell'ora in corso nasce lo stesso, dal primo prezzo visto (le ore mancanti restano vuote, mai inventate)
+   // v9.208 CHIUSURA DI IERI (Ya, 04/12/2026, BTC da 59.277 a 48.395 in una candela sola): il file giornaliero
+   //   puo' avere l'ultimo giorno preso a meta' (EODHD sulle cripto arriva in ritardo). Se l'ultima candela e' proprio
+   //   il giorno prima e il giro live da' la chiusura di ieri ("prev"), quella candela chiude li' e la nuova parte da li'.
+   if(S.tf=="d"&&V.prev>0&&g&&!L.viva){const ieri=/\.(CC|FOREX)$/.test(s[0])?new Date(ini-864e5).toISOString().slice(0,10):null;
+    if(ieri&&L.g==ieri){L.c=V.prev;if(V.prev>L.h)L.h=V.prev;if(V.prev<L.l)L.l=V.prev;}}
    const buco=!GIOR(S.tf)&&ini-L.t>(S.tf=="4h"?144e5:36e5),o0=buco?V.p:L.c;
    const x={t:ini,o:o0,h:Math.max(o0,V.p),l:Math.min(o0,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova

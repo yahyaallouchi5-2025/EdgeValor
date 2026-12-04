@@ -391,7 +391,8 @@ def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
             g, o, h, l, c = str(r["date"])[:10], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])
         except (KeyError, TypeError, ValueError):
             continue
-        if c > 0 and datetime.strptime(g, "%Y-%m-%d").weekday() < 5:
+        # v9.202 le cripto si scambiano anche il sabato e la domenica: per loro si tengono tutti i giorni
+        if c > 0 and (sym.endswith(".CC") or datetime.strptime(g, "%Y-%m-%d").weekday() < 5):
             righe.append([g] + [float(f"{x:.6g}") for x in (o, h, l, c)])
     righe = righe[-giorni:]
     if len(righe) < 30:

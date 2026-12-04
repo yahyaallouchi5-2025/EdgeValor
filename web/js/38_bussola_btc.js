@@ -27,7 +27,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  const COL=["var(--s)","var(--warn)","color-mix(in srgb,var(--b) 55%,var(--warn))","var(--b)"];     // colore di ogni punteggio
  const P=X.punteggio,S=X.storico||{};
  const valF=f=>f.v3==null?"n/d":f.unita=="pt"?(f.v3>0?"+":"")+fx(f.v3,2)+" pt":pc(f.v3);
- const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: <b>condizioni finanziarie</b> in allentamento, <b>dollaro</b> in discesa, <b>credito high yield</b> in salita. Dal ${X.dal} con 3 su 3 Bitcoin ha reso in media ${pc((S["3"]||{}).media)} il mese dopo, con 0 su 3 ${pc((S["0"]||{}).media)}. <b>Stagionalit&agrave;</b>: variazione mediana di Bitcoin nel mese in corso negli anni passati; si legge a parte e non entra nel conteggio dei fattori.</div></details></h2>`;
+ const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: <b>condizioni finanziarie</b> in allentamento, <b>dollaro</b> in discesa, <b>credito high yield</b> in salita. Dal ${X.dal} con 3 su 3 Bitcoin ha reso in media ${pc((S["3"]||{}).media)} il mese dopo, con 0 su 3 ${pc((S["0"]||{}).media)}. <b>Stagionalit&agrave;</b>: variazione mediana di Bitcoin nel mese intero in corso, anno per anno. Nella scheda del grafico c'&egrave; invece la stagionalit&agrave; dei prossimi 7 giorni: sono due orizzonti diversi. Non entra nel conteggio dei fattori.</div></details></h2>`;
  // --- 1) semicerchio del punteggio: 3 archi, accesi quelli guadagnati, lancetta sul punteggio
  function semicerchio(){const cx=110,cy=104,r=82,arco=(a0,a1)=>{const p=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))];
    const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;};
@@ -112,8 +112,8 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
   const q=c.su/c.n,cl=q>=.6&&c.med>0?"si":q<=.4&&c.med<0?"no":"neu",mx=Math.max(...M.map(x=>Math.abs(x.med||0)),1);
   const bar=M.map((x,i)=>{const h=Math.max(1,Math.abs(x.med||0)/mx*17);
    return `<rect x="${(i*13.3+1.5).toFixed(1)}" y="${(x.med>=0?20-h:20).toFixed(1)}" width="10" height="${h.toFixed(1)}" rx="2" class="${x.med>=0?"su":"giu"}${i==m?" ora":""}"><title>${T(MESI[i])}: ${pc(x.med)}</title></rect>`;}).join("");
-  return `<div class="bmfc ${cl}"><div class="bmfch"><span>${T("Stagionalità")}</span><em>${cl=="si"?T("Favorevole"):cl=="no"?T("Sfavorevole"):T("Neutra")}</em></div>
-   <b>${pc(c.med)}</b><small>${T(MESI[m])} &middot; ${T("in rialzo")} ${c.su} ${T("anni su")} ${c.n}</small>
+  return `<div class="bmfc ${cl}"><div class="bmfch"><span>${T("Stagionalità di")} ${T(MESI[m]).toLowerCase()}</span><em>${cl=="si"?T("Favorevole"):cl=="no"?T("Sfavorevole"):T("Neutra")}</em></div>
+   <b>${pc(c.med)}</b><small>${T("Mese intero")} &middot; ${T("in rialzo")} ${c.su} ${T("anni su")} ${c.n}</small>
    <svg class="bmstg" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="160" y1="20" y2="20"/>${bar}</svg></div>`;}
  // --- v9.199 (Ya: "il mese dopo dal 2011 non si capisce") COSA E' SUCCESSO CON UN QUADRO COME OGGI: due numeri grandi
  //   (mesi in rialzo e rendimento medio del mese dopo, con lo stesso numero di fattori favorevoli di oggi) + il confronto con 3 su 3.

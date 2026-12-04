@@ -6,7 +6,10 @@
    - mai sopra il consenso legale, il popup di manutenzione, la guida o la scheda di un titolo;
    - mai se l'utente ha gia' toccato la card/il link Telegram (si ricorda in localStorage "ebTg");
    - non blocca la pagina: e' un foglio in basso, non una finestra a tutto schermo. */
-try{(function(){
+/* v9.208 (Ya: "la gente li chiude, il gruppo Telegram e' noto") l'invito non compare piu':
+   resta solo il voto a stelle (27_voto.js) e Trustpilot nel menu account. La card Telegram in barra laterale resta. */
+const TG_INVITO_ATTIVO=false;
+if(TG_INVITO_ATTIVO)try{(function(){
  const SOGLIA_TOCCHI=15,SOGLIA_SECONDI=60,RINVIO_GIORNI=14,MAX_INVITI=2;       // quando mostrarlo
  const leggi=()=>{try{return JSON.parse(localStorage.getItem("ebTg")||"{}");}catch(e){return {};}};
  const salva=o=>{try{localStorage.setItem("ebTg",JSON.stringify(o));}catch(e){}};

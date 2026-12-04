@@ -20,7 +20,7 @@ import os
 import sys
 import traceback
 import webbrowser
-from datetime import datetime
+from datetime import datetime, timezone
 
 # permette di lanciare main.py da qualsiasi cartella (anche con doppio clic)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -180,6 +180,25 @@ def main(argv):
     page = page.replace('"__ADMIN__"', json.dumps(blocco, ensure_ascii=False).replace("</", "<\\/"), 1)
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
+    # v9.203 notifiche push (allerte Premium): service worker e manifest accanto al terminale (web/sw.js, web/manifest.json)
+    if site:
+        import shutil
+        for nome in ("sw.js", "manifest.json"):
+            try:
+                shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", nome), os.path.join(os.path.dirname(out), nome))
+            except OSError as e:
+                log.warning("%s non copiato: %s", nome, e)
+        # v9.204 eventi macro in arrivo per le notifiche "Tra 30 minuti" (funzione edge "allerte"): solo nome, valuta,
+        #   orario e impatto (dati gia' visibili nel terminale), nessun dato Premium
+        try:
+            from cot_radar.pagina import ULTIMI as _U
+            ag = ((_U.get("extra") or {}).get("agenda") or {}).get("eventi") or []
+            ev = [{k: e.get(k) for k in ("id", "nome", "valuta", "utc", "impatto", "principale")} for e in ag
+                  if e.get("utc") and e.get("valuta") and not e.get("uscito")]
+            with open(os.path.join(os.path.dirname(out), "eventi.json"), "w", encoding="utf-8") as f:
+                json.dump({"agg": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "eventi": ev}, f, ensure_ascii=False)
+        except Exception as e:                          # noqa: BLE001 - mai bloccante
+            log.warning("eventi.json non scritto: %s", type(e).__name__)
     # dati della scheda "Backtest storico" (registro live + backtest), caricati a richiesta: vedi pagina.build
     from cot_radar.pagina import ULTIMI
     if ULTIMI.get("verifica") is not None:

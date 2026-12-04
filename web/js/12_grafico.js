@@ -20,6 +20,8 @@ const WIDGET={CORN:["CAPITALCOM:CORN"],SOY:["CAPITALCOM:SOYBEAN"],SOYOIL:["CAPIT
 /* strumento quotato al contrario nel grafico che si vede (flussi, fasce e avviso in testata seguono il grafico) */
 function invDi(k){const w=WIDGET[k];return w?!!w[2]:!!(((D.tv||{})[k]||{}).inv);}
 function tvInfo(spec){const t=spec.slice(0,1),k=spec.slice(2);
+ // v9.202 MONETE CRIPTO (spec "c:<sigla>", dalla ricerca e dal profilo della scheda Crypto): niente COT, grafico nostro
+ if(t=="c"){const m=((D.crypto||{}).monete||[]).find(x=>x.s==k)||{};return {sym:"CRYPTO:"+k+"USD",nome:m.n||k,label:null,score:null,inv:false,sotto:`${m.cat?T(m.cat)+" · ":""}${k}`};}
  if(t=="p"){const p=D.pairs.find(x=>x.pair==k)||{};return {sym:(D.tvp&&D.tvp[k])||("FX:"+k),nome:k,label:p.label,score:p.score,inv:false,sotto:p.base&&p.quote?`${nm(p.base)} / ${nm(p.quote)}`:""};}
  const a=D.assets[k]||{},tv=(D.tv&&D.tv[k])||{};return {sym:tv.s,nome:a.name||k,label:a.label,score:a.score,inv:invDi(k),sotto:`${a.it?a.it+" · ":""}${a.group||""} · ${k}`};}
 function caricaTV(){if(TV.caricato)return TV.caricato;
@@ -219,7 +221,7 @@ function lettura(spec,f,p,k,inv){
    c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`},
   cartaComm(gambe,acc)];
  if(g1&&ADMg()&&s1){const m=s1.med,ok=s1.robusto&&m!=null&&m!=0;   // v9.179 Rialzista / Ribassista con la % (fondatore)
-  carte.push({t:"Stagionalità",c:ok?(m>0?"su":"giu"):"neutro",html:`<small>Stagionalità</small><b class="sk-big">${ok?(m>0?"Rialzista":"Ribassista"):"Neutra"}${m!=null?`<span>${pc1(m)}</span>`:""}</b>${s1.n?`<em>${s1.su} anni su ${s1.n}</em>`:""}`});}   /* Ya: niente chiacchiere sulle card */
+  carte.push({t:"Stagionalità",c:ok?(m>0?"su":"giu"):"neutro",html:`<small>Stagionalità</small><b class="sk-big">${ok?(m>0?"Rialzista":"Ribassista"):"Neutra"}${m!=null?`<span>${pc1(m)}</span>`:""}</b>${s1.n?`<em>${T("Prossimi 7 giorni")} · ${s1.su} ${T("anni su")} ${s1.n}</em>`:""}`});}   /* v9.207 (Ya) orizzonte scritto: settimana, non mese */   /* Ya: niente chiacchiere sulle card */
  else if(g1)carte.push({t:"Stagionalità",v:(parolaG||(x=>x[0]))(g1),c:g1[1]==verde?"su":g1[1]==rosso?"giu":"neutro",s:"settimana del COT"});
  // v9.133 (Ya, 01/12/2026: "storico di quanti anni? sotto i 10 anni non conviene mostrarlo") la card dice da quando
  //   conta i segnali e compare solo con almeno 10 anni di storia (es. Bitcoin, COT dal 2018: niente card)
@@ -240,7 +242,21 @@ function sintesiFlussi(f){const n=f.length,su=f.filter(x=>x[1]>0).length,giu=f.f
    2) "Flussi 26 settimane": riga di sintesi e barre SEMPRE visibili (le ultime 3 piene);
    3) i dettagli in righe richiudibili, TUTTE CHIUSE all'apertura (prima il riepilogo si ricordava aperto: Ya, 26/11);
    4) nota finale. Ogni dato compare una volta sola (le card non si ripetono nelle righe). */
+/* v9.202 PROFILO DI UNA MONETA CRIPTO nel pannello a fianco del grafico (dove gli altri mercati hanno il COT):
+   descrizione, chi c'e' dietro, prezzo e variazioni, massimo e minimo storico. Dati: D.crypto.monete (cot_radar/crypto.py). */
+function profiloCripto(k){const m=((D.crypto||{}).monete||[]).find(x=>x.s==k);if(!m)return `<p class="sk-vuoto">${T("Dati della moneta non disponibili.")}</p>`;
+ const en=typeof EB_LANG!="undefined"&&EB_LANG=="en";
+ const pr=v=>v==null?"–":(v>=1000?fx(v,0):v>=1?fx(v,2):v.toLocaleString(EB_LOC,{maximumSignificantDigits:4}))+" $";
+ const pc=v=>v==null?"–":`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":v<0?"−":""}${fx(Math.abs(v),1)}%</b>`;
+ const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
+ const r=(t,v,s)=>`<div class="tcr-r"><span>${T(t)}</span><span>${v}${s?`<small>${s}</small>`:""}</span></div>`;
+ return `<div class="tcr"><p class="tcr-d">${esc(en&&m.desc_en||m.desc||"")}</p>
+  ${m.chi?`<p class="tcr-chi"><b>${T("Chi c'è dietro")}</b>: ${esc(en&&m.chi_en||m.chi)}</p>`:""}
+  <div class="tcr-t">${r("Prezzo",`<b>${pr(m.p)}</b>`,gg(m.data))}${r("24 ore",pc(m.v1g))}${r("7 giorni",pc(m.v7g))}${r("30 giorni",pc(m.v30g))}
+   ${r("Ultimi 12 mesi",pc(m.v1a))}${r("Da inizio anno",pc(m.vytd))}${r("Massimo storico",pr(m.ath),gg(m.ath_d))}
+   ${m.atl!=null?r("Minimo storico",pr(m.atl),gg(m.atl_d)):""}${r("Drawdown dal massimo",pc(m.dd))}</div></div>`;}
 function disegnaCOT(spec){const box=$("tvcot");try{
+ if(spec[0]=="c"){box.innerHTML=profiloCripto(spec.slice(2));return;}     // v9.202 cripto: profilo al posto del COT
  const f=flussiDi(spec);if(!f.length){box.innerHTML=`<p class="sk-vuoto">Nessun dato COT per questo strumento.</p>`;return;}
  const k=spec.slice(2),p=spec[0]=="p"?D.pairs.find(x=>x.pair==k)||{}:null,inv=spec[0]=="a"&&invDi(k);
  const L=lettura(spec,f,p,k,inv),[ud]=f[f.length-1];
@@ -351,7 +367,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
   ebCaricaVerifica().then(ok=>{if(!fatto)return parti();if(ok&&senza&&TV.spec===spec&&!$("tvmodal").hidden){fatto=false;parti();}},parti);
   setTimeout(()=>{if(!fatto){senza=true;parti();}},2500);}}
 function apriGrafico(spec){TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);if(window.ebRischio)ebRischio(spec);   // v9.155 calcolatore del rischio (12d_rischio.js)
- $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${info.label?badge(info.label):""} ${avvisoNotizia(spec)} <span class="small">punteggio ${fmt(info.score)}</span>`;
+ $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${info.label?badge(info.label):""} ${avvisoNotizia(spec)} ${info.score!=null?`<span class="small">punteggio ${fmt(info.score)}</span>`:""}`;
  $("tvsotto").innerHTML=`${esc(info.sotto)}`+   /* simbolo TradingView tolto: si vede gia' nel grafico */(info.inv?` &middot; <b style="color:var(--warn)">grafico quotato al contrario: posizionamento al RIALZO = grafico che SCENDE</b>`:"");
  $("tvlink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(info.sym||"");
  document.querySelectorAll("#tviv button").forEach(b=>b.classList.toggle("on",b.dataset.iv==TV.iv));

@@ -267,7 +267,28 @@ def main(argv):
             log.info("candele giornaliere EOD di %s: %d giorni", sym, so.candele_eod(sym, os.path.join(cartella, "pubblico")))
         except Exception as e:                          # noqa: BLE001
             log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
+    # v9.202 (Ya, 04/12/2026: "le monete cripto devono avere il grafico nel terminale") CANDELE GIORNALIERE DELLE CRIPTO
+    #   della tabella (crypto.MONETE) che non hanno gia' le candele orarie (CRYPTO qui sopra): una richiesta EOD a testa,
+    #   ~4 anni di giorni (weekend compresi). Mai bloccante: una moneta che non risponde resta senza grafico.
+    #   Simboli alternativi (es. TON, SUI): si prova il successivo finche' uno risponde.
+    for simboli in cripto_solo_d():
+        for sym in simboli:
+            try:
+                n = so.candele_eod(sym, os.path.join(cartella, "pubblico"))
+            except Exception as e:                      # noqa: BLE001
+                n = 0
+                log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
+            log.info("candele giornaliere EOD di %s: %d giorni", sym, n)
+            if n:
+                break
     return 0
+
+
+def cripto_solo_d():
+    """v9.202 [[simboli EODHD da provare]] delle cripto della tabella senza candele orarie (crypto.MONETE)."""
+    from . import crypto
+    orarie = {c + ".CC" for c in CRYPTO}
+    return [list(m[2]) for m in crypto.MONETE if m[2] and not orarie.intersection(m[2])]
 
 
 if __name__ == "__main__":

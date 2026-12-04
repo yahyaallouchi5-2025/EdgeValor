@@ -253,6 +253,7 @@ aggiorna();mostra(false);avviso("Sei uscito dal profilo");
   dimentica,ritorno:{esito,tipo},stato:()=>({sessione:!!S,utente:S?chi():null,profilo:P,listaSincronizzata:pronto}),premium:()=>{const p=piano();return p[2]=="ok"||p[2]=="prova";},id:()=>idUtente(),
   // v7.95 chiamata a una funzione del database con l'accesso dell'utente (usata dal riquadro Admin)
   rpc:(nome,corpo)=>db("rpc/"+nome,{method:"POST",body:JSON.stringify(corpo||{})}),
+  db:(percorso,opz)=>db(percorso,opz),            // v9.203 tabelle con RLS (allerte, notifiche): 44_allerte.js
   // v8.11 per l'area abbonamento (46_abbonamento.js): codice di accesso valido e rilettura del profilo
   token:()=>codice(),ricarica:()=>{P=null;return carica().then(()=>{if(!box.hidden)disegna();});},
   // v8.95 ordine delle card della pagina Mercati (41_hub_mercati.js), colonna "ordine" della propria riga in "liste"

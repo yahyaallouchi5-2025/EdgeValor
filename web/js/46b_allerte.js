@@ -1,0 +1,158 @@
+/* ---------- 46b_allerte.js - v9.203 ALLERTE DI PREZZO E CAMPANELLA DELLE NOTIFICHE (solo Premium) ----------
+   Ya, 04/12/2026: "vai con gli alert sulla watchlist ... da browser, iPhone con EdgeValor nella Home ... solo Premium".
+   COSA FA
+     1) Pulsante "Alert" (campanella) nella testata del grafico di ogni mercato con un prezzo vero: coppie forex,
+        oro e argento spot, indici, Bitcoin, Ether e tutte le cripto. Apre la finestra "Nuovo alert":
+        Prezzo sopra / Prezzo sotto / Variazione del giorno, livello, canali (campanella sempre, email, notifiche push).
+     2) La campanella in alto apre il pannello "Notifiche": linguette Allerte (avvisi arrivati + allerte attive, con
+        il cestino) e Novita' (il pannello di prima). Pallino con il numero delle notifiche non lette.
+     3) Notifiche push su questo dispositivo: iscrizione con il service worker /terminale/sw.js e la chiave pubblica VAPID
+        (public.push_chiave). Su iPhone funziona solo con EdgeValor aggiunto alla schermata Home (iOS 16.4+).
+   DATI: public.allerte, public.notifiche, public.notifiche_pref (RLS: ognuno vede solo le sue), RPC push_registra.
+   Il controllo dei prezzi lo fa il server ogni 5 minuti (funzione edge "allerte"): il browser non serve acceso.
+   PRIMA SOLO IL FONDATORE (html.eb-admin): per aprirlo ai Premium PER_TUTTI = true.
+   DEBUG (F12 -> Console): ebAllerte.stato() */
+try{(function(){
+ const PER_TUTTI=true;                                           // v9.206 aperto a tutti i Premium (ok di Ya, 04/12/2026)
+ const ok=()=>PER_TUTTI?!!(window.ebAccount&&ebAccount.premium()):document.documentElement.classList.contains("eb-admin");
+ const T_=x=>typeof T=="function"?T(x):x;
+ const LIVE=(typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/")+"live/live.json";
+ const ST={notifiche:[],allerte:[],tab:"al",caricato:0,live:null,liveT:0};
+ const num=(v,d)=>v.toLocaleString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const cifre=v=>{const a=Math.abs(v);return a>=10000?0:a>=1000?1:a>=100?2:a>=10?3:a>=1?4:6;};
+ const quando=d=>{const t=new Date(d),o=new Date(),g=t.toDateString()==o.toDateString();
+  return g?T_("oggi")+" "+t.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):t.toLocaleDateString(EB_LOC,{weekday:"short",day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});};
+ const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+
+ // ---------- strumento del grafico aperto (spec "p:EURUSD", "a:GOLD", "c:NEAR") -> {chiave, simbolo, nome} o null
+ //   Solo prezzi VERI del mercato: niente allerte sul prezzo di un ETF che segue un future (sarebbe un altro numero).
+ function strumento(spec){if(!spec)return null;const t=spec[0],k=spec.slice(2);
+  const nome=(()=>{try{return tvInfo(spec).nome||k;}catch(e){return k;}})();
+  if(t=="p")return {chiave:k,simbolo:k+".FOREX",nome:k.slice(0,3)+"/"+k.slice(3)};
+  if(k=="GOLD")return {chiave:k,simbolo:"XAUUSD.FOREX",nome:T_("Oro spot")};
+  if(k=="SILVER")return {chiave:k,simbolo:"XAGUSD.FOREX",nome:T_("Argento spot")};
+  const x=window.ebCandele&&ebCandele.simbolo?ebCandele.simbolo(k):null;if(!x||/^ETF/.test(x[1]||""))return null;
+  return {chiave:k,simbolo:x[0],nome};}
+ // prezzo di adesso dal giro live (live.json "graf"), letto al massimo una volta al minuto
+ async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await (await fetch(LIVE+"?t="+Date.now())).json()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
+  const x=ST.live[sym];if(x&&x.p>0)return {p:x.p,prev:x.prev||null};
+  // cripto senza giro live: ultima chiusura della tabella Crypto
+  const m=((typeof D!="undefined"&&D.crypto&&D.crypto.monete)||[]).find(z=>z.sym==sym);return m&&m.p?{p:m.p,prev:null}:null;}
+
+ // ---------- dati dell'utente (allerte attive e ultime notifiche)
+ async function carica(){if(!ok())return;try{
+  const [n,a]=await Promise.all([ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata&chiave=not.like.riepilogo-*&order=creata.desc&limit=30"),
+   ebAccount.db("allerte?select=id,chiave,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
+  ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();}catch(e){console.warn("[EdgeValor] allerte",e);}}
+ // pallino rosso con il numero degli avvisi non letti (separato dal numero delle Novita', che resta com'era)
+ function badge(){const nb=document.querySelector('.hdbtn[data-k="nov"]');if(!nb||!ok())return;
+  let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
+  const n=ST.notifiche.filter(x=>!x.letta).length;e.textContent=n>9?"9+":n;e.hidden=!n;}
+
+ // ---------- finestra "Nuovo alert"
+ let FIN=null;
+ async function apri(S){if(!S)return;if(!ok()){avvisoPremium();return;}
+  const px=await prezzo(S.simbolo),d=px?cifre(px.p):4;
+  FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
+  const tipi=[["sopra",T_("Prezzo sopra"),T_("supera un livello")],["sotto",T_("Prezzo sotto"),T_("scende sotto un livello")],["var",T_("Variazione del giorno"),T_("oltre ±X% in giornata")]];
+  FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_("Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
+   <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
+   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t,s],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}"><b>${t}</b><span>${s}</span></button>`).join("")}</div>
+   <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
+   <span class="alw-l">${T_("Dove ricevere l'avviso")}</span>
+   <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
+   <div class="alw-can"><div><b>Email</b><span>${T_("all'indirizzo del tuo account")}</span></div><button type="button" class="alw-sw" data-c="email" aria-label="Email"></button></div>
+   <div class="alw-can"><div><b>${T_("Notifica sul dispositivo")}</b><span class="alw-pst">${statoPush()}</span></div><button type="button" class="alw-sw" data-c="push" aria-label="Push"></button></div>
+   <button type="button" class="alw-ok">${T_("Crea alert")}</button><p class="alw-n">${T_("Si controlla ogni 5 minuti. Ogni alert scatta una volta sola.")}</p></div>`;
+  document.body.appendChild(FIN);
+  const inp=FIN.querySelector(".alw-liv input"),sm=FIN.querySelector(".alw-liv small");let tipo="sopra";
+  const pref=await ebAccount.db("notifiche_pref?select=email,push").then(r=>(r||[])[0]||{email:true,push:true}).catch(()=>({email:true,push:true}));
+  FIN.querySelector('[data-c="email"]').classList.toggle("on",pref.email!==false);
+  FIN.querySelector('[data-c="push"]').classList.toggle("on",pref.push!==false&&pushAttivo());
+  const val=()=>{const v=parseFloat(String(inp.value).replace(/\./g,"").replace(",","."));return isFinite(v)&&v>0?v:null;};
+  const imposta=()=>{if(tipo=="var"){inp.value=num(3,1);}else if(px){inp.value=num(px.p*(tipo=="sopra"?1.01:0.99),d);}aggiorna();};
+  function aggiorna(){const v=val();
+   if(tipo=="var"){sm.textContent="%";return;}
+   sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
+  FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});
+  inp.oninput=aggiorna;imposta();
+  FIN.querySelectorAll(".alw-sw[data-c]").forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
+   if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();return;}
+   b.classList.toggle("on",on);FIN.querySelector(".alw-pst").textContent=statoPush();});
+  const chiudi=()=>{FIN&&FIN.remove();FIN=null;};
+  FIN.querySelector(".alw-x").onclick=chiudi;FIN.onclick=e=>{if(e.target==FIN)chiudi();};
+  FIN.querySelector(".alw-ok").onclick=async e=>{const v=val(),b=e.currentTarget;
+   if(!v){inp.focus();inp.classList.add("err");return;}
+   // controllo di buon senso: "sopra" deve stare sopra il prezzo di adesso, "sotto" sotto (altrimenti scatterebbe subito)
+   if(px&&((tipo=="sopra"&&v<=px.p)||(tipo=="sotto"&&v>=px.p))){sm.textContent=tipo=="sopra"?T_("Il livello deve essere sopra il prezzo attuale"):T_("Il livello deve essere sotto il prezzo attuale");inp.classList.add("err");return;}
+   b.disabled=true;b.textContent=T_("Salvo…");
+   try{const pe=FIN.querySelector('[data-c="email"]').classList.contains("on"),pp=FIN.querySelector('[data-c="push"]').classList.contains("on");
+    await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:pe,push:pp,agg:new Date().toISOString()})});
+    await ebAccount.db("allerte",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({chiave:S.chiave,simbolo:S.simbolo,nome:S.nome,tipo,livello:v})});
+    chiudi();avviso(T_("Alert creato"));carica();
+   }catch(err){b.disabled=false;b.textContent=T_("Crea alert");sm.textContent=/HTTP 4/.test(String(err))?T_("Limite di 20 alert attivi raggiunto"):T_("Non salvata: riprova tra poco");}};
+  setTimeout(()=>inp.focus(),50);}
+ const avviso=t=>{const a=document.createElement("div");a.className="alw-toast";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),2600);};
+ function avvisoPremium(){avviso(T_("Gli alert sono riservati agli abbonati Premium"));}
+
+ // ---------- notifiche push su questo dispositivo
+ const pushSi=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+ const pushAttivo=()=>pushSi()&&Notification.permission=="granted";
+ const iOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent),home=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ function statoPush(){if(!pushSi())return iOS()&&!home()?T_("su iPhone: aggiungi EdgeValor alla schermata Home"):T_("non disponibile su questo browser");
+  if(Notification.permission=="denied")return T_("bloccate nelle impostazioni del browser");return pushAttivo()?T_("attive su questo dispositivo"):T_("tocca per attivarle");}
+ const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+ async function iscrivi(){try{if(!pushSi())return false;
+  const perm=await Notification.requestPermission();if(perm!="granted")return false;
+  const reg=await navigator.serviceWorker.register("sw.js",{scope:"./"});await navigator.serviceWorker.ready;
+  const chiave=await ebAccount.rpc("push_chiave");if(!chiave)return false;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(chiave)});
+  const j=sub.toJSON();return !!(await ebAccount.rpc("push_registra",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));
+ }catch(e){console.warn("[EdgeValor] push",e);return false;}}
+
+ // ---------- pannello della campanella: Allerte | Novita'
+ let PAN=null;
+ function pannello(){if(PAN){PAN.hidden=!PAN.hidden;if(!PAN.hidden){disegnaPan();carica();}return;}
+  PAN=document.createElement("div");PAN.className="alp";PAN.setAttribute("role","dialog");document.body.appendChild(PAN);
+  PAN.addEventListener("click",async e=>{const t=e.target;
+   if(t.closest(".alp-x")){PAN.hidden=true;return;}
+   const tb=t.closest(".alp-tabs button");if(tb){if(tb.dataset.t=="nov"){PAN.hidden=true;const f=document.querySelector(".nvfab");if(f)f.click();return;}ST.tab=tb.dataset.t;disegnaPan();return;}
+   if(t.closest(".alp-tutte")){const ids=ST.notifiche.filter(x=>!x.letta).map(x=>x.id);if(!ids.length)return;
+    ST.notifiche.forEach(x=>x.letta=true);badge();disegnaPan();
+    ebAccount.db("notifiche?id=in.("+ids.join(",")+")",{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({letta:true})}).catch(()=>{});return;}
+   const del=t.closest("[data-del]");if(del){const id=+del.dataset.del;ST.allerte=ST.allerte.filter(x=>x.id!=id);disegnaPan();
+    ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
+   if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
+  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw"))PAN.hidden=true;});
+  disegnaPan();carica();}
+ function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
+  const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
+  const notif=ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
+    <div><b>${esc(n.titolo)}</b>${n.testo?`<p>${esc(n.testo)}</p>`:""}<small>${quando(n.creata)}</small></div></div>`).join("")
+   :`<p class="alp-vuoto">${T_("Nessun avviso per ora. Crea un alert dal grafico di un mercato (campanella in alto a destra).")}</p>`;
+  const attive=att.length?`<h4>${T_("Alert attivi")} <small>${att.length}/20</small></h4>`+att.map(a=>`<div class="alp-a"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_(a.tipo=="sopra"?"prezzo sopra":"prezzo sotto")+" "+num(+a.livello,cifre(+a.livello))}</span></div>
+    <button type="button" data-del="${a.id}" title="${T_("Elimina")}" aria-label="${T_("Elimina")}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join(""):"";
+  PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
+   <div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>
+   <div class="alp-c">${notif}${attive}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}</div>`;}
+
+ // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
+ function aggancia(){if(!ok())return;
+  const nb=document.querySelector('.hdbtn[data-k="nov"]');
+  if(nb&&!nb._al){nb._al=1;nb.addEventListener("click",e=>{if(!ok())return;e.stopImmediatePropagation();e.preventDefault();pannello();},true);}
+  if(!ST.caricato)carica();}
+ function bottoneGrafico(){const tl=$("tvtitolo");if(!tl||!ok()||!window.TV)return;
+  const S=strumento(TV.spec),c=document.querySelector(".tvhd-al");
+  if(!S){if(c)c.remove();return;}
+  if(c){c.dataset.spec=TV.spec;return;}
+  const b=document.createElement("button");b.type="button";b.className="tvbtn tvhd-al";b.dataset.spec=TV.spec;b.title=T_("Crea un alert di prezzo");b.setAttribute("aria-label",b.title);
+  b.innerHTML=BELL+`<span class="lungo">${T_("Alert")}</span>`;b.onclick=e=>{e.stopPropagation();apri(strumento(b.dataset.spec));};
+  const full=$("tvfull");if(full&&full.parentNode)full.parentNode.insertBefore(b,full);}
+ // il grafico si apre con apriGrafico (12_grafico.js): si osserva il titolo per aggiungere il pulsante
+ const tt=$("tvtitolo");if(tt)new MutationObserver(bottoneGrafico).observe(tt,{childList:true,subtree:true});
+ new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ aggancia();setInterval(()=>{if(ok()&&document.visibilityState=="visible")carica();},120000);
+ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
+ window.ebAllerte={apri,carica,iscrivi,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+})();}catch(e){console.warn("[EdgeValor] allerte",e);}
