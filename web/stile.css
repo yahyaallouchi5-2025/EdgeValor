@@ -5648,3 +5648,6 @@ button.gi-tk:hover{color:var(--ink)}
 .gi-dots i.on{background:#4aa8ff;box-shadow:0 0 5px rgba(74,168,255,.6)}
 .gi-cc.su .gi-dots i.on{background:#2ef29a;box-shadow:0 0 5px rgba(46,242,154,.6)}.gi-cc.giu .gi-dots i.on{background:#ff5470;box-shadow:0 0 5px rgba(255,84,112,.6)}
 .gi-cc.su>b{color:#2ef29a}.gi-cc.giu>b{color:#ff5470}
+/* v9.198 Mercato cripto: due card di sintesi; profilo con "Chi c'e' dietro" */
+.cykpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cychi{display:block;margin-top:8px;color:var(--ink2)}.cychi b{color:var(--ink)}

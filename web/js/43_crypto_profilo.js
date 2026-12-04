@@ -9,15 +9,15 @@ try{(function(){
   // v9.03 (prima solo per il fondatore): via "Drawdown dal massimo" e "Volatilita' 30 giorni", gia' nella riga della
   //   tabella (colonne "Dal max" e "Volatilita'"); al loro posto, per Bitcoin, il ciclo dell'halving sotto il grafico
   const adm=true;                                          // v9.09 aperto a tutti (ok di Ya, 24/11/2026)
-  const fatti=[["Massimo storico",`${pr(m.ath)}`,gg(m.ath_d)],...(adm?[]:[["Drawdown dal massimo",`<span class="${cl(m.dd)}">${pc(m.dd)}</span>`,""]]),
-   ["1 anno",`<span class="${cl(m.v1a)}">${pc(m.v1a)}</span>`,""],["Da inizio anno",`<span class="${cl(m.vytd)}">${pc(m.vytd)}</span>`,""],
+  const fatti=[["Massimo storico",`${pr(m.ath)}`,gg(m.ath_d)],...(m.atl!=null?[["Minimo storico",`${pr(m.atl)}`,gg(m.atl_d)]]:[]),...(adm?[]:[["Drawdown dal massimo",`<span class="${cl(m.dd)}">${pc(m.dd)}</span>`,""]]),
+   ["Ultimi 12 mesi",`<span class="${cl(m.v1a)}">${pc(m.v1a)}</span>`,""],["Da inizio anno",`<span class="${cl(m.vytd)}">${pc(m.vytd)}</span>`,""],
    ...(adm?[]:[["Volatilit&agrave; 30 giorni",m.vol30==null?"&ndash;":fx(m.vol30,0)+"%","annua"]]),["Volume medio 30 giorni",gr(m.volm,"&nbsp;$"),"al giorno"],
    ...(m.mcap?[["Capitalizzazione",gr(m.mcap,"&nbsp;$"),m.quota!=null?fx(m.quota,1)+"% della tabella":""]]:[])];
   const sup=m.circ||m.max?`<div class="cysup"><div><small>In circolazione</small><b>${m.circ?(m.circ_stima?"&asymp;&nbsp;":"")+gr(m.circ):"&ndash;"}</b></div>
     <div><small>Massima</small><b>${m.max?gr(m.max):"Senza tetto"}</b></div>
     ${m.circ_pct!=null?`<i class="cybar"><i style="width:${Math.min(100,m.circ_pct)}%"></i></i><span>${fx(m.circ_pct,1)}% gi&agrave; in circolazione</span>`:""}</div>`:"";
   return `<div class="cyprof" data-p="${esc(m.s)}">
-   <p class="cydesc"><span class="cytag">${esc(m.cat)} &middot; nata nel ${m.anno}</span>${esc(EB_LANG=="en"&&m.desc_en||m.desc)}</p>
+   <p class="cydesc"><span class="cytag">${esc(m.cat)} &middot; nata nel ${m.anno}</span>${esc(EB_LANG=="en"&&m.desc_en||m.desc)}${m.chi?`<span class="cychi"><b>${T("Chi c'è dietro")}</b>: ${esc(EB_LANG=="en"&&m.chi_en||m.chi)}</span>`:""}</p>
    <div class="cypcorpo"><div class="cysx"><div class="cygraf" data-g="${esc(m.s)}"><div class="cygtip"></div><svg role="img" aria-label="Prezzo di ${esc(m.n)}, ultimi 3 anni"></svg></div>${adm&&m.ciclo?halving(m.ciclo,A):""}</div>
     <div class="cyfatti">${fatti.map((f,i)=>`<div${i==fatti.length-1&&fatti.length%2?' class="largo"':""}><small>${f[0]}</small><b>${f[1]}</b>${f[2]?`<span>${f[2]}</span>`:""}</div>`).join("")}${sup}</div></div></div>`;}
  /* v9.03 CICLO DELL'HALVING (solo Bitcoin, dati da cot_radar/crypto.py -> ciclo_halving):

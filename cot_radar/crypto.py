@@ -141,6 +141,36 @@ MONETE = [
      "Massimo di 2 miliardi di pezzi.",
      "Decentralized storage market: those who offer space on their disks are paid in FIL. Maximum of 2 billion coins."),
 ]
+
+# v9.198 (Ya: "nata nel 2020, ma da chi? fallo per tutte") CHI C'E' DIETRO: fondatori o organizzazione, (italiano, inglese).
+CHI = {
+    "BTC": ("Satoshi Nakamoto, pseudonimo di una persona o di un gruppo mai identificati.", "Satoshi Nakamoto, the pseudonym of a person or group never identified."),
+    "ETH": ("Vitalik Buterin, con Gavin Wood, Joseph Lubin e altri cofondatori; oggi la Ethereum Foundation.", "Vitalik Buterin, with Gavin Wood, Joseph Lubin and other co-founders; today the Ethereum Foundation."),
+    "BNB": ("Binance, l'exchange fondato da Changpeng Zhao.", "Binance, the exchange founded by Changpeng Zhao."),
+    "SOL": ("Anatoly Yakovenko, ex ingegnere di Qualcomm, con Solana Labs.", "Anatoly Yakovenko, a former Qualcomm engineer, with Solana Labs."),
+    "XRP": ("David Schwartz, Jed McCaleb e Arthur Britto; sviluppata con l'azienda Ripple.", "David Schwartz, Jed McCaleb and Arthur Britto; developed with the company Ripple."),
+    "DOGE": ("Billy Markus e Jackson Palmer, nel 2013.", "Billy Markus and Jackson Palmer, in 2013."),
+    "ADA": ("Charles Hoskinson, cofondatore di Ethereum, con la società IOHK (oggi Input Output).", "Charles Hoskinson, an Ethereum co-founder, with the company IOHK (now Input Output)."),
+    "TRX": ("Justin Sun, con la Tron Foundation.", "Justin Sun, with the Tron Foundation."),
+    "AVAX": ("Ava Labs, guidata da Emin Gün Sirer, professore alla Cornell University.", "Ava Labs, led by Emin Gün Sirer, a Cornell University professor."),
+    "LINK": ("Sergey Nazarov e Steve Ellis, con Chainlink Labs.", "Sergey Nazarov and Steve Ellis, with Chainlink Labs."),
+    "DOT": ("Gavin Wood, cofondatore di Ethereum, con la Web3 Foundation e Parity Technologies.", "Gavin Wood, an Ethereum co-founder, with the Web3 Foundation and Parity Technologies."),
+    "TON": ("Progettata dal team di Telegram (Nikolai e Pavel Durov); dal 2020 la porta avanti la comunità della TON Foundation.", "Designed by the Telegram team (Nikolai and Pavel Durov); since 2020 carried on by the TON Foundation community."),
+    "SHIB": ("Un creatore anonimo con lo pseudonimo Ryoshi.", "An anonymous creator under the pseudonym Ryoshi."),
+    "LTC": ("Charlie Lee, ex ingegnere di Google.", "Charlie Lee, a former Google engineer."),
+    "BCH": ("Nata nel 2017 da una divisione della rete Bitcoin, sostenuta tra gli altri da Roger Ver e da Jihan Wu (Bitmain).", "Born in 2017 from a split of the Bitcoin network, backed among others by Roger Ver and Jihan Wu (Bitmain)."),
+    "XLM": ("Jed McCaleb, cofondatore di Ripple, e Joyce Kim; oggi la Stellar Development Foundation.", "Jed McCaleb, a Ripple co-founder, and Joyce Kim; today the Stellar Development Foundation."),
+    "UNI": ("Hayden Adams, con Uniswap Labs.", "Hayden Adams, with Uniswap Labs."),
+    "NEAR": ("Illia Polosukhin, ex Google e coautore della ricerca sui Transformer alla base dell'IA, e Alexander Skidanov; oggi la NEAR Foundation.", "Illia Polosukhin, ex-Google and co-author of the Transformer research behind modern AI, and Alexander Skidanov; today the NEAR Foundation."),
+    "ICP": ("Dominic Williams, con la DFINITY Foundation.", "Dominic Williams, with the DFINITY Foundation."),
+    "APT": ("Mo Shaikh e Avery Ching, ex team del progetto Diem di Meta, con Aptos Labs.", "Mo Shaikh and Avery Ching, former members of Meta's Diem project, with Aptos Labs."),
+    "SUI": ("Mysten Labs, fondata da ex ingegneri del progetto Diem di Meta (tra cui Evan Cheng).", "Mysten Labs, founded by former engineers of Meta's Diem project (including Evan Cheng)."),
+    "HBAR": ("Leemon Baird e Mance Harmon; la rete è governata da un consiglio di grandi aziende.", "Leemon Baird and Mance Harmon; the network is governed by a council of large companies."),
+    "ATOM": ("Jae Kwon ed Ethan Buchman, creatori di Tendermint; oggi la Interchain Foundation.", "Jae Kwon and Ethan Buchman, creators of Tendermint; today the Interchain Foundation."),
+    "XMR": ("Sviluppatori in gran parte anonimi; nata nel 2014 da una copia del codice di Bytecoin.", "Mostly anonymous developers; born in 2014 from a copy of Bytecoin's code."),
+    "ETC": ("È la catena originale di Ethereum, rimasta dopo la divisione del 2016; la porta avanti una comunità indipendente.", "It is Ethereum's original chain, kept after the 2016 split; carried on by an independent community."),
+    "FIL": ("Juan Benet, con Protocol Labs.", "Juan Benet, with Protocol Labs."),
+}
 # tetto fissato dal protocollo (solo dove e' noto e stabile): usato se i fondamentali di EODHD non arrivano
 MAX = {"BTC": 21e6, "LTC": 84e6, "BCH": 21e6, "ADA": 45e9, "XRP": 100e9, "AVAX": 720e6, "SUI": 10e9,
        "HBAR": 50e9, "FIL": 2e9, "ETC": 210.7e6}
@@ -313,6 +343,7 @@ def calcola(dati, oggi=None):
         usd = (lambda r: r[2]) if in_dollari else (lambda r: r[2] * r[1])
         vol_m = [usd(r) for r in s[-30:] if r[2] > 0]
         ath = max(s, key=lambda r: r[1])
+        atl = min((r for r in s if r[1] > 0), key=lambda r: r[1])    # v9.198 minimo storico (Ya)
         anno_c = [r for r in s if r[0] < f"{oggi.year}-01-01"]
         f = x.get("fond") or {}
         circ = f.get("circ")
@@ -332,7 +363,8 @@ def calcola(dati, oggi=None):
             "p": _arrot(p), "data": s[-1][0],
             "v1g": _var(s, 1), "v7g": _var(s, 7), "v30g": _var(s, 30), "v1a": _var(s, 365),
             "vytd": round((p / anno_c[-1][1] - 1) * 100, 2) if anno_c else None,
-            "ath": _arrot(ath[1]), "ath_d": ath[0], "dd": round((p / ath[1] - 1) * 100, 1),
+            "ath": _arrot(ath[1]), "ath_d": ath[0], "atl": _arrot(atl[1]), "atl_d": atl[0],
+            "chi": CHI.get(sig, ("", ""))[0], "chi_en": CHI.get(sig, ("", ""))[1], "dd": round((p / ath[1] - 1) * 100, 1),
             "vol30": _vol30(s),
             "volu": round(usd(s[-1])) if s[-1][2] > 0 else None,
             "volm": round(sum(vol_m) / len(vol_m)) if vol_m else None,

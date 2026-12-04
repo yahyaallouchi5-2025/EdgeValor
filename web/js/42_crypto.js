@@ -40,17 +40,16 @@ try{(function(){const el=$("btc"),C=D.crypto;if(!el)return;
   ["vol30","Volatilit&agrave;",m=>m.vol30,m=>m.vol30==null?"&ndash;":fx(m.vol30,0)+"%","Volatilit&agrave;"]];
  // ---------- filtri: Tutte + le categorie presenti (in ordine di quante monete hanno)
  const cats=[...M.reduce((a,m)=>a.set(m.cat,(a.get(m.cat)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
- let sel="Tutte",ord=null,giu=true,aperta=null,tutte=false;
+ let sel="Tutte",ord="v7g",giu=true,aperta=null,tutte=false;
  const PRIMI=10;                                      // all'inizio le prime 10: il resto con "Mostra tutte"
- // ---------- tre numeri di sintesi
+ // ---------- due numeri di sintesi (v9.198 tolta "Migliore a 7 giorni": la migliore e' la prima riga della lista)
  function sintesi(){const su=M.filter(m=>m.v7g>0).length,b=M.find(m=>m.s=="BTC");
-  const top=M.filter(m=>m.v7g!=null).sort((a,b)=>b.v7g-a.v7g)[0];
   const k2=FOND&&b&&b.quota!=null?[`Peso di Bitcoin`,`${fx(b.quota,1)}%`,"sul totale in tabella"]
    :[`Volume 24 ore`,gr(M.reduce((a,m)=>a+(m.volu||0),0),"&nbsp;$"),"monete in tabella"];
   return `<div class="cykpi">
    <div><small>In rialzo a 7 giorni</small><b>${su} <em>su ${M.length}</em></b><i class="cybar"><i style="width:${(su/M.length*100).toFixed(0)}%"></i></i></div>
    <div><small>${k2[0]}</small><b>${k2[1]}</b><span>${k2[2]}</span></div>
-   ${top?`<div><small>Migliore a 7 giorni</small><b>${esc(top.n)} <em class="${cl(top.v7g)}">${pc(top.v7g)}</em></b><span>${pr(top.p)}</span></div>`:""}</div>`;}
+   </div>`;}
  // ---------- riga della tabella e intestazione
  const riga=m=>`<div class="cyr${aperta==m.s?" on":""}" data-s="${esc(m.s)}" tabindex="0" role="button" aria-expanded="${aperta==m.s}">
    <div class="cyn">${ico(m)}<span><b>${esc(m.n)}</b><small>${esc(m.s)}</small></span></div>
@@ -65,8 +64,8 @@ try{(function(){const el=$("btc"),C=D.crypto;if(!el)return;
   const f=sel=="Tutte"?M:M.filter(m=>m.cat==sel),v=f.slice();
   if(ord){const c=COL.find(x=>x[0]==ord);v.sort((a,b)=>{const x=c[2](a),y=c[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return giu?y-x:x-y;});}
   const blocco=!EB_PREMIUM&&C.n_tot>M.length?ebBlocco(`Altre ${C.n_tot-M.length} criptovalute`,"Tabella completa con volumi, volatilità e profilo di ogni moneta.",{cls:"cylk"}):"";
-  box.innerHTML=`<h2>Mercato crypto <button type="button" class="info" data-apri="cyinfo" data-k="crypto" aria-expanded="false" aria-label="Come si legge">i</button></h2>
-   <p id="cyinfo" class="sub infotesto">Le principali criptovalute, ordinate per ${C.ordine=="mcap"?"capitalizzazione":"volume scambiato"}. <b>24 ore, 7 e 30 giorni</b> = variazione del prezzo. <b>Dal massimo</b> = drawdown dal massimo storico. <b>Volatilit&agrave;</b> = oscillazione annua stimata sugli ultimi 30 giorni. Tocca un titolo di colonna per ordinare e una moneta per aprire il suo profilo. Stablecoin escluse: valgono sempre circa 1 dollaro.</p>
+  box.innerHTML=`<h2>Principali criptovalute <button type="button" class="info" data-apri="cyinfo" data-k="crypto" aria-expanded="false" aria-label="Come si legge">i</button></h2>
+   <p id="cyinfo" class="sub infotesto">Le principali criptovalute, dalla migliore alla peggiore negli ultimi 7 giorni: tocca un'intestazione per cambiare ordine. <b>24 ore, 7 e 30 giorni</b> = variazione del prezzo. <b>Dal massimo</b> = drawdown dal massimo storico. <b>Volatilit&agrave;</b> = oscillazione annua stimata sugli ultimi 30 giorni. Tocca un titolo di colonna per ordinare e una moneta per aprire il suo profilo. Stablecoin escluse: valgono sempre circa 1 dollaro.</p>
    ${sintesi()}
    <div class="filters cyfil">${["Tutte",...cats].map(n=>`<button type="button" data-f="${esc(n)}" class="${sel==n?"on":""}">${esc(n)} <small>${n=="Tutte"?M.length:M.filter(m=>m.cat==n).length}</small></button>`).join("")}</div>
    <div class="cytab${FOND?" cyfond":""}">${testa()}${(tutte||v.length<=PRIMI+2?v:v.slice(0,PRIMI)).map(riga).join("")}${v.length>PRIMI+2?`<button type="button" class="cypiu">${tutte?"Mostra meno":`Mostra tutte (${v.length})`}</button>`:""}</div>${blocco}
