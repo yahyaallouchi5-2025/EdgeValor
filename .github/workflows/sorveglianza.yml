@@ -34,6 +34,7 @@ jobs:
         env:
           ANOMALIE_PREC: /tmp/anomalie_prec.json
           ANOMALIE_OUT: out_anomalie
+          PROSSIMO_FILE: /tmp/prossimo_controllo   # v9.200 secondi al prossimo controllo (sveglia dopo i giri programmati)
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
@@ -55,10 +56,13 @@ jobs:
                 && git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "registro anomalie" \
                 && git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}" anomalie ) || echo "registro non pubblicato"
             fi
-            # prossimo giro tra un'ora (se c'e' ancora tempo in questa partenza)
-            PROSSIMO=$(( INIZIO + 3600 ))
+            # prossimo giro: di norma tra un'ora; v9.200 prima, se sta per arrivare l'orario di un giro programmato
+            #   (Azioni, Orari): la sorveglianza scrive i secondi in PROSSIMO_FILE (15 minuti dopo l'orario)
+            ATT=$(cat /tmp/prossimo_controllo 2>/dev/null || echo 3600)
+            case "$ATT" in ''|*[!0-9]*) ATT=3600 ;; esac
+            PROSSIMO=$(( INIZIO + ATT ))
             [ "$PROSSIMO" -lt "$FINE" ] || break
-            sleep $(( PROSSIMO - $(date +%s) ))
+            ATTESA=$(( PROSSIMO - $(date +%s) )); [ "$ATTESA" -gt 0 ] && sleep "$ATTESA"
           done
       - name: Riavvio della catena
         if: always()
