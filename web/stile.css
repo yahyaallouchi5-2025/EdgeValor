@@ -5620,3 +5620,14 @@ button.gi-tk:hover{color:var(--ink)}
 .pdx-r{display:grid;grid-template-columns:minmax(0,1fr) 70px 54px;align-items:center;gap:10px}
 .pdx-r b{text-align:right}
 .pdx-ddb{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.pdx-ddb i{display:block;height:100%;border-radius:99px;opacity:.85}
+/* v9.196 (Ya, 04/12/2026) LIVE: "Strumento" e "Durata del segnale" sulla stessa linea, menu dello strumento piu' corto,
+   piu' spazio alla durata. Le due colonne si affiancano finche' c'e' posto, poi vanno una sotto l'altra. */
+.vfsc-r{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 24px}
+.vfsc-s{flex:0 0 240px;min-width:0}
+.vfsc-r>div:last-child{flex:1 1 400px;min-width:0}
+.vfsc .vfetich{height:22px;margin-bottom:8px}                       /* stessa altezza: le due etichette allineate */
+.vfsc .vforz{margin-bottom:0;flex-wrap:nowrap}
+.vfsc .vforz button{flex:1 1 auto;text-align:center;height:40px;padding:0 12px}  /* stessa altezza del menu, riempiono la riga */
+.vfsc-s .vfsel{height:40px;padding:0 12px}
+@media (max-width:760px){.vfsc-s{flex-basis:100%}.vfsc-r>div:last-child{flex-basis:100%}
+ .vfsc .vforz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vfsc .vforz button:last-child{grid-column:1/-1}}
