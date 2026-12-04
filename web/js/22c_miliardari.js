@@ -30,16 +30,25 @@
  // pallini: quanti investitori (su tutti) hanno la societa'
  function pall(n,N){return `<span class="gi-dots" title="${n} investitori su ${N}">${Array.from({length:N},(_,i)=>`<i${i<n?' class="on"':""}></i>`).join("")}</span>`;}
  function confronto(d){const N=d.investitori.length;
-  const col=(t,c,l)=>!l||!l.length?"":`<div class="card gi-cc ${c}"><b>${t}</b>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
-  return `<div class="gi-cons">${col("Più presenti","",d.piu_presenti)}${col("Più comprati nel trimestre","su",d.piu_comprati)}${col("Ridotti o venduti","giu",d.piu_venduti)}</div>`;}
+  // v9.196 (Ya: "piu' presenti: presenti cosa? in quale periodo?") ogni card dice cosa conta e il periodo
+  const per=d.investitori.map(s=>s.periodo||"").sort().pop()||"",M=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+  const tri=per?M[+per.slice(5,7)-3]+"–"+M[+per.slice(5,7)-1]+" "+per.slice(0,4):"";
+  const col=(t,sub,c,l)=>!l||!l.length?"":`<div class="card gi-cc ${c}"><b>${t}</b><small class="gi-cs">${sub}</small>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
+  return `<div class="gi-cons">${col("Più detenuti","In portafoglio al "+data(per),"",d.piu_presenti)}${col("Più comprati","Nuovi o aumentati · "+tri,"su",d.piu_comprati)}${col("Più venduti","Ridotti o chiusi · "+tri,"giu",d.piu_venduti)}</div>`;}
 
- const barra=(p,max)=>`<div class="gi-bar"><i style="width:${Math.max(2,Math.min(100,p/(max||1)*100)).toFixed(1)}%"></i></div>`;
+ // v9.196 (Ya: "aumentate in verde, vendute in rosso: il colore si capisce prima della spiegazione") la barra del peso
+ //   prende il colore della mossa del trimestre: verde = nuova o aumentata, rosso = ridotta, blu = invariata.
+ //   Larghezza = peso rispetto alla prima posizione; si riempie da sinistra a ogni disegno (cambia coi dati di ogni trimestre).
+ const tono=r=>r&&(r.var=="nuova"||r.var=="aumentata")?"su":r&&r.var=="ridotta"?"giu":"";
+ const barra=(p,max,r)=>`<div class="gi-bar ${tono(r)}"><i style="width:${Math.max(2,Math.min(100,p/(max||1)*100)).toFixed(1)}%"></i></div>`;
+ const varBreve=r=>r.var=="nuova"?'<b class="gi-vb su">Nuova</b>':r.var=="aumentata"?`<b class="gi-vb su">+${fx(r.pct,0)}%</b>`
+  :r.var=="ridotta"?`<b class="gi-vb giu">−${fx(Math.abs(r.pct),0)}%</b>`:'<b class="gi-vb">=</b>';
  function card(s){const m=(s.pos[0]||{}).peso||1;
   return `<button type="button" class="card gi-iv${S.aperto==s.id?" on":""}" data-gi="${esc(s.id)}" aria-expanded="${S.aperto==s.id}">
    <div class="gi-ih"><div><b>${esc(s.chi)}</b><span>${esc(s.fondo)}</span></div><span class="gi-pill">${esc(s.stile)}</span></div>
    <div class="gi-km"><div><span>Valore</span><b>${usd(s.tot)}</b></div><div><span>Titoli</span><b>${s.n}</b></div><div><span>Prime 10</span><b>${pc(s.top10)}</b></div></div>
-   <div class="gi-t3">${s.pos.slice(0,3).map(r=>`<div class="gi-r"><span class="gi-tk">${esc(r.t||"—")}</span>${barra(r.peso,m)}<em>${pc(r.peso)}</em></div>`).join("")}</div>
-   <div class="gi-mv"><span>Nuove <b>${s.nuove??0}</b></span><span>Aumentate <b>${s.aumentate??0}</b></span><span>Vendute <b>${s.n_vendute??0}</b></span></div></button>`;}
+   <div class="gi-t3">${s.pos.slice(0,3).map(r=>`<div class="gi-r"><span class="gi-tk">${esc(r.t||"—")}</span>${barra(r.peso,m,r)}<em>${pc(r.peso)}</em>${varBreve(r)}</div>`).join("")}</div>
+   <div class="gi-mv"><span>Nuove <b class="su">${s.nuove??0}</b></span><span>Aumentate <b class="su">${s.aumentate??0}</b></span><span>Vendute <b class="giu">${s.n_vendute??0}</b></span></div></button>`;}
 
  const VAR=r=>r.var=="nuova"?'<span class="gi-vr nuova">Nuova</span>':r.var=="aumentata"?`<span class="gi-vr su">+${pc(r.pct)}</span>`
   :r.var=="ridotta"?`<span class="gi-vr giu">−${pc(Math.abs(r.pct))}</span>`:r.var=="invariata"?'<span class="gi-vr">Invariata</span>':"";
@@ -51,7 +60,7 @@
   const m=(s.pos[0]||{}).peso||1;let corpo="";
   if(basic&&S.tab!="pos")corpo=ebBlocco("Vendute e mosse recenti","Tutte le posizioni, cosa è stato venduto e i depositi degli ultimi giorni.");
   else if(S.tab=="pos")corpo=`<table class="gi-tab"><thead><tr><th>Titolo</th><th class="gi-hm">Società</th><th>Peso</th><th class="n gi-hm">Valore</th><th class="n">Trimestre</th></tr></thead><tbody>
-   ${s.pos.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-hm gi-nm">${esc(r.nome)}</td><td><div class="gi-pb">${barra(r.peso,m)}<span>${pc(r.peso)}</span></div></td><td class="n gi-hm">${usd(r.val)}</td><td class="n">${VAR(r)}</td></tr>`).join("")}</tbody></table>
+   ${s.pos.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-hm gi-nm">${esc(r.nome)}</td><td><div class="gi-pb">${barra(r.peso,m,r)}<span>${pc(r.peso)}</span></div></td><td class="n gi-hm">${usd(r.val)}</td><td class="n">${VAR(r)}</td></tr>`).join("")}</tbody></table>
    ${basic?ebBlocco("Tutte le posizioni",`${s.n} titoli con peso, valore e variazione sul trimestre.`):s.n>s.pos.length?`<p class="gi-nota">Prime ${s.pos.length} posizioni su ${s.n}.</p>`:""}`;
   else if(S.tab=="ven")corpo=s.vendute.length?`<table class="gi-tab"><thead><tr><th>Titolo</th><th>Società</th><th class="n">Valore prima</th></tr></thead><tbody>
    ${s.vendute.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-nm">${esc(r.nome)}</td><td class="n">${usd(r.val_prima)}</td></tr>`).join("")}</tbody></table>`:'<p class="gi-nota">Nessuna posizione venduta del tutto nel trimestre.</p>';
@@ -65,8 +74,9 @@
  function disegna(box){const d=S.dati,L=d.investitori,C=colonne(),ia=L.findIndex(s=>s.id==S.aperto);
   // il dettaglio va dopo l'ultima card della riga di quella aperta
   const dopo=ia<0?-1:Math.min(L.length-1,Math.floor(ia/C)*C+C-1);
-  const per=L[0]&&L[0].periodo;
-  box.innerHTML=`<h3 class="vft gi-tit">Grandi investitori <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Posizioni</b>: azioni USA dichiarate alla SEC (modulo 13F) a fine trimestre; il modulo esce fino a 45 giorni dopo. <b>Mosse recenti</b>: quote oltre il 5% (13D, 13G) e acquisti o vendite di chi ha oltre il 10% (Form 4), dichiarati in pochi giorni.</div></details><span class="small">trimestre al ${data(per)}</span></h3>
+  const per=L.map(s=>s.periodo||"").sort().pop()||"";   // trimestre piu' recente
+  // v9.196 (Ya) UNA sola (i): prima c'erano la (i) e la riga "trimestre al" (che diventava una seconda (i))
+  box.innerHTML=`<h3 class="vft gi-tit">Grandi investitori <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Posizioni</b>: azioni USA dichiarate alla SEC (modulo 13F), ultime al ${data(per)}; il modulo esce fino a 45 giorni dopo la fine del trimestre. I pallini indicano quanti dei ${L.length} investitori hanno il titolo. <b>Mosse recenti</b>: quote oltre il 5% (13D, 13G) e acquisti o vendite di chi ha oltre il 10% (Form 4), dichiarati in pochi giorni.</div></details></h3>
    ${confronto(d)}<div class="gi-gr">${L.map((s,i)=>card(s)+(i==dopo?dettaglio(L[ia]):"")).join("")}</div>`;
   box.querySelectorAll(".gi-iv").forEach(b=>b.onclick=()=>{S.aperto=S.aperto==b.dataset.gi?null:b.dataset.gi;S.tab="pos";disegna(box);
    const c=box.querySelector(".gi-det");if(c&&c.getBoundingClientRect().top>innerHeight-80)c.scrollIntoView({behavior:"smooth",block:"nearest"});});

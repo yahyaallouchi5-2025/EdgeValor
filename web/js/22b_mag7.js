@@ -28,7 +28,9 @@
  function carica(){if(S.prom)return S.prom;
   return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
    .then(d=>{if(!d||!d.indici||!d.titoli)throw new Error("file vuoto");S.dati=d;return d;})
-   .catch(e=>{console.warn("[EdgeValor] mag7: dati non disponibili",e);S.prom=null;return null;});}
+   .catch(e=>{console.warn("[EdgeValor] mag7: dati non disponibili",e);S.prom=null;
+    try{window.ebErrore&&ebErrore("Magnifiche 7",e);}catch(_){}   // v9.196 nel registro anomalie (anomalia solo se si ripete)
+    return null;});}
 
  // linea del peso nell'ultimo anno (piccola, senza assi: l'andamento conta piu' dei numeri)
  function linea(st){if(!st||st.length<3)return "";const W=120,H=34,v=st.map(x=>x[1]),mi=Math.min(...v),ma=Math.max(...v),r=(ma-mi)||1;
@@ -101,9 +103,11 @@
    if(!attesa){attesa=new MutationObserver(()=>{if(ok()){attesa.disconnect();attesa=null;monta(document.querySelector("[data-m7]"));}});
     attesa.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
    return;}
-  if(S.dati){disegna(box);return;}
+  // v9.196 (Ya: "non devono mai andare in anomalia") un errore di disegno non rompe la scheda e finisce nel registro
+  const dis=()=>{try{disegna(box);}catch(e){box.innerHTML="";console.warn("[EdgeValor] mag7",e);try{window.ebErrore&&ebErrore("Magnifiche 7",e);}catch(_){}}};
+  if(S.dati){dis();return;}
   if(!box.innerHTML.trim())box.innerHTML=ebSk(5,46);        // v9.82 sagoma mentre arrivano i dati
-  carica().then(d=>{if(d)disegna(box);else box.innerHTML="";});}
+  carica().then(d=>{if(d)dis();else box.innerHTML="";});}
 
  window.ebMag7={monta,dati:()=>S.dati};
 }catch(e){console.warn("[EdgeValor] mag7",e);}})();

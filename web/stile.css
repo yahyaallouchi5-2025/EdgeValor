@@ -5631,3 +5631,20 @@ button.gi-tk:hover{color:var(--ink)}
 .vfsc-s .vfsel{height:40px;padding:0 12px}
 @media (max-width:760px){.vfsc-s{flex-basis:100%}.vfsc-r>div:last-child{flex-basis:100%}
  .vfsc .vforz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vfsc .vforz button:last-child{grid-column:1/-1}}
+/* v9.196 Grandi investitori: periodo sotto il titolo di ogni card */
+.gi-cc>b{margin-bottom:2px}.gi-cs{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
+/* v9.196 (Ya) GRANDI INVESTITORI accesi: verde = comprato (nuova o aumentata), rosso = ridotto o venduto, blu = invariato.
+   Le barre si riempiono a ogni disegno; numeri delle mosse colorati. */
+.gi-r{grid-template-columns:52px minmax(0,1fr) 46px 44px}
+.gi-bar{height:7px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.gi-bar i{border-radius:99px;background:linear-gradient(90deg,#3b82ff,#62c8ff);box-shadow:0 0 8px rgba(80,170,255,.45);transform-origin:left;animation:giRiempi .7s cubic-bezier(.2,.8,.2,1)}
+.gi-bar.su i{background:linear-gradient(90deg,#10c97a,#3dffa8);box-shadow:0 0 9px rgba(40,240,150,.5)}
+.gi-bar.giu i{background:linear-gradient(90deg,#ff3d5e,#ff8a6b);box-shadow:0 0 9px rgba(255,70,90,.5)}
+@keyframes giRiempi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.gi-bar i{animation:none}}
+.gi-vb{font:700 11.5px system-ui;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.gi-vb.su,.gi-mv b.su{color:#2ef29a}.gi-vb.giu,.gi-mv b.giu{color:#ff5470}
+.gi-vr.su{color:#2ef29a;background:rgba(46,242,154,.13)}.gi-vr.giu{color:#ff5470;background:rgba(255,84,112,.13)}
+.gi-dots i.on{background:#4aa8ff;box-shadow:0 0 5px rgba(74,168,255,.6)}
+.gi-cc.su .gi-dots i.on{background:#2ef29a;box-shadow:0 0 5px rgba(46,242,154,.6)}.gi-cc.giu .gi-dots i.on{background:#ff5470;box-shadow:0 0 5px rgba(255,84,112,.6)}
+.gi-cc.su>b{color:#2ef29a}.gi-cc.giu>b{color:#ff5470}

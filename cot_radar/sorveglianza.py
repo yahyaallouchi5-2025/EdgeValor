@@ -84,6 +84,7 @@ ORE_OPPORTUNITA = 30
 # nei feriali) solo se la SEC risponde. Piu' vecchio di ORE_13F = la SEC non si legge piu'. Un investitore fermo al
 # trimestre prima quando la scadenza di legge (45 giorni) e' passata da GIORNI_13F_MARGINE giorni = deposito non trovato.
 MILIARDARI = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/miliardari.json"
+MAG7 = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/mag7.json"   # v9.196
 ORE_13F = 96               # copre il fine settimana (venerdi' sera -> lunedi' mattina) con margine
 GIORNI_13F_MARGINE = 3
 CURSORE_TG = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/notificati.json"   # v9.13 riepilogo COT
@@ -268,7 +269,7 @@ def ponte_tempo_reale(prova=None):
 
 
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
-             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None):
+             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None, m7=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
     stato = stato.json del sito; indice = azioni/indice.json; live = live.json; giri = {nome: (conclusione, url)};
     cursore = notificati.json (v9.13, riepilogo COT su Telegram)."""
@@ -276,6 +277,9 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
     # 16) v9.189 grandi investitori (13F SEC): None = controllo non richiesto (test); {} = file non letto
     if gi is not None:
         out += problemi_13f(adesso, gi)
+    # 17) v9.196 Magnifiche 7 (mag7.py): stesso schema, None = non richiesto
+    if m7 is not None:
+        out += problemi_mag7(adesso, m7)
     # 15) v9.173 messaggi Telegram "Opportunita'" (opportunita.py): il cursore registra l'ultimo giro riuscito
     if isinstance(opp, dict) and opp.get("ultimo_giro"):
         try:
@@ -430,7 +434,7 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
         ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
         ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")),
-        ("Grandi investitori", ("Grandi investitori:",)))
+        ("Grandi investitori", ("Grandi investitori:",)), ("Magnifiche 7", ("Magnifiche 7:",)))
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un
@@ -463,6 +467,30 @@ def problemi_13f(adesso, gi):
         if indietro:
             out.append("Grandi investitori: 13F del trimestre al %s non trovato per %s (scadenza SEC passata)."
                        % (fine.strftime("%d/%m/%Y"), ", ".join(indietro)))
+    return out
+
+
+def problemi_mag7(adesso, m7):
+    """v9.196 (Ya: "le Magnifiche 7 non devono mai andare in anomalia") frasi su pubblico/mag7.json del ramo azioni:
+    file non leggibile, dati fermi (piu' di 1 giorno di borsa perso: oggi la chiusura arriva a sera), titoli mancanti
+    o senza peso/prezzo, peso delle 7 fuori da un intervallo plausibile (dato di azioni sbagliato)."""
+    if not isinstance(m7, dict) or not m7:
+        return ["Magnifiche 7: mag7.json non leggibile."]
+    out = []
+    agg = m7.get("aggiornato") or ""
+    persi = giorni_borsa_persi(adesso, agg) if agg else 99
+    if persi > 1:                                                  # 1 = festivo USA tollerato
+        out.append("Magnifiche 7: dati fermi al %s (%d giorni di borsa persi)." % (agg or "?", persi))
+    tit = m7.get("titoli") or []
+    ok = [t for t in tit if t.get("p") and t.get("w_sp") and t.get("w_ndx")]
+    if len(ok) < 7:
+        manca = sorted({"AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA"} - {t.get("t") for t in ok})
+        out.append("Magnifiche 7: dati incompleti per %s." % ", ".join(manca or ["?"]))
+    ind = m7.get("indici") or {}
+    for k, nome, lo, hi in (("sp500", "S&P 500", 15, 50), ("ndx", "Nasdaq-100", 30, 75)):
+        p = (ind.get(k) or {}).get("peso7")
+        if p is None or not lo <= p <= hi:
+            out.append("Magnifiche 7: peso sull'indice %s non plausibile (%s%%)." % (nome, p))
     return out
 
 
@@ -838,7 +866,8 @@ def main(argv):
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale(),
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
-                    gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {})
+                    gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {},
+                    m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {})
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))

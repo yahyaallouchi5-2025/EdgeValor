@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-04T18",t:"Grandi investitori più leggibili",x:"Barre in verde per le posizioni comprate, in rosso per quelle ridotte, in blu per quelle invariate. Ogni riquadro indica il periodo a cui si riferisce.",s:"azioni"},
   {d:"2026-12-04T17",t:"Nuove card in Dashboard",x:"Concentrazione delle posizioni: i mercati con il posizionamento agli estremi dei 3 anni. Prossimo dato ad alto impatto con conto alla rovescia e reazione storica. Il conto alla rovescia del COT è nella scheda Report COT.",s:"sig"},
  {d:"2026-12-04T16",t:"I portafogli in Dashboard",x:"In cima alla Dashboard i tre portafogli giorno per giorno dal registro, in euro con i costi, e il drawdown massimo. In alto la campanella delle novità.",s:"port"},
  {d:"2026-12-04T13",t:"Grandi investitori",x:"Nella scheda Azionario i portafogli di Buffett, Ackman, Dalio e altri 10 grandi investitori, dai moduli ufficiali SEC: posizioni, cosa hanno comprato e venduto nel trimestre e le mosse degli ultimi giorni.",s:"azioni"},
