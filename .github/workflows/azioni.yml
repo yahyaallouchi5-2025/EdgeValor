@@ -75,6 +75,25 @@ jobs:
               AREA=usa ;;
             *) AREA=${SCELTA:-tutte} ;;
           esac
+          # v9.200 GIRO PROGRAMMATO DOPPIO: se GitHub avvia il giro in ritardo e l'area e' gia' stata aggiornata nelle
+          #   ultime 3 ore (dalla sorveglianza, 15 minuti dopo l'orario) il giro programmato non serve: saltato.
+          if [ -n "$ORARIO" ] && [ "$AREA" != "tutte" ] && [ -f dati_azioni/stato.json ]; then
+            FATTO=$(python3 - "$AREA" <<'PY'
+          import json, sys, datetime as dt
+          from zoneinfo import ZoneInfo
+          try:
+              q = json.load(open("dati_azioni/stato.json"))["aree"][sys.argv[1]]["quando"]
+              t = dt.datetime.strptime(q[:16], "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Rome"))
+              print(1 if (dt.datetime.now(dt.timezone.utc) - t).total_seconds() < 3 * 3600 else 0)
+          except Exception:
+              print(0)
+          PY
+          )
+            if [ "$FATTO" = "1" ]; then
+              echo "Area $AREA gia' aggiornata nelle ultime 3 ore: giro programmato saltato."
+              echo "codice=0" >> "$GITHUB_OUTPUT"; echo "salta=1" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           echo "Giro: $AREA"
           python -m cot_radar.azioni dati_azioni --area "$AREA"
           echo "codice=$?" >> "$GITHUB_OUTPUT"
