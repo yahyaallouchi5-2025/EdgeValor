@@ -10,7 +10,7 @@
      la card aperta e la linguetta restano in memoria.
    DEBUG (F12 -> Console): ebGrandi.dati() = ultimo file letto; gli errori iniziano con "[EdgeValor] grandi". */
 (function(){try{
- const PER_TUTTI=false;
+ const PER_TUTTI=true;                                    // v9.190 aperto a tutti (ok di Ya, 04/12/2026)
  const URL="../azioni/miliardari.json";
  const S={dati:null,prom:null,aperto:null,tab:"pos"};
  const ok=()=>PER_TUTTI||document.documentElement.classList.contains("eb-admin");

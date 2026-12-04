@@ -10,7 +10,8 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
-  {d:"2026-12-04T00",t:"Grafico e Lettura di oggi rinnovati",x:"Timeframe mensile, settimanale e orario, scala e zoom come le piattaforme professionali, frecce della legenda cliccabili, posizioni sul grafico, livelli 55 giorni e Dollaro. Nuovi mercati: VIX, DXY, Treasury, platino e palladio. Lettura di oggi con le ciambelle.",s:"sig"},
+  {d:"2026-12-04T13",t:"Grandi investitori",x:"Nella scheda Azionario i portafogli di Buffett, Ackman, Dalio e altri 10 grandi investitori, dai moduli ufficiali SEC: posizioni, cosa hanno comprato e venduto nel trimestre e le mosse degli ultimi giorni.",s:"azioni"},
+ {d:"2026-12-04T00",t:"Grafico e Lettura di oggi rinnovati",x:"Timeframe mensile, settimanale e orario, scala e zoom come le piattaforme professionali, frecce della legenda cliccabili, posizioni sul grafico, livelli 55 giorni e Dollaro. Nuovi mercati: VIX, DXY, Treasury, platino e palladio. Lettura di oggi con le ciambelle.",s:"sig"},
  {d:"2026-12-03T23",t:"Nuovi prezzi Premium",x:"Premium a 12,90 € al mese o 99 € l'anno (8,25 € al mese). Chi è già abbonato mantiene il suo prezzo.",s:""},
   {d:"2026-12-03T22",t:"Etichette più professionali",x:"Al posto di «forte» ora si legge «Pressione al rialzo», «Pressione al ribasso», «Pressione in acquisto» e «Pressione in vendita». Pillole dei segnali allineate.",s:"sig"},
   {d:"2026-12-03T19",t:"Grafico più pulito",x:"Tolto l'indicatore Svolta confermata. Per gli abbonati Premium le candele H1 e H4 arrivano fino all'ora in corso.",s:"sig"},
