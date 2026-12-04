@@ -42,7 +42,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  const CAP_MIN=10000;
  // v9.126 (Ya) accanto a "media dal 2006" il rendimento FUORI CAMPIONE (dal 2016, anni non usati per tarare le regole)
  const oosT=(p,testo)=>{const o=((p.stat_eur&&p.stat_eur.oos)||(p.stat&&p.stat.oos)||{}).cagr;if(o==null||!P.oos_dal)return "";
-  const s=`fuori campione dal ${P.oos_dal.slice(0,4)}: ${pc(o)}`;return testo?` (${s})`:` <i class="poos">(${s})</i>`;};
+  const s=`fuori campione dal ${P.oos_dal.slice(0,4)}: ${pc(o)}`;return testo?` (${s})`:`<i class="poos">${s}</i>`;};   // v9.188 su una riga sua: sul telefono non esce dalla card
  let capitale=10000;try{const c=+localStorage.getItem("ebCapitale");if(c>0)capitale=Math.max(CAP_MIN,c);}catch(e){}
  // v6.100 SIMULATORE: capitale, orizzonte e leva scelti dall'utente (ricordati nel browser)
  let simCap=100000,simOrz="5",simLeva="1.0";
