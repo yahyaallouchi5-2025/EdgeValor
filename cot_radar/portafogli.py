@@ -1773,7 +1773,7 @@ def traccia_reale(lives, sp, dal=None):
     lives = {id profilo: curva live [(data, valore)]} (rotazioni registrate, titoli veri, euro, acquisto prudente);
     sp = curva dell'S&P 500 misurata allo stesso modo. Solo MESI CHIUSI (il mese in corso non si mostra: ancora aperto).
     Ogni mese: rendimento dall'ultima chiusura del mese prima (o dal giorno della prima rotazione) all'ultima chiusura
-    del mese. -> {"dal", "agg" (ultimo mese chiuso), "mesi": ["AAAA-MM"...], "profili": {id: {"tot", "r": [...]}},
+    del mese. -> {"dal", "agg" (ultimo mese chiuso), "mesi": ["AAAA-MM"...], "profili": {id: {"tot", "r": [...], "dd"}},
     "sp": {"tot", "r": [...]}} oppure None se non c'e' ancora un mese chiuso."""
     lives = {k: v for k, v in (lives or {}).items() if v}
     if not lives or not sp:
@@ -1807,7 +1807,14 @@ def traccia_reale(lives, sp, dal=None):
         for m in mesi:
             r.append(round((fine[m] / prec - 1) * 100, 1))
             prec = fine[m]
-        return {"tot": round((fine[mesi[-1]] / base - 1) * 100, 1), "r": r}
+        # v9.187 drawdown massimo sulle chiusure giornaliere, dalla partenza alla fine dell'ultimo mese chiuso
+        picco, dd = None, 0.0
+        for d, v in curva:
+            if d < inizio or d[:7] > mesi[-1]:
+                continue
+            picco = v if picco is None else max(picco, v)
+            dd = min(dd, v / picco - 1)
+        return {"tot": round((fine[mesi[-1]] / base - 1) * 100, 1), "r": r, "dd": round(dd * 100, 1)}
 
     profili = {k: s for k, s in ((k, serie(c)) for k, c in lives.items()) if s}
     s_sp = serie(sp)

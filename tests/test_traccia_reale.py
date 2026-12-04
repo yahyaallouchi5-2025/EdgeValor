@@ -12,8 +12,8 @@ class TracciaReale(unittest.TestCase):
     def test_mesi_chiusi(self):
         r = P.traccia_reale({"moderato": C}, SP, "2026-11-01")
         self.assertEqual(r["mesi"], ["2026-11", "2026-12"])          # gennaio e' ancora aperto: non si mostra
-        self.assertEqual(r["profili"]["moderato"], {"tot": 0.5, "r": [1.0, -0.5]})
-        self.assertEqual(r["sp"], {"tot": 4.0, "r": [2.0, 2.0]})     # base = giorno della prima rotazione
+        self.assertEqual(r["profili"]["moderato"], {"tot": 0.5, "r": [1.0, -0.5], "dd": -1.0})
+        self.assertEqual(r["sp"], {"tot": 4.0, "r": [2.0, 2.0], "dd": 0.0})     # base = giorno della prima rotazione
         self.assertEqual(r["agg"], "2026-12")
 
     def test_nessun_mese_chiuso(self):
