@@ -5609,3 +5609,14 @@ button.gi-tk:hover{color:var(--ink)}
 .kzn b{color:var(--ink)}
 #assets>h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
 .cotnx{font:500 12.5px system-ui;color:var(--mute);padding:5px 11px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.cotnx b{color:var(--ink2);font-weight:700}
+/* v9.194 (Ya: "accendi i colori") card con barra laterale piena e nome con il pallino del colore; linee del grafico piu'
+   spesse con un alone leggero; drawdown spiegato con una barra per riga */
+.pdx-c::before{width:4px;box-shadow:0 0 14px var(--pc)}
+.pdx-c{background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 9%,var(--card)),var(--card2) 60%)}
+.pdx-ct b{display:inline-flex;align-items:center;gap:8px}.pdx-ct b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc)}
+.pdx-sp polyline{stroke-width:2.2}
+.pdx-g polyline.ln{stroke-width:2.6;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 55%,transparent))}
+.pdx-sub{margin:-4px 0 8px;font-size:12px;color:var(--mute)}
+.pdx-r{display:grid;grid-template-columns:minmax(0,1fr) 70px 54px;align-items:center;gap:10px}
+.pdx-r b{text-align:right}
+.pdx-ddb{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.pdx-ddb i{display:block;height:100%;border-radius:99px;opacity:.85}

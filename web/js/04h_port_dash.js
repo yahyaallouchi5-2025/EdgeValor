@@ -11,7 +11,8 @@ try{(function(){
  const box=$("pdash");if(!box||!D.port)return;
  const G=D.port.reale_g;
  if(!G){if(D.port.reale)box.innerHTML=ebBlocco(T("I portafogli giorno per giorno"),T("Andamento dal registro dei tre portafogli, in euro e con i costi."),{velo:true,righe:4,cls:"pdx-blk"});return;}
- const COL={conservativo:"#2ec4b6",moderato:"#5b9bff",aggressivo:"#9b8cff"},RIS={conservativo:"basso",moderato:"medio",aggressivo:"alto"};
+ // v9.194 (Ya) colori accesi: si riconoscono a colpo d'occhio (stessi in card, linee e drawdown)
+ const COL={conservativo:"#1fe5cc",moderato:"#4f8fff",aggressivo:"#b46cff"},RIS={conservativo:"basso",moderato:"medio",aggressivo:"alto"};
  const MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);
  const dalTxt=+G.dal.slice(8,10)+" "+MM[+G.dal.slice(5,7)-1];
@@ -22,7 +23,8 @@ try{(function(){
  function spark(s){const W=110,H=36,v=s.r,mi=Math.min(...v,0),ma=Math.max(...v,0),k=(ma-mi)||1,n=Math.max(1,v.length-1);
   const p=v.map((y,i)=>`${(i/n*W).toFixed(1)},${(H-3-(y-mi)/k*(H-6)).toFixed(1)}`),z=(H-3-(0-mi)/k*(H-6)).toFixed(1);
   return `<svg viewBox="0 0 ${W} ${H}" class="pdx-sp" aria-hidden="true"><line x1="0" x2="${W}" y1="${z}" y2="${z}" class="z"/>
-   <path d="M${p.join("L")}L${W},${H}L0,${H}Z" fill="${s.col}" opacity=".12"/><polyline points="${p.join(" ")}" stroke="${s.col}"/></svg>`;}
+   <defs><linearGradient id="pg-${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.col}" stop-opacity=".38"/><stop offset="1" stop-color="${s.col}" stop-opacity="0"/></linearGradient></defs>
+   <path d="M${p.join("L")}L${W},${H}L0,${H}Z" fill="url(#pg-${s.id})"/><polyline points="${p.join(" ")}" stroke="${s.col}"/></svg>`;}
  const cards=prof.map(s=>`<button type="button" class="pdx-c" data-p="${s.id}" style="--pc:${s.col}" title="${T("Apri il portafoglio")}">
   <span class="pdx-ct"><b>${esc(s.nome)}</b><em>${T("Rischio "+RIS[s.id])}</em></span>
   <span class="pdx-cb"><span><b class="pdx-v ${ult(s)<0?"giu":"su"}">${sg(ult(s))}%</b><small>${T("dal")} ${dalTxt}</small></span>${spark(s)}</span></button>`).join("");
@@ -30,18 +32,24 @@ try{(function(){
  function grafico(){const tel=innerWidth<=640,GW=tel?360:640,GH=tel?230:210,L=tel?36:42,R=tel?58:70,   // telefono: disegno piu' stretto, scritte leggibili
   Tp=12,B=26,n=Math.max(1,G.date.length-1),all=prof.flatMap(s=>s.r),
    mi=Math.floor(Math.min(...all,0))-0.5,ma=Math.ceil(Math.max(...all,0))+0.5,X=i=>L+i/n*(GW-L-R),Y=v=>Tp+(ma-v)/(ma-mi)*(GH-Tp-B);
-  const passo=Math.max(1,Math.ceil((ma-mi)/6)),tk=[];for(let v=Math.ceil(mi);v<=Math.floor(ma);v++)if(v%passo==0)tk.push(v);
+  // v9.194 (Ya) SCALA AUTOMATICA: minimo e massimo veri delle tre linee (piu' 0%), passo rotondo per circa 5 righe
+  const passo=[1,2,5,10,20,25,50,100].find(x=>(ma-mi)/x<=6)||200,tk=[];
+  for(let v=Math.ceil(mi/passo)*passo;v<=ma+1e-9;v+=passo)tk.push(Math.round(v));
   const xi=[...new Set([0,Math.round(n/4),Math.round(n/2),Math.round(3*n/4),n])];
   const lab=prof.map(s=>({s,y:Y(ult(s))})).sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<15)lab[i].y=lab[i-1].y+15;
   const d=x=>x.slice(8,10)+"/"+x.slice(5,7);
   return `<svg viewBox="0 0 ${GW} ${GH}" class="pdx-g" role="img" aria-label="${T("Andamento dal registro")}">
    ${tk.map(v=>`<line x1="${L}" x2="${GW-R}" y1="${Y(v)}" y2="${Y(v)}" class="${v==0?"z":"gl"}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v==0?"0%":sg(v,0)+"%"}</text>`).join("")}
    ${xi.map(i=>`<text x="${X(i)}" y="${GH-6}" text-anchor="middle">${d(G.date[i])}</text>`).join("")}
-   ${prof.map(s=>`<polyline points="${s.r.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}" stroke="${s.col}"/><circle cx="${X(n)}" cy="${Y(ult(s))}" r="3.5" fill="${s.col}"/>`).join("")}
+   ${prof.map(s=>`<polyline class="ln" points="${s.r.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}" stroke="${s.col}" style="--c:${s.col}"/><circle cx="${X(n)}" cy="${Y(ult(s))}" r="3.5" fill="${s.col}"/>`).join("")}
    ${lab.map(o=>`<text x="${GW-R+9}" y="${o.y+4}" class="el" fill="${o.s.col}">${sg(ult(o.s))}%</text>`).join("")}</svg>`;}
- const reg=`<div class="pdx-s"><h4>${T("Drawdown massimo")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Perdita massima dal punto più alto, sulle chiusure giornaliere, dal primo giorno del registro a oggi.")}</div></details></h4>
-  ${prof.map(s=>`<div class="pdx-r"><span><i style="background:${s.col}"></i>${esc(s.nome)}</span><b>${sg(s.dd)}%</b></div>`).join("")}
-  <div class="pdx-r sp"><span>${T("S&P 500 in euro")}</span><b>${sg(G.sp.dd)}%</b></div></div>`;
+ // v9.194 (Ya: "non l'ho capita") DRAWDOWN MASSIMO spiegato in una riga + barra del colore del profilo; numeri in bianco
+ const mxDD=Math.max(0.1,...prof.map(s=>Math.abs(s.dd)),Math.abs(G.sp.dd));
+ const rDD=(nome,col,v,cl)=>`<div class="pdx-r${cl||""}"><span><i style="background:${col}"></i>${nome}</span><em class="pdx-ddb"><i style="width:${(Math.abs(v)/mxDD*100).toFixed(0)}%;background:${col}"></i></em><b>${sg(v)}%</b></div>`;
+ const reg=`<div class="pdx-s"><h4>${T("Drawdown massimo")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Esempio: −3,9% vuol dire che, nel momento peggiore, il portafoglio valeva il 3,9% in meno del suo punto più alto. Più è piccolo, più il percorso è stato tranquillo.")}</div></details></h4>
+  <p class="pdx-sub">${T("La perdita più ampia dal punto più alto, dal")} ${dalTxt}</p>
+  ${prof.map(s=>rDD(esc(s.nome),s.col,s.dd)).join("")}
+  ${rDD(T("S&P 500 in euro"),"var(--mute)",G.sp.dd," sp")}</div>`;
  box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("I portafogli")}</h3><span class="pdx-l"><i></i>${T("Registro dal")} ${dalTxt} ${G.dal.slice(0,4)}</span></div>
   <div class="pdx-cs">${cards}</div>
   <div class="pdx-gr"><div class="pdx-gc"><div class="pdx-gh"><b>${T("Andamento dal registro")}</b><span>${T("in euro, costi inclusi")}</span></div>${grafico()}</div>${reg}</div></div>`;
