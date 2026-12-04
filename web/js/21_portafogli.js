@@ -828,7 +828,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function confronto(){const PR=P.profili,mesi=[...new Set(PR.flatMap(p=>(p.mesi_chiusi||[]).map(m=>m.mese)))].sort().reverse();
   if(!mesi.length)return "";
   const evid=cfrSel||sel,M=MESI.map(x=>x.slice(0,3));
-  const serie=p=>mesi.map(k=>((p.mesi_chiusi||[]).find(m=>m.mese==k)||{}).r).reverse();   // dal piu' vecchio
+  // v9.195 (Ya) IN EURO come il resto della pagina: mesi del registro live = P.reale (titoli veri); mesi prima = curva
+  //   in euro con acquisto prudente ("re"); "r" (curva tecnica in dollari) solo se manca l'euro. Ogni mese chiuso entra
+  //   da solo (ultimi 12) e i totali sotto la tabella si ricalcolano.
+  const rE=(p,k)=>{const m=(p.mesi_chiusi||[]).find(z=>z.mese==k);if(!m)return null;const R=P.reale,i=R&&R.mesi?R.mesi.indexOf(k):-1;
+   if(i>=0&&R.profili[p.id]&&R.profili[p.id].r[i]!=null)return R.profili[p.id].r[i];return m.re!=null?m.re:m.r;};
+  const serie=p=>mesi.map(k=>rE(p,k)).reverse();   // dal piu' vecchio
   const st=p=>{const v=serie(p).filter(x=>x!=null);if(!v.length)return null;
    let cap=1,max=1,dd=0;v.forEach(r=>{cap*=1+r/100;max=Math.max(max,cap);dd=Math.min(dd,cap/max-1);});
    const med=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-med)**2,0)/Math.max(1,v.length-1));
@@ -846,7 +851,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="card pcfr">
     <div class="vfswitch pcfsw" role="tablist" aria-label="Profilo in evidenza">${PR.map(x=>`<button data-c="${x.id}" class="${x.id==evid?"on":""}">${x.nome}</button>`).join("")}</div>
     <div class="tablewrap"><table class="compatta pcft"><tr><th>Mese</th>${PR.map(x=>`<th class="num${x.id==evid?" ev":""}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}<th class="pcfw">Perch&eacute; negativo <span class="small">(${esc(pe.nome)})</span></th></tr>
-     ${mesi.map(k=>`<tr><td>${ym(k)}</td>${PR.map(x=>cel(((x.mesi_chiusi||[]).find(m=>m.mese==k)||{}).r).replace('class="num"',`class="num${x.id==evid?" ev":""}"`)).join("")}<td class="pcfw small">${perche(k)}</td></tr>`).join("")}
+     ${mesi.map(k=>`<tr><td>${ym(k)}</td>${PR.map(x=>cel(rE(x,k)).replace('class="num"',`class="num${x.id==evid?" ev":""}"`)).join("")}<td class="pcfw small">${perche(k)}</td></tr>`).join("")}
      <tr class="pcftot"><td>Totale periodo</td>${S.map((v,i)=>`<td class="num${PR[i].id==evid?" ev":""} ${v&&v.tot>=0?"up":"down"}"><b>${v?pc(v.tot):"n/d"}</b></td>`).join("")}<td class="pcfw"></td></tr>
      <tr><td>Mesi negativi</td>${S.map((v,i)=>`<td class="num${PR[i].id==evid?" ev":""}">${v?v.neg+" su "+v.n:"n/d"}</td>`).join("")}<td class="pcfw"></td></tr>
      <tr><td>Peggior mese</td>${S.map((v,i)=>`<td class="num down${PR[i].id==evid?" ev":""}">${v?pc(v.peg):"n/d"}</td>`).join("")}<td class="pcfw"></td></tr>

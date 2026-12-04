@@ -1676,7 +1676,7 @@ def quota_cambio(g, pesi, fx, giorni=RISCHIO_GIORNI, fino=None):
     return round(sum((y - mf) * (x - mr) for x, y in zip(r, f)) / var * 100)
 
 
-def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12):
+def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None):
     """ULTIMI n MESI CHIUSI di un profilo (v6.52), per la sezione "Ultime rotazioni":
     per ogni mese (da una rotazione all'ultimo giorno di borsa prima della successiva) il risultato netto e il
     drawdown del portafoglio e, per ogni mercato tenuto: peso a inizio mese, rendimento, contributo al totale
@@ -1726,11 +1726,37 @@ def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12):
             voci.append(v)
         m_out = {"mese": g.date[a][:7], "dal": g.date[a], "al": g.date[b - 1], "r": round(r_t, 1),
                  "dd": round(dd_t, 1), "asset": voci}
+        # v9.195 (Ya: "si sommano le mensilita' al confronto dei 3 profili?") il mese anche IN EURO con l'acquisto
+        #   prudente (stessa misura dei numeri principali della pagina): "re" rendimento, "dde" drawdown del mese
+        if curva_eur:
+            ce = _mese_eur(curva_eur, g.date[a - 1] if a > 0 else g.date[a], g.date[b - 1])
+            if ce:
+                m_out["re"], m_out["dde"] = ce
         cfr = confronto_sp(g, curva, giorni[0], a, b - 1)       # v8.54 S&P 500 nello stesso mese + serie del grafico
         if cfr:
             m_out["sp"], m_out["serie"] = cfr
         out.append(m_out)
     return list(reversed(out))
+
+
+def _mese_eur(curva, base_d, fine_d):
+    """v9.195 (rendimento %, drawdown %) di una curva [(data, valore)] dalla chiusura del giorno base_d (giorno prima
+    della rotazione) a quella di fine_d. None se la curva non copre il tratto."""
+    base, picco, dd, ult = None, None, 0.0, None
+    for d, v in curva:
+        if d <= base_d:
+            base = v
+            continue
+        if d > fine_d:
+            break
+        if base is None:
+            return None
+        picco = max(picco or base, v)
+        dd = min(dd, v / picco - 1)
+        ult = v
+    if base is None or ult is None:
+        return None
+    return round((ult / base - 1) * 100, 1), round(dd * 100, 1)
 
 
 # --------------------------------------------------------------------------- MESE IN CORSO e chiusure mensili
@@ -2290,7 +2316,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                   "stat": {"storico": statistiche(_tagli(c_rif, al=OOS_DAL), liq),
                            "oos": statistiche(_tagli(c_rif, dal=OOS_DAL), liq), "totale": statistiche(c_rif, liq)}}
         # v8.54 mesi delle "Ultime rotazioni" (chiusi + in corso), dal piu' vecchio: base del riepilogo contro l'S&P 500
-        mc = dettaglio_mesi(g, piani, giorni_c, curva, sat)
+        mc = dettaglio_mesi(g, piani, giorni_c, curva, sat, curva_eur=cp)
         righe_rot = {c["data"][:7] for c in cambi}
         mostrati = [m for m in reversed(mc) if m["mese"] in righe_rot]
         if not attesa:

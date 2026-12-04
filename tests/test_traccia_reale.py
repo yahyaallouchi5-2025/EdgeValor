@@ -33,3 +33,10 @@ class TracciaReale(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_mese_in_euro():
+    """v9.195 il mese del confronto anche in euro (curva prudente), dalla chiusura del giorno prima alla fine."""
+    c = [("2026-10-30", 100), ("2026-11-02", 101), ("2026-11-15", 97), ("2026-11-30", 99), ("2026-12-01", 98)]
+    assert P._mese_eur(c, "2026-10-30", "2026-11-30") == (-1.0, -4.0)
+    assert P._mese_eur(c, "2026-09-30", "2026-10-15") is None

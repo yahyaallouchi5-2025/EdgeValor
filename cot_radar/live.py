@@ -193,6 +193,31 @@ def yahoo_ultimo(ticker, timeout=15):
     return None
 
 
+ORE_TENUTE = 72      # v9.195 ore di candele tenute in ore.json
+
+
+def ore_grafico(prima, graf, adesso=None):
+    """v9.195 CANDELE ORARIE DI OGGI dai giri live (Ya, 04/12/2026: "il prezzo si muove senza la candela corrente").
+    L'intraday a 1 ora di EODHD arriva con ore di ritardo: senza queste candele il grafico H1/H4 del terminale aveva
+    la linea del prezzo che si muoveva da sola. A ogni giro (~15 minuti) il prezzo di ogni strumento del grafico entra
+    nella candela della sua ora: apertura = primo prezzo dell'ora, massimo/minimo dei prezzi visti, chiusura = ultimo.
+    -> {simbolo: [[inizio ora in secondi, o, h, l, c], ...]} delle ultime ORE_TENUTE ore."""
+    out = {k: [list(x) for x in v] for k, v in ((prima or {}).items()) if isinstance(v, list)}
+    limite = int((adesso or time.time()) - ORE_TENUTE * 3600)
+    for sim, x in (graf or {}).items():
+        p, t = x.get("p"), x.get("t")
+        if not p or not t or p <= 0:
+            continue
+        ora = int(t) // 3600 * 3600
+        c = out.setdefault(sim, [])
+        if c and c[-1][0] == ora:
+            u = c[-1]
+            u[2], u[3], u[4] = max(u[2], p), min(u[3], p), p
+        elif not c or c[-1][0] < ora:
+            c.append([ora, p, p, p, p])
+    return {k: [x for x in v if x[0] >= limite] for k, v in out.items() if any(x[0] >= limite for x in v)}
+
+
 def _prima_az(nome="live_az.json"):
     """live_az.json (o oggi_az.json) del giro prima, dal ramo "live": titoli delle borse gia' chiuse e serie di oggi."""
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -240,6 +265,11 @@ def main(argv):
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "live.json"), "w", encoding="utf-8") as f:
         json.dump(dati, f, separators=(",", ":"))
+    try:                                           # v9.195 candele orarie di oggi per il grafico (mai bloccante)
+        with open(os.path.join(out, "ore.json"), "w", encoding="utf-8") as f:
+            json.dump(ore_grafico(_prima_az("ore.json"), dati.get("graf")), f, separators=(",", ":"))
+    except Exception as e:
+        log.warning("live: candele orarie non aggiornate (%s)", e)
     try:                                           # v7.22 titoli dell'Azionario: mai bloccante per i Portafogli
         az = azioni_live(_prima_az())
         with open(os.path.join(out, "live_az.json"), "w", encoding="utf-8") as f:

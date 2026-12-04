@@ -287,6 +287,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(!LOKG()||!window.ebAccount||Date.now()-L<2*36e5)return Promise.resolve();
    return ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk)):null)
     .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d.b)||[]){const t=x[0]*1000;if(t>(B.length?B[B.length-1].t:0))B.push({t,o:x[1],h:x[2],l:x[3],c:x[4]});}})
+    .catch(()=>{})
+    // v9.195 (Ya: "il prezzo si muove senza la candela corrente") l'intraday di EODHD arriva con ore di ritardo: le ore
+    //   di oggi arrivano dai giri live (ore.json nel ramo live, live.ore_grafico: una candela per ora dai prezzi ogni ~15 min)
+    .then(()=>Date.now()-(B.length?B[B.length-1].t:0)<2*36e5?null:fetch(EB_RAW+"live/ore.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"})
+     .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d[s[0]])||[]){const t=x[0]*1000;if(t>(B.length?B[B.length-1].t:0))B.push({t,o:x[1],h:x[2],l:x[3],c:x[4]});}}))
     .catch(()=>{});}
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
@@ -819,8 +824,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
    if(S.tf=="d"?L.g==g:GIOR(S.tf)?PERIODO(S.tf,L.g)==PERIODO(S.tf,g):L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
    if(GIOR(S.tf)?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
-   if(!GIOR(S.tf)&&ini-L.t>(S.tf=="4h"?144e5:36e5))return;            // v9.176 mancano ore: niente candela unica che le copre
-   const x={t:ini,o:L.c,h:Math.max(L.c,V.p),l:Math.min(L.c,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
+   // v9.176 mancano ore: niente candela unica che le copre. v9.195 (Ya: "il prezzo si muove senza la candela corrente")
+   //   la candela dell'ora in corso nasce lo stesso, dal primo prezzo visto (le ore mancanti restano vuote, mai inventate)
+   const buco=!GIOR(S.tf)&&ini-L.t>(S.tf=="4h"?144e5:36e5),o0=buco?V.p:L.c;
+   const x={t:ini,o:o0,h:Math.max(o0,V.p),l:Math.min(o0,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
   addEventListener("eb-live",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;
