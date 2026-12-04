@@ -27,7 +27,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  const COL=["var(--s)","var(--warn)","color-mix(in srgb,var(--b) 55%,var(--warn))","var(--b)"];     // colore di ogni punteggio
  const P=X.punteggio,S=X.storico||{};
  const valF=f=>f.v3==null?"n/d":f.unita=="pt"?(f.v3>0?"+":"")+fx(f.v3,2)+" pt":pc(f.v3);
- const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: <b>condizioni finanziarie</b> in allentamento, <b>dollaro</b> in discesa, <b>credito high yield</b> in salita. Dal ${X.dal} con 3 su 3 Bitcoin ha reso in media ${pc((S["3"]||{}).media)} il mese dopo, con 0 su 3 ${pc((S["0"]||{}).media)}.</div></details></h2>`;
+ const titolo=`<h2>Bussola macro di Bitcoin <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: <b>condizioni finanziarie</b> in allentamento, <b>dollaro</b> in discesa, <b>credito high yield</b> in salita. Dal ${X.dal} con 3 su 3 Bitcoin ha reso in media ${pc((S["3"]||{}).media)} il mese dopo, con 0 su 3 ${pc((S["0"]||{}).media)}. <b>Stagionalit&agrave;</b>: variazione mediana di Bitcoin nel mese in corso negli anni passati; si legge a parte e non entra nel conteggio dei fattori.</div></details></h2>`;
  // --- 1) semicerchio del punteggio: 3 archi, accesi quelli guadagnati, lancetta sul punteggio
  function semicerchio(){const cx=110,cy=104,r=82,arco=(a0,a1)=>{const p=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))];
    const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;};
@@ -102,7 +102,29 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
   svg.addEventListener("pointerleave",via);
   g.querySelectorAll(".bmlb").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;SPENTI.has(k)?SPENTI.delete(k):SPENTI.add(k);
    g.classList.toggle("off"+k,SPENTI.has(k));b.classList.toggle("spento",SPENTI.has(k));b.setAttribute("aria-pressed",!SPENTI.has(k));});}
- // --- 3a) barre "il mese dopo, per punteggio"
+ // --- v9.199 (Ya, 04/12/2026) CARD STAGIONALITA' al posto del semicerchio, nello stesso formato dei tre fattori.
+ //   Dati: D.stag.BTC.mesi[mese] = {n anni, su = anni in rialzo, med = variazione mediana %} (stagionalita.py).
+ //   Verde se il mese e' salito in almeno il 60% degli anni con mediana positiva, rosso se in rialzo al massimo nel 40%
+ //   con mediana negativa, giallo (Neutra) altrimenti. Sotto: i 12 mesi a barre, acceso il mese in corso.
+ function stagionalita(){const St=(D.stag||{}).BTC,M=St&&St.mesi;if(!M||M.length!=12)return "";
+  const m=+new Intl.DateTimeFormat("en",{timeZone:"Europe/Rome",month:"numeric"}).format(new Date())-1,c=M[m];if(!c||!c.n)return "";
+  const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+  const q=c.su/c.n,cl=q>=.6&&c.med>0?"si":q<=.4&&c.med<0?"no":"neu",mx=Math.max(...M.map(x=>Math.abs(x.med||0)),1);
+  const bar=M.map((x,i)=>{const h=Math.max(1,Math.abs(x.med||0)/mx*17);
+   return `<rect x="${(i*13.3+1.5).toFixed(1)}" y="${(x.med>=0?20-h:20).toFixed(1)}" width="10" height="${h.toFixed(1)}" rx="2" class="${x.med>=0?"su":"giu"}${i==m?" ora":""}"><title>${T(MESI[i])}: ${pc(x.med)}</title></rect>`;}).join("");
+  return `<div class="bmfc ${cl}"><div class="bmfch"><span>${T("Stagionalità")}</span><em>${cl=="si"?T("Favorevole"):cl=="no"?T("Sfavorevole"):T("Neutra")}</em></div>
+   <b>${pc(c.med)}</b><small>${T(MESI[m])} &middot; ${T("in rialzo")} ${c.su} ${T("anni su")} ${c.n}</small>
+   <svg class="bmstg" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="160" y1="20" y2="20"/>${bar}</svg></div>`;}
+ // --- v9.199 (Ya: "il mese dopo dal 2011 non si capisce") COSA E' SUCCESSO CON UN QUADRO COME OGGI: due numeri grandi
+ //   (mesi in rialzo e rendimento medio del mese dopo, con lo stesso numero di fattori favorevoli di oggi) + il confronto con 3 su 3.
+ function quadro(){const s=S[String(P)],t=S["3"];if(!s||!s.n)return "";
+  const c=v=>v>=0?"su":"giu",k=Math.round(s.n*s.pos/100);
+  return `<div class="bmbox"><h4>${T("Con un quadro come oggi")}</h4>
+   <p class="bmqs">${T("Mesi dal")} ${X.dal} ${T("con")} ${P} ${T("fattori favorevoli su 3, come oggi: cosa ha fatto Bitcoin nel mese successivo.")}</p>
+   <div class="bmqd"><div><small>${T("Mesi in rialzo")}</small><b class="${s.pos>=50?"su":"giu"}">${s.pos}%</b><span>${k} ${T("su")} ${s.n} ${T("mesi")}</span></div>
+    <div><small>${T("Rendimento medio")}</small><b class="${c(s.media)}">${pc(s.media)}</b><span>${T("nel mese successivo")}</span></div></div>
+   ${P<3&&t&&t.n?`<p class="bmqc">${T("Con 3 fattori su 3: in rialzo il")} <b class="${t.pos>=50?"su":"giu"}">${t.pos}%</b> ${T("dei mesi, media")} <b class="${c(t.media)}">${pc(t.media)}</b>.</p>`:""}</div>`;}
+ // --- 3a) barre "il mese dopo, per punteggio" (v9.199 non piu' disegnate: al loro posto quadro())
  function barre(){const v=[0,1,2,3].map(k=>S[String(k)]);if(v.some(x=>!x))return "";
   const mx=Math.max(...v.map(x=>Math.abs(x.media)),1);   // la barra piu' lunga riempie meta' colonna
   return `<div class="bmbox"><h4>Il mese dopo, dal ${X.dal}</h4><div class="bmbars">${v.map((s,k)=>{const h=Math.max(3,Math.abs(s.media)/mx*48);
@@ -120,12 +142,11 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  function disegna(){metti();
   if(!EB_PREMIUM){box.innerHTML=`${titolo}${ebBlocco("Bussola macro di Bitcoin","Tre fattori macro, il punteggio di oggi e la storia dal 2011, con grafici.",{velo:true,righe:7})}`;return;}
   box.innerHTML=`${titolo}<div class="card bm">
-   <div class="bmtesta"><div class="bmver" style="--c:${COL[P]}">${semicerchio()}<div class="bmvtx"><b>${P} su 3</b><span>${PAROLA[P]}</span></div>
-     <small>Bitcoin $${Number(X.btc).toLocaleString(EB_LOC)} &middot; 3 mesi <b class="${X.btc3>=0?"up":"down"}">${pc(X.btc3)}</b></small></div>
-    <div class="bmfat">${X.fattori.map(f=>`<div class="bmfc ${f.fav?"si":"no"}"><div class="bmfch"><span>${esc(f.nome)}</span><em>${f.fav?"Favorevole":"Sfavorevole"}</em></div>
+   <div class="bmtesta bmt4">${/* v9.199 semicerchio tolto (Ya): al suo posto la card della stagionalita' */""}
+    <div class="bmfat${stagionalita()?" q4":""}">${stagionalita()}${X.fattori.map(f=>`<div class="bmfc ${f.fav?"si":"no"}"><div class="bmfch"><span>${esc(f.nome)}</span><em>${f.fav?"Favorevole":"Sfavorevole"}</em></div>
       <b>${valF(f)}</b><small>3 mesi &middot; favorevole se ${f.verso=="giu"?"scende":"sale"}</small>${spark(f.spark,f.fav)}</div>`).join("")}</div></div>
    ${grafico()}
-   <div class="bmdue">${barre()}${legami()}</div>
+   <div class="bmdue">${quadro()}${legami()}</div>
    <p class="small bmpie">${X.vecchio?"Fonti non disponibili oggi: ultimo calcolo valido del ":"Dati al "}${gg(X.agg)}.</p></div>`;
   mirino();}
  disegna();new MutationObserver(metti).observe(el,{childList:true});

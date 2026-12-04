@@ -5651,3 +5651,19 @@ button.gi-tk:hover{color:var(--ink)}
 /* v9.198 Mercato cripto: due card di sintesi; profilo con "Chi c'e' dietro" */
 .cykpi{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cychi{display:block;margin-top:8px;color:var(--ink2)}.cychi b{color:var(--ink)}
+/* v9.199 BUSSOLA MACRO DI BITCOIN: 4 card (stagionalita' + 3 fattori) e riquadro "Con un quadro come oggi" */
+.bmtesta.bmt4{display:block}
+.bmfat.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bmfc.neu{--fc:var(--warn)}
+.bmfc.si{--fc:#2ef29a}.bmfc.no{--fc:#ff5470}
+.bmstg{width:calc(100% + 28px);margin:auto -14px 0;padding:10px 0 8px;height:64px;display:block}
+.bmstg line{stroke:var(--line)}.bmstg rect.su{fill:#2ef29a;opacity:.35}.bmstg rect.giu{fill:#ff5470;opacity:.35}.bmstg rect.ora{opacity:1}
+.bmqs{margin:0 0 12px;color:var(--mute);font-size:12.5px}
+.bmqd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bmqd>div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.bmqd small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.bmqd b{display:block;font-size:26px;letter-spacing:-.4px;margin:2px 0}.bmqd span{font-size:12px;color:var(--mute)}
+.bmqd b.su,.bmqc b.su{color:#2ef29a}.bmqd b.giu,.bmqc b.giu{color:#ff5470}
+.bmqc{margin:12px 0 0;font-size:12.5px;color:var(--ink2)}
+@media (max-width:900px){.bmfat.q4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.bmfat.q4{grid-template-columns:1fr}}
