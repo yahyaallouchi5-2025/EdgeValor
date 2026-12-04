@@ -103,7 +103,10 @@ PIANO = (("Azioni Asia", "azioni.yml", "10:35", (0, 1, 2, 3, 4), "asia", "asia",
          ("Azioni Europa", "azioni.yml", "17:15", (0, 1, 2, 3, 4), "europa", "europa", 40),
          ("Azioni USA", "azioni.yml", "21:35", (0, 1, 2, 3, 4), "usa", "usa", 30),
          ("Orari", "orari.yml", "02:17", (0, 1, 2, 3, 4, 5, 6), None, "orari", 720))
-ATTESA_GIRO = 60         # minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui
+ATTESA_GIRO = 15         # minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui
+#                          v9.200 (era 60): GitHub avvia i giri programmati con 1-4 ore di ritardo o li salta (registro
+#                          03-04/12: Asia, Europa e USA riavviati 2-3 ore dopo). Ora il ciclo si sveglia apposta 15 minuti
+#                          dopo ogni orario (prossimo_controllo) e, se il giro non e' partito, lo avvia subito.
 ORE_GIRO_MANCATO = 3     # ore dopo l'orario: se i dati non ci sono ancora e' un'anomalia (email)
 MIN_GRAF = 40            # v9.166 simboli minimi nei prezzi del grafico (giro live: ~51 su 55)
 PONTE = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws"
@@ -253,6 +256,21 @@ def giri_mancati(adesso, az_stato=None, orari=None):
         if ultimo < t - timedelta(minutes=prima):       # giro fatto prima della chiusura (o troppo vecchio) = mancato
             out.append((nome, wf, area, t, minuti))
     return out
+
+
+def prossimo_controllo(adesso, passo=3600):
+    """v9.200 secondi da aspettare prima del prossimo controllo: di norma un'ora, ma se prima arriva un orario del PIANO
+    ci si sveglia ATTESA_GIRO + 2 minuti dopo quell'orario (cosi' un giro non partito si avvia entro un quarto d'ora).
+    Mai meno di 5 minuti. Il ciclo di sorveglianza.yml legge il numero dal file PROSSIMO_FILE."""
+    meglio = passo
+    for _nome, _wf, hhmm, giorni, _a, _d, _p in PIANO:
+        h, m = (int(x) for x in hhmm.split(":"))
+        for d in range(2):
+            t = (adesso + timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0) + timedelta(minutes=ATTESA_GIRO + 2)
+            sec = (t - adesso).total_seconds()
+            if t.weekday() in giorni and 300 <= sec < meglio:
+                meglio = sec
+    return int(meglio)
 
 
 def ponte_tempo_reale(prova=None):
@@ -901,6 +919,13 @@ def main(argv):
     if "--prova" not in argv:
         salvato = registro_remoto(env, reg)
         print("registro privato salvato" if salvato else "registro privato NON salvato (riprova al giro dopo)")
+    # v9.200 quando fare il prossimo controllo (letto dal ciclo di sorveglianza.yml)
+    if env.get("PROSSIMO_FILE"):
+        try:
+            with open(env["PROSSIMO_FILE"], "w") as f:
+                f.write(str(prossimo_controllo(adesso)))
+        except OSError:
+            pass
     uscita = env.get("ANOMALIE_OUT")
     if uscita:
         scrivi_registro({"v": 1, "privato": True, "agg": quando}, uscita)

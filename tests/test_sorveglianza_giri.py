@@ -22,7 +22,8 @@ def test_usa_mancato_dopo_un_ora():
 
 
 def test_prima_di_un_ora_si_aspetta():
-    assert so.giri_mancati(datetime(2026, 12, 2, 22, 20, tzinfo=timezone.utc), AZ, ORARI) == []
+    # v9.200 attesa ridotta a 15 minuti: 10 minuti dopo l'orario si aspetta ancora
+    assert so.giri_mancati(datetime(2026, 12, 2, 21, 45, tzinfo=timezone.utc), AZ, ORARI) == []
 
 
 def test_giro_fatto_nessun_mancato():

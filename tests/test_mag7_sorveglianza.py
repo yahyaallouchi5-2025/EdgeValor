@@ -24,3 +24,12 @@ def test_titolo_senza_peso_e_peso_assurdo():
     p = S.problemi_mag7(VEN, dict(OK, titoli=tit, indici={"sp500": {"peso7": 3.0}, "ndx": {"peso7": 56.6}}))
     assert any("NVDA" in x for x in p) and any("S&P 500" in x for x in p)
     assert all(S.area(x) == "Magnifiche 7" for x in p)
+
+
+def test_prossimo_controllo_si_sveglia_dopo_i_giri():
+    # v9.200 alle 10:00 UTC di un venerdi' il giro Asia (10:35) arriva prima dell'ora piena: sveglia alle 10:52
+    assert S.prossimo_controllo(datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)) == 52 * 60
+    # alle 12:00 nessun giro entro un'ora: un'ora intera
+    assert S.prossimo_controllo(datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)) == 3600
+    # mai meno di 5 minuti: alle 10:50 la sveglia delle 10:52 e' troppo vicina, resta l'ora
+    assert S.prossimo_controllo(datetime(2026, 12, 4, 10, 50, tzinfo=timezone.utc)) == 3600
