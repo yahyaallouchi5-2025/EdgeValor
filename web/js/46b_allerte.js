@@ -43,7 +43,8 @@ try{(function(){
  async function carica(){if(!ok())return;try{
   const [n,a]=await Promise.all([ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata&chiave=not.like.riepilogo-*&order=creata.desc&limit=30"),
    ebAccount.db("allerte?select=id,chiave,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
-  ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();}catch(e){console.warn("[EdgeValor] allerte",e);}}
+  ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();
+  try{dispatchEvent(new Event("eb-allerte"));}catch(_){}}catch(e){console.warn("[EdgeValor] allerte",e);}}
  // pallino rosso con il numero degli avvisi non letti (separato dal numero delle Novita', che resta com'era)
  function badge(){const nb=document.querySelector('.hdbtn[data-k="nov"]');if(!nb||!ok())return;
   let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
@@ -51,7 +52,8 @@ try{(function(){
 
  // ---------- finestra "Nuovo alert"
  let FIN=null;
- async function apri(S){if(!S)return;if(!ok()){avvisoPremium();return;}
+ // v9.210 "liv" (facoltativo): livello scelto dal "+" del mirino sul grafico (sopra o sotto il prezzo di adesso)
+ async function apri(S,liv){if(!S)return;if(!ok()){avvisoPremium();return;}
   const px=await prezzo(S.simbolo),d=px?cifre(px.p):4;
   FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
   const tipi=[["sopra",T_("Prezzo sopra"),T_("supera un livello")],["sotto",T_("Prezzo sotto"),T_("scende sotto un livello")],["var",T_("Variazione del giorno"),T_("oltre ±X% in giornata")]];
@@ -76,6 +78,8 @@ try{(function(){
    sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
   FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});
   inp.oninput=aggiorna;imposta();
+  if(liv>0){if(px&&liv<px.p){tipo="sotto";FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x.dataset.t=="sotto"));}
+   inp.value=num(liv,d);aggiorna();}
   FIN.querySelectorAll(".alw-sw[data-c]").forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
    if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();return;}
    b.classList.toggle("on",on);FIN.querySelector(".alw-pst").textContent=statoPush();});
@@ -154,5 +158,7 @@ try{(function(){
  new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  aggancia();setInterval(()=>{if(ok()&&document.visibilityState=="visible")carica();},120000);
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
- window.ebAllerte={apri,carica,iscrivi,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ // v9.210 per il grafico: strumento aperto adesso e alert attivi su prezzo di una chiave (linee tratteggiate)
+ const attive=k=>ST.allerte.filter(a=>a.attiva&&a.chiave==k&&(a.tipo=="sopra"||a.tipo=="sotto")).map(a=>({id:a.id,tipo:a.tipo,livello:+a.livello}));
+ window.ebAllerte={apri,carica,iscrivi,attive,ok,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}

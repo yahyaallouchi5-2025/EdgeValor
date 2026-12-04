@@ -116,6 +116,7 @@
  Object.assign(ICO,{lungo:'<path d="M5 4h14v9H5zM5 13h14v7H5z"/><path d="M12 11V6M9.5 8.5 12 6l2.5 2.5"/>',
   corto:'<path d="M5 4h14v7H5zM5 11h14v9H5z"/><path d="M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
   giu:'<path d="M7 10l5 5 5-5"/>'});
+ ICO.bell='<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>';   // v9.210 alert dal mirino
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
  // v9.183 (Ya, 03/12/2026: "procedi") novita' del grafico aperte a tutti: ADM() resta come interruttore unico
@@ -147,9 +148,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:true,m200:true,liv:true,dxy:false,prof:false,rsi:false,cotx:true,cot:true,cor:false,svolta:false}};   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,dxy:false,prof:false,rsi:false,cotx:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
-  if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
+  if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   S.ind.svolta=false;                                             // v9.176 tolta: anche se era salvata accesa
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
   //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
@@ -200,13 +201,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.177 FASCE A SCELTA (Ya, 03/12/2026: "rendili cliccabili, se voglio concentrarmi solo sul sell o sul buy"):
   //   "Speculatori comprano" / "vendono" nella legenda sono interruttori delle fasce verdi / rosse (ricordati nel
   //   browser). Per ora solo il fondatore; per gli altri la legenda resta com'era.
-  const FBS={su:true,giu:true};try{const v=JSON.parse(localStorage.getItem("ebFasce")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
+  const FBS={su:false,giu:false};try{const v=JSON.parse(localStorage.getItem("ebFasce2")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
   const fbOn=k=>!ADM()||FBS[k];
   const FB=()=>[["su","Speculatori comprano"],["giu","vendono"]].map(([k,t])=>ADM()
    ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
    :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
   leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
-   try{localStorage.setItem("ebFasce",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
+   try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
    b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
   function statoPrezzo(LV){if(!LV){LB.hidden=true;return;}
@@ -249,8 +250,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const PER_EN={gen:"Jan",feb:"Feb",mar:"Mar",apr:"Apr",mag:"May",giu:"Jun",lug:"Jul",ago:"Aug",set:"Sep",ott:"Oct",nov:"Nov",dic:"Dec"};
   const per=p=>!EN||!p?p:p.replace(/^T(\d)/,"Q$1").replace(/[a-z]{3}/,m=>PER_EN[m]||m);
   const IMPORTANTI=["Tassi","CPI","NFP","Occupati","PCE","PIL"];             // quando le linee sarebbero troppe restano solo queste
-  S.nf={tassi:true,inf:true,lav:true,cre:false};
-  try{const v=JSON.parse(localStorage.getItem("ebNot")||"null");if(v&&typeof v=="object")for(const k in S.nf)if(typeof v[k]=="boolean")S.nf[k]=v[k];}catch(_){}
+  S.nf={tassi:false,inf:false,lav:false,cre:false};
+  try{const v=JSON.parse(localStorage.getItem("ebNot2")||"null");if(v&&typeof v=="object")for(const k in S.nf)if(typeof v[k]=="boolean")S.nf[k]=v[k];}catch(_){}
   let CAL=null;
   const esito=e=>e.a==null||e.e==null?"":e.a>e.e?"su":e.a<e.e?"giu":"pari";
   const numN=(v,u)=>v==null?"‒":(u=="%"?fx(v,Math.abs(v)<10?(Number.isInteger(v*10)?1:2):1)+"%":(Number.isInteger(v)?v.toLocaleString(EB_LOC):fx(v,1))+(u?(u.length<=1?u:" "+u):""));
@@ -264,7 +265,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function filtri(){if(NM||!CAL)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
     {const pn=W0.querySelector(".vfc-popn");if(pn){pn.appendChild(nfBox);W0.querySelector(".vfc-ptn").hidden=false;}else leg.after(nfBox);}
     nfBox.onclick=e=>{const b=e.target.closest("[data-nf]");if(!b)return;e.stopPropagation();S.nf[b.dataset.nf]=!S.nf[b.dataset.nf];
-     try{localStorage.setItem("ebNot",JSON.stringify(S.nf));}catch(_){}filtri();ridisegna();};}
+     try{localStorage.setItem("ebNot2",JSON.stringify(S.nf));}catch(_){}filtri();ridisegna();};}
    nfBox.innerHTML=`<span class="vfc-nft">Notizie</span>`+FAM.map(([k,t])=>`<button type="button" data-nf="${k}" class="${k}${S.nf[k]?" on":""}" aria-pressed="${!!S.nf[k]}">${t}</button>`).join("");}
   if(!NM)Promise.all(VV.map(v=>leggi("../calendario/"+v+".json"))).then(L=>{const ev=[];
     L.forEach(d=>{if(d&&Array.isArray(d.ev))for(const r of d.ev)ev.push({t:ts(r[0]),p:r[1],f:r[2],s:r[3],per:r[4],e:r[5],a:r[6],pr:r[7],u:r[8]});});
@@ -498,7 +499,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(["cotx","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      while(g.clientWidth<600&&S.ord.length>2){S.ind[S.ord.shift()]=false;}}
     aggiorna();
-    try{localStorage.setItem("ebInd",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
+    try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
    if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"],[data-i="svolta"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;S.ind.svolta=false;}}
 
@@ -768,7 +769,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.58 timeframe scritto sul grafico (si legge anche quando la barra dei pulsanti e' fuori schermo)
    // v9.90 (Ya, 29/11/2026) tolta la scritta "Giornaliero · 1 candela = 1 giorno": lo dice gia' il selettore Giornaliero/Orario
    // etichetta del mirino (prezzo dove sta il dito o il mouse): sopra a tutto
-   svg+=`<g class="vfc-yt" visibility="hidden"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4"></text></g>`;
+   // v9.210 ALERT SUL GRAFICO (Ya, 05/12/2026: "come TradingView: il + per aggiungere all'istante sul livello scelto, poi
+   //   una linea orizzontale tratteggiata"). Per ora solo il fondatore (anteprima). Le linee = alert attivi su questo strumento.
+   const ALS=ALOK()?ebAllerte.strumentoAttivo():null;
+   if(ALS)for(const a of ebAllerte.attive(ALS.chiave)){const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;
+    svg+=`<line class="vfc-al" x1="${G.pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="vfc-alx" x="${G.pl+4}" y="${y-5}">Alert ${a.tipo=="sopra"?"▲":"▼"}</text>`+
+     `<g class="vfc-alt" transform="translate(0,${y})"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4">${fmt(a.livello)}</text></g>`;}
+   svg+=`<g class="vfc-yt" visibility="hidden"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4"></text>`+
+    (ALS?`<g class="vfc-yadd" role="button" aria-label="Aggiungi alert o linea a questo prezzo"><circle cx="${W-pr-14}" cy="0" r="10"/><path d="M${W-pr-19} 0h10M${W-pr-14} -5v10"/></g>`:"")+`</g>`;
    svg+=`<rect class="vfc-asse" x="${W-pr}" y="${pt}" width="${pr}" height="${PH}"><title>Trascina in su o in giù per allungare il grafico · doppio clic: scala automatica</title></rect></svg>`;
    let el=g.querySelector("svg.vfc-s0");
    if(!el){g.innerHTML=`<svg class="vfc-s0" width="100%" role="img" aria-label="Grafico"></svg>`;el=g.firstChild;}
@@ -776,6 +784,24 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    G.X=X;G.B=B;G.a0=a0;G.a1=a1;if(SK&&DS.sel!=null)stileDC();
    // la linea della candela letta resta dove era (prima spariva a ogni ridisegno: tremolio)
    if(S.ci!=null&&S.ci>=a0&&S.ci<=a1)mirino();}
+  // v9.210 alert dal grafico: fondatore, scheda del terminale, utente con gli alert, strumento con prezzo vero
+  function ALOK(){return SK&&document.documentElement.classList.contains("eb-admin")&&window.ebAllerte&&ebAllerte.ok&&ebAllerte.ok()&&!!ebAllerte.strumentoAttivo;}
+  // menu del "+": "Aggiungi alert su ... a X" e "Disegna una linea orizzontale a X" (foglio in basso sul telefono)
+  function menuPiu(p){const st=ALOK()?ebAllerte.strumentoAttivo():null;if(!st||!(p>0))return;
+   let m=W0.querySelector(".vfc-alm");if(m)m.remove();m=document.createElement("div");m.className="vfc-alm";m.setAttribute("role","menu");
+   const px=fmt(p);
+   m.innerHTML=`<button type="button" data-a="al" role="menuitem">${ico("bell")}<span>Aggiungi alert su ${esc(st.nome)} a <b>${px}</b></span></button>`+
+    `<button type="button" data-a="li" role="menuitem">${ico("oriz")}<span>Disegna una linea orizzontale a <b>${px}</b></span></button>`;
+   W0.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+   const via=()=>{m.remove();document.removeEventListener("pointerdown",fuori,true);};
+   const fuori=e=>{if(!m.contains(e.target))via();};
+   setTimeout(()=>document.addEventListener("pointerdown",fuori,true),0);
+   m.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;e.stopPropagation();via();nascondi();
+    if(b.dataset.a=="al")ebAllerte.apri(st,p);
+    else{const B=S.B[S.tf];if(B&&B.length)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}};}
+  if(SK){box.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".vfc-yadd"))return;
+    e.stopPropagation();e.preventDefault();const p=S.cp;menuPiu(p);},true);
+   const rial=()=>{if(!box.isConnected){removeEventListener("eb-allerte",rial);return;}if(S.B[S.tf])ridisegna();};addEventListener("eb-allerte",rial);}
   // mirino stile TradingView: linea verticale sulla candela, linea orizzontale al prezzo, prezzo sulla scala
   function mirino(){const el=g.querySelector("svg.vfc-s0");if(!el||S.ci==null||!G.X)return;
    const cx=el.querySelector(".vfc-x"),cy=el.querySelector(".vfc-y"),ct=el.querySelector(".vfc-yt");
