@@ -14,15 +14,16 @@ try{(function(){
  const h=document.documentElement,side=$("side"),box=$("pfbox"),pf=$("pfapri");
  if(!side||!h.classList.contains("sidev2")||!box||!pf)return;
  const pc=matchMedia("(min-width:901px)");
- const ICO={nov:'<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/>',
+ // v9.191 (Ya: profilo + campanella come nel riferimento) "Novita'" = campanella, Guida e Assistenza solo icone (nome nel title)
+ const ICO={nov:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   gui:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',ass:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',giu:'<path d="M6 9l6 6 6-6"/>'};
  const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  const bar=document.createElement("header");bar.id="hdr";bar.className="hdr";
  bar.innerHTML=`<div class="hdsx"></div><div class="hdcerca"></div>
   <div class="hddx">
-   <button type="button" class="hdbtn" data-k="nov">${svg("nov")}<span>${T("Novità")}</span><em class="hdnum" hidden></em></button>
-   <button type="button" class="hdbtn" data-k="gapri">${svg("gui")}<span>${T("Guida")}</span></button>
-   <button type="button" class="hdbtn" data-k="fbapri">${svg("ass")}<span>${T("Assistenza")}</span></button>
+   <button type="button" class="hdbtn" data-k="nov" title="${T("Novità")}" aria-label="${T("Novità")}">${svg("nov")}<span>${T("Novità")}</span><em class="hdnum" hidden></em></button>
+   <button type="button" class="hdbtn" data-k="gapri" title="${T("Guida")}" aria-label="${T("Guida")}">${svg("gui")}<span>${T("Guida")}</span></button>
+   <button type="button" class="hdbtn" data-k="fbapri" title="${T("Assistenza")}" aria-label="${T("Assistenza")}">${svg("ass")}<span>${T("Assistenza")}</span></button>
    <div class="vfseg hdlang" role="group" aria-label="${T("Lingua")}"><button type="button" data-l="it">IT</button><button type="button" data-l="en">EN</button></div>
    <button type="button" id="hdav" class="hdav" aria-haspopup="true" aria-expanded="false" aria-controls="pfbox" title="${T("Il tuo profilo")}">
     <span class="hdini" aria-hidden="true"></span><span class="hdnome">${T("Accedi")}</span><small class="hdeti" hidden></small>${svg("giu")}</button></div>`;

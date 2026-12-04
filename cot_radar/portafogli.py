@@ -1808,19 +1808,62 @@ def traccia_reale(lives, sp, dal=None):
             r.append(round((fine[m] / prec - 1) * 100, 1))
             prec = fine[m]
         # v9.187 drawdown massimo sulle chiusure giornaliere, dalla partenza alla fine dell'ultimo mese chiuso
-        picco, dd = None, 0.0
+        # v9.191 + drawdown di OGNI mese ("dm"): picco che riparte dalla chiusura del mese prima (scheda Portafogli)
+        picco, dd, dm, pm, m_prec, v_prec = None, 0.0, {}, None, None, base
         for d, v in curva:
             if d < inizio or d[:7] > mesi[-1]:
                 continue
             picco = v if picco is None else max(picco, v)
             dd = min(dd, v / picco - 1)
-        return {"tot": round((fine[mesi[-1]] / base - 1) * 100, 1), "r": r, "dd": round(dd * 100, 1)}
+            if d[:7] != m_prec:
+                pm, m_prec = v_prec, d[:7]
+            pm = max(pm, v)
+            dm[d[:7]] = min(dm.get(d[:7], 0.0), v / pm - 1)
+            v_prec = v
+        return {"tot": round((fine[mesi[-1]] / base - 1) * 100, 1), "r": r, "dd": round(dd * 100, 1),
+                "dm": [round(dm.get(m, 0.0) * 100, 1) for m in mesi]}
 
     profili = {k: s for k, s in ((k, serie(c)) for k, c in lives.items()) if s}
     s_sp = serie(sp)
     if not profili or not s_sp:
         return None
     return {"dal": inizio, "agg": mesi[-1], "mesi": mesi, "profili": profili, "sp": s_sp}
+
+
+def serie_reale(lives, sp, dal=None):
+    """v9.191 ANDAMENTO DAL REGISTRO per la Dashboard (Premium): le curve live dei profili e dell'S&P 500 (euro, acquisto
+    prudente, come traccia_reale) giorno per giorno dalla partenza a OGGI, mese in corso compreso. Base = chiusura del
+    primo giorno del registro (come traccia_reale). -> {"dal", "agg", "date": [...], "profili": {id: {"r": [% ...],
+    "dd"}}, "sp": {"r", "dd"}} oppure None."""
+    lives = {k: v for k, v in (lives or {}).items() if v}
+    if not lives or not sp:
+        return None
+    inizio = min(c[0][0] for c in lives.values())
+    if dal:
+        inizio = max(inizio, dal)
+    date_ = sorted({d for c in lives.values() for d, _ in c if d >= inizio})
+    if len(date_) < 2:
+        return None
+
+    def una(curva):
+        m = {d: v for d, v in curva}
+        base, ult, picco, dd, r = None, None, None, 0.0, []
+        for d in date_:
+            v = m.get(d, ult)                                  # giorno senza prezzo: resta l'ultimo noto
+            if v is None:
+                return None
+            ult = v
+            base = base or v
+            picco = v if picco is None else max(picco, v)
+            dd = min(dd, v / picco - 1)
+            r.append(round((v / base - 1) * 100, 2))
+        return {"r": r, "dd": round(dd * 100, 1)}
+
+    profili = {k: x for k, x in ((k, una(c)) for k, c in lives.items()) if x}
+    s_sp = una(sp)
+    if not profili or not s_sp:
+        return None
+    return {"dal": date_[0], "agg": date_[-1], "date": date_, "profili": profili, "sp": s_sp}
 
 
 def riepilogo_sp(mesi):
@@ -2306,6 +2349,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         "dal": g.date[giorni[0]], "oos_dal": OOS_DAL, "fonte": "Yahoo Finance (prezzi rettificati)",
         "profili": out_prof, "chiusure": chiusure,
         "reale": traccia_reale(lives, sp_p, LIVE_V3_DAL),   # v9.41 mesi chiusi dal vivo, per la home pubblica
+        "reale_g": serie_reale(lives, sp_p, LIVE_V3_DAL),   # v9.191 andamento giornaliero dal registro (Dashboard, Premium)
         # v6.87: benchmark misurato come i portafogli (euro, acquisto prudente)
         # v8.52 (decisione di Ya): il riferimento del grafico e della tabella e' l'S&P 500, non piu' il 60/40.
         #   E' lo stesso riferimento di beta e alfa in "Rischio e costi": un solo metro di paragone in tutta la pagina.

@@ -12,9 +12,19 @@ class TracciaReale(unittest.TestCase):
     def test_mesi_chiusi(self):
         r = P.traccia_reale({"moderato": C}, SP, "2026-11-01")
         self.assertEqual(r["mesi"], ["2026-11", "2026-12"])          # gennaio e' ancora aperto: non si mostra
-        self.assertEqual(r["profili"]["moderato"], {"tot": 0.5, "r": [1.0, -0.5], "dd": -1.0})
-        self.assertEqual(r["sp"], {"tot": 4.0, "r": [2.0, 2.0], "dd": 0.0})     # base = giorno della prima rotazione
+        self.assertEqual(r["profili"]["moderato"], {"tot": 0.5, "r": [1.0, -0.5], "dd": -1.0, "dm": [0.0, -1.0]})
+        self.assertEqual(r["sp"], {"tot": 4.0, "r": [2.0, 2.0], "dd": 0.0, "dm": [0.0, 0.0]})     # base = giorno della prima rotazione
         self.assertEqual(r["agg"], "2026-12")
+
+    def test_serie_giornaliera(self):
+        """v9.191 andamento dal registro giorno per giorno, mese in corso compreso."""
+        r = P.serie_reale({"moderato": C}, SP, "2026-11-01")
+        self.assertEqual(r["date"][0], "2026-11-02")
+        self.assertEqual(r["agg"], "2027-01-05")
+        self.assertEqual(r["profili"]["moderato"]["r"], [0.0, 1.0, 1.5, 0.5, 1.0])
+        self.assertEqual(r["profili"]["moderato"]["dd"], -1.0)
+        self.assertEqual(r["sp"]["r"][-1], 5.0)
+        self.assertIsNone(P.serie_reale({}, SP))
 
     def test_nessun_mese_chiuso(self):
         self.assertIsNone(P.traccia_reale({"moderato": C[:2]}, SP, "2026-11-01"))

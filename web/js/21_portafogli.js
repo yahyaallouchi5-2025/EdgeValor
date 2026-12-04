@@ -40,6 +40,10 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  // capitale per calcolare gli importi in euro di ogni riga (salvato nel browser)
  // v9.126 (Ya) CAPITALE MINIMO 10.000 EURO in tutta la scheda: sotto, alcuni ETF a quote intere non si comprano nel peso giusto
  const CAP_MIN=10000;
+ // v9.191 (Ya: "ok") MESI CHIUSI IN EURO come la Traccia reale della home: registro live in euro (P.reale, titoli veri);
+ //   il registro salvato (P.chiusure, curva tecnica in dollari) resta come riserva se il mese non e' nella traccia
+ const mcE=(x,id)=>{const R=P.reale,k=R&&R.mesi?R.mesi.indexOf(x.mese):-1,e=k>=0&&R.profili&&R.profili[id];
+  return e&&e.r[k]!=null?{r:e.r[k],dd:(e.dm||[])[k]!=null?e.dm[k]:x.profili[id].dd}:x.profili[id];};
  // v9.126 (Ya) accanto a "media dal 2006" il rendimento FUORI CAMPIONE (dal 2016, anni non usati per tarare le regole)
  const oosT=(p,testo)=>{const o=((p.stat_eur&&p.stat_eur.oos)||(p.stat&&p.stat.oos)||{}).cagr;if(o==null||!P.oos_dal)return "";
   const s=`fuori campione dal ${P.oos_dal.slice(0,4)}: ${pc(o)}`;return testo?` (${s})`:`<i class="poos">${s}</i>`;};   // v9.188 su una riga sua: sul telefono non esce dalla card
@@ -374,7 +378,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
     ${tk("Media storica","",m&&m.media!=null?pc(m.media):"n/d",m&&m.media>=0?"up":"down","negli anni passati")}
     <div class="pk pk-m${partita(c.dal)?"":" pk-ap"}"><div class="pk-h"><span>${MES(c.mese)}</span><em>${partita(c.dal)?"In corso":"In apertura"}</em></div><b class="pk-v">${gg(c.dal)}</b><div class="pk-f">giorno di ingresso</div></div>
     ${tk("Anni positivi","",wr==null?"n/d":wr+"%",wr!=null&&wr>=50?"up":"",m&&m.n?`${m.positivi} ${(m.mese||c.mese)} su ${m.n}`:pos)}</div>
-   ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=x.profili[p.id];return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}</div>`;
+   ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=mcE(x,p.id);return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}</div>`;
   return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio <span class="pbprof">${esc(p.nome)}</span><details class="info pmci"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Risultato del mese</b>: dalla chiusura del ${gg(c.dal)} all'ultima chiusura (${gg(c.al)}); a borsa aperta include la variazione di oggi.<br><b>Barra</b>: confronto con lo stesso mese degli anni passati (minimo, media, massimo).</div></details></h3>
     ${c.live?"":`<span class="pmc-b sim">Simulazione &middot; il live parte il ${gg(P.prossima)}</span>`}</div>
    <div class="pmc-oggi" hidden></div>
@@ -385,7 +389,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
     <div class="pk pk-m"><div class="pk-h"><span>${MES(c.mese)}</span>${c.live?"<em>In corso</em>":""}</div><b class="pk-v ${cl}" data-chiusura="${c.r}">${pc(r)}</b><div class="pk-f">${fermi(c.al)?`<em class="pmc-al fermo" title="Prezzi non aggiornati: il risultato non include le ultime sedute">prezzi al ${gg(c.al)}</em>`:"da inizio mese"}</div></div>
     ${tk("Anni positivi","",wr==null?"n/d":wr+"%",wr!=null&&wr>=50?"up":"",m&&m.n?`${m.positivi} ${(m.mese||c.mese)} su ${m.n}`:pos)}</div>
    ${termo?`<div class="pmc-fw"><span class="pmc-ft">${MES(m&&m.mese||c.mese)} negli anni passati</span>${termo}</div>`:""}
-   ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=x.profili[p.id];return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}
+   ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=mcE(x,p.id);return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}
 </div>`;}
 
  // v9.122 (Ya: "voglio vederlo a grafico linea") GRAFICO DEL LIVE: portafoglio e S&P 500 giorno per giorno dalla prima
@@ -1207,6 +1211,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});
   el.querySelectorAll(".pseg button").forEach(b=>b.onclick=()=>{sel=b.dataset.p;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");});
+  // v9.191 la Dashboard (04h_port_dash.js) apre il profilo toccato
+  window.ebPortScegli=id=>{if(!P.profili.some(p=>p.id==id))return;sel=id;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");};
   // clic su un titolo delle azioni scelte: apre la sua scheda nell'Azionario (azioni.js)
   el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});
   el.querySelectorAll(".pper button").forEach(b=>b.onclick=()=>{per=b.dataset.per;ridisegna(".pper");});

@@ -5555,3 +5555,41 @@ button.gi-tk:hover{color:var(--ink)}
 .gi-det .plk{margin-top:12px}
 @media (max-width:900px){.gi-gr{grid-template-columns:repeat(2,minmax(0,1fr))}.gi-cons{grid-template-columns:1fr}}
 @media (max-width:560px){.gi-gr{grid-template-columns:1fr}.gi-hm{display:none}.gi-det{padding:14px 12px}.gi-tabs button{padding:7px 10px;font-size:12.5px}}
+/* --- v9.191 I PORTAFOGLI IN CIMA ALLA DASHBOARD (04h_port_dash.js): un colore per profilo, uguale in card e grafico --- */
+#pdash:empty{display:none}
+.pdx{margin:0 0 40px}.pdx-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pdx-h h3{margin:0;font-size:22px;text-transform:none;letter-spacing:-.2px}
+.pdx-l{font-size:12.5px;color:var(--mute);display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.pdx-l i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.pdx-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.pdx-c{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px 18px;border-radius:16px;
+ background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pdx-c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc)}
+.pdx-c:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--pc) 55%,var(--line));box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.pdx-c:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.pdx-ct{display:flex;justify-content:space-between;align-items:center;gap:8px}.pdx-ct b{font-size:15px}.pdx-ct em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.pdx-cb{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.pdx-v{display:block;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1;font-variant-numeric:tabular-nums}.pdx-v.giu{color:var(--s)}.pdx-v.su{color:var(--b)}
+.pdx-cb small{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.pdx-sp{width:110px;height:36px;flex:none;overflow:visible}.pdx-sp polyline{fill:none;stroke-width:1.8;stroke-linejoin:round}.pdx-sp .z{stroke:var(--line);stroke-dasharray:3 3}
+.pdx-gr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.pdx-gc,.pdx-s{padding:16px 18px;border-radius:16px;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line)}
+.pdx-gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pdx-gh b{font-size:15px}.pdx-gh span{font-size:12px;color:var(--mute)}
+.pdx-g{width:100%;height:auto;display:block}.pdx-g polyline{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.pdx-g text{font:11px system-ui;fill:var(--mute)}.pdx-g text.el{font-weight:700;font-size:12px}
+.pdx-g .gl{stroke:var(--line);opacity:.6}.pdx-g .z{stroke:var(--mute);stroke-dasharray:4 4;opacity:.6}
+.pdx-s h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}
+.pdx-r{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.pdx-r span{display:inline-flex;align-items:center;gap:8px;color:var(--ink2)}.pdx-r i{width:8px;height:8px;border-radius:50%}
+.pdx-r b{font-variant-numeric:tabular-nums;color:var(--ink)}.pdx-r.sp span{color:var(--mute)}
+.pdx-blk{margin-bottom:40px}
+@media (max-width:900px){.pdx-gr{grid-template-columns:1fr}}
+/* telefono: ogni card su una riga compatta (nome e rischio a sinistra, valore e linea a destra), grafico piu' alto */
+@media (max-width:640px){.pdx{margin-bottom:32px}.pdx-cs{grid-template-columns:1fr;gap:8px}
+ .pdx-c{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+ .pdx-ct{flex-direction:column;align-items:flex-start;gap:2px}.pdx-cb{margin:0;align-items:center}
+ .pdx-cb small{display:none}.pdx-v{font-size:20px;text-align:right}.pdx-sp{width:76px;height:30px}
+ .pdx-gc,.pdx-s{padding:14px}}
+/* --- v9.191 TESTATA: Novita' diventa la campanella (solo icona, numero sull'angolo); Guida e Assistenza solo icone --- */
+.hddx .hdbtn{width:40px;padding:0;justify-content:center}.hddx .hdbtn span{display:none}
+.hddx .hdbtn .hdnum{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;font-size:10.5px;box-shadow:0 0 0 2px var(--bg)}
