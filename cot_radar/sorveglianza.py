@@ -80,6 +80,12 @@ MARGINE_ARCHIVIO = 11    # giorni: i cambi della Fed escono una volta a settiman
 ETICHETTA = "sorveglianza"
 CURSORE_OPP = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/opportunita.json"   # v9.173
 ORE_OPPORTUNITA = 30
+# v9.189 GRANDI INVESTITORI (miliardari.py, moduli 13F della SEC): il file si riscrive a ogni giro azioni (3 al giorno
+# nei feriali) solo se la SEC risponde. Piu' vecchio di ORE_13F = la SEC non si legge piu'. Un investitore fermo al
+# trimestre prima quando la scadenza di legge (45 giorni) e' passata da GIORNI_13F_MARGINE giorni = deposito non trovato.
+MILIARDARI = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/miliardari.json"
+ORE_13F = 96               # copre il fine settimana (venerdi' sera -> lunedi' mattina) con margine
+GIORNI_13F_MARGINE = 3
 CURSORE_TG = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/notificati.json"   # v9.13 riepilogo COT
 ORE_COT = 5              # v9.13 ore dopo l'uscita ufficiale del COT prima di dire "non ancora nel sito"
 ORE_RIEPILOGO = 12       # v9.13 ore dopo l'uscita del COT entro cui deve partire il riepilogo Telegram (di notte attende)
@@ -262,11 +268,14 @@ def ponte_tempo_reale(prova=None):
 
 
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
-             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None):
+             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
     stato = stato.json del sito; indice = azioni/indice.json; live = live.json; giri = {nome: (conclusione, url)};
     cursore = notificati.json (v9.13, riepilogo COT su Telegram)."""
     out = []
+    # 16) v9.189 grandi investitori (13F SEC): None = controllo non richiesto (test); {} = file non letto
+    if gi is not None:
+        out += problemi_13f(adesso, gi)
     # 15) v9.173 messaggi Telegram "Opportunita'" (opportunita.py): il cursore registra l'ultimo giro riuscito
     if isinstance(opp, dict) and opp.get("ultimo_giro"):
         try:
@@ -420,13 +429,41 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Prezzi live", ("Prezzi live", "live.json")), ("Workflow", ("Ultimo giro",)), ("Archivio", ("Archivio",)),
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
         ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
-        ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")))
+        ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")),
+        ("Grandi investitori", ("Grandi investitori:",)))
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un
 # visitatore la pagina lo segnala (public.segnala_errore). Diventa un'anomalia solo se si ripete: un errore isolato
 # (rete del visitatore, estensione del browser) non fa partire email.
 SOGLIA_ERRORI = 3          # volte nelle ultime 2 ore, per sezione
+
+
+def problemi_13f(adesso, gi):
+    """v9.189 frasi sui portafogli 13F: file non scritto da ORE_13F ore (SEC non letta) e investitori senza il 13F
+    dell'ultimo trimestre chiuso quando la scadenza di legge e' passata. gi = pubblico/miliardari.json del ramo azioni."""
+    if not isinstance(gi, dict) or not gi:
+        return ["Grandi investitori: miliardari.json non leggibile."]
+    out = []
+    try:
+        agg = datetime.strptime(gi["agg"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        h = (adesso - agg).total_seconds() / 3600
+        if h > ORE_13F:
+            out.append("Grandi investitori: dati SEC non letti da %d ore (ultimo giro %s UTC)." % (h, gi["agg"]))
+    except (KeyError, TypeError, ValueError):
+        out.append("Grandi investitori: data dell'ultimo giro non leggibile.")
+    # ultimo trimestre chiuso e sua scadenza (fine trimestre + 45 giorni + margine)
+    from datetime import date, timedelta
+    oggi = adesso.date()
+    t = (oggi.month - 1) // 3                                       # trimestri interi gia' chiusi quest'anno
+    fine = date(oggi.year, 3 * t, 1) if t else date(oggi.year - 1, 12, 1)
+    fine = (fine.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)   # ultimo giorno del mese
+    if oggi > fine + timedelta(days=45 + GIORNI_13F_MARGINE):
+        indietro = [s.get("chi", "?") for s in gi.get("investitori") or [] if (s.get("periodo") or "") < fine.isoformat()]
+        if indietro:
+            out.append("Grandi investitori: 13F del trimestre al %s non trovato per %s (scadenza SEC passata)."
+                       % (fine.strftime("%d/%m/%Y"), ", ".join(indietro)))
+    return out
 
 
 def problemi_terminale(errori, soglia=SOGLIA_ERRORI):
@@ -800,7 +837,8 @@ def main(argv):
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale(),
-                    opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())))
+                    opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
+                    gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {})
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))

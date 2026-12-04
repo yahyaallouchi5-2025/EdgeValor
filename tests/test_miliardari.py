@@ -71,3 +71,17 @@ def test_ultimi_13f_periodi_diversi():
 def test_senza_contatto_non_scrive(tmp_path, monkeypatch):
     monkeypatch.delenv("SEC_CONTATTO", raising=False)
     assert M.aggiorna(str(tmp_path)) is None
+
+
+def test_sorveglianza_13f():
+    """v9.189 spia: SEC non letta da oltre 96 ore e 13F mancante dopo la scadenza di legge (45 giorni + 3)."""
+    from datetime import datetime, timezone
+    from cot_radar import sorveglianza as S
+    ok = {"agg": "2026-12-03 23:54", "investitori": [{"chi": "A", "periodo": "2026-09-30"}]}
+    assert S.problemi_13f(datetime(2026, 12, 4, 12, tzinfo=timezone.utc), ok) == []
+    vecchio = {"agg": "2026-11-25 10:00", "investitori": [{"chi": "A", "periodo": "2026-06-30"}]}
+    p = S.problemi_13f(datetime(2026, 12, 4, 12, tzinfo=timezone.utc), vecchio)
+    assert len(p) == 2 and "non letti" in p[0] and "30/09/2026" in p[1] and "A" in p[1]
+    # a febbraio, prima della scadenza del 14/2 + 3 giorni, il 13F di dicembre non e' ancora richiesto
+    assert S.problemi_13f(datetime(2027, 2, 15, tzinfo=timezone.utc), dict(ok, agg="2027-02-14 10:00")) == []
+    assert S.problemi_13f(datetime(2026, 12, 4, tzinfo=timezone.utc), None)
