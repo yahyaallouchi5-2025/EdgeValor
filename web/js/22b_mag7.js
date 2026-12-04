@@ -29,7 +29,9 @@
   return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
    .then(d=>{if(!d||!d.indici||!d.titoli)throw new Error("file vuoto");S.dati=d;return d;})
    .catch(e=>{console.warn("[EdgeValor] mag7: dati non disponibili",e);S.prom=null;
-    try{window.ebErrore&&ebErrore("Magnifiche 7",e);}catch(_){}   // v9.196 nel registro anomalie (anomalia solo se si ripete)
+    // v9.196 nel registro anomalie (anomalia solo se si ripete). v9.201 solo per i Premium: per i Basic il file e' cifrato
+    //   (premium.py, Magnifiche 7 tutto Premium) e "file vuoto" e' il comportamento previsto, non un guasto
+    if(typeof EB_PREMIUM!="undefined"&&EB_PREMIUM)try{window.ebErrore&&ebErrore("Magnifiche 7",e);}catch(_){}
     return null;});}
 
  // linea del peso nell'ultimo anno (piccola, senza assi: l'andamento conta piu' dei numeri)
@@ -107,7 +109,9 @@
   const dis=()=>{try{disegna(box);}catch(e){box.innerHTML="";console.warn("[EdgeValor] mag7",e);try{window.ebErrore&&ebErrore("Magnifiche 7",e);}catch(_){}}};
   if(S.dati){dis();return;}
   if(!box.innerHTML.trim())box.innerHTML=ebSk(5,46);        // v9.82 sagoma mentre arrivano i dati
-  carica().then(d=>{if(d)dis();else box.innerHTML="";});}
+  // v9.201 Basic: al posto del riquadro vuoto il blocco "Passa a Premium" (come le altre sezioni Premium)
+  carica().then(d=>{if(d)dis();else box.innerHTML=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM&&window.ebBlocco
+   ?ebBlocco("Magnifiche 7","Quanto pesano Apple, Microsoft, Nvidia e le altre sull'S&P 500 e sul Nasdaq-100, e chi muove l'indice.",{velo:true,righe:4}):"";});}
 
  window.ebMag7={monta,dati:()=>S.dati};
 }catch(e){console.warn("[EdgeValor] mag7",e);}})();
