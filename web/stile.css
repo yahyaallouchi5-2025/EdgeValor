@@ -5596,3 +5596,16 @@ button.gi-tk:hover{color:var(--ink)}
 /* v9.192 card dei portafogli strette (PC con finestra media): linea piu' corta, niente a capo */
 .pdx-c{container-type:inline-size}
 @container (max-width:270px){.pdx-sp{width:70px}.pdx-v{font-size:24px}.pdx-ct em{display:none}.pdx-cb small{white-space:nowrap}}
+/* --- v9.193 card CONCENTRAZIONE DELLE POSIZIONI e PROSSIMO DATO AD ALTO IMPATTO (04_dashboard.js) --- */
+.kzbaff{min-height:0}.kznum small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.kzal{display:flex;flex-direction:column;gap:8px}
+.kza{display:grid;grid-template-columns:minmax(0,1fr) 72px 28px;align-items:center;gap:10px;font-size:13px}
+.kzan{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzat{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--s) 35%,var(--soft)) 0 5%,var(--soft) 5% 95%,color-mix(in srgb,var(--b) 35%,var(--soft)) 95%)}
+.kzat i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--card)}
+.kza b{text-align:right;font-variant-numeric:tabular-nums}
+.kznt{display:flex;align-items:center;gap:8px;min-width:0}.kznt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzval{flex:none;font:700 11px system-ui;padding:3px 8px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.kzn b{color:var(--ink)}
+#assets>h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.cotnx{font:500 12.5px system-ui;color:var(--mute);padding:5px 11px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.cotnx b{color:var(--ink2);font-weight:700}

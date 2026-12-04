@@ -24,32 +24,50 @@ try{
   return new Date(g-((hr-h+24)%24)*3600e3);};
  const cotA=cot.next_ms?new Date(cot.next_ms):null,cotDa=cotA?new Date(cotA-7*864e5):null;
  const ico={seg:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',clima:'<path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4"/><circle cx="12" cy="14" r="5"/>',
-  rot:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',cot:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+  rot:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',conc:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cot:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
  const testa=(k,t,q)=>`<div class="kzt"><span class="kzico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg></span><h3>${t}</h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div><p class="kzq">${q}</p>`;
  const tot=su+giu||1,ang=r==null?0:Math.max(-1,Math.min(1,r/100))*80;
  $("kpis").className="kzg";
- $("kpis").innerHTML=`<a class="kz kz1" href="#scr" data-scorri="scr" title="Vai al posizionamento">${testa("seg","Posizionamento","Dove puntano oggi gli speculatori?")}
-   <div class="kzb"><div class="kznum"><div class="kzbig">${su+giu}</div><small>attivi</small></div>${strong?`<div class="kznum"><span class="kzforti" title="${strong} posizionament${strong==1?"o":"i"} pi&ugrave; fort${strong==1?"e":"i"}">&#9733;${strong}</span><small>forti</small></div>`:""}</div>
-   <div class="kzsplit"><i class="su" style="width:${su/tot*100}%"></i><i class="giu" style="width:${giu/tot*100}%"></i></div>
-   <div class="kzleg"><span><b class="up">&#9650; ${su}</b> al rialzo</span><span>al ribasso <b class="dn">&#9660; ${giu}</b></span></div></a>
+ // v9.193 (Ya, 04/12/2026: "Concentrazione delle posizioni" al posto di "Mercati affollati", etichette professionali)
+ //   CONCENTRAZIONE DELLE POSIZIONI: mercati con il COT Index agli estremi dei 3 anni (stessa regola della scheda COT:
+ //   95 o piu' = long estremo, 5 o meno = short estremo, campo "crowded" di analisi.py), i piu' estremi prima.
+ const AX=Object.values(D.assets).filter(a=>a.idx!=null&&a.key!="USD"&&a.crowded).sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50));
+ const lng=AX.filter(a=>a.idx>=50).length,sht=AX.length-lng;
+ const rAX=a=>{const c=a.idx>=50?"var(--b)":"var(--s)";return `<div class="kza"><span class="kzan">${esc(a.it||a.name)}</span><span class="kzat"><i style="left:${a.idx}%;background:${c}"></i></span><b style="color:${c}">${a.idx}</b></div>`;};
+ // PROSSIMO DATO AD ALTO IMPATTO (agenda del motore notizie): conto alla rovescia, dato precedente, reazione storica
+ const EVk=((D.agenda&&D.agenda.eventi)||[]).filter(e=>!e.uscito&&(e.impatto||"high")=="high"&&e.utc&&Date.parse(e.utc)>Date.now()).sort((x,y)=>Date.parse(x.utc)-Date.parse(y.utc))[0];
+ const SCk=EVk?((D.agenda.scenari||{})[EVk.codice]||{}):{},RZk=SCk.reaz||{};
+ const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
+  const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
+  return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};
+ $("kpis").innerHTML=`<a class="kz kz1" href="#assets" data-vai="assets" title="Vai al report COT">${testa("conc","Concentrazione delle posizioni","Dove il posizionamento è agli estremi?")}
+   <div class="kzb kzbaff"><div class="kznum"><div class="kzbig">${AX.length}</div><small>${AX.length==1?"mercato agli estremi":"mercati agli estremi"} dei 3 anni</small></div></div>
+   ${AX.length?`<div class="kzal">${AX.slice(0,3).map(rAX).join("")}</div>`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}
+   <div class="kzleg"><span><b class="up">&#9650; ${lng}</b> long estremi</span><span>short estremi <b class="dn">&#9660; ${sht}</b></span></div></a>
   <a class="kz kz2" href="#mkt" data-vai="mkt" title="Vai al clima di mercato" style="--clima:${rc}">${testa("clima","Clima del mercato","Gli investitori hanno paura o fiducia?")}
    <div class="kzb kzbc"><div class="kzgauge" aria-hidden="true"><svg viewBox="0 0 132 74"><defs><linearGradient id="kzarco" x1="0" x2="1"><stop offset="0" stop-color="#f2716b"/><stop offset=".5" stop-color="#e9b44c"/><stop offset="1" stop-color="#4fd6a3"/></linearGradient></defs>
      <path d="M12 66 A54 54 0 0 1 120 66" fill="none" style="stroke:var(--soft)" stroke-width="12" stroke-linecap="round"/><path d="M12 66 A54 54 0 0 1 120 66" fill="none" stroke="url(#kzarco)" stroke-width="12" stroke-linecap="round" opacity=".9"/>
      <g class="kzago" style="transform:rotate(${ang}deg)"><line x1="66" y1="66" x2="66" y2="22" stroke="#f1f5fb" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="66" cy="66" r="6" fill="#f1f5fb"/></svg>
      <div class="kzestremi"><span class="p">PAURA</span><span class="f">FIDUCIA</span></div></div><div class="kzstato">${rl}</div></div>
    <div class="kzn" title="Misurato su paura (VIX), rischio delle obbligazioni e tassi, ultime 4 settimane">${climaPrima||"Paura (VIX), obbligazioni e tassi"}</div></a>
-  <a class="kz kz4" href="#assets" data-vai="assets" title="Vedi la forza di ogni strumento">${testa("cot","Nuovi dati COT","Quando arrivano i dati nuovi?")}
-   <div class="kzcd" data-cd="cot"></div><div class="kzprog"><i data-pr="cot"></i></div><div class="kzquando"><b>${esc(cot.next||"n/d")}</b>${cot.last?` &middot; dati del ${esc(String(cot.last).replace(/^\w+ /,"").slice(0,5))}`:""}</div></a>`;
+  ${EVk?`<a class="kz kz4" href="#notizie" data-vai="notizie" title="Vai alle notizie">${testa("cot","Prossimo dato ad alto impatto","Quale dato può muovere i mercati?")}
+   <div class="kznt"><b>${esc(EVk.nome.replace(/\s*\(.*\)$/,""))}</b><span class="kzval">${esc(EVk.valuta)}</span></div>
+   <div class="kzcd" data-cd="ev"></div>
+   <div class="kzquando"><b>${quandoEv(EVk)}</b>${SCk.prec?` &middot; precedente ${esc(SCk.prec)}`:""}</div>
+   ${RZk.n?`<div class="kzn">Reazione ampia in <b>${Math.round(RZk.quota/100*RZk.n)} uscite su ${RZk.n}</b></div>`:""}</a>`:""}`;
  // clic su "Segnali attivi": scorre alle card dei segnali nella stessa scheda
  const s1=$("kpis").querySelector("[data-scorri]");if(s1)s1.onclick=e=>{e.preventDefault();const t=$("scr")||$("cards");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};
  const z=n=>String(n).padStart(2,"0");
- function cd(k,da,a){const box=$("kpis").querySelector(`[data-cd=${k}]`),bar=$("kpis").querySelector(`[data-pr=${k}]`);if(!box)return false;
-  if(!a){box.innerHTML='<span class="small">data non disponibile</span>';return true;}
+function cd(k,a){const box=$("kpis").querySelector(`[data-cd=${k}]`);if(!box)return false;
   const ms=Math.max(0,a-Date.now()),g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
-  box.innerHTML=[[g,"giorni"],[h,"ore"],[m,"min"]].map(([v,l])=>`<div><b>${z(v)}</b><small>${l}</small></div>`).join("");
-  bar.style.width=Math.min(100,Math.max(0,(Date.now()-da)/(a-da)*100))+"%";return true;}
- // v9.105 (Ya, 30/11/2026) tolta la card "Prossima rotazione": il conto alla rovescia c'e' gia' nella scheda Portafogli
- const giro=()=>{if(!cd("cot",cotDa,cotA))clearInterval(t);};
+  box.innerHTML=[[g,"giorni"],[h,"ore"],[m,"min"]].map(([v,l])=>`<div><b>${z(v)}</b><small>${l}</small></div>`).join("");return true;}
+ // v9.193 il conto alla rovescia del prossimo report COT passa nella scheda Report COT (accanto al titolo)
+ const cotT=document.querySelector("#assets h2");let cotX=null;
+ if(cotT&&cotA){cotX=document.createElement("span");cotX.className="cotnx";cotT.append(cotX);}
+ function cotNx(){if(!cotX)return;const ms=cotA-Date.now();if(ms<=0){cotX.textContent="Nuovo report in arrivo";return;}
+  const g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+  cotX.innerHTML=`Prossimo report <b>${esc(cot.next||"")}</b> &middot; tra ${g?g+" g ":""}${h} h ${z(m)} min`;}
+ const giro=()=>{cotNx();if(EVk&&!cd("ev",Date.parse(EVk.utc))&&!cotX)clearInterval(t);};
  const t=setInterval(giro,30000);giro();})();
 
 /* PROSSIMI EVENTI ad alto impatto (motore notizie): BANNER A SCORRIMENTO LENTO (ticker).
