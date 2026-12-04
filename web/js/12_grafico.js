@@ -304,7 +304,14 @@ function disegnaCOT(spec){const box=$("tvcot");try{
    tip.innerHTML=`<b>Uscita ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em><small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
    tip.hidden=false;const x=(i+.5)/f.length*r.width,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";};
   const via=()=>{tip.hidden=true;rs.forEach(x=>x.classList.remove("on"));};
-  fp.addEventListener("pointermove",mostra);fp.addEventListener("pointerdown",mostra);fp.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});}
+  fp.addEventListener("pointermove",mostra);fp.addEventListener("pointerdown",mostra);fp.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});
+  // v9.209 (Ya: "se tocco da qualche altra parte devono scomparire") telefono e PC: un tocco/clic fuori dal grafico
+  //   dei flussi, o sul fumetto stesso, lo chiude; anche lo scorrimento della pagina lo chiude
+  tip.addEventListener("pointerdown",e=>{e.stopPropagation();via();});
+  const fuori=e=>{if(!fp.isConnected){document.removeEventListener("pointerdown",fuori,true);removeEventListener("scroll",scorri,true);return;}
+   if(!tip.hidden&&!fp.contains(e.target))via();};
+  const scorri=()=>{if(!fp.isConnected){removeEventListener("scroll",scorri,true);return;}if(!tip.hidden)via();};
+  document.addEventListener("pointerdown",fuori,true);addEventListener("scroll",scorri,{capture:true,passive:true});}
  // v9.120 righe di dettaglio (Speculatori in dettaglio, Banche, Contratti aperti, Contesto, Lettura tattica) tolte su richiesta di Ya
  /* i link [data-vai] (es. "Approfondisci" della stagionalita') sono gestiti da un unico ascoltatore globale (vedi navigazione) */
  }catch(e){box.innerHTML="";console.error("[EdgeValor] pannello COT:",e);try{window.ebErrore&&ebErrore("Scheda: lettura",e);}catch(_){}}}   // se si rompe sparisce il pannello, non il grafico

@@ -297,7 +297,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     // v9.195 (Ya: "il prezzo si muove senza la candela corrente") l'intraday di EODHD arriva con ore di ritardo: le ore
     //   di oggi arrivano dai giri live (ore.json nel ramo live, live.ore_grafico: una candela per ora dai prezzi ogni ~15 min)
     .then(()=>Date.now()-(B.length?B[B.length-1].t:0)<2*36e5?null:fetch(EB_RAW+"live/ore.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"})
-     .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d[s[0]])||[]){const t=x[0]*1000;if(t>(B.length?B[B.length-1].t:0))B.push({t,o:x[1],h:x[2],l:x[3],c:x[4]});}}))
+     .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d[s[0]])||[]){const t=x[0]*1000,P=B.length?B[B.length-1]:null;if(t>(P?P.t:0)){
+      // v9.209 (Ya: "candele tratteggiate e gap strani") i giri live vedono il prezzo ogni ~15 minuti: l'ora che segue
+      //   subito la precedente apre dalla sua chiusura (come una candela vera), cosi' non restano scalini vuoti tra le ore
+      const o=P&&t-P.t==36e5?P.c:x[1];B.push({t,o,h:Math.max(x[2],o),l:Math.min(x[3],o),c:x[4]});}}}))
     .catch(()=>{});}
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
