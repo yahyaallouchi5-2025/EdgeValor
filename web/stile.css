@@ -6169,3 +6169,35 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .bmqd small{align-self:end}
 .bmbox h4 .bmqi{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
 .bmbox h4 .bmqi div{left:auto;right:0}
+/* v9.245 card unica "Prossimi dati ad alto impatto": etichette, frecce e contatore */
+.kzetq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 11.5px system-ui;color:var(--mute)}
+.kzetq>span:not(.kzval){padding:3px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.kzetq .kzcat{color:var(--ink2)}.kzetq .kzcat.pm{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.kzevs{touch-action:pan-y}
+.kzevnav{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
+.kzar{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 20px/1 system-ui;transition:border-color .15s,color .15s}
+@media(hover:hover){.kzar:hover{border-color:var(--c,var(--acc));color:var(--c,var(--acc))}}
+.kzar:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kzevn{min-width:52px;text-align:center;font:600 12.5px system-ui;color:var(--mute);font-variant-numeric:tabular-nums}
+/* v9.246 Report COT: due card in alto, Comprano (verde) e Vendono (rosso), con i 5 mercati piu' forti */
+.chero{padding:18px 20px}
+.chtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chtop h3{margin:4px 0 0}
+.chneu{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chdue{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chc{--k:var(--b);padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--k) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--k) 12%,transparent),transparent 70%),var(--card2,var(--card))}
+.chc.giu{--k:var(--s)}
+.chch{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.chch>span:nth-child(2){font:800 13px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+.chci{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--k) 18%,transparent);color:var(--k)}
+.chci svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chch b{margin-left:auto;font-size:30px;line-height:1;font-weight:800;color:var(--k);font-variant-numeric:tabular-nums}
+.chch small{font-size:12px;color:var(--mute);align-self:flex-end;padding-bottom:3px}
+.chl{display:flex;flex-direction:column;gap:7px}
+.chr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 38px;align-items:center;gap:10px;font-size:13.5px}
+.chrn{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrb{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.chrb i{display:block;height:100%;border-radius:99px;background:var(--k)}
+.chr b{text-align:right;color:var(--k);font-variant-numeric:tabular-nums}
+.chr em{font:700 10.5px system-ui;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--k);text-align:right}
+.chalt{margin-top:8px;font-size:12px;color:var(--mute)}
+@media (max-width:760px){.chdue{grid-template-columns:1fr}.chr{grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 36px;gap:10px}}

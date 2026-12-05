@@ -528,7 +528,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
     <button type="button" class="gs-reset">Ripristina predefinite</button>`;}
   if(SK){const bS=W0.querySelector(".vfc-setb"),pS=W0.querySelector(".vfc-setp");
-   {const bP=W0.querySelector(".vfc-pfb");if(bP){pfEtichetta();bP.onclick=e=>{e.stopPropagation();bS.click();
+   {const bP=W0.querySelector(".vfc-pfb");if(bP){pfEtichetta();
+     // v9.245 (Ya, 05/12/2026: "aggressivo????") il nome sul pulsante e' quello ricordato nel browser: se quel profilo non
+     //   c'e' piu' nell'account (eliminato o rinominato altrove) si torna a "Profilo". Solo con risposta valida del database.
+     if(pfAttivo())pfDb("grafici_profili?select=nome").then(r=>{if(!Array.isArray(r))return;const n=pfAttivo();
+      if(n&&!r.some(x=>x.nome==n)){try{localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();}}).catch(()=>{});bP.onclick=e=>{e.stopPropagation();bS.click();
      setTimeout(()=>{if(!pS.hidden){pS.scrollTop=0;const i=pS.querySelector(".gs-pfn input");if(i&&!matchMedia("(pointer:coarse)").matches)i.focus();}},60);};}}
    const disegnaP=()=>{const t=pS.scrollTop;pS.innerHTML=pannelloGS();pS.scrollTop=t;};
    const cambia=()=>{salvaGS();applicaGS();disegnaP();ridisegna();};

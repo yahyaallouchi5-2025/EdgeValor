@@ -46,14 +46,20 @@ function selS(g){SF=g;document.querySelectorAll("#sfilters button").forEach(x=>x
 $("sfilters").innerHTML=["Tutti",...SEC.filter(g=>byS[g])].map(g=>`<button class="${g==SF?'on':''}">${g}</button>`).join("");
 document.querySelectorAll("#sfilters button").forEach(b=>b.onclick=()=>selS(b.textContent));
 
-// frase e colonne in alto (sempre su tutti gli strumenti, non cambiano con il filtro)
+// v9.246 (Ya, 05/12/2026: "due metriche separate, cosa comprano e cosa vendono, da capire a colpo d'occhio") in alto
+//   DUE CARD al posto della frase: Comprano (verde) e Vendono (rosso). Numero grande = mercati con punteggio COT da +15 in su
+//   (da -15 in giu'), stesse soglie delle card qui sotto; poi i 5 piu' forti con barra (lunghezza = punteggio su 100) e
+//   punteggio. Sempre su tutti gli strumenti, non cambiano con il filtro.
 function testata(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&a.score!=null).sort((a,b)=>b.score-a.score);
- const su=L.filter(a=>a.score>=15).slice(0,5),giu=L.filter(a=>a.score<=-15).reverse().slice(0,5);
- const tre=l=>l.slice(0,3).map(a=>esc(nomeS(a))).join(", ").replace(/, ([^,]*)$/,(EN_S?" and ":" e ")+"$1");
+ const SU=L.filter(a=>a.score>=15),GIU=L.filter(a=>a.score<=-15).reverse(),neu=L.length-SU.length-GIU.length;
  const data=L.map(a=>a.date).filter(Boolean).sort().pop();
- $("ctesta").innerHTML=`<div class="chero"><small>Report COT${data?" · "+new Date(data+"T12:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long"}):""}</small>
-   <h3>Dove scommettono i grandi investitori</h3>
-   <p>${su.length?`Questa settimana comprano soprattutto <b class="ch-su">${tre(su)}</b>.`:""} ${giu.length?`Vendono soprattutto <b class="ch-giu">${tre(giu)}</b>.`:""}</p></div>`;}
+ const riga=a=>{const v=Math.round(a.score),c=livello(a.score);
+  return `<div class="chr"><span class="chrn">${esc(nomeS(a))}</span><span class="chrb"><i style="width:${Math.min(100,Math.abs(v))}%"></i></span><b title="${c[1]}">${v>0?"+":""}${v}</b></div>`;};
+ const card=(cl,ico,tit,l)=>`<div class="chc ${cl}"><div class="chch"><span class="chci">${ico}</span><span>${tit}</span><b>${l.length}</b><small>${l.length==1?(EN_S?"market":"mercato"):(EN_S?"markets":"mercati")}</small></div>
+   ${l.length?`<div class="chl">${l.slice(0,5).map(riga).join("")}</div>${l.length>5?`<div class="chalt">${EN_S?"and":"e altri"} ${l.length-5}</div>`:""}`:`<div class="chalt">${EN_S?"None this week":"Nessuno questa settimana"}</div>`}</div>`;
+ $("ctesta").innerHTML=`<div class="chero"><div class="chtop"><div><small>Report COT${data?" · "+new Date(data+"T12:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long"}):""}</small>
+   <h3>Dove scommettono i grandi investitori</h3></div><span class="chneu">${L.length} ${EN_S?"markets":"mercati"} · ${neu} ${EN_S?"neutral":"neutri"}</span></div>
+   <div class="chdue">${card("su",fcIco("su"),EN_S?"Buying":"Comprano",SU)}${card("giu",fcIco("giu"),EN_S?"Selling":"Vendono",GIU)}</div></div>`;}
 // v9.106b (Ya, 30/11/2026: "lascia solo Dove scommettono i grandi investitori, hai un duplicato esagerato") tolte le due
 //   colonne "Comprano di piu'" / "Vendono di piu'": ripetevano la frase qui sopra e le card qui sotto.
 
