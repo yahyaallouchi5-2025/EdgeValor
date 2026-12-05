@@ -54,7 +54,7 @@ class ProveEseguibili(unittest.TestCase):
     def test_ganci_usati_dalle_prove(self):
         js = leggi("13c_candele.js") + leggi("12_grafico.js") + leggi("46b_allerte.js") + leggi("04g_prezzi_lista.js")
         for gancio in ("ebCandele.tempoReale", "vfc-yadd", "vfc-alm", "vfc-aldel", "vfc-ale", "alw-ok", "alw-x",
-                       "vfc-nome", "vfc-clk", "vfc-lb", "tvlock-b", "tvlock-x", "ebLiveOk.rinnova", "function chiudiGrafico"):
+                       "vfc-nome", "vfc-clk", "vfc-lb", "tvlock-b", "tvlock-x", "ebLiveOk.rinnova", "function chiudiGrafico", "grafici_disegni", "disegniAccount", 'data-a="li"'):
             self.assertIn(gancio, js, "le prove del grafico cercano \"%s\"" % gancio)
 
     def test_il_controllo_visivo_lancia_le_prove(self):

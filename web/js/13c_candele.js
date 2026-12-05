@@ -457,19 +457,27 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.213 PROFILI DEL GRAFICO (Ya, 05/12/2026: "un salvataggio profilo con nome, proprio come TradingView"): un profilo
   //   = indicatori accesi, notizie, fasce degli speculatori e impostazioni del grafico (colori, griglia, tipo). Si salva
   //   nel proprio account (tabella grafici_profili, al massimo 20): lo stesso profilo si ritrova su telefono e PC.
-  //   I disegni restano legati allo strumento. Applicare un profilo riapre il grafico con quelle scelte.
+  //   v9.229 con i disegni dello strumento aperto (vedi pfDati). Applicare un profilo riapre il grafico con quelle scelte.
   const PF=window.__ebPF||(window.__ebPF={lista:null,msg:""});
   const pfDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
   const escA=x=>esc(x).replace(/"/g,"&quot;");   // per gli attributi HTML
   const pfAttivo=()=>{try{return localStorage.getItem("ebProfilo")||"";}catch(_){return "";}};
   const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
-  const pfDati=()=>({v:1,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS)});
+  // v9.229 (Ya: "il profilo con nome deve salvare anche l'area disegno") il profilo porta con se' i disegni dello
+  //   strumento aperto (se stanno nel limite del profilo); applicandolo tornano su quello strumento, anche nell'account
+  const pfDati=()=>{const d={v:2,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS)};
+   const dis={s:s[0],d:DIS.slice()};if(JSON.stringify(dis).length<15000)d.dis=dis;return d;};
   function profiliHTML(){if(!window.ebAccount||!ebAccount.db)return "";const L=PF.lista,att=pfAttivo();
    return `<div class="vfc-pt">Profili</div><div class="gs-pf">${L==null?`<span class="gs-pfv">Carico…</span>`:L.length?L.map(p=>`<span class="gs-pfc${p.nome==att?" on":""}"><button type="button" data-pf="${p.id}" title="Applica questo profilo">${esc(p.nome)}</button><button type="button" class="gs-pfx${PF.conf==p.id?" conf":""}" data-pfx="${p.id}" title="${PF.conf==p.id?"Tocca di nuovo per eliminare":"Elimina"}" aria-label="Elimina il profilo ${escA(p.nome)}">×</button></span>`).join(""):`<span class="gs-pfv">Nessun profilo salvato</span>`}</div>
     <div class="gs-pfn"><input type="text" maxlength="40" autocomplete="off" placeholder="Nome del profilo" aria-label="Nome del profilo" value="${escA(PF.bozza||"")}"><button type="button" data-pfs>Salva</button></div>${PF.msg?`<small class="gs-pfm">${esc(PF.msg)}</small>`:""}`;}
   function pfApplica(p){const d=p&&p.dati;if(!d)return;
    try{if(d.ind)localStorage.setItem("ebInd2",JSON.stringify(d.ind));if(d.nf)localStorage.setItem("ebNot2",JSON.stringify(d.nf));
     if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfilo",p.nome);}catch(_){}
+   // disegni del profilo: nel browser subito (segnati "da inviare"), poi nell'account; il grafico riaperto li ritrova
+   if(d.dis&&d.dis.s&&Array.isArray(d.dis.d)){const sy=d.dis.s,ora=Date.now();
+    try{localStorage.setItem("ebDis:"+sy,JSON.stringify(d.dis.d));localStorage.setItem("ebDisT:"+sy,String(ora));localStorage.setItem("ebDisP:"+sy,"1");}catch(_){}
+    pfDb("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:sy,dati:d.dis.d,aggiornato:new Date(ora).toISOString()})})
+     .then(()=>{try{if(localStorage.getItem("ebDis:"+sy)===JSON.stringify(d.dis.d))localStorage.removeItem("ebDisP:"+sy);}catch(_){}}).catch(()=>{});}
    PF.msg="";if(window.TV&&TV.spec&&typeof apriGrafico=="function")apriGrafico(TV.spec);}
   function pannelloGS(){const sw=(k,lista)=>`<div class="gs-sws">${lista.map(x=>`<button type="button" class="gs-c${(GS[k]||"")==x?" on":""}" data-k="${k}" data-v="${x}" title="${x||"Predefinito"}" style="${x?"--c:"+x:""}"${x?"":' data-pred="1"'}></button>`).join("")}<label class="gs-cp" title="Altro colore"><input type="color" data-k="${k}" value="${GS[k]||"#26a69a"}"><span>+</span></label></div>`;
    const sws=(k,t)=>`<button type="button" class="gs-t${GS[k]?" on":""}" data-b="${k}"><span>${t}</span><i class="vfc-sw"></i></button>`;
@@ -503,7 +511,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(!nome){PF.msg="Scrivi un nome per il profilo";disegnaP();pS.querySelector(".gs-pfn input").focus();return;}
      b.disabled=true;PF.bozza="";
      pfDb("grafici_profili?on_conflict=utente,nome",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({nome,dati:pfDati(),aggiornato:new Date().toISOString()})})
-      .then(()=>{try{localStorage.setItem("ebProfilo",nome);}catch(_){}PF.msg="Profilo «"+nome+"» salvato";return pfCarica();})
+      .then(()=>{try{localStorage.setItem("ebProfilo",nome);}catch(_){}const nd=DIS.length;
+       PF.msg="Profilo «"+nome+"» salvato"+(!nd?"":JSON.stringify({s:s[0],d:DIS}).length<15000?" con "+(nd==1?"1 disegno":nd+" disegni"):" senza disegni (troppi)");return pfCarica();})
       .catch(err=>{PF.msg=/23514|limite/.test(String(err&&err.message||err))||(PF.lista||[]).length>=20?"Limite di 20 profili raggiunto":"Non salvato: riprova tra poco";})
       .then(()=>{if(!pS.hidden)disegnaP();});return;}
     if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
@@ -1015,7 +1024,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // ---------- v9.116 DISEGNI (come TradingView): linee, fasce, rettangoli, Fibonacci e misura
   //   Ogni punto si salva come (istante, prezzo), non in pixel: con zoom, spostamento e cambio Giornaliero/Orario il
   //   disegno resta sulla candela e sul prezzo giusti. Si salvano in questo browser per strumento (localStorage
-  //   "ebDis:<simbolo>"), mai sul server. Telefono: la barra compare solo a schermo intero (CSS), i disegni si vedono sempre.
+  //   "ebDis:<simbolo>") e, dalla v9.229, nell'account (grafici_disegni, vedi sotto). Telefono: la barra compare solo a schermo intero (CSS), i disegni si vedono sempre.
   //   Uso: scegli lo strumento, tocca il grafico (1 punto per le linee, 2 punti per le altre: tocca e trascina, oppure
   //   tocca due volte); dopo il disegno si torna al cursore. Col cursore: tocca un disegno per sceglierlo, trascina i
   //   pallini o il disegno per spostarlo, Canc / cestino per cancellarlo. Magnete acceso: i punti si agganciano a
@@ -1028,7 +1037,39 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   let DIS=[];try{const v=JSON.parse(localStorage.getItem(DKEY)||"[]");if(Array.isArray(v))DIS=v.filter(x=>x&&x.k&&Array.isArray(x.p));}catch(_){}
   const DS={tool:"cur",magn:true,nasc:false,sel:null,bozza:null,drag:null,cest:0};
   try{const v=JSON.parse(localStorage.getItem("ebDisOpz")||"null");if(v){DS.magn=v.magn!==false;DS.nasc=!!v.nasc;}}catch(_){}
-  const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}};
+  // v9.229 DISEGNI NELL'ACCOUNT (Ya, 05/12/2026: "i disegni salvati sull'account, per utente"): oltre che nel browser, i
+  //   disegni di ogni strumento si salvano nella tabella grafici_disegni (una riga per strumento, solo l'utente la vede)
+  //   e si ritrovano su telefono e PC. Vince la versione piu' recente: "ebDisT:<simbolo>" = ora dell'ultima modifica in
+  //   questo browser, "ebDisP:<simbolo>" = modifica non ancora arrivata al server (si rimanda alla prossima occasione).
+  //   Invio 1,2 secondi dopo l'ultima modifica (e subito se la pagina si nasconde). Senza accesso: solo nel browser.
+  //   DEBUG: F12 -> Console -> ebCandele.disegniAccount()
+  const DTK="ebDisT:"+s[0],DPK="ebDisP:"+s[0];
+  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(_){}return null;};
+  const dDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
+  const DSY={inviato:JSON.stringify(DIS),tm:0,stato:"locale"};
+  function dInvia(subito){clearTimeout(DSY.tm);if(ls(DPK)!=="1")return;
+   const via=()=>{const corpo=JSON.stringify(DIS);if(corpo.length>190000){DSY.stato="troppi disegni per l'account";return;}
+    const t=new Date(+ls(DTK)||Date.now()).toISOString();DSY.stato="invio";
+    dDb("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:s[0],dati:DIS,aggiornato:t})})
+     .then(()=>{DSY.inviato=corpo;if(JSON.stringify(DIS)===corpo)ls(DPK,null);DSY.stato="nell'account";})
+     .catch(e=>{DSY.stato="in attesa ("+String(e&&e.message||e).slice(0,40)+")";});};
+   if(subito)via();else DSY.tm=setTimeout(via,1200);}
+  // all'apertura: si confronta con l'account (se nel browser c'e' una modifica non inviata, si manda quella)
+  function dLeggi(){if(ls(DPK)==="1"){dInvia(true);return;}
+   dDb("grafici_disegni?select=dati,aggiornato&simbolo=eq."+encodeURIComponent(s[0])).then(r=>{const x=Array.isArray(r)&&r[0];
+    if(!x){if(DIS.length){ls(DPK,"1");dInvia(true);}else DSY.stato="nell'account";return;}
+    const tS=Date.parse(x.aggiornato)||0,tL=+ls(DTK)||0;
+    if(ls(DPK)==="1"||tL>tS){ls(DPK,"1");dInvia(true);return;}
+    const nuovi=Array.isArray(x.dati)?x.dati.filter(d=>d&&d.k&&Array.isArray(d.p)):[];
+    if(JSON.stringify(nuovi)!==JSON.stringify(DIS)){DIS=nuovi;DS.sel=null;ls(DKEY,JSON.stringify(DIS));ls(DTK,String(tS));
+     DSY.inviato=JSON.stringify(DIS);if(typeof aggiornaDT=="function")aggiornaDT();ridisegna();}
+    DSY.stato="nell'account";}).catch(()=>{DSY.stato="solo nel browser";});}
+  const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}
+   if(JSON.stringify(DIS)!==DSY.inviato){ls(DTK,String(Date.now()));ls(DPK,"1");dInvia(false);}};
+  if(SK){setTimeout(dLeggi,400);
+   const dNasc=()=>{if(!W0.isConnected){document.removeEventListener("visibilitychange",dNasc);return;}if(document.hidden)dInvia(true);else dLeggi();};
+   document.addEventListener("visibilitychange",dNasc);}
+  window.ebCandele.disegniAccount=()=>({simbolo:s[0],disegni:DIS.length,stato:DSY.stato,daInviare:ls(DPK)==="1"});
   const NPUNTI=Object.fromEntries(DTOOL.map(x=>[x[0],x[2]]));
   // istante <-> posizione (indice di candela con decimali); oltre l'ultima candela si prosegue col passo medio recente
   const passoT=()=>{const B=S.B[S.tf],N=B.length;return N>1?(B[N-1].t-B[Math.max(0,N-21)].t)/Math.min(20,N-1):(S.tf=="d"?864e5:DUR());};

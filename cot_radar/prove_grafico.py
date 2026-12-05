@@ -15,6 +15,7 @@ COSA FA
     1) il prezzo in diretta si collega, resta collegato e si muove (prezzi finti ogni mezzo secondo);
     2) il "+" sul prezzo apre il menu, "Aggiungi alert" apre la finestra sopra a tutto, "Crea alert" salva;
     3) la linea dell'alert si trascina (salva il nuovo livello) e la X la elimina;
+    3b) v9.229 la linea orizzontale dal "+" compare e si salva nell'account (tabella grafici_disegni);
     4) a schermo intero: il grafico copre lo schermo, nome dello strumento, orologio e barra dei disegni sono dentro;
     5) uscendo e chiudendo non resta nulla in giro per la pagina;
     6) piano BASIC: il grafico non si apre, compare la finestra "Passa a Premium" dentro lo schermo.
@@ -276,6 +277,19 @@ def prova_premium(br, html, schermo, opz, pieno):
                 s = S()
                 if not any(v.startswith("DELETE allerte?id=eq.") for v in s["db"]) or s["linee"]:
                     out.append("la X non elimina l'alert")
+        # 4) v9.229 DISEGNO DAL "+" ("Disegna una linea orizzontale"): compare e si salva nell'account (grafici_disegni)
+        g = S()["g"]
+        mano.punta(g["x"] + g["w"] * 0.5, g["y"] + g["h"] * 0.45)
+        s = S()
+        if s["piu"]:
+            mano.tocca(*_centro(s["piu"]))
+            li = pg.evaluate("""()=>{const e=document.querySelector('.vfc-alm [data-a="li"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};}""")
+            if not li:
+                out.append('il "+" non offre la linea orizzontale')
+            else:
+                mano.tocca(*_centro(li), pausa=2200)
+                if not any(v.startswith("POST grafici_disegni") for v in S()["db"]):
+                    out.append("il disegno non si salva nell'account")
         if S()["larga"]:
             out.append("pagina piu' larga dello schermo")
         _foto(pg, dove)
