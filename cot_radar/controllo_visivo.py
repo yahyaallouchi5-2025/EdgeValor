@@ -166,15 +166,18 @@ def controlla(pagine=PAGINE, schermi=SCHERMI):
 def main(argv):
     pagine = PAGINE if len(argv) < 2 else [("Terminale", argv[1])]
     prob = controlla(pagine)
+    grafico = False
     # v9.228 (Ya, 05/12/2026: "non che la pubblichi oggi e domani anomalia") prove del grafico Premium: prezzo in diretta,
     #   alert dal "+", trascinamento ed eliminazione, schermo intero, blocco del piano Basic (prove_grafico.py)
     if len(argv) < 2:
         try:
             from . import prove_grafico
             prob += prove_grafico.controlla()
+            grafico = True
         except Exception as e:
             prob.append("Grafico Premium: prove non eseguite (%s: %s)" % (type(e).__name__, str(e)[:100]))
-    testo = "\n".join("- " + p for p in prob) if prob else "Nessun difetto visivo trovato."
+    testo = "\n".join("- " + p for p in prob) if prob else "Nessun difetto visivo trovato." + (
+        " Prove del grafico Premium (prezzo in diretta, alert, disegni, schermo intero, piano Basic) superate." if grafico else "")
     print(testo)
     riep = os.environ.get("GITHUB_STEP_SUMMARY")
     if riep:
