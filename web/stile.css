@@ -4152,7 +4152,9 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .m7giro{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1;color:var(--mute);opacity:.5}
 .m7fa{padding-bottom:16px}
 .m7re .m7giro{display:none}
-@media (max-width:1300px){.m7grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1300px){.m7grid{grid-template-columns:repeat(4,minmax(0,1fr))}.m7c.m7top1{grid-column:span 2;order:-1}.m7c.m7top1 .m7sp{height:34px}}
+.m7best{display:none;margin-left:8px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--sb) 18%,transparent);color:var(--sb);font:700 10.5px system-ui;font-style:normal;letter-spacing:.2px;vertical-align:1px}
+@media (max-width:1300px){.m7top1 .m7best{display:inline-block}}
 @media (max-width:900px){.m7cols{grid-template-columns:1fr;gap:22px}}
 @media (max-width:600px){.m7{padding:16px 14px}.m7top{justify-content:stretch}.m7seg{width:100%}.m7seg button{flex:1}
  .m7grid{grid-template-columns:repeat(2,minmax(0,1fr))}.m7big>b{font-size:32px}.m7row{grid-template-columns:86px minmax(0,1fr) 58px;font-size:12.5px}
@@ -5943,8 +5945,19 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .vfc-pfb:hover{border-color:var(--acc)}
 .vfc-pfb svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linejoin:round}
 .vfc-pfb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media(max-width:600px){.vfc-pfb{padding:0 9px;max-width:96px}}
-@media(max-width:400px){.vfc-pfb span{display:none}}
+/* v9.254 profilo: [salva][nome ▾] uniti, il menu dei profili si apre sotto il nome */
+.vfc-pfw{position:relative;display:inline-flex;align-items:stretch}
+.vfc-pfw .vfc-pfb{border-radius:9px 0 0 9px;padding:0 9px;max-width:none}
+.vfc-pfn{display:inline-flex;align-items:center;gap:6px;max-width:170px;height:34px;padding:0 10px 0 9px;border:1px solid var(--line);border-left:0;border-radius:0 9px 9px 0;background:var(--card2,var(--card));color:var(--ink);font:650 12.5px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
+.vfc-pfn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vfc-pfn:hover,.vfc-pfn.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card2,var(--card)))}
+.vfc-car{flex:none;width:7px;height:7px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.vfc-pfn.on .vfc-car{transform:translateY(1px) rotate(-135deg)}
+.vfc-pfp{width:300px;left:0;right:auto}
+.vfc-pfw.ok .vfc-pfb,.vfc-pfw.ok .vfc-pfn{border-color:var(--b);color:var(--b)}.vfc-pfw.ok .vfc-pfb svg{stroke:var(--b);animation:pfok .5s ease}
+.vfc-pfw.sv .vfc-pfn{color:var(--mute)}.vfc-pfw.sv .vfc-pfb svg{animation:pfsv 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.vfc-pfw.ok .vfc-pfb svg,.vfc-pfw.sv .vfc-pfb svg{animation:none}}
+@media(max-width:600px){.vfc-pfn{max-width:110px;padding:0 8px}.vfc-w.vfc-sk .vfc-pfw{position:static}.vfc-pfp{width:auto;left:0;right:0}}
 /* v9.230 OROLOGIO cliccabile e menu dei fusi orari */
 .vfc-clk{pointer-events:auto;cursor:pointer;border-radius:6px}
 .vfc-clk:hover b,.vfc-clk:focus-visible b{color:var(--acc)}
@@ -6292,6 +6305,14 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
  .pgrid>.pcomp{grid-column:1;grid-row:1/span 2}
  .pgrid>.pcontro{grid-column:2;grid-row:1}
  .pgrid>.pesec{grid-column:2;grid-row:2;align-self:start}
+ /* v9.254 lista (con l'esecuzione in fondo) a sinistra; rischio + andamento del mese a destra, fondi allineati;
+    come comprare / costi / esposizione in un riquadro largo sotto */
+ .pgrid.pgrid3{grid-template-rows:auto 1fr auto;align-items:stretch}
+ .pgrid3>.pcontro{grid-column:2;grid-row:1;position:static;align-self:start}
+ #port .pgrid3>.pmc{grid-column:2;grid-row:2;align-self:stretch;margin:0}
+ .pgrid3>.pesec{grid-column:1/-1;grid-row:3;align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;align-items:start}
+ .pgrid3>.pesec>.pesec-t{grid-column:1/-1}
+ .pgrid3>.pesec>.pacq-f{display:contents}
 }
 .pesec .info div,.pcontro .info div,.pfx .info div{left:auto;right:0;max-width:min(420px,80vw)}
 .pesec .pacq-f>.pacq-tot:first-child{border-top:0;padding-top:0;margin-top:0}
@@ -6311,3 +6332,46 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .phcap:hover .phcap-ed,.phcap:focus-within .phcap-ed{stroke:var(--acc)}
 .phfin{white-space:nowrap}
 @media (max-width:430px){.phbig b{font-size:24px}}
+
+/* v9.254 esecuzione del mese in fondo alla lista */
+.pesec-in{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.pesec-in .pesec-t{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.pesec-in .pacq-tot{border-top:0;padding-top:0;margin-top:0}
+.pgrid3{margin-bottom:24px}
+@media (max-width:1000px){#port .pgrid3>.pmc{margin:0}}
+@media (max-width:1000px){.pgrid3>.pesec{order:3}}
+/* v9.254 "Come eseguire": tre riquadri uguali, stessa altezza e stessa riga */
+.pgrid3>.pesec .pacq-come,.pgrid3>.pesec .pfx{margin:0;padding:10px 12px;border:0;border-radius:10px;background:var(--soft);min-height:42px;display:flex;flex-direction:column;justify-content:center}
+.pgrid3>.pesec .pfx{flex-direction:row;align-items:center}
+.pgrid3>.pesec .pacq-come[open]{justify-content:flex-start}
+@media (max-width:1000px){.pgrid3>.pesec{grid-template-columns:1fr!important}}
+/* nella colonna stretta l'etichetta "In corso" va sotto il mese invece di uscire dalla card */
+.pgrid3 .pk-h{flex-wrap:wrap;row-gap:4px}
+/* colonna destra stretta: i 3 numeri dell'andamento come sul telefono (primo su tutta la riga, poi due affiancati) */
+@media (min-width:1001px){#port .pgrid3>.pmc{container-type:inline-size}}
+@container (max-width:600px){.pmc-k.pk3{grid-template-columns:repeat(2,minmax(0,1fr))}.pmc-k.pk3>div:first-child{grid-column:1/-1}}
+/* v9.254 (Ya, 05/12/2026: "quei pezzi devono essere allineati") su desktop la riga Rotazione | Questionario usa le
+   stesse colonne e lo stesso spazio della lista | rischio: la linea di separazione e' una sola, dall'alto in basso */
+@media (min-width:1001px){#port .ptop{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}}
+/* v9.254 testata: la riga Mese difficile | Rischio dal cambio separa nello stesso punto della lista | rischio
+   (colonna sinistra = 1,35/2,35 dello spazio meno 24px di spazio, meno il margine interno di 27px della card) */
+@media (min-width:1001px){#port .phrk3{display:grid;grid-template-columns:calc((100% + 30px)*0.574468 - 15px) minmax(0,1fr)}
+ #port .phrk3>details.info{position:absolute;right:0;top:12px;margin:0}#port .phrk3>div:nth-child(2){padding-right:30px}}
+
+/* v9.254 azioni scelte a pagine: selettore + pagine sovrapposte (altezza fissa = la pagina piu' alta) */
+.paz-sw{display:flex;gap:4px;padding:3px;margin:2px 0 8px;border:1px solid var(--line);border-radius:99px;background:var(--soft);width:max-content;max-width:100%;overflow-x:auto}
+.paz-sw button{flex:none;padding:6px 14px;border:0;border-radius:99px;background:none;color:var(--mute);font:700 12.5px system-ui;font-variant-numeric:tabular-nums;cursor:pointer}
+.paz-sw button.on{background:var(--acc);color:#04211e}
+.paz-sw button:not(.on):hover{color:var(--ink)}
+.paz-pgs{display:grid}
+.paz-pg{grid-area:1/1;display:flex;flex-direction:column;gap:6px;visibility:hidden;pointer-events:none}
+.paz-pg.on{visibility:visible;pointer-events:auto}
+@media (max-width:520px){.paz-sw{width:100%}.paz-sw button{flex:1;padding:6px 6px}}
+
+/* v9.254 invito a Premium sotto le card dei portafogli (Basic) */
+.pdx-inv{display:flex;align-items:center;gap:14px;margin:12px 0;padding:12px 16px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.pdx-inv[hidden]{display:none}
+.pdx-inv .plk-ico{flex:none}
+.pdx-invt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pdx-invt b{font-size:14.5px}.pdx-invt small{font-size:12.5px;color:var(--mute)}
+.pdx-inv .plk-b{flex:none;margin:0}
+@media (max-width:600px){.pdx-inv{flex-wrap:wrap}.pdx-inv .plk-b{width:100%}}

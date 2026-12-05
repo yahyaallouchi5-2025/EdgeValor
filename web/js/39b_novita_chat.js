@@ -151,7 +151,7 @@
     if(typeof apriGrafico=="function")apriGrafico("p:EURUSD");}return null;}
   if(!m.querySelector(".vfc-g svg"))return null;                 // candele non ancora disegnate: si aspetta
   for(const q of sel.split("|")){const e=visibile("#tvmodal "+q);if(e)return e;}return null;};
- window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");window.ebNovIndicatori=nelGrafico(".vfc-indb");window.ebNovProfili=nelGrafico(".vfc-pfb|.vfc-setb");window.ebNovAlert=nelGrafico(".tvhd-al");window.ebNovOrologio=nelGrafico(".vfc-clk");window.ebNovNome=nelGrafico(".vfc-full .vfc-nome|.vfc-btn [data-f]|[data-f]");
+ window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");window.ebNovIndicatori=nelGrafico(".vfc-indb");window.ebNovProfili=nelGrafico(".vfc-pfn|.vfc-pfb");window.ebNovAlert=nelGrafico(".tvhd-al");window.ebNovOrologio=nelGrafico(".vfc-clk");window.ebNovNome=nelGrafico(".vfc-full .vfc-nome|.vfc-btn [data-f]|[data-f]");
 window.ebNovSelettore=nelGrafico("#tvtitolo .pair");   // v9.248 nome dello strumento = selettore del mercato
  const visibile=q=>{if(!q)return null;const L=[...document.querySelectorAll(q)];return L.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})||null;};
  function mostra(n){

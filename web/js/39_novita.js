@@ -10,6 +10,11 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-06T21",t:"Dashboard: portafogli visibili a tutti",x:"I tre portafogli con l'andamento dal registro e il drawdown si vedono anche con Basic.",s:"sig",q:"#pdash"},
+  {d:"2026-12-06T20",t:"Azioni scelte a pagine",x:"Nel portafoglio le azioni scelte si sfogliano 5 alla volta (1–5, 6–10…) senza allungare la scheda.",s:"port",q:"#port .paz-sw"},
+  {d:"2026-12-06T19",t:"Portafogli: colonne allineate",x:"Da comprare e resta sul conto in fondo alla lista; a destra rischio e andamento del mese; sotto come comprare e costi del broker.",s:"port",q:"#port .pesec-in"},
+  {d:"2026-12-06T18",t:"Grafico: il tuo profilo si apre da solo",x:"Il grafico carica l'ultimo profilo salvato, anche su un altro dispositivo. Il nome è accanto al dischetto: toccalo per cambiare profilo.",s:"sig",fn:"ebNovProfili"},
+  {d:"2026-12-06T22",t:"Magnifiche 7 sul telefono",x:"La più forte delle 7 (classifica a 1 mese e 12 mesi) è in prima riga, larga: nessuno spazio vuoto.",s:"azioni",q:"#azioni .m7grid"},
   {d:"2026-12-06T17",t:"Alert solo nel grafico",x:"Avvisi arrivati, alert attivi e storico si aprono dal pulsante Alert del grafico, con il numero dei non letti. La campanella in alto mostra le Novità.",s:"sig",fn:"ebNovAlert"},
   {d:"2026-12-06T16",t:"Azionario: colonna Forza intera sul telefono",x:"La classifica mostra per intero numero, titolo e Forza; il numero dei titoli sta accanto al nome del settore.",s:"azioni",q:"#azioni .azclt"},
   {d:"2026-12-06T15",t:"Portafogli: Esecuzione del mese",x:"Ordini del mese ed esposizione al dollaro in una card a destra della composizione, sotto il rischio.",s:"port",q:"#port .pesec"},

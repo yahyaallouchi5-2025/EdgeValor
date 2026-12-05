@@ -204,7 +204,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
-     <button type="button" class="vfc-pfb" title="Salva il profilo del grafico (la lista dei profili è nell'ingranaggio)" aria-label="Profili del grafico">${ico("salva")}<span></span></button>
+     <div class="vfc-pfw"><button type="button" class="vfc-pfb" title="Salva ora il profilo" aria-label="Salva ora il profilo">${ico("salva")}</button><button type="button" class="vfc-pfn" aria-haspopup="true" aria-expanded="false" title="I tuoi profili del grafico"><span></span><i class="vfc-car" aria-hidden="true"></i></button>
+      <div class="vfc-pop vfc-pfp" hidden role="dialog" aria-label="Profili del grafico"></div></div>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
@@ -489,7 +490,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const PF=window.__ebPF||(window.__ebPF={lista:null,msg:""});
   const pfDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
   const escA=x=>esc(x).replace(/"/g,"&quot;");   // per gli attributi HTML
-  const pfAttivo=()=>{try{return localStorage.getItem("ebProfilo")||"";}catch(_){return "";}};
+  // v9.254 CAUSA del profilo che "spariva" o diventava "aggressivo": grafico e Portafogli usavano la stessa chiave
+  //   "ebProfilo" (scegliere un portafoglio cancellava il nome del profilo del grafico). Ora il grafico ha la sua chiave;
+  //   una volta sola si recupera il vecchio nome, se non e' quello di un portafoglio.
+  try{if(localStorage.getItem("ebProfiloGrafico")==null){const v=localStorage.getItem("ebProfilo");
+   if(v&&!["conservativo","moderato","aggressivo"].includes(v))localStorage.setItem("ebProfiloGrafico",v);}}catch(_){}
+  const pfAttivo=()=>{try{return localStorage.getItem("ebProfiloGrafico")||"";}catch(_){return "";}};
   // v9.230 (Ya, 05/12/2026: "salvataggio come TradingView: quello che ho scelto deve restare nel profilo") ogni modifica
   //   (indicatori, notizie, fasce, impostazioni, fuso, disegni) aggiorna da sola il profilo attivo nell'account, 2,5 secondi
   //   dopo l'ultima. Solo aggiornamento (PATCH): un profilo eliminato su un altro dispositivo non rinasce.
@@ -499,27 +505,28 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(subito&&!PF.daFare)return;clearTimeout(PF.auto);PF.daFare=true;
    const via=()=>{PF.daFare=false;pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).then(()=>pfSalvato()).catch(()=>{PF.daFare=true;});};
    if(subito)via();else{PF.auto=setTimeout(via,2500);pfInCorso();}}
-  function pfEtichetta(){const b=W0.querySelector(".vfc-pfb span");if(b)b.textContent=pfAttivo()||"Profilo";}
+  function pfEtichetta(){const b=W0.querySelector(".vfc-pfn span");if(b)b.textContent=pfAttivo()||"Profilo";}
   // v9.246 (Ya, 05/12/2026: "al clic si salva e lo mostra con un movimento leggero, senza rumore") spunta verde "Salvato"
   //   sul pulsante per 1,6 secondi, dopo il salvataggio a mano e dopo quello automatico
   // v9.246 (Ya: "devo vedere qualcosa che appare e scompare, non ingombrante") durante l'attesa del salvataggio automatico
   //   il pulsante dice "Salvataggio…", poi "Salvato" con la spunta verde, poi torna il nome del profilo
-  function pfInCorso(){const b=W0.querySelector(".vfc-pfb");if(!b||!b.isConnected)return;const sp=b.querySelector("span");
+  // v9.254 stati sul gruppo (.vfc-pfw): l'icona gira/si spunta, il testo sta sul nome
+  function pfInCorso(){const b=W0.querySelector(".vfc-pfw");if(!b||!b.isConnected)return;const sp=b.querySelector(".vfc-pfn span");
    clearTimeout(PF.tok);b.classList.remove("ok");b.classList.add("sv");if(sp)sp.textContent=typeof T=="function"?T("Salvataggio…"):"Salvataggio…";}
-  function pfSalvato(){const b=W0.querySelector(".vfc-pfb");if(!b||!b.isConnected)return;const sp=b.querySelector("span");
+  function pfSalvato(){try{localStorage.setItem("ebProfiloT",String(Date.now()));}catch(_){}const b=W0.querySelector(".vfc-pfw");if(!b||!b.isConnected)return;const sp=b.querySelector(".vfc-pfn span");
    clearTimeout(PF.tok);b.classList.remove("sv");b.classList.add("ok");if(sp)sp.textContent=typeof T=="function"?T("Salvato"):"Salvato";
    PF.tok=setTimeout(()=>{b.classList.remove("ok");pfEtichetta();},1600);}
-  const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
+  const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati,aggiornato&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
   // v9.229 (Ya: "il profilo con nome deve salvare anche l'area disegno") il profilo porta con se' i disegni dello
   //   strumento aperto (se stanno nel limite del profilo); applicandolo tornano su quello strumento, anche nell'account
   const pfDati=()=>{const d={v:2,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS),fuso:fusoScelto()};
    const dis={s:s[0],d:DIS.slice()};if(JSON.stringify(dis).length<15000)d.dis=dis;return d;};
   function profiliHTML(){if(!window.ebAccount||!ebAccount.db)return "";const L=PF.lista,att=pfAttivo();
-   return `<div class="vfc-pt">Profili</div><div class="gs-pf">${L==null?`<span class="gs-pfv">Carico…</span>`:L.length?L.map(p=>`<span class="gs-pfc${p.nome==att?" on":""}"><button type="button" data-pf="${p.id}" title="Applica questo profilo">${esc(p.nome)}</button><button type="button" class="gs-pfx${PF.conf==p.id?" conf":""}" data-pfx="${p.id}" title="${PF.conf==p.id?"Tocca di nuovo per eliminare":"Elimina"}" aria-label="Elimina il profilo ${escA(p.nome)}">×</button></span>`).join(""):`<span class="gs-pfv">Nessun profilo salvato</span>`}</div>
+   return `<div class="vfc-pt">I tuoi profili</div><div class="gs-pf">${L==null?`<span class="gs-pfv">Carico…</span>`:L.length?L.map(p=>`<span class="gs-pfc${p.nome==att?" on":""}"><button type="button" data-pf="${p.id}" title="Applica questo profilo">${esc(p.nome)}</button><button type="button" class="gs-pfx${PF.conf==p.id?" conf":""}" data-pfx="${p.id}" title="${PF.conf==p.id?"Tocca di nuovo per eliminare":"Elimina"}" aria-label="Elimina il profilo ${escA(p.nome)}">×</button></span>`).join(""):`<span class="gs-pfv">Nessun profilo salvato</span>`}</div>
     <div class="gs-pfn"><input type="text" maxlength="40" autocomplete="off" placeholder="Nome del profilo" aria-label="Nome del profilo" value="${escA(PF.bozza||"")}"><button type="button" data-pfs>Salva</button></div>${PF.msg?`<small class="gs-pfm">${esc(PF.msg)}</small>`:""}`;}
   function pfApplica(p){const d=p&&p.dati;if(!d)return;
    try{if(d.ind)localStorage.setItem("ebInd2",JSON.stringify(d.ind));if(d.nf)localStorage.setItem("ebNot2",JSON.stringify(d.nf));
-    if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfilo",p.nome);
+    if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfiloGrafico",p.nome);localStorage.setItem("ebProfiloT",String(Date.parse(p.aggiornato||"")||Date.now()));
     if(typeof d.fuso=="string"){if(d.fuso)localStorage.setItem("ebFuso",d.fuso);else localStorage.removeItem("ebFuso");formatiFuso();}}catch(_){}
    // disegni del profilo: nel browser subito (segnati "da inviare"), poi nell'account; il grafico riaperto li ritrova
    if(d.dis&&d.dis.s&&Array.isArray(d.dis.d)){const sy=d.dis.s,ora=Date.now();
@@ -527,11 +534,27 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     pfDb("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:sy,dati:d.dis.d,aggiornato:new Date(ora).toISOString()})})
      .then(()=>{try{if(localStorage.getItem("ebDis:"+sy)===JSON.stringify(d.dis.d))localStorage.removeItem("ebDisP:"+sy);}catch(_){}}).catch(()=>{});}
    PF.msg="";if(window.TV&&TV.spec&&typeof apriGrafico=="function")apriGrafico(TV.spec);}
+  // v9.213/v9.254 profili: applica / elimina (due tocchi) / salva con nome (stesso nome = aggiorna); rid = ridisegna il menu
+  function pfGestisci(b,rid){
+    if(b.dataset.pf){pfApplica((PF.lista||[]).find(p=>p.id==b.dataset.pf));return;}
+    if(b.dataset.pfx){const id=+b.dataset.pfx;if(PF.conf!=id){PF.conf=id;PF.msg="Tocca di nuovo × per eliminare";rid();clearTimeout(PF.tc);PF.tc=setTimeout(()=>{PF.conf=null;PF.msg="";rid();},3000);return;}
+     PF.conf=null;const era=(PF.lista||[]).find(p=>p.id==id);PF.lista=(PF.lista||[]).filter(p=>p.id!=id);PF.msg="Profilo eliminato";
+     try{if(era&&era.nome==pfAttivo())localStorage.removeItem("ebProfiloGrafico");}catch(_){}pfEtichetta();rid();
+     pfDb("grafici_profili?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>pfCarica().then(rid));return;}
+    if("pfs" in b.dataset){const inp=W0.querySelector(".vfc-pfp").querySelector(".gs-pfn input"),nome=(inp.value||"").trim().slice(0,40);
+     if(!nome){PF.msg="Scrivi un nome per il profilo";rid();W0.querySelector(".vfc-pfp").querySelector(".gs-pfn input").focus();return;}
+     b.disabled=true;PF.bozza="";
+     pfDb("grafici_profili?on_conflict=utente,nome",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({nome,dati:pfDati(),aggiornato:new Date().toISOString()})})
+      .then(()=>{try{localStorage.setItem("ebProfiloGrafico",nome);localStorage.setItem("ebProfiloT",String(Date.now()));}catch(_){}const nd=DIS.length;
+       PF.msg="Profilo «"+nome+"» salvato"+(!nd?"":JSON.stringify({s:s[0],d:DIS}).length<15000?" con "+(nd==1?"1 disegno":nd+" disegni"):" senza disegni (troppi)");return pfCarica();})
+      .catch(err=>{PF.msg=/23514|limite/.test(String(err&&err.message||err))||(PF.lista||[]).length>=20?"Limite di 20 profili raggiunto":"Non salvato: riprova tra poco";})
+      .then(()=>{pfEtichetta();rid();});return;}
+   return false;}
   function pannelloGS(){const sw=(k,lista)=>`<div class="gs-sws">${lista.map(x=>`<button type="button" class="gs-c${(GS[k]||"")==x?" on":""}" data-k="${k}" data-v="${x}" title="${x||"Predefinito"}" style="${x?"--c:"+x:""}"${x?"":' data-pred="1"'}></button>`).join("")}<label class="gs-cp" title="Altro colore"><input type="color" data-k="${k}" value="${GS[k]||"#26a69a"}"><span>+</span></label></div>`;
    const sws=(k,t)=>`<button type="button" class="gs-t${GS[k]?" on":""}" data-b="${k}"><span>${t}</span><i class="vfc-sw"></i></button>`;
    const chip=(k,lista)=>`<div class="gs-ch">${lista.map(([v,t])=>`<button type="button" class="${GS[k]==v?"on":""}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
    const stili=[["continua","Continua"],["tratteggio","Tratteggio"],["punti","Punti"]];
-   return `${profiliHTML()}<div class="vfc-pt">Tema</div><div class="gs-ch">${Object.keys(GTEMI).map(t=>`<button type="button" data-tema="${t}" class="${GTEMI[t].su==GS.su&&GTEMI[t].giu==GS.giu?"on":""}">${t}</button>`).join("")}</div>
+   return `<div class="vfc-pt">Tema</div><div class="gs-ch">${Object.keys(GTEMI).map(t=>`<button type="button" data-tema="${t}" class="${GTEMI[t].su==GS.su&&GTEMI[t].giu==GS.giu?"on":""}">${t}</button>`).join("")}</div>
     <div class="vfc-pt">Tipo di grafico</div>${chip("tipo",[["candele","Candele"],["vuote","Candele vuote"],["barre","Barre"],["linea","Linea"],["area","Area"]])}
     <div class="vfc-pt">Candele</div><div class="gs-r"><span>Rialzo</span>${sw("su",GCOL.slice(0,6))}</div><div class="gs-r"><span>Ribasso</span>${sw("giu",[""].concat(GCOL.slice(6)))}</div>
     ${sws("corpo","Corpo")}${sws("bordi","Bordi")}${sws("ombre","Ombre")}${sws("prec","Colore sulla chiusura precedente")}
@@ -541,17 +564,34 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
     <button type="button" class="gs-reset">Ripristina predefinite</button>`;}
   if(SK){const bS=W0.querySelector(".vfc-setb"),pS=W0.querySelector(".vfc-setp");
-   {const bP=W0.querySelector(".vfc-pfb");if(bP){pfEtichetta();
-     // v9.245 (Ya, 05/12/2026: "aggressivo????") il nome sul pulsante e' quello ricordato nel browser: se quel profilo non
-     //   c'e' piu' nell'account (eliminato o rinominato altrove) si torna a "Profilo". Solo con risposta valida del database.
-     if(pfAttivo())pfDb("grafici_profili?select=nome").then(r=>{if(!Array.isArray(r))return;const n=pfAttivo();
-      if(n&&!r.some(x=>x.nome==n)){try{localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();}}).catch(()=>{});bP.onclick=e=>{e.stopPropagation();
-      // v9.246 con un profilo attivo il clic SALVA subito (la lista dei profili resta nell'ingranaggio); senza profilo apre il pannello per crearne uno
-      if(pfAttivo()&&window.ebAccount&&ebAccount.db){const nome=pfAttivo();clearTimeout(PF.auto);PF.daFare=false;bP.disabled=true;
-       pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})})
-        .then(()=>pfSalvato()).catch(()=>{PF.daFare=true;}).finally(()=>{bP.disabled=false;});return;}
-      bS.click();
-     setTimeout(()=>{if(!pS.hidden){pS.scrollTop=0;const i=pS.querySelector(".gs-pfn input");if(i&&!matchMedia("(pointer:coarse)").matches)i.focus();}},60);};}}
+   // v9.254 (Ya, 05/12/2026: "il grafico deve aprirsi gia' salvato, il profilo deve vedersi, non nell'ingranaggio")
+   //   [icona salva] = salva subito il profilo attivo; [nome ▾] = menu dei profili (applica, elimina, salva con nome).
+   //   All'apertura del grafico: se nel browser non c'e' un profilo valido si applica quello aggiornato per ultimo
+   //   nell'account; se il profilo attivo e' piu' recente nell'account (salvato da un altro dispositivo) si riapplica.
+   {const bP=W0.querySelector(".vfc-pfb"),bN=W0.querySelector(".vfc-pfn"),pP=W0.querySelector(".vfc-pfp");
+    if(bP&&bN&&pP){pfEtichetta();
+     const disegnaM=()=>{pP.innerHTML=profiliHTML();};
+     const chiudiM=()=>{if(pP.hidden)return;pP.hidden=true;bN.setAttribute("aria-expanded","false");bN.classList.remove("on");};
+     const apriM=()=>{disegnaM();pP.hidden=false;bN.setAttribute("aria-expanded","true");bN.classList.add("on");W0.querySelector(".vfc-setb")&&W0.querySelector(".vfc-setb").classList.contains("on")&&W0.querySelector(".vfc-setb").click();
+      if(window.ebAccount&&ebAccount.db)pfCarica().then(()=>{if(!pP.hidden)disegnaM();});
+      if(!PF.lista||!PF.lista.length)setTimeout(()=>{const i=pP.querySelector(".gs-pfn input");if(i&&!matchMedia("(pointer:coarse)").matches)i.focus();},60);};
+     bN.onclick=e=>{e.stopPropagation();if(!pP.hidden){chiudiM();return;}apriM();};
+     bP.onclick=e=>{e.stopPropagation();
+      if(!(pfAttivo()&&window.ebAccount&&ebAccount.db)){apriM();return;}   // senza profilo: si apre il menu per crearne uno
+      const nome=pfAttivo();clearTimeout(PF.auto);PF.daFare=false;bP.disabled=true;pfInCorso();
+      pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})})
+       .then(()=>pfSalvato()).catch(()=>{PF.daFare=true;pfEtichetta();}).finally(()=>{bP.disabled=false;});};
+     pP.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(b)pfGestisci(b,disegnaM);});
+     pP.addEventListener("input",e=>{if(e.target.closest(".gs-pfn"))PF.bozza=e.target.value;});
+     pP.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.closest(".gs-pfn")){e.preventDefault();const b=pP.querySelector("[data-pfs]");b&&b.click();}e.stopPropagation();});
+     const fuoriM=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriM,true);return;}if(!pP.hidden&&!pP.contains(e.target)&&!bN.contains(e.target))chiudiM();};
+     document.addEventListener("pointerdown",fuoriM,true);addEventListener("keydown",e=>{if(e.key=="Escape"&&!pP.hidden){chiudiM();e.stopPropagation();}},true);
+     if(window.ebAccount&&ebAccount.db&&!PF.allineato)pfCarica().then(()=>{const L=PF.lista||[];if(!W0.isConnected)return;
+      PF.allineato=true;setTimeout(()=>{PF.allineato=false;},30000);   // un solo allineamento per apertura (niente cicli)
+      if(!L.length){if(pfAttivo()){try{localStorage.removeItem("ebProfiloGrafico");}catch(_){}pfEtichetta();}return;}
+      const att=L.find(x=>x.nome==pfAttivo());let t0=0;try{t0=+localStorage.getItem("ebProfiloT")||0;}catch(_){}
+      if(!att){pfApplica([...L].sort((a,b)=>(Date.parse(b.aggiornato||"")||0)-(Date.parse(a.aggiornato||"")||0))[0]);return;}
+      if(!PF.daFare&&(Date.parse(att.aggiornato||"")||0)>t0+5000)pfApplica(att);else pfEtichetta();});}}
    const disegnaP=()=>{const t=pS.scrollTop;pS.innerHTML=pannelloGS();pS.scrollTop=t;};
    const cambia=()=>{salvaGS();applicaGS();disegnaP();ridisegna();};
    const chiudiS=()=>{if(pS.hidden)return;pS.hidden=true;bS.setAttribute("aria-expanded","false");bS.classList.remove("on");};
@@ -560,20 +600,6 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     PF.msg="";disegnaP();pS.hidden=false;bS.setAttribute("aria-expanded","true");bS.classList.add("on");
     if(window.ebAccount&&ebAccount.db)pfCarica().then(()=>{if(!pS.hidden)disegnaP();});};
    pS.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
-    // v9.213 profili: applica / elimina (due tocchi) / salva con nome (stesso nome = aggiorna)
-    if(b.dataset.pf){pfApplica((PF.lista||[]).find(p=>p.id==b.dataset.pf));return;}
-    if(b.dataset.pfx){const id=+b.dataset.pfx;if(PF.conf!=id){PF.conf=id;PF.msg="Tocca di nuovo × per eliminare";disegnaP();clearTimeout(PF.tc);PF.tc=setTimeout(()=>{PF.conf=null;PF.msg="";if(!pS.hidden)disegnaP();},3000);return;}
-     PF.conf=null;const era=(PF.lista||[]).find(p=>p.id==id);PF.lista=(PF.lista||[]).filter(p=>p.id!=id);PF.msg="Profilo eliminato";
-     try{if(era&&era.nome==pfAttivo())localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();disegnaP();
-     pfDb("grafici_profili?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>pfCarica().then(disegnaP));return;}
-    if("pfs" in b.dataset){const inp=pS.querySelector(".gs-pfn input"),nome=(inp.value||"").trim().slice(0,40);
-     if(!nome){PF.msg="Scrivi un nome per il profilo";disegnaP();pS.querySelector(".gs-pfn input").focus();return;}
-     b.disabled=true;PF.bozza="";
-     pfDb("grafici_profili?on_conflict=utente,nome",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({nome,dati:pfDati(),aggiornato:new Date().toISOString()})})
-      .then(()=>{try{localStorage.setItem("ebProfilo",nome);}catch(_){}const nd=DIS.length;
-       PF.msg="Profilo «"+nome+"» salvato"+(!nd?"":JSON.stringify({s:s[0],d:DIS}).length<15000?" con "+(nd==1?"1 disegno":nd+" disegni"):" senza disegni (troppi)");return pfCarica();})
-      .catch(err=>{PF.msg=/23514|limite/.test(String(err&&err.message||err))||(PF.lista||[]).length>=20?"Limite di 20 profili raggiunto":"Non salvato: riprova tra poco";})
-      .then(()=>{pfEtichetta();if(!pS.hidden)disegnaP();});return;}
     if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
     else if(b.dataset.b)GS[b.dataset.b]=!GS[b.dataset.b];
     else if(b.dataset.k)GS[b.dataset.k]=b.dataset.v;

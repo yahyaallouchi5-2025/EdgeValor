@@ -127,7 +127,8 @@ def separa(data):
         togli(p.get("corrente"), ["port", "profili", i, "corrente"], "serie")   # v8.55 mese in corso contro l'S&P 500
         togli(p.get("corrente"), ["port", "profili", i, "corrente"], "sp")
     togli(port, ["port"], "strumenti")                                        # ISIN degli strumenti (Il mio conto)
-    togli(port, ["port"], "reale_g")                                          # v9.191 andamento dal registro (Dashboard)
+    # v9.254 (Ya, 05/12/2026: "i portafogli sulla Dashboard li lascerei aperti anche al Basic") reale_g resta pubblico:
+    #   andamento giornaliero dei 3 profili dal registro. Composizione, ISIN e importi restano Premium (vedi sopra).
     togli(d, [], "btcmacro")                                                  # v7.94 bussola macro di Bitcoin
     for k, s in (d.get("stag") or {}).items():
         for c in STAG_PREMIUM:

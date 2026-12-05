@@ -4,7 +4,7 @@
         a oggi e la linea giorno per giorno. Toccandole si apre il profilo nella scheda Portafogli;
      2) GRAFICO "Andamento dal registro": le tre linee, lo 0% tratteggiato, il valore di oggi a destra;
      3) RIQUADRO "Registro": drawdown massimo di ogni profilo e dell'S&P 500 in euro sullo stesso tratto.
-   BASIC: reale_g e' Premium (premium.py): al suo posto il blocco "Passa a Premium".
+   BASIC (v9.254): reale_g e' pubblico; il clic su una card apre l'invito corto a Premium (.pdx-inv) invece della scheda.
    Nessun dato inventato: senza reale_g (registro non ancora partito) il riquadro resta vuoto.
    DEBUG (F12 -> Console): D.port.reale_g */
 try{(function(){
@@ -52,7 +52,11 @@ try{(function(){
   ${rDD(T("S&P 500 in euro"),"var(--mute)",G.sp.dd," sp")}</div>`;
  box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("I portafogli")}</h3><span class="pdx-l"><i></i>${T("Registro dal")} ${dalTxt} ${G.dal.slice(0,4)}</span></div>
   <div class="pdx-cs">${cards}</div>
+  ${EB_PREMIUM?"":`<div class="pdx-inv" hidden><span class="plk-ico">${LUCCHETTO}</span><span class="pdx-invt"><b></b><small>${T("È un investimento, non un abbonamento.")}</small></span><button type="button" class="plk-b" data-premium>${T("Passa a Premium")}</button></div>`}
   <div class="pdx-gr"><div class="pdx-gc"><div class="pdx-gh"><b>${T("Andamento dal registro")}</b><span>${T("in euro, costi inclusi")}</span></div>${grafico()}</div>${reg}</div></div>`;
- box.querySelectorAll(".pdx-c").forEach(b=>b.onclick=()=>{try{localStorage.setItem("ebProfilo",b.dataset.p);}catch(e){}
+ // v9.254 (Ya, 05/12/2026) Basic: i portafogli si vedono; il clic su un profilo apre un invito corto a Premium sotto le card
+ box.querySelectorAll(".pdx-c").forEach(b=>b.onclick=()=>{if(!EB_PREMIUM){const v=box.querySelector(".pdx-inv");if(v){v.hidden=!v.hidden&&v.dataset.p==b.dataset.p;v.dataset.p=b.dataset.p;
+   v.querySelector("b").textContent=T("Cosa comprare nel")+" "+b.querySelector(".pdx-ct b").textContent+T(", quanto e quando");if(!v.hidden)v.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}
+  try{localStorage.setItem("ebProfilo",b.dataset.p);}catch(e){}
   if(window.ebPortScegli)ebPortScegli(b.dataset.p);try{go("port");}catch(e){}scrollTo({top:0,behavior:"smooth"});});
 })();}catch(e){console.warn("[EdgeValor] portafogli in dashboard",e);}

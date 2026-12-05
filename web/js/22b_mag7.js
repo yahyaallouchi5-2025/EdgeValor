@@ -71,10 +71,11 @@
 
  function card(t,i){const w=S.idx=="sp500"?t.w_sp:t.w_ndx,f=t.f||{},g=!!S.gira[t.t];
   const v=(k,l,val,tit)=>`<div class="m7kv" title="${tit}"><span>${l}</span><b>${val}</b></div>`;
-  return `<div class="m7c${g?" gira":""}" data-t="${esc(t.t)}" role="button" tabindex="0" aria-pressed="${g}" aria-label="${esc(t.n)}: tocca per girare">
+  const top=S.top==t.t;
+  return `<div class="m7c${g?" gira":""}${top?" m7top1":""}" data-t="${esc(t.t)}" role="button" tabindex="0" aria-pressed="${g}" aria-label="${esc(t.n)}: tocca per girare">
    <div class="m7in"><div class="m7fa" style="--m7:${COL[i]}">
      <div class="m7h"><b>${esc(t.t)}</b>${fr(t.tr)}<span class="m7pw" title="Peso nell'indice">${w==null?"&ndash;":fx(w,1)+"%"}</span></div>
-     <span class="m7n">${esc(t.n)}</span>${spark(t.sp,(t.r12m||0)>=0)}
+     <span class="m7n">${esc(t.n)}${top?`<em class="m7best" title="Migliore posizione sommando la classifica a 1 mese e a 12 mesi tra le 7">${T("La più forte")}</em>`:""}</span>${spark(t.sp,(t.r12m||0)>=0)}
      <div class="m7r"><span>1 mese ${pct(t.r1m)}</span><span>12 mesi ${pct(t.r12m,t.r12m!=null&&Math.abs(t.r12m)<10?1:0)}</span></div><i class="m7giro" aria-hidden="true">&#8635;</i></div>
     <div class="m7re" style="--m7:${COL[i]}"><div class="m7h"><b>${esc(t.t)}</b><span class="m7n">${f.anno||""}</span></div>
      ${v("marg","Margine",f.marg==null?"n/d":fx(f.marg,1)+"%","Utile netto su ricavi, ultimi 4 trimestri")}
@@ -84,7 +85,13 @@
      ${v("cr","Ricavi",f.cresc==null?"n/d":`<span class="${cls(f.cresc)}">${seg(f.cresc)}${fx(f.cresc,0)}%</span>`,"Crescita dei ricavi degli ultimi 4 trimestri sui 4 precedenti")}
      <i class="m7giro" aria-hidden="true">&#8635;</i></div></div></div>`;}
 
- function html(d){const I=d.indici[S.idx];if(!I)return "";
+ // v9.254 (Ya, 05/12/2026: "da telefono vedo il vuoto: allarga la piu' performante e mettila in prima linea")
+ //   la piu' forte = somma delle posizioni in classifica a 1 mese e a 12 mesi (a parita' vince i 12 mesi).
+ //   Sotto i 1300 px (4 colonne, telefono 2 colonne) occupa 2 caselle ed e' la prima: 7 card riempiono le righe senza buchi.
+ function piuForte(L){const ok=L.filter(t=>t.r1m!=null&&t.r12m!=null);if(!ok.length)return null;
+  const rk=k=>{const o=[...ok].sort((a,b)=>b[k]-a[k]);return t=>o.indexOf(t);},r1=rk("r1m"),r12=rk("r12m");
+  return ok.map(t=>({t,s:r1(t)+r12(t)})).sort((a,b)=>a.s-b.s||b.t.r12m-a.t.r12m)[0].t.t;}
+ function html(d){const I=d.indici[S.idx];if(!I)return "";S.top=piuForte(d.titoli||[]);
   return `<h3 class="vft m7tit">Magnifiche 7 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Peso</b>: valore in borsa delle 7 sul totale dell'indice. <b>Chi ha spinto</b>: quanto del movimento dell'indice viene dalle 7 e quanto dalle altre. <b>Pesi uguali</b>: l'indice se ogni azienda contasse uguale. Tocca una card per i fondamentali.</div></details></h3>
    <div class="card m7">
     <div class="m7top"><div class="m7seg" role="group" aria-label="Indice">${[["sp500","S&amp;P 500"],["ndx","Nasdaq-100"]].map(x=>`<button type="button" class="${S.idx==x[0]?"on":""}" data-i="${x[0]}">${x[1]}</button>`).join("")}</div></div>
