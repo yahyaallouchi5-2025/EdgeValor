@@ -10,6 +10,8 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-06T05",t:"Alert di mercato sul telefono",x:"Nella campanella: cambio di fase dell'economia, VIX sopra 25 e sotto 20, nuovi segnali COT sui preferiti, rotazione dei portafogli. Ognuno si accende e si spegne.",s:"sig",fn:"ebNovMercato"},
+  {d:"2026-12-06T04",t:"Installa EdgeValor sul telefono",x:"Passi per iPhone e Android: si apre come un'app e ricevi gli alert.",s:"sig",fn:"ebNovApp"},
   {d:"2026-12-06T03",t:"Volatilità e rischio",x:"Rendimento composto, costo della volatilità e drawdown massimo degli ultimi anni su 6 mercati, più il movimento atteso dal VIX.",s:"volat",q:"#vlrischio"},
   {d:"2026-12-06T02",t:"Paesi: filtri più compatti",x:"Da telefono gruppi, filtri e ordinamento stanno su righe singole che scorrono col dito.",s:"sig",q:"#pefiltri"},
   {d:"2026-12-06T01",t:"Azionario: acquisti di gruppo degli insider",x:"Titoli USA dove almeno 2 dirigenti o consiglieri hanno comprato azioni con soldi propri negli ultimi 90 giorni, con il prezzo rispetto al primo acquisto.",s:"azioni",q:"[data-ig] .ig"},

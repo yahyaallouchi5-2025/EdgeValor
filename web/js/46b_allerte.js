@@ -22,6 +22,7 @@ try{(function(){
  const cifre=v=>{const a=Math.abs(v);return a>=10000?0:a>=1000?1:a>=100?2:a>=10?3:a>=1?4:6;};
  const quando=d=>{const t=new Date(d),o=new Date(),g=t.toDateString()==o.toDateString();
   return g?T_("oggi")+" "+t.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):t.toLocaleDateString(EB_LOC,{weekday:"short",day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});};
+ const APPICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 18h4"/></svg>';   // v9.239
  const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 
  // ---------- strumento del grafico aperto (spec "p:EURUSD", "a:GOLD", "c:NEAR") -> {chiave, simbolo, nome} o null
@@ -111,6 +112,8 @@ try{(function(){
   FIN.querySelectorAll(".alw-sw[data-c]").forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
    if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();
     // v9.215 (Ya: "da iPhone non si clicca") si dice perche' non si accende, invece di non fare nulla
+    // v9.239 su iPhone senza app nella Home si apre il tutorial "Installa l'app"
+    if(!pushSi()&&iOS()&&!home()&&window.ebApp){ebApp.apri("ios");return;}
     avviso(!pushSi()&&iOS()&&!home()?T_("Su iPhone le notifiche funzionano dall'app nella schermata Home: Condividi → Aggiungi alla schermata Home"):statoPush());return;}
    b.classList.toggle("on",on);FIN.querySelector(".alw-pst").textContent=statoPush();});
   const chiudi=()=>{FIN&&FIN.remove();FIN=null;};
@@ -169,9 +172,25 @@ try{(function(){
   clearInterval(TG.giro);let n=0;TG.giro=setInterval(async()=>{n++;await tgStato();if(TG.collegato){clearInterval(TG.giro);avviso(T_("Telegram collegato"));}else if(n>=24)clearInterval(TG.giro);},5000);}
  async function tgScollega(){try{await ebAccount.rpc("telegram_scollega");}catch(e){}TG.collegato=false;disegnaPan();avviso(T_("Telegram scollegato"));}
 
+ // ---------- v9.239 ALERT DI MERCATO SUL TELEFONO (funzione edge "allerte-mercato"): quattro interruttori salvati in
+ //   notifiche_pref.eventi (fase, vix, cot, rot). Di base accesi i primi tre, spenta la rotazione (anteprima approvata da Ya).
+ const MK=[["fase","Cambio di fase dell'economia","Es. Stati Uniti da Espansione a Stagflazione"],
+  ["vix","Paura sui mercati (VIX)","Quando il VIX supera 25 e quando torna sotto 20"],
+  ["cot","Nuovo segnale COT sui preferiti","Solo gli strumenti con la stella"],
+  ["rot","Rotazione dei portafogli","Il giorno in cui cambiano le azioni"]];
+ const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
+ function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
+  MK.map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
+ async function mkLeggi(){try{const r=await ebAccount.db("notifiche_pref?select=eventi");ST.ev=((r||[])[0]||{}).eventi||{};}catch(e){ST.ev=ST.ev||{};}
+  if(PAN&&!PAN.hidden)disegnaPan();}
+ async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});disegnaPan();
+  try{await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({eventi:ST.ev,agg:new Date().toISOString()})});
+   if(ST.ev[k]&&pushSi()&&!pushAttivo())avviso(T_("Accendi anche le notifiche su questo dispositivo"));}
+  catch(e){ST.ev=prima;disegnaPan();avviso(T_("Non salvato: riprova tra poco"));}}
+
  // ---------- pannello della campanella: Allerte | Novita'
  let PAN=null;
- function pannello(){if(PAN){PAN.hidden=!PAN.hidden;if(!PAN.hidden){disegnaPan();carica();tgStato();}return;}
+ function pannello(){if(PAN){PAN.hidden=!PAN.hidden;if(!PAN.hidden){disegnaPan();carica();tgStato();mkLeggi();}return;}
   PAN=document.createElement("div");PAN.className="alp";PAN.setAttribute("role","dialog");document.body.appendChild(PAN);
   PAN.addEventListener("click",async e=>{const t=e.target;
    if(t.closest(".alp-x")){PAN.hidden=true;return;}
@@ -182,9 +201,13 @@ try{(function(){
    const del=t.closest("[data-del]");if(del){const id=+del.dataset.del;ST.allerte=ST.allerte.filter(x=>x.id!=id);disegnaPan();
     ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
    if(t.closest(".alp-tg")){if(TG.collegato)tgScollega();else tgCollega();return;}
+   const mk=t.closest("[data-mk]");if(mk){mkCambia(mk.dataset.mk);return;}
+   if(t.closest(".alp-app")){if(window.ebApp)ebApp.apri();return;}   // v9.239 tutorial "Installa l'app"
+   if(t.closest(".alp-push")&&!pushSi()&&iOS()&&!home()&&window.ebApp){ebApp.apri("ios");return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
-  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw,.tvhd-al"))PAN.hidden=true;});
-  disegnaPan();carica();tgStato();}
+  // v9.239 un clic su un pulsante che il pannello ha appena ridisegnato (interruttori, cestino) non lo chiude
+  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&e.target.isConnected&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw,.tvhd-al"))PAN.hidden=true;});
+  disegnaPan();carica();tgStato();mkLeggi();}
  function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
   const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
   const notif=ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
@@ -201,7 +224,7 @@ try{(function(){
   const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
    ${suGrafico?"":`<div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>`}
-   <div class="alp-c">${notif}${attive}${storico}${comeFare}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
+   <div class="alp-c">${notif}${attive}${storico}${comeFare}${suGrafico?"":mercatoHtml()}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
@@ -272,5 +295,7 @@ try{(function(){
   if(PAN&&!PAN.hidden)disegnaPan();
   try{await ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}});avviso(T_("Alert eliminato"));}
   catch(e){ST.allerte=c;avviso(T_("Alert non eliminato: riprova tra poco"));carica();}}
- window.ebAllerte={apri,carica,iscrivi,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ // v9.239 Novita': aprono il punto giusto e restituiscono l'elemento da evidenziare
+ window.ebNovMercato=()=>{if(!ok())return null;if(!PAN||PAN.hidden)pannello();const h=PAN&&PAN.querySelector(".alp-mkh");if(h)h.scrollIntoView({block:"start"});return h;};
+ window.ebAllerte={apri,carica,pannello,iscrivi,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}
