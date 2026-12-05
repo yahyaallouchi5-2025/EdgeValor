@@ -116,7 +116,9 @@ try{(function(){const el=$("azioni");if(!el)return;
 
  // --- v7.22c STATO DEI MERCATI (rosso lampeggiante = chiusi, verde = aperti). v7.25: logica e festivita' in
  //     02b_mercati.js (window.ebMercati), condivisa con i Portafogli.
- const mercatiHTML=()=>window.ebMercati?ebMercati.html():"";
+ // v9.215 (Ya, 05/12/2026: "due (i) cosi' vicine mi irritano") una sola (i) in testata: prima come si legge la Forza,
+ //   poi lo stato dei mercati
+ let AZ_I="";const mercatiHTML=p=>window.ebMercati?ebMercati.html(p||AZ_I):"";
  function aggiornaMercati(){document.querySelectorAll(".azmkw[data-mk]").forEach(c=>{if(c.querySelector("details[open]"))return;const h=mercatiHTML();if(c.innerHTML!==h)c.innerHTML=h;});}
  setInterval(aggiornaMercati,60000);window.addEventListener("eb-mercati",aggiornaMercati);   // v7.25 calendario arrivato
 
@@ -211,8 +213,9 @@ try{(function(){const el=$("azioni");if(!el)return;
   const ord=ordinati(righe);
   const np=Math.max(1,Math.ceil(ord.length/PAG));if(ST.pag>np)ST.pag=np;
   const vis=ord.slice((ST.pag-1)*PAG,ST.pag*PAG);
-  el.innerHTML=`<div class="aztesta"><h2>Azionario per settore</h2><details class="info"><summary title="Come funziona" aria-label="Informazioni">i</summary><div><b>Forza 0-100</b>: confronto serale con tutti i titoli (rendimento a 12 e 3 mesi, trend, stagionalit&agrave; di ${mese}). <b>Forte</b> da 65, <b>Debole</b> sotto 35. Tocca un settore per filtrare, un titolo per il dettaglio.</div></details></div>
-   <div class="azbar"><span class="azmkw" data-mk>${mercatiHTML()}</span>
+  AZ_I=`<b>Forza 0-100</b>: confronto serale con tutti i titoli (rendimento a 12 e 3 mesi, trend, stagionalit&agrave; di ${mese}). <b>Forte</b> da 65, <b>Debole</b> sotto 35.`;
+  el.innerHTML=`<div class="aztesta"><h2>Azionario per settore</h2></div>
+   <div class="azbar"><span class="azmkw" data-mk>${mercatiHTML(AZ_I)}</span>
     <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Cerca titolo o ticker" value="${esc(ST.cerca)}" aria-label="Cerca titolo o ticker" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
     <div class="filters azlist">${[["tutti","Tutti"]].concat(d.listini.map(l=>[l.id,l.nome])).map(x=>`<button data-l="${x[0]}" class="${ST.list==x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
    <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span>${esc(i.n)}</span><b data-lvi="${esc(i.t)}">${valIdx(i)}</b>

@@ -33,11 +33,17 @@ try{
   const dir=d.key=="hy"&&d.d4!=null?(Math.abs(d.z4)<.75?["Stabile",""]:d.d4>0?["Si allarga","ko"]:["Si restringe","ok"]):null;
   // v9.91 (Ya, 29/11/2026: "spiega anche le altre card come lo spread, per chi non sa nulla di finanza") una (i) breve
   //   per ogni indicatore: cosa misura e cosa vuol dire quando sale o scende, in parole semplici
-  const SPIEGA={vix:"<b>VIX</b>: oscillazione attesa dell'S&amp;P 500 nei prossimi 30 giorni.<br>Sotto 15 = calma, 20-30 = nervosismo, sopra 30 = paura.",
-   diff:"<b>Differenziale</b>: rendimento dei titoli di Stato USA a 2 anni meno quelli europei.<br>In salita = favorisce il dollaro; in discesa = favorisce l'euro.",
-   real:"<b>Rendimento reale</b>: rendimento del titolo di Stato USA a 10 anni meno l'inflazione attesa.<br>In salita = pesa su oro e titoli tecnologici; in discesa = li sostiene."};
-  const inf=!dir&&SPIEGA[d.key]?`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>${SPIEGA[d.key]}</div></details>`:dir?`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Spread high yield</b>: rendimento extra delle obbligazioni delle aziende pi&ugrave; indebitate rispetto ai titoli di Stato.<br>Si allarga = credito pi&ugrave; caro e rischio in salita; si restringe = credito pi&ugrave; facile.</div></details>`:"";
-  return `<div class="card"><h3>${d.name}${inf}</h3><div class="kpi"><div class="big">${val}${dir?` <span class="tag ${dir[1]} hydir">${dir[0]}</span>`:""}</div></div>
+  // v9.215 (Ya, 05/12/2026: "manca su tasso USA 2 anni e inflazione attesa; spiegale in modo semplice, per chi non sa
+  //   cos'e' uno spread high yield") una (i) per OGNI indicatore, stessa forma: cos'e' (parole comuni) e come si legge
+  const SPIEGA={
+   us2y:"<b>Tasso USA 2 anni</b>: l'interesse che lo Stato americano paga a chi gli presta denaro per 2 anni. Segue le attese sulle decisioni della banca centrale (Fed).<br>Sale = il mercato si aspetta tassi pi&ugrave; alti, il dollaro si rafforza. Scende = si aspetta tagli dei tassi.",
+   real:"<b>Rendimento reale</b>: l'interesse dei titoli di Stato USA a 10 anni tolta l'inflazione attesa, cio&egrave; quanto si guadagna davvero.<br>Sale = pesa su oro e azioni tecnologiche. Scende = li sostiene.",
+   be:"<b>Inflazione attesa</b>: l'aumento medio dei prezzi che il mercato prevede negli USA per i prossimi 10 anni.<br>Sale = il mercato teme prezzi in aumento. Scende = si aspetta prezzi pi&ugrave; fermi.",
+   vix:"<b>VIX</b>: misura quanto il mercato si aspetta che la borsa americana oscilli nei prossimi 30 giorni.<br>Sotto 15 = calma. Tra 20 e 30 = nervosismo. Sopra 30 = paura.",
+   hy:"<b>Spread high yield</b>: l'interesse in pi&ugrave; che le aziende pi&ugrave; indebitate devono pagare rispetto allo Stato per farsi prestare denaro.<br>Si allarga = gli investitori hanno pi&ugrave; paura. Si restringe = hanno pi&ugrave; fiducia.",
+   diff:"<b>Differenziale</b>: tasso dei titoli di Stato USA a 2 anni meno quello europeo.<br>Sale = favorisce il dollaro. Scende = favorisce l'euro."};
+  const inf=SPIEGA[d.key]?`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>${SPIEGA[d.key]}</div></details>`:"";
+  return `<div class="card mdrv"><h3><span>${d.name}</span>${inf}</h3><div class="kpi"><div class="big">${val}${dir?` <span class="tag ${dir[1]} hydir">${dir[0]}</span>`:""}</div></div>
   <div class="kv"><span>1 settimana</span><b>${sg(d.d1,1)}${u}</b><span>4 settimane</span><b class="${cls}">${sg(d.d4,1)}${u}</b><span>Forza del movimento</span><b>${Math.abs(d.z4)>=1.5?'forte':Math.abs(d.z4)>=.75?'media':'debole'}</b></div>${spark(d.spark,"var(--c1)")}</div>`;};
  let h=`<h2>Il mercato in questo momento</h2>${/* v9.133 tolta la riga "Ultimo dato" (e la sua (i)): Ya, 01/12/2026 */""}
  ${climaHTML(r,X)}

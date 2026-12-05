@@ -119,6 +119,8 @@ try{(function(){
     if(Math.abs(v/px.p-1)<0.0002){sm.textContent=T_("Il livello coincide con il prezzo attuale");inp.classList.add("err");return;}
     tipoDb=v>px.p?"sopra":"sotto";}
    else if(v>50){sm.textContent=T_("Variazione troppo grande: massimo 50%");inp.classList.add("err");return;}
+   // v9.216 niente doppioni: stesso strumento, stesso tipo, stesso livello gia' attivo (Ya ne aveva creati due uguali a 13 secondi)
+   if(ST.allerte.some(x=>x.attiva&&x.simbolo==S.simbolo&&x.tipo==tipoDb&&Math.abs(+x.livello-v)<=Math.abs(v)*1e-6)){sm.textContent=T_("Hai già questo alert attivo");inp.classList.add("err");return;}
    b.disabled=true;b.textContent=T_("Salvo…");
    try{const pe=FIN.querySelector('[data-c="email"]').classList.contains("on"),pp=FIN.querySelector('[data-c="push"]').classList.contains("on");
     await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:pe,push:pp,agg:new Date().toISOString()})});
@@ -189,9 +191,12 @@ try{(function(){
   // storico: alert gia' scattati (ultimi 10), con prezzo e ora
   const fatti=ST.allerte.filter(x=>!x.attiva&&x.scattata&&Date.now()-Date.parse(x.scattata)<7*864e5).sort((p,q)=>Date.parse(q.scattata)-Date.parse(p.scattata)).slice(0,5);   // ultimi 5, ultimi 7 giorni
   const storico=fatti.length?`<h4>${T_("Storico")}</h4>`+fatti.map(a=>`<div class="alp-a fatto"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_("incrocio a")+" "+num(+a.livello,cifre(+a.livello))} · ${T_("scattato")} ${quando(a.scattata)}${a.valore?" "+T_("a")+" "+num(+a.valore,cifre(+a.valore)):""}</span></div></div>`).join(""):"";
+  // v9.216 (Ya, 05/12/2026: "davanti a un grafico le novita' non mi interessano") col grafico aperto niente linguette:
+  //   solo gli alert. Le Novita' restano nella campanella della testata.
+  const tvm=$("tvmodal"),suGrafico=!!(tvm&&!tvm.hidden);
   const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
-   <div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>
+   ${suGrafico?"":`<div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>`}
    <div class="alp-c">${notif}${attive}${storico}${comeFare}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico

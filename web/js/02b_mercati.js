@@ -28,14 +28,14 @@ try{(function(){
  function festivoG(g,d){for(const b of membri(g)){const i=info(b),l=loc(i.fuso,d);if(i.festivi[l.ymd]&&i.giorni.includes(l.wd))return i.festivi[l.ymd];}return null;}
  const oraIt=t=>t.toLocaleString(EB_LOC,{timeZone:"Europe/Rome",weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
  function stato(g,d){d=d||new Date();const a=apertoG(g,d);return {aperto:a,prossima:a?null:prossima(g,d),festivo:festivoG(g,d)};}
- function html(){const ora=new Date(),S=GRUPPI.map(([g])=>[g,stato(g,ora)]);
+ function html(prima){const ora=new Date(),S=GRUPPI.map(([g])=>[g,stato(g,ora)]);
   const aperti=S.filter(x=>x[1].aperto).map(x=>x[0]),prox=S.filter(x=>!x[1].aperto&&x[1].prossima).sort((a,b)=>a[1].prossima-b[1].prossima);
   const feste=S.filter(x=>x[1].festivo).map(x=>`<b>${x[0]}</b> (${esc(x[1].festivo)})`);
   const testo=`${aperti.length?`<b>Mercati aperti (${aperti.join(", ")})</b>: i prezzi accanto ai titoli si aggiornano da soli con circa 15 minuti di ritardo (punto verde).`:`<b>Mercati chiusi</b>: accanto ai titoli c'&egrave; il prezzo di chiusura dell'ultima seduta.`}`
    +(feste.length?`<br>Oggi chiuse per festivit&agrave;: ${feste.join(", ")}.`:"")
    +(prox.length?`<br>Prossime aperture: ${prox.map(x=>`<b>${x[0]}</b> ${oraIt(x[1].prossima)}`).join(", ")}.`:"")
    +`<br>Orari e festivit&agrave; ufficiali di ogni borsa${CAL?"":" (calendario in caricamento: per ora solo gli orari)"}. Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.`;
-  const i=`<details class="info"><summary title="Stato dei mercati" aria-label="Informazioni">i</summary><div>${testo}</div></details>`;
+  const i=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>${prima?prima+"<br>":""}${testo}</div></details>`;
   return aperti.length?`<span class="azmk on"><i></i>Aperti: ${aperti.join(" + ")}</span>${i}`
    :`<span class="azmk off"><i></i>Mercati chiusi${prox.length?` &middot; apre ${prox[0][0]} ${oraIt(prox[0][1].prossima)}`:""}</span>${i}`;}
  // v7.47 il prezzo (timestamp in secondi) e' quello di chiusura? Vero se, nell'ora locale della borsa, e' uguale o

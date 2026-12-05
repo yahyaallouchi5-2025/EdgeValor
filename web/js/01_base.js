@@ -188,21 +188,58 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
    c'e' spazio), sempre dentro lo schermo
    (se il testo e' lungo scorre dentro il fumetto); mentre si scorre lo segue, e se la (i) esce dallo schermo si chiude.
    I fumetti "absolute" (PC) non vengono toccati. DEBUG: F12 -> Console -> document.querySelectorAll("details.info[open]") */
+/* v9.215 (Ya, 05/12/2026: "le (i) al click devono apparire nello schermo, non per meta', allineate nella card stessa")
+   UNA SOLA REGOLA PER TUTTI I FUMETTI, telefono e PC: all'apertura il fumetto diventa "fixed" e lo piazziamo noi:
+   - largo al massimo 420 px e mai piu' della card che lo contiene (o dello schermo, se la card e' stretta);
+   - allineato dentro la card: parte dalla (i) e, se uscirebbe a destra, rientra fino al bordo della card;
+   - sotto la (i) se c'e' spazio, altrimenti sopra; mai fuori dallo schermo (testo lungo: scorre dentro il fumetto);
+   - "fixed" non viene tagliato dalle card con i bordi arrotondati (overflow nascosto);
+   - se un antenato sposta il riferimento dei "fixed" (transform, filtri), si misura lo scarto e si corregge;
+   - segue lo scorrimento (anche dentro finestre e pannelli); se la (i) esce dallo schermo il fumetto si chiude.
+   Le vecchie regole di posizione in stile.css restano ma non contano piu' (qui si usano stili in linea con priorita'). */
 (function(){
- const M=8;                                               // margine dai bordi dello schermo (px)
+ const M=8,PROP=["position","left","right","top","bottom","width","max-width","max-height","overflow-y","margin","z-index","transform"];
+ const metti=(b,k,v)=>b.style.setProperty(k,v,"important");
+ function pulisci(box){PROP.forEach(k=>box.style.removeProperty(k));}
+ // la card (o il riquadro) che contiene la (i): primo antenato "a forma di card" largo almeno 240 px
+ function cardDi(d){let e=d.parentElement;
+  for(let n=0;e&&e!==document.body&&n<12;n++,e=e.parentElement){const cs=getComputedStyle(e),r=e.getBoundingClientRect();
+   if(r.width>=240&&(parseFloat(cs.borderTopLeftRadius)>=8||/(^|\s)(card|pcard|sk-sez|ptest|tvcot|gpannello)(\s|$)/.test(e.className||"")||e.tagName=="SECTION"||e.tagName=="DIALOG"))return r;}
+  return null;}
  function piazza(d){const box=d.querySelector(":scope>div"),s=d.querySelector(":scope>summary");if(!box||!s)return;
-  if(getComputedStyle(box).position!=="fixed"){box.style.top="";return;}
-  const r=s.getBoundingClientRect(),h=box.offsetHeight,H=window.innerHeight;
-  if(r.bottom<0||r.top>H){d.open=false;box.style.top="";return;}          // la (i) e' uscita dallo schermo: chiudi
-  // sotto la (i) se ci sta (o se sotto c'e' piu' spazio che sopra), altrimenti sopra; mai sopra la (i) stessa,
-  // cosi' si puo' sempre ritoccare per chiudere. Se il testo e' piu' alto dello spazio, il fumetto scorre al suo interno.
-  const sotto=H-r.bottom-2*M,sopra=r.top-2*M,giu=h<=sotto||sotto>=sopra,spazio=Math.max(60,giu?sotto:sopra);
-  box.style.maxHeight=spazio+"px";box.style.overflowY=h>spazio?"auto":"";box.style.marginTop="0";
-  box.style.top=Math.round(giu?r.bottom+M:r.top-M-Math.min(h,spazio))+"px";}
+  const r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight;
+  if(!r.width&&!r.height){return;}                                            // (i) nascosta
+  if(r.bottom<0||r.top>H||r.right<0||r.left>W){d.open=false;pulisci(box);return;}   // la (i) e' uscita dallo schermo: chiudi
+  const c=cardDi(d),cl=c?Math.max(M,c.left+10):M,cr=c?Math.min(W-M,c.right-10):W-M;
+  let a=cl,b=cr;if(b-a<240){a=M;b=W-M;}                                       // card troppo stretta: si usa lo schermo
+  const w=Math.min(420,b-a);
+  metti(box,"position","fixed");metti(box,"right","auto");metti(box,"bottom","auto");metti(box,"margin","0");metti(box,"transform","none");
+  metti(box,"width",w+"px");metti(box,"max-width",w+"px");metti(box,"z-index","1000");metti(box,"max-height","none");metti(box,"overflow-y","visible");
+  const left=Math.round(Math.max(a,Math.min(r.left,b-w)));
+  const h=box.offsetHeight,sotto=H-r.bottom-2*M,sopra=r.top-2*M,giu=h<=sotto||sotto>=sopra,spazio=Math.max(80,giu?sotto:sopra);
+  if(h>spazio){metti(box,"max-height",spazio+"px");metti(box,"overflow-y","auto");}
+  const top=Math.round(giu?r.bottom+M:r.top-M-Math.min(h,spazio));
+  metti(box,"left",left+"px");metti(box,"top",top+"px");
+  // antenato che fa da riferimento ai "fixed" (transform, filter...): si corregge lo scarto misurato
+  const q=box.getBoundingClientRect(),dx=left-q.left,dy=top-q.top;
+  if(Math.abs(dx)>1||Math.abs(dy)>1){metti(box,"left",Math.round(left+dx)+"px");metti(box,"top",Math.round(top+dy)+"px");}}
  document.addEventListener("toggle",ev=>{const d=ev.target;                // "toggle" non risale: si ascolta in cattura
-  if(d&&d.matches&&d.matches("details.info")&&d.open)requestAnimationFrame(()=>piazza(d));},true);
+  if(!d||!d.matches||!d.matches("details.info"))return;
+  if(d.open){
+   // una (i) alla volta: aprendone una si chiudono le altre (tranne quelle che la contengono)
+   document.querySelectorAll("details.info[open]").forEach(x=>{if(x!==d&&!x.contains(d))x.open=false;});
+   piazza(d);requestAnimationFrame(()=>{if(d.open)piazza(d);});}
+  else{const box=d.querySelector(":scope>div");box&&pulisci(box);}},true);
  const tutti=()=>document.querySelectorAll("details.info[open]").forEach(piazza);
- window.addEventListener("scroll",tutti,{passive:true});window.addEventListener("resize",tutti);
+ let raf=0;const dopo=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tutti();});};
+ window.addEventListener("scroll",dopo,{passive:true,capture:true});window.addEventListener("resize",dopo);
+ // fumetti gia' aperti quando la scheda viene disegnata (o riaperti dal codice senza evento): si piazzano lo stesso
+ let oss=0;new MutationObserver(()=>{if(oss)return;oss=requestAnimationFrame(()=>{oss=0;
+  document.querySelectorAll("details.info[open]").forEach(d=>{const b=d.querySelector(":scope>div");if(b&&b.style.position!="fixed")piazza(d);});});})
+  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
+ // tocco o clic fuori da una (i) aperta: si chiude; Esc: si chiude
+ document.addEventListener("pointerdown",e=>{document.querySelectorAll("details.info[open]").forEach(d=>{if(!d.contains(e.target))d.open=false;});},true);
+ document.addEventListener("keydown",e=>{if(e.key=="Escape")document.querySelectorAll("details.info[open]").forEach(d=>{d.open=false;});});
 })();
 /* ---------- v7.93 LUCCHETTO PREMIUM (uno solo per tutte le schede) ----------
    EB_PREMIUM = i dati Premium ci sono (prova, abbonamento, riservati, o pagina del PC): vedi caricatore in index.html.
