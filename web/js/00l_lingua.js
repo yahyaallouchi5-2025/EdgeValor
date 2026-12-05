@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"dalla chiusura di ieri":"from yesterday's close",
 "Alert eliminato":"Alert deleted","Alert non eliminato: riprova tra poco":"Alert not deleted: try again shortly",
 "Alert spostato a":"Alert moved to","Alert non spostato: riprova tra poco":"Alert not moved: try again shortly",
 "Grafico: profili salvati, alert dal mirino, barra regolabile":"Chart: saved profiles, alerts from the crosshair, resizable sidebar","Il grafico si apre pulito: scegli indicatori e colori e salvali come profilo con un nome (ingranaggio). Tocca un prezzo e poi + per creare un alert su quel livello. Da PC trascina il bordo della barra laterale per allargarla.":"The chart opens clean: choose indicators and colours and save them as a named profile (gear). Tap a price, then + to create an alert at that level. On desktop, drag the sidebar edge to resize it.",

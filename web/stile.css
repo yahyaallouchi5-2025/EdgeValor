@@ -5825,3 +5825,4 @@ button.gi-tk:hover{color:var(--ink)}
 .vfc-aldel path{stroke:var(--warn,#f3c75f);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .vfc-aldel:hover rect{fill:color-mix(in srgb,var(--s,#f26d6d) 28%,transparent)}.vfc-aldel:hover path{stroke:var(--s,#f26d6d)}
 .vfc-lb[hidden]{display:none}   /* v9.213 pillola del prezzo vuota: nascosta davvero */
+.alw-tipi button{justify-content:center;min-height:46px}   /* v9.214 tipi senza riga descrittiva: testo centrato in altezza */

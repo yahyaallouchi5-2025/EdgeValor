@@ -29,15 +29,29 @@ try{(function(){
  function strumento(spec){if(!spec)return null;const t=spec[0],k=spec.slice(2);
   const nome=(()=>{try{return tvInfo(spec).nome||k;}catch(e){return k;}})();
   if(t=="p")return {chiave:k,simbolo:k+".FOREX",nome:k.slice(0,3)+"/"+k.slice(3)};
-  if(k=="GOLD")return {chiave:k,simbolo:"XAUUSD.FOREX",nome:T_("Oro spot")};
-  if(k=="SILVER")return {chiave:k,simbolo:"XAGUSD.FOREX",nome:T_("Argento spot")};
-  const x=window.ebCandele&&ebCandele.simbolo?ebCandele.simbolo(k):null;if(!x||/^ETF/.test(x[1]||""))return null;
-  return {chiave:k,simbolo:x[0],nome};}
+  // v9.214 (Ya, 05/12/2026: "devi farlo per tutti i grafici, non solo per Bitcoin") TUTTI i mercati con il nostro
+  //   grafico a candele: l'alert vale sul prezzo che si vede nel grafico (stesso simbolo delle candele), cosi' il livello
+  //   scelto con il "+" e' quello controllato dal server. Dove il grafico e' un ETF che segue il mercato (oro = GLD,
+  //   petrolio = USO...) il nome lo dice. Prezzi non in tempo reale: controllo sull'ultimo prezzo disponibile.
+  const x=window.ebCandele&&ebCandele.simbolo?ebCandele.simbolo(k):null;
+  if(!x){   // valute del COT (EUR, JPY...): il grafico e' la coppia contro il dollaro -> alert su quella coppia
+   const cc=typeof chiaveCandele=="function"?chiaveCandele(spec):null,c=cc&&cc.sym&&/^[A-Z]{6}\.FOREX$/.test(cc.sym)?cc.sym.slice(0,6):"";
+   return c?{chiave:k,simbolo:c+".FOREX",nome:c.slice(0,3)+"/"+c.slice(3)}:null;}
+  const etf=/^ETF\s+(\S+)/.exec(x[1]||"");
+  return {chiave:k,simbolo:x[0],nome:etf?nome+" (ETF "+etf[1]+")":nome};}
  // prezzo di adesso dal giro live (live.json "graf"), letto al massimo una volta al minuto
+ // v9.214 (Ya, 05/12/2026: alert al 3% mostrato con numeri sbagliati; "Prezzo attuale 48.135" con BTC a 44.400)
+ //   il giro live si ferma a borse chiuse: il suo prezzo vale SOLO se ha meno di 20 minuti. Altrimenti si chiede il
+ //   prezzo di adesso al server (funzione registra-ore ?prezzo=, EODHD). Se nemmeno quello arriva: nessun prezzo
+ //   (la finestra lo dice), mai un prezzo vecchio spacciato per attuale.
+ const FRESCO=20*60;const PXM={};
  async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await (await fetch(LIVE+"?t="+Date.now())).json()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
-  const x=ST.live[sym];if(x&&x.p>0)return {p:x.p,prev:x.prev||null};
-  // cripto senza giro live: ultima chiusura della tabella Crypto
-  const m=((typeof D!="undefined"&&D.crypto&&D.crypto.monete)||[]).find(z=>z.sym==sym);return m&&m.p?{p:m.p,prev:null}:null;}
+  const x=ST.live[sym];if(x&&x.p>0&&x.t&&Date.now()/1000-x.t<=FRESCO)return {p:x.p,prev:x.prev||null};
+  const m=PXM[sym];if(m&&Date.now()-m.t<20000)return m.v;          // stesso prezzo per 20 secondi: niente richieste a raffica
+  try{const tk=await ebAccount.token();
+   if(tk){const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(sym)+"&token="+encodeURIComponent(tk));
+    if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null};PXM[sym]={t:Date.now(),v};return v;}}}}catch(e){}
+  return null;}
 
  // ---------- dati dell'utente (allerte attive e ultime notifiche)
  async function carica(){if(!ok())return;try{
@@ -56,10 +70,10 @@ try{(function(){
  async function apri(S,liv){if(!S)return;if(!ok()){avvisoPremium();return;}
   const px=await prezzo(S.simbolo),d=px?cifre(px.p):4;
   FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
-  const tipi=[["sopra",T_("Prezzo sopra"),T_("supera un livello")],["sotto",T_("Prezzo sotto"),T_("scende sotto un livello")],["var",T_("Variazione del giorno"),T_("oltre ±X% in giornata")]];
+  const tipi=[["sopra",T_("Prezzo sopra")],["sotto",T_("Prezzo sotto")],["var",T_("Variazione del giorno")]];   // v9.214 senza la riga descrittiva (Ya: "rumore")
   FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_("Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
    <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
-   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t,s],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}"><b>${t}</b><span>${s}</span></button>`).join("")}</div>
+   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}"><b>${t}</b></button>`).join("")}</div>
    <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
    <span class="alw-l">${T_("Dove ricevere l'avviso")}</span>
    <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
@@ -74,7 +88,7 @@ try{(function(){
   const val=()=>{const v=parseFloat(String(inp.value).replace(/\./g,"").replace(",","."));return isFinite(v)&&v>0?v:null;};
   const imposta=()=>{if(tipo=="var"){inp.value=num(3,1);}else if(px){inp.value=num(px.p*(tipo=="sopra"?1.01:0.99),d);}aggiorna();};
   function aggiorna(){const v=val();
-   if(tipo=="var"){sm.textContent="%";return;}
+   if(tipo=="var"){sm.textContent=v?"± "+num(v,1)+"% "+T_("dalla chiusura di ieri"):"%";return;}
    sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
   FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});
   inp.oninput=aggiorna;imposta();
