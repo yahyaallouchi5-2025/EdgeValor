@@ -107,3 +107,16 @@ def test_orari_giro_della_sera_prima_vale():
                         {"aree": {k: {"quando": "2026-12-03 01:00"} for k in ("asia", "europa", "usa")}},
                         {"agg": "2026-12-03 01:47"})
     assert m == []
+
+
+def test_registratore_ore():
+    """v9.231 registra-ore fermo da piu' di 15 minuti = anomalia; risposta assente o vuota = anomalia."""
+    from datetime import datetime, timezone
+    adesso = datetime(2026, 12, 5, 17, 0, tzinfo=timezone.utc)
+    assert so.registratore_ore(adesso, lambda: {"ok": True, "ultima": "2026-12-05T16:52:00+00:00"}) is None
+    assert "fermo da 40 minuti" in so.registratore_ore(adesso, lambda: {"ok": True, "ultima": "2026-12-05T16:20:00+00:00"})
+    assert "nessun prezzo" in so.registratore_ore(adesso, lambda: {"ok": True, "ultima": None})
+
+    def giu():
+        raise OSError("rete")
+    assert "non risponde" in so.registratore_ore(adesso, giu)

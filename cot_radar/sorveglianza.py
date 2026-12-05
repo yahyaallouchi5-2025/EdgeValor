@@ -286,6 +286,32 @@ def ponte_tempo_reale(prova=None):
     return None
 
 
+REGISTRATORE = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?stato=1"
+MINUTI_REGISTRATORE = 15
+
+
+def registratore_ore(adesso, prova=None):
+    """v9.231 (Ya, 05/12/2026: candela H4 di Bitcoin diversa da TradingView) registra-ore salva il prezzo ogni 2 minuti,
+    7 giorni su 7: senza, le ore del fine settimana mancano e le candele a 1 e 4 ore partono dal prezzo sbagliato.
+    {ultima} = ora dell'ultimo prezzo di Bitcoin registrato. None = funziona; altrimenti la frase dell'anomalia."""
+    try:
+        js = prova() if prova else _json(REGISTRATORE)
+    except Exception as e:
+        return "Candele orarie: il registratore dei prezzi (registra-ore) non risponde (%s)." % type(e).__name__
+    ult = (js or {}).get("ultima")
+    if not ult:
+        return "Candele orarie: nessun prezzo registrato nelle ultime 24 ore (registra-ore fermo)."
+    try:
+        t = datetime.fromisoformat(str(ult).replace("Z", "+00:00"))
+    except ValueError:
+        return "Candele orarie: ora dell'ultimo prezzo registrato non leggibile."
+    minuti = (adesso - t).total_seconds() / 60
+    if minuti > MINUTI_REGISTRATORE:
+        return ("Candele orarie: il registratore dei prezzi e' fermo da %d minuti (ultimo prezzo di Bitcoin %s UTC). "
+                "Le candele a 1 e 4 ore restano senza le ore recenti." % (minuti, t.strftime("%d/%m %H:%M")))
+    return None
+
+
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
              cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None, m7=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
@@ -882,7 +908,8 @@ def main(argv):
     cursore = _prova(lambda: _json(CURSORE_TG))
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
-                    accesso=accesso_google(), az_stato=az_stato, ponte=ponte_tempo_reale(),
+                    accesso=accesso_google(), az_stato=az_stato,
+                    ponte=" ".join(x for x in (ponte_tempo_reale(), registratore_ore(adesso)) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
                     gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {},
                     m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {})
