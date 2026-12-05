@@ -6201,3 +6201,12 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .chr em{font:700 10.5px system-ui;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--k);text-align:right}
 .chalt{margin-top:8px;font-size:12px;color:var(--mute)}
 @media (max-width:760px){.chdue{grid-template-columns:1fr}.chr{grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 36px;gap:10px}}
+/* v9.246 legenda del grafico: simbolo del Report COT tratteggiato davvero; pulsante del profilo con la spunta "Salvato" */
+.vfc-leg .lg-lcot,.vfc-leg .lg-cot{width:2px;height:12px;border:0;border-radius:0;background:repeating-linear-gradient(to bottom,var(--ink) 0 3px,transparent 3px 5px)}
+.vfc-pfb.ok{border-color:var(--b);color:var(--b)}
+.vfc-pfb.ok svg{stroke:var(--b);animation:pfok .5s ease}
+@keyframes pfok{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.vfc-pfb.ok svg{animation:none}}
+.vfc-l.cot.gd{opacity:.5}
+.vfc-pfb.sv{color:var(--mute)}.vfc-pfb.sv svg{animation:pfsv 1s ease-in-out infinite}
+@keyframes pfsv{50%{opacity:.35}}

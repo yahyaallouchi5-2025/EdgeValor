@@ -204,7 +204,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
-     <button type="button" class="vfc-pfb" title="Profili del grafico: salva e carica disegni, indicatori e impostazioni" aria-label="Profili del grafico">${ico("salva")}<span></span></button>
+     <button type="button" class="vfc-pfb" title="Salva il profilo del grafico (la lista dei profili è nell'ingranaggio)" aria-label="Profili del grafico">${ico("salva")}<span></span></button>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
@@ -218,14 +218,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.177 FASCE A SCELTA (Ya, 03/12/2026: "rendili cliccabili, se voglio concentrarmi solo sul sell o sul buy"):
   //   "Speculatori comprano" / "vendono" nella legenda sono interruttori delle fasce verdi / rosse (ricordati nel
   //   browser). Per ora solo il fondatore; per gli altri la legenda resta com'era.
-  const FBS={su:false,giu:false};try{const v=JSON.parse(localStorage.getItem("ebFasce2")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
+  const FBS={su:false,giu:false,cot:true};try{const v=JSON.parse(localStorage.getItem("ebFasce2")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
   const fbOn=k=>!ADM()||FBS[k];
+  // v9.246 (Ya, 05/12/2026: "Report COT rendilo selezionabile come Comprano e Vendono") anche le linee del report COT
+  //   si accendono e si spengono dalla legenda (FBS.cot, di base accese); FBC() = voce "Report COT" della legenda.
+  const FBC=()=>ADM()?`<button type="button" class="vfc-fb${FBS.cot?"":" off"}" data-fb="cot" aria-pressed="${FBS.cot}" title="${FBS.cot?"Nascondi":"Mostra"} le linee del report COT"><i class="lg-lcot"></i>Report COT</button>`
+   :'<span><i class="lg-lcot"></i>Report COT</span>';
   const FB=()=>[["su","Comprano"],["giu","Vendono"]].map(([k,t])=>ADM()
    ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
    :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
   leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
    try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}pfAuto();b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
-   b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
+   b.title=(FBS[k]?"Nascondi":"Mostra")+(k=="cot"?" le linee del report COT":" le fasce");if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);
    // v9.227 (Ya, 05/12/2026: "sono dentro il grafico ma non so dove mi trovo") NOME DELLO STRUMENTO in alto a sinistra,
    //   come su TradingView. Solo a schermo intero: fuori c'e' gia' il titolo della scheda (niente doppioni, vedi stile.css)
@@ -339,8 +343,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
-    :GIOR(tf)?`${FB()}<span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
-    :`${FB()}<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
+    :GIOR(tf)?`${FB()}${FBC()}<span><i class="lg-ev"></i>Notizie</span>`
+    :`${FB()}${FBC()}<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
     if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
@@ -375,8 +379,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
   // v9.202 monete cripto senza COT (tutte tranne Bitcoin ed Ether): niente voci "Speculatori" e "Report COT" in legenda
   const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento];
-  function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+'<span><i class="lg-cot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
-    :`${NOCOT?"":FB()+'<span><i class="lg-lcot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
+  function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+    :`${NOCOT?"":FB()+FBC()}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
   //   la MA 200 della prima candela a schermo usa le 199 precedenti). RSI 14 e ATR 14 con la media di Wilder, come TradingView.
@@ -493,9 +497,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   quando la pagina si nasconde o si chiude. Un salvataggio non riuscito resta "da fare" e si riprova ogni minuto.
   function pfAuto(subito){const nome=pfAttivo();if(!nome||!window.ebAccount||!ebAccount.db)return;
    if(subito&&!PF.daFare)return;clearTimeout(PF.auto);PF.daFare=true;
-   const via=()=>{PF.daFare=false;pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).catch(()=>{PF.daFare=true;});};
-   if(subito)via();else PF.auto=setTimeout(via,2500);}
+   const via=()=>{PF.daFare=false;pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).then(()=>pfSalvato()).catch(()=>{PF.daFare=true;});};
+   if(subito)via();else{PF.auto=setTimeout(via,2500);pfInCorso();}}
   function pfEtichetta(){const b=W0.querySelector(".vfc-pfb span");if(b)b.textContent=pfAttivo()||"Profilo";}
+  // v9.246 (Ya, 05/12/2026: "al clic si salva e lo mostra con un movimento leggero, senza rumore") spunta verde "Salvato"
+  //   sul pulsante per 1,6 secondi, dopo il salvataggio a mano e dopo quello automatico
+  // v9.246 (Ya: "devo vedere qualcosa che appare e scompare, non ingombrante") durante l'attesa del salvataggio automatico
+  //   il pulsante dice "Salvataggio…", poi "Salvato" con la spunta verde, poi torna il nome del profilo
+  function pfInCorso(){const b=W0.querySelector(".vfc-pfb");if(!b||!b.isConnected)return;const sp=b.querySelector("span");
+   clearTimeout(PF.tok);b.classList.remove("ok");b.classList.add("sv");if(sp)sp.textContent=typeof T=="function"?T("Salvataggio…"):"Salvataggio…";}
+  function pfSalvato(){const b=W0.querySelector(".vfc-pfb");if(!b||!b.isConnected)return;const sp=b.querySelector("span");
+   clearTimeout(PF.tok);b.classList.remove("sv");b.classList.add("ok");if(sp)sp.textContent=typeof T=="function"?T("Salvato"):"Salvato";
+   PF.tok=setTimeout(()=>{b.classList.remove("ok");pfEtichetta();},1600);}
   const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
   // v9.229 (Ya: "il profilo con nome deve salvare anche l'area disegno") il profilo porta con se' i disegni dello
   //   strumento aperto (se stanno nel limite del profilo); applicandolo tornano su quello strumento, anche nell'account
@@ -532,7 +545,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      // v9.245 (Ya, 05/12/2026: "aggressivo????") il nome sul pulsante e' quello ricordato nel browser: se quel profilo non
      //   c'e' piu' nell'account (eliminato o rinominato altrove) si torna a "Profilo". Solo con risposta valida del database.
      if(pfAttivo())pfDb("grafici_profili?select=nome").then(r=>{if(!Array.isArray(r))return;const n=pfAttivo();
-      if(n&&!r.some(x=>x.nome==n)){try{localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();}}).catch(()=>{});bP.onclick=e=>{e.stopPropagation();bS.click();
+      if(n&&!r.some(x=>x.nome==n)){try{localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();}}).catch(()=>{});bP.onclick=e=>{e.stopPropagation();
+      // v9.246 con un profilo attivo il clic SALVA subito (la lista dei profili resta nell'ingranaggio); senza profilo apre il pannello per crearne uno
+      if(pfAttivo()&&window.ebAccount&&ebAccount.db){const nome=pfAttivo();clearTimeout(PF.auto);PF.daFare=false;bP.disabled=true;
+       pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})})
+        .then(()=>pfSalvato()).catch(()=>{PF.daFare=true;}).finally(()=>{bP.disabled=false;});return;}
+      bS.click();
      setTimeout(()=>{if(!pS.hidden){pS.scrollTop=0;const i=pS.querySelector(".gs-pfn input");if(i&&!matchMedia("(pointer:coarse)").matches)i.focus();}},60);};}}
    const disegnaP=()=>{const t=pS.scrollTop;pS.innerHTML=pannelloGS();pS.scrollTop=t;};
    const cambia=()=>{salvaGS();applicaGS();disegnaP();ridisegna();};
@@ -665,13 +683,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const etichetta=(x,y,cl,nome,r1)=>{const extra=r1==null?"":" "+pcM(r1),w=(nome.length+extra.length)*6.3+4,sx=x+3+w>W-pr;
     return `<text class="vfc-lt ${cl}" x="${sx?x-3:x+3}" y="${y}"${sx?' text-anchor="end"':""}>${esc(nome)}${extra?`<tspan class="${r1>=0?"vfc-rs":"vfc-rg"}">${extra}</tspan>`:""}</text>`;};
    if(d){ // giornaliero: tacche COT sull'asse, punti delle notizie in basso, linee del segnale
-    for(const t of COT){if(t<tMin||t>tMax)continue;const x=X(idxG(giornoDi(t)));svg+=`<line class="vfc-tk" x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+5}"/>`;}
+    // v9.246 (Ya: "in Daily non mostra le linee tratteggiate") anche nel giornaliero la linea verticale del report, come in H1/H4
+    //   Settimanale e mensile: un report a ogni candela (o piu'), le linee sarebbero un muro: linea solo sull'ULTIMO report,
+    //   tacche in basso per tutti. Una sola linea per candela.
+    {const vis=COT.filter(t=>t>=tMin&&t<=tMax),ult=vis.length?Math.max(...vis):null,fatte=new Set();
+     for(const t of vis){const x=X(idxG(giornoDi(t)));svg+=`<line class="vfc-tk" x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+5}"/>`;
+      if(!fbOn("cot")||fatte.has(x)||(S.tf!="d"&&t!==ult))continue;fatte.add(x);svg+=`<line class="vfc-l cot${S.tf=="d"?" gd":""}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`;}}
     if(!CAL)for(const a of ANN){if(a.t<tMin||a.t>tMax)continue;svg+=`<circle class="vfc-pt" cx="${X(idxG(giornoDi(a.t)))}" cy="${H-5}" r="2.6"/>`;}
     for(const [t,cl,nome] of [[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]){if(isNaN(t)||t<tMin||t>tMax)continue;const x=X(idxG(giornoDi(t)));
      svg+=`<line class="vfc-l ${cl}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`+etichetta(x,pt-7,cl,nome);}
    }else{ // orario: linee all'ora esatta (COT, notizie, ingresso, uscita), etichette sfalsate se vicine
     // "Segnale" = quando il terminale ha registrato il segnale (COT 70% + mercato 30%: non sempre coincide con l'uscita del COT)
-    const L=[];for(const t of COT)if(t>=tMin&&t<=tMax)L.push([t,"cot",SK?"":"COT"]);
+    const L=[];if(fbOn("cot"))for(const t of COT)if(t>=tMin&&t<=tMax)L.push([t,"cot",SK?"":"COT"]);
     for(const a of (CAL&&!NM?[]:ANN))if(a.t>=tMin&&a.t<=tMax){L.push([a.t,"ev",a.n,a.r&&a.r[2]]);
      // v8.86 traccia della reazione: barretta dalla chiusura dell'ora prima alla chiusura della candela della notizia
      if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+DUR()){const x=X(k)+cw*.55;
@@ -1319,7 +1342,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function dGiu(e){if(!SK||!S.v[S.tf]||G.W==null||e.button>0)return;const p=pos(e);
    if(p.x>G.W-G.pr||p.y>G.pt+G.PH||p.y<G.pt)return;            // scale e riquadri sotto: gesti normali
    if(e.isPrimary===false)return;
-   const touch=e.pointerType!="mouse",tol=touch?14:6;
+   // v9.246 (Ya, 05/12/2026: "se clicco a qualche millimetro da un disegno deve prenderlo, non due clic") area di presa
+   //   piu' larga: 10 px col mouse (prima 6), 22 px col dito (prima 14); il disegno piu' vicino vince
+   const touch=e.pointerType!="mouse",tol=touch?22:10;
    if(touch&&!S.full&&DS.tool=="cur")return;                     // telefono fuori dallo schermo intero: il dito scorre la pagina
    if(DS.misura&&DS.tool=="cur"){DS.misura=null;DS.bozza=null;ridisegna();}
    if(DS.tool!="cur"){const q=punto(p.x,p.y),n=NPUNTI[DS.tool];
@@ -1334,6 +1359,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    DS.drag={i:c.i,man:c.man,x:p.x,y:p.y,orig:DIS[c.i].p.map(q=>({...q})),id:e.pointerId,touch,mosso:false};
    try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();ridisegna();}
   function dMuovi(e){if(!SK||G.W==null)return;const p=pos(e);
+   // v9.246 col mouse, passando su un disegno il cursore diventa la manina (pallino = presa): si sa prima di cliccare
+   if(!DS.drag&&e.pointerType=="mouse"&&DS.tool=="cur"){const h=!DS.nasc&&p.x<=G.W-G.pr&&p.y>=G.pt&&p.y<=G.pt+G.PH?colpito(p.x,p.y,10):null,
+     cu=h?(h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
    if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
     if(d.boz){if(DS.bozza)DS.bozza.p[1]=punto(p.x,p.y);ridisegna();return;}
     const D=DIS[d.i];if(!D)return;
