@@ -6144,3 +6144,10 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @keyframes ap-pop{0%,24%{transform:scale(0)}34%{transform:scale(1.3)}42%,100%{transform:scale(1)}}
 @keyframes ap-swc2{0%,22%{transform:none}32%,100%{transform:translateX(12px)}}
 @keyframes ap-linea{0%,10%{stroke-dashoffset:90}50%,100%{stroke-dashoffset:0}}
+
+/* v9.243 (Ya, 05/12/2026) orologio su una riga, allineato alle date dell'asse del tempo (posizione calcolata da 13c_candele.js);
+   linee del Report COT in bianco (neutre: verde e rosso restano per comprano / vendono e per l'esito) */
+.vfc-clk{width:auto;display:flex;align-items:baseline;gap:4px;white-space:nowrap;right:4px;padding:1px 2px}
+.vfc-clk b,.vfc-clk span{display:inline}
+.vfc-l.cot{stroke:var(--ink);opacity:.8}.vfc-lt.cot{fill:var(--ink)}.vfc-tk{stroke:var(--ink)}
+.vfc-leg .lg-lcot{border-left-color:var(--ink)}.vfc-leg .lg-cot{background:var(--ink)}

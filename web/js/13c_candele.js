@@ -340,7 +340,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
     :GIOR(tf)?`${FB()}<span><i class="lg-cot"></i>Report COT</span><span><i class="lg-ev"></i>Notizie</span>`
-    :`<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
+    :`${FB()}<span><i class="lg-lcot"></i>Report COT</span><span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
     if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
@@ -376,7 +376,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.202 monete cripto senza COT (tutte tranne Bitcoin ed Ether): niente voci "Speculatori" e "Report COT" in legenda
   const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento];
   function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+'<span><i class="lg-cot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
-    :`${NOCOT?"":'<span><i class="lg-lcot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
+    :`${NOCOT?"":FB()+'<span><i class="lg-lcot"></i>Report COT</span>'}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
   //   la MA 200 della prima candela a schermo usa le 199 precedenti). RSI 14 e ATR 14 con la media di Wilder, come TradingView.
@@ -644,7 +644,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let prima=a0>0?chiave(B[a0-1]):"",ultEt=-99,ultSep=-99;
    for(let i=a0;i<=a1;i++){const x=B[i],k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
-    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
+    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(!G.clkW||xx+3+fmtT(x).length*6.4<W-G.clkW-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
    const corpo=Math.max(1,Math.min(ADM()?64:11,cw*(ADM()?.72:.64)));   // v9.178 fondatore: le candele crescono con lo zoom (come TradingView)
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
    if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");
@@ -873,6 +873,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(!el){g.innerHTML=`<svg class="vfc-s0" width="100%" role="img" aria-label="Grafico"></svg>`;el=g.firstChild;}
    el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.setAttribute("height",H);el.innerHTML=svg.replace(/<\/svg>$/,"");
    G.X=X;G.B=B;G.a0=a0;G.a1=a1;if(SK&&DS.sel!=null)stileDC();
+   // v9.243 (Ya, 05/12/2026: "allinealo all'asse in basso dove si mostrano mar 24, ven 27") orologio su UNA riga,
+   //   centrato sulla riga delle date dell'asse del tempo (giornaliero e orario), non piu' attaccato al riquadro RSI
+   if(SK){const ck=W0.querySelector(".vfc-clk");if(ck&&ck.offsetParent){const yb=d?H-pb+13:H-6,
+     rs=el.getBoundingClientRect(),rp=ck.offsetParent.getBoundingClientRect(),hh=ck.offsetHeight||14;
+     ck.style.top=Math.round(rs.top-rp.top+yb-4-hh/2)+"px";ck.style.bottom="auto";G.clkW=ck.offsetWidth;}}
    // la linea della candela letta resta dove era (prima spariva a ogni ridisegno: tremolio)
    if(S.ci!=null&&S.ci>=a0&&S.ci<=a1)mirino();}
   // v9.210 alert dal grafico: scheda del terminale, utente con gli alert (Premium), strumento con prezzo vero
