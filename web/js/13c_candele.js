@@ -192,7 +192,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; arancio = pi&ugrave; lontano dalla media di 9 giorni su 10 degli ultimi 2 anni (sopra o sotto). Il valore di oggi si aggiorna ogni 15 minuti.</span>
       <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
-   <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno">${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
+   <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
@@ -543,8 +543,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function misure(){const W=Math.max(280,g.clientWidth||600),full=S.full;
    // v9.55 nella scheda l'altezza la decide il contenitore (CSS: piu' alto su PC, ~metà schermo su telefono)
    //   il riquadro .vfc-g occupa lo spazio rimasto (flex) e il disegno prende esattamente la sua altezza
-   const libero=SK&&!full?g.clientHeight:0;
-   G.W=W;G.H=full?Math.max(260,innerHeight-W0.querySelector(".vfc-t").offsetHeight-leg.offsetHeight-tip.offsetHeight-70):libero>=200?Math.floor(libero):W<500?240:300;
+   // v9.218 (Ya da iPhone: "spazio vuoto in giu'") anche a schermo intero il disegno prende tutta l'altezza del riquadro
+   //   (prima: altezza della finestra meno 70 px di margine fisso -> striscia vuota in fondo)
+   const libero=SK?g.clientHeight:0;
+   G.W=W;G.H=full&&libero>=200?Math.floor(libero):full?Math.max(260,innerHeight-W0.querySelector(".vfc-t").offsetHeight-leg.offsetHeight-tip.offsetHeight-70):libero>=200?Math.floor(libero):W<500?240:300;
    G.pl=6;G.pr=62;G.pt=24;G.pb=GIOR(S.tf)?34:22;
    // v9.57 RIQUADRI sotto le candele (stessa scala del tempo, 10 px tra uno e l'altro), nell'ordine COT, ATR, RSI,
    //   correlazione. Le candele tengono sempre almeno il 45% dell'altezza: con tanti riquadri accesi si stringono loro.
@@ -1172,6 +1174,25 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    else if(DS.cest){DIS=[];DS.cest=0;}else{DS.cest=1;clearTimeout(DS.tc);DS.tc=setTimeout(()=>{DS.cest=0;aggiornaDT();},3000);}
    salvaD();aggiornaDT();ridisegna();}
   if(SK){const tb=W0.querySelector(".vfc-dt");
+   // v9.218 (Ya, 05/12/2026 da iPhone: "la barra verticale spostabile come su TradingView") a schermo intero sul telefono la
+   //   barra galleggia sopra il grafico (il grafico prende tutta la larghezza): si TRASCINA dai sei puntini e un TOCCO sui
+   //   puntini la chiude (resta solo lo strumento scelto) o la riapre. Posizione e stato restano salvati (ebDtPos).
+   {const grip=tb.querySelector(".vfc-dtgrip"),gw=W0.querySelector(".vfc-gw");
+    let P={x:4,y:4,c:false};try{Object.assign(P,JSON.parse(localStorage.getItem("ebDtPos")||"{}"));}catch(_){}
+    const mobile=()=>matchMedia("(max-width:640px)").matches;
+    const metti=()=>{if(!gw)return;const W=gw.clientWidth,H=gw.clientHeight,w=tb.offsetWidth,h=tb.offsetHeight;
+     P.x=Math.max(0,Math.min(P.x,W-w));P.y=Math.max(0,Math.min(P.y,Math.max(0,H-h)));
+     tb.style.setProperty("--dtx",P.x+"px");tb.style.setProperty("--dty",P.y+"px");tb.classList.toggle("chiusa",!!P.c);};
+    const salva=()=>{try{localStorage.setItem("ebDtPos",JSON.stringify(P));}catch(_){}};
+    W0._dtMetti=metti;metti();
+    if(grip)grip.addEventListener("pointerdown",e=>{if(!S.full||!mobile())return;e.preventDefault();e.stopPropagation();
+     const x0=e.clientX,y0=e.clientY,px=P.x,py=P.y;let mosso=false;try{grip.setPointerCapture(e.pointerId);}catch(_){}
+     const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!mosso&&Math.hypot(dx,dy)<6)return;mosso=true;tb.classList.add("muove");
+      P.x=px+dx;P.y=py+dy;metti();};
+     const su=()=>{grip.removeEventListener("pointermove",mv);grip.removeEventListener("pointerup",su);grip.removeEventListener("pointercancel",su);
+      tb.classList.remove("muove");if(!mosso){P.c=!P.c;metti();}salva();};
+     grip.addEventListener("pointermove",mv);grip.addEventListener("pointerup",su);grip.addEventListener("pointercancel",su);});
+    if(grip)grip.addEventListener("click",e=>e.stopPropagation());}
    tb.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
     if(b.dataset.dt){strumento(b.dataset.dt==DS.tool&&b.dataset.dt!="cur"?"cur":b.dataset.dt);return;}
     const x=b.dataset.dx;if(x=="magn"){DS.magn=!DS.magn;salvaD();aggiornaDT();}
@@ -1302,7 +1323,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
 
   // ---------- schermo intero (Esc, tasto indietro o lo stesso pulsante per uscire)
   const bf=W0.querySelector("[data-f]");
-  function stile(on){S.full=on;W0.classList.toggle("vfc-full",on);document.documentElement.classList.toggle("vfcaperto",on);
+  // v9.218 (Ya, 05/12/2026 da iPhone: "tutto schiacciato sopra, spazio vuoto in giu'") su iPhone un elemento "fixed"
+  //   dentro una zona che scorre (il corpo della scheda del grafico) resta chiuso li' dentro: la testata della scheda
+  //   copriva la riga dei pulsanti e il grafico non arrivava in fondo. A schermo intero il grafico si sposta direttamente
+  //   nel body (sopra tutto, a tutto schermo) e all'uscita torna al suo posto.
+  function portale(on){if(on){if(W0._casa)return;W0._casa={p:W0.parentNode,n:W0.nextSibling};document.body.appendChild(W0);return;}
+   const c=W0._casa;if(!c)return;W0._casa=null;
+   if(c.p&&c.p.isConnected)c.p.insertBefore(W0,c.n&&c.n.parentNode==c.p?c.n:null);else W0.remove();}
+  function stile(on){S.full=on;portale(on);W0.classList.toggle("vfc-full",on);document.documentElement.classList.toggle("vfcaperto",on);
+   requestAnimationFrame(()=>{try{W0._dtMetti&&W0._dtMetti();}catch(_){}});
    bf.innerHTML=ico(on?"esci":"full");bf.title=on?"Esci dallo schermo intero":"Schermo intero";bf.setAttribute("aria-label",bf.title);ridisegna();}
   const tasto=e=>{if(e.key=="Escape")esci(true);};
   const indietro=()=>esci(false);                     // tasto indietro del telefono/browser: la voce e' gia' tolta

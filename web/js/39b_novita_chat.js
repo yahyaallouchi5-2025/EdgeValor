@@ -147,9 +147,12 @@
     if(typeof apriGrafico=="function")apriGrafico("p:EURUSD");}return null;}
   if(!m.querySelector(".vfc-g svg"))return null;                 // candele non ancora disegnate: si aspetta
   for(const q of sel.split("|")){const e=visibile("#tvmodal "+q);if(e)return e;}return null;};
- window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");window.ebNovIndicatori=nelGrafico(".vfc-indb");
+ window.ebNovDisegno=nelGrafico(".vfc-dt|.vfc-btn [data-f]");window.ebNovNotizieGrafico=nelGrafico(".vfc-nf");window.ebNovIndicatori=nelGrafico(".vfc-indb");window.ebNovProfili=nelGrafico(".vfc-setb");window.ebNovAlert=nelGrafico(".tvhd-al");
  const visibile=q=>{if(!q)return null;const L=[...document.querySelectorAll(q)];return L.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})||null;};
- function mostra(n){if(typeof go=="function"&&n.s)go(n.s);
+ function mostra(n){
+  // v9.218 il menu laterale del telefono (se aperto, es. Novita' dal Profilo) copriva il punto illuminato: si chiude
+  if(!n.pre){const h=document.documentElement;if(h.classList.contains("sideon")){h.classList.remove("sideon");const o=document.getElementById("sombra");if(o)o.hidden=true;}}
+  if(typeof go=="function"&&n.s)go(n.s);
   if(n.pre&&typeof window[n.pre]=="function")setTimeout(()=>window[n.pre](),120);
   // v8.79 n.fn = nome di una funzione della scheda che apre da sola il punto giusto e restituisce l'elemento da
   //   illuminare (es. ebLiveMostra: strumento, "I segnali di X", candele). La scheda Live carica i dati a parte:
@@ -170,5 +173,6 @@
     const via=()=>{f.classList.remove("on");setTimeout(()=>f.remove(),300);removeEventListener("scroll",via,true);document.removeEventListener("mousedown",via);};
     setTimeout(()=>{addEventListener("scroll",via,true);document.addEventListener("mousedown",via);},400);setTimeout(via,6000);},650);}}
  window.ebNovitaMostra=i=>mostra(N[i||0]);
+ window.ebNovitaVoce=n=>mostra(n);
  segna();
 }catch(e){console.error("[EdgeValor] novita chat:",e);}})();

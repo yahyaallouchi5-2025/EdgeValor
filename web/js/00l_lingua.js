@@ -2,6 +2,10 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Grafico a schermo intero sul telefono":"Full-screen chart on phone",
+"A schermo intero il grafico usa tutto lo schermo. La barra degli strumenti di disegno si sposta trascinando i sei puntini; un tocco sui puntini la chiude o la riapre.":"In full screen the chart uses the whole screen. Drag the six dots to move the drawing toolbar; tap them to close or reopen it.",
+"Trascina per spostare, tocca per chiudere o aprire":"Drag to move, tap to close or open",
+"Sposta la barra":"Move the toolbar",
 "Avvisami quando il prezzo incrocia":"Alert me when price crosses",
 "Alert in primo piano":"Alerts front and centre",
 "Quando un alert scatta compare un riquadro in alto, in qualsiasi scheda, e resta finché lo chiudi. Da lì apri il grafico con un tocco. Il controllo usa il prezzo in tempo reale.":"When an alert fires a box appears at the top of any tab and stays until you close it. Open the chart from there with one tap. Checks use the real-time price.",

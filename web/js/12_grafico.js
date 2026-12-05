@@ -382,6 +382,8 @@ function apriGrafico(spec){TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");d
  $("tvcot").scrollTop=0;$("tvpannello").scrollTop=0;           // ogni scheda si apre dall'inizio
  const ck=chiaveCandele(spec);if(ck)disegnaNostro(spec,ck);else usaTV();}
 function chiudiGrafico(){const m=$("tvmodal");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ // v9.218 grafico a schermo intero spostato nel body (13c_candele.js): si toglie con la scheda
+ document.querySelectorAll("body>.vfc-w").forEach(x=>x.remove());document.documentElement.classList.remove("vfcaperto");
  if($("tvpannello").classList.contains("pieno"))schermoPieno();m.hidden=true;bloccaPagina(false);$("tvchart").innerHTML="";}
 /* BLOCCO DELLA PAGINA mentre il grafico e' aperto (soprattutto iPhone).
    Su iOS "overflow:hidden" non basta: trascinando sul grafico (es. per disegnare una zona) Safari muoveva

@@ -10,14 +10,15 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
-  {d:"2026-12-05T14",t:"Alert in primo piano",x:"Quando un alert scatta compare un riquadro in alto, in qualsiasi scheda, e resta finché lo chiudi. Da lì apri il grafico con un tocco. Il controllo usa il prezzo in tempo reale.",s:"sig",p:true},
-  {d:"2026-12-05T13",t:"Spiegazioni (i) sempre dentro lo schermo",x:"Ogni (i) si apre intera, allineata alla sua card, su telefono e PC. In Macro ogni indicatore ha la sua spiegazione in parole semplici.",s:"mkt"},
-  {d:"2026-12-05T11",t:"Grafico: profili salvati, alert dal mirino, barra regolabile",x:"Il grafico si apre pulito: scegli indicatori e colori e salvali come profilo con un nome (ingranaggio). Tocca un prezzo e poi + per creare un alert su quel livello. Da PC trascina il bordo della barra laterale per allargarla.",p:true},
-  {d:"2026-12-04T23:10",t:"Alert di prezzo e notifiche",x:"Nel grafico di un mercato tocca Alert: scegli il livello e ricevi l'avviso nella campanella, per email e sul telefono. Ricevi anche i dati macro in arrivo e le mosse dei grandi investitori sui titoli della tua lista.",s:"sig",p:true},
-  {d:"2026-12-04T23",t:"Tutte le criptovalute nel grafico",x:"Cerca una moneta (es. NEAR, Solana) dalla ricerca in alto: si apre il grafico a candele con il profilo, chi c'è dietro e i massimi e minimi storici.",s:"btc"},
-  {d:"2026-12-04T19",t:"Bussola macro di Bitcoin più chiara",x:"La stagionalità del mese affianca i tre fattori macro. Sotto, cosa ha fatto Bitcoin il mese dopo quando il quadro era come oggi.",s:"btc"},
-  {d:"2026-12-04T18",t:"Grandi investitori più leggibili",x:"Barre in verde per le posizioni comprate, in rosso per quelle ridotte, in blu per quelle invariate. Ogni riquadro indica il periodo a cui si riferisce.",s:"azioni"},
-  {d:"2026-12-04T17",t:"Nuove card in Dashboard",x:"Concentrazione delle posizioni: i mercati con il posizionamento agli estremi dei 3 anni. Prossimo dato ad alto impatto con conto alla rovescia e reazione storica. Il conto alla rovescia del COT è nella scheda Report COT.",s:"sig"},
+  {d:"2026-12-05T15",t:"Grafico a schermo intero sul telefono",x:"A schermo intero il grafico usa tutto lo schermo. La barra degli strumenti di disegno si sposta trascinando i sei puntini; un tocco sui puntini la chiude o la riapre.",s:"sig",fn:"ebNovDisegno"},
+  {d:"2026-12-05T14",t:"Alert in primo piano",x:"Quando un alert scatta compare un riquadro in alto, in qualsiasi scheda, e resta finché lo chiudi. Da lì apri il grafico con un tocco. Il controllo usa il prezzo in tempo reale.",s:"sig",fn:"ebNovAlert",p:true},
+  {d:"2026-12-05T13",t:"Spiegazioni (i) sempre dentro lo schermo",x:"Ogni (i) si apre intera, allineata alla sua card, su telefono e PC. In Macro ogni indicatore ha la sua spiegazione in parole semplici.",s:"mkt",q:".mdrv"},
+  {d:"2026-12-05T11",s:"sig",fn:"ebNovProfili",t:"Grafico: profili salvati, alert dal mirino, barra regolabile",x:"Il grafico si apre pulito: scegli indicatori e colori e salvali come profilo con un nome (ingranaggio). Tocca un prezzo e poi + per creare un alert su quel livello. Da PC trascina il bordo della barra laterale per allargarla.",p:true},
+  {d:"2026-12-04T23:10",t:"Alert di prezzo e notifiche",x:"Nel grafico di un mercato tocca Alert: scegli il livello e ricevi l'avviso nella campanella, per email e sul telefono. Ricevi anche i dati macro in arrivo e le mosse dei grandi investitori sui titoli della tua lista.",s:"sig",fn:"ebNovAlert",p:true},
+  {d:"2026-12-04T23",t:"Tutte le criptovalute nel grafico",x:"Cerca una moneta (es. NEAR, Solana) dalla ricerca in alto: si apre il grafico a candele con il profilo, chi c'è dietro e i massimi e minimi storici.",s:"btc",pre:"ebApriRicerca",q:".sqwrap .scerca,.hdcerca .scerca"},
+  {d:"2026-12-04T19",t:"Bussola macro di Bitcoin più chiara",x:"La stagionalità del mese affianca i tre fattori macro. Sotto, cosa ha fatto Bitcoin il mese dopo quando il quadro era come oggi.",s:"btc",q:".bmsez"},
+  {d:"2026-12-04T18",t:"Grandi investitori più leggibili",x:"Barre in verde per le posizioni comprate, in rosso per quelle ridotte, in blu per quelle invariate. Ogni riquadro indica il periodo a cui si riferisce.",s:"azioni",q:".gi-tit"},
+  {d:"2026-12-04T17",t:"Nuove card in Dashboard",x:"Concentrazione delle posizioni: i mercati con il posizionamento agli estremi dei 3 anni. Prossimo dato ad alto impatto con conto alla rovescia e reazione storica. Il conto alla rovescia del COT è nella scheda Report COT.",s:"sig",q:"#kpis .kz1"},
  {d:"2026-12-04T16",t:"I portafogli in Dashboard",x:"In cima alla Dashboard i tre portafogli giorno per giorno dal registro, in euro con i costi, e il drawdown massimo. In alto la campanella delle novità.",s:"port"},
  {d:"2026-12-04T13",t:"Grandi investitori",x:"Nella scheda Azionario i portafogli di Buffett, Ackman, Dalio e altri 10 grandi investitori, dai moduli ufficiali SEC: posizioni, cosa hanno comprato e venduto nel trimestre e le mosse degli ultimi giorni.",s:"azioni"},
  {d:"2026-12-04T00",t:"Grafico e Lettura di oggi rinnovati",x:"Timeframe mensile, settimanale e orario, scala e zoom come le piattaforme professionali, frecce della legenda cliccabili, posizioni sul grafico, livelli 55 giorni e Dollaro. Nuovi mercati: VIX, DXY, Treasury, platino e palladio. Lettura di oggi con le ciambelle.",s:"sig"},
@@ -182,13 +183,16 @@
   box.innerHTML=`<div class="cmodal-box novbox" role="dialog" aria-modal="true" aria-labelledby="novt">
    <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/></svg></span>
     <div><h3 id="novt">Novità</h3><p>Novità e aggiornamenti in EdgeValor.</p></div><button type="button" class="fbx" aria-label="Chiudi">&#x2715;</button></div>
-   <ol class="novlista">${NOVITA.slice(0,MAX_NOVITA).map(n=>`<li class="${n.d>vista?"nuova":""}"><div class="novtesta"><b>${esc(n.t)}</b>${n.p?'<em class="novp">Premium</em>':""}${n.d>vista?'<em class="novn">Nuovo</em>':""}<time>${gg(n.d)}</time></div>
-    <p>${esc(n.x)}</p>${n.s?`<button type="button" class="novvai" data-s="${n.s}">Vai</button>`:""}</li>`).join("")}</ol></div>`;
+   <ol class="novlista">${NOVITA.slice(0,MAX_NOVITA).map((n,i)=>`<li class="${n.d>vista?"nuova":""}"><div class="novtesta"><b>${esc(n.t)}</b>${n.p?'<em class="novp">Premium</em>':""}${n.d>vista?'<em class="novn">Nuovo</em>':""}<time>${gg(n.d)}</time></div>
+    <p>${esc(n.x)}</p>${n.s?`<button type="button" class="novvai" data-s="${n.s}" data-i="${i}">Vai</button>`:""}</li>`).join("")}</ol></div>`;
   document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
-  box.querySelectorAll(".novvai").forEach(b=>b.onclick=()=>{chiudi();if(typeof go=="function")go(b.dataset.s);});
+  // v9.218 (Ya: "clicco su Novita' e mi porta ai Portafogli") "Vai" porta al punto preciso della novita' (con il faro),
+  //   non solo alla scheda; se il faro non c'e' si apre la scheda
+  box.querySelectorAll(".novvai").forEach(b=>b.onclick=()=>{chiudi();const n=NOVITA[+b.dataset.i];
+   if(typeof window.ebNovitaVoce=="function"&&(n.q||n.fn))window.ebNovitaVoce(n);else if(typeof go=="function")go(b.dataset.s);});
   vista=ultima;try{localStorage.setItem("ebNovita",ultima);}catch(e){}segna();}
  btn.onclick=apri;segna();
 }catch(e){console.error("[EdgeValor] novita:",e);}})();
