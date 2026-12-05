@@ -373,7 +373,18 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  if(D.cmp||!window.ebCaricaVerifica)parti();else{let senza=false;
   ebCaricaVerifica().then(ok=>{if(!fatto)return parti();if(ok&&senza&&TV.spec===spec&&!$("tvmodal").hidden){fatto=false;parti();}},parti);
   setTimeout(()=>{if(!fatto){senza=true;parti();}},2500);}}
-function apriGrafico(spec){TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);document.querySelectorAll(".rsk").forEach(x=>x.remove());   /* v9.223 (Ya, 05/12/2026: "non lo voglio") riquadro "Rischio a leva" tolto dal grafico */   // v9.155 calcolatore del rischio (12d_rischio.js)
+// v9.225 (Ya, 05/12/2026 dal piano Basic: "non dovrebbe portare al grafico, dovrebbe dire Passa a Premium") il grafico a
+//   candele e' Premium: per il Basic OGNI strada (righe, Report COT, ricerca, "Mostrami" delle Novita') apre questa finestra
+function graficoChiuso(spec){if(document.querySelector(".tvlock"))return;let nome="";try{nome=tvInfo(spec).nome||"";}catch(_){}
+ const box=document.createElement("div");box.className="cmodal tvlock";
+ box.innerHTML=`<div class="cmodal-box tvlock-b" role="dialog" aria-modal="true" aria-label="Grafico Premium"><button type="button" class="fbx tvlock-x" aria-label="Chiudi">&#x2715;</button>
+  ${ebBlocco("Grafico a candele"+(nome?" · "+esc(nome):""),"Prezzo in tempo reale, posizionamento COT, indicatori, disegni e alert.")}</div>`;
+ document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
+ const via=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
+ const tasto=e=>{if(e.key=="Escape")via();};document.addEventListener("keydown",tasto);
+ box.addEventListener("click",e=>{if(e.target==box||e.target.closest(".tvlock-x")||e.target.closest("[data-premium]"))via();});}
+function apriGrafico(spec){if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM){graficoChiuso(spec);return;}
+ TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);document.querySelectorAll(".rsk").forEach(x=>x.remove());   /* v9.223 (Ya, 05/12/2026: "non lo voglio") riquadro "Rischio a leva" tolto dal grafico */   // v9.155 calcolatore del rischio (12d_rischio.js)
  $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${info.label?badge(info.label):""} ${avvisoNotizia(spec)} ${info.score!=null?`<span class="small">punteggio ${fmt(info.score)}</span>`:""}`;
  $("tvsotto").innerHTML=`${esc(info.sotto)}`+   /* simbolo TradingView tolto: si vede gia' nel grafico */(info.inv?` &middot; <b style="color:var(--warn)">grafico quotato al contrario: posizionamento al RIALZO = grafico che SCENDE</b>`:"");
  $("tvlink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(info.sym||"");

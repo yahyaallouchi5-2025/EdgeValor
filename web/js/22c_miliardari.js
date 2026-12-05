@@ -33,7 +33,10 @@
   // v9.196 (Ya: "piu' presenti: presenti cosa? in quale periodo?") ogni card dice cosa conta e il periodo
   const per=d.investitori.map(s=>s.periodo||"").sort().pop()||"",M=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
   const tri=per?M[+per.slice(5,7)-3]+"–"+M[+per.slice(5,7)-1]+" "+per.slice(0,4):"";
-  const col=(t,sub,c,l)=>!l||!l.length?"":`<div class="card gi-cc ${c}"><b>${t}</b><small class="gi-cs">${sub}</small>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
+  // v9.225 (Ya, 05/12/2026 dal piano Basic: "si vede solo Piu' detenuti: dove sono gli altri?") nel file Basic "Piu' comprati"
+  //   e "Piu' venduti" non ci sono (sono Premium): al loro posto il riquadro con il lucchetto, cosi' si capisce che esistono
+  const chiuso=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;
+  const col=(t,sub,c,l)=>!l||!l.length?(chiuso?ebBlocco(t,sub,{cls:"gi-cc gi-lk"}):""):`<div class="card gi-cc ${c}"><b>${t}</b><small class="gi-cs">${sub}</small>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
   return `<div class="gi-cons">${col("Più detenuti","In portafoglio al "+data(per),"",d.piu_presenti)}${col("Più comprati","Nuovi o aumentati · "+tri,"su",d.piu_comprati)}${col("Più venduti","Ridotti o chiusi · "+tri,"giu",d.piu_venduti)}</div>`;}
 
  // v9.196 (Ya: "aumentate in verde, vendute in rosso: il colore si capisce prima della spiegazione") la barra del peso
