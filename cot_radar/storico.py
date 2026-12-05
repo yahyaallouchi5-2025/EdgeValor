@@ -145,9 +145,17 @@ def nuovi_validi(vecchi, nuovi, sid):
             if len(dopo) == 2 and all(x[1] > 0 and abs(math.log(x[1] / v)) < salto / 2 for x in dopo):
                 log.warning("storico %s: salto del %.1f%% il %s confermato dai giorni successivi: salvato",
                             sid, salto * 100, d)
+            elif len(dopo) < 2:
+                # v9.211 (Ya, 05/12/2026: "non devono piu' apparire quelle spie"): il salto e' sugli ultimi giorni e i
+                #   2 giorni dopo non ci sono ancora (BTC -18,8% ed ETH -15% del 04/12/2026, movimento vero). Aspettare
+                #   la conferma e' il funzionamento normale, non un guasto: AVVISO (niente spia). Il punto resta fuori
+                #   dall'archivio finche' i giorni dopo non lo confermano; se lo smentiscono scatta il CRITICO qui sotto.
+                log.warning("storico %s: salto del %.1f%% il %s: in attesa di conferma dai 2 giorni successivi "
+                            "(non ancora salvato)", sid, salto * 100, d)
+                break
             else:
-                log.critical("storico %s: salto anomalo del %.1f%% il %s: NON salvato (in attesa di conferma)",
-                             sid, salto * 100, d)
+                log.critical("storico %s: salto anomalo del %.1f%% il %s: NON salvato (i giorni successivi non lo "
+                             "confermano)", sid, salto * 100, d)
                 break
         buoni.append([d, v])
         prec = v
