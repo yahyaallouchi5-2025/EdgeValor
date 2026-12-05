@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Grafico: nome dello strumento a schermo intero":"Chart: instrument name in full screen","A schermo intero il nome dello strumento resta in alto a sinistra, prima della legenda.":"In full screen the instrument name stays at the top left, before the legend.",
 "Comprano":"Buying","Vendono":"Selling",
 "Grafico: orologio con fuso e prezzo sempre aggiornato":"Chart: clock with time zone and always-updated price",
 "In basso a destra l'ora del tuo dispositivo con i secondi e il fuso (UTC). Gli orari delle candele seguono il tuo fuso. Il prezzo della candela in corso resta aggiornato anche nel fine settimana sulle crypto.":"Bottom right: your device time with seconds and time zone (UTC). Candle times follow your zone. The current candle price stays updated on crypto over the weekend too.",

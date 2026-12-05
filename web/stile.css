@@ -5421,6 +5421,9 @@ section h2+:not(p):not(.sub):not(details){margin-top:14px}
    "In diretta" (WebSocket, pallino che pulsa) o "Prezzo delle HH:MM" (giro ogni 15 minuti) */
 .vfc-legr{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 6px}
 .vfc-legr>.vfc-leg{flex:1 1 auto;min-width:0;margin:0}
+/* v9.227 nome dello strumento nel grafico a schermo intero (in alto a sinistra, prima della legenda) */
+.vfc-nome{display:none;font:800 14px system-ui;color:var(--ink);letter-spacing:.2px;white-space:nowrap}
+.vfc-full .vfc-nome{display:inline-block}
 .vfc-lb{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 12px system-ui,sans-serif;
  color:var(--mute);background:var(--soft);border:1px solid var(--line);white-space:nowrap}
 .vfc-lb.on{color:var(--acc,#2bb5a0);background:color-mix(in srgb,var(--acc,#2bb5a0) 12%,var(--card2));border-color:color-mix(in srgb,var(--acc,#2bb5a0) 45%,transparent)}

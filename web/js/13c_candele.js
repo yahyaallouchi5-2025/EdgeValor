@@ -202,7 +202,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
    try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
    b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
-  if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
+  if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);
+   // v9.227 (Ya, 05/12/2026: "sono dentro il grafico ma non so dove mi trovo") NOME DELLO STRUMENTO in alto a sinistra,
+   //   come su TradingView. Solo a schermo intero: fuori c'e' gia' il titolo della scheda (niente doppioni, vedi stile.css)
+   if(SK){let nome="";try{nome=(window.TV&&TV.spec&&typeof tvInfo=="function"?tvInfo(TV.spec).nome:"")||z.strumento||"";}catch(_){}
+    if(nome){const nm=document.createElement("b");nm.className="vfc-nome";nm.textContent=nome;rg.prepend(nm);}}}
   function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
