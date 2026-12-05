@@ -389,6 +389,7 @@ h1.ghiaccio{color:#eef6ff;text-shadow:0 0 18px rgba(185,225,255,.32),0 0 2px rgb
 .vfb{opacity:.85}
 .vfp{margin-top:10px}
 .vft{margin:28px 0 10px}
+.vft .vftn{font-size:.78em;font-weight:600;color:var(--mute);letter-spacing:0;text-transform:none;margin-left:6px;white-space:nowrap}
 .vfvar .big{font-size:24px;font-weight:750;margin:6px 0 4px}
 .vfaltro{margin-top:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:600 13px system-ui;cursor:pointer}
 .vfanni{display:flex;gap:3px;height:150px;padding:10px 12px 24px;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;overflow-x:auto}
@@ -3632,11 +3633,11 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .aznm,.aztk{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aznome b .aztr{flex:none}
 /* telefono: la prima schermata mostra per intero # + titolo + forza; le altre colonne si scorrono di lato.
-   Larghezza della colonna titolo = schermo - margini pagina (32) - bordo (2) - # (36) - forza (77 con i margini): la colonna dopo parte esattamente dal bordo */
+   Larghezza della colonna titolo = schermo - margini pagina (32) - bordo (2) - # (36) - forza (108 con i margini; v9.253: prima 77 tagliava "FORTE"): la colonna dopo parte esattamente dal bordo */
 @media (max-width:600px){
  .aztab th,.aztab td{padding:11px 6px}
  .aztab .azrk{width:36px;padding-left:12px}
- .aztab td.aznome{position:relative;padding-left:38px;width:calc(100vw - 147px);min-width:calc(100vw - 147px);max-width:calc(100vw - 147px)}
+ .aztab td.aznome{position:relative;padding-left:38px;width:calc(100vw - 178px);min-width:calc(100vw - 178px);max-width:calc(100vw - 178px)}
  .aztab .aznome .stl{position:absolute;left:4px;top:10px;float:none;margin:0}
  .aztab .aznome b{max-width:100%}
  .aztab .aznome>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}
@@ -5684,6 +5685,7 @@ button.gi-tk:hover{color:var(--ink)}
 /* v9.203 ALLERTE: pulsante nel grafico, finestra "Nuova allerta", pannello Notifiche, contatore sulla campanella */
 .tvhd-al{display:inline-flex;align-items:center;gap:6px}.tvhd-al svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hdbtn[data-k=nov]{position:relative}
+.tvhd-al{position:relative}
 .alnum{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff5470;color:#fff;font:800 10.5px/17px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .alw{position:fixed;inset:0;z-index:9999;background:rgba(3,6,12,.62);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
 .alw-c{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -6268,3 +6270,44 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @media(hover:hover){.phmese:hover{border-color:var(--acc)}}
 .phmese:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media (max-width:760px){.phbig b{font-size:28px}.ph12{grid-template-columns:1fr 1fr}.ph12t{grid-column:1/-1}.phper-r{flex-basis:100%;margin-left:4px}}
+/* v9.250 ROTAZIONI: grafico del mese dentro la riga (a destra su schermi larghi, sotto su telefono e tablet in verticale) */
+.pmcr-cg{display:flex;flex-direction:column;gap:12px}
+.pmcr-sx{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pmcr-g{position:relative;min-height:170px;height:auto!important;flex:none;border-radius:12px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--soft) 55%,transparent);cursor:pointer;transition:border-color .15s;overflow:hidden}
+.pmcr-g .pcfg{margin:0}.pmcr-g .pcfg-svg{display:block;width:100%;height:auto}
+@media(hover:hover){.pmcr-g:hover{box-shadow:inset 0 0 0 1px var(--acc)}}
+.pmcr-g:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pmcr-sk{display:block;width:100%;height:170px;border-radius:12px}
+@media (min-width:1024px){
+ .protr>.prisul.pmcr-cg,.prisul.pmcr.pmcr-cg,.pcfs-c.pmcr-cg{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:center}
+}
+/* v9.251 OGGI: lista del portafoglio a sinistra; a destra rischio del mese e, sotto, "Esecuzione del mese"
+   (sul telefono e sul tablet in verticale: lista, esecuzione, rischio, uno sotto l'altro) */
+.pesec{display:flex;flex-direction:column;gap:12px}
+.pesec-t{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pesec .pacq-f{margin:0;padding:0;border:0}
+.pesec .pfx{margin:0}
+@media (min-width:1001px){
+ .pgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+ .pgrid>.pcomp{grid-column:1;grid-row:1/span 2}
+ .pgrid>.pcontro{grid-column:2;grid-row:1}
+ .pgrid>.pesec{grid-column:2;grid-row:2;align-self:start}
+}
+.pesec .info div,.pcontro .info div,.pfx .info div{left:auto;right:0;max-width:min(420px,80vw)}
+.pesec .pacq-f>.pacq-tot:first-child{border-top:0;padding-top:0;margin-top:0}
+/* v9.253 capitale dentro la testata: il primo numero si scrive; al passaggio del mouse l'etichetta "Il tuo capitale" */
+.phcap{position:relative;display:inline-flex;align-items:baseline;gap:6px;margin:0;font:inherit;color:inherit;cursor:text}
+.phbig .phcap input{all:unset;box-sizing:content-box;width:6ch;min-width:4ch;font:inherit;font-size:inherit;letter-spacing:inherit;color:var(--ink);font-variant-numeric:tabular-nums;
+ border-bottom:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);padding:0 2px;transition:border-color .15s,background .15s;border-radius:4px 4px 0 0}
+.phbig .phcap input:hover,.phbig .phcap input:focus{border-bottom-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.phbig .phcap input.err{border-bottom-color:var(--s);color:var(--s)}
+.phcap-t{position:absolute;left:0;bottom:calc(100% + 6px);font:600 11.5px system-ui;font-style:normal;letter-spacing:.02em;white-space:nowrap;color:var(--acc);
+ padding:3px 8px;border-radius:7px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);opacity:0;transform:translateY(3px);transition:opacity .15s,transform .15s;pointer-events:none}
+.phcap:hover .phcap-t,.phcap:focus-within .phcap-t{opacity:1;transform:none}
+@media (hover:none){.phcap-t{display:none}}
+.phbig .pcap-min:not([hidden]){position:absolute;margin-top:46px;font-size:12px;font-weight:600;color:var(--s)}
+.phbig b{position:relative}
+.phcap-ed{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center;transition:stroke .15s}
+.phcap:hover .phcap-ed,.phcap:focus-within .phcap-ed{stroke:var(--acc)}
+.phfin{white-space:nowrap}
+@media (max-width:430px){.phbig b{font-size:24px}}

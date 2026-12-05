@@ -69,10 +69,10 @@ try{(function(){
   const senza=[...new Set(ST.allerte.filter(x=>x.attiva&&x.tipo=="var"&&!PREV[x.simbolo]).map(x=>x.simbolo))];
   if(senza.length){await Promise.all(senza.map(sy=>prezzo(sy).catch(()=>null)));try{dispatchEvent(new Event("eb-allerte"));}catch(_){}}}catch(e){console.warn("[EdgeValor] allerte",e);}}
  // pallino rosso con il numero degli avvisi non letti (separato dal numero delle Novita', che resta com'era)
- function badge(){const nb=document.querySelector('.hdbtn[data-k="nov"]');if(!nb||!ok())return;
+ function badge(){const v=document.querySelector('.hdbtn[data-k="nov"] .alnum');if(v)v.hidden=true;const nb=document.querySelector(".tvhd-al");if(!ok())return;
   // v9.218 stesso numero sull'icona dell'app (schermata Home / app installata); zero = si toglie
   try{const k=ST.notifiche.filter(x=>!x.letta).length;if(navigator.setAppBadge){k?navigator.setAppBadge(k).catch(()=>{}):navigator.clearAppBadge().catch(()=>{});}}catch(_){}
-  let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
+  if(!nb)return;let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
   const n=ST.notifiche.filter(x=>!x.letta).length;e.textContent=n>9?"9+":n;e.hidden=!n;}
 
  // ---------- finestra "Nuovo alert"
@@ -222,7 +222,7 @@ try{(function(){
     ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
    if(t.closest(".alp-tg")){if(TG.collegato)tgScollega();else tgCollega();return;}
    const mk=t.closest("[data-mk]");if(mk){mkCambia(mk.dataset.mk);return;}
-   if(t.closest(".alp-vaimk")){PAN.hidden=true;setTimeout(()=>window.ebNovMercato&&ebNovMercato(),60);return;}
+   if(t.closest(".alp-vaimk")){PAN.hidden=true;try{const m=$("tvmodal");if(m&&!m.hidden&&typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}setTimeout(()=>window.ebNovMercato&&ebNovMercato(),120);return;}
    if(t.closest(".alp-app")){if(window.ebApp)ebApp.apri();return;}   // v9.239 tutorial "Installa l'app"
    if(t.closest(".alp-push")&&!pushSi()&&iOS()&&!home()&&window.ebApp){ebApp.apri("ios");return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
@@ -245,17 +245,16 @@ try{(function(){
   const tvm=$("tvmodal"),suGrafico=!!(tvm&&!tvm.hidden);
   const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
-   ${suGrafico?"":`<div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>`}
-   <div class="alp-c">${notif}${attive}${storico}${comeFare}${suGrafico?"":`<button type="button" class="alp-push alp-vaimk">${BELL}<span><b>${T_("Alert di mercato")}</b><small>${T_("Nel Profilo: fase dell'economia, VIX, watchlist, rotazione")}</small></span></button>`}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
+
+   <div class="alp-c">${notif}${attive}${storico}${comeFare}${`<button type="button" class="alp-push alp-vaimk">${BELL}<span><b>${T_("Alert di mercato")}</b><small>${T_("Nel Profilo: fase dell'economia, VIX, watchlist, rotazione")}</small></span></button>`}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
-  const nb=document.querySelector('.hdbtn[data-k="nov"]');
-  if(nb&&!nb._al){nb._al=1;nb.addEventListener("click",e=>{if(!ok())return;e.stopImmediatePropagation();e.preventDefault();pannello();},true);}
+  // v9.253 (Ya, 05/12/2026: "il duplicato degli alert nella dashboard e nel grafico: elimina quello della dashboard")
+  //   la campanella in testata e la bolla del telefono aprono solo le Novita'; gli alert stanno nel pulsante "Alert" del grafico
   // v9.241 (Ya: "non so dov'e'") sul telefono la testata non c'e': la bolla in basso a destra apre lo stesso pannello
   //   (Alert | Novita'). La linguetta Novita' la riapre con NV_DIRETTO, che lascia passare il clic al pannello Novita'.
-  const fb=document.querySelector(".nvfab");
-  if(fb&&!fb._al){fb._al=1;fb.addEventListener("click",e=>{if(!ok()||NV_DIRETTO)return;e.stopImmediatePropagation();e.preventDefault();pannello();},true);}
+
   if(!ST.caricato)carica();}
  let NV_DIRETTO=false;
  function bottoneGrafico(){const tl=$("tvtitolo");if(!tl||!ok()||!window.TV)return;
@@ -266,7 +265,7 @@ try{(function(){
   // v9.215 (Ya: "non ha senso un duplicato: li' sopra voglio vedere lo storico") la campanella del grafico apre il
   //   pannello con avvisi, alert attivi e storico; l'alert si crea dal "+" accanto al prezzo sul grafico
   b.innerHTML=BELL+`<span class="lungo">${T_("Alert")}</span>`;b.onclick=e=>{e.stopPropagation();pannello();};
-  const full=$("tvfull");if(full&&full.parentNode)full.parentNode.insertBefore(b,full);}
+  const full=$("tvfull");if(full&&full.parentNode)full.parentNode.insertBefore(b,full);badge();}
  // il grafico si apre con apriGrafico (12_grafico.js): si osserva il titolo per aggiungere il pulsante
  const tt=$("tvtitolo");if(tt)new MutationObserver(bottoneGrafico).observe(tt,{childList:true,subtree:true});
  new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});

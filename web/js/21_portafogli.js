@@ -179,8 +179,11 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
   return `<div class="card pcomp"><div class="ptesta"><div><h3>Portafoglio di ${mesi} <span class="pbprof">${esc(p.nome)}</span></h3>
     <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
     </div>${ciambella(p.composizione)}</div>
-   ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
-   ${PREM?`<div class="pacq-f" id="pacq">${acquistoPiede(p)}</div>`:""}
+   ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}</div>
+   ${/* v9.251 (Ya, 05/12/2026: "vuoto a destra, a sinistra troppo") importi, stato della borsa, come comprare, costi del
+        broker ed esposizione al dollaro in un riquadro a parte: sul PC a destra sotto il rischio del mese, sul telefono
+        subito dopo la lista (vedi .pgrid in stile.css). Stessi id e classi di prima: aggiornamenti in diretta invariati. */""}
+   <div class="card pesec"><h3 class="pesec-t">Esecuzione del mese</h3>${PREM?`<div class="pacq-f" id="pacq">${acquistoPiede(p)}</div>`:""}
    <div class="pfx"><span>Esposizione al dollaro stimata <b>${fx(usd,0)}%</b></span><details class="info"><summary title="Valute e strumenti" aria-label="Valute e strumenti">i</summary><div><b>Cambio</b>: gli strumenti in euro su mercati USA si muovono anche con EUR/USD.<br><b>Strumenti</b>: ETF ed ETC acquistabili in Europa; cerca l'ISIN nell'app del broker.</div></details></div></div>`;}
 
  // --- v6.91 ACQUISTO DIRETTO A QUOTE INTERE (Scalable e gli altri broker: con l'ordine normale si comprano solo quote
@@ -468,16 +471,32 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   return `<table class="pcmt"><tr><th></th><th class="num">${t1}</th><th class="num">${t2}</th></tr>${r("Portafoglio","lp",p)}${r("S&amp;P 500","lb",sp)}</table>`;}
  function risultato(tag,m,extra,k){
   if(!m.sp)return `<div class="prisul">${tag}<span>Risultato <b class="${m.r>=0?"up":"down"}">${pc(m.r)}</b></span><span>drawdown <b class="down">${pc(m.dd)}</b></span>${extra}</div>`;
-  return `<div class="prisul pmcr"><div class="pmcr-h">${tag}${extra}</div>
+  // v9.250 (Ya, 05/12/2026: "il grafico accanto, un clic in meno") grafico del mese DENTRO la riga: a destra su PC e
+  //   tablet in orizzontale, sotto su telefono e tablet in verticale; tocco = grafico grande. Si disegna quando entra
+  //   nello schermo (miniCfr). Senza serie giornaliera: solo la tabellina, niente riquadro vuoto.
+  const g=m.serie&&m.serie.length>2;
+  return `<div class="prisul pmcr${g?" pmcr-cg":""}"><div class="pmcr-sx"><div class="pmcr-h">${tag}${extra}</div>
    ${tabCfr(m,m.sp,"Risultato","Drawdown")}
-   <div class="pmcr-b">${verdetto(m,m.sp)}${m.serie&&m.serie.length>2?`<button type="button" class="pcf-apri" data-k="${k}" aria-label="Grafico: portafoglio e S&amp;P 500 nel periodo">${ICO_GRAF}Grafico</button>`:""}</div></div>`;}
+   <div class="pmcr-b">${verdetto(m,m.sp)}</div></div>${g?miniBox(k):""}</div>`;}
+ const miniBox=k=>`<div class="pmcr-g" data-k="${k}" role="button" tabindex="0" title="Apri il grafico grande" aria-label="Grafico: portafoglio e S&amp;P 500 nel periodo. Apri il grafico grande"><i class="sk pmcr-sk"></i></div>`;
+ // disegna i grafici delle righe quando entrano nello schermo (alla loro larghezza vera); clic o Invio = grafico grande
+ let miniIO=null;
+ function miniCfr(){const boxes=[...el.querySelectorAll(".pmcr-g[data-k]:not([data-ok])")];if(!boxes.length)return;
+  const disegna1=b=>{const d=cfrDati[b.dataset.k];if(!d||!b.isConnected){b.remove();return;}
+   const W=Math.max(220,Math.round(b.clientWidth)),H=170;b.dataset.ok=W;b.innerHTML=graficoCfr(d.serie,W,H);cursoreCfr(b,d.serie,W);};
+  boxes.forEach(b=>{b.onclick=()=>apriCfr(cfrDati[b.dataset.k]);b.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();apriCfr(cfrDati[b.dataset.k]);}};});
+  if(!window.IntersectionObserver){boxes.forEach(disegna1);return;}
+  if(miniIO)miniIO.disconnect();
+  miniIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){miniIO.unobserve(e.target);disegna1(e.target);}}),{rootMargin:"200px"});
+  boxes.forEach(b=>miniIO.observe(b));}
+ // finestra ridimensionata o telefono girato: i grafici gia' disegnati si rifanno alla nuova larghezza
+ let miniRT=0;addEventListener("resize",()=>{clearTimeout(miniRT);miniRT=setTimeout(()=>{el.querySelectorAll(".pmcr-g[data-ok]").forEach(b=>{if(Math.abs(b.clientWidth-(+b.dataset.ok))>12)b.removeAttribute("data-ok");});miniCfr();},250);});
  // riepilogo dei mesi mostrati (dal piu' vecchio al mese in corso)
  function cfrTesta(p){const c=p.cfr_sp;if(!c)return "";
   // stessa griglia delle righe delle rotazioni (colonna della data a sinistra): le tabelline restano in colonna
   return `<div class="pcfs"><div class="pcfs-t"><b>Riepilogo ultimi ${c.n} mesi</b><span>contro l'S&amp;P 500</span><span class="pcfs-d">dal ${gg(c.dal)} <br>al ${gg(c.al)}</span></div>
-   <div class="pcfs-c">${tabCfr(c.port,c.sp,"Risultato","Drawdown")}
-   <div class="pmcr-b"><p class="pcfs-n">Drawdown pi&ugrave; basso in <b>${c.meglio_dd} mesi su ${c.n}</b><br>Risultato pi&ugrave; alto in <b>${c.meglio_r} su ${c.n}</b></p>
-    <button type="button" class="pcf-apri" data-k="tot" aria-label="Grafico degli ultimi ${c.n} mesi">${ICO_GRAF}Grafico</button></div></div></div>`;}
+   <div class="pcfs-c${cfrDati.tot?" pmcr-cg":""}"><div class="pmcr-sx">${tabCfr(c.port,c.sp,"Risultato","Drawdown")}
+   <div class="pmcr-b"><p class="pcfs-n">Drawdown pi&ugrave; basso in <b>${c.meglio_dd} mesi su ${c.n}</b><br>Risultato pi&ugrave; alto in <b>${c.meglio_r} su ${c.n}</b></p></div></div>${cfrDati.tot?miniBox("tot"):""}</div></div>`;}
  // serie degli ultimi n mesi concatenati (ogni mese riparte dal valore a cui e' finito il precedente)
  function serieTot(mesi){const out=[];let vp=1,vs=1;
   mesi.forEach(m=>{const bp=vp,bs=vs;m.serie.forEach((x,i)=>{if(i==0&&out.length)return;vp=bp*(1+x[1]/100);vs=bs*(1+x[2]/100);out.push([x[0],(vp-1)*100,(vs-1)*100]);});});
@@ -884,10 +903,10 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   if(k=="oos")return P.oos_dal||null;if(k=="tutto")return null;
   const d=new Date(ul+"T12:00Z");d.setUTCFullYear(d.getUTCFullYear()-(k=="1a"?1:5));return d.toISOString().slice(0,10);}
  function hGraf(p){const box=el.querySelector(".phg"),W=Math.max(300,Math.round((box&&box.clientWidth)||(el.clientWidth||900)-40)),tel=W<560,
-   H=tel?200:240,L=4,R=tel?48:58,T=10,B=22,dal=hDal(p,hPer);
+   H=tel?200:240,L=4,T=10,B=22,dal=hDal(p,hPer),R=Math.max(tel?48:58,mil(capitale*12).length*7+14);
   let pts=(p.curva||[]).filter(x=>!dal||x[0]>=dal),bn=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
   if(pts.length<2)return {svg:"",r:null};
-  const b0=pts[0][1],bb0=bn.length?bn[0][1]:1,s=pts.map(x=>[x[0],x[1]/b0*10000]),sb=bn.map(x=>[x[0],x[1]/bb0*10000]);
+  const b0=pts[0][1],bb0=bn.length?bn[0][1]:1,s=pts.map(x=>[x[0],x[1]/b0*capitale]),sb=bn.map(x=>[x[0],x[1]/bb0*capitale]);
   const t0=+new Date(s[0][0]),t1=+new Date(s[s.length-1][0]),tutti=s.concat(sb).map(x=>x[1]);
   const lo=Math.log(Math.min(...tutti)),hi=Math.log(Math.max(...tutti)),X=d=>L+(+new Date(d)-t0)/(t1-t0||1)*(W-L-R),Y=v=>T+(hi-Math.log(v))/(hi-lo||1)*(H-T-B);
   const linea=a=>a.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+" "+Y(x[1]).toFixed(1)).join("");
@@ -900,11 +919,15 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const vy=[Math.exp(hi),Math.exp((hi+lo)/2),Math.exp(lo)].map(v=>`<text x="${W-R+6}" y="${(Y(v)+4).toFixed(1)}" class="phg-ax">${mil(v)}</text>`).join("");
   const svg=`<svg class="phg-s" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valore di 10.000 euro nel periodo"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
    <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${ax}${vy}</svg>`;
-  return {svg,r:(s[s.length-1][1]/10000-1)*100,da:s[0][0]};}
+  return {svg,r:(s[s.length-1][1]/capitale-1)*100,da:s[0][0]};}
  function hTesta(p,t,finale,anno){const g=hGraf(p),cf=p.cfr_sp,co=p.corrente,SP=((P.sp500||{}).stat||{}).totale||{};
   const zz=v=>v==null?v:(Math.abs(v)<0.05?0:v),MES=x=>x?x[0].toUpperCase()+x.slice(1):"",m=p.mese;
-  return `<div class="phbig"><b>10.000 € <span aria-hidden="true">&rarr;</span> ${eur(finale)}</b>${t.totale!=null?`<em class="up">${pc(p.stat_eur&&p.stat_eur.totale&&p.stat_eur.totale.totale!=null?p.stat_eur.totale.totale:t.totale,0)}</em>`:""}</div>
-   <div class="phbs">10.000 € investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese</div>
+  // v9.253 (Ya, 05/12/2026: "i 10.000 euro di partenza personalizzabili, e il profitto finale sul capitale inserito")
+  //   primo numero = campo del capitale (minimo CAP_MIN, salvato nel browser come prima); valore finale = capitale x
+  //   fattore della curva in euro dall'inizio (finale/10.000: stessa crescita composta, nessun arrotondamento intermedio)
+  const fatt=finale!=null?finale/10000:null;
+  return `<div class="phbig"><b><label class="pcap phcap" title="Il tuo capitale"><input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Il tuo capitale in euro"><span>€</span><svg class="phcap-ed" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><em class="phcap-t" aria-hidden="true">Il tuo capitale</em></label><span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span> <span aria-hidden="true">&rarr;</span> <span class="phfin" data-f="${fatt??""}">${fatt!=null?eur(capitale*fatt):"n/d"}</span></b>${t.totale!=null?`<em class="up">${pc(p.stat_eur&&p.stat_eur.totale&&p.stat_eur.totale.totale!=null?p.stat_eur.totale.totale:t.totale,0)}</em>`:""}</div>
+   <div class="phbs"><span class="phcap-s">${eur(capitale)}</span> investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese</div>
    <div class="phper" role="tablist" aria-label="Periodo del grafico">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}<span class="phper-r">${g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:""}</span></div>
    <div class="phg">${g.svg}</div>
    <div class="phg-leg"><span><i class="lp"></i>${esc(p.nome)}</span>${(rifP(p).curva||[]).length?`<span><i class="lb"></i>${esc(rifP(p).corto||rifP(p).nome||"Riferimento")}${rifP(p).nome&&rifP(p).corto?` (${esc(rifP(p).nome)})`:""}</span>`:""}</div>
@@ -919,8 +942,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    const g=hGraf(p),box=el.querySelector(".phg"),r=el.querySelector(".phper-r");if(box)box.innerHTML=g.svg;
    if(r)r.innerHTML=g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:"";});
   const m=el.querySelector("[data-vai-mese]");if(m)m.onclick=()=>{const c=el.querySelector(".pmc");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});};
-  // il grafico si ridisegna alla larghezza vera del riquadro (primo disegno e rotazione del telefono)
-  const box=el.querySelector(".phg");if(box&&box.clientWidth){const sv=box.querySelector("svg");if(sv&&Math.abs(+sv.getAttribute("width")-box.clientWidth)>8)box.innerHTML=hGraf(p).svg;}}
+  // il grafico si ridisegna alla larghezza vera del riquadro: primo disegno, scheda aperta dopo (prima era nascosta e
+  //   misurava 0: v9.253, Ya "all'ingresso il grafico e' stretto, si sistema solo cambiando periodo"), finestra o telefono girato
+  const box=el.querySelector(".phg");if(!box)return;hP=p;
+  const giusta=()=>{if(!box.isConnected||!box.clientWidth)return;const sv=box.querySelector("svg");if(!sv||Math.abs(+sv.getAttribute("width")-box.clientWidth)>8)box.innerHTML=hGraf(hP).svg;};
+  giusta();if(window.ResizeObserver){if(hRO)hRO.disconnect();hRO=new ResizeObserver(()=>giusta());hRO.observe(box);}}
+ let hRO=null,hP=null;
  function hero(p){const t=p.stat.totale||{},rk=RISK[p.id]||["",""];
   const cl={};p.composizione.forEach(c=>{cl[c.classe]=(cl[c.classe]||0)+c.peso;});
   // v7.41 QUOTA DI RISCHIO per classe (p.rischio_quote dal backend: quanto rischio porta ogni mercato, somma 100).
@@ -1242,7 +1269,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
    ${vista=="oggi"?"":`<div class="ptop">${testa()}</div>`}
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
-   ${vista=="oggi"?`<label class="pcap pcapbar">Il tuo capitale <input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Capitale da investire in euro"> &euro;<span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span></label>`:""}</div>
+   ${/* v9.253 il capitale si scrive nella testata del profilo (primo numero di "X € → Y €"): niente doppione qui */""}</div>
    ${vista=="oggi"?`
    ${hero(p)}
    ${/* v9.249 rotazione e questionario dopo la testata; l'andamento del mese in corso dopo cosa comprare */""}<div class="ptop">${testa()}</div>
@@ -1267,7 +1294,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});
   el.querySelectorAll(".pper button").forEach(b=>b.onclick=()=>{per=b.dataset.per;ridisegna(".pper");});
   {const g=el.querySelector(".plr-g");if(g&&p)cursoreCfr(g,serieLive(p),+g.dataset.w);}   // v9.122 cursore del grafico Live
-  legaCfr();legaSez();
+  legaCfr();legaSez();miniCfr();
   const bt=el.querySelector(".ptutte");if(bt)bt.onclick=()=>{tutteRot=!tutteRot;ridisegna(".ptutte");};
   el.querySelectorAll(".pcf-apri").forEach(b=>b.onclick=()=>apriCfr(cfrDati[b.dataset.k]));   // v8.54 grafico del confronto
   isinAzioni(el);
@@ -1277,11 +1304,15 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   el.querySelectorAll(".pisin").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.isin);}catch(e){}
    b.classList.add("ok");b.querySelector("code").textContent="Copiato";setTimeout(()=>{b.classList.remove("ok");b.querySelector("code").textContent=b.dataset.isin;},1500);});
   // capitale: ricalcola gli importi in euro mentre si scrive (solo cifre), salvato nel browser
-  const ci=el.querySelector(".pcap input");if(ci){const mm=el.querySelector(".pcap-min");
+  const ci=el.querySelector(".phcap input")||el.querySelector(".pcap input");if(ci){const mm=el.querySelector(".pcap-min");
+   // larghezza del campo = larghezza vera del testo scritto (misurata col font del campo), niente spazio vuoto prima di "€"
+   const cnv=document.createElement("canvas").getContext("2d");
+   const larga=()=>{try{const cs=getComputedStyle(ci);cnv.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;ci.style.width=Math.ceil(cnv.measureText(ci.value||"0").width+6)+"px";}catch(_){ci.style.width=Math.max(4,ci.value.length+.6)+"ch";}};larga();ci.addEventListener("input",larga);
    // v9.126 sotto 10.000 il campo diventa rosso e i calcoli restano sull'ultimo capitale valido; uscendo dal campo torna valido
    ci.oninput=()=>{const v=+ci.value.replace(/\D/g,""),ko=v<CAP_MIN;ci.classList.toggle("err",ko);if(mm)mm.hidden=!ko;
     if(!ko){capitale=v;aggiornaEuro(p);}};
-   ci.onblur=()=>{ci.classList.remove("err");if(mm)mm.hidden=true;ci.value=mil(capitale);try{localStorage.setItem("ebCapitale",capitale);}catch(e){}};}
+   ci.onblur=()=>{ci.classList.remove("err");if(mm)mm.hidden=true;ci.value=mil(capitale);larga();try{localStorage.setItem("ebCapitale",capitale);}catch(e){}};
+   ci.onkeydown=e=>{if(e.key=="Enter")ci.blur();};}
   simEventi(p);
   crEventi(p);
   contoEventi(p);
@@ -1362,7 +1393,9 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  window.addEventListener("eb-live",()=>{const p=P.profili.find(x=>x.id==sel);if(!p)return;aggiornaEuro(p);liveOggi(p);
   // v7.30 se l'utente sta leggendo un fumetto (i) del conto non si ridisegna (prima si chiudeva da solo all'arrivo dei prezzi)
   const b=el.querySelector("#pconto");if(b&&!contoEdit&&!b.querySelector("details[open]")){b.innerHTML=contoHTML(p);contoEventi(p);}});
- function aggiornaEuro(p){const pesi=[];MACRO.forEach(g=>p.composizione.filter(c=>g[1].includes(c.classe)).forEach(c=>pesi.push(c.peso)));
+ function aggiornaEuro(p){const pesi=[];
+  {const f=el.querySelector(".phfin"),sc=el.querySelector(".phcap-s"),g=el.querySelector(".phg");   // v9.253 testata
+   if(f&&f.dataset.f)f.textContent=eur(capitale*(+f.dataset.f));if(sc)sc.textContent=eur(capitale);if(g)g.innerHTML=hGraf(p).svg;}MACRO.forEach(g=>p.composizione.filter(c=>g[1].includes(c.classe)).forEach(c=>pesi.push(c.peso)));
   el.querySelectorAll(".pcomp .peur").forEach((e,i)=>{e.textContent=eur(capitale*(pesi[i]||0)/100);});
   el.querySelectorAll(".paz-p em").forEach(e=>{e.textContent=eur(capitale*(+e.dataset.peso||0)/100);});
   if(!PREM)return;PIANO=piano(p);

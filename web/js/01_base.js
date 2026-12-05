@@ -134,6 +134,9 @@ const infoAperte=new Set();
 function etichetteInfo(root){
  // sottotitoli delle schede di Verifica: "Titolo <span class=small>(spiegazione)</span>" -> titolo pulito + paragrafo
  root.querySelectorAll("h3.vft>span.small").forEach(sp=>{const h=sp.parentNode,t=sp.textContent.trim().replace(/^\(|\)$/g,"");
+  // v9.253 (Ya, 05/12/2026: "una i che mostra 65 titoli e' inutile"): un conteggio o un'etichetta breve resta accanto
+  // al titolo, in grigio; la (i) solo per una spiegazione vera (frase con piu' di 32 caratteri)
+  if((t.length<=32||/^[\d.]+ titoli/.test(t))&&!/[:=]/.test(t)){sp.className="vftn";sp.textContent=t;return;}
   sp.remove();const p=document.createElement("p");p.className="sub";p.textContent=t.charAt(0).toUpperCase()+t.slice(1)+".";
   h.after(p);});
  root.querySelectorAll("p.sub:not(.infotesto)").forEach(p=>{const h=p.previousElementSibling;
