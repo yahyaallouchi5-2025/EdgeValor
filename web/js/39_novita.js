@@ -10,9 +10,10 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-06T02",t:"Paesi: filtri più compatti",x:"Da telefono gruppi, filtri e ordinamento stanno su righe singole che scorrono col dito.",s:"sig",q:"#pefiltri"},
   {d:"2026-12-06T01",t:"Azionario: acquisti di gruppo degli insider",x:"Titoli USA dove almeno 2 dirigenti o consiglieri hanno comprato azioni con soldi propri negli ultimi 90 giorni, con il prezzo rispetto al primo acquisto.",s:"azioni",q:"[data-ig] .ig"},
-  {d:"2026-12-06T00",t:"Dashboard: prossimi dati ad alto impatto",x:"La card mostra a turno i dati importanti dei prossimi giorni (banche centrali, inflazione, lavoro), con il conto alla rovescia.",s:"dash",q:"#kpis .kz4"},
-  {d:"2026-12-06T00",t:"Dashboard: card più chiare",x:"Concentrazione delle posizioni con nome intero e lato (long o short estremo). Clima del mercato: solo la lancetta.",s:"dash",q:"#kpis .kz1"},
+  {d:"2026-12-06T00",t:"Dashboard: prossimi dati ad alto impatto",x:"La card mostra a turno i dati importanti dei prossimi giorni (banche centrali, inflazione, lavoro), con il conto alla rovescia.",s:"sig",q:"#kpis .kz4"},
+  {d:"2026-12-06T00",t:"Dashboard: card più chiare",x:"Concentrazione delle posizioni con nome intero e lato (long o short estremo). Clima del mercato: solo la lancetta.",s:"sig",q:"#kpis .kz1"},
   {d:"2026-12-05T23",t:"Grafico: fuso orario a scelta",x:"Tocca l'orologio in basso a destra per scegliere il fuso (Roma, Casablanca, Dubai, New York e altri). Cambiano gli orari, le candele restano quelle del mercato.",s:"sig",fn:"ebNovOrologio"},
   {d:"2026-12-05T22",t:"Grafico: profilo sempre salvato",x:"Il pulsante Profilo in alto salva e carica disegni, indicatori e impostazioni. Il profilo attivo si aggiorna da solo a ogni modifica.",s:"sig",fn:"ebNovProfili"},
   {d:"2026-12-05T22",t:"Forex: candele a 4 ore come TradingView",x:"Le candele a 4 ore di valute e metalli partono dalla sessione delle 17:00 di New York, come su TradingView.",s:"sig",fn:"ebNovOrologio"},

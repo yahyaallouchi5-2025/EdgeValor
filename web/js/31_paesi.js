@@ -23,7 +23,8 @@ try{(function(){
   const tit=`Inflazione su 12 mesi, ${quando(x.p)}${x.v3!=null?` · 3 mesi prima ${pct(x.v3).replace("+","")}`:""}`;
   return `<span class="peinf${vec?" vec":""}" title="${tit}"><b class="${x.v>=6?"alta":""}">${fx(x.v,1)}%</b><i class="pefr ${fr[0]}">${fr[1]}</i>${vec?`<small>${quando(x.p)}</small>`:""}</span>`;}
  // FILTRI: [etichetta, prova sulla riga]. "Tutti" sempre per primo. v9.108 senza numeri e con etichette esplicite (Ya)
- const FIL=[["Tutti",r=>true],["Economia in crescita",r=>r.stato=="crescita"],["Economia in calo",r=>r.stato=="decrescita"],
+ // v9.234 (Ya: niente doppioni) il primo filtro e' "Tutte" (le situazioni): "Tutti" resta solo per i gruppi di paesi
+ const FIL=[["Tutte",r=>true],["Economia in crescita",r=>r.stato=="crescita"],["Economia in calo",r=>r.stato=="decrescita"],
             ["Borsa al rialzo",r=>B(r).su===true],["Borsa al ribasso",r=>B(r).su===false],["Borsa agitata",r=>B(r).reg=="agitata"]];
  // COLONNE: [chiave, titolo, valore per l'ordinamento, HTML della cella, etichetta corta per il telefono]
  const REG={calma:["Calma","up"],normale:["Normale","flat"],agitata:["Agitata","down"]};
@@ -42,7 +43,7 @@ try{(function(){
   ["vl","Vol. 1 anno",r=>B(r).vl,r=>vol(B(r).vl),"Vol. anno"],
   ["reg","Regime",r=>({calma:0,normale:1,agitata:2})[B(r).reg],r=>{const g=REG[B(r).reg];return g?`<span class="pereg ${g[1]}">${g[0]}</span>`:"&ndash;";},"Regime"]];
  const PRIMI=5;let tutti=false;                             // v9.107d all'inizio i primi 5 (prima 10, Dashboard piu' corta): il resto con "Mostra tutti"
- let sel="Tutti",ord="pil",giu=true;                        // si apre ordinata per PIL, dal piu' alto
+ let sel="Tutte",ord="pil",giu=true;                        // si apre ordinata per PIL, dal piu' alto
  const riga=r=>`<div class="per" data-iso="${r.iso}"><div class="pen">${ebLista.stella("pa",r.iso)}<b>${esc(r.nome)}</b><span>${gruppo=="Tutti"&&r.gr&&P.paesi.some(x=>x.gr&&x.gr!=r.gr)?esc(r.gr)+" &middot; ":""}${esc(r.area)}${r.etf?" &middot; "+esc(r.etf.replace(/^\^/,"")):""}</span></div>${
    COL.map(c=>`<div class="pec pec-${c[0]}" data-l="${c[4]}">${c[3](r)}</div>`).join("")}</div>`;
  const testa=()=>`<div class="per peth"><div class="pen pegr"><span></span><em>Economia</em><em>Borsa</em><em>Volatilit&agrave;</em></div><div class="pen">Paese</div>${

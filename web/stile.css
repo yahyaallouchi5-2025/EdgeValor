@@ -6002,3 +6002,15 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @media(max-width:600px){.ig{padding:15px 14px}.ig-h{padding:0 4px 8px;gap:8px}.ig-r{padding:12px 4px;gap:8px}.ig-t b,.ig-v b,.ig-d b{font-size:14px}.ig small{font-size:11.5px}.ig-tag{font-size:11px;padding:2px 8px}}
 @media(max-width:600px){.ig-v small{white-space:normal;line-height:1.3}.ig-tit .small{margin-left:0;width:100%;text-transform:none}.ig-h,.ig-r{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr)}}
 @media(max-width:380px){.ig-t b,.ig-v b,.ig-d b{font-size:13.5px}}
+
+/* v9.234 (Ya, 05/12/2026: "filtro dei paesi piu' pulito, meno spazio") telefono: come gli indici dell'Azionario (v9.217,
+   anteprima A approvata) gruppi e filtri stanno ciascuno su UNA riga piu' bassa che si scorre col dito; la sfumatura a
+   destra dice che c'e' altro. Anche "Ordina" su una riga sola che scorre. */
+@media (max-width:760px){
+ .pegruppi,#pefiltri,.peth{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:6px!important;padding:2px 24px 2px 0;box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+ .pegruppi::-webkit-scrollbar,#pefiltri::-webkit-scrollbar,.peth::-webkit-scrollbar{display:none}
+ .pegruppi button,#pefiltri button{flex:none!important;height:32px;padding:0 13px!important;font-size:12.5px!important;white-space:nowrap;min-width:0}
+ .pegruppi{margin-bottom:6px!important}#pefiltri{margin-bottom:8px!important}
+ .peth button.pec{flex:none;white-space:nowrap}
+}
