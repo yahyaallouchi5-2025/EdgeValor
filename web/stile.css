@@ -5826,3 +5826,16 @@ button.gi-tk:hover{color:var(--ink)}
 .vfc-aldel:hover rect{fill:color-mix(in srgb,var(--s,#f26d6d) 28%,transparent)}.vfc-aldel:hover path{stroke:var(--s,#f26d6d)}
 .vfc-lb[hidden]{display:none}   /* v9.213 pillola del prezzo vuota: nascosta davvero */
 .alw-tipi button{justify-content:center;min-height:46px}   /* v9.214 tipi senza riga descrittiva: testo centrato in altezza */
+/* v9.215 FUMETTI (i): testo sempre uguale ovunque (niente maiuscole, corsivi o grassetti ereditati dal titolo) */
+details.info>div{font:400 13.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal;text-transform:none;letter-spacing:0;text-align:left;white-space:normal;color:var(--ink2);box-sizing:border-box;overscroll-behavior:contain}
+details.info>div b{font-weight:700;color:var(--ink)}
+/* v9.215 card degli indicatori macro: titolo a sinistra, (i) sempre in alto a destra */
+.mdrv h3{display:flex;align-items:center;gap:10px}.mdrv h3>span{min-width:0}.mdrv h3 details.info{margin-left:auto;flex:none}
+/* v9.215 avviso in evidenza quando scatta un alert */
+.alw-toast.forte{display:flex;align-items:flex-start;gap:12px;max-width:min(420px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--warn,#f3c75f);cursor:pointer;text-align:left}
+.alw-toast.forte svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--warn,#f3c75f);stroke-width:2;margin-top:1px}
+.alw-toast.forte b{display:block;font-size:14.5px}.alw-toast.forte span{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.alw-tipi{grid-template-columns:repeat(2,minmax(0,1fr))}
+.alp-a.fatto{opacity:.75}.alp-come{margin:14px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.45}
+.alw-tipi button{flex-direction:row;align-items:center;gap:10px}.alw-tipi button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.alw-toast{max-width:min(440px,calc(100vw - 24px))}

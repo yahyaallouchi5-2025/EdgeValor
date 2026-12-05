@@ -2,6 +2,9 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Su iPhone le notifiche funzionano dall'app nella schermata Home: Condividi → Aggiungi alla schermata Home":"On iPhone notifications work from the Home Screen app: Share → Add to Home Screen",
+"I tuoi alert e gli avvisi arrivati":"Your alerts and received notifications","Storico":"History","scattato":"triggered","a":"at","Nessun avviso per ora.":"No notifications yet.","Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.":"To create an alert open a chart, tap the price you want, then +.",
+"Incrocio":"Crossing","incrocio a":"crossing at","Controllo ogni minuto. Ogni alert scatta una volta sola.":"Checked every minute. Each alert fires once.","Prezzo non disponibile: riprova tra poco":"Price unavailable: try again shortly","Il livello coincide con il prezzo attuale":"The level equals the current price","Variazione troppo grande: massimo 50%":"Change too large: 50% maximum",
 "dalla chiusura di ieri":"from yesterday's close",
 "Alert eliminato":"Alert deleted","Alert non eliminato: riprova tra poco":"Alert not deleted: try again shortly",
 "Alert spostato a":"Alert moved to","Alert non spostato: riprova tra poco":"Alert not moved: try again shortly",

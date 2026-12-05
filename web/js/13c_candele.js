@@ -810,10 +810,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.213 (Ya: "di poterlo spostare a mano sul grafico") la linea si trascina in su o in giu' (S.ald = alert in mano)
    G.al=[];
    if(ALS)for(const a0_ of ebAllerte.attive(ALS.chiave)){const inMano=S.ald&&S.ald.id==a0_.id,a=inMano?Object.assign({},a0_,{livello:S.ald.livello,tipo:S.ald.tipo}):a0_;
-    const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;G.al.push({id:a.id,y});
+    const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;if(!a.fisso)G.al.push({id:a.id,y});
     // etichetta sulla linea come su TradingView (Ya, 05/12/2026): nome dello strumento, tipo di alert, prezzo e un
     //   cestino piccolo per eliminarlo. Si trascina prendendo la linea o l'etichetta.
-    const et=`${ALS.nome} · ${a.tipo=="sopra"?"Sopra":"Sotto"} ${fmt(a.livello)}`,ew=Math.round(et.length*5.9+18),ex=Math.max(G.pl+6,Math.min(W-pr-ew-34,G.pl+Math.round((W-pr-G.pl)*.30)));
+    const et=a.fisso?`${ALS.nome} · ${a.pct>0?"+":"−"}${fx(Math.abs(a.pct),1)}% ${fmt(a.livello)}`:`${ALS.nome} · Incrocio ${fmt(a.livello)}`,ew=Math.round(et.length*5.9+18),ex=Math.max(G.pl+6,Math.min(W-pr-ew-34,G.pl+Math.round((W-pr-G.pl)*.30)));
     svg+=`<line class="vfc-al${inMano?" mano":""}" x1="${G.pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+
      `<g class="vfc-ale${inMano?" mano":""}"><rect x="${ex}" y="${y-11}" width="${ew+26}" height="22" rx="6"/><text x="${ex+9}" y="${y+4}">${esc(et)}</text><path class="sep" d="M${ex+ew} ${y-7}v14"/></g>`+
      `<g class="vfc-aldel" data-al="${a.id}" role="button" aria-label="Elimina questo alert"><title>Elimina questo alert</title><rect x="${ex+ew}" y="${y-11}" width="26" height="22" rx="6"/><path d="M${ex+ew+7.5} ${y-4}h11M${ex+ew+11} ${y-4}v-2.5h4v2.5M${ex+ew+9} ${y-4}l.7 9h6.6l.7-9"/></g>`+
@@ -834,13 +834,21 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let m=W0.querySelector(".vfc-alm");if(m)m.remove();m=document.createElement("div");m.className="vfc-alm";m.setAttribute("role","menu");
    const px=fmt(p);
    m.innerHTML=`<button type="button" data-a="al" role="menuitem">${ico("bell")}<span>Aggiungi alert su ${esc(st.nome)} a <b>${px}</b></span></button>`+
+    `<button type="button" data-a="va" role="menuitem">${ico("ind")}<span>Alert sulla variazione del giorno</span></button>`+
     `<button type="button" data-a="li" role="menuitem">${ico("oriz")}<span>Disegna una linea orizzontale a <b>${px}</b></span></button>`;
    W0.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+   // v9.215 il menu non nasce mai sotto il dito o il mouse: su PC sta sotto il "+" (sopra, se sotto non c'e' spazio) e
+   //   per 400 ms non accetta tocchi (il rilascio del clic che lo ha aperto non deve scegliere una voce per sbaglio)
+   const nato=Date.now();
+   if(!matchMedia("(max-width:600px)").matches){const yb=g.querySelector(".vfc-yadd"),wr=W0.getBoundingClientRect();
+    if(yb){const r=yb.getBoundingClientRect(),h=m.offsetHeight||150,sotto=r.bottom+10+h<=Math.min(innerHeight,wr.bottom);
+     m.style.top=Math.round((sotto?r.bottom+10:r.top-10-h)-wr.top)+"px";}}
    const via=()=>{m.remove();document.removeEventListener("pointerdown",fuori,true);};
    const fuori=e=>{if(!m.contains(e.target))via();};
    setTimeout(()=>document.addEventListener("pointerdown",fuori,true),0);
-   m.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;e.stopPropagation();via();nascondi();
+   m.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;e.stopPropagation();if(Date.now()-nato<400)return;via();nascondi();
     if(b.dataset.a=="al")ebAllerte.apri(st,p);
+    else if(b.dataset.a=="va")ebAllerte.apri(st,null,"var");
     else{const B=S.B[S.tf];if(B&&B.length)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}};}
   // v9.213 TRASCINARE UN ALERT: si prende la linea (entro 9 px, 14 col dito) o la sua etichetta sulla scala e si porta
   //   al prezzo voluto; al rilascio il livello si salva (sopra/sotto si adatta al prezzo di adesso). Uno spostamento
@@ -926,7 +934,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   Giorno: data UTC per crypto e forex (come le candele EODHD), giorno di borsa di New York per indici ed ETF;
   //   1 ora / 4 ore: inizio dell'ora o del blocco di 4 ore UTC. Massimo e minimo della candela nuova sono quelli visti
   //   da quando il grafico e' aperto. Nessun dato salvato: alla riapertura si ricomincia dai file. Solo il fondatore.
-  function candelaViva(){const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!LOKG())return;
+  // v9.215 il prezzo di adesso ha toccato un alert attivo di questo grafico? Si chiede subito il controllo al server
+  function toccaAlert(){try{const V=S.vivo;if(!V||!(V.p>0)||!ALOK())return;const st=ebAllerte.strumentoAttivo();if(!st)return;
+    if(ebAllerte.attive(st.chiave).some(a=>a.tipo=="sopra"?V.p>=a.livello:V.p<=a.livello))ebAllerte.controlla();}catch(_){}}
+  function candelaViva(){toccaAlert();const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!LOKG())return;
    const t=V.t*1000,L=B[B.length-1];let ini,g=null;
    if(GIOR(S.tf)){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
    else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}

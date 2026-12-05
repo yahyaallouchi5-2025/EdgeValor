@@ -44,21 +44,28 @@ try{(function(){
  //   il giro live si ferma a borse chiuse: il suo prezzo vale SOLO se ha meno di 20 minuti. Altrimenti si chiede il
  //   prezzo di adesso al server (funzione registra-ore ?prezzo=, EODHD). Se nemmeno quello arriva: nessun prezzo
  //   (la finestra lo dice), mai un prezzo vecchio spacciato per attuale.
- const FRESCO=20*60;const PXM={};
+ const FRESCO=20*60;const PXM={},PREV={};   // PREV = chiusura di ieri per simbolo (linee della variazione del giorno)
  async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await (await fetch(LIVE+"?t="+Date.now())).json()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
-  const x=ST.live[sym];if(x&&x.p>0&&x.t&&Date.now()/1000-x.t<=FRESCO)return {p:x.p,prev:x.prev||null};
+  const x=ST.live[sym];if(x&&x.p>0&&x.t&&Date.now()/1000-x.t<=FRESCO){if(x.prev>0)PREV[sym]=x.prev;return {p:x.p,prev:x.prev||null};}
   const m=PXM[sym];if(m&&Date.now()-m.t<20000)return m.v;          // stesso prezzo per 20 secondi: niente richieste a raffica
   try{const tk=await ebAccount.token();
    if(tk){const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(sym)+"&token="+encodeURIComponent(tk));
-    if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null};PXM[sym]={t:Date.now(),v};return v;}}}}catch(e){}
+    if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null};PXM[sym]={t:Date.now(),v};if(j.prev>0)PREV[sym]=j.prev;return v;}}}}catch(e){}
   return null;}
 
  // ---------- dati dell'utente (allerte attive e ultime notifiche)
  async function carica(){if(!ok())return;try{
-  const [n,a]=await Promise.all([ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata&chiave=not.like.riepilogo-*&order=creata.desc&limit=30"),
+  const [n,a]=await Promise.all([// v9.215 (Ya: "un limite, semplice e duraturo") nel pannello solo gli ultimi 8 avvisi degli ultimi 7 giorni
+   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata&chiave=not.like.riepilogo-*&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
    ebAccount.db("allerte?select=id,chiave,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
+  // v9.215 (Ya: "non arriva nessuna notifica nemmeno sul grafico") un avviso NUOVO compare subito a schermo
+  const nuove=ST.visti?(n||[]).filter(x=>!x.letta&&!ST.visti.has(x.id)):[];ST.visti=new Set((n||[]).map(x=>x.id));
   ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();
-  try{dispatchEvent(new Event("eb-allerte"));}catch(_){}}catch(e){console.warn("[EdgeValor] allerte",e);}}
+  nuove.slice(0,2).forEach(x=>avvisoForte(x.titolo,x.testo));
+  try{dispatchEvent(new Event("eb-allerte"));}catch(_){}
+  // alert in %: serve la chiusura di ieri del simbolo per disegnare le due linee
+  const senza=[...new Set(ST.allerte.filter(x=>x.attiva&&x.tipo=="var"&&!PREV[x.simbolo]).map(x=>x.simbolo))];
+  if(senza.length){await Promise.all(senza.map(sy=>prezzo(sy).catch(()=>null)));try{dispatchEvent(new Event("eb-allerte"));}catch(_){}}}catch(e){console.warn("[EdgeValor] allerte",e);}}
  // pallino rosso con il numero degli avvisi non letti (separato dal numero delle Novita', che resta com'era)
  function badge(){const nb=document.querySelector('.hdbtn[data-k="nov"]');if(!nb||!ok())return;
   let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
@@ -67,46 +74,55 @@ try{(function(){
  // ---------- finestra "Nuovo alert"
  let FIN=null;
  // v9.210 "liv" (facoltativo): livello scelto dal "+" del mirino sul grafico (sopra o sotto il prezzo di adesso)
- async function apri(S,liv){if(!S)return;if(!ok()){avvisoPremium();return;}
+ async function apri(S,liv,tipo0){if(!S)return;if(!ok()){avvisoPremium();return;}
   const px=await prezzo(S.simbolo),d=px?cifre(px.p):4;
   FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
-  const tipi=[["sopra",T_("Prezzo sopra")],["sotto",T_("Prezzo sotto")],["var",T_("Variazione del giorno")]];   // v9.214 senza la riga descrittiva (Ya: "rumore")
+  // v9.215 (Ya, 05/12/2026: "dov'e' l'incrocio? semplifica") due soli tipi, senza righe descrittive:
+  //   INCROCIO = il prezzo tocca il livello scelto, da sopra o da sotto (la direzione la decide il prezzo di adesso:
+  //   nel database resta "sopra" o "sotto"); VARIAZIONE DEL GIORNO = oltre ±X% dalla chiusura di ieri.
+  const tipi=[["liv",T_("Incrocio")],["var",T_("Variazione del giorno")]];
   FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_("Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
    <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
-   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}"><b>${t}</b></button>`).join("")}</div>
+   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}">${k=="liv"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L20 5M15 5h5v5M4 6l16 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-9M4 21h16"/></svg>'}<b>${t}</b></button>`).join("")}</div>
    <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
    <span class="alw-l">${T_("Dove ricevere l'avviso")}</span>
    <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
    <div class="alw-can"><div><b>Email</b><span>${T_("all'indirizzo del tuo account")}</span></div><button type="button" class="alw-sw" data-c="email" aria-label="Email"></button></div>
    <div class="alw-can"><div><b>${T_("Notifica sul dispositivo")}</b><span class="alw-pst">${statoPush()}</span></div><button type="button" class="alw-sw" data-c="push" aria-label="Push"></button></div>
-   <button type="button" class="alw-ok">${T_("Crea alert")}</button><p class="alw-n">${T_("Si controlla ogni 5 minuti. Ogni alert scatta una volta sola.")}</p></div>`;
+   <button type="button" class="alw-ok">${T_("Crea alert")}</button><p class="alw-n">${T_("Controllo ogni minuto. Ogni alert scatta una volta sola.")}</p></div>`;
   document.body.appendChild(FIN);
-  const inp=FIN.querySelector(".alw-liv input"),sm=FIN.querySelector(".alw-liv small");let tipo="sopra";
+  const inp=FIN.querySelector(".alw-liv input"),sm=FIN.querySelector(".alw-liv small");let tipo="liv";
   const pref=await ebAccount.db("notifiche_pref?select=email,push").then(r=>(r||[])[0]||{email:true,push:true}).catch(()=>({email:true,push:true}));
   FIN.querySelector('[data-c="email"]').classList.toggle("on",pref.email!==false);
   FIN.querySelector('[data-c="push"]').classList.toggle("on",pref.push!==false&&pushAttivo());
   const val=()=>{const v=parseFloat(String(inp.value).replace(/\./g,"").replace(",","."));return isFinite(v)&&v>0?v:null;};
-  const imposta=()=>{if(tipo=="var"){inp.value=num(3,1);}else if(px){inp.value=num(px.p*(tipo=="sopra"?1.01:0.99),d);}aggiorna();};
+  const imposta=()=>{if(tipo=="var"){inp.value=num(3,1);}else if(liv>0){inp.value=num(liv,d);}else if(px){inp.value=num(px.p*1.01,d);}aggiorna();};
   function aggiorna(){const v=val();
    if(tipo=="var"){sm.textContent=v?"± "+num(v,1)+"% "+T_("dalla chiusura di ieri"):"%";return;}
    sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
   FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});
-  inp.oninput=aggiorna;imposta();
-  if(liv>0){if(px&&liv<px.p){tipo="sotto";FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x.dataset.t=="sotto"));}
-   inp.value=num(liv,d);aggiorna();}
+  inp.oninput=aggiorna;
+  if(tipo0=="var"){tipo="var";FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x.dataset.t=="var"));}
+  imposta();
   FIN.querySelectorAll(".alw-sw[data-c]").forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
-   if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();return;}
+   if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();
+    // v9.215 (Ya: "da iPhone non si clicca") si dice perche' non si accende, invece di non fare nulla
+    avviso(!pushSi()&&iOS()&&!home()?T_("Su iPhone le notifiche funzionano dall'app nella schermata Home: Condividi → Aggiungi alla schermata Home"):statoPush());return;}
    b.classList.toggle("on",on);FIN.querySelector(".alw-pst").textContent=statoPush();});
   const chiudi=()=>{FIN&&FIN.remove();FIN=null;};
   FIN.querySelector(".alw-x").onclick=chiudi;FIN.onclick=e=>{if(e.target==FIN)chiudi();};
   FIN.querySelector(".alw-ok").onclick=async e=>{const v=val(),b=e.currentTarget;
    if(!v){inp.focus();inp.classList.add("err");return;}
-   // controllo di buon senso: "sopra" deve stare sopra il prezzo di adesso, "sotto" sotto (altrimenti scatterebbe subito)
-   if(px&&((tipo=="sopra"&&v<=px.p)||(tipo=="sotto"&&v>=px.p))){sm.textContent=tipo=="sopra"?T_("Il livello deve essere sopra il prezzo attuale"):T_("Il livello deve essere sotto il prezzo attuale");inp.classList.add("err");return;}
+   // incrocio: serve il prezzo di adesso per sapere da che parte sta il livello; un livello uguale al prezzo non ha senso
+   let tipoDb=tipo;
+   if(tipo=="liv"){if(!px){sm.textContent=T_("Prezzo non disponibile: riprova tra poco");inp.classList.add("err");return;}
+    if(Math.abs(v/px.p-1)<0.0002){sm.textContent=T_("Il livello coincide con il prezzo attuale");inp.classList.add("err");return;}
+    tipoDb=v>px.p?"sopra":"sotto";}
+   else if(v>50){sm.textContent=T_("Variazione troppo grande: massimo 50%");inp.classList.add("err");return;}
    b.disabled=true;b.textContent=T_("Salvo…");
    try{const pe=FIN.querySelector('[data-c="email"]').classList.contains("on"),pp=FIN.querySelector('[data-c="push"]').classList.contains("on");
     await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:pe,push:pp,agg:new Date().toISOString()})});
-    await ebAccount.db("allerte",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({chiave:S.chiave,simbolo:S.simbolo,nome:S.nome,tipo,livello:v})});
+    await ebAccount.db("allerte",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({chiave:S.chiave,simbolo:S.simbolo,nome:S.nome,tipo:tipoDb,livello:v})});
     chiudi();avviso(T_("Alert creato"));carica();
    }catch(err){b.disabled=false;b.textContent=T_("Crea alert");
     // v9.213 il limite si dice solo quando e' vero (prima ogni rifiuto del database sembrava "limite raggiunto")
@@ -161,18 +177,22 @@ try{(function(){
     ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
    if(t.closest(".alp-tg")){if(TG.collegato)tgScollega();else tgCollega();return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
-  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw"))PAN.hidden=true;});
+  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw,.tvhd-al"))PAN.hidden=true;});
   disegnaPan();carica();tgStato();}
  function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
   const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
   const notif=ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
     <div><b>${esc(n.titolo)}</b>${n.testo?`<p>${esc(n.testo)}</p>`:""}<small>${quando(n.creata)}</small></div></div>`).join("")
-   :`<p class="alp-vuoto">${T_("Nessun avviso per ora. Crea un alert dal grafico di un mercato (campanella in alto a destra).")}</p>`;
-  const attive=att.length?`<h4>${T_("Alert attivi")} <small>${att.length}/20</small></h4>`+att.map(a=>`<div class="alp-a"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_(a.tipo=="sopra"?"prezzo sopra":"prezzo sotto")+" "+num(+a.livello,cifre(+a.livello))}</span></div>
+   :`<p class="alp-vuoto">${T_("Nessun avviso per ora.")}</p>`;
+  const attive=att.length?`<h4>${T_("Alert attivi")} <small>${att.length}/20</small></h4>`+att.map(a=>`<div class="alp-a"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_("incrocio a")+" "+num(+a.livello,cifre(+a.livello))}</span></div>
     <button type="button" data-del="${a.id}" title="${T_("Elimina")}" aria-label="${T_("Elimina")}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join(""):"";
+  // storico: alert gia' scattati (ultimi 10), con prezzo e ora
+  const fatti=ST.allerte.filter(x=>!x.attiva&&x.scattata&&Date.now()-Date.parse(x.scattata)<7*864e5).sort((p,q)=>Date.parse(q.scattata)-Date.parse(p.scattata)).slice(0,5);   // ultimi 5, ultimi 7 giorni
+  const storico=fatti.length?`<h4>${T_("Storico")}</h4>`+fatti.map(a=>`<div class="alp-a fatto"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_("incrocio a")+" "+num(+a.livello,cifre(+a.livello))} · ${T_("scattato")} ${quando(a.scattata)}${a.valore?" "+T_("a")+" "+num(+a.valore,cifre(+a.valore)):""}</span></div></div>`).join(""):"";
+  const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
    <div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>
-   <div class="alp-c">${notif}${attive}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
+   <div class="alp-c">${notif}${attive}${storico}${comeFare}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
@@ -183,16 +203,33 @@ try{(function(){
   const S=strumento(TV.spec),c=document.querySelector(".tvhd-al");
   if(!S){if(c)c.remove();return;}
   if(c){c.dataset.spec=TV.spec;return;}
-  const b=document.createElement("button");b.type="button";b.className="tvbtn tvhd-al";b.dataset.spec=TV.spec;b.title=T_("Crea un alert di prezzo");b.setAttribute("aria-label",b.title);
-  b.innerHTML=BELL+`<span class="lungo">${T_("Alert")}</span>`;b.onclick=e=>{e.stopPropagation();apri(strumento(b.dataset.spec));};
+  const b=document.createElement("button");b.type="button";b.className="tvbtn tvhd-al";b.dataset.spec=TV.spec;b.title=T_("I tuoi alert e gli avvisi arrivati");b.setAttribute("aria-label",b.title);
+  // v9.215 (Ya: "non ha senso un duplicato: li' sopra voglio vedere lo storico") la campanella del grafico apre il
+  //   pannello con avvisi, alert attivi e storico; l'alert si crea dal "+" accanto al prezzo sul grafico
+  b.innerHTML=BELL+`<span class="lungo">${T_("Alert")}</span>`;b.onclick=e=>{e.stopPropagation();pannello();};
   const full=$("tvfull");if(full&&full.parentNode)full.parentNode.insertBefore(b,full);}
  // il grafico si apre con apriGrafico (12_grafico.js): si osserva il titolo per aggiungere il pulsante
  const tt=$("tvtitolo");if(tt)new MutationObserver(bottoneGrafico).observe(tt,{childList:true,subtree:true});
  new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
- aggancia();setInterval(()=>{if(ok()&&document.visibilityState=="visible")carica();},120000);
+ aggancia();let giriAl=0;setInterval(()=>{if(!ok()||document.visibilityState!="visible")return;giriAl++;
+  if(ST.allerte.some(x=>x.attiva)||giriAl%4==0)carica();},30000);   // con alert attivi ogni 30 secondi, altrimenti ogni 2 minuti
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
- // v9.210 per il grafico: strumento aperto adesso e alert attivi su prezzo di una chiave (linee tratteggiate)
- const attive=k=>ST.allerte.filter(a=>a.attiva&&a.chiave==k&&(a.tipo=="sopra"||a.tipo=="sotto")).map(a=>({id:a.id,tipo:a.tipo,livello:+a.livello}));
+ // avviso in evidenza quando scatta un alert (resta 8 secondi, un tocco lo chiude)
+ function avvisoForte(titolo,testo){const a=document.createElement("div");a.className="alw-toast forte";a.setAttribute("role","alert");
+  a.innerHTML=BELL+`<div><b>${esc(titolo||"")}</b>${testo?`<span>${esc(testo)}</span>`:""}</div>`;document.body.appendChild(a);a.onclick=()=>a.remove();setTimeout(()=>a.remove(),8000);}
+ // v9.215 CONTROLLO SUBITO: quando il prezzo in diretta del grafico tocca un alert, si chiede al server di controllare
+ //   adesso (stessa funzione del giro di ogni minuto: decide sempre il server, con il suo prezzo) e si rileggono gli alert.
+ let ultimoCtl=0;
+ async function controlla(){if(Date.now()-ultimoCtl<15000)return;ultimoCtl=Date.now();
+  try{await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/allerte",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});}catch(e){}
+  await carica();}
+ // v9.210 per il grafico: alert attivi di una chiave. Incrocio = una linea al livello; variazione del giorno = due
+ //   linee a chiusura di ieri ± X% (non si trascinano: "fisso").
+ const attive=k=>{const out=[];for(const a of ST.allerte){if(!a.attiva||a.chiave!=k)continue;
+   if(a.tipo=="sopra"||a.tipo=="sotto")out.push({id:a.id,tipo:a.tipo,livello:+a.livello});
+   else if(a.tipo=="var"&&PREV[a.simbolo]>0){const pv=PREV[a.simbolo],x=+a.livello;
+    out.push({id:a.id,tipo:"sopra",livello:pv*(1+x/100),fisso:true,pct:x},{id:a.id,tipo:"sotto",livello:pv*(1-x/100),fisso:true,pct:-x});}}
+  return out;};
  // v9.213 alert spostato a mano sul grafico: subito a schermo, poi nel database (se non riesce si rilegge lo stato vero)
  async function sposta(id,livello,tipo){const a=ST.allerte.find(x=>x.id==id);if(!a||!(livello>0))return;
   const prima={l:a.livello,t:a.tipo};a.livello=livello;if(tipo=="sopra"||tipo=="sotto")a.tipo=tipo;
@@ -206,5 +243,5 @@ try{(function(){
   if(PAN&&!PAN.hidden)disegnaPan();
   try{await ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}});avviso(T_("Alert eliminato"));}
   catch(e){ST.allerte=c;avviso(T_("Alert non eliminato: riprova tra poco"));carica();}}
- window.ebAllerte={apri,carica,iscrivi,attive,ok,sposta,elimina,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ window.ebAllerte={apri,carica,iscrivi,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}
