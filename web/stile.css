@@ -5839,3 +5839,13 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .alp-a.fatto{opacity:.75}.alp-come{margin:14px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.45}
 .alw-tipi button{flex-direction:row;align-items:center;gap:10px}.alw-tipi button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
 .alw-toast{max-width:min(440px,calc(100vw - 24px))}
+
+/* v9.217 (Ya, 05/12/2026: "piu' snella, elegante, meno spazio" - anteprima A approvata) Azionario da telefono: gli indici
+   stanno su UNA riga che si scorre col dito (prima 4 righe); pulsanti piu' piccoli, sfumatura a destra = c'e' altro */
+@media (max-width:760px){
+ .azbar .azlist{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:6px;width:100%;padding:2px 24px 2px 0;box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+ .azbar .azlist::-webkit-scrollbar{display:none}
+ .azbar .azlist button{height:32px;padding:0 13px;font-size:12.5px;flex:none;white-space:nowrap}
+ .azbar .azlist button:not(.on):hover{transform:none}
+}

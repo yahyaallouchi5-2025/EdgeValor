@@ -281,6 +281,8 @@ try{(function(){const el=$("azioni");if(!el)return;
     addEventListener("keydown",e=>{if(e.key=="Escape"&&ST.fOpen){ST.fOpen=false;const p=document.querySelector(".azfp"),b=document.querySelector(".azfb");if(p)p.hidden=true;if(b){b.setAttribute("aria-expanded","false");b.focus();}}});}}
   el.querySelectorAll(".azsc").forEach(b=>b.onclick=()=>{ST.set=b.dataset.s;ST.pag=1;disegna();el.querySelector(".azcl").scrollIntoView({behavior:"smooth",block:"start"});});
   el.querySelectorAll("th.azo").forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(ST.ord==k)ST.dir=-ST.dir;else{ST.ord=k;ST.dir=(k=="n"||k=="rk"||k=="sdo")?1:-1;}ST.pag=1;salva();disegna();});
+  // v9.217 riga unica degli indici (telefono): l'indice scelto resta in vista dopo ogni ridisegno
+  {const rl=el.querySelector(".azlist"),on=rl&&rl.querySelector("button.on");if(on&&rl.scrollWidth>rl.clientWidth)rl.scrollLeft=Math.max(0,on.offsetLeft-rl.offsetLeft-(rl.clientWidth-on.offsetWidth)/2);}
   el.querySelectorAll(".aztab tr[data-t]").forEach(r=>{r.onclick=()=>apri(r.dataset.t);r.onkeydown=e=>{if(e.key=="Enter")apri(r.dataset.t);};});
   // v6.78 "Scarica PDF": tutti i titoli filtrati, stesso ordinamento della tabella (01b_pdf.js)
   const pb=el.querySelector(".azclt .pdfbtn");if(pb)pb.onclick=()=>ebPdf.avvia(pb,pdfAz);

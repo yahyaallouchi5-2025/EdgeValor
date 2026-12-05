@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Controllo continuo. Ogni alert scatta una volta sola.":"Checked continuously. Each alert fires only once.",
 "Spiegazioni (i) sempre dentro lo schermo":"Info (i) boxes always fully on screen",
 "Ogni (i) si apre intera, allineata alla sua card, su telefono e PC. In Macro ogni indicatore ha la sua spiegazione in parole semplici.":"Every (i) opens in full, aligned to its card, on phone and PC. In Macro each indicator has its own plain-language explanation.",
 "Tasso USA 2 anni":"US 2-year yield",

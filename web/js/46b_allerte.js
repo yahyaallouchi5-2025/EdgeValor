@@ -89,7 +89,7 @@ try{(function(){
    <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
    <div class="alw-can"><div><b>Email</b><span>${T_("all'indirizzo del tuo account")}</span></div><button type="button" class="alw-sw" data-c="email" aria-label="Email"></button></div>
    <div class="alw-can"><div><b>${T_("Notifica sul dispositivo")}</b><span class="alw-pst">${statoPush()}</span></div><button type="button" class="alw-sw" data-c="push" aria-label="Push"></button></div>
-   <button type="button" class="alw-ok">${T_("Crea alert")}</button><p class="alw-n">${T_("Controllo ogni minuto. Ogni alert scatta una volta sola.")}</p></div>`;
+   <button type="button" class="alw-ok">${T_("Crea alert")}</button><p class="alw-n">${T_("Controllo continuo. Ogni alert scatta una volta sola.")}</p></div>`;
   document.body.appendChild(FIN);
   const inp=FIN.querySelector(".alw-liv input"),sm=FIN.querySelector(".alw-liv small");let tipo="liv";
   const pref=await ebAccount.db("notifiche_pref?select=email,push").then(r=>(r||[])[0]||{email:true,push:true}).catch(()=>({email:true,push:true}));
@@ -217,7 +217,7 @@ try{(function(){
  const tt=$("tvtitolo");if(tt)new MutationObserver(bottoneGrafico).observe(tt,{childList:true,subtree:true});
  new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  aggancia();let giriAl=0;setInterval(()=>{if(!ok()||document.visibilityState!="visible")return;giriAl++;
-  if(ST.allerte.some(x=>x.attiva)||giriAl%4==0)carica();},30000);   // con alert attivi ogni 30 secondi, altrimenti ogni 2 minuti
+  if(ST.allerte.some(x=>x.attiva)||giriAl%8==0)carica();},15000);   // v9.217 con alert attivi ogni 15 secondi, altrimenti ogni 2 minuti
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
  // avviso in evidenza quando scatta un alert (resta 8 secondi, un tocco lo chiude)
  function avvisoForte(titolo,testo){const a=document.createElement("div");a.className="alw-toast forte";a.setAttribute("role","alert");
@@ -225,8 +225,10 @@ try{(function(){
  // v9.215 CONTROLLO SUBITO: quando il prezzo in diretta del grafico tocca un alert, si chiede al server di controllare
  //   adesso (stessa funzione del giro di ogni minuto: decide sempre il server, con il suo prezzo) e si rileggono gli alert.
  let ultimoCtl=0;
- async function controlla(){if(Date.now()-ultimoCtl<15000)return;ultimoCtl=Date.now();
-  try{await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/allerte",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});}catch(e){}
+ // v9.217 "veloce": il server legge il prezzo dallo stesso flusso in tempo reale del grafico e controlla solo gli alert
+ //   di prezzo (risposta in 1-2 secondi); si puo' richiedere ogni 6 secondi finche' il prezzo resta oltre il livello
+ async function controlla(){if(Date.now()-ultimoCtl<6000)return;ultimoCtl=Date.now();
+  try{await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/allerte",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"veloce":true}'});}catch(e){}
   await carica();}
  // v9.210 per il grafico: alert attivi di una chiave. Incrocio = una linea al livello; variazione del giorno = due
  //   linee a chiusura di ieri ± X% (non si trascinano: "fisso").
