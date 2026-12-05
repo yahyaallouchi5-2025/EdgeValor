@@ -182,11 +182,31 @@ try{(function(){
  function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
   (ST.ev===undefined?ebSk(4,40,false):"")+(ST.ev===undefined?[]:MK).map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
  async function mkLeggi(){try{const r=await ebAccount.db("notifiche_pref?select=eventi");ST.ev=((r||[])[0]||{}).eventi||{};}catch(e){ST.ev=ST.ev||{};}
-  if(PAN&&!PAN.hidden)disegnaPan();}
- async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});disegnaPan();
+  if(PAN&&!PAN.hidden)disegnaPan();aggiornaPrf();}
+ async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});disegnaPan();aggiornaPrf();
   try{await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({eventi:ST.ev,agg:new Date().toISOString()})});
    if(ST.ev[k]&&pushSi()&&!pushAttivo())avviso(T_("Accendi anche le notifiche su questo dispositivo"));}
-  catch(e){ST.ev=prima;disegnaPan();avviso(T_("Non salvato: riprova tra poco"));}}
+  catch(e){ST.ev=prima;disegnaPan();aggiornaPrf();avviso(T_("Non salvato: riprova tra poco"));}}
+ // v9.244 (Ya, 05/12/2026: "nel profilo, dove c'e' Gestisci abbonamento, Lascia una recensione, Email con le offerte")
+ //   gli interruttori degli alert di mercato stanno nel PROFILO (voce "Alert di mercato" che si apre sul posto).
+ //   Nella campanella resta solo il rimando. Niente ridisegno al tocco: si aggiornano classi e attributi (un nodo
+ //   sostituito farebbe chiudere il riquadro del profilo, che controlla dove cade il clic).
+ let PRF=null,PRFap=false;
+ const CHEV='<svg class="sfreccia pfmkf" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+ function prfConta(){return ST.ev===undefined?"":MK.filter(([k])=>mkOn(k)).length+" "+T_("di")+" "+MK.length+" "+T_("attivi");}
+ function profilo(el,apri){PRF=el||PRF;if(apri!==undefined)PRFap=!!apri;apri=PRFap;if(!PRF)return;if(!ok()){PRF.hidden=true;PRF.innerHTML="";return;}PRF.hidden=false;
+  PRF.innerHTML=`<button type="button" class="sitem pfvoce pfmkb" aria-expanded="${!!apri}">${BELL}<span>${T_("Alert di mercato")} <small class="pfmkn">${prfConta()}</small></span>${CHEV}</button>
+   <div class="pfmkc"${apri?"":" hidden"}><p class="pfmks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>
+   ${MK.map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("")}
+   ${pushSi()&&!pushAttivo()?`<button type="button" class="pfmkp">${T_("Accendi le notifiche su questo dispositivo")}</button>`:""}</div>`;
+  PRF.classList.toggle("carica",ST.ev===undefined);
+  PRF.onclick=async e=>{const b=e.target.closest(".pfmkb");if(b){const c=PRF.querySelector(".pfmkc"),ap=c.hidden;c.hidden=!ap;PRFap=ap;b.setAttribute("aria-expanded",ap);return;}
+   const mk=e.target.closest("[data-mk]");if(mk){if(ST.ev===undefined)return;mkCambia(mk.dataset.mk);return;}
+   const p=e.target.closest(".pfmkp");if(p){p.disabled=true;const si=await iscrivi().catch(()=>false);p.disabled=false;if(si)p.hidden=true;else avviso(T_("Consenti le notifiche nelle impostazioni del browser"));}};
+  if(ST.ev===undefined)mkLeggi();}
+ function aggiornaPrf(){if(!PRF||!PRF.isConnected)return;PRF.classList.toggle("carica",ST.ev===undefined);
+  const n=PRF.querySelector(".pfmkn");if(n)n.textContent=prfConta();
+  PRF.querySelectorAll("[data-mk]").forEach(b=>{const on=mkOn(b.dataset.mk);b.setAttribute("aria-checked",on);const s=b.querySelector(".alp-sw");if(s)s.classList.toggle("on",on);});}
 
  // ---------- pannello della campanella: Allerte | Novita'
  let PAN=null;
@@ -202,6 +222,7 @@ try{(function(){
     ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
    if(t.closest(".alp-tg")){if(TG.collegato)tgScollega();else tgCollega();return;}
    const mk=t.closest("[data-mk]");if(mk){mkCambia(mk.dataset.mk);return;}
+   if(t.closest(".alp-vaimk")){PAN.hidden=true;setTimeout(()=>window.ebNovMercato&&ebNovMercato(),60);return;}
    if(t.closest(".alp-app")){if(window.ebApp)ebApp.apri();return;}   // v9.239 tutorial "Installa l'app"
    if(t.closest(".alp-push")&&!pushSi()&&iOS()&&!home()&&window.ebApp){ebApp.apri("ios");return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
@@ -225,7 +246,7 @@ try{(function(){
   const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
    ${suGrafico?"":`<div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>`}
-   <div class="alp-c">${notif}${attive}${storico}${comeFare}${suGrafico?"":mercatoHtml()}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
+   <div class="alp-c">${notif}${attive}${storico}${comeFare}${suGrafico?"":`<button type="button" class="alp-push alp-vaimk">${BELL}<span><b>${T_("Alert di mercato")}</b><small>${T_("Nel Profilo: fase dell'economia, VIX, watchlist, rotazione")}</small></span></button>`}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
@@ -302,6 +323,8 @@ try{(function(){
   try{await ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}});avviso(T_("Alert eliminato"));}
   catch(e){ST.allerte=c;avviso(T_("Alert non eliminato: riprova tra poco"));carica();}}
  // v9.239 Novita': aprono il punto giusto e restituiscono l'elemento da evidenziare
- window.ebNovMercato=()=>{if(!ok())return null;if(!PAN||PAN.hidden)pannello();const h=PAN&&PAN.querySelector(".alp-mkh");if(h)h.scrollIntoView({block:"start"});return h;};
- window.ebAllerte={apri,carica,pannello,iscrivi,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ window.ebNovMercato=()=>{if(!ok()||!window.ebAccount)return null;if(window.ebApriRicerca)ebApriRicerca();   // telefono: apre la barra laterale
+  ebAccount.mostra(true);const el=document.querySelector("#pfbox .pfmk");if(!el)return null;profilo(el,true);
+  setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"});}catch(_){}},80);return el;};
+ window.ebAllerte={apri,carica,pannello,iscrivi,profilo,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}

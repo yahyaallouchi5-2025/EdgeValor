@@ -104,14 +104,14 @@
      if(!window.ebAllerte||!ebAllerte.iscrivi){es.textContent=T_("Notifiche disponibili dopo l'accesso.");return;}
      b.disabled=true;const ok=await ebAllerte.iscrivi().catch(()=>false);b.disabled=false;
      es.textContent=ok?T_("Notifiche attive su questo dispositivo."):T_("Non attivate: consenti le notifiche nelle impostazioni del browser.");es.classList.toggle("ok",!!ok);};}
-   else{C.innerHTML=`${passo}<h3 id="apt">${T_("Alert di mercato")}</h3><p class="apsub">${(campanella()||{}).classList&&campanella().classList.contains("nvfab")?T_("Tocca il pulsante tondo in basso a destra: sono sotto gli avvisi."):T_("Sono nella campanella in alto a destra, sotto gli avvisi.")}</p>${ILL.mercato}
+   else{C.innerHTML=`${passo}<h3 id="apt">${T_("Alert di mercato")}</h3><p class="apsub">${matchMedia("(max-width:900px)").matches?T_("Sono nel Profilo: tocca il menu ☰ in alto a sinistra, poi Profilo."):T_("Sono nel Profilo, in fondo alla barra a sinistra.")}</p>${ILL.mercato}
      <ul class="aplst"><li>${T_("Cambio di fase dell'economia")}</li><li>${T_("Paura sui mercati (VIX)")}</li><li>${T_("Novità sulla tua watchlist")}</li><li>${T_("Rotazione dei portafogli")}</li></ul>
      <button type="button" class="apora apmk">${T_("Apri gli alert di mercato")}</button>`;
     C.querySelector(".apmk").onclick=()=>{chiudi();setTimeout(()=>window.ebNovMercato&&ebNovMercato(),250);};
-    const c=campanella(),r=c&&c.getClientRects().length?c.getBoundingClientRect():null;
+    const c=[document.getElementById("pfapri"),document.getElementById("smenu")].find(x=>x&&x.getClientRects().length&&x.getBoundingClientRect().width>0),r=c&&c.getClientRects().length?c.getBoundingClientRect():null;
     // anello sopra il velo, con la campanella disegnata dentro (il pulsante vero resta sotto la sfocatura)
-    if(r){luce.hidden=false;luce.innerHTML=ICO.camp;Object.assign(luce.style,{left:(r.left-6)+"px",top:(r.top-6)+"px",width:(r.width+12)+"px",height:(r.height+12)+"px",
-     borderRadius:c.classList.contains("nvfab")?"50%":"14px"});}}}
+    if(r){luce.hidden=false;luce.innerHTML="";Object.assign(luce.style,{left:(r.left-6)+"px",top:(r.top-6)+"px",width:(r.width+12)+"px",height:(r.height+12)+"px",
+     borderRadius:"14px"});}}}
   W.querySelector(".apav").onclick=()=>{if(i<P.length-1){i++;disegna();}else chiudi();};
   W.querySelector(".apind").onclick=()=>{if(i>0){i--;disegna();}};
   const esc=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",esc);

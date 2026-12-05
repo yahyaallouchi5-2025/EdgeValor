@@ -171,8 +171,22 @@ function controllaVersione(){if(!/^https?:/.test(location.protocol)||!D.stato||!
  fetch((/\/terminale\//.test(location.pathname)?"../":"")+"stato.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(s=>{
   if(!s||!s.creato||s.creato<=D.stato.creato||s.esito=="scartato")return;
   window.__nuovaVersione=true;ricarica();}).catch(()=>{});}   // senza rete: nessun errore
-controllaVersione();setInterval(controllaVersione,10*60*1000);setInterval(ricarica,30000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)ricarica();});
+// v9.244 (Ya, 05/12/2026: "senza doverla aggiornare a mano, da Android, iPhone o PC") anche le modifiche al terminale
+//   (design, spiegazioni, Novita') e non solo i dati: si confronta l'impronta (ETag) della pagina stessa. E al RITORNO
+//   nell'app (telefono sbloccato, app riaperta dalla Home, scheda di nuovo in vista dopo 20 secondi) il controllo e'
+//   immediato: se c'e' una versione nuova la pagina si rinnova subito, prima che l'utente tocchi qualcosa.
+let impronta0=null,nascostaDa=0,rientro=0;
+function controllaPagina(){if(!/^https?:/.test(location.protocol))return Promise.resolve();
+ return fetch(location.pathname+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{if(!r.ok)return;
+  const k=r.headers.get("etag")||r.headers.get("last-modified");if(!k)return;
+  if(impronta0==null){impronta0=k;return;}if(k!==impronta0){window.__nuovaVersione=true;ricarica();}}).catch(()=>{});}
+const ricaricaBase=ricarica;
+ricarica=function(){if(window.__nuovaVersione&&rientro&&Date.now()-rientro<10000&&fermoDa<rientro&&!occupato()){
+  try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}
+  location.reload();return;}ricaricaBase();};
+controllaVersione();controllaPagina();setInterval(()=>{controllaVersione();controllaPagina();},5*60*1000);setInterval(()=>ricarica(),30000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){nascostaDa=Date.now();ricarica();return;}
+ if(nascostaDa&&Date.now()-nascostaDa>20000){rientro=Date.now();controllaVersione();controllaPagina();}});
 // ritorno dopo la ricarica automatica: stessa scheda e stessa altezza (dopo che le schede sono pronte)
 addEventListener("load",()=>{try{const r=JSON.parse(sessionStorage.getItem("ebRitorno")||"null");sessionStorage.removeItem("ebRitorno");
  if(r){setTimeout(()=>{if(r.t&&typeof go=="function")go(r.t);setTimeout(()=>scrollTo(0,r.y||0),120);},60);}}catch(e){}});

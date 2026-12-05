@@ -91,6 +91,13 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  function mirino(){const g=box.querySelector(".bmgraf");if(!g||!GR)return;const svg=g.querySelector("svg"),m=g.querySelector(".bmmira"),tip=g.querySelector(".bmtip");
   const L=m.querySelector("line"),C=m.querySelector("circle"),{Sr,x,y,W}=GR;
   const via=()=>{m.style.display="none";tip.hidden=true;};
+  // v9.244 (Ya, 05/12/2026: "tenendo premuto col dito si seleziona tutto") sul telefono il dito mostra solo il mirino:
+  //   niente selezione del testo ne' menu del tocco lungo (CSS .bmgraf); il mirino resta 4 secondi dopo aver alzato il dito.
+  //   Sul PC resta al passaggio del mouse.
+  let tv=0;svg.addEventListener("contextmenu",e=>e.preventDefault());
+  svg.addEventListener("pointerdown",e=>{clearTimeout(tv);if(e.pointerType!="mouse")svg.dispatchEvent(new PointerEvent("pointermove",{clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType}));});
+  const suSu=e=>{if(e.pointerType!="mouse"){clearTimeout(tv);tv=setTimeout(via,4000);}};
+  svg.addEventListener("pointerup",suSu);svg.addEventListener("pointercancel",suSu);
   svg.addEventListener("pointermove",e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)*W/r.width;
    const i=Math.max(0,Math.min(Sr.length-1,Math.round((vx-GR.L)/((W-GR.L-GR.R)/(Sr.length-1))))),s=Sr[i],px=x(i),py=y(s[1]);
    L.setAttribute("x1",px);L.setAttribute("x2",px);C.setAttribute("cx",px);C.setAttribute("cy",py);m.style.display="";
@@ -99,7 +106,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
    tip.style.left=Math.min(Math.max(sx-tw/2,0),r.width-tw)+"px";
    // il riquadro sta sotto il punto se il punto e' nella meta' alta, sopra se e' nella meta' bassa (non copre top e bottom vicini)
    tip.style.top=(sy<r.height/2?sy+16:sy-th-16)+"px";});
-  svg.addEventListener("pointerleave",via);
+  svg.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});
   g.querySelectorAll(".bmlb").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;SPENTI.has(k)?SPENTI.delete(k):SPENTI.add(k);
    g.classList.toggle("off"+k,SPENTI.has(k));b.classList.toggle("spento",SPENTI.has(k));b.setAttribute("aria-pressed",!SPENTI.has(k));});}
  // --- v9.199 (Ya, 04/12/2026) CARD STAGIONALITA' al posto del semicerchio, nello stesso formato dei tre fattori.
@@ -119,8 +126,8 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  //   (mesi in rialzo e rendimento medio del mese dopo, con lo stesso numero di fattori favorevoli di oggi) + il confronto con 3 su 3.
  function quadro(){const s=S[String(P)],t=S["3"];if(!s||!s.n)return "";
   const c=v=>v>=0?"su":"giu",k=Math.round(s.n*s.pos/100);
-  return `<div class="bmbox"><h4>${T("Con un quadro come oggi")}</h4>
-   <p class="bmqs">${T("Mesi dal")} ${X.dal} ${T("con")} ${P} ${T("fattori favorevoli su 3, come oggi: cosa ha fatto Bitcoin nel mese successivo.")}</p>
+  // v9.244 (Ya, 05/12/2026: "troppo rumore: o metti la (i) o lo elimini") la frase di spiegazione va nella (i)
+  return `<div class="bmbox"><h4>${T("Con un quadro come oggi")}<details class="info bmqi"><summary title="Come si calcola" aria-label="Informazioni">i</summary><div>${T("Mesi dal")} ${X.dal} ${T("con")} ${P} ${T("fattori favorevoli su 3, come oggi")} (${s.n} ${T("mesi")}): ${T("quota di mesi in cui Bitcoin è salito nel mese successivo e variazione media di quel mese.")}${P<3?" "+T("Sotto, lo stesso calcolo con 3 fattori su 3."):""}</div></details></h4>
    <div class="bmqd"><div><small>${T("Mesi in rialzo")}</small><b class="${s.pos>=50?"su":"giu"}">${s.pos}%</b><span>${k} ${T("su")} ${s.n} ${T("mesi")}</span></div>
     <div><small>${T("Rendimento medio")}</small><b class="${c(s.media)}">${pc(s.media)}</b><span>${T("nel mese successivo")}</span></div></div>
    ${P<3&&t&&t.n?`<p class="bmqc">${T("Con 3 fattori su 3: in rialzo il")} <b class="${t.pos>=50?"su":"giu"}">${t.pos}%</b> ${T("dei mesi, media")} <b class="${c(t.media)}">${pc(t.media)}</b>.</p>`:""}</div>`;}

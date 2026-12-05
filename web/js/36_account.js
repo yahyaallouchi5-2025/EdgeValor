@@ -196,8 +196,10 @@
     ${window.ebAbbonamento&&ebAbbonamento.attivo()?`<button type="button" class="sitem pfvoce pfabb">${I.carta}<span>Gestisci abbonamento</span></button>`
      :`<button type="button" class="sitem pfvoce" disabled title="I pagamenti arrivano con l'apertura degli abbonamenti">${I.carta}<span>Gestisci abbonamento <small>presto</small></span></button>`}
     <a class="sitem pfvoce pfrec" href="${EB_TRUSTPILOT}" target="_blank" rel="noopener">${I.stella}<span>Lascia una recensione</span></a>
+    <div class="pfmk" hidden></div>
 `;
-   offerte();   // v9.28 interruttore delle email con le offerte stagionali
+   offerte();
+   if(window.ebAllerte&&ebAllerte.profilo)ebAllerte.profilo(box.querySelector(".pfmk"));   // v9.244 alert di mercato nel Profilo   // v9.28 interruttore delle email con le offerte stagionali
    const ab=box.querySelector(".pfabb");if(ab)ab.onclick=()=>{mostra(false);ebAbbonamento.apri();};   // v8.11 area abbonamento PayPal
    const ad=box.querySelector(".pfadmin");if(ad)ad.onclick=()=>{mostra(false);window.ebAdmin&&ebAdmin.apri();};
    // "Esci" va in fondo al riquadro (#pfcoda), dopo Feedback, Guida e stato dei dati
