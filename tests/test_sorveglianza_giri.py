@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """v9.166 giri programmati non partiti (Azioni per area, Orari), prezzi del grafico e ponte del tempo reale."""
+import unittest
 from datetime import datetime, timezone
 
 from cot_radar import sorveglianza as so
@@ -120,3 +121,35 @@ def test_registratore_ore():
     def giu():
         raise OSError("rete")
     assert "non risponde" in so.registratore_ore(adesso, giu)
+
+
+class CandeleD1(unittest.TestCase):
+    """v9.241 controllo delle candele giornaliere (data nel futuro, giorni mancanti delle cripto, file fermo)."""
+    def _dati(self, oggi, futuro=False, buco=False):
+        from datetime import timedelta
+        cr = [(oggi - timedelta(days=i)).isoformat() for i in range(0, 20) if not (buco and i == 3)]
+        bd = [(oggi - timedelta(days=i)) for i in range(1, 20)]
+        fx = [g.isoformat() for g in bd if g.weekday() < 5] + ([(oggi + timedelta(days=2)).isoformat()] if futuro else [])
+        return {"BTC-USD.CC": {"d": [[g, 1, 1, 1, 1] for g in sorted(cr)]},
+                "EURUSD.FOREX": {"d": [[g, 1, 1, 1, 1] for g in sorted(fx)]},
+                "SPY.US": {"d": [[g.isoformat(), 1, 1, 1, 1] for g in bd if g.weekday() < 5]}}
+
+    def test_regolare_e_difetti(self):
+        from datetime import datetime, timezone
+        from cot_radar import sorveglianza as S
+        adesso = datetime(2026, 12, 5, 21, 0, tzinfo=timezone.utc)          # sabato sera
+        ok = self._dati(adesso.date())
+        self.assertEqual(S.candele_d1(adesso, lambda s: ok[s]), [])
+        brutto = self._dati(adesso.date(), futuro=True, buco=True)
+        p = S.candele_d1(adesso, lambda s: brutto[s])
+        self.assertTrue(any("EURUSD.FOREX" in x and "futuro" in x for x in p))
+        self.assertTrue(any("BTC-USD.CC" in x and "mancano" in x for x in p))
+
+    def test_domenica_sera_forex(self):
+        # domenica dopo le 17 di New York il forex ha gia' la candela del lunedi': non e' un'anomalia
+        from datetime import datetime, timezone
+        from cot_radar import sorveglianza as S
+        adesso = datetime(2026, 12, 6, 23, 0, tzinfo=timezone.utc)
+        d = self._dati(adesso.date())
+        d["EURUSD.FOREX"]["d"].append(["2026-12-07", 1, 1, 1, 1])
+        self.assertEqual(S.candele_d1(adesso, lambda s: d[s]), [])

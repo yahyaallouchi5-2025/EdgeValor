@@ -50,7 +50,7 @@ import ssl
 from email.message import EmailMessage
 import sys
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 # v7.59 nome del repository automatico (resta valido se viene rinominato)
 REPO = os.environ.get("GITHUB_REPOSITORY") or "yahyaallouchi5-2025/cot-radar"
@@ -310,6 +310,43 @@ def registratore_ore(adesso, prova=None):
         return ("Candele orarie: il registratore dei prezzi e' fermo da %d minuti (ultimo prezzo di Bitcoin %s UTC). "
                 "Le candele a 1 e 4 ore restano senza le ore recenti." % (minuti, t.strftime("%d/%m %H:%M")))
     return None
+
+
+# v9.241 CANDELE GIORNALIERE DEL GRAFICO (ramo orari, pubblico/d1): controllo di Ya del 05/12/2026 dopo la candela
+#   di Bitcoin "di lunedi'" vista il sabato. Un mercato per tipo: cripto (tutti i giorni di calendario UTC), forex e
+#   azioni USA (giorni di borsa). Anomalia se: una data e' nel futuro, mancano giorni recenti, il file e' fermo.
+D1 = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/d1/%s.json"
+D1_CONTROLLO = (("BTC-USD.CC", "cripto"), ("EURUSD.FOREX", "forex"), ("SPY.US", "usa"))
+
+
+def candele_d1(adesso, leggi=None):
+    """Frasi delle anomalie delle candele giornaliere ([] = tutto regolare). leggi(sym) -> {"d": [[giorno, o, h, l, c]]}."""
+    leggi = leggi or (lambda s: _json(D1 % s + "?t=%d" % adesso.timestamp()))
+    from zoneinfo import ZoneInfo
+    out, oggi = [], adesso.date()
+    ny = (adesso.astimezone(ZoneInfo("America/New_York")) + timedelta(hours=7)).date()   # giorno di borsa del forex
+    for sym, tipo in D1_CONTROLLO:
+        try:
+            righe = (leggi(sym) or {}).get("d") or []
+            giorni = sorted({date.fromisoformat(r[0]) for r in righe})
+        except Exception as e:                          # noqa: BLE001
+            out.append("Candele giornaliere di %s non lette (%s)." % (sym, type(e).__name__))
+            continue
+        if not giorni:
+            out.append("Candele giornaliere di %s: file vuoto." % sym)
+            continue
+        limite = ny if tipo == "forex" else oggi
+        futuri = [g for g in giorni if g > limite]
+        if futuri:
+            out.append("Candele giornaliere di %s: candela con data nel futuro (%s)." % (sym, futuri[0].strftime("%d/%m")))
+        if tipo == "cripto":
+            manca = [oggi - timedelta(days=i) for i in range(2, 9) if oggi - timedelta(days=i) not in giorni]
+            if manca:
+                out.append("Candele giornaliere di %s: mancano %d giorni dell'ultima settimana (%s)."
+                           % (sym, len(manca), ", ".join(g.strftime("%d/%m") for g in manca[:3])))
+        elif (oggi - giorni[-1]).days > 4:
+            out.append("Candele giornaliere di %s ferme al %s." % (sym, giorni[-1].strftime("%d/%m")))
+    return out
 
 
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
@@ -909,7 +946,7 @@ def main(argv):
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google(), az_stato=az_stato,
-                    ponte=" ".join(x for x in (ponte_tempo_reale(), registratore_ore(adesso)) if x) or None,
+                    ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso)] + candele_d1(adesso) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
                     gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {},
                     m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {})
