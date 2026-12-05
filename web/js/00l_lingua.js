@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Non lo muovono più di un'ora qualsiasi:":"They move it no more than an ordinary hour:",
 "Volatilità e rischio":"Volatility and risk","Rendimento composto, costo della volatilità e drawdown massimo degli ultimi anni su 6 mercati, più il movimento atteso dal VIX.":"Compound return, volatility drag and maximum drawdown over recent years on 6 markets, plus the move implied by the VIX.","Movimento atteso dal VIX":"Move implied by the VIX","Rendimento composto":"Compound return","Costo della volatilità":"Volatility drag","Drawdown massimo":"Maximum drawdown","punti l'anno":"points a year","non ancora recuperato":"not yet recovered",
 "Paesi: filtri più compatti":"Countries: more compact filters","Da telefono gruppi, filtri e ordinamento stanno su righe singole che scorrono col dito.":"On phones, groups, filters and sorting sit on single rows you swipe.",
 "Azionario: acquisti di gruppo degli insider":"Stocks: insider cluster buying","Titoli USA dove almeno 2 dirigenti o consiglieri hanno comprato azioni con soldi propri negli ultimi 90 giorni, con il prezzo rispetto al primo acquisto.":"US stocks where at least 2 executives or directors bought shares with their own money in the last 90 days, with the price versus the first purchase.","Acquisti di gruppo degli insider":"Insider cluster buying","Comprano in salita":"Buying into strength","Comprano in discesa":"Buying into weakness","Dopo un forte ribasso":"After a sharp drop","dal 1° acquisto":"since first purchase","Da allora":"Since then",
@@ -630,6 +631,7 @@ EB_RX.push(
  [/^dopo la chiusura · stima (.+)$/,"after the close · estimate $1"],
  [/^stima (.+)$/,"estimate $1"],
  [/^Si muove come in un'ora normale con: (.+)$/,"Moves like a normal hour with: $1"],
+ [/^Non lo muovono più di un'ora qualsiasi:\s*(.+)$/,"They move it no more than an ordinary hour: $1"],
  [/^T([1-4]) (\d\d)$/,"Q$1 $2"],
  [/^A ([\d.,−-]+) · Max ([\d.,−-]+) · Min ([\d.,−-]+) · C ([\d.,−-]+)$/,"O $1 · H $2 · L $3 · C $4"]
 );

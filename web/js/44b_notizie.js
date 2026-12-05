@@ -72,7 +72,8 @@
     <div class="nz-x"><b>${fx(d.x,1)}×</b><small>mossa tipica ${fx(d.r1,2)}%</small></div>
     <div class="nz-p">${q?`<span class="${vic?"vic":""}">${quando(q)}</span>`:""}</div></div>`;}).join("")
    :`<p class="small nz-vuoto">Nessuna notizia muove questo mercato più di un'ora normale.</p>`;
-  el.querySelector(".nz-alt").textContent=deboli.length?`Si muove come in un'ora normale con: ${deboli.map(d=>nomeN(d.n)).join(", ")}.`:"";}
+  // v9.238 (Ya, 05/12/2026: "si muove come in un'ora normale: che vuol dire?") frase chiara: queste notizie non lo muovono
+  el.querySelector(".nz-alt").innerHTML=deboli.length?`<b>Non lo muovono più di un'ora qualsiasi:</b> ${esc(deboli.map(d=>nomeN(d.n)).join(", "))}.`:"";}
 
  // si disegna alla prima apertura della scheda (i dati si scaricano solo allora); il Basic vede il lucchetto (45_chiuse.js)
  let fatto=false;

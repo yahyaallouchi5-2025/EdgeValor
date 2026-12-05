@@ -142,7 +142,11 @@ def nuovi_validi(vecchi, nuovi, sid):
         salto = abs(math.log(v / prec))
         if salto > soglia:
             dopo = nuovi[i + 1:i + 3]               # un salto vero resta: i 2 giorni dopo devono stare vicini
-            if len(dopo) == 2 and all(x[1] > 0 and abs(math.log(x[1] / v)) < salto / 2 for x in dopo):
+            # v9.238 un dato sbagliato e' un picco isolato: i giorni dopo TORNANO vicino al prezzo di prima. Un movimento
+            #   vero resta, oppure continua nella stessa direzione (crollo di Bitcoin di dicembre 2026: -18,8% e poi
+            #   altri ribassi, che la regola vecchia "entro meta' del salto" scambiava per un errore = spia critica).
+            #   Confermato se ognuno dei 2 giorni dopo e' piu' vicino al valore nuovo che a quello di prima.
+            if len(dopo) == 2 and all(x[1] > 0 and abs(math.log(x[1] / v)) <= abs(math.log(x[1] / prec)) for x in dopo):
                 log.warning("storico %s: salto del %.1f%% il %s confermato dai giorni successivi: salvato",
                             sid, salto * 100, d)
             elif len(dopo) < 2:

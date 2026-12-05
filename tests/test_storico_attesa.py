@@ -22,6 +22,14 @@ class TestAttesaConferma(unittest.TestCase):
             buoni = storico.nuovi_validi(_serie(), nuovi, "CBBTCUSD")
         self.assertEqual(len(buoni), 3)
 
+    def test_crollo_che_continua_e_confermato(self):
+        # v9.238 Bitcoin dicembre 2026: -18% e poi altri ribassi = movimento vero, niente spia critica
+        nuovi = [["2026-12-04", 82.0], ["2026-12-05", 76.0], ["2026-12-06", 74.0]]
+        with self.assertLogs("cot_radar", level="WARNING") as cm:
+            buoni = storico.nuovi_validi(_serie(), nuovi, "CBBTCUSD")
+        self.assertGreaterEqual(len(buoni), 1)
+        self.assertFalse(any(r.levelno == logging.CRITICAL for r in cm.records))
+
     def test_salto_smentito_resta_critico(self):
         nuovi = [["2026-12-04", 82.0], ["2026-12-05", 100.0], ["2026-12-06", 100.1]]
         with self.assertLogs("cot_radar", level="WARNING") as cm:
