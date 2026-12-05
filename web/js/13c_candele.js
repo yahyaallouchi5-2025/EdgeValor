@@ -856,29 +856,32 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   sotto i 3 px non cambia nulla (un tocco non sposta l'alert).
   if(SK){const prezzoA=y=>G.hi-(y-G.pt)/G.PH*(G.hi-G.lo),adesso=()=>{const B=S.B[S.tf];return S.vivo&&S.vivo.p>0?S.vivo.p:B&&B.length?B[B.length-1].c:0;};
    const yDi=e=>{const el=g.querySelector("svg.vfc-s0");if(!el)return null;const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
-   box.addEventListener("pointerdown",e=>{if(!ALOK()||!G.al||!G.al.length||e.button||DS.tool!="cur"||(e.target.closest&&e.target.closest(".vfc-yadd,.vfc-alm,.vfc-aldel")))return;
+   // v9.228 (Ya, 05/12/2026: "da telefono non mi funziona piu' l'alert") questi gesti erano agganciati al contenitore
+   //   della scheda (box): a schermo intero il grafico esce da li' (portale nel body, v9.218) e il "+", il trascinamento e
+   //   la X degli alert non ricevevano piu' i tocchi. Ora sono agganciati alla finestra del grafico (W0), che si sposta con lui.
+   W0.addEventListener("pointerdown",e=>{if(!ALOK()||!G.al||!G.al.length||e.button||DS.tool!="cur"||(e.target.closest&&e.target.closest(".vfc-yadd,.vfc-alm,.vfc-aldel")))return;
     const q=yDi(e);if(!q||q.x<G.pl)return;const tol=e.pointerType=="touch"?14:9;
     const v=G.al.map(a=>({a,d:Math.abs(a.y-q.y)})).sort((p,z)=>p.d-z.d)[0];if(!v||v.d>tol)return;
     e.stopPropagation();e.preventDefault();S.ald={id:v.a.id,y0:q.y,mosso:false,pid:e.pointerId,livello:prezzoA(v.a.y),tipo:null};
     const o=ebAllerte.attive(ebAllerte.strumentoAttivo().chiave).find(x=>x.id==v.a.id);S.ald.livello=o.livello;S.ald.tipo=o.tipo;S.ald.orig=o.livello;
-    try{box.setPointerCapture(e.pointerId);}catch(_){}g.classList.add("vfc-almano");},true);
-   box.addEventListener("pointermove",e=>{const d=S.ald;if(!d||e.pointerId!=d.pid)return;e.stopPropagation();e.preventDefault();const q=yDi(e);if(!q)return;
+    try{W0.setPointerCapture(e.pointerId);}catch(_){}g.classList.add("vfc-almano");},true);
+   W0.addEventListener("pointermove",e=>{const d=S.ald;if(!d||e.pointerId!=d.pid)return;e.stopPropagation();e.preventDefault();const q=yDi(e);if(!q)return;
     if(!d.mosso&&Math.abs(q.y-d.y0)<3)return;d.mosso=true;const y=Math.max(G.pt,Math.min(G.pt+G.PH,q.y)),p=prezzoA(y),ora=adesso();
     d.livello=p;d.tipo=ora>0?(p>=ora?"sopra":"sotto"):d.tipo;ridisegna();},true);
    const lascia=e=>{const d=S.ald;if(!d||(e.pointerId!=null&&e.pointerId!=d.pid))return;e.stopPropagation();S.ald=null;g.classList.remove("vfc-almano");
-    try{box.releasePointerCapture(d.pid);}catch(_){}
+    try{W0.releasePointerCapture(d.pid);}catch(_){}
     if(d.mosso&&e.type!="pointercancel"&&d.livello>0&&d.livello!=d.orig){const v=Math.abs(d.livello),dec=v>=1000?1:v>=100?2:v>=10?3:v>=1?4:5;ebAllerte.sposta(d.id,+d.livello.toFixed(dec),d.tipo);}
     ridisegna();};
-   box.addEventListener("pointerup",lascia,true);box.addEventListener("pointercancel",lascia,true);
+   W0.addEventListener("pointerup",lascia,true);W0.addEventListener("pointercancel",lascia,true);
    // telefono: il dito sulla linea di un alert non deve far scorrere la pagina (altrimenti il browser annulla il gesto)
-   box.addEventListener("touchstart",e=>{if(!ALOK()||!G.al||!G.al.length||DS.tool!="cur"||e.touches.length!=1)return;
+   W0.addEventListener("touchstart",e=>{if(!ALOK()||!G.al||!G.al.length||DS.tool!="cur"||e.touches.length!=1)return;
     if(e.target.closest&&e.target.closest(".vfc-aldel"))return;          // la X si tocca normalmente
     const q=yDi(e.touches[0]);if(q&&q.x>=G.pl&&G.al.some(a=>Math.abs(a.y-q.y)<=14))e.preventDefault();},{passive:false,capture:true});
    // v9.213 (Ya: "aggiungi una X, la possibilita' di eliminarlo") la X accanto alla scritta "Alert" lo elimina
-   box.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".vfc-aldel"))e.stopPropagation();},true);
-   box.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".vfc-aldel");if(!x)return;e.stopPropagation();e.preventDefault();ebAllerte.elimina(+x.dataset.al);},true);
-   box.addEventListener("touchmove",e=>{if(S.ald)e.preventDefault();},{passive:false,capture:true});
-   box.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".vfc-yadd"))return;
+   W0.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".vfc-aldel"))e.stopPropagation();},true);
+   W0.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".vfc-aldel");if(!x)return;e.stopPropagation();e.preventDefault();ebAllerte.elimina(+x.dataset.al);},true);
+   W0.addEventListener("touchmove",e=>{if(S.ald)e.preventDefault();},{passive:false,capture:true});
+   W0.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".vfc-yadd"))return;
     e.stopPropagation();e.preventDefault();const p=S.cp;menuPiu(p);},true);
    const rial=()=>{if(!box.isConnected){removeEventListener("eb-allerte",rial);return;}if(S.B[S.tf])ridisegna();};addEventListener("eb-allerte",rial);}
   // mirino stile TradingView: linea verticale sulla candela, linea orizzontale al prezzo, prezzo sulla scala
@@ -966,7 +969,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const WSOK=/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s[0])&&s[0]!="XAUEUR.FOREX";
   const RT={ws:null,attesa:5000,stop:false,tm:0};
   addEventListener("eb-live-ok",()=>{vivo();if(WSOK&&box.isConnected)rtApri();});   // v9.174 risposta del server arrivata dopo
-  const qui=()=>box.isConnected&&W0.isConnected&&W0.offsetParent!==null;   // grafico presente E visibile (pannello aperto)
+  // v9.228 (Ya, 05/12/2026: "non vedo il prezzo muoversi su Bitcoin") a schermo intero il grafico e' "position:fixed" e
+  //   offsetParent vale sempre null: il tempo reale si chiudeva da solo ogni 5 secondi. Ora si guarda se occupa spazio.
+  const qui=()=>box.isConnected&&W0.isConnected&&W0.getClientRects().length>0;   // grafico presente E visibile (pannello aperto)
   function rtChiudi(){try{RT.ws&&RT.ws.close();}catch(_){}RT.ws=null;}
   async function rtApri(){
    if(RT.stop||RT.ws||!WSOK||!qui()||document.hidden)return;

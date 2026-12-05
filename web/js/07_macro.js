@@ -91,6 +91,8 @@ try{
     <div class="sct-aff"><span class="sct-tacche l${liv[0]}"><i></i><i></i><i></i></span><span><b>${T("Affidabilità")}</b> · ${T(liv[1])}</span></div></div>
   </div>`;}
  const screener=()=>{
+  // v9.228 con il piano Basic la tabella non c'e' (al suo posto il riquadro Premium): prima qui nasceva un errore JavaScript
+  if(!$("mtable"))return;
   let sel="";try{sel=localStorage.getItem("ebMacroSel")||"";}catch(e){}
   if(sel&&!rows.some(a=>a.key==sel))sel="";
   const FAMM=a=>["BTC","ETH"].includes(a.key)?"Crypto":["WTI","BRENT","NATGAS","GOLD","SILVER","PLATINUM","COPPER"].includes(a.key)?"Materie prime"

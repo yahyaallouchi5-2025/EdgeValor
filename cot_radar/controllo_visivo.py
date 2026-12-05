@@ -14,6 +14,9 @@ COSA FA (workflow controllo-visivo.yml, ogni giorno e a mano)
        animati costringono il browser a ridisegnare: e' la causa dello sfarfallio della card Black Friday, v9.19);
     5) v9.78 DATI MANCANTI: ogni "n/d" visibile (un dato che non e' arrivato), con il titolo della card;
     6) v9.80 PROVE DI FUNZIONAMENTO (PROVE): ricerca in alto, fumetti (i) dentro lo schermo, grafico a tutto schermo.
+    7) v9.228 PROVE DEL GRAFICO PREMIUM (prove_grafico.py): il sito pubblico si ferma alla porta di ingresso, quindi
+       grafico a candele, prezzo in diretta e alert si provano su una pagina locale con un account Premium finto, su PC
+       e telefono, fuori e dentro lo schermo intero. Solo nel giro completo (senza indirizzo sulla riga di comando).
   Se trova qualcosa il giro FALLISCE: la sorveglianza (ogni ora) lo vede tra i giri falliti e manda l'email privata
   al fondatore; l'elenco dei problemi e' nel riepilogo del giro su GitHub (Actions -> Controllo visivo).
   Nessun utente vede nulla.
@@ -163,6 +166,14 @@ def controlla(pagine=PAGINE, schermi=SCHERMI):
 def main(argv):
     pagine = PAGINE if len(argv) < 2 else [("Terminale", argv[1])]
     prob = controlla(pagine)
+    # v9.228 (Ya, 05/12/2026: "non che la pubblichi oggi e domani anomalia") prove del grafico Premium: prezzo in diretta,
+    #   alert dal "+", trascinamento ed eliminazione, schermo intero, blocco del piano Basic (prove_grafico.py)
+    if len(argv) < 2:
+        try:
+            from . import prove_grafico
+            prob += prove_grafico.controlla()
+        except Exception as e:
+            prob.append("Grafico Premium: prove non eseguite (%s: %s)" % (type(e).__name__, str(e)[:100]))
     testo = "\n".join("- " + p for p in prob) if prob else "Nessun difetto visivo trovato."
     print(testo)
     riep = os.environ.get("GITHUB_STEP_SUMMARY")

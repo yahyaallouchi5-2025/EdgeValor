@@ -23,7 +23,10 @@ try{(function(){
  const ADM=()=>document.documentElement.classList.contains("eb-admin");
  // ---------- v9.174 chi riceve i prezzi in diretta: fondatore subito, abbonati dopo la risposta del server
  let OK=null,chiesto=0;
- function chiedi(){if(OK!==null||ADM()||!window.ebAccount||!ebAccount.rpc||Date.now()-chiesto<30000)return;chiesto=Date.now();
+ // v9.228 un "no" del server non vale per sempre: dopo 5 minuti si richiede (chi passa a Premium o inizia la prova con il
+ //   terminale aperto riceve i prezzi in diretta senza dover ricaricare la pagina)
+ function chiedi(){if(OK===false&&Date.now()-chiesto>5*60*1000)OK=null;
+  if(OK!==null||ADM()||!window.ebAccount||!ebAccount.rpc||Date.now()-chiesto<30000)return;chiesto=Date.now();
   ebAccount.rpc("mio_prezzi_live").then(v=>{if(v===true){OK=true;dispatchEvent(new Event("eb-live-ok"));giro();}else if(v===false)OK=false;}).catch(()=>{});}
  const LOK=()=>ADM()||OK===true;
  window.ebLiveOk=()=>{chiedi();return LOK();};

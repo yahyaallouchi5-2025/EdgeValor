@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-05T20",t:"Grafico a schermo intero: prezzo in diretta e alert",x:"A schermo intero il prezzo resta in diretta e il «+» sul prezzo aggiunge alert e linee.",s:"sig",fn:"ebNovNome"},
   {d:"2026-12-05T19",t:"Grafico: nome dello strumento a schermo intero",x:"A schermo intero il nome dello strumento resta in alto a sinistra, prima della legenda.",s:"sig",fn:"ebNovNome"},
   {d:"2026-12-05T18",t:"Grafico: orologio con fuso e prezzo sempre aggiornato",x:"In basso a destra l'ora del tuo dispositivo con i secondi e il fuso (UTC). Gli orari delle candele seguono il tuo fuso. Il prezzo della candela in corso resta aggiornato anche nel fine settimana sulle crypto.",s:"sig",fn:"ebNovOrologio"},
   {d:"2026-12-05T17",t:"Barra del disegno spostabile",x:"Nel grafico la barra degli strumenti di disegno galleggia sopra le candele, su PC e telefono: trascinala dai sei puntini, un tocco sui puntini la chiude o la riapre.",s:"sig",fn:"ebNovDisegno"},
