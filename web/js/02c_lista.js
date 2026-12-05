@@ -57,7 +57,7 @@ try{(function(){
  const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",cl=v=>v>0?"up":v<0?"down":"flat";
  function avviso(t){const a=document.createElement("div");a.className="lavv";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),3200);}
  function rigaAz(tk){const t=(titoli||[]).find(x=>x.t==tk);
-  if(!t)return `<div class="lrig" data-az="${esc(tk)}"><div class="ln"><b>${esc(tk)}</b><span>${titoli?"Non più in elenco":"Caricamento…"}</span></div>${stella("az",tk)}</div>`;
+  if(!t)return `<div class="lrig" data-az="${esc(tk)}"><div class="ln"><b>${esc(tk)}</b><span>${titoli?"Non più in elenco":'<i class="sk" style="display:inline-block;width:110px;height:11px;border-radius:6px" aria-label="Caricamento"></i>'}</span></div>${stella("az",tk)}</div>`;
   const f=typeof forzaLiv=="function"?forzaLiv(t.pt):null,fc=f?({f:"up",d:"down",n:"flat"})[f[0]]:"flat";
   // v7.93 Basic: la Forza e' Premium, al suo posto la variazione di oggi
   const lv=t.pt==null&&!EB_PREMIUM?`<small>Oggi</small><b class="${cl(t.v1g)}">${pct(t.v1g)}</b>`:`<small>Forza</small><b class="${fc}">${t.pt==null?"n/d":t.pt}</b>`;
