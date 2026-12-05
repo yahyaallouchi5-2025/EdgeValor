@@ -489,8 +489,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.230 (Ya, 05/12/2026: "salvataggio come TradingView: quello che ho scelto deve restare nel profilo") ogni modifica
   //   (indicatori, notizie, fasce, impostazioni, fuso, disegni) aggiorna da sola il profilo attivo nell'account, 2,5 secondi
   //   dopo l'ultima. Solo aggiornamento (PATCH): un profilo eliminato su un altro dispositivo non rinasce.
-  function pfAuto(){const nome=pfAttivo();if(!nome||!window.ebAccount||!ebAccount.db)return;clearTimeout(PF.auto);
-   PF.auto=setTimeout(()=>{pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).catch(()=>{});},2500);}
+  // v9.231 (Ya: "se si spegne il computer o arriva una chiamata non devo perdere nulla") pfAuto(true) salva subito: si usa
+  //   quando la pagina si nasconde o si chiude. Un salvataggio non riuscito resta "da fare" e si riprova ogni minuto.
+  function pfAuto(subito){const nome=pfAttivo();if(!nome||!window.ebAccount||!ebAccount.db)return;
+   if(subito&&!PF.daFare)return;clearTimeout(PF.auto);PF.daFare=true;
+   const via=()=>{PF.daFare=false;pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).catch(()=>{PF.daFare=true;});};
+   if(subito)via();else PF.auto=setTimeout(via,2500);}
   function pfEtichetta(){const b=W0.querySelector(".vfc-pfb span");if(b)b.textContent=pfAttivo()||"Profilo";}
   const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
   // v9.229 (Ya: "il profilo con nome deve salvare anche l'area disegno") il profilo porta con se' i disegni dello
@@ -1100,8 +1104,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}
    if(JSON.stringify(DIS)!==DSY.inviato){ls(DTK,String(Date.now()));ls(DPK,"1");dInvia(false);pfAuto();}};
   if(SK){setTimeout(dLeggi,400);
-   const dNasc=()=>{if(!W0.isConnected){document.removeEventListener("visibilitychange",dNasc);return;}if(document.hidden)dInvia(true);else dLeggi();};
-   document.addEventListener("visibilitychange",dNasc);}
+   const dNasc=()=>{if(!W0.isConnected){document.removeEventListener("visibilitychange",dNasc);return;}if(document.hidden){dInvia(true);pfAuto(true);}else dLeggi();};
+   document.addEventListener("visibilitychange",dNasc);
+   // chiusura della pagina (computer spento, scheda chiusa): ultimo invio; ogni minuto si riprova cio' che non e' partito
+   const dChiudi=()=>{if(!W0.isConnected){removeEventListener("pagehide",dChiudi);return;}dInvia(true);pfAuto(true);};addEventListener("pagehide",dChiudi);
+   const dGiro=setInterval(()=>{if(!W0.isConnected){clearInterval(dGiro);return;}if(ls(DPK)==="1")dInvia(true);pfAuto(true);},60000);}
   window.ebCandele.disegniAccount=()=>({simbolo:s[0],disegni:DIS.length,stato:DSY.stato,daInviare:ls(DPK)==="1"});
   const NPUNTI=Object.fromEntries(DTOOL.map(x=>[x[0],x[2]]));
   // istante <-> posizione (indice di candela con decimali); oltre l'ultima candela si prosegue col passo medio recente

@@ -33,28 +33,35 @@ try{
  //   95 o piu' = long estremo, 5 o meno = short estremo, campo "crowded" di analisi.py), i piu' estremi prima.
  const AX=Object.values(D.assets).filter(a=>a.idx!=null&&a.key!="USD"&&a.crowded).sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50));
  const lng=AX.filter(a=>a.idx>=50).length,sht=AX.length-lng;
- const rAX=a=>{const c=a.idx>=50?"var(--b)":"var(--s)";return `<div class="kza"><span class="kzan">${esc(a.it||a.name)}</span><span class="kzat"><i style="left:${a.idx}%;background:${c}"></i></span><b style="color:${c}">${a.idx}</b></div>`;};
+ // v9.231 (Ya, 05/12/2026: "petrolio 2, gas 3: non capisco cosa significa") ogni riga dice il nome intero e da che parte
+ //   sono gli speculatori (long / short estremo), con il colore; il numero del COT Index resta nella scheda Report COT
+ const rAX=a=>{const su=a.idx>=50;return `<div class="kza ${su?"su":"giu"}"><span class="kzan">${esc(a.it||a.name)}</span><b>${su?"&#9650; Long estremo":"&#9660; Short estremo"}</b></div>`;};
  // PROSSIMO DATO AD ALTO IMPATTO (agenda del motore notizie): conto alla rovescia, dato precedente, reazione storica
- const EVk=((D.agenda&&D.agenda.eventi)||[]).filter(e=>!e.uscito&&(e.impatto||"high")=="high"&&e.utc&&Date.parse(e.utc)>Date.now()).sort((x,y)=>Date.parse(x.utc)-Date.parse(y.utc))[0];
- const SCk=EVk?((D.agenda.scenari||{})[EVk.codice]||{}):{},RZk=SCk.reaz||{};
+ // v9.231 (Ya, 05/12/2026: "uno switch che scorre da solo gli eventi piu' importanti, non uno fisso") la card mostra a
+ //   turno i dati ad alto impatto dei prossimi 10 giorni (al massimo 6), ogni 6 secondi; i pallini scelgono a mano.
+ //   Data, ora e valuta per tutti; "precedente" e reazione storica dove l'agenda le ha. Niente previsioni degli analisti.
+ const EVL=((D.agenda&&D.agenda.eventi)||[]).filter(e=>!e.uscito&&(e.impatto||"high")=="high"&&e.utc&&Date.parse(e.utc)>Date.now()&&Date.parse(e.utc)-Date.now()<10*864e5)
+  .sort((x,y)=>Date.parse(x.utc)-Date.parse(y.utc)).slice(0,6);
+ const EVk=EVL[0];
  const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
   const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};
  $("kpis").innerHTML=`<a class="kz kz1" href="#assets" data-vai="assets" title="Vai al report COT">${testa("conc","Concentrazione delle posizioni","Dove il posizionamento è agli estremi?")}
-   <div class="kzb kzbaff"><div class="kznum"><div class="kzbig">${AX.length}</div><small>${AX.length==1?"mercato agli estremi":"mercati agli estremi"} dei 3 anni</small></div></div>
-   ${AX.length?`<div class="kzal">${AX.slice(0,3).map(rAX).join("")}</div>`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}
-   <div class="kzleg"><span><b class="up">&#9650; ${lng}</b> long estremi</span><span>short estremi <b class="dn">&#9660; ${sht}</b></span></div></a>
+   <div class="kzb kzbaff"><div class="kznum"><div class="kzbig">${AX.length}</div><small>${AX.length==1?"mercato con posizioni estreme":"mercati con posizioni estreme"}</small></div></div>
+   ${AX.length?`<div class="kzal">${AX.slice(0,3).map(rAX).join("")}</div>${AX.length>3?`<div class="kzn">e altri ${AX.length-3}</div>`:""}`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}</a>
   <a class="kz kz2" href="#mkt" data-vai="mkt" title="Vai al clima di mercato" style="--clima:${rc}">${testa("clima","Clima del mercato","Gli investitori hanno paura o fiducia?")}
    <div class="kzb kzbc"><div class="kzgauge" aria-hidden="true"><svg viewBox="0 0 132 74"><defs><linearGradient id="kzarco" x1="0" x2="1"><stop offset="0" stop-color="#f2716b"/><stop offset=".5" stop-color="#e9b44c"/><stop offset="1" stop-color="#4fd6a3"/></linearGradient></defs>
      <path d="M12 66 A54 54 0 0 1 120 66" fill="none" style="stroke:var(--soft)" stroke-width="12" stroke-linecap="round"/><path d="M12 66 A54 54 0 0 1 120 66" fill="none" stroke="url(#kzarco)" stroke-width="12" stroke-linecap="round" opacity=".9"/>
      <g class="kzago" style="transform:rotate(${ang}deg)"><line x1="66" y1="66" x2="66" y2="22" stroke="#f1f5fb" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="66" cy="66" r="6" fill="#f1f5fb"/></svg>
-     <div class="kzestremi"><span class="p">PAURA</span><span class="f">FIDUCIA</span></div></div><div class="kzstato">${rl}</div></div>
-   <div class="kzn" title="Misurato su paura (VIX), rischio delle obbligazioni e tassi, ultime 4 settimane">${climaPrima||"Paura (VIX), obbligazioni e tassi"}</div></a>
-  ${EVk?`<a class="kz kz4" href="#notizie" data-vai="notizie" title="Vai alle notizie">${testa("cot","Prossimo dato ad alto impatto","Quale dato può muovere i mercati?")}
-   <div class="kznt"><b>${esc(EVk.nome.replace(/\s*\(.*\)$/,""))}</b><span class="kzval">${esc(EVk.valuta)}</span></div>
-   <div class="kzcd" data-cd="ev"></div>
-   <div class="kzquando"><b>${quandoEv(EVk)}</b>${SCk.prec?` &middot; precedente ${esc(SCk.prec)}`:""}</div>
-   ${RZk.n?`<div class="kzn">Reazione ampia in <b>${Math.round(RZk.quota/100*RZk.n)} uscite su ${RZk.n}</b></div>`:""}</a>`:""}`;
+     <div class="kzestremi"><span class="p">PAURA</span><span class="f">FIDUCIA</span></div></div>${"" /* v9.231 (Ya: "la lancetta spiega gia', togli Neutro") */}<span class="sr-only">${rl}</span></div>
+   <div class="kzn" title="Misurato su paura (VIX), rischio delle obbligazioni e tassi, ultime 4 settimane">${climaPrima||"VIX, obbligazioni e tassi"}</div></a>
+  ${EVk?`<a class="kz kz4" href="#notizie" data-vai="notizie" title="Vai alle notizie">${testa("cot",EVL.length>1?"Prossimi dati ad alto impatto":"Prossimo dato ad alto impatto","Quali dati possono muovere i mercati?")}
+   <div class="kzevs">${EVL.map((e,i)=>{const sc=(D.agenda.scenari||{})[e.codice]||{},rz=sc.reaz||{};
+    return `<div class="kzev${i?"":" on"}" data-i="${i}"${i?' aria-hidden="true"':""}><div class="kznt"><b>${esc(e.nome.replace(/\s*\(.*\)$/,""))}</b><span class="kzval">${esc(e.valuta)}</span></div>
+     <div class="kzcd" data-cd="ev${i}"></div>
+     <div class="kzquando"><b>${quandoEv(e)}</b>${sc.prec?` &middot; precedente ${esc(sc.prec)}`:""}</div>
+     ${rz.n?`<div class="kzn">Reazione ampia in <b>${Math.round(rz.quota/100*rz.n)} uscite su ${rz.n}</b></div>`:""}</div>`;}).join("")}</div>
+   ${EVL.length>1?`<div class="kzevp" role="tablist" aria-label="Eventi">${EVL.map((e,i)=>`<button type="button" class="${i?"":"on"}" data-ev="${i}" aria-label="${esc(e.nome)}"></button>`).join("")}</div>`:""}</a>`:""}`;
  // clic su "Segnali attivi": scorre alle card dei segnali nella stessa scheda
  const s1=$("kpis").querySelector("[data-scorri]");if(s1)s1.onclick=e=>{e.preventDefault();const t=$("scr")||$("cards");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};
  const z=n=>String(n).padStart(2,"0");
@@ -67,8 +74,14 @@ function cd(k,a){const box=$("kpis").querySelector(`[data-cd=${k}]`);if(!box)ret
  function cotNx(){if(!cotX)return;const ms=cotA-Date.now();if(ms<=0){cotX.textContent="Nuovo report in arrivo";return;}
   const g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
   cotX.innerHTML=`Prossimo report <b>${esc(cot.next||"")}</b> &middot; tra ${g?g+" g ":""}${h} h ${z(m)} min`;}
- const giro=()=>{cotNx();if(EVk&&!cd("ev",Date.parse(EVk.utc))&&!cotX)clearInterval(t);};
- const t=setInterval(giro,30000);giro();})();
+ const giro=()=>{cotNx();let vivo=false;EVL.forEach((e,i)=>{if(cd("ev"+i,Date.parse(e.utc)))vivo=true;});if(!vivo&&!cotX)clearInterval(t);};
+ const t=setInterval(giro,30000);giro();
+ // v9.231 carosello degli eventi: avanza ogni 6 secondi, si ferma col mouse sopra; un pallino porta all'evento scelto
+ {const k4=$("kpis").querySelector(".kz4"),ev=k4?[...k4.querySelectorAll(".kzev")]:[],pp=k4?[...k4.querySelectorAll(".kzevp button")]:[];
+  if(ev.length>1){let i=0,ferma=false;const vai=n=>{i=(n+ev.length)%ev.length;ev.forEach((x,k)=>{x.classList.toggle("on",k==i);x.setAttribute("aria-hidden",k==i?"false":"true");});pp.forEach((b,k)=>b.classList.toggle("on",k==i));};
+   const tm=setInterval(()=>{if(!k4.isConnected){clearInterval(tm);return;}if(!ferma&&!document.hidden&&k4.offsetParent)vai(i+1);},6000);
+   k4.addEventListener("mouseenter",()=>ferma=true);k4.addEventListener("mouseleave",()=>ferma=false);
+   pp.forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();vai(+b.dataset.ev);}));}}})();
 
 /* PROSSIMI EVENTI ad alto impatto (motore notizie): BANNER A SCORRIMENTO LENTO (ticker).
    Ogni evento e' una "pillola": valuta, nome, giorno e ora, quanto manca. Colori: ambra = banca centrale (Fed, BCE),

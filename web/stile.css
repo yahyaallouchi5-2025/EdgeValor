@@ -5955,3 +5955,24 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .vfc-fz em{font-style:normal;font:500 12px system-ui;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.vfc-fz{position:fixed;left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-height:60vh;border-radius:18px;padding:8px}
  .vfc-fz button{padding:13px 12px;font-size:15px}}
+
+/* v9.231 CONCENTRAZIONE: righe con nome intero e lato (long / short estremo), colori verde/rosso */
+.kza{display:flex;justify-content:space-between;align-items:center;gap:10px;grid-template-columns:none}
+.kza .kzan{white-space:normal;overflow:visible;line-height:1.25;min-width:0}
+.kza b{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.kza.su b{color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.kza.giu b{color:var(--s);background:color-mix(in srgb,var(--s) 14%,transparent)}
+@media(max-width:600px){.kz1 .kza{flex-direction:column;align-items:flex-start;gap:3px}.kz1 .kza b{font-size:11px;padding:2px 7px}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* v9.231 CLIMA: senza la scritta, la lancetta al centro della card */
+.kz2 .kzbc{flex:1;justify-content:center;align-items:center}
+.kz2 .kzgauge{width:150px}
+@media(max-width:600px){.kz2 .kzbc{align-items:center}.kz2 .kzgauge{width:min(132px,100%)}.kz2>.kzn{white-space:normal}}
+/* v9.231 EVENTI: carosello (un evento alla volta, dissolvenza) e pallini */
+.kzevs{display:grid}
+.kzev{grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.kzev.on{opacity:1;visibility:visible}
+.kzevp{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.kzevp button{all:unset;cursor:pointer;width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+.kzevp button.on{width:20px;background:var(--c,var(--acc))}
+@media (prefers-reduced-motion:reduce){.kzev{transition:none}}
