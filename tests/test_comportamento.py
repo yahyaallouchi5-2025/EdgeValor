@@ -46,3 +46,11 @@ class Comportamento(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FasceTuttoIlGrafico(unittest.TestCase):
+    """v9.247: le fasce degli speculatori coprono tutte le candele giornaliere del grafico (non solo gli ultimi 2 anni)."""
+
+    def test_bande_lunghe_quanto_le_candele(self):
+        from cot_radar import stagionalita_orari as SO
+        self.assertGreaterEqual(C.BANDE_GIORNI, SO.D1_GIORNI)

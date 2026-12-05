@@ -33,7 +33,10 @@ INDICI = {"SP500", "NASDAQ", "DOW", "RUSSELL", "EAFE", "EM", "NIKKEI"}
 TASSI = {"US2Y", "US5Y", "US10Y", "USBOND", "ULTRA"}
 CRYPTO = {"BTC", "ETH"}
 ULTIMI = 6                                   # episodi recenti mandati alla pagina per strumento
-BANDE_GIORNI = 750                           # v8.84 episodi degli ultimi ~2 anni per il grafico giornaliero
+# v9.247 (Ya, 05/12/2026: "le fasce partono dal 19/12/2024, prima non ci sono") le fasce coprono tutto il grafico
+#   giornaliero: stessa profondita' delle candele D1 (stagionalita_orari.D1_GIORNI, ~4 anni; prima 750 giorni = ~2 anni,
+#   scelto per una pagina leggera). Le fasce viaggiano in verifica.json (file a richiesta): ~+50 KB.
+BANDE_GIORNI = 1430
 
 # condizioni: (nome A, prova A, nome B, prova B) sulle informazioni dell'ingresso
 COND = (("Flusso forte", lambda e: e["forte"], "Flusso normale", lambda e: not e["forte"]),
@@ -115,7 +118,8 @@ def episodi_tutti(righe_cot, prezzi, bande=None):
         pos_sett = {d: i for i, d in enumerate(sett)}
         g, cst = gamba_oi(k), costo(k)
         for e in SP.episodi(st_, None):
-            if bande is not None and e["ing"] >= dal_bande:
+            # v9.247 anche l'episodio iniziato prima della finestra ma ancora aperto o chiuso dentro (la fascia si vede dal bordo)
+            if bande is not None and (e["ing"] >= dal_bande or e["attivo"] or (e.get("usc") or "") >= dal_bande):
                 bande.setdefault(k, []).append([e["ing"], None if e["attivo"] else e["usc"], e["verso"],
                                                 1 if e["aggr"] else 0, e["sett"]])
             if e["attivo"]:
