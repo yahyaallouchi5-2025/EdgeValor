@@ -10,6 +10,9 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-05T23",t:"Grafico: fuso orario a scelta",x:"Tocca l'orologio in basso a destra per scegliere il fuso (Roma, Casablanca, Dubai, New York e altri). Cambiano gli orari, le candele restano quelle del mercato.",s:"sig",fn:"ebNovOrologio"},
+  {d:"2026-12-05T22",t:"Grafico: profilo sempre salvato",x:"Il pulsante Profilo in alto salva e carica disegni, indicatori e impostazioni. Il profilo attivo si aggiorna da solo a ogni modifica.",s:"sig",fn:"ebNovProfili"},
+  {d:"2026-12-05T22",t:"Forex: candele a 4 ore come TradingView",x:"Le candele a 4 ore di valute e metalli partono dalla sessione delle 17:00 di New York, come su TradingView.",s:"sig",fn:"ebNovOrologio"},
   {d:"2026-12-05T21",t:"Grafico: disegni salvati nel tuo account",x:"I disegni di ogni strumento si ritrovano su telefono e PC. Un profilo con nome salva anche i disegni dello strumento aperto.",s:"sig",fn:"ebNovDisegno"},
   {d:"2026-12-05T20",t:"Grafico a schermo intero: prezzo in diretta e alert",x:"A schermo intero il prezzo resta in diretta e il «+» sul prezzo aggiunge alert e linee.",s:"sig",fn:"ebNovNome"},
   {d:"2026-12-05T19",t:"Grafico: nome dello strumento a schermo intero",x:"A schermo intero il nome dello strumento resta in alto a sinistra, prima della legenda.",s:"sig",fn:"ebNovNome"},

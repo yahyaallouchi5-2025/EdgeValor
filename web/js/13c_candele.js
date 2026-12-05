@@ -94,9 +94,31 @@
  const pcM=v=>v==null?"n/d":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),2)+"%";   // v8.86 mossa in % (modalita' notizie)                     // "2026-11-13T20:30Z" (ISO, UTC)
  // v9.223 (Ya, 05/12/2026: "il sistema di UTC come su TradingView, anche con i secondi") tutti gli orari del grafico sono
  //   nel fuso del dispositivo (prima fissi sull'ora italiana); in basso a destra l'orologio con i secondi e il fuso (UTC+1).
- const ORA=new Intl.DateTimeFormat(EB_LOC,{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
- const GIORNO=new Intl.DateTimeFormat(EB_LOC,{weekday:"short",day:"numeric"});
- const DGIORNO=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"});
+ // v9.230 FUSO ORARIO A SCELTA (Ya, 05/12/2026: "se mi sposto in Marocco, a Dubai o in New Jersey"): toccando l'orologio
+ //   in basso a destra si sceglie il fuso, come su TradingView. "Automatico" = fuso del dispositivo. Il fuso cambia SOLO
+ //   gli orari scritti (asse, mirino, orologio, "Prezzo delle"): le candele restano quelle del mercato, come su TradingView
+ //   (crypto: giornata e 4 ore su UTC; forex: sessione delle 17 di New York). Si ricorda in "ebFuso" e nei profili.
+ const FUSI=[["","Automatico"],["Etc/UTC","UTC"],["Europe/London","Londra"],["Europe/Rome","Roma"],["Africa/Casablanca","Casablanca"],
+  ["Europe/Istanbul","Istanbul"],["Europe/Moscow","Mosca"],["Asia/Dubai","Dubai"],["Asia/Kolkata","Mumbai"],["Asia/Singapore","Singapore"],
+  ["Asia/Hong_Kong","Hong Kong"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"],["America/New_York","New York"],
+  ["America/Chicago","Chicago"],["America/Los_Angeles","Los Angeles"],["America/Toronto","Toronto"],["America/Sao_Paulo","San Paolo"]];
+ const fusoScelto=()=>{let z="";try{z=localStorage.getItem("ebFuso")||"";}catch(_){}return FUSI.some(f=>f[0]==z)?z:"";};
+ // scarto dal tempo universale (minuti) di un fuso in un istante, ora legale compresa
+ const scarto=(tz,t)=>{if(!tz)return -new Date(t).getTimezoneOffset();try{const p={};new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);
+  return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(t/6e4)*6e4)/6e4);}catch(_){return 0;}};
+ const utcDi=m=>{const a=Math.abs(m);return "UTC"+(m<0?"−":"+")+Math.floor(a/60)+(a%60?":"+String(a%60).padStart(2,"0"):"");};
+ let ORA,GIORNO,DGIORNO,ORAMIN;
+ function formatiFuso(){const tz=fusoScelto()||undefined;
+  ORA=new Intl.DateTimeFormat(EB_LOC,{timeZone:tz,weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  GIORNO=new Intl.DateTimeFormat(EB_LOC,{timeZone:tz,weekday:"short",day:"numeric"});
+  DGIORNO=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"});
+  ORAMIN=new Intl.DateTimeFormat(EB_LOC,{timeZone:tz,hour:"2-digit",minute:"2-digit"});}
+ formatiFuso();
+ // v9.230 INIZIO DELLA CANDELA A 4 ORE (come TradingView): crypto = multipli di 4 ore da mezzanotte UTC; forex e metalli =
+ //   sessione delle 17:00 di New York (22:00 UTC d'inverno, 21:00 d'estate: candele 22-02-06-10-14-18 UTC). Prima anche il
+ //   forex partiva da mezzanotte UTC: le candele a 4 ore non coincidevano con quelle di TradingView.
+ function ini4h(sym,t){if(!/\.FOREX$/.test(sym||""))return Math.floor(t/144e5)*144e5;
+  const A=((17*60-scarto("America/New_York",t))%1440+1440)%1440*6e4;return Math.floor((t-A)/144e5)*144e5+A;}
  const DATA=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
  const MESE=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",month:"short",year:"2-digit"});
  const GNUM=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",day:"numeric",month:"short"});
@@ -119,6 +141,7 @@
   corto:'<path d="M5 4h14v7H5zM5 11h14v9H5z"/><path d="M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
   giu:'<path d="M7 10l5 5 5-5"/>'});
  ICO.bell='<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>';   // v9.210 alert dal mirino
+ ICO.salva='<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>';   // v9.230 profili del grafico
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
  // v9.183 (Ya, 03/12/2026: "procedi") novita' del grafico aperte a tutti: ADM() resta come interruttore unico
@@ -163,7 +186,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const GCOL=["","#089981","#26a69a","#22c55e","#2962ff","#00bcd4","#f23645","#ef5350","#ff6d00","#ffb300","#9c27b0","#d1d4dc","#5d606b"];
   const GSF={pred:"",nero:"#000000",notte:"#0b1430",grafite:"#1b1f27",blu:"#0f1b2d"};
   let GS=Object.assign({},GS0);try{const v=JSON.parse(localStorage.getItem("ebGraf")||"null");if(v&&typeof v=="object")for(const k in GS0)if(typeof v[k]==typeof GS0[k])GS[k]=v[k];}catch(_){}
-  const salvaGS=()=>{try{localStorage.setItem("ebGraf",JSON.stringify(GS));}catch(_){}};
+  const salvaGS=()=>{try{localStorage.setItem("ebGraf",JSON.stringify(GS));}catch(_){}pfAuto();};
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
@@ -181,6 +204,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
+     <button type="button" class="vfc-pfb" title="Profili del grafico: salva e carica disegni, indicatori e impostazioni" aria-label="Profili del grafico">${ico("salva")}<span></span></button>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
@@ -200,7 +224,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
    :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
   leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
-   try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
+   try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}pfAuto();b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
    b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);
    // v9.227 (Ya, 05/12/2026: "sono dentro il grafico ma non so dove mi trovo") NOME DELLO STRUMENTO in alto a sinistra,
@@ -210,7 +234,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
-    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});
+    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+ORAMIN.format(LV.t*1000);
    const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
@@ -262,7 +286,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function filtri(){if(NM||!CAL)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
     {const pn=W0.querySelector(".vfc-popn");if(pn){pn.appendChild(nfBox);W0.querySelector(".vfc-ptn").hidden=false;}else leg.after(nfBox);}
     nfBox.onclick=e=>{const b=e.target.closest("[data-nf]");if(!b)return;e.stopPropagation();S.nf[b.dataset.nf]=!S.nf[b.dataset.nf];
-     try{localStorage.setItem("ebNot2",JSON.stringify(S.nf));}catch(_){}filtri();ridisegna();};}
+     try{localStorage.setItem("ebNot2",JSON.stringify(S.nf));}catch(_){}pfAuto();filtri();ridisegna();};}
    nfBox.innerHTML=`<span class="vfc-nft">Notizie</span>`+FAM.map(([k,t])=>`<button type="button" data-nf="${k}" class="${k}${S.nf[k]?" on":""}" aria-pressed="${!!S.nf[k]}">${t}</button>`).join("");}
   if(!NM)Promise.all(VV.map(v=>leggi("../calendario/"+v+".json"))).then(L=>{const ev=[];
     L.forEach(d=>{if(d&&Array.isArray(d.ev))for(const r of d.ev)ev.push({t:ts(r[0]),p:r[1],f:r[2],s:r[3],per:r[4],e:r[5],a:r[6],pr:r[7],u:r[8]});});
@@ -278,7 +302,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      for(const x of src||[]){const k=PERIODO(tf,x.g),u=B[B.length-1];
       if(u&&u.k==k){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({k,t:x.t,g:x.g,o:x.o,h:x.h,l:x.l,c:x.c});}
      return S.B[tf]=B;});
-   if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=Math.floor(x.t/144e5)*144e5,u=B[B.length-1];
+   if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=ini4h(s[0],x.t),u=B[B.length-1];
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
@@ -462,17 +486,24 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const pfDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
   const escA=x=>esc(x).replace(/"/g,"&quot;");   // per gli attributi HTML
   const pfAttivo=()=>{try{return localStorage.getItem("ebProfilo")||"";}catch(_){return "";}};
+  // v9.230 (Ya, 05/12/2026: "salvataggio come TradingView: quello che ho scelto deve restare nel profilo") ogni modifica
+  //   (indicatori, notizie, fasce, impostazioni, fuso, disegni) aggiorna da sola il profilo attivo nell'account, 2,5 secondi
+  //   dopo l'ultima. Solo aggiornamento (PATCH): un profilo eliminato su un altro dispositivo non rinasce.
+  function pfAuto(){const nome=pfAttivo();if(!nome||!window.ebAccount||!ebAccount.db)return;clearTimeout(PF.auto);
+   PF.auto=setTimeout(()=>{pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).catch(()=>{});},2500);}
+  function pfEtichetta(){const b=W0.querySelector(".vfc-pfb span");if(b)b.textContent=pfAttivo()||"Profilo";}
   const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
   // v9.229 (Ya: "il profilo con nome deve salvare anche l'area disegno") il profilo porta con se' i disegni dello
   //   strumento aperto (se stanno nel limite del profilo); applicandolo tornano su quello strumento, anche nell'account
-  const pfDati=()=>{const d={v:2,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS)};
+  const pfDati=()=>{const d={v:2,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS),fuso:fusoScelto()};
    const dis={s:s[0],d:DIS.slice()};if(JSON.stringify(dis).length<15000)d.dis=dis;return d;};
   function profiliHTML(){if(!window.ebAccount||!ebAccount.db)return "";const L=PF.lista,att=pfAttivo();
    return `<div class="vfc-pt">Profili</div><div class="gs-pf">${L==null?`<span class="gs-pfv">Carico…</span>`:L.length?L.map(p=>`<span class="gs-pfc${p.nome==att?" on":""}"><button type="button" data-pf="${p.id}" title="Applica questo profilo">${esc(p.nome)}</button><button type="button" class="gs-pfx${PF.conf==p.id?" conf":""}" data-pfx="${p.id}" title="${PF.conf==p.id?"Tocca di nuovo per eliminare":"Elimina"}" aria-label="Elimina il profilo ${escA(p.nome)}">×</button></span>`).join(""):`<span class="gs-pfv">Nessun profilo salvato</span>`}</div>
     <div class="gs-pfn"><input type="text" maxlength="40" autocomplete="off" placeholder="Nome del profilo" aria-label="Nome del profilo" value="${escA(PF.bozza||"")}"><button type="button" data-pfs>Salva</button></div>${PF.msg?`<small class="gs-pfm">${esc(PF.msg)}</small>`:""}`;}
   function pfApplica(p){const d=p&&p.dati;if(!d)return;
    try{if(d.ind)localStorage.setItem("ebInd2",JSON.stringify(d.ind));if(d.nf)localStorage.setItem("ebNot2",JSON.stringify(d.nf));
-    if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfilo",p.nome);}catch(_){}
+    if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfilo",p.nome);
+    if(typeof d.fuso=="string"){if(d.fuso)localStorage.setItem("ebFuso",d.fuso);else localStorage.removeItem("ebFuso");formatiFuso();}}catch(_){}
    // disegni del profilo: nel browser subito (segnati "da inviare"), poi nell'account; il grafico riaperto li ritrova
    if(d.dis&&d.dis.s&&Array.isArray(d.dis.d)){const sy=d.dis.s,ora=Date.now();
     try{localStorage.setItem("ebDis:"+sy,JSON.stringify(d.dis.d));localStorage.setItem("ebDisT:"+sy,String(ora));localStorage.setItem("ebDisP:"+sy,"1");}catch(_){}
@@ -493,6 +524,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
     <button type="button" class="gs-reset">Ripristina predefinite</button>`;}
   if(SK){const bS=W0.querySelector(".vfc-setb"),pS=W0.querySelector(".vfc-setp");
+   {const bP=W0.querySelector(".vfc-pfb");if(bP){pfEtichetta();bP.onclick=e=>{e.stopPropagation();bS.click();
+     setTimeout(()=>{if(!pS.hidden){pS.scrollTop=0;const i=pS.querySelector(".gs-pfn input");if(i&&!matchMedia("(pointer:coarse)").matches)i.focus();}},60);};}}
    const disegnaP=()=>{const t=pS.scrollTop;pS.innerHTML=pannelloGS();pS.scrollTop=t;};
    const cambia=()=>{salvaGS();applicaGS();disegnaP();ridisegna();};
    const chiudiS=()=>{if(pS.hidden)return;pS.hidden=true;bS.setAttribute("aria-expanded","false");bS.classList.remove("on");};
@@ -505,7 +538,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(b.dataset.pf){pfApplica((PF.lista||[]).find(p=>p.id==b.dataset.pf));return;}
     if(b.dataset.pfx){const id=+b.dataset.pfx;if(PF.conf!=id){PF.conf=id;PF.msg="Tocca di nuovo × per eliminare";disegnaP();clearTimeout(PF.tc);PF.tc=setTimeout(()=>{PF.conf=null;PF.msg="";if(!pS.hidden)disegnaP();},3000);return;}
      PF.conf=null;const era=(PF.lista||[]).find(p=>p.id==id);PF.lista=(PF.lista||[]).filter(p=>p.id!=id);PF.msg="Profilo eliminato";
-     try{if(era&&era.nome==pfAttivo())localStorage.removeItem("ebProfilo");}catch(_){}disegnaP();
+     try{if(era&&era.nome==pfAttivo())localStorage.removeItem("ebProfilo");}catch(_){}pfEtichetta();disegnaP();
      pfDb("grafici_profili?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>pfCarica().then(disegnaP));return;}
     if("pfs" in b.dataset){const inp=pS.querySelector(".gs-pfn input"),nome=(inp.value||"").trim().slice(0,40);
      if(!nome){PF.msg="Scrivi un nome per il profilo";disegnaP();pS.querySelector(".gs-pfn input").focus();return;}
@@ -514,7 +547,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       .then(()=>{try{localStorage.setItem("ebProfilo",nome);}catch(_){}const nd=DIS.length;
        PF.msg="Profilo «"+nome+"» salvato"+(!nd?"":JSON.stringify({s:s[0],d:DIS}).length<15000?" con "+(nd==1?"1 disegno":nd+" disegni"):" senza disegni (troppi)");return pfCarica();})
       .catch(err=>{PF.msg=/23514|limite/.test(String(err&&err.message||err))||(PF.lista||[]).length>=20?"Limite di 20 profili raggiunto":"Non salvato: riprova tra poco";})
-      .then(()=>{if(!pS.hidden)disegnaP();});return;}
+      .then(()=>{pfEtichetta();if(!pS.hidden)disegnaP();});return;}
     if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
     else if(b.dataset.b)GS[b.dataset.b]=!GS[b.dataset.b];
     else if(b.dataset.k)GS[b.dataset.k]=b.dataset.v;
@@ -543,7 +576,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(["cotx","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      while(g.clientWidth<600&&S.ord.length>2){S.ind[S.ord.shift()]=false;}}
     aggiorna();
-    try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}leg.innerHTML=legSK(S.tf);ridisegna();});
+    try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}pfAuto();leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
    if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"],[data-i="svolta"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;S.ind.svolta=false;}}
 
@@ -953,7 +986,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function candelaViva(){toccaAlert();const V=S.vivo,B=S.B[S.tf];if(!V||!(V.p>0)||!B||!B.length||!LOKG())return;
    const t=V.t*1000,L=B[B.length-1];let ini,g=null;
    if(GIOR(S.tf)){g=/\.(CC|FOREX)$/.test(s[0])?new Date(t).toISOString().slice(0,10):giornoDi(t);ini=Date.parse(g+"T12:00Z");}
-   else{const P=S.tf=="4h"?144e5:36e5;ini=Math.floor(t/P)*P;}
+   else ini=S.tf=="4h"?ini4h(s[0],t):Math.floor(t/36e5)*36e5;
    if(S.tf=="d"?L.g==g:GIOR(S.tf)?PERIODO(S.tf,L.g)==PERIODO(S.tf,g):L.t==ini){L.c=V.p;if(V.p>L.h)L.h=V.p;if(V.p<L.l)L.l=V.p;return;}     // stessa candela: si aggiorna
    if(GIOR(S.tf)?g<L.g:ini<L.t)return;                                // prezzo piu' vecchio dell'ultima candela
    // v9.176 mancano ore: niente candela unica che le copre. v9.195 (Ya: "il prezzo si muove senza la candela corrente")
@@ -1065,7 +1098,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      DSY.inviato=JSON.stringify(DIS);if(typeof aggiornaDT=="function")aggiornaDT();ridisegna();}
     DSY.stato="nell'account";}).catch(()=>{DSY.stato="solo nel browser";});}
   const salvaD=()=>{try{localStorage.setItem(DKEY,JSON.stringify(DIS));localStorage.setItem("ebDisOpz",JSON.stringify({magn:DS.magn,nasc:DS.nasc}));}catch(_){}
-   if(JSON.stringify(DIS)!==DSY.inviato){ls(DTK,String(Date.now()));ls(DPK,"1");dInvia(false);}};
+   if(JSON.stringify(DIS)!==DSY.inviato){ls(DTK,String(Date.now()));ls(DPK,"1");dInvia(false);pfAuto();}};
   if(SK){setTimeout(dLeggi,400);
    const dNasc=()=>{if(!W0.isConnected){document.removeEventListener("visibilitychange",dNasc);return;}if(document.hidden)dInvia(true);else dLeggi();};
    document.addEventListener("visibilitychange",dNasc);}
@@ -1405,14 +1438,32 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   W0.addEventListener("click",e=>e.stopPropagation());
   // v9.223 OROLOGIO del grafico: ora del dispositivo con i secondi + fuso, come TradingView (angolo in basso a destra)
   if(SK){const gwc=W0.querySelector(".vfc-gw");if(gwc){const ck=document.createElement("div");ck.className="vfc-clk";ck.setAttribute("aria-label","Ora e fuso orario del grafico");gwc.appendChild(ck);
-    const fuso=()=>{const m=-new Date().getTimezoneOffset(),a=Math.abs(m);return "UTC"+(m<0?"−":"+")+Math.floor(a/60)+(a%60?":"+String(a%60).padStart(2,"0"):"");};
-    const p2=n=>String(n).padStart(2,"0");
-    const tic=()=>{if(!W0.isConnected){clearInterval(tk);return;}const d=new Date();ck.innerHTML=`<b>${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}</b><span>${fuso()}</span>`;};
-    const tk=setInterval(tic,1000);tic();}}
+    ck.setAttribute("role","button");ck.tabIndex=0;ck.title="Fuso orario";
+    const OREC=()=>new Intl.DateTimeFormat("it-IT",{timeZone:fusoScelto()||undefined,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+    let fmtC=OREC();
+    const tic=()=>{if(!W0.isConnected){clearInterval(tk);return;}const n=Date.now();ck.innerHTML=`<b>${fmtC.format(n)}</b><span>${utcDi(scarto(fusoScelto(),n))}</span>`;};
+    const tk=setInterval(tic,1000);tic();
+    // v9.230 menu dei fusi (tocco sull'orologio): voce scelta evidenziata; sul telefono foglio in basso come il menu del "+"
+    const chiudiF=()=>{const m=W0.querySelector(".vfc-fz");if(m)m.remove();document.removeEventListener("pointerdown",fuoriF,true);};
+    const fuoriF=e=>{const m=W0.querySelector(".vfc-fz");if(m&&!m.contains(e.target)&&!ck.contains(e.target))chiudiF();};
+    const apriF=()=>{if(W0.querySelector(".vfc-fz")){chiudiF();return;}const n=Date.now(),att=fusoScelto();
+     const m=document.createElement("div");m.className="vfc-fz";m.setAttribute("role","menu");m.setAttribute("aria-label","Fuso orario");
+     m.innerHTML=`<div class="vfc-fzt">Fuso orario</div>`+FUSI.map(([z,n0])=>`<button type="button" role="menuitemradio" aria-checked="${z==att}" data-fz="${z}" class="${z==att?"on":""}"><span>${esc(typeof T=="function"?T(n0):n0)}</span><em>${utcDi(scarto(z,n))}</em></button>`).join("");
+     W0.appendChild(m);const on=m.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"});
+     m.onclick=e=>{const b=e.target.closest("[data-fz]");if(!b)return;e.stopPropagation();
+      try{if(b.dataset.fz)localStorage.setItem("ebFuso",b.dataset.fz);else localStorage.removeItem("ebFuso");}catch(_){}
+      formatiFuso();fmtC=OREC();tic();chiudiF();pfAuto();if(S.B[S.tf])ridisegna();
+      try{dispatchEvent(new Event("eb-fuso"));}catch(_){}};
+     setTimeout(()=>document.addEventListener("pointerdown",fuoriF,true),0);};
+    ck.addEventListener("click",e=>{e.stopPropagation();apriF();});
+    ck.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();apriF();}});
+    // un altro grafico ha cambiato il fuso: si allinea anche questo
+    addEventListener("eb-fuso",()=>{if(!W0.isConnected)return;fmtC=OREC();tic();if(S.B[S.tf])ridisegna();});}}
   const ro=new ResizeObserver(()=>{ridisegna();try{W0._dtMetti&&W0._dtMetti();}catch(_){}});ro.observe(g);if(SK)ro.observe(box);   // v9.222 la barra resta dentro il grafico
   mostra(SK?"d":"h");
  }catch(e){console.warn("[EdgeValor] grafico",e);box.innerHTML="";try{window.ebErrore&&ebErrore("Grafico candele",e);}catch(_){}}};
  window.ebCandele.cache=cache;
+ window.ebCandele.ini4h=ini4h;               // v9.230 DEBUG: inizio della candela a 4 ore (simbolo, ms)
  window.ebCandele.simbolo=simbolo;          // v9.55 la scheda chiede se abbiamo le candele di uno strumento
  // v9.169 ultimo valore del DXY per la "Lettura di oggi" (12_grafico.js): {e, hi, lo, g} | null
  window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;
