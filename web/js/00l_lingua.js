@@ -2,6 +2,10 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Avvisami quando il prezzo incrocia":"Alert me when price crosses",
+"Alert in primo piano":"Alerts front and centre",
+"Quando un alert scatta compare un riquadro in alto, in qualsiasi scheda, e resta finché lo chiudi. Da lì apri il grafico con un tocco. Il controllo usa il prezzo in tempo reale.":"When an alert fires a box appears at the top of any tab and stays until you close it. Open the chart from there with one tap. Checks use the real-time price.",
+"Apri grafico":"Open chart",
 "Controllo continuo. Ogni alert scatta una volta sola.":"Checked continuously. Each alert fires only once.",
 "Spiegazioni (i) sempre dentro lo schermo":"Info (i) boxes always fully on screen",
 "Ogni (i) si apre intera, allineata alla sua card, su telefono e PC. In Macro ogni indicatore ha la sua spiegazione in parole semplici.":"Every (i) opens in full, aligned to its card, on phone and PC. In Macro each indicator has its own plain-language explanation.",

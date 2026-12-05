@@ -56,18 +56,21 @@ try{(function(){
  // ---------- dati dell'utente (allerte attive e ultime notifiche)
  async function carica(){if(!ok())return;try{
   const [n,a]=await Promise.all([// v9.215 (Ya: "un limite, semplice e duraturo") nel pannello solo gli ultimi 8 avvisi degli ultimi 7 giorni
-   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata&chiave=not.like.riepilogo-*&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
-   ebAccount.db("allerte?select=id,chiave,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
+   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata,chiave&chiave=not.like.riepilogo-*&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
+   ebAccount.db("allerte?select=id,chiave,simbolo,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
   // v9.215 (Ya: "non arriva nessuna notifica nemmeno sul grafico") un avviso NUOVO compare subito a schermo
-  const nuove=ST.visti?(n||[]).filter(x=>!x.letta&&!ST.visti.has(x.id)):[];ST.visti=new Set((n||[]).map(x=>x.id));
+  //   v9.218 alla prima lettura: gli alert scattati nelle ultime 24 ore e non ancora letti (mentre il terminale era chiuso)
+  const nuove=ST.visti?(n||[]).filter(x=>!x.letta&&!ST.visti.has(x.id)):(n||[]).filter(x=>!x.letta&&x.tipo=="allerta"&&Date.now()-Date.parse(x.creata)<864e5);ST.visti=new Set((n||[]).map(x=>x.id));
   ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();
-  nuove.slice(0,2).forEach(x=>avvisoForte(x.titolo,x.testo));
+  nuove.slice(0,3).reverse().forEach(x=>avvisoForte(x));
   try{dispatchEvent(new Event("eb-allerte"));}catch(_){}
   // alert in %: serve la chiusura di ieri del simbolo per disegnare le due linee
   const senza=[...new Set(ST.allerte.filter(x=>x.attiva&&x.tipo=="var"&&!PREV[x.simbolo]).map(x=>x.simbolo))];
   if(senza.length){await Promise.all(senza.map(sy=>prezzo(sy).catch(()=>null)));try{dispatchEvent(new Event("eb-allerte"));}catch(_){}}}catch(e){console.warn("[EdgeValor] allerte",e);}}
  // pallino rosso con il numero degli avvisi non letti (separato dal numero delle Novita', che resta com'era)
  function badge(){const nb=document.querySelector('.hdbtn[data-k="nov"]');if(!nb||!ok())return;
+  // v9.218 stesso numero sull'icona dell'app (schermata Home / app installata); zero = si toglie
+  try{const k=ST.notifiche.filter(x=>!x.letta).length;if(navigator.setAppBadge){k?navigator.setAppBadge(k).catch(()=>{}):navigator.clearAppBadge().catch(()=>{});}}catch(_){}
   let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
   const n=ST.notifiche.filter(x=>!x.letta).length;e.textContent=n>9?"9+":n;e.hidden=!n;}
 
@@ -80,10 +83,12 @@ try{(function(){
   // v9.215 (Ya, 05/12/2026: "dov'e' l'incrocio? semplifica") due soli tipi, senza righe descrittive:
   //   INCROCIO = il prezzo tocca il livello scelto, da sopra o da sotto (la direzione la decide il prezzo di adesso:
   //   nel database resta "sopra" o "sotto"); VARIAZIONE DEL GIORNO = oltre ±X% dalla chiusura di ieri.
-  const tipi=[["liv",T_("Incrocio")],["var",T_("Variazione del giorno")]];
+  // v9.218 (Ya, 05/12/2026: "la variazione in percentuale non e' precisa, ogni mercato ha la sua volatilita': elimina
+  //   quella sezione. Punto.") resta SOLO l'incrocio: niente scelta del tipo. Gli alert in % gia' creati restano validi.
+  const tipi=[];
   FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_("Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
    <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
-   <span class="alw-l">${T_("Avvisami quando")}</span><div class="alw-tipi">${tipi.map(([k,t],i)=>`<button type="button" data-t="${k}" class="${i?"":"on"}">${k=="liv"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L20 5M15 5h5v5M4 6l16 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-6 4 4 7-9M4 21h16"/></svg>'}<b>${t}</b></button>`).join("")}</div>
+   <span class="alw-l">${T_("Avvisami quando il prezzo incrocia")}</span>
    <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
    <span class="alw-l">${T_("Dove ricevere l'avviso")}</span>
    <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
@@ -102,7 +107,6 @@ try{(function(){
    sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
   FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});
   inp.oninput=aggiorna;
-  if(tipo0=="var"){tipo="var";FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x.dataset.t=="var"));}
   imposta();
   FIN.querySelectorAll(".alw-sw[data-c]").forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
    if(b.dataset.c=="push"&&on&&!(await iscrivi())){b.classList.remove("on");FIN.querySelector(".alw-pst").textContent=statoPush();
@@ -216,12 +220,30 @@ try{(function(){
  // il grafico si apre con apriGrafico (12_grafico.js): si osserva il titolo per aggiungere il pulsante
  const tt=$("tvtitolo");if(tt)new MutationObserver(bottoneGrafico).observe(tt,{childList:true,subtree:true});
  new MutationObserver(()=>aggancia()).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ // v9.218 tornando sulla pagina (altra scheda del browser, telefono riacceso) si rileggono subito gli avvisi
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&ok())carica();});
  aggancia();let giriAl=0;setInterval(()=>{if(!ok()||document.visibilityState!="visible")return;giriAl++;
   if(ST.allerte.some(x=>x.attiva)||giriAl%8==0)carica();},15000);   // v9.217 con alert attivi ogni 15 secondi, altrimenti ogni 2 minuti
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
- // avviso in evidenza quando scatta un alert (resta 8 secondi, un tocco lo chiude)
- function avvisoForte(titolo,testo){const a=document.createElement("div");a.className="alw-toast forte";a.setAttribute("role","alert");
-  a.innerHTML=BELL+`<div><b>${esc(titolo||"")}</b>${testo?`<span>${esc(testo)}</span>`:""}</div>`;document.body.appendChild(a);a.onclick=()=>a.remove();setTimeout(()=>a.remove(),8000);}
+ // v9.218 (Ya, 05/12/2026: "la notifica mi deve raggiungere in qualsiasi scheda, come pop-up: l'importante e' che la
+ //   vedo") AVVISO IN PRIMO PIANO: riquadro in alto, sopra qualsiasi scheda e sopra il grafico. Resta finche' non si chiude
+ //   (al massimo 3 insieme). Chiudere = segnare letto. "Apri grafico" porta al mercato dell'alert.
+ let POP=null;
+ function avvisoForte(n){if(!n||!n.titolo)return;
+  if(!POP){POP=document.createElement("div");POP.className="alpop";POP.setAttribute("aria-live","assertive");document.body.appendChild(POP);}
+  if(n.id!=null&&POP.querySelector(`[data-n="${n.id}"]`))return;
+  while(POP.children.length>=3)POP.firstElementChild.remove();
+  const k=n.tipo=="allerta"&&n.asset?String(n.asset):"",al=k?ST.allerte.find(y=>"allerta-"+y.id==n.chiave):null,
+   spec=k?(al&&al.simbolo==k+".FOREX"&&k.length==6?"p:":"a:")+k:"";   // coppia di cambi oppure mercato
+  const a=document.createElement("div");a.setAttribute("role","alert");if(n.id!=null)a.dataset.n=n.id;
+  a.innerHTML=BELL+`<div class="alpop-t"><b>${esc(n.titolo)}</b>${n.testo?`<span>${esc(n.testo)}</span>`:""}</div>
+   <button type="button" class="alpop-x" aria-label="${T_("Chiudi")}">×</button>
+   ${spec?`<button type="button" class="alpop-g">${T_("Apri grafico")}</button>`:""}`;
+  const letta=()=>{a.remove();if(n.id==null)return;const x=ST.notifiche.find(y=>y.id==n.id);if(x)x.letta=true;badge();if(PAN&&!PAN.hidden)disegnaPan();
+   ebAccount.db("notifiche?id=eq."+n.id,{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({letta:true})}).catch(()=>{});};
+  a.querySelector(".alpop-x").onclick=letta;
+  const g=a.querySelector(".alpop-g");if(g)g.onclick=()=>{letta();try{apriGrafico(spec);}catch(_){}};
+  POP.appendChild(a);}
  // v9.215 CONTROLLO SUBITO: quando il prezzo in diretta del grafico tocca un alert, si chiede al server di controllare
  //   adesso (stessa funzione del giro di ogni minuto: decide sempre il server, con il suo prezzo) e si rileggono gli alert.
  let ultimoCtl=0;

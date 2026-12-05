@@ -834,7 +834,6 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let m=W0.querySelector(".vfc-alm");if(m)m.remove();m=document.createElement("div");m.className="vfc-alm";m.setAttribute("role","menu");
    const px=fmt(p);
    m.innerHTML=`<button type="button" data-a="al" role="menuitem">${ico("bell")}<span>Aggiungi alert su ${esc(st.nome)} a <b>${px}</b></span></button>`+
-    `<button type="button" data-a="va" role="menuitem">${ico("ind")}<span>Alert sulla variazione del giorno</span></button>`+
     `<button type="button" data-a="li" role="menuitem">${ico("oriz")}<span>Disegna una linea orizzontale a <b>${px}</b></span></button>`;
    W0.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
    // v9.215 il menu non nasce mai sotto il dito o il mouse: su PC sta sotto il "+" (sopra, se sotto non c'e' spazio) e
@@ -848,7 +847,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    setTimeout(()=>document.addEventListener("pointerdown",fuori,true),0);
    m.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;e.stopPropagation();if(Date.now()-nato<400)return;via();nascondi();
     if(b.dataset.a=="al")ebAllerte.apri(st,p);
-    else if(b.dataset.a=="va")ebAllerte.apri(st,null,"var");
+
     else{const B=S.B[S.tf];if(B&&B.length)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}};}
   // v9.213 TRASCINARE UN ALERT: si prende la linea (entro 9 px, 14 col dito) o la sua etichetta sulla scala e si porta
   //   al prezzo voluto; al rilascio il livello si salva (sopra/sotto si adatta al prezzo di adesso). Uno spostamento
