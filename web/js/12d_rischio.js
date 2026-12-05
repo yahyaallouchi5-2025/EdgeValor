@@ -57,14 +57,14 @@ try{(function(){
   const stopPct=A.pct*o.mult,stopPrezzo=A.atr*o.mult,rischio=o.cap*o.pct/100,ctrv=stopPct>0?rischio/(stopPct/100):null,leva=ctrv/o.cap;
   const dec=cifre(A.c),lotti=S.forex&&ctrv?ctrv/100000:null;
   const con=S.score==null||Math.abs(S.score)<15?null:Math.sign(S.score)==o.verso;
-  el.innerHTML=`<h3>Rischio a leva <details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Stop</b>: distanza dall'ingresso pari a ${num(o.mult,1)} volte il movimento di un giorno normale (ATR a 14 giorni). <b>Controvalore</b>: quanto puoi aprire perché, se lo stop viene toccato, perdi solo la cifra scelta. <b>Leva</b>: controvalore diviso capitale. Costi, spread e gap esclusi.</div></details></h3>
+  el.innerHTML=`<h3>Rischio a leva <details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Stop</b>: distanza dall'ingresso pari a ${num(o.mult,1)} volte l'ATR a 14 giorni (escursione media giornaliera, salti di apertura compresi). <b>Controvalore</b>: quanto puoi aprire perché, se lo stop viene toccato, perdi solo la cifra scelta. <b>Leva</b>: controvalore diviso capitale. Costi, spread e gap esclusi.</div></details></h3>
    <div class="rsk-in">
     <label><span>Capitale</span><input type="number" inputmode="decimal" min="100" step="100" data-k="cap" value="${o.cap}"><em>€</em></label>
     <label><span>Rischio</span><input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" data-k="pct" value="${o.pct}"><em>%</em></label>
    </div>
    <div class="rsk-sw" role="group" aria-label="Stop"><button type="button" data-m="1.5" class="${o.mult==1.5?"on":""}">Stop 1,5 ATR</button><button type="button" data-m="2" class="${o.mult==2?"on":""}">Stop 2 ATR</button></div>
    <dl class="rsk-out">
-    <div><dt>Giorno normale</dt><dd>${num(A.pct,2)}%</dd></div>
+    <div><dt>ATR 14 giorni</dt><dd>${num(A.pct,2)}%</dd></div>
     <div><dt>Distanza stop</dt><dd>${num(stopPct,2)}% <small>${num(stopPrezzo,dec)}</small></dd></div>
     <div><dt>Perdita allo stop</dt><dd>${eur(rischio)}</dd></div>
     <div><dt>Leva</dt><dd class="${leva>10?"rsk-alta":""}">${num(leva,1)}×</dd></div>
@@ -72,7 +72,7 @@ try{(function(){
    </dl>
    ${forti.length?`<div class="rsk-news"><b>Notizie forti in arrivo</b>${forti.slice(0,3).map(n=>{const t=Date.parse(P[n.n]);
      return `<span>${esc(NOMI[n.n]||n.n)} · ${GG.format(t)} ${HH.format(t)} · <i>${num(n.x,1)}×</i></span>`;}).join("")}
-     <small>In quell'ora il mercato si muove più volte il normale: stop da allargare o quantità da ridurre.</small></div>`:""}
+     <small>Moltiplicatore della notizia da 3×: stop da allargare o quantità da ridurre.</small></div>`:""}
    <div class="rsk-sw rsk-verso" role="group" aria-label="Verso"><button type="button" data-v="1" class="${o.verso==1?"on":""}">Al rialzo</button><button type="button" data-v="-1" class="${o.verso==-1?"on":""}">Al ribasso</button></div>
    <p class="rsk-cot ${con==null?"neu":con?"con":"contro"}">${con==null?"Speculatori senza una direzione netta su questo strumento.":con?"Nello stesso verso degli speculatori.":"Contro il verso degli speculatori: drawdown più probabili."}</p>`;
   el.querySelectorAll("input[data-k]").forEach(i=>i.addEventListener("change",()=>{const o=leggiOpz(),v=parseFloat(String(i.value).replace(",","."));

@@ -176,7 +176,7 @@ try{(function(){
  //   notifiche_pref.eventi (fase, vix, cot, rot). Di base accesi i primi tre, spenta la rotazione (anteprima approvata da Ya).
  const MK=[["fase","Cambio di fase dell'economia","Es. Stati Uniti da Espansione a Stagflazione"],
   ["vix","Paura sui mercati (VIX)","Quando il VIX supera 25 e quando torna sotto 20"],
-  ["cot","Nuovo segnale COT sui preferiti","Solo gli strumenti con la stella"],
+  ["cot","Novità sulla tua watchlist","Segnali COT di valute e mercati, Forza delle azioni, acquisti di gruppo degli insider"],
   ["rot","Rotazione dei portafogli","Il giorno in cui cambiano le azioni"]];
  const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
  function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
@@ -194,7 +194,7 @@ try{(function(){
   PAN=document.createElement("div");PAN.className="alp";PAN.setAttribute("role","dialog");document.body.appendChild(PAN);
   PAN.addEventListener("click",async e=>{const t=e.target;
    if(t.closest(".alp-x")){PAN.hidden=true;return;}
-   const tb=t.closest(".alp-tabs button");if(tb){if(tb.dataset.t=="nov"){PAN.hidden=true;const f=document.querySelector(".nvfab");if(f)f.click();return;}ST.tab=tb.dataset.t;disegnaPan();return;}
+   const tb=t.closest(".alp-tabs button");if(tb){if(tb.dataset.t=="nov"){PAN.hidden=true;const f=document.querySelector(".nvfab");if(f){NV_DIRETTO=true;try{f.click();}finally{NV_DIRETTO=false;}}return;}ST.tab=tb.dataset.t;disegnaPan();return;}
    if(t.closest(".alp-tutte")){const ids=ST.notifiche.filter(x=>!x.letta).map(x=>x.id);if(!ids.length)return;
     ST.notifiche.forEach(x=>x.letta=true);badge();disegnaPan();
     ebAccount.db("notifiche?id=in.("+ids.join(",")+")",{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({letta:true})}).catch(()=>{});return;}
@@ -206,7 +206,7 @@ try{(function(){
    if(t.closest(".alp-push")&&!pushSi()&&iOS()&&!home()&&window.ebApp){ebApp.apri("ios");return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
   // v9.239 un clic su un pulsante che il pannello ha appena ridisegnato (interruttori, cestino) non lo chiude
-  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&e.target.isConnected&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw,.tvhd-al"))PAN.hidden=true;});
+  document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&e.target.isConnected&&!e.target.closest(".alp,.hdbtn[data-k=nov],.nvfab,.alw,.tvhd-al"))PAN.hidden=true;});
   disegnaPan();carica();tgStato();mkLeggi();}
  function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
   const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
@@ -230,7 +230,12 @@ try{(function(){
  function aggancia(){if(!ok())return;
   const nb=document.querySelector('.hdbtn[data-k="nov"]');
   if(nb&&!nb._al){nb._al=1;nb.addEventListener("click",e=>{if(!ok())return;e.stopImmediatePropagation();e.preventDefault();pannello();},true);}
+  // v9.241 (Ya: "non so dov'e'") sul telefono la testata non c'e': la bolla in basso a destra apre lo stesso pannello
+  //   (Alert | Novita'). La linguetta Novita' la riapre con NV_DIRETTO, che lascia passare il clic al pannello Novita'.
+  const fb=document.querySelector(".nvfab");
+  if(fb&&!fb._al){fb._al=1;fb.addEventListener("click",e=>{if(!ok()||NV_DIRETTO)return;e.stopImmediatePropagation();e.preventDefault();pannello();},true);}
   if(!ST.caricato)carica();}
+ let NV_DIRETTO=false;
  function bottoneGrafico(){const tl=$("tvtitolo");if(!tl||!ok()||!window.TV)return;
   const S=strumento(TV.spec),c=document.querySelector(".tvhd-al");
   if(!S){if(c)c.remove();return;}

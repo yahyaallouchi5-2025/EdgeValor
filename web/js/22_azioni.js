@@ -145,7 +145,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return `<span class="azpt fz${l[0]}" title="Forza ${v} su 100: ${l[1]}"><span class="azptb"><i style="width:${v}%"></i></span><span class="azptv"><b>${v}</b><small>${l[1]}</small></span></span>`;};
  // blocco della forza nella scheda del titolo: etichetta, punteggio, posizione in classifica e (i)
  function forzaTesta(t){const l=forzaLiv(t.pt);if(!l)return "";const n=ST.dati.titoli.length;
-  return `<div class="azfz fz${l[0]}"><span class="azfzl">${l[1]}</span><span class="azfzn"><b>${t.pt}</b>/100${t.rk?` &middot; ${t.rk.toLocaleString(EB_LOC)}&ordm; di ${n.toLocaleString(EB_LOC)}`:""}</span><details class="info"><summary title="Cosa misura" aria-label="Cosa misura">i</summary><div><b>Forza 0-100</b>: confronto con tutti i titoli su rendimento a 12 e 3 mesi, trend e stagionalit&agrave; del mese. <b>Forte</b> da 65, <b>Debole</b> sotto 35.</div></details></div>`;}
+  return `<div class="azfz fz${l[0]}"><span class="azfzl">${l[1]}</span><span class="azfzn"><b>${t.pt}</b>/100${t.rk?` &middot; ${t.rk.toLocaleString(EB_LOC)}&ordm; di ${n.toLocaleString(EB_LOC)}`:""}</span><details class="info"><summary title="Cosa misura" aria-label="Cosa misura">i</summary><div><b>Forza 0-100</b>: media pesata dei percentili tra tutti i titoli: rendimento a 12 mesi 30%, a 3 mesi 20%, distanza dalla SMA 200 15%, rendimento medio del mese in corso negli anni passati 20%, quota di anni positivi in quel mese 15%. <b>Forte</b> da 65, <b>Debole</b> sotto 35.</div></details></div>`;}
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 
  // --- v6.78 PDF DELL'AZIONARIO (generatore in 01b_pdf.js): quello che si vede con i filtri attivi (listino, settore,
@@ -221,7 +221,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span>${esc(i.n)}</span><b data-lvi="${esc(i.t)}">${valIdx(i)}</b>
     <em><span data-lvi="${esc(i.t)}" data-k="g">oggi ${varIdx(i)}</span><span>anno ${pc(i.vytd)}</span></em>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}</div>`).join("")}</div>
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
-   <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota di titoli in trend rialzista; piena = settore forte.</div></details></h3>
+   <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%.</div></details></h3>
    ${/* v7.61 nome corto nella card (una riga per tutte, card allineate); il nome intero resta nel title */""}
    <div class="azset"><button class="azsc${ST.set=="tutti"?" on":""}" data-s="tutti"><span>Tutti i settori</span><b>${base.length}</b><em>titoli</em></button>
     ${d.settori.map(s=>{const t=base.filter(x=>x.s==s.id);if(!t.length)return "";const y=media(t.map(x=>x.vytd)),m=media(t.map(x=>x.v1m)),
@@ -232,7 +232,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     ${EB_PREMIUM?`<div class="azfw"><button type="button" class="azfb${nFiltri()?" on":""}" aria-expanded="${!!ST.fOpen}" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtri</span><i class="azfn">${nFiltri()||""}</i></button>
      <div class="azfp" ${ST.fOpen?"":"hidden"} role="dialog" aria-label="Filtri">${FILTRI.map(([k,nome,op])=>`<div class="azfg"><span class="azft">${nome}</span><div class="azfc">${op.map(([v,t])=>`<button type="button" data-fk="${k}" data-fv="${v}" class="${ST.f[k]==v?"on":""}" aria-pressed="${ST.f[k]==v}">${t}</button>`).join("")}</div></div>`).join("")}
       <div class="azff"><span><b>${righe.length.toLocaleString(EB_LOC)}</b> titoli</span><button type="button" class="azfz0" ${nFiltri()?"":"disabled"}>Azzera</button></div></div></div>${window.ebPdf?ebPdf.bottone():""}`:""}</div>
-   ${EB_PREMIUM?`<div class="tablewrap"><table class="aztab"><tr>${COL.map(c=>`<th class="${c[2]?"num":""} ${c[3]||""}${c[0]!="sp"?" azo":""}${ST.ord==c[0]?" on":""}" ${c[0]!="sp"?`data-o="${c[0]}"`:""}${c[0]=="sdo"?` title="Quanto il prezzo &egrave; sotto il massimo dell'ultimo anno. &Egrave; un'informazione, non un segnale: nei nostri dati lo sconto da solo non ha fatto rendere di pi&ugrave;."`:""}${c[0]=="st_pos"?` title="Stagionalit&agrave; di ${mese}: quota di anni positivi e rendimento medio del mese"`:""}${c[0]=="t200"?` title="Distanza dalla media a 200 giorni: positivo = trend rialzista"`:""}${c[0]=="pt"?` title="Punteggio 0-100: forza 12 e 3 mesi, trend e stagionalit&agrave; del mese"`:""}>${c[1]}${ST.ord==c[0]?(ST.dir>0?" &uarr;":" &darr;"):""}</th>`).join("")}</tr>
+   ${EB_PREMIUM?`<div class="tablewrap"><table class="aztab"><tr>${COL.map(c=>`<th class="${c[2]?"num":""} ${c[3]||""}${c[0]!="sp"?" azo":""}${ST.ord==c[0]?" on":""}" ${c[0]!="sp"?`data-o="${c[0]}"`:""}${c[0]=="sdo"?` title="Distanza dal massimo delle ultime 12 chiusure mensili. Nei nostri dati (892 titoli dal 2004) lo sconto da solo non ha reso di pi&ugrave;."`:""}${c[0]=="st_pos"?` title="Stagionalit&agrave; di ${mese}: quota di anni positivi e rendimento medio del mese"`:""}${c[0]=="t200"?` title="Distanza dalla media a 200 giorni: positivo = trend rialzista"`:""}${c[0]=="pt"?` title="Punteggio 0-100: forza 12 e 3 mesi, trend e stagionalit&agrave; del mese"`:""}>${c[1]}${ST.ord==c[0]?(ST.dir>0?" &uarr;":" &darr;"):""}</th>`).join("")}</tr>
     ${vis.map(t=>`<tr class="clic" data-t="${esc(t.t)}" tabindex="0"><td class="num azrk">${t.rk}</td><td class="aznome">${ebLista.stella("az",t.t)}<b><i class="aznm">${esc(t.n)}</i>${trIcon(t.tr)}</b><span><i class="aztk">${esc(t.t)} &middot; ${t.l.map(nomeList).join(", ")}</i>${t.dq?` <em class="azdq" title="Seconda quotazione della stessa societ&agrave; (principale: ${esc(t.dq)})">2&ordf; quot.</em>`:""}${evChip(t)}${statoChip(t)}</span></td>
      <td>${forza(t.pt)}</td><td class="num">${sdCella(t)}</td><td class="num" data-lv="${esc(t.t)}">${prezzoCella(t)}</td><td class="num" data-lv="${esc(t.t)}" data-k="g">${varCella(t)}</td><td class="num">${pc(t.v1m)}</td><td class="num azh">${pc(t.v3m)}</td><td class="num azh azh4">${pc(t.vytd)}</td>
      <td class="num">${pc(t.v1a)}</td><td class="num azh">${t.dy?`<b class="azdy">${fx(t.dy,1)}%</b>`:'<span class="flat">&ndash;</span>'}</td><td class="num azh azst">${t.st_pos==null?'<span class="flat">n/d</span>':`<b>${t.st_pos}%</b> ${pc(t.st_media)}`}</td><td class="num azh azh3">${pc(t.t200)}</td><td class="azh2">${spark(t.sp,(t.v1a||0)>=0?"su":"giu")}</td></tr>`).join("")}
@@ -315,14 +315,14 @@ try{(function(){const el=$("azioni");if(!el)return;
   let fatto,rischio,info;
   if(s.k=="eu"){
    fatto=`+${s.rel}% oltre l'S&amp;P 500 in 2 anni`;
-   rischio=barra("Drawdown del 40% entro 2 anni",50,65,"5-6 su 10",25,"titolo qualsiasi: 2-3 su 10","down");
-   info="Spia di bolla: si accende quando ci sono tutte e tre le condizioni. 1) Il titolo ha fatto almeno il 100% in pi&ugrave; dell'S&amp;P 500 in 24 mesi. 2) Il prezzo accelera: pi&ugrave; di met&agrave; del rialzo &egrave; arrivata negli ultimi 6 mesi. 3) La volatilit&agrave; dei rendimenti mensili &egrave; salita di oltre il 30%. Nella storia delle azioni USA (anche quelle uscite dalla borsa) dopo questi segnali il titolo ha avuto un drawdown del 40% entro 2 anni nel 50% dei casi nel 1997-2010 e nel 65% nel 2011-2024, contro il 20-30% di un titolo qualsiasi. Il titolo tipico, dopo 2 anni, ha fatto dal 28% al 70% in meno del mercato. Non dice quando: il picco pu&ograve; arrivare dopo.";
+   rischio=barra("Drawdown del 40% entro 2 anni",50,65,"5-6 su 10",25,"tutti i titoli: 2-3 su 10","down");
+   info="Spia di bolla: si accende quando ci sono tutte e tre le condizioni. 1) Il titolo ha fatto almeno il 100% in pi&ugrave; dell'S&amp;P 500 in 24 mesi. 2) Il prezzo accelera: pi&ugrave; di met&agrave; del rialzo &egrave; arrivata negli ultimi 6 mesi. 3) La volatilit&agrave; dei rendimenti mensili &egrave; salita di oltre il 30%. Nella storia delle azioni USA (anche quelle uscite dalla borsa) dopo questi segnali il titolo ha avuto un drawdown del 40% entro 2 anni nel 50% dei casi nel 1997-2010 e nel 65% nel 2011-2024, contro il 20-30% della media di tutti i titoli. Il titolo mediano, dopo 2 anni, ha fatto dal 28% al 70% in meno del mercato. Non dice quando: il picco pu&ograve; arrivare dopo.";
   }else{const f=v=>(Math.abs(v)>=1e9?fx(v/1e9,1)+" mld":fx(v/1e6,0)+" mln")+" $",con=s.k=="sc";
    fatto=`&minus;${Math.abs(s.dd)}% dal massimo dei 2 anni &middot; cassa libera <b class="${s.fcf>0?"up":"down"}" style="white-space:nowrap">${s.fcf<0?"&minus;":"+"}${f(Math.abs(s.fcf))}</b>`;
    rischio=con?barra("Un altro &minus;50% entro 2 anni",29,33,"3 su 10",47,"senza cassa: 5 su 10","up")
               :barra("Un altro &minus;50% entro 2 anni",46,48,"5 su 10",31,"con cassa: 3 su 10","down");
    info=(con?"Il titolo ha perso almeno il 60% dal massimo dei 2 anni, ma l'ultimo bilancio mostra un flusso di cassa libero positivo (cassa operativa meno investimenti): l'azienda si finanzia da sola. Nella storia (2010-2024) questi casi hanno fatto come il mercato e solo 3 su 10 sono scesi di un altro 50%. &Egrave; il filtro che separa lo sconto dalla trappola."
-              :"Il titolo ha perso almeno il 60% dal massimo dei 2 anni e l'ultimo bilancio mostra un flusso di cassa libero negativo: l'azienda brucia cassa. Nella storia (2010-2024) il titolo tipico ha fatto dal 20% al 24% in meno del mercato nell'anno dopo e 5 su 10 sono scesi di un altro 50% entro 2 anni.")
+              :"Il titolo ha perso almeno il 60% dal massimo dei 2 anni e l'ultimo bilancio mostra un flusso di cassa libero negativo: l'azienda brucia cassa. Nella storia (2010-2024) il titolo mediano ha fatto dal 20% al 24% in meno del mercato nell'anno dopo e 5 su 10 sono scesi di un altro 50% entro 2 anni.")
     +" Solo aziende USA con bilancio SEC recente; banche e assicurazioni escluse.";}
   c.insertAdjacentHTML("afterbegin",`<div class="azstato"><div class="azsth"><em class="az-st ${STT[s.k][1]} big">${STT[s.k][0]}</em>
    <details class="info"><summary title="Cosa significa" aria-label="Cosa significa">i</summary><div>${info}</div></details></div><p class="azs-f">${fatto}</p>${rischio}</div>`);}
@@ -366,7 +366,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    const l=lim.toISOString().slice(0,10);return x.d.filter(p=>p[0]>=l);};
   const MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"],mc=oggiRoma().m;
   const stag=x.stag?(()=>{const v=x.stag.mesi,mx=Math.max(1,...v.filter(Boolean).map(m=>Math.abs(m.media)));
-   return `<h4 class="aztit">Stagionalit&agrave; mensile <details class="info"><summary title="Come leggere la stagionalit&agrave;" aria-label="Informazioni">i</summary><div>Dal ${x.stag.dal}. <b>Numero in alto</b>: rendimento medio del mese. <b>Sotto</b>: quota di anni in cui il mese &egrave; stato positivo. In evidenza il mese in corso. &Egrave; una statistica del passato, non una previsione.</div></details></h4>
+   return `<h4 class="aztit">Stagionalit&agrave; mensile <details class="info"><summary title="Come leggere la stagionalit&agrave;" aria-label="Informazioni">i</summary><div>Dal ${x.stag.dal}. <b>Numero in alto</b>: rendimento medio del mese. <b>Sotto</b>: quota di anni in cui il mese &egrave; stato positivo. In evidenza il mese in corso.</div></details></h4>
     <div class="azstag">${v.map((m,i)=>`<div class="${i==mc?"cur":""}" title="${m?`${MESI[i]}: media ${m.media>0?"+":""}${fx(m.media,2)}% · mediana ${m.mediana>0?"+":""}${fx(m.mediana,2)}% · positivo ${m.pos}% (${m.n} anni)`:"n/d"}">
      <span class="azsb"><i class="${m&&m.media>=0?"su":"giu"}" style="height:${m?Math.max(2,Math.abs(m.media)/mx*50):0}%;${m&&m.media<0?"top:50%":"bottom:50%"}"></i></span>
      <b class="${m&&m.media>=0?"up":"down"}">${m?(m.media>0?"+":"")+fx(m.media,1):"–"}</b><small>${m?m.pos+"%":""}</small><em>${MESI[i]}</em></div>`).join("")}</div>`;})():"";
@@ -432,14 +432,14 @@ try{(function(){const el=$("azioni");if(!el)return;
     R.forEach((r,i)=>casella(M+i*(cw+6),y,cw,34,r[0],pct(r[1]),colV(r[1])));y+=34;}
    // --- analisi tecnica (4 caselle)
    const k=x.tec;
-   if(k){y=E.sezione(d,y+24,"Analisi tecnica","descrive il prezzo, non è un segnale");const cw=(LW-3*6)/4,TR={"1":["Rialzista",C.up],"0":["Laterale",C.mute],"-1":["Ribassista",C.down]}[k.tr]||["n/d",C.mute];
+   if(k){y=E.sezione(d,y+24,"Analisi tecnica","trend, RSI, ATR e range a 52 settimane");const cw=(LW-3*6)/4,TR={"1":["Rialzista",C.up],"0":["Laterale",C.mute],"-1":["Ribassista",C.down]}[k.tr]||["n/d",C.mute];
     casella(M,y,cw,44,"Trend · SMA 50/200",TR[0],TR[1],`SMA 50 ${prz(k.sma50)} · SMA 200 ${prz(k.sma200)}`);
     casella(M+cw+6,y,cw,44,"RSI 14",k.rsi==null?"n/d":fx(k.rsi,0),null,k.rsi==null?"":k.rsi>=70?"Ipercomprato (sopra 70)":k.rsi<=30?"Ipervenduto (sotto 30)":"Neutro (tra 30 e 70)");
     casella(M+2*(cw+6),y,cw,44,"ATR 14",k.atr==null?"n/d":fx(k.atr,1)+"% al giorno",null,k.atr!=null&&t.p?`circa ${prz(t.p*k.atr/100)} per azione`:"");
     casella(M+3*(cw+6),y,cw,44,"Range 52 settimane",k.pos52==null?"n/d":k.pos52+"%",null,`min ${prz(k.min52)} · max ${prz(k.max52)}`);y+=44;}
    // --- Sconto dal massimo: gli stessi tre fatti della scheda (niente punteggio: vedi sdBlocco)
    if(t.sdo!=null){const v=Math.min(0,t.sdo),a=Math.abs(v),tre=a>=0.5&&v<=-10,due=a>=0.5,nr=tre?3:due?2:1,alt=12+nr*27+(tre?0:16);
-    y=d.serve(y,alt+40,T);y=E.sezione(d,y+24,"Sconto dal massimo","dove si trova il prezzo rispetto al massimo dell'anno: un'informazione, non un segnale");
+    y=d.serve(y,alt+40,T);y=E.sezione(d,y+24,"Sconto dal massimo","distanza dal massimo delle ultime 12 chiusure mensili");
     d.rett(M,y,LW,alt,{f:C.soft,r:6});const bx=M+262,bl=LW-262-58;let yy=y+19;
     // una riga: a sinistra etichetta e, sotto, la nota; a destra la barra (con l'eventuale trattino della norma) e il valore
     const riga=(et,val,larg,col,nota,segno)=>{d.testo(M+12,yy,et,{s:8.8,b:true});if(nota)d.testo(M+12,yy+10,d.taglia(nota,240,7.4),{s:7.4,c:C.mute});
@@ -448,7 +448,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     riga("Sotto il massimo dell'anno",(a>=0.05?"-"+fx(a,1):"0")+"%",a*2,C.acc,a>=0.05?"scala da 0 a -50%":"");
     if(due)riga("Quanto è raro per questo titolo",t.sdr+"%",t.sdr,C.acc,`più profondo del ${t.sdr}% dei mesi della sua storia`);
     if(tre){const dd=t.sdv-t.sdb,col=dd>=5?C.up:dd<=-5?C.down:C.mute;riga("Dopo 12 mesi era in guadagno",t.sdv+"%",t.sdv,col,`${dd>=5?"meglio del":dd<=-5?"peggio del":"come al"} solito: di norma ${t.sdb}% (trattino) · ${t.sdn||0} casi${t.sdx?" del settore":""}`,t.sdb);}
-    else d.testo(M+12,yy-2,a<0.5?"È al massimo dell'anno: oggi non c'è nessuno sconto da valutare.":"Sotto il 10% è un movimento normale: nessun confronto con il passato.",{s:8,c:C.mute});
+    else d.testo(M+12,yy-2,a<0.5?"È al massimo dell'anno: oggi non c'è nessuno sconto da valutare.":"Sconto sotto il 10%: sotto la soglia minima del confronto storico.",{s:8,c:C.mute});
     y+=alt;}
    // --- bilancio (aziende USA, fonte SEC)
    if(bil&&bil.anni&&bil.anni.length){const A=bil.anni.slice(-5),u=A[A.length-1],GC={"SOLIDA":C.up,"NELLA MEDIA":C.warn,"INDEBITATA":C.down}[bil.giudizio]||C.mute;
@@ -546,7 +546,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return `<span class="aztr ${m[0]}" title="Trend ${m[1].toLowerCase()} (prezzo e SMA 50 rispetto alla SMA 200)" aria-label="Trend ${m[1].toLowerCase()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${tr==1?"M6 17L17 6M10 6h7v7":tr==-1?"M6 7l11 11M17 11v7h-7":"M4 12h15M15 8l4 4-4 4"}"/></svg></span>`;}
  function tecBlocco(x,t){const k=x.tec;if(!k)return "";const m=TRN[k.tr]||["lat","n/d"],val=t.val;
   const rl=k.rsi==null?"":k.rsi>=70?"Ipercomprato":k.rsi<=30?"Ipervenduto":"Neutro";
-  return `<div class="aztec"><h4 class="aztit">Analisi tecnica <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Trend</b>: rialzista se prezzo e SMA 50 sono sopra la SMA 200. <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto. <b>ATR</b>: movimento medio di un giorno. <b>Range 52 settimane</b>: 0% = minimo, 100% = massimo dell'anno.</div></details></h4>
+  return `<div class="aztec"><h4 class="aztit">Analisi tecnica <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Trend</b>: rialzista se prezzo e SMA 50 sono sopra la SMA 200. <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto. <b>ATR</b>: escursione media giornaliera a 14 sedute. <b>Range 52 settimane</b>: 0% = minimo, 100% = massimo dell'anno.</div></details></h4>
    <div class="aztec-g">
     <div class="aztec-c"><span>Trend &middot; SMA 50/200</span><b class="aztec-${m[0]}">${trIcon(k.tr)}${m[1]}</b><small>${k.tr_gg!=null?`da ${k.tr_gg} ${k.tr_gg==1?"giorno":"giorni"} &middot; `:""}SMA 50 ${prezzo(k.sma50,val)} &middot; SMA 200 ${prezzo(k.sma200,val)}</small></div>
     <div class="aztec-c"><span>RSI 14</span><b>${k.rsi==null?"n/d":fx(k.rsi,0)} <em>${rl}</em></b><i class="aztec-bar aztec-rsi"><em style="left:${Math.max(0,Math.min(100,k.rsi||0))}%"></em></i><small class="aztec-sc"><span>0</span><span>30</span><span>70</span><span>100</span></small></div>
@@ -572,9 +572,9 @@ try{(function(){const el=$("azioni");if(!el)return;
   let corpo=riga("cal","Sotto il massimo dell'anno",(a>=0.05?"&minus;"+fx(a,1):"0")+"%",a*2,a>=0.05?"scala da 0 a &minus;50%":"");
   if(a<0.5)corpo+=`<p class="sdnota">&Egrave; al massimo dell'anno: oggi non c'&egrave; nessuno sconto da valutare.</p>`;
   else{corpo+=riga("cal","Quanto &egrave; raro per questo titolo",t.sdr+"%",t.sdr,`pi&ugrave; profondo del ${t.sdr}% dei mesi della sua storia`);
-   if(v>-10)corpo+=`<p class="sdnota">Sotto il 10% &egrave; un movimento normale: nessun confronto con il passato.</p>`;
+   if(v>-10)corpo+=`<p class="sdnota">Sconto sotto il 10%: sotto la soglia minima del confronto storico.</p>`;
    else{const d=t.sdv-t.sdb,c=d>=5?"su":d<=-5?"giu":"ne";
-    corpo+=riga(c,"Dopo 12 mesi era in guadagno",t.sdv+"%",t.sdv,`${c=="su"?"meglio del solito":c=="giu"?"peggio del solito":"come al solito"}: di norma ${t.sdb}% (trattino bianco) &middot; ${t.sdn||0} casi${t.sdx?" del suo settore":""}`,t.sdb);}}
+    corpo+=riga(c,"Dopo 12 mesi era in guadagno",t.sdv+"%",t.sdv,`${c=="su"?"sopra la media":c=="giu"?"sotto la media":"in linea con la media"} dei casi simili: ${t.sdb}% (trattino bianco) &middot; ${t.sdn||0} casi${t.sdx?" del suo settore":""}`,t.sdb);}}
   return `<div class="sdbox sdx"><div class="sdtesta"><span class="sdlab">SCONTO DAL MASSIMO</span>
     <details class="info"><summary title="Come leggerlo" aria-label="Informazioni">i</summary><div><b>Sotto il massimo dell'anno</b>: distanza dal massimo delle ultime 12 chiusure mensili. <b>Quanto &egrave; raro</b>: % di mesi con uno sconto minore. <b>Dopo 12 mesi era in guadagno</b>: quante volte, da uno sconto simile, il prezzo era pi&ugrave; alto un anno dopo.</div></details></div>${corpo}</div>`;}
 
@@ -595,9 +595,9 @@ try{(function(){const el=$("azioni");if(!el)return;
      <rect x="${(x+bw*.52).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"><title>${y.a}: utile ${dollari(y.utile).replace("&minus;","-")}</title></rect>
      <text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="pax">${y.a}</text>`;}).join("");
    box.innerHTML=`<h4 class="aztit">Bilancio <span class="small">${A.length} anni</span>
-     <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Bilanci annuali ufficiali (10-K): arrivano 2-3 mesi dopo la chiusura dell'anno fiscale e qui si aggiornano ogni settimana. Giudizio automatico e semplificato, non una valutazione di investimento.</div></details></h4>
+     <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Bilanci annuali ufficiali (10-K): arrivano 2-3 mesi dopo la chiusura dell'anno fiscale e qui si aggiornano ogni settimana. I giudizi seguono soglie fisse, indicate nella (i) di ogni riquadro.</div></details></h4>
     <div class="bgiu ${g[0]}"><b>${g[1]}</b><span>${esc(b.motivo||"")}</span></div>${b.lynch?`<div class="blyn"><span class="blynt">${esc(b.lynch.tipo)}</span><span>${esc(b.lynch.motivo||"")}</span>
-     <details class="info"><summary title="I tipi di Peter Lynch" aria-label="Informazioni">i</summary><div>Tipo di azienda secondo Peter Lynch, dalla crescita degli utili: <b>Crescita lenta</b> sotto il 10% l'anno, <b>Solida</b> 10-20%, <b>Crescita rapida</b> oltre il 20%, <b>Ciclica</b> legata all'economia, <b>In ripresa</b> tornata in utile.</div></details></div>`:""}
+     <details class="info"><summary title="I tipi di Peter Lynch" aria-label="Informazioni">i</summary><div>Tipo di azienda secondo Peter Lynch, dalla crescita annua composta dell'utile: <b>Crescita lenta</b> sotto il 10%, <b>Solida</b> dal 10% al 20%, <b>Crescita rapida</b> dal 20%. <b>Ciclica</b>: settori materiali ed energia. <b>In ripresa</b>: utile positivo nell'ultimo anno dopo una perdita in uno dei 2 anni prima.</div></details></div>`:""}
     <div class="azmini bmini"><div><span>Ricavi ${u.a}</span><b>${dollari(u.ricavi)}</b>${b.crescita!=null?`<em class="${b.crescita>=0?"up":"down"}">${b.crescita>0?"+":""}${fx(b.crescita,1)}% l'anno</em>`:""}</div>
      <div><span>Utile netto ${u.a}</span><b class="${u.utile>=0?"up":"down"}">${dollari(u.utile)}</b><em>margine ${u.ricavi?fx(u.utile/u.ricavi*100,1)+"%":"n/d"}</em></div>
      <div><span>Anni in perdita</span><b class="${b.perdite?"down":"up"}">${b.perdite} su ${A.length}</b></div>
@@ -701,8 +701,8 @@ try{(function(){const el=$("azioni");if(!el)return;
    const r=x.r["90"]||{},r6=x.r["180"]||{},ra=x.r["365"],U=(x.u||[]).slice(0,5);
    // v9.95 vendite rispetto al solito: valore venduto negli ultimi 90 giorni contro la media di 90 giorni dell'anno
    const solito=ra&&ra.v_ven>0?(r.v_ven||0)/(ra.v_ven/4):null;
-   const giud=solito==null?null:solito>=1.5?["pi&ugrave; del solito","down"]:solito<=.67?["meno del solito","up"]:["nella norma","flat"];
-   const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Acquisti e vendite di azioni di dirigenti e grandi azionisti (Form 4 SEC). Gli <b>acquisti</b> pesano di pi&ugrave;; le <b>vendite</b> contano solo se insolite. Tocca un nome per il modulo SEC.</div></details>`;
+   const giud=solito==null?null:solito>=1.5?["sopra la media annua","down"]:solito<=.67?["sotto la media annua","up"]:["in linea con la media annua","flat"];
+   const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Acquisti e vendite di azioni di dirigenti e grandi azionisti (Form 4 SEC). <b>Vendite</b>: valore venduto negli ultimi 90 giorni diviso la media trimestrale degli ultimi 12 mesi; da 1,5&times; sopra la media, fino a 0,67&times; sotto. Tocca un nome per il modulo SEC.</div></details>`;
    const tot=(r.v_acq||0)+(r.v_ven||0),qa=tot?Math.round((r.v_acq||0)/tot*100):0;
    if(!r6.acq&&!r6.ven){box.innerHTML=`<h4 class="aztit">Insider ${info}</h4><p class="small">Nessun acquisto o vendita sul mercato negli ultimi 6 mesi.</p>`;box.hidden=false;return;}
    // v9.95 quota = parte della partecipazione venduta/comprata (es. "8% della quota"); il nome apre il modulo SEC ufficiale
@@ -753,8 +753,8 @@ try{(function(){const el=$("azioni");if(!el)return;
   const media=(a)=>{const n=a.reduce((z,r)=>z+r[2],0);return n?a.reduce((z,r)=>z+r[1]*r[2],0)/n:0;};  // media pesata sugli articoli
   const ult=S.slice(-7),v=media(ult),tutto=media(S),art=S.reduce((z,r)=>z+r[2],0);
   // il tono delle notizie finanziarie e' quasi sempre positivo (0,5-0,9): il giudizio e' rispetto alla media del titolo
-  const diff=v-tutto,giudizio=Math.abs(diff)<.05?["in linea con il solito","flat"]:diff>0?["pi&ugrave; positivo del solito","up"]:["meno positivo del solito","down"];
-  const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tono medio delle notizie sul titolo, da &minus;1 a +1. Ogni barra &egrave; un giorno: <b>verde</b> pi&ugrave; positivo del solito (media 45 giorni), <b>rossa</b> meno.</div></details>`;
+  const diff=v-tutto,giudizio=Math.abs(diff)<.05?["in linea con la media 45 giorni","flat"]:diff>0?["sopra la media 45 giorni","up"]:["sotto la media 45 giorni","down"];
+  const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Tono medio delle notizie sul titolo, da &minus;1 a +1. Ogni barra &egrave; un giorno: <b>verde</b> sopra la media dei 45 giorni, <b>rossa</b> sotto.</div></details>`;
   const g=new Map(S.map(r=>[r[0],r])),fine=new Date(S[S.length-1][0]+"T12:00:00Z"),gior=[];
   for(let i=44;i>=0;i--){const d=new Date(fine-i*864e5).toISOString().slice(0,10);gior.push(g.get(d)||[d,null,0]);}   // 45 giorni, anche quelli senza notizie
   // barre = scarto del giorno dalla media del titolo (sopra la linea: piu' positivo del solito), scala sul giorno piu' lontano

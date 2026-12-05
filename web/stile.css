@@ -6086,3 +6086,61 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .alp-sw{flex:none;position:relative;width:40px;height:24px;border-radius:99px;background:var(--soft);border:1px solid var(--line);transition:background .15s}
 .alp-sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
 .alp-sw.on{background:var(--acc);border-color:var(--acc)}.alp-sw.on:after{transform:translateX(16px);background:#0b0d11}
+/* v9.241 TUTORIAL A PASSI (46c_app.js tour) */
+.aptour .apc{min-height:300px}
+.apstep{display:inline-flex;font:700 11.5px/1 "Inter",system-ui;letter-spacing:.4px;text-transform:uppercase;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);padding:6px 10px;border-radius:99px;margin-bottom:12px}
+.apfoot{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.apdots{display:flex;gap:6px;margin-right:auto}
+.apdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
+.apdots i.on{width:22px;border-radius:99px;background:var(--acc)}
+.apind{padding:10px 14px;border:0;border-radius:11px;background:none;color:var(--mute);font:700 14px "Inter",system-ui;cursor:pointer}
+.apind:hover{color:var(--ink)}
+.apav{padding:10px 20px;border:0;border-radius:11px;background:var(--acc);color:#04211e;font:800 14px "Inter",system-ui;cursor:pointer}
+.apav:hover,.apora:hover{filter:brightness(1.07)}
+.apesito{margin:8px 0 4px;font-size:13px;color:var(--mute);min-height:0}.apesito:empty{display:none}.apesito.ok{color:var(--b)}
+.aplst{list-style:none;padding:0;margin:14px 0 6px;display:grid;gap:8px}
+.aplst li{position:relative;padding:10px 12px 10px 34px;border-radius:11px;background:var(--soft);border:1px solid var(--line);font-size:14px;color:var(--ink)}
+.aplst li:before{content:"";position:absolute;left:13px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--acc)}
+.apluce{position:fixed;z-index:1;display:grid;place-items:center;background:var(--card);border-radius:14px;border:2px solid var(--acc);box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent);pointer-events:none;animation:apluce 1.4s ease-in-out infinite}
+@keyframes apluce{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 8%,transparent)}}
+@media (prefers-reduced-motion:reduce){.apluce{animation:none}}
+.aptour .apbox{z-index:2}
+.apluce svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.apluce[hidden]{display:none}
+/* v9.241 disegni animati del tutorial (46c_app.js ILL): ciclo di 4 s, colori del terminale */
+.apill{display:block;width:100%;height:110px;margin:10px 0 4px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),var(--soft);border:1px solid var(--line)}
+.apill .ap-tel{fill:#0b0d11;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:2}
+.apill .ap-sch{fill:#161a22}.apill .ap-bar{fill:#20252f}
+.apill .ap-cond{fill:none;stroke:#4fa3ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.apill .ap-foglio rect{fill:#242a35}.apill .ap-foglio .ap-voce{fill:color-mix(in srgb,var(--acc) 30%,#242a35)}
+.apill .ap-foglio text{font:700 6.5px Inter,system-ui;fill:var(--ink);text-anchor:middle}
+.apill .ap-icona rect{fill:var(--acc)}.apill .ap-icona text{font:900 9px Inter,system-ui;fill:#04211e;text-anchor:middle}
+.apill .aptap{fill:color-mix(in srgb,#fff 35%,transparent);stroke:#fff;stroke-width:1.5}
+.apill .ap-banner rect{fill:#2a303b}.apill .ap-banner .ap-ev{fill:var(--acc)}.apill .ap-riga{fill:var(--ink2)}.apill .ap-riga.c{fill:var(--mute)}
+.apill .ap-sw rect{fill:#2a303b}.apill .ap-sw circle{fill:#fff}
+.apill .ap-onda{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-linecap:round}
+.apill .ap-camp path{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.apill .ap-pallino{fill:var(--s)}
+.apill .ap-riga2 rect{fill:var(--mute)}
+.apill .ap-linea{fill:none;stroke:var(--b);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90}
+@media (prefers-reduced-motion:no-preference){
+ .apill .aptap{animation:ap-tap 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .apill .ap-foglio{animation:ap-su 4s ease-in-out infinite}.apill .ap-icona{animation:ap-icona 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .apill .ap-banner{animation:ap-giu 4s ease-in-out infinite}.apill .ap-onda{animation:ap-onda 4s ease-in-out infinite}
+ .apill .ap-sw rect{animation:ap-swr 4s ease-in-out infinite}.apill .ap-sw circle{animation:ap-swc 4s ease-in-out infinite}
+ .apill .ap-sw.b rect,.apill .ap-sw.b circle{animation-delay:.35s}
+ .apill .ap-camp{animation:ap-dondola 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+ .apill .ap-pallino{animation:ap-pop 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .apill .ap-sw1 rect,.apill .ap-sw1 circle{animation-delay:.3s}.apill .ap-sw2 rect,.apill .ap-sw2 circle{animation-delay:.6s}
+ .apill .ap-sw0 circle,.apill .ap-sw1 circle,.apill .ap-sw2 circle{animation-name:ap-swc2}
+ .apill .ap-linea{animation:ap-linea 4s ease-out infinite}}
+@keyframes ap-tap{0%,8%{opacity:0;transform:scale(1.6)}18%,30%{opacity:1;transform:scale(1)}40%,100%{opacity:0;transform:scale(.8)}}
+@keyframes ap-su{0%,28%{opacity:0;transform:translateY(16px)}40%,62%{opacity:1;transform:none}74%,100%{opacity:0;transform:translateY(16px)}}
+@keyframes ap-icona{0%,66%{opacity:0;transform:scale(.4)}78%,100%{opacity:1;transform:scale(1)}}
+@keyframes ap-giu{0%,40%{opacity:0;transform:translateY(-14px)}52%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes ap-onda{0%,44%{opacity:0}56%,80%{opacity:1}100%{opacity:0}}
+@keyframes ap-swr{0%,22%{fill:#2a303b}32%,100%{fill:#34c759}}
+@keyframes ap-swc{0%,22%{transform:none}32%,100%{transform:translateX(36px)}}
+@keyframes ap-dondola{0%,22%,62%,100%{transform:none}30%{transform:rotate(12deg)}38%{transform:rotate(-10deg)}46%{transform:rotate(6deg)}54%{transform:rotate(-3deg)}}
+@keyframes ap-pop{0%,24%{transform:scale(0)}34%{transform:scale(1.3)}42%,100%{transform:scale(1)}}
+@keyframes ap-swc2{0%,22%{transform:none}32%,100%{transform:translateX(12px)}}
+@keyframes ap-linea{0%,10%{stroke-dashoffset:90}50%,100%{stroke-dashoffset:0}}

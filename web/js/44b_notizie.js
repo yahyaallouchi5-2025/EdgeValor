@@ -43,7 +43,7 @@
 
  function struttura(){
   el.innerHTML=`<div class="nz-h"><h2>Notizie</h2>
-    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Quanto si muove il mercato nell'ora della notizia rispetto alla stessa ora di un giorno normale: <b>2×</b> = il doppio. <b>Mossa tipica</b>: variazione media in quell'ora. Orari italiani.</div></details></div>
+    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Moltiplicatore</b> (es. 2×): variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano su tutte le uscite registrate. <b>Mediana</b>: variazione assoluta mediana nell'ora dell'annuncio. In elenco le notizie da 1,4×. Orari italiani.</div></details></div>
    <p class="sub nz-sub">Le notizie che muovono di più ogni mercato e quando escono.</p>
    <div class="nz-mw"><div class="nm-mk" role="group" aria-label="Mercato"></div><span class="nz-sw"></span></div>
    <div class="card nz-list"></div>
@@ -69,11 +69,11 @@
   el.querySelector(".nz-list").innerHTML=forti.length?forti.map(d=>{const q=PROS[d.n],k=tacche(d.x),vic=q&&Date.parse(q)-ora<7*864e5;
    return `<div class="nz-r"><div class="nz-n"><b>${esc(nomeN(d.n))}</b><small>${esc(BREVE[d.n]||"")}</small></div>
     <div class="nz-t" role="img" aria-label="${k} su 4">${[1,2,3,4].map(i=>`<i class="${i<=k?"on":""}"></i>`).join("")}</div>
-    <div class="nz-x"><b>${fx(d.x,1)}×</b><small>mossa tipica ${fx(d.r1,2)}%</small></div>
+    <div class="nz-x"><b>${fx(d.x,1)}×</b><small>mediana ${fx(d.r1,2)}%</small></div>
     <div class="nz-p">${q?`<span class="${vic?"vic":""}">${quando(q)}</span>`:""}</div></div>`;}).join("")
-   :`<p class="small nz-vuoto">Nessuna notizia muove questo mercato più di un'ora normale.</p>`;
+   :`<p class="small nz-vuoto">Nessuna notizia con moltiplicatore di almeno 1,4×.</p>`;
   // v9.238 (Ya, 05/12/2026: "si muove come in un'ora normale: che vuol dire?") frase chiara: queste notizie non lo muovono
-  el.querySelector(".nz-alt").innerHTML=deboli.length?`<b>Non lo muovono più di un'ora qualsiasi:</b> ${esc(deboli.map(d=>nomeN(d.n)).join(", "))}.`:"";}
+  el.querySelector(".nz-alt").innerHTML=deboli.length?`<b>Sotto 1,4×:</b> ${esc(deboli.map(d=>nomeN(d.n)).join(", "))}.`:"";}
 
  // si disegna alla prima apertura della scheda (i dati si scaricano solo allora); il Basic vede il lucchetto (45_chiuse.js)
  let fatto=false;

@@ -10,7 +10,9 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
-  {d:"2026-12-06T05",t:"Alert di mercato sul telefono",x:"Nella campanella: cambio di fase dell'economia, VIX sopra 25 e sotto 20, nuovi segnali COT sui preferiti, rotazione dei portafogli. Ognuno si accende e si spegne.",s:"sig",fn:"ebNovMercato"},
+  {d:"2026-12-06T07",t:"Spiegazioni (i) con i criteri di calcolo",x:"Ogni (i) dice con quale dato, su quale periodo e con quale soglia è calcolato il numero. Esempio: Notizie, moltiplicatore sull'ora dell'annuncio contro la mediana dei 30 giorni prima.",s:"sig",q:"#settimana .info"},
+  {d:"2026-12-06T06",t:"Tutorial al primo accesso",x:"Tre passi: installa l'app, accendi le notifiche, trova gli alert di mercato. Sul telefono la bolla in basso a destra apre Alert e Novità.",s:"sig",fn:"ebNovApp"},
+  {d:"2026-12-06T05",t:"Alert di mercato sul telefono",x:"Nella campanella: cambio di fase dell'economia, VIX sopra 25 e sotto 20, novità sugli strumenti della tua watchlist (segnali COT, Forza delle azioni, insider), rotazione dei portafogli. Ognuno si accende e si spegne.",s:"sig",fn:"ebNovMercato"},
   {d:"2026-12-06T04",t:"Installa EdgeValor sul telefono",x:"Passi per iPhone e Android: si apre come un'app e ricevi gli alert.",s:"sig",fn:"ebNovApp"},
   {d:"2026-12-06T03",t:"Volatilità e rischio",x:"Rendimento composto, costo della volatilità e drawdown massimo degli ultimi anni su 6 mercati, più il movimento atteso dal VIX.",s:"volat",q:"#vlrischio"},
   {d:"2026-12-06T02",t:"Paesi: filtri più compatti",x:"Da telefono gruppi, filtri e ordinamento stanno su righe singole che scorrono col dito.",s:"sig",q:"#pefiltri"},
@@ -51,7 +53,7 @@
   {d:"2026-12-02T00",t:"Capitale minimo 10.000 € e questionario più chiaro",x:"Il questionario parte da 10.000 €, l'orizzonte ha 4 fasce con la quota di periodi in perdita e accanto al rendimento medio c'è quello fuori campione.",s:"port",q:".ptest-apri"},
   {d:"2026-12-02T00",t:"Acquisto diretto nel Portafoglio del mese",x:"Le quote da comprare sono sulla riga di ogni mercato; istruzioni e costi del broker in fondo, richiudibili.",s:"port",q:".pcomp"},
   {d:"2026-12-02T12",t:"Correzione Portafogli",x:"Il giorno della rotazione, dalle 09:00 il mese risulta in corso e il conto alla rovescia punta alla rotazione successiva.",s:"port"},
-  {d:"2026-12-02T10",t:"Notizie essenziali",x:"Per ogni mercato le notizie che lo muovono di più, quante volte più di un'ora normale e quando escono.",s:"notizie",p:true},
+  {d:"2026-12-02T10",t:"Notizie essenziali",x:"Per ogni mercato le notizie che lo muovono di più, con il moltiplicatore sull'ora dell'annuncio e la prossima uscita.",s:"notizie",p:true},
   {d:"2026-12-02T09",t:"Mercati più snello",x:"Tolta la scheda Calendario: i dati macro della settimana restano nella Dashboard, la data dei conti nella scheda del titolo.",s:"mercati"},
   {d:"2026-12-02T08",t:"Linguaggio dei segnali",x:"Nella scheda Live si parla di segnali COT, non di trade; Commercials e speculatori puntano al rialzo o al ribasso.",s:"verifica"},
   {d:"2026-12-02T07",t:"Live: segnali COT, non guadagni",x:"La scheda mostra quanti segnali COT sono stati registrati e quanto il prezzo si è mosso verso la direzione degli speculatori e contro.",s:"verifica"},
@@ -175,11 +177,11 @@
  //   prima erano ricalcolate qui nel browser (blocco v8.40/v8.44, tolto) e la data era quella del mese del dato.
  //   "Mostrami" apre la Dashboard e illumina l'elemento. cambio:1 = voce dell'elenco "Mercati" (39b_novita_chat.js).
  try{const QE=id=>`#quadro .qe-card[data-id="${id}"]:not(.on)`;
-  const COME={ciclo:c=>({x:"Fase confermata per 2 mesi di fila. Solo contesto, non un segnale.",q:".qe-mappa",apri:QE(c.k.split(":")[1])}),
-   allarme:c=>({x:"Regola sulla disoccupazione (Sahm). Solo contesto, non un segnale.",q:".qe-det",apri:QE(c.k.split(":")[1])}),
-   modalita:()=>({x:"Confermata dopo 7 giorni di borsa di fila. Solo contesto, non un segnale.",q:".mm-fasi",apri:QE("usa")}),
-   debito:()=>({x:"Fase confermata per 2 trimestri di fila. Solo contesto, non un segnale.",q:".cd-fasi:not(.mm-fasi)",apri:QE("usa")}),
-   clima:()=>({x:"Confermato dopo 3 giorni di fila. Solo contesto, non un segnale.",q:".kz2"}),
+  const COME={ciclo:c=>({x:"Fase confermata per 2 mesi di fila.",q:".qe-mappa",apri:QE(c.k.split(":")[1])}),
+   allarme:c=>({x:"Regola di Sahm: disoccupazione salita di 0,5 punti dal minimo dell'ultimo anno.",q:".qe-det",apri:QE(c.k.split(":")[1])}),
+   modalita:()=>({x:"Confermata dopo 7 giorni di borsa di fila.",q:".mm-fasi",apri:QE("usa")}),
+   debito:()=>({x:"Fase confermata per 2 trimestri di fila.",q:".cd-fasi:not(.mm-fasi)",apri:QE("usa")}),
+   clima:()=>({x:"Confermato dopo 3 giorni di fila.",q:".kz2"}),
    // v9.73 rotazione mensile dei portafogli: quanti mercati entrano ed escono per profilo (i nomi sono nella scheda)
    rotazione:c=>({t:`Rotazione di ${c.dopo.toLowerCase()}`,x:c.nota||"Composizione del mese aggiornata.",s:"port"})};
   ((D.stati&&D.stati.cambi)||[]).forEach(c=>{const f=COME[c.gruppo];if(!f)return;const m=f(c);

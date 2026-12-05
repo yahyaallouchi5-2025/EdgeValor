@@ -127,7 +127,7 @@ try{const VEL=38,SC=(D.agenda&&D.agenda.scenari)||{};
   return `<span class="evp ${e.tipo=="banca"?"banca":"dato"}${incorso&&!e.senzaora?" incorso":diff<=0?" oggi":diff==1?" domani":""}" data-i="${ev.indexOf(e)}">
    <span class="evv">${esc(e.valuta)}</span><b>${esc(e.nome)}</b><span class="evq">${GG[q.getDay()]} ${e.quando.slice(8,10)}/${e.quando.slice(5,7)}${e.senzaora?"":` <b>${e.quando.slice(11)}</b>`}</span><em>${incorso&&!e.senzaora?"<i class='evlive'></i>IN CORSO":incorso?"OGGI":quando}</em></span>`;};
  $("prossimi").innerHTML=attivi().length?`<div class="card eventi"><div class="evhead"><h3>Prossimi eventi ad alto impatto</h3>
-  <details class="info"><summary title="Come usarli" aria-label="Informazioni">i</summary><div><b>Eventi ad alto impatto</b>: dati macro e banche centrali dei prossimi giorni, con stima e dato precedente.<br>Tocca un evento: effetto sulla valuta se il dato esce sopra o sotto il precedente.</div></details>
+  <details class="info"><summary title="Come usarli" aria-label="Informazioni">i</summary><div><b>Eventi ad alto impatto</b>: dati macro e decisioni delle banche centrali dei prossimi 7 giorni, con stima e dato precedente.<br>Tocca un evento: effetto sulla valuta se il dato esce sopra o sotto il precedente. <b>Reazione</b> (dati USA): quota delle ultime 24 uscite con una variazione del tasso a 2 anni oltre 1 deviazione standard dei 250 giorni precedenti; Forte da 50%, Media dal 30%, Debole sotto il 30% (in un giorno qualsiasi capita nel 32% dei casi).</div></details>
   ${false&&D.agenda&&String(D.agenda.fonte||"").startsWith("financecalendar")?`<span class="small evfonte">Calendario: <a href="https://www.financecalendar.com" target="_blank" rel="noopener">financecalendar.com</a></span>`
    :false&&D.agenda&&String(D.agenda.fonte||"").startsWith("FRED")?`<span class="small evfonte">Fonti: <a href="https://fred.stlouisfed.org/releases/calendar" target="_blank" rel="noopener">FRED</a> e calendari ufficiali delle banche centrali</span>`:""}</div>
   <div class="evnastro" role="marquee" aria-label="Prossimi eventi"><div class="evtrack"></div></div></div>`:"";
@@ -191,7 +191,7 @@ try{const VEL=38,SC=(D.agenda&&D.agenda.scenari)||{};
    <div class="epcaso"><span class="up">&#9660; Sotto</span><span><b class="up">${V} pi&ugrave; forte</b>: ${esc(s.basso)}</span></div>`
    :`<div class="epcaso"><span class="up">&#9650; ${e.tipo=="banca"?"Falco":"Sopra"}</span><span><b class="up">${V} pi&ugrave; forte</b>: ${esc(s.alto)}</span></div>
    <div class="epcaso"><span class="down">&#9660; ${e.tipo=="banca"?"Colomba":"Sotto"}</span><span><b class="down">${V} pi&ugrave; debole</b>: ${esc(s.basso)}</span></div>`):""}
-   ${r?`<div class="epreaz">Reazione tipica <b class="${LIV[r.livello][1]}">${LIV[r.livello][0]}</b> <span class="small">${r.quota}% delle ultime ${r.n} uscite</span></div>`:""}`;};
+   ${r?`<div class="epreaz">Reazione <b class="${LIV[r.livello][1]}">${LIV[r.livello][0]}</b> <span class="small">${r.quota}% delle ultime ${r.n} uscite</span></div>`:""}`;};
   let aperto=null;
   const mostra=el=>{const e=ev[+el.dataset.i];if(!e)return;pop.innerHTML=testo(e);pop.className="evpop"+(e.tipo=="banca"?" banca":"");pop.hidden=false;aperto=el;
    // dentro i bordi del riquadro eventi (mai sopra la barra laterale), e comunque dentro lo schermo
@@ -302,7 +302,7 @@ function sgNews(valute,news){const ora=Date.now(),G=864e5,tm=e=>Date.parse(e.utc
  if(att.length){const t=tm(att[0]),d=Math.round((Date.parse(fYmd.format(t))-Date.parse(fYmd.format(ora)))/G);
   return riga("av","In attesa",`${quando(att[0])}<br>${d<=0?"oggi":d==1?"domani":"tra "+d+" giorni"}`);}
  if(news&&(news.eventi||[]).some(e=>e.z!=null)&&usc.length){const a=news.adj||0,f=Math.abs(a)>=10,c=Math.abs(a)<5?"flat":a>0?"up":"down";
-  return riga(c,c=="flat"?"Neutro":(f?"Forte ":"")+(f?(a>0?"rialzo":"ribasso"):(a>0?"Rialzo":"Ribasso")),`dopo il dato<br>${Math.abs(a)<5?"reazione nella norma":f?"reazione molto forte":"reazione marcata"}`);}
+  return riga(c,c=="flat"?"Neutro":(f?"Forte ":"")+(f?(a>0?"rialzo":"ribasso"):(a>0?"Rialzo":"Ribasso")),`dopo il dato<br>correttivo ${a>0?"+":a<0?"−":""}${Math.abs(Math.round(a))} punti`);}
  return "";}
 /* un tocco sulla riga Notizie apre/chiude l'elenco dei dati SENZA aprire il grafico (fase di cattura: arriva prima del clic sulla scheda) */
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".sg.nw");if(!r)return;
@@ -353,7 +353,7 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
  // barra del punteggio: parte dal centro (0), verso destra in acquisto, verso sinistra in vendita (100 = meta' barra)
  const barra=v=>{const w=Math.min(50,Math.abs(v)/2);return `<span class="scb"><i class="${v>=0?"su":"giu"}" style="${v>=0?"left:50%":"right:50%"};width:${w}%"></i></span>`;};
  const spec=v=>v==null?`<span class="scs">&ndash;</span>`:`<span class="scs ${v>0?"up":"down"}">${v>0?"&#9650; comprano":"&#9660; vendono"}</span>`;
- const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Punteggio</b>: da &minus;100 a +100, posizionamento dei grandi speculatori (COT) con la conferma del mercato. <b>Pallino</b> = segnale nuovo.<br><b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</div></details>`;
+ const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Punteggio</b>: da &minus;100 a +100${typeof M!="undefined"&&M.mw!=null?`: ${Math.round((1-M.mw)*100)}% COT (COT Index a 3 anni e flussi di 1 e 4 settimane dei grandi speculatori), ${Math.round(M.mw*100)}% Mercato (scarto tra la mossa indicata da tassi, VIX e spread nelle ultime 4 settimane e quella reale)`:""}. <b>Pallino</b> = segnale nuovo.<br><b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</div></details>`;
  function disegna(){const v=S.f=="tutti"?righe:righe.filter(r=>r.fam==S.f),vv=S.tutti?v:v.slice(0,PRIMI);
   box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
    <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>

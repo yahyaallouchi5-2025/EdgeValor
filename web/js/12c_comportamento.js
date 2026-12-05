@@ -37,8 +37,8 @@ window.ebComportamento=function(box){try{
    +(ks.length>6?`<button type="button" class="cm-piu">${V.tutti?"Mostra meno":"Mostra tutti ("+ks.length+")"}</button>`:"");}
 
  function frase(x){
-  if(x.lett=="segue")return "In entrambi i periodi il prezzo è andato con gli speculatori più spesso del caso.";
-  if(x.lett=="contro")return "In entrambi i periodi il prezzo è andato più spesso <b>contro</b> gli speculatori: qui il COT si legge al contrario.";
+  if(x.lett=="segue")return "In entrambi i periodi (fino al 2014 e dal 2015) il prezzo è andato con gli speculatori in almeno il 55% degli episodi, costi inclusi.";
+  if(x.lett=="contro")return "In entrambi i periodi (fino al 2014 e dal 2015) il prezzo è andato con gli speculatori in meno del 45% degli episodi: qui il COT si legge <b>al contrario</b>.";
   if(x.lett=="corto")return "Lo storico prima del 2015 è troppo corto per un giudizio: i numeri sono solo descrittivi.";
   return "Il risultato non si distingue dal caso: <b>seguire gli speculatori da soli non dà un vantaggio</b> su questo strumento.";}
 
@@ -63,8 +63,8 @@ window.ebComportamento=function(box){try{
   <div class="cm-kpi">
    <div class="cm-k"><small>Chiusi a favore</small><div class="cm-v">${P(x.v.pos)}%</div><p>Dal 2015 (${x.v.n} episodi)<br>${x.s.n?`Fino al 2014: ${P(x.s.pos)}% (${x.s.n})`:"Fino al 2014: nessun dato"}</p>${barra(P(x.v.pos))}</div>
    <div class="cm-k"><small>Durata della spinta</small><div class="cm-v">${num(x.dur)} sett.</div><p>${d[0]}% finisce dopo 1 settimana</p><div class="cm-dur">${d.map((p,i)=>`<i title="${i<3?i+1:"4+"} sett.: ${p}%" style="flex:${Math.max(p,2)};opacity:${1-i*.22}"></i>`).join("")}</div></div>
-   <div class="cm-k"><small>Drawdown tipico</small><div class="cm-v down">${pct(x.mae)}</div><p>Di solito entro il ${x.gmae}° giorno</p></div>
-   <div class="cm-k"><small>Guadagno massimo tipico</small><div class="cm-v up">${pct(x.mfe)}</div><p>Risultato medio dal 2015 ${pct(x.v.media)}, costi inclusi</p></div>
+   <div class="cm-k"><small>Drawdown mediano</small><div class="cm-v down">${pct(x.mae)}</div><p>Mediana: entro il ${x.gmae}° giorno</p></div>
+   <div class="cm-k"><small>Guadagno massimo mediano</small><div class="cm-v up">${pct(x.mfe)}</div><p>Risultato medio dal 2015 ${pct(x.v.media)}, costi inclusi</p></div>
   </div>
   <div class="cm-sez"><h3>Quando va meglio ${info("Come si legge","Percentuale di episodi chiusi a favore in ogni condizione, su tutto lo storico; tra parentesi quanti episodi. Le condizioni sono note al momento dell'ingresso. Open interest = contratti aperti sul future (dal report COT), variazione nelle 4 settimane prima; non c'è per i cambi incrociati. Denaro nuovo = open interest in aumento e prezzo già nella direzione degli speculatori; ricoperture = open interest in calo con il prezzo a favore.")}</h3>
    <p class="cm-verd">${verdetto(x.fam)}</p>${condizioni(x)}</div>

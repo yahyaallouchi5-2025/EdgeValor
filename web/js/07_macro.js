@@ -48,7 +48,7 @@ try{
  let h=`<h2>Il mercato in questo momento</h2>${/* v9.133 tolta la riga "Ultimo dato" (e la sua (i)): Ya, 01/12/2026 */""}
  ${climaHTML(r,X)}
  <div class="grid k3">${X.drivers.map(dcard).join("")}</div>
- <h2>Quanto &egrave; gi&agrave; scontato nei prezzi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Mossa che i driver indicavano nelle ultime 4 settimane, confrontata con quella reale del prezzo.<br>Se il prezzo &egrave; rimasto indietro, lo scarto diventa il punteggio Mercato.</div></details></h2>
+ <h2>Quanto &egrave; gi&agrave; scontato nei prezzi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Mossa implicita: variazione del prezzo nelle ultime 4 settimane stimata da tasso USA 2 anni, rendimento reale 10 anni, inflazione attesa, VIX, spread high yield e differenziale 2 anni USA-Europa (regressione ridge, stimata escludendo le ultime 4 settimane). Confronto con la variazione reale: lo scarto diventa il punteggio Mercato, ridotto se l'R&sup2; del modello &egrave; basso.</div></details></h2>
  <div class="tablewrap"><table id="mtable"></table></div>`;
  const F=D.fed;
  if(F)h+=`<h2>Liquidit&agrave; della Fed <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Bilancio Fed</b>: titoli posseduti dalla banca centrale; sale con il QE, scende con il QT.<br><b>Liquidit&agrave; netta</b>: bilancio meno conto del Tesoro e reverse repo. Contesto lento: non entra nel punteggio.</div></details></h2>
@@ -73,15 +73,15 @@ try{
   const x=v=>+((v-lo)/(hi-lo)*100).toFixed(2),xa=x(act),xd=x(impl),cA=act<0?"giu":"su";
   const frase=Math.abs(gap)<1?`${T("Il prezzo ha fatto")} <b>${T("quello che chiedeva il macro")}</b>: ${T("la notizia è già nel prezzo.")}`
    :`${T("Il macro giustificava")} <b>${pcS(impl)}</b>, ${Math.abs(act)<.05?`${T("il prezzo è rimasto fermo")}`:`${T(act<0?"il prezzo è sceso":"il prezzo è salito")} <b class="${act<0?"down":"up"}">${pcS(act)}</b>`}: ${su?`<b class="up">${T("è sotto di")} ${pcS(gap).replace(/^\+/,"")}</b>`:`<b class="down">${T("è sopra di")} ${pcS(-gap).replace(/^\+/,"")}</b>`} ${T("rispetto al macro")}.`;
-  const liv=m.r2<.1?[1,"il prezzo segue poco il macro: dato da prendere con cautela."]:m.r2<.3?[2,"il prezzo segue in parte il macro."]:[3,"il prezzo segue bene il macro."];
+  const liv=m.r2<.1?[1,"R² sotto 0,10: il macro spiega meno del 10% delle variazioni."]:m.r2<.3?[2,"R² tra 0,10 e 0,30."]:[3,"R² da 0,30: il macro spiega almeno il 30% delle variazioni."];
   const inf=t=>`<details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>${t}</div></details>`;
   return `<div class="sct">
-   <div class="card sct-anello"><h3>${T("Punteggio")}${inf("<b>Punteggio</b>: da &minus;100 a +100. Pi&ugrave; l'anello &egrave; pieno, pi&ugrave; spazio resta al prezzo rispetto a quello che chiedono i driver macro. Verde: spazio al rialzo. Rosso: spazio al ribasso. Vicino a 0: gi&agrave; nel prezzo.")}</h3>
+   <div class="card sct-anello"><h3>${T("Punteggio")}${inf("<b>Punteggio</b>: da &minus;100 a +100, scarto tra la variazione stimata dai driver macro nelle ultime 4 settimane e quella reale del prezzo, ridotto se l'R&sup2; &egrave; basso. Verde: prezzo sotto la stima. Rosso: prezzo sopra la stima. Vicino a 0: gi&agrave; nel prezzo.")}</h3>
     <div class="sct-ac"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="sct-fondo"/>
      <circle cx="64" cy="64" r="${R}" class="sct-arco ${cl}" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" transform="${s<0?"translate(128 0) scale(-1 1) ":""}rotate(-90 64 64)"/>
      <text x="64" y="64" class="sct-num ${cl}" text-anchor="middle" dominant-baseline="central">${s>0?"+":s<0?"−":""}${Math.abs(s)}</text></svg>
      <div><b class="sct-ver ${cl}">${T(ver)}</b><small>${T("da −100 a +100")}</small></div></div></div>
-   <div class="card sct-rig"><h3>${T("Ultime 4 settimane")}${inf("<b>Pallino pieno</b>: quanto si &egrave; mosso davvero il prezzo nelle ultime 4 settimane. <b>Pallino vuoto</b>: quanto si sarebbe dovuto muovere seguendo i driver macro (VIX, tassi, dollaro, inflazione attesa). <b>Barra colorata</b>: la differenza, cio&egrave; lo spazio. <b>Affidabilit&agrave;</b>: quanto il prezzo segue davvero il macro (R&sup2; "+fx(m.r2,2)+").")}</h3>
+   <div class="card sct-rig"><h3>${T("Ultime 4 settimane")}${inf("<b>Pallino pieno</b>: quanto si &egrave; mosso davvero il prezzo nelle ultime 4 settimane. <b>Pallino vuoto</b>: variazione stimata dai driver macro (tasso USA 2 anni, rendimento reale, inflazione attesa, VIX, spread high yield, differenziale USA-Europa) con una regressione ridge. <b>Barra colorata</b>: la differenza. <b>Affidabilit&agrave;</b>: R&sup2; della regressione ("+fx(m.r2,2)+"), quota delle variazioni del prezzo spiegata dai driver.")}</h3>
     <p class="sct-frase">${frase}</p>
     <div class="sct-riga"><span class="sct-linea"></span><span class="sct-zero" style="left:${x(0)}%">${Math.abs(xd-x(0))<14?"":"<b>0%</b>"}</span>
      ${Math.abs(gap)>=1?`<span class="sct-spazio ${su?"su":"giu"} ${xd>xa?"dx":"sx"}" style="left:${Math.min(xa,xd)}%;width:${Math.abs(xd-xa)}%"></span>`:""}

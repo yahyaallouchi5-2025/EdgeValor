@@ -51,12 +51,12 @@ try{(function(){
  const info=(t,cl="")=>`<details class="info ${cl}"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>${t}</div></details>`;
  const st=E.storico,cel=x=>x?`<td class="num ${x[0]>=0?"up":"down"}">${pc(x[0])}</td>`:`<td class="num">n/d</td>`;
  const tab=st?`<table class="qe-tab"><tr><th>Fase</th><th class="num">S&amp;P 500</th><th class="num">Treasury</th><th class="num">Oro</th></tr>${ORD.filter(r=>st[r]).map(r=>`<tr><td>${r}</td>${cel(st[r].sp)}${cel(st[r].tr)}${cel(st[r].oro)}</tr>`).join("")}</table>`:"";
- const infoSez=info(`<b>Crescita</b>: in salita se l'anticipatore OCSE &egrave; pi&ugrave; alto di 3 mesi prima. <b>Inflazione</b>: in salita se supera di 0,3 punti il dato di 6 mesi prima.<br>
-   <b>Ripresa</b>: economia in crescita, prezzi calmi. <b>Espansione</b>: economia in crescita, prezzi in salita. <b>Rallentamento</b>: economia che frena, prezzi in calo. <b>Stagflazione</b>: economia che frena, prezzi alti.<br>
+ const infoSez=info(`<b>Crescita</b>: in salita se l'anticipatore OCSE supera di almeno 0,1 punti il dato di 3 mesi prima. <b>Inflazione</b>: in salita se supera di 0,3 punti il dato di 6 mesi prima.<br>
+   <b>Ripresa</b>: crescita in salita, inflazione in calo o stabile sotto il 3%. <b>Espansione</b>: crescita in salita, inflazione in salita o stabile dal 3%. <b>Rallentamento</b>: crescita in calo, inflazione in calo o stabile sotto il 3%. <b>Stagflazione</b>: crescita in calo, inflazione in salita o stabile dal 3%.<br>
    <b>Allarme recessione</b>: disoccupazione salita di 0,5 punti dal minimo dell'ultimo anno (regola di Sahm).<br>
    <b>PIL stimato</b> (USA): crescita del trimestre in corso stimata in tempo reale (GDPNow, Fed di Atlanta).<br>
    ${tab?`<b>USA, com'&egrave; andata</b>: rendimento medio annuo del mese dopo, per fase.${tab}`:""}
-   Solo contesto, non un segnale operativo.`,"qe-is");
+   Le fasi non entrano nei punteggi.`,"qe-is");
  // v7.40 CICLO DEL DEBITO (solo USA): E.debito da cot_radar/debito.py = {fase, da, debito, deb3, deb1, rata, rata_media,
  //   reale, fed, infl, spread, stress, storia:[[trimestre, indice fase]], storico:{fase:[media annua %, trimestri, % positivi]}}
  //   Riga con le 5 fasi in ordine (v7.64: quella di oggi ha un bordo al neon che gira e una freccina sopra, senza "oggi";
@@ -83,7 +83,7 @@ try{(function(){
     <b>Espansione</b>: tutti gli altri casi.<br><br>
     Il debito esce ogni 3 mesi con circa 10 settimane di ritardo (ultimo: ${trimIt(d.trimestre)}); tassi e spread sono di questo trimestre.<br><br>
     ${tabD?`<b>Com'&egrave; andata dal ${d.storico_dal}</b>: rendimento medio annuo dell'S&amp;P 500 nel trimestre dopo, quota di trimestri positivi e numero di casi.${tabD}`:""}
-    <b>Solo contesto, non un segnale</b>: le differenze tra le fasi sono piccole rispetto ai casi contati e il rendimento medio &egrave; positivo in tutte. I portafogli seguono il filtro di trend sui prezzi.`)}
+    <b>Non entra nei punteggi</b>: le differenze tra le fasi sono piccole rispetto ai casi contati e il rendimento medio &egrave; positivo in tutte. I portafogli seguono il filtro di trend sui prezzi.`)}
     <span class="cd-da">${d.fase} dal ${trimIt(d.da)}</span></div>
    <div class="cd-fasi" role="img" aria-label="Fase del ciclo del debito: ${d.fase}">${CD.map((f,i)=>`<div class="cd-f ${CDC[i]}${i==k?" on":""}"><b>${f}</b>${i==k?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}</div>
    <p class="cd-frase"><b class="${CDC[k]}">${d.fase}</b>: ${CDF[k]}.</p>
@@ -92,7 +92,7 @@ try{(function(){
  //   storico:{modo:[eccesso 3 mesi %, positivi %, drawdown medio %, casi]}}. Tre fasi in fila (oggi accesa),
  //   una frase e lo storico nella (i). Solo contesto: lo studio del 12/11/2026 non ha trovato un vantaggio operativo.
  const MM=["PESSIMISMO","NORMALE","ECCESSO"],MMN=["Pessimismo","Normale","Eccesso"],MMC=["mm-p","mm-n","mm-e"];
- const MMF=["S&amp;P 500 sotto la media a 200 giorni","S&amp;P 500 sopra la media, nei livelli abituali","S&amp;P 500 molto sopra la media, oltre i livelli abituali"];
+ const MMF=["S&amp;P 500 sotto la media a 200 giorni","S&amp;P 500 sopra la media a 200 giorni, sotto la soglia di eccesso","S&amp;P 500 sopra la media oltre l'80&deg; percentile degli ultimi 5 anni"];
  function modalitaHTML(){const m=E.modalita;if(!m||!m.modo)return "";
   const k=MM.indexOf(m.modo),s=m.storico;
   // v8.40 cambio CONFERMATO di recente: etichetta "Nuovo" (14 giorni) con lo stato di prima; stato del giorno non
@@ -107,7 +107,7 @@ try{(function(){
     <b>Normale</b>: tutti gli altri casi.<br>
     Un cambio vale solo dopo ${m.n||7} giorni di borsa di fila nello stesso stato: cos&igrave; la modalit&agrave; non va avanti e indietro quando il prezzo &egrave; vicino alla soglia.${m.prima&&m.da?` Prima di ${MMN[k].toLowerCase()} (dal ${gg(m.da)}): ${MMN[MM.indexOf(m.prima)].toLowerCase()}.`:""}<br><br>
     ${tabM?`<b>Com'&egrave; andata dal ${(m.dal||"").slice(0,4)}</b>: a ogni fine mese, S&amp;P 500 con dividendi nei 3 mesi dopo${m.liquidita?" oltre la liquidit&agrave;":""}, quota di casi positivi e drawdown medio nei 3 mesi.${tabM}`:""}
-    <b>Solo contesto, non un segnale</b>: nelle nostre prove ridurre in eccesso non ha aiutato e il pessimismo si &egrave; capovolto (fino al 2010 conveniva stare fuori, dal 2011 sono stati i mesi migliori, con drawdown pi&ugrave; ampi).`)}
+    <b>Non entra nei portafogli</b>: nelle nostre prove ridurre in eccesso non ha aiutato e il pessimismo si &egrave; capovolto (fino al 2010 conveniva stare fuori, dal 2011 sono stati i mesi migliori, con drawdown pi&ugrave; ampi).`)}
     ${nuovo}<span class="cd-da">S&amp;P 500 ${pc(m.dist)} dalla media</span></div>
    <div class="cd-fasi mm-fasi" role="img" aria-label="Modalit&agrave; di mercato: ${MMN[k]}">${MM.map((x,i)=>`<div class="cd-f ${MMC[i]}${i==k?" on":""}"><b>${MMN[i]}</b>${i==k?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}</div>
    <p class="cd-frase"><b class="${MMC[k]}">${MMN[k]}</b>: ${MMF[k]}.</p>${attesa}</div>`;}

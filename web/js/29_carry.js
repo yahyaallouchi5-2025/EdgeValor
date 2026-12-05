@@ -24,18 +24,18 @@ function crCorpo(){const H=CR.H,S=D.carry_st,C=D.carry||{},X=S.varianti[CR.v],pc
  // 2) quattro numeri chiave
  const kpi=`<div class="grid k4 vfkpi">
    ${H.kcard("crk1","Rendimento annuo",pc(X.cagr),"ultimi 5 anni "+pc(X.ultimi5),`Crescita media composta all'anno, costi inclusi, senza leva: 100 investiti diventano ${(100*X.curva[X.curva.length-1][1]).toFixed(0)} in ${Math.round(X.n/12)} anni. Negli ultimi 5 anni: ${pc(X.ultimi5)} l'anno.`,X.cagr>=0?"up":"down")}
-   ${H.kcard("crk2","Drawdown massimo",pc(X.maxdd,1),"dal massimo precedente",`La perdita pi&ugrave; grande da un massimo al minimo successivo. Il carry guadagna piano e perde in fretta: questo &egrave; il numero da guardare per decidere quanto rischiare.`,"down")}
+   ${H.kcard("crk2","Drawdown massimo",pc(X.maxdd,1),"dal massimo precedente",`Perdita pi&ugrave; ampia da un massimo al minimo successivo, costi inclusi.`,"down")}
    ${H.kcard("crk3","Rendimento / rischio",X.rr==null?"n/d":X.rr.toLocaleString(EB_LOC,{minimumFractionDigits:2}),"volatilit&agrave; "+pc(X.vol,1),`Rendimento medio annuo diviso la volatilit&agrave; annua (${pc(X.vol,1)}). Sopra 0,5 &egrave; buono, sotto 0,3 &egrave; debole.`)}
    ${H.kcard("crk4","Mese peggiore",pc(X.peggior_mese[1],1),mese(X.peggior_mese[0])+" &middot; positivi "+X.positivi+"%",`Il mese con la perdita pi&ugrave; grande. I mesi chiusi in guadagno sono stati il ${X.positivi}%.`,"down")}</div>`;
  // 3) grafico della crescita (tutte le varianti, quella scelta in evidenza)
  const graf=`<div class="card vfgraf" id="crgraf"><div class="vfgtesta"><b>Crescita di 100 investiti ${H.infoBtn("crginfo","Come leggere il grafico")}</b>
    <div class="vfleg small crleg">${Object.entries(S.varianti).map(([k,x])=>`<span class="${k==CR.v?"on":""}"><i style="background:${crColore(k)}"></i>${esc(x.nome)}</span>`).join("")}</div></div>
-   ${H.infoP("crginfo",`Valore di 100 investiti all'inizio, mese per mese, costi inclusi. La linea spessa &egrave; la variante scelta. Le fasce rosse sono i periodi di crisi: il carry tende a perdere tutto insieme quando i mercati hanno paura. Passa il mouse (o tocca) per i valori del mese.`)}
+   ${H.infoP("crginfo",`Valore di 100 investiti all'inizio, mese per mese, costi inclusi. La linea spessa &egrave; la variante scelta. Le fasce rosse sono i periodi di crisi della tabella sotto. Passa il mouse (o tocca) per i valori del mese.`)}
    <div class="vfgarea"><svg class="vfgsvg" role="img" aria-label="Crescita delle varianti del carry"></svg><div class="vfgtip" hidden></div></div></div>`;
  // 4) confronto delle varianti
  const VC={si:"s&igrave;",no:"no",peggio:"peggio"};
  const tab=`<h3 class="vft">Le tre varianti a confronto ${H.infoBtn("crtinfo","Cosa dice la tabella")}</h3>
-  ${H.infoP("crtinfo",`Intervallo 95% = dove sta, con buona probabilit&agrave;, il rendimento medio annuo vero (corretto per 3 varianti). Vantaggio &laquo;s&igrave;&raquo; solo se anche il limite basso &egrave; sopra zero. Le crisi mostrano il risultato cumulato in quei mesi.`)}
+  ${H.infoP("crtinfo",`Intervallo 95% = intervallo di confidenza al 95% del rendimento medio annuo (corretto per il confronto di 3 varianti). Vantaggio &laquo;s&igrave;&raquo; solo se anche il limite basso &egrave; sopra zero. Le crisi mostrano il risultato cumulato in quei mesi.`)}
   <div class="tablewrap"><table class="compatta crtab"><tr><th>Variante</th><th class="num">Annuo</th><th class="num crmob">Rend./rischio</th><th class="num">Drawdown</th><th class="num crmob">Intervallo 95%</th>${(X.stress||[]).map(s=>`<th class="num crmob">${esc(s[0])}</th>`).join("")}<th class="num">Vantaggio</th></tr>
   ${Object.entries(S.varianti).map(([k,x])=>`<tr class="${k==CR.v?"crsel":""}"><td><span class="crmob">${esc(x.nome)}</span><span class="crbreve">${CR_BREVE[k]||esc(x.nome)}</span></td><td class="num ${x.cagr>=0?"up":"down"}"><b>${pc(x.cagr)}</b></td>
    <td class="num crmob">${x.rr==null?"n/d":x.rr.toLocaleString(EB_LOC,{minimumFractionDigits:2})}</td><td class="num down">${pc(x.maxdd,1)}</td>

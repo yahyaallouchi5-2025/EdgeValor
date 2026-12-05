@@ -189,8 +189,10 @@
     Si chiude con "Ho capito" o con qualsiasi tocco (anche iniziando davvero a spostare una card) e non torna piu':
     localStorage "ebGuidaHub". Non compare a chi ha gia' un ordine suo (sa gia' come si fa).
     DEBUG: localStorage.removeItem("ebGuidaHub") e riaprire Mercati la fa rivedere; ebHub.guida() la mostra subito. */
- const KG="ebGuidaHub";
- const vista=()=>{try{return localStorage.getItem(KG)=="1"||!!localStorage.getItem(KO);}catch(e){return true;}};
+ // v9.241 chiave nuova (ebGuidaHub2): con la vecchia regola un qualsiasi tocco la chiudeva subito, quindi molti non
+ //   l'hanno mai letta. Si rivede una volta, anche da chi ha gia' un ordine suo.
+ const KG="ebGuidaHub2";
+ const vista=()=>{try{return localStorage.getItem(KG)=="1";}catch(e){return true;}};
  function guida(forza){if((!forza&&vista())||inModifica||el.querySelector(".hbguida"))return;
   const g=griglia(),c=g&&g.querySelector(".hbcard");if(!c||!el.classList.contains("on")&&!forza)return;
   c.classList.add("hbdemo");
@@ -203,10 +205,15 @@
   g.append(dito,f);
   const chiudi=()=>{try{localStorage.setItem(KG,"1");}catch(e){}c.classList.remove("hbdemo");dito.remove();
    f.classList.add("via");setTimeout(()=>f.remove(),220);document.removeEventListener("pointerdown",fuori,true);};
-  // qualsiasi tocco chiude la guida (il tocco prosegue normalmente: se era l'inizio di una pressione lunga, funziona)
-  const fuori=e=>{if(e.target.closest(".hbguida-ok"))return;chiudi();};
-  f.querySelector(".hbguida-ok").onclick=chiudi;
-  setTimeout(()=>document.addEventListener("pointerdown",fuori,true),50);}
+  // v9.241 (Ya: "la guida non arriva piu'") si chiude solo con "Ho capito" o iniziando davvero a spostare una card
+  //   (modifica() preme "Ho capito"): prima ogni tocco la chiudeva, anche quello per scorrere la pagina sul telefono.
+  const fuori=()=>{};
+  f.querySelector(".hbguida-ok").onclick=chiudi;}
+ // v9.241 la guida parte OGNI volta che la pagina Mercati diventa attiva (finche' non e' stata vista): prima partiva solo
+ //   dal pulsante nascosto #nav [data-t=mercati], mentre la barra delle schede e il menu' aprono Mercati con go(), quindi
+ //   la guida non compariva piu' a nessuno.
+ let eraOn=el.classList.contains("on");
+ new MutationObserver(()=>{const on=el.classList.contains("on");if(on&&!eraOn)setTimeout(guida,600);eraOn=on;}).observe(el,{attributes:true,attributeFilter:["class"]});
  // aperta direttamente su Mercati (es. indirizzo con #mercati): la guida parte quando la pagina e' pronta
  setTimeout(()=>{if(el.classList.contains("on"))guida();},1200);
  window.ebHub={disegna,ordine:()=>ORD.slice(),modifica,guida:()=>guida(true)};

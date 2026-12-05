@@ -57,7 +57,7 @@ const verb=s=>s>=20?["COMPRANO","up","▲"]:s<=-20?["VENDONO","down","▼"]:["ne
 //   un vantaggio misurabile (48% di esiti giusti a 4 settimane), quindi sono contesto e non un'indicazione operativa.
 const ETI={"STRONG BUY":"PRESSIONE AL RIALZO","BUY":"RIALZO","NEUTRO":"NEUTRO","SELL":"RIBASSO","STRONG SELL":"PRESSIONE AL RIBASSO"};
 const eti=l=>ETI[l]||l;
-const ETI_NOTA="Posizionamento degli speculatori (dati COT): contesto, non un'indicazione operativa";
+const ETI_NOTA="Etichetta dal punteggio finale (COT e mercato), da −100 a +100";
 // v7.43 AVVISO EDUCATIVO: una riga breve nelle schede con importi, quote o selezioni (Portafogli, Azionario, test del
 //   profilo). v8.00: tolto su richiesta (resta a fondo pagina e nelle condizioni d'uso accettate all'accesso).
 const avvisoEdu=()=>"";const _avvisoEduVecchio=()=>`<p class="avedu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span><b>Solo a scopo educativo</b>, non &egrave; consulenza finanziaria. Puoi perdere il capitale, anche comprando a contanti senza leva.</span><a href="../legale/#rischi" target="_blank" rel="noopener">Rischi</a></p>`;

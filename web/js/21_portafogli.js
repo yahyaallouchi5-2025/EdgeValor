@@ -439,7 +439,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     <span class="ptax-c"><small>Rende l'anno</small><b class="${x.netto>=0?"up":"down"}">${pc(x.netto)}</b></span>
     <span class="ptax-c ptax-dd"><small>Drawdown max</small>${x.dd!=null?`<b class="down">${pc(x.dd)}</b><i><em style="width:${Math.round(x.dd/peg*100)}%"></em></i>`:"<b>n/d</b>"}</span>
     <span class="ptax-c"><small>In pari dopo</small><b>${x.dd!=null?pari(x.rec):"n/d"}</b></span></div>`;
-  return `<details class="psez" data-sez="tasse"${SEZ.tasse?" open":""}><summary><h3 class="vft">Quanto resta dopo le tasse</h3><details class="info prinfo" onclick="event.stopPropagation()"><summary title="Come si calcola" aria-label="Come si calcola">i</summary><div><b>Confronto</b>: lo stesso capitale nel portafoglio o nell'S&amp;P 500 comprato e tenuto. <b>Regime amministrato</b>: tasse trattenute dal broker a ogni vendita (26%, Treasury 12,5%), bollo 0,2%. Con il <b>regime dichiarato</b> le versi tu. Per la tua situazione chiedi a un commercialista.</div></details><span class="small">dal ${t.dal.slice(0,4)}, al netto di tasse e costi</span></summary><div class="ptax">
+  return `<details class="psez" data-sez="tasse"${SEZ.tasse?" open":""}><summary><h3 class="vft">Quanto resta dopo le tasse</h3><details class="info prinfo" onclick="event.stopPropagation()"><summary title="Come si calcola" aria-label="Come si calcola">i</summary><div><b>Confronto</b>: lo stesso capitale nel portafoglio o nell'S&amp;P 500 comprato e tenuto. <b>Regime amministrato</b>: tasse trattenute dal broker a ogni vendita (26%, Treasury 12,5%), bollo 0,2%. Con il <b>regime dichiarato</b> le versi tu.</div></details><span class="small">dal ${t.dal.slice(0,4)}, al netto di tasse e costi</span></summary><div class="ptax">
    ${cf.map(riga).join("")}</div></details>`;}
 
  /* v6.52: ogni rotazione mostra com'e' andato il mese (netto e drawdown) e, aprendo "Dettaglio", ogni mercato con
@@ -562,7 +562,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     ${lo<1&&hi>1?`<u style="left:${x(1)}%" title="capitale iniziale"></u>`:""}</div>
    <div class="psim-bl"><span>${v(lo)}</span><span>9 casi su 10 tra questi valori</span><span>${v(hi)}</span></div>
    <div class="pmc-k psim-k"><div><small>Partenze in perdita</small><b class="${o.perdita>0?"down":"up"}">${fx(o.perdita,0)}%</b></div>
-    <div><small>Drawdown tipico</small><b class="down">${pc(o.dd)}</b></div><div><small>Drawdown peggiore</small><b class="down">${pc(o.dd_peggiore)}</b></div></div>
+    <div><small>Drawdown mediano</small><b class="down">${pc(o.dd)}</b></div><div><small>Drawdown peggiore</small><b class="down">${pc(o.dd_peggiore)}</b></div></div>
    ${costi}
    ${pr?`<div class="psim-r"><span>Rendita annua sostenibile</span><b>${fx(pr.p50,1)}% l'anno &middot; ${eur(simCap*pr.p50/100)}</b><em>minimo ${fx(pr.p10,1)}% in 9 casi su 10</em></div>`:""}
 `;}
@@ -807,7 +807,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const R=[["Rendimento annuo",x=>T(x).cagr,x=>pc(T(x).cagr),"alto","media dal "+(T(PR[0]).dal||"").slice(0,4)],
    ["Max drawdown",x=>T(x).maxdd,x=>pc(T(x).maxdd),"alto","dal picco al minimo"],
    ["Mesi per recuperare",x=>T(x).recupero_mesi,x=>T(x).recupero_mesi??"in corso","basso","dal drawdown peggiore"],
-   ["Peggiori 12 mesi",x=>E(x).peggiori12&&E(x).peggiori12[0],x=>E(x).peggiori12?`<span title="da fine ${E(x).peggiori12[1]} a fine ${E(x).peggiori12[2]}">${pc(E(x).peggiori12[0])}</span><small class="prper">${E(x).peggiori12[2].slice(0,4)}</small>`:"n/d","alto","anno peggiore, in qualsiasi mese"],
+   ["Peggiori 12 mesi",x=>E(x).peggiori12&&E(x).peggiori12[0],x=>E(x).peggiori12?`<span title="da fine ${E(x).peggiori12[1]} a fine ${E(x).peggiori12[2]}">${pc(E(x).peggiori12[0])}</span><small class="prper">${E(x).peggiori12[2].slice(0,4)}</small>`:"n/d","alto","peggiori 12 mesi di fila, con qualsiasi mese di partenza"],
    ["Drawdown in 1 anno su 10",x=>E(x).dd_1su10,x=>E(x).dd_1su10!=null?pc(E(x).dd_1su10):"n/d","alto","nei 12 mesi, anno brutto"],
    ["Media dei mesi peggiori",x=>E(x).cvar_mese,x=>E(x).cvar_mese!=null?pc(E(x).cvar_mese):"n/d","alto","il 5% dei mesi peggiori"],
    ["Sortino",x=>E(x).sortino,x=>E(x).sortino!=null?fx(E(x).sortino,2):"n/d","alto","oltre la liquidit&agrave; / ribassi"],
@@ -1089,7 +1089,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const i=Math.min(lo<0?0:lo,test.tol);
   return {p:prof[i],breve:lo<0,limite:lo<0||lo<test.tol?"orizzonte":test.tol<prof.length-1?"perdita":null};}
  function testHTML(){const prof=P.profili,cap=test.cap||capitale,nP=3;
-  const info=`<details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Tre risposte confrontate con lo storico di ogni portafoglio: <b>capitale</b> (minimo ${eur(CAP_MIN)}), <b>orizzonte</b> e <b>perdita temporanea</b> che accetti. Vale il limite pi&ugrave; prudente.</div></details>`;
+  const info=`<details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Tre risposte confrontate con lo storico di ogni portafoglio: <b>capitale</b> (minimo ${eur(CAP_MIN)}), <b>orizzonte</b> e <b>perdita temporanea</b> che accetti. Orizzonte: profilo pi&ugrave; rischioso con risultato negativo in non oltre il 5% dei periodi di quella durata. Vale il limite pi&ugrave; prudente.</div></details>`;
   const dots=`<div class="ptest-dots" aria-hidden="true">${[1,2,3].map(n=>`<i class="${Math.max(1,test.passo)>=n?"on":""}"></i>`).join("")}</div>`;
   const testa=(t)=>`<div class="ptest-t"><span class="ptest-k" id="ptest-tit">Trova il tuo profilo</span>${test.passo<=nP?`<span class="ptest-n">${Math.max(1,test.passo)} di ${nP}</span>`:""}${info}<button type="button" class="ptest-x" data-t="chiudi" aria-label="Chiudi">&times;</button></div>${test.passo<=nP?dots:""}<h3>${t}</h3>`;
   const piede=`<div class="ptest-b">${test.passo>1&&test.passo<=nP?`<button type="button" class="ptest-ind" data-t="ind">&larr; Indietro</button>`:"<span></span>"}<button type="button" class="ptest-salta" data-t="chiudi">${test.passo>nP?"Chiudi":"Esci"}</button></div>`;
@@ -1112,7 +1112,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    :`Tutti i portafogli hanno avuto periodi in perdita.`} Senza oscillazioni restano il conto deposito o un ETF monetario, che rende circa il tasso BCE.</p><div class="ptest-b"><button type="button" class="ptest-ind" data-t="rifai">Rifai il test</button><button type="button" class="ptest-salta" data-t="chiudi">Chiudi</button></div></div>`;
   const p=r.p,st=statT(p,cap),sm=simT(p,test.anni),orz=ORZ.find(o=>o[0]==test.anni);
   const motivo=r.breve?`Con un orizzonte sotto i 2 anni ogni profilo ha chiuso in perdita in circa 1 anno su 8: per i soldi che ti servono a breve &egrave; pi&ugrave; adatta la liquidit&agrave; (XEON).`
-   :r.limite=="orizzonte"?`Deciso dall'<b>orizzonte</b>: con ${orz[1].toLowerCase()} i profili pi&ugrave; rischiosi hanno chiuso in perdita troppo spesso.`
+   :r.limite=="orizzonte"?`Deciso dall'<b>orizzonte</b>: con ${orz[1].toLowerCase()} i profili pi&ugrave; rischiosi hanno chiuso in perdita in oltre il 5% dei periodi di quella durata.`
    :r.limite=="perdita"?`Deciso dalla <b>perdita che accetti</b>: i profili pi&ugrave; rischiosi hanno avuto drawdown pi&ugrave; ampi.`:`Compatibile sia con il tuo orizzonte sia con la perdita che accetti.`;
   return `<div class="ptest esito">${testa(`Profilo compatibile con le tue risposte: <span class="ptest-pr">${esc(p.nome)}</span>`)}
    <div class="ptest-r">

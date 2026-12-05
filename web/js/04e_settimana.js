@@ -37,20 +37,20 @@ try{(function(){
   if(!V.length)return null;
   return V.map(([a,dv])=>`<b>${esc(a.key)}</b> ${dv>0?"&#9650;":"&#9660;"} ${liv(a.score)}`).join(" · ")+` <small>(i cambi più grandi della settimana)</small>`;}
  async function disegna(){const f=FAM[S.f];
-  el.innerHTML=`<div class="setw-h"><h2>Novità settimanale</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: fondi e grandi operatori che comprano o vendono per guadagnare sul movimento del prezzo, non per coprirsi. La loro posizione viene dal report COT della CFTC, pubblicato ogni venerdì sui dati del martedì. <b>Notizie</b>: dati economici dei prossimi 7 giorni che in passato hanno mosso questo mercato almeno il doppio di un'ora normale; orari italiani. <b>Movimento normale</b>: ampiezza tipica di una settimana su questo mercato, utile per stop e dimensione della posizione. Misura il rischio, non la direzione.</div></details>
+  el.innerHTML=`<div class="setw-h"><h2>Novità settimanale</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: posizione dei grandi speculatori dal report COT della CFTC (dati del martedì, pubblicati il venerdì), letta dal punteggio COT: da +40 pressione in acquisto, da +15 a +40 comprano, tra &minus;15 e +15 neutri, da &minus;15 a &minus;40 vendono, oltre &minus;40 pressione in vendita. <b>Notizie</b>: dati macro dei prossimi 7 giorni con moltiplicatore di almeno 2&times;. Moltiplicatore = variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti, mediana su tutte le uscite registrate. Orari italiani. <b>Ampiezza media</b>: ATR a 14 giorni (escursione media giornaliera, salti di apertura compresi) in % del prezzo; settimana = ATR &times; &radic;5. Misura l'ampiezza, non la direzione.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
    <div class="setw-c"><div class="setw-r"><span>Speculatori</span><p>${speculatori(f)||"–"}</p></div>
     <div class="setw-r"><span>Notizie</span><p class="setw-n"><i class="sk" style="width:60%;height:14px"></i></p></div>
-    <div class="setw-r"><span>Movimento normale</span><p class="setw-m"><i class="sk" style="width:40%;height:14px"></i></p></div></div>`;
+    <div class="setw-r"><span>Ampiezza media</span><p class="setw-m"><i class="sk" style="width:40%;height:14px"></i></p></div></div>`;
   el.querySelectorAll(".setw-tab button").forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;disegna();});
   const [imp,d1]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(BASE_D+f[2]+".json")]);
   if(FAM[S.f]!==f)return;                                      // l'utente ha gia' cambiato linguetta
   const P=D.annunci_pros||{},ora=Date.now();
   const nn=((imp&&imp.st)||[]).filter(n=>n.x>=2&&P[n.n]&&Date.parse(P[n.n])>ora&&Date.parse(P[n.n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a.n])-Date.parse(P[b.n]));
   el.querySelector(".setw-n").innerHTML=nn.length?nn.map(n=>{const t=Date.parse(P[n.n]);return `<span class="setw-nn">${esc(NOMI[n.n]||n.n)} <small>${GG.format(t)} ${HH.format(t)}</small> <b>${num(n.x)}×</b></span>`;}).join("")
-   :"Nessuna notizia che muova questo mercato più del doppio del normale.";
+   :"Nessun dato macro con moltiplicatore di almeno 2× nei prossimi 7 giorni.";
   const a=atrPct(d1&&d1.d);
-  el.querySelector(".setw-m").innerHTML=a?`circa <b>±${num(a*Math.sqrt(5))}%</b> in una settimana <small>(±${num(a)}% in un giorno)</small>`:"–";}
+  el.querySelector(".setw-m").innerHTML=a?`<b>±${num(a*Math.sqrt(5))}%</b> a settimana <small>(±${num(a)}% al giorno, ATR 14)</small>`:"–";}
  disegna();
  window.ebSettimana={stato:S,disegna};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

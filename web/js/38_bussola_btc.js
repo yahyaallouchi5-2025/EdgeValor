@@ -134,11 +134,11 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  // --- 3b) "con chi si muove": correlazione da -1 a +1, pallino pieno = ultime 52 settimane, vuoto = tipica del regime
  function legami(){const C=X.corr;if(!C)return "";const pos=v=>((v+1)/2*100).toFixed(1);
   const riga=(nome,c)=>c&&c.ora!=null?`<div class="bmcr"><div class="bmcrn"><b>${nome}</b><span>${fx(c.ora,2)} <em>ultime 52 sett.</em></span></div>
-   <div class="bmscala"><u></u>${c.tipica!=null?`<i class="tip" style="left:${pos(c.tipica)}%" title="Tipica nel regime attuale: ${fx(c.tipica,2)}"></i>`:""}<i class="ora" style="left:${pos(c.ora)}%"></i></div></div>`:"";
-  return `<div class="bmbox"><h4>Con chi si muove <span class="bmreg ${C.regime}">${C.regime=="stress"?"Mercato in stress":"Mercato normale"}</span></h4>
+   <div class="bmscala"><u></u>${c.tipica!=null?`<i class="tip" style="left:${pos(c.tipica)}%" title="Correlazione su tutte le settimane del regime attuale: ${fx(c.tipica,2)}"></i>`:""}<i class="ora" style="left:${pos(c.ora)}%"></i></div></div>`:"";
+  return `<div class="bmbox"><h4>Con chi si muove <span class="bmreg ${C.regime}" data-spiega="Stress: VIX sopra 25 o S&amp;P 500 sotto la media a 200 giorni. Altrimenti normale.">${C.regime=="stress"?"Mercato in stress":"Mercato normale"}</span></h4>
    ${riga("S&amp;P 500",C.spx)}${riga("Oro",C.oro)}
    <div class="bmscl"><span>-1 opposti</span><span>0</span><span>+1 insieme</span></div>
-   <p class="small bmnota"><i class="ora"></i>ultime 52 settimane <i class="tip"></i>tipica con mercato ${C.regime=="stress"?"in stress":"normale"}</p></div>`;}
+   <p class="small bmnota"><i class="ora"></i>ultime 52 settimane <i class="tip"></i>su tutte le settimane con mercato ${C.regime=="stress"?"in stress":"normale"}</p></div>`;}
  function disegna(){metti();
   if(!EB_PREMIUM){box.innerHTML=`${titolo}${ebBlocco("Bussola macro di Bitcoin","Tre fattori macro, il punteggio di oggi e la storia dal 2011, con grafici.",{velo:true,righe:7})}`;return;}
   box.innerHTML=`${titolo}<div class="card bm">
@@ -172,6 +172,6 @@ function termometro(el){const T=D.btcsent;if(!el||!T||(!T.fng&&!T.cot)||el.query
  const riga=(nome,x)=>x&&x.indice!=null?`<div class="bmtr"><div class="bmtrn"><b>${nome}</b><span>${x.indice}/100 &middot; ${parola(x.indice)}</span></div>${scala(x.indice,x.indice<=20?"var(--s)":x.indice>=80?"var(--b)":"var(--n)")}</div>`:"";
  const cot=C?`<div class="bmtbox"><div class="bmtt"><span>Futures Bitcoin (CME)</span><em>COT</em></div>
    ${riga("Piccoli trader",C.retail)}${riga("Grandi speculatori",C.spec)}<small>Posizione rispetto all'ultimo anno &middot; report del ${gg(C.d)}</small></div>`:"";
- const html=`<div class="bmtm"><h2>Termometro del sentiment <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Fear &amp; Greed</b>: umore del mercato crypto da 0 (paura estrema) a 100 (avidit&agrave; estrema). <b>Futures CME</b>: posizioni degli speculatori rispetto all'ultimo anno, 0 = minimo, 100 = massimo. Contesto, non un segnale.</div></details></h2>
+ const html=`<div class="bmtm"><h2>Termometro del sentiment <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Fear &amp; Greed</b>: umore del mercato crypto da 0 (paura estrema) a 100 (avidit&agrave; estrema). <b>Futures CME</b>: posizioni degli speculatori rispetto all'ultimo anno, 0 = minimo, 100 = massimo. Non entrano nel punteggio dei fattori.</div></details></h2>
   <div class="bmtg">${fng}${cot}</div></div>`;
  el.insertAdjacentHTML("beforeend",html);}

@@ -46,7 +46,7 @@ try{(function(){
  // v9.194 (Ya: "non l'ho capita") DRAWDOWN MASSIMO spiegato in una riga + barra del colore del profilo; numeri in bianco
  const mxDD=Math.max(0.1,...prof.map(s=>Math.abs(s.dd)),Math.abs(G.sp.dd));
  const rDD=(nome,col,v,cl)=>`<div class="pdx-r${cl||""}"><span><i style="background:${col}"></i>${nome}</span><em class="pdx-ddb"><i style="width:${(Math.abs(v)/mxDD*100).toFixed(0)}%;background:${col}"></i></em><b>${sg(v)}%</b></div>`;
- const reg=`<div class="pdx-s"><h4>${T("Drawdown massimo")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Esempio: −3,9% vuol dire che, nel momento peggiore, il portafoglio valeva il 3,9% in meno del suo punto più alto. Più è piccolo, più il percorso è stato tranquillo.")}</div></details></h4>
+ const reg=`<div class="pdx-s"><h4>${T("Drawdown massimo")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Drawdown: distanza massima dal punto più alto raggiunto in precedenza. Esempio: −3,9% = nel momento peggiore il portafoglio valeva il 3,9% in meno del suo massimo.")}</div></details></h4>
   <p class="pdx-sub">${T("La perdita più ampia dal punto più alto, dal")} ${dalTxt}</p>
   ${prof.map(s=>rDD(esc(s.nome),s.col,s.dd)).join("")}
   ${rDD(T("S&P 500 in euro"),"var(--mute)",G.sp.dd," sp")}</div>`;
