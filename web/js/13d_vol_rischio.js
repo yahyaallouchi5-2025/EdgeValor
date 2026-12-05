@@ -48,7 +48,8 @@
    ${S.vix?`<div class="card vr vrvix"><h3 class="vr-tit">Movimento atteso dal VIX<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>VIX &divide; 16 = deviazione standard attesa di una seduta dell'S&amp;P 500, in % (16 = &radic;256, circa le sedute di un anno). Con distribuzione normale l'indice resta entro questo intervallo in 2 sedute su 3 (68%).</div></details></h3>
     <div class="vr-vx"><b>&plusmn;${fx(S.vix.v/16,2)}%</b><span>al giorno sull'S&amp;P 500 &middot; VIX ${fx(S.vix.v,2)} del ${gg(S.vix.g)}</span></div></div>`:""}`;}
  function monta(){const box=document.getElementById("vlrischio");if(!box||box.dataset.ok)return;box.dataset.ok="1";
-  const parti=()=>carica().then(()=>{if(box.isConnected)disegna(box);}).catch(e=>console.warn("[EdgeValor] volatilita' e rischio",e));
+  const parti=()=>{if(!S.dati&&!box.innerHTML.trim())box.innerHTML=ebSk(3,90);   // v9.242 scheletro durante il caricamento
+   return carica().then(()=>{if(box.isConnected)disegna(box);}).catch(e=>{box.innerHTML="";console.warn("[EdgeValor] volatilita' e rischio",e);});};
   // si scarica solo quando la scheda e' visibile
   if("IntersectionObserver" in window){const io=new IntersectionObserver(v=>{if(v.some(x=>x.isIntersecting)){io.disconnect();parti();}});io.observe(box.parentElement||box);}else parti();}   // la sezione, non il box (vuoto = nascosto)
  monta();

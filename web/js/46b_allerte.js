@@ -180,7 +180,7 @@ try{(function(){
   ["rot","Rotazione dei portafogli","Il giorno in cui cambiano le azioni"]];
  const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
  function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
-  MK.map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
+  (ST.ev===undefined?ebSk(4,40,false):"")+(ST.ev===undefined?[]:MK).map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
  async function mkLeggi(){try{const r=await ebAccount.db("notifiche_pref?select=eventi");ST.ev=((r||[])[0]||{}).eventi||{};}catch(e){ST.ev=ST.ev||{};}
   if(PAN&&!PAN.hidden)disegnaPan();}
  async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});disegnaPan();
@@ -210,7 +210,8 @@ try{(function(){
   disegnaPan();carica();tgStato();mkLeggi();}
  function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
   const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
-  const notif=ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
+  // v9.242 prima del primo caricamento: scheletro, non "Nessun avviso" (sembrerebbe vuoto)
+  const notif=!ST.caricato?ebSk(3,44,false):ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
     <div><b>${esc(n.titolo)}</b>${n.testo?`<p>${esc(n.testo)}</p>`:""}<small>${quando(n.creata)}</small></div></div>`).join("")
    :`<p class="alp-vuoto">${T_("Nessun avviso per ora.")}</p>`;
   const attive=att.length?`<h4>${T_("Alert attivi")} <small>${att.length}/20</small></h4>`+att.map(a=>`<div class="alp-a"><div><b>${esc(a.nome)}</b><span>${a.tipo=="var"?T_("variazione del giorno oltre")+" "+num(+a.livello,1)+"%":T_("incrocio a")+" "+num(+a.livello,cifre(+a.livello))}</span></div>

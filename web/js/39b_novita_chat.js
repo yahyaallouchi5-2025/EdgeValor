@@ -36,9 +36,12 @@
   chat.innerHTML=`<div class="nvtesta"><span class="nvav">${STELLA}</span><div><b>Novità</b><small>Aggiornamenti di EdgeValor</small></div>
    <button type="button" class="nvx" aria-label="Chiudi">&#x2715;</button></div>
    <div class="nvtab" role="tablist">${[["m","Mercati",nM],["p","Piattaforma",nP]].map(([k,t,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${k==tab}">${t}${n?`<em>${n}</em>`:""}</button>`).join("")}</div>
-   <div class="nvcorpo">${N.some(n=>n.cambio)?"":`<p class="nvvuoto" data-g="m">Nessun cambio di stato negli ultimi 60 giorni.</p>`}${N.map((n,i)=>`<div class="nvmsg${n.d>vista?" nvnew":""}" data-g="${n.cambio?"m":"p"}" style="--i:${i}">
+   <div class="nvcorpo">${N.some(n=>n.cambio)?"":`<p class="nvvuoto" data-g="m">Nessun cambio di stato negli ultimi 60 giorni.</p>`}${(()=>{const pos={m:0,p:0};return N.map(n=>{const g=n.cambio?"m":"p";return Math.min(pos[g]++,8);});})().map((k,i,K)=>{const n=N[i];return `<div class="nvmsg${n.d>vista?" nvnew":""}" data-g="${n.cambio?"m":"p"}" style="--i:${k}">
     <div class="nvmeta"><time>${gg(n.d)}</time>${n.d>vista?'<em>Nuovo</em>':""}${n.p?'<em class="p">Premium</em>':""}</div>
-    <b>${esc(n.t)}</b><p>${esc(n.x)}</p>${n.s?`<button type="button" class="nvvai" data-i="${i}">Mostrami <span aria-hidden="true">→</span></button>`:""}</div>`).join("")}</div>`;
+    <b>${esc(n.t)}</b><p>${esc(n.x)}</p>${n.s?`<button type="button" class="nvvai" data-i="${i}">Mostrami <span aria-hidden="true">→</span></button>`:""}</div>`;}).join("")}</div>`;
+  // v9.242 (Ya: "Mercati ci mette qualche secondo, sembra vuoto") il ritardo dell'animazione d'ingresso e' la posizione
+  //   DENTRO la propria linguetta, al massimo 8 (0,56 s): prima era la posizione nell'elenco intero (le voci di Mercati
+  //   stanno dopo decine di voci di Piattaforma) e la linguetta restava vuota per diversi secondi.
   document.body.appendChild(chat);vicino();const c0=chat;requestAnimationFrame(()=>{if(chat===c0)c0.classList.add("on");});   // v9.133 doppio tocco veloce: la chat puo' essere gia' chiusafab.classList.add("aperto");
   chat.dataset.tab=tab;
   chat.querySelectorAll(".nvtab button").forEach(b=>b.onclick=()=>{chat.dataset.tab=b.dataset.tab;chat.querySelectorAll(".nvtab button").forEach(x=>x.setAttribute("aria-selected",x==b));chat.querySelector(".nvcorpo").scrollTop=0;});

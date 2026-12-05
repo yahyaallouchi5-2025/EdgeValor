@@ -33,6 +33,8 @@
    <div class="ig-l">${L.map(riga).join("")}</div>
    ${chiuso&&tot>L.length?ebBlocco(`Altri ${tot-L.length} titoli con acquisti di gruppo`,"Elenco completo aggiornato ogni sera.",{cls:"ig-lk"}):""}</div>`;
   box.querySelectorAll(".ig-r[data-az]").forEach(b=>b.onclick=e=>{e.stopPropagation();window.ebApriTitolo&&ebApriTitolo(b.dataset.az);});}
- function monta(box){if(!box)return;if(S.dati){disegna(box,S.dati);return;}carica().then(d=>{if(d&&box.isConnected)disegna(box,d);});}
+ function monta(box){if(!box)return;if(S.dati){disegna(box,S.dati);return;}
+  if(!box.innerHTML.trim())box.innerHTML=ebSk(4,40);                       // v9.242 scheletro durante il caricamento
+  carica().then(d=>{if(!box.isConnected)return;if(d)disegna(box,d);else box.innerHTML="";});}
  window.ebInsiderGruppo={monta,dati:()=>S.dati};
 }catch(e){console.warn("[EdgeValor] insider di gruppo",e);}})();
