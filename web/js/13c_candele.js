@@ -196,7 +196,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   browser). Per ora solo il fondatore; per gli altri la legenda resta com'era.
   const FBS={su:false,giu:false};try{const v=JSON.parse(localStorage.getItem("ebFasce2")||"null");if(v)for(const k in FBS)if(typeof v[k]=="boolean")FBS[k]=v[k];}catch(_){}
   const fbOn=k=>!ADM()||FBS[k];
-  const FB=()=>[["su","Speculatori comprano"],["giu","vendono"]].map(([k,t])=>ADM()
+  const FB=()=>[["su","Comprano"],["giu","Vendono"]].map(([k,t])=>ADM()
    ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
    :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
   leg.addEventListener("click",ev=>{const b=ev.target.closest("[data-fb]");if(!b)return;const k=b.dataset.fb;FBS[k]=!FBS[k];
