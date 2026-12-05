@@ -249,6 +249,13 @@ def proteggi_azioni(dest):
         basic["piu_presenti"] = (d.get("piu_presenti") or [])[:5]
         _scrivi(p, file_premium(d, basic))
         n += 1
+    p = os.path.join(dest, "insider_gruppo.json")     # v9.233 acquisti di gruppo: il Basic vede il totale e le prime 2
+    if os.path.isfile(p):
+        d = _leggi(p)
+        basic = {k: d[k] for k in ("v", "agg", "giorni", "min_chi", "totale") if k in d}
+        basic["titoli"] = (d.get("titoli") or [])[:2]
+        _scrivi(p, file_premium(d, basic))
+        n += 1
     p = os.path.join(dest, "top.json")
     if os.path.isfile(p):
         d = _leggi(p)

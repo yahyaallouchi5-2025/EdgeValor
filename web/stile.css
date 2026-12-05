@@ -5976,3 +5976,29 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .kzevp button{all:unset;cursor:pointer;width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
 .kzevp button.on{width:20px;background:var(--c,var(--acc))}
 @media (prefers-reduced-motion:reduce){.kzev{transition:none}}
+
+/* v9.233 ACQUISTI DI GRUPPO DEGLI INSIDER (22d_insider_gruppo.js) */
+.ig{padding:18px 20px}
+.ig-tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}.ig-tit .small{margin-left:auto;font-weight:500}
+.ig-h,.ig-r{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center}
+.ig-h{padding:0 10px 8px;border-bottom:1px solid var(--line);font:700 11px system-ui;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.ig-h span:last-child,.ig-d{text-align:right}
+.ig-l{display:flex;flex-direction:column}
+.ig-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center;padding:12px 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;transition:background .15s}
+.ig-r:last-child{border-bottom:0}
+button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ig-t,.ig-v,.ig-d{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ig-t b{font-size:15px}.ig-v b,.ig-d b{font-size:15px;font-variant-numeric:tabular-nums}
+.ig small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-d{align-items:flex-end}
+.ig-tit{font-size:16px;text-transform:none;letter-spacing:0}
+.ig-v b,.ig-d b{white-space:nowrap}
+.ig-d small{white-space:normal;text-align:right;line-height:1.3}
+.ig-r{row-gap:6px}
+.ig-tag{grid-column:1/-1;font-style:normal;justify-self:start;font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.ig-tag.su{color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.ig-tag.att{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.ig .ig-lk{margin:12px 0 0}
+@media(max-width:600px){.ig{padding:15px 14px}.ig-h{padding:0 4px 8px;gap:8px}.ig-r{padding:12px 4px;gap:8px}.ig-t b,.ig-v b,.ig-d b{font-size:14px}.ig small{font-size:11.5px}.ig-tag{font-size:11px;padding:2px 8px}}
+@media(max-width:600px){.ig-v small{white-space:normal;line-height:1.3}.ig-tit .small{margin-left:0;width:100%;text-transform:none}.ig-h,.ig-r{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr)}}
+@media(max-width:380px){.ig-t b,.ig-v b,.ig-d b{font-size:13.5px}}

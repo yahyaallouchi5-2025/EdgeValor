@@ -35,7 +35,7 @@ from . import fondamentali as F
 from .insider_az import RIFAI_ORE, TIPI, ULTIME, nome, ruolo
 from .log import log
 
-VERSIONE = 5                  # v5 (insider_az era alla 4): stesso formato, fonte SEC. Ogni file EODHD si rifa' una volta
+VERSIONE = 6                  # v6 (v9.233): campo "g" = acquisto di gruppo degli ultimi 90 giorni (vedi gruppo())
 GIORNI = 365
 TEMPO_MAX = 600               # secondi per giro: i titoli che restano si fanno al giro dopo
 PAUSA = 0.13                  # ~7-8 richieste al secondo (limite SEC: 10)
@@ -289,6 +289,80 @@ def riassumi(ops, oggi):
     return rie, [{k: v for k, v in o.items() if k != "acc"} for o in ops[:ULTIME]]
 
 
+# --------------------------------------------------------------------------- v9.233 ACQUISTI DI GRUPPO
+# (Ya, 05/12/2026, dal libro "Insider Buy Superstocks": "ok, procedi") un segnale si ha quando PIU' insider comprano
+# insieme, sul mercato e con soldi propri. Regole: ultimi GIORNI_G giorni; solo acquisti (codice P) con prezzo; esclusi
+# gli azionisti oltre il 10% (fondi, non dirigenti); ogni insider conta se ha comprato almeno MIN_PERSONA dollari;
+# servono almeno MIN_CHI insider diversi; 4 o piu' insider tutti nello stesso giorno = acquisto programmato, escluso.
+# Il file del titolo porta "g"; insider_gruppo.json raccoglie tutti i titoli (prezzo e contesto da indice.json).
+GIORNI_G = 90
+MIN_CHI = 2
+MIN_PERSONA = 10000
+MAX_RIGHE = 12
+
+
+def gruppo(ops, oggi):
+    """{chi, val, ruoli, d1, p1, du, n} dell'acquisto di gruppo degli ultimi GIORNI_G giorni, oppure None."""
+    da = (oggi - timedelta(days=GIORNI_G)).isoformat()
+    acq = [o for o in ops if o.get("tipo") == "P" and o.get("d", "") >= da and o.get("px") and o.get("val")
+           and o.get("ruolo") != "Azionista oltre il 10%"]
+    per = {}
+    for o in acq:
+        per.setdefault(o["nome"], []).append(o)
+    validi = {n: v for n, v in per.items() if sum(o["val"] for o in v) >= MIN_PERSONA}
+    if len(validi) < MIN_CHI:
+        return None
+    tutte = sorted((o for v in validi.values() for o in v), key=lambda o: o["d"])
+    # acquisti programmati (es. compensi dei consiglieri pagati in azioni a fine trimestre): 4 o piu' insider tutti
+    # nello stesso giorno non sono una scelta di mercato -> non contano (caso SPG, 30/09/2026)
+    if len(validi) >= 4 and len({o["d"] for o in tutte}) == 1:
+        return None
+    ruoli = []
+    for o in tutte:
+        if o.get("ruolo") and o["ruolo"] not in ruoli:
+            ruoli.append(o["ruolo"])
+    return {"chi": len(validi), "n": len(tutte), "val": sum(o["val"] for o in tutte), "ruoli": ruoli[:4],
+            "d1": tutte[0]["d"], "p1": tutte[0]["px"], "du": tutte[-1]["d"]}
+
+
+def etichetta(v3m, t200):
+    """Contesto del prezzo quando comprano: forte ribasso degli ultimi 3 mesi, oppure sopra / sotto la media a 200 giorni."""
+    if v3m is not None and v3m <= -15:
+        return "Dopo un forte ribasso"
+    if t200 is not None and t200 >= 0:
+        return "Comprano in salita"
+    return "Comprano in discesa"
+
+
+def raccogli_gruppo(cartella, oggi=None):
+    """Scrive pubblico/insider_gruppo.json: i titoli con acquisto di gruppo ancora valido, dal valore piu' alto.
+    Prezzo, variazione a 3 mesi e distanza dalla media a 200 giorni da pubblico/indice.json. -> numero di titoli."""
+    oggi = oggi or date.today()
+    da = (oggi - timedelta(days=GIORNI_G)).isoformat()
+    ind = A._leggi(os.path.join(cartella, "pubblico", "indice.json")) or {}
+    info = {x.get("t"): x for x in ind.get("titoli") or [] if isinstance(x, dict)}
+    cart = os.path.join(cartella, "pubblico", "insider")
+    righe = []
+    for f in sorted(os.listdir(cart)) if os.path.isdir(cart) else []:
+        if not f.endswith(".json"):
+            continue
+        d = A._leggi(os.path.join(cart, f)) or {}
+        g, t = d.get("g"), d.get("t")
+        if not g or not t or g.get("du", "") < da:
+            continue
+        x = info.get(t) or {}
+        p = x.get("p")
+        righe.append({"t": t, "n": x.get("n") or t, "s": x.get("s"), "chi": g["chi"], "val": g["val"],
+                      "ruoli": g.get("ruoli") or [], "d1": g["d1"], "du": g["du"], "p1": g["p1"], "p": p,
+                      "dal": round((p / g["p1"] - 1) * 100, 1) if p and g.get("p1") else None,
+                      "v3m": x.get("v3m"), "tag": etichetta(x.get("v3m"), x.get("t200"))})
+    righe.sort(key=lambda r: -r["val"])
+    A._scrivi(os.path.join(cartella, "pubblico", "insider_gruppo.json"),
+              {"v": 1, "agg": oggi.isoformat(), "giorni": GIORNI_G, "min_chi": MIN_CHI, "titoli": righe[:MAX_RIGHE],
+               "totale": len(righe)})
+    return len(righe)
+
+
 def aggiorna(cartella, el=None, oggi=None):
     """Aggiorna pubblico/insider/ dai moduli SEC. Restituisce {"aggiornati", "saltati"}. Mai bloccante."""
     ua = F._ua()
@@ -347,10 +421,14 @@ def aggiorna(cartella, el=None, oggi=None):
                 ops.append(o)
         rie, ult = riassumi(ops, oggi)
         A._scrivi(f, {"t": t, "v": VERSIONE, "agg": adesso.isoformat(timespec="minutes"), "fonte": "sec",
-                      "r": rie, "u": ult})
+                      "r": rie, "u": ult, "g": gruppo(ops, oggi)})
         fatti += 1
         if fatti % 25 == 0:
             A._scrivi(fc, {"agg": adesso.isoformat(timespec="minutes"), "acc": cache})
     A._scrivi(fc, {"agg": adesso.isoformat(timespec="minutes"), "acc": cache})
     log.warning("insider SEC: %d titoli aggiornati, %d gia' freschi (moduli recenti in copia: %d)", fatti, saltati, len(cache))
+    try:                                                  # v9.233 riepilogo degli acquisti di gruppo (mai bloccante)
+        log.warning("insider SEC: %d titoli con acquisto di gruppo", raccogli_gruppo(cartella, oggi))
+    except Exception as e:
+        log.warning("insider SEC: acquisti di gruppo non calcolati (%s)", type(e).__name__)
     return {"aggiornati": fatti, "saltati": saltati}
