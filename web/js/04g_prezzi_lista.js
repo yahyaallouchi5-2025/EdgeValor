@@ -72,12 +72,28 @@ try{(function(){
  const chiesti=new Set();
  function chiusureMancanti(){if(typeof EB_RAW=="undefined")return;
   for(const el of righe()){const m=mappa(el.dataset.px);if(!m||!m.dir||chiesti.has(m.s)||(P[m.s]&&P[m.s].prev>0))continue;
-   if(!(window.ebLive&&ebLive.graf)||ebLive.graf[m.s])continue;           // solo i simboli che il giro live non hachiesti.add(m.s);
+   // v9.221 anche le cripto quando il giro live e' fermo (fine settimana): la chiusura di ieri del giro sarebbe quella
+   //   di venerdi'; si prende dalla candela giornaliera di ieri
+   const fresco=window.ebLive&&ebLive.graf;if(fresco&&fresco[m.s])continue;
+   if(!fresco&&!/\.CC$/.test(m.s)&&!(VECCHIO&&!VECCHIO.graf[m.s]))continue;
+   chiesti.add(m.s);
    fetch(EB_RAW+"orari/pubblico/d1/"+m.s+".json").then(r=>r.ok?r.json():null).then(d=>{const oggi=new Date().toISOString().slice(0,10);
     const c=((d&&d.d)||[]).filter(x=>x[0]<oggi).pop();if(!c||!(c[4]>0))return;
     const q=P[m.s]||(P[m.s]={});if(!(q.prev>0)){q.prev=c[4];pianifica();}}).catch(()=>{});}}
+ // v9.221 (Ya, sabato 05/12/2026: "come mai sono scomparsi i prezzi?") il giro live si ferma a borse chiuse e dopo 6 ore
+ //   33_live.js lo scarta: senza prezzi la lista restava vuota per tutto il fine settimana. Qui si rilegge lo stesso file
+ //   accettandolo fino a 4 giorni: i mercati chiusi mostrano l'ultimo prezzo (fumetto "Mercato chiuso"), le cripto il
+ //   prezzo in diretta (o quello del giro) con la variazione rispetto alla chiusura di ieri presa dalle candele giornaliere.
+ let VECCHIO=null,letto=0;
+ function giroVecchio(){if(window.ebLive&&ebLive.graf)return;if(typeof EB_RAW=="undefined"||Date.now()-letto<300000)return;letto=Date.now();
+  fetch(EB_RAW+"live/live.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+   if(!d||!d.graf||!d.quando||Date.now()/1000-d.quando>4*86400||(window.ebLive&&ebLive.graf))return;VECCHIO=d;
+   for(const s in d.graf){const x=d.graf[s];if(!x||!(x.p>0))continue;const q=P[s]||(P[s]={});
+    if(!/\.CC$/.test(s)&&!(q.prev>0))q.prev=x.prev>0?x.prev:q.prev;               // cripto: chiusura di ieri dalle candele
+    if(!(q.ws&&Date.now()/1000-q.t<120)){q.p=x.p;q.t=x.t;q.ws=0;}}
+   pianifica();}).catch(()=>{});}
  // giro live (ogni ~15 minuti): prezzo e chiusura di ieri; il prezzo in diretta (se arriva) ha la precedenza
- function giro(){const g=window.ebLive&&ebLive.graf;if(!g)return;
+ function giro(){const g=window.ebLive&&ebLive.graf;if(!g){giroVecchio();return;}VECCHIO=null;
   for(const s in g){const x=g[s];if(!x||!(x.p>0))continue;const q=P[s]||(P[s]={});q.prev=x.prev>0?x.prev:q.prev;
    if(!(q.ws&&Date.now()/1000-q.t<120)){q.p=x.p;q.t=x.t;q.ws=0;}}
   disegna();}
@@ -102,7 +118,7 @@ try{(function(){
  let raf=0;const pianifica=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};
  addEventListener("eb-live",giro);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)rtChiudi();else rtControlla();});
- setInterval(()=>{chiedi();rtControlla();},5000);                                  // cambio di scheda / screener tornato in vista
+ setInterval(()=>{chiedi();rtControlla();giroVecchio();},5000);                                  // cambio di scheda / screener tornato in vista
  window.ebPrezziLista=function(){giro();disegna();};             // lo chiama lo screener dopo ogni disegno
  window.ebPrezziLista.stato=()=>({prezzi:P,attivo:!!(RT.ws&&RT.ws.readyState==1),simboli:RT.lista,fermo:RT.stop});
  setTimeout(()=>window.ebPrezziLista(),0);

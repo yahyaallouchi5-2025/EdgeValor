@@ -301,15 +301,21 @@ D1_GIORNI = 1430   # v9.83 ~4 anni (prima 1130): il grafico toglie le prime 200 
 NY = ZoneInfo("America/New_York")
 
 
-def giornaliere(ore, oggi=None):
-    """{ts UTC: [o, h, l, c, ...]} orarie -> [[giorno, o, h, l, c]] giornaliere degli ultimi D1_GIORNI giorni."""
+def giornaliere(ore, oggi=None, cripto=False):
+    """{ts UTC: [o, h, l, c, ...]} orarie -> [[giorno, o, h, l, c]] giornaliere degli ultimi D1_GIORNI giorni.
+    v9.221 cripto=True (Ya, sabato 05/12/2026: candela di Bitcoin datata "lunedi' 7 dicembre" mentre era sabato): le cripto
+    si scambiano tutti i giorni, quindi il giorno e' quello di calendario UTC (00:00-24:00, come i grafici crypto e come la
+    chiusura di ieri di EODHD) e sabato e domenica restano giorni veri. Per tutti gli altri mercati nulla cambia."""
     oggi = oggi or datetime.now(timezone.utc).date()
     dal = oggi - timedelta(days=D1_GIORNI)
     g = {}
     for ts in sorted(ore):
-        d = (datetime.fromtimestamp(ts, NY) + timedelta(hours=7)).date()
-        while d.weekday() >= 5:                     # fine settimana -> lunedi'
-            d += timedelta(days=1)
+        if cripto:
+            d = datetime.fromtimestamp(ts, timezone.utc).date()
+        else:
+            d = (datetime.fromtimestamp(ts, NY) + timedelta(hours=7)).date()
+            while d.weekday() >= 5:                     # fine settimana -> lunedi'
+                d += timedelta(days=1)
         if d < dal:
             continue
         o, h, l, c = ore[ts][:4]
@@ -335,7 +341,7 @@ def salva_ultimi_eod(sym, cartella, get=None):
             g, v = str(r["date"])[:10], [float(r[k]) for k in ("open", "high", "low", "close")]
         except (KeyError, TypeError, ValueError):
             continue
-        if v[3] > 0 and datetime.strptime(g, "%Y-%m-%d").weekday() < 5:
+        if v[3] > 0 and (sym.endswith(".CC") or datetime.strptime(g, "%Y-%m-%d").weekday() < 5):   # v9.221 cripto: anche il fine settimana
             righe.append([g] + [float(f"{x:.6g}") for x in v])
     if righe:
         cart = os.path.join(cartella, "_eod")
@@ -357,7 +363,7 @@ def ultimi_eod(sym, cartella):
 def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
     """Scrive <uscita>/d1/<SIMBOLO>.json. Restituisce il numero di giorni scritti (0 = niente file).
     extra = giorni EOD di riserva: si aggiungono solo quelli dopo l'ultimo giorno costruito dalle ore."""
-    righe = giornaliere(ore, oggi)
+    righe = giornaliere(ore, oggi, cripto=sym.endswith(".CC"))
     if righe and extra:
         righe += [r for r in sorted(extra) if r[0] > righe[-1][0]]
     if not righe:

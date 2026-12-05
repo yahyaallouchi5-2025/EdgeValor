@@ -74,3 +74,19 @@ class TestGiornaliere(unittest.TestCase):
             self.assertEqual(S.candele_giornaliere("X.US", {ts("2026-11-20 15"): [1, 2, 0.5, 1.5, 60]}, d,
                                                    __import__("datetime").date(2026, 11, 23)), 1)
             self.assertEqual(json.load(open(os.path.join(d, "d1", "X.US.json")))["d"], [["2026-11-20", 1.0, 2.0, 0.5, 1.5]])
+
+
+class TestGiornaliereCripto(unittest.TestCase):
+    # v9.221 cripto: giorno di calendario UTC, sabato e domenica restano giorni (prima finivano nel lunedi')
+    def test_fine_settimana_cripto(self):
+        from datetime import date, datetime, timezone
+        from cot_radar import stagionalita_orari as S
+        t = lambda s: int(datetime.strptime(s, "%Y-%m-%d %H").replace(tzinfo=timezone.utc).timestamp())
+        ore = {t("2026-12-04 23"): [10, 11, 9, 10.5], t("2026-12-05 01"): [10.5, 12, 10, 11],
+               t("2026-12-05 13"): [11, 11.5, 8, 9], t("2026-12-06 10"): [9, 9.5, 8.5, 9.2]}
+        g = S.giornaliere(ore, date(2026, 12, 6), cripto=True)
+        self.assertEqual([r[0] for r in g], ["2026-12-04", "2026-12-05", "2026-12-06"])
+        self.assertEqual(g[1], ["2026-12-05", 10.5, 12, 8, 9])
+        # gli altri mercati non cambiano: il fine settimana va nel lunedi'
+        g2 = S.giornaliere(ore, date(2026, 12, 6))
+        self.assertNotIn("2026-12-05", [r[0] for r in g2])
