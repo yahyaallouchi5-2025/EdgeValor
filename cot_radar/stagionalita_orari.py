@@ -294,7 +294,7 @@ def candele_mensili(sym, ore, uscita, dal=H1_DAL):
 # un file per simbolo <uscita>/d1/<SIMBOLO>.json con gli ultimi ~3 anni (v9.62, prima ~2), costruite dalle candele orarie dell'archivio.
 # GIORNO DI MERCATO = chiusura delle 17 di New York (come il forex): ora di New York + 7 ore. Per azioni, ETF e indici
 # USA la chiusura delle 16 cade nello stesso giorno; per le crypto (24 ore) il giorno finisce alle 17 di New York.
-# Sabato e domenica non sono giorni di mercato (le poche barre del fine settimana delle crypto vanno nel lunedi').
+# Sabato e domenica non sono giorni di mercato: le barre a mercato chiuso si scartano (v9.240). Cripto: giorno UTC (v9.221).
 # Formato: {"s": simbolo, "d": [["AAAA-MM-GG", o, h, l, c], ...]}.
 D1_GIORNI = 1430   # v9.83 ~4 anni (prima 1130): il grafico toglie le prime 200 candele (servono solo a calcolare la MA 200)
                    #   e mostra ~3 anni completi di MA 50 / MA 200 / RSI / ATR
@@ -314,8 +314,11 @@ def giornaliere(ore, oggi=None, cripto=False):
             d = datetime.fromtimestamp(ts, timezone.utc).date()
         else:
             d = (datetime.fromtimestamp(ts, NY) + timedelta(hours=7)).date()
-            while d.weekday() >= 5:                     # fine settimana -> lunedi'
-                d += timedelta(days=1)
+            # v9.240 (controllo delle candele, 05/12/2026) barre a mercato chiuso, dal venerdi' alle 17 di New York alla
+            #   domenica alle 17: si scartano. Prima finivano nel lunedi': il forex ha una barra-ultimo-prezzo alle 22:00 UTC
+            #   del venerdi', che creava una candela del lunedi' gia' il sabato (data nel futuro) e ne falsava l'apertura.
+            if d.weekday() >= 5:
+                continue
         if d < dal:
             continue
         o, h, l, c = ore[ts][:4]

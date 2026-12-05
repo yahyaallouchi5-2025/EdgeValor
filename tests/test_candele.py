@@ -87,6 +87,17 @@ class TestGiornaliereCripto(unittest.TestCase):
         g = S.giornaliere(ore, date(2026, 12, 6), cripto=True)
         self.assertEqual([r[0] for r in g], ["2026-12-04", "2026-12-05", "2026-12-06"])
         self.assertEqual(g[1], ["2026-12-05", 10.5, 12, 8, 9])
-        # gli altri mercati non cambiano: il fine settimana va nel lunedi'
+        # gli altri mercati: niente sabato e domenica
         g2 = S.giornaliere(ore, date(2026, 12, 6))
         self.assertNotIn("2026-12-05", [r[0] for r in g2])
+
+    def test_forex_barra_del_venerdi_sera(self):
+        # v9.240 barra-ultimo-prezzo del forex alle 22:00 UTC del venerdi': mai una candela del lunedi' nel futuro
+        from datetime import date, datetime, timezone
+        from cot_radar import stagionalita_orari as S
+        t = lambda s: int(datetime.strptime(s, "%Y-%m-%d %H").replace(tzinfo=timezone.utc).timestamp())
+        ore = {t("2026-12-04 21"): [1.1, 1.2, 1.0, 1.15], t("2026-12-04 22"): [1.16, 1.16, 1.16, 1.16],
+               t("2026-12-06 22"): [1.17, 1.18, 1.17, 1.18]}           # domenica 17:00 NY: apre il lunedi'
+        g = S.giornaliere(ore, date(2026, 12, 5))
+        self.assertEqual([r[0] for r in g], ["2026-12-04", "2026-12-07"])
+        self.assertEqual(g[1][1], 1.17)                                   # apertura del lunedi' = domenica sera
