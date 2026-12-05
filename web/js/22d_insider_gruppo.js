@@ -18,7 +18,8 @@
  function carica(){if(S.prom)return S.prom;
   return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
    .then(d=>{S.dati=d&&Array.isArray(d.titoli)?d:null;return S.dati;})
-   .catch(e=>{console.warn("[EdgeValor] insider di gruppo: dati non disponibili",e);S.prom=null;return null;});}
+   // 404 = file non ancora calcolato (primo giro serale dopo la v9.233): la card resta nascosta, senza avvisi
+   .catch(e=>{if(e!==404)console.warn("[EdgeValor] insider di gruppo: dati non disponibili",e);S.prom=null;return null;});}
  const riga=r=>{const apri=window.ebHaTitolo&&ebHaTitolo(r.t);
   return `<${apri?"button type=\"button\"":"div"} class="ig-r"${apri?` data-az="${esc(r.t)}" title="Apri la scheda di ${esc(r.n)}"`:""}>
    <span class="ig-t"><b>${esc(r.t)}</b><small>${esc(r.n)}</small></span>
