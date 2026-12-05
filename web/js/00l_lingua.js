@@ -2,6 +2,11 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Grafico: orologio con fuso e prezzo sempre aggiornato":"Chart: clock with time zone and always-updated price",
+"In basso a destra l'ora del tuo dispositivo con i secondi e il fuso (UTC). Gli orari delle candele seguono il tuo fuso. Il prezzo della candela in corso resta aggiornato anche nel fine settimana sulle crypto.":"Bottom right: your device time with seconds and time zone (UTC). Candle times follow your zone. The current candle price stays updated on crypto over the weekend too.",
+"Prezzo in aggiornamento":"Updating price",
+"Barra del disegno spostabile":"Movable drawing toolbar",
+"Nel grafico la barra degli strumenti di disegno galleggia sopra le candele, su PC e telefono: trascinala dai sei puntini, un tocco sui puntini la chiude o la riapre.":"The drawing toolbar floats over the chart on PC and phone: drag it by the six dots, tap the dots to close or reopen it.",
 "Assistenza più semplice":"Simpler support form",
 "La finestra Assistenza è più ordinata: scegli il tipo di richiesta, tocca una voce e scrivi. Ti rispondiamo all'email del tuo account.":"The support form is tidier: choose the request type, tap an option and write. We reply to your account email.",
 "Risposta a":"Reply to",

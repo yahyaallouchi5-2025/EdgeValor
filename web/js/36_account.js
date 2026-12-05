@@ -54,13 +54,20 @@
 
  /* --- 4) codice di accesso valido (rinnovo automatico; una sola richiesta per volta) --- */
  let rinnovo=null;
- function codice(){if(!S)return Promise.resolve(null);
+ function codice(){
+  // v9.222 PIU' SCHEDE APERTE: il codice rinnovato da un'altra scheda e' gia' salvato nel browser; si usa quello invece di
+  //   rinnovare con un secondo codice ormai consumato (che faceva perdere la sessione e fermava prezzi, alert e notifiche)
+  try{const L=JSON.parse(localStorage.getItem(KS)||"null");if(L&&L.a&&(!S||L.s>S.s))S=L;}catch(_){}
+  if(!S)return Promise.resolve(null);
   if(S.s-Date.now()>90000)return Promise.resolve(S.a);
   if(!rinnovo)rinnovo=fetch(API+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:intest(),body:JSON.stringify({refresh_token:S.r})})
    .then(r=>r.json().then(j=>({ok:r.ok,st:r.status,j})))
    .then(x=>{if(x.ok&&x.j.access_token){S={a:x.j.access_token,r:x.j.refresh_token,s:Date.now()+(x.j.expires_in||3600)*1000};salva();return S.a;}
-    if(x.st==400||x.st==401||x.st==403){S=null;P=null;salva();aggiorna();                 // sessione finita: si torna alla porta d'ingresso
+    // v9.222 prima di chiudere la sessione si guarda se un'altra scheda l'ha appena rinnovata
+    if(x.st==400||x.st==401||x.st==403){try{const L=JSON.parse(localStorage.getItem(KS)||"null");if(L&&L.a&&L.s-Date.now()>90000&&L.r!==S.r){S=L;return S.a;}}catch(_){}
+     S=null;P=null;salva();aggiorna();                 // sessione finita: si torna alla porta d'ingresso
      try{window.ebPorta&&ebPorta.apri("acc","La sessione è scaduta: accedi di nuovo.");}catch(_){}}
+    if(S&&S.s>Date.now())return S.a;                              // v9.222 errore temporaneo del server: il codice vale ancora
     return null;})
    .catch(e=>{console.warn("[EdgeValor] account: rinnovo non riuscito",e);return S&&S.s>Date.now()?S.a:null;})
    .finally(()=>{rinnovo=null;});

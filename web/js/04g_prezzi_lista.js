@@ -104,10 +104,12 @@ try{(function(){
   for(const s in P)if(P[s].ws){P[s].ws=0;}}
  async function rtApri(){if(RT.stop||RT.ws||!LOK()||!visibile()||!window.ebAccount)return;
   const L=voluti();if(!L)return;
+  if(Date.now()-(RT.aperto||0)<Math.min(RT.attesa||5000,30000))return;           // v9.222 mai piu' di un tentativo per attesa
+  RT.aperto=Date.now();
   const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!visibile())return;
   const ws=new WebSocket(PONTE+"?s="+encodeURIComponent(L)+"&token="+encodeURIComponent(tk));RT.ws=ws;RT.lista=L;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
-   if(m.errore){if(/autorizzato|mancante/.test(m.errore))RT.stop=true;console.warn("[EdgeValor] prezzi in diretta:",m.errore);return;}
+   if(m.errore){if(/mancante/.test(m.errore))RT.stop=true;else RT.attesa=Math.max(RT.attesa,30000);console.warn("[EdgeValor] prezzi in diretta:",m.errore);return;}   // v9.222 codice scaduto: si riprova
    if(m.s&&m.p>0){RT.attesa=5000;const q=P[m.s]||(P[m.s]={});q.p=m.p;q.t=m.t||Math.floor(Date.now()/1000);q.ws=1;pianifica();}};
   ws.onclose=()=>{if(RT.ws===ws){RT.ws=null;RT.lista="";for(const s in P)P[s].ws=0;pianifica();}
    if(RT.stop||!visibile())return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}

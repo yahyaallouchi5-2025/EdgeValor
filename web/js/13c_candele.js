@@ -92,9 +92,11 @@
   while(d<=b){out.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1);}return out;};
  const ts=s=>s?Date.parse(s):NaN;
  const pcM=v=>v==null?"n/d":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),2)+"%";   // v8.86 mossa in % (modalita' notizie)                     // "2026-11-13T20:30Z" (ISO, UTC)
- const ORA=new Intl.DateTimeFormat(EB_LOC,{timeZone:"Europe/Rome",weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
- const GIORNO=new Intl.DateTimeFormat(EB_LOC,{timeZone:"Europe/Rome",weekday:"short",day:"numeric"});
- const DGIORNO=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"});
+ // v9.223 (Ya, 05/12/2026: "il sistema di UTC come su TradingView, anche con i secondi") tutti gli orari del grafico sono
+ //   nel fuso del dispositivo (prima fissi sull'ora italiana); in basso a destra l'orologio con i secondi e il fuso (UTC+1).
+ const ORA=new Intl.DateTimeFormat(EB_LOC,{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+ const GIORNO=new Intl.DateTimeFormat(EB_LOC,{weekday:"short",day:"numeric"});
+ const DGIORNO=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"});
  const DATA=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
  const MESE=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",month:"short",year:"2-digit"});
  const GNUM=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",day:"numeric",month:"short"});
@@ -181,16 +183,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
-     <details class="info vfc-ii"><summary title="Come leggere gli indicatori" aria-label="Informazioni">i</summary><div><b>MA 50 / MA 200</b>: medie mobili; sopra la MA 200 = tendenza al rialzo.
-      <span class="vfc-iadm"><b>Livelli 55 giorni</b>: massimo e minimo delle ultime 55 sedute; una chiusura oltre il livello &egrave; una rottura.</span>
-      <b>Profilo</b>: tempo passato a ogni livello di prezzo; <b>POC</b> = il livello pi&ugrave; frequentato.
-      <b>COT</b>: posizione netta degli speculatori; sopra lo zero comprano, sotto vendono.
-      <b>COT Index</b>: posizione tra minimo (0) e massimo (100) dei 3 anni; sopra 80 ipercomprato, sotto 20 ipervenduto.
-      <b>RSI</b>: sopra 70 ipercomprato, sotto 30 ipervenduto.
-      <b>Notizie</b>: una linea per dato macro; &#9650; sopra il previsto, &#9660; sotto; tratteggiata con data = in arrivo.
-      <b>Correlazione</b>: +1 si muove con dollaro o S&P 500, &minus;1 al contrario.
-      <span class="vfc-iadm"><b>Dollaro (DXY)</b>: distanza % dell'indice del dollaro dalla sua media a 50 giorni; arancio = pi&ugrave; lontano dalla media di 9 giorni su 10 degli ultimi 2 anni (sopra o sotto). Il valore di oggi si aggiorna ogni 15 minuti.</span>
-      <b>Gesti</b>: trascina per spostarti, rotella o due dita per lo zoom, dito fermo per il mirino.</div></details>`:""}
+     ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
     <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
@@ -210,10 +203,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    try{localStorage.setItem("ebFasce2",JSON.stringify(FBS));}catch(_){}b.classList.toggle("off",!FBS[k]);b.setAttribute("aria-pressed",FBS[k]);
    b.title=(FBS[k]?"Nascondi":"Mostra")+" le fasce";if(S.B[S.tf])ridisegna();});   // v9.174 crypto sempre aperte; forex chiuso nel fine settimana
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);}
-  function statoPrezzo(LV){if(!LV){LB.hidden=true;return;}
+  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
-    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
+    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+new Date(LV.t*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});
    const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
@@ -286,7 +279,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
      B.sort((a,b)=>a.t-b.t);return oreRecenti(B).then(()=>S.B.h=B);});
-   return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})));}
+   // v9.222 (Ya, sabato: grafico di Bitcoin fermo) i file vecchi mettevano sabato e domenica delle cripto nel lunedi': una
+   //   candela con data FUTURA faceva scartare il prezzo di adesso. Per le cripto una giornata dopo oggi diventa oggi (UTC).
+   const oggiU=new Date().toISOString().slice(0,10),cr=/\.CC$/.test(s[0]);
+   return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>{const g=cr&&r[0]>oggiU?oggiU:r[0];return {t:Date.parse(g+"T12:00Z"),g,o:r[1],h:r[2],l:r[3],c:r[4]};}).filter((x,i,A)=>!A[i+1]||A[i+1].g!==x.g));}
   // v9.176 ORE DI OGGI (Ya, 03/12/2026: "candela lunghissima su H1 e H4"): i file orari arrivano una volta per notte;
   //   per fondatore e abbonati le ore mancanti arrivano dall'API intraday di EODHD attraverso il ponte prezzi-ws
   //   (chiave mai nel browser). Si aggiungono solo le ore DOPO l'ultima del file. Se non arrivano, niente candela unica.
@@ -971,12 +967,16 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   async function rtApri(){
    if(RT.stop||RT.ws||!WSOK||!qui()||document.hidden)return;
    if(!LOKG()||!APERTO()||!window.ebAccount)return;                // v9.174 abbonati; mercato chiuso = niente connessione
+   if(Date.now()-(RT.aperto||0)<Math.min(RT.attesa||5000,30000))return;          // v9.222 mai piu' di un tentativo per attesa
+   RT.aperto=Date.now();
    const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!qui())return;
    const ws=new WebSocket("wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?s="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
    RT.ws=ws;
    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
-    if(m.errore){if(/autorizzato|mancante|senza tempo reale/.test(m.errore))RT.stop=true;console.warn("[EdgeValor] tempo reale:",m.errore);return;}
-    if(m.p>0){RT.attesa=5000;S.vivo={p:m.p,t:m.t||Math.floor(Date.now()/1000),ws:1};candelaViva();if(S.B[S.tf])ridisegna();}};
+    // v9.222 "non autorizzato" puo' essere un codice d'accesso appena scaduto: si riprova (onclose) con un codice nuovo,
+    //   non ci si ferma per sempre. Fermo definitivo solo per un simbolo senza tempo reale o la chiave mancante sul server.
+    if(m.errore){if(/mancante|senza tempo reale/.test(m.errore))RT.stop=true;else RT.attesa=Math.max(RT.attesa,30000);console.warn("[EdgeValor] tempo reale:",m.errore);return;}
+    if(m.p>0){RT.attesa=5000;RT.ultimo=Date.now();S.vivo={p:m.p,t:m.t||Math.floor(Date.now()/1000),ws:1};candelaViva();if(S.B[S.tf])ridisegna();}};
    ws.onclose=()=>{if(RT.ws===ws)RT.ws=null;if(S.vivo&&S.vivo.ws)S.vivo.ws=0;
     if(RT.stop||!W0.isConnected)return;clearTimeout(RT.tm);RT.tm=setTimeout(rtApri,RT.attesa);RT.attesa=Math.min(60000,RT.attesa*2);};}
   if(WSOK){setTimeout(rtApri,300);
@@ -986,6 +986,19 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // ogni 5 s: grafico tolto -> si chiude per sempre; nascosto -> si chiude; di nuovo visibile -> si riapre
    const rtGuardia=setInterval(()=>{if(!W0.isConnected){clearInterval(rtGuardia);rtChiudi();return;}
     if(!qui()||document.hidden||!APERTO())rtChiudi();else rtApri();},5000);}
+  // v9.222 (Ya, sabato 05/12/2026: grafico di Bitcoin senza prezzo e senza scritta) PREZZO DI RISERVA: con il mercato
+  //   aperto, se il tempo reale non manda prezzi da 45 secondi (collegamento in ripristino) e il giro live e' fermo, ogni 30
+  //   secondi si chiede il prezzo di adesso al server (registra-ore?prezzo=, stesso prezzo EODHD). Mai un grafico fermo.
+  if(WSOK||/\.(INDX|US)$/.test(s[0])){let riserva=0;const prendi=async()=>{if(!W0.isConnected){clearInterval(riserva);return;}
+    if(document.hidden||!qui()||!LOKG()||!APERTO()||!window.ebAccount)return;
+    if(S.vivo&&S.vivo.ws&&Date.now()-(RT.ultimo||0)<45000)return;
+    if(S.vivo&&!S.vivo.ws&&Date.now()/1000-S.vivo.t<120&&!S.vivo.ris)return;             // giro live fresco
+    try{const tk=await ebAccount.token();if(!tk)return;
+     const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
+     if(!r.ok)return;const j=await r.json();if(!(j&&j.p>0))return;
+     if(S.vivo&&S.vivo.ws&&Date.now()-(RT.ultimo||0)<45000)return;
+     S.vivo={p:j.p,t:j.t||Math.floor(Date.now()/1000),prev:j.prev>0?j.prev:(S.vivo&&S.vivo.prev)||0,ris:1};candelaViva();if(S.B[S.tf])ridisegna();}catch(_){}};
+   riserva=setInterval(prendi,30000);setTimeout(prendi,8000);}
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
@@ -1174,18 +1187,17 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    else if(DS.cest){DIS=[];DS.cest=0;}else{DS.cest=1;clearTimeout(DS.tc);DS.tc=setTimeout(()=>{DS.cest=0;aggiornaDT();},3000);}
    salvaD();aggiornaDT();ridisegna();}
   if(SK){const tb=W0.querySelector(".vfc-dt");
-   // v9.218 (Ya, 05/12/2026 da iPhone: "la barra verticale spostabile come su TradingView") a schermo intero sul telefono la
-   //   barra galleggia sopra il grafico (il grafico prende tutta la larghezza): si TRASCINA dai sei puntini e un TOCCO sui
+   // v9.218/v9.222 (Ya: "la barra verticale spostabile come su TradingView") ovunque (PC e telefono) la barra galleggia
+   //   sopra il grafico (il grafico prende tutta la larghezza): si TRASCINA dai sei puntini e un TOCCO sui
    //   puntini la chiude (resta solo lo strumento scelto) o la riapre. Posizione e stato restano salvati (ebDtPos).
    {const grip=tb.querySelector(".vfc-dtgrip"),gw=W0.querySelector(".vfc-gw");
     let P={x:4,y:4,c:false};try{Object.assign(P,JSON.parse(localStorage.getItem("ebDtPos")||"{}"));}catch(_){}
-    const mobile=()=>matchMedia("(max-width:640px)").matches;
     const metti=()=>{if(!gw)return;const W=gw.clientWidth,H=gw.clientHeight,w=tb.offsetWidth,h=tb.offsetHeight;
      P.x=Math.max(0,Math.min(P.x,W-w));P.y=Math.max(0,Math.min(P.y,Math.max(0,H-h)));
      tb.style.setProperty("--dtx",P.x+"px");tb.style.setProperty("--dty",P.y+"px");tb.classList.toggle("chiusa",!!P.c);};
     const salva=()=>{try{localStorage.setItem("ebDtPos",JSON.stringify(P));}catch(_){}};
     W0._dtMetti=metti;metti();
-    if(grip)grip.addEventListener("pointerdown",e=>{if(!S.full||!mobile())return;e.preventDefault();e.stopPropagation();
+    if(grip)grip.addEventListener("pointerdown",e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();
      const x0=e.clientX,y0=e.clientY,px=P.x,py=P.y;let mosso=false;try{grip.setPointerCapture(e.pointerId);}catch(_){}
      const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!mosso&&Math.hypot(dx,dy)<6)return;mosso=true;tb.classList.add("muove");
       P.x=px+dx;P.y=py+dy;metti();};
@@ -1341,7 +1353,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    try{history.pushState({vfcFull:1},"");}catch(_){}addEventListener("keydown",tasto);addEventListener("popstate",indietro);stile(true);};
   // i clic dentro il grafico non devono chiudere la riga del segnale (13_verifica.js apre/chiude al clic sulla riga)
   W0.addEventListener("click",e=>e.stopPropagation());
-  const ro=new ResizeObserver(()=>ridisegna());ro.observe(g);if(SK)ro.observe(box);
+  // v9.223 OROLOGIO del grafico: ora del dispositivo con i secondi + fuso, come TradingView (angolo in basso a destra)
+  if(SK){const gwc=W0.querySelector(".vfc-gw");if(gwc){const ck=document.createElement("div");ck.className="vfc-clk";ck.setAttribute("aria-label","Ora e fuso orario del grafico");gwc.appendChild(ck);
+    const fuso=()=>{const m=-new Date().getTimezoneOffset(),a=Math.abs(m);return "UTC"+(m<0?"−":"+")+Math.floor(a/60)+(a%60?":"+String(a%60).padStart(2,"0"):"");};
+    const p2=n=>String(n).padStart(2,"0");
+    const tic=()=>{if(!W0.isConnected){clearInterval(tk);return;}const d=new Date();ck.innerHTML=`<b>${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}</b><span>${fuso()}</span>`;};
+    const tk=setInterval(tic,1000);tic();}}
+  const ro=new ResizeObserver(()=>{ridisegna();try{W0._dtMetti&&W0._dtMetti();}catch(_){}});ro.observe(g);if(SK)ro.observe(box);   // v9.222 la barra resta dentro il grafico
   mostra(SK?"d":"h");
  }catch(e){console.warn("[EdgeValor] grafico",e);box.innerHTML="";try{window.ebErrore&&ebErrore("Grafico candele",e);}catch(_){}}};
  window.ebCandele.cache=cache;
