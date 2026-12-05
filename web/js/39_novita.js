@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-05T11",t:"Grafico: profili salvati, alert dal mirino, barra regolabile",x:"Il grafico si apre pulito: scegli indicatori e colori e salvali come profilo con un nome (ingranaggio). Tocca un prezzo e poi + per creare un alert su quel livello. Da PC trascina il bordo della barra laterale per allargarla.",p:true},
   {d:"2026-12-04T23:10",t:"Alert di prezzo e notifiche",x:"Nel grafico di un mercato tocca Alert: scegli il livello e ricevi l'avviso nella campanella, per email e sul telefono. Ricevi anche i dati macro in arrivo e le mosse dei grandi investitori sui titoli della tua lista.",s:"sig",p:true},
   {d:"2026-12-04T23",t:"Tutte le criptovalute nel grafico",x:"Cerca una moneta (es. NEAR, Solana) dalla ricerca in alto: si apre il grafico a candele con il profilo, chi c'è dietro e i massimi e minimi storici.",s:"btc"},
   {d:"2026-12-04T19",t:"Bussola macro di Bitcoin più chiara",x:"La stagionalità del mese affianca i tre fattori macro. Sotto, cosa ha fatto Bitcoin il mese dopo quando il quadro era come oggi.",s:"btc"},

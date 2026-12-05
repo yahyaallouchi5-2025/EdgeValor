@@ -5768,7 +5768,6 @@ button.gi-tk:hover{color:var(--ink)}
 .vfc-yadd path{stroke:var(--ink,#e6e9ef);stroke-width:1.6;fill:none;stroke-linecap:round}
 .vfc-yadd:hover circle{stroke:var(--acc,#2bb5a0)}
 .vfc-al{stroke:var(--warn,#f3c75f);stroke-width:1.2;stroke-dasharray:5 4;opacity:.9}
-.vfc-alx{fill:var(--warn,#f3c75f);font:600 10.5px system-ui,sans-serif}
 .vfc-alt rect{fill:var(--warn,#f3c75f)}.vfc-alt text{fill:#14161c;font:600 11px system-ui,sans-serif}
 .vfc-w{position:relative}
 .vfc-alm{position:absolute;right:70px;top:50%;z-index:30;min-width:260px;max-width:340px;background:var(--card,#161a22);border:1px solid var(--line,#2a3142);
@@ -5784,3 +5783,45 @@ button.gi-tk:hover{color:var(--ink)}
  .vfc-alm{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;min-width:0;border-radius:18px;padding:8px}
  .vfc-alm button{padding:16px;font-size:15px}
 }
+/* v9.213 LARGHEZZA DELLA BARRA LATERALE (03e_sidebar_larghezza.js): solo PC e barra aperta */
+.sresize{display:none}
+@media (min-width:901px){
+ html:not(.ridotta) .side{width:var(--sidew,304px)}
+ html:not(.ridotta) .sresize{display:block;position:fixed;top:0;bottom:0;left:calc(var(--sidew,304px) - 4px);width:8px;z-index:41;cursor:col-resize;touch-action:none}
+ .sresize::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:var(--acc,#2bb5a0);opacity:0;transition:opacity .15s}
+ .sresize:hover::after,.sresize:focus-visible::after,html.sidrag .sresize::after{opacity:.8}
+ .sresize:focus{outline:none}
+ html.sidrag,html.sidrag *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
+ html.sidrag .side{transition:none}
+}
+/* v9.213 PROFILI DEL GRAFICO nel pannello impostazioni */
+.gs-pf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.gs-pfv{font-size:12.5px;color:var(--mute)}
+.gs-pfc{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card2,transparent)}
+.gs-pfc button{all:unset;cursor:pointer;font:600 12.5px system-ui,sans-serif;color:var(--ink);padding:6px 10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-pfc .gs-pfx{padding:6px 9px 6px 4px;color:var(--mute);font-size:14px;line-height:1}
+.gs-pfc button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.gs-pfc .gs-pfx:hover,.gs-pfc .gs-pfx.conf{color:var(--s,#f26d6d)}
+.gs-pfc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.gs-pfc.on button:first-child{color:var(--acc)}
+.gs-pfc button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.gs-pfn{display:flex;gap:6px;margin:0 0 4px}
+.gs-pfn input{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px system-ui,sans-serif}
+.gs-pfn input:focus{outline:none;border-color:var(--acc)}
+.gs-pfn button{all:unset;cursor:pointer;height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#0c1014;font:700 13px system-ui,sans-serif;display:inline-flex;align-items:center}
+.gs-pfn button:hover{filter:brightness(1.08)}.gs-pfn button[disabled]{opacity:.5;cursor:default}
+.gs-pfm{display:block;font-size:12px;color:var(--mute);margin:0 0 6px}
+/* v9.213 Telegram nel pannello degli alert */
+.alp-tg.on{border-style:solid;border-color:color-mix(in srgb,var(--b,#3fcf8e) 55%,var(--line))}.alp-tg.on svg{stroke:var(--b,#3fcf8e)}
+/* v9.213 alert trascinabile sul grafico */
+.vfc-al.mano{stroke-width:2;opacity:1}
+.vfc-g.vfc-almano,.vfc-g.vfc-almano *{cursor:ns-resize!important}
+/* v9.213 etichetta dell'alert sulla linea (nome · tipo · prezzo) con cestino, come su TradingView */
+.vfc-ale rect{fill:var(--card,#161a22);stroke:var(--warn,#f3c75f);stroke-width:1.2}
+.vfc-ale text{fill:var(--warn,#f3c75f);font:600 11.5px system-ui,sans-serif}
+.vfc-ale .sep{stroke:color-mix(in srgb,var(--warn,#f3c75f) 45%,transparent);stroke-width:1;fill:none}
+.vfc-ale.mano rect{stroke-width:2}
+.vfc-aldel{cursor:pointer;pointer-events:all}
+.vfc-aldel rect{fill:transparent}
+.vfc-aldel path{stroke:var(--warn,#f3c75f);stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vfc-aldel:hover rect{fill:color-mix(in srgb,var(--s,#f26d6d) 28%,transparent)}.vfc-aldel:hover path{stroke:var(--s,#f26d6d)}
+.vfc-lb[hidden]{display:none}   /* v9.213 pillola del prezzo vuota: nascosta davvero */

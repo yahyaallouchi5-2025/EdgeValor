@@ -291,18 +291,21 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   per fondatore e abbonati le ore mancanti arrivano dall'API intraday di EODHD attraverso il ponte prezzi-ws
   //   (chiave mai nel browser). Si aggiungono solo le ore DOPO l'ultima del file. Se non arrivano, niente candela unica.
   function oreRecenti(B){const L=B.length?B[B.length-1].t:0;
-   if(!LOKG()||!window.ebAccount||Date.now()-L<2*36e5)return Promise.resolve();
-   return ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk)):null)
-    .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d.b)||[]){const t=x[0]*1000;if(t>(B.length?B[B.length-1].t:0))B.push({t,o:x[1],h:x[2],l:x[3],c:x[4]});}})
-    .catch(()=>{})
-    // v9.195 (Ya: "il prezzo si muove senza la candela corrente") l'intraday di EODHD arriva con ore di ritardo: le ore
-    //   di oggi arrivano dai giri live (ore.json nel ramo live, live.ore_grafico: una candela per ora dai prezzi ogni ~15 min)
-    .then(()=>Date.now()-(B.length?B[B.length-1].t:0)<2*36e5?null:fetch(EB_RAW+"live/ore.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"})
-     .then(r=>r&&r.ok?r.json():null).then(d=>{for(const x of (d&&d[s[0]])||[]){const t=x[0]*1000,P=B.length?B[B.length-1]:null;if(t>(P?P.t:0)){
-      // v9.209 (Ya: "candele tratteggiate e gap strani") i giri live vedono il prezzo ogni ~15 minuti: l'ora che segue
-      //   subito la precedente apre dalla sua chiusura (come una candela vera), cosi' non restano scalini vuoti tra le ore
-      const o=P&&t-P.t==36e5?P.c:x[1];B.push({t,o,h:Math.max(x[2],o),l:Math.min(x[3],o),c:x[4]});}}}))
-    .catch(()=>{});}
+   if(!LOKG()||Date.now()-L<2*36e5)return Promise.resolve();
+   // v9.212 (Ya, 04/12/2026: "candele tratteggiate e gap strani") tre fonti, in ordine di qualita', per le ore DOPO
+   //   l'ultima del file: 1) ponte prezzi-ws = candele vere di EODHD + ore registrate ogni 2 minuti dal prezzo di adesso
+   //   (anche sabato e domenica per le cripto); 2) ore.json dei giri live (un prezzo ogni ~15 minuti) SOLO per le ore
+   //   che la fonte 1 non ha. Ogni ora entra una volta sola; alla fine le candele tornano in ordine di tempo.
+   const viste=new Set(),nuove=[];
+   const metti=(righe,rado)=>{for(const x of righe||[]){const t=x[0]*1000;if(t>L&&!viste.has(t)){viste.add(t);nuove.push({t,o:x[1],h:x[2],l:x[3],c:x[4],rado});}}};
+   const ponte=window.ebAccount&&ebAccount.token?ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk)):null)
+    .then(r=>r&&r.ok?r.json():null).then(d=>metti(d&&d.b)).catch(()=>{}):Promise.resolve();
+   return ponte.then(()=>fetch(EB_RAW+"live/ore.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"}))
+    .then(r=>r&&r.ok?r.json():null).then(d=>metti(d&&d[s[0]],1)).catch(()=>{})
+    .then(()=>{nuove.sort((p,q)=>p.t-q.t);
+     // solo le ore "rade" (un prezzo ogni ~15 minuti): se seguono subito la precedente aprono dalla sua chiusura
+     //   (candele continue, senza scalini vuoti). Le candele di EODHD e quelle registrate restano come sono.
+     for(const x of nuove){const P=B.length?B[B.length-1]:null;if(x.rado&&P&&x.t-P.t==36e5&&x.o!=P.c){x.o=P.c;x.h=Math.max(x.h,x.o);x.l=Math.min(x.l,x.o);}delete x.rado;B.push(x);}});}
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
@@ -451,11 +454,28 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const c=W0.classList;c.toggle("gs-nocorpo",!GS.corpo);c.toggle("gs-bordi",GS.bordi);c.toggle("gs-noombre",!GS.ombre);c.toggle("gs-noh",!GS.gh);
    c.toggle("gs-nov",!GS.gv);c.toggle("gs-noprezzo",!GS.prezzo);c.toggle("gs-grad",GS.grad);c.toggle("gs-sf",!!GSF[GS.sfondo]||GS.grad);
    ["continua","tratteggio","punti"].forEach(t=>{c.toggle("gs-g-"+t,GS.gst==t);c.toggle("gs-x-"+t,GS.xst==t);});}
+  // v9.213 PROFILI DEL GRAFICO (Ya, 05/12/2026: "un salvataggio profilo con nome, proprio come TradingView"): un profilo
+  //   = indicatori accesi, notizie, fasce degli speculatori e impostazioni del grafico (colori, griglia, tipo). Si salva
+  //   nel proprio account (tabella grafici_profili, al massimo 20): lo stesso profilo si ritrova su telefono e PC.
+  //   I disegni restano legati allo strumento. Applicare un profilo riapre il grafico con quelle scelte.
+  const PF=window.__ebPF||(window.__ebPF={lista:null,msg:""});
+  const pfDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
+  const escA=x=>esc(x).replace(/"/g,"&quot;");   // per gli attributi HTML
+  const pfAttivo=()=>{try{return localStorage.getItem("ebProfilo")||"";}catch(_){return "";}};
+  const pfCarica=()=>pfDb("grafici_profili?select=id,nome,dati&order=nome").then(r=>{PF.lista=Array.isArray(r)?r:[];}).catch(()=>{PF.lista=PF.lista||[];});
+  const pfDati=()=>({v:1,ind:Object.assign({},S.ind),nf:Object.assign({},S.nf),fasce:Object.assign({},FBS),gs:Object.assign({},GS)});
+  function profiliHTML(){if(!window.ebAccount||!ebAccount.db)return "";const L=PF.lista,att=pfAttivo();
+   return `<div class="vfc-pt">Profili</div><div class="gs-pf">${L==null?`<span class="gs-pfv">Carico…</span>`:L.length?L.map(p=>`<span class="gs-pfc${p.nome==att?" on":""}"><button type="button" data-pf="${p.id}" title="Applica questo profilo">${esc(p.nome)}</button><button type="button" class="gs-pfx${PF.conf==p.id?" conf":""}" data-pfx="${p.id}" title="${PF.conf==p.id?"Tocca di nuovo per eliminare":"Elimina"}" aria-label="Elimina il profilo ${escA(p.nome)}">×</button></span>`).join(""):`<span class="gs-pfv">Nessun profilo salvato</span>`}</div>
+    <div class="gs-pfn"><input type="text" maxlength="40" autocomplete="off" placeholder="Nome del profilo" aria-label="Nome del profilo" value="${escA(PF.bozza||"")}"><button type="button" data-pfs>Salva</button></div>${PF.msg?`<small class="gs-pfm">${esc(PF.msg)}</small>`:""}`;}
+  function pfApplica(p){const d=p&&p.dati;if(!d)return;
+   try{if(d.ind)localStorage.setItem("ebInd2",JSON.stringify(d.ind));if(d.nf)localStorage.setItem("ebNot2",JSON.stringify(d.nf));
+    if(d.fasce)localStorage.setItem("ebFasce2",JSON.stringify(d.fasce));if(d.gs)localStorage.setItem("ebGraf",JSON.stringify(d.gs));localStorage.setItem("ebProfilo",p.nome);}catch(_){}
+   PF.msg="";if(window.TV&&TV.spec&&typeof apriGrafico=="function")apriGrafico(TV.spec);}
   function pannelloGS(){const sw=(k,lista)=>`<div class="gs-sws">${lista.map(x=>`<button type="button" class="gs-c${(GS[k]||"")==x?" on":""}" data-k="${k}" data-v="${x}" title="${x||"Predefinito"}" style="${x?"--c:"+x:""}"${x?"":' data-pred="1"'}></button>`).join("")}<label class="gs-cp" title="Altro colore"><input type="color" data-k="${k}" value="${GS[k]||"#26a69a"}"><span>+</span></label></div>`;
    const sws=(k,t)=>`<button type="button" class="gs-t${GS[k]?" on":""}" data-b="${k}"><span>${t}</span><i class="vfc-sw"></i></button>`;
    const chip=(k,lista)=>`<div class="gs-ch">${lista.map(([v,t])=>`<button type="button" class="${GS[k]==v?"on":""}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
    const stili=[["continua","Continua"],["tratteggio","Tratteggio"],["punti","Punti"]];
-   return `<div class="vfc-pt">Tema</div><div class="gs-ch">${Object.keys(GTEMI).map(t=>`<button type="button" data-tema="${t}" class="${GTEMI[t].su==GS.su&&GTEMI[t].giu==GS.giu?"on":""}">${t}</button>`).join("")}</div>
+   return `${profiliHTML()}<div class="vfc-pt">Tema</div><div class="gs-ch">${Object.keys(GTEMI).map(t=>`<button type="button" data-tema="${t}" class="${GTEMI[t].su==GS.su&&GTEMI[t].giu==GS.giu?"on":""}">${t}</button>`).join("")}</div>
     <div class="vfc-pt">Tipo di grafico</div>${chip("tipo",[["candele","Candele"],["vuote","Candele vuote"],["barre","Barre"],["linea","Linea"],["area","Area"]])}
     <div class="vfc-pt">Candele</div><div class="gs-r"><span>Rialzo</span>${sw("su",GCOL.slice(0,6))}</div><div class="gs-r"><span>Ribasso</span>${sw("giu",[""].concat(GCOL.slice(6)))}</div>
     ${sws("corpo","Corpo")}${sws("bordi","Bordi")}${sws("ombre","Ombre")}${sws("prec","Colore sulla chiusura precedente")}
@@ -470,8 +490,22 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const chiudiS=()=>{if(pS.hidden)return;pS.hidden=true;bS.setAttribute("aria-expanded","false");bS.classList.remove("on");};
    bS.onclick=e=>{e.stopPropagation();if(!pS.hidden){chiudiS();return;}
     {const pI=W0.querySelector(".vfc-pop:not(.vfc-setp)");if(pI&&!pI.hidden){pI.hidden=true;const bI=W0.querySelector(".vfc-indb");if(bI){bI.classList.remove("on");bI.setAttribute("aria-expanded","false");}}}
-    disegnaP();pS.hidden=false;bS.setAttribute("aria-expanded","true");bS.classList.add("on");};
+    PF.msg="";disegnaP();pS.hidden=false;bS.setAttribute("aria-expanded","true");bS.classList.add("on");
+    if(window.ebAccount&&ebAccount.db)pfCarica().then(()=>{if(!pS.hidden)disegnaP();});};
    pS.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
+    // v9.213 profili: applica / elimina (due tocchi) / salva con nome (stesso nome = aggiorna)
+    if(b.dataset.pf){pfApplica((PF.lista||[]).find(p=>p.id==b.dataset.pf));return;}
+    if(b.dataset.pfx){const id=+b.dataset.pfx;if(PF.conf!=id){PF.conf=id;PF.msg="Tocca di nuovo × per eliminare";disegnaP();clearTimeout(PF.tc);PF.tc=setTimeout(()=>{PF.conf=null;PF.msg="";if(!pS.hidden)disegnaP();},3000);return;}
+     PF.conf=null;const era=(PF.lista||[]).find(p=>p.id==id);PF.lista=(PF.lista||[]).filter(p=>p.id!=id);PF.msg="Profilo eliminato";
+     try{if(era&&era.nome==pfAttivo())localStorage.removeItem("ebProfilo");}catch(_){}disegnaP();
+     pfDb("grafici_profili?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>pfCarica().then(disegnaP));return;}
+    if("pfs" in b.dataset){const inp=pS.querySelector(".gs-pfn input"),nome=(inp.value||"").trim().slice(0,40);
+     if(!nome){PF.msg="Scrivi un nome per il profilo";disegnaP();pS.querySelector(".gs-pfn input").focus();return;}
+     b.disabled=true;PF.bozza="";
+     pfDb("grafici_profili?on_conflict=utente,nome",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({nome,dati:pfDati(),aggiornato:new Date().toISOString()})})
+      .then(()=>{try{localStorage.setItem("ebProfilo",nome);}catch(_){}PF.msg="Profilo «"+nome+"» salvato";return pfCarica();})
+      .catch(err=>{PF.msg=/23514|limite/.test(String(err&&err.message||err))||(PF.lista||[]).length>=20?"Limite di 20 profili raggiunto":"Non salvato: riprova tra poco";})
+      .then(()=>{if(!pS.hidden)disegnaP();});return;}
     if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
     else if(b.dataset.b)GS[b.dataset.b]=!GS[b.dataset.b];
     else if(b.dataset.k)GS[b.dataset.k]=b.dataset.v;
@@ -479,8 +513,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else return;
     if(!GS.corpo&&!GS.bordi&&GS.tipo!="linea"&&GS.tipo!="area")GS.bordi=true;   // senza corpo restano i bordi: la candela non sparisce
     cambia();});
-   pS.addEventListener("input",e=>{const i=e.target;if(i.type=="color"&&i.dataset.k){GS[i.dataset.k]=i.value;salvaGS();applicaGS();ridisegna();}});
+   pS.addEventListener("input",e=>{const i=e.target;if(i.closest(".gs-pfn")){PF.bozza=i.value;return;}if(i.type=="color"&&i.dataset.k){GS[i.dataset.k]=i.value;salvaGS();applicaGS();ridisegna();}});
    pS.addEventListener("change",e=>{if(e.target.type=="color")disegnaP();});
+   pS.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.closest(".gs-pfn")){e.preventDefault();const b=pS.querySelector("[data-pfs]");b&&b.click();}e.stopPropagation();});
    const fuoriS=e=>{if(!W0.isConnected){document.removeEventListener("pointerdown",fuoriS,true);return;}
     if(!pS.hidden&&!pS.contains(e.target)&&!bS.contains(e.target))chiudiS();};
    document.addEventListener("pointerdown",fuoriS,true);addEventListener("keydown",e=>{if(e.key=="Escape"&&!pS.hidden){chiudiS();e.stopPropagation();}},true);
@@ -770,10 +805,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.90 (Ya, 29/11/2026) tolta la scritta "Giornaliero · 1 candela = 1 giorno": lo dice gia' il selettore Giornaliero/Orario
    // etichetta del mirino (prezzo dove sta il dito o il mouse): sopra a tutto
    // v9.210 ALERT SUL GRAFICO (Ya, 05/12/2026: "come TradingView: il + per aggiungere all'istante sul livello scelto, poi
-   //   una linea orizzontale tratteggiata"). Per ora solo il fondatore (anteprima). Le linee = alert attivi su questo strumento.
+   //   una linea orizzontale tratteggiata"). Per tutti i Premium (v9.213). Le linee = alert attivi su questo strumento.
    const ALS=ALOK()?ebAllerte.strumentoAttivo():null;
-   if(ALS)for(const a of ebAllerte.attive(ALS.chiave)){const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;
-    svg+=`<line class="vfc-al" x1="${G.pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="vfc-alx" x="${G.pl+4}" y="${y-5}">Alert ${a.tipo=="sopra"?"▲":"▼"}</text>`+
+   // v9.213 (Ya: "di poterlo spostare a mano sul grafico") la linea si trascina in su o in giu' (S.ald = alert in mano)
+   G.al=[];
+   if(ALS)for(const a0_ of ebAllerte.attive(ALS.chiave)){const inMano=S.ald&&S.ald.id==a0_.id,a=inMano?Object.assign({},a0_,{livello:S.ald.livello,tipo:S.ald.tipo}):a0_;
+    const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;G.al.push({id:a.id,y});
+    // etichetta sulla linea come su TradingView (Ya, 05/12/2026): nome dello strumento, tipo di alert, prezzo e un
+    //   cestino piccolo per eliminarlo. Si trascina prendendo la linea o l'etichetta.
+    const et=`${ALS.nome} · ${a.tipo=="sopra"?"Sopra":"Sotto"} ${fmt(a.livello)}`,ew=Math.round(et.length*5.9+18),ex=Math.max(G.pl+6,Math.min(W-pr-ew-34,G.pl+Math.round((W-pr-G.pl)*.30)));
+    svg+=`<line class="vfc-al${inMano?" mano":""}" x1="${G.pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+
+     `<g class="vfc-ale${inMano?" mano":""}"><rect x="${ex}" y="${y-11}" width="${ew+26}" height="22" rx="6"/><text x="${ex+9}" y="${y+4}">${esc(et)}</text><path class="sep" d="M${ex+ew} ${y-7}v14"/></g>`+
+     `<g class="vfc-aldel" data-al="${a.id}" role="button" aria-label="Elimina questo alert"><title>Elimina questo alert</title><rect x="${ex+ew}" y="${y-11}" width="26" height="22" rx="6"/><path d="M${ex+ew+7.5} ${y-4}h11M${ex+ew+11} ${y-4}v-2.5h4v2.5M${ex+ew+9} ${y-4}l.7 9h6.6l.7-9"/></g>`+
      `<g class="vfc-alt" transform="translate(0,${y})"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4">${fmt(a.livello)}</text></g>`;}
    svg+=`<g class="vfc-yt" visibility="hidden"><rect x="${W-pr+1}" y="-9" width="${pr-2}" height="18" rx="3"/><text x="${W-pr+6}" y="4"></text>`+
     (ALS?`<g class="vfc-yadd" role="button" aria-label="Aggiungi alert o linea a questo prezzo"><circle cx="${W-pr-14}" cy="0" r="10"/><path d="M${W-pr-19} 0h10M${W-pr-14} -5v10"/></g>`:"")+`</g>`;
@@ -784,8 +827,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    G.X=X;G.B=B;G.a0=a0;G.a1=a1;if(SK&&DS.sel!=null)stileDC();
    // la linea della candela letta resta dove era (prima spariva a ogni ridisegno: tremolio)
    if(S.ci!=null&&S.ci>=a0&&S.ci<=a1)mirino();}
-  // v9.210 alert dal grafico: fondatore, scheda del terminale, utente con gli alert, strumento con prezzo vero
-  function ALOK(){return SK&&document.documentElement.classList.contains("eb-admin")&&window.ebAllerte&&ebAllerte.ok&&ebAllerte.ok()&&!!ebAllerte.strumentoAttivo;}
+  // v9.210 alert dal grafico: scheda del terminale, utente con gli alert (Premium), strumento con prezzo vero
+  function ALOK(){return SK&&window.ebAllerte&&ebAllerte.ok&&ebAllerte.ok()&&!!ebAllerte.strumentoAttivo;}
   // menu del "+": "Aggiungi alert su ... a X" e "Disegna una linea orizzontale a X" (foglio in basso sul telefono)
   function menuPiu(p){const st=ALOK()?ebAllerte.strumentoAttivo():null;if(!st||!(p>0))return;
    let m=W0.querySelector(".vfc-alm");if(m)m.remove();m=document.createElement("div");m.className="vfc-alm";m.setAttribute("role","menu");
@@ -799,7 +842,34 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    m.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;e.stopPropagation();via();nascondi();
     if(b.dataset.a=="al")ebAllerte.apri(st,p);
     else{const B=S.B[S.tf];if(B&&B.length)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}};}
-  if(SK){box.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".vfc-yadd"))return;
+  // v9.213 TRASCINARE UN ALERT: si prende la linea (entro 9 px, 14 col dito) o la sua etichetta sulla scala e si porta
+  //   al prezzo voluto; al rilascio il livello si salva (sopra/sotto si adatta al prezzo di adesso). Uno spostamento
+  //   sotto i 3 px non cambia nulla (un tocco non sposta l'alert).
+  if(SK){const prezzoA=y=>G.hi-(y-G.pt)/G.PH*(G.hi-G.lo),adesso=()=>{const B=S.B[S.tf];return S.vivo&&S.vivo.p>0?S.vivo.p:B&&B.length?B[B.length-1].c:0;};
+   const yDi=e=>{const el=g.querySelector("svg.vfc-s0");if(!el)return null;const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+   box.addEventListener("pointerdown",e=>{if(!ALOK()||!G.al||!G.al.length||e.button||DS.tool!="cur"||(e.target.closest&&e.target.closest(".vfc-yadd,.vfc-alm,.vfc-aldel")))return;
+    const q=yDi(e);if(!q||q.x<G.pl)return;const tol=e.pointerType=="touch"?14:9;
+    const v=G.al.map(a=>({a,d:Math.abs(a.y-q.y)})).sort((p,z)=>p.d-z.d)[0];if(!v||v.d>tol)return;
+    e.stopPropagation();e.preventDefault();S.ald={id:v.a.id,y0:q.y,mosso:false,pid:e.pointerId,livello:prezzoA(v.a.y),tipo:null};
+    const o=ebAllerte.attive(ebAllerte.strumentoAttivo().chiave).find(x=>x.id==v.a.id);S.ald.livello=o.livello;S.ald.tipo=o.tipo;S.ald.orig=o.livello;
+    try{box.setPointerCapture(e.pointerId);}catch(_){}g.classList.add("vfc-almano");},true);
+   box.addEventListener("pointermove",e=>{const d=S.ald;if(!d||e.pointerId!=d.pid)return;e.stopPropagation();e.preventDefault();const q=yDi(e);if(!q)return;
+    if(!d.mosso&&Math.abs(q.y-d.y0)<3)return;d.mosso=true;const y=Math.max(G.pt,Math.min(G.pt+G.PH,q.y)),p=prezzoA(y),ora=adesso();
+    d.livello=p;d.tipo=ora>0?(p>=ora?"sopra":"sotto"):d.tipo;ridisegna();},true);
+   const lascia=e=>{const d=S.ald;if(!d||(e.pointerId!=null&&e.pointerId!=d.pid))return;e.stopPropagation();S.ald=null;g.classList.remove("vfc-almano");
+    try{box.releasePointerCapture(d.pid);}catch(_){}
+    if(d.mosso&&e.type!="pointercancel"&&d.livello>0&&d.livello!=d.orig){const v=Math.abs(d.livello),dec=v>=1000?1:v>=100?2:v>=10?3:v>=1?4:5;ebAllerte.sposta(d.id,+d.livello.toFixed(dec),d.tipo);}
+    ridisegna();};
+   box.addEventListener("pointerup",lascia,true);box.addEventListener("pointercancel",lascia,true);
+   // telefono: il dito sulla linea di un alert non deve far scorrere la pagina (altrimenti il browser annulla il gesto)
+   box.addEventListener("touchstart",e=>{if(!ALOK()||!G.al||!G.al.length||DS.tool!="cur"||e.touches.length!=1)return;
+    if(e.target.closest&&e.target.closest(".vfc-aldel"))return;          // la X si tocca normalmente
+    const q=yDi(e.touches[0]);if(q&&q.x>=G.pl&&G.al.some(a=>Math.abs(a.y-q.y)<=14))e.preventDefault();},{passive:false,capture:true});
+   // v9.213 (Ya: "aggiungi una X, la possibilita' di eliminarlo") la X accanto alla scritta "Alert" lo elimina
+   box.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".vfc-aldel"))e.stopPropagation();},true);
+   box.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".vfc-aldel");if(!x)return;e.stopPropagation();e.preventDefault();ebAllerte.elimina(+x.dataset.al);},true);
+   box.addEventListener("touchmove",e=>{if(S.ald)e.preventDefault();},{passive:false,capture:true});
+   box.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".vfc-yadd"))return;
     e.stopPropagation();e.preventDefault();const p=S.cp;menuPiu(p);},true);
    const rial=()=>{if(!box.isConnected){removeEventListener("eb-allerte",rial);return;}if(S.B[S.tf])ridisegna();};addEventListener("eb-allerte",rial);}
   // mirino stile TradingView: linea verticale sulla candela, linea orizzontale al prezzo, prezzo sulla scala

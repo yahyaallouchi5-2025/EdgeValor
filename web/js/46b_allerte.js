@@ -94,7 +94,10 @@ try{(function(){
     await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:pe,push:pp,agg:new Date().toISOString()})});
     await ebAccount.db("allerte",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({chiave:S.chiave,simbolo:S.simbolo,nome:S.nome,tipo,livello:v})});
     chiudi();avviso(T_("Alert creato"));carica();
-   }catch(err){b.disabled=false;b.textContent=T_("Crea alert");sm.textContent=/HTTP 4/.test(String(err))?T_("Limite di 20 alert attivi raggiunto"):T_("Non salvata: riprova tra poco");}};
+   }catch(err){b.disabled=false;b.textContent=T_("Crea alert");
+    // v9.213 il limite si dice solo quando e' vero (prima ogni rifiuto del database sembrava "limite raggiunto")
+    const pieno=ST.allerte.filter(x=>x.attiva).length>=20;console.warn("[EdgeValor] alert non creato",err);try{window.ebErrore&&ebErrore("Alert: creazione",err);}catch(_){}
+    sm.textContent=pieno?T_("Limite di 20 alert attivi raggiunto"):T_("Alert non salvato: riprova tra poco");}};
   setTimeout(()=>inp.focus(),50);}
  const avviso=t=>{const a=document.createElement("div");a.className="alw-toast";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),2600);};
  function avvisoPremium(){avviso(T_("Gli alert sono riservati agli abbonati Premium"));}
@@ -115,9 +118,24 @@ try{(function(){
   const j=sub.toJSON();return !!(await ebAccount.rpc("push_registra",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));
  }catch(e){console.warn("[EdgeValor] push",e);return false;}}
 
+ // ---------- v9.213 TELEGRAM (Ya, 05/12/2026: "deve solo aggiungere il suo Telegram per ricevere gli alert")
+ //   "Collega Telegram" apre il bot con un codice a tempo; in Telegram basta premere Avvia. La riga compare solo
+ //   quando il bot e' configurato (telegram_stato().bot). Dopo l'apertura si ricontrolla lo stato per 2 minuti.
+ const TG={bot:null,collegato:false,letto:0,giro:0};
+ const TGICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5L2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7l3.1-15c.2-1.1-.9-1.9-2-1.4z"/><path d="M8 14l10-7.5"/></svg>';
+ async function tgStato(){try{const r=await ebAccount.rpc("telegram_stato");TG.bot=r&&r.bot||null;TG.collegato=!!(r&&r.collegato);TG.letto=Date.now();}catch(e){}
+  if(PAN&&!PAN.hidden)disegnaPan();return TG;}
+ async function tgCollega(){if(!TG.bot)return;
+  // la finestra si apre subito (dentro il tocco: i browser del telefono bloccano le aperture in ritardo), poi riceve l'indirizzo
+  const w=window.open("about:blank","_blank");
+  try{const c=await ebAccount.rpc("telegram_codice");const u="https://t.me/"+TG.bot+"?start="+c;if(w)w.location.href=u;else location.href=u;}
+  catch(e){if(w)w.close();avviso(T_("Non riuscito: riprova tra poco"));return;}
+  clearInterval(TG.giro);let n=0;TG.giro=setInterval(async()=>{n++;await tgStato();if(TG.collegato){clearInterval(TG.giro);avviso(T_("Telegram collegato"));}else if(n>=24)clearInterval(TG.giro);},5000);}
+ async function tgScollega(){try{await ebAccount.rpc("telegram_scollega");}catch(e){}TG.collegato=false;disegnaPan();avviso(T_("Telegram scollegato"));}
+
  // ---------- pannello della campanella: Allerte | Novita'
  let PAN=null;
- function pannello(){if(PAN){PAN.hidden=!PAN.hidden;if(!PAN.hidden){disegnaPan();carica();}return;}
+ function pannello(){if(PAN){PAN.hidden=!PAN.hidden;if(!PAN.hidden){disegnaPan();carica();tgStato();}return;}
   PAN=document.createElement("div");PAN.className="alp";PAN.setAttribute("role","dialog");document.body.appendChild(PAN);
   PAN.addEventListener("click",async e=>{const t=e.target;
    if(t.closest(".alp-x")){PAN.hidden=true;return;}
@@ -127,9 +145,10 @@ try{(function(){
     ebAccount.db("notifiche?id=in.("+ids.join(",")+")",{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({letta:true})}).catch(()=>{});return;}
    const del=t.closest("[data-del]");if(del){const id=+del.dataset.del;ST.allerte=ST.allerte.filter(x=>x.id!=id);disegnaPan();
     ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}}).catch(()=>carica());return;}
+   if(t.closest(".alp-tg")){if(TG.collegato)tgScollega();else tgCollega();return;}
    if(t.closest(".alp-push")){const ok_=await iscrivi();avviso(ok_?T_("Notifiche attive su questo dispositivo"):statoPush());disegnaPan();}});
   document.addEventListener("click",e=>{if(PAN&&!PAN.hidden&&!e.target.closest(".alp,.hdbtn[data-k=nov],.alw"))PAN.hidden=true;});
-  disegnaPan();carica();}
+  disegnaPan();carica();tgStato();}
  function disegnaPan(){if(!PAN)return;const att=ST.allerte.filter(x=>x.attiva),nl=ST.notifiche.filter(x=>!x.letta).length;
   const TIPO={sopra:"sopra",sotto:"sotto",var:"±"};
   const notif=ST.notifiche.length?ST.notifiche.map(n=>`<div class="alp-n${n.letta?"":" nuova"}"><span class="alp-ic ${n.tipo}">${esc((n.asset||(n.tipo=="prova"?"EV":"!")).slice(0,4))}</span>
@@ -139,7 +158,7 @@ try{(function(){
     <button type="button" data-del="${a.id}" title="${T_("Elimina")}" aria-label="${T_("Elimina")}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join(""):"";
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
    <div class="alp-tabs"><button type="button" data-t="al" class="on">${T_("Alert")}${nl?` <i>${nl}</i>`:""}</button><button type="button" data-t="nov">${T_("Novità")}</button></div>
-   <div class="alp-c">${notif}${attive}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}</div>`;}
+   <div class="alp-c">${notif}${attive}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
@@ -160,5 +179,18 @@ try{(function(){
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.eb=="notifiche"){carica();if(!PAN||PAN.hidden)pannello();}});
  // v9.210 per il grafico: strumento aperto adesso e alert attivi su prezzo di una chiave (linee tratteggiate)
  const attive=k=>ST.allerte.filter(a=>a.attiva&&a.chiave==k&&(a.tipo=="sopra"||a.tipo=="sotto")).map(a=>({id:a.id,tipo:a.tipo,livello:+a.livello}));
- window.ebAllerte={apri,carica,iscrivi,attive,ok,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ // v9.213 alert spostato a mano sul grafico: subito a schermo, poi nel database (se non riesce si rilegge lo stato vero)
+ async function sposta(id,livello,tipo){const a=ST.allerte.find(x=>x.id==id);if(!a||!(livello>0))return;
+  const prima={l:a.livello,t:a.tipo};a.livello=livello;if(tipo=="sopra"||tipo=="sotto")a.tipo=tipo;
+  try{dispatchEvent(new Event("eb-allerte"));}catch(_){}
+  try{const r=await ebAccount.db("allerte?id=eq."+id+"&attiva=is.true",{method:"PATCH",h:{Prefer:"return=representation"},body:JSON.stringify({livello,tipo:a.tipo})});
+   if(!r||!r.length)throw new Error("alert non piu' attivo");
+   avviso(T_("Alert spostato a")+" "+num(livello,cifre(livello)));if(PAN&&!PAN.hidden)disegnaPan();}
+  catch(e){a.livello=prima.l;a.tipo=prima.t;avviso(T_("Alert non spostato: riprova tra poco"));carica();}}
+ // v9.213 alert eliminato dalla X sul grafico (stessa eliminazione del cestino nel pannello)
+ async function elimina(id){const c=ST.allerte.slice();ST.allerte=ST.allerte.filter(x=>x.id!=id);try{dispatchEvent(new Event("eb-allerte"));}catch(_){}
+  if(PAN&&!PAN.hidden)disegnaPan();
+  try{await ebAccount.db("allerte?id=eq."+id,{method:"DELETE",h:{Prefer:"return=minimal"}});avviso(T_("Alert eliminato"));}
+  catch(e){ST.allerte=c;avviso(T_("Alert non eliminato: riprova tra poco"));carica();}}
+ window.ebAllerte={apri,carica,iscrivi,attive,ok,sposta,elimina,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}
