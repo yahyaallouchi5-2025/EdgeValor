@@ -2,6 +2,11 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Assistenza più semplice":"Simpler support form",
+"La finestra Assistenza è più ordinata: scegli il tipo di richiesta, tocca una voce e scrivi. Ti rispondiamo all'email del tuo account.":"The support form is tidier: choose the request type, tap an option and write. We reply to your account email.",
+"Risposta a":"Reply to",
+"La richiesta e la tua email servono solo per risponderti.":"Your request and email are used only to reply to you.",
+"Presentati in breve: chi sei e cosa ti serve":"Introduce yourself briefly: who you are and what you need",
 "Grafico a schermo intero sul telefono":"Full-screen chart on phone",
 "A schermo intero il grafico usa tutto lo schermo. La barra degli strumenti di disegno si sposta trascinando i sei puntini; un tocco sui puntini la chiude o la riapre.":"In full screen the chart uses the whole screen. Drag the six dots to move the drawing toolbar; tap them to close or reopen it.",
 "Trascina per spostare, tocca per chiudere o aprire":"Drag to move, tap to close or open",

@@ -31,37 +31,38 @@
  function mostra(o){o=o||{};if(document.querySelector(".fbmodal"))return;
   let tipo=o.premium||o.rinnova?"abbonamento":(TIPI.some(t=>t[0]==o.tipo)?o.tipo:"segnalazione");
   const me=mio(),box=document.createElement("div");box.className="cmodal fbmodal";
-  box.innerHTML=`<form class="cmodal-box fbbox" role="dialog" aria-modal="true" aria-labelledby="fbt" novalidate>
-    <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
-     <div><h3 id="fbt">Assistenza</h3><p class="fbsott"></p></div>
-     <button type="button" class="fbx" aria-label="Chiudi">&#x2715;</button></div>
-    <div class="fbtipi" role="radiogroup" aria-label="Tipo di richiesta">${TIPI.map(t=>`<button type="button" role="radio" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
+  // v9.220 (Ya, 05/12/2026: "piu' semplice, ordinata, pulita" - anteprima approvata) titolo e X, un selettore unico per il
+  //   tipo, tipologia a pillole, contatore dentro il campo, una riga "Risposta a" con Invia accanto, nota privacy corta
+  box.innerHTML=`<form class="cmodal-box fbbox fb2" role="dialog" aria-modal="true" aria-labelledby="fbt" novalidate>
+    <div class="fb2h"><h3 id="fbt">Assistenza</h3><button type="button" class="fbx" aria-label="Chiudi">&#x2715;</button></div>
+    <div class="fbtipi fb2seg" role="radiogroup" aria-label="Tipo di richiesta">${TIPI.map(t=>`<button type="button" role="radio" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
     <div class="fbvar"></div>
-    ${me.email?`<div class="fbmail"><span>Ti rispondiamo a</span><b title="Email del tuo account">${esc(me.email)}</b>${me.id?`<em>${esc(me.id)}</em>`:""}</div>`
-     :`<label class="fbcampo"><span>Email <em>(obbligatoria: ti rispondiamo qui)</em></span><input type="email" name="email" autocomplete="email" placeholder="nome@esempio.it" required></label>`}
+    ${me.email?"":`<label class="fbcampo"><span>Email <em>(ti rispondiamo qui)</em></span><input type="email" name="email" autocomplete="email" placeholder="nome@esempio.it" required></label>`}
     <input type="checkbox" name="botcheck" class="fbbot" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="fbesito" role="status" aria-live="polite"></div>
-    <div class="cmodal-btn"><button type="button" class="cno fbannulla">Annulla</button><button type="submit" class="csi fbinvia">Invia</button></div>
-    <p class="small fbpriv">Inviando accetti che la richiesta e la tua email siano trattate solo per risponderti e migliorare il servizio. <a href="../legale/" target="_blank" rel="noopener">Privacy</a></p></form>`;
+    <div class="fb2f">${me.email?`<span title="Email del tuo account">${T("Risposta a")} <b>${esc(me.email)}</b></span>`:"<span></span>"}<button type="submit" class="csi fbinvia">Invia</button></div>
+    <p class="fbpriv">${T("La richiesta e la tua email servono solo per risponderti.")} <a href="../legale/" target="_blank" rel="noopener">Privacy</a></p></form>`;
   document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
   const f=box.querySelector("form"),varia=f.querySelector(".fbvar"),esito=f.querySelector(".fbesito"),invia=f.querySelector(".fbinvia");
   // campi che cambiano con il tipo: tipologia (segnalazione), tema + presentazione (call), messaggio (tutti)
-  const sel=(nome,lab,voci)=>`<label class="fbcampo"><span>${lab}</span><select name="${nome}" class="fbsel">${voci.map(v=>`<option>${v}</option>`).join("")}</select></label>`;
-  const area=(nome,lab,nota,ph,righe,val)=>`<label class="fbcampo"><span>${lab}${nota?` <em>${nota}</em>`:""}</span><textarea name="${nome}" rows="${righe}" maxlength="2000" placeholder="${ph}">${val||""}</textarea><small class="fbconta">${(val||"").length} / 2000</small></label>`;
+  // scelta a pillole (tipologia, tema): il valore va in un campo nascosto con lo stesso nome di prima
+  const sel=(nome,lab,voci)=>`<div class="fb2chips" role="radiogroup" aria-label="${lab}">${voci.map((v,i)=>`<button type="button" role="radio" aria-checked="${!i}" class="${i?"":"on"}" data-v="${v}">${v}</button>`).join("")}<input type="hidden" name="${nome}" value="${voci[0]}"></div>`;
+  const area=(nome,lab,nota,ph,righe,val)=>`<label class="fb2ta"><span class="fb2vis">${lab}</span><textarea name="${nome}" rows="${righe}" maxlength="2000" placeholder="${ph}" aria-label="${lab}">${val||""}</textarea><small class="fbconta">${(val||"").length} / 2000</small></label>`;
   function disegnaTipo(){
-   f.querySelector(".fbsott").textContent=TIPI.find(t=>t[0]==tipo)[2];
    f.querySelectorAll(".fbtipi button").forEach(b=>{b.classList.toggle("on",b.dataset.t==tipo);b.setAttribute("aria-checked",b.dataset.t==tipo);});
    varia.innerHTML=tipo=="segnalazione"?sel("tipologia","Tipologia",SEGN)+area("messaggio","Cosa succede","","Descrivi cosa hai visto e in quale scheda",4)
-    :tipo=="call"?sel("tema","Tema da trattare",TEMI)+area("presentazione","Presentati in breve","(chi sei, cosa ti serve)","Es.: investo da 2 anni con un ETF, vorrei capire come usare i portafogli modello",4)
+    :tipo=="call"?sel("tema","Tema da trattare",TEMI)+area("presentazione","Presentati in breve","","Presentati in breve: chi sei e cosa ti serve",4)
      +`<p class="small fbnota">Ti scriviamo per fissare giorno e ora della call.</p>`
     :area("messaggio","Messaggio","","Cosa vuoi sapere sull'abbonamento?",4,T(o.rinnova?"Vorrei rinnovare il mio abbonamento Premium.":o.premium?"Vorrei passare a Premium.":""));
+   varia.querySelectorAll(".fb2chips").forEach(g=>g.addEventListener("click",e=>{const c=e.target.closest("button");if(!c)return;
+    g.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x==c);x.setAttribute("aria-checked",x==c);});g.querySelector("input").value=c.dataset.v;}));
    varia.querySelectorAll("textarea").forEach(ta=>ta.addEventListener("input",()=>{ta.nextElementSibling.textContent=ta.value.length+" / 2000";}));
    esito.textContent="";esito.className="fbesito";
    setTimeout(()=>{const ta=varia.querySelector("textarea");ta&&ta.focus();},60);}
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);apri.focus({preventScroll:true});};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});
-  f.querySelector(".fbx").onclick=chiudi;f.querySelector(".fbannulla").onclick=chiudi;
+  f.querySelector(".fbx").onclick=chiudi;
   f.querySelectorAll(".fbtipi button").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;disegnaTipo();});
   disegnaTipo();
   if(!CHIAVE){esito.className="fbesito avv";esito.textContent="Il modulo è in attivazione: tra poco potrai inviare la tua richiesta.";invia.disabled=true;}
