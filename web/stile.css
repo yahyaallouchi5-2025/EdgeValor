@@ -6241,3 +6241,30 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .msel-ora{color:var(--ink);background:var(--soft);border:1px solid var(--line)}
 .msel-v{padding:26px 10px;text-align:center;color:var(--mute);font-size:13.5px}
 @media (max-width:600px){.msel{padding:0;align-items:flex-end}.msel-box{width:100%;max-height:86vh;border-radius:18px 18px 0 0}}
+/* v9.249 PORTAFOGLI: testata a colpo d'occhio (valore di 10.000 euro, grafico con periodi, numeri chiave allineati,
+   ultimi 12 mesi contro l'S&P 500, mese in corso in una riga) */
+.phbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:14px 0 2px}
+.phbig b{font-size:34px;line-height:1.1;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.phbig em{font-style:normal;font-size:18px;font-weight:800}
+.phbs{font-size:13px;color:var(--mute);margin-bottom:10px}
+.phper{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.phper button{all:unset;cursor:pointer;font:600 12.5px system-ui;padding:5px 11px;border-radius:9px;color:var(--mute);border:1px solid transparent;transition:color .15s,background .15s}
+.phper button.on{color:var(--ink);background:var(--soft);border-color:var(--line)}
+@media(hover:hover){.phper button:hover{color:var(--ink)}}
+.phper button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.phper-r{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.phg{width:100%;min-height:200px}.phg-s{display:block;max-width:100%}
+.phg-p{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round}
+.phg-b{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3;opacity:.85}
+.phg-ax{fill:var(--mute);font:11.5px system-ui;font-variant-numeric:tabular-nums}
+.phg-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin:4px 0 14px}
+.phg-leg span{display:inline-flex;align-items:center;gap:6px}.phg-leg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.phg-leg i.lp{background:var(--acc)}.phg-leg i.lb{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
+.ph12{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px 18px;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--b) 30%,transparent);background:color-mix(in srgb,var(--b) 6%,transparent);font-size:13.5px}
+.ph12t{font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.phmese{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:13px;color:var(--ink2)}
+.phmese>i{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
+.phmese-m{color:var(--mute)}.phmese-v{margin-left:auto;color:var(--mute);font-size:18px;line-height:1}
+@media(hover:hover){.phmese:hover{border-color:var(--acc)}}
+.phmese:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (max-width:760px){.phbig b{font-size:28px}.ph12{grid-template-columns:1fr 1fr}.ph12t{grid-column:1/-1}.phper-r{flex-basis:100%;margin-left:4px}}

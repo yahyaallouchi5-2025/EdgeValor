@@ -63,7 +63,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  const eur=v=>v==null?"n/d":mil(v)+" €";
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  const nomeK=k=>{for(const p of P.profili){const c=p.composizione.find(x=>x.k==k);if(c)return c.nome;const a=p.ammessi.find(x=>x.k==k);if(a)return a.nome;}return k;};
- let sel=P.profili[1].id,per="tutto",tutteRot=false;
+ let sel=P.profili[1].id,per="tutto",tutteRot=false,hPer="tutto";   // v9.249 hPer = periodo del grafico della testata
  // v7.9 la scheda in 3 sezioni (meno scorrimento, soprattutto da telefono): Oggi / Storico / Rotazioni (ricordata)
  // v7.64 "Il mio conto" diventa una sezione propria (prima era una card in "Oggi": rumore per chi non la usa)
  const VISTE=[["oggi","Oggi"],["storico","Storico"],["rotazioni","Rotazioni"],["conto","Il mio conto"]];
@@ -875,6 +875,52 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // v7.2 un solo fumetto (i) accanto al nome: descrizione, come si misura, numeri secondari (niente righe tecniche fisse)
  function infoProfilo(p,t){const usd=p.stat_usd&&p.stat_usd.totale;
   return `<details class="info phi"><summary title="Il profilo" aria-label="Il profilo">i</summary><div>${esc(p.descr)}<br>Numeri in euro, costi 0,10% inclusi.${t.recupero_mesi!=null?` Recupero dal drawdown peggiore: <b>${t.recupero_mesi} mesi</b>.`:""}${p.senza_btc&&p.senza_btc.cagr!=null?` Senza il ${fx(p.senza_btc.quota,1)}% in Bitcoin: <b>${pc(p.senza_btc.cagr)}</b> l'anno.`:""}</div></details>`;}
+ // --- v9.249 TESTATA A COLPO D'OCCHIO (Ya, 05/12/2026, anteprima approvata: "a primo impatto mi crea perdita"): prima
+ //   la crescita di lungo periodo, poi i numeri chiave e il mese in corso in una riga. Dati: p.curva (curva del capitale),
+ //   rifP(p).curva (benchmark del profilo), p.stat.totale, P.sp500.stat.totale, p.cfr_sp (ultimi 12 mesi), p.corrente.
+ //   Il grafico ha 4 periodi (1 anno, 5 anni, dal 2016, tutto): cambia solo il disegno, niente ridisegno della scheda.
+ const HPER=[["1a","1 anno"],["5a","5 anni"],["oos","Dal 2016"],["tutto","Tutto"]];
+ function hDal(p,k){const c=p.curva||[];if(!c.length)return null;const ul=c[c.length-1][0];
+  if(k=="oos")return P.oos_dal||null;if(k=="tutto")return null;
+  const d=new Date(ul+"T12:00Z");d.setUTCFullYear(d.getUTCFullYear()-(k=="1a"?1:5));return d.toISOString().slice(0,10);}
+ function hGraf(p){const box=el.querySelector(".phg"),W=Math.max(300,Math.round((box&&box.clientWidth)||(el.clientWidth||900)-40)),tel=W<560,
+   H=tel?200:240,L=4,R=tel?48:58,T=10,B=22,dal=hDal(p,hPer);
+  let pts=(p.curva||[]).filter(x=>!dal||x[0]>=dal),bn=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
+  if(pts.length<2)return {svg:"",r:null};
+  const b0=pts[0][1],bb0=bn.length?bn[0][1]:1,s=pts.map(x=>[x[0],x[1]/b0*10000]),sb=bn.map(x=>[x[0],x[1]/bb0*10000]);
+  const t0=+new Date(s[0][0]),t1=+new Date(s[s.length-1][0]),tutti=s.concat(sb).map(x=>x[1]);
+  const lo=Math.log(Math.min(...tutti)),hi=Math.log(Math.max(...tutti)),X=d=>L+(+new Date(d)-t0)/(t1-t0||1)*(W-L-R),Y=v=>T+(hi-Math.log(v))/(hi-lo||1)*(H-T-B);
+  const linea=a=>a.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+" "+Y(x[1]).toFixed(1)).join("");
+  const dp=linea(s),db=sb.length>1?linea(sb):"";
+  // asse del tempo: anni (o mesi nel periodo di 1 anno), mai sovrapposti
+  let ax="",ult=-99;const ny=(t1-t0)/315576e5;
+  s.forEach((x,i)=>{if(!i)return;const k=ny<=1.2?x[0].slice(0,7):x[0].slice(0,4),kp=ny<=1.2?s[i-1][0].slice(0,7):s[i-1][0].slice(0,4);if(k==kp)return;
+   const xx=X(x[0]);if(xx-ult<(tel?44:60)||xx>W-R-20)return;ult=xx;
+   ax+=`<text x="${xx.toFixed(1)}" y="${H-5}" class="phg-ax" text-anchor="middle">${ny<=1.2?MESI[+x[0].slice(5,7)-1].slice(0,3):x[0].slice(0,4)}</text>`;});
+  const vy=[Math.exp(hi),Math.exp((hi+lo)/2),Math.exp(lo)].map(v=>`<text x="${W-R+6}" y="${(Y(v)+4).toFixed(1)}" class="phg-ax">${mil(v)}</text>`).join("");
+  const svg=`<svg class="phg-s" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valore di 10.000 euro nel periodo"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+   <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${ax}${vy}</svg>`;
+  return {svg,r:(s[s.length-1][1]/10000-1)*100,da:s[0][0]};}
+ function hTesta(p,t,finale,anno){const g=hGraf(p),cf=p.cfr_sp,co=p.corrente,SP=((P.sp500||{}).stat||{}).totale||{};
+  const zz=v=>v==null?v:(Math.abs(v)<0.05?0:v),MES=x=>x?x[0].toUpperCase()+x.slice(1):"",m=p.mese;
+  return `<div class="phbig"><b>10.000 € <span aria-hidden="true">&rarr;</span> ${eur(finale)}</b>${t.totale!=null?`<em class="up">${pc(p.stat_eur&&p.stat_eur.totale&&p.stat_eur.totale.totale!=null?p.stat_eur.totale.totale:t.totale,0)}</em>`:""}</div>
+   <div class="phbs">10.000 € investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese</div>
+   <div class="phper" role="tablist" aria-label="Periodo del grafico">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}<span class="phper-r">${g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:""}</span></div>
+   <div class="phg">${g.svg}</div>
+   <div class="phg-leg"><span><i class="lp"></i>${esc(p.nome)}</span>${(rifP(p).curva||[]).length?`<span><i class="lb"></i>${esc(rifP(p).corto||rifP(p).nome||"Riferimento")}${rifP(p).nome&&rifP(p).corto?` (${esc(rifP(p).nome)})`:""}</span>`:""}</div>
+   <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}${oosT(p)}</span></div>
+    <div><em>Max drawdown</em><b class="down">${pc(t.maxdd)}</b><span>${SP.maxdd!=null?"S&amp;P 500: "+pc(SP.maxdd):"dal picco al minimo"}</span></div>
+    <div><em>Volatilit&agrave;</em><b>${t.vol!=null?fx(t.vol,1)+"%":"n/d"}</b><span>l'anno${SP.vol!=null?" &middot; S&amp;P 500: "+fx(SP.vol,1)+"%":""}</span></div>
+    <div><em>Mesi positivi</em><b>${t.mesi_pos??"n/d"}%</b><span>su tutti i mesi</span></div></div>
+   ${cf&&cf.port&&cf.sp?`<div class="ph12"><span class="ph12t">Ultimi 12 mesi</span><span>${esc(p.nome)} <b class="${cf.port.r>=0?"up":"down"}">${pc(cf.port.r)}</b> &middot; drawdown <b class="down">${pc(cf.port.dd)}</b></span><span>S&amp;P 500 <b class="${cf.sp.r>=0?"up":"down"}">${pc(cf.sp.r)}</b> &middot; drawdown <b class="down">${pc(cf.sp.dd)}</b></span></div>`:""}
+   ${co&&!co.attesa&&co.r!=null?`<button type="button" class="phmese" data-vai-mese><i aria-hidden="true"></i><span>${MES(co.mese)} in corso <b class="${zz(co.r)>0?"up":zz(co.r)<0?"down":"flat"}">${pc(zz(co.r))}</b></span>${m&&m.media!=null?`<span class="phmese-m">media di ${esc(m.mese||co.mese)}: ${pc(m.media)}</span>`:""}<span class="phmese-v" aria-hidden="true">&rsaquo;</span></button>`:""}`;}
+ function hLega(p){el.querySelectorAll(".phper [data-hp]").forEach(b=>b.onclick=()=>{hPer=b.dataset.hp;
+   el.querySelectorAll(".phper [data-hp]").forEach(x=>{const on=x.dataset.hp==hPer;x.classList.toggle("on",on);x.setAttribute("aria-selected",on);});
+   const g=hGraf(p),box=el.querySelector(".phg"),r=el.querySelector(".phper-r");if(box)box.innerHTML=g.svg;
+   if(r)r.innerHTML=g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:"";});
+  const m=el.querySelector("[data-vai-mese]");if(m)m.onclick=()=>{const c=el.querySelector(".pmc");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});};
+  // il grafico si ridisegna alla larghezza vera del riquadro (primo disegno e rotazione del telefono)
+  const box=el.querySelector(".phg");if(box&&box.clientWidth){const sv=box.querySelector("svg");if(sv&&Math.abs(+sv.getAttribute("width")-box.clientWidth)>8)box.innerHTML=hGraf(p).svg;}}
  function hero(p){const t=p.stat.totale||{},rk=RISK[p.id]||["",""];
   const cl={};p.composizione.forEach(c=>{cl[c.classe]=(cl[c.classe]||0)+c.peso;});
   // v7.41 QUOTA DI RISCHIO per classe (p.rischio_quote dal backend: quanto rischio porta ogni mercato, somma 100).
@@ -886,16 +932,14 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   // v7.57 TRE NUMERI DI RISCHIO al posto della frase: volatilita', mese difficile (1 su 20, in % e in euro sul
   //   capitale scritto dall'utente), rischio dal cambio. Spiegazioni solo nel fumetto (i). Dati: p.rischio_quote.
   const mEur=RQ&&RQ.mese95!=null?eur(Math.round(capitale*RQ.mese95/100)):null;
-  const rkNota=RQ?`<div class="phrk3"><div><em>Volatilit&agrave;</em><b>${fx(RQ.vol,1)}%</b><span>l'anno</span></div>
+  // v9.249 la volatilita' sta nei numeri della testata (stesso periodo dell'S&P 500): qui niente doppione
+  const rkNota=RQ?`<div class="phrk3">
     ${RQ.mese95!=null?`<div><em>Mese difficile</em><b class="${RQ.mese95<0?"down":""}">${pc(RQ.mese95)}</b><span>${mEur} &middot; 1 mese su 20</span>${RQ.es95!=null&&RQ.es95<RQ.mese95?`<span>peggiori <i class="down">${pc(RQ.es95)}</i></span>`:""}</div>`:""}
     ${RQ.cambio!=null?`<div><em>Rischio dal cambio</em><b>${RQ.cambio}%</b><span>euro / dollaro</span></div>`:""}
-    <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div><b>Volatilit&agrave;</b>: oscillazione annua del portafoglio; le azioni sono il ${azP}% del capitale e il ${azR}% del rischio.${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce. Gli ETF quotati in euro seguono comunque il dollaro: lo toglie solo una classe «EUR Hedged».`:""}</div></details></div>`:"";
+    <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div>Le azioni sono il ${azP}% del capitale e il ${azR}% del rischio (ultimi ${RQ.giorni} giorni).${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce. Gli ETF quotati in euro seguono comunque il dollaro: lo toglie solo una classe «EUR Hedged».`:""}</div></details></div>`:"";
   const te=p.stat_eur&&p.stat_eur.totale,finale=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null   /* v6.57: 10.000 EURO -> si usa la curva in euro */,anno=(t.dal||"").slice(0,4);
   return `<div class="card phero"><div class="phtesta"><h3>${esc(p.nome)}${infoProfilo(p,t)}</h3><div class="phazioni"><span class="prisk ${rk[1]}">Rischio ${rk[0].toLowerCase()}</span>${PREM&&window.ebPdf?ebPdf.bottone():""}</div></div>
-   <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}${oosT(p)}</span></div>
-    <div><em>Max drawdown</em><b class="down">${pc(t.maxdd)}</b><span>dal picco al minimo</span></div>
-    <div><em>10.000 € nel ${anno}</em><b>${eur(finale)}</b><span>valore di oggi${p.stat_eur&&p.stat_eur.totale?" (in euro)":""}</span></div>
-    <div><em>Mesi positivi</em><b>${t.mesi_pos??"n/d"}%</b><span>su tutti i mesi</span></div></div>
+   ${hTesta(p,t,finale,anno)}
    ${PREM?`<div class="phcomp"><h4>Composizione del mese <details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div><b>Rotazione</b>: il primo giorno di borsa del mese, un mercato sotto la media a 200 giorni passa in liquidit&agrave;.${RQ?`<br><b>Rischio</b>: quota delle oscillazioni del portafoglio dovuta a ogni strumento (ultimi ${RQ.giorni} giorni); la somma fa 100.`:""}</div></details>${RQ?`<span class="phleg"><i class="lp"></i>peso<i class="lr"></i>rischio</span>`:""}</h4>${CLN.filter(x=>cl[x[0]]).map(x=>`<div class="phbar${RQ?" rk":""}"><span>${x[1]}</span>${rkTag(x[0])}<b>${fx(cl[x[0]],1)}%</b><i><s style="width:${Math.min(100,cl[x[0]])}%;--cb:${CL[x[0]]}"></s></i>${rkBar(x[0])}</div>`).join("")}${rkNota}</div>`:ebBlocco("Composizione e rischio del mese","Pesi di ogni mercato, volatilità e mese difficile.",{cls:"phlk"})}
    ${/* v7.35 tolto il riquadro "Le 5 azioni del mese": doppione (i titoli sono gia' nelle righe del portafoglio e in
        Acquisto diretto, con quote e importi) e rumore nella card principale */""}
@@ -1196,15 +1240,16 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   el.innerHTML=`<h2>Portafogli modello</h2><p class="sub">Tre profili di rischio, solo acquisti, controllo ogni mese. Numeri in euro, costi inclusi. Come funziona: Guida, sezione 9.</p>
    <div class="pseg-lab" id="pseg-lab">Seleziona un portafoglio</div>
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
-   <div class="ptop">${testa()}</div>
+   ${vista=="oggi"?"":`<div class="ptop">${testa()}</div>`}
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
    ${vista=="oggi"?`<label class="pcap pcapbar">Il tuo capitale <input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Capitale da investire in euro"> &euro;<span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span></label>`:""}</div>
    ${vista=="oggi"?`
    ${hero(p)}
-   ${corso(p)}
+   ${/* v9.249 rotazione e questionario dopo la testata; l'andamento del mese in corso dopo cosa comprare */""}<div class="ptop">${testa()}</div>
    ${PREM?`
    <div class="pgrid">${composizione(p)}${contro(p)}</div>`:`${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:6})}
-   <div class="pgrid plkgrid">${contro(p)}</div>`}`:""}
+   <div class="pgrid plkgrid">${contro(p)}</div>`}
+   ${corso(p)}`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
@@ -1242,6 +1287,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   contoEventi(p);
   const acq=el.querySelector("#pacq");
   if(acq)commEventi(acq,p);                                // v8.30 commissione del broker
+  hLega(p);   // v9.249 periodi del grafico della testata e rimando al mese in corso
   liveOggi(p);
   tipMesi(el.querySelector(".pcontro"),p);
   conto();
@@ -1308,6 +1354,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   box.hidden=false;box.innerHTML=`<span class="plive on"><i></i>Oggi alle ${ora}</span><b class="${r>=0?"up":"down"}">${pc(r,2)}</b>`;
   // v7.64 il numero grande del mese include oggi (prima: due numeri del mese diversi, "-2,0%" e "mese stimato -3,2%")
   const g=el.querySelector(".pmc-k [data-chiusura]");if(g){g.textContent=pc(Math.abs(mese)<0.05?0:mese);g.className="pk-v "+(mese>0.05?"up":mese<-0.05?"down":"flat");}
+  // v9.249 stessa cifra nella riga del mese della testata (mai due numeri del mese diversi)
+  const hm=el.querySelector(".phmese b");if(hm){hm.textContent=pc(Math.abs(mese)<0.05?0:mese);hm.className=mese>0.05?"up":mese<-0.05?"down":"flat";}
   // i cursori del mese in corso seguono il numero di oggi
   const f=el.querySelector(".pmc-f[data-lo]");if(f){const pt=f.querySelector(".pmc-pt");if(pt)pt.style.left=Math.max(3,Math.min(97,(mese-(+f.dataset.lo))/(+f.dataset.sp)*100)).toFixed(1)+"%";}
   const hc=el.querySelector('.phmleg .pnow[data-modo="r"]');if(hc){hc.style.left=hmPos("r",mese).toFixed(1)+"%";hc.querySelector("em").textContent="ora "+pc(mese);}}

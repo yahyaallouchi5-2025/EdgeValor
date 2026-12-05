@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-06T12",t:"Portafogli: nuova testata",x:"In alto il valore di 10.000 € dal 2006 con il grafico (1 anno, 5 anni, dal 2016, tutto) confrontato con il riferimento del profilo, i numeri chiave accanto all'S&P 500, gli ultimi 12 mesi e il mese in corso in una riga.",s:"port",q:"#port .phbig"},
   {d:"2026-12-06T11",t:"Grafico: cambia mercato senza uscire",x:"Tocca il nome dello strumento in alto nel grafico (o inizia a scrivere sulla tastiera): cerchi per nome o sigla, ad esempio «eu» per le coppie in euro. Ogni riga dice se il grafico è EdgeValor o TradingView.",s:"sig",fn:"ebNovSelettore"},
   {d:"2026-12-06T10",t:"Grafico: linee del report COT e salvataggio visibile",x:"Le linee tratteggiate bianche del report COT compaiono anche nel giornaliero (nel settimanale e nel mensile solo l'ultimo report). Il pulsante del profilo mostra «Salvataggio…» e poi «Salvato»; un clic salva subito.",s:"sig",fn:"ebNovProfili"},
   {d:"2026-12-06T08",t:"Report COT: Comprano e Vendono",x:"In alto due card: quanti mercati hanno punteggio COT da +15 in su (verde) e da −15 in giù (rosso), con i 5 più forti di ciascun lato.",s:"assets",q:"#ctesta .chdue"},
