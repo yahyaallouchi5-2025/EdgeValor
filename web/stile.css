@@ -5883,7 +5883,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .vfc-dtgrip svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .vfc-dt.muove .vfc-dtgrip{cursor:grabbing;color:var(--acc)}
 .vfc-dt.chiusa>button:not(.on),.vfc-dt.chiusa>.vfc-dtsep{display:none}
-}
 @media (max-width:640px) and (max-height:700px){.vfc-w.vfc-full .vfc-dt button{width:28px;height:28px}.vfc-w.vfc-full .vfc-dt button svg{width:16px;height:16px}.vfc-w.vfc-full .vfc-dtgrip{height:20px}}
 
 /* v9.220 finestra Assistenza piu' pulita */
