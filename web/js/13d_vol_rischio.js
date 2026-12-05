@@ -1,0 +1,56 @@
+/* ---------- 13d_vol_rischio.js - v9.235 VOLATILITA' E RISCHIO in cima alla scheda Volatilita' ----------
+   (Ya, 05/12/2026: "il mito piu' diffuso: volatilita' e rischio sono la stessa cosa" - anteprima approvata, "Ok, procedi")
+   TABELLA (dati reali, ultimi 4 anni, candele giornaliere pubbliche del terminale: orari/pubblico/d1/<simbolo>.json):
+     - RENDIMENTO COMPOSTO (CAGR) = quello ottenuto davvero anno dopo anno: (ultimo / primo)^(1/anni) - 1;
+     - COSTO DELLA VOLATILITA' = meta' della varianza annua dei rendimenti (sigma^2 / 2, punti percentuali all'anno): quanto
+       la media dei rendimenti supera il rendimento composto. Piu' il prezzo oscilla, piu' si perde per strada;
+     - DRAWDOWN MASSIMO = la discesa piu' ampia da un massimo, con il tempo dal massimo al ritorno sul massimo.
+   MOVIMENTO ATTESO DAL VIX: VIX / 16 = oscillazione tipica di un giorno dell'S&P 500 (16 ~ radice di 256 giorni di borsa).
+   Si calcola nel browser all'apertura della scheda (6 file + VIX), sempre sugli ultimi dati pubblicati.
+   DEBUG: F12 -> Console -> ebVolRischio.dati() */
+(function(){try{
+ const MERCATI=[["GSPC.INDX","S&P 500",252],["NDX.INDX","Nasdaq 100",252],["GLD.US","Oro (ETF GLD)",252],["BTC-USD.CC","Bitcoin",365],
+  ["TLT.US","Treasury 20+ anni (TLT)",252],["EEM.US","Mercati emergenti (EEM)",252]];
+ const BASE=EB_RAW+"orari/pubblico/d1/";
+ const S={dati:null,vix:null,prom:null};
+ const leggi=s=>fetch(BASE+s+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+ // righe [data, o, h, l, c] -> serie pulita (niente date future, niente prezzi nulli, giorni in ordine)
+ const serie=d=>{const oggi=new Date().toISOString().slice(0,10);
+  return ((d&&d.d)||[]).filter(r=>r&&r[0]<=oggi&&r[4]>0).sort((a,b)=>a[0]<b[0]?-1:1);};
+ function calcola(L,per){if(L.length<250)return null;
+  const p=L.map(r=>r[4]),g0=Date.parse(L[0][0]),g1=Date.parse(L[L.length-1][0]),anni=(g1-g0)/(365.25*864e5);
+  const cagr=(Math.pow(p[p.length-1]/p[0],1/anni)-1)*100;
+  // costo della volatilita' = meta' della varianza annua (sigma^2 / 2): e' la distanza tra la media dei rendimenti e il
+  //   rendimento composto, a parita' di media (rendimenti logaritmici giornalieri, annualizzati con i giorni di mercato)
+  const lr=[];for(let i=1;i<p.length;i++)lr.push(Math.log(p[i]/p[i-1]));
+  const mu=lr.reduce((a,b)=>a+b,0)/lr.length,va=lr.reduce((a,b)=>a+(b-mu)*(b-mu),0)/(lr.length-1),costo=va*per/2*100;
+  // drawdown massimo e recupero: dal minimo al ritorno sul massimo precedente
+  let max=p[0],iMax=0,dd=0,iPic=0,iMin=0;
+  for(let i=1;i<p.length;i++){if(p[i]>max){max=p[i];iMax=i;}const x=p[i]/max-1;if(x<dd){dd=x;iPic=iMax;iMin=i;}}
+  let iRec=-1;for(let i=iMin+1;i<p.length;i++)if(p[i]>=p[iPic]){iRec=i;break;}
+  const mesi=iRec<0?null:(Date.parse(L[iRec][0])-Date.parse(L[iPic][0]))/(30.44*864e5);   // dal massimo al ritorno sul massimo
+  return {cagr,costo,vol:Math.sqrt(va*per)*100,dd:dd*100,mesi,dal:L[0][0],al:L[L.length-1][0],anni};}
+ function carica(){if(S.prom)return S.prom;
+  return S.prom=Promise.all(MERCATI.map(m=>leggi(m[0])).concat([leggi("VIX.INDX")])).then(R=>{
+   S.dati=MERCATI.map((m,i)=>({s:m[0],n:m[1],r:calcola(serie(R[i]),m[2])})).filter(x=>x.r);
+   const v=serie(R[MERCATI.length]);S.vix=v.length?{v:v[v.length-1][4],g:v[v.length-1][0]}:null;return S;});}
+ const sg=(v,d)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d==null?1:d)+"%";
+ const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
+ function disegna(box){const D=S.dati;if(!D||!D.length){box.innerHTML="";return;}
+  const anni=Math.round(D[0].r.anni);
+  box.innerHTML=`<div class="card vr">
+   <h3 class="vr-tit">Volatilit&agrave; e rischio <span class="small">ultimi ${anni} anni &middot; dati reali</span><details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Rendimento composto</b>: quello ottenuto davvero anno dopo anno. <b>Costo della volatilit&agrave;</b>: quanto la media annua dei rendimenti supera il composto; pi&ugrave; il prezzo oscilla, pi&ugrave; si perde. <b>Drawdown massimo</b>: la discesa pi&ugrave; ampia da un massimo e il tempo per tornare a quel massimo. Dati dal ${gg(D[0].r.dal)} al ${gg(D[0].r.al)}.</div></details></h3>
+   <div class="vr-h" aria-hidden="true"><span>Mercato</span><span><i class="vr-l">Rendimento composto</i><i class="vr-s">Composto</i></span><span><i class="vr-l">Costo della volatilit&agrave;</i><i class="vr-s">Costo vol.</i></span><span><i class="vr-l">Drawdown massimo</i><i class="vr-s">Drawdown</i></span></div>
+   ${D.map(x=>{const r=x.r;return `<div class="vr-r"><b class="vr-n">${esc(x.n)}</b>
+    <span class="vr-c"><b class="${r.cagr>=0?"up":"down"}">${sg(r.cagr)}</b><small>l'anno</small></span>
+    <span class="vr-k"><b>−${fx(r.costo,1)}</b><small>punti l'anno</small></span>
+    <span class="vr-d"><b class="down">${sg(r.dd)}</b><small>${r.mesi==null?"non ancora recuperato":"recuperato in "+fx(r.mesi,1)+" mesi"}</small></span></div>`;}).join("")}</div>
+   ${S.vix?`<div class="card vr vrvix"><h3 class="vr-tit">Movimento atteso dal VIX<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>Il VIX diviso 16 d&agrave; l'oscillazione tipica di un giorno dell'S&amp;P 500 (16 &egrave; circa la radice dei giorni di borsa in un anno). Due giorni su tre l'indice resta dentro questo intervallo.</div></details></h3>
+    <div class="vr-vx"><b>&plusmn;${fx(S.vix.v/16,2)}%</b><span>al giorno sull'S&amp;P 500 &middot; VIX ${fx(S.vix.v,2)} del ${gg(S.vix.g)}</span></div></div>`:""}`;}
+ function monta(){const box=document.getElementById("vlrischio");if(!box||box.dataset.ok)return;box.dataset.ok="1";
+  const parti=()=>carica().then(()=>{if(box.isConnected)disegna(box);}).catch(e=>console.warn("[EdgeValor] volatilita' e rischio",e));
+  // si scarica solo quando la scheda e' visibile
+  if("IntersectionObserver" in window){const io=new IntersectionObserver(v=>{if(v.some(x=>x.isIntersecting)){io.disconnect();parti();}});io.observe(box.parentElement||box);}else parti();}   // la sezione, non il box (vuoto = nascosto)
+ monta();
+ window.ebVolRischio={dati:()=>S,monta};
+}catch(e){console.warn("[EdgeValor] volatilita' e rischio",e);}})();

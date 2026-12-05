@@ -422,7 +422,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
 
  function disegna(){
   if(solaVol){el.innerHTML=`<div class="vltesta"><h2>Volatilit&agrave;</h2>${infoBtn("vlinfo","Cosa mostra")}</div>${infoP("vlinfo","Quanto si muove ogni strumento: regime di adesso, settimana tipica, giorno della settimana, mese del calendario e anno per anno. Serve a dimensionare le posizioni e a capire il rischio, non a prevedere la direzione.")}
-   <div class="vfcorpo">${volatilitaVista()}</div>`;
+   <div id="vlrischio"></div><div class="vfcorpo">${volatilitaVista()}</div>`;   // v9.235 #vlrischio = Volatilita' e rischio (13d_vol_rischio.js)
    const sa=$("vfasset");if(sa)sa.onchange=()=>{V.asset=sa.value;salva();aggiorna();};
    aggiorna();return;}
   // vista mostrata: "cmp" solo se i dati ci sono (la scelta salvata resta)

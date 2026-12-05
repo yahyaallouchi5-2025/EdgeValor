@@ -6014,3 +6014,23 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
  .pegruppi{margin-bottom:6px!important}#pefiltri{margin-bottom:8px!important}
  .peth button.pec{flex:none;white-space:nowrap}
 }
+
+/* v9.235 VOLATILITA' E RISCHIO (13d_vol_rischio.js) in cima alla scheda Volatilita' */
+#vlrischio:empty{display:none}#vlrischio{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.vr{padding:18px 20px}
+.vr-tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:16px;text-transform:none;letter-spacing:0}
+.vr-tit .small{font-weight:500;color:var(--mute)}.vr-tit details{margin-left:auto}
+.vr-h,.vr-r{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center}
+.vr-h{padding:0 4px 8px;border-bottom:1px solid var(--line);font:700 11px system-ui;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.vr-h span:not(:first-child){text-align:right}
+.vr-r{padding:12px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.vr-r:last-child{border-bottom:0}
+.vr-n{font-size:14.5px}
+.vr-c,.vr-k,.vr-d{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;min-width:0}
+.vr-c b,.vr-k b,.vr-d b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vr-k b{color:var(--warn)}
+.vr small{font-size:12px;color:var(--mute);line-height:1.3}
+.vr-vx{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.vr-vx b{font:800 34px system-ui;font-variant-numeric:tabular-nums}.vr-vx span{color:var(--ink2,var(--mute));font-size:14px}
+@media(max-width:600px){.vr{padding:15px 14px}.vr-h,.vr-r{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:8px}.vr-h{font-size:10px;letter-spacing:.3px}
+ .vr-n{font-size:13.5px}.vr-c b,.vr-k b,.vr-d b{font-size:14px}.vr small{font-size:11px}.vr-vx b{font-size:28px}.vr-vx span{font-size:13px}}
+.vr-h i{font-style:normal}.vr-s{display:none}
+@media(max-width:600px){.vr-l{display:none}.vr-s{display:inline}}
