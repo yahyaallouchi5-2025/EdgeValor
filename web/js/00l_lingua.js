@@ -992,3 +992,10 @@ Object.assign(EB_EN,{"In euro, costi inclusi. In alto il rendimento dal primo gi
  "Giorno migliore":"Best day","Giorno peggiore":"Worst day","variazione in un giorno":"change in one day","Recupero dal minimo":"Recovery from the low","dal punto più basso a oggi":"from the lowest point to today",
  "Dashboard: portafogli stile terminale":"Dashboard: terminal-style portfolios",
  "Rendimento e drawdown giorno per giorno in due pannelli, con l'S&P 500 in euro. Tocca un profilo per vedere solo quello. Sotto, le Metriche: volatilità, giorni in positivo, giorno migliore e peggiore, recupero dal minimo.":"Daily return and drawdown in two panels, with the S&P 500 in euro. Tap a profile to see only that one. Below, the Metrics: volatility, positive days, best and worst day, recovery from the low."});
+// v9.278 Agenda della settimana: previsto e precedente dei dati macro, riga "Conti"; schede settore con i conti (04e_settimana.js, 22_azioni.js)
+Object.assign(EB_EN,{"previsto":"forecast","precedente":"previous","stima utile":"EPS estimate","Nella tua lista":"In your list",
+ "Nessuna azienda dell'Azionario con i conti nei prossimi 7 giorni.":"No company in Stocks reports results in the next 7 days.","e altre # nel Calendario":"and # more in the Calendar",
+ "Agenda: previsto e precedente, conti della settimana":"Agenda: forecast and previous, this week's earnings",
+ "Accanto a ogni dato macro il valore previsto e quello precedente. Nella linguetta Indici la riga Conti: le aziende che pubblicano i risultati nei prossimi 7 giorni, prima quelle della tua lista.":"Next to each macro release, the forecast and the previous value. In the Indices tab, the Earnings row: companies reporting in the next 7 days, those in your list first.",
+ "Azionario: utili sopra stima per settore":"Stocks: EPS above estimate by sector",
+ "Ogni settore mostra la quota di aziende che nell'ultimo trimestre hanno superato la stima degli analisti sull'utile per azione; nel fumetto la sorpresa media.":"Each sector shows the share of companies that beat the analysts' EPS estimate last quarter; the tooltip shows the average surprise."});
