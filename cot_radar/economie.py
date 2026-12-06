@@ -53,6 +53,14 @@ OCSE = "https://sdmx.oecd.org/public/rest/data/"
 URL_CLI = OCSE + "OECD.SDD.STES,DSD_STES@DF_CLI,4.1/{paesi}.M.LI...AA...H?startPeriod={dal}&format=csvfile"
 URL_UNE = OCSE + "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/all?startPeriod={dal}&format=csvfile"
 URL_BIS = "https://stats.bis.org/api/v1/data/WS_LONG_CPI/M.{paesi}.771?startPeriod={dal}&format=csv"
+# v9.259 (Ya, 06/12/2026: "pendenza della curva dei titoli di Stato per tutte e 6 le economie") rendimento del titolo di
+#   Stato a 10 anni e tasso a 3 mesi dell'OCSE, mensili, pubblicati su FRED (file CSV pubblico, nessuna chiave).
+#   Eurozona = Germania (come il Bund). Regno Unito: il 3 mesi su FRED e' fermo a gennaio 2026 -> tasso a breve
+#   overnight (IRSTCI01), aggiornato. Pendenza = 10 anni - breve; sotto zero = curva invertita.
+URL_FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
+TASSI = {"usa": ("IRLTLT01USM156N", "IR3TIB01USM156N"), "eur": ("IRLTLT01DEM156N", "IR3TIB01DEM156N"),
+         "jpn": ("IRLTLT01JPM156N", "IR3TIB01JPM156N"), "gbr": ("IRLTLT01GBM156N", "IRSTCI01GBM156N"),
+         "aus": ("IRLTLT01AUM156N", "IR3TIB01AUM156N"), "can": ("IRLTLT01CAM156N", "IR3TIB01CAM156N")}
 
 
 # --------------------------------------------------------------------------- download
@@ -115,6 +123,46 @@ def scarica_inflazione(get=_get):
     return out
 
 
+def scarica_tassi(get=_get):
+    """{serie FRED: {'AAAA-MM': %}} per tutte le serie di TASSI (una richiesta per serie; una serie che non risponde
+    resta fuori e le altre restano valide)."""
+    out = {}
+    for serie in sorted({x for c in TASSI.values() for x in c}):
+        try:
+            righe = _righe(get(URL_FRED_CSV.format(serie=serie), timeout=60))
+        except Exception as e:
+            log.warning("economie: tassi %s non scaricati (%s)", serie, e)
+            continue
+        m = {}
+        for r in righe:
+            vals = list(r.values())
+            if len(vals) < 2 or not _MESE.match(str(vals[0])[:7]):
+                continue
+            try:
+                m[str(vals[0])[:7]] = float(vals[1])
+            except (TypeError, ValueError):            # "." = dato mancante
+                pass
+        if m:
+            out[serie] = m
+    return out
+
+
+def curva_10_3(lungo, breve, anni=5):
+    """Pendenza della curva: {v, mese, l10, breve, anno (valore di 12 mesi prima), serie (ultimi 'anni' anni),
+    ult_inv (ultimo mese con la curva invertita)} sui mesi in cui ci sono tutte e due le serie. None se mancano."""
+    mesi = sorted(set(lungo or {}) & set(breve or {}))
+    if len(mesi) < 13:
+        return None
+    s = [[m, round(lungo[m] - breve[m], 2)] for m in mesi]
+    ult = s[-1][0]
+    prima = Q.mm(ult, -12)
+    anno = next((v for m, v in reversed(s) if m <= prima), None)
+    dal = Q.mm(ult, -12 * anni)
+    inv = [m for m, v in s if v < 0]
+    return {"v": s[-1][1], "mese": ult, "l10": round(lungo[ult], 2), "breve": round(breve[ult], 2), "anno": anno,
+            "serie": [x for x in s if x[0] >= dal], "ult_inv": inv[-1] if inv else None}
+
+
 def aggiorna_cache(cartella, scarica=True, adesso=None):
     """Legge storico/economie.json e, se ha piu' di RIFAI_ORE ore, riscarica le fonti (ognuna isolata:
     se una fallisce resta la sua copia precedente). Restituisce il dizionario della cache."""
@@ -133,8 +181,11 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
         fresca = False
     if UNE_EUR not in (cache.get("une") or {}):          # v9.72 cache di prima dell'Eurozona: si riscarica subito
         fresca = False
+    if not cache.get("tassi"):                          # v9.259 cache di prima delle curve: si riscarica subito
+        fresca = False
     if scarica and not fresca:
-        for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione)):
+        for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione),
+                           ("tassi", scarica_tassi)):
             try:
                 dati = fn()
                 if dati:
@@ -340,6 +391,13 @@ def calcola(fred, cartella=None, scarica=True):
             log.warning("economie: %s senza dati sufficienti", nome)
             continue
         st.update({"id": eid, "nome": nome, "valuta": valuta})
+        try:                                         # v9.259 pendenza della curva 10 anni - 3 mesi (mai bloccante)
+            tl, tb = TASSI.get(eid, (None, None))
+            c3 = curva_10_3((cache.get("tassi") or {}).get(tl), (cache.get("tassi") or {}).get(tb))
+            if c3:
+                st["c3m"] = c3
+        except Exception as e:
+            log.warning("economie: curva di %s non calcolata (%s)", nome, e)
         if eid == "usa" and usa_fred:
             st.update({k: usa_fred.get(k) for k in ("curva", "invertita", "hy", "prod")})
             gn = sorted(fred.get("GDPNOW") or [])     # v8.35 GDPNow: [data inizio trimestre, % annualizzata]

@@ -137,7 +137,16 @@ try{(function(){
    // v9.71 un numero vuoto non si mostra mai ("n/d"): la riga sparisce e l'anomalia arriva all'amministratore (controlli.schede)
    x.infl==null?"":ind("Inflazione",fx(x.infl,1)+"%",`${msa(x.mese_cpi)}<em class="qe-ti">${x.tipo_infl}</em> &middot; 6 mesi fa ${fx(x.infl6,1)}%`,x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male"))];
   if(x.disoc!=null)tiles.push(ind("Disoccupazione",fx(x.disoc,1)+"%",msa(x.mese_disoc)+(x.sahm!=null?`Sahm ${fx(x.sahm,2)} su 0,50`:""),""));
-  if(x.curva!=null)tiles.push(ind("Curva 10-2 anni",(x.curva>0?"+":"")+fx(x.curva,2),x.curva<0?"invertita":"normale",""));
+  // v9.259 (Ya, 06/12/2026) PENDENZA DELLA CURVA per tutte e 6 le economie, stessa misura: rendimento del titolo di Stato
+  //   a 10 anni meno tasso a 3 mesi (OCSE via FRED, mensile; Eurozona = Germania; Regno Unito: tasso a breve overnight).
+  //   Sotto zero = curva invertita. Mini grafico degli ultimi 5 anni con lo zero. Sostituisce la "Curva 10-2" solo USA.
+  const C3=x.c3m;
+  if(C3){const sv=C3.serie||[],W=120,H=30,mn=Math.min(0,...sv.map(q=>q[1])),mx=Math.max(0,...sv.map(q=>q[1])),Y=v=>(H-2-(v-mn)/((mx-mn)||1)*(H-4)).toFixed(1),
+    pts=sv.map((q,i)=>`${(i/(Math.max(1,sv.length-1))*W).toFixed(1)},${Y(q[1])}`).join(" ");
+   tiles.push(`<div class="qe-i qe-c3"><small>Curva 10 anni &ndash; 3 mesi</small><b class="${C3.v<0?"down":"up"}">${C3.v>0?"+":""}${fx(C3.v,2)}</b>
+    <div class="qe-c3p"><span>${msa(C3.mese)}${C3.v<0?"invertita":"normale"} &middot; 1 anno fa ${C3.anno>0?"+":""}${fx(C3.anno,2)}</span>
+    ${sv.length>2?`<svg viewBox="0 0 ${W} ${H}" class="qe-c3g" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}"/><polyline points="${pts}"/></svg><em class="qe-c3d">5 anni${C3.ult_inv?` &middot; ultima inversione ${meseIt(C3.ult_inv)}`:""}</em>`:""}</div></div>`);}
+  else if(x.curva!=null)tiles.push(ind("Curva 10-2 anni",(x.curva>0?"+":"")+fx(x.curva,2),x.curva<0?"invertita":"normale",""));
   // v8.35 GDPNow (solo USA): stima in tempo reale del PIL del trimestre in corso; spiegazione nel fumetto (i) in alto
   if(x.gdpnow)tiles.push(ind("PIL stimato",(x.gdpnow.v>0?"+":"")+fx(x.gdpnow.v,1)+"%",`${esc(x.gdpnow.trim)} &middot; GDPNow`,""));
   // settori di borsa: % di titoli in trend rialzista (ciambella), sotto il numero di titoli

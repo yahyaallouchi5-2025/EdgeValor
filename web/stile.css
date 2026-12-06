@@ -6399,3 +6399,11 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .pdc-m span{white-space:nowrap}.pdc-m b{font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:600px){.pdc-r{grid-template-columns:1fr}.pdc-m{gap:3px 14px}}
 .gi-dh .gi-dep{color:var(--mute);font-size:12px}
+/* v9.259 Quadro economico: pendenza della curva 10 anni - 3 mesi con mini grafico a 5 anni */
+.qe-c3 b.up{color:var(--b)}.qe-c3 b.down{color:var(--s)}
+.qe-c3g{width:100%;height:30px;margin-top:4px;display:block}
+.qe-c3g line{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.qe-c3g polyline{fill:none;stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.qe-c3d{font-style:normal;font-size:10.5px;color:var(--mute)}
+.qe-ind .qe-i{grid-template-rows:auto 1fr auto}.qe-ind .qe-i>b{align-self:start;margin-top:10px}
+.qe-c3p{display:grid;gap:2px}
