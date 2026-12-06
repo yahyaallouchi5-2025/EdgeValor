@@ -6398,3 +6398,4 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .pdc-m{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink2)}
 .pdc-m span{white-space:nowrap}.pdc-m b{font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:600px){.pdc-r{grid-template-columns:1fr}.pdc-m{gap:3px 14px}}
+.gi-dh .gi-dep{color:var(--mute);font-size:12px}

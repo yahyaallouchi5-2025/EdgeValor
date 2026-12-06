@@ -708,7 +708,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    // v9.95 quota = parte della partecipazione venduta/comprata (es. "8% della quota"); il nome apre il modulo SEC ufficiale
    const quota=o=>o.quota==null?"":`<small>${fx(o.quota,o.quota<10?1:0)}% della quota</small>`;
    const riga=o=>`<div class="azinr"><span class="azint ${o.tipo=="P"?"up":"down"}">${o.tipo=="P"?"Acquisto":"Vendita"}</span>
-     <span class="azinn">${o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener" title="Apri il modulo ufficiale SEC"><b>${esc(o.nome||"&ndash;")}</b></a>`:`<b>${esc(o.nome||"&ndash;")}</b>`}<small>${esc(o.ruolo||"")}</small></span>
+     <span class="azinn"><b>${esc(o.nome||"&ndash;")}</b>${"" /* v9.257 niente link al modulo SEC (Ya: terminale professionale) */}<small>${esc(o.ruolo||"")}</small></span>
      <span class="azinv"><b>${o.val!=null?dollari(o.val):"&ndash;"}</b><small>${gg(o.d)}</small>${quota(o)}</span></div>`;
    box.innerHTML=`<h4 class="aztit">Insider ${info}</h4>
     <div class="azmini azinm"><div><span>Acquisti 90 giorni</span><b class="${r.acq?"up":"flat"}">${r.acq||0}</b><small>${r.acq?dollari(r.v_acq)+(r.chi_acq>1?" &middot; "+r.chi_acq+" persone":""):"nessuno"}</small></div>

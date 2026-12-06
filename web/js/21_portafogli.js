@@ -169,7 +169,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
      tutte.length<2?r.join(""):`${k==0?`<div class="paz-sw" role="tablist" aria-label="Azioni scelte">${tutte.map((x,j)=>`<button type="button" role="tab" data-azpg="${j}" aria-selected="${j==azPag}" class="${j==azPag?"on":""}">${j*VISIBILI+1}–${j*VISIBILI+x.length}</button>`).join("")}</div><div class="paz-pgs">`:""}<div class="paz-pg${k==azPag?" on":""}" data-pg="${k}">${r.join("")}</div>${k==tutte.length-1?"</div>":""}`).join("")}</div>`;
    else tit=`<div class="small paz-vuoto">Le azioni (fino a 20) si scelgono l'ultimo giorno di borsa del mese, dopo la chiusura, ed entrano con la rotazione del ${gg(P.prossima)}.</div>`;}
   // l'elenco dei titoli sta su una riga a parte della griglia, a tutta larghezza (leggibile anche su telefono)
-  return `<div class="prow${c.k=="AZ"?" prow-az":""}"><i style="background:${col}"></i><div class="pnome"><b>${esc(c.nome)}<details class="info pmot"><summary title="Perch&eacute; &egrave; in portafoglio" aria-label="Perch&eacute; &egrave; in portafoglio">i</summary><div>${motD}${c.ue&&c.ue.nota?`<br>${esc(c.ue.nota)}`:""}</div></details></b>${ue}</div>
+  return `<div class="prow${c.k=="AZ"?" prow-az":""}"><i style="background:${col}"></i><div class="pnome"><b>${esc(c.nome)}<details class="info pmot"><summary title="Perch&eacute; &egrave; in portafoglio" aria-label="Perch&eacute; &egrave; in portafoglio">i</summary><div>${motD}${c.k=="CASH"?`<br>${notaLiq()}`:c.ue&&c.ue.nota?`<br>${esc(c.ue.nota)}`:""}</div></details></b>${ue}</div>
    <div class="ppeso${PREM&&c.k!="AZ"&&rigaPiano(c.k)&&(rigaPiano(c.k).cash||rigaPiano(c.k).q!=null)?" con-q":""}"><b>${fx(c.peso,1)}%</b><span class="peur">${eur(capitale*c.peso/100)}</span>${PREM&&c.k!="AZ"?`<span class="pq" data-k="${c.k}">${quoteTxt(rigaPiano(c.k))}</span>`:""}<span class="pbar"><i style="width:${Math.min(100,c.peso*2.5)}%;background:${col}"></i></span></div>${tit}</div>`;}
 
  // --- composizione del mese raggruppata per macro-classe (Azionario, Obbligazionario, Materie prime, Cripto, Liquidita')
@@ -559,6 +559,13 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function fonteMese(mese,pid){const x=(P.chiusure||[]).find(z=>z.mese==mese&&z.profili&&z.profili[pid]);return x?x.profili[pid]:null;}
  const tagFonte=live=>live?`<span class="pfonte live" title="Mese seguito dal vivo: rotazione e prezzi registrati in tempo reale">Live</span>`
   :`<span class="pfonte sim" title="Calcolato dal modello con le stesse regole e i prezzi reali, prima dell'avvio del live (novembre 2026)">Simulato</span>`;
+ // v9.257 (Ya, 06/12/2026: "perche' XEON e non lasciarla liquida nel broker?") la (i) della Liquidita' dice con il dato
+ //   di oggi cosa rende e quando conviene lasciarla sul conto. Il modello calcola la liquidita' al tasso BCE sui depositi
+ //   (0% quando e' negativo, vedi tasso_liquidita in portafogli.py): XEON rende circa quel tasso meno il costo annuo.
+ function notaLiq(breve){const t=P.tasso_bce;if(t==null)return "Liquidità al tasso BCE sui depositi, come l'ETF XEON.";
+  if(t<=0)return `Tasso BCE sui depositi ${fx(t,2)}%: la liquidità resta sul conto a 0% (con il tasso negativo XEON perde ogni giorno).`;
+  if(breve)return `Rende circa il tasso BCE sui depositi, oggi ${fx(t,2)}% l'anno. Se il broker paga almeno ${fx(t,2)}% sulla liquidità, puoi lasciarla sul conto.`;
+  return `<b>Rende circa il tasso BCE sui depositi: oggi ${fx(t,2)}%</b> l'anno (XEON segue questo tasso, meno un piccolo costo annuo). Se il tuo broker paga almeno ${fx(t,2)}% sulla liquidità, puoi lasciarla sul conto: il risultato è lo stesso. Se paga meno, XEON mantiene il risultato del modello.`;}
  // v9.256 categorie del Dettaglio del mese (stesse della composizione)
  const CATM=[["Azionario",["SP500","NASDAQ","DOW","RUSSELL","EAFE","EM","AZ","NIKKEI"]],["Obbligazionario",["US10Y","USBOND","US2Y","US5Y","ULTRA"]],
   ["Materie prime",["GOLD","SILVER","PLATINUM","COPPER","WTI","BRENT","NATGAS"]],["Crypto",["BTC","ETH"]],["Liquidità",["CASH"]],["Altro",[]]];
@@ -1012,13 +1019,43 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const rc={r1:C.up,r2:C.warn,r3:C.down}[rk[1]]||C.mute,rt="Rischio "+rk[0].toLowerCase(),rw=d.larghezza(rt,9,true)+22;
   d.rett(M,y-12,rw,18,{f:E.chiaro(rc,.12),s:rc,r:9});d.testo(M+rw/2,y+1,rt,{s:9,b:true,c:rc,a:"c"});
   y+=22;y+=d.paragrafo(M,y,txt(p.descr),LW,{s:9.5})+6;
-  // quattro numeri chiave (come la card principale della pagina)
+  // v9.257 (Ya, 05/12/2026: "nel PDF voglio vedere la bellezza del grafico, stesse metriche: monitoro mese per mese")
+  //   la testata del PDF e' la stessa della pagina: capitale -> valore di oggi, grafico in euro con il riferimento
+  //   (periodo scelto nella pagina: 1 anno, 5 anni, dal 2016, tutto), 4 numeri con l'S&P 500, ultimi 12 mesi, mese in corso.
   const te=p.stat_eur&&p.stat_eur.totale,fin=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null;
-  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno+oosT(p,true),C.up],["Max drawdown",pc(t.maxdd),"dal picco al minimo",C.down],
-   ["10.000 € nel "+anno,eur(fin),"valore di oggi"+(te?" (in euro)":""),C.ink],["Mesi positivi",(t.mesi_pos??"n/d")+"%","su tutti i mesi",C.ink]];
+  const SPt=((P.sp500||{}).stat||{}).totale||{},cf=p.cfr_sp,co=p.corrente,mz=p.mese;
+  {const a1=eur(capitale),a2=fin!=null?eur(capitale*fin/10000):"n/d";y+=8;
+   d.testo(M,y+20,a1,{s:24,b:true});const w1=d.larghezza(a1,24,true);d.testo(M+w1+10,y+20,"->",{s:18,b:true,c:C.mute});
+   d.testo(M+w1+38,y+20,a2,{s:24,b:true,c:C.up});y+=34;
+   d.testo(M,y,`${a1} investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese`,{s:8.8,c:C.mute});y+=14;}
+  // grafico in euro: portafoglio (turchese, area) e riferimento (grigio tratteggiato), scala logaritmica, valori a destra
+  {const dal=hDal(p,hPer),pts=(p.curva||[]).filter(x=>!dal||x[0]>=dal),bn=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
+   if(pts.length>1){const perN=(HPER.find(x=>x[0]==hPer)||["",""])[1],gx=M,gw=LW-58,gy=y+18,gh=170,passo=q=>q.filter((_,i)=>i%Math.max(1,Math.ceil(q.length/600))==0||i==q.length-1);
+    const b0=pts[0][1],bb0=bn.length?bn[0][1]:1,sv=passo(pts).map(x=>[x[0],x[1]/b0*capitale]),sb=passo(bn).map(x=>[x[0],x[1]/bb0*capitale]);
+    const t0=+new Date(sv[0][0]),t1=+new Date(sv[sv.length-1][0]),tutti=sv.concat(sb).map(x=>x[1]),lo=Math.log(Math.min(...tutti)*.98),hi=Math.log(Math.max(...tutti)*1.02);
+    const X=q=>gx+(+new Date(q)-t0)/(t1-t0||1)*gw,Y=v=>gy+(hi-Math.log(v))/(hi-lo||1)*gh,rP=(sv[sv.length-1][1]/capitale-1)*100;
+    d.testo(M,y+6,"Periodo: "+perN,{s:8.5,b:true});if(hPer!="tutto")d.testo(PW-M,y+6,`${rP>=0?"+":""}${fx(rP,1)}% dal ${gg(sv[0][0])}`,{s:8.5,b:true,c:rP>=0?C.up:C.down,a:"r"});
+    [Math.exp(hi),Math.exp((hi+lo)/2),Math.exp(lo)].forEach(v=>{d.linea(gx,Y(v),gx+gw,Y(v),{c:"#e6ebf2",lw:.5});d.testo(gx+gw+6,Y(v)+2.5,mil(v)+" €",{s:6.8,c:C.mute});});
+    d.poli(sv.map(x=>[X(x[0]),Y(x[1])]).concat([[X(sv[sv.length-1][0]),gy+gh],[X(sv[0][0]),gy+gh]]),{f:"#e3f4f2"});
+    if(sb.length>1)d.poli(sb.map(x=>[X(x[0]),Y(x[1])]),{s:"#8793a6",lw:1,tratt:[3,2]});
+    d.poli(sv.map(x=>[X(x[0]),Y(x[1])]),{s:C.acc,lw:1.6});d.linea(gx,gy+gh,gx+gw,gy+gh,{c:"#c3ccd8",lw:.6});
+    const ny=(t1-t0)/315576e5;let ult=-99;sv.forEach((x,i)=>{if(!i)return;const k=ny<=1.2?x[0].slice(0,7):x[0].slice(0,4),kp=ny<=1.2?sv[i-1][0].slice(0,7):sv[i-1][0].slice(0,4);if(k==kp)return;
+     const xx=X(x[0]);if(xx-ult<40||xx>gx+gw-16)return;ult=xx;d.testo(xx,gy+gh+11,ny<=1.2?MESI[+x[0].slice(5,7)-1].slice(0,3):x[0].slice(0,4),{s:6.8,c:C.mute,a:"c"});});
+    y=gy+gh+24;let lx=M;const leg=(col,et,tr)=>{d.linea(lx,y-3,lx+18,y-3,{c:col,lw:tr?1:2,tratt:tr?[3,2]:null});lx+=24;lx+=d.testo(lx,y,et,{s:8,c:C.mute})+18;};
+    leg(C.acc,p.nome);if(sb.length>1)leg("#8793a6",rifP(p).corto||rifP(p).nome||"Riferimento",true);y+=10;}}
+  // quattro numeri come nella pagina (con l'S&P 500 accanto)
+  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno+oosT(p,true),C.up],["Max drawdown",pc(t.maxdd),SPt.maxdd!=null?"S&P 500: "+pc(SPt.maxdd):"dal picco al minimo",C.down],
+   ["Volatilità",t.vol!=null?fx(t.vol,1)+"%":"n/d","l'anno"+(SPt.vol!=null?" · S&P 500: "+fx(SPt.vol,1)+"%":""),C.ink],["Mesi positivi",(t.mesi_pos??"n/d")+"%","su tutti i mesi",C.ink]];
   const bw=(LW-24)/4;K.forEach((k,i)=>{const x=M+i*(bw+8);d.rett(x,y,bw,56,{f:C.soft,r:7});
-   d.testo(x+11,y+16,k[0],{s:7.8,c:C.mute});d.testo(x+11,y+36,k[1],{s:15,b:true,c:k[3]});d.testo(x+11,y+48,k[2],{s:7.2,c:C.mute});});
+   d.testo(x+11,y+16,k[0],{s:7.8,c:C.mute});d.testo(x+11,y+36,k[1],{s:15,b:true,c:k[3]});d.testo(x+11,y+48,d.taglia(k[2],bw-16,7.2),{s:7.2,c:C.mute});});
   y+=56;
+  // ultimi 12 mesi e mese in corso (una riga ciascuno)
+  if(cf&&cf.port&&cf.sp){y+=16;d.testo(M,y,"Ultimi 12 mesi",{s:8.5,b:true});let lx=M+86;
+   const pz=(et,v,col)=>{lx+=d.testo(lx,y,et,{s:8.5,c:C.mute})+4;lx+=d.testo(lx,y,v,{s:8.5,b:true,c:col})+12;};
+   pz(p.nome,pc(cf.port.r),cf.port.r>=0?C.up:C.down);pz("drawdown",pc(cf.port.dd),C.down);pz("S&P 500",pc(cf.sp.r),cf.sp.r>=0?C.up:C.down);pz("drawdown",pc(cf.sp.dd),C.down);}
+  if(co&&!co.attesa&&co.r!=null){y+=14;const MES=x=>x?x[0].toUpperCase()+x.slice(1):"";
+   d.testo(M,y,MES(co.mese)+" in corso",{s:8.5,b:true});let lx=M+86;lx+=d.testo(lx,y,pc(co.r),{s:8.5,b:true,c:co.r>=0?C.up:C.down})+12;
+   if(mz&&mz.media!=null)d.testo(lx,y,`media di ${mz.mese||co.mese} negli anni passati: ${pc(mz.media)}`,{s:8.5,c:C.mute});}
   // v6.87: stessa misura prudente della pagina (euro, acquisto alla chiusura del giorno di rotazione, azioni scelte = S&P 500)
   {const sel=p.stat_sel&&p.stat_sel.totale,usd=p.stat_usd&&p.stat_usd.totale;y+=16;
    d.testo(M,y,`${p.valuta=="EUR"?"In euro":"In dollari"} · oltre la liquidità ${t.oltre_liq!=null?pc(t.oltre_liq):"n/d"} l'anno · Calmar ${t.calmar!=null?fx(t.calmar,2):"n/d"} · recupero ${t.recupero_mesi!=null?t.recupero_mesi+" mesi":"in corso"}`,{s:8.5,c:C.mute});
@@ -1042,7 +1079,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   MACRO.map(g=>({n:g[0],r:p.composizione.filter(c=>g[1].includes(c.classe))})).filter(g=>g.r.length).forEach(g=>{
    spazio(60);d.rett(M,y,LW,18,{f:C.soft,r:3});d.testo(M+10,y+12.5,g.n,{s:8.5,b:true});
    d.testo(xP,y+12.5,fx(g.r.reduce((s,c)=>s+c.peso,0),1)+"%",{s:8.5,b:true,a:"r"});y+=22;
-   g.r.forEach(c=>{const nota=c.ue&&c.ue.nota,h=40+(nota?10:0);spazio(h);
+   g.r.forEach(c=>{const nota=c.k=="CASH"?notaLiq(true):c.ue&&c.ue.nota,h=40+(nota?10:0);spazio(h);
     d.cerchio(M+10,y+8.5,3.2,COLP[c.classe]||C.mute);d.testo(M+20,y+12,d.taglia(c.nome,wN,9.5,true),{s:9.5,b:true});
     d.testo(xP,y+12,fx(c.peso,1)+"%",{s:9.5,b:true,a:"r"});d.testo(xI,y+12,eur(capitale*c.peso/100),{s:9.5,a:"r"});
     const str=c.ue?`${c.ue.nome}  ·  ISIN ${c.ue.isin}`:txt(c.strumento);
@@ -1066,27 +1103,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   y+=d.paragrafo(M,y,`Valute: nessuna posizione diretta. Esposizione al dollaro stimata ${fx(usd,0)}% (gli strumenti UCITS in euro seguono comunque il cambio EUR/USD).`,LW,{s:8,c:C.mute});
   y+=d.paragrafo(M,y,"Strumenti UCITS / ETC / ETP acquistabili da un conto europeo: cerca l'ISIN nell'app del tuo broker.",LW,{s:8,c:C.mute});
 
-  // curva del capitale (stesso periodo scelto nella pagina), scala logaritmica, base 100
-  let pts=p.curva,bench=rifP(p).curva||[];const dal=per=="oos"?P.oos_dal:per=="live"?(p.live_dal||P.oos_dal):null;
-  if(dal){pts=pts.filter(x=>x[0]>=dal);bench=bench.filter(x=>x[0]>=dal);}
-  if(pts.length>1){y=d.serve(y,280,T);y=E.sezione(d,y+26,"Andamento del capitale",per=="oos"?"dal 2016 · base 100, scala logaritmica":"base 100, scala logaritmica");
-   const gx=M+34,gw=LW-42,gy=y+4,gh=190,passo=a=>a.filter((_,i)=>i%Math.max(1,Math.ceil(a.length/700))==0||i==a.length-1);
-   const b0=pts[0][1],bb0=(bench[0]||[0,1])[1],s=passo(pts).map(x=>[x[0],x[1]/b0*100]),sb=passo(bench).map(x=>[x[0],x[1]/bb0*100]);
-   const t0=+new Date(s[0][0]),t1=+new Date(s[s.length-1][0]),tutti=s.concat(sb).map(x=>x[1]);
-   const lo=Math.log(Math.min(...tutti)*.97),hi=Math.log(Math.max(...tutti)*1.03);
-   const X=q=>gx+(+new Date(q)-t0)/(t1-t0||1)*gw,Y=v=>gy+(hi-Math.log(v))/(hi-lo||1)*gh;
-   // fasce fuori campione e live, griglia con valori "tondi", anni sull'asse
-   const fascia=(q,col,et)=>{if(q&&q>s[0][0]){d.rett(X(q),gy,gx+gw-X(q),gh,{f:col});d.testo(X(q)+6,gy+11,et,{s:6.8,b:true,c:C.mute});}};
-   fascia(P.oos_dal,"#f1f6fb","VERIFICA");if(p.live_dal)fascia(p.live_dal,"#e4f5f2","LIVE");
-   [25,50,75,100,150,200,300,400,600,800,1000,1500,2000,3000,5000].filter(v=>Math.log(v)>lo&&Math.log(v)<hi).forEach(v=>{d.linea(gx,Y(v),gx+gw,Y(v),{c:"#e6ebf2",lw:.5});d.testo(gx-6,Y(v)+2.5,String(v),{s:6.8,c:C.mute,a:"r"});});
-   const a0=+s[0][0].slice(0,4)+1,a1=+s[s.length-1][0].slice(0,4),pa=Math.ceil((a1-a0+1)/10)||1;
-   for(let an=a0;an<=a1;an++)if((an-a0)%pa==0)d.testo(X(an+"-01-01"),gy+gh+11,String(an),{s:6.8,c:C.mute,a:"c"});
-   d.linea(gx,gy+gh,gx+gw,gy+gh,{c:"#c3ccd8",lw:.6});
-   if(sb.length>1)d.poli(sb.map(x=>[X(x[0]),Y(x[1])]),{s:"#8793a6",lw:1,tratt:[3,2]});
-   d.poli(s.map(x=>[X(x[0]),Y(x[1])]),{s:C.acc,lw:1.4});
-   const live=p.live_dal?s.filter(x=>x[0]>=p.live_dal):[];if(live.length>1)d.poli(live.map(x=>[X(x[0]),Y(x[1])]),{s:"#0b6b63",lw:2.2});
-   y=gy+gh+26;let lx=M;const leg=(col,et,tr)=>{d.linea(lx,y-3,lx+18,y-3,{c:col,lw:tr?1:2,tratt:tr?[3,2]:null});lx+=24;lx+=d.testo(lx,y,et,{s:8,c:C.mute})+18;};
-   leg(C.acc,"Portafoglio "+p.nome.toLowerCase());leg("#8793a6",rifP(p).nome||"S&P 500",true);if(p.live_dal)leg("#0b6b63","Live");y+=6;}
+  // v9.257 il grafico del capitale e' in alto (testata, in euro): niente doppione base 100 qui
 
   // risultati per periodo (come la tabella della pagina)
   const st=p.stat,R=rifP(p),bs=R.stat||{};

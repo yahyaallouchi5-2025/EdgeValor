@@ -9,6 +9,8 @@
    AGGANCIO: 22_azioni.js mette <div data-gi> sotto le Magnifiche 7 e chiama ebGrandi.monta(div) a ogni ridisegno;
      la card aperta e la linguetta restano in memoria.
    DEBUG (F12 -> Console): ebGrandi.dati() = ultimo file letto; gli errori iniziano con "[EdgeValor] grandi". */
+// v9.257 (Ya, 06/12/2026: "il clic che porta alla SEC e' una brutta esperienza: siamo un terminale professionale")
+//   niente link esterni alla SEC: la data della dichiarazione e le mosse restano come testo; i dati sono gia' spiegati qui.
 (function(){try{
  const PER_TUTTI=true;                                    // v9.190 aperto a tutti (ok di Ya, 04/12/2026)
  const URL="../azioni/miliardari.json";
@@ -68,9 +70,9 @@
   else if(S.tab=="ven")corpo=s.vendute.length?`<table class="gi-tab"><thead><tr><th>Titolo</th><th>Società</th><th class="n">Valore prima</th></tr></thead><tbody>
    ${s.vendute.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-nm">${esc(r.nome)}</td><td class="n">${usd(r.val_prima)}</td></tr>`).join("")}</tbody></table>`:'<p class="gi-nota">Nessuna posizione venduta del tutto nel trimestre.</p>';
   else corpo=s.mosse.length?`<table class="gi-tab"><thead><tr><th>Data</th><th>Società</th><th class="n">Deposito</th></tr></thead><tbody>
-   ${s.mosse.map(x=>`<tr><td class="gi-dt">${data(x.d)}</td><td class="gi-nm">${x.t?tk(x.t)+" ":""}${esc(x.nome)}</td><td class="n"><a href="${esc(x.link)}" target="_blank" rel="noopener">${mossa(x)}</a></td></tr>`).join("")}</tbody></table>`
+   ${s.mosse.map(x=>`<tr><td class="gi-dt">${data(x.d)}</td><td class="gi-nm">${x.t?tk(x.t)+" ":""}${esc(x.nome)}</td><td class="n">${mossa(x)}</td></tr>`).join("")}</tbody></table>`
    :`<p class="gi-nota">Nessun deposito 13D, 13G o Form 4 dopo il ${data(s.periodo)}.</p>`;
-  return `<div class="card gi-det"><div class="gi-dh"><h4>${esc(s.chi)} · ${esc(s.fondo)}</h4><a href="${esc(s.link)}" target="_blank" rel="noopener">Deposito SEC del ${data(s.depositato)} ↗</a></div>
+  return `<div class="card gi-det"><div class="gi-dh"><h4>${esc(s.chi)} · ${esc(s.fondo)}</h4><span class="gi-dep">Dichiarazione del ${data(s.depositato)}</span></div>
    <div class="gi-tabs" role="tablist">${T.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>${corpo}</div>`;}
 
  function colonne(){return innerWidth<=560?1:innerWidth<=900?2:3;}
