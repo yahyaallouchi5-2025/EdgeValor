@@ -84,7 +84,8 @@ SETTORI = [  # id, nome, ETF di riferimento USA (SPDR)
 ]
 LISTINI = {"sp500": "S&P 500", "ndx": "Nasdaq-100", "mib": "FTSE MIB", "dax": "DAX 40", "sx5e": "Euro Stoxx 50",
            "n225": "Nikkei 225", "hsi": "Hang Seng", "sse50": "SSE 50 Cina", "nifty": "Nifty 50 India",
-           "ftse100": "FTSE 100", "tsx60": "TSX 60 Canada", "asx50": "ASX 50 Australia"}     # v7.23: 3 nuove borse
+           "ftse100": "FTSE 100", "tsx60": "TSX 60 Canada", "asx50": "ASX 50 Australia",     # v7.23: 3 nuove borse
+           "ipo": "Nuove quotazioni"}                                  # v9.274 grandi aziende appena quotate (fuori dagli indici)
 INDICI = [("^GSPC", "S&P 500", "sp500"), ("^NDX", "Nasdaq-100", "ndx"), ("FTSEMIB.MI", "FTSE MIB", "mib"),
           ("^GDAXI", "DAX 40", "dax"), ("^STOXX50E", "Euro Stoxx 50", "sx5e"), ("^N225", "Nikkei 225", "n225"),
           ("^HSI", "Hang Seng", "hsi"), ("000001.SS", "Shanghai Composite", "sse50"), ("^NSEI", "Nifty 50", "nifty"),
@@ -136,8 +137,10 @@ def elenco(percorso=ELENCO):
     """[{t, nome, s (settore), l [listini]}] dal CSV (le righe che iniziano con # sono commenti)."""
     with open(percorso, encoding="utf-8") as f:
         righe = [r for r in f if r.strip() and not r.startswith("#")]
-    return [{"t": r["ticker"], "nome": r["nome"], "s": r["settore"], "l": r["listini"].split(",")}
-            for r in csv.DictReader(righe, delimiter=";")]
+    out = [{"t": r["ticker"], "nome": r["nome"], "s": r["settore"], "l": r["listini"].split(",")}
+           for r in csv.DictReader(righe, delimiter=";")]
+    NUOVE.update(x["t"] for x in out if "ipo" in x["l"])       # v9.274 nuove quotazioni: poche sedute bastano
+    return out
 
 
 # --------------------------------------------------------------------------- download
@@ -151,14 +154,20 @@ def _valida(pts, min_punti=20):
     return pts
 
 
-def min_punti(intervallo, periodo):
+# v9.274 NUOVE QUOTAZIONI (Ya, 06/12/2026: Anthropic, ANT, quotata al Nasdaq dal 19/11/2026): titoli del listino "ipo"
+#   in azioni_elenco.csv. Hanno poche sedute, quindi bastano NUOVE_MIN prezzi giornalieri (gli altri titoli: 20).
+NUOVE_MIN = 3
+NUOVE = set()
+
+
+def min_punti(intervallo, periodo, ticker=None):
     """v6.97 CORREZIONE: punti minimi perche' una risposta sia valida. Il download INCREMENTALE ("5d", v6.86) porta
     al massimo 5 prezzi: prima si chiedevano comunque 20 punti, quindi OGNI aggiornamento incrementale veniva scartato
     come "risposta incompleta" (3 tentativi a vuoto, titolo alla copia, dopo 5 di fila "Yahoo fermo"). Era una delle
     cause dei giri con 0 titoli aggiornati."""
     if intervallo == "1mo":
         return 12
-    return 1 if periodo == "5d" else 20
+    return 1 if periodo == "5d" else NUOVE_MIN if ticker in NUOVE else 20
 
 
 # v9.131 ATR VERO (verifica del 01/12/2026 con l'API tecnica di EODHD): prima l'ATR dei titoli usava solo le chiusure
@@ -255,7 +264,7 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                         r = rapporti_hl(d, *(_i(qt.get(k), j) for k in ("high", "low", "close", "open")))
                         if r:
                             hl.append(r)
-            pts = _valida(sorted(out.items()), min_punti(intervallo, periodo))
+            pts = _valida(sorted(out.items()), min_punti(intervallo, periodo, ticker))
             if pts and intervallo == "1mo" and not mensile_ok(pts):
                 log.warning("Yahoo %s: storico mensile non mensile (granularita' %s)", ticker, m.get("dataGranularity"))
                 pts = None
@@ -286,7 +295,7 @@ def scarica_auto(ticker, intervallo="1d", periodo="2y"):
     from . import fonte                                 # v8.76 il fornitore scelto (EODHD, Marketstack...): vedi fonte.py
     if fonte.attivo() and fonte.simbolo(ticker):
         r = fonte.scarica_azione(ticker, intervallo, periodo)
-        if r and _valida(r[1], min_punti(intervallo, periodo)) and (intervallo != "1mo" or mensile_ok(r[1])):
+        if r and _valida(r[1], min_punti(intervallo, periodo, ticker)) and (intervallo != "1mo" or mensile_ok(r[1])):
             return r
         log.info("%s %s (%s %s) non disponibile: provo Yahoo", fonte.nome(), ticker, intervallo, periodo)
     return scarica(ticker, intervallo, periodo)

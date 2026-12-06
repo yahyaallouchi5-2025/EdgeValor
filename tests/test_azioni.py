@@ -471,3 +471,22 @@ class TestAtrVeroGiro(unittest.TestCase):
         chiesti.clear()
         A.aggiorna(cart, ["AAA"], oggi=oggi + timedelta(days=1), scarica=sca, pausa=0)
         self.assertEqual(chiesti[0], "5d")
+
+
+class TestNuoveQuotazioni(unittest.TestCase):
+    """v9.274 listino "ipo": un titolo appena quotato e' valido con poche sedute, gli altri restano a 20."""
+
+    def test_min_punti(self):
+        A.NUOVE.add("NUOVO")
+        try:
+            self.assertEqual(A.min_punti("1d", "2y", "NUOVO"), A.NUOVE_MIN)
+            self.assertEqual(A.min_punti("1d", "2y", "AAPL"), 20)
+            self.assertEqual(A.min_punti("1d", "5d", "NUOVO"), 1)
+            self.assertEqual(A.min_punti("1mo", "max", "NUOVO"), 12)
+        finally:
+            A.NUOVE.discard("NUOVO")
+
+    def test_elenco(self):
+        A.elenco()
+        self.assertIn("ANT", A.NUOVE)
+        self.assertIn("ipo", A.LISTINI)

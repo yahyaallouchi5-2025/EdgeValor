@@ -849,3 +849,7 @@ EB_RX.unshift(
   [/^Drawdown peggiore di (\p{L}+)$/u,(z,a)=>"Worst drawdown in "+m(a)],
   [/^(\p{L}+) anno per anno$/u,(z,a)=>m(a)+" year by year"],
   [/^T([1-4]) (\d\d): stima (.+) · effettivo (.+) \((.+)\) · conti del (.+)$/,"Q$1 $2: estimate $3 · actual $4 ($5) · earnings of $6"]);})();
+
+// v9.274 Azionario: nuove quotazioni
+Object.assign(EB_EN,{"Nuove quotazioni":"New listings","Azionario: nuove quotazioni":"Stocks: new listings",
+"Nuovo filtro con le grandi aziende appena quotate, fuori dagli indici. La prima è Anthropic (ANT), al Nasdaq dal 19/11/2026: il bilancio trimestrale compare con il primo deposito alla SEC.":"New filter with large newly listed companies, outside the indices. The first is Anthropic (ANT), on the Nasdaq since 19/11/2026: the quarterly report appears with the first SEC filing."});

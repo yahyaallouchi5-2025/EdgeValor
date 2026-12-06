@@ -1231,3 +1231,5 @@ WES.AX;Wesfarmers;cdis;asx50
 WDS.AX;Woodside Energy;ener;asx50
 WOW.AX;Woolworths;cstap;asx50
 XRO.AX;Xero;tech;asx50
+# v9.274 NUOVE QUOTAZIONI (listino "ipo"): grandi aziende appena quotate, fuori dagli indici. Anthropic al Nasdaq dal 19/11/2026.
+ANT;Anthropic;tech;ipo
