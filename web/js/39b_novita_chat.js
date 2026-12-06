@@ -59,7 +59,9 @@
   else{chat.style.bottom="auto";chat.style.top=Math.round(b.bottom+g)+"px";chat.style.transformOrigin="top right";}}
  function chiudi(){if(!chat)return;const c=chat;chat=null;c.classList.remove("on");setTimeout(()=>c.remove(),220);fab.classList.remove("aperto");
   document.removeEventListener("mousedown",fuori);document.removeEventListener("keydown",esc1);}
- const fuori=e=>{if(chat&&!chat.contains(e.target)&&!fab.contains(e.target))chiudi();};
+ // v9.260 la campanella della testata non conta come "fuori": il suo clic apre/chiude da se' (prima: il mousedown
+ //   chiudeva e il clic subito dopo riapriva, la chat non si chiudeva mai)
+ const fuori=e=>{if(chat&&!chat.contains(e.target)&&!fab.contains(e.target)&&!(e.target.closest&&e.target.closest('.hdbtn[data-k="nov"]')))chiudi();};
  const esc1=e=>{if(e.key=="Escape")chiudi();};
  fab.onclick=e=>{if(spostato){spostato=false;e.preventDefault();return;}apri();};
  // --- v9.34 BOLLA SPOSTABILE (idea di Ya, 25/11/2026): si trascina ovunque nella pagina, col mouse su PC e col dito su

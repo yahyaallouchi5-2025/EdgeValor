@@ -29,7 +29,7 @@ try{(function(){
   <span class="pdx-ct"><b>${esc(s.nome)}</b><em>${T("Rischio "+RIS[s.id])}</em></span>
   <span class="pdx-cb"><span><b class="pdx-v ${ult(s)<0?"giu":"su"}">${sg(ult(s))}%</b><small>${T("dal")} ${dalTxt}</small></span>${spark(s)}</span></button>`).join("");
  // grafico grande: 5 date sull'asse, valore di oggi a destra (etichette distanziate se vicine)
- function grafico(){const tel=innerWidth<=640,GW=tel?360:640,GH=tel?230:210,L=tel?36:42,R=tel?58:70,   // telefono: disegno piu' stretto, scritte leggibili
+ function grafico(){const tel=innerWidth<=640,GW=tel?360:640,GH=tel?230:210,L=tel?36:42,R=tel?132:150,   // v9.258 a destra nome + valore   // telefono: disegno piu' stretto, scritte leggibili
   Tp=12,B=26,n=Math.max(1,G.date.length-1),all=prof.flatMap(s=>s.r),
    mi=Math.floor(Math.min(...all,0))-0.5,ma=Math.ceil(Math.max(...all,0))+0.5,X=i=>L+i/n*(GW-L-R),Y=v=>Tp+(ma-v)/(ma-mi)*(GH-Tp-B);
   // v9.194 (Ya) SCALA AUTOMATICA: minimo e massimo veri delle tre linee (piu' 0%), passo rotondo per circa 5 righe
@@ -42,21 +42,22 @@ try{(function(){
    ${tk.map(v=>`<line x1="${L}" x2="${GW-R}" y1="${Y(v)}" y2="${Y(v)}" class="${v==0?"z":"gl"}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v==0?"0%":sg(v,0)+"%"}</text>`).join("")}
    ${xi.map(i=>`<text x="${X(i)}" y="${GH-6}" text-anchor="middle">${d(G.date[i])}</text>`).join("")}
    ${prof.map(s=>`<polyline class="ln" points="${s.r.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}" stroke="${s.col}" style="--c:${s.col}"/><circle cx="${X(n)}" cy="${Y(ult(s))}" r="3.5" fill="${s.col}"/>`).join("")}
-   ${lab.map(o=>`<text x="${GW-R+9}" y="${o.y+4}" class="el" fill="${o.s.col}">${sg(ult(o.s))}%</text>`).join("")}</svg>`;}
+   ${lab.map(o=>`<text x="${GW-R+9}" y="${o.y+4}" class="el" fill="${o.s.col}">${sg(ult(o.s))}% <tspan class="eln">${esc(o.s.nome)}</tspan></text>`).join("")}</svg>`;}
  // v9.194 (Ya: "non l'ho capita") DRAWDOWN MASSIMO spiegato in una riga + barra del colore del profilo; numeri in bianco
- const mxDD=Math.max(0.1,...prof.map(s=>Math.abs(s.dd)),Math.abs(G.sp.dd));
+ const mxDD=Math.max(0.1,...prof.map(s=>Math.abs(s.dd)));
  const rDD=(nome,col,v,cl)=>`<div class="pdx-r${cl||""}"><span><i style="background:${col}"></i>${nome}</span><em class="pdx-ddb"><i style="width:${(Math.abs(v)/mxDD*100).toFixed(0)}%;background:${col}"></i></em><b>${sg(v)}%</b></div>`;
- const reg=`<div class="pdx-s"><h4>${T("Drawdown massimo")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Drawdown: distanza massima dal punto più alto raggiunto in precedenza. Esempio: −3,9% = nel momento peggiore il portafoglio valeva il 3,9% in meno del suo massimo.")}</div></details></h4>
+ const reg=`<div class="pdx-s"><h4>${T("Metriche")}<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("Drawdown: distanza massima dal punto più alto raggiunto in precedenza. Esempio: −3,9% = nel momento peggiore il portafoglio valeva il 3,9% in meno del suo massimo.")}</div></details></h4>
   <p class="pdx-sub">${T("La perdita più ampia dal punto più alto, dal")} ${dalTxt}</p>
-  ${prof.map(s=>rDD(esc(s.nome),s.col,s.dd)).join("")}
-  ${rDD(T("S&P 500 in euro"),"var(--mute)",G.sp.dd," sp")}</div>`;
+  ${prof.map(s=>rDD(esc(s.nome),s.col,s.dd,`" data-p="${s.id}" role="button" tabindex="0`)).join("")}</div>`;
  box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("I portafogli")}</h3><span class="pdx-l"><i></i>${T("Registro dal")} ${dalTxt} ${G.dal.slice(0,4)}</span></div>
-  <div class="pdx-cs">${cards}</div>
-  ${EB_PREMIUM?"":`<div class="pdx-inv" hidden><span class="plk-ico">${LUCCHETTO}</span><span class="pdx-invt"><b></b><small>${T("È un investimento, non un abbonamento.")}</small></span><button type="button" class="plk-b" data-premium>${T("Passa a Premium")}</button></div>`}
-  <div class="pdx-gr"><div class="pdx-gc"><div class="pdx-gh"><b>${T("Andamento dal registro")}</b><span>${T("in euro, costi inclusi")}</span></div>${grafico()}</div>${reg}</div></div>`;
+  ${/* v9.258 (Ya, 06/12/2026: "i colori mi confondono, doppione sopra e sotto") tolte le 3 card in alto: il grafico ha
+       nome e valore di ogni profilo a destra, "Metriche" il drawdown; un clic su un profilo apre il portafoglio */""}
+
+  <div class="pdx-gr"><div class="pdx-gc"><div class="pdx-gh"><b>${T("Andamento portafogli")}</b><span>${T("in euro, costi inclusi")}</span></div>${grafico()}</div>${reg}</div>
+  ${EB_PREMIUM?"":`<div class="pdx-inv" hidden><span class="plk-ico">${LUCCHETTO}</span><span class="pdx-invt"><b></b><small>${T("È un investimento, non un abbonamento.")}</small></span><button type="button" class="plk-b" data-premium>${T("Passa a Premium")}</button></div>`}</div>`;
  // v9.254 (Ya, 05/12/2026) Basic: i portafogli si vedono; il clic su un profilo apre un invito corto a Premium sotto le card
- box.querySelectorAll(".pdx-c").forEach(b=>b.onclick=()=>{if(!EB_PREMIUM){const v=box.querySelector(".pdx-inv");if(v){v.hidden=!v.hidden&&v.dataset.p==b.dataset.p;v.dataset.p=b.dataset.p;
-   v.querySelector("b").textContent=T("Cosa comprare nel")+" "+b.querySelector(".pdx-ct b").textContent+T(", quanto e quando");if(!v.hidden)v.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}
+ box.querySelectorAll(".pdx-r[data-p]").forEach(b=>b.onclick=b.onkeydown=e=>{if(e.type=="keydown"&&e.key!="Enter")return;if(!EB_PREMIUM){const v=box.querySelector(".pdx-inv");if(v){v.hidden=!v.hidden&&v.dataset.p==b.dataset.p;v.dataset.p=b.dataset.p;
+   v.querySelector("b").textContent=T("Cosa comprare nel")+" "+b.querySelector("span").textContent.trim()+T(", quanto e quando");if(!v.hidden)v.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}
   try{localStorage.setItem("ebProfilo",b.dataset.p);}catch(e){}
   if(window.ebPortScegli)ebPortScegli(b.dataset.p);try{go("port");}catch(e){}scrollTo({top:0,behavior:"smooth"});});
 })();}catch(e){console.warn("[EdgeValor] portafogli in dashboard",e);}

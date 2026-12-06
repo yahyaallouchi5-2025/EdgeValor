@@ -4923,7 +4923,9 @@ html.tst .side.v2 .scerca{display:none!important}
 /* v9.90 (Ya, 29/11/2026: "la stellina delle novita' solo su Dashboard") la bolla delle Novita' compare solo nella
    scheda Dashboard e mai sopra il grafico a tutto schermo: nelle altre schede copriva i dati */
 body:not(:has(#nav button[data-t="sig"].on)) .nvfab,body:has(#tvmodal:not([hidden])) .nvfab{display:none}
-body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidden])) .nvchat{display:none}
+/* v9.260 (Ya, 06/12/2026: "fuori dalla Dashboard la campanella non apre nulla") su PC la chat si apre dalla campanella
+   della testata in OGNI scheda: nascosta fuori dalla Dashboard solo senza testata (telefono, dove non c'e' la campanella) */
+html:not(.tst) body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tvmodal:not([hidden])) .nvchat{display:none}
 /* v9.91 COT INDEX (al posto dell'ATR): zona ipercomprata in alto, ipervenduta in basso, linea a gradini */
 .vfc-cxa{fill:color-mix(in srgb,var(--s) 10%,transparent)}.vfc-cxb{fill:color-mix(in srgb,var(--b) 10%,transparent)}
 .vfc-cx{fill:none;stroke:#e0a84f;stroke-width:1.6;stroke-linejoin:round}
@@ -6407,3 +6409,41 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .qe-c3d{font-style:normal;font-size:10.5px;color:var(--mute)}
 .qe-ind .qe-i{grid-template-rows:auto 1fr auto}.qe-ind .qe-i>b{align-self:start;margin-top:10px}
 .qe-c3p{display:grid;gap:2px}
+/* v9.260 Confronto dei 3 profili per anno solare: 4 colonne uguali, perche' sotto il mese negativo */
+.pcf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pcf-bar .pcfsw{margin-bottom:0}
+.pcf-anno{font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--ink2)}
+.pcfa-t{table-layout:fixed;width:100%}
+.pcfa-t col.pcf-c0{width:34%}
+.pcfa-t td.num,.pcfa-t th.num{text-align:right;padding-right:16px}
+.pcfa-t tr.pcfneg{cursor:pointer}
+.pcfa-t tr.pcfneg:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.pcfa-t tr.pcfneg:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pcf-chv{width:13px;height:13px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--mute);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
+.pcfa-t tr.pcfdet td{border-top:0;padding-top:2px;padding-bottom:10px;font-size:11.5px;color:var(--ink2);line-height:1.45;vertical-align:top}
+.pcfa-t tr.pcfdet td.num span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcfa-t tr.pcfdet td.num b{color:#f87171;font-weight:700}
+.pcf-vuoto{color:var(--mute)}
+.pcf-ic{margin-left:6px;color:var(--acc);font-size:11px}
+.pcfa-t tr.pcftot small{color:var(--mute);font-weight:500;margin-left:4px}
+.pcfa-t td small{color:var(--mute)}
+.pcfa-t tr.pcfsez td{border-top:2px dashed var(--line);padding-top:14px;font-weight:800;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}
+.pcfa-t td .info{display:inline-block;vertical-align:middle;text-transform:none;letter-spacing:0;font-weight:400}
+.pcfa-t span.up{color:#4ade80}.pcfa-t span.down{color:#f87171}
+@media (max-width:600px){.pcfa-t col.pcf-c0{width:31%}.pcfa-t td.num,.pcfa-t th.num{padding-right:6px}.pcfa-t tr.pcfdet td{font-size:10.5px}.pcfa-t td small{display:block}.pcf-bar .pcfsw{flex:1}}
+.pcfa-t details.info:not([open])>div{display:none}
+.pcfa-t .info div{left:0;right:auto;width:min(320px,calc(100vw - 72px));font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;white-space:normal}
+@media (max-width:600px){
+ .pcf-bar{flex-direction:column;align-items:stretch}
+ .pcf-bar .pcfsw{display:flex;flex-direction:row;width:100%}.pcf-bar .pcfsw button{flex:1;padding-left:4px;padding-right:4px}
+ .pcf-bar .pcfy{display:flex;flex-direction:row;align-self:flex-start}.pcf-anno{align-self:flex-start}
+ .pcfa-t col.pcf-c0{width:38%}
+ .pcfa-t td:first-child{line-height:1.3}
+ .pcfa-t tr.pcfdet td.num span{white-space:normal;overflow:visible;margin-bottom:4px}
+ .pcfa-t tr.pcfdet td.num b{display:block}
+ .pcfa-t td .info{margin-left:4px}}
+/* v9.258 portafogli in Dashboard: nomi accanto alla linea, righe di Metriche cliccabili */
+.pdx-g text.el .eln{font-weight:600;font-size:11.5px}
+.pdx-r[data-p]{cursor:pointer;border-radius:8px;transition:background .15s}
+.pdx-r[data-p]:hover,.pdx-r[data-p]:focus-visible{background:color-mix(in srgb,var(--acc) 7%,transparent);outline:none}

@@ -10,6 +10,9 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-07T00",t:"Dashboard: portafogli in un grafico",x:"Un solo grafico con l'andamento dei tre portafogli e la tabella delle metriche: tocca una riga per aprire il portafoglio.",s:"sig",q:"#pdash"},
+  {d:"2026-12-06T23",t:"Confronto dei 3 profili per anno",x:"Mesi da gennaio a dicembre, totale dell'anno che si aggiorna a ogni mese chiuso e test fuori campione dal 2016. Tocca un mese negativo per vedere il perché.",s:"port",q:"#port .pcfa"},
+  {d:"2026-12-06T22",t:"Novità dalla campanella in ogni scheda",x:"La campanella in alto apre e chiude le novità anche da Portafogli, Azionario e Mercati."},
   {d:"2026-12-06T21",t:"Dashboard: portafogli visibili a tutti",x:"I tre portafogli con l'andamento dal registro e il drawdown si vedono anche con Basic.",s:"sig",q:"#pdash"},
   {d:"2026-12-06T20",t:"Azioni scelte a pagine",x:"Nel portafoglio le azioni scelte si sfogliano 5 alla volta (1–5, 6–10…) senza allungare la scheda.",s:"port",q:"#port .paz-sw"},
   {d:"2026-12-06T19",t:"Portafogli: colonne allineate",x:"Da comprare e resta sul conto in fondo alla lista; a destra rischio e andamento del mese; sotto come comprare e costi del broker.",s:"port",q:"#port .pesec-in"},

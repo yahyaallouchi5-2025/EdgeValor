@@ -836,11 +836,16 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  const SEZ={rischio:false,confronto:false,sim:false,crisi:false,tasse:false};
  function legaSez(){el.querySelectorAll("details.psez[data-sez]").forEach(d=>d.addEventListener("toggle",()=>{SEZ[d.dataset.sez]=d.open;}));}
  // interruttore del profilo in evidenza nei due confronti: ridisegna SOLO le due tabelle, nessun salto di pagina
- function legaCfr(){el.querySelectorAll(".pcfsw button").forEach(b=>b.onclick=()=>{if(cfrSel==b.dataset.c)return;cfrSel=b.dataset.c;
-   el.querySelectorAll(".card.pcfr").forEach(c=>{const t=document.createElement("div");t.innerHTML=c.classList.contains("prcfr")?rischioCfr():confronto();
+ function rifaiCfr(){el.querySelectorAll(".card.pcfr").forEach(c=>{const t=document.createElement("div");t.innerHTML=c.classList.contains("prcfr")?rischioCfr():confronto();
     const n=t.querySelector(".card.pcfr");if(n)c.replaceWith(n);});
    try{if(typeof etichetteInfo=="function")etichetteInfo(el);}catch(e){}
-   legaCfr();});}
+   legaCfr();}
+ function legaCfr(){el.querySelectorAll(".pcfsw button").forEach(b=>b.onclick=()=>{if(cfrSel==b.dataset.c)return;cfrSel=b.dataset.c;rifaiCfr();});
+  // v9.260 anno del confronto e riga "Perche'" sotto i mesi negativi (tocco o Invio)
+  el.querySelectorAll(".pcfy button").forEach(b=>b.onclick=()=>{if(cfrAnno==b.dataset.y)return;cfrAnno=b.dataset.y;rifaiCfr();});
+  el.querySelectorAll("tr.pcfneg").forEach(t=>{const apri=()=>{const d=el.querySelector(`tr.pcfdet[data-d="${t.dataset.m}"]`);if(!d)return;
+    d.hidden=!d.hidden;t.setAttribute("aria-expanded",String(!d.hidden));t.classList.toggle("on",!d.hidden);};
+   t.onclick=e=>{if(e.target.closest("details.info"))return;apri();};t.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();apri();}};});}
  // --- v7.51 RISCHIO E COSTI A CONFRONTO: i 3 profili affiancati sullo storico intero (euro, acquisto prudente).
  //     Dati: p.stat.totale (rendimento, drawdown, recupero, Calmar) e p.rischio_ext (Sortino, peggiori 12 mesi,
  //     asimmetria, capitale scambiato e costo annuo: cot_radar/portafogli.py, rischio_esteso). In verde il migliore
@@ -871,47 +876,70 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="tablewrap"><table class="compatta pcft"><tr><th>Misura</th>${PR.map(x=>`<th class="num${x.id==evid?" ev":""}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}${SP?`<th class="num prsp" title="Tutto in S&amp;P 500, comprato una volta e tenuto"><span class="pcl">S&amp;P 500</span><span class="pcs">S&amp;P</span></th>`:""}<th class="pcfw"></th></tr>
     ${R.map(riga).join("")}</table></div>
    <p class="small pcfnota">In verde il migliore dei 3 profili.${SP?" S&amp;P 500 = tutto in azioni USA, comprato e tenuto: il riferimento da battere.":""} Storico in euro dal ${esc((T(PR[0]).dal||"").slice(0,4))}, acquisto prudente, costi inclusi.</p></div>`;}
- function confronto(){const PR=P.profili,mesi=[...new Set(PR.flatMap(p=>(p.mesi_chiusi||[]).map(m=>m.mese)))].sort().reverse();
-  if(!mesi.length)return "";
-  const evid=cfrSel||sel,M=MESI.map(x=>x.slice(0,3));
-  // v9.195 (Ya) IN EURO come il resto della pagina: mesi del registro live = P.reale (titoli veri); mesi prima = curva
-  //   in euro con acquisto prudente ("re"); "r" (curva tecnica in dollari) solo se manca l'euro. Ogni mese chiuso entra
-  //   da solo (ultimi 12) e i totali sotto la tabella si ricalcolano.
-  const rE=(p,k)=>{const m=(p.mesi_chiusi||[]).find(z=>z.mese==k);if(!m)return null;const R=P.reale,i=R&&R.mesi?R.mesi.indexOf(k):-1;
-   if(i>=0&&R.profili[p.id]&&R.profili[p.id].r[i]!=null)return R.profili[p.id].r[i];return m.re!=null?m.re:m.r;};
-  const serie=p=>mesi.map(k=>rE(p,k)).reverse();   // dal piu' vecchio
+ // --- v9.260 CONFRONTO DEI 3 PROFILI PER ANNO SOLARE (Ya, 06/12/2026): righe da gennaio a dicembre dell'anno scelto,
+ //   niente colonna "Perche' negativo" (il motivo si apre toccando il mese), sotto il riepilogo dell'anno (si ricalcola a
+ //   ogni mese chiuso) e il test fuori campione dal 2016 (p.stat.oos). Righe "5 titoli" e "In dollari" tolte (vecchie).
+ //   Dati: p.anni {"2025":[12 valori]} se il backend li manda, altrimenti p.mesi_chiusi (ultimi 12); il mese del
+ //   registro live (P.reale) vince sempre sulla simulazione.
+ let cfrAnno=null;
+ function confronto(){const PR=P.profili;
+  const evid=cfrSel||sel,pe=PR.find(p=>p.id==evid)||PR[0];
+  // rendimento in euro del mese k ("AAAA-MM") per il profilo p: registro live > anni dal backend > mesi chiusi
+  const rE=(p,k)=>{const R=P.reale,i=R&&R.mesi?R.mesi.indexOf(k):-1;
+   if(i>=0&&R.profili[p.id]&&R.profili[p.id].r[i]!=null)return R.profili[p.id].r[i];
+   const a=p.anni&&p.anni[k.slice(0,4)];if(a&&a[+k.slice(5)-1]!=null)return a[+k.slice(5)-1];
+   const m=(p.mesi_chiusi||[]).find(z=>z.mese==k);return m?(m.re!=null?m.re:m.r):null;};
+  // anni disponibili: quelli con almeno un mese chiuso
+  //   (senza p.anni dal backend solo l'anno piu' recente: un anno con un mese solo ingannerebbe)
+  const mc=[...new Set(PR.flatMap(p=>(p.mesi_chiusi||[]).map(m=>m.mese.slice(0,4))))].sort();
+  const anni=PR.some(p=>p.anni)?[...new Set(PR.flatMap(p=>Object.keys(p.anni||{}).filter(a=>(p.anni[a]||[]).some(v=>v!=null))))].sort():mc.slice(-1);
+  if(!anni.length)return "";
+  const Y=anni.includes(cfrAnno)?cfrAnno:anni[anni.length-1];
+  const mesi=MESI.map((_,i)=>Y+"-"+String(i+1).padStart(2,"0"));
+  const serie=p=>mesi.map(k=>rE(p,k));
   const st=p=>{const v=serie(p).filter(x=>x!=null);if(!v.length)return null;
    let cap=1,max=1,dd=0;v.forEach(r=>{cap*=1+r/100;max=Math.max(max,cap);dd=Math.min(dd,cap/max-1);});
    const med=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-med)**2,0)/Math.max(1,v.length-1));
-   return {tot:(cap-1)*100,neg:v.filter(r=>r<0).length,n:v.length,peg:Math.min(...v),vol:sd*Math.sqrt(12),dd:dd*100};};
+   const peg=Math.min(...v),ipeg=serie(p).indexOf(peg);
+   return {tot:(cap-1)*100,neg:v.filter(r=>r<0).length,n:v.length,peg,mpeg:ipeg>=0?MESI[ipeg].slice(0,3):"",vol:v.length>2?sd*Math.sqrt(12):null,dd:dd*100};};
   const corr=(a,b)=>{const x=serie(a),y=serie(b),c=x.map((v,i)=>[v,y[i]]).filter(q=>q[0]!=null&&q[1]!=null);if(c.length<4)return null;
    const ma=c.reduce((s,q)=>s+q[0],0)/c.length,mb=c.reduce((s,q)=>s+q[1],0)/c.length;let sab=0,sa=0,sb=0;
    c.forEach(q=>{sab+=(q[0]-ma)*(q[1]-mb);sa+=(q[0]-ma)**2;sb+=(q[1]-mb)**2;});return sa&&sb?sab/Math.sqrt(sa*sb):null;};
-  const S=PR.map(st),pe=PR.find(p=>p.id==evid)||PR[0];
-  const perche=k=>{const m=(pe.mesi_chiusi||[]).find(z=>z.mese==k);if(!m||m.r>=0)return "";
-   const neg=[...m.asset].filter(a=>a.c<0).sort((a,b)=>a.c-b.c).slice(0,2);
-   return neg.map(a=>`${esc(a.nome)} ${pc(a.r)}`).join(" &middot; ");};
-  const cel=v=>(v=v==null?null:(Math.round(v*10)/10||0),v==null)?'<td class="num">&ndash;</td>':`<td class="num"><span class="pcf ${v>=0?"su":"giu"}" style="--a:${Math.min(1,Math.abs(v)/6)}">${pc(v)}</span></td>`;
-  const ym=k=>M[+k.slice(5)-1]+" "+k.slice(0,4);
-  return `<p class="small pcfr-per">Ultimi ${mesi.length} mesi chiusi, stesso periodo per tutti.</p>${/* v9.134 titolo interno tolto: e' gia' nella sezione */""}
-   <div class="card pcfr">
-    <div class="vfswitch pcfsw" role="tablist" aria-label="Profilo in evidenza">${PR.map(x=>`<button data-c="${x.id}" class="${x.id==evid?"on":""}">${x.nome}</button>`).join("")}</div>
-    <div class="tablewrap"><table class="compatta pcft"><tr><th>Mese</th>${PR.map(x=>`<th class="num${x.id==evid?" ev":""}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}<th class="pcfw">Perch&eacute; negativo <span class="small">(${esc(pe.nome)})</span></th></tr>
-     ${mesi.map(k=>`<tr><td>${ym(k)}</td>${PR.map(x=>cel(rE(x,k)).replace('class="num"',`class="num${x.id==evid?" ev":""}"`)).join("")}<td class="pcfw small">${perche(k)}</td></tr>`).join("")}
-     <tr class="pcftot"><td>Totale periodo</td>${S.map((v,i)=>`<td class="num${PR[i].id==evid?" ev":""} ${v&&v.tot>=0?"up":"down"}"><b>${v?pc(v.tot):"n/d"}</b></td>`).join("")}<td class="pcfw"></td></tr>
-     <tr><td>Mesi negativi</td>${S.map((v,i)=>`<td class="num${PR[i].id==evid?" ev":""}">${v?v.neg+" su "+v.n:"n/d"}</td>`).join("")}<td class="pcfw"></td></tr>
-     <tr><td>Peggior mese</td>${S.map((v,i)=>`<td class="num down${PR[i].id==evid?" ev":""}">${v?pc(v.peg):"n/d"}</td>`).join("")}<td class="pcfw"></td></tr>
-     <tr><td>Volatilit&agrave; annua</td>${S.map((v,i)=>`<td class="num${PR[i].id==evid?" ev":""}">${v?fx(v.vol,1)+"%":"n/d"}</td>`).join("")}<td class="pcfw small">quanto oscilla in un anno (da mesi)</td></tr>
-     <tr><td>Drawdown del periodo</td>${S.map((v,i)=>`<td class="num down${PR[i].id==evid?" ev":""}">${v?pc(v.dd):"n/d"}</td>`).join("")}<td class="pcfw small">dal picco al minimo, a fine mese</td></tr>
-     <tr><td>Correlazione con ${esc(pe.nome)}</td>${PR.map(x=>{const c=x.id==pe.id?1:corr(x,pe);return `<td class="num${x.id==evid?" ev":""}">${c==null?"n/d":fx(c,2)}</td>`;}).join("")}<td class="pcfw small">1 = si muovono uguale</td></tr>
-     <tr class="pcfsto"><td>Storico dal ${esc((PR[0].stat.totale.dal||"").slice(0,4))}: mesi positivi</td>${PR.map(x=>`<td class="num${x.id==evid?" ev":""}">${x.stat.totale.mesi_pos??"n/d"}%</td>`).join("")}<td class="pcfw small">la regola, su tutta la storia</td></tr>
-     <tr><td>Storico: max drawdown</td>${PR.map(x=>`<td class="num down${x.id==evid?" ev":""}">${pc(x.stat.totale.maxdd)}</td>`).join("")}<td class="pcfw"></td></tr>
-     <tr><td>Storico: rendimento annuo</td>${PR.map(x=>`<td class="num up${x.id==evid?" ev":""}">${pc(x.stat.totale.cagr)}</td>`).join("")}<td class="pcfw"></td></tr>
-     <tr><td>Storico: oltre la liquidit&agrave;</td>${PR.map(x=>`<td class="num${x.id==evid?" ev":""}">${x.stat.totale.oltre_liq!=null?pc(x.stat.totale.oltre_liq):"n/d"}</td>`).join("")}<td class="pcfw small">rendimento annuo meno la liquidit&agrave; in euro</td></tr>
-     <tr><td>Storico: mesi per recuperare</td>${PR.map(x=>`<td class="num${x.id==evid?" ev":""}">${x.stat.totale.recupero_mesi??"in corso"}</td>`).join("")}<td class="pcfw small">dal drawdown peggiore</td></tr>
-     ${PR.some(x=>x.stat_sel)?`<tr class="pcfsto"><td>Con la selezione dei 5 titoli</td>${PR.map(x=>`<td class="num${x.id==evid?" ev":""}">${x.stat_sel?pc(x.stat_sel.totale.cagr):"n/d"}</td>`).join("")}<td class="pcfw small">rendimento annuo, ottimista (titoli di oggi)</td></tr>
-     <tr><td>In dollari</td>${PR.map(x=>`<td class="num${x.id==evid?" ev":""}">${x.stat_usd?pc(x.stat_usd.totale.cagr):"n/d"}</td>`).join("")}<td class="pcfw small">rendimento annuo per chi investe in USD</td></tr>`:""}</table></div>
-    <p class="small pcfnota">Nello storico circa un mese su tre &egrave; negativo: il risultato si misura sull'anno.${pe.live_dal?` Prima del ${gg(pe.live_dal)} i mesi sono simulati.`:""}</p></div>`;}
+  const S=PR.map(st);
+  // motivo di un mese negativo: i 2 mercati che hanno tolto di piu' (contributo peso x rendimento), solo se ci sono i dati
+  const perche=(p,k)=>{const m=(p.mesi_chiusi||[]).find(z=>z.mese==k);if(!m||!m.asset)return "";
+   return [...m.asset].filter(a=>a.c!=null&&a.c<0).sort((a,b)=>a.c-b.c).slice(0,2).map(a=>`<span>${esc(a.nome)} <b>${pc(a.r)}</b></span>`).join("");};
+  const ev=x=>x.id==evid?" ev":"";
+  const cel=(x,v)=>(v=v==null?null:(Math.round(v*10)/10||0),v==null)?`<td class="num${ev(x)}"><span class="pcf-vuoto">&ndash;</span></td>`:`<td class="num${ev(x)}"><span class="pcf ${v>=0?"su":"giu"}" style="--a:${Math.min(1,Math.abs(v)/6)}">${pc(v)}</span></td>`;
+  const oggi=new Date().toISOString().slice(0,7);
+  const righe=mesi.map((k,i)=>{const vv=PR.map(x=>rE(x,k)),neg=PR.some((x,j)=>vv[j]!=null&&vv[j]<0&&perche(x,k));
+   const nome=`<span class="pcl">${MESI[i][0].toUpperCase()+MESI[i].slice(1)}</span><span class="pcs">${MESI[i][0].toUpperCase()+MESI[i].slice(1,3)}</span>`;
+   const stato=vv.every(v=>v==null)?(k==oggi?'<small class="pcf-ic">in corso</small>':""):"";
+   return `<tr class="${neg?"pcfneg":""}"${neg?` data-m="${k}" tabindex="0" aria-expanded="false"`:""}><td>${nome}${neg?'<svg class="pcf-chv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>':""}${stato}</td>${PR.map((x,j)=>cel(x,vv[j])).join("")}</tr>`+
+    (neg?`<tr class="pcfdet" data-d="${k}" hidden><td class="small">Perch&eacute;</td>${PR.map((x,j)=>`<td class="num${ev(x)}">${vv[j]!=null&&vv[j]<0?perche(x,k)||"&ndash;":"&ndash;"}</td>`).join("")}</tr>`:"");}).join("");
+  const O=x=>(x.stat&&x.stat.oos)||{},dalO=(P.oos_dal||"2016").slice(0,4);
+  const iI=t=>`<details class="info"><summary aria-label="Cosa misura">i</summary><div>${t}</div></details>`;
+  const r=(lab,f,cls="")=>`<tr${cls?` class="${cls}"`:""}><td>${lab}</td>${PR.map((x,i)=>`<td class="num${ev(x)}">${f(x,i)}</td>`).join("")}</tr>`;
+  return `<p class="small pcfr-per">Rendimento di ogni mese in euro, costi inclusi. Tocca un mese negativo per vedere il perch&eacute;.</p>
+   <div class="card pcfr pcfa">
+    <div class="pcf-bar"><div class="vfswitch pcfsw" role="tablist" aria-label="Profilo in evidenza">${PR.map(x=>`<button data-c="${x.id}" class="${x.id==evid?"on":""}">${x.nome}</button>`).join("")}</div>
+     ${anni.length>1?`<div class="vfswitch pcfy" role="tablist" aria-label="Anno">${anni.map(a=>`<button data-y="${a}" class="${a==Y?"on":""}">${a}</button>`).join("")}</div>`:`<span class="pcf-anno">${Y}</span>`}</div>
+    <div class="tablewrap"><table class="compatta pcft pcfa-t"><colgroup><col class="pcf-c0">${PR.map(()=>"<col>").join("")}</colgroup>
+     <tr><th>Mese</th>${PR.map(x=>`<th class="num${ev(x)}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}</tr>
+     ${righe}
+     <tr class="pcftot"><td>Anno ${Y}${S.some(v=>v&&v.n<12)?` <small>${Math.max(...S.map(v=>v?v.n:0))} mesi su 12</small>`:""}</td>${S.map((v,i)=>`<td class="num${ev(PR[i])} ${v&&v.tot>=0?"up":"down"}"><b>${v?pc(v.tot):"n/d"}</b></td>`).join("")}</tr>
+     ${r("Mesi negativi",(x,i)=>S[i]?`${S[i].neg} su ${S[i].n}`:"n/d")}
+     ${r("Peggior mese",(x,i)=>S[i]?`<span class="down">${pc(S[i].peg)}</span> <small>${S[i].mpeg}</small>`:"n/d")}
+     ${r("Volatilit&agrave; annua "+iI("Quanto oscilla il portafoglio in un anno, calcolata dai mesi dell'anno."),(x,i)=>S[i]&&S[i].vol!=null?fx(S[i].vol,1)+"%":"n/d")}
+     ${r("Drawdown dell'anno "+iI("Il calo pi&ugrave; ampio dal punto pi&ugrave; alto dell'anno, misurato a fine mese."),(x,i)=>S[i]?`<span class="down">${pc(S[i].dd)}</span>`:"n/d")}
+     ${r(`Correlazione con ${esc(pe.nome)} `+iI("1 = si muovono allo stesso modo, 0 = indipendenti. Calcolata sui mesi dell'anno."),x=>{const c=x.id==pe.id?1:corr(x,pe);return c==null?"n/d":fx(c,2);})}
+     <tr class="pcfsez"><td colspan="${PR.length+1}">Test fuori campione &middot; dal ${dalO} ${iI(`Regole fissate sui dati 2006-${dalO-1} (backtest) e verificate dal ${dalO} a oggi su dati mai usati per sceglierle. Si aggiorna ogni settimana.${pe.live_dal?` Dal ${gg(pe.live_dal)} i mesi sono reali.`:""}`)}</td></tr>
+     ${r("Rendimento annuo",x=>`<span class="up">${pc(O(x).cagr)}</span>`)}
+     ${r("Max drawdown",x=>`<span class="down">${pc(O(x).maxdd)}</span>`)}
+     ${r("Mesi positivi",x=>O(x).mesi_pos!=null?O(x).mesi_pos+"%":"n/d")}
+     ${r("Sopra la liquidit&agrave; "+iI("Rendimento annuo meno quello della liquidit&agrave; in euro (tasso BCE): quanto rende in pi&ugrave; ogni anno rispetto a lasciare il capitale fermo."),x=>O(x).oltre_liq!=null?pc(O(x).oltre_liq):"n/d")}
+     ${r("Recupero dal drawdown "+iI("Mesi che sono serviti per tornare al massimo precedente dopo il drawdown peggiore. Non riguarda i singoli mesi negativi."),x=>O(x).recupero_mesi!=null?O(x).recupero_mesi+" mesi":"in corso")}
+    </table></div></div>`;}
 
  // --- AVVISO DATI NON AGGIORNATI (P.avviso dal backend): solo il popup comune di manutenzione (manutenzione.js),
  //     nessuna barra fissa. Data e ora dell'anomalia arrivano dal backend (P.avviso.quando).
@@ -1320,7 +1348,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="card pgraf">${per=="live"?registroLive(p):curva(p)}</div>
    ${crisiHTML(p)}
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
-   <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese</span></summary>${confronto()}</details>`:""}
+   <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese, da gennaio</span></summary>${confronto()}</details>`:""}
    ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni <span class="pbprof">${esc(p.nome)}</span><details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});

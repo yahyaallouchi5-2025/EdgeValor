@@ -1759,6 +1759,20 @@ def _mese_eur(curva, base_d, fine_d):
     return round((ult / base - 1) * 100, 1), round(dd * 100, 1)
 
 
+def anni_mesi(g, giorni_c, curva_eur, anno_min):
+    """v9.260 RENDIMENTO IN EURO DI OGNI MESE CHIUSO per anno solare (tabella "Confronto dei 3 profili"):
+    {"2025": [12 valori], "2026": [...]} dall'anno anno_min in poi; None per i mesi non ancora chiusi.
+    Stessa misura di mesi_chiusi["re"]: dalla chiusura del giorno prima della rotazione all'ultimo giorno del mese."""
+    out = {}
+    for a, b in zip(giorni_c[:-1], giorni_c[1:]):
+        m = g.date[a][:7]
+        if int(m[:4]) < anno_min:
+            continue
+        ce = _mese_eur(curva_eur, g.date[a - 1] if a > 0 else g.date[a], g.date[min(b, len(g.date)) - 1])
+        out.setdefault(m[:4], [None] * 12)[int(m[5:7]) - 1] = ce[0] if ce else None
+    return out
+
+
 # --------------------------------------------------------------------------- MESE IN CORSO e chiusure mensili
 def mese_tratto(curva, off, i0, i1):
     """Rendimento % e drawdown peggiore % del portafoglio dalla chiusura del giorno prima di i0 (decisione) alla
@@ -2355,6 +2369,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             "robusto": robustezza(g, prof, sc, giorni, fxp, tep, liq),              # v7.11 media 150/250 giorni
             "rotazioni": list(reversed(cambi)),
             "mesi_chiusi": mc,
+            "anni": anni_mesi(g, giorni_c, cp, int(g.date[-1][:4]) - 1),   # v9.260 confronto per anno solare
             "cfr_sp": riepilogo_sp(mostrati),        # v8.54 riepilogo contro l'S&P 500 dei mesi mostrati
             "bench_p": bp,                           # v8.55 riferimento del profilo (Storico)
         })
