@@ -175,8 +175,24 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
  // --- composizione del mese raggruppata per macro-classe (Azionario, Obbligazionario, Materie prime, Cripto, Liquidita')
  // v9.263 (Ya, 06/12/2026, studio "difesa dell'Aggressivo") stato della difesa: con la crescita USA in calo 10 punti degli
  //   indici azionari passano al Treasury 10 anni. Dati: p.difesa {attiva, punti, quota} (cot_radar/portafogli.py).
- function difesaRiga(p){const d=p.difesa;if(!d)return "";
+ // v9.268 FRENO TECNOLOGIA (tutti i profili): quando il Nasdaq-100 fa peggio dell'S&P 500 (rapporto sotto la sua media a
+ //   200 giorni) la quota USA scende a meta', il resto in liquidita'. Dati: p.freno_tech {attivo, quota}.
+ function frenoRiga(p){const f=p.freno_tech;if(!f)return "";
+  return `<div class="pdif ${f.attivo?"on":"off"}"><span class="pdif-p"></span><span>Freno tecnologia <b>${f.attivo?"attivo &middot; USA a met&agrave;":"spento"}</b></span><span class="pdif-s">Nasdaq ${f.attivo?"sotto":"in linea con"} l'S&amp;P 500</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Ogni mese si confronta il Nasdaq-100 con l'S&amp;P 500. Se il rapporto tra i due &egrave; sotto la sua media a 200 giorni (le grandi aziende tecnologiche perdono forza), la quota in S&amp;P 500 e Nasdaq-100 scende a met&agrave; e il resto va in liquidit&agrave;. Dal 2006 attivo nel ${f.quota}% dei mesi. Nel test fuori campione dal 2016 riduce il drawdown massimo su tutti e tre i profili.</div></details></div>`;}
+ function difesaRiga(p){const f=frenoRiga(p),d=p.difesa;if(!f&&!d)return "";
+  // v9.268 le righe di stato in un contenitore: stessa larghezza (la piu' lunga), una sotto l'altra
+  return `<div class="pdifs">${f}${d?difesaSola(d):""}</div>`;}
+ function difesaSola(d){
   return `<div class="pdif ${d.attiva?"on":"off"}"><span class="pdif-p"></span><span>Difesa Treasury <b>${d.attiva?`attiva &middot; +${d.punti}%`:"spenta"}</b></span><span class="pdif-s">crescita USA ${d.attiva?"in calo":"in aumento"}</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Ogni mese si guarda la crescita annua della produzione industriale USA (dato di 2 mesi prima). Se è scesa rispetto a 3 mesi prima, ${d.punti} punti degli indici azionari passano al Treasury 10 anni; quando risale tornano agli indici. Dal 2006 attiva nel ${d.quota}% dei mesi. Nel test fuori campione dal 2016 riduce il drawdown massimo con un rendimento quasi uguale.</div></details></div>`;}
+ // v9.268 PROFILO DI RISCHIO (Ya, 06/12/2026: "l'asimmetria e' il vero valore, mostrala"): quanta parte dei rialzi e dei
+ //   ribassi dell'S&P 500 il portafoglio ha preso, guadagni/perdite, mesi positivi e liquidita' media, sull'intero storico.
+ //   Dati: p.profilo_rischio (cot_radar/portafogli.py, profilo_rischio). La linea bianca sulle barre = 100% (S&P 500).
+ function profiloRischio(p){const r=p.profilo_rischio;if(!r||r.su==null||r.giu==null)return "";
+  const bar=(cls,lab,v)=>`<div class="prk-b ${cls}"><span class="prk-l">${lab}</span><div class="prk-t"><i style="width:${Math.max(2,Math.min(100,v))}%"></i><em></em></div><b>${v}%</b></div>`;
+  const k=(lab,v,sub)=>`<div class="prk-k"><small>${lab}</small><b>${v}</b><em>${sub}</em></div>`;
+  return `<div class="card prk"><div class="prk-h"><h3 class="vft">Profilo di rischio</h3><details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div>Mese per mese dal ${r.dal.slice(0,4)}, in euro. <b>Quando l'S&amp;P 500 sale</b>: quanta parte del suo rialzo il portafoglio ha preso. <b>Quando scende</b>: quanta parte del ribasso. Prendere meno dei ribassi che dei rialzi &egrave; l'asimmetria che protegge il capitale. <b>Guadagni &divide; perdite</b>: somma dei mesi positivi divisa per la somma dei mesi negativi (sopra 1 i guadagni superano le perdite). <b>Liquidit&agrave; media</b>: quota tenuta in liquidit&agrave; al tasso BCE quando un mercato &egrave; sotto la sua media a 200 giorni.</div></details><span class="small">rispetto all'S&amp;P 500</span></div>
+   <div class="prk-bars">${bar("su","Quando l'S&amp;P 500 sale",r.su)}${bar("giu","Quando l'S&amp;P 500 scende",r.giu)}</div>
+   <div class="prk-ks">${k("Guadagni &divide; perdite",fx(r.gp,2),"S&amp;P 500 "+fx(r.gp_sp,2))}${k("Mesi positivi",r.pos+"%","S&amp;P 500 "+r.pos_sp+"%")}${r.liq!=null?k("Liquidit&agrave; media",r.liq+"%","al tasso BCE"):""}</div></div>`;}
  function composizione(p){const mesi=MESI[+P.rotazione.slice(5,7)-1];PIANO=PREM?piano(p):null;
   const gruppi=MACRO.map(g=>({n:g[0],r:p.composizione.filter(c=>g[1].includes(c.classe))})).filter(g=>g.r.length);
   // esposizione al dollaro: mercati quotati in USD (indici USA, Treasury, oro, Bitcoin) + azioni USA tra le scelte
@@ -1350,6 +1366,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
    <div class="card pgraf">${per=="live"?registroLive(p):curva(p)}</div>
+   ${profiloRischio(p)}
    ${crisiHTML(p)}
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese, da gennaio</span></summary>${confronto()}</details>`:""}

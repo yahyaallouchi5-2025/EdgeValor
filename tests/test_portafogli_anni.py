@@ -79,3 +79,57 @@ class TestDifesaCalo(unittest.TestCase):
             self.assertIn("2025-12", f)
             self.assertTrue(f["2025-09"])    # crescita annua di luglio piu' bassa di aprile: in calo
             self.assertEqual(fasi_crescita(os.path.join(d, "manca")), {})
+
+
+class TestProfiloRischio(unittest.TestCase):
+    # v9.268 cattura dei rialzi e dei ribassi contro l'S&P 500, guadagni/perdite, liquidita' media
+    def test_misure(self):
+        from cot_radar.portafogli import profilo_rischio
+        d, vp, vs = [], 100.0, 100.0
+        for i in range(36):
+            up = i % 3 != 0                          # 2 mesi su 3 l'S&P sale del 4%, 1 su 3 scende del 3%
+            vs *= 1.04 if up else 0.97
+            vp *= 1.02 if up else 0.99               # il portafoglio prende meta' dei rialzi e un terzo dei ribassi
+            d.append(f"{2020 + i // 12}-{i % 12 + 1:02d}-28")
+        cp = [(x, v) for x, v in zip(d, [100 * 1.0] + [0] * 0)]   # base
+        p, s_ = [], []
+        vp, vs = 100.0, 100.0
+        for i, x in enumerate(d):
+            if i:
+                up = i % 3 != 0
+                vs *= 1.04 if up else 0.97
+                vp *= 1.02 if up else 0.99
+            p.append((x, vp))
+            s_.append((x, vs))
+        r = profilo_rischio(p, s_, [("2020-01", {"CASH": 0.2}), ("2020-02", {"CASH": 0.4})])
+        self.assertEqual(r["su"], 50)
+        self.assertEqual(r["giu"], 33)
+        self.assertEqual(r["liq"], 30)
+        self.assertGreater(r["gp"], r["gp_sp"])
+
+    def test_corto(self):
+        from cot_radar.portafogli import profilo_rischio
+        self.assertIsNone(profilo_rischio([("2020-01-01", 1)], [("2020-01-01", 1)], []))
+
+
+class TestFrenoTech(unittest.TestCase):
+    # v9.268 freno tecnologia: meta' di S&P 500 e Nasdaq-100 in liquidita'; stato dal rapporto QQQ/SPY
+    def test_freno(self):
+        from cot_radar.portafogli import freno_tech
+        p = freno_tech({"SP500": 0.30, "NASDAQ": 0.10, "GOLD": 0.15, "CASH": 0.45})
+        self.assertAlmostEqual(p["SP500"], 0.15)
+        self.assertAlmostEqual(p["NASDAQ"], 0.05)
+        self.assertAlmostEqual(p["CASH"], 0.65)
+        self.assertAlmostEqual(sum(p.values()), 1.0)
+
+    def test_stato(self):
+        from cot_radar.portafogli import tecnologia_debole
+
+        class G:
+            pass
+        g = G()
+        g.p = {"SPY": [100.0] * 250, "QQQ": [100.0] * 240 + [90.0] * 10}   # il Nasdaq rallenta alla fine
+        self.assertTrue(tecnologia_debole(g, 250))
+        g2 = G()
+        g2.p = {"SPY": [100.0] * 250, "QQQ": [100.0] * 240 + [110.0] * 10}
+        self.assertFalse(tecnologia_debole(g2, 250))

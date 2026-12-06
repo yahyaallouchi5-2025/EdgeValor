@@ -1,0 +1,21 @@
+STUDIO PARTE IN PAUSA -> TREASURY (studi/studio_pausa_treasury.py) - 06/12/2026
+
+=== Conservativo (liquidita' di base 31%) ===
+                            STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | anno 2008 2022 | liq. media
+0 attuale                  4.7   5.1   -7.9 0.922|   5.0   4.9   -7.9 1.020|  -2.5   -4.5   -7.0 |   5.6  -6.3 |    40%
+T1 meta' nel Treasury      5.0   5.3   -7.8 0.943|   5.0   5.1   -9.3 0.980|  -3.0   -4.4   -9.2 |   7.9  -7.9 |    36%  scartata
+T2 tutta nel Treasury      5.4   5.7   -7.9 0.947|   5.1   5.4  -11.3 0.944|  -3.6   -4.9  -11.3 |  10.5  -9.4 |    31%  scartata
+
+=== Moderato (liquidita' di base 18%) ===
+                            STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | anno 2008 2022 | liq. media
+0 attuale                  6.0   7.5  -10.7 0.800|   6.9   7.1   -9.3 0.972|  -5.1   -7.1   -6.3 |   3.0  -8.4 |    32%
+T1 meta' nel Treasury      6.5   7.6  -10.6 0.855|   6.9   7.2  -11.8 0.958|  -5.1   -7.1  -10.2 |   6.9 -11.0 |    25%  scartata
+T2 tutta nel Treasury      7.1   8.1  -10.6 0.877|   7.0   7.6  -14.6 0.921|  -5.1   -7.5  -13.8 |  11.0 -13.5 |    18%  scartata
+
+=== Aggressivo (liquidita' di base 0%) ===
+                            STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | anno 2008 2022 | liq. media
+0 attuale                 10.8  11.1  -13.6 0.973|  13.9  10.5  -11.3 1.324|  -7.0   -9.5   -5.8 |  -0.3  -8.7 |    22%
+T1 meta' nel Treasury     11.5  11.1  -13.6 1.036|  13.6  10.5  -14.7 1.295|  -6.9   -9.4  -12.2 |   5.3 -13.3 |    11%  scartata
+T2 tutta nel Treasury     12.1  11.5  -13.6 1.052|  13.4  11.1  -18.9 1.207|  -6.9   -9.8  -17.9 |  11.4 -17.4 |     0%  scartata
+
+ESITO: scartata in tutti e 3 i profili. Aiuta nel 2008 (Treasury in rialzo) ma nel 2022 azioni e obbligazioni scendono insieme: il drawdown fuori campione peggiora di 1,4-3,4 punti. La liquidita' resta il posto giusto per la parte in pausa.

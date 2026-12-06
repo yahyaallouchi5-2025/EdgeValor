@@ -367,7 +367,8 @@ class AzioniInSP500(unittest.TestCase):
         px["SAT"] = list(px["SPY"])
         g = P.Griglia(px)
         g.p["SPY"] = [100.0 * (1.001 ** k) for k in range(len(g.date))]   # S&P 500 in salita: filtri accesi
-        prof = [x for x in P.PROFILI if x["id"] == "moderato"][0]
+        # v9.268 freno tecnologia spento: il test riguarda solo lo spostamento della quota azioni nell'S&P 500
+        prof = dict([x for x in P.PROFILI if x["id"] == "moderato"][0], freno_tech=False)
         i = len(g.date) - 1
         prima, _, _ = P.scegli(prof, g, i, {}, giorno="2026-11-02")
         dopo, _, _ = P.scegli(prof, g, i, {}, giorno="2026-12-01")

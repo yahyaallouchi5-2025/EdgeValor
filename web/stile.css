@@ -6475,3 +6475,29 @@ tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
    "ev-taglia" e' l'ultima difesa (taglia l'eccesso senza rompere gli elementi sticky) */
 .ev-adatta{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere;flex-shrink:1!important}
 html.ev-taglia,html.ev-taglia body{overflow-x:clip}
+/* v9.268 Profilo di rischio (Storico): due barre (parte dei rialzi e dei ribassi dell'S&P 500 presa) e tre numeri */
+.prk{padding:18px 20px}
+.prk-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.prk-h h3{margin:0}.prk-h .info{margin-left:0}
+.prk-bars{display:grid;gap:12px;margin-bottom:16px}
+.prk-b{display:grid;grid-template-columns:190px minmax(0,1fr) 56px;align-items:center;gap:14px}
+.prk-l{font-size:13px;color:var(--ink2)}
+.prk-t{position:relative;height:14px;border-radius:99px;background:color-mix(in srgb,var(--mute) 14%,transparent);overflow:hidden}
+.prk-t i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.prk-b.su .prk-t i{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.prk-b.giu .prk-t i{background:linear-gradient(90deg,#ef4444,#f87171)}
+.prk-t em{position:absolute;right:0;top:-2px;bottom:-2px;width:2px;background:var(--ink2);opacity:.5}
+.prk-b>b{font-size:18px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.prk-b.su>b{color:#4ade80}.prk-b.giu>b{color:#f87171}
+.prk-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prk-k{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mute) 7%,transparent);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.prk-k small{font-size:11.5px;color:var(--mute)}.prk-k b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.prk-k em{font-style:normal;font-size:11.5px;color:var(--mute)}
+@media (max-width:600px){.prk{padding:14px}.prk-b{grid-template-columns:minmax(0,1fr) 52px;gap:6px 10px}.prk-l{grid-column:1/-1}.prk-t{grid-column:1}
+ .prk-ks{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.prk-k{padding:8px}.prk-k b{font-size:17px}}
+@media (max-width:600px){.prk-k small{min-height:2.7em;line-height:1.35}}
+/* v9.268 due righe di stato (freno tecnologia, difesa Treasury) una sotto l'altra con lo stesso margine */
+.pdif+.pdif{margin-top:6px}
+.pdifs{display:inline-flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:10px;max-width:100%}
+.pdifs .pdif{margin-top:0;width:auto}
+@media (max-width:600px){.pdifs{display:flex}}
+@media (min-width:900px){.pdifs .pdif{flex-wrap:nowrap;white-space:nowrap}}

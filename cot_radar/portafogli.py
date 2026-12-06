@@ -157,14 +157,14 @@ STRUMENTI_UE = {
 #     rapporto rendimento/volatilita' fuori campione).
 #   - statistiche anche IN EURO senza copertura del cambio (stat_eur), come le vede un investitore italiano.
 PROFILI = [
-    {"id": "conservativo", "nome": "Conservativo", "rischio": "Basso", "dd": 14, "az": .05,
+    {"id": "conservativo", "freno_tech": True, "nome": "Conservativo", "rischio": "Basso", "dd": 14, "az": .05,
      "base": {"SP500": .15, "EAFE": .10, "COPPER": .025, "WTI": .025, "US10Y": .225, "GOLD": .15, "CASH": .325},
      "descr": "Protezione del capitale prima di tutto: liquidità, Treasury e oro come cuscinetto sempre presente, "
               "azioni globali, un 5% di rame e petrolio contro l'inflazione e una piccola quota di 5 azioni scelte.",
      # v7.61 testo da dicembre 2026 (la quota delle azioni scelte passa all'S&P 500)
      "descr_dic": "Protezione del capitale prima di tutto: liquidità, Treasury e oro come cuscinetto sempre presente, "
                   "azioni globali e un 5% di rame e petrolio contro l'inflazione."},
-    {"id": "moderato", "nome": "Moderato", "rischio": "Medio", "dd": 17, "az": .10,
+    {"id": "moderato", "freno_tech": True, "nome": "Moderato", "rischio": "Medio", "dd": 17, "az": .10,
      "base": {"SP500": .30, "EAFE": .10, "EM": .05, "COPPER": .025, "WTI": .025, "US10Y": .15, "GOLD": .15, "CASH": .20},
      "descr": "Equilibrio tra crescita e difesa: azioni USA, Europa/Asia ed emergenti bilanciate da Treasury, oro, "
               "liquidità e un 5% di rame e petrolio, più un 10% in 5 azioni scelte ogni mese.",
@@ -172,7 +172,7 @@ PROFILI = [
                   "liquidità e un 5% di rame e petrolio."},
     # v9.263 "difesa_calo": con la crescita USA in calo 10 punti degli indici azionari vanno nel Treasury
     #   (studi/studio_aggressivo_difesa.py, 06/12/2026: drawdown migliore in 9 impostazioni su 9)
-    {"id": "aggressivo", "nome": "Aggressivo", "rischio": "Alto", "dd": 20, "az": .15, "difesa_calo": .10,
+    {"id": "aggressivo", "freno_tech": True, "nome": "Aggressivo", "rischio": "Alto", "dd": 20, "az": .15, "difesa_calo": .10,
      "base": {"SP500": .35, "NASDAQ": .15, "EAFE": .10, "EM": .10, "COPPER": .025, "WTI": .025, "US10Y": .05, "GOLD": .15, "BTC": .05},
      "descr": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio e una piccola quota "
               "di Bitcoin, più il 15% in 5 azioni scelte. Drawdown più ampi, ripagati da un rendimento più alto.",
@@ -636,6 +636,39 @@ def difesa_calo(pesi, punti):
     return out
 
 
+# v9.268 FRENO TECNOLOGIA ("S4", studi/studio_sp500_regime.py, robustezza 06/12/2026): quando il Nasdaq-100 fa peggio
+#   dell'S&P 500 (rapporto QQQ/SPY sotto la sua media a 200 giorni: le 7 magnifiche perdono forza), la quota USA tenuta
+#   (S&P 500 + Nasdaq-100) scende a META' e l'altra meta' va in liquidita'. Tutti e 3 i profili. Dati fino al giorno prima.
+FRENO_TECH = 0.5
+
+
+def tecnologia_debole(g, i, n=SMA):
+    """True se al giorno i (dati fino a i-1) il rapporto QQQ/SPY e' sotto la sua media degli ultimi n giorni."""
+    cache = g.__dict__.setdefault("_tech", {})          # memoria per griglia (una griglia nuova riparte da zero)
+    if i in cache:
+        return cache[i]
+    q, s_ = g.p.get("QQQ"), g.p.get("SPY")
+    out = False
+    if q and s_:
+        r = [q[j] / s_[j] for j in range(max(0, i - n), i) if q[j] and s_[j]]
+        out = len(r) >= n * 0.9 and r[-1] < sum(r) / len(r)
+    cache[i] = out
+    return out
+
+
+def freno_tech(pesi, frazione=FRENO_TECH):
+    """Toglie 'frazione' di S&P 500 e Nasdaq-100 tenuti e la mette in liquidita'."""
+    q = sum(pesi.get(k, 0) for k in ("SP500", "NASDAQ")) * frazione
+    if q <= 0:
+        return pesi
+    out = dict(pesi)
+    for k in ("SP500", "NASDAQ"):
+        if k in out:
+            out[k] = out[k] * (1 - frazione)
+    out["CASH"] = out.get("CASH", 0) + q
+    return out
+
+
 def regola_base(score, trend_ok):
     """Regola della versione 2: conta solo il trend (prezzo sopra la media a 200 giorni). score e' ignorato."""
     return trend_ok
@@ -699,6 +732,8 @@ def scegli(profilo, g, i, sc, regola=None, giorno=None):
     # v9.263 difesa con la crescita USA in calo (fase nota a fine del mese prima della rotazione)
     if profilo.get("difesa_calo") and CRESCITA_CALO.get(_mese_meno(giorno[:7], 1)):
         pesi = difesa_calo(pesi, profilo["difesa_calo"])
+    if profilo.get("freno_tech") and 0 < i <= len(g.date) and tecnologia_debole(g, min(i, len(g.date))):
+        pesi = freno_tech(pesi)                                 # v9.268 tecnologia debole: quota USA a meta'
     pesi = {k: round(v, 4) for k, v in pesi.items() if v >= 0.005}
     return pesi, info, esclusi
 
@@ -1043,6 +1078,37 @@ def robustezza(g, prof, sc, giorni, fx=None, tassi=None, liq=None):
     finally:
         SMA = base
     return out
+
+
+def profilo_rischio(curva, bench, storia):
+    """v9.268 PROFILO DI RISCHIO (Ya, 06/12/2026; studi/studio_profilo_rischio.py): misure di asimmetria del portafoglio
+    sull'intero storico, mese per mese, contro l'S&P 500 nella stessa misura (euro, acquisto prudente).
+      su / giu: quanta parte del rialzo / del ribasso dell'S&P 500 il portafoglio ha preso, nei mesi in cui l'S&P sale /
+                scende (somma dei rendimenti del portafoglio / somma di quelli dell'S&P, in %);
+      gp: guadagni dei mesi positivi diviso perdite dei mesi negativi (gp_sp lo stesso per l'S&P 500);
+      pos: % di mesi positivi; liq: liquidita' media tenuta (% del capitale, dal piano dei mesi).
+    None se mancano le curve."""
+    def mesi(c):
+        m = {}
+        for d, v in c or []:
+            m[d[:7]] = v
+        k = sorted(m)
+        return {b: m[b] / m[a] - 1 for a, b in zip(k[:-1], k[1:])}
+    rp, rs = mesi(curva), mesi(bench)
+    com = [k for k in rp if k in rs]
+    if len(com) < 24:
+        return None
+    up = [k for k in com if rs[k] > 0]
+    dn = [k for k in com if rs[k] < 0]
+    gp = lambda r: sum(x for x in r if x > 0) / -sum(x for x in r if x < 0) if any(x < 0 for x in r) else None
+    liq = [pp.get("CASH", 0) for _, pp in storia] if storia else []
+    return {"su": round(100 * sum(rp[k] for k in up) / sum(rs[k] for k in up)) if up else None,
+            "giu": round(100 * sum(rp[k] for k in dn) / sum(rs[k] for k in dn)) if dn else None,
+            "gp": round(gp([rp[k] for k in com]), 2), "gp_sp": round(gp([rs[k] for k in com]), 2),
+            "pos": round(100 * sum(1 for k in com if rp[k] > 0) / len(com)),
+            "pos_sp": round(100 * sum(1 for k in com if rs[k] > 0) / len(com)),
+            "liq": round(100 * sum(liq) / len(liq)) if liq else None,
+            "dal": com[0], "mesi": len(com)}
 
 
 def rischio_esteso(curva, liq=None, scambi=None, bench=None):
@@ -2308,6 +2374,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             # v9.263 anche l'accensione/lo spegnimento della difesa (crescita in calo) e' un cambio da eseguire
             if prof.get("difesa_calo") and CRESCITA_CALO.get(_mese_meno((g.date[i] if i < len(g.date) else (attesa or g.date[-1]))[:7], 1)):
                 insieme = insieme | {"_difesa"}
+            if prof.get("freno_tech") and tecnologia_debole(g, min(i, len(g.date))):
+                insieme = insieme | {"_tech"}
             # RIBILANCIO LENTO: si scambia solo se cambia l'insieme dei mercati o a inizio trimestre
             if prec is None or insieme != prec or g.date[i][5:7] in TRIMESTRI:
                 piani[i] = pesi
@@ -2472,6 +2540,10 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             "stat_eur": {"totale": statistiche(cp, liq), "oos": statistiche(_tagli(cp, dal=OOS_DAL), liq)}
                         if eur_ok else None,
             "rischio_ext": rischio_esteso(cp, liq, scambi_cp, sp_p),     # v7.51 tabella "Rischio e costi a confronto"
+            "profilo_rischio": profilo_rischio(cp, sp_p, storia),      # v9.268 riquadro "Profilo di rischio" (Storico)
+            "freno_tech": ({"attivo": tecnologia_debole(g, min(ultimo_rib if not attesa else len(g.date), len(g.date))),
+                            "quota": round(100 * sum(1 for i in giorni if tecnologia_debole(g, i)) / max(1, len(giorni)))}
+                           if prof.get("freno_tech") and "QQQ" in g.p else None),
             "stat_sel": {"totale": statistiche(c_sel, liq), "oos": statistiche(_tagli(c_sel, dal=OOS_DAL), liq)},
             "stat_usd": {"totale": statistiche(c_usd), "oos": statistiche(_tagli(c_usd, dal=OOS_DAL))},
             **({"senza_btc": senza_btc} if senza_btc else {}),        # v7.58
