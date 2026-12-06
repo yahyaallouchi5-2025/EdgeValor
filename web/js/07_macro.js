@@ -7,7 +7,7 @@ try{
  const r=X.risk,env=r>=30?["FAVOREVOLE agli asset di rischio","var(--sb)"]:r<=-30?["SFAVOREVOLE agli asset di rischio","var(--ss)"]:["NEUTRO per gli asset di rischio","var(--n)"];
  // v9.22 (Ya) CLIMA DI MERCATO, proposta A: barra orizzontale con 5 fasce, sfavorevole fisso a sinistra (rosso),
  //   favorevole a destra (verde). Il pallino ha il colore della fascia (come la barra COT, 06_strumenti.js) e sta
- //   nella sua fascia; il cerchio tratteggiato e' il clima di una settimana fa (X.risk_prev, mercato.py).
+ //   nella sua fascia; v9.264 una sola pallina: il clima di una settimana fa (X.risk_prev) e' nel fumetto (i).
  //   Sotto: quanto ogni driver spinge il clima (stessa formula di mercato.py: -z4/4*100 per VIX, spread HY e
  //   rendimenti reali), con barre che partono dal centro. Statico: niente animazioni, niente sfarfallio.
  const CL_F=[[-100,-60,4,20],[-60,-30,22,38],[-30,30,42,58],[30,60,62,78],[60,100,80,96]];
@@ -20,8 +20,10 @@ try{
    .filter(p=>dz[p[0]]!=null).map(([k,n,t])=>{const c=Math.round(-dz[k]/4*100);return {n,c,t:Math.abs(c)<5?"stabile":c<0?t[0]:t[1]};});
   return `<div class="card clima">
    <div class="cl-testa"><b class="cl-${cls}">${T(CL_N[f])}</b><span>${T("per gli asset di rischio")}</span><span class="cl-pt cl-${cls}">${segno(v)}</span>
-    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Clima</b>: VIX, spread high yield e rendimenti reali delle ultime 4 settimane, da &minus;100 (paura) a +100 (fiducia).<br>Cerchio tratteggiato = una settimana fa; sotto, il contributo di ogni indicatore.</div></details></div>
-   <div class="cl-metro">${P!=null&&Math.abs(P-v)>=3?`<span class="cl-prima" style="left:${clPos(P)}%" data-spiega="${T("Una settimana fa")}: ${P>0?"+":""}${P}"></span>`:""}<i class="${cls}" style="left:${clPos(v)}%"></i></div>
+    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Clima</b>: VIX, spread high yield e rendimenti reali delle ultime 4 settimane, da &minus;100 (paura) a +100 (fiducia).${P!=null?`<br>${T("Una settimana fa")}: ${segno(P)}`:""}<br>${T("Sotto, il contributo di ogni indicatore.")}</div></details></div>
+   ${/* v9.264 (Ya, 06/12/2026: "lascia solo una pallina, non capisco se siamo neutri o sfavorevoli") niente cerchio
+        della settimana prima sul cursore: il valore di una settimana fa resta nel fumetto (i) */""}
+   <div class="cl-metro"><i class="${cls}" style="left:${clPos(v)}%"></i></div>
    <div class="cl-lab"><span>${T("Sfavorevole")}</span><span>${T("Neutro")}</span><span>${T("Favorevole")}</span></div>
    ${PARTI.length?`<div class="cl-parti"><small>${T("Chi spinge il clima")}</small>${PARTI.map(p=>`<div class="cl-riga"><span><b>${p.n}</b><em>${T(p.t)}</em></span>
     <div class="cl-div"><i class="${p.c<0?"neg":"pos"}" style="width:${(Math.min(100,Math.abs(p.c))/2).toFixed(1)}%"></i></div><span class="cl-v ${p.c<0?"down":p.c>0?"up":""}">${segno(p.c)}</span></div>`).join("")}</div>`:""}
