@@ -6519,3 +6519,66 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .aze-pros{background:transparent;border-style:dashed;color:var(--ink2)}
 @media (pointer:coarse){.aze{width:22px;height:22px;font-size:11px}}
 .ptip span.up{color:var(--b)}.ptip span.down{color:var(--s)}
+
+/* v9.275 Agenda: previsto e precedente dei dati, conti della settimana */
+.setw-at{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.setw-cn{display:block;font-size:13.5px}.setw-mia{color:var(--warn)}
+.setw-co{gap:6px}
+/* v9.275 card dei settori: conti sopra le stime */
+.azsc .azcu{display:block;margin-top:2px;font-size:11.5px;color:var(--mute)}.azsc .azcu b.up{color:var(--b)}.azsc .azcu b.down{color:var(--s)}
+/* ===== v9.277 Dashboard "I portafogli": grafico stile terminale (rendimento + drawdown) e Metriche a tessere (04h_port_dash.js) ===== */
+.pxc-card,.pxm{position:relative;padding:18px 20px 14px;border-radius:16px;background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line)}
+.pxc-card::before,.pxm::before{content:"";position:absolute;inset:0 0 auto;height:140px;border-radius:16px 16px 0 0;background:radial-gradient(600px 140px at 30% 0,rgba(46,196,182,.06),transparent 70%);pointer-events:none}
+.pxm{margin-top:14px}
+.pxc-h{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pxc-h>b{font-size:15px}
+.pxc-l{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* pulsanti dei profili: un clic mostra solo quella linea */
+.pxc{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--soft);font-size:12.5px;color:var(--ink2);white-space:nowrap;transition:border-color .15s,background .15s,opacity .15s,box-shadow .15s}
+.pxc i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.pxc span{overflow:hidden;text-overflow:ellipsis}
+.pxc b{font-variant-numeric:tabular-nums}.pxc b.su{color:var(--b)}.pxc b.giu{color:var(--s)}
+.pxc:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.pxc:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.pxc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));box-shadow:0 0 16px color-mix(in srgb,var(--c) 25%,transparent)}
+.pxc.off{opacity:.45}.pxc.off:hover{opacity:.8}
+.pxc.sp i{box-shadow:none;background:transparent;border:2px solid var(--c)}
+.pxc-apri{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--acc);padding:4px 8px;border-radius:8px;white-space:nowrap}
+.pxc-apri:hover,.pxc-apri:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+/* grafico */
+.pxc-g{position:relative;margin-top:12px;touch-action:pan-y;min-height:200px}
+.pxg{display:block}.pxg text{font:11.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--mute)}
+.pxg .gl{stroke:var(--line);opacity:.7}.pxg .z{stroke:var(--mute);stroke-dasharray:4 4;opacity:.5}.pxg .sep{stroke:var(--line)}
+.pxg .ln{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pxg text.pxb{fill:#0b0d11;font-weight:800}.pxg text.pxb.sp{fill:var(--ink2)}
+.pxg text.pxt{fill:var(--ink2);font-weight:700;font-size:12px}.pxg text.pxt tspan{fill:var(--mute);font-weight:400}
+.pxg text.pxp{font-size:10.5px}
+.pxg .cx{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
+.pxg .dl{fill:#2a303b}.pxg text.dt{fill:var(--ink);font-weight:700;font-size:11px}
+.pxg .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:pxdr 1.1s cubic-bezier(.4,.1,.2,1) forwards}
+.pxg .fade{opacity:0;animation:pxfd .6s .5s forwards}
+@keyframes pxdr{to{stroke-dashoffset:0}}@keyframes pxfd{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pxg .draw,.pxg .fade{animation:none;stroke-dasharray:none;opacity:1}}
+.pxtip{position:absolute;top:10px;pointer-events:none;background:rgba(14,16,21,.96);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.45);z-index:3}
+.pxtip[hidden]{display:none}
+.pxtip>b{display:block;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.pxtip div{display:flex;justify-content:space-between;gap:14px}.pxtip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.pxtip em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.pxtip em.su{color:var(--b)}.pxtip em.giu{color:var(--s)}
+.pxtip small{color:var(--mute);font-weight:500;font-size:11.5px;margin-left:6px}
+/* Metriche: tessere con barre */
+.pxm-g{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.pxm-t{padding:14px 14px 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.pxm-t h5{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink2);display:flex;flex-direction:column;gap:1px;text-transform:none;letter-spacing:0}
+.pxm-t h5 small{font-weight:500;color:var(--mute);font-size:11px}
+.pxm-b{display:grid;grid-template-columns:minmax(0,1fr) 60px;align-items:center;gap:8px;margin:7px 0}
+.pxm-tr{display:block;height:8px;border-radius:99px;background:#1d212a;overflow:hidden}
+.pxm-tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 25%,transparent),var(--c));box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent);transition:width .4s}
+.pxm-b.sp .pxm-tr i{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px);box-shadow:none}
+.pxm-b b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pxm-b b.su{color:var(--b)}.pxm-b b.giu{color:var(--s)}.pxm-b.sp b{color:var(--mute);font-weight:600}
+@media (max-width:1100px){.pxm-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.pxc-card,.pxm{padding:14px 14px 10px}
+ .pxc-l{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:6px 0 0}
+ .pxc{font-size:11.5px;padding:6px 9px;min-width:0;gap:6px}.pxc b{margin-left:auto}
+ .pxm-g{grid-template-columns:1fr 1fr;gap:8px}.pxm-g .pxm-t:last-child{grid-column:1/-1}.pxm-t{padding:12px 11px 8px}.pxm-b{grid-template-columns:minmax(0,1fr) 54px;gap:6px}.pxm-b b{font-size:12.5px}}
+/* telefoni stretti (320-380 px): il pallino diventa un bordo colorato a sinistra, cosi' il nome del profilo entra intero */
+@media (max-width:380px){.pxc{padding:6px 8px 6px 9px;gap:4px;font-size:11.5px;border-left:3px solid var(--c)}.pxc i{display:none}.pxc.sp{border-left-style:dashed}.pxc span{overflow:visible;text-overflow:clip}.pxc b{font-size:11px}}

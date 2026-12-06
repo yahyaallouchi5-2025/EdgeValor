@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-08T01",t:"Dashboard: portafogli stile terminale",x:"Rendimento e drawdown giorno per giorno in due pannelli, con l'S&P 500 in euro. Tocca un profilo per vedere solo quello. Sotto, le Metriche: volatilità, giorni in positivo, giorno migliore e peggiore, recupero dal minimo.",s:"sig",q:"#pdash"},
   {d:"2026-12-07T23",t:"Azionario: nuove quotazioni",x:"Nuovo filtro con le grandi aziende appena quotate, fuori dagli indici. La prima è Anthropic (ANT), al Nasdaq dal 19/11/2026: il bilancio trimestrale compare con il primo deposito alla SEC.",s:"azioni"},
   {d:"2026-12-07T23",t:"Azionario: grafico a candele e conti",x:"Candele giornaliere su 1 anno e settimanali su 2 anni. La E segna i conti: verde sopra la stima, rossa sotto, tratteggiata la prossima uscita. Toccala per stima, effettivo e sorpresa.",s:"azioni"},
   {d:"2026-12-07T23",t:"Portafogli: liquidità in XEON",x:"La liquidità del modello si compra in quote di XEON. In fondo: mercati, XEON e quanto resta sul conto dagli arrotondamenti.",s:"port",q:"#port .pcomp"},
