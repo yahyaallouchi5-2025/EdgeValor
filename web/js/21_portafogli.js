@@ -203,8 +203,11 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
   let usd=p.composizione.filter(c=>USD.includes(c.k)).reduce((a,c)=>a+c.peso,0);
   const az=p.composizione.find(c=>c.k=="AZ");if(az){const l=(az.titoli&&az.titoli.length?az.titoli:(az.anteprima||{}).titoli)||[];if(l.length)usd+=az.peso*l.filter(x=>borsa(x.t)[0]=="USA").length/l.length;}
   return `<div class="card pcomp"><div class="ptesta"><div><h3>Portafoglio di ${mesi} <span class="pbprof">${esc(p.nome)}</span></h3>
-    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>${difesaRiga(p)}
+    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
     </div>${ciambella(p.composizione)}</div>
+   ${/* v9.273 (Ya, 06/12/2026: "sistema questo scarabocchio") freno e difesa su una riga a tutta larghezza SOTTO la
+        testata: prima stavano nella colonna del titolo e, con la ciambella accanto, finivano sopra di lei o accanto al
+        sottotitolo */""}${difesaRiga(p)}
    ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
    ${PREM?`<div class="pesec-in"><div class="pesec-t">Esecuzione del mese</div><div id="pacqt">${acquistoTesta(p)}</div></div>`:""}</div>
    ${/* v9.254 (Ya, 05/12/2026: "vuoto sotto Liquidita'"): da comprare / resta sul conto / stato della borsa in fondo alla
