@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Quadro economico: settori più solidi":"Economic overview: more reliable sectors","Borsa per settore mostra solo i settori con almeno 8 titoli: con meno titoli un solo titolo sposta il dato di oltre 12 punti.":"Stocks by sector shows only sectors with at least 8 stocks: with fewer stocks a single stock moves the figure by over 12 points.",
 "Pagina sempre a misura di schermo":"Page always fits the screen","Un controllo automatico misura la larghezza su ogni telefono, tablet e PC e adatta gli elementi che uscirebbero dallo schermo.":"An automatic check measures the width on every phone, tablet and PC and adapts elements that would overflow the screen.",
 "Portafogli su iPhone":"Portfolios on iPhone","La scheda si apre di nuovo a misura di schermo, anche dall'app sulla Home.":"The tab fits the screen again, also from the Home screen app.",
 "Sotto, il contributo di ogni indicatore.":"Below, the contribution of each indicator.","Clima del mercato: una sola pallina":"Market climate: a single marker","Il cursore mostra solo il clima di oggi; il valore di una settimana fa è nel fumetto (i).":"The gauge shows only today's climate; last week's value is in the (i) tooltip.",
@@ -759,3 +760,7 @@ EB_RX.push(
  [/^attiva · \+(\d+)%$/,"on · +$1%"],
  [/^Ogni mese si guarda la crescita annua della produzione industriale USA \(dato di 2 mesi prima\)\. Se è scesa rispetto a 3 mesi prima, (\d+) punti degli indici azionari passano al Treasury 10 anni; quando risale tornano agli indici\. Dal 2006 attiva nel (\d+)% dei mesi\. Nel test fuori campione dal 2016 riduce il drawdown massimo con un rendimento quasi uguale\.$/,
   "Every month we check the annual growth of US industrial production (data from 2 months earlier). If it fell versus 3 months before, $1 points of the equity indices move to the 10-year Treasury; when it rises again they return to the indices. Since 2006 on in $2% of months. In the out-of-sample test since 2016 it reduces the maximum drawdown with almost the same return."]);
+// v9.267 Quadro economico: settori con almeno 8 titoli (coda del fumetto (i), con il numero di settori esclusi)
+EB_RX.push(
+ [/^: i settori verdi stanno guidando, quelli rossi sono evitati\. Si mostrano solo i settori con almeno (\d+) titoli(?:: qui (\d+) settor[ei] esclus[oi] perché con meno titoli il dato non è solido)?\. L'immobiliare è uno dei settori\.$/,
+  (m,a,b)=>": green sectors are leading, red ones are avoided. Only sectors with at least "+a+" stocks are shown"+(b?": here "+b+(b=="1"?" sector excluded":" sectors excluded")+" because with fewer stocks the figure is not reliable":"")+". Real estate is one of the sectors."]);
