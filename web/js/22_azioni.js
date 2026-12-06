@@ -372,9 +372,11 @@ try{(function(){const el=$("azioni");if(!el)return;
      <b class="${m&&m.media>=0?"up":"down"}">${m?(m.media>0?"+":"")+fx(m.media,1):"–"}</b><small>${m?m.pos+"%":""}</small><em>${MESI[i]}</em></div>`).join("")}</div>`;})():"";
   // v9.270 (Ya, 06/12/2026) CANDELE: 1 anno = candele giornaliere, 2 anni = settimanali (dai rapporti x.cd sulla chiusura
   //   rettificata). Senza abbastanza candele (titolo nuovo, dati in arrivo) resta la linea. Storico: linea mensile.
-  const cand=()=>ST.per=="1a"||ST.per=="2a"?candele(serie(),x.cd,ST.per=="2a"):null;
+  // v9.272 senza candele (dati in arrivo) 1 e 2 anni restano a linea ma con le E dei conti: serie a "candele piatte"
+  const cand=()=>{if(ST.per!="1a"&&ST.per!="2a")return null;const c=candele(serie(),x.cd,ST.per=="2a");if(c)return c;
+   const s=serie();if(s.length<20)return null;const l=s.map(p=>[p[0],p[1],p[1],p[1],p[1]]);l.linea=true;return l;};
   c.innerHTML=`<div class="azgrid"><div class="azsx"><div class="vfswitch azper">${PER.map(p=>`<button data-p="${p[0]}" class="${ST.per==p[0]?"on":""}">${p[1]}</button>`).join("")}</div>
-   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"):grafico(serie(),ST.per=="max",t.val)}</div>
+   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"&&!cand().linea):grafico(serie(),ST.per=="max",t.val)}</div>
    <div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
     <div><span>1 anno</span>${pc(t.v1a)}</div><div title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno"><span>Dal massimo</span>${pc(t.dmax)}</div><div title="Distanza dalla media dei prezzi degli ultimi 200 giorni: sopra = trend al rialzo"><span>Su media 200g</span>${pc(t.t200)}</div></div>
    ${tecBlocco(x,t)}
@@ -390,7 +392,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
   bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(c.querySelector(".azutl"),c.querySelector(".azsen"),t);
   if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);
-  else if(cand()){const g=c.querySelector(".azgraf"),cs=cand(),sett=ST.per=="2a";tooltipC(g,cs,t.val,null,sett);
+  else if(cand()){const g=c.querySelector(".azgraf"),cs=cand(),sett=ST.per=="2a"&&!cs.linea;tooltipC(g,cs,t.val,null,sett);
    // segni E dei conti (EODHD, file utili): il grafico si ridisegna quando arriva il file, con la prossima uscita a destra
    utiliJ(t).then(u=>{if(!u||!g.isConnected||!c.contains(g))return;const ev=eventiE(cs,u,sett);if(!ev.l.length)return;
     g.innerHTML=graficoC(cs,t.val,ev,sett);tooltipC(g,cs,t.val,ev,sett);});}
@@ -855,7 +857,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const tick=[0,.25,.5,.75,1].map(k=>a+(b-a)*k),su=cs[cs.length-1][1]>=cs[0][1];
   const mesi=[];let ult="";cs.forEach((r,i)=>{const k=r[0].slice(0,7);if(k!=ult&&i>0&&(sett?+r[0].slice(5,7)%3==1:true))mesi.push([i,r[0].slice(5,7)+"/"+r[0].slice(2,4)]);ult=k;});
   const passo=Math.ceil(mesi.length/7),mm=mesi.filter((x,j)=>j%passo==0);
-  const corpo=cs.map((r,i)=>{const x=X(i),up=r[1]>=r[2],y1=Y(Math.max(r[1],r[2])),y2=Y(Math.min(r[1],r[2]));
+  const corpo=cs.linea?`<path class="azlin" d="${cs.map((r,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(r[1]).toFixed(1)).join("")}"/>`:cs.map((r,i)=>{const x=X(i),up=r[1]>=r[2],y1=Y(Math.max(r[1],r[2])),y2=Y(Math.min(r[1],r[2]));
    return `<g class="${up?"azc-u":"azc-d"}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(r[3]).toFixed(1)}" y2="${Y(r[4]).toFixed(1)}"/><rect x="${(x-cw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(.8,y2-y1).toFixed(1)}"/></g>`;}).join("");
   // segni E in HTML sopra l'SVG (l'SVG si deforma in larghezza: un cerchio diventerebbe un'ellisse); linea guida nell'SVG
   const yE=H-B-9,righeE=ev?ev.l.map(e=>`<line class="aze-g aze-g-${e.tipo}" x1="${X(e.i).toFixed(1)}" x2="${X(e.i).toFixed(1)}" y1="${T}" y2="${yE-9}"/>`).join(""):"",
@@ -873,7 +875,8 @@ try{(function(){const el=$("azioni");if(!el)return;
   svg.addEventListener("mousemove",e=>{if(fissoE!=null)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.round((x-L)/(W-L-R)*(N+1)-.5);
    if(i<0||i>=cs.length){lin.style.display="none";tip.hidden=true;return;}const q=cs[i],xx=X(i);
    lin.setAttribute("x1",xx);lin.setAttribute("x2",xx);lin.style.display="";
-   mostra(`<b>${sett?"settimana al "+gg(q[0]):gg(q[0])}</b> ${f(q[1])} <span>(${q[1]>=q[2]?"+":""}${fx((q[1]/q[2]-1)*100,2)}%)</span><br><small>apertura ${f(q[2])} &middot; massimo ${f(q[3])} &middot; minimo ${f(q[4])}</small>`,e.clientX-r.left,r);});
+   mostra(cs.linea?`<b>${gg(q[0])}</b> ${f(q[1])} <span>(${q[1]>=cs[0][1]?"+":""}${fx((q[1]/cs[0][1]-1)*100,1)}%)</span>`
+    :`<b>${sett?"settimana al "+gg(q[0]):gg(q[0])}</b> ${f(q[1])} <span>(${q[1]>=q[2]?"+":""}${fx((q[1]/q[2]-1)*100,2)}%)</span><br><small>apertura ${f(q[2])} &middot; massimo ${f(q[3])} &middot; minimo ${f(q[4])}</small>`,e.clientX-r.left,r);});
   svg.addEventListener("mouseleave",()=>{if(fissoE!=null)return;lin.style.display="none";tip.hidden=true;});
   // tocco o clic su una E: dettaglio dei conti (resta aperto finche' non si tocca altrove)
   if(ev)box.querySelectorAll(".aze").forEach(g=>{g.addEventListener("click",z=>{z.stopPropagation();const e=ev.l[+g.dataset.e],r=svg.getBoundingClientRect();fissoE=+g.dataset.e;lin.style.display="none";
