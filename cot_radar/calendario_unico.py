@@ -37,6 +37,9 @@ def _num(v):
         return None
 
 
+LISTINI_DI = {}                 # v9.275 {ticker: [listini]} dall'elenco dell'Azionario (pubblica lo riempie)
+
+
 def utili(cartella_sito, oggi, nomi):
     """Prossimi conti dei titoli dell'Azionario entro GIORNI: [{"t", "n", "d", "quando", "st"}] in ordine di data."""
     out, fino = [], (oggi + timedelta(days=GIORNI)).isoformat()
@@ -50,7 +53,7 @@ def utili(cartella_sito, oggi, nomi):
         if not p or not (oggi.isoformat() <= str(p.get("d")) <= fino):
             continue
         out.append({"t": x.get("t"), "n": nomi.get(x.get("t"), x.get("t")), "d": p["d"], "quando": p.get("quando") or "",
-                    "st": p.get("st")})
+                    "st": p.get("st"), "l": LISTINI_DI.get(x.get("t"), [])})
     return sorted(out, key=lambda r: (r["d"], r["n"] or ""))
 
 
@@ -103,7 +106,10 @@ def pubblica(cartella_sito, cartella=CARTELLA, adesso=None):
     oggi = adesso.date()
     try:
         from . import azioni as A
-        nomi = {x["t"]: x["nome"] for x in A.elenco()}
+        el = A.elenco()
+        nomi = {x["t"]: x["nome"] for x in el}
+        LISTINI_DI.clear()
+        LISTINI_DI.update({x["t"]: x["l"] for x in el})        # v9.275 listini: l'Agenda mette prima le aziende maggiori
     except Exception:
         nomi = {}
     c, fresca = _cache(cartella, adesso)

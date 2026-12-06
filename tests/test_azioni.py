@@ -490,3 +490,17 @@ class TestNuoveQuotazioni(unittest.TestCase):
         A.elenco()
         self.assertIn("ANT", A.NUOVE)
         self.assertIn("ipo", A.LISTINI)
+
+
+class TestSorpresaRecente(unittest.TestCase):
+    """v9.275 sorpresa dei conti per la card dei settori: solo l'ultima uscita e solo se recente."""
+
+    def test_sorpresa(self):
+        import tempfile
+        cart = tempfile.mkdtemp()
+        os.makedirs(os.path.join(cart, "pubblico", "utili"))
+        A._scrivi(os.path.join(cart, "pubblico", "utili", "AAA.json"),
+                  {"u": [{"d": "2026-11-02", "sorp": 3.46}, {"d": "2026-07-30", "sorp": -2}]})
+        self.assertEqual(A.sorpresa_recente(cart, "AAA", date(2026, 12, 6)), 3.5)
+        self.assertIsNone(A.sorpresa_recente(cart, "AAA", date(2027, 3, 1)))     # oltre 100 giorni
+        self.assertIsNone(A.sorpresa_recente(cart, "BBB", date(2026, 12, 6)))    # nessun file

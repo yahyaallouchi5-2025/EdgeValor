@@ -660,6 +660,21 @@ def stagionalita(m):
     return {"dal": m[0][0][:4], "mesi": out}
 
 
+UTILI_GIORNI = 100                      # v9.275 conti "dell'ultimo trimestre": usciti negli ultimi 100 giorni
+
+
+def sorpresa_recente(cartella, t, oggi=None):
+    """v9.275 EARNINGS PER SETTORE (Ya, 06/12/2026): sorpresa % dell'utile per azione sulla stima (file utili/<T>.json,
+    utili_az.py, EODHD) se i conti sono usciti negli ultimi UTILI_GIORNI giorni; altrimenti None."""
+    u = _leggi(os.path.join(cartella, "pubblico", "utili", _nome_file(t) + ".json")) or {}
+    oggi = oggi or date.today()
+    for x in u.get("u") or []:
+        if x.get("sorp") is not None and str(x.get("d") or "") >= (oggi - timedelta(days=UTILI_GIORNI)).isoformat():
+            return round(float(x["sorp"]), 1)
+        break                                  # solo l'ultima uscita conta
+    return None
+
+
 def pubblica(cartella, stato=None, titoli=None):
     """Scrive cartella/pubblico/: indice.json (tutti i titoli + indici + settori) e titoli/<T>.json.
     Usa SOLO le copie grezze: se oggi Yahoo non ha risposto, la scheda mostra gli ultimi dati con l'avviso."""
@@ -687,6 +702,9 @@ def pubblica(cartella, stato=None, titoli=None):
             righe[-1]["ev"] = "fermo"
         if x["t"] in (ev.get("split") or {}):      # frazionamento recente: nota nella scheda
             righe[-1]["spl"] = {k: ev["split"][x["t"]][k] for k in ("data", "r")}
+        us = sorpresa_recente(cartella, x["t"])     # v9.275 conti dell'ultimo trimestre contro la stima (card dei settori)
+        if us is not None:
+            righe[-1]["us"] = us
         try:                                   # v7.22 rendimento da dividendo (ultimi 12 mesi) al prezzo di oggi
             from . import dividendi
             righe[-1]["dy"] = dividendi.rendimento(cartella, x["t"], r.get("p"), rec.get("valuta"))
