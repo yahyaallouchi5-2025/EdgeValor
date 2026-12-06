@@ -48,3 +48,34 @@ class TestConfrontoEur(unittest.TestCase):
     def test_curva_corta(self):
         from cot_radar.portafogli import confronto_eur
         self.assertIsNone(confronto_eur([("2026-01-30", 100)], [("2026-01-30", 100)], "2026-01-30", "2026-02-27"))
+
+
+class TestDifesaCalo(unittest.TestCase):
+    # v9.263 difesa dell'Aggressivo: punti dagli indici azionari tenuti al Treasury, fase dalla produzione industriale
+    def test_sposta(self):
+        from cot_radar.portafogli import difesa_calo
+        p = difesa_calo({"SP500": 0.30, "NASDAQ": 0.10, "GOLD": 0.15, "US10Y": 0.05, "CASH": 0.40}, 0.10)
+        self.assertAlmostEqual(p["US10Y"], 0.15)
+        self.assertAlmostEqual(p["SP500"], 0.225)
+        self.assertAlmostEqual(p["NASDAQ"], 0.075)
+        self.assertAlmostEqual(sum(p.values()), 1.0)
+
+    def test_niente_indici(self):
+        from cot_radar.portafogli import difesa_calo
+        p = {"GOLD": 0.5, "CASH": 0.5}
+        self.assertEqual(difesa_calo(p, 0.10), p)
+
+    def test_fasi(self):
+        import os
+        import tempfile
+        from cot_radar.portafogli import fasi_crescita
+        with tempfile.TemporaryDirectory() as d:
+            righe = ["data,valore"]
+            for a in (2024, 2025):
+                for m in range(1, 13):
+                    righe.append(f"{a}-{m:02d}-01,{100 + (a - 2024) * 12 + m - (6 if a == 2025 and m >= 6 else 0)}")
+            open(os.path.join(d, "INDPRO.csv"), "w").write("\n".join(righe))
+            f = fasi_crescita(d)
+            self.assertIn("2025-12", f)
+            self.assertTrue(f["2025-09"])    # crescita annua di luglio piu' bassa di aprile: in calo
+            self.assertEqual(fasi_crescita(os.path.join(d, "manca")), {})

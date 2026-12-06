@@ -170,7 +170,9 @@ PROFILI = [
               "liquidità e un 5% di rame e petrolio, più un 10% in 5 azioni scelte ogni mese.",
      "descr_dic": "Equilibrio tra crescita e difesa: azioni USA, Europa/Asia ed emergenti bilanciate da Treasury, oro, "
                   "liquidità e un 5% di rame e petrolio."},
-    {"id": "aggressivo", "nome": "Aggressivo", "rischio": "Alto", "dd": 20, "az": .15,
+    # v9.263 "difesa_calo": con la crescita USA in calo 10 punti degli indici azionari vanno nel Treasury
+    #   (studi/studio_aggressivo_difesa.py, 06/12/2026: drawdown migliore in 9 impostazioni su 9)
+    {"id": "aggressivo", "nome": "Aggressivo", "rischio": "Alto", "dd": 20, "az": .15, "difesa_calo": .10,
      "base": {"SP500": .35, "NASDAQ": .15, "EAFE": .10, "EM": .10, "COPPER": .025, "WTI": .025, "US10Y": .05, "GOLD": .15, "BTC": .05},
      "descr": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio e una piccola quota "
               "di Bitcoin, più il 15% in 5 azioni scelte. Drawdown più ampi, ripagati da un rendimento più alto.",
@@ -577,6 +579,63 @@ def date_ribilancio(g, dal=INIZIO):
     return out
 
 
+# v9.263 FASE DELLA CRESCITA USA (produzione industriale, FRED INDPRO): {mese "AAAA-MM": True se in calo}, nota a fine
+#   mese con 2 mesi di ritardo dei dati: crescita annua del mese m-2 contro quella del mese m-5 (come lo studio).
+#   Si riempie in calcola(); vuota = nessuna difesa (test, file mancante).
+CRESCITA_CALO = {}
+INDICI_AZ = ("SP500", "NASDAQ", "EAFE", "EM")
+
+
+def _mese_meno(ym, k):
+    a, m = int(ym[:4]), int(ym[5:7]) - k
+    while m < 1:
+        a, m = a - 1, m + 12
+    return f"{a:04d}-{m:02d}"
+
+
+def fasi_crescita(cartella):
+    """{mese: True se la crescita annua della produzione industriale (dato di 2 mesi prima) e' scesa rispetto a 3
+    mesi prima}. Dati: <cartella>/INDPRO.csv (FRED). {} se il file manca."""
+    f = os.path.join(cartella, "INDPRO.csv")
+    if not os.path.exists(f):
+        return {}
+    v = {}
+    with open(f, encoding="utf-8") as fh:
+        for r in fh:
+            p = r.strip().split(",")
+            try:
+                v[p[0][:7]] = float(p[-1])
+            except (ValueError, IndexError):
+                continue
+    annua = lambda ym: (v[ym] / v[_mese_meno(ym, 12)] - 1) if ym in v and _mese_meno(ym, 12) in v else None
+    out = {}
+    if not v:
+        return out
+    ult = max(v)
+    a, m = int(min(v)[:4]) + 1, 1
+    while f"{a:04d}-{m:02d}" <= _mese_meno(ult, -2):
+        ym = f"{a:04d}-{m:02d}"
+        g1, g0 = annua(_mese_meno(ym, 2)), annua(_mese_meno(ym, 5))
+        if g1 is not None and g0 is not None:
+            out[ym] = g1 <= g0
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    return out
+
+
+def difesa_calo(pesi, punti):
+    """Toglie fino a 'punti' agli indici azionari TENUTI (in proporzione) e li mette nel Treasury (US10Y)."""
+    tenuti = {k: w for k, w in pesi.items() if k in INDICI_AZ and w > 0}
+    tot = sum(tenuti.values())
+    if not tot or not punti:
+        return pesi
+    q = min(punti, tot)
+    out = dict(pesi)
+    for k, w in tenuti.items():
+        out[k] = w - q * w / tot
+    out["US10Y"] = out.get("US10Y", 0) + q
+    return out
+
+
 def regola_base(score, trend_ok):
     """Regola della versione 2: conta solo il trend (prezzo sopra la media a 200 giorni). score e' ignorato."""
     return trend_ok
@@ -637,6 +696,9 @@ def scegli(profilo, g, i, sc, regola=None, giorno=None):
             pesi["CASH"] = pesi.get("CASH", 0) + w
             esclusi.append({"k": k, "score": score, "trend": trend, "base": round(w * 100, 1),
                             "motivo": "prezzo sotto la media a 200 giorni: peso in pausa nella liquidità"})
+    # v9.263 difesa con la crescita USA in calo (fase nota a fine del mese prima della rotazione)
+    if profilo.get("difesa_calo") and CRESCITA_CALO.get(_mese_meno(giorno[:7], 1)):
+        pesi = difesa_calo(pesi, profilo["difesa_calo"])
     pesi = {k: round(v, 4) for k, v in pesi.items() if v >= 0.005}
     return pesi, info, esclusi
 
@@ -2159,6 +2221,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     if "SPY" not in px or LIQUIDITA[1] not in px:
         return None
     px_tutti = dict(px)
+    CRESCITA_CALO.clear()
+    CRESCITA_CALO.update(fasi_crescita(cartella))      # v9.263 fase della crescita USA (difesa dell'Aggressivo)
     ss = serie_satellite(sat, [d for d, _ in px["SPY"]])
     if ss:
         px_tutti["SAT"] = ss
@@ -2241,6 +2305,9 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         for i in giorni:
             pesi, info, esclusi = scegli(prof, g, i, sc)
             insieme = frozenset(k for k in pesi if k != "CASH")
+            # v9.263 anche l'accensione/lo spegnimento della difesa (crescita in calo) e' un cambio da eseguire
+            if prof.get("difesa_calo") and CRESCITA_CALO.get(_mese_meno((g.date[i] if i < len(g.date) else (attesa or g.date[-1]))[:7], 1)):
+                insieme = insieme | {"_difesa"}
             # RIBILANCIO LENTO: si scambia solo se cambia l'insieme dei mercati o a inizio trimestre
             if prec is None or insieme != prec or g.date[i][5:7] in TRIMESTRI:
                 piani[i] = pesi
@@ -2380,6 +2447,11 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         out_prof.append({
             "id": prof["id"], "nome": prof["nome"], "descr": prof.get("descr_dic") if dic else prof["descr"],
             "dd_rif": prof["dd"],
+            # v9.263 difesa con la crescita USA in calo: stato del mese e quota dei mesi con la difesa dal 2006
+            **({"difesa": {"punti": round(prof["difesa_calo"] * 100),
+                           "attiva": bool(CRESCITA_CALO.get(_mese_meno(mese_rot, 1))),
+                           "quota": round(100 * sum(1 for i in giorni if CRESCITA_CALO.get(_mese_meno(g.date[i][:7], 1)))
+                                          / max(1, len(giorni)))}} if prof.get("difesa_calo") and CRESCITA_CALO else {}),
             "rischio": prof.get("rischio"),
             "az": round(az_on * 100),
             "base": base_out + ([{"k": "AZ", "nome": TUTTI["AZ"][2], "peso": round(az_on * 100)}] if az_on else []),

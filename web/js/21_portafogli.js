@@ -173,6 +173,10 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
    <div class="ppeso${PREM&&c.k!="AZ"&&rigaPiano(c.k)&&(rigaPiano(c.k).cash||rigaPiano(c.k).q!=null)?" con-q":""}"><b>${fx(c.peso,1)}%</b><span class="peur">${eur(capitale*c.peso/100)}</span>${PREM&&c.k!="AZ"?`<span class="pq" data-k="${c.k}">${quoteTxt(rigaPiano(c.k))}</span>`:""}<span class="pbar"><i style="width:${Math.min(100,c.peso*2.5)}%;background:${col}"></i></span></div>${tit}</div>`;}
 
  // --- composizione del mese raggruppata per macro-classe (Azionario, Obbligazionario, Materie prime, Cripto, Liquidita')
+ // v9.263 (Ya, 06/12/2026, studio "difesa dell'Aggressivo") stato della difesa: con la crescita USA in calo 10 punti degli
+ //   indici azionari passano al Treasury 10 anni. Dati: p.difesa {attiva, punti, quota} (cot_radar/portafogli.py).
+ function difesaRiga(p){const d=p.difesa;if(!d)return "";
+  return `<div class="pdif ${d.attiva?"on":"off"}"><span class="pdif-p"></span><span>Difesa Treasury <b>${d.attiva?`attiva &middot; +${d.punti}%`:"spenta"}</b></span><span class="pdif-s">crescita USA ${d.attiva?"in calo":"in aumento"}</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Ogni mese si guarda la crescita annua della produzione industriale USA (dato di 2 mesi prima). Se è scesa rispetto a 3 mesi prima, ${d.punti} punti degli indici azionari passano al Treasury 10 anni; quando risale tornano agli indici. Dal 2006 attiva nel ${d.quota}% dei mesi. Nel test fuori campione dal 2016 riduce il drawdown massimo con un rendimento quasi uguale.</div></details></div>`;}
  function composizione(p){const mesi=MESI[+P.rotazione.slice(5,7)-1];PIANO=PREM?piano(p):null;
   const gruppi=MACRO.map(g=>({n:g[0],r:p.composizione.filter(c=>g[1].includes(c.classe))})).filter(g=>g.r.length);
   // esposizione al dollaro: mercati quotati in USD (indici USA, Treasury, oro, Bitcoin) + azioni USA tra le scelte
@@ -180,7 +184,7 @@ try{(function(){const P=D.port,el=$("port");if(!el)return;
   let usd=p.composizione.filter(c=>USD.includes(c.k)).reduce((a,c)=>a+c.peso,0);
   const az=p.composizione.find(c=>c.k=="AZ");if(az){const l=(az.titoli&&az.titoli.length?az.titoli:(az.anteprima||{}).titoli)||[];if(l.length)usd+=az.peso*l.filter(x=>borsa(x.t)[0]=="USA").length/l.length;}
   return `<div class="card pcomp"><div class="ptesta"><div><h3>Portafoglio di ${mesi} <span class="pbprof">${esc(p.nome)}</span></h3>
-    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
+    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>${difesaRiga(p)}
     </div>${ciambella(p.composizione)}</div>
    ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
    ${PREM?`<div class="pesec-in"><div class="pesec-t">Esecuzione del mese</div><div id="pacqt">${acquistoTesta(p)}</div></div>`:""}</div>

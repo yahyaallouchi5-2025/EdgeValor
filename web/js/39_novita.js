@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-07T03",t:"Aggressivo: difesa Treasury",x:"Quando la crescita della produzione industriale USA rallenta, 10 punti degli indici azionari passano al Treasury 10 anni. Nel test fuori campione dal 2016 drawdown massimo da −13,1% a −11,4% con un rendimento quasi uguale.",s:"port",q:"#port .pdif"},
   {d:"2026-12-07T02",t:"Agenda della settimana",x:"Al posto della Novità settimanale: le notizie dei prossimi 7 giorni con volatilità e reazione storica, e i mercati dove i grandi operatori sono concentrati.",s:"sig",q:"#settimana"},
   {d:"2026-12-07T01",t:"Portafogli: tutto in euro",x:"Ultimi 12 mesi, mese in corso e risultati delle rotazioni ora usano la stessa misura dei numeri principali: euro, costi inclusi, confronto con l'S&P 500 in euro.",s:"port"},
   {d:"2026-12-07T00",t:"Dashboard: portafogli in un grafico",x:"Un solo grafico con l'andamento dei tre portafogli e la tabella delle metriche: tocca una riga per aprire il portafoglio.",s:"sig",q:"#pdash"},
