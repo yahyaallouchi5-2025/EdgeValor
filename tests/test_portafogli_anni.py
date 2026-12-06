@@ -29,3 +29,22 @@ class TestAnniMesi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConfrontoEur(unittest.TestCase):
+    # v9.260 mese in euro contro l'S&P 500 in euro: rendimento, drawdown e serie dal giorno prima della rotazione
+    def test_mese(self):
+        from cot_radar.portafogli import confronto_eur
+        d = ["2026-01-30", "2026-02-02", "2026-02-03", "2026-02-27"]
+        port = list(zip(d, [100, 110, 99, 105]))
+        sp = list(zip(d, [200, 200, 220, 210]))
+        (r, dd), s, serie = confronto_eur(port, sp, "2026-01-30", "2026-02-27")
+        self.assertEqual(r, 5.0)
+        self.assertEqual(dd, -10.0)                  # da 110 a 99
+        self.assertEqual(s, {"r": 5.0, "dd": -4.5})  # da 220 a 210
+        self.assertEqual(serie[0], ["2026-01-30", 0.0, 0.0])
+        self.assertEqual(len(serie), 4)
+
+    def test_curva_corta(self):
+        from cot_radar.portafogli import confronto_eur
+        self.assertIsNone(confronto_eur([("2026-01-30", 100)], [("2026-01-30", 100)], "2026-01-30", "2026-02-27"))

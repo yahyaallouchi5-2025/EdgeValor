@@ -1676,7 +1676,7 @@ def quota_cambio(g, pesi, fx, giorni=RISCHIO_GIORNI, fino=None):
     return round(sum((y - mf) * (x - mr) for x, y in zip(r, f)) / var * 100)
 
 
-def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None):
+def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None, sp_eur=None):
     """ULTIMI n MESI CHIUSI di un profilo (v6.52), per la sezione "Ultime rotazioni":
     per ogni mese (da una rotazione all'ultimo giorno di borsa prima della successiva) il risultato netto e il
     drawdown del portafoglio e, per ogni mercato tenuto: peso a inizio mese, rendimento, contributo al totale
@@ -1735,8 +1735,46 @@ def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None):
         cfr = confronto_sp(g, curva, giorni[0], a, b - 1)       # v8.54 S&P 500 nello stesso mese + serie del grafico
         if cfr:
             m_out["sp"], m_out["serie"] = cfr
+        # v9.260 (Ya, 06/12/2026: "Ultimi 12 mesi" Aggressivo +0,6% contro il +6% del confronto) se ci sono le curve in
+        #   euro il risultato del mese, l'S&P 500 e il grafico sono IN EURO con l'acquisto prudente, come ogni altro
+        #   numero della pagina; le righe dei mercati restano quelle del mese (rendimento di ogni mercato)
+        ce2 = confronto_eur(curva_eur, sp_eur, g.date[a - 1] if a > 0 else g.date[a], g.date[b - 1]) if sp_eur else None
+        if ce2:
+            (m_out["r"], m_out["dd"]), m_out["sp"], m_out["serie"] = ce2
         out.append(m_out)
     return list(reversed(out))
+
+
+def confronto_eur(curva, sp, base_d, fine_d):
+    """v9.260 MESE IN EURO contro l'S&P 500 in euro (stessa misura dei numeri principali): dalla chiusura di base_d
+    (giorno prima della rotazione) a quella di fine_d. Restituisce ((r, dd) del portafoglio, {"r","dd"} dell'S&P 500,
+    serie [[data, % portafoglio, % S&P 500]]) oppure None se una delle due curve non copre il tratto."""
+    if not curva or not sp:
+        return None
+    sv = dict(sp)
+    bp = bs = None
+    pp = ps = None
+    ddp = dds = 0.0
+    serie = []
+    for d, v in curva:
+        if d <= base_d:
+            bp, bs = v, sv.get(d, bs)               # base: chiusura del giorno prima (S&P 500: ultimo prezzo noto)
+            continue
+        if d > fine_d:
+            break
+        if bp is None or bs is None:
+            continue
+        if not serie:
+            serie.append([base_d, 0.0, 0.0])
+            pp, ps, us = bp, bs, bs
+        us = sv.get(d, us)                          # giorno senza prezzo dell'S&P 500: resta l'ultimo noto
+        pp, ps = max(pp, v), max(ps, us)
+        ddp, dds = min(ddp, v / pp - 1), min(dds, us / ps - 1)
+        serie.append([d, round((v / bp - 1) * 100, 2), round((us / bs - 1) * 100, 2)])
+    if len(serie) < 2:
+        return None
+    r_p, r_s = serie[-1][1], serie[-1][2]
+    return (round(r_p, 1), round(ddp * 100, 1)), {"r": round(r_s, 1), "dd": round(dds * 100, 1)}, serie
 
 
 def _mese_eur(curva, base_d, fine_d):
@@ -2259,6 +2297,10 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         # In attesa il mese nuovo non e' ancora iniziato: zero giorni, nessun risultato.
         r_m, dd_m = (0.0, 0.0) if attesa else mese_tratto(curva, giorni[0], ultimo_rib, len(g.date) - 1)
         cfr = None if attesa else confronto_sp(g, curva, giorni[0], ultimo_rib, len(g.date) - 1)   # v8.54
+        # v9.260 mese in corso in euro come i mesi chiusi (cp e sp_p, acquisto prudente)
+        ce_m = None if (attesa or not eur_ok) else confronto_eur(cp, sp_p, g.date[ultimo_rib - 1], g.date[-1])
+        if ce_m:
+            (r_m, dd_m), cfr = ce_m[0], (ce_m[1], ce_m[2])
         corrente.append((prof["id"], {"r": round(r_m, 1), "dd": round(dd_m, 1),
                                       "rr": round(r_m / abs(dd_m), 1) if dd_m <= -0.3 else None,
                                       **({"sp": cfr[0], "serie": cfr[1]} if cfr else {})}))
@@ -2330,7 +2372,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                   "stat": {"storico": statistiche(_tagli(c_rif, al=OOS_DAL), liq),
                            "oos": statistiche(_tagli(c_rif, dal=OOS_DAL), liq), "totale": statistiche(c_rif, liq)}}
         # v8.54 mesi delle "Ultime rotazioni" (chiusi + in corso), dal piu' vecchio: base del riepilogo contro l'S&P 500
-        mc = dettaglio_mesi(g, piani, giorni_c, curva, sat, curva_eur=cp)
+        mc = dettaglio_mesi(g, piani, giorni_c, curva, sat, curva_eur=cp, sp_eur=sp_p if eur_ok else None)
         righe_rot = {c["data"][:7] for c in cambi}
         mostrati = [m for m in reversed(mc) if m["mese"] in righe_rot]
         if not attesa:
