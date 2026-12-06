@@ -1,0 +1,25 @@
+STUDIO BUND 10 ANNI (studi/studio_bund.py) - 06/12/2026
+VERIFICA METODO (Treasury ricostruito contro IEF vero, 249 mesi): correlazione 0.72, rendimento annuo IEF 3.16% contro ricostruito 2.61%
+Bund ricostruito 2006-01 - 2026-10: 1.63% l'anno in euro
+
+=== Conservativo ===
+                              STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | 2022 anno | 2026
+0 attuale                    4.7   5.1   -7.9 0.922|   5.0   4.9   -7.9 1.020|  -2.5   -4.5   -7.0 |   -6.3    |   4.9
+B1 Bund al posto             4.7   5.2   -8.3 0.904|   4.8   4.8   -8.0 1.000|  -2.8   -5.0   -6.8 |   -7.0    |   4.6  scartata
+B2 meta' e meta'             4.7   5.1   -8.1 0.922|   4.9   4.8   -7.8 1.021|  -2.6   -4.6   -6.6 |   -6.8    |   4.8  ENTRA
+B3 liquidita' -> Bund        5.4   5.2   -8.3 1.038|   4.6   5.0  -10.4 0.920|  -3.0   -4.3   -9.3 |   -9.5    |   4.2  scartata
+
+=== Moderato ===
+                              STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | 2022 anno | 2026
+0 attuale                    6.0   7.5  -10.7 0.800|   6.9   7.1   -9.3 0.972|  -5.1   -7.1   -6.3 |   -8.4    |   6.8
+B1 Bund al posto             6.0   7.7  -10.9 0.779|   6.8   7.1  -10.3 0.958|  -5.6   -7.5   -6.7 |   -8.8    |   6.7  scartata
+B2 meta' e meta'             6.0   7.6  -10.8 0.789|   6.8   7.1   -9.7 0.958|  -5.4   -7.3   -6.4 |   -8.6    |   6.8  scartata
+B3 liquidita' -> Bund        6.5   7.5  -11.0 0.867|   6.6   7.1  -11.0 0.930|  -5.0   -7.2   -8.1 |  -10.2    |   6.5  scartata
+
+=== Aggressivo ===
+                              STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022 | 2022 anno | 2026
+0 attuale                   10.8  11.1  -13.6 0.973|  13.9  10.5  -11.3 1.324|  -7.0   -9.5   -5.8 |   -8.7    |   6.8
+B1 Bund al posto            10.8  11.2  -13.7 0.964|  13.6  10.5  -11.6 1.295|  -7.4  -10.1   -5.9 |   -8.9    |   6.9  scartata
+B2 meta' e meta'            10.9  11.1  -13.7 0.982|  13.7  10.5  -11.5 1.305|  -7.3   -9.7   -5.8 |   -8.8    |   6.9  scartata
+
+ESITO: nessuna variante utile (B2 nel Conservativo passa per 0,001: rumore). Il metodo ricostruito sottostima il Treasury di 0,55 punti l'anno contro IEF vero: anche aggiungendo lo stesso scarto al Bund il guadagno resterebbe trascurabile. Portafogli NON modificati.

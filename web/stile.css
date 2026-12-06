@@ -6456,7 +6456,7 @@ tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
 .setw-l{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
 .setw-v>.setw-l{padding-top:8px;border-top:1px dashed var(--line)}
 /* v9.263 difesa Treasury dell'Aggressivo (crescita USA in calo): riga di stato sotto il titolo del portafoglio */
-.pdif{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;padding:7px 12px;border-radius:10px;font-size:12.5px;width:max-content;max-width:100%;
+.pdif{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;padding:7px 12px;border-radius:10px;font-size:12.5px;width:fit-content;max-width:100%;box-sizing:border-box;
  border:1px solid color-mix(in srgb,var(--mute) 35%,transparent);background:color-mix(in srgb,var(--mute) 6%,transparent);color:var(--ink2)}
 .pdif b{color:var(--ink)}
 .pdif-p{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
@@ -6465,3 +6465,9 @@ tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
 .pdif.on b{color:#93c5fd}
 .pdif-s{color:var(--mute)}
 .pdif .info{margin-left:0}
+/* v9.265 (Ya, 06/12/2026: "su iPhone la scheda Portafogli si apre rimpicciolita") la riga della difesa allargava la
+   colonna del titolo e la pagina usciva dallo schermo: la colonna puo' restringersi e la riga va a capo */
+.pcomp .ptesta>div:first-child{min-width:0;flex:1 1 auto}
+@media (max-width:600px){.pdif{width:100%}.pdif-s{flex-basis:100%;padding-left:18px}}
+/* v9.265 iPhone SE (320 px): "Andamento portafoglio Aggressivo" non entrava in una riga e allargava la pagina */
+@media (max-width:360px){#port .pmc-t h3{flex-wrap:wrap;white-space:normal;min-width:0}}
