@@ -166,9 +166,9 @@ def min_punti(intervallo, periodo):
 #   massimo e minimo degli ultimi HL_N giorni come RAPPORTO sulla chiusura dello stesso giorno: [data, max/chius, min/chius].
 #   Un rapporto non cambia quando dividendi o frazionamenti rettificano i prezzi passati, quindi si applica alla chiusura
 #   rettificata della copia (stessa base di EODHD). Formula = EODHD: true range con la chiusura prima, media di Wilder 14.
-# v9.270 (Ya, 06/12/2026: "voglio le candele, non piu' il grafico a linee") 260 sedute = 1 anno di candele nel grafico
+# v9.270 (Ya, 06/12/2026: "voglio le candele, non piu' il grafico a linee") 520 sedute = 2 anni di candele nel grafico
 #   del titolo; l'ATR (Wilder a 14) usa le stesse righe. Prima 70 sedute, solo per l'ATR.
-HL_N = 260
+HL_N = 520
 HL_V = 2                                        # versione delle righe: 2 = con l'apertura (candele). Sotto: 1 scarico completo
 
 

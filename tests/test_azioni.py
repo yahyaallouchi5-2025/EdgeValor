@@ -427,7 +427,7 @@ class TestAtrVeroGiro(unittest.TestCase):
         cart = tempfile.mkdtemp()
         os.makedirs(os.path.join(cart, "grezzi"))
         oggi = date(2026, 12, 2)
-        d = [((oggi - timedelta(days=400 - i)).isoformat(), 100.0 + i % 3) for i in range(400)]
+        d = [((oggi - timedelta(days=700 - i)).isoformat(), 100.0 + i % 3) for i in range(700)]   # piu' di HL_N giorni
         A._scrivi(os.path.join(cart, "grezzi", "AAA.json"),
                   {"t": "AAA", "d": d[:-1], "agg": "2026-12-01", "agg_ora": "23:00", "agg_full": "2026-11-30",
                    "agg_m": "2026-11-30", "m": [("2020-%02d" % m, 1.0) for m in range(1, 13)] * 2})
