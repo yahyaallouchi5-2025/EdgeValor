@@ -1,0 +1,56 @@
+
+===== ORIZZONTE 1 SETTIMANA (recupero dopo una settimana oltre 2 deviazioni standard)
+TUTTI     SVIL  305  -0.34  0.73  41%  -1.22 | VERIF  301   0.21  1.19  52%  -1.09 | TUTTO t -0.33 dd peggiore  -38.6%
+forex     SVIL  192  -0.32  0.66  41%  -0.91 | VERIF  174   0.12  1.22  52%  -0.53 | TUTTO t -1.01 dd peggiore  -15.7%
+metalli   SVIL   51  -1.14  0.44  35%  -2.01 | VERIF   67   0.10  1.07  52%  -1.52 | TUTTO t -1.03 dd peggiore  -16.7%
+petrolio  SVIL   31   0.49  1.26  39%  -1.83 | VERIF   28   0.74  1.21  43%  -3.47 | TUTTO t  0.35 dd peggiore  -38.6%
+sp500     SVIL   31   0.05  1.04  52%  -1.22 | VERIF   32   0.39  1.35  56%  -1.12 | TUTTO t  0.42 dd peggiore  -19.8%
+EURUSD    SVIL   29  -0.52  0.43  38%  -0.89 | VERIF   22   0.51  3.65  68%  -0.18 | TUTTO t -0.37 dd peggiore   -3.9%
+GBPUSD    SVIL   27   0.08  1.11  52%  -0.72 | VERIF   28  -0.29  0.62  46%  -0.73 | TUTTO t -0.42 dd peggiore   -5.3%
+USDJPY    SVIL   25  -0.02  0.97  48%  -0.73 | VERIF   32   0.09  1.17  38%  -0.51 | TUTTO t  0.19 dd peggiore   -2.9%
+USDCAD    SVIL   26  -0.49  0.49  46%  -0.95 | VERIF   21   0.14  1.35  48%  -0.39 | TUTTO t -0.69 dd peggiore  -10.0%
+USDCHF    SVIL   29  -0.64  0.35  28%  -0.95 | VERIF   26   0.20  1.49  58%  -0.40 | TUTTO t -1.10 dd peggiore   -5.9%
+AUDUSD    SVIL   26  -0.44  0.68  38%  -1.35 | VERIF   20   0.27  1.35  60%  -0.75 | TUTTO t -0.26 dd peggiore  -15.7%
+NZDUSD    SVIL   30  -0.16  0.80  40%  -0.80 | VERIF   25   0.07  1.09  56%  -0.76 | TUTTO t -0.22 dd peggiore   -5.2%
+ORO       SVIL   30  -0.56  0.62  37%  -1.46 | VERIF   31   0.55  1.82  58%  -0.66 | TUTTO t  0.01 dd peggiore   -5.9%
+ARGENTO   SVIL   21  -1.96  0.31  33%  -2.79 | VERIF   36  -0.28  0.88  47%  -2.26 | TUTTO t -1.16 dd peggiore  -16.7%
+WTI       SVIL   31   0.49  1.26  39%  -1.83 | VERIF   28   0.74  1.21  43%  -3.47 | TUTTO t  0.35 dd peggiore  -38.6%
+SP500     SVIL   31   0.05  1.04  52%  -1.22 | VERIF   32   0.39  1.35  56%  -1.12 | TUTTO t  0.42 dd peggiore  -19.8%
+
+===== ORIZZONTE 2 SETTIMANE (recupero dopo una settimana oltre 2 deviazioni standard)
+TUTTI     SVIL  278  -0.38  0.78  43%  -2.06 | VERIF  272   0.30  1.22  57%  -1.74 | TUTTO t -0.20 dd peggiore  -29.2%
+forex     SVIL  174  -0.47  0.64  40%  -1.56 | VERIF  160   0.29  1.43  58%  -0.83 | TUTTO t -0.74 dd peggiore  -15.7%
+metalli   SVIL   47   0.25  1.13  49%  -2.62 | VERIF   60  -0.92  0.66  55%  -3.13 | TUTTO t -0.65 dd peggiore  -28.4%
+petrolio  SVIL   28  -1.10  0.72  43%  -4.30 | VERIF   25   2.41  1.82  56%  -4.62 | TUTTO t  0.35 dd peggiore  -29.2%
+sp500     SVIL   29  -0.17  0.91  52%  -2.05 | VERIF   27   1.10  1.96  56%  -1.39 | TUTTO t  0.69 dd peggiore  -19.8%
+EURUSD    SVIL   27  -0.24  0.74  44%  -1.20 | VERIF   21   0.50  2.64  62%  -0.35 | TUTTO t  0.30 dd peggiore   -5.3%
+GBPUSD    SVIL   26   0.63  2.10  58%  -0.92 | VERIF   24   0.01  1.01  54%  -1.06 | TUTTO t  0.98 dd peggiore   -5.3%
+USDJPY    SVIL   24  -0.69  0.44  46%  -1.44 | VERIF   28   0.38  1.51  57%  -0.95 | TUTTO t -0.34 dd peggiore   -6.8%
+USDCAD    SVIL   23  -0.42  0.64  26%  -1.31 | VERIF   20  -0.14  0.82  55%  -0.81 | TUTTO t -0.76 dd peggiore  -10.0%
+USDCHF    SVIL   25  -1.26  0.37  28%  -2.15 | VERIF   24   0.32  1.52  62%  -0.66 | TUTTO t -1.18 dd peggiore   -9.3%
+AUDUSD    SVIL   23  -0.75  0.62  39%  -2.30 | VERIF   19   0.37  1.41  58%  -1.00 | TUTTO t -0.44 dd peggiore  -15.7%
+NZDUSD    SVIL   26  -0.62  0.56  38%  -1.65 | VERIF   24   0.55  1.84  54%  -0.96 | TUTTO t -0.17 dd peggiore   -7.1%
+ORO       SVIL   28  -0.63  0.69  36%  -2.26 | VERIF   27   0.30  1.29  63%  -1.31 | TUTTO t -0.36 dd peggiore   -7.6%
+ARGENTO   SVIL   19   1.54  1.88  68%  -3.17 | VERIF   33  -1.92  0.53  48%  -4.61 | TUTTO t -0.55 dd peggiore  -28.4%
+WTI       SVIL   28  -1.10  0.72  43%  -4.30 | VERIF   25   2.41  1.82  56%  -4.62 | TUTTO t  0.35 dd peggiore  -29.2%
+SP500     SVIL   29  -0.17  0.91  52%  -2.05 | VERIF   27   1.10  1.96  56%  -1.39 | TUTTO t  0.69 dd peggiore  -19.8%
+
+===== ORIZZONTE 4 SETTIMANE (recupero dopo una settimana oltre 2 deviazioni standard)
+TUTTI     SVIL  235  -0.54  0.76  48%  -3.22 | VERIF  241   0.23  1.13  52%  -2.65 | TUTTO t -0.49 dd peggiore  -65.5%
+forex     SVIL  148  -0.46  0.71  48%  -2.43 | VERIF  144   0.02  1.02  52%  -1.30 | TUTTO t -1.23 dd peggiore  -20.5%
+metalli   SVIL   40   1.03  1.47  50%  -3.83 | VERIF   53   0.03  1.01  49%  -4.45 | TUTTO t  0.54 dd peggiore  -38.9%
+petrolio  SVIL   23  -3.54  0.42  48%  -7.50 | VERIF   23   0.74  1.13  57%  -7.02 | TUTTO t -0.61 dd peggiore  -65.5%
+sp500     SVIL   24  -0.72  0.65  46%  -2.98 | VERIF   21   1.59  2.51  57%  -2.58 | TUTTO t  0.48 dd peggiore  -21.1%
+EURUSD    SVIL   22   0.32  1.26  59%  -1.82 | VERIF   20   0.26  1.53  55%  -0.68 | TUTTO t  0.66 dd peggiore   -8.5%
+GBPUSD    SVIL   19  -1.04  0.39  53%  -2.28 | VERIF   22  -0.38  0.61  50%  -1.56 | TUTTO t -1.64 dd peggiore  -11.9%
+USDJPY    SVIL   20  -0.09  0.93  55%  -2.07 | VERIF   25  -0.20  0.81  48%  -1.46 | TUTTO t -0.36 dd peggiore   -6.8%
+USDCAD    SVIL   21  -0.48  0.67  48%  -2.18 | VERIF   19  -0.35  0.66  53%  -1.42 | TUTTO t -0.82 dd peggiore  -17.8%
+USDCHF    SVIL   23  -0.18  0.89  48%  -2.52 | VERIF   19   0.48  1.83  63%  -0.90 | TUTTO t  0.22 dd peggiore   -9.4%
+AUDUSD    SVIL   19  -2.03  0.28  26%  -3.73 | VERIF   17  -0.00  1.00  47%  -1.65 | TUTTO t -1.54 dd peggiore  -20.5%
+NZDUSD    SVIL   24  -0.06  0.95  46%  -2.52 | VERIF   22   0.39  1.53  50%  -1.37 | TUTTO t  0.40 dd peggiore  -10.0%
+ORO       SVIL   24   0.09  1.05  42%  -3.14 | VERIF   26   0.53  1.38  50%  -2.21 | TUTTO t  0.52 dd peggiore  -12.5%
+ARGENTO   SVIL   16   2.44  1.82  62%  -4.87 | VERIF   27  -0.45  0.89  48%  -6.60 | TUTTO t  0.36 dd peggiore  -38.9%
+WTI       SVIL   23  -3.54  0.42  48%  -7.50 | VERIF   23   0.74  1.13  57%  -7.02 | TUTTO t -0.61 dd peggiore  -65.5%
+SP500     SVIL   24  -0.72  0.65  46%  -2.98 | VERIF   21   1.59  2.51  57%  -2.58 | TUTTO t  0.48 dd peggiore  -21.1%
+
+Colonne: casi, media netta % (oltre la deriva e i costi), guadagni/perdite, casi vinti, drawdown medio %.

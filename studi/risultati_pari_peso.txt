@@ -1,0 +1,8 @@
+dati 2004-01 - 2026-11
+SVILUPPO  2004-01..2014-12  pari peso: CAGR  11.0% vol 20.2% maxDD  -52.6% R/V 0.54 | classico: CAGR   9.0% vol 17.8% maxDD  -46.5% R/V 0.51
+VERIFICA  2015-01..2026-11  pari peso: CAGR  12.7% vol 17.4% maxDD  -24.5% R/V 0.73 | classico: CAGR  15.5% vol 16.8% maxDD  -18.3% R/V 0.92
+TUTTO     2004-01..2026-11  pari peso: CAGR  11.9% vol 18.7% maxDD  -52.6% R/V 0.63 | classico: CAGR  12.3% vol 17.2% maxDD  -46.5% R/V 0.71
+finestre di 5 anni: pari peso meglio in 82 su 193
+anno per anno (pari peso - classico, punti %):
+2004 5.4 | 2005 3.0 | 2006 -0.3 | 2007 -3.8 | 2008 -3.4 | 2009 17.8 | 2010 6.8 | 2011 -2.6 | 2012 1.1 | 2013 3.1 | 2014 0.7 | 2015 -4.3 | 2016 2.6 | 2017 -2.8 | 2018 -3.4 | 2019 -2.4 | 2020 -5.2 | 2021 0.7 | 2022 6.9 | 2023 -12.1 | 2024 -12.9 | 2025 -5.8 | 2026 7.2 | 
+ESITO pari peso: SCARTATO

@@ -1,0 +1,33 @@
+titoli abbinati a un bilancio: 7504 (usciti dalla borsa: 4362); con prezzi per la capitalizzazione: 8090
+aziende con dati completi a ogni scelta annuale: {'2010': 64, '2011': 89, '2012': 101, '2013': 101, '2014': 103, '2015': 109, '2016': 115, '2017': 108, '2018': 113, '2019': 119, '2020': 131, '2021': 116, '2022': 119, '2023': 135, '2024': 148, '2025': 144, '2026': 139}
+periodo 2010-04 - 2026-10
+
+                                      SVILUPPO 2010-2017      |        VERIFICA 2018+        |
+                                  CAGR   Vol  MaxDD   R/V  tit|  CAGR   Vol  MaxDD   R/V  tit|  t verif.
+G1 formula, migliori 30           14.0  14.6  -16.0  0.96   30|  13.7  20.5  -25.6  0.67   30|  0.30  scartata
+G2 formula, quinto migliore       14.2  16.4  -18.0  0.86   19|  12.1  21.8  -28.6  0.55   25| -0.20  scartata
+G3 solo a buon mercato, 30        14.1  14.5  -16.3  0.97   30|   9.4  21.8  -29.8  0.43   30| -1.03  scartata
+Confronto (tutte con dati)        15.0  13.5  -17.0  1.11   98|  13.4  18.6  -26.9  0.72  128|  0.00
+SPY                               13.5  11.9  -16.2  1.14    1|  14.2  16.2  -23.9  0.88    1|  0.17
+
+ANNO PER ANNO (da aprile a marzo, %):
+anno      G1 formula, mi  G2 formula, qu  G3 solo a buon  Confronto (tut             SPY
+2010                20.2            11.6            17.9            23.8            15.6
+2011                12.4            21.2            16.8            13.4             8.4
+2012                 6.3            -1.9            10.6            10.3            13.7
+2013                31.4            34.5            29.7            27.6            21.8
+2014                14.4            20.8            13.0            13.2            12.5
+2015                -4.7            -5.7            -3.8            -1.8             1.7
+2016                12.7             9.9            10.8            15.7            17.1
+2017                17.0            21.6            12.7            19.2            13.8
+2018                 5.8            -0.7            -2.3            11.2             9.4
+2019               -12.2           -17.4           -20.4            -9.5            -6.9
+2020                80.8            79.4            76.9            73.4            56.2
+2021                 9.4             8.7             3.3             7.9            15.5
+2022                -4.4            -4.5            -7.9            -5.6            -7.8
+2023                29.5            31.3            25.5            24.2            29.6
+2024                -1.4            -0.9            -0.2            -1.5             8.3
+2025                19.4            19.7            15.5            17.4            17.6
+2026                18.7            18.2            20.9            16.5            16.8
+
+ESITI: {"G1 formula, migliori 30": false, "G2 formula, quinto migliore": false, "G3 solo a buon mercato, 30": false}
