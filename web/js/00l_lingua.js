@@ -739,6 +739,40 @@ EB_RX.push(
  [/^A ([\d.,−-]+) · Max ([\d.,−-]+) · Min ([\d.,−-]+) · C ([\d.,−-]+)$/,"O $1 · H $2 · L $3 · C $4"]
 );
 
+// v9.269 Agenda della settimana: testi precisi (ora dell'annuncio, moltiplicatore, valuta di chi pubblica)
+Object.assign(EB_EN,{
+": notizie dei prossimi 7 giorni con un moltiplicatore da 1,4×, misurate sulle uscite degli ultimi 3 anni (almeno 12).":": releases in the next 7 days with a multiplier of 1.4× or more, measured on the releases of the last 3 years (at least 12).",
+"Ora dell'annuncio":"Release hour",
+": candela oraria che contiene l'uscita, dalla chiusura dell'ora prima; per gli annunci alle :30 comprende i 30 minuti prima.":": hourly candle that contains the release, from the close of the previous hour; for releases at :30 it includes the 30 minutes before.",
+": variazione assoluta mediana nell'ora dell'annuncio.":": median absolute change in the release hour.",
+"Moltiplicatore":"Multiplier",
+": variazione nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano sulle uscite (volatilità alta da 3×).":": change in the release hour divided by the median change of the same hour over the previous 30 days; median value across releases (high volatility from 3×).",
+"Valuta forte o debole":"Strong or weak currency",
+": nell'ora dell'annuncio la valuta di chi pubblica (dollaro per i dati USA, euro per la BCE) si è mossa almeno 1,5× sulle altre coppie; le uscite con la valuta in linea sono escluse, per questo i due gruppi insieme sono meno del totale (almeno 8 per gruppo). A 24 ore: quante volte il mercato è salito o sceso e la variazione mediana.":": in the release hour the publisher's currency (dollar for US data, euro for the ECB) moved at least 1.5× against the other pairs; releases with the currency in line are excluded, so the two groups together are fewer than the total (at least 8 per group). At 24 hours: how many times the market rose or fell and the median change.",
+"Nessuna notizia nei prossimi 7 giorni con un moltiplicatore da 1,4× su questo mercato.":"No release in the next 7 days with a multiplier of 1.4× or more on this market.",
+// v9.269 novita'
+"Agenda della settimana: misure esplicite":"Week ahead: explicit measures",
+"Ogni notizia indica la variazione nell'ora dell'annuncio e il moltiplicatore rispetto alla stessa ora dei 30 giorni prima. Per BCE e altre banche centrali l'esito è letto sulla loro valuta.":"Each release shows the change in the release hour and the multiplier versus the same hour over the previous 30 days. For the ECB and other central banks the outcome is read on their own currency.",
+// v9.269 Registro del metodo (Guida): nuove regole dei portafogli
+"· Aggressivo: quando la crescita della produzione industriale USA rallenta (dato di 2 mesi prima), 10 punti passano dalle azioni ai Treasury.":"· Aggressive: when US industrial production growth slows (data from 2 months earlier), 10 points move from equities to Treasuries.",
+"· Freno tecnologia, tutti i profili: quando il Nasdaq-100 è più debole dell'S&P 500 (rapporto sotto la media a 200 giorni), metà della quota di S&P 500 e Nasdaq passa in liquidità.":"· Technology brake, all profiles: when the Nasdaq-100 is weaker than the S&P 500 (ratio below its 200-day average), half of the S&P 500 and Nasdaq share moves to cash.",
+// fumetto (i) della scheda Notizie (mancava la traduzione)
+"(es. 2×): variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano su tutte le uscite registrate.":"(e.g. 2×): price change in the release hour divided by the median change of the same hour over the previous 30 days; median value across all recorded releases.",
+"Mediana":"Median",
+": variazione assoluta mediana nell'ora dell'annuncio. Ora dell'annuncio: candela oraria che contiene l'uscita; per gli annunci alle :30 comprende i 30 minuti prima. In elenco le notizie da 1,4×. Orari italiani.":": median absolute change in the release hour. Release hour: hourly candle that contains the release; for releases at :30 it includes the 30 minutes before. Listed: news from 1.4×. Italian times."});
+(function(){const V={Dollaro:"dollar",Euro:"euro",Sterlina:"pound",Yen:"yen","Dollaro canadese":"Canadian dollar","Dollaro australiano":"Australian dollar","Dollaro neozelandese":"New Zealand dollar","Franco svizzero":"Swiss franc"},E={forte:"strong",debole:"weak"};
+ for(const v in V)for(const e in E)EB_EN["e "+v.toLowerCase()+" "+e+","]="and "+E[e]+" "+V[v]+",";
+ const VR=Object.keys(V).join("|"),M=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ EB_RX.unshift(
+  [/^: nell'ora dell'annuncio ±([\d.,]+)%$/,": release hour ±$1%"],
+  [/^\(([\d.,]+)× la stessa ora nei 30 giorni prima\)$/,"($1× the same hour over the previous 30 days)"],
+  [/^· volatilità (alta|media|bassa): nell'ora dell'annuncio ±([\d.,]+)%$/,(m,a,b)=>"· volatility "+({alta:"high",media:"medium",bassa:"low"}[a])+": release hour ±"+b+"%"],
+  [new RegExp("^("+VR+") (forte|debole) dopo l'annuncio, (.+): nessuna direzione prevalente$"),(m,v,e,a)=>M(E[e])+" "+V[v]+" after the release, "+(EB_EN[a]||a)+": no prevailing direction"],
+  [new RegExp("^("+VR+") (forte|debole), (.+): nessuna direzione prevalente$"),(m,v,e,a)=>M(E[e])+" "+V[v]+", "+(EB_EN[a]||a)+": no prevailing direction"],
+  [new RegExp("^("+VR+") (forte|debole) dopo l'annuncio, (.+):$"),(m,v,e,a)=>M(E[e])+" "+V[v]+" after the release, "+(EB_EN[a]||a)+":"],
+  [new RegExp("^("+VR+") (forte|debole), (.+):$"),(m,v,e,a)=>M(E[e])+" "+V[v]+", "+(EB_EN[a]||a)+":"]);
+})();
+
 // v9.262 Agenda della settimana: frasi con numeri e nomi dei mercati
 EB_RX.push(
  [/^: nei primi 60 minuti ±([\d.,]+)%$/,": first 60 minutes ±$1%"],

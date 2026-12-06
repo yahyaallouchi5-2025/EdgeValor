@@ -43,7 +43,7 @@
 
  function struttura(){
   el.innerHTML=`<div class="nz-h"><h2>Notizie</h2>
-    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Moltiplicatore</b> (es. 2×): variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano su tutte le uscite registrate. <b>Mediana</b>: variazione assoluta mediana nell'ora dell'annuncio. In elenco le notizie da 1,4×. Orari italiani.</div></details></div>
+    <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Moltiplicatore</b> (es. 2×): variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano su tutte le uscite registrate. <b>Mediana</b>: variazione assoluta mediana nell'ora dell'annuncio. Ora dell'annuncio: candela oraria che contiene l'uscita; per gli annunci alle :30 comprende i 30 minuti prima. In elenco le notizie da 1,4×. Orari italiani.</div></details></div>
    <p class="sub nz-sub">Le notizie che muovono di più ogni mercato e quando escono.</p>
    <div class="nz-mw"><div class="nm-mk" role="group" aria-label="Mercato"></div><span class="nz-sw"></span></div>
    <div class="card nz-list"></div>

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-07T23",t:"Agenda della settimana: misure esplicite",x:"Ogni notizia indica la variazione nell'ora dell'annuncio e il moltiplicatore rispetto alla stessa ora dei 30 giorni prima. Per BCE e altre banche centrali l'esito è letto sulla loro valuta.",s:"sig",q:"#settimana"},
   {d:"2026-12-07T23",t:"Portafogli: freno tecnologia",x:"Quando il Nasdaq-100 fa peggio dell'S&P 500 la quota USA scende a metà, il resto in liquidità. Su tutti e tre i profili: nel test dal 2016 drawdown più bassi con rendimento quasi uguale.",s:"port",q:"#port .pdif"},
   {d:"2026-12-07T23",t:"Storico: profilo di rischio",x:"Quanta parte dei rialzi e dei ribassi dell'S&P 500 prende il portafoglio, guadagni ÷ perdite, mesi positivi e liquidità media.",s:"port",q:"#port .prk"},
   {d:"2026-12-07T22",t:"Quadro economico: settori più solidi",x:"Borsa per settore mostra solo i settori con almeno 8 titoli: con meno titoli un solo titolo sposta il dato di oltre 12 punti.",s:"quadro"},
