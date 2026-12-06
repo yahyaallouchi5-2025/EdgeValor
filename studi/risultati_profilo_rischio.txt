@@ -1,0 +1,36 @@
+CARTA D'IDENTITA' DEI 3 PORTAFOGLI (studi/studio_profilo_rischio.py) - 06/12/2026
+Periodo 2006-01-03 - 2026-12-02 (20.9 anni), euro, costi inclusi.
+
+1) PESI: base del profilo -> peso medio reale nello storico (%)
+  Conservativo CASH 31->40  US10Y 21->21  GOLD 14->14  SP500 14->11  EAFE 10->7  AZ 5->4  WTI 2->1  COPPER 2->1
+  Moderato     CASH 18->32  SP500 27->22  US10Y 14->14  GOLD 14->14  AZ 10->8  EAFE 9->6  EM 5->3  WTI 2->1  COPPER 2->1
+  Aggressivo   CASH 0->22  SP500 30->22  GOLD 13->13  AZ 15->12  NASDAQ 13->9  US10Y 4->9  EAFE 8->5  EM 8->5  BTC 4->2  WTI 2->1  COPPER 2->1
+
+2) VOLATILITA' COME COSTO (% l'anno)
+                media mesi  composto   freno volatilita
+  Conservativo         4.9       4.9     0.0        5.0
+  Moderato             6.5       6.4     0.1        7.3
+  Aggressivo          12.8      12.4     0.4       10.8
+  S&P 500             12.4      11.3     1.1       19.9
+
+3) DRAWDOWN
+                massimo oltre -5% oltre -10% recupero medio tempo oltre -5%
+  Conservativo     -7.9         4          0        16.8 m              7%
+  Moderato        -10.7        12          1        11.8 m             12%
+  Aggressivo      -13.6        18          7         9.1 m             29%
+  S&P 500         -51.3        26          9         6.7 m             43%
+
+4) ROTAZIONI (all'anno)
+  Conservativo mercati entrati 4.2 · usciti 4.3 · rotazioni con scambi 7.3
+  Moderato     mercati entrati 5.2 · usciti 5.3 · rotazioni con scambi 8.0
+  Aggressivo   mercati entrati 6.5 · usciti 6.6 · rotazioni con scambi 9.3
+
+5) ASIMMETRIA (mesi)
+  Conservativo mese migliore 2015-01 +4.0% · asimmetria senza quel mese -0.06
+  Moderato     mese migliore 2015-01 +4.2% · asimmetria senza quel mese -0.21
+  Aggressivo   mese migliore 2013-11 +22.1% · asimmetria senza quel mese 0.31
+                 skew  mesi +  media +  media - guad/perd cattura su cattura giu
+  Conservativo   0.04     65%     1.03    -0.77      2.50        22%          5%
+  Moderato      -0.17     66%     1.35    -1.05      2.47        35%         18%
+  Aggressivo     1.86     65%     2.34    -1.49      2.96        61%         24%
+  S&P 500       -0.32     63%     3.32    -3.00      1.88       100%        100%
