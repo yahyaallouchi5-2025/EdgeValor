@@ -387,6 +387,14 @@ class TestAtrVero(unittest.TestCase):
         self.assertIsNone(A.rapporti_hl("2026-01-02", None, 90, 100))
         self.assertIsNone(A.rapporti_hl("2026-01-02", 99, 90, 100))       # chiusura sopra il massimo
 
+    def test_rapporti_apertura(self):
+        # v9.270 candele: l'apertura si aggiunge solo se sta tra minimo e massimo
+        self.assertEqual(A.rapporti_hl("2026-01-02", 110, 90, 100, 95), ["2026-01-02", 1.1, 0.9, 0.95])
+        self.assertEqual(A.rapporti_hl("2026-01-02", 110, 90, 100, 120), ["2026-01-02", 1.1, 0.9])
+        self.assertEqual(A.rapporti_hl("2026-01-02", 110, 90, 100, None), ["2026-01-02", 1.1, 0.9])
+        u = A.unisci_hl([["2026-01-01", 1.01, 0.99]], [["2026-01-02", 1.02, 0.98, 1.0]])
+        self.assertEqual(len(u), 2)                                        # righe vecchie (3) e nuove (4) insieme
+
     def test_unisci(self):
         v = [["2026-01-0%d" % i, 1.01, 0.99] for i in range(1, 6)]
         n = [["2026-01-05", 1.02, 0.98], ["2026-01-06", 1.03, 0.97]]
@@ -437,3 +445,29 @@ class TestAtrVeroGiro(unittest.TestCase):
         A.aggiorna(cart, ["AAA"], oggi=oggi + timedelta(days=1), scarica=sca, pausa=0)
         self.assertEqual(chiesti[0], "5d")                                 # poi solo gli ultimi giorni
         self.assertEqual(len(A._leggi(os.path.join(cart, "grezzi", "AAA.json"))["hl"]), A.HL_N)
+
+    def test_giro_candele(self):
+        """v9.270 copia con "hl" vecchio (senza apertura, hl_v assente): UN solo scarico completo, poi 5 giorni."""
+        import tempfile
+        cart = tempfile.mkdtemp()
+        os.makedirs(os.path.join(cart, "grezzi"))
+        oggi = date(2026, 12, 7)
+        d = [((oggi - timedelta(days=400 - i)).isoformat(), 100.0 + i % 3) for i in range(400)]
+        A._scrivi(os.path.join(cart, "grezzi", "AAA.json"),
+                  {"t": "AAA", "d": d[:-1], "agg": "2026-12-04", "agg_ora": "23:00", "agg_full": "2026-12-03",
+                   "agg_m": "2026-12-03", "m": [("2020-%02d" % m, 1.0) for m in range(1, 13)] * 2,
+                   "hl": [[g, 1.01, 0.99] for g, _ in d[-70:-1]]})
+        chiesti = []
+
+        def sca(t, intervallo="1d", periodo="2y"):
+            chiesti.append(periodo)
+            righe = d if periodo == "2y" else d[-5:]
+            return {"valuta": "USD", "hl": [[g, 1.01, 0.99, 1.0] for g, _ in righe]}, righe
+        A.aggiorna(cart, ["AAA"], oggi=oggi, scarica=sca, pausa=0)
+        rec = A._leggi(os.path.join(cart, "grezzi", "AAA.json"))
+        self.assertEqual(chiesti[0], "2y")
+        self.assertEqual(rec["hl_v"], A.HL_V)
+        self.assertTrue(all(len(r) == 4 for r in rec["hl"]))
+        chiesti.clear()
+        A.aggiorna(cart, ["AAA"], oggi=oggi + timedelta(days=1), scarica=sca, pausa=0)
+        self.assertEqual(chiesti[0], "5d")

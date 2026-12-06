@@ -166,7 +166,10 @@ def min_punti(intervallo, periodo):
 #   massimo e minimo degli ultimi HL_N giorni come RAPPORTO sulla chiusura dello stesso giorno: [data, max/chius, min/chius].
 #   Un rapporto non cambia quando dividendi o frazionamenti rettificano i prezzi passati, quindi si applica alla chiusura
 #   rettificata della copia (stessa base di EODHD). Formula = EODHD: true range con la chiusura prima, media di Wilder 14.
-HL_N = 70                                       # 70 sedute: la media di Wilder a 14 e' gia' stabile (peso iniziale < 2%)
+# v9.270 (Ya, 06/12/2026: "voglio le candele, non piu' il grafico a linee") 260 sedute = 1 anno di candele nel grafico
+#   del titolo; l'ATR (Wilder a 14) usa le stesse righe. Prima 70 sedute, solo per l'ATR.
+HL_N = 260
+HL_V = 2                                        # versione delle righe: 2 = con l'apertura (candele). Sotto: 1 scarico completo
 
 
 def _i(lista, j):
@@ -174,20 +177,29 @@ def _i(lista, j):
     return lista[j] if lista and j < len(lista) else None
 
 
-def rapporti_hl(d, h, l, c):
-    """[data, massimo/chiusura, minimo/chiusura] dai prezzi NON rettificati di un giorno; None se i dati non tornano."""
+def rapporti_hl(d, h, l, c, o=None):
+    """[data, massimo/chiusura, minimo/chiusura(, apertura/chiusura)] dai prezzi NON rettificati di un giorno; None se i
+    dati non tornano. v9.270 apertura per le candele: aggiunta solo se sta tra minimo e massimo (altrimenti 3 valori).
+    I rapporti non cambiano con dividendi e frazionamenti: candela = chiusura RETTIFICATA x rapporto."""
     try:
         h, l, c = float(h), float(l), float(c)
     except (TypeError, ValueError):
         return None
     if not (c > 0 and h >= l > 0 and h >= c * 0.999 and l <= c * 1.001):
         return None
-    return [d, round(h / c, 4), round(l / c, 4)]
+    out = [d, round(h / c, 4), round(l / c, 4)]
+    try:
+        o = float(o) if o is not None else None
+    except (TypeError, ValueError):
+        o = None
+    if o and l * 0.999 <= o <= h * 1.001:
+        out.append(round(o / c, 4))
+    return out
 
 
 def unisci_hl(vecchio, nuovo, n=HL_N):
     """Copia dei massimi/minimi aggiornata: i giorni nuovi sostituiscono quelli vecchi, restano gli ultimi n."""
-    m = {r[0]: r for r in (vecchio or []) if isinstance(r, list) and len(r) == 3}
+    m = {r[0]: r for r in (vecchio or []) if isinstance(r, list) and len(r) in (3, 4)}
     m.update({r[0]: r for r in (nuovo or [])})
     return [m[k] for k in sorted(m)][-n:]
 
@@ -240,7 +252,7 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                     d = data_yahoo(ts, m)                   # v7.64 fuso della borsa (vedi calcoli.data_yahoo)
                     out[d[:7] if intervallo == "1mo" else d] = round(float(v), 4)
                     if intervallo == "1d":                  # v9.131 massimo e minimo per l'ATR vero (vedi rapporti_hl)
-                        r = rapporti_hl(d, *(_i(qt.get(k), j) for k in ("high", "low", "close")))
+                        r = rapporti_hl(d, *(_i(qt.get(k), j) for k in ("high", "low", "close", "open")))
                         if r:
                             hl.append(r)
             pts = _valida(sorted(out.items()), min_punti(intervallo, periodo))
@@ -438,7 +450,8 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
             vecchio = _leggi(f) or {}
         completo = (oggi.weekday() == giorno_mensile(t) and vecchio.get("agg_full", "") < (oggi - timedelta(days=3)).isoformat()) \
             or vecchio.get("agg_full", "") < (oggi - timedelta(days=8)).isoformat() or len(vecchio.get("d") or []) < 200 \
-            or "hl" not in vecchio      # v9.131 primo giro con l'ATR vero: 2 anni in UNA richiesta (come i 5 giorni)
+            or "hl" not in vecchio \
+            or vecchio.get("hl_v", 1) < HL_V   # v9.131 ATR vero, v9.270 candele: 2 anni in UNA richiesta, una volta sola
         d = None
         if di_fila < DI_FILA:
             if not completo:
@@ -464,6 +477,7 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
                 rec["hl"] = unisci_hl(None if completo else vecchio.get("hl"), hl)   # niente scarichi completi a ripetizione
             if completo:
                 rec["agg_full"] = oggi.isoformat()
+                rec["hl_v"] = HL_V                     # v9.270 righe con l'apertura: niente altri scarichi completi
             # storico mensile: nel giorno del titolo (al massimo una volta a settimana) o se e' vecchio di oltre 10 giorni.
             # Se Yahoo non da' uno storico mensile valido, si ricava dai prezzi giornalieri (ultimo prezzo di ogni mese)
             # e si segna la data lo stesso: cosi' NON si richiede di nuovo ogni sera (prima ~3 tentativi a vuoto al giorno).
@@ -681,7 +695,9 @@ def pubblica(cartella, stato=None, titoli=None):
             log.info("stato del titolo %s non calcolato (%s)", x["t"], type(e).__name__)
         det = {"t": x["t"], "n": rec.get("nome") or x["nome"], "s": x["s"], "l": x["l"], "val": rec.get("valuta"),
                "borsa": rec.get("borsa"), "d": rec["d"], "m": rec.get("m") or [], "stag": stag,
-               "tec": tecnica(rec["d"], rec.get("hl")), "stato": stt}                     # v7.7 analisi tecnica, v8.04 stato
+               "tec": tecnica(rec["d"], rec.get("hl")), "stato": stt,                     # v7.7 analisi tecnica, v8.04 stato
+               # v9.270 candele dell'ultimo anno: [data, massimo, minimo, apertura] in rapporto alla chiusura del giorno
+               "cd": [r for r in (rec.get("hl") or []) if len(r) == 4]}
         _scrivi(os.path.join(cartella, "pubblico", "titoli", _nome_file(x["t"]) + ".json"), det)
         mensili[x["t"]] = [v for _, v in (rec.get("m") or [])[:-1]]   # SMART DISCOUNT: solo mesi chiusi
         dettagli += 1

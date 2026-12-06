@@ -81,7 +81,9 @@ UNIVERSO = [
     ("BTC", "BTC-USD", "Bitcoin", "ETP Bitcoin (o Bitcoin a pronti)", "crypto"),
     ("ETH", "ETH-USD", "Ether", "ETP Ether (o Ether a pronti)", "crypto"),
 ]
-LIQUIDITA = ("CASH", "SHY", "Liquidità", "ETF Treasury USA 1-3 anni (parcheggio)", "liquidita")
+# v9.270 etichetta: nei numeri in euro la liquidita' matura il tasso BCE sui depositi (tasso_liquidita), come XEON.
+#   SHY (Treasury USA 1-3 anni) resta solo il prezzo tecnico per le simulazioni in dollari e i dati mancanti.
+LIQUIDITA = ("CASH", "SHY", "Liquidità", "Liquidità in euro al tasso BCE (XEON)", "liquidita")
 # Quota "Azioni scelte": 5 titoli dell'Azionario a pari peso, scelti ogni mese da satellite.py (workflow delle azioni).
 # Nei calcoli e' un mercato sintetico "SAT": prezzo costruito dai rendimenti mensili dello storico simulato e, dal
 # live, dai prezzi giornalieri dei titoli registrati (vedi serie_satellite()).
@@ -135,7 +137,7 @@ STRUMENTI_UE = {
     "SP500C": ("Vanguard S&P 500 UCITS ETF (USD) Accumulating", "IE00BFMXXD54",
                "stesso indice S&P 500 con una quota più piccola: per capitali sotto 10.000 €"),
     "CASH": ("Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C", "LU0290358497",
-             "liquidità in euro al tasso BCE (il modello usa i Treasury USA 1-3 anni in dollari)"),
+             "liquidità in euro al tasso BCE sui depositi (0% quando il tasso è negativo)"),
 }
 
 # I tre profili: stesso motore, rischio diverso. BASE fissa di ETF (chiave -> peso relativo, somma 1) e quota di

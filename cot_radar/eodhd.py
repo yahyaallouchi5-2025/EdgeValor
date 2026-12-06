@@ -126,7 +126,7 @@ def serie(sym, dal, periodo="d", hl=None):
         if x.get("date") and v and v > 0:
             out[x["date"][:7] if periodo == "m" else x["date"]] = round(float(v), 6)
             if hl is not None and periodo == "d":
-                r = rapporti_hl(x["date"], x.get("high"), x.get("low"), x.get("close"))
+                r = rapporti_hl(x["date"], x.get("high"), x.get("low"), x.get("close"), x.get("open"))
                 if r:
                     hl.append(r)
     return sorted(out.items()) or None

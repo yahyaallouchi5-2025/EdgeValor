@@ -150,7 +150,7 @@ def serie(sym, dal, periodo="d", hl=None):
         if d and isinstance(v, (int, float)) and v > 0:
             out[d[:7] if periodo == "m" else d] = round(float(v), 6)
             if hl is not None and periodo == "d":
-                r = rapporti_hl(d, x.get("high"), x.get("low"), x.get("close"))
+                r = rapporti_hl(d, x.get("high"), x.get("low"), x.get("close"), x.get("open"))
                 if r:
                     hl.append(r)
     return sorted(out.items()) or None
