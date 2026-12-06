@@ -14,6 +14,7 @@
   {d:"2026-12-06T20",t:"Azioni scelte a pagine",x:"Nel portafoglio le azioni scelte si sfogliano 5 alla volta (1–5, 6–10…) senza allungare la scheda.",s:"port",q:"#port .paz-sw"},
   {d:"2026-12-06T19",t:"Portafogli: colonne allineate",x:"Da comprare e resta sul conto in fondo alla lista; a destra rischio e andamento del mese; sotto come comprare e costi del broker.",s:"port",q:"#port .pesec-in"},
   {d:"2026-12-06T18",t:"Grafico: il tuo profilo si apre da solo",x:"Il grafico carica l'ultimo profilo salvato, anche su un altro dispositivo. Il nome è accanto al dischetto: toccalo per cambiare profilo.",s:"sig",fn:"ebNovProfili"},
+  {d:"2026-12-06T23",t:"Magnifiche 7 allineate",x:"Su PC la riga dei pesi è alla stessa altezza di «Le 7 spiegano…»; i selettori indice e periodo hanno la stessa larghezza.",s:"azioni",q:"#azioni .m7leg"},
   {d:"2026-12-06T22",t:"Magnifiche 7 sul telefono",x:"La più forte delle 7 (classifica a 1 mese e 12 mesi) è in prima riga, larga: nessuno spazio vuoto.",s:"azioni",q:"#azioni .m7grid"},
   {d:"2026-12-06T17",t:"Alert solo nel grafico",x:"Avvisi arrivati, alert attivi e storico si aprono dal pulsante Alert del grafico, con il numero dei non letti. La campanella in alto mostra le Novità.",s:"sig",fn:"ebNovAlert"},
   {d:"2026-12-06T16",t:"Azionario: colonna Forza intera sul telefono",x:"La classifica mostra per intero numero, titolo e Forza; il numero dei titoli sta accanto al nome del settore.",s:"azioni",q:"#azioni .azclt"},
