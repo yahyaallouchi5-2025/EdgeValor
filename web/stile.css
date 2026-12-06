@@ -6501,3 +6501,21 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .pdifs .pdif{margin-top:0;width:auto}
 @media (max-width:600px){.pdifs{display:flex}}
 @media (min-width:900px){.pdifs .pdif{flex-wrap:nowrap;white-space:nowrap}}
+/* v9.270 riga S&P 500 che include la quota delle azioni scelte (capitale piccolo): nota su una riga a parte */
+.pq .pq-az{display:block;font-size:.74rem;opacity:.75;white-space:nowrap}
+.paz-sp{margin-bottom:10px}
+/* v9.270 grafico a candele del titolo e segni E dei conti (verde sopra la stima, rosso sotto, grigio la prossima) */
+.azcand .azc-u line{stroke:var(--b);stroke-width:1}.azcand .azc-u rect{fill:var(--b);stroke:var(--b);stroke-width:.4}
+.azcand .azc-d line{stroke:var(--s);stroke-width:1}.azcand .azc-d rect{fill:var(--s);stroke:var(--s);stroke-width:.4}
+.azcand line,.azcand rect{vector-effect:non-scaling-stroke}
+.aze-g{stroke-dasharray:2 3;stroke-width:1;opacity:.5;vector-effect:non-scaling-stroke;stroke:var(--mute)}
+.aze-g-su{stroke:var(--b)}.aze-g-giu{stroke:var(--s)}
+.aze-w{position:absolute;top:6px;left:4px;right:4px;height:240px;pointer-events:none}
+.aze{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;padding:0;border:1.5px solid var(--mute);
+ background:var(--mute);color:#0b0f14;font:800 10px/1 Inter,system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;pointer-events:auto;
+ transition:transform .15s ease,box-shadow .15s ease}
+.aze:hover,.aze:focus-visible{transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 0 3px rgba(255,255,255,.12);outline:none}
+.aze-su{background:var(--b);border-color:var(--b)}.aze-giu{background:var(--s);border-color:var(--s)}
+.aze-pros{background:transparent;border-style:dashed;color:var(--ink2)}
+@media (pointer:coarse){.aze{width:22px;height:22px;font-size:11px}}
+.ptip span.up{color:var(--b)}.ptip span.down{color:var(--s)}

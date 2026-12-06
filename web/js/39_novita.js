@@ -10,6 +10,11 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-07T23",t:"Azionario: grafico a candele e conti",x:"Candele giornaliere su 1 anno e settimanali su 2 anni. La E segna i conti: verde sopra la stima, rossa sotto, tratteggiata la prossima uscita. Toccala per stima, effettivo e sorpresa.",s:"azioni"},
+  {d:"2026-12-07T23",t:"Portafogli: liquidità in XEON",x:"La liquidità del modello si compra in quote di XEON. In fondo: mercati, XEON e quanto resta sul conto dagli arrotondamenti.",s:"port",q:"#port .pcomp"},
+  {d:"2026-12-07T23",t:"Portafogli con capitale piccolo",x:"Se ogni azione scelta fosse sotto 250 €, la loro quota si compra con l'ETF S&P 500: meno ordini piccoli e meno commissioni, risultati invariati.",s:"port"},
+  {d:"2026-12-07T23",t:"Portafogli: confronto con il riferimento",x:"Drawdown e volatilità si confrontano con il riferimento del profilo (stessa quota di azioni), la stessa linea del grafico.",s:"port"},
+  {d:"2026-12-07T23",t:"Rischio del mese più semplice",x:"Niente interruttore: la griglia mostra il risultato del mese, il drawdown di ogni anno è nel fumetto della casella.",s:"port"},
   {d:"2026-12-07T23",t:"Agenda della settimana: misure esplicite",x:"Ogni notizia indica la variazione nell'ora dell'annuncio e il moltiplicatore rispetto alla stessa ora dei 30 giorni prima. Per BCE e altre banche centrali l'esito è letto sulla loro valuta.",s:"sig",q:"#settimana"},
   {d:"2026-12-07T23",t:"Portafogli: freno tecnologia",x:"Quando il Nasdaq-100 fa peggio dell'S&P 500 la quota USA scende a metà, il resto in liquidità. Su tutti e tre i profili: nel test dal 2016 drawdown più bassi con rendimento quasi uguale.",s:"port",q:"#port .pdif"},
   {d:"2026-12-07T23",t:"Storico: profilo di rischio",x:"Quanta parte dei rialzi e dei ribassi dell'S&P 500 prende il portafoglio, guadagni ÷ perdite, mesi positivi e liquidità media.",s:"port",q:"#port .prk"},

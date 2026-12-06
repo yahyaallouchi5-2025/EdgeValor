@@ -803,3 +803,49 @@ EB_RX.push(
 // v9.268 freno tecnologia: fumetto con la quota dei mesi
 EB_RX.push([/^Ogni mese si confronta il Nasdaq-100 con l'S&P 500\. Se il rapporto tra i due è sotto la sua media a 200 giorni \(le grandi aziende tecnologiche perdono forza\), la quota in S&P 500 e Nasdaq-100 scende a metà e il resto va in liquidità\. Dal 2006 attivo nel (\d+)% dei mesi\. Nel test fuori campione dal 2016 riduce il drawdown massimo su tutti e tre i profili\.$/,
  "Every month the Nasdaq-100 is compared with the S&P 500. If their ratio is below its 200-day average (large tech companies losing strength), the S&P 500 and Nasdaq-100 share is halved and the rest goes to cash. Since 2006 on in $1% of months. In the out-of-sample test since 2016 it reduces the maximum drawdown on all three profiles."]);
+
+// v9.270 grafico a candele del titolo e segni E dei conti (tooltip)
+EB_RX.unshift(
+ [/^Conti del (\d\d\/\d\d\/\d{4})$/,"Earnings of $1"],
+ [/^Prossimi conti (\d\d\/\d\d\/\d{4})$/,"Next earnings $1"],
+ [/^· T([1-4]) (\d\d)$/,"· Q$1 $2"],
+ [/^· (prima dell'apertura|dopo la chiusura)$/,(m,a)=>"· "+(a=="dopo la chiusura"?"after the close":"before the open")],
+ [/^stima ([^·]+) · effettivo ([^·]+) ·$/,"estimate $1 · actual $2 ·"],
+ [/^stima ([^·]+) · effettivo ([^·]+)$/,"estimate $1 · actual $2"],
+ [/^sorpresa ([−+]?[\d.,]+)%$/,"surprise $1%"],
+ [/^stima utile per azione (.+)$/,"EPS estimate $1"],
+ [/^settimana al (\d\d\/\d\d\/\d{4})$/,"week to $1"],
+ [/^apertura (.+) · massimo (.+) · minimo (.+)$/,"open $1 · high $2 · low $3"]);
+
+// v9.270 Portafogli: liquidita' in XEON, azioni scelte con capitale piccolo, riquadri contro il riferimento, rischio del mese
+Object.assign(EB_EN,{
+"Liquidità in XEON":"Liquidity in XEON","nell'S&P 500":"in the S&P 500","con le azioni scelte":"with the selected stocks",
+"Mercati":"Markets",": ETF, ETC e azioni da comprare a quote intere.":": ETFs, ETCs and stocks to buy in whole units.",
+"Resta sul conto":"Left in the account",
+": avanzi delle quote intere. Sul conto rende quanto paga il broker, spesso 0%.":": leftovers from whole units. In the account it earns what the broker pays, often 0%.",
+": avanzi delle quote intere e liquidità. Sul conto rende quanto paga il broker, spesso 0%.":": leftovers from whole units and liquidity. In the account it earns what the broker pays, often 0%.",
+": la liquidità del modello, in quote di un ETF monetario. Rende circa il tasso BCE sui depositi (oggi #%) e si vende in qualsiasi giorno di borsa, senza scadenza.":": the model's liquidity, in units of a money-market ETF. It earns about the ECB deposit rate (today #%) and can be sold on any trading day, with no maturity.",
+"l'anno · # #%":"a year · # #%","Drawdown nel mese":"Drawdown in the month",
+"Liquidità in euro al tasso BCE (XEON)":"Liquidity in euros at the ECB rate (XEON)",
+"liquidità in euro al tasso BCE sui depositi (0% quando il tasso è negativo)":"liquidity in euros at the ECB deposit rate (0% when the rate is negative)",
+"Azionario: grafico a candele e conti":"Stocks: candlestick chart and earnings",
+"Candele giornaliere su 1 anno e settimanali su 2 anni. La E segna i conti: verde sopra la stima, rossa sotto, tratteggiata la prossima uscita. Toccala per stima, effettivo e sorpresa.":"Daily candles over 1 year and weekly over 2 years. The E marks earnings: green above the estimate, red below, dashed for the next release. Tap it for estimate, actual and surprise.",
+"Portafogli: liquidità in XEON":"Portfolios: liquidity in XEON",
+"La liquidità del modello si compra in quote di XEON. In fondo: mercati, XEON e quanto resta sul conto dagli arrotondamenti.":"The model's liquidity is bought in XEON units. At the bottom: markets, XEON and what is left in the account from rounding.",
+"Portafogli con capitale piccolo":"Portfolios with a small capital",
+"Se ogni azione scelta fosse sotto 250 €, la loro quota si compra con l'ETF S&P 500: meno ordini piccoli e meno commissioni, risultati invariati.":"If each selected stock would be under €250, their share is bought with the S&P 500 ETF: fewer small orders and lower commissions, same results.",
+"Portafogli: confronto con il riferimento":"Portfolios: comparison with the benchmark",
+"Drawdown e volatilità si confrontano con il riferimento del profilo (stessa quota di azioni), la stessa linea del grafico.":"Drawdown and volatility are compared with the profile benchmark (same equity share), the same line as in the chart.",
+"Rischio del mese più semplice":"Simpler monthly risk",
+"Niente interruttore: la griglia mostra il risultato del mese, il drawdown di ogni anno è nel fumetto della casella.":"No switch: the grid shows the month's result, each year's drawdown is in the cell tooltip."});
+EB_RX.unshift(
+ [/^Con (.+) ogni azione sarebbe sotto (.+)$/,"With $1 each stock would be under $2"],
+ [/^: la quota delle azioni scelte \((.+)\) si compra con l'ETF S&P 500, come la contano i risultati in pagina\. Da (.+) si comprano le singole azioni\.$/,": the share of selected stocks ($1) is bought with the S&P 500 ETF, as the results on the page count it. From $2 the individual stocks are bought."]);
+
+// v9.270 testi gia' presenti senza traduzione, nelle schede toccate (Rischio del mese, card Utili e attese)
+(function(){const M={gennaio:"January",febbraio:"February",marzo:"March",aprile:"April",maggio:"May",giugno:"June",luglio:"July",agosto:"August",settembre:"September",ottobre:"October",novembre:"November",dicembre:"December"},
+ m=x=>M[x.toLowerCase()]||x;
+ EB_RX.unshift(
+  [/^Drawdown peggiore di (\p{L}+)$/u,(z,a)=>"Worst drawdown in "+m(a)],
+  [/^(\p{L}+) anno per anno$/u,(z,a)=>m(a)+" year by year"],
+  [/^T([1-4]) (\d\d): stima (.+) · effettivo (.+) \((.+)\) · conti del (.+)$/,"Q$1 $2: estimate $3 · actual $4 ($5) · earnings of $6"]);})();

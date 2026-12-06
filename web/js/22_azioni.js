@@ -370,8 +370,11 @@ try{(function(){const el=$("azioni");if(!el)return;
     <div class="azstag">${v.map((m,i)=>`<div class="${i==mc?"cur":""}" title="${m?`${MESI[i]}: media ${m.media>0?"+":""}${fx(m.media,2)}% · mediana ${m.mediana>0?"+":""}${fx(m.mediana,2)}% · positivo ${m.pos}% (${m.n} anni)`:"n/d"}">
      <span class="azsb"><i class="${m&&m.media>=0?"su":"giu"}" style="height:${m?Math.max(2,Math.abs(m.media)/mx*50):0}%;${m&&m.media<0?"top:50%":"bottom:50%"}"></i></span>
      <b class="${m&&m.media>=0?"up":"down"}">${m?(m.media>0?"+":"")+fx(m.media,1):"–"}</b><small>${m?m.pos+"%":""}</small><em>${MESI[i]}</em></div>`).join("")}</div>`;})():"";
+  // v9.270 (Ya, 06/12/2026) CANDELE: 1 anno = candele giornaliere, 2 anni = settimanali (dai rapporti x.cd sulla chiusura
+  //   rettificata). Senza abbastanza candele (titolo nuovo, dati in arrivo) resta la linea. Storico: linea mensile.
+  const cand=()=>ST.per=="1a"||ST.per=="2a"?candele(serie(),x.cd,ST.per=="2a"):null;
   c.innerHTML=`<div class="azgrid"><div class="azsx"><div class="vfswitch azper">${PER.map(p=>`<button data-p="${p[0]}" class="${ST.per==p[0]?"on":""}">${p[1]}</button>`).join("")}</div>
-   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:grafico(serie(),ST.per=="max",t.val)}</div>
+   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"):grafico(serie(),ST.per=="max",t.val)}</div>
    <div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
     <div><span>1 anno</span>${pc(t.v1a)}</div><div title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno"><span>Dal massimo</span>${pc(t.dmax)}</div><div title="Distanza dalla media dei prezzi degli ultimi 200 giorni: sopra = trend al rialzo"><span>Su media 200g</span>${pc(t.t200)}</div></div>
    ${tecBlocco(x,t)}
@@ -386,7 +389,12 @@ try{(function(){const el=$("azioni");if(!el)return;
    ${stag}<p class="small azfonte">${esc(x.borsa||"")}${x.val?" &middot; prezzi in "+esc(x.val):""}</p>`;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
   bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(c.querySelector(".azutl"),c.querySelector(".azsen"),t);
-  if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);else tooltip(c.querySelector(".azgraf"),serie(),t.val,ST.per=="max");}
+  if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);
+  else if(cand()){const g=c.querySelector(".azgraf"),cs=cand(),sett=ST.per=="2a";tooltipC(g,cs,t.val,null,sett);
+   // segni E dei conti (EODHD, file utili): il grafico si ridisegna quando arriva il file, con la prossima uscita a destra
+   utiliJ(t).then(u=>{if(!u||!g.isConnected||!c.contains(g))return;const ev=eventiE(cs,u,sett);if(!ev.l.length)return;
+    g.innerHTML=graficoC(cs,t.val,ev,sett);tooltipC(g,cs,t.val,ev,sett);});}
+  else tooltip(c.querySelector(".azgraf"),serie(),t.val,ST.per=="max");}
 
  // --- v7.74 PDF DELLA SCHEDA DI UN TITOLO (generatore in 01b_pdf.js, come il PDF dei Portafogli).
  //     Una pagina A4 verticale (due se servono) con gli STESSI numeri della pagina: prezzo e Forza, grafico dell'ultimo
@@ -722,8 +730,10 @@ try{(function(){const el=$("azioni");if(!el)return;
  // u = ultime uscite [{d data conti, per fine trimestre, st stima, ef effettivo, sorp % sulla stima, quando}],
  // p = prossima uscita {d, st, quando} | null, s = tono giornaliero [[data, tono -1..+1, articoli]].
  // Ogni card compare solo se ha dati: niente riquadri vuoti. DEBUG: F12 -> Network -> utili/<TICKER>.json
+ const UTC={};   // v9.270 un solo download del file utili per titolo: card "Utili e attese" e segni E del grafico
+ const utiliJ=t=>UTC[t.t]||(UTC[t.t]=fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null));
  function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
-  fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(x=>{
+  utiliJ(t).then(x=>{
    if(!x)return;
    if(boxU&&boxU.isConnected)cardUtili(boxU,x);
    if(boxS&&boxS.isConnected)cardTono(boxS,x.s||[]);});}
@@ -817,6 +827,58 @@ try{(function(){const el=$("azioni");if(!el)return;
    ${anni.map(a=>`<text x="${X(a[0])}" y="${H-7}" text-anchor="middle" class="pax">${a[1]}</text>`).join("")}
    <path d="${path}L${X(s.length-1)} ${H-B}L${L} ${H-B}Z" fill="url(#azgr)"/><path d="${path}" class="azlin"/>
    <line class="pcur" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none"/><circle class="pcurp" r="4" style="display:none"/></svg><div class="ptip" hidden></div>`;}
+
+ // --- v9.270 CANDELE e SEGNI E (Ya, 06/12/2026: "voglio vedere le candele, e le E dei conti come su TradingView").
+ // candele(s, cd, sett): s = [[data, chiusura rettificata]], cd = [[data, massimo/c, minimo/c, apertura/c]] (azioni.py,
+ //   rapporti sulla chiusura NON rettificata: moltiplicati per la chiusura rettificata danno la candela rettificata).
+ //   -> [[data, chiusura, apertura, massimo, minimo]]; sett = settimanali (apertura del primo giorno, chiusura dell'ultimo).
+ //   null se meno dell'80% dei giorni ha la candela (si resta sulla linea).
+ function candele(s,cd,sett){if(!cd||!cd.length||s.length<20)return null;const m=new Map(cd.map(r=>[r[0],r]));
+  let ok=0;const g=s.map(p=>{const r=m.get(p[0]),c=p[1];if(r)ok++;return r?[p[0],c,c*r[3],c*r[1],c*r[2]]:[p[0],c,c,c,c];});
+  if(ok<s.length*.8)return null;if(!sett)return g;
+  const out=[];let w=null,k="";
+  g.forEach(r=>{const d=new Date(r[0]+"T12:00:00Z"),lun=new Date(d-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);
+   if(lun!=k){if(w)out.push(w);k=lun;w=[r[0],r[1],r[2],r[3],r[4]];}else{w[0]=r[0];w[1]=r[1];w[3]=Math.max(w[3],r[3]);w[4]=Math.min(w[4],r[4]);}});
+  if(w)out.push(w);return out;}
+ // eventiE(cs, u, sett): uscite dei conti dentro il grafico + la prossima (entro 100 giorni) a destra dell'ultima candela.
+ //   -> {l: [{i, tipo "su"|"giu"|"pari"|"pros", o}], extra: candele vuote a destra per la prossima}
+ function eventiE(cs,u,sett){const l=[],d0=cs[0][0],dN=cs[cs.length-1][0];
+  (u.u||[]).forEach(o=>{if(!o.d||o.d<d0||o.d>dN)return;const i=cs.findIndex(r=>r[0]>=o.d);if(i<0)return;
+   l.push({i,tipo:o.sorp==null?"pari":o.sorp>0?"su":o.sorp<0?"giu":"pari",o});});
+  let extra=0;const P=u.p;
+  if(P&&P.d>dN){const gg=(new Date(P.d+"T12:00:00Z")-new Date(dN+"T12:00:00Z"))/864e5;
+   if(gg<=100){extra=Math.max(1,sett?Math.ceil(gg/7):Math.round(gg*5/7));l.push({i:cs.length-1+extra,tipo:"pros",o:P});}}
+  return {l,extra};}
+ function graficoC(cs,val,ev,sett){const W=640,H=240,L=8,R=58,T=12,B=26,BE=ev&&ev.l.length?20:0,N=cs.length-1+((ev&&ev.extra)||0);
+  const lo=Math.min(...cs.map(r=>r[4])),hi=Math.max(...cs.map(r=>r[3])),pad=(hi-lo)*.04||1,a=lo-pad,b=hi+pad;
+  const X=i=>L+(i+.5)/(N+1)*(W-L-R),Y=z=>T+(b-z)/(b-a)*(H-T-B-BE),cw=Math.max(.8,(W-L-R)/(N+1)*.62);
+  const tick=[0,.25,.5,.75,1].map(k=>a+(b-a)*k),su=cs[cs.length-1][1]>=cs[0][1];
+  const mesi=[];let ult="";cs.forEach((r,i)=>{const k=r[0].slice(0,7);if(k!=ult&&i>0&&(sett?+r[0].slice(5,7)%3==1:true))mesi.push([i,r[0].slice(5,7)+"/"+r[0].slice(2,4)]);ult=k;});
+  const passo=Math.ceil(mesi.length/7),mm=mesi.filter((x,j)=>j%passo==0);
+  const corpo=cs.map((r,i)=>{const x=X(i),up=r[1]>=r[2],y1=Y(Math.max(r[1],r[2])),y2=Y(Math.min(r[1],r[2]));
+   return `<g class="${up?"azc-u":"azc-d"}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(r[3]).toFixed(1)}" y2="${Y(r[4]).toFixed(1)}"/><rect x="${(x-cw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(.8,y2-y1).toFixed(1)}"/></g>`;}).join("");
+  // segni E in HTML sopra l'SVG (l'SVG si deforma in larghezza: un cerchio diventerebbe un'ellisse); linea guida nell'SVG
+  const yE=H-B-9,righeE=ev?ev.l.map(e=>`<line class="aze-g aze-g-${e.tipo}" x1="${X(e.i).toFixed(1)}" x2="${X(e.i).toFixed(1)}" y1="${T}" y2="${yE-9}"/>`).join(""):"",
+   segni=ev?`<div class="aze-w">${ev.l.map((e,j)=>`<button type="button" class="aze aze-${e.tipo}" data-e="${j}" style="left:${(X(e.i)/W*100).toFixed(2)}%;top:${yE}px" aria-label="${e.tipo=="pros"?"Prossimi conti":"Conti"} ${gg(e.o.d)}">E</button>`).join("")}</div>`:"";
+  return `<svg viewBox="0 0 ${W} ${H}" class="azsvg azcand ${su?"su":"giu"}" preserveAspectRatio="none" data-n="${N}">
+   ${tick.map(z=>`<line x1="${L}" x2="${W-R}" y1="${Y(z)}" y2="${Y(z)}" class="pgr"/><text x="${W-R+6}" y="${Y(z)+4}" class="pax">${Number(z).toLocaleString(EB_LOC,{maximumFractionDigits:z<10?2:0})}</text>`).join("")}
+   ${mm.map(x=>`<text x="${X(x[0])}" y="${H-7}" text-anchor="middle" class="pax">${x[1]}</text>`).join("")}
+   ${corpo}${righeE}<line class="pcur" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none"/></svg>${segni}<div class="ptip" hidden></div>`;}
+ function tooltipC(box,cs,val,ev,sett){const svg=box&&box.querySelector("svg");if(!svg)return;const tip=box.querySelector(".ptip"),lin=svg.querySelector(".pcur");
+  const W=640,L=8,R=58,N=+svg.dataset.n||cs.length-1,X=i=>L+(i+.5)/(N+1)*(W-L-R),f=v=>prezzo(v,val);
+  const mostra=(html,cx,r)=>{tip.hidden=false;tip.innerHTML=html;tip.style.left=Math.min(r.width-200,Math.max(0,cx+12))+"px";};
+  const testoE=e=>{const o=e.o;if(e.tipo=="pros")return `<b>Prossimi conti ${gg(o.d)}</b>${o.quando&&QUANDO[o.quando]?" &middot; "+QUANDO[o.quando]:""}<br>stima utile per azione ${o.st!=null?fx(o.st,2):"n/d"}`;
+   return `<b>Conti del ${gg(o.d)}</b>${o.per?" &middot; "+esc(trim(o.per)):""}<br>stima ${o.st!=null?fx(o.st,2):"n/d"} &middot; effettivo ${o.ef!=null?fx(o.ef,2):"n/d"}${o.sorp!=null?` &middot; <span class="${o.sorp>=0?"up":"down"}">sorpresa ${o.sorp>0?"+":""}${fx(o.sorp,1)}%</span>`:""}`;};
+  let fissoE=null;
+  svg.addEventListener("mousemove",e=>{if(fissoE!=null)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.round((x-L)/(W-L-R)*(N+1)-.5);
+   if(i<0||i>=cs.length){lin.style.display="none";tip.hidden=true;return;}const q=cs[i],xx=X(i);
+   lin.setAttribute("x1",xx);lin.setAttribute("x2",xx);lin.style.display="";
+   mostra(`<b>${sett?"settimana al "+gg(q[0]):gg(q[0])}</b> ${f(q[1])} <span>(${q[1]>=q[2]?"+":""}${fx((q[1]/q[2]-1)*100,2)}%)</span><br><small>apertura ${f(q[2])} &middot; massimo ${f(q[3])} &middot; minimo ${f(q[4])}</small>`,e.clientX-r.left,r);});
+  svg.addEventListener("mouseleave",()=>{if(fissoE!=null)return;lin.style.display="none";tip.hidden=true;});
+  // tocco o clic su una E: dettaglio dei conti (resta aperto finche' non si tocca altrove)
+  if(ev)box.querySelectorAll(".aze").forEach(g=>{g.addEventListener("click",z=>{z.stopPropagation();const e=ev.l[+g.dataset.e],r=svg.getBoundingClientRect();fissoE=+g.dataset.e;lin.style.display="none";
+    mostra(testoE(e),X(e.i)/W*r.width,r);});});
+  box.addEventListener("click",z=>{if(fissoE!=null&&!z.target.closest(".aze")){fissoE=null;tip.hidden=true;}});}
 
  function tooltip(box,s,val,mensile,base){const lab=typeof mensile=="function"?mensile:null,b0=base||(s[0]&&s[0][1]);   /* v7.26 etichetta e base per l'intraday */const svg=box&&box.querySelector("svg");if(!svg||s.length<2)return;const tip=box.querySelector(".ptip"),lin=svg.querySelector(".pcur"),pt=svg.querySelector(".pcurp");
   const W=640,L=8,R=58;

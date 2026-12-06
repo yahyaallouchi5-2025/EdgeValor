@@ -1,0 +1,15 @@
+conservativo ATTUALE {'oos': (5.0, 4.7, -7.0, 1.064), 'studio': (4.5, -7.9, 0.9), 'tot': (4.8, -7.9)}
+  soglia 3% cash  quote piccole 208 {'oos': (4.8, 4.5, -6.7, 1.067), 'studio': (4.6, -7.7, 0.92), 'tot': (4.7, -7.7)} ADOTTABILE
+  soglia 3% altri quote piccole 208 {'oos': (4.8, 4.7, -7.2, 1.021), 'studio': (4.7, -7.9, 0.94), 'tot': (4.8, -7.9)} no
+  soglia 2% cash  quote piccole   0 {'oos': (5.0, 4.7, -7.0, 1.064), 'studio': (4.5, -7.9, 0.9), 'tot': (4.8, -7.9)} no
+  soglia 2% altri quote piccole   0 {'oos': (5.0, 4.7, -7.0, 1.064), 'studio': (4.5, -7.9, 0.9), 'tot': (4.8, -7.9)} no
+moderato ATTUALE {'oos': (6.9, 6.7, -7.2, 1.03), 'studio': (5.7, -10.6, 0.792), 'tot': (6.3, -10.6)}
+  soglia 3% cash  quote piccole 208 {'oos': (6.7, 6.5, -7.7, 1.031), 'studio': (5.8, -10.7, 0.806), 'tot': (6.3, -10.7)} ADOTTABILE
+  soglia 3% altri quote piccole 208 {'oos': (6.9, 6.7, -8.1, 1.03), 'studio': (5.9, -10.6, 0.819), 'tot': (6.4, -10.6)} no
+  soglia 2% cash  quote piccole   0 {'oos': (6.9, 6.7, -7.2, 1.03), 'studio': (5.7, -10.6, 0.792), 'tot': (6.3, -10.6)} no
+  soglia 2% altri quote piccole   0 {'oos': (6.9, 6.7, -7.2, 1.03), 'studio': (5.7, -10.6, 0.792), 'tot': (6.3, -10.6)} no
+aggressivo ATTUALE {'oos': (13.5, 9.8, -10.2, 1.378), 'studio': (10.6, -15.3, 0.972), 'tot': (12.1, -15.3)}
+  soglia 3% cash  quote piccole 211 {'oos': (13.3, 9.7, -10.3, 1.371), 'studio': (10.5, -15.0, 0.972), 'tot': (11.9, -15.0)} no
+  soglia 3% altri quote piccole 211 {'oos': (14.1, 10.2, -10.6, 1.382), 'studio': (10.1, -13.1, 0.971), 'tot': (12.1, -13.1)} ADOTTABILE
+  soglia 2% cash  quote piccole   0 {'oos': (13.5, 9.8, -10.2, 1.378), 'studio': (10.6, -15.3, 0.972), 'tot': (12.1, -15.3)} no
+  soglia 2% altri quote piccole   0 {'oos': (13.5, 9.8, -10.2, 1.378), 'studio': (10.6, -15.3, 0.972), 'tot': (12.1, -15.3)} no
