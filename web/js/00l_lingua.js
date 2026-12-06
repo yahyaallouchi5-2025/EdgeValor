@@ -2,6 +2,7 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Rotazioni: dettaglio del mese per categoria":"Rotations: month detail by category","Per ogni mese chiuso: rendimento di azionario, obbligazionario, materie prime, crypto e liquidità, con i mercati che c'erano e il loro rendimento.":"For each closed month: return of equities, bonds, commodities, crypto and cash, with the markets held and their return.","Dettaglio del mese":"Month detail",
 "Magnifiche 7 allineate":"Magnificent 7 aligned","Su PC la riga dei pesi è alla stessa altezza di «Le 7 spiegano…»; i selettori indice e periodo hanno la stessa larghezza.":"On PC the weights row is at the same height as «The 7 explain…»; the index and period selectors have the same width.",
 "Dashboard: portafogli visibili a tutti":"Dashboard: portfolios visible to everyone","I tre portafogli con l'andamento dal registro e il drawdown si vedono anche con Basic.":"The three portfolios with performance since the record and drawdown are visible on Basic too.",
 "Azioni scelte a pagine":"Chosen stocks in pages","Nel portafoglio le azioni scelte si sfogliano 5 alla volta (1–5, 6–10…) senza allungare la scheda.":"In the portfolio the chosen stocks are browsed 5 at a time (1–5, 6–10…) without lengthening the tab.",

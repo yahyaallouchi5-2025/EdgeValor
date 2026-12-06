@@ -6389,3 +6389,12 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @media (min-width:901px) and (max-width:1500px){.m7leg{font-size:11.5px}.m7leg i{width:8px;height:8px}}
 @media (min-width:901px){.m7cols>.m7s{container-type:inline-size}}
 @container (max-width:620px){.m7leg{grid-template-columns:repeat(4,auto)!important;row-gap:4px}}
+/* v9.256 Dettaglio del mese delle Rotazioni: una riga per categoria (rendimento della categoria + mercati) */
+.pdc{display:flex;flex-direction:column;margin-top:10px}
+.pdc-r{display:grid;grid-template-columns:196px minmax(0,1fr);gap:4px 16px;align-items:baseline;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.pdc-r:first-child{border-top:0;padding-top:2px}
+.pdc-c{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.pdc-c b{font-size:14px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.pdc-m{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink2)}
+.pdc-m span{white-space:nowrap}.pdc-m b{font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.pdc-r{grid-template-columns:1fr}.pdc-m{gap:3px 14px}}

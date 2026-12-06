@@ -559,17 +559,27 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function fonteMese(mese,pid){const x=(P.chiusure||[]).find(z=>z.mese==mese&&z.profili&&z.profili[pid]);return x?x.profili[pid]:null;}
  const tagFonte=live=>live?`<span class="pfonte live" title="Mese seguito dal vivo: rotazione e prezzi registrati in tempo reale">Live</span>`
   :`<span class="pfonte sim" title="Calcolato dal modello con le stesse regole e i prezzi reali, prima dell'avvio del live (novembre 2026)">Simulato</span>`;
+ // v9.256 categorie del Dettaglio del mese (stesse della composizione)
+ const CATM=[["Azionario",["SP500","NASDAQ","DOW","RUSSELL","EAFE","EM","AZ","NIKKEI"]],["Obbligazionario",["US10Y","USBOND","US2Y","US5Y","ULTRA"]],
+  ["Materie prime",["GOLD","SILVER","PLATINUM","COPPER","WTI","BRENT","NATGAS"]],["Crypto",["BTC","ETH"]],["Liquidità",["CASH"]],["Altro",[]]];
+ const CATK={};CATM.forEach(([n,ks])=>ks.forEach(k=>CATK[k]=n));
  function dettMese(m,cor,live,k){if(m&&live)m=Object.assign({},m,{r:live.r!=null?live.r:m.r,dd:live.dd!=null?live.dd:m.dd});
   if(!m){if(!cor||cor.attesa||cor.r==null)return `<div class="prisul small">mese in corso</div>`;
    return risultato(`<span class="pmc-b">In corso</span>`,cor,cor.gg&&cor.tot?`<span>giorno di borsa <b>${cor.gg}</b> di ${cor.tot}</span>`:"",k);}
   const riga=a=>`<tr><td>${esc(a.nome)}${a.titoli&&a.titoli.length?`<div class="ptit">${a.titoli.map(t=>`<span>${esc(t.n)} <em class="${t.r==null?"":t.r>=0?"up":"down"}">${t.r==null?"in corso":pc(t.r)}</em></span>`).join("")}</div>`:""}</td>
    <td class="num">${fx(a.w,0)}%</td>${a.attesa?`<td class="num small" colspan="3" title="I rendimenti delle azioni scelte di questo mese arrivano con il prossimo aggiornamento dell'Azionario">dati in arrivo</td>`:`<td class="num ${a.r>=0?"up":"down"}">${pc(a.r)}</td><td class="num ${a.c>=0?"up":"down"}">${a.c>0?"+":""}${fx(a.c,2)}</td><td class="num down">${pc(a.dd)}</td>`}</tr>`;
-  const peg=m.asset.filter(x=>x.c!=null).sort((x,y)=>x.c-y.c)[0];
+  // v9.256 (Ya, 06/12/2026: "deve dire solo, per categoria, cosa c'era e cosa hanno reso. Basta. Piccola") niente tabella
+  //   larga, pesi, contributi, drawdown e titoli singoli: una riga per categoria con il rendimento della categoria
+  //   (media pesata dei mercati) e accanto ogni mercato con il suo rendimento.
+  const gruppi=CATM.map(([n,ks])=>{const L=m.asset.filter(a=>ks.includes(a.k)||(!CATK[a.k]&&n=="Altro"));if(!L.length)return null;
+   const w=L.reduce((x,a)=>x+(a.w||0),0),ok=L.filter(a=>a.r!=null&&!a.attesa),wr=ok.reduce((x,a)=>x+(a.w||0),0);
+   return {n,L,r:wr?ok.reduce((x,a)=>x+a.r*(a.w||0),0)/wr:null};}).filter(Boolean);
+  const rr=v=>v==null?`<em class="small">in arrivo</em>`:`<b class="${v>=0?"up":"down"}">${pc(v)}</b>`;
   return `${risultato(tagFonte(!!live),m,"",k)}
    <details class="pdet"><summary>Dettaglio del mese</summary>
-    ${peg&&peg.c<0?`<p class="small">Ha pesato di pi&ugrave;: <b>${esc(peg.nome)}</b> (${fx(peg.c,2)} punti sul totale).</p>`:""}
-    <div class="tablewrap"><table class="compatta pdett"><tr><th>Mercato</th><th class="num">Peso</th><th class="num">Rend.</th><th class="num">Contributo</th><th class="num">Drawdown</th></tr>${m.asset.map(riga).join("")}</table></div>
-    <p class="small">Contributo = peso &times; rendimento, in punti percentuali: la somma (meno i costi) d&agrave; il risultato del mese.</p></details>`;}
+    <div class="pdc">${gruppi.map(g=>`<div class="pdc-r"><div class="pdc-c"><span>${g.n}</span>${rr(g.r)}</div>
+     <div class="pdc-m">${g.L.length==1?(g.L[0].nome==g.n?"":`<span>${esc(g.L[0].nome)}</span>`)   // un solo mercato: il numero e' gia' quello della categoria
+      :g.L.map(a=>`<span>${esc(a.nome)} ${rr(a.attesa?null:a.r)}</span>`).join("")}</div></div>`).join("")}</div></details>`;}
  // --- v6.100 SIMULATORE: cosa sarebbe successo al capitale partendo in OGNI mese dello storico (finestre mobili),
  //     sulla curva onesta del sito (euro, acquisto prudente, costi). Leva moderata con il costo del prestito.
  //     Dati da p.sim (cot_radar/portafogli.py, simulatore()). Testo breve in pagina, metodo nel fumetto (i).
