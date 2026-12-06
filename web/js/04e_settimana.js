@@ -1,17 +1,13 @@
 /* ---------- 04e_settimana.js - v9.156 LA SETTIMANA PER FAMIGLIA nella Dashboard (Ya, 02/12/2026) ----------
-   Un riquadro con 4 linguette: Forex, Oro, Indici, Crypto. Per ognuna, in tre righe:
-     1. SPECULATORI: dove sono oggi e da dove venivano la settimana prima (report COT), per lo strumento guida
-        (Forex: le valute che hanno cambiato di piu'; Oro; S&P 500; Bitcoin);
-     2. NOTIZIE DELLA SETTIMANA: le uscite dei prossimi 7 giorni che su quel mercato valgono almeno 2 volte un'ora
-        normale (registro della scheda Notizie), con data, ora di Roma e "quante volte";
-     3. MOVIMENTO NORMALE: quanto si muove in una settimana normale (ATR giornaliero a 14 giorni x radice di 5),
-        cioe' l'ampiezza da mettere in conto per stop e dimensione. E' rischio, non direzione.
-   DATI: D.assets (punteggio e punteggio della settimana prima), D.annunci_pros, ramo "orari" (impatto e candele d1).
-   Nessuna indicazione operativa: solo il quadro della settimana.
+   Un riquadro con 4 linguette: Forex, Oro, Indici, Crypto. Per ognuna, in due righe (v9.256, vedi sotto):
+     1. NOTIZIE: volatilita' attesa e reazione storica (ultimi 3 anni) delle notizie forti dei prossimi 7 giorni;
+     2. GRANDI OPERATORI: strumenti con posizioni COT concentrate, Non commercial e Commercial, ultime 3 settimane.
+   DATI: D.assets (COT), D.annunci_pros, ramo "orari" (impatto/<SIMBOLO>.json, registro "ev" con esito del dollaro).
+   Nessuna indicazione operativa: solo dati misurati.
    v9.156 PRIMA SOLO PER IL FONDATORE (html.eb-admin). DEBUG: ebSettimana.stato */
 try{(function(){
  const sig=document.getElementById("sig"),kp=document.getElementById("kpis");if(!sig||!kp)return;
- const BASE_I=EB_RAW+"orari/pubblico/impatto/",BASE_D=EB_RAW+"orari/pubblico/d1/";
+ const BASE_I=EB_RAW+"orari/pubblico/impatto/";
  const cache={},leggi=u=>cache[u]||(cache[u]=fetch(u).then(r=>r.ok?r.json():null).catch(()=>null));
  // famiglia: [nome, chiave COT guida, simbolo delle candele, simbolo del registro notizie]
  const FAM=[["Forex",null,"EURUSD.FOREX","EURUSD.FOREX"],["Oro","GOLD","XAUUSD.FOREX","GLD.US"],["Indici","SP500","GSPC.INDX","SPY.US"],["Crypto","BTC","BTC-USD.CC","BTC-USD.CC"]];
@@ -24,33 +20,56 @@ try{(function(){
  const S={f:0};
  const el=document.createElement("div");el.className="card setw";el.id="settimana";   // div: le section sono le schede (nascoste se non attive)
  kp.insertAdjacentElement("afterend",el);
- function atrPct(d){if(!d||d.length<20)return null;let a=null;
-  for(let i=1;i<d.length;i++){const h=d[i][2],l=d[i][3],pc=d[i-1][4],tr=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));a=a==null?tr:i<=14?(a*(i-1)+tr)/i:(a*13+tr)/14;}
-  const c=d[d.length-1][4];return c>0?a/c*100:null;}
- // riga speculatori
- function speculatori(f){const A=D.assets||{};
-  if(f[1]){const a=A[f[1]];if(!a||a.score==null)return null;const ora=liv(a.score),prima=liv(a.prev);
-   return `<b>${esc(a.it||a.name)}</b>: speculatori ${ora}${prima&&prima!=ora?` <small>(la settimana prima: ${prima})</small>`:" <small>(come la settimana prima)</small>"}`;}
-  // forex: le 3 valute con il cambio di punteggio piu' grande (dollaro compreso), con il verso
-  const V=Object.values(A).filter(a=>a.group=="Valute"&&a.key!="DXY"&&a.score!=null&&a.prev!=null)
-   .map(a=>[a,a.score-a.prev]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,3);
-  if(!V.length)return null;
-  return V.map(([a,dv])=>`<b>${esc(a.key)}</b> ${dv>0?"&#9650;":"&#9660;"} ${liv(a.score)}`).join(" · ")+` <small>(i cambi più grandi della settimana)</small>`;}
+ // v9.256 (Ya, 06/12/2026) NOVITA' SETTIMANALE: solo dati, lessico professionale ("concentrazione acquisti/vendite",
+ //   "pressione al rialzo/al ribasso"), niente che sia gia' altrove (data e ora delle notizie stanno nei Prossimi eventi).
+ //   1) NOTIZIE: per le notizie forti dei prossimi 7 giorni su questo mercato, misurate sugli ultimi 3 anni (economia attuale):
+ //      volatilita' della prima ora (mossa mediana e volte un'ora normale) e cosa e' successo a 24 ore quando, dopo il dato,
+ //      il dollaro si e' rafforzato o indebolito (registro "ev" di impatto.py: esito +1 dollaro forte, -1 debole).
+ //   2) GRANDI OPERATORI: solo gli strumenti della famiglia con posizioni concentrate (indice COT a 3 anni da 80 in su =
+ //      concentrazione acquisti, fino a 20 = concentrazione vendite): Non commercial (speculatori) netti in % dell'open
+ //      interest e variazione delle ultime 3 settimane, Commercial netti. Se la notizia in arrivo e' sullo stesso mercato,
+ //      quale esito del dollaro va nella stessa direzione e quante volte e' successo.
+ const GRP={Forex:"Valute",Oro:"Metalli",Indici:"Indici azionari",Crypto:"Crypto"};
+ const GUIDA={Forex:["EUR","EUR/USD"],Oro:["GOLD","oro"],Indici:["SP500","S&P 500"],Crypto:["BTC","Bitcoin"]};
+ const CAT=n=>/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)?"politica monetaria":/CPI|PCE|PPI/.test(n)?"inflazione":/NFP/.test(n)?"occupazione":/JOLTS/.test(n)?"mercato del lavoro":/Disocc/.test(n)?"disoccupazione":/Vendite/.test(n)?"consumi":"dato macro";
+ const sg=v=>Math.abs(v)<0.005?num(0,2):(v>0?"+":"−")+num(Math.abs(v),2);
+ const s1=v=>Math.abs(v)<0.05?num(0):(v>0?"+":"−")+num(Math.abs(v));
+ const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null;};
+ const TRE=()=>new Date(Date.now()-3*365.25*864e5).toISOString().slice(0,10);
+ // statistiche di una notizia sugli ultimi 3 anni: n, volte un'ora normale, mossa prima ora, esito dollaro forte/debole a 24 ore
+ function statNotizia(ev,n){const L=(ev||[]).filter(e=>e[1]==n&&e[0]>=TRE());if(L.length<6)return null;
+  const es=k=>{const M=L.filter(e=>e[7]==k&&e[4]!=null);if(M.length<4)return null;return {n:M.length,su:M.filter(e=>e[4]>0).length,giu:M.filter(e=>e[4]<0).length,m:med(M.map(e=>e[4]))};};
+  return {n:L.length,x:med(L.map(e=>e[5])),r1:med(L.map(e=>Math.abs(e[2]))),forte:es(1),debole:es(-1)};}
+ // pressione solo se un verso prevale almeno 6 volte su 10; altrimenti si dice che non c'e' una direzione prevalente
+ const prevale=o=>o&&Math.max(o.su,o.giu)/o.n>=0.6?(o.su>o.giu?1:-1):0;
+ const verso=(o)=>{if(!o)return "";const v=prevale(o);
+  return v>0?`<span class="up">pressione al rialzo</span> ${o.su} volte su ${o.n} (${sg(o.m)}% a 24 ore)`:v<0?`<span class="down">pressione al ribasso</span> ${o.giu} volte su ${o.n} (${sg(o.m)}% a 24 ore)`
+   :`nessuna direzione prevalente <small>(in rialzo ${o.su} volte su ${o.n})</small>`;};
+ function grandi(f,ST){const A=Object.values(D.assets||{}).filter(a=>a.group==GRP[f[0]]&&!["DXY","USD"].includes(a.key)&&a.idx!=null&&a.pct_oi!=null&&(a.idx>=80&&a.pct_oi>0||a.idx<=20&&a.pct_oi<0))   // indice estremo E posizione netta nello stesso verso
+   .sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50)).slice(0,3);
+  if(!A.length)return `Nessuna concentrazione: nessuno strumento con indice COT da 80 in su (netti in acquisto) o fino a 20 (netti in vendita).`;
+  const g=GUIDA[f[0]];let link="";
+  const righe=A.map(a=>{const acq=a.idx>=80,fl=(a.flussi||[]).map(x=>x[1]).slice(-3),t3=fl.reduce((x,y)=>x+y,0),c=a.comm||{};
+   if(a.key==g[0]&&ST){const o=acq?["debole",ST.debole]:["forte",ST.forte],q=o[1];
+    if(q){const ok=prevale(q)==(acq?1:-1);if(ok)link=`<span class="setw-l">Stessa direzione: ${esc(a.it||a.name)} con <b>${esc(ST.nome)}</b> e dollaro ${o[0]}, ${verso(q)}</span>`;}}
+   return `<span class="setw-g"><b>${esc(a.it||a.name)}</b> <span class="${acq?"up":"down"}">concentrazione ${acq?"acquisti":"vendite"}</span> <small>indice ${a.idx}</small>
+    <small>· Non commercial ${s1(a.pct_oi)}% dell'open interest${fl.length==3?` (${t3>=0?"+":"−"}${num(Math.abs(t3))} punti in 3 settimane)`:""} · Commercial ${c.pct!=null?s1(c.pct)+"%":"n/d"}</small></span>`;});
+  return righe.join("")+link;}
  async function disegna(){const f=FAM[S.f];
-  el.innerHTML=`<div class="setw-h"><h2>Novità settimanale</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: posizione dei grandi speculatori dal report COT della CFTC (dati del martedì, pubblicati il venerdì), letta dal punteggio COT: da +40 pressione in acquisto, da +15 a +40 comprano, tra &minus;15 e +15 neutri, da &minus;15 a &minus;40 vendono, oltre &minus;40 pressione in vendita. <b>Notizie</b>: dati macro dei prossimi 7 giorni con moltiplicatore di almeno 2&times;. Moltiplicatore = variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti, mediana su tutte le uscite registrate. Orari italiani. <b>Ampiezza media</b>: ATR a 14 giorni (escursione media giornaliera, salti di apertura compresi) in % del prezzo; settimana = ATR &times; &radic;5. Misura l'ampiezza, non la direzione.</div></details>
+  el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Notizie</b>: notizie dei prossimi 7 giorni che su questo mercato muovono almeno 1,4 volte un'ora normale, misurate sulle uscite degli ultimi 3 anni. Volatilità della prima ora: mossa mediana e quante volte un'ora normale (alta da 3 volte). Dollaro forte o debole: come si è mosso il dollaro nella prima ora dopo il dato; a 24 ore, quante volte il mercato è salito o sceso e la variazione mediana. <b>Grandi operatori</b>: report COT della CFTC (dati del martedì). Concentrazione acquisti: indice COT a 3 anni da 80 in su con posizione netta in acquisto; concentrazione vendite: fino a 20 con posizione netta in vendita. Pressione al rialzo o al ribasso: quando un verso prevale almeno 6 volte su 10. Non commercial = speculatori, Commercial = operatori che coprono la produzione; posizione netta in % dell'open interest.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
-   <div class="setw-c"><div class="setw-r"><span>Speculatori</span><p>${speculatori(f)||"–"}</p></div>
-    <div class="setw-r"><span>Notizie</span><p class="setw-n"><i class="sk" style="width:60%;height:14px"></i></p></div>
-    <div class="setw-r"><span>Ampiezza media</span><p class="setw-m"><i class="sk" style="width:40%;height:14px"></i></p></div></div>`;
+   <div class="setw-c"><div class="setw-r"><span>Notizie</span><div class="setw-v setw-n"><i class="sk" style="width:60%;height:14px"></i></div></div>
+    <div class="setw-r"><span>Grandi operatori</span><div class="setw-v setw-o"><i class="sk" style="width:50%;height:14px"></i></div></div></div>`;
   el.querySelectorAll(".setw-tab button").forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;disegna();});
-  const [imp,d1]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(BASE_D+f[2]+".json")]);
+  const imp=await leggi(BASE_I+f[3]+".json");
   if(FAM[S.f]!==f)return;                                      // l'utente ha gia' cambiato linguetta
-  const P=D.annunci_pros||{},ora=Date.now();
-  const nn=((imp&&imp.st)||[]).filter(n=>n.x>=2&&P[n.n]&&Date.parse(P[n.n])>ora&&Date.parse(P[n.n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a.n])-Date.parse(P[b.n]));
-  el.querySelector(".setw-n").innerHTML=nn.length?nn.map(n=>{const t=Date.parse(P[n.n]);return `<span class="setw-nn">${esc(NOMI[n.n]||n.n)} <small>${GG.format(t)} ${HH.format(t)}</small> <b>${num(n.x)}×</b></span>`;}).join("")
-   :"Nessun dato macro con moltiplicatore di almeno 2× nei prossimi 7 giorni.";
-  const a=atrPct(d1&&d1.d);
-  el.querySelector(".setw-m").innerHTML=a?`<b>±${num(a*Math.sqrt(5))}%</b> a settimana <small>(±${num(a)}% al giorno, ATR 14)</small>`:"–";}
+  const P=D.annunci_pros||{},ora=Date.now(),g=GUIDA[f[0]];
+  const vicine=Object.keys(P).filter(n=>Date.parse(P[n])>ora&&Date.parse(P[n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a])-Date.parse(P[b]));
+  const ST=vicine.map(n=>{const s=statNotizia(imp&&imp.ev,n);return s&&s.x>=1.4?Object.assign(s,{nome:NOMI[n]||n,n0:n}):null;}).filter(Boolean).slice(0,2);
+  el.querySelector(".setw-n").innerHTML=ST.length?ST.map(s=>`<div class="setw-nb"><b>${esc(s.nome)}</b> <small>${CAT(s.n0)}</small> · volatilità ${s.x>=3?`<span class="setw-piu">alta</span>`:"media"}: prima ora ±${num(s.r1,2)}% <small>(${num(s.x)} volte un'ora normale)</small>
+    ${s.forte||s.debole?`<span class="setw-l">${s.forte?`Dollaro forte dopo il dato, ${g[1]}: ${verso(s.forte)}`:""}${s.forte&&s.debole?"<br>":""}${s.debole?`Dollaro debole, ${g[1]}: ${verso(s.debole)}`:""} <small>· ${s.n} uscite in 3 anni</small></span>`:""}</div>`).join("")
+   :"Nessuna notizia nei prossimi 7 giorni che muova questo mercato più di 1,4 volte un'ora normale.";
+  el.querySelector(".setw-o").innerHTML=grandi(f,ST.find(s=>s.n0=="Fed"||/^(BCE|BoE|BoJ)$/.test(s.n0))||ST[0]);}
  disegna();
  window.ebSettimana={stato:S,disegna};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

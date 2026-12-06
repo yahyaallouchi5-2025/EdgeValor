@@ -6447,3 +6447,11 @@ tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
 .pdx-g text.el .eln{font-weight:600;font-size:11.5px}
 .pdx-r[data-p]{cursor:pointer;border-radius:8px;transition:background .15s}
 .pdx-r[data-p]:hover,.pdx-r[data-p]:focus-visible{background:color-mix(in srgb,var(--acc) 7%,transparent);outline:none}
+/* v9.256 Novita' settimanale: righe a blocchi (notizie e grandi operatori) */
+.setw-v{font-size:14px;color:var(--ink2);line-height:1.55;display:flex;flex-direction:column;gap:10px;min-width:0}
+.setw-v b{color:var(--ink)}.setw-v small{color:var(--mute);font-size:12.5px}
+.setw-v .up{color:var(--b)!important;font-weight:700}.setw-v .down{color:var(--s)!important;font-weight:700}
+.setw-v .setw-piu{color:var(--warn);font-weight:700}
+.setw-nb,.setw-g{display:block}
+.setw-l{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.setw-v>.setw-l{padding-top:8px;border-top:1px dashed var(--line)}

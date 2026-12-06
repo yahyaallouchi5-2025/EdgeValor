@@ -2,6 +2,8 @@
    Stesso formato degli altri dizionari: chiave = testo italiano esatto; i numeri sono "#" (00t_lingua.js li rimette).
    Le frasi con il nome dello strumento sono nelle regole EB_RX in fondo. DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
+"Al posto della Novità settimanale: le notizie dei prossimi 7 giorni con volatilità e reazione storica, e i mercati dove i grandi operatori sono concentrati.":"Replaces the Weekly update: next 7 days' releases with volatility and historical reaction, and the markets where large traders are concentrated.",
+"Agenda della settimana":"Week ahead","Grandi operatori":"Large traders","politica monetaria":"monetary policy","alta":"high","media":"medium","bassa":"low","· volatilità":"· volatility","pressione al rialzo":"upward pressure","pressione al ribasso":"downward pressure","concentrazione acquisti":"buying concentration","concentrazione vendite":"selling concentration","e dollaro forte,":"and strong dollar,","oro":"gold","e dollaro debole,":"and weak dollar,",": notizie dei prossimi 7 giorni che su questo mercato muovono almeno 1,4 volte un'ora normale, misurate sulle uscite degli ultimi 3 anni. Volatilità della prima ora: mossa mediana e quante volte un'ora normale (alta da 3 volte). Dollaro forte o debole: come si è mosso il dollaro nella prima ora dopo il dato; a 24 ore, quante volte il mercato è salito o sceso e la variazione mediana.":": releases in the next 7 days that move this market at least 1.4 times a normal hour, measured on the releases of the last 3 years. First-hour volatility: median move and how many times a normal hour (high from 3 times). Strong or weak dollar: how the dollar moved in the first hour after the release; at 24 hours, how many times the market rose or fell and the median change.",": report COT della CFTC (dati del martedì). Concentrazione acquisti: indice COT a 3 anni da 80 in su con posizione netta in acquisto; concentrazione vendite: fino a 20 con posizione netta in vendita. Pressione al rialzo o al ribasso: quando un verso prevale almeno 6 volte su 10. Non commercial = speculatori, Commercial = operatori che coprono la produzione; posizione netta in % dell'open interest.":": CFTC COT report (Tuesday data). Buying concentration: 3-year COT index of 80 or more with a net long position; selling concentration: 20 or less with a net short position. Upward or downward pressure: when one direction prevails at least 6 times out of 10. Non commercial = speculators, Commercial = operators hedging production; net position as % of open interest.",
 "Portafogli: tutto in euro":"Portfolios: everything in euro","Ultimi 12 mesi, mese in corso e risultati delle rotazioni ora usano la stessa misura dei numeri principali: euro, costi inclusi, confronto con l'S&P 500 in euro.":"Last 12 months, current month and rotation results now use the same measure as the main figures: euro, costs included, compared with the S&P 500 in euro.",
 "Metriche":"Metrics","Andamento portafogli":"Portfolio performance",
 "Dashboard: portafogli in un grafico":"Dashboard: portfolios in one chart","Un solo grafico con l'andamento dei tre portafogli e la tabella delle metriche: tocca una riga per aprire il portafoglio.":"One chart with the performance of the three portfolios and the metrics table: tap a row to open the portfolio.",
@@ -730,3 +732,20 @@ EB_RX.push(
  [/^T([1-4]) (\d\d)$/,"Q$1 $2"],
  [/^A ([\d.,−-]+) · Max ([\d.,−-]+) · Min ([\d.,−-]+) · C ([\d.,−-]+)$/,"O $1 · H $2 · L $3 · C $4"]
 );
+
+// v9.262 Agenda della settimana: frasi con numeri e nomi dei mercati
+EB_RX.push(
+ [/^: prima ora ±([\d.,]+)%$/,": first hour ±$1%"],
+ [/^\(([\d.,]+) volte un'ora normale\)$/,"($1 times a normal hour)"],
+ [/^Dollaro forte dopo il dato, (.+): nessuna direzione prevalente$/,(m,a)=>"Strong dollar after the release, "+(EB_EN[a]||a)+": no prevailing direction"],
+ [/^Dollaro debole, (.+): nessuna direzione prevalente$/,(m,a)=>"Weak dollar, "+(EB_EN[a]||a)+": no prevailing direction"],
+ [/^Dollaro forte dopo il dato, (.+):$/,(m,a)=>"Strong dollar after the release, "+(EB_EN[a]||a)+":"],
+ [/^Dollaro debole, (.+):$/,(m,a)=>"Weak dollar, "+(EB_EN[a]||a)+":"],
+ [/^(\d+) volte su (\d+) \(([−+]?[\d.,]+)% a 24 ore\)$/,"$1 times out of $2 ($3% at 24 hours)"],
+ [/^\(in rialzo (\d+) volte su (\d+)\)$/,"(up $1 times out of $2)"],
+ [/^indice (\d+)$/,"index $1"],
+ [/^Stessa direzione: (.+) con$/,(m,a)=>"Same direction: "+(EB_EN[a]||a)+" with"]);
+EB_RX.unshift(
+ [/^· volatilità (alta|media|bassa): prima ora ±([\d.,]+)%$/,(m,a,b)=>"· volatility "+({alta:"high",media:"medium",bassa:"low"}[a])+": first hour ±"+b+"%"],
+ [/^· (\d+) uscite in 3 anni$/,"· $1 releases in 3 years"],
+ [/^· Non commercial ([−+]?[\d.,]+)% dell'open interest \(([−+]?[\d.,]+) punti in 3 settimane\) · Commercial ([−+]?[\d.,]+)%$/,"· Non commercial $1% of open interest ($2 points in 3 weeks) · Commercial $3%"]);
