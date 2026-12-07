@@ -81,8 +81,7 @@ try{(function(){
        <circle class="${fade}" cx="${X(n)}" cy="${Y(ult(s))}" r="4.5" fill="${s.col}" stroke="#0b0d11" stroke-width="2"/>`).join("")}
    ${lab.map(o=>badge(o,ult(o.s),Y(ult(o.s)))).join("")}
    <line x1="0" x2="${W}" y1="${H1+6}" y2="${H1+6}" class="sep"/>
-   <text x="${L}" y="${y0-2}" class="pxt">${T("Drawdown")}<tspan> · ${T("dal punto più alto")}</tspan></text>
-   <text x="${W-R+5+bw/2}" y="${y0-2}" text-anchor="middle" class="pxp">${T("peggiore")}</text>
+   <text x="${L}" y="${y0-2}" class="pxt">${T("Drawdown")}</text>
    ${tku.map(v=>`<line x1="${L}" x2="${W-R}" y1="${YU(v)}" y2="${YU(v)}" class="${v==0?"z":"gl"}"/><text x="${L-8}" y="${YU(v)+4}" text-anchor="end">${v==0?"0%":sg(v,0)+"%"}</text>`).join("")}
    ${prof.map(s=>`<path class="${fade}" d="${area(s.u,YU(0),YU)}" fill="url(#pxu-${s.id})"/>`).join("")}
    ${vis.map(s=>`<polyline class="ln${s.sp?fade:draw}" points="${pl(s.u,YU)}" stroke="${s.col}" stroke-width="${s.sp?(foco?2:1.4):foco?2.4:1.9}" ${s.sp?'stroke-dasharray="5 4"':""}/>`).join("")}

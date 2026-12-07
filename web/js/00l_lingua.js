@@ -1049,3 +1049,5 @@ Object.assign(EB_EN,{"Altri":"Other",
  "risultato medio":"average result",
  "uscite":"exits",
  "Uscita":"Exit"});
+// v9.282 Novita' (grafico dei portafogli)
+Object.assign(EB_EN,{"Grafico dei portafogli più pulito: sotto resta solo il titolo Drawdown, la spiegazione è nella (i).":"Cleaner portfolio chart: below only the Drawdown title remains, the explanation is in the (i)."});

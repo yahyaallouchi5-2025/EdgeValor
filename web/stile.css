@@ -6643,3 +6643,8 @@ html:not(.eb-admin) #dopp{display:none!important}
  #dopp .ofl{margin-left:0;width:100%}#dopp .ofb{flex:1;text-align:center}
  #dopp .otl{grid-template-columns:1fr 1fr}#dopp .otl .otile:last-child{grid-column:1/-1}}
 @media (max-width:640px){#dopp .oagg .osep{display:none}#dopp .oagg .ost{display:block}}
+
+/* v9.282 email mascherate nel pannello Admin (40_admin.js): tocco = email intera */
+.admail{all:unset;cursor:pointer;font:inherit;color:inherit;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.admail:hover{border-bottom-color:var(--acc)}.admail:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.admail.on{color:var(--acc)}

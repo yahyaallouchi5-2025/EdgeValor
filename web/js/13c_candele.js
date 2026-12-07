@@ -692,7 +692,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let prima=a0>0?chiave(B[a0-1]):"",ultEt=-99,ultSep=-99;
    for(let i=a0;i<=a1;i++){const x=B[i],k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
-    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(!G.clkW||xx+3+fmtT(x).length*6.4<W-G.clkW-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
+    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(xx+3+fmtT(x).length*6.4<W-(G.clkW||(SK?124:0))-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
    const corpo=Math.max(1,Math.min(ADM()?64:11,cw*(ADM()?.72:.64)));   // v9.178 fondatore: le candele crescono con lo zoom (come TradingView)
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
    if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");

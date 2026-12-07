@@ -17,6 +17,10 @@
  let elenco=[],filtro="tutti",cerca="";
  const data=d=>d?new Date(d).toLocaleDateString(EB_LOC,{day:"2-digit",month:"short",year:"numeric"}):"—";
  const idDi=u=>u.numero?"EV-"+String(u.numero).padStart(4,"0"):"—";
+ // v9.282 (Ya, 07/12/2026: privacy) EMAIL MASCHERATE: giu•••@gmail.com; l'email intera compare solo toccando l'email
+ //   (un secondo tocco la rinasconde). Cosi' uno screenshot o il pannello aperto davanti ad altri non mostrano chi si e' iscritto.
+ const masc=e=>{e=String(e||"");const i=e.indexOf("@");if(i<1)return e?"•••":"—";return e.slice(0,Math.min(3,Math.max(1,i-1)))+"•••"+e.slice(i);};
+ const emailM=e=>`<button type="button" class="admail" data-e="${esc(e||"")}" data-m="${esc(masc(e))}" aria-label="Mostra l'email">${esc(masc(e))}</button>`;
  // stato di un iscritto: [chiave, etichetta, scadenza da mostrare]
  function stato(u){const ora=Date.now();
   if(u.sempre)return ["sempre","Sempre Premium",null];
@@ -51,6 +55,8 @@
   document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
+  box.addEventListener("click",e=>{const m=e.target.closest(".admail");if(!m)return;const v=m.classList.toggle("on");   // v9.282
+   m.textContent=v?m.dataset.e:m.dataset.m;m.setAttribute("aria-label",v?"Nascondi l'email":"Mostra l'email");});
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
   // il pulsante (i) usa il gestore comune di 01_base.js (data-apri="adinfo")
   const lista=box.querySelector(".adlista"),num=box.querySelector(".adnum");
@@ -68,7 +74,7 @@
    lista.innerHTML=righe.map(u=>{const s=stato(u),fisso=s[0]=="sempre";
     const scad=s[2]?`${s[0]=="prova"?"prova ":""}fino al ${data(s[2])} · ${giorniA(s[2])} g`:(fisso?"senza scadenza":"");
     return `<div class="adriga" data-id="${u.id}">
-     <div class="adchi"><span class="adid">${idDi(u)}</span><b title="${esc(u.email||"")}">${esc(u.email||"")}</b>
+     <div class="adchi"><span class="adid">${idDi(u)}</span><b>${emailM(u.email)}</b>
       <small>Iscritto il ${data(u.creato)} · ultimo accesso ${data(u.ultimo_accesso)}</small></div>
      <div class="adst"><span class="adpill ${s[0]}">${s[1]}</span><small class="${inScadenza(u)?"adwarn":""}">${scad}</small></div>
      <div class="adazioni">${fisso?`<small class="admuto">Gestito dal sistema</small>`:
@@ -115,7 +121,7 @@
   const ac=box.querySelector(".adacorpo"),an=box.querySelector(".adan");
   ebAccount.rpc("admin_archivio_pagamenti",{}).then(r=>{r=Array.isArray(r)?r:[];an.textContent=r.length||"";
    ac.innerHTML=r.length?r.map(x=>`<div class="admriga"><small>Eliminato il ${data(x.archiviato)} · ${esc(x.ev||"—")}</small>
-     <b>${esc(x.email||"—")}</b><p>Piano ${esc(x.piano||"—")} · ${x.importo!=null?esc(String(x.importo))+" €":"—"} · ${esc(x.stato||"—")}${x.attivato?" · attivato il "+data(x.attivato):""}</p></div>`).join("")
+     <b>${emailM(x.email)}</b><p>Piano ${esc(x.piano||"—")} · ${x.importo!=null?esc(String(x.importo))+" €":"—"} · ${esc(x.stato||"—")}${x.attivato?" · attivato il "+data(x.attivato):""}</p></div>`).join("")
      :`<p class="advuoto">Nessun pagamento archiviato.</p>`;})
    .catch(e=>{console.warn("[EdgeValor] admin: archivio non letto",e);ac.innerHTML=`<p class="advuoto">Archivio non disponibile.</p>`;});
 
