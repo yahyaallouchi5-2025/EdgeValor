@@ -10,7 +10,9 @@
        prezzo del giorno raggiunge il livello di uscita; POSIZIONE LIQUIDATA (arancio) il giorno dopo l'uscita, con il
        risultato, poi sparisce;
      - sotto ogni segnale l'ETF in euro con ISIN e "Copia ISIN", e la campanella per gli avvisi di quell'indice;
-     - "Avvisami per": tutti gli indici, anche senza segnale oggi (tabella public.opp_seguiti, funzione edge "opportunita").
+     - v9.287 AVVISI AUTOMATICI per ogni Premium (in prova o abbonato), senza scelta degli indici (funzione edge
+       "opportunita", public.opp_premium). La campanella e' solo una SPIA, non si tocca: dorata = segnale in corso,
+       grigia = posizione liquidata (avvisi finiti).
    PREZZO DEL GIORNO: live.json (giro live, ritardo di borsa ~15 minuti), letto ogni minuto solo a borsa USA aperta.
    I livelli sono in % sulla chiusura di ieri dell'ETF americano: valgono per qualsiasi ETF sullo stesso indice.
    DEBUG (F12 -> Console): ebOpp.dati(), ebOpp.disegna(), ebOpp.live() */
@@ -28,7 +30,7 @@ try{(function(){
  const nome=x=>EN&&x.en?x.en:x.n;
  const info=t=>`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${t}</div></details>`;
  const S=O.studio&&O.studio["1"]||{},COSTO=0.10;
- let sel=null,seguiti=null,LV={},lvT=0;
+ let sel=null,LV={},lvT=0;
 
  // ---------- ORARI: apertura (9:30) e chiusura (16:00) di New York in ora italiana
  const FNY=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -71,8 +73,9 @@ try{(function(){
  function statoDi(x){if(x.stato=="posizione"){const o=oggi(x);if(o&&o.v>=x.px)return "liquida";}return x.stato;}
  const TAG={vicino:"OPPORTUNITÀ RIALZISTA",posizione:"MANTIENI LA POSIZIONE",liquida:"LIQUIDA LA POSIZIONE",chiusa:"POSIZIONE LIQUIDATA"};
  const BELL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
- function campanella(t){const on=seguiti&&seguiti.has(t);
-  return `<button type="button" class="obell${on?" on":""}" data-b="${t}" aria-pressed="${on}" title="${on?T("Avvisi attivi per questo indice"):T("Avvisami per questo indice")}" aria-label="${T("Avvisami")}">${BELL}</button>`;}
+ // v9.287 spia degli avvisi (non cliccabile): dorata finche' il segnale e' in corso, grigia dopo la liquidazione
+ function campanella(st){const on=st!="chiusa";
+  return `<span class="obell${on?" on":""}" role="img" title="${on?T("Avvisi attivi"):T("Avvisi conclusi")}" aria-label="${on?T("Avvisi attivi"):T("Avvisi conclusi")}">${BELL}</span>`;}
 
  function riga(x){const st=statoDi(x),c=COL[st],o=oggi(x);let az,q="",g="";
   if(st=="vicino"){const p=o?o.v/x.pe:0;
@@ -87,7 +90,7 @@ try{(function(){
   return `<div class="or${x.t==sel?" on":""}" data-t="${x.t}" style="--c:${c}" role="button" tabindex="0"><div class="or1"><b>${esc(nome(x))}</b><small>${x.t}</small><span class="otag">${T(TAG[st])}</span></div>
    <div class="or2"><div class="oaz">${az}<span class="oq">${q}</span></div>${g?`<div class="oga">${g}</div>`:""}</div>
    <div class="ois"><div class="oisn"><span title="${esc(x.etf||"")}">${esc(x.etf||"")}${x.simile?" *":""}</span><code>${esc(x.isin||"")}</code></div>
-    <button type="button" class="ocp" data-i="${esc(x.isin||"")}">${T("Copia ISIN")}</button>${st!="chiusa"?campanella(x.t):""}</div></div>`;}
+    <button type="button" class="ocp" data-i="${esc(x.isin||"")}">${T("Copia ISIN")}</button>${campanella(st)}</div></div>`;}   // v9.287 campanella anche dopo la liquidazione (allineamento e prossimi segnali)
 
  // ---------- grafico dell'indice scelto: prezzo, entrata, uscita (niente indicatori: decisione di Ya)
  function grafico(el,x){const W=Math.max(280,el.clientWidth),tel=W<520,H=tel?220:280,L0=tel?44:54,R=tel?84:104,T0=14,B=26;
@@ -108,19 +111,30 @@ try{(function(){
    ${liv.map((l,i)=>`<line x1="${L0}" x2="${W-R}" y1="${Y(l[0])}" y2="${Y(l[0])}" stroke="${l[1]}" stroke-width="1.4" stroke-dasharray="6 4"/><rect x="${W-R+6}" y="${yl[i]-10}" width="${R-10}" height="20" rx="5" fill="${l[3]?l[1]:"#1b1f27"}" stroke="${l[1]}"/><text x="${W-R+6+(R-10)/2}" y="${yl[i]+4}" text-anchor="middle" style="fill:${l[3]?"#0b0d11":l[1]};font-weight:800;font-size:11px">${l[2]}</text>`).join("")}
    <circle cx="${X(n)}" cy="${Y(x.c)}" r="4.5" fill="${c}" stroke="#0b0d11" stroke-width="2"/>${[0,Math.round(n/2),n].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${i==0?"start":i==n?"end":"middle"}">${gg(s[i][0])}</text>`).join("")}</svg>`;}
 
+  // v9.287 GESTIONE DELLA POSIZIONE (Ya: "la gestione della posizione, da aprirla a chiuderla, con gli alert"):
+ //   1 Entrata -> 2 Mantieni -> 3 Liquida. Il passo attuale e' acceso nel colore del suo stato, quelli fatti hanno la spunta.
+ function gestione(x){const st=statoDi(x),n=st=="vicino"?0:st=="posizione"?1:2,fatto=st=="chiusa";
+  const P=[[T("Entrata"),st=="vicino"?`${T("Stasera alla chiusura, se l'indice è a")} <b>${sg(x.pe)}%</b> ${T("o meno")}`:`${T("Dal")} ${gg(x.dal)}${x.prezzo_in?` · ${fx(x.prezzo_in)} $`:""}`,COL.vicino],
+   [T("Mantieni"),st=="vicino"?T("Dopo l'entrata il livello di uscita si aggiorna ogni sera"):st=="posizione"?`${T("Uscita se chiude a")} <b>${sg(x.px)}%</b> ${T("o più")}`:T("Livello di uscita raggiunto"),COL.posizione],
+   [T("Liquida"),st=="chiusa"?`${T("Uscita il")} ${gg(x.d)} · <b class="${(x.r||0)>=0?"osu":"ogiu"}">${sg(x.r)}%</b> ${T("lordo")}`:st=="liquida"?`<b>${T("Stasera alla chiusura")}</b>`:T("Alla prima chiusura oltre il livello di uscita"),COL.liquida]];
+  return `<ol class="ogs">${P.map((p,i)=>`<li class="${fatto||i<n?"ok":i==n?"on":""}" style="--c:${p[2]}"><i>${fatto||i<n?"✓":i+1}</i><span><b>${p[0]}</b><small>${p[1]}</small></span></li>`).join("")}</ol>
+   ${st!="chiusa"?`<div class="oav on">${BELL}<span>${T("Avvisi automatici: livelli del giorno, metà strada, livello raggiunto, 10 minuti prima della chiusura e subito dopo la chiusura. Campanella, telefono e Telegram.")}</span></div>`:""}`;}
+
+ // v9.287 (Ya, 07/12/2026: "i risultati di Connors preferirei vederli nella (i), voglio vedere solo l'attuale") le tessere
+ //   dei risultati stanno nella guida (i); sono <span> perche' dentro .info ogni <div> diventerebbe un fumetto assoluto.
  function tessere(){const lordo=S.media!=null?S.media+COSTO:null;
-  return `<div class="otl"><div class="otile"><small>${T("Operazioni dal 2016")}</small><b>${S.n||0}</b></div>
-   <div class="otile"><small>${T("In guadagno")}</small><b class="osu">${S.vinte!=null?S.vinte+"%":"—"}</b></div>
-   <div class="otile"><small>${T("Medio lordo")}</small><b class="osu">${sg(lordo)}%</b></div>
-   <div class="otile"><small>${T("Costi stimati")}</small><b>${fx(COSTO,2)}%</b></div>
-   <div class="otile"><small>${T("Medio netto")}</small><b class="${(S.media||0)>=0?"osu":"ogiu"}">${sg(S.media)}%</b></div>
-   <div class="otile"><small>${T("Giorni medi")}</small><b>${S.giorni!=null?fx(S.giorni,1):"—"}</b></div></div>`;}
+  const t=(n,v,c="")=>`<span class="otile"><small>${T(n)}</small><b class="${c}">${v}</b></span>`;
+  return `<span class="otl">${t("Operazioni dal 2016",S.n||0)}${t("In guadagno",S.vinte!=null?S.vinte+"%":"—","osu")}${t("Medio lordo",sg(lordo)+"%","osu")}
+   ${t("Costi stimati",fx(COSTO,2)+"%")}${t("Medio netto",sg(S.media)+"%",(S.media||0)>=0?"osu":"ogiu")}${t("Giorni medi",S.giorni!=null?fx(S.giorni,1):"—")}</span>`;}
 
  function guida(){const r=O.registro||{};
   return `<p><b>${T("Cosa sono.")}</b> ${T("Indici in salita da mesi che hanno appena avuto 2-3 giorni di ribasso. Nei dati dal 2016 recuperano in media in 4-5 giorni.")}</p>
    <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla chiusura della borsa USA, nella finestra di esecuzione, se la lancetta è arrivata in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
-   <p><b>${T("Risultati Connors dal 2016")}</b>: ${S.n||0} ${T("operazioni su")} ${O.n_etf||21} ${T("indici")}, ${S.vinte||0}% ${T("in guadagno")}, ${sg(S.media!=null?S.media+COSTO:null)}% ${T("lordo a operazione, costi stimati")} ${fx(COSTO,2)}%. ${T("Nessuno stop: un'operazione può scendere prima di recuperare (nel 5% dei casi peggiori fino a")} ${sg(S.peggio,1)}%).</p>
+   <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")}</p>
+   <p><b>${T("Raccolta dati.")}</b> ${T("Registro reale delle operazioni dal 7 dicembre 2026: dopo 30 operazioni chiuse si confronta con lo studio.")}</p>
+   <p><b>${T("Risultati Connors dal 2016")}</b></p>${tessere()}
+   <p>${O.n_etf||21} ${T("indici")}. ${T("Nessuno stop: un'operazione può scendere prima di recuperare (nel 5% dei casi peggiori fino a")} ${sg(S.peggio,1)}%).</p>
    ${broker()}
    <p>${T("Registro reale dal")} ${lungo(r.inizio||"2026-12-07")}: ${r.chiuse||0} ${T("operazioni chiuse")}${r.chiuse?`, ${T("risultato medio")} ${sg(r.media)}%`:""}. * ${T("ETF sull'indice principale del paese, molto simile a quello dell'ETF americano.")}</p>`;}
 
@@ -138,43 +152,32 @@ try{(function(){
  function statoReg(){const r=O.registro||{},n=r.chiuse||0,min=O.min_chiuse||30;
   if(O.stato=="linea")return [T("In linea con lo studio"),"var(--b)"];
   if(O.stato=="verifica")return [T("In verifica"),"var(--s)"];
-  return [T("In raccolta dati")+` · ${n}/${min}`,"var(--acc)"];}
+  return [T("Raccolta dati")+` · ${n}/${min}`,"var(--acc)"];}
 
  function disegna(){
   const L=O.etf;if(!L.find(y=>y.t==sel))sel=(L[0]||{}).t||null;
   const x=L.find(y=>y.t==sel),[st,stc]=statoReg();
   const G=[["vicino","Opportunità di stasera"],["posizione","Posizioni aperte"],["chiusa","Liquidate ieri"]];
-  const tutti=(O.etf.map(y=>[y.t,nome(y)])).concat((O.neutri||[]).map(y=>[y[0],EN&&y[2]?y[2]:y[1]])).sort((a,b)=>a[1].localeCompare(b[1]));
-  box.innerHTML=`<div class="ohd"><h3>${T("Opportunità")}</h3><span class="oagg"><i style="background:${stc}"></i><span class="otx"><span>${T("Rialziste · ETF in euro, senza leva")}</span> <span class="ost"><span class="osep">· </span>${st}</span></span>${info(guida())}</span></div>
-  <div class="oc">${barra()}
+  // v9.287 (Ya, 07/12/2026) testata: "Indici ETF" con la (i) accanto e solo lo stato della raccolta dati (niente
+  //   "Rialziste · ETF in euro, senza leva": sta nella (i)). Senza segnali: solo "Nessuna opportunita' oggi" e gli avvisi.
+  box.innerHTML=`<div class="ohd"><h3>${T("Indici ETF")}</h3>${info(guida())}<span class="oagg"><i style="background:${stc}"></i>${st}</span></div>
+  <div class="oc${L.length?"":" ovuota"}">${L.length?`${barra()}
    <div class="ogr"><div class="olst">
     ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return R.length?`<h6><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>${R.map(riga).join("")}`:"";}).join("")}
-    ${!L.length?`<p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b> ${T("Tutti gli indici sono lontani dai livelli: la card si aggiorna ogni mattina.")}</p>`:""}
-    <div class="osegui"><h6>${T("Avvisami per")}</h6><div class="ochips">${tutti.map(([t,n])=>`<button type="button" class="ochip${seguiti&&seguiti.has(t)?" on":""}" data-b="${t}" aria-pressed="${!!(seguiti&&seguiti.has(t))}">${esc(n)}</button>`).join("")}</div></div>
    </div>
-   <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div><div class="ogbox" id="oppg"></div>`
-     :`<div class="ogh"><b>${T("Risultati Connors dal 2016")}</b></div>`}
-    ${tessere()}<p class="onota">${T("Costi tenuti a parte. Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p></div></div></div>`;
+   <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
+    ${gestione(x)}<div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
+   :`<p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p>`}</div>`;
   box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();
    const gx=box.querySelector(".ogx");if(gx&&innerWidth<=900)gx.scrollIntoView({behavior:"smooth",block:"start"});});
   box.querySelectorAll(".ocp").forEach(b=>b.onclick=()=>{const i=b.dataset.i;(navigator.clipboard?navigator.clipboard.writeText(i):Promise.reject()).catch(()=>{}).finally(()=>{
    b.textContent=T("Copiato");b.classList.add("ok");if(typeof avviso=="function")avviso(T("ISIN copiato: incollalo nella ricerca del tuo broker"));setTimeout(()=>{b.textContent=T("Copia ISIN");b.classList.remove("ok");},2200);});});
-  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>segui(b.dataset.b));}
-
- // ---------- avvisi per indice (public.opp_seguiti, RLS: ognuno vede e cambia solo i suoi)
- function caricaSeguiti(){if(!window.ebAccount||!ebAccount.db)return;
-  ebAccount.db("opp_seguiti?select=t").then(r=>{seguiti=new Set((r||[]).map(x=>x.t));disegna();}).catch(()=>{});}
- function segui(t){if(!window.ebAccount||!ebAccount.db){if(typeof avviso=="function")avviso(T("Accedi per ricevere gli avvisi"));return;}
-  if(!seguiti)seguiti=new Set();const on=seguiti.has(t);on?seguiti.delete(t):seguiti.add(t);disegna();
-  (on?ebAccount.db("opp_seguiti?t=eq."+encodeURIComponent(t),{method:"DELETE"}):ebAccount.db("opp_seguiti",{method:"POST",body:JSON.stringify({t})}))
-   .then(()=>{if(typeof avviso=="function")avviso(on?T("Avvisi spenti per questo indice"):T("Avvisi attivi: campanella, telefono e Telegram"));})
-   .catch(()=>{on?seguiti.add(t):seguiti.delete(t);disegna();if(typeof avviso=="function")avviso(T("Non riuscito, riprova tra poco"));});}
+}
 
  disegna();
  leggiLive().then(disegna);
- setTimeout(caricaSeguiti,1500);setTimeout(caricaSeguiti,6000);          // l'accesso arriva dopo l'avvio della pagina
  // ogni 30 secondi: barra del tempo e conto alla rovescia; ogni minuto il prezzo del giorno (solo a borsa aperta)
  let n=0;setInterval(()=>{if(document.hidden||!box.offsetParent)return;n++;
   const b=box.querySelector(".otm");if(b){const t=document.createElement("div");t.innerHTML=barra();b.replaceWith(t.firstElementChild);}
