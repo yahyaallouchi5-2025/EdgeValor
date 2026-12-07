@@ -31,7 +31,7 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  //   stellina per aggiungerlo alla watchlist; un tocco sul risultato apre la scheda e chiude la barra sul telefono.
  //   Sul PC largo (html.tst) questo campo e' nascosto: c'e' quello della testata.
  const cerca=document.createElement("div");cerca.className="sqwrap";
- cerca.innerHTML=`<label class="scerca">${svg("cerca")}<input id="sq" type="search" placeholder="${T("Cerca titoli, paesi, valute")}" aria-label="${T("Cerca titoli, paesi, valute")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sqris"><kbd>/</kbd></label>
+ cerca.innerHTML=`<label class="scerca">${svg("cerca")}<input id="sq" type="search" placeholder="${T("Cerca in tutto il terminale")}" aria-label="${T("Cerca in tutto il terminale")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sqris"><kbd>/</kbd></label>
   <div id="sqris" class="hdris" role="listbox" hidden></div>`;
  brand.after(cerca);
  try{window.ebLista&&ebLista.cercaQui&&ebLista.cercaQui($("sq"),$("sqris"));}catch(e){console.warn("[EdgeValor] ricerca della barra:",e);}

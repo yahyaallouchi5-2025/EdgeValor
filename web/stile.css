@@ -6582,3 +6582,7 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
  .pxm-g{grid-template-columns:1fr 1fr;gap:8px}.pxm-g .pxm-t:last-child{grid-column:1/-1}.pxm-t{padding:12px 11px 8px}.pxm-b{grid-template-columns:minmax(0,1fr) 54px;gap:6px}.pxm-b b{font-size:12.5px}}
 /* telefoni stretti (320-380 px): il pallino diventa un bordo colorato a sinistra, cosi' il nome del profilo entra intero */
 @media (max-width:380px){.pxc{padding:6px 8px 6px 9px;gap:4px;font-size:11.5px;border-left:3px solid var(--c)}.pxc i{display:none}.pxc.sp{border-left-style:dashed}.pxc span{overflow:visible;text-overflow:clip}.pxc b{font-size:11px}}
+/* v9.280 ricerca globale nell'Azionario: titoletto e righe degli altri mercati del terminale */
+.azsg .azsgh{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+.azsg .azsg-g .p{display:flex;align-items:center;justify-content:flex-end}
+.azsg .azsg-g .le{font-style:normal;min-width:66px;padding:3px 8px}

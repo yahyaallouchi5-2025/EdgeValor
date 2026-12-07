@@ -1002,3 +1002,7 @@ Object.assign(EB_EN,{"previsto":"forecast","precedente":"previous","stima utile"
 // v9.279 effetto di caricamento della Dashboard (04y_anima_dash.js)
 Object.assign(EB_EN,{"Dashboard: grafici che si caricano":"Dashboard: charts that load in",
  "A ogni ritorno sulla Dashboard le card entrano una dopo l'altra, le linee dei grafici si disegnano e le barre crescono fino al loro valore.":"Every time you return to the Dashboard the cards come in one after another, chart lines draw themselves and bars grow to their value."});
+// v9.280 ricerca globale (02c_lista.js, 22_azioni.js, testata e barra laterale)
+Object.assign(EB_EN,{"Cerca in tutto il terminale":"Search the whole terminal","Cerca titolo, ticker o mercato":"Search stock, ticker or market",
+ "Altri mercati del terminale":"Other markets in the terminal",
+ "Ricerca globale":"Global search","Dalla barra in alto (e dalla ricerca dell'Azionario) si trovano tutti i mercati del terminale: Bitcoin, oro, indici, valute, paesi e aziende. Un tocco apre subito il grafico.":"From the top bar (and the Stocks search) you find every market in the terminal: Bitcoin, gold, indices, currencies, countries and companies. One tap opens the chart right away."});

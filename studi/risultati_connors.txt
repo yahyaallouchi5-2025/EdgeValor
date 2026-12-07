@@ -1,0 +1,35 @@
+ETF usati: SPY (dal 1993), QQQ (dal 1999), IWM (dal 2000), DIA (dal 1998), EFA (dal 2001), EEM (dal 2003), EWJ (dal 1996), EWG (dal 1996), EWU (dal 1996), EWQ (dal 1996), EWP (dal 1996), EWI (dal 1996), EWL (dal 1996), EWA (dal 1996), EWC (dal 1996), EWZ (dal 2000), EWY (dal 2000), EWT (dal 2000), EWH (dal 1996), EWW (dal 1996), MCHI (dal 2011), INDA (dal 2012), XLB (dal 1998)
+
+===== R2
+SVILUPPO fino al 2015     1262 op.  media  0.57%  vinte  74%  guad./perd. 1.89  giorni medi  3.7  vantaggio sul possesso +0.118% al giorno
+VERIFICA 2016-2026         950 op.  media  0.37%  vinte  70%  guad./perd. 1.67  giorni medi  3.6  vantaggio sul possesso +0.055% al giorno
+t su tutte le operazioni: 9.91   ESITO: PASSA
+
+===== CRSI
+SVILUPPO fino al 2015     2556 op.  media  0.48%  vinte  72%  guad./perd. 1.73  giorni medi  4.1  vantaggio sul possesso +0.077% al giorno
+VERIFICA 2016-2026        1838 op.  media  0.28%  vinte  70%  guad./perd. 1.48  giorni medi  4.3  vantaggio sul possesso +0.019% al giorno
+t su tutte le operazioni: 11.54   ESITO: PASSA
+
+===== D7
+SVILUPPO fino al 2015     3279 op.  media  0.54%  vinte  73%  guad./perd. 1.58  giorni medi  8.0  vantaggio sul possesso +0.030% al giorno
+VERIFICA 2016-2026        2303 op.  media  0.25%  vinte  70%  guad./perd. 1.26  giorni medi  8.2  vantaggio sul possesso -0.016% al giorno
+t su tutte le operazioni: 9.28   ESITO: SCARTATA
+
+===== FM
+SVILUPPO fino al 2015     4457 op.  media  0.78%  vinte  60%  guad./perd. 1.67  giorni medi  7.0  vantaggio sul possesso +0.074% al giorno
+VERIFICA 2016-2026        2990 op.  media  0.45%  vinte  57%  guad./perd. 1.47  giorni medi  7.0  vantaggio sul possesso +0.019% al giorno
+t su tutte le operazioni: 14.45   ESITO: PASSA
+
+PORTAFOGLIO A PESI UGUALI SUGLI ETF (fuori posizione = 0%), rendimento annuo / volatilita' / drawdown / t mensile
+
+--- 23 ETF
+R2    2004-2015:   1.7% vol  2.6% dd   -6.7% t  2.30 | 2016-2026:   1.5% vol  1.9% dd   -6.0% t  2.57
+CRSI  2004-2015:   3.0% vol  4.1% dd   -9.7% t  2.61 | 2016-2026:   2.1% vol  2.8% dd   -5.5% t  2.52
+D7    2004-2015:   4.2% vol  7.1% dd  -12.6% t  2.14 | 2016-2026:   2.2% vol  6.3% dd  -28.2% t  1.23
+FM    2004-2015:  10.0% vol 11.2% dd  -21.5% t  3.14 | 2016-2026:   4.8% vol  8.3% dd  -13.6% t  1.99
+
+--- solo SPY
+R2    2004-2015:   1.5% vol  3.9% dd  -14.0% t  1.37 | 2016-2026:   2.4% vol  4.1% dd  -10.0% t  1.93
+CRSI  2004-2015:   3.1% vol  4.9% dd  -14.1% t  2.21 | 2016-2026:   2.9% vol  5.2% dd  -10.0% t  1.90
+D7    2004-2015:   4.8% vol  6.4% dd  -15.6% t  2.65 | 2016-2026:   5.2% vol  8.4% dd  -12.8% t  2.10
+FM    2004-2015:   6.8% vol  9.2% dd  -15.5% t  2.63 | 2016-2026:   6.0% vol  9.2% dd  -16.3% t  2.24

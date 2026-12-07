@@ -216,7 +216,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   AZ_I=`<b>Forza 0-100</b>: confronto serale con tutti i titoli (rendimento a 12 e 3 mesi, trend, stagionalit&agrave; di ${mese}). <b>Forte</b> da 65, <b>Debole</b> sotto 35.`;
   el.innerHTML=`<div class="aztesta"><h2>Azionario per settore</h2></div>
    <div class="azbar"><span class="azmkw" data-mk>${mercatiHTML(AZ_I)}</span>
-    <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Cerca titolo o ticker" value="${esc(ST.cerca)}" aria-label="Cerca titolo o ticker" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
+    <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="${T("Cerca titolo, ticker o mercato")}" value="${esc(ST.cerca)}" aria-label="${T("Cerca titolo, ticker o mercato")}" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
     <div class="filters azlist">${[["tutti","Tutti"]].concat(d.listini.map(l=>[l.id,l.nome])).map(x=>`<button data-l="${x[0]}" class="${ST.list==x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
    <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span>${esc(i.n)}</span><b data-lvi="${esc(i.t)}">${valIdx(i)}</b>
     <em><span data-lvi="${esc(i.t)}" data-k="g">oggi ${varIdx(i)}</span><span>anno ${pc(i.vytd)}</span></em>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}</div>`).join("")}</div>
@@ -253,24 +253,32 @@ try{(function(){const el=$("azioni");if(!el)return;
     if(tb==k||tk==k)p=100;else if(tk.startsWith(k))p=80;else if(n.startsWith(k))p=70;else if(n.split(/[\s,.()&-]+/).some(w=>w.startsWith(k)))p=60;else if(n.includes(k)||tk.includes(k))p=30;
     if(p)r.push([p-(t.rk||0)/1e4,t]);}
    r.sort((a,b)=>b[0]-a[0]);tot=r.length;return r.slice(0,6).map(x=>x[1]);};
+  // v9.280 (Ya, 07/12/2026: ricerca globale) sotto i titoli anche gli ALTRI MERCATI del terminale (Bitcoin, oro, indici,
+  //   paesi, forex): stesso motore della ricerca in alto (ebLista.cercaAltro), il tocco apre il loro grafico o la loro riga
+  let gl=[];
+  const rigaG=(g,i)=>`<div class="azsr azsg-g" role="option" data-g="${i}"><span class="n">${esc(g.nome)}<span class="t">${esc(g.det)}</span></span><span class="p"><em class="le le-${g.cl}">${esc(g.eti)}</em></span></div>`;
   const mostra=()=>{const k=nz(inp.value.trim());if(!k){chiudiSg();return;}lis=trova(k);sel=-1;
+   gl=k.length>=2&&window.ebLista&&ebLista.cercaAltro?ebLista.cercaAltro(inp.value,4):[];
+   if(!lis.length&&gl.length){sg.innerHTML=`<div class="azsgh">${T("Altri mercati del terminale")}</div>`+gl.map(rigaG).join("");sg.hidden=false;inp.setAttribute("aria-expanded","true");return;}
    sg.innerHTML=lis.length?lis.map((t,i)=>`<div class="azsr" role="option" data-i="${i}"><span class="n">${evid(t.n,k)}<span class="t">${esc(t.t)}</span></span>
      <span class="p">${prezzo(t.p,t.val)}<small class="${t.v1g>0?"up":t.v1g<0?"down":"flat"}">${t.v1g==null?"":(t.v1g>0?"+":"")+fx(t.v1g,2)+"%"}</small></span>
      <span class="d">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).map(esc).join(", ")} &middot; ${esc(borsa(t.t))}${t.dq?` <em class="azdq">2&ordf; quot.</em>`:""}${evChip(t)}</span></div>`).join("")
-     +(tot>lis.length?`<div class="azsr azpiu" role="option" data-i="tutti">Mostra tutti i ${tot} risultati in tabella</div>`:""):`<div class="aznulla">Nessun titolo trovato per &laquo;${esc(inp.value.trim())}&raquo;.</div>`;
+     +(tot>lis.length?`<div class="azsr azpiu" role="option" data-i="tutti">Mostra tutti i ${tot} risultati in tabella</div>`:"")
+     +(gl.length?`<div class="azsgh">${T("Altri mercati del terminale")}</div>`+gl.map(rigaG).join(""):""):`<div class="aznulla">Nessun titolo trovato per &laquo;${esc(inp.value.trim())}&raquo;.</div>`;
    sg.hidden=false;inp.setAttribute("aria-expanded","true");};
   const scegli=i=>{if(i=="tutti"){chiudiSg();ST.cerca=inp.value;ST.pag=1;disegna();return;}
+   if(typeof i=="string"&&i[0]=="g"){const g=gl[+i.slice(1)];if(!g)return;chiudiSg();inp.value="";inp.blur();if(ST.cerca){ST.cerca="";ST.pag=1;disegna();}ebLista.vai(g.tp,g.id);return;}
    const t=lis[i];if(!t)return;chiudiSg();inp.value="";inp.blur();if(ST.cerca){ST.cerca="";ST.pag=1;disegna();}apri(t.t);};
   inp.addEventListener("input",()=>{if(!inp.value&&ST.cerca){ST.cerca="";ST.pag=1;disegna();return;}mostra();});
   inp.addEventListener("focus",()=>{if(inp.value.trim())mostra();
    if(innerWidth<760)setTimeout(()=>{try{el.querySelector(".azcw").scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}},300);});   // su telefono: il campo sale in alto, la tendina resta sopra la tastiera
-  inp.addEventListener("keydown",e=>{const n=lis.length+(tot>lis.length?1:0);
+  inp.addEventListener("keydown",e=>{const righe=[...sg.querySelectorAll(".azsr")],n=righe.length;
    if(e.key=="Escape"){chiudiSg();return;}
    if(sg.hidden||!n){if(e.key=="Enter"&&inp.value.trim()){ST.cerca=inp.value;ST.pag=1;disegna();}return;}
    if(e.key=="ArrowDown"){sel=(sel+1)%n;e.preventDefault();}else if(e.key=="ArrowUp"){sel=(sel-1+n)%n;e.preventDefault();}
-   else if(e.key=="Enter"){scegli(sel<0?0:sel>=lis.length?"tutti":sel);e.preventDefault();return;}else return;
+   else if(e.key=="Enter"){const r=righe[sel<0?0:sel];scegli(r.dataset.g!=null?"g"+r.dataset.g:r.dataset.i=="tutti"?"tutti":+r.dataset.i);e.preventDefault();return;}else return;
    sg.querySelectorAll(".azsr").forEach((r,i)=>r.classList.toggle("on",i==sel));const o=sg.querySelector(".azsr.on");if(o)o.scrollIntoView({block:"nearest"});});
-  sg.addEventListener("mousedown",e=>{const r=e.target.closest(".azsr");if(r){e.preventDefault();scegli(r.dataset.i=="tutti"?"tutti":+r.dataset.i);}});   // mousedown: scatta prima che il campo perda il fuoco
+  sg.addEventListener("mousedown",e=>{const r=e.target.closest(".azsr");if(r){e.preventDefault();scegli(r.dataset.g!=null?"g"+r.dataset.g:r.dataset.i=="tutti"?"tutti":+r.dataset.i);}});   // mousedown: scatta prima che il campo perda il fuoco
   document.addEventListener("click",e=>{if(!e.target.closest(".azcw"))chiudiSg();});
   el.querySelectorAll(".azlist button,.azi").forEach(b=>{const f=()=>{ST.list=ST.list==b.dataset.l&&b.classList.contains("azi")?"tutti":b.dataset.l;ST.pag=1;salva();disegna();};b.onclick=f;b.onkeydown=e=>{if(e.key=="Enter")f();};});
   // v9.132 pannello Filtri: si apre/chiude dal pulsante, con un clic fuori o con Esc; resta aperto mentre si sceglie

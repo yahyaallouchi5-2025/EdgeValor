@@ -86,7 +86,11 @@ try{(function(){
   ((D.paesi||{}).paesi||[]).forEach(r=>u.push(["pa",r.iso,r.nome,(r.gr?r.gr+" · ":"")+(r.area||"Paese"),(r.nome+" "+r.iso+" "+(r.etf||"")).toLowerCase()]));
   // v9.135 (Ya, 01/12/2026: "categoria forex???") XAU/USD e XAG/USD sono metalli, non valute
   (D.pairs||[]).forEach(p=>{const m=metallo(p.pair);u.push(["fx",p.pair,cop(p.pair),m||"Forex",(p.pair+" "+cop(p.pair)+" "+(m?m+(p.pair[2]=="U"?" oro gold":" argento silver"):"forex")).toLowerCase(),m?"Metalli":null]);});
-  Object.entries(D.assets||{}).forEach(([k,a])=>u.push(["me",k,a.it||a.name||k,a.group||"Mercato",(k+" "+(a.it||"")+" "+(a.name||"")+" "+(a.group||"")).toLowerCase()]));
+  // v9.280 (Ya: ricerca globale) SIGLE COMUNI dei mercati: "xau" trova l'oro, "spx" l'S&P 500, "ndx" il Nasdaq...
+  const SIG={GOLD:"xau xauusd",SILVER:"xag xagusd",BTC:"xbt btcusd",ETH:"ethereum ethusd",WTI:"crude cl greggio",BRENT:"crude greggio",
+   SP500:"spx spy es sp500 s&p500",NASDAQ:"ndx qqq nq",DOW:"dji dia ym",RUSSELL:"rut iwm",VIX:"volatilità",EUR:"eurusd",GBP:"gbpusd pound",
+   JPY:"usdjpy",DXY:"dollar index dx",NATGAS:"ng metano",COPPER:"hg",NIKKEI:"nky"};
+  Object.entries(D.assets||{}).forEach(([k,a])=>u.push(["me",k,a.it||a.name||k,a.group||"Mercato",(k+" "+(a.it||"")+" "+(a.name||"")+" "+(a.group||"")+" "+(SIG[k]||"")).toLowerCase()]));
   (titoli||[]).forEach(t=>u.push(["az",t.t,t.n,t.t,(t.n+" "+t.t).toLowerCase()]));
   // v9.202 (Ya: "ho cercato Near Protocol e non esce") MONETE CRIPTO della scheda Crypto: si aprono nel grafico a candele.
   //   Bitcoin ed Ether ci sono gia' come mercati del COT (D.assets): niente doppioni.
@@ -124,13 +128,16 @@ try{(function(){
  // v9.105 scheda Forex nascosta: una coppia cercata apre subito il suo grafico (prima apriva la riga nella tabella Forex)
  //   Aperto dopo un attimo: lo stesso clic, arrivando al documento, chiuderebbe subito il grafico ("clic fuori").
  function vaiFx(id){if(typeof apriGrafico=="function")setTimeout(()=>apriGrafico("p:"+id),60);else vaiRiga("pairs","p:"+id);}
+ // v9.280 (Ya, 07/12/2026: "se cerco Bitcoin mi deve portare al grafico Bitcoin") mercati del terminale (crypto, indici,
+ //   materie prime, valute, tassi): si apre SUBITO il grafico, dalla pagina in cui si e' (prima si passava dal Report COT)
+ function vaiMe(id){if(typeof apriGrafico=="function")setTimeout(()=>apriGrafico("a:"+id),60);else vaiRiga("assets","a:"+id);}
  function vaiRiga(scheda,tv){try{go(scheda);}catch(e){}
   setTimeout(()=>{const r=[...document.querySelectorAll(`[data-tv="${tv}"]`)].find(x=>x.offsetParent);if(r){r.scrollIntoView({block:"center"});r.click();}},150);}
  corpo.addEventListener("click",ev=>{const r=ev.target.closest(".lrig.clic");if(!r)return;chiudi();
   if(r.dataset.az){if(window.ebApriTitolo)ebApriTitolo(r.dataset.az);}
   else if(r.dataset.pa)vaiPaese(r.dataset.pa);
   else if(r.dataset.fx)vaiFx(r.dataset.fx);
-  else vaiRiga("assets","a:"+r.dataset.me);});
+  else vaiMe(r.dataset.me);});
  corpo.addEventListener("keydown",ev=>{if(ev.key=="Enter"&&ev.target.classList.contains("lrig"))ev.target.click();});
  /* APRE / CHIUDE il riquadro sotto la voce. La scelta resta nel browser (localStorage "ebListaAperta").
     Su PC con la barra ridotta a icone: prima la riallarga, poi apre. */
@@ -167,7 +174,7 @@ try{(function(){
  function vai(tp,id){if(tp=="az"){if(window.ebApriTitolo)ebApriTitolo(id);}else if(tp=="pa")vaiPaese(id);
   else if(tp=="fx")vaiFx(id);
   else if(tp=="cr"){if(typeof apriGrafico=="function")setTimeout(()=>apriGrafico("c:"+id),60);}   // v9.202 cripto: grafico a candele
-  else vaiRiga("assets","a:"+id);
+  else vaiMe(id);
   try{window.ebStat&&ebStat.ev("cerca",{tipo:tp});}catch(e){}}
  function cercaQui(inp,box){let sel=-1;
   const chiudiR=()=>{box.hidden=true;box.innerHTML="";sel=-1;inp.setAttribute("aria-expanded","false");};
@@ -193,5 +200,13 @@ try{(function(){
   box.addEventListener("click",ev=>{const r=ev.target.closest(".hdr-r");if(!r||ev.target.closest(".stl"))return;
    const [tp,...id]=r.dataset.vai.split(":");inp.value="";chiudiR();inp.blur();chiudi();vai(tp,id.join(":"));});   // v9.105d chiudi(): sul telefono si chiude la barra laterale
   document.addEventListener("click",ev=>{if(!box.hidden&&!ev.target.closest(".hdcerca,.sqwrap"))chiudiR();});}
- window.ebLista={ha,stella,cambia,apri,esporta,importa,cercaQui};
+ /* v9.280 RICERCA GLOBALE ANCHE NELL'AZIONARIO (Ya, 07/12/2026): cercaAltro(testo, quanti) = risultati del terminale che
+    NON sono aziende (mercati, crypto, paesi, forex), con lo stesso ordine della ricerca in alto; vai(tipo, id) li apre.
+    Usato da 22_azioni.js sotto i titoli trovati ("Altri mercati del terminale"). */
+ function cercaAltro(q,max){q=String(q||"").trim().toLowerCase();if(q.length<2)return [];
+  if(!U||(!U.az&&titoli)){U=universo();U.az=!!titoli;}
+  const par=q.split(/\s+/);
+  return U.filter(x=>x[0]!="az"&&par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length)
+   .slice(0,max||4).map(x=>({tp:x[0],id:x[1],nome:x[2],det:x[3],eti:x[5]||ETI[x[0]],cl:x[5]?"me":x[0]}));}
+ window.ebLista={ha,stella,cambia,apri,esporta,importa,cercaQui,cercaAltro,vai};
 })();}catch(e){console.error("[EdgeValor] la mia lista:",e);window.ebLista=window.ebLista||{ha:()=>false,stella:()=>"",cambia:()=>false,apri:()=>{}};}

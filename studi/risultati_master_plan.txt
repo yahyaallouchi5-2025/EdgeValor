@@ -1,0 +1,21 @@
+titoli USA usati: 516
+
+===== LONG
+SVILUPPO 2005-2015
+   Master Plan       8577 op.  media  -0.36%  vinte   29%  guad./perd. 0.64
+   senza setup     207816 op.  media  -0.29%  vinte   32%  guad./perd. 0.74
+VERIFICA 2016-2026
+   Master Plan       9573 op.  media  -0.30%  vinte   30%  guad./perd. 0.70
+   senza setup     241206 op.  media  -0.17%  vinte   32%  guad./perd. 0.85
+   differenza Master Plan - senza setup, tutto il periodo: t = -5.82
+   ESITO: SCARTATO
+
+===== SHORT
+SVILUPPO 2005-2015
+   Master Plan       5201 op.  media  -0.35%  vinte   29%  guad./perd. 0.74
+   senza setup     208394 op.  media  -0.50%  vinte   27%  guad./perd. 0.58
+VERIFICA 2016-2026
+   Master Plan       6090 op.  media  -0.45%  vinte   27%  guad./perd. 0.67
+   senza setup     239684 op.  media  -0.48%  vinte   27%  guad./perd. 0.60
+   differenza Master Plan - senza setup, tutto il periodo: t = 2.79
+   ESITO: SCARTATO

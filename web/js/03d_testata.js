@@ -34,7 +34,7 @@ try{(function(){
  // v9.79 la ricerca in alto e' un campo vero con i risultati sotto (02c_lista.js, ebLista.cercaQui): non si sposta piu'
  //   il pulsante della barra laterale (che apriva la ricerca della watchlist laggiu')
  ce.innerHTML=`<label class="scerca hdq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-  <input id="hdq" type="search" placeholder="${T("Cerca titoli, paesi, valute")}" aria-label="${T("Cerca titoli, paesi, valute")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hdris"><kbd>/</kbd></label>
+  <input id="hdq" type="search" placeholder="${T("Cerca in tutto il terminale")}" aria-label="${T("Cerca in tutto il terminale")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hdris"><kbd>/</kbd></label>
   <div id="hdris" class="hdris" role="listbox" hidden></div>`;
  try{window.ebLista&&ebLista.cercaQui&&ebLista.cercaQui($("hdq"),$("hdris"));}catch(e){console.warn("[EdgeValor] ricerca in alto:",e);}
  const mossi=[[side.querySelector(".blogo"),sx]].filter(x=>x[0])

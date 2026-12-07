@@ -1,0 +1,20 @@
+
+=== ETF COMPRA
+fino al 2015    1262 op. media  0.57% vinte  74% g/p 1.89 giorni  3.7 vantaggio +0.118%/giorno  scostamento peggiore mediano -0.3% (5% peggiori -7.0%)
+2016-2026        950 op. media  0.37% vinte  70% g/p 1.67 giorni  3.6 vantaggio +0.055%/giorno  scostamento peggiore mediano -0.4% (5% peggiori -5.5%)
+t 9.91
+
+=== ETF VENDE
+fino al 2015     650 op. media  0.49% vinte  64% g/p 1.53 giorni  4.3 vantaggio +0.152%/giorno  scostamento peggiore mediano -1.0% (5% peggiori -8.4%)
+2016-2026        448 op. media  0.40% vinte  69% g/p 1.47 giorni  4.0 vantaggio +0.144%/giorno  scostamento peggiore mediano -0.7% (5% peggiori -7.2%)
+t 4.71
+
+=== AZIONI USA COMPRA
+fino al 2015   16421 op. media  0.59% vinte  70% g/p 1.69 giorni  3.9 vantaggio +0.086%/giorno  scostamento peggiore mediano -0.5% (5% peggiori -7.9%)
+2016-2026      18874 op. media  0.32% vinte  66% g/p 1.29 giorni  4.1 vantaggio +0.004%/giorno  scostamento peggiore mediano -0.7% (5% peggiori -8.9%)
+t 23.12
+
+=== AZIONI USA VENDE
+fino al 2015    7744 op. media  0.46% vinte  64% g/p 1.31 giorni  4.4 vantaggio +0.173%/giorno  scostamento peggiore mediano -1.0% (5% peggiori -11.3%)
+2016-2026      11174 op. media -0.09% vinte  61% g/p 0.94 giorni  4.6 vantaggio +0.054%/giorno  scostamento peggiore mediano -1.2% (5% peggiori -11.9%)
+t 3.27
