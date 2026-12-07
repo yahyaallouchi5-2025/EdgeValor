@@ -17,7 +17,7 @@
         con il confronto S&P 500 (v8.52, prima 60/40); passando il mouse si leggono data e valore;
      4. tabella dei periodi, ultime rotazioni (entrati / usciti / tenuti) e mercati esclusi con il motivo.
    Il profilo scelto resta salvato nel browser (localStorage "ebProfilo"). */
-try{(function(){const P=D.port,el=$("port");if(!el)return;
+try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.289 dentro #portc: sopra c'e' #pdash
  // v7.93 BASIC / PREMIUM: senza dati Premium (premium.py li toglie dalla pagina) composizione, pesi, rischio del mese,
  //   acquisto guidato, rotazioni e "Il mio conto" diventano lucchetti; andamento, statistiche e crisi restano a tutti.
  //   Le liste mancanti diventano vuote, cosi' le funzioni comuni (nomi, confronti) non si rompono.

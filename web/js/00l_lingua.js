@@ -1172,3 +1172,9 @@ Object.assign(EB_EN,{"Indici ETF: gestione della posizione":"ETF indices: positi
 Object.assign(EB_EN,{"Avvisi conclusi":"Alerts finished","Avvisi automatici: livelli del giorno, metà strada, livello raggiunto, 10 minuti prima della chiusura e subito dopo la chiusura. Campanella, telefono e Telegram.":"Automatic alerts: the day's levels, halfway, level reached, 10 minutes before the close and right after the close. Bell, phone and Telegram.",
  "La card Opportunità diventa Indici ETF: solo i segnali di oggi e, per ognuno, i tre passi Entrata, Mantieni e Liquida. Avvisi automatici per tutti i Premium, anche subito dopo la chiusura USA. I risultati dello studio sono nella (i).":"The Opportunities card becomes ETF indices: only today's signals and, for each one, the three steps Entry, Hold and Sell. Automatic alerts for all Premium users, also right after the US close. The study results are in the (i)."});
 Object.assign(EB_EN,{"Avvisi attivi":"Alerts on"});
+// v9.289 Dashboard smart
+Object.assign(EB_EN,{"Più vicini a un segnale":"Closest to a signal","serve":"needs","in una seduta":"in one session","indici su":"indices out of",
+ "sono sotto la media a 200 giorni: per loro nessun segnale rialzista.":"are below the 200-day average: no bullish signal for them.",
+ "Vai ai portafogli":"Go to portfolios","in euro":"in euros",
+ "Dashboard più ordinata":"A tidier Dashboard",
+ "In alto quattro riquadri: clima del mercato, posizioni estreme, prossimo dato e sintesi dei portafogli. Il grafico dei portafogli è nella pagina Portafogli, il Posizionamento in fondo al Report COT, i Paesi in Mercati › Paesi.":"At the top four boxes: market mood, extreme positions, next data release and portfolio summary. The portfolio chart is on the Portfolios page, Positioning at the bottom of the COT Report, Countries in Markets › Countries."});

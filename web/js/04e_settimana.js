@@ -40,7 +40,7 @@ try{(function(){
  const num=(v,c=1)=>v.toLocaleString(LOC,{minimumFractionDigits:c,maximumFractionDigits:c});
  const S={f:0};
  const el=document.createElement("div");el.className="card setw";el.id="settimana";   // div: le section sono le schede (nascoste se non attive)
- kp.insertAdjacentElement("afterend",el);
+ ($("topaz")||kp).insertAdjacentElement("afterend",el);   // v9.289 dopo Indici ETF / vetrina, prima del Quadro economico
  // v9.256 (Ya, 06/12/2026) NOVITA' SETTIMANALE: solo dati, lessico professionale ("concentrazione acquisti/vendite",
  //   "pressione al rialzo/al ribasso"), niente che sia gia' altrove (data e ora delle notizie stanno nei Prossimi eventi).
  //   1) NOTIZIE: per le notizie forti dei prossimi 7 giorni su questo mercato, misurate sugli ultimi 3 anni (economia attuale):

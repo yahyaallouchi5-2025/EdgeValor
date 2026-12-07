@@ -92,7 +92,7 @@
      "Analisi" e' confluito qui; "Verifica dei segnali" si chiama Live. I bottoni veri delle schede restano nascosti qui sotto
      (link diretti, go(), statistiche e "Mercati · Forex" sul pulsante funzionano come prima). -->
 <div class="ngrp nghub" data-g="mercati"><button type="button" class="ngb" data-hub="mercati">Mercati<span class="ngsel"></span></button><button data-t="mercati" hidden>Mercati</button><div class="ngm" role="menu"><!-- v9.105 (Ya, 30/11/2026: "cancella subito la scheda Forex") scheda nascosta come Eventi: la sezione #pairs resta nel codice (dati usati da Dashboard e grafici) -->
-<button data-t="pairs" role="menuitem" style="display:none">Forex</button><button data-t="assets" role="menuitem">COT</button><button data-t="mkt" role="menuitem">Macro</button><button data-t="btc" role="menuitem">Crypto</button><button data-t="volat" role="menuitem">Volatilit&agrave;</button><button data-t="stag" role="menuitem">Stagionalit&agrave;</button><button data-t="corr" role="menuitem">Correlazioni</button><button data-t="verifica" role="menuitem">Live</button><button data-t="notizie" role="menuitem">Notizie</button><button data-t="costo" role="menuitem">Costo della vita</button><button data-t="registro" role="menuitem">Registro</button></div></div>
+<button data-t="pairs" role="menuitem" style="display:none">Forex</button><button data-t="assets" role="menuitem">COT</button><button data-t="mkt" role="menuitem">Macro</button><button data-t="btc" role="menuitem">Crypto</button><button data-t="volat" role="menuitem">Volatilit&agrave;</button><button data-t="stag" role="menuitem">Stagionalit&agrave;</button><button data-t="corr" role="menuitem">Correlazioni</button><button data-t="verifica" role="menuitem">Live</button><button data-t="notizie" role="menuitem">Notizie</button><button data-t="costo" role="menuitem">Costo della vita</button><button data-t="paesi" role="menuitem">Paesi</button><button data-t="registro" role="menuitem">Registro</button></div></div>
 <!-- v7.49 menu "Ricerca" tolto: Verifica dei segnali (e Registro admin) passano in Analisi; Forecaster eliminato -->
 </nav>
 
@@ -100,13 +100,18 @@
 <section id="costo"></section>   <!-- v9.286 Costo della vita (44_costo_vita.js), al posto di Eventi -->
 <section id="sig" class="on">
  <!-- v9.12 id "prossimi" (prima "eventi", uguale alla sezione Eventi: il nastro finiva nella sezione nascosta) -->
- <div id="pdash"></div>   <!-- v9.191 i portafogli dal registro (04h_port_dash.js) -->
  <div id="prossimi"></div>
- <div id="quadro"></div>
+ <!-- v9.289 DASHBOARD SMART (Ya, 07/12/2026): in alto i 4 riquadri di oggi, poi Indici ETF (o la vetrina per il Basic),
+      Agenda della settimana (04e la mette dopo #topaz) e Quadro economico in fondo -->
  <div class="grid k4" id="kpis"></div>
- <div id="scr"></div>
  <div id="dopp"></div>   <!-- v9.281 Opportunita' (04w_opportunita.js): v9.285 per tutti i Premium, al posto di #topaz -->
  <div id="topaz"></div>
+ <div id="quadro"></div>
+</section>
+<section id="pairs"><h2>Forex: tutte le coppie di valute</h2><p class="sub">Coppie ordinate per punteggio. <b>Carry</b>: interessi annui per chi compra la coppia; <b>&#10003;</b> = carry e segnale COT dalla stessa parte.</p><div class="filters" id="filters"></div><div class="tablewrap"><table id="ptable"></table></div></section>
+<section id="assets"><h2>Report COT</h2><p class="sub"><b>Comprano</b> = scommettono sul rialzo, <b>vendono</b> = sul ribasso. <b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</p><div id="ctesta"></div><div class="filters" id="sfilters"></div><div id="alist"></div>
+ <!-- v9.289 (Ya, 07/12/2026: "Dashboard smart") POSIZIONAMENTO spostato dalla Dashboard: screener dei segnali, settori, card per famiglia -->
+ <div id="posiz"><div id="scr"></div>
  <h2>Settori</h2><p class="sub">Media del punteggio dei mercati di ogni settore: barra su = in acquisto, gi&ugrave; = in vendita.</p><div class="sectors" id="sectors"></div>
  <!-- v9.106 (Ya, 30/11/2026) le 5 griglie di card (Forex, Materie prime, Indici, Tassi, Crypto) sono sostituite dallo SCREENER #scr
       (04_dashboard.js). Restano nel codice, nascoste, perche' 04_dashboard.js e i "tornati neutri" le riempiono ancora. -->
@@ -119,13 +124,13 @@
  <h2>Tassi</h2><p class="sub">Futures sui Treasury USA e sui tassi a breve con un segnale attivo, dal piu' forte. Comprare un Treasury = scommettere su tassi in discesa.</p><div class="grid agrid" id="ac-tas"></div>
  <h2>Crypto</h2><p class="sub">Futures CME su Bitcoin ed Ether con un segnale attivo, dal piu' forte.</p><div class="grid agrid" id="ac-cry"></div>
  </div>
+ </div></section>
+<section id="mkt"><div id="mtop"></div></section>
+<section id="paesi">   <!-- v9.289 Paesi spostati dalla Dashboard (31_paesi.js) -->
  <!-- v6.72: PAESI (paesi.py + 31_paesi.js; v8.69 tre gruppi): crescita del PIL secondo il FMI, con filtri -->
  <div id="peblocco"><h2 class="peh">Paesi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>PIL</b>: crescita dell'economia quest'anno (stima FMI); la freccia indica se l'anno prossimo accelera o rallenta.<br><b>Inflazione</b>: variazione dei prezzi al consumo in 12 mesi; freccia rossa = in salita, verde = in calo.<br><b>Borsa</b>: ETF del paese in dollari, ultimo mese e ultimi 12 mesi. <b>Tendenza</b>: rialzo se il prezzo &egrave; sopra la media a 200 giorni.<br><b>Volatilit&agrave;</b>: oscillazione annua del prezzo, ultimo mese (breve) e ultimo anno (lunga). <b>Regime</b>: volatilit&agrave; delle ultime 20 sedute confrontata con gli ultimi 5 anni: calmo sotto il 33&deg; percentile, agitato sopra il 67&deg;.</div></details></h2>
  <div class="filters" id="pefiltri"></div><div class="petab" id="pegrid"></div><div class="small pefonte" id="pefonte"></div></div>
 </section>
-<section id="pairs"><h2>Forex: tutte le coppie di valute</h2><p class="sub">Coppie ordinate per punteggio. <b>Carry</b>: interessi annui per chi compra la coppia; <b>&#10003;</b> = carry e segnale COT dalla stessa parte.</p><div class="filters" id="filters"></div><div class="tablewrap"><table id="ptable"></table></div></section>
-<section id="assets"><h2>Report COT</h2><p class="sub"><b>Comprano</b> = scommettono sul rialzo, <b>vendono</b> = sul ribasso. <b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</p><div id="ctesta"></div><div class="filters" id="sfilters"></div><div id="alist"></div></section>
-<section id="mkt"><div id="mtop"></div></section>
 <!-- v7.94 scheda BITCOIN (menu Mercati): Bussola macro (38_bussola_btc.js, Premium); in futuro anche il sentiment retail -->
 <section id="btc"></section>
 <!-- CORRELAZIONI: due viste. "Prezzi" (correlazioni.py, ogni giorno: chi sale e scende insieme e chi al contrario,
@@ -137,7 +142,7 @@
 <div id="ccot" hidden><p class="sub">Quanto gli speculatori comprano e vendono due strumenti insieme (+1) o in modo opposto (-1), ultime 52 settimane.</p>
 <div class="filters" id="cfilters"></div><div class="grid k2" style="margin-bottom:20px"><div class="card" id="together"></div><div class="card" id="opposite"></div></div>
 <div class="tablewrap" style="padding:16px"><table class="heat" id="heat"></table></div></div></section>
-<section id="port"></section>
+<section id="port"><div id="pdash"></div><div id="portc"></div></section>   <!-- v9.289 #pdash spostato dalla Dashboard -->
 <section id="azioni"></section>
 <!-- v7.44 Pattern Detector tolto: lo studio con 7 filtri tecnici (2001-2026) non mostra vantaggio dopo i costi. Codice in 24_pattern.js -->
 <section id="verifica"></section>

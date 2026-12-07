@@ -421,7 +421,9 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
         except OSError:
             log.warning("ritracciamenti: livelli per le notifiche non salvati")
     return {"al": al, "oggi_ny": oggi_ny, "etf": [x for x in etf if x["stato"] != "neutro"],
-            "neutri": [[x["t"], x["n"], x["en"]] for x in etf if x["stato"] == "neutro"], "n_etf": len(serie),
+            # v9.289 (Dashboard smart) per gli indici senza segnale: livello di entrata di domani in % (pe) e se sono sopra
+            #   la media a 200 giorni; la card mostra "Piu' vicini a un segnale" anche quando non c'e' nessuna opportunita'
+            "neutri": [[x["t"], x["n"], x["en"], x["pe"], bool(x["sopra200"])] for x in etf if x["stato"] == "neutro"], "n_etf": len(serie),
             "studio": {"1": sintesi(st[1])}, "anno": a12, "registro": rie, "stato": stato,
             "min_chiuse": MIN_CHIUSE, "mancanti": mancanti}
 

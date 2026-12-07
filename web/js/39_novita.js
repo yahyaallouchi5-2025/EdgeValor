@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-08T10",t:"Dashboard più ordinata",x:"In alto quattro riquadri: clima del mercato, posizioni estreme, prossimo dato e sintesi dei portafogli. Il grafico dei portafogli è nella pagina Portafogli, il Posizionamento in fondo al Report COT, i Paesi in Mercati › Paesi.",s:"sig",q:"#kpis"},
   {d:"2026-12-08T09",t:"Indici ETF: gestione della posizione",x:"La card Opportunità diventa Indici ETF: solo i segnali di oggi e, per ognuno, i tre passi Entrata, Mantieni e Liquida. Avvisi automatici per tutti i Premium, anche subito dopo la chiusura USA. I risultati dello studio sono nella (i).",s:"sig",q:"#dopp"},
   {d:"2026-12-08T08",t:"Costo della vita",x:"Nuova scheda nella pagina Mercati, per tutti: benzina, gasolio e bollette di luce e gas, di cosa è fatto il prezzo di un litro e dove spingono petrolio, gas e fase economica. Con gli episodi storici a confronto.",s:"sig",q:"#costo"},
   {d:"2026-12-08T07",t:"Opportunità",x:"Nuova card sulla Dashboard: indici in salita che hanno appena avuto 2-3 giorni di ribasso, con ETF in euro senza leva e ISIN da copiare. Orari in ora italiana, lancette verso il livello di entrata e di uscita, avvisi per paese. Nella (i) la guida e i broker.",s:"sig",q:"#dopp"},

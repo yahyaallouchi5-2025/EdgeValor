@@ -6733,3 +6733,29 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #dopp .obell{cursor:default;color:#5d6472;border-color:var(--line)}#dopp .obell:hover{color:#5d6472;border-color:var(--line)}
 #dopp .obell.on,#dopp .obell.on:hover{color:#f3c75f;border-color:color-mix(in srgb,#f3c75f 55%,var(--line));background:color-mix(in srgb,#f3c75f 10%,transparent)}
 #dopp .oav{justify-content:flex-start}#dopp .oav svg{flex:none;color:#f3c75f}
+
+/* ============ v9.289 DASHBOARD SMART (Ya, 07/12/2026): riga in alto con 4 riquadri, posizionamento nel Report COT,
+   Paesi in una scheda propria, grafico dei portafogli nella pagina Portafogli ============ */
+#kpis.kzg{grid-template-columns:repeat(4,minmax(0,1fr))}
+#kpis.kzg>.kz4{grid-column:auto}
+@media (max-width:1280px){#kpis.kzg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){#kpis.kzg{grid-template-columns:1fr}}
+.kz5{--c:#4f8fff}
+/* una riga per profilo: nome a sinistra, rendimento a destra (sta in un riquadro stretto su PC e sul telefono) */
+.kzpf{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.kzpf span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 12px;border-radius:10px;background:var(--soft);border-left:3px solid var(--c)}
+.kzpf i{font-style:normal;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzpf b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}.kzpf b.su{color:var(--b)}.kzpf b.giu{color:var(--s)}
+#posiz{margin-top:44px}
+#paesi #peblocco>h2:first-child{margin-top:0}
+#port #pdash:not(:empty){margin-bottom:28px}
+/* v9.289 Indici ETF senza segnali: "Piu' vicini a un segnale" (barra = quanto e' vicino il livello di entrata) */
+#dopp .ovgr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:24px;align-items:start}
+#dopp .ovgr:not(:has(.ovic)){display:block}
+#dopp .ovsub{margin:4px 0 0;font-size:12.5px;color:var(--mute);line-height:1.5}
+#dopp .ovic h6{margin-top:0}
+#dopp .ovr{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}#dopp .ovr:last-child{border-bottom:0}
+#dopp .ovr>b{font-size:13.5px;color:var(--ink)}#dopp .ovr em{font-style:normal;font-size:12.5px;white-space:nowrap;color:var(--ink2)}#dopp .ovr em b{color:#f3c75f}
+#dopp .ovb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}#dopp .ovb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4fd6a3,#2ec4b6)}
+@media (max-width:760px){#dopp .ovgr{grid-template-columns:1fr;gap:12px}}
+@media (max-width:480px){#dopp .ovr{grid-template-columns:96px minmax(0,1fr);row-gap:4px}#dopp .ovr em{grid-column:1/3}}

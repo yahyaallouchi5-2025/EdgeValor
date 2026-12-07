@@ -149,6 +149,15 @@ try{(function(){
    <span class="obrk">${BROKER.map(b=>`<span class="obr ${b[3]}"><i aria-hidden="true"></i><b>${b[0]}</b><span>${T(b[1]).replace(/ €/g,"\u00a0€").replace(/€ /g,"€\u00a0")}</span><em>${b[2]=="app"?T("in app"):b[2]}</em></span>`).join("")}</span>
    <p class="obnota"><span><i class="ok"></i>${T("negozia dopo la chiusura USA")}</span> <span><i class="lim"></i>${T("chiude alle 22:00, nessun margine")}</span> <span><i class="no"></i>${T("orario o costo non adatti")}</span><br>${T("Dati dai fogli informativi: controllali prima di aprire un conto.")}</p>`;}
 
+ // v9.289 (Dashboard smart) PIU' VICINI A UN SEGNALE: gli indici sopra la media a 200 giorni con il livello di entrata
+ //   piu' vicino (pe = quanto deve scendere l'indice nella prossima seduta perche' nasca l'opportunita'). Dati D.opp.neutri
+ //   [t, nome, nome inglese, pe, sopra200]; senza pe (dati di prima della v9.289) il riquadro non compare.
+ function vicini(){const N=(O.neutri||[]).filter(y=>y.length>4);if(!N.length)return {html:"",sotto:0};
+  const su=N.filter(y=>y[4]&&y[3]<0).sort((a,b)=>b[3]-a[3]).slice(0,3),sotto=N.filter(y=>!y[4]).length;
+  if(!su.length)return {html:"",sotto};
+  return {sotto,html:`<div class="ovic"><h6>${T("Più vicini a un segnale")}</h6>${su.map(y=>{const w=Math.max(4,Math.min(100,100+y[3]*10));
+   return `<div class="ovr"><b>${esc(EN&&y[2]?y[2]:y[1])}</b><span class="ovb"><i style="width:${w}%"></i></span><em>${T("serve")} <b>${sg(y[3],1)}%</b> ${T("in una seduta")}</em></div>`;}).join("")}</div>`};}
+
  function statoReg(){const r=O.registro||{},n=r.chiuse||0,min=O.min_chiuse||30;
   if(O.stato=="linea")return [T("In linea con lo studio"),"var(--b)"];
   if(O.stato=="verifica")return [T("In verifica"),"var(--s)"];
@@ -167,7 +176,7 @@ try{(function(){
    </div>
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
     ${gestione(x)}<div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
-   :`<p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p>`}</div>`;
+   :`<div class="ovgr"><div><p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p>${vicini().sotto?`<p class="ovsub">${vicini().sotto} ${T("indici su")} ${O.n_etf||21} ${T("sono sotto la media a 200 giorni: per loro nessun segnale rialzista.")}</p>`:""}</div>${vicini().html}</div>`}</div>`;
   box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();

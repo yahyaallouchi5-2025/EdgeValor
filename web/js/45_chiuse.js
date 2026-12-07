@@ -29,10 +29,10 @@
  //    nessun dato Premium). Resta solo senza collegamento alla scheda COT, che e' chiusa (niente ponti).
  // v9.148 (Ya, 02/12/2026) report COT e Crypto APERTI al Basic (dati pubblici altrove): la card "Nuovi dati COT" torna a
  //   portare alla scheda COT. In Crypto resta Premium solo la bussola macro di Bitcoin (lucchetto in 38_bussola_btc.js).
- const scr=$("scr");if(scr)scr.remove();      // v9.106 screener dei segnali: Premium (il lucchetto e' qui sotto)
- const da=$("topaz"),a=$("peblocco");
- if(da&&a&&da.parentNode==a.parentNode){let n=da.nextSibling;while(n&&n!=a){const p=n.nextSibling;n.remove();n=p;}
-  a.insertAdjacentHTML("beforebegin",`<h2>Posizionamento</h2>${ebBlocco("Dove puntano gli speculatori","Forex, materie prime, indici, tassi e crypto: i segnali attivi di questa settimana.",{velo:true,righe:6,cls:"plk-scheda"})}`);}
+ // v9.289 (Dashboard smart) il POSIZIONAMENTO (screener, settori, card per famiglia) e' in fondo alla scheda Report COT,
+ //   dentro #posiz: per il Basic tutto il blocco diventa un solo riquadro con lucchetto (i dati sono cifrati Premium)
+ const po=$("posiz");
+ if(po)po.innerHTML=`<h2>Posizionamento</h2>${ebBlocco("Dove puntano gli speculatori","Forex, materie prime, indici, tassi e crypto: i segnali attivi di questa settimana.",{velo:true,righe:6,cls:"plk-scheda"})}`;
  // la card "Clima del mercato" resta visibile, ma non porta piu' alla scheda Macro (niente ponti)
  document.querySelectorAll('#kpis .kz2,[data-vai="mkt"],[data-vai="verifica"]').forEach(c=>{if(c.closest("#mercati,.ngrp"))return;
   ["href","data-vai","title"].forEach(n=>c.removeAttribute(n));c.classList.add("kzferma");});

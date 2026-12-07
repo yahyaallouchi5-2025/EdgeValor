@@ -41,6 +41,18 @@ try{(function(){
    pos:d.filter(x=>x>0).length/d.length*100,pn:d.filter(x=>x>0).length,tot:d.length,
    best:Math.max(...d),worst:Math.min(...d),rec:((1+s.r[n]/100)/(1+Math.min(...s.r)/100)-1)*100};});
  const ult=s=>s.r[n];
+ // v9.289 DASHBOARD SMART (Ya, 07/12/2026): il grafico e le Metriche stanno nella pagina Portafogli (#pdash dentro #port);
+ //   in Dashboard resta la SINTESI: un riquadro nella riga in alto (#kpis, accanto a Clima, Posizioni estreme e Prossimo
+ //   dato) con il rendimento dal primo giorno del registro di ogni profilo e dell'S&P 500. Stessi numeri del grafico.
+ {const kp=$("kpis");
+  if(kp&&!kp.querySelector(".kz5")){
+   const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/></svg>';
+   const v=x=>`<b class="${x<0?"giu":x>0?"su":""}">${sg(x)}%</b>`;
+   kp.insertAdjacentHTML("beforeend",`<a class="kz kz5" href="#port" data-vai="port" title="${T("Vai ai portafogli")}">
+    <div class="kzt"><span class="kzico">${ico}</span><h3>${T("I portafogli")}</h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div>
+    <p class="kzq">${T("Dal")} ${dalTxt}, ${T("in euro")}</p>
+    <div class="kzpf">${S.filter(x=>!x.sp).map(x=>`<span style="--c:${x.col}"><i>${esc(x.nome)}</i>${v(ult(x))}</span>`).join("")}</div>
+    ${S.find(x=>x.sp)?`<div class="kzn">S&amp;P 500 ${T("in euro")} ${sg(ult(S.find(x=>x.sp)))}%</div>`:""}</a>`);}}
  let foco=null,primo=true;   // foco: la sola linea mostrata (null = tutte)
  const info=t=>`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${t}</div></details>`;
  const passo=(a,b,k)=>[0.5,1,2,5,10,20,25,50].find(x=>(b-a)/x<=k)||100;

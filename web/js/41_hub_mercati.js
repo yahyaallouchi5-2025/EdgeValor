@@ -30,6 +30,8 @@
   corr:'<circle cx="7" cy="16" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="15" cy="13" r="1.6"/><circle cx="17.5" cy="7.5" r="1.6"/><path d="M4 19L20 5"/>',
   verifica:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
   notizie:'<path d="M5 4h11a3 3 0 0 1 3 3v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+  // v9.289 Paesi: globo con i meridiani e un segnaposto
+  paesi:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17"/><path d="M15.5 8.5a2.2 2.2 0 1 1-4.4 0c0 1.8 2.2 4 2.2 4s2.2-2.2 2.2-4z"/>',
   // v9.286 Costo della vita: pompa di benzina con la goccia
   costo:'<path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M4 20h12M7.5 8h5"/><path d="M15 9l3 3v5a1.5 1.5 0 0 0 3 0v-7l-2-2"/>',
   registro:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'};
@@ -50,6 +52,8 @@
   corr:[...Array(26)].map((_,i)=>{const x=14+i*11,y=128-i*4.2+((i*29)%26-13);return `<circle cx="${x}" cy="${y}" r="2.4" class="hbd"/>`;}).join("")+`<path d="M8 134 L292 18" class="hbl hbacc"/>`,
   // battito
   verifica:`<path d="M0 82 H80 L95 56 L110 112 L128 30 L146 98 L160 82 H300" class="hbl hbacc"/><circle cx="196" cy="30" r="5" class="hblive"/><text x="207" y="35" class="hbt hblivet">LIVE</text>`,
+  // v9.289 barre del PIL dei paesi
+  paesi:[...Array(9)].map((_,i)=>{const h=18+((i*41)%70);return `<rect x="${24+i*30}" y="${130-h}" width="18" height="${h}" rx="3" class="${i%3==2?"hbr":"hbg"}"/>`;}).join(""),
   // v9.286 prezzo alla pompa che sale a gradini e cifre del display
   costo:`${[["€/l",44,62],["kWh",176,104]].map(([t,x,y])=>`<text x="${x}" y="${y}" class="hbt hbnum">${t}</text>`).join("")}<path d="M0 128 H60 V112 H120 V96 H170 V70 H230 V84 H300" class="hbl hbacc"/>`,
   // v8.87 candele con la linea gialla della notizia e la barretta della mossa della prima ora
@@ -57,7 +61,7 @@
   // righe di registro
   registro:[...Array(6)].map((_,i)=>`<rect x="24" y="${18+i*21}" width="${150+((i*41)%110)}" height="7" rx="3.5" class="hbd"/>`).join("")};
  // v8.62 ORDINE DI BASE deciso da Ya: Macro, COT, Stagionalita', Volatilita', Correlazioni, Forex, Crypto, Live, poi il resto.
- const BASE=["mkt","costo","assets","stag","volat","corr","pairs","btc","verifica","notizie","registro"],KO="ebOrdineHub";
+ const BASE=["mkt","costo","paesi","assets","stag","volat","corr","pairs","btc","verifica","notizie","registro"],KO="ebOrdineHub";
  // v8.95 ordine dell'utente: le schede nuove (non ancora nel suo ordine) vanno in coda nell'ordine di base
  let ORD=BASE.slice();
  function applica(o){if(!Array.isArray(o))return false;const v=o.filter(t=>BASE.includes(t));if(!v.length)return false;
