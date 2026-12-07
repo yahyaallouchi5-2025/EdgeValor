@@ -3352,35 +3352,6 @@ html:not(.eb-admin) #pfapri.pfrit::after{display:none}
 .pflingua{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 10px;font-size:14px;color:var(--ink2)}
 .pflingua .vfseg button{padding:4px 12px}
 
-/* ===== v8.03 EVENTI (44_eventi.js), anteprima solo admin: card con percorso prima/dopo l'evento ===== */
-.evtag{font:700 10.5px system-ui;letter-spacing:.07em;text-transform:uppercase;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:99px;padding:2px 9px;vertical-align:middle}
-.evgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.evc{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;transition:transform .18s,border-color .18s,box-shadow .18s}
-.evc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 60%,var(--line));box-shadow:var(--shadow)}
-.evc header{display:flex;align-items:flex-start;gap:10px}.evc header>div{flex:1;min-width:0}
-.evc header small{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700}.evc h3{margin:2px 0 0;font-size:18px;text-transform:none;letter-spacing:0}
-.evc header .info{margin-top:2px}.evc .infotesto{margin:0}
-.evb{font:700 11.5px system-ui;padding:4px 10px;border-radius:99px;white-space:nowrap;border:1px solid;margin-top:2px}
-.evb.ok{color:var(--b);border-color:color-mix(in srgb,var(--b) 45%,transparent);background:color-mix(in srgb,var(--b) 10%,transparent)}
-.evb.poco{color:var(--mute);border-color:var(--line)}.evb.misto{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
-.evg{position:relative}.evg svg{width:100%;height:104px;display:block}
-.evpre{fill:color-mix(in srgb,var(--acc) 7%,transparent)}.ev0{stroke:var(--mute);stroke-dasharray:3 5;opacity:.5;vector-effect:non-scaling-stroke}.evday{stroke:#fff;opacity:.35;vector-effect:non-scaling-stroke}
-.evln{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.evlnp{stroke:var(--acc)}
-.evpt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 0 8px rgba(46,196,182,.7)}
-.evax{display:flex;justify-content:space-between;font:600 11px system-ui;color:var(--mute);margin-top:-4px}
-.evn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.evn div{background:var(--soft);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.evn small{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;white-space:nowrap}.evn b{font-size:18px;font-variant-numeric:tabular-nums}
-.evc .up{color:var(--b)}.evc .down{color:var(--s)}
-.evf{margin:0;color:var(--ink2);font-size:14px}
-.evpiede{display:flex;flex-wrap:wrap;gap:6px}.evtk{font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);background:var(--soft);border-radius:8px;padding:4px 8px}
-.evnext{font:700 12px system-ui;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:99px;padding:4px 10px}
-.evbar{display:flex;flex-direction:column;gap:9px;padding:6px 0 4px}
-.evbr{display:grid;grid-template-columns:minmax(110px,1fr) 1.4fr 64px 44px;align-items:center;gap:10px;font-size:13.5px}
-.evbt{position:relative;height:10px;border-radius:99px;background:var(--soft)}.evbt::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute);opacity:.5}
-.evbt>i{position:absolute;top:0;bottom:0;border-radius:99px}.evbt>i.up{background:var(--b)}.evbt>i.down{background:var(--s)}
-.evbr b{text-align:right;font-variant-numeric:tabular-nums}.evbr small{color:var(--mute);font-size:11.5px;white-space:nowrap}
-@media (max-width:760px){.evgrid{grid-template-columns:1fr}.evbr{grid-template-columns:minmax(90px,1fr) 1fr 58px;row-gap:2px}.evbr small{grid-column:1/-1;margin-top:-2px}}
-
 /* ===== v8.04 STATO DEL TITOLO nell'Azionario (22_azioni.js), anteprima solo admin ===== */
 .az-st{display:inline-flex;align-items:center;gap:5px;font:700 10.5px system-ui;font-style:normal;padding:2px 8px 2px 7px;border-radius:99px;border:1px solid;white-space:nowrap;vertical-align:middle;margin-left:4px}
 .az-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -6686,3 +6657,56 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
  #dopp .obr span{grid-column:2/4;grid-row:2}}
 @media (max-width:760px){.adn span{font-size:11px}}
 @media (max-width:420px){.adn{padding:8px}.adn span{font-size:10.5px;white-space:nowrap}.adn.passati span{white-space:normal}}
+
+
+/* ============ v9.286 COSTO DELLA VITA (44_costo_vita.js, pagina Mercati, libera per tutti) ============
+   Colori: rosso = costo in aumento, verde = costo in calo. Spie in 4 colonne (2 su tablet, 1 su telefono). */
+#costo{--cvsu:#ff5d73;--cvgiu:#4fd6a3}
+#costo .cvtesta{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+#costo .cvpill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:99px;border:1px solid var(--line);font:600 12px system-ui;color:var(--ink2)}
+#costo .cvpill i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#costo .cvspie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#costo .cvspia{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,transform .15s}
+#costo .cvspia:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+#costo .cvspia small{color:var(--mute);font:600 12px system-ui}
+#costo .cvspia b{font:800 23px system-ui;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+#costo .cvspia b u{text-decoration:none;font:600 12px system-ui;color:var(--mute);margin-left:4px}
+#costo .cvspia p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+#costo .cvvar{font:700 12.5px system-ui;font-variant-numeric:tabular-nums;color:var(--ink2)}
+#costo .cvvar.su,#costo .su{color:var(--cvsu)}#costo .cvvar.giu,#costo .giu{color:var(--cvgiu)}
+#costo .cvtag{align-self:flex-start;white-space:nowrap;padding:2px 9px;border-radius:99px;font:800 11px system-ui;letter-spacing:.02em}
+#costo .cvtag.su{color:#2b0a10;background:var(--cvsu)}#costo .cvtag.giu{color:#04211e;background:var(--cvgiu)}#costo .cvtag.neu{color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#costo .cvdue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#costo .cvbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;min-width:0}
+#costo .cvep{margin-top:12px}
+#costo .cvbox h4{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 10px;font:800 14px system-ui;color:var(--ink)}
+#costo .cvbox h4 small{font:600 11.5px system-ui;color:var(--mute);white-space:nowrap}#costo .cvbox h4 .info{margin-left:auto}
+#costo .cvbox .infotesto{margin:0 0 10px}
+#costo .cvclab{display:flex;justify-content:space-between;font:700 12.5px system-ui;color:var(--ink)}
+#costo .cvbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 8px}#costo .cvbar i{display:block}
+#costo .cvleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:12px}
+#costo .cvleg span{display:flex;align-items:center;gap:6px;min-width:0}#costo .cvleg b{width:9px;height:9px;border-radius:3px;flex:none}
+#costo .cvleg em{font-style:normal;font-weight:700;color:var(--ink);margin-left:auto;white-space:nowrap}#costo .cvleg small{color:var(--mute);width:30px;text-align:right}
+#costo .cvreg{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:8px}#costo .cvreg:last-child{margin-bottom:0}
+#costo .cvreg b.n{flex:none;min-width:84px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,#f5a524 13%,transparent);color:#f5a524;font:800 12.5px system-ui;text-align:center}
+#costo .cvreg b{color:var(--ink)}
+#costo .cvsvg{width:100%;height:auto;display:block}#costo .cvgr{stroke:var(--line);stroke-width:1}#costo .cvax{fill:var(--mute);font:11px system-ui}
+#costo .cvlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px;color:var(--ink2)}#costo .cvlg span{display:flex;align-items:center;gap:6px}#costo .cvlg b{width:14px;height:3px;border-radius:2px}
+#costo .cvfase{display:flex;flex-wrap:wrap;gap:6px}#costo .cvfase span{padding:4px 11px;border-radius:99px;font:700 12px system-ui;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink2)}
+#costo .cvfase span.on{background:#f5a524;color:#2a1a00}
+#costo .cvp{margin:10px 0 0;font-size:12.8px;color:var(--ink2)}#costo .cvcot{display:grid;gap:6px;margin:0}#costo .cvcot em{font-style:normal;font-weight:700}
+#costo .cvtab{overflow-x:auto}
+#costo table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+#costo th,#costo td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+#costo th:first-child,#costo td:first-child{text-align:left;white-space:normal;min-width:150px}
+#costo th{color:var(--mute);font-weight:600;font-size:11.5px}#costo td small{display:block;color:var(--mute);font-size:11px}
+#costo td.su,#costo td.giu{font-weight:700}
+@media (max-width:980px){#costo .cvspie{grid-template-columns:repeat(2,minmax(0,1fr))}#costo .cvdue{grid-template-columns:1fr}}
+#costo .cvepl{display:none}
+#costo .cvepr{padding:10px 0;border-bottom:1px solid var(--line)}#costo .cvepr:last-child{border-bottom:0}
+#costo .cvepr>b{color:var(--ink);font-size:13px}#costo .cvepr>small{display:block;color:var(--mute);font-size:11px;margin-bottom:6px}
+#costo .cvepr>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#costo .cvepr span{display:flex;flex-direction:column;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#costo .cvepr i{font-style:normal;font-size:10.5px;color:var(--mute)}#costo .cvepr em{font-style:normal;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+@media (max-width:480px){#costo .cvtab{display:none}#costo .cvepl{display:block}#costo .cvax{font-size:21px}#costo .cvsvg path{stroke-width:3.6}
+ #costo .cvspie{grid-template-columns:1fr}#costo .cvleg{grid-template-columns:1fr}#costo .cvspia b{font-size:21px}#costo .cvreg b.n{min-width:74px}}

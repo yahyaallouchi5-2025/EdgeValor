@@ -26,7 +26,7 @@ from .cot import cot_series
 from .fonti import get_cftc_tutto, get_fred, load_all, recupera_archivio, recupera_cot, scarica_archivio
 from .log import log, raccoglitore
 from .mercato import fed_liquidity
-from . import agenda, backtest, carry, correlazioni, notizie, portafogli, registro, ritracciamenti, stagionalita, storico, tattica, volatilita
+from . import agenda, backtest, carry, correlazioni, costo_vita, notizie, portafogli, registro, ritracciamenti, stagionalita, storico, tattica, volatilita
 from .admin import pubblico
 
 
@@ -303,6 +303,16 @@ def build(data_source=load_all, demo=False, sito=False):
                 log.info("opportunita': prezzi al %s, %d ETF in evidenza, vantaggio %s", ritr["al"], len(ritr["etf"]), ritr["stato"])
         except Exception:
             log.error("opportunita' (ritracciamenti) non calcolate:\n%s", traceback.format_exc())
+    # v9.286 COSTO DELLA VITA (costo_vita.py, scheda della pagina Mercati, libera per tutti): carburanti MASE, Brent,
+    #   bollette (indici Eurostat), gas europeo, fase economica e COT. Isolato: se fallisce manca solo la scheda.
+    cv = None
+    if not demo:
+        try:
+            cv = costo_vita.calcola()
+            if cv:
+                log.info("costo della vita: carburanti al %s, benzina %.3f, gasolio %.3f", cv["carb"]["al"], cv["carb"]["b"]["p"], cv["carb"]["g"]["p"])
+        except Exception:
+            log.error("costo della vita non calcolato:\n%s", traceback.format_exc())
     # FORECASTER (forecaster.py, v6.65): previsioni e sfidanti registrati PRIMA di ogni mese e verificati dopo.
     # Isolato: se fallisce manca solo la scheda "Forecaster". Scrive nel registro solo sul sito (mai in demo).
     # v7.49 ELIMINATO: lo studio sui mesi 2005-2026 (stesse regole) non ha trovato vantaggi ne' nelle previsioni ne' nelle
@@ -432,6 +442,8 @@ def build(data_source=load_all, demo=False, sito=False):
         "port_riserva": bool(port and port_riserva),
         # v9.281 card Opportunita': data dei prezzi degli ETF e stato del vantaggio statistico (email al fondatore)
         "ritr": ritracciamenti.per_stato(ritr),
+        # v9.286 scheda Costo della vita: data dell'ultimo dato di ogni fonte (email al fondatore se si fermano)
+        "cv": costo_vita.per_stato(cv),
     }
     # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
     # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
@@ -465,7 +477,7 @@ def build(data_source=load_all, demo=False, sito=False):
     data = {"meta": meta, "sources": sources,
             "assets": assets, "pairs": pairs, "corr": corr, "corr_px": corr_px, "market": market, "fed": fed,
             "order": [a[0] for a in ASSETS] + ["USD"], "sectors": SECTORS, "stato": pubblico(stato), "admin": "__ADMIN__", "eventi": news["prossimi"], "agenda": agenda_out,
-            "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "opp": ritr, "fore": fore,
+            "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "opp": ritr, "cv": cv, "fore": fore,
             "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
             "tv": {k: {"s": v[0], "inv": v[1]} for k, v in TV_SYMBOLS.items()}, "tvp": TV_PAIRS,
             "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros, "eodhd_completo": EODHD_COMPLETO}

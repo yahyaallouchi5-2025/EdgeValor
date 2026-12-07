@@ -413,6 +413,20 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
         if ritr.get("stato") == "verifica":
             out.append("Opportunità: vantaggio statistico in verifica (registro reale o ultimi 12 mesi sotto i criteri "
                        "dello studio): controllare prima di continuare a mostrarla.")
+    # 19) v9.286 SCHEDA COSTO DELLA VITA: carburanti MASE fermi da piu' di 12 giorni (escono ogni settimana),
+    #   indici delle bollette o gas europeo fermi da piu' di 3 mesi (escono ogni mese, con circa 1 mese di ritardo).
+    cv = (stato or {}).get("cv")
+    if isinstance(cv, dict):
+        try:
+            g = (adesso.date() - date.fromisoformat(cv["carb"])).days
+            if g > 12:
+                out.append("Costo della vita: prezzi dei carburanti fermi al %s (%d giorni)." % (cv["carb"], g))
+        except (KeyError, TypeError, ValueError):
+            out.append("Costo della vita: data dei carburanti assente.")
+        for k, nome in (("luce", "indici delle bollette"), ("gas_eu", "prezzo del gas europeo")):
+            m = cv.get(k)
+            if m and (adesso.year * 12 + adesso.month) - (int(m[:4]) * 12 + int(m[5:7])) > 3:
+                out.append("Costo della vita: %s fermi a %s." % (nome, m))
     # 9-10) v9.13 COT: report uscito ma non nel sito; riepilogo settimanale su Telegram non partito
     ultimo = (stato or {}).get("cot_ultimo")
     if ultimo:
@@ -529,7 +543,8 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
         ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")),
         ("Grandi investitori", ("Grandi investitori:",)), ("Magnifiche 7", ("Magnifiche 7:",)),
-        ("Opportunità", ("Opportunità:",)))                                     # v9.281 card della Dashboard
+        ("Opportunità", ("Opportunità:",)),                                     # v9.281 card della Dashboard
+        ("Costo della vita", ("Costo della vita:",)))                           # v9.286 scheda della pagina Mercati
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un
