@@ -51,17 +51,47 @@ except Exception:                                     # pragma: no cover - zonei
     NY = timezone(timedelta(hours=-5))
 
 CARTELLA = os.path.join(ROOT, "storico")
-# (ticker, nome italiano, nome inglese) - gli stessi 23 ETF dello studio
+# (ticker, nome italiano, nome inglese) - gli ETF dello studio che hanno un ETF UCITS in euro sullo stesso mercato.
+# v9.283 (Ya, 07/12/2026: ETF a spot, senza leva, ISIN da copiare nel broker) tolti EFA (Europa, Asia e Oceania) ed
+#   EWH (Hong Kong): nessun ETF in euro sullo stesso indice. ISIN verificati sulle schede justETF il 07/12/2026.
 ETF = [
     ("SPY", "S&P 500", "S&P 500"), ("QQQ", "Nasdaq-100", "Nasdaq-100"), ("IWM", "Russell 2000", "Russell 2000"),
-    ("DIA", "Dow Jones", "Dow Jones"), ("EFA", "Europa, Asia e Oceania", "Europe, Asia and Oceania"),
+    ("DIA", "Dow Jones", "Dow Jones"),
     ("EEM", "Paesi emergenti", "Emerging markets"), ("EWJ", "Giappone", "Japan"), ("EWG", "Germania", "Germany"),
     ("EWU", "Regno Unito", "United Kingdom"), ("EWQ", "Francia", "France"), ("EWP", "Spagna", "Spain"),
     ("EWI", "Italia", "Italy"), ("EWL", "Svizzera", "Switzerland"), ("EWA", "Australia", "Australia"),
     ("EWC", "Canada", "Canada"), ("EWZ", "Brasile", "Brazil"), ("EWY", "Corea del Sud", "South Korea"),
-    ("EWT", "Taiwan", "Taiwan"), ("EWH", "Hong Kong", "Hong Kong"), ("EWW", "Messico", "Mexico"),
+    ("EWT", "Taiwan", "Taiwan"), ("EWW", "Messico", "Mexico"),
     ("MCHI", "Cina", "China"), ("INDA", "India", "India"), ("XLB", "Materiali USA", "US materials"),
 ]
+# ETF UCITS in euro da comprare (nome, ISIN). simile=True: stesso mercato ma indice principale del paese (DAX, FTSE 100,
+#   CAC 40, IBEX 35, FTSE MIB, MSCI Switzerland 20/35) invece dello stesso indice MSCI dell'ETF americano.
+UCITS = {
+    "SPY": ("iShares Core S&P 500 UCITS ETF (Acc)", "IE00B5BMR087", False),
+    "QQQ": ("iShares Nasdaq 100 UCITS ETF (Acc)", "IE00B53SZB19", False),
+    "IWM": ("SPDR Russell 2000 US Small Cap UCITS ETF", "IE00BJ38QD84", False),
+    "DIA": ("iShares Dow Jones Industrial Average UCITS ETF (Acc)", "IE00B53L4350", False),
+    "EEM": ("iShares MSCI EM UCITS ETF (Dist)", "IE00B0M63177", False),
+    "EWJ": ("iShares MSCI Japan UCITS ETF (Dist)", "IE00B02KXH56", False),
+    "EWG": ("iShares Core DAX UCITS ETF (DE)", "DE0005933931", True),
+    "EWU": ("iShares Core FTSE 100 UCITS ETF (Dist)", "IE0005042456", True),
+    "EWQ": ("Amundi CAC 40 UCITS ETF Dist", "FR0007052782", True),
+    "EWP": ("Amundi IBEX 35 UCITS ETF Dist", "FR0010251744", True),
+    "EWI": ("iShares FTSE MIB UCITS ETF (Acc)", "IE00B53L4X51", True),
+    "EWL": ("UBS MSCI Switzerland 20/35 UCITS ETF CHF acc", "LU0977261329", True),
+    "EWA": ("iShares MSCI Australia UCITS ETF", "IE00B5377D42", False),
+    "EWC": ("iShares MSCI Canada UCITS ETF (Acc)", "IE00B52SF786", False),
+    "EWZ": ("iShares MSCI Brazil UCITS ETF (Dist)", "IE00B0M63516", False),
+    "EWY": ("iShares MSCI Korea UCITS ETF (Dist)", "IE00B0M63391", False),
+    "EWT": ("iShares MSCI Taiwan UCITS ETF", "IE00B0M63623", False),
+    "EWW": ("Xtrackers MSCI Mexico UCITS ETF 1C", "LU0476289466", False),
+    "MCHI": ("iShares MSCI China UCITS ETF USD (Acc)", "IE00BJ5JPG56", False),
+    "INDA": ("iShares MSCI India UCITS ETF USD (Acc)", "IE00BZCQB185", False),
+    "XLB": ("SPDR S&P US Materials Select Sector UCITS ETF", "IE00BWBXM831", False),
+}
+# v9.283 SOLO RIALZISTE: nello studio studi/studio_connors_swing.py il ribassista non passa in nessuna variante e su ETF
+#   spot senza leva non si puo' fare. LATI = (1,) per tutto il modulo (registro, stati, statistiche).
+LATI = (1,)
 COSTO = 0.001                 # 0,10% a operazione (andata e ritorno), come nello studio
 CAMBIO = "2016-01-01"         # statistiche mostrate: solo il periodo fuori campione
 INIZIO = "2026-12-07"         # primo giorno di borsa del registro (chiusura del 7/12/2026)
@@ -161,7 +191,7 @@ def operazioni(C, R=None, M=None):
     M = M or Medie(C)
     out, i, N = [], 200, len(C)
     while i < N:
-        lato = 1 if entra(1, C[i], M(200, i), R[i]) else (-1 if entra(-1, C[i], M(200, i), R[i]) else 0)
+        lato = next((l for l in LATI if entra(l, C[i], M(200, i), R[i])), 0)
         if not lato:
             i += 1
             continue
@@ -255,7 +285,7 @@ def aggiorna_registro(reg, serie):
                     del aperte[t]
                     cambiato = True
                 continue                              # uscita oggi: la ricerca riparte domani (come lo studio)
-            for lato in (1, -1):
+            for lato in LATI:
                 if entra(lato, C[i], M(200, i), R[i]):
                     n = {"t": t, "lato": lato, "dal": d, "in": _r(C[i]), "al": None, "out": None, "r": None}
                     ops.append(n)
@@ -327,20 +357,25 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
                 anno.append((r, j - i, peg))
         c, s200, rsi = C[-1], M(200, len(C) - 1), R[-1]
         aperta = tutte[-1] if tutte and tutte[-1][1] is None else None
+        chiusa = tutte[-1] if tutte and tutte[-1][1] == len(C) - 1 else None   # v9.283 liquidata all'ultima chiusura
         if aperta:
             stato, lato = "posizione", aperta[2]
+        elif chiusa:
+            stato, lato = "chiusa", chiusa[2]
         elif c > s200 and rsi is not None and rsi < VICINO_RSI:
             stato, lato = "vicino", 1
-        elif c < s200 and rsi is not None and rsi > 100 - VICINO_RSI:
-            stato, lato = "vicino", -1
         else:
-            stato, lato = "neutro", (1 if c > s200 else -1)
+            stato, lato = "neutro", 1
         liv, soglia200, usc = livelli(C, lato)
         # il segnale puo' nascere solo se il livello resta dal lato giusto della media a 200 di domani
         if stato == "vicino" and soglia200 is not None and ((lato > 0 and liv <= soglia200) or (lato < 0 and liv >= soglia200)):
             stato = "neutro"
+        u = UCITS.get(t) or ("", "", False)
         rec = {"t": t, "n": nome, "en": nome_en, "stato": stato, "lato": lato, "c": _r(c), "d": D[-1],
-               "rsi": round(rsi, 1) if rsi is not None else None, "s200": _r(s200), "sopra200": c > s200}
+               "rsi": round(rsi, 1) if rsi is not None else None, "s200": _r(s200), "sopra200": c > s200,
+               # v9.283 livelli in % sulla chiusura di ieri (valgono per qualsiasi ETF sullo stesso indice) + ETF in euro
+               "pe": round((liv / c - 1) * 100, 3), "px": round((usc / c - 1) * 100, 3),
+               "etf": u[0], "isin": u[1], "simile": u[2]}
         if stato != "neutro":
             a = max(0, len(C) - FINESTRA)
             rec.update({
@@ -352,6 +387,9 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
                             for i, j, lt in tutte if i >= a]})
             if aperta:
                 rec["dal"], rec["prezzo_in"] = D[aperta[0]], _r(C[aperta[0]])
+            if chiusa:
+                rec["dal"], rec["prezzo_in"], rec["prezzo_out"] = D[chiusa[0]], _r(C[chiusa[0]]), _r(C[chiusa[1]])
+                rec["r"] = round((C[chiusa[1]] / C[chiusa[0]] - 1) * 100, 2)
         etf.append(rec)
     if not serie:
         log.warning("ritracciamenti: nessun prezzo degli ETF nell'archivio")
@@ -368,11 +406,23 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
     a12 = sintesi(anno)
     stato = stato_vantaggio(rie, a12)
     al = max(v[0][-1] for v in serie.values())
-    ordine = {"posizione": 0, "vicino": 1, "neutro": 2}
+    ordine = {"vicino": 0, "posizione": 1, "chiusa": 2, "neutro": 3}
     etf.sort(key=lambda x: (ordine[x["stato"]], x["t"] not in ("SPY", "QQQ"), x["n"]))
+    # v9.283 livelli del giorno per le NOTIFICHE (funzione edge "allerte" di Supabase, ogni minuto con il prezzo in tempo
+    #   reale): solo i campi che servono, nel ramo "storico" accanto al registro. Si scrive solo sul sito.
+    if scrivi:
+        try:
+            p = os.path.join(cartella, "ritracciamenti", "oggi.json")
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p + ".tmp", "w", encoding="utf-8") as f:
+                json.dump({"al": al, "etf": [{k: x.get(k) for k in ("t", "n", "stato", "c", "pe", "px", "isin", "etf", "dal", "prezzo_in", "r")}
+                                             for x in etf if x["stato"] != "neutro"]}, f, ensure_ascii=False, separators=(",", ":"))
+            os.replace(p + ".tmp", p)
+        except OSError:
+            log.warning("ritracciamenti: livelli per le notifiche non salvati")
     return {"al": al, "oggi_ny": oggi_ny, "etf": [x for x in etf if x["stato"] != "neutro"],
             "neutri": [[x["t"], x["n"], x["en"]] for x in etf if x["stato"] == "neutro"], "n_etf": len(serie),
-            "studio": {"1": sintesi(st[1]), "-1": sintesi(st[-1])}, "anno": a12, "registro": rie, "stato": stato,
+            "studio": {"1": sintesi(st[1])}, "anno": a12, "registro": rie, "stato": stato,
             "min_chiuse": MIN_CHIUSE, "mancanti": mancanti}
 
 

@@ -1,0 +1,22 @@
+ETF: 23   costi stimati tenuti a parte: 0.10% a operazione (andata e ritorno)
+colonne: operazioni | vinte (netto) | medio LORDO | medio NETTO | guadagni/perdite netto | giorni | scostamento peggiore 5% | t operazioni
+
+ingresso A uscita X0 RIALZISTA  SVIL  1270  74%  +0.672%  +0.572%  1.89  4.7g   -8.5% t 8.15 | VERIF   950  70%  +0.470%  +0.370%  1.68  4.6g   -6.8% t 5.67 | t mensile verifica  2.64  PASSA
+ingresso A uscita X0 RIBASSISTA SVIL   658  65%  +0.592%  +0.492%  1.54  5.3g   -9.1% t 3.94 | VERIF   450  69%  +0.497%  +0.397%  1.47  5.0g   -8.1% t 2.71 | t mensile verifica  0.21  scartata
+ingresso A uscita X1 RIALZISTA  SVIL  1355  69%  +0.476%  +0.376%  1.47  3.8g   -5.3% t 5.82 | VERIF   999  68%  +0.239%  +0.139%  1.19  3.6g   -4.4% t 2.31 | t mensile verifica  2.72  PASSA
+ingresso A uscita X1 RIBASSISTA SVIL   683  58%  +0.189%  +0.089%  1.07  4.5g   -7.3% t 0.70 | VERIF   483  60%  +0.300%  +0.200%  1.21  4.4g   -5.0% t 1.70 | t mensile verifica  0.61  scartata
+ingresso A uscita X2 RIALZISTA  SVIL  1383  57%  +0.433%  +0.333%  1.34  4.2g   -4.9% t 4.65 | VERIF  1004  56%  +0.184%  +0.084%  1.10  4.0g   -4.2% t 1.26 | t mensile verifica  2.05  PASSA
+ingresso A uscita X2 RIBASSISTA SVIL   700  51%  +0.281%  +0.181%  1.13  4.8g   -6.9% t 1.33 | VERIF   494  50%  +0.176%  +0.076%  1.07  4.7g   -4.8% t 0.63 | t mensile verifica -0.16  scartata
+ingresso A uscita X3 RIALZISTA  SVIL  1431  47%  +0.385%  +0.285%  1.29  4.2g   -4.5% t 4.05 | VERIF  1050  46%  +0.205%  +0.105%  1.12  4.1g   -3.7% t 1.60 | t mensile verifica  1.73  scartata
+ingresso A uscita X3 RIBASSISTA SVIL   741  43%  +0.275%  +0.175%  1.13  4.6g   -5.9% t 1.35 | VERIF   516  42%  +0.164%  +0.064%  1.06  4.5g   -3.9% t 0.57 | t mensile verifica -0.38  scartata
+
+ingresso B uscita X0 RIALZISTA  SVIL  1270  69%  +0.500%  +0.400%  1.63  3.7g   -8.1% t 5.96 | VERIF   950  68%  +0.328%  +0.228%  1.42  3.6g   -6.7% t 3.69 | t mensile verifica  1.85  scartata
+ingresso B uscita X0 RIBASSISTA SVIL   658  60%  +0.352%  +0.252%  1.28  4.3g   -9.7% t 2.21 | VERIF   450  65%  +0.348%  +0.248%  1.32  4.0g   -7.5% t 1.88 | t mensile verifica  0.53  scartata
+ingresso B uscita X1 RIALZISTA  SVIL  1340  67%  +0.330%  +0.230%  1.25  3.5g   -5.3% t 3.42 | VERIF   985  67%  +0.150%  +0.050%  1.06  3.3g   -4.4% t 0.78 | t mensile verifica  0.50  scartata
+ingresso B uscita X1 RIBASSISTA SVIL   676  55%  +0.004%  -0.096%  0.93  4.1g   -8.2% t-0.72 | VERIF   476  59%  +0.341%  +0.241%  1.27  4.1g   -5.1% t 2.00 | t mensile verifica  1.74  scartata
+ingresso B uscita X2 RIALZISTA  SVIL  1368  55%  +0.288%  +0.188%  1.18  3.9g   -5.1% t 2.61 | VERIF   996  54%  +0.117%  +0.017%  1.02  3.7g   -4.1% t 0.25 | t mensile verifica  0.28  scartata
+ingresso B uscita X2 RIBASSISTA SVIL   688  49%  +0.137%  +0.037%  1.02  4.4g   -6.8% t 0.26 | VERIF   480  49%  +0.146%  +0.046%  1.04  4.5g   -4.5% t 0.36 | t mensile verifica  0.87  scartata
+ingresso B uscita X3 RIALZISTA  SVIL  1410  45%  +0.249%  +0.149%  1.15  3.7g   -4.4% t 2.18 | VERIF  1034  43%  +0.104%  +0.004%  1.00  3.5g   -3.7% t 0.06 | t mensile verifica  1.70  scartata
+ingresso B uscita X3 RIBASSISTA SVIL   727  41%  +0.214%  +0.114%  1.08  4.1g   -6.0% t 0.82 | VERIF   499  40%  +0.015%  -0.085%  0.92  4.3g   -4.2% t-0.74 | t mensile verifica -0.10  scartata
+
+PASSANO: A/X0 RIALZISTA, A/X1 RIALZISTA, A/X2 RIALZISTA

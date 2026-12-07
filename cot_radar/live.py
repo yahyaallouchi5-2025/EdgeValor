@@ -42,7 +42,10 @@ GRAFICO = ([a + b + ".FOREX" for i, a in enumerate(_VALUTE) for b in _VALUTE[i +
               "GLD.US", "SLV.US", "IWM.US", "EEM.US", "EFA.US", "USO.US", "UNG.US", "CPER.US", "BNO.US",
               "CORN.US", "SOYB.US", "WEAT.US", "CANE.US", "UGA.US",
               # v9.171 mercati del COT passati dal grafico di TradingView al nostro
-              "VIX.INDX", "DXY.INDX", "SHY.US", "IEI.US", "IEF.US", "TLT.US", "ZROZ.US", "XPTUSD.FOREX", "XPDUSD.FOREX"])
+              "VIX.INDX", "DXY.INDX", "SHY.US", "IEI.US", "IEF.US", "TLT.US", "ZROZ.US", "XPTUSD.FOREX", "XPDUSD.FOREX"]
+           # v9.283 ETF della card Opportunita' (ritracciamenti.py): lancette della Dashboard durante la seduta USA
+           + [t + ".US" for t in ("SPY", "QQQ", "DIA", "EWJ", "EWG", "EWU", "EWQ", "EWP", "EWI", "EWL", "EWA", "EWC",
+                                  "EWZ", "EWY", "EWT", "EWW", "MCHI", "INDA", "XLB")])
 
 
 def tempo_reale(simboli):

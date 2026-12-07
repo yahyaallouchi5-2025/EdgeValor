@@ -1,23 +1,24 @@
-/* ---------- 04w_opportunita.js - v9.281 CARD "OPPORTUNITA'" DELLA DASHBOARD (Ya, 07/12/2026) ----------
-   "Un grafico sulla Dashboard grande quanto quello dei portafogli che mostra le opportunita': cosa comprare o vendere,
-    su livelli precisi, e dove uscire in base alla regola." Mettila al posto dell'Azionario (vetrina #topaz).
-   DATI: D.opp da cot_radar/ritracciamenti.py (regola di Connors sui 23 ETF azionari, solo dati Premium cifrati):
-     etf[]     = indici con un'operazione aperta ("posizione") o vicini al livello di entrata ("vicino"), con
-                 livello di entrata per la prossima chiusura (entra), livello di uscita (esci), statistiche dal 2016
-                 (stat), ultimi ~6 mesi di chiusure (serie), media a 200 (s200s), RSI a 2 periodi (rsis) e segnali;
-     neutri[]  = gli altri indici, lontani dai livelli;   studio = risultati della regola dal 2016 per lato;
-     registro  = operazioni reali registrate dal 7/12/2026 (mai riscritte);   stato = raccolta / linea / verifica.
-   VISIBILITA' (per ora): solo il fondatore (classe "eb-admin" su <html>, vedi stile.css). Per lui la card prende il
-     posto della vetrina dell'Azionario; per tutti gli altri resta la vetrina. Basic/Premium: da decidere con Ya.
-   COMANDI: Tutte / Compra / Vendi filtrano l'elenco; un clic su un indice ne apre il grafico a destra (sotto sul telefono).
-   DEBUG (F12 -> Console): ebOpp.dati() restituisce D.opp; ebOpp.disegna() ridisegna la card. */
+/* ---------- 04w_opportunita.js - v9.283 CARD "OPPORTUNITA'" DELLA DASHBOARD (Ya, 07/12/2026) ----------
+   Al posto della vetrina dell'Azionario, per ora SOLO IL FONDATORE (classi "eb-admin" ed "eb-opp" su <html>, vedi stile.css).
+   COSA MOSTRA (dati D.opp da cot_radar/ritracciamenti.py, Premium cifrati):
+     - barra del tempo in ORA ITALIANA: apertura e chiusura della borsa USA (calcolate dall'ora di New York, quindi giuste
+       anche nelle settimane in cui USA ed Europa cambiano l'ora in giorni diversi), conto alla rovescia e finestra di
+       esecuzione (gli ultimi 5 minuti prima della chiusura);
+     - OPPORTUNITA' RIALZISTA (verde): "Entra se l'indice chiude a X% o meno" con la lancetta (quanto manca al livello);
+     - MANTIENI LA POSIZIONE (blu): "Liquida se chiude a +Y% o piu'"; diventa LIQUIDA LA POSIZIONE (arancio) appena il
+       prezzo del giorno raggiunge il livello di uscita; POSIZIONE LIQUIDATA (arancio) il giorno dopo l'uscita, con il
+       risultato, poi sparisce;
+     - sotto ogni segnale l'ETF in euro con ISIN e "Copia ISIN", e la campanella per gli avvisi di quell'indice;
+     - "Avvisami per": tutti gli indici, anche senza segnale oggi (tabella public.opp_seguiti, funzione edge "opportunita").
+   PREZZO DEL GIORNO: live.json (giro live, ritardo di borsa ~15 minuti), letto ogni minuto solo a borsa USA aperta.
+   I livelli sono in % sulla chiusura di ieri dell'ETF americano: valgono per qualsiasi ETF sullo stesso indice.
+   DEBUG (F12 -> Console): ebOpp.dati(), ebOpp.disegna(), ebOpp.live() */
 try{(function(){
  const box=$("dopp");if(!box)return;
  const O=D.opp;if(!O||!Array.isArray(O.etf))return;
- const EN=EB_LANG=="en";
- const COL={1:"#4fd6a3","-1":"#f2716b"};
- const VERBO=l=>l>0?T("COMPRA"):T("VENDI");
- const sg=(v,d=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);
+ const EN=EB_LANG=="en",LOC=EN?"en-US":"it-IT";
+ const COL={vicino:"#4fd6a3",posizione:"#5b9bff",liquida:"#f5a524",chiusa:"#f5a524"};   // ribassista (non usato): #f2716b
+ const sg=(v,d=2)=>v==null||isNaN(v)?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);
  const MM=EN?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
  const MESI=EN?["January","February","March","April","May","June","July","August","September","October","November","December"]
   :["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -25,117 +26,147 @@ try{(function(){
  const lungo=d=>d?(EN?MESI[+d.slice(5,7)-1]+" "+(+d.slice(8,10))+", "+d.slice(0,4):+d.slice(8,10)+" "+MESI[+d.slice(5,7)-1]+" "+d.slice(0,4)):"";
  const nome=x=>EN&&x.en?x.en:x.n;
  const info=t=>`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${t}</div></details>`;
- const prezzo=v=>v==null?"—":fx(v,v>=1000?0:2);
- let filtro="tutte",sel=null;
+ const S=O.studio&&O.studio["1"]||{},COSTO=0.10;
+ let sel=null,seguiti=null,LV={},lvT=0;
 
- // stato del vantaggio statistico (registro reale + verifica sugli ultimi 12 mesi)
- function statoTxt(){const r=O.registro||{},n=r.chiuse||0,min=O.min_chiuse||30;
+ // ---------- ORARI: apertura (9:30) e chiusura (16:00) di New York in ora italiana
+ const FNY=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+ const parti=d=>Object.fromEntries(FNY.formatToParts(d).map(x=>[x.type,x.value]));
+ // istante in cui a New York, OGGI (giorno di New York), sono le h:m -> si corregge la stima finche' l'ora letta coincide
+ function istanteNY(h,m){const p=parti(new Date()),voluto=Date.UTC(+p.year,+p.month-1,+p.day,h,m);let t=voluto;
+  for(let k=0;k<3;k++){const q=parti(new Date(t));t+=voluto-Date.UTC(+q.year,+q.month-1,+q.day,+q.hour%24,+q.minute);}return new Date(t);}
+ const IT=d=>d.toLocaleTimeString(LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit",hour12:false});
+ function giornoNY(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());}
+ function feriale(){const w=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short"}).format(new Date());return w!="Sat"&&w!="Sun";}
+ function tempo(){const now=new Date(),ap=istanteNY(9,30),ch=istanteNY(16,0),fi=new Date(ch-5*6e4);
+  const L=ch-ap,p=Math.max(0,Math.min(1,(now-ap)/L)),fer=feriale()&&O.al<giornoNY();
+  const mn=Math.max(0,Math.ceil((fi-now)/6e4));
+  const stato=!fer?"chiusa":now<fi?"attesa":now<ch?"aperta":"finita";
+  return {ap,ch,fi,p:fer?p:0,pf:(fi-ap)/L,mn,stato,aperta:fer&&now>=ap&&now<ch};}
+ function barra(){const t=tempo();
+  const cd=t.stato=="aperta"?T("Finestra aperta"):t.stato=="attesa"?(t.mn>=60?`${T("tra")} ${Math.floor(t.mn/60)} h ${t.mn%60} min`:`${T("tra")} ${t.mn} min`)
+   :t.stato=="finita"?T("Borsa USA chiusa"):T("Borsa USA chiusa oggi");
+  return `<div class="otm"><div><small>${T("Decisione di oggi")}</small><div class="ocd${t.stato=="aperta"?" ap":""}">${cd}</div></div>
+   <div class="obar" aria-hidden="true"><div class="otr"></div><div class="ofl" style="width:${t.p*100}%"></div><div class="ofi" style="left:${t.pf*100}%;width:${(1-t.pf)*100}%"></div>${t.p>0&&t.p<1?`<div class="onow" style="left:calc(${t.p*100}% - 1px)"></div>`:""}
+    <span class="olb" style="left:0">${T("apre")} ${IT(t.ap)}</span><span class="olb r" style="right:0">${T("chiude")} ${IT(t.ch)}</span></div>
+   <div class="ods"><small>${T("Finestra di esecuzione")}</small><b>${IT(t.fi)} – ${IT(t.ch)}</b></div></div>`;}
+
+ // ---------- PREZZO DEL GIORNO dal giro live (graf: {"EWG.US": {p, prev, t}})
+ function oggi(x){const l=LV[x.t+".US"];if(!l||!l.p||!(x.c>0))return null;
+  const dNY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date(l.t*1000));
+  if(dNY<=O.al)return null;                                            // prezzo di ieri: niente lancetta
+  return {v:(l.p/x.c-1)*100,t:l.t};}
+ function leggiLive(){if(!tempo().aperta&&lvT)return Promise.resolve();
+  const url=(typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/")+"live/live.json?t="+Date.now();
+  return fetch(url,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.graf){LV=j.graf;lvT=Date.now();}}).catch(()=>{});}
+
+ // ---------- LANCETTA: 0 = lontano dal livello, 1 = livello raggiunto
+ function lancetta(v,c){v=Math.max(0,Math.min(1,v||0));const a=Math.PI*(1-v),cx=40,cy=36,x=cx+30*Math.cos(a),y=cy-30*Math.sin(a);
+  return `<svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true"><path d="M10,36 A30,30 0 0 1 70,36" fill="none" stroke="#252a33" stroke-width="7" stroke-linecap="round"/>
+   ${v>0?`<path d="M10,36 A30,30 0 0 1 ${x.toFixed(1)},${y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`:""}
+   <line x1="${cx}" y1="${cy}" x2="${(cx+24*Math.cos(a)).toFixed(1)}" y2="${(cy-24*Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff"/></svg>`;}
+
+ // stato mostrato: la posizione diventa "liquida" quando il prezzo del giorno raggiunge il livello di uscita
+ function statoDi(x){if(x.stato=="posizione"){const o=oggi(x);if(o&&o.v>=x.px)return "liquida";}return x.stato;}
+ const TAG={vicino:"OPPORTUNITÀ RIALZISTA",posizione:"MANTIENI LA POSIZIONE",liquida:"LIQUIDA LA POSIZIONE",chiusa:"POSIZIONE LIQUIDATA"};
+ const BELL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+ function campanella(t){const on=seguiti&&seguiti.has(t);
+  return `<button type="button" class="obell${on?" on":""}" data-b="${t}" aria-pressed="${on}" title="${on?T("Avvisi attivi per questo indice"):T("Avvisami per questo indice")}" aria-label="${T("Avvisami")}">${BELL}</button>`;}
+
+ function riga(x){const st=statoDi(x),c=COL[st],o=oggi(x);let az,q="",g="";
+  if(st=="vicino"){const p=o?o.v/x.pe:0;
+   az=`${T("Entra se chiude a")} <b>${sg(x.pe)}%</b> ${T("o meno")}`;
+   q=o?`${T("ora")} ${sg(o.v)}%`:T("prezzo di oggi all'apertura USA");
+   g=lancetta(p,c)+`<small>${!o?T("in attesa"):o.v<=x.pe?T("livello raggiunto"):T("mancano")+" "+fx(Math.abs(x.pe-o.v),2)+"%"}</small>`;}
+  else if(st=="posizione"||st=="liquida"){const p=o?o.v/x.px:0,res=x.prezzo_in?((o?x.c*(1+o.v/100):x.c)/x.prezzo_in-1)*100:null;
+   az=st=="liquida"?`${T("Liquida alla chiusura")} · ${T("uscita a")} <b>${sg(x.px)}%</b>`:`${T("Liquida se chiude a")} <b>${sg(x.px)}%</b> ${T("o più")}`;
+   q=`${T("dentro dal")} ${gg(x.dal)} · <span class="${(res||0)>=0?"osu":"ogiu"}">${sg(res,1)}%</span>${o?` · ${T("ora")} ${sg(o.v)}%`:""}`;
+   g=lancetta(p,c)+`<small>${!o?T("in attesa"):o.v>=x.px?T("uscita raggiunta"):T("mancano")+" "+fx(Math.abs(x.px-o.v),2)+"%"}</small>`;}
+  else{az=`${T("Uscita alla chiusura del")} ${gg(x.d)} · <b class="${(x.r||0)>=0?"osu":"ogiu"}">${sg(x.r)}%</b> ${T("lordo")}`;q=`${T("dentro dal")} ${gg(x.dal)} · ${T("domani sparisce")}`;}
+  return `<div class="or${x.t==sel?" on":""}" data-t="${x.t}" style="--c:${c}" role="button" tabindex="0"><div class="or1"><b>${esc(nome(x))}</b><small>${x.t}</small><span class="otag">${T(TAG[st])}</span></div>
+   <div class="or2"><div class="oaz">${az}<span class="oq">${q}</span></div>${g?`<div class="oga">${g}</div>`:""}</div>
+   <div class="ois"><div class="oisn"><span title="${esc(x.etf||"")}">${esc(x.etf||"")}${x.simile?" *":""}</span><code>${esc(x.isin||"")}</code></div>
+    <button type="button" class="ocp" data-i="${esc(x.isin||"")}">${T("Copia ISIN")}</button>${st!="chiusa"?campanella(x.t):""}</div></div>`;}
+
+ // ---------- grafico dell'indice scelto: prezzo, entrata, uscita (niente indicatori: decisione di Ya)
+ function grafico(el,x){const W=Math.max(280,el.clientWidth),tel=W<520,H=tel?220:280,L0=tel?44:54,R=tel?84:104,T0=14,B=26;
+  const s=x.serie||[],n=s.length-1;if(n<2){el.innerHTML="";return;}
+  const X=i=>L0+i/n*(W-L0-R),st=statoDi(x),liv=[];
+  if(st=="vicino")liv.push([x.entra,COL.vicino,(tel?"":T("Entrata")+" ")+fx(x.entra),true]);
+  if(x.prezzo_in)liv.push([x.prezzo_in,"#8a93a3",(tel?"":T("dentro")+" ")+fx(x.prezzo_in),false]);
+  if(st=="posizione"||st=="liquida")liv.push([x.esci,COL[st],(tel?"":T("Uscita")+" ")+fx(x.esci),true]);
+  if(st=="chiusa"&&x.prezzo_out)liv.push([x.prezzo_out,COL.chiusa,(tel?"":T("Uscita")+" ")+fx(x.prezzo_out),true]);
+  const v=s.map(p=>p[1]).concat(liv.map(l=>l[0])),mi=Math.min(...v),ma=Math.max(...v),pd=(ma-mi)*.08||1,a=mi-pd,b=ma+pd,Y=q=>T0+(b-q)/(b-a)*(H-T0-B);
+  const c=COL[st],pts=s.map((p,i)=>`${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" "),tk=[...Array(5)].map((_,k)=>a+(b-a)*k/4);
+  const ys=liv.map(l=>Y(l[0])).map((y,i)=>[y,i]).sort((p,q)=>p[0]-q[0]);for(let k=1;k<ys.length;k++)if(ys[k][0]-ys[k-1][0]<22)ys[k][0]=ys[k-1][0]+22;const yl={};ys.forEach(([y,i])=>yl[i]=y);
+  const di=x.dal?s.findIndex(p=>p[0]==x.dal):-1;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(nome(x))}"><defs><linearGradient id="oga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+   ${tk.map(q=>`<line x1="${L0}" x2="${W-R}" y1="${Y(q)}" y2="${Y(q)}" class="ogl"/><text x="${L0-7}" y="${Y(q)+4}" text-anchor="end">${fx(q,q>100?0:1)}</text>`).join("")}
+   <path d="M${X(0)},${H-B}L${pts.split(" ").join("L")}L${X(n)},${H-B}Z" fill="url(#oga)"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
+   ${di>=0&&x.prezzo_in?`<line x1="${X(di)}" x2="${X(di)}" y1="${T0}" y2="${H-B}" stroke="#8a93a3" stroke-dasharray="3 4"/><circle cx="${X(di)}" cy="${Y(x.prezzo_in)}" r="5" fill="#0b0d11" stroke="#d2d7df" stroke-width="2"/>`:""}
+   ${liv.map((l,i)=>`<line x1="${L0}" x2="${W-R}" y1="${Y(l[0])}" y2="${Y(l[0])}" stroke="${l[1]}" stroke-width="1.4" stroke-dasharray="6 4"/><rect x="${W-R+6}" y="${yl[i]-10}" width="${R-10}" height="20" rx="5" fill="${l[3]?l[1]:"#1b1f27"}" stroke="${l[1]}"/><text x="${W-R+6+(R-10)/2}" y="${yl[i]+4}" text-anchor="middle" style="fill:${l[3]?"#0b0d11":l[1]};font-weight:800;font-size:11px">${l[2]}</text>`).join("")}
+   <circle cx="${X(n)}" cy="${Y(x.c)}" r="4.5" fill="${c}" stroke="#0b0d11" stroke-width="2"/>${[0,Math.round(n/2),n].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${i==0?"start":i==n?"end":"middle"}">${gg(s[i][0])}</text>`).join("")}</svg>`;}
+
+ function tessere(){const lordo=S.media!=null?S.media+COSTO:null;
+  return `<div class="otl"><div class="otile"><small>${T("Operazioni dal 2016")}</small><b>${S.n||0}</b></div>
+   <div class="otile"><small>${T("In guadagno")}</small><b class="osu">${S.vinte!=null?S.vinte+"%":"—"}</b></div>
+   <div class="otile"><small>${T("Medio lordo")}</small><b class="osu">${sg(lordo)}%</b></div>
+   <div class="otile"><small>${T("Costi stimati")}</small><b>${fx(COSTO,2)}%</b></div>
+   <div class="otile"><small>${T("Medio netto")}</small><b class="${(S.media||0)>=0?"osu":"ogiu"}">${sg(S.media)}%</b></div>
+   <div class="otile"><small>${T("Giorni medi")}</small><b>${S.giorni!=null?fx(S.giorni,1):"—"}</b></div></div>`;}
+
+ function guida(){const r=O.registro||{};
+  return `<p><b>${T("Cosa sono.")}</b> ${T("Indici in salita da mesi che hanno appena avuto 2-3 giorni di ribasso. Nei dati dal 2016 recuperano in media in 4-5 giorni.")}</p>
+   <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla chiusura della borsa USA, nella finestra di esecuzione, se la lancetta è arrivata in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.")}</p>
+   <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
+   <p><b>${T("Risultati Connors dal 2016")}</b>: ${S.n||0} ${T("operazioni su")} ${O.n_etf||21} ${T("indici")}, ${S.vinte||0}% ${T("in guadagno")}, ${sg(S.media!=null?S.media+COSTO:null)}% ${T("lordo a operazione, costi stimati")} ${fx(COSTO,2)}%. ${T("Nessuno stop: un'operazione può scendere prima di recuperare (nel 5% dei casi peggiori fino a")} ${sg(S.peggio,1)}%).</p>
+   <p>${T("Registro reale dal")} ${lungo(r.inizio||"2026-12-07")}: ${r.chiuse||0} ${T("operazioni chiuse")}${r.chiuse?`, ${T("risultato medio")} ${sg(r.media)}%`:""}. * ${T("ETF sull'indice principale del paese, molto simile a quello dell'ETF americano.")}</p>`;}
+
+ function statoReg(){const r=O.registro||{},n=r.chiuse||0,min=O.min_chiuse||30;
   if(O.stato=="linea")return [T("In linea con lo studio"),"var(--b)"];
   if(O.stato=="verifica")return [T("In verifica"),"var(--s)"];
   return [T("In raccolta dati")+` · ${n}/${min}`,"var(--acc)"];}
 
- // una riga dell'elenco
- function riga(x){const c=COL[x.lato],ap=x.stato=="posizione";
-  const pl=ap&&x.prezzo_in?x.lato*(x.c/x.prezzo_in-1)*100:null;
-  const testo=ap?`${T(x.lato>0?"Esci se chiude sopra":"Esci se chiude sotto")} <b>${prezzo(x.esci)}</b>`
-   :`${T(x.lato>0?"Compra se chiude sotto":"Vendi se chiude sopra")} <b>${prezzo(x.entra)}</b>`;
-  const dist=((ap?x.esci:x.entra)/x.c-1)*100;
-  return `<button type="button" class="or${x.t==sel?" on":""}" data-t="${x.t}" style="--c:${c}"><span class="onm">${esc(nome(x))} <small>${x.t}</small></span>
-   ${ap?`<span class="opl ${pl>=0?"osu":"ogiu"}">${sg(pl,2)}%</span>`:`<span class="opil">${VERBO(x.lato)}</span>`}
-   <span class="org">${ap?`<span class="opil">${VERBO(x.lato)}</span> `:""}${testo} <span class="odist">· ${sg(dist,1)}%</span></span>
-   ${ap?`<span class="odt">${T("dal")} ${gg(x.dal)} ${T("a")} ${prezzo(x.prezzo_in)}</span>`:""}</button>`;}
-
- // grafico: prezzo con media a 200, livelli, segnali degli ultimi 6 mesi; sotto l'RSI a 2 periodi
- function grafico(el,x){const W=Math.max(280,el.clientWidth),tel=W<520,H1=tel?210:270,H2=tel?70:84,GAP=22,L0=tel?40:52,R=tel?80:100,T0=12,B=22;
-  const s=x.serie,n=s.length-1;if(n<2){el.innerHTML="";return;}
-  const X=i=>L0+i/n*(W-L0-R);
-  const ap=x.stato=="posizione",liv=ap?x.esci:x.entra;
-  const vals=s.map(p=>p[1]).concat(x.s200s,[liv]);if(ap&&x.prezzo_in)vals.push(x.prezzo_in);
-  const mi=Math.min(...vals),ma=Math.max(...vals),pad=(ma-mi)*.06||1,a=mi-pad,b=ma+pad,Y=v=>T0+(b-v)/(b-a)*(H1-T0-8);
-  const tk=[...Array(6)].map((_,k)=>a+(b-a)*k/5);
-  const y0=H1+GAP,YR=v=>y0+(100-v)/100*(H2-B);
-  const c=COL[x.lato],pts=s.map((p,i)=>`${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
-  const idx=d=>s.findIndex(p=>p[0]==d);
-  const segn=(x.segnali||[]).map(g=>{const i=idx(g[0]);if(i<0)return "";const j=g[1]?idx(g[1]):-1,cc=COL[g[2]];
-   const tri=g[2]>0?`M${X(i)},${Y(g[3])+6}l-6,9h12z`:`M${X(i)},${Y(g[3])-6}l-6,-9h12z`;
-   return `<path d="${tri}" fill="${cc}"/>${j>=0?`<line x1="${X(i)}" x2="${X(j)}" y1="${Y(g[3])}" y2="${Y(g[4])}" stroke="${cc}" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="${X(j)}" cy="${Y(g[4])}" r="4" fill="#0b0d11" stroke="${cc}" stroke-width="2"/>`:""}`;}).join("");
-  const lab=(v,col,t,pieno,dy=0)=>`<line x1="${L0}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="6 4"/>
-   <rect x="${W-R+6}" y="${Y(v)-10+dy}" width="${R-10}" height="20" rx="5" fill="${pieno?col:"#1b1f27"}" stroke="${col}"/>
-   <text x="${W-R+6+(R-10)/2}" y="${Y(v)+4+dy}" text-anchor="middle" style="fill:${pieno?"#0b0d11":col};font-weight:800;font-size:11px">${t}</text>`;
-  // etichette distanziate se entrata e uscita sono vicine
-  const yi=ap&&x.prezzo_in?Y(x.prezzo_in):null,yl=Y(liv);
-  const dyE=yi!=null&&Math.abs(yi-yl)<22?(yi<=yl?-(22-(yl-yi)):22-(yi-yl)):0;
-  const xi=[0,Math.round(n/3),Math.round(2*n/3),n];
-  const etL=ap?(tel?"":T("Uscita")+" ")+prezzo(liv):(tel?"":T(x.lato>0?"Compra":"Vendi")+" ")+prezzo(liv);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H1+GAP+H2}" width="${W}" height="${H1+GAP+H2}" role="img" aria-label="${esc(nome(x))}">
-   <defs><linearGradient id="oga" gradientUnits="userSpaceOnUse" x1="0" y1="${T0}" x2="0" y2="${H1}"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
-   ${tk.map(v=>`<line x1="${L0}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="ogl"/><text x="${L0-7}" y="${Y(v)+4}" text-anchor="end">${fx(v,v>100?0:1)}</text>`).join("")}
-   <path d="M${X(0)},${H1}L${pts.split(" ").join("L")}L${X(n)},${H1}Z" fill="url(#oga)"/>
-   <polyline points="${x.s200s.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="#8a93a3" stroke-width="1.4" stroke-dasharray="2 4"/>
-   <text x="${X(4)}" y="${Math.max(12,Y(x.s200s[4])-6)}" style="font-size:11px">${T("media 200 giorni")}</text>
-   <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${c}88)"/>
-   ${segn}
-   ${yi!=null?lab(x.prezzo_in,"#8a93a3",(tel?"in ":T("Entrata")+" ")+prezzo(x.prezzo_in),false,dyE):""}
-   ${lab(liv,ap?"#2ec4b6":c,etL,true)}
-   <circle cx="${X(n)}" cy="${Y(x.c)}" r="4.5" fill="${c}" stroke="#0b0d11" stroke-width="2"/>
-   <line x1="0" x2="${W}" y1="${H1+8}" y2="${H1+8}" stroke="var(--line)"/>
-   <text x="${L0}" y="${y0-2}" style="fill:var(--ink2);font-weight:700;font-size:12px">${T("RSI a 2 periodi")}<tspan style="fill:var(--mute);font-weight:400"> · ${fx(x.rsi,1)} ${T("oggi")}</tspan></text>
-   <rect x="${L0}" y="${YR(100)}" width="${W-L0-R}" height="${YR(95)-YR(100)}" fill="#f2716b" opacity=".12"/>
-   <rect x="${L0}" y="${YR(5)}" width="${W-L0-R}" height="${YR(0)-YR(5)}" fill="#4fd6a3" opacity=".12"/>
-   ${[5,95].map(v=>`<line x1="${L0}" x2="${W-R}" y1="${YR(v)}" y2="${YR(v)}" class="ogl"/><text x="${L0-7}" y="${YR(v)+4}" text-anchor="end">${v}</text>`).join("")}
-   <polyline points="${x.rsis.map((v,i)=>`${X(i).toFixed(1)},${YR(v==null?50:v).toFixed(1)}`).join(" ")}" fill="none" stroke="#d2d7df" stroke-width="1.3" opacity=".8"/>
-   ${xi.map(i=>`<text x="${X(i)}" y="${H1+GAP+H2-4}" text-anchor="${i==0?"start":i==n?"end":"middle"}">${s[i][0].slice(8,10)}/${s[i][0].slice(5,7)}</text>`).join("")}
-  </svg>`;}
-
- // tessere: risultati della regola dal 2016 sull'indice scelto (o sull'insieme degli indici se non c'e' un indice)
- function tessere(st){st=st||{};
-  return `<div class="otl">
-   <div class="otile"><small>${T("Operazioni dal 2016")}</small><b>${st.n||0}</b></div>
-   <div class="otile"><small>${T("Chiuse in guadagno")}</small><b class="${(st.vinte||0)>=50?"osu":"ogiu"}">${st.vinte!=null?st.vinte+"%":"—"}</b></div>
-   <div class="otile"><small>${T("Risultato medio")}</small><b class="${(st.media||0)>=0?"osu":"ogiu"}">${sg(st.media,2)}%</b></div>
-   <div class="otile"><small>${T("Giorni medi")}</small><b>${st.giorni!=null?fx(st.giorni,1):"—"}</b></div>
-   <div class="otile"><small>${T("Scostamento peggiore (5% dei casi)")}</small><b class="ogiu">${sg(st.peggio,1)}%</b></div>
-  </div>`;}
-
  function disegna(){
-  const vis=O.etf.filter(x=>filtro=="tutte"||(filtro=="compra"?x.lato>0:x.lato<0));
-  if(!vis.find(x=>x.t==sel))sel=(vis.find(x=>x.stato=="posizione")||vis[0]||{}).t||null;
-  const x=O.etf.find(y=>y.t==sel),ap=vis.filter(y=>y.stato=="posizione"),vi=vis.filter(y=>y.stato=="vicino");
-  const [st,stc]=statoTxt(),reg=O.registro||{};
-  const regInfo=T("Ogni operazione viene registrata alla chiusura e non si modifica più.")+" "
-   +T("Lo stato confronta i risultati reali con lo studio: si giudica da")+" "+(O.min_chiuse||30)+" "+T("operazioni chiuse.")
-   +(reg.chiuse?` ${T("Operazioni chiuse")}: <b>${reg.chiuse}</b>, ${T("risultato medio")} <b>${sg(reg.media,2)}%</b>.`:"")
-   +(O.anno?` ${T("Ultimi 12 mesi")}: ${O.anno.n} ${T("operazioni")}, ${T("risultato medio")} <b>${sg(O.anno.media,2)}%</b>.`:"");
-  const studio=(O.studio||{})[x?String(x.lato):"1"]||{};
-  const regola=T("Compra: indice sopra la media a 200 giorni con RSI a 2 periodi sotto 5. Vendi: sotto la media a 200 con RSI a 2 periodi sopra 95. Si esce alla prima chiusura oltre la media a 5 giorni. Entrata e uscita sulla chiusura.")
-   +` ${T("Dal 2016 su")} ${O.n_etf||23} ${T("indici, costi inclusi")}: `
-   +`${T("Compra")} ${(O.studio["1"]||{}).vinte||"—"}% ${T("chiuse in guadagno")}, ${sg((O.studio["1"]||{}).media,2)}% ${T("in media")}; `
-   +`${T("Vendi")} ${(O.studio["-1"]||{}).vinte||"—"}%, ${sg((O.studio["-1"]||{}).media,2)}%.`;
-  const nn=(O.neutri||[]).length;
-  box.innerHTML=`<div class="ohd"><h3>${T("Opportunità")}</h3><span class="oagg"><i style="background:${stc}"></i><span class="otx"><span>${T("Registro dal")} ${lungo(reg.inizio||"2026-12-07")}</span> <span class="ost"><span class="osep">· </span>${st}</span></span>${info(regInfo)}</span></div>
-  <div class="oc"><div class="otit"><b>${T("Ritracciamenti sugli indici")}</b>${info(regola)}
-   <div class="ofl" role="tablist">${[["tutte","Tutte"],["compra","Compra"],["vendi","Vendi"]].map(([k,t])=>`<button type="button" class="ofb${filtro==k?" on":""}" data-f="${k}" aria-pressed="${filtro==k}">${T(t)}</button>`).join("")}</div></div>
+  const L=O.etf;if(!L.find(y=>y.t==sel))sel=(L[0]||{}).t||null;
+  const x=L.find(y=>y.t==sel),[st,stc]=statoReg();
+  const G=[["vicino","Opportunità di stasera"],["posizione","Posizioni aperte"],["chiusa","Liquidate ieri"]];
+  const tutti=(O.etf.map(y=>[y.t,nome(y)])).concat((O.neutri||[]).map(y=>[y[0],EN&&y[2]?y[2]:y[1]])).sort((a,b)=>a[1].localeCompare(b[1]));
+  box.innerHTML=`<div class="ohd"><h3>${T("Opportunità")}</h3><span class="oagg"><i style="background:${stc}"></i><span class="otx"><span>${T("Rialziste · ETF in euro, senza leva")}</span> <span class="ost"><span class="osep">· </span>${st}</span></span>${info(guida())}</span></div>
+  <div class="oc">${barra()}
    <div class="ogr"><div class="olst">
-    ${ap.length?`<h6>${T("Aperte")} · ${ap.length}</h6>${ap.map(riga).join("")}`:""}
-    ${vi.length?`<h6>${T("Vicine al livello")} · ${vi.length}</h6>${vi.map(riga).join("")}`:""}
-    ${!vis.length?`<p class="onota">${T("Nessun indice vicino ai livelli oggi.")}</p>`:""}
-    ${nn?`<p class="onota">${T("Altri")} ${nn} ${T("indici lontani dai livelli.")}</p>`:""}
+    ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return R.length?`<h6><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>${R.map(riga).join("")}`:"";}).join("")}
+    ${!L.length?`<p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b> ${T("Tutti gli indici sono lontani dai livelli: la card si aggiorna ogni mattina.")}</p>`:""}
+    <div class="osegui"><h6>${T("Avvisami per")}</h6><div class="ochips">${tutti.map(([t,n])=>`<button type="button" class="ochip${seguiti&&seguiti.has(t)?" on":""}" data-b="${t}" aria-pressed="${!!(seguiti&&seguiti.has(t))}">${esc(n)}</button>`).join("")}</div></div>
    </div>
-   <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} · ${prezzo(x.c)} ${T("alla chiusura del")} ${gg(x.d)} · ${T(x.sopra200?"sopra la media a 200 giorni":"sotto la media a 200 giorni")} (${prezzo(x.s200)})</span></div>
-    <div class="ogbox" id="oppg"></div>`:`<div class="ogh"><b>${T("Risultati della regola dal 2016")}</b></div>`}
-    ${tessere(x?x.stat:studio)}
-    <p class="onota">${x?`▲ ▼ ${T("entrate degli ultimi 6 mesi")}, ○ ${T("uscite")}.`:""} ${T("Livelli validi per la prossima chiusura.")}</p>
-   </div></div></div>`;
-  box.classList.add("pieno");
+   <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div><div class="ogbox" id="oppg"></div>`
+     :`<div class="ogh"><b>${T("Risultati Connors dal 2016")}</b></div>`}
+    ${tessere()}<p class="onota">${T("Costi tenuti a parte. Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p></div></div></div>`;
+  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // il fondatore vede la card al posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);
-  // sul telefono e sul tablet il grafico e' sotto l'elenco: dopo la scelta si scorre fino al grafico
-  box.querySelectorAll(".or").forEach(b=>b.onclick=()=>{sel=b.dataset.t;disegna();
+  box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();
    const gx=box.querySelector(".ogx");if(gx&&innerWidth<=900)gx.scrollIntoView({behavior:"smooth",block:"start"});});
-  box.querySelectorAll(".ofb").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;disegna();});}
+  box.querySelectorAll(".ocp").forEach(b=>b.onclick=()=>{const i=b.dataset.i;(navigator.clipboard?navigator.clipboard.writeText(i):Promise.reject()).catch(()=>{}).finally(()=>{
+   b.textContent=T("Copiato");b.classList.add("ok");if(typeof avviso=="function")avviso(T("ISIN copiato: incollalo nella ricerca del tuo broker"));setTimeout(()=>{b.textContent=T("Copia ISIN");b.classList.remove("ok");},2200);});});
+  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>segui(b.dataset.b));}
+
+ // ---------- avvisi per indice (public.opp_seguiti, RLS: ognuno vede e cambia solo i suoi)
+ function caricaSeguiti(){if(!window.ebAccount||!ebAccount.db)return;
+  ebAccount.db("opp_seguiti?select=t").then(r=>{seguiti=new Set((r||[]).map(x=>x.t));disegna();}).catch(()=>{});}
+ function segui(t){if(!window.ebAccount||!ebAccount.db){if(typeof avviso=="function")avviso(T("Accedi per ricevere gli avvisi"));return;}
+  if(!seguiti)seguiti=new Set();const on=seguiti.has(t);on?seguiti.delete(t):seguiti.add(t);disegna();
+  (on?ebAccount.db("opp_seguiti?t=eq."+encodeURIComponent(t),{method:"DELETE"}):ebAccount.db("opp_seguiti",{method:"POST",body:JSON.stringify({t})}))
+   .then(()=>{if(typeof avviso=="function")avviso(on?T("Avvisi spenti per questo indice"):T("Avvisi attivi: campanella, telefono e Telegram"));})
+   .catch(()=>{on?seguiti.add(t):seguiti.delete(t);disegna();if(typeof avviso=="function")avviso(T("Non riuscito, riprova tra poco"));});}
 
  disegna();
- // ridisegno del grafico quando cambia la larghezza (rotazione del telefono, barra laterale aperta/chiusa)
+ leggiLive().then(disegna);
+ setTimeout(caricaSeguiti,1500);setTimeout(caricaSeguiti,6000);          // l'accesso arriva dopo l'avvio della pagina
+ // ogni 30 secondi: barra del tempo e conto alla rovescia; ogni minuto il prezzo del giorno (solo a borsa aperta)
+ let n=0;setInterval(()=>{if(document.hidden||!box.offsetParent)return;n++;
+  const b=box.querySelector(".otm");if(b){const t=document.createElement("div");t.innerHTML=barra();b.replaceWith(t.firstElementChild);}
+  if(n%2==0&&tempo().aperta)leggiLive().then(()=>{const keep=window.scrollY;disegna();window.scrollTo(0,keep);});},30000);
  let lw=box.clientWidth;
  if(window.ResizeObserver)new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>4){lw=w;const g=$("oppg"),x=O.etf.find(y=>y.t==sel);if(g&&x)grafico(g,x);}}).observe(box);
- window.ebOpp={dati:()=>O,disegna};
+ window.ebOpp={dati:()=>O,disegna,live:()=>LV};
 })();}catch(e){fail("Opportunità","dopp",e);}
