@@ -57,7 +57,9 @@ try{(function(){
  // ---------- dati dell'utente (allerte attive e ultime notifiche)
  async function carica(){if(!ok())return;try{
   const [n,a]=await Promise.all([// v9.215 (Ya: "un limite, semplice e duraturo") nel pannello solo gli ultimi 8 avvisi degli ultimi 7 giorni
-   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata,chiave&chiave=not.like.riepilogo-*&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
+   // v9.288 (Ya, 07/12/2026: "aprendo le notifiche non devo trovarmi un iscritto") mai i "Nuovo iscritto" (solo email
+   //   al fondatore) ne' gli avvisi di prova: esclusi gia' nella lettura, per tutti
+   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata,chiave&and=(chiave.not.like.riepilogo-*,chiave.not.like.iscritto-*)&tipo=neq.prova&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
    ebAccount.db("allerte?select=id,chiave,simbolo,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
   // v9.215 (Ya: "non arriva nessuna notifica nemmeno sul grafico") un avviso NUOVO compare subito a schermo
   //   v9.218 alla prima lettura: gli alert scattati nelle ultime 24 ore e non ancora letti (mentre il terminale era chiuso)
