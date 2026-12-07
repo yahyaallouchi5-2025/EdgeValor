@@ -65,6 +65,17 @@ try{(function(){
  const nb=bar.querySelector('[data-k="nov"]');
  function ancora(){if(!pc.matches)return;const r=nb.getBoundingClientRect();h.style.setProperty("--hdx",Math.round(r.left+r.width/2-24)+"px");h.style.setProperty("--hdy",Math.round(r.top-4)+"px");}
  addEventListener("resize",ancora);setTimeout(ancora,0);setTimeout(ancora,1200);
- sposta();(pc.addEventListener?pc.addEventListener("change",sposta):pc.addListener(sposta));
+ // v9.290 (Ya, 07/12/2026: "c'e' modo di trovare un allineamento?") la RICERCA parte esattamente dove parte il contenuto
+ //   (bordo sinistro delle card): la larghezza della zona del logo si ricalcola con la barra laterale aperta, stretta o
+ //   allargata a mano, e a ogni cambio di finestra. Mai piu' stretta del logo.
+ const wrap=document.querySelector(".wrap");let rq=0;
+ function allinea(){rq=0;if(!pc.matches||!wrap){sx.style.width="";return;}
+  const cs=getComputedStyle(wrap),x=wrap.getBoundingClientRect().left+parseFloat(cs.paddingLeft||0);
+  const gap=parseFloat(getComputedStyle(bar).columnGap||getComputedStyle(bar).gap)||20,logo=sx.scrollWidth&&sx.firstElementChild?sx.firstElementChild.offsetWidth:0;
+  const w=Math.round(x-sx.getBoundingClientRect().left-gap);if(w>0)sx.style.width=Math.max(w,logo)+"px";}
+ const chiedi=()=>{if(!rq)rq=requestAnimationFrame(allinea);};
+ addEventListener("resize",chiedi);side.addEventListener("transitionend",chiedi);new MutationObserver(chiedi).observe(h,{attributes:true,attributeFilter:["class","style"]});
+ if(window.ResizeObserver)new ResizeObserver(chiedi).observe(wrap||document.body);
+ sposta();(pc.addEventListener?pc.addEventListener("change",sposta):pc.addListener(sposta));chiedi();setTimeout(chiedi,600);
  if(window.ebSidebar&&ebSidebar.fascia)ebSidebar.fascia();
 })();}catch(e){console.warn("[EdgeValor] testata",e);}
