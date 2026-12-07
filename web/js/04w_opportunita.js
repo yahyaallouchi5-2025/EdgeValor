@@ -1,5 +1,6 @@
 /* ---------- 04w_opportunita.js - v9.283 CARD "OPPORTUNITA'" DELLA DASHBOARD (Ya, 07/12/2026) ----------
-   Al posto della vetrina dell'Azionario, per ora SOLO IL FONDATORE (classi "eb-admin" ed "eb-opp" su <html>, vedi stile.css).
+   Al posto della vetrina dell'Azionario. v9.285 aperta a TUTTI I PREMIUM: i dati D.opp sono cifrati Premium, quindi chi e'
+   Basic non li ha e vede la vetrina come prima (classe "eb-opp" su <html> solo quando la card si disegna, vedi stile.css).
    COSA MOSTRA (dati D.opp da cot_radar/ritracciamenti.py, Premium cifrati):
      - barra del tempo in ORA ITALIANA: apertura e chiusura della borsa USA (calcolate dall'ora di New York, quindi giuste
        anche nelle settimane in cui USA ed Europa cambiano l'ora in giorni diversi), conto alla rovescia e finestra di
@@ -154,7 +155,7 @@ try{(function(){
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div><div class="ogbox" id="oppg"></div>`
      :`<div class="ogh"><b>${T("Risultati Connors dal 2016")}</b></div>`}
     ${tessere()}<p class="onota">${T("Costi tenuti a parte. Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p></div></div></div>`;
-  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // il fondatore vede la card al posto della vetrina
+  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();
    const gx=box.querySelector(".ogx");if(gx&&innerWidth<=900)gx.scrollIntoView({behavior:"smooth",block:"start"});});

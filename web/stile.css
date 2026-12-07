@@ -6592,9 +6592,10 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .azsg .azsg-g .le{font-style:normal;min-width:66px;padding:3px 8px}
 
 /* ============ v9.283 OPPORTUNITA' DELLA DASHBOARD (04w_opportunita.js): rialziste, ETF in euro, orari italiani ============
-   Per ora solo il fondatore (classe eb-admin): per lui la card prende il posto della vetrina dell'Azionario (#topaz). */
-html:not(.eb-admin) #dopp{display:none!important}
-.eb-admin.eb-opp #topaz{display:none!important}
+   v9.285 (Ya, 07/12/2026) APERTA A TUTTI I PREMIUM: la card compare solo quando ci sono i dati (D.opp, cifrati Premium)
+   e prende il posto della vetrina dell'Azionario (#topaz). Chi e' Basic non ha D.opp: vede la vetrina come prima. */
+#dopp:not(.pieno){display:none!important}
+.eb-opp #topaz{display:none!important}
 #dopp{margin:0 0 32px}
 #dopp .ohd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 #dopp .ohd h3{margin:0;font-size:22px;letter-spacing:-.2px;text-transform:none}

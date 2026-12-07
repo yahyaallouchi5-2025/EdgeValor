@@ -1130,3 +1130,5 @@ Object.assign(EB_EN,{"Broker.":"Brokers.",
  "chiude alle 22:00, nessun margine":"closes at 22:00, no margin",
  "orario o costo non adatti":"hours or cost not suitable",
  "Dati dai fogli informativi: controllali prima di aprire un conto.":"Data from the brokers' fee sheets: check them before opening an account."});
+// v9.285 Novita': Opportunita' per tutti i Premium
+Object.assign(EB_EN,{"Nuova card sulla Dashboard: indici in salita che hanno appena avuto 2-3 giorni di ribasso, con ETF in euro senza leva e ISIN da copiare. Orari in ora italiana, lancette verso il livello di entrata e di uscita, avvisi per paese. Nella (i) la guida e i broker.":"New Dashboard card: rising indices that have just had 2-3 down days, with unleveraged euro ETFs and ISINs to copy. Times in Italian time, gauges towards the entry and exit level, alerts by country. The guide and brokers are in the (i)."});

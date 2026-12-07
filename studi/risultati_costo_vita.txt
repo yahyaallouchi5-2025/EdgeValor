@@ -1,0 +1,49 @@
+
+=== 1) CARBURANTI: passaggio del Brent al prezzo alla pompa (settimanale, 2005-01-10 - 2026-11-23) ===
+BENZINA  tutto     n=1091  passaggio totale 0.80 (±0.25)  per settimana: +0.26 +0.40 +0.09 -0.00 -0.05 +0.08 +0.02  R2 0.37
+BENZINA  sviluppo  n= 538  passaggio totale 1.12 (±0.17)  per settimana: +0.45 +0.33 +0.13 +0.11 +0.02 +0.06 +0.02  R2 0.51
+BENZINA  verifica  n= 553  passaggio totale 0.67 (±0.33)  per settimana: +0.18 +0.43 +0.07 -0.04 -0.09 +0.08 +0.03  R2 0.34
+GASOLIO  tutto     n=1091  passaggio totale 0.94 (±0.27)  per settimana: +0.32 +0.47 +0.12 +0.01 -0.04 +0.06 +0.00  R2 0.40
+GASOLIO  sviluppo  n= 538  passaggio totale 1.07 (±0.17)  per settimana: +0.45 +0.33 +0.12 +0.10 +0.02 +0.05 -0.01  R2 0.51
+GASOLIO  verifica  n= 553  passaggio totale 0.89 (±0.38)  per settimana: +0.27 +0.53 +0.13 -0.02 -0.08 +0.05 +0.02  R2 0.39
+
+--- razzo e piuma (tutto il periodo): passaggio dei RIALZI e dei RIBASSI del Brent in 6 settimane ---
+BENZINA  rialzi: dopo 1 sett 0.87, dopo 3 0.77, totale 0.81 | ribassi: dopo 1 sett 0.44, dopo 3 0.72, totale 0.80
+GASOLIO  rialzi: dopo 1 sett 1.11, dopo 3 1.09, totale 1.03 | ribassi: dopo 1 sett 0.47, dopo 3 0.74, totale 0.86
+
+=== 2) COMPOSIZIONE DEL PREZZO (euro/l) ===
+ultima settimana 2026-11-23  benzina  prezzo 1.942 = accisa 0.673 (35%) + IVA 0.350 (18%) + Brent 0.533 (27%) + raffinazione, logistica e margini 0.385 (20%)
+ultima settimana 2026-11-23  gasolio  prezzo 2.195 = accisa 0.673 (31%) + IVA 0.396 (18%) + Brent 0.533 (24%) + raffinazione, logistica e margini 0.593 (27%)
+media 2019                   benzina  prezzo 1.573 = accisa 0.728 (46%) + IVA 0.284 (18%) + Brent 0.360 (23%) + raffinazione, logistica e margini 0.201 (13%)
+media 2019                   gasolio  prezzo 1.479 = accisa 0.617 (42%) + IVA 0.267 (18%) + Brent 0.360 (24%) + raffinazione, logistica e margini 0.235 (16%)
+media 2022                   benzina  prezzo 1.813 = accisa 0.544 (30%) + IVA 0.327 (18%) + Brent 0.602 (33%) + raffinazione, logistica e margini 0.340 (19%)
+media 2022                   gasolio  prezzo 1.814 = accisa 0.433 (24%) + IVA 0.327 (18%) + Brent 0.602 (33%) + raffinazione, logistica e margini 0.452 (25%)
+media 2025                   benzina  prezzo 1.733 = accisa 0.719 (41%) + IVA 0.313 (18%) + Brent 0.387 (22%) + raffinazione, logistica e margini 0.315 (18%)
+media 2025                   gasolio  prezzo 1.653 = accisa 0.627 (38%) + IVA 0.298 (18%) + Brent 0.387 (23%) + raffinazione, logistica e margini 0.341 (21%)
+
+=== 3) BOLLETTE: passaggio del prezzo del gas europeo agli indici dei prezzi in Italia (mensile) ===
+GAS (bolletta)   tutto     n=321  elasticita' totale in 12 mesi 0.24 | entro 3 mesi 0.17, entro 6 mesi 0.20  R2 0.32
+GAS (bolletta)   sviluppo  n=191  elasticita' totale in 12 mesi 0.20 | entro 3 mesi 0.14, entro 6 mesi 0.19  R2 0.42
+GAS (bolletta)   verifica  n=130  elasticita' totale in 12 mesi 0.26 | entro 3 mesi 0.18, entro 6 mesi 0.21  R2 0.38
+LUCE (bolletta)  tutto     n=321  elasticita' totale in 12 mesi 0.26 | entro 3 mesi 0.14, entro 6 mesi 0.18  R2 0.27
+LUCE (bolletta)  sviluppo  n=191  elasticita' totale in 12 mesi 0.11 | entro 3 mesi 0.03, entro 6 mesi 0.08  R2 0.16
+LUCE (bolletta)  verifica  n=130  elasticita' totale in 12 mesi 0.31 | entro 3 mesi 0.16, entro 6 mesi 0.21  R2 0.34
+
+=== 4) FASE ECONOMICA: variazione media in un anno (%) secondo la fase del mese di partenza ===
+espansione  luce +9.2% (235 mesi) | gas +7.1% (235 mesi) | prezzi in generale +2.3% (235 mesi)
+recessione  luce -1.7% (122 mesi) | gas -1.1% (122 mesi) | prezzi in generale +1.7% (122 mesi)
+
+--- episodi (variazione dal mese di inizio al mese di fine) ---
+Petrolio record prima della crisi    2007-07..2008-07  Brent   +53%  gas   +61%  benzina   +12%  gasolio   +30%  bolletta luce   +13%  bolletta gas   +13%  inflazione    +4%
+Crisi finanziaria                    2008-07..2009-03  Brent   -58%  gas    -4%  benzina   -23%  gasolio   -32%  bolletta luce    -3%  bolletta gas    +5%  inflazione    +0%
+Petrolio dimezzato                   2014-06..2016-01  Brent   -65%  gas   -39%  benzina   -19%  gasolio   -25%  bolletta luce    +1%  bolletta gas    -7%  inflazione    -2%
+Covid                                2020-01..2020-04  Brent   -71%  gas   -41%  benzina   -11%  gasolio   -12%  bolletta luce    -9%  bolletta gas   -11%  inflazione    +2%
+Crisi del gas e guerra in Ucraina    2021-01..2022-08  Brent  +128%  gas +1052%  benzina   +23%  gasolio   +35%  bolletta luce  +115%  bolletta gas   +86%  inflazione   +11%
+Rientro dopo la crisi del gas        2022-08..2024-02  Brent   -23%  gas   -89%  benzina    +3%  gasolio    +1%  bolletta luce   -21%  bolletta gas   -12%  inflazione    +6%
+Crisi di Hormuz                      2026-02..2026-10  Brent   +85%  gas  +170%  benzina   +23%  gasolio   +33%  bolletta luce   +25%  bolletta gas   +37%  inflazione    +6%
+
+=== 5) COT: posizione dei grandi operatori (indice 0-100 su 3 anni) e Brent nelle 4 settimane dopo ===
+WTI        sviluppo  settimane 1218  correlazione +0.01 | indice >=80: Brent +0.87% (265) | indice <=20: Brent -2.59% (80)
+WTI        verifica  settimane  566  correlazione +0.03 | indice >=80: Brent +2.15% (46) | indice <=20: Brent +1.24% (129)
+GASOLIO NY sviluppo  settimane 1218  correlazione -0.07 | indice >=80: Brent +0.66% (126) | indice <=20: Brent +4.71% (139)
+GASOLIO NY verifica  settimane  566  correlazione -0.01 | indice >=80: Brent +0.40% (135) | indice <=20: Brent -4.18% (64)

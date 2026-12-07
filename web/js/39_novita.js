@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-08T07",t:"Opportunità",x:"Nuova card sulla Dashboard: indici in salita che hanno appena avuto 2-3 giorni di ribasso, con ETF in euro senza leva e ISIN da copiare. Orari in ora italiana, lancette verso il livello di entrata e di uscita, avvisi per paese. Nella (i) la guida e i broker.",s:"sig",q:"#dopp"},
   {d:"2026-12-08T06",t:"Aggiornamento scheda Dashboard",x:"Grafico dei portafogli più pulito: sotto resta solo il titolo Drawdown, la spiegazione è nella (i).",s:"sig",q:"#pdash"},
   {d:"2026-12-08T05",t:"Ricerca globale",x:"Dalla barra in alto (e dalla ricerca dell'Azionario) si trovano tutti i mercati del terminale: Bitcoin, oro, indici, valute, paesi e aziende. Un tocco apre subito il grafico.",s:"sig"},
   {d:"2026-12-08T04",t:"Dashboard: grafici che si caricano",x:"A ogni ritorno sulla Dashboard le card entrano una dopo l'altra, le linee dei grafici si disegnano e le barre crescono fino al loro valore.",s:"sig",q:"#pdash"},
