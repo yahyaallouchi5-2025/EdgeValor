@@ -215,7 +215,7 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
    - segue lo scorrimento (anche dentro finestre e pannelli); se la (i) esce dallo schermo il fumetto si chiude.
    Le vecchie regole di posizione in stile.css restano ma non contano piu' (qui si usano stili in linea con priorita'). */
 (function(){
- const M=8,PROP=["position","left","right","top","bottom","width","max-width","max-height","overflow-y","margin","z-index","transform"];
+ const M=8,PROP=["position","left","right","top","bottom","width","max-width","max-height","overflow-y","margin","z-index","transform","overscroll-behavior","-webkit-overflow-scrolling","touch-action"];
  const metti=(b,k,v)=>b.style.setProperty(k,v,"important");
  function pulisci(box){PROP.forEach(k=>box.style.removeProperty(k));}
  // la card (o il riquadro) che contiene la (i): primo antenato "a forma di card" largo almeno 240 px
@@ -224,6 +224,9 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
    if(r.width>=240&&(parseFloat(cs.borderTopLeftRadius)>=8||/(^|\s)(card|pcard|sk-sez|ptest|tvcot|gpannello)(\s|$)/.test(e.className||"")||e.tagName=="SECTION"||e.tagName=="DIALOG"))return r;}
   return null;}
  function piazza(d){const box=d.querySelector(":scope>div"),s=d.querySelector(":scope>summary");if(!box||!s)return;
+  // v9.291 (Ya, 07/12/2026: "non riesco a scorrere verso il basso della (i)", da telefono): a ogni scorrimento il fumetto
+  //   veniva rimisurato togliendo overflow, e iOS lo riportava in cima. Ora si misura senza toglierlo e la posizione si conserva
+  const st=box.scrollTop;
   const r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight;
   if(!r.width&&!r.height){return;}                                            // (i) nascosta
   if(r.bottom<0||r.top>H||r.right<0||r.left>W){d.open=false;pulisci(box);return;}   // la (i) e' uscita dallo schermo: chiudi
@@ -231,15 +234,20 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
   let a=cl,b=cr;if(b-a<240){a=M;b=W-M;}                                       // card troppo stretta: si usa lo schermo
   const w=Math.min(420,b-a);
   metti(box,"position","fixed");metti(box,"right","auto");metti(box,"bottom","auto");metti(box,"margin","0");metti(box,"transform","none");
-  metti(box,"width",w+"px");metti(box,"max-width",w+"px");metti(box,"z-index","1000");metti(box,"max-height","none");metti(box,"overflow-y","visible");
+  metti(box,"width",w+"px");metti(box,"max-width",w+"px");metti(box,"z-index","1000");
   const left=Math.round(Math.max(a,Math.min(r.left,b-w)));
-  const h=box.offsetHeight,sotto=H-r.bottom-2*M,sopra=r.top-2*M,giu=h<=sotto||sotto>=sopra,spazio=Math.max(80,giu?sotto:sopra);
-  if(h>spazio){metti(box,"max-height",spazio+"px");metti(box,"overflow-y","auto");}
+  // altezza piena del testo senza togliere lo scorrimento (scrollHeight + bordi): togliere overflow azzerava la posizione
+  const h=box.scrollHeight+(box.offsetHeight-box.clientHeight),sotto=H-r.bottom-2*M,sopra=r.top-2*M,giu=h<=sotto||sotto>=sopra,spazio=Math.max(80,giu?sotto:sopra);
+  if(h<=spazio){["max-height","overflow-y","overscroll-behavior","-webkit-overflow-scrolling","touch-action"].forEach(k=>box.style.removeProperty(k));}
+  else{metti(box,"max-height",spazio+"px");metti(box,"overflow-y","auto");
+   // telefono (iOS): il dito scorre il testo del fumetto, non la pagina sotto
+   metti(box,"overscroll-behavior","contain");metti(box,"-webkit-overflow-scrolling","touch");metti(box,"touch-action","pan-y");}
   const top=Math.round(giu?r.bottom+M:r.top-M-Math.min(h,spazio));
   metti(box,"left",left+"px");metti(box,"top",top+"px");
   // antenato che fa da riferimento ai "fixed" (transform, filter...): si corregge lo scarto misurato
   const q=box.getBoundingClientRect(),dx=left-q.left,dy=top-q.top;
-  if(Math.abs(dx)>1||Math.abs(dy)>1){metti(box,"left",Math.round(left+dx)+"px");metti(box,"top",Math.round(top+dy)+"px");}}
+  if(Math.abs(dx)>1||Math.abs(dy)>1){metti(box,"left",Math.round(left+dx)+"px");metti(box,"top",Math.round(top+dy)+"px");}
+  if(st)box.scrollTop=st;}
  document.addEventListener("toggle",ev=>{const d=ev.target;                // "toggle" non risale: si ascolta in cattura
   if(!d||!d.matches||!d.matches("details.info"))return;
   if(d.open){
@@ -248,7 +256,9 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
    piazza(d);requestAnimationFrame(()=>{if(d.open)piazza(d);});}
   else{const box=d.querySelector(":scope>div");box&&pulisci(box);}},true);
  const tutti=()=>document.querySelectorAll("details.info[open]").forEach(piazza);
- let raf=0;const dopo=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tutti();});};
+ // lo scorrimento DENTRO un fumetto non lo ripiazza (prima lo riportava in cima a ogni tocco)
+ let raf=0;const dopo=e=>{const t=e&&e.target;if(t&&t.nodeType==1&&t.closest&&t.closest("details.info>div"))return;
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;tutti();});};
  window.addEventListener("scroll",dopo,{passive:true,capture:true});window.addEventListener("resize",dopo);
  // fumetti gia' aperti quando la scheda viene disegnata (o riaperti dal codice senza evento): si piazzano lo stesso
  let oss=0;new MutationObserver(()=>{if(oss)return;oss=requestAnimationFrame(()=>{oss=0;
