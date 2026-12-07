@@ -400,6 +400,19 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
         g = giorni_borsa_persi(adesso, pal)
         if g > GIORNI_PORT:
             out.append("Portafogli: prezzi fermi al %s (%d giorni di borsa senza aggiornamento)." % (pal, g))
+    # 18) v9.281 CARD OPPORTUNITA' della Dashboard (ritracciamenti.py): prezzi degli ETF fermi, ETF senza prezzi,
+    #   vantaggio statistico "in verifica" (registro reale o ultimi 12 mesi sotto i criteri dello studio).
+    ritr = (stato or {}).get("ritr")
+    if isinstance(ritr, dict):
+        if ritr.get("al"):
+            g = giorni_borsa_persi(adesso, ritr["al"])
+            if g > GIORNI_PORT:
+                out.append("Opportunità: prezzi degli ETF fermi al %s (%d giorni di borsa senza aggiornamento)." % (ritr["al"], g))
+        if ritr.get("mancanti"):
+            out.append("Opportunità: prezzi assenti per %s." % ", ".join(ritr["mancanti"]))
+        if ritr.get("stato") == "verifica":
+            out.append("Opportunità: vantaggio statistico in verifica (registro reale o ultimi 12 mesi sotto i criteri "
+                       "dello studio): controllare prima di continuare a mostrarla.")
     # 9-10) v9.13 COT: report uscito ma non nel sito; riepilogo settimanale su Telegram non partito
     ultimo = (stato or {}).get("cot_ultimo")
     if ultimo:
@@ -515,7 +528,8 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
         ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
         ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")),
-        ("Grandi investitori", ("Grandi investitori:",)), ("Magnifiche 7", ("Magnifiche 7:",)))
+        ("Grandi investitori", ("Grandi investitori:",)), ("Magnifiche 7", ("Magnifiche 7:",)),
+        ("Opportunità", ("Opportunità:",)))                                     # v9.281 card della Dashboard
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un

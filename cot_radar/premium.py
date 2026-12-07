@@ -130,6 +130,9 @@ def separa(data):
     # v9.254 (Ya, 05/12/2026: "i portafogli sulla Dashboard li lascerei aperti anche al Basic") reale_g resta pubblico:
     #   andamento giornaliero dei 3 profili dal registro. Composizione, ISIN e importi restano Premium (vedi sopra).
     togli(d, [], "btcmacro")                                                  # v7.94 bussola macro di Bitcoin
+    # v9.281 card Opportunita' della Dashboard (livelli, grafici, registro): Premium per intero finche' Ya non decide la
+    #   divisione Basic/Premium. Il Basic non riceve nulla (la card per ora e' visibile solo al fondatore).
+    togli(d, [], "opp")
     for k, s in (d.get("stag") or {}).items():
         for c in STAG_PREMIUM:
             togli(s, ["stag", k], c)

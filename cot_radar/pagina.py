@@ -26,7 +26,7 @@ from .cot import cot_series
 from .fonti import get_cftc_tutto, get_fred, load_all, recupera_archivio, recupera_cot, scarica_archivio
 from .log import log, raccoglitore
 from .mercato import fed_liquidity
-from . import agenda, backtest, carry, correlazioni, notizie, portafogli, registro, stagionalita, storico, tattica, volatilita
+from . import agenda, backtest, carry, correlazioni, notizie, portafogli, registro, ritracciamenti, stagionalita, storico, tattica, volatilita
 from .admin import pubblico
 
 
@@ -292,6 +292,17 @@ def build(data_source=load_all, demo=False, sito=False):
         port_riserva = True
         if port:
             log.error("portafogli: mostrata l'ultima scheda salvata (%s) con avviso di manutenzione", port.get("aggiornato"))
+    # v9.281 OPPORTUNITA' DELLA DASHBOARD (ritracciamenti.py): regola di Connors sui 23 ETF azionari, livelli per la
+    #   prossima chiusura e registro reale. Legge i prezzi appena aggiornati da portafogli.prezzi() (storico/yahoo).
+    #   Isolata: se fallisce manca solo la card. Il registro si scrive solo sul sito (mai in demo).
+    ritr = None
+    if not demo:
+        try:
+            ritr = ritracciamenti.calcola(scrivi=sito)
+            if ritr:
+                log.info("opportunita': prezzi al %s, %d ETF in evidenza, vantaggio %s", ritr["al"], len(ritr["etf"]), ritr["stato"])
+        except Exception:
+            log.error("opportunita' (ritracciamenti) non calcolate:\n%s", traceback.format_exc())
     # FORECASTER (forecaster.py, v6.65): previsioni e sfidanti registrati PRIMA di ogni mese e verificati dopo.
     # Isolato: se fallisce manca solo la scheda "Forecaster". Scrive nel registro solo sul sito (mai in demo).
     # v7.49 ELIMINATO: lo studio sui mesi 2005-2026 (stesse regole) non ha trovato vantaggi ne' nelle previsioni ne' nelle
@@ -419,6 +430,8 @@ def build(data_source=load_all, demo=False, sito=False):
         #   portafogli e scheda di riserva: la sorveglianza segnala prezzi fermi anche quando il sito si ricostruisce "ok"
         "port_al": ((((port or {}).get("profili") or [{}])[0].get("corrente") or {}).get("al")),
         "port_riserva": bool(port and port_riserva),
+        # v9.281 card Opportunita': data dei prezzi degli ETF e stato del vantaggio statistico (email al fondatore)
+        "ritr": ritracciamenti.per_stato(ritr),
     }
     # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
     # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
@@ -452,7 +465,7 @@ def build(data_source=load_all, demo=False, sito=False):
     data = {"meta": meta, "sources": sources,
             "assets": assets, "pairs": pairs, "corr": corr, "corr_px": corr_px, "market": market, "fed": fed,
             "order": [a[0] for a in ASSETS] + ["USD"], "sectors": SECTORS, "stato": pubblico(stato), "admin": "__ADMIN__", "eventi": news["prossimi"], "agenda": agenda_out,
-            "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "fore": fore,
+            "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "opp": ritr, "fore": fore,
             "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
             "tv": {k: {"s": v[0], "inv": v[1]} for k, v in TV_SYMBOLS.items()}, "tvp": TV_PAIRS,
             "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros, "eodhd_completo": EODHD_COMPLETO}
