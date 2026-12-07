@@ -1117,3 +1117,16 @@ Object.assign(EB_EN,{"1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla ch
  "tra":"in",
  "uscita a":"exit at",
  "uscita raggiunta":"exit reached"});
+// v9.284 guida broker nella (i) di Opportunita'
+Object.assign(EB_EN,{"Broker.":"Brokers.",
+ "Commissione a ordine e ora di chiusura della negoziazione ETF (ora italiana).":"Fee per order and ETF trading close time (Italian time).",
+ "0,99 € · ETF PRIME 0 € da 250 €":"€0.99 · PRIME ETFs €0 from €250",
+ "1 € su Tradegate":"€1 on Tradegate",
+ "0,25% oltre gli ordini inclusi":"0.25% beyond included orders",
+ "0,19% · min 2,95 €":"0.19% · min €2.95",
+ "1 €":"€1","5 €":"€5",
+ "in app":"in app",
+ "negozia dopo la chiusura USA":"trades after the US close",
+ "chiude alle 22:00, nessun margine":"closes at 22:00, no margin",
+ "orario o costo non adatti":"hours or cost not suitable",
+ "Dati dai fogli informativi: controllali prima di aprire un conto.":"Data from the brokers' fee sheets: check them before opening an account."});

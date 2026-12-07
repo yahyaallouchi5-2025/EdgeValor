@@ -14,7 +14,12 @@
    DEBUG: ebAdmin.apri() apre il riquadro; ebAdmin.dati() restituisce l'ultimo elenco letto. */
 (function(){try{
  const GIORNO=864e5;
- let elenco=[],filtro="tutti",cerca="";
+ let elenco=[],filtro="tutti",cerca="",passaggi={};
+ // v9.284 (Ya, 07/12/2026) i nuovi iscritti si vedono QUI (niente notifiche nell'app): filtro "Nuovi" = iscritti negli
+ //   ultimi 7 giorni, con etichetta "Nuovo" sulla riga. Filtro "Basic → Premium" = chi e' passato a Premium
+ //   (abbonamento PayPal attivato oppure +1 mese/+1 anno dato dall'admin): rpc admin_passaggi(), l'ultimo passaggio per utente.
+ const NUOVO=7*864e5;
+ const nuovo=u=>u.creato&&Date.now()-Date.parse(u.creato)<NUOVO;
  const data=d=>d?new Date(d).toLocaleDateString(EB_LOC,{day:"2-digit",month:"short",year:"numeric"}):"—";
  const idDi=u=>u.numero?"EV-"+String(u.numero).padStart(4,"0"):"—";
  // v9.282 (Ya, 07/12/2026: privacy) EMAIL MASCHERATE: giu•••@gmail.com; l'email intera compare solo toccando l'email
@@ -33,11 +38,12 @@
  const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
  const CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
  const giorniA=d=>Math.max(0,Math.ceil((Date.parse(d)-Date.now())/GIORNO));
- const FILTRI=[["tutti","Tutti"],["premium","Premium"],["prova","In prova"],["basic","Basic"],["scade","In scadenza"]];
+ const FILTRI=[["tutti","Tutti"],["premium","Premium"],["prova","In prova"],["basic","Basic"],["scade","In scadenza"],["nuovi","Nuovi · 7 g"],["passati","Basic → Premium"]];
  const passa=u=>{const s=stato(u)[0];
   if(filtro=="premium"&&!(s=="premium"||s=="sempre"))return false;
   if(filtro=="prova"&&s!="prova")return false;if(filtro=="basic"&&s!="basic")return false;
   if(filtro=="scade"&&!inScadenza(u))return false;
+  if(filtro=="nuovi"&&!nuovo(u))return false;if(filtro=="passati"&&!passaggi[u.id])return false;
   const q=cerca.trim().toLowerCase();return !q||(u.email||"").toLowerCase().includes(q)||idDi(u).toLowerCase().includes(q);};
 
  function apri(){if(document.querySelector(".admodal"))return;
@@ -63,24 +69,30 @@
   box.querySelector(".adcerca").oninput=e=>{cerca=e.target.value;disegna();};
 
   // riepilogo in alto: un numero per stato; ogni riquadro e' anche il filtro (niente filtri doppi)
-  function riepilogo(){const c={tutti:elenco.length,premium:0,prova:0,basic:0,scade:0};
-   elenco.forEach(u=>{const s=stato(u)[0];c[s=="sempre"?"premium":s]++;if(inScadenza(u))c.scade++;});
+  function riepilogo(){const c={tutti:elenco.length,premium:0,prova:0,basic:0,scade:0,nuovi:0,passati:0};
+   elenco.forEach(u=>{const s=stato(u)[0];c[s=="sempre"?"premium":s]++;if(inScadenza(u))c.scade++;if(nuovo(u))c.nuovi++;if(passaggi[u.id])c.passati++;});
    num.innerHTML=FILTRI.map(f=>`<button type="button" class="adn ${f[0]}${filtro==f[0]?" on":""}" data-f="${f[0]}"><b>${c[f[0]]}</b><span>${f[1]}</span></button>`).join("");
    num.querySelectorAll(".adn").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;disegna();});}
 
   function disegna(){riepilogo();
-   const righe=elenco.filter(passa);
+   // v9.284 i piu' recenti in alto (prima l'elenco era per numero crescente: i nuovi finivano in fondo)
+   const righe=elenco.filter(passa).sort((a,b)=>(Date.parse(b.creato)||0)-(Date.parse(a.creato)||0));
    if(!righe.length){lista.innerHTML=`<p class="advuoto">${elenco.length?"Nessun iscritto con questi filtri.":"Ancora nessun iscritto."}</p>`;return;}
    lista.innerHTML=righe.map(u=>{const s=stato(u),fisso=s[0]=="sempre";
     const scad=s[2]?`${s[0]=="prova"?"prova ":""}fino al ${data(s[2])} · ${giorniA(s[2])} g`:(fisso?"senza scadenza":"");
     return `<div class="adriga" data-id="${u.id}">
-     <div class="adchi"><span class="adid">${idDi(u)}</span><b>${emailM(u.email)}</b>
-      <small>Iscritto il ${data(u.creato)} · ultimo accesso ${data(u.ultimo_accesso)}</small></div>
+     <div class="adchi"><span class="adid">${idDi(u)}${nuovo(u)?`<i class="adnew">Nuovo</i>`:""}</span><b>${emailM(u.email)}</b>
+      <small>Iscritto il ${data(u.creato)} · ultimo accesso ${data(u.ultimo_accesso)}</small>${pass(u)}</div>
      <div class="adst"><span class="adpill ${s[0]}">${s[1]}</span><small class="${inScadenza(u)?"adwarn":""}">${scad}</small></div>
      <div class="adazioni">${fisso?`<small class="admuto">Gestito dal sistema</small>`:
       `<button type="button" class="adb pri" data-a="mese">+1 mese</button><button type="button" class="adb" data-a="anno">+1 anno</button>${s[0]=="premium"||s[0]=="prova"?`<button type="button" class="adb ko" data-a="revoca">Revoca</button>`:`<span class="adb vuoto" aria-hidden="true">Revoca</span>`}`}</div></div>`;}).join("");
    // v8.41 tolto il calendario (decisione di Ya, 20/11/2026): bastano +1 mese e +1 anno
    lista.querySelectorAll("button.adb").forEach(b=>b.onclick=()=>azione(b));}
+
+  // v9.284 riga "Basic → Premium il ... · PayPal mensile 9.99 € | da te +1 anno" sotto l'iscritto
+  function pass(u){const p=passaggi[u.id];if(!p)return "";
+   const d=p.fonte=="paypal"?"PayPal "+esc(String(p.dettaglio||"").replace(/(\d)\.(\d)/g,"$1,$2")):"da te "+(p.dettaglio=="anno"?"+1 anno":"+1 mese");
+   return `<small class="adpass">Basic → Premium il ${data(p.quando)} · ${d}</small>`;}
 
   // (in Basic al posto di Revoca c'e' uno spazio invisibile: i pulsanti restano allineati in colonna)
   // azione su un iscritto: la revoca chiede conferma sul pulsante stesso (secondo tocco entro 4 s)
@@ -125,7 +137,9 @@
      :`<p class="advuoto">Nessun pagamento archiviato.</p>`;})
    .catch(e=>{console.warn("[EdgeValor] admin: archivio non letto",e);ac.innerHTML=`<p class="advuoto">Archivio non disponibile.</p>`;});
 
-  ebAccount.rpc("admin_utenti",{}).then(r=>{elenco=Array.isArray(r)?r:[];disegna();})
+  // v9.284 elenco + passaggi insieme: se i passaggi non arrivano l'elenco si vede lo stesso
+  Promise.all([ebAccount.rpc("admin_utenti",{}),ebAccount.rpc("admin_passaggi",{}).catch(e=>{console.warn("[EdgeValor] admin: passaggi non letti",e);return [];})])
+   .then(([r,p])=>{elenco=Array.isArray(r)?r:[];passaggi={};(Array.isArray(p)?p:[]).forEach(x=>{if(!passaggi[x.utente])passaggi[x.utente]=x;});disegna();})
    .catch(e=>{console.warn("[EdgeValor] admin: elenco non letto",e);lista.innerHTML=`<p class="advuoto">Elenco non disponibile. Riprova tra poco.</p>`;});}
 
  function avviso(t){const a=document.createElement("div");a.className="lavv";a.setAttribute("role","status");a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),3800);}

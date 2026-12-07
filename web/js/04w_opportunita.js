@@ -120,7 +120,19 @@ try{(function(){
    <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla chiusura della borsa USA, nella finestra di esecuzione, se la lancetta è arrivata in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
    <p><b>${T("Risultati Connors dal 2016")}</b>: ${S.n||0} ${T("operazioni su")} ${O.n_etf||21} ${T("indici")}, ${S.vinte||0}% ${T("in guadagno")}, ${sg(S.media!=null?S.media+COSTO:null)}% ${T("lordo a operazione, costi stimati")} ${fx(COSTO,2)}%. ${T("Nessuno stop: un'operazione può scendere prima di recuperare (nel 5% dei casi peggiori fino a")} ${sg(S.peggio,1)}%).</p>
+   ${broker()}
    <p>${T("Registro reale dal")} ${lungo(r.inizio||"2026-12-07")}: ${r.chiuse||0} ${T("operazioni chiuse")}${r.chiuse?`, ${T("risultato medio")} ${sg(r.media)}%`:""}. * ${T("ETF sull'indice principale del paese, molto simile a quello dell'ETF americano.")}</p>`;}
+
+ // v9.284 (Ya, 07/12/2026) GUIDA BROKER nella (i): dal report "Broker per ETF in euro" (fonti justETF, Curvo, Rankia).
+ //   Colore = adatto all'esecuzione serale: verde negozia fino alle 23:00, giallo chiude alle 22:00 (nessun margine),
+ //   rosso = orario di Borsa Italiana (17:30) o costo troppo alto rispetto al risultato medio.
+ const BROKER=[["Trade Republic","1 €","23:00","ok"],["Scalable Capital","0,99 € · ETF PRIME 0 € da 250 €","23:00","ok"],
+  ["Degiro","1 € su Tradegate","22:00","lim"],["Revolut","0,25% oltre gli ordini inclusi","app","no"],
+  ["Fineco","0,19% · min 2,95 €","17:30","no"],["Directa","5 €","17:30","no"]];
+ function broker(){
+  return `<p><b>${T("Broker.")}</b> ${T("Commissione a ordine e ora di chiusura della negoziazione ETF (ora italiana).")}</p>
+   <span class="obrk">${BROKER.map(b=>`<span class="obr ${b[3]}"><i aria-hidden="true"></i><b>${b[0]}</b><span>${T(b[1]).replace(/ €/g,"\u00a0€").replace(/€ /g,"€\u00a0")}</span><em>${b[2]=="app"?T("in app"):b[2]}</em></span>`).join("")}</span>
+   <p class="obnota"><span><i class="ok"></i>${T("negozia dopo la chiusura USA")}</span> <span><i class="lim"></i>${T("chiude alle 22:00, nessun margine")}</span> <span><i class="no"></i>${T("orario o costo non adatti")}</span><br>${T("Dati dai fogli informativi: controllali prima di aprire un conto.")}</p>`;}
 
  function statoReg(){const r=O.registro||{},n=r.chiuse||0,min=O.min_chiuse||30;
   if(O.stato=="linea")return [T("In linea con lo studio"),"var(--b)"];
