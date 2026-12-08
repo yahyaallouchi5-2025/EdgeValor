@@ -82,23 +82,57 @@ try{(function(){
    return `<span class="setw-g"><b>${esc(a.it||a.name)}</b> <span class="${acq?"up":"down"}">concentrazione ${acq?"acquisti":"vendite"}</span> <small>indice ${a.idx}</small>
     <small>· Non commercial ${s1(a.pct_oi)}% dell'open interest${fl.length==3?` (${t3>=0?"+":"−"}${num(Math.abs(t3))} punti in 3 settimane)`:""} · Commercial ${c.pct!=null?s1(c.pct)+"%":"n/d"}</small></span>`;});
   return righe.join("")+link;}
+ // v9.299 (Ya, 08/12/2026) AGENDA RINNOVATA: un evento chiave per mercato, scritto in parole semplici.
+ //   Cosa succede (titolo), perche' conta (una riga), tre riquadri: Gia' nei prezzi? (mossa degli ultimi 5 giorni contro la
+ //   mossa tipica di 5 giorni dell'ultimo anno), Dopo l'annuncio (registro degli ultimi 3 anni), Grandi operatori (COT).
+ //   Nessuna previsione di direzione: i numeri restano misurati, i dettagli vanno nella (i).
+ const BASE_D=EB_RAW+"orari/pubblico/d1/";
+ const TIT={Fed:"La Fed decide sui tassi",BCE:"La BCE decide sui tassi",BoE:"La Banca d'Inghilterra decide sui tassi",BoJ:"La Banca del Giappone decide sui tassi",
+  SNB:"La Banca nazionale svizzera decide sui tassi",BoC:"La Banca del Canada decide sui tassi",RBA:"La Banca d'Australia decide sui tassi",RBNZ:"La Banca della Nuova Zelanda decide sui tassi",
+  "CPI USA":"Esce l'inflazione USA","PCE USA":"Esce l'inflazione PCE USA","PPI USA":"Escono i prezzi alla produzione USA","NFP USA":"Escono i nuovi posti di lavoro USA",
+  "Vendite USA":"Escono le vendite al dettaglio USA","JOLTS USA":"Escono le offerte di lavoro USA"};
+ const PERCHE={"politica monetaria":"Il tasso conta, ma conta di più il tono: dice dove andranno i tassi nei prossimi mesi.",
+  "inflazione":"Prezzi più alti del previsto possono tenere i tassi alti più a lungo.","occupazione":"Il lavoro sostiene i consumi e orienta le scelte sui tassi.",
+  "mercato del lavoro":"Le offerte di lavoro anticipano assunzioni e salari.","consumi":"Misura quanto spendono le famiglie, il motore dell'economia USA.",
+  "disoccupazione":"Il lavoro sostiene i consumi e orienta le scelte sui tassi.","dato macro":"Un dato lontano dalle attese può muovere i prezzi."};
+ const OSS={Forex:"dollaro nella prima ora · differenza dalle attese",Oro:"dollaro · rendimenti reali",Indici:"rendimenti dei titoli di Stato · costo del denaro",Crypto:"dollaro · propensione al rischio"};
+ // mossa degli ultimi 5 giorni e mossa tipica (mediana in valore assoluto) di 5 giorni nell'ultimo anno
+ function prima(d1){const c=((d1&&d1.d)||[]).map(x=>x[4]).filter(x=>x>0);if(c.length<60)return null;
+  const n=c.length,ult=(c[n-1]/c[n-6]-1)*100,M=[];for(let i=Math.max(5,n-255);i<n;i++)M.push(Math.abs(c[i]/c[i-5]-1)*100);
+  const tip=med(M);return tip>0?{ult,tip,x:Math.abs(ult)/tip}:null;}
+ const box=(t,v,nota)=>`<div class="ag-b"><span>${T(t)}</span><p>${v}</p>${nota?`<small>${nota}</small>`:""}</div>`;
+ function storico(s,g){const o=[["forte",s.forte],["debole",s.debole]].map(x=>x[1]&&prevale(x[1])?[x[0],x[1]]:null).filter(Boolean)[0];
+  const v=valN(s.n0).toLowerCase();
+  const riga=o?(()=>{const su=prevale(o[1])>0,k=su?o[1].su:o[1].giu;return `${T("Con "+v+" "+o[0])}: ${g[1]} <span class="${su?"up":"down"}">${T(su?"su # volte su #":"giù # volte su #").replace("#",k).replace("#",o[1].n)}</span>`;})():`${g[1]}: ${T("nessuna direzione prevalente")}`;
+  return box("Dopo l'annuncio",riga,T("Prima ora ±#% · #× il normale · # uscite in 3 anni").replace("#",num(s.r1,2)).replace("#",num(s.x)).replace("#",s.n));}
+ function giaPrezzi(P,g){if(!P)return box("Già nei prezzi?",T("Dati non disponibili"));
+  const amp=Math.round(P.x*10)/10>=1.5,su=P.ult>=0;
+  return box("Già nei prezzi?",amp?T("Movimento <b class=\"setw-piu\">ampio</b> prima dell'evento: parte dell'attesa può essere già nel prezzo"):T("Movimento <b>nella norma</b> prima dell'evento"),
+   `${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))} ${T("ultimi 5 giorni")} <span class="${su?"up":"down"}">${su?"+":"−"}${num(Math.abs(P.ult),2)}%</span> · ${num(P.x)}× ${T("il solito")}`);}
+ function operatori(f){const A=Object.values(D.assets||{}).filter(a=>a.group==GRP[f[0]]&&!["DXY","USD"].includes(a.key)&&a.idx!=null&&a.pct_oi!=null&&(a.idx>=80&&a.pct_oi>0||a.idx<=20&&a.pct_oi<0))
+   .sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50)).slice(0,2);
+  if(!A.length)return box("Grandi operatori",T("Nessuna concentrazione"),T("Report COT della CFTC"));
+  return box("Grandi operatori",A.map(a=>`${esc(a.it||a.name)} <span class="${a.idx>=80?"up":"down"}">${T(a.idx>=80?"concentrazione acquisti":"concentrazione vendite")}</span>`).join("<br>"),T("Report COT della CFTC · indice a 3 anni"));}
  async function disegna(){const f=FAM[S.f];
-  el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Notizie</b>: notizie dei prossimi 7 giorni con un moltiplicatore da 1,4×, misurate sulle uscite degli ultimi 3 anni (almeno 12). <b>Ora dell'annuncio</b>: candela oraria che contiene l'uscita, dalla chiusura dell'ora prima; per gli annunci alle :30 comprende i 30 minuti prima. <b>±</b>: variazione assoluta mediana nell'ora dell'annuncio. <b>Moltiplicatore</b>: variazione nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano sulle uscite (volatilità alta da 3×). <b>Valuta forte o debole</b>: nell'ora dell'annuncio la valuta di chi pubblica (dollaro per i dati USA, euro per la BCE) si è mossa almeno 1,5× sulle altre coppie; le uscite con la valuta in linea sono escluse, per questo i due gruppi insieme sono meno del totale (almeno 8 per gruppo). A 24 ore: quante volte il mercato è salito o sceso e la variazione mediana. <b>Previsto</b>: stima del dato raccolta da EODHD; <b>precedente</b>: valore dell'uscita prima. <b>Conti</b> (Indici): aziende dell'Azionario con i conti nei prossimi 7 giorni, prima quelle della tua lista; stima = utile per azione atteso dagli analisti. <b>Grandi operatori</b>: report COT della CFTC (dati del martedì). Concentrazione acquisti: indice COT a 3 anni da 80 in su con posizione netta in acquisto; concentrazione vendite: fino a 20 con posizione netta in vendita. Pressione al rialzo o al ribasso: quando un verso prevale almeno 6 volte su 10. Non commercial = speculatori, Commercial = operatori che coprono la produzione; posizione netta in % dell'open interest.</div></details>
+  el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Evento chiave</b>: la prima notizia forte dei prossimi 7 giorni per questo mercato (nell'ora dell'annuncio il mercato si muove almeno 1,4 volte un'ora normale, misurato su almeno 12 uscite degli ultimi 3 anni). <b>Già nei prezzi?</b> Variazione degli ultimi 5 giorni confrontata con la variazione tipica di 5 giorni dell'ultimo anno (mediana): da 1,5 volte in su il movimento è ampio, un segno che parte dell'attesa può essere già entrata nel prezzo. Non è una misura certa: la reazione dipende dalla differenza tra quanto il mercato si aspetta e quanto viene annunciato. <b>Dopo l'annuncio</b>: cosa ha fatto il mercato a 24 ore quando, nell'ora dell'annuncio, la valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE) si è rafforzata o indebolita almeno 1,5 volte sulle altre coppie; si mostra solo se un verso prevale almeno 6 volte su 10, con almeno 8 casi. Sono frequenze del passato, non probabilità future. <b>Prima ora</b>: variazione mediana nell'ora dell'annuncio e quante volte un'ora normale (stessa ora nei 30 giorni prima). <b>Grandi operatori</b>: report COT della CFTC (dati del martedì); concentrazione acquisti = indice COT a 3 anni da 80 in su con posizione netta in acquisto, vendite = fino a 20 con posizione netta in vendita. <b>Previsto</b>: stima raccolta da EODHD. Nessuna indicazione operativa: solo dati misurati.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
-   <div class="setw-c"><div class="setw-r"><span>Notizie</span><div class="setw-v setw-n"><i class="sk" style="width:60%;height:14px"></i></div></div>
-    <div class="setw-r"><span>Grandi operatori</span><div class="setw-v setw-o"><i class="sk" style="width:50%;height:14px"></i></div></div>
-    ${f[0]=="Indici"?`<div class="setw-r"><span>Conti</span><div class="setw-v setw-co"><i class="sk" style="width:50%;height:14px"></i></div></div>`:""}</div>`;
+   <div class="ag-c"><i class="sk" style="width:60%;height:18px"></i></div>`;
   el.querySelectorAll(".setw-tab button").forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;disegna();});
-  const [imp,cal]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(CAL)]);
+  const [imp,cal,d1]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(CAL),leggi(BASE_D+f[2]+".json")]);
   if(FAM[S.f]!==f)return;                                      // l'utente ha gia' cambiato linguetta
   const P=D.annunci_pros||{},ora=Date.now(),g=GUIDA[f[0]];
   const vicine=Object.keys(P).filter(n=>Date.parse(P[n])>ora&&Date.parse(P[n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a])-Date.parse(P[b]));
-  const ST=vicine.map(n=>{const s=statNotizia(imp&&imp.ev,n);return s&&s.x>=1.4?Object.assign(s,{nome:NOMI[n]||n,n0:n}):null;}).filter(Boolean).slice(0,2);
-  el.querySelector(".setw-n").innerHTML=ST.length?ST.map(s=>`<div class="setw-nb"><b>${esc(s.nome)}</b> <small>${CAT(s.n0)}</small> · volatilità ${s.x>=3?`<span class="setw-piu">alta</span>`:"media"}: nell'ora dell'annuncio ±${num(s.r1,2)}% <small>(${num(s.x)}× la stessa ora nei 30 giorni prima)</small>${attese(cal,s.n0,P[s.n0])}
-    ${s.forte||s.debole?`<span class="setw-l">${s.forte?`${valN(s.n0)} forte dopo l'annuncio, ${g[1]}: ${verso(s.forte)}`:""}${s.forte&&s.debole?"<br>":""}${s.debole?`${valN(s.n0)} debole, ${g[1]}: ${verso(s.debole)}`:""} <small>· ${s.n} uscite in 3 anni</small></span>`:`<small>· ${s.n} uscite in 3 anni</small>`}</div>`).join("")
-   :"Nessuna notizia nei prossimi 7 giorni con un moltiplicatore da 1,4× su questo mercato.";
-  el.querySelector(".setw-o").innerHTML=grandi(f,ST.find(s=>s.n0=="Fed"||/^(BCE|BoE|BoJ)$/.test(s.n0))||ST[0]);
-  const co=el.querySelector(".setw-co");if(co)co.innerHTML=conti(cal);}
+  const ST=vicine.map(n=>{const s=statNotizia(imp&&imp.ev,n);return s&&s.x>=1.4?Object.assign(s,{nome:NOMI[n]||n,n0:n}):null;}).filter(Boolean).slice(0,3);
+  const quando=n=>{const d=new Date(P[n]);return `${GG.format(d)} · ${HH.format(d)}`;};
+  const c=el.querySelector(".ag-c");
+  if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
+  else{const k=ST[0];
+   c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>
+     <h3>${esc(T(TIT[k.n0]||k.nome))}</h3><p class="ag-p">${T(PERCHE[CAT(k.n0)]||"")}</p>${attese(cal,k.n0,P[k.n0])}
+     <div class="ag-g">${giaPrezzi(prima(d1),g)}${storico(k,g)}${operatori(f)}</div>
+     <p class="ag-o"><span>${T("Da osservare")}</span> ${T(OSS[f[0]])}</p></div>
+    ${ST.length>1?`<div class="ag-alt">${ST.slice(1).map(s=>`<div><span class="ag-q">${quando(s.n0)}</span> <b>${esc(T(TIT[s.n0]||s.nome))}</b>${s.x>=3?` <span class="ag-vol">${T("Volatilità alta")}</span>`:""}${attese(cal,s.n0,P[s.n0])}</div>`).join("")}</div>`:""}`;}
+  if(f[0]=="Indici")c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><span class="ag-lab">${T("Conti della settimana")}</span><div class="setw-v">${conti(cal)}</div></div>`);}
  disegna();
  window.ebSettimana={stato:S,disegna};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

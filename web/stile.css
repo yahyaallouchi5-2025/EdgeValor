@@ -6897,3 +6897,28 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .kzal2 .kza{flex-direction:column;align-items:flex-start;gap:4px}
 .kzal2 .kza .kzan{font-size:13px}
 .kzal2 .kza b{font-size:11.5px;padding:2px 8px}
+
+/* v9.299 Agenda rinnovata */
+.ag-c{margin-top:14px;display:grid;gap:12px}
+.ag-ev{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card)}
+.ag-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ag-chip{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.ag-q{font-size:13px;color:var(--mute);font-weight:700}
+.ag-vol{font-size:11.5px;font-weight:800;color:var(--s);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--s) 14%,transparent)}
+.ag-ev h3{text-transform:none;letter-spacing:0;font-weight:800;margin:10px 0 4px;font-size:21px;line-height:1.2;color:var(--ink)}
+.ag-p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.5}
+.ag-ev .setw-at{margin-top:6px}
+.ag-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ag-b{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--soft);min-width:0}
+.ag-b>span,.ag-lab,.ag-o>span{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.ag-b p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.ag-b small{display:block;margin-top:6px;font-size:12px;color:var(--mute);line-height:1.4}
+.ag-b .up,.ag-alt .up{color:var(--b);font-weight:700}.ag-b .down,.ag-alt .down{color:var(--s);font-weight:700}
+.ag-b .setw-piu{color:var(--warn)}
+.ag-o{margin:12px 0 0;font-size:13.5px;color:var(--ink2)}
+.ag-o>span{display:inline;margin-right:6px}
+.ag-alt{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--ink2)}
+.ag-alt>div{min-width:0}
+.ag-alt .setw-at{display:inline;margin-left:6px}
+.ag-vuoto{margin:0;color:var(--ink2);font-size:14px}
+@media (max-width:760px){.ag-g{grid-template-columns:1fr}.ag-ev h3{font-size:19px}.ag-alt .setw-at{display:block;margin-left:0}}
