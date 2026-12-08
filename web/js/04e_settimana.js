@@ -103,7 +103,7 @@ try{(function(){
  const box=(t,v,nota)=>`<div class="ag-b"><span>${T(t)}</span><p>${v}</p>${nota?`<small>${nota}</small>`:""}</div>`;
  function storico(s,g){const o=[["forte",s.forte],["debole",s.debole]].map(x=>x[1]&&prevale(x[1])?[x[0],x[1]]:null).filter(Boolean)[0];
   const v=valN(s.n0).toLowerCase();
-  const riga=o?(()=>{const su=prevale(o[1])>0,k=su?o[1].su:o[1].giu;return `${T("Con "+v+" "+o[0])}: ${g[1]} <span class="${su?"up":"down"}">${T(su?"su # volte su #":"giù # volte su #").replace("#",k).replace("#",o[1].n)}</span>`;})():`${g[1]}: ${T("nessuna direzione prevalente")}`;
+  const riga=o?(()=>{const su=prevale(o[1])>0,k=su?o[1].su:o[1].giu;return `${T("Con "+v+" "+o[0])}: ${g[1]} <span class="${su?"up":"down"}">${T(su?"in rialzo # volte su #":"in ribasso # volte su #").replace("#",k).replace("#",o[1].n)}</span>`;})():`${g[1]}: ${T("nessuna direzione prevalente")}`;
   return box("Dopo l'annuncio",riga,T("Prima ora ±#% · #× il normale · # uscite in 3 anni").replace("#",num(s.r1,2)).replace("#",num(s.x)).replace("#",s.n));}
  function giaPrezzi(P,g){if(!P)return box("Già nei prezzi?",T("Dati non disponibili"));
   const amp=Math.round(P.x*10)/10>=1.5,su=P.ult>=0;

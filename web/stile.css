@@ -6922,3 +6922,39 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .ag-alt .setw-at{display:inline;margin-left:6px}
 .ag-vuoto{margin:0;color:var(--ink2);font-size:14px}
 @media (max-width:760px){.ag-g{grid-template-columns:1fr}.ag-ev h3{font-size:19px}.ag-alt .setw-at{display:block;margin-left:0}}
+/* v9.300 Pagina azienda: grafico dei Mercati, card Conti, chip dei prossimi conti */
+.azgc{min-width:0;height:clamp(440px,60vh,560px);position:relative;z-index:0;isolation:isolate}
+@media (max-width:760px){.azgc{height:clamp(420px,64vh,520px)}}
+.azgc .vfc-w{margin-top:0}
+.azcnt-b{margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2));container-type:inline-size}
+.azcnt-b .aztit{margin:0}
+.azmini.azcnt{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:12px}
+.azcnt>div b{font-size:17px}
+.azcnt>div small{line-height:1.35}
+.azrz{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(2px,1.2cqi,6px);margin-top:14px;align-items:end}
+.azrz>div{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.azrz b{font:650 clamp(8px,2.6cqi,11px) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+.azrz em{font-style:normal;font-size:10.5px;color:var(--mute);white-space:nowrap}
+.azcc{display:inline-flex;align-items:center;gap:8px;margin:10px 0 12px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 9%,transparent);font-size:12.5px;color:var(--ink2);max-width:100%}
+.azcc-e{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#111;font:800 11px system-ui;font-style:normal;flex:none}
+.azcc b{color:var(--ink);white-space:nowrap}
+.azcc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.azcc-n{display:inline-flex;color:var(--warn)}.azcc-n svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:760px){.azmini.azcnt{grid-template-columns:repeat(2,minmax(0,1fr))!important}.azcc span{display:none}}
+.vfc-rzs{color:var(--b)!important}.vfc-rzg{color:var(--s)!important}
+/* v9.300 testata pulita della pagina azienda */
+.azt2 h3{margin:0}
+.azhr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:32px}
+.azhr .azccs{display:flex;min-width:0}
+.azhr .azcc{margin:0}
+.azhr .pdfbtn{height:32px;padding:0 13px;font-size:12.5px;margin-left:auto;flex:none}
+@media (max-width:600px){.azhr .pdfbtn{width:36px;height:36px;padding:0}}
+.azfz2{margin-top:16px}
+#azioni .aztesta.azt2,.azdett .aztesta.azt2{display:block;margin-bottom:16px}
+/* v9.300 card Conti allineata: tessere alte uguali, etichette su una riga (due sul telefono), valori sulla stessa linea */
+.azmini.azcnt{grid-auto-rows:1fr;align-items:stretch}
+.azcnt>div{justify-content:flex-start}
+.azcnt>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.azrzt{margin:14px 0 0;font-size:12px;color:var(--mute)}
+.azrzt+.azrz{margin-top:8px}
+@media (max-width:760px){.azcnt>div>span{white-space:normal;min-height:2.6em;line-height:1.3}}

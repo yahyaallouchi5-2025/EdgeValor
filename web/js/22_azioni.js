@@ -64,7 +64,9 @@ try{(function(){const el=$("azioni");if(!el)return;
  let caricato=null;
  function carica(){if(caricato)return caricato;scheletro();
   return caricato=fetch(BASE+"indice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(premJ)
-   .then(d=>{ST.dati=d;window.__azioni=d;disegna();leggiLive();
+   // v9.300 UNA SOLA "DISTANZA DAL MASSIMO": tabella, filtri, ordinamento e PDF usano la stessa del riquadro "Dal massimo"
+   //   della scheda (dmax, chiusure giornaliere dell'ultimo anno). Prima la tabella usava sdo (chiusure mensili): due numeri diversi.
+   .then(d=>{(d.titoli||[]).forEach(t=>{if(t.dmax!=null)t.sdo=t.dmax;});ST.dati=d;window.__azioni=d;disegna();leggiLive();
     if(d.anomalia)ebManutenzione({scheda:"azioni",codice:d.anomalia.codice,quando:d.anomalia.quando,dal:d.aggiornato});})
    .catch(e=>{console.error("[EdgeValor] azioni non caricate:",e);
     el.innerHTML=`<h2>Azionario per settore</h2><div class="card azvuoto"><span class="pav-i grande" aria-hidden="true">!</span><h3>Dati azionari momentaneamente non disponibili</h3><p class="small">La scheda torna appena il servizio &egrave; di nuovo regolare.</p></div>`;
@@ -208,6 +210,14 @@ try{(function(){const el=$("azioni");if(!el)return;
   y=d.serve(y,40,T);y+=d.paragrafo(M,y+16,`Forza 0-100 ricalcolata ogni sera: rendimento degli ultimi 12 e 3 mesi, posizione rispetto alla media a 200 giorni e stagionalità di ${mese}. Forte da 65, Debole sotto 35, Neutro in mezzo. Smart Discount 0-100: quanto il titolo è scontato rispetto alla sua storia. Colonna ${Mz}: anni positivi e rendimento medio del mese.`,LW,{s:7.6,c:C.mute});
   d.salva(E.nomeFile("Azionario"+(ST.list!="tutti"?" "+nomeList(ST.list):"")+(ST.set!="tutti"?" "+nomeSet(ST.set):"")),T+" - EdgeValor",(n,tot)=>E.piede(d,n,tot,"Azionario EdgeValor"));}
 
+ // v9.300 (Ya, 08/12/2026: "al click su Forza la scheda salta in cima") disegna() rifa' tutta la sezione: i riquadri sopra
+ //   la tabella (grandi investitori, insider di gruppo...) ripartono vuoti e si riempiono dopo, cosi' la tabella si spostava.
+ //   fermo() tiene l'intestazione toccata allo stesso punto dello schermo per 3 secondi (finche' i riquadri sopra si
+ //   riempiono); se l'utente scorre da solo, smette subito.
+ function fermo(sel,vecchio,fn){const y0=vecchio.getBoundingClientRect().top;fn();let stop=false;const t0=Date.now();
+  const basta=()=>{stop=true;};["wheel","touchstart","keydown"].forEach(e=>addEventListener(e,basta,{once:true,passive:true}));
+  const giro=()=>{if(stop)return;const n=el.querySelector(sel);if(n){const d=n.getBoundingClientRect().top-y0;if(Math.abs(d)>1)scrollBy({top:d,behavior:"instant"});}
+   if(Date.now()-t0<3000)requestAnimationFrame(giro);else["wheel","touchstart","keydown"].forEach(e=>removeEventListener(e,basta));};giro();}
  function disegna(){const d=ST.dati,base=filtrati(false),righe=filtrati(true),mese=MESI[oggiRoma().m];
   const COL=[["rk","#",1],["n","Titolo",0],["pt","Forza",0],["sdo","Dal massimo",1],["p","Prezzo",1],["v1g","1G",1],["v1m","1M",1],["v3m","3M",1,"azh"],["vytd","Da gennaio",1,"azh azh4"],["v1a","1 anno",1],["dy","Div.",1,"azh"],["st_pos",mese[0].toUpperCase()+mese.slice(1),1,"azh"],["t200","Trend",1,"azh azh3"],["sp","Ultimo anno",0,"azh2"]];
   const ord=ordinati(righe);
@@ -234,7 +244,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     ${EB_PREMIUM?`<div class="azfw"><button type="button" class="azfb${nFiltri()?" on":""}" aria-expanded="${!!ST.fOpen}" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtri</span><i class="azfn">${nFiltri()||""}</i></button>
      <div class="azfp" ${ST.fOpen?"":"hidden"} role="dialog" aria-label="Filtri">${FILTRI.map(([k,nome,op])=>`<div class="azfg"><span class="azft">${nome}</span><div class="azfc">${op.map(([v,t])=>`<button type="button" data-fk="${k}" data-fv="${v}" class="${ST.f[k]==v?"on":""}" aria-pressed="${ST.f[k]==v}">${t}</button>`).join("")}</div></div>`).join("")}
       <div class="azff"><span><b>${righe.length.toLocaleString(EB_LOC)}</b> titoli</span><button type="button" class="azfz0" ${nFiltri()?"":"disabled"}>Azzera</button></div></div></div>${window.ebPdf?ebPdf.bottone():""}`:""}</div>
-   ${EB_PREMIUM?`<div class="tablewrap"><table class="aztab"><tr>${COL.map(c=>`<th class="${c[2]?"num":""} ${c[3]||""}${c[0]!="sp"?" azo":""}${ST.ord==c[0]?" on":""}" ${c[0]!="sp"?`data-o="${c[0]}"`:""}${c[0]=="sdo"?` title="Distanza dal massimo delle ultime 12 chiusure mensili. Nei nostri dati (892 titoli dal 2004) lo sconto da solo non ha reso di pi&ugrave;."`:""}${c[0]=="st_pos"?` title="Stagionalit&agrave; di ${mese}: quota di anni positivi e rendimento medio del mese"`:""}${c[0]=="t200"?` title="Distanza dalla media a 200 giorni: positivo = trend rialzista"`:""}${c[0]=="pt"?` title="Punteggio 0-100: forza 12 e 3 mesi, trend e stagionalit&agrave; del mese"`:""}>${c[1]}${ST.ord==c[0]?(ST.dir>0?" &uarr;":" &darr;"):""}</th>`).join("")}</tr>
+   ${EB_PREMIUM?`<div class="tablewrap"><table class="aztab"><tr>${COL.map(c=>`<th class="${c[2]?"num":""} ${c[3]||""}${c[0]!="sp"?" azo":""}${ST.ord==c[0]?" on":""}" ${c[0]!="sp"?`data-o="${c[0]}"`:""}${c[0]=="sdo"?` title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno (chiusure giornaliere). Nei nostri dati (892 titoli dal 2004) lo sconto da solo non ha reso di pi&ugrave;."`:""}${c[0]=="st_pos"?` title="Stagionalit&agrave; di ${mese}: quota di anni positivi e rendimento medio del mese"`:""}${c[0]=="t200"?` title="Distanza dalla media a 200 giorni: positivo = trend rialzista"`:""}${c[0]=="pt"?` title="Punteggio 0-100: forza 12 e 3 mesi, trend e stagionalit&agrave; del mese"`:""}>${c[1]}${ST.ord==c[0]?(ST.dir>0?" &uarr;":" &darr;"):""}</th>`).join("")}</tr>
     ${vis.map(t=>`<tr class="clic" data-t="${esc(t.t)}" tabindex="0"><td class="num azrk">${t.rk}</td><td class="aznome">${ebLista.stella("az",t.t)}<b><i class="aznm">${esc(t.n)}</i>${trIcon(t.tr)}</b><span><i class="aztk">${esc(t.t)} &middot; ${t.l.map(nomeList).join(", ")}</i>${t.dq?` <em class="azdq" title="Seconda quotazione della stessa societ&agrave; (principale: ${esc(t.dq)})">2&ordf; quot.</em>`:""}${evChip(t)}${statoChip(t)}</span></td>
      <td>${forza(t.pt)}</td><td class="num">${sdCella(t)}</td><td class="num" data-lv="${esc(t.t)}">${prezzoCella(t)}</td><td class="num" data-lv="${esc(t.t)}" data-k="g">${varCella(t)}</td><td class="num">${pc(t.v1m)}</td><td class="num azh">${pc(t.v3m)}</td><td class="num azh azh4">${pc(t.vytd)}</td>
      <td class="num">${pc(t.v1a)}</td><td class="num azh">${t.dy?`<b class="azdy">${fx(t.dy,1)}%</b>`:'<span class="flat">&ndash;</span>'}</td><td class="num azh azst">${t.st_pos==null?'<span class="flat">n/d</span>':`<b>${t.st_pos}%</b> ${pc(t.st_media)}`}</td><td class="num azh azh3">${pc(t.t200)}</td><td class="azh2">${spark(t.sp,(t.v1a||0)>=0?"su":"giu")}</td></tr>`).join("")}
@@ -290,7 +300,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    if(!ST.fEv){ST.fEv=1;document.addEventListener("pointerdown",e=>{if(ST.fOpen&&!e.target.closest(".azfw")){ST.fOpen=false;const p=document.querySelector(".azfp"),b=document.querySelector(".azfb");if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false");}},true);
     addEventListener("keydown",e=>{if(e.key=="Escape"&&ST.fOpen){ST.fOpen=false;const p=document.querySelector(".azfp"),b=document.querySelector(".azfb");if(p)p.hidden=true;if(b){b.setAttribute("aria-expanded","false");b.focus();}}});}}
   el.querySelectorAll(".azsc").forEach(b=>b.onclick=()=>{ST.set=b.dataset.s;ST.pag=1;disegna();el.querySelector(".azcl").scrollIntoView({behavior:"smooth",block:"start"});});
-  el.querySelectorAll("th.azo").forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(ST.ord==k)ST.dir=-ST.dir;else{ST.ord=k;ST.dir=(k=="n"||k=="rk"||k=="sdo")?1:-1;}ST.pag=1;salva();disegna();});
+  el.querySelectorAll("th.azo").forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(ST.ord==k)ST.dir=-ST.dir;else{ST.ord=k;ST.dir=(k=="n"||k=="rk"||k=="sdo")?1:-1;}ST.pag=1;salva();fermo(`th[data-o="${k}"]`,h,disegna);});
   // v9.217 riga unica degli indici (telefono): l'indice scelto resta in vista dopo ogni ridisegno
   {const rl=el.querySelector(".azlist"),on=rl&&rl.querySelector("button.on");if(on&&rl.scrollWidth>rl.clientWidth)rl.scrollLeft=Math.max(0,on.offsetLeft-rl.offsetLeft-(rl.clientWidth-on.offsetWidth)/2);}
   el.querySelectorAll(".aztab tr[data-t]").forEach(r=>{r.onclick=()=>apri(r.dataset.t);r.onkeydown=e=>{if(e.key=="Enter")apri(r.dataset.t);};});
@@ -348,13 +358,18 @@ try{(function(){const el=$("azioni");if(!el)return;
    ov.classList.remove("on");document.documentElement.classList.remove("azaperto");document.removeEventListener("keydown",tasto);setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML="";},250);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
   document.documentElement.classList.add("azaperto");                                  // blocca lo scorrimento della pagina sotto
+  // v9.300 (Ya, 08/12/2026: "piu' spazio, piu' pulizia") testata Premium: nome, ticker e stellina; sotto i prossimi conti
+  //   e il PDF sulla stessa riga. Prezzo e orario sono gia' sul grafico; la Forza scende sopra i rendimenti.
+  const NUOVA=!!(EB_PREMIUM&&window.ebCandele);
+  const dqBtn=t=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);return p?`<button type="button" class="azdqv" data-t="${esc(p.t)}">Seconda quotazione: la principale &egrave; <b>${esc(p.n)} &middot; ${esc(p.t)}</b><span aria-hidden="true">&rarr;</span></button>`:"";};
   ov.innerHTML=`<div class="azpan" role="dialog" aria-modal="true" aria-label="${esc(t.n)}">
    <div class="azbarra"><button class="azx" aria-label="Torna all'elenco dei titoli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
     <span class="azbt"><b>${esc(t.n)}</b><small>${esc(t.t)}</small></span></div>
    <div class="azwrap">
-   <div class="aztesta"><span class="small azsez">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).join(", ")} &middot; ${esc(borsa(t.t))}<span class="azisin"></span></span><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3><div class="azfzr">${forzaTesta(t)}${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div>${(()=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);   // v7.24 seconda quotazione: rimando alla principale
+   ${NUOVA?`<div class="aztesta azt2"><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3>${dqBtn(t)}${evAvviso(t)}
+    <div class="azhr"><span class="azccs"></span>${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div></div>`:`<div class="aztesta"><span class="small azsez">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).join(", ")} &middot; ${esc(borsa(t.t))}<span class="azisin"></span></span><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3><div class="azfzr">${forzaTesta(t)}${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div>${(()=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);   // v7.24 seconda quotazione: rimando alla principale
      return p?`<button type="button" class="azdqv" data-t="${esc(p.t)}">Seconda quotazione: la principale &egrave; <b>${esc(p.n)} &middot; ${esc(p.t)}</b><span aria-hidden="true">&rarr;</span></button>`:"";})()}${evAvviso(t)}
-    <div class="azprz" data-lv="${esc(t.t)}" data-k="h">${testaPrezzo(t)}</div></div>
+    <div class="azprz" data-lv="${esc(t.t)}" data-k="h">${testaPrezzo(t)}</div></div>`}
    <div class="azcorpo">${sk("100%",230,"border-radius:14px")}<div class="azmini">${Array(6).fill(`<div>${sk("60%",11)}${sk("70%",18)}</div>`).join("")}</div>${sk("100%",150,"border-radius:14px;margin-top:18px")}</div></div></div>`;
   ST.tit=null;                                                                           // il PDF non deve mai usare i dati del titolo aperto prima
   ov.scrollTop=0;leggiLive();
@@ -368,7 +383,54 @@ try{(function(){const el=$("azioni");if(!el)return;
    .then(x=>{if(!ov.querySelector(".azcorpo"))return;ST.tit=x;corpo(ov,t,x);statoBox(ov,x);})
    .catch(e=>{console.error("[EdgeValor] scheda titolo:",e);const c=ov.querySelector(".azcorpo");if(c)c.innerHTML=`<div class="card azvuoto"><h3>Dettaglio non disponibile</h3><p class="small">Riprova tra qualche minuto.</p></div>`;});}
 
+ // ---------- v9.300 (Ya, 08/12/2026) PAGINA AZIENDA RINNOVATA ----------
+ //   Grafico = lo stesso dei Mercati (13c_candele.js): assi trascinabili, schermo intero, giornaliero / settimanale /
+ //   mensile, strumenti di disegno e profilo salvato. Le E dei conti sono linee con la sigla in cima (passate e la
+ //   prossima con la data); al tocco: stima, effettivo, scarto e reazione del prezzo. Sotto il grafico la card "Conti":
+ //   prossima uscita, mossa tipica del titolo ai conti e quante volte e' salito, misurate sulle uscite del file utili.
+ // candele [data, o, h, l, c] da x.d (chiusure rettificate) e x.cd (rapporti di apertura, massimo e minimo)
+ function d1Di(x){const c=candele(x.d,x.cd,false);if(c)return c.map(r=>[r[0],r[2],r[3],r[4],r[1]]);return x.d.map(p=>[p[0],p[1],p[1],p[1],p[1]]);}
+ // reazione del prezzo a un'uscita: dopo la chiusura = giorno dopo sulla chiusura del giorno; prima dell'apertura =
+ //   giorno stesso sulla chiusura del giorno prima; orario ignoto = dal giorno prima al giorno dopo
+ function reazione(d1,o){const i=d1.findIndex(r=>r[0]>=o.d);if(i<1)return null;const c=k=>d1[k]&&d1[k][4];
+  const [a,b]=o.quando=="dopo"?[i,i+1]:o.quando=="prima"?[i-1,i]:[i-1,i+1];if(!c(a)||!c(b))return null;return (c(b)/c(a)-1)*100;}
+ // mossa normale del titolo nello stesso intervallo (mediana dei giorni, o dei 2 giorni se l'orario non c'e')
+ function normale(d1,due){const v=[];for(let i=due?2:1;i<d1.length;i++)v.push(Math.abs(d1[i][4]/d1[i-(due?2:1)][4]-1)*100);v.sort((p,q)=>p-q);return v.length?v[Math.floor(v.length/2)]:null;}
+ // ora dei conti in UTC: prima dell'apertura ~ 8:00 di New York, dopo la chiusura ~ 16:05 (ora legale USA dal calendario)
+ function oraConti(P){const [y,m,d]=P.d.split("-").map(Number),hh=P.quando=="prima"?8:P.quando=="dopo"?16:12,mm=P.quando=="dopo"?5:0;
+  const prova=Date.UTC(y,m-1,d,hh+5,mm),ny=new Date(prova).toLocaleString("en-US",{timeZone:"America/New_York",hour:"numeric",hour12:false});
+  return prova-((+ny%24)-hh)*36e5;}
+ function traQuanto(t){const ms=t-Date.now();if(ms<=0)return T("in uscita");const h=Math.floor(ms/36e5),g=Math.floor(h/24);
+  return g>=2?T("tra # giorni").replace("#",g):g==1?(h-24?T("tra 1 giorno e # h").replace("#",h-24):T("tra 1 giorno")):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));}
+ // chip piccolo in testata: prossimi conti entro 30 giorni (campanella se il titolo e' nella lista: avviso attivo)
+ function chipConti(ov,t,u){const P=u&&u.p;if(!P||!P.d)return;const tt=oraConti(P);if(tt-Date.now()>30*864e5||tt-Date.now()<-12*36e5)return;
+  const b=ov.querySelector(".azccs")||ov.querySelector(".azprz");if(!b||ov.querySelector(".azcc"))return;const mia=window.ebLista&&ebLista.ha&&ebLista.ha("az",t.t);
+  b.insertAdjacentHTML(b.classList.contains("azccs")?"afterbegin":"afterend",`<div class="azcc" title="${T("Prossimi conti")}"><i class="azcc-e">E</i><b>${T("Conti")} ${traQuanto(tt)}</b><span>${gg(P.d).slice(0,5)}${QUANDO[P.quando]?" · "+T(QUANDO[P.quando]):""}${P.st!=null?" · "+T("stima")+" "+fx(P.st,2):""}</span>${mia?`<em class="azcc-n" title="${T("Avviso attivo: il titolo è nella tua lista")}">${BELLA}</em>`:""}</div>`);}
+ const BELLA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+ // card "Conti" sotto il grafico: prossimi conti, mossa tipica, quante volte al rialzo, sopra le attese -> al rialzo
+ function cardConti(box,t,u,d1){const U=(u.u||[]).filter(o=>o.d&&o.d>=d1[0][0]),P=u.p;
+  const R=U.map(o=>({o,r:reazione(d1,o)})).filter(z=>z.r!=null);
+  if(!R.length&&!P){box.hidden=true;return;}
+  const med=a=>{const v=[...a].sort((p,q)=>p-q);return v.length?v[Math.floor(v.length/2)]:null;};
+  const mt=med(R.map(z=>Math.abs(z.r))),nd=normale(d1,R.some(z=>!z.o.quando)),su=R.filter(z=>z.r>0).length;
+  const bt=R.filter(z=>z.o.sorp>0),bts=bt.filter(z=>z.r>0).length,ms=R.filter(z=>z.o.sorp<0),mss=ms.filter(z=>z.r<0).length;
+  const tt=P&&P.d?oraConti(P):null;
+  const info=`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${T("<b>Reazione</b>: variazione del prezzo dalla chiusura prima dei conti alla chiusura dopo (dopo la chiusura: il giorno dopo; prima dell'apertura: il giorno stesso). <b>Mossa tipica</b>: reazione mediana in valore assoluto e quante volte un giorno normale del titolo. <b>Sopra le attese</b>: utile per azione sopra la stima degli analisti. Sono frequenze delle uscite passate, non probabilità future. Le E sul grafico mostrano ogni uscita: toccale per stima, effettivo e reazione.")}</div></details>`;
+  const tile=(et,v,n)=>`<div><span>${et}</span><b>${v}</b><small>${n||"&nbsp;"}</small></div>`;
+  box.innerHTML=`<h4 class="aztit">${T("Conti")} ${info}</h4><div class="azmini azcnt">
+   ${tile(T("Prossimi conti"),tt?traQuanto(tt):"&ndash;",P&&P.d?`${gg(P.d).slice(0,5)}${QUANDO[P.quando]?" · "+T(QUANDO[P.quando]):""}${P.st!=null?" · "+T("stima")+" "+fx(P.st,2):""}`:T("data non ancora annunciata"))}
+   ${tile(T("Mossa tipica ai conti"),mt!=null?"±"+fx(mt,1)+"%":"&ndash;",mt!=null&&nd?`${fx(mt/nd,1)}× ${T("un giorno normale")}`:"")}
+   ${tile(T("In rialzo dopo i conti"),R.length?`<span class="${su>=R.length/2?"up":"down"}">${T("# su #").replace("#",su).replace("#",R.length)}</span>`:"&ndash;",R.length?T("uscite degli ultimi 2 anni"):"")}
+   ${tile(T("Sopra le attese"),bt.length?`<span class="${bts>=bt.length/2?"up":"down"}">${T("# su #").replace("#",bts).replace("#",bt.length)}</span>`:"&ndash;",bt.length?T("in rialzo con utile sopra la stima"):"")}</div>
+   ${R.length?`<p class="azrzt">${T("Reazione del prezzo a ogni uscita dei conti")}</p><div class="azrz" role="img" aria-label="${T("Reazione del prezzo alle ultime uscite")}">${R.slice().reverse().map(z=>`<div title="${gg(z.o.d)}"><b class="${z.r>=0?"up":"down"}">${z.r>0?"+":"&minus;"}${fx(Math.abs(z.r),1)}%</b><span class="azub"><i class="${z.r>=0?"su":"giu"}" style="height:${Math.max(4,Math.min(100,Math.abs(z.r)/Math.max(...R.map(q=>Math.abs(q.r)))*100))}%"></i></span><em>${esc(trim(z.o.per))||gg(z.o.d).slice(3)}</em></div>`).join("")}</div>`:""}`;
+  box.hidden=false;}
+ // eventi E per il grafico (calendario dei conti di 13c_candele.js)
+ function calConti(u,d1){const L=(u.u||[]).filter(o=>o.d).map(o=>({t:Date.parse(o.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(o.per),a:o.ef,e:o.st,sp:o.sorp,q:QUANDO[o.quando]?T(QUANDO[o.quando]):"",rz:reazione(d1,o)}));
+  if(u.p&&u.p.d)L.push({t:Date.parse(u.p.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(u.p.per),a:null,e:u.p.st,q:QUANDO[u.p.quando]?T(QUANDO[u.p.quando]):""});
+  return L.filter(e=>!isNaN(e.t));}
  function corpo(ov,t,x){const c=ov.querySelector(".azcorpo");
+  // v9.300 grafico dei Mercati (giornaliero, settimanale, mensile) al posto dei periodi Oggi / 5 giorni / 1 anno / 2 anni / Storico
+  const NUOVO=!!(window.ebCandele&&x.d&&x.d.length>=60),d1=NUOVO?d1Di(x):null;
   const PER=(haIntra(t)?[["oggi","Oggi"],["5g","5 giorni"]]:[]).concat([["1a","1 anno"],["2a","2 anni"],["max","Storico"]]);
   if(!PER.some(p=>p[0]==ST.per))ST.per="1a";
   const intra=ST.per=="oggi"||ST.per=="5g";
@@ -385,14 +447,14 @@ try{(function(){const el=$("azioni");if(!el)return;
   // v9.272 senza candele (dati in arrivo) 1 e 2 anni restano a linea ma con le E dei conti: serie a "candele piatte"
   const cand=()=>{if(ST.per!="1a"&&ST.per!="2a")return null;const c=candele(serie(),x.cd,ST.per=="2a");if(c)return c;
    const s=serie();if(s.length<20)return null;const l=s.map(p=>[p[0],p[1],p[1],p[1],p[1]]);l.linea=true;return l;};
-  c.innerHTML=`<div class="azgrid"><div class="azsx"><div class="vfswitch azper">${PER.map(p=>`<button data-p="${p[0]}" class="${ST.per==p[0]?"on":""}">${p[1]}</button>`).join("")}</div>
-   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"&&!cand().linea):grafico(serie(),ST.per=="max",t.val)}</div>
-   <div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
-    <div><span>1 anno</span>${pc(t.v1a)}</div><div title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno"><span>Dal massimo</span>${pc(t.dmax)}</div><div title="Distanza dalla media dei prezzi degli ultimi 200 giorni: sopra = trend al rialzo"><span>Su media 200g</span>${pc(t.t200)}</div></div>
+  c.innerHTML=`<div class="azgrid"><div class="azsx">${NUOVO?`<div class="azgc"></div><div class="azcnt-b" hidden></div>`:`<div class="vfswitch azper">${PER.map(p=>`<button data-p="${p[0]}" class="${ST.per==p[0]?"on":""}">${p[1]}</button>`).join("")}</div>
+   <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"&&!cand().linea):grafico(serie(),ST.per=="max",t.val)}</div>`}
+   ${ov.querySelector(".azt2")?`<div class="azfzr azfz2">${forzaTesta(t)}</div>`:""}<div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
+    <div><span>1 anno</span>${pc(t.v1a)}</div><div title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno (chiusure giornaliere)"><span>Dal massimo</span>${pc(t.dmax)}</div><div title="Distanza dalla media dei prezzi degli ultimi 200 giorni: sopra = trend al rialzo"><span>Su media 200g</span>${pc(t.t200)}</div></div>
    ${tecBlocco(x,t)}
    <div class="azbil">${sk("40%",16)}${sk("100%",140,"border-radius:14px;margin-top:10px")}</div>
    <div class="aznews" hidden></div></div>
-   <div class="azdx">${sdBlocco(t)}
+   <div class="azdx">
    <div class="azdiv" hidden></div>
    <div class="azdiv azins" hidden></div>
    <div class="azdiv azutl" hidden></div>
@@ -400,7 +462,13 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azprof">${sk("30%",16)}${sk("100%",14,"margin-top:12px")}${sk("90%",14,"margin-top:8px")}<div class="azmini">${Array(4).fill(`<div>${sk("60%",11)}${sk("70%",16)}</div>`).join("")}</div></div></div></div>
    ${stag}<p class="small azfonte">${esc(x.borsa||"")}${x.val?" &middot; prezzi in "+esc(x.val):""}</p>`;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
-  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(c.querySelector(".azutl"),c.querySelector(".azsen"),t);
+  bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(NUOVO?null:c.querySelector(".azutl"),c.querySelector(".azsen"),t);
+  if(NUOVO){const g=c.querySelector(".azgc"),parti=u=>{if(!g.isConnected||g.dataset.ok)return;g.dataset.ok=1;
+    ebCandele(g,{id:"az",strumento:"AZ:"+t.t,generato:new Date().toISOString(),opz:{scheda:true,sym:t.t,nota:"",valute:["USD"],d1,cal:u?calConti(u,d1):[]}});
+    if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}};
+   // il grafico aspetta il file dei conti al massimo 1,5 secondi (le E arrivano insieme alle candele, un solo disegno)
+   const tm=setTimeout(()=>parti(null),1500);utiliJ(t).then(u=>{clearTimeout(tm);if(!g.dataset.ok)parti(u);else if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}});
+   return;}
   if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);
   else if(cand()){const g=c.querySelector(".azgraf"),cs=cand(),sett=ST.per=="2a"&&!cs.linea;tooltipC(g,cs,t.val,null,sett);
    // segni E dei conti (EODHD, file utili): il grafico si ridisegna quando arriva il file, con la prossima uscita a destra
@@ -457,19 +525,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     casella(M+cw+6,y,cw,44,"RSI 14",k.rsi==null?"n/d":fx(k.rsi,0),null,k.rsi==null?"":k.rsi>=70?"Ipercomprato (sopra 70)":k.rsi<=30?"Ipervenduto (sotto 30)":"Neutro (tra 30 e 70)");
     casella(M+2*(cw+6),y,cw,44,"ATR 14",k.atr==null?"n/d":fx(k.atr,1)+"% al giorno",null,k.atr!=null&&t.p?`circa ${prz(t.p*k.atr/100)} per azione`:"");
     casella(M+3*(cw+6),y,cw,44,"Range 52 settimane",k.pos52==null?"n/d":k.pos52+"%",null,`min ${prz(k.min52)} · max ${prz(k.max52)}`);y+=44;}
-   // --- Sconto dal massimo: gli stessi tre fatti della scheda (niente punteggio: vedi sdBlocco)
-   if(t.sdo!=null){const v=Math.min(0,t.sdo),a=Math.abs(v),tre=a>=0.5&&v<=-10,due=a>=0.5,nr=tre?3:due?2:1,alt=12+nr*27+(tre?0:16);
-    y=d.serve(y,alt+40,T);y=E.sezione(d,y+24,"Sconto dal massimo","distanza dal massimo delle ultime 12 chiusure mensili");
-    d.rett(M,y,LW,alt,{f:C.soft,r:6});const bx=M+262,bl=LW-262-58;let yy=y+19;
-    // una riga: a sinistra etichetta e, sotto, la nota; a destra la barra (con l'eventuale trattino della norma) e il valore
-    const riga=(et,val,larg,col,nota,segno)=>{d.testo(M+12,yy,et,{s:8.8,b:true});if(nota)d.testo(M+12,yy+10,d.taglia(nota,240,7.4),{s:7.4,c:C.mute});
-     d.rett(bx,yy-3,bl,5,{f:"#e3e8ef",r:2.5});if(larg>0)d.rett(bx,yy-3,Math.max(2,bl*Math.min(100,larg)/100),5,{f:col,r:2.5});
-     if(segno!=null)d.rett(bx+bl*segno/100-.6,yy-6,1.2,11,{f:C.ink});d.testo(M+LW-12,yy+2.5,val,{s:9.5,b:true,c:col==C.acc?C.ink:col,a:"r"});yy+=27;};
-    riga("Sotto il massimo dell'anno",(a>=0.05?"-"+fx(a,1):"0")+"%",a*2,C.acc,a>=0.05?"scala da 0 a -50%":"");
-    if(due)riga("Quanto è raro per questo titolo",t.sdr+"%",t.sdr,C.acc,`più profondo del ${t.sdr}% dei mesi della sua storia`);
-    if(tre){const dd=t.sdv-t.sdb,col=dd>=5?C.up:dd<=-5?C.down:C.mute;riga("Dopo 12 mesi era in guadagno",t.sdv+"%",t.sdv,col,`${dd>=5?"meglio del":dd<=-5?"peggio del":"come al"} solito: di norma ${t.sdb}% (trattino) · ${t.sdn||0} casi${t.sdx?" del settore":""}`,t.sdb);}
-    else d.testo(M+12,yy-2,a<0.5?"È al massimo dell'anno: oggi non c'è nessuno sconto da valutare.":"Sconto sotto il 10%: sotto la soglia minima del confronto storico.",{s:8,c:C.mute});
-    y+=alt;}
+   // v9.300 (Ya, 08/12/2026) tolto "Sconto dal massimo" (rarita' e 12 mesi dopo senza vantaggio nello studio; la distanza dal massimo e' gia' nei rendimenti)
    // --- bilancio (aziende USA, fonte SEC)
    if(bil&&bil.anni&&bil.anni.length){const A=bil.anni.slice(-5),u=A[A.length-1],GC={"SOLIDA":C.up,"NELLA MEDIA":C.warn,"INDEBITATA":C.down}[bil.giudizio]||C.mute;
     y=d.serve(y,60+24+A.length*15+50,T);y=E.sezione(d,y+24,"Bilancio",`${bil.anni.length} anni`);
@@ -586,17 +642,6 @@ try{(function(){const el=$("azioni");if(!el)return;
  //          Verde se almeno 5 punti sopra la norma, rossa se almeno 5 sotto, grigia in mezzo. Solo da -10% in giu'.
  function sdCella(t){if(t.sdo==null)return '<span class="flat">n/d</span>';const v=Math.min(0,t.sdo);
   return `<span class="sdpc" title="Sotto il massimo dell'ultimo anno"><b>${v<=-0.05?"&minus;"+fx(Math.abs(v),1):"0"}%</b><i><em style="width:${Math.min(100,Math.abs(v)*2).toFixed(0)}%"></em></i></span>`;}
- function sdBlocco(t){if(t.sdo==null)return "";const v=Math.min(0,t.sdo),a=Math.abs(v);
-  const riga=(cls,et,val,larg,sotto,segno)=>`<div class="sdr ${cls}"><div class="sdrt"><span>${et}</span><b>${val}</b></div>
-    <div class="sdbar"><i style="width:${Math.max(0,Math.min(100,larg)).toFixed(1)}%${cls=="cal"?`;background-size:${(10000/Math.max(1,Math.min(100,larg))).toFixed(0)}% 100%`:""}"></i>${segno!=null?`<span class="sdmk" style="left:${segno}%"></span>`:""}</div>${sotto?`<small>${sotto}</small>`:""}</div>`;
-  let corpo=riga("cal","Sotto il massimo dell'anno",(a>=0.05?"&minus;"+fx(a,1):"0")+"%",a*2,a>=0.05?"scala da 0 a &minus;50%":"");
-  if(a<0.5)corpo+=`<p class="sdnota">&Egrave; al massimo dell'anno: oggi non c'&egrave; nessuno sconto da valutare.</p>`;
-  else{corpo+=riga("cal","Quanto &egrave; raro per questo titolo",t.sdr+"%",t.sdr,`pi&ugrave; profondo del ${t.sdr}% dei mesi della sua storia`);
-   if(v>-10)corpo+=`<p class="sdnota">Sconto sotto il 10%: sotto la soglia minima del confronto storico.</p>`;
-   else{const d=t.sdv-t.sdb,c=d>=5?"su":d<=-5?"giu":"ne";
-    corpo+=riga(c,"Dopo 12 mesi era in guadagno",t.sdv+"%",t.sdv,`${c=="su"?"sopra la media":c=="giu"?"sotto la media":"in linea con la media"} dei casi simili: ${t.sdb}% (trattino bianco) &middot; ${t.sdn||0} casi${t.sdx?" del suo settore":""}`,t.sdb);}}
-  return `<div class="sdbox sdx"><div class="sdtesta"><span class="sdlab">SCONTO DAL MASSIMO</span>
-    <details class="info"><summary title="Come leggerlo" aria-label="Informazioni">i</summary><div><b>Sotto il massimo dell'anno</b>: distanza dal massimo delle ultime 12 chiusure mensili. <b>Quanto &egrave; raro</b>: % di mesi con uno sconto minore. <b>Dopo 12 mesi era in guadagno</b>: quante volte, da uno sconto simile, il prezzo era pi&ugrave; alto un anno dopo.</div></details></div>${corpo}</div>`;}
 
  // --- BILANCIO (aziende USA, fonte SEC: vedi cot_radar/fondamentali.py): ricavi, utile, anni in perdita, debito netto
  //     e giudizio SOLIDA / NELLA MEDIA / INDEBITATA. File pubblico/bilanci/<T>.json; assente = azienda non USA.

@@ -170,13 +170,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const MON=(D.reg||{}).mon,VV=O.valute||valute(z.strumento);
   const ANN=NM?O.ann.map(a=>({t:ts(a[0]),n:a[1],r:a})):MON?MON.ann.filter(a=>VV.includes(a[2])).map(a=>({t:ts(a[0]),n:a[1]+(a[3]?" ~":"")}))
               :((z.nt||{}).ev||[]).map(e=>({t:ts(e.t),n:e.n+(e.x?" ~":"")}));
-  const COT=NM?[]:MON?MON.cot.map(ts):SK?[]:[t0];
+  const COT=NM||O.d1?[]:MON?MON.cot.map(ts):SK?[]:[t0];   // v9.300 azioni (O.d1): niente report COT
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
   const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,dxy:false,prof:false,rsi:false,cotx:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
-  S.ind.svolta=false;                                             // v9.176 tolta: anche se era salvata accesa
+  S.ind.svolta=false;
+  if(O.d1)["cot","cotx","cor","dxy"].forEach(k=>S.ind[k]=false);   // v9.300 azioni: indicatori del COT e del dollaro spenti anche se salvati                                             // v9.176 tolta: anche se era salvata accesa
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
   //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
   //   ribasso, corpo, bordi e ombre, colore in base alla chiusura precedente, sfondo, griglia orizzontale e verticale
@@ -202,7 +203,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-pop" hidden role="dialog" aria-label="Indicatori"><div class="vfc-pt">Indicatori</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["m50","MA 50","Media delle ultime 50 candele"],["m200","MA 200","Media delle ultime 200 candele"],["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["rsi","RSI","Forza delle ultime 14 candele"],
-     ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
+     ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].filter(([k])=>!O.d1||!["cot","cotx","cor","dxy"].includes(k)).map(([k,t,ti])=>`<button type="button" data-i="${k}"><i class="vfc-dot"></i><span><b>${t}</b></span><i class="vfc-sw"></i></button>`).join("")}</div>
      <div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div></div>
      <div class="vfc-pfw"><button type="button" class="vfc-pfb" title="Salva ora il profilo" aria-label="Salva ora il profilo">${ico("salva")}</button><button type="button" class="vfc-pfn" aria-haspopup="true" aria-expanded="false" title="I tuoi profili del grafico"><span></span><i class="vfc-car" aria-hidden="true"></i></button>
       <div class="vfc-pop vfc-pfp" hidden role="dialog" aria-label="Profili del grafico"></div></div>
@@ -282,18 +283,24 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const esito=e=>e.a==null||e.e==null?"":e.a>e.e?"su":e.a<e.e?"giu":"pari";
   const numN=(v,u)=>v==null?"‒":(u=="%"?fx(v,Math.abs(v)<10?(Number.isInteger(v*10)?1:2):1)+"%":(Number.isInteger(v)?v.toLocaleString(EB_LOC):fx(v,1))+(u?(u.length<=1?u:" "+u):""));
   // sul telefono la riga e' piu' corta (paese in sigla, "prec."): il riquadro sotto il grafico resta basso
-  const descr=e=>{const es=esito(e),cor=(box.clientWidth||innerWidth)<600,nome=`${sig(e.s)} ${cor?e.p=="GB"?"UK":e.p:PAESE[e.p]||e.p}`+(e.per?` (${per(e.per)})`:""),
+  // v9.300 conti di un'azione: utile per azione effettivo contro stima e reazione del prezzo ai conti
+  const descrE=e=>{const es=esito(e),f2=v=>v==null?"‒":fx(v,2);
+   if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b>${e.e!=null?` · ${T("stima","estimate")} ${f2(e.e)}`:""}${e.q?" · "+esc(e.q):""}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):""}</span>`;
+   return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b> · ${T("stima","estimate")} ${f2(e.e)} · ${T("effettivo","actual")} <b class="vfc-n${es}">${f2(e.a)}</b>${e.sp!=null?` (${e.sp>0?"+":""}${fx(e.sp,1)}%)`:""}${e.rz!=null?` · ${T("reazione","reaction")} <b class="${e.rz>=0?"vfc-rzs":"vfc-rzg"}">${e.rz>0?"+":""}${fx(e.rz,1)}%</b>`:""}</span>`;};
+  const descr=e=>{if(e.f=="conti")return descrE(e);const es=esito(e),cor=(box.clientWidth||innerWidth)<600,nome=`${sig(e.s)} ${cor?e.p=="GB"?"UK":e.p:PAESE[e.p]||e.p}`+(e.per?` (${per(e.per)})`:""),
     pv=e.e!=null?` · ${T("previsto","forecast")} ${numN(e.e,e.u)}`:"",pc=e.pr!=null?` · ${cor?T("prec.","prev."):T("precedente","previous")} ${numN(e.pr,e.u)}`:"";
    if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv}${pc}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):""}</span>`;
    return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv} · ${T("uscito","actual")} <b class="vfc-n${es}">${numN(e.a,e.u)}</b>${pc}${es=="su"?" · ▲ "+(cor?"":T("sopra le attese","above forecast")):es=="giu"?" · ▼ "+(cor?"":T("sotto le attese","below forecast")):es=="pari"?" · "+T("in linea","in line"):""}</span>`;};
   const filtrate=()=>CAL?CAL.filter(e=>S.nf[e.f]):[];
   let nfBox=null;
-  function filtri(){if(NM||!CAL)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
+  function filtri(){if(NM||!CAL||O.cal)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nf";nfBox.setAttribute("role","group");nfBox.setAttribute("aria-label","Notizie sul grafico");
     {const pn=W0.querySelector(".vfc-popn");if(pn){pn.appendChild(nfBox);W0.querySelector(".vfc-ptn").hidden=false;}else leg.after(nfBox);}
     nfBox.onclick=e=>{const b=e.target.closest("[data-nf]");if(!b)return;e.stopPropagation();S.nf[b.dataset.nf]=!S.nf[b.dataset.nf];
      try{localStorage.setItem("ebNot2",JSON.stringify(S.nf));}catch(_){}pfAuto();filtri();ridisegna();};}
    nfBox.innerHTML=`<span class="vfc-nft">Notizie</span>`+FAM.map(([k,t])=>`<button type="button" data-nf="${k}" class="${k}${S.nf[k]?" on":""}" aria-pressed="${!!S.nf[k]}">${t}</button>`).join("");}
-  if(!NM)Promise.all(VV.map(v=>leggi("../calendario/"+v+".json"))).then(L=>{const ev=[];
+  // v9.300 O.cal = uscite dei conti di un'azione (E sul grafico, sempre accese, niente filtri delle notizie macro)
+  if(O.cal){CAL=O.cal.slice().sort((p,q)=>p.t-q.t);S.nf.conti=true;}
+  else if(!NM)Promise.all(VV.map(v=>leggi("../calendario/"+v+".json"))).then(L=>{const ev=[];
     L.forEach(d=>{if(d&&Array.isArray(d.ev))for(const r of d.ev)ev.push({t:ts(r[0]),p:r[1],f:r[2],s:r[3],per:r[4],e:r[5],a:r[6],pr:r[7],u:r[8]});});
     if(!ev.length)return;CAL=ev.filter(e=>!isNaN(e.t)).sort((p,q)=>p.t-q.t);filtri();if(SK)leg.innerHTML=legSK(S.tf);if(S.B[S.tf])ridisegna();});
 
@@ -314,6 +321,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      B.sort((a,b)=>a.t-b.t);return oreRecenti(B).then(()=>S.B.h=B);});
    // v9.222 (Ya, sabato: grafico di Bitcoin fermo) i file vecchi mettevano sabato e domenica delle cripto nel lunedi': una
    //   candela con data FUTURA faceva scartare il prezzo di adesso. Per le cripto una giornata dopo oggi diventa oggi (UTC).
+   // v9.300 O.d1 = candele giornaliere passate da chi apre il grafico (scheda di un'azione: [[data, o, h, l, c]])
+   if(O.d1)return Promise.resolve(S.B.d=O.d1.map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})));
    const oggiU=new Date().toISOString().slice(0,10),cr=/\.CC$/.test(s[0]);
    return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>{const g=cr&&r[0]>oggiU?oggiU:r[0];return {t:Date.parse(g+"T12:00Z"),g,o:r[1],h:r[2],l:r[3],c:r[4]};}).filter((x,i,A)=>!A[i+1]||A[i+1].g!==x.g));}
   // v9.176 ORE DI OGGI (Ya, 03/12/2026: "candela lunghissima su H1 e H4"): i file orari arrivano una volta per notte;
@@ -365,7 +374,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
-  if(SOLO_D.has(s[0]))W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);
+  if(SOLO_D.has(s[0])||O.d1)W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);
   // v9.165 TIMEFRAME A TENDINA (Ya, 02/12/2026: "Daily, H4, H1: prima clicchi e spunta quale scegliere, meno rumore"):
   //   un solo pulsante col timeframe attuale; il menu ha gli stessi pulsanti [data-tf] (stessa logica di prima).
   //   Si chiude con la scelta, con un clic fuori o con Esc. Per ora solo il fondatore (CSS), gli altri vedono i tre pulsanti.
@@ -379,7 +388,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    }                                                                 // v9.170 anche lo spot solo giornaliero ha settimanale e mensile   // v9.102 solo giornaliero
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
   // v9.202 monete cripto senza COT (tutte tranne Bitcoin ed Ether): niente voci "Speculatori" e "Report COT" in legenda
-  const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento];
+  const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento]||!!O.d1;
   function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`${NOCOT?"":FB()+FBC()}${CAL?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
