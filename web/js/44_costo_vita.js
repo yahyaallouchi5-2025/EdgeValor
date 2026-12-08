@@ -76,6 +76,98 @@
    ${ser.length>6?`${linee([ser.map(x=>x[1]),ser.map(x=>x[2]),ser.map(x=>x[3])],["#f5a524","#5b9bff","#b07cff"],false,true)}
    <div class="cvlg"><span><b style="background:#f5a524"></b>Euribor 3 ${T("mesi")}</span><span><b style="background:#5b9bff"></b>${T("Mutuo variabile")}</span><span><b style="background:#b07cff"></b>${T("Mutuo fisso oltre 10 anni")}</span><span class="cvlgr">% · 3 ${T("anni")}</span></div>`:""}</div>`;}
 
+ // ---------- v9.297 POTERE D'ACQUISTO PER PAESE (D.cv.paesi da cot_radar/potere.py, dati Eurostat e BCE)
+ //   Paese scelto: selettore in alto, ricordato su questo dispositivo (localStorage "ebPaesePA"). Default Italia.
+ const NOMI={IT:["🇮🇹","Italia","Italy"],DE:["🇩🇪","Germania","Germany"],FR:["🇫🇷","Francia","France"],ES:["🇪🇸","Spagna","Spain"],PT:["🇵🇹","Portogallo","Portugal"],
+  NL:["🇳🇱","Paesi Bassi","Netherlands"],BE:["🇧🇪","Belgio","Belgium"],LU:["🇱🇺","Lussemburgo","Luxembourg"],AT:["🇦🇹","Austria","Austria"],IE:["🇮🇪","Irlanda","Ireland"],
+  FI:["🇫🇮","Finlandia","Finland"],EL:["🇬🇷","Grecia","Greece"],SK:["🇸🇰","Slovacchia","Slovakia"],SI:["🇸🇮","Slovenia","Slovenia"],EE:["🇪🇪","Estonia","Estonia"],
+  LV:["🇱🇻","Lettonia","Latvia"],LT:["🇱🇹","Lituania","Lithuania"],HR:["🇭🇷","Croazia","Croatia"],MT:["🇲🇹","Malta","Malta"],CY:["🇨🇾","Cipro","Cyprus"],
+  BG:["🇧🇬","Bulgaria","Bulgaria"],PL:["🇵🇱","Polonia","Poland"],CZ:["🇨🇿","Cechia","Czechia"],HU:["🇭🇺","Ungheria","Hungary"],RO:["🇷🇴","Romania","Romania"],
+  SE:["🇸🇪","Svezia","Sweden"],DK:["🇩🇰","Danimarca","Denmark"],CH:["🇨🇭","Svizzera","Switzerland"],NO:["🇳🇴","Norvegia","Norway"]};
+ const nomeP=c=>NOMI[c]?NOMI[c][EN?2:1]:c;
+ let PAESE="IT";try{const v=localStorage.getItem("ebPaesePA");if(v)PAESE=v;}catch(e){}
+ const PA=()=>(C&&C.paesi)||{};
+ if(!PA()[PAESE])PAESE="IT";
+ const pf=(v,n=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);
+ const trim=q=>q?q.slice(5)+" "+q.slice(0,4):"";
+ // mini-grafico di una metrica (2 anni)
+ function sparkSvg(v,col){v=(v||[]).filter(x=>x!=null);if(v.length<2)return "";const lo=Math.min(...v),hi=Math.max(...v),W=200,H=34,X=i=>i*W/(v.length-1),Y=x=>H-3-(H-6)*(x-lo)/((hi-lo)||1);
+  const d=v.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x).toFixed(1)).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;}
+ // tessera: costo=true -> salire e' un peggioramento (rosso); segno=false -> livello (disoccupazione, occupazione)
+ const ICP={TOTAL:"%",FOOD:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 7H6"/></svg>',
+  NRG:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  pil:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  disocc:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11h5"/></svg>',
+  occup:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>'};
+ function tessera(k,col,nome,x,nota,costo,segno){if(!x)return "";
+  const d=x.prima==null?null:Math.round((x.v-x.prima)*10)/10,pari=d==null||Math.abs(d)<0.05;
+  const cl=pari?"":(costo?(d>0?"su":"giu"):(d>0?"giu":"su")),lc=pari?"#5b9bff":(cl=="su"?"#ff5d73":"#4fd6a3");
+  return `<div class="pa-t"><small><b style="background:${col}22;color:${col}">${ICP[k]}</b>${T(nome)}</small>
+   <div class="pa-v"><strong>${segno?pf(x.v):fx(x.v,1)}%</strong>${d==null?"":pari?`<em class="pari">= 0,0</em>`:`<em class="${cl}">${d>0?"▲":"▼"} ${pf(d)}</em>`}</div>
+   <p>${nota}</p>${sparkSvg(x.spark,lc)}</div>`;}
+ // grafico "quanto costa oggi la spesa": indice gennaio 2021 = 100 contro un'inflazione stabile al 2% annuo
+ let PER="tutto";try{PER=localStorage.getItem("ebPerPA")||"tutto";}catch(e){}
+ function spesa(P){const ix=P.idx||{},n=(ix.TOTAL||[]).length;if(n<13)return "";
+  const da=PER=="1a"?n-13:PER=="3a"?Math.max(0,n-37):0;
+  const ser=[["TOTAL",T("Totale"),"#5b9bff"],["FOOD",T("Alimentari"),"#f5a524"],["NRG",T("Energia"),"#ff5d73"]].filter(s=>ix[s[0]])
+   .map(([k,nm,c])=>[nm,ix[k].slice(da).map(v=>v==null?null:100*v/ix[k][da]),c]);
+  const m=n-da,due=Array.from({length:m},(_,i)=>100*Math.pow(1.02,i/12));
+  const st=innerWidth<600,W=st?420:760,H=st?230:250,X0=10,X1=W-70,Y0=14,Y1=H-26;
+  const tutti=[...ser.flatMap(s=>s[1].filter(v=>v!=null)),...due],lo=Math.min(...tutti)-2,hi=Math.max(...tutti)+2;
+  const X=i=>X0+(X1-X0)*i/(m-1),Y=v=>Y1-(Y1-Y0)*(v-lo)/(hi-lo);
+  const path=a=>{let d="",su=false;a.forEach((v,i)=>{if(v==null){su=false;return;}d+=(su?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);su=true;});return d;};
+  const [a0,a1]=P.mesi,mese0=+a0.slice(0,4)*12+ +a0.slice(5,7)-1+da;
+  let g=`<svg viewBox="0 0 ${W} ${H}" class="pa-svg" role="img">`;
+  [0,.25,.5,.75,1].forEach(t=>{const y=Y0+(Y1-Y0)*t;g+=`<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" class="cvgr"/>`;});
+  // asse: anni; su 1 anno i mesi ogni 3 (gen, apr, lug, ott)
+  const MB=EN?["Jan","Apr","Jul","Oct"]:["gen","apr","lug","ott"];
+  for(let i=0;i<m;i++){const mm=mese0+i;if(m<=13?mm%3==0:mm%12==0)g+=`<text x="${X(i)}" y="${H-6}" class="cvax">${m<=13?MB[(mm%12)/3]+" "+String(Math.floor(mm/12)).slice(2):Math.floor(mm/12)}</text>`;}
+  g+=`<path d="${path(due)}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+  const fine=[];ser.forEach(([nm,a,c])=>{g+=`<path d="${path(a)}" fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>`;const u=a.filter(v=>v!=null).at(-1);fine.push([Y(u),pf(u-100,0)+"%",c]);});
+  fine.push([Y(due.at(-1)),pf(due.at(-1)-100,0)+"%","var(--mute)"]);
+  fine.sort((a,b)=>a[0]-b[0]);for(let i=1;i<fine.length;i++)if(fine[i][0]-fine[i-1][0]<15)fine[i][0]=fine[i-1][0]+15;
+  fine.forEach(([y,t,c])=>{g+=`<text x="${X1+8}" y="${y+4}" fill="${c}" class="pa-fin">${t}</text>`;});
+  g+=`</svg>`;
+  const ini=da?mese(`${Math.floor(mese0/12)}-${String(mese0%12+1).padStart(2,"0")}`):mese(a0);
+  return `<div class="pa-box pa-gr"><h4>${T("Quanto costa oggi la spesa")}<span class="pa-ch">${[["1a",T("1 anno")],["3a",T("3 anni")],["tutto",T("Dal 2021")]].map(([k,t])=>`<button type="button" data-per="${k}" class="${PER==k?"on":""}">${t}</button>`).join("")}</span></h4>
+   <p>${T("Prezzi da")} ${ini} ${T("a")} ${mese(a1)}, ${T("confrontati con un'inflazione stabile al 2% (tratteggio)")}</p>${g}
+   <div class="pa-lg">${ser.map(s=>`<span><b style="background:${s[2]}"></b>${s[0]}</span>`).join("")}<span><b class="pa-trat"></b>${T("Con inflazione al 2%")}</span></div></div>`;}
+ function spinge(P){const k=P.k,v=[["NRG","Energia"],["FUEL","Carburanti"],["ELC_GAS","Luce e gas"],["FOOD","Alimentari"],["SERV","Servizi"],["IGD_NNRG","Altri beni"]].filter(x=>k[x[0]]);
+  if(!v.length)return "";const mx=Math.max(...v.map(x=>Math.abs(k[x[0]].v)))||1;
+  return `<div class="pa-box pa-sp"><h4>${T("Cosa spinge i prezzi")}</h4><p>${T("Variazione in 12 mesi per voce di spesa")}</p>
+   ${v.map(([c,n])=>{const x=k[c].v;return `<div class="pa-bar"><span>${T(n)}</span><i><u style="width:${Math.max(2,Math.abs(x)/mx*100).toFixed(1)}%;background:${x>0?"#ff5d73":"#4fd6a3"}"></u></i><b class="${x>0?"su":x<0?"giu":""}">${pf(x)}%</b></div>`;}).join("")}</div>`;}
+ function fattoriBox(){const F=C.fattori||{};if(!F.brent&&!F.gas&&!F.eur)return "";
+  const r=(ico,n,sub,v,u,m,inv)=>m==null?"":`<div class="pa-f"><span class="pa-fi">${ico}</span><div><b>${T(n)}</b><small>${T(sub)}</small></div><div class="pa-fv"><b>${v}</b><em class="${(m>0)!==!!inv?"su":"giu"}">${m>0?"▲":"▼"} ${pf(m)}%</em><small>${u}</small></div></div>`;
+  return `<div class="pa-box pa-fat"><h4>${T("Cosa muove i costi")}${info("",10)}</h4>${infoT(T("Petrolio e gas pesano su carburanti e bollette; un euro più debole rende più care le importazioni pagate in dollari. Variazione in circa un mese: rosso = spinge i costi in su, verde = in giù."),10)}<p>${T("Variazione in un mese")}</p>
+   ${F.brent?r("🛢","Petrolio Brent","carburanti e trasporti",fx(F.brent.v,1)+" $",T("al barile"),F.brent.m1):""}
+   ${F.gas?r("🔥","Gas europeo","bollette di casa",fx(F.gas.v,0)+" €",T("al MWh")+" · "+mese(F.gas.al),F.gas.m1):""}
+   ${F.eur?r("€","Euro / Dollaro","prezzo di ciò che si importa",fx(F.eur.v,4),T("dollari per 1 euro"),F.eur.m1,true):""}</div>`;}
+ function mutuoPaese(P,c){const m=P.mutuo;if(!m||(!m.var&&!m.fisso))return "";
+  const t=(nome,x)=>x?`<div class="cvmq"><small>${T(nome)}</small><b>${fx(x.t,2)}%</b>${x.a12!=null?`<span class="cvvar ${cls(x.a12)}">${sg(x.a12,2)} ${T("punti in 12 mesi")}</span>`:""}
+    <p>${T("Rata")} <b class="cvrata">${fx(x.rata,0)} €</b> ${T("al mese")}${x.rata12!=null?` <span class="cvvar ${cls(x.rata-x.rata12)}">(${sg(x.rata-x.rata12,0)} €)</span>`:""}</p></div>`:"";
+  return `<div class="cvbox cvmutuo"><h4>${T("Mutuo prima casa")} <small>${nomeP(c)} · ${mese((m.var||m.fisso).al)}</small>${info("",11)}</h4>
+   ${infoT(T("Tassi medi dei mutui nuovi per l'acquisto della casa, applicati davvero dalle banche (BCE). Variabile = tasso che cambia entro 1 anno; fisso = bloccato per oltre 10 anni. Rata: 100.000 € in 25 anni, rata costante. Tra parentesi la differenza con la rata di 12 mesi prima."),11)}
+   <div class="cvmtg cvmtg2">${t("Mutuo variabile",m.var)}${t("Mutuo fisso oltre 10 anni",m.fisso)}</div></div>`;}
+ function panoramica(){const P=PA()[PAESE];if(!P)return "";const k=P.k;
+  const opz=Object.keys(NOMI).filter(c=>PA()[c]).sort((a,b)=>a=="IT"?-1:b=="IT"?1:nomeP(a).localeCompare(nomeP(b)))
+   .map(c=>`<option value="${c}"${c==PAESE?" selected":""}>${NOMI[c][0]} ${nomeP(c)}</option>`).join("");
+  return `<div class="pa-h"><h2>${T("Potere d'acquisto")}${info("",0)}</h2>
+    <label class="pa-sel"><span>${NOMI[PAESE][0]} ${nomeP(PAESE)}</span><i>▾</i><select aria-label="${T("Paese")}">${opz}</select></label>
+    <span class="pa-al">${T("Dati a")} ${mese(k.TOTAL.al)}</span></div>
+   ${infoT(T("Quanto vale il denaro nella spesa di ogni giorno, paese per paese: prezzi, lavoro e crescita (Eurostat), mutui (BCE). Colori: rosso = il potere d'acquisto peggiora (prezzi o disoccupazione in salita, PIL in calo), verde = migliora. Le frecce confrontano con il dato precedente."),0)}
+   <div class="pa-k">
+    ${tessera("TOTAL","#5b9bff","Inflazione",k.TOTAL,T("prezzi in 12 mesi"),true,true)}
+    ${tessera("FOOD","#f5a524","Alimentari",k.FOOD,T("prezzi in 12 mesi"),true,true)}
+    ${tessera("NRG","#ff5d73","Energia",k.NRG,T("luce, gas e carburanti in 12 mesi"),true,true)}
+    ${tessera("pil","#4fd6a3","Crescita PIL",k.pil,k.pil?T("trimestre")+" "+trim(k.pil.al)+" "+T("sul precedente"):"",false,true)}
+    ${tessera("disocc","#b07cff","Disoccupazione",k.disocc,k.disocc?T("della forza lavoro")+" · "+mese(k.disocc.al):"",true,false)}
+    ${tessera("occup","#4fd6a3","Occupazione",k.occup,k.occup?T("20-64 anni al lavoro")+" · "+trim(k.occup.al):"",false,false)}</div>
+   <div class="pa-due"><div>${spesa(P)}${spinge(P)}</div><div>${fattoriBox()}<div class="cvslot"></div></div></div>`;}
+ // cambio paese e periodo del grafico: si ridisegna la scheda (la community segue il paese)
+ el.addEventListener("change",e=>{const s=e.target.closest(".pa-sel select");if(!s)return;PAESE=s.value;try{localStorage.setItem("ebPaesePA",PAESE);}catch(_){}disegna();});
+ el.addEventListener("click",e=>{const b=e.target.closest(".pa-ch [data-per]");if(!b)return;PER=b.dataset.per;try{localStorage.setItem("ebPerPA",PER);}catch(_){}disegna();});
+
  function disegna(){
   if(!C||!C.carb){el.innerHTML=`<h2>${T("Potere d'acquisto")}</h2><p class="small">${T("Dati non disponibili: tornano con il prossimo aggiornamento.")}</p>`;return;}
   const c=C.carb,b=C.boll||{},f=C.fase,cot=C.cot||{},ep=C.episodi||[];
@@ -84,8 +176,10 @@
   const fTesto=f?{espansione:T("Con l'economia in crescita la domanda di energia spinge i prezzi."),ferma:T("Con la crescita ferma la domanda di energia non spinge i prezzi: pesano gli shock di offerta."),
    contrazione:T("Con il PIL in calo la domanda di energia si raffredda."),recessione:T("In recessione bollette e carburanti in media scendono.")}[f.fase]:"";
   const cotR=(nome,x)=>x?`<span><b>${T(nome)}</b> ${T("indice")} <b>${x.idx}/100</b> · ${x.idx>=80?`<em class="su">${T("concentrazione acquisti")}</em>`:x.idx<=20?`<em class="giu">${T("concentrazione vendite")}</em>`:T("neutro")}</span>`:"";
-  el.innerHTML=`<h2>${T("Potere d'acquisto")}</h2>
-   <p class="sub">${T("Carburanti e bollette in Italia: quanto costano oggi, di cosa è fatto il prezzo e dove spingono petrolio, gas e fase economica. Colori: rosso = costo in aumento, verde = costo in calo. Fonti: MASE (carburanti, ogni settimana), Eurostat (indici dei prezzi di luce e gas), FRED (Brent, gas europeo, PIL), CFTC (COT).")}</p>
+  const P0=PA()[PAESE];
+  if(PAESE!="IT"&&P0){el.innerHTML=panoramica()+mutuoPaese(P0,PAESE);return;}
+  el.innerHTML=`${P0?panoramica():`<h2>${T("Potere d'acquisto")}</h2>`}
+   <h3 class="cvdet">${T("Carburanti e bollette in Italia")}</h3>
    <div class="cvtesta"><span class="cvpill"><i></i>${T("Carburanti al")} ${giorno(c.al)} · ${T("bollette a")} ${mese((b.luce||{}).al)}</span></div>
    <div class="cvspie">
     ${spiaCarb("Benzina",c.b,"benzina")}${spiaCarb("Gasolio",c.g,"gasolio")}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu,"luce"):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu,"gas"):""}
@@ -108,6 +202,7 @@
      <div class="cvlg"><span><b style="background:#f5a524"></b>${T("Gas europeo")}</span><span><b style="background:#ff5d73"></b>${T("Bolletta luce")}</span><span><b style="background:#b07cff"></b>${T("Bolletta gas")}</span></div></div>
    </div>
    ${mutuoBox(C.mutuo)}
+   <details class="cvappro"><summary>${T("Approfondimenti: fase economica, grandi operatori, episodi storici")}</summary>
    <div class="cvdue">
     ${f?`<div class="cvbox"><h4>${T("Fase economica")} · ${T("Italia")}${info("",3)}</h4>${infoT(T("Dal PIL reale trimestrale (Eurostat): due trimestri in calo = Recessione; ultimo trimestre tra −0,1% e +0,1% = Crescita ferma; sopra = Espansione; sotto −0,1% = Contrazione."),3)}
      <div class="cvfase">${FASI.map(([k,n])=>`<span class="${k==f.fase?"on":""}">${n}</span>`).join("")}</div>
@@ -119,9 +214,9 @@
     <div class="cvtab"><table><tr><th>${T("Episodio")}</th><th>Brent</th><th>${T("Gas Europa")}</th><th>${T("Benzina")}</th><th>${T("Gasolio")}</th><th>${T("Luce")}</th><th>${T("Gas casa")}</th></tr>
     ${ep.map(e=>`<tr><td>${EN?e.en:T(e.n)} <small>${mese(e.a)} → ${mese(e.z)}</small></td>${["brent","gas","benzina","gasolio","luce_c","gas_c"].map(k=>`<td class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</td>`).join("")}</tr>`).join("")}</table></div>
     <div class="cvepl">${ep.map(e=>`<div class="cvepr"><b>${EN?e.en:T(e.n)}</b><small>${mese(e.a)} → ${mese(e.z)}</small>
-     <div>${[["brent","Brent"],["gas",T("Gas Europa")],["benzina",T("Benzina")],["gasolio",T("Gasolio")],["luce_c",T("Luce")],["gas_c",T("Gas casa")]].map(([k,n])=>`<span><i>${n}</i><em class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</em></span>`).join("")}</div></div>`).join("")}</div></div>`:""}`;}
+     <div>${[["brent","Brent"],["gas",T("Gas Europa")],["benzina",T("Benzina")],["gasolio",T("Gasolio")],["luce_c",T("Luce")],["gas_c",T("Gas casa")]].map(([k,n])=>`<span><i>${n}</i><em class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</em></span>`).join("")}</div></div>`).join("")}</div></div>`:""}</details>`;}
  // v9.292 dopo ogni disegno la Community (44b_comunita.js) rimonta i suoi pezzi: "Anche per me" e la discussione
  const disegna0=disegna;disegna=function(){disegna0();try{window.ebComunita&&ebComunita.monta();}catch(e){console.error("[EdgeValor] community:",e);}};
  disegna();
- window.ebCosto={disegna:()=>disegna(),dati:()=>C};
+ window.ebCosto={disegna:()=>disegna(),dati:()=>C,paese:()=>PAESE,nome:c=>nomeP(c||PAESE)};
 }catch(e){console.error("[EdgeValor] costo della vita:",e);}})();

@@ -45,7 +45,11 @@ FRED = {"brent": "DCOILBRENTEU", "cambio": "DEXUSEU", "gas": "PNGASEUUSDM", "luc
         "gas_i": "CP0452ITM086NEST", "carb_i": "CP0722ITM086NEST", "tutto_i": "CP0000ITM086NEST", "pil": "CLVMNACSCAB1GQIT"}
 # BCE: Euribor 3 mesi (media mensile) e tassi dei mutui casa nuovi (MIR): F = variabile o fisso fino a 1 anno,
 #   P = fisso oltre 10 anni; IT = Italia, U2 = zona euro. Chiavi salvate: "euribor", "mir_IT_F", "mir_U2_P"...
-BCE = {"euribor": ("FM", "M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA"), "mir": ("MIR", "M.IT+U2.B.A2C.F+P.R.A.2250.EUR.N")}
+#   v9.297 mutui di tutti i paesi dell'euro (stessa statistica) ed euro/dollaro giornaliero (fattori dei costi)
+EURO = ["IT", "DE", "FR", "ES", "PT", "NL", "BE", "LU", "AT", "IE", "FI", "GR", "SK", "SI", "EE", "LV", "LT", "HR", "MT", "CY", "BG"]
+BCE = {"euribor": ("FM", "M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA"),
+       "mir": ("MIR", "M." + "+".join(EURO + ["U2"]) + ".B.A2C.F+P.R.A.2250.EUR.N"),
+       "eur": ("EXR", "D.USD.EUR.SP00.A")}
 MUTUO_CAPITALE, MUTUO_ANNI = 100000, 25
 LITRI_BARILE = 158.987
 IVA = 0.22
@@ -116,7 +120,7 @@ def leggi_fred(testo):
     return out
 
 
-def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_bce=None):
+def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_bce=None, get_eu=None):
     """storico/costo_vita.json: {"agg", "mase": [...], "fred": {nome: {data: valore}}}. Ogni fonte isolata."""
     f = os.path.join(cartella, FILE) if cartella else None
     cache = {}
@@ -132,7 +136,7 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_b
     except ValueError:
         fresca = False
     # v9.295 copia "fresca" ma senza i tassi BCE (prima della v9.294): si rifa' subito per riempire il box mutuo
-    if scarica and (not fresca or "bce" not in cache):
+    if scarica and (not fresca or "bce" not in cache or "eu" not in cache):
         try:
             m = leggi_mase(get(URL_MASE))
             if len(m) > 100:
@@ -160,6 +164,12 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_b
                         bce[nome if "+" not in chiave else nome + "_" + k.split(".")[2] + "_" + k.split(".")[5]] = dict(punti)
             except Exception as e:
                 log.warning("costo della vita: BCE %s non scaricata (%s), resta la copia precedente", nome, e)
+        # v9.297 dati Eurostat per paese (potere.py): solo con il lettore HTTP vero o con un lettore di prova
+        if get_eu is None and get is _get:
+            from .potere import _json as get_eu
+        if get_eu:
+            from . import potere
+            cache["eu"] = potere.scarica(cache.get("eu"), get=get_eu)
         cache["agg"] = adesso.isoformat(timespec="minutes")
         if f:
             try:
@@ -379,6 +389,38 @@ def rata(tasso, capitale=MUTUO_CAPITALE, anni=MUTUO_ANNI):
     return capitale / n if r <= 0 else capitale * r / (1 - (1 + r) ** -n)
 
 
+def mutuo_paese(bce, c):
+    """v9.297 tassi dei mutui nuovi di un paese dell'euro (variabile e fisso) con rata su 100.000 euro a 25 anni."""
+    def b(serie):
+        if not serie:
+            return None
+        m = sorted(serie)
+        u, v = m[-1], serie[m[-1]]
+        prima = "%04d-%s" % (int(u[:4]) - 1, u[5:7])
+        return {"al": u, "t": round(v, 2), "a12": round(v - serie[prima], 2) if prima in serie else None,
+                "rata": round(rata(v)), "rata12": round(rata(serie[prima])) if prima in serie else None}
+    cod = {"EL": "GR"}.get(c, c)
+    f, p = (bce or {}).get("mir_%s_F" % cod), (bce or {}).get("mir_%s_P" % cod)
+    return {"var": b(f), "fisso": b(p)} if f or p else None
+
+
+def fattori(fred, bce):
+    """v9.297 "Cosa muove i costi": Brent (dollari al barile), gas europeo (euro al MWh), euro/dollaro, con la variazione
+    in circa un mese. Il gas FRED e' in dollari per milione di BTU: 1 MMBtu = 0,293071 MWh."""
+    out = {}
+    br = sorted((fred or {}).get("brent", {}).items())
+    if len(br) > 22:
+        out["brent"] = {"al": br[-1][0], "v": round(br[-1][1], 1), "m1": round(100 * (br[-1][1] / br[-22][1] - 1), 1)}
+    eu = sorted(((bce or {}).get("eur") or {}).items())
+    if len(eu) > 22:
+        out["eur"] = {"al": eu[-1][0], "v": round(eu[-1][1], 4), "m1": round(100 * (eu[-1][1] / eu[-22][1] - 1), 1)}
+    gs = sorted((fred or {}).get("gas", {}).items())
+    if len(gs) > 1 and eu:
+        cam = eu[-1][1]
+        out["gas"] = {"al": gs[-1][0], "v": round(gs[-1][1] / 0.293071 / cam), "m1": round(100 * (gs[-1][1] / gs[-2][1] - 1), 1)}
+    return out
+
+
 def mutuo(bce):
     """Box "Mutuo prima casa": Euribor e tassi medi dei mutui nuovi (Italia e zona euro), rata su 100.000 euro a 25 anni,
     confronto con 12 mesi prima e serie di 3 anni per il grafico. None se mancano i tassi italiani."""
@@ -411,7 +453,19 @@ def calcola(cartella=CARTELLA, scarica=True, righe_cot=None, adesso=None):
     if not c:
         return None
     d = {"agg": cache.get("agg"), "carb": c, "boll": bollette(fred), "fase": fase(fred), "episodi": episodi(mase, fred),
-         "mutuo": mutuo(cache.get("bce"))}
+         "mutuo": mutuo(cache.get("bce")), "fattori": fattori(fred, cache.get("bce"))}
+    # v9.297 potere d'acquisto per paese (Eurostat) con i mutui dei paesi dell'euro
+    try:
+        from . import potere
+        pa = potere.tutti(cache.get("eu"))
+        for p, x in pa.items():
+            m = mutuo_paese(cache.get("bce"), p)
+            if m:
+                x["mutuo"] = m
+        d["paesi"] = pa
+    except Exception as e:                                   # noqa: BLE001 - la scheda resta con i dati italiani
+        log.warning("potere d'acquisto: paesi non calcolati (%s)", e)
+        d["paesi"] = {}
     if righe_cot is None:
         try:
             from . import storico
@@ -429,4 +483,6 @@ def per_stato(d):
     b = d.get("boll") or {}
     return {"carb": d["carb"]["al"], "luce": (b.get("luce") or {}).get("al"), "gas_eu": (b.get("gas_eu") or {}).get("al"),
             "pil": (d.get("fase") or {}).get("q"),
-            "mutuo": (((d.get("mutuo") or {}).get("it") or {}).get("var") or {}).get("al")}
+            "mutuo": (((d.get("mutuo") or {}).get("it") or {}).get("var") or {}).get("al"),
+            # v9.297 potere d'acquisto per paese: quanti paesi e data dei prezzi italiani (Eurostat)
+            "pa_n": len(d.get("paesi") or {}), "pa_it": ((((d.get("paesi") or {}).get("IT") or {}).get("k") or {}).get("TOTAL") or {}).get("al")}

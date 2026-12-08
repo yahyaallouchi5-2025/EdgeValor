@@ -6841,3 +6841,54 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #costo .cvcom .cvaltri{border:0;height:auto;padding:6px 0;text-align:left;color:var(--acc);font:800 13px system-ui}
 #costo .cvmodl{display:block;margin-top:10px;background:none;border:0;padding:0;color:#f5a524;font:800 12.5px system-ui;cursor:pointer}
 #costo .cvmodbox{margin-top:6px}
+/* v9.297 POTERE D'ACQUISTO PER PAESE (44_costo_vita.js): intestazione con selettore, 6 metriche, grafico spesa,
+   voci che spingono i prezzi, fattori dei costi; colonna destra: fattori + community del paese */
+#costo .pa-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#costo .pa-h h2{margin:0;display:flex;align-items:center}
+#costo .pa-h+.infotesto.aperta{margin:-4px 0 14px}
+#costo .pa-sel{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13.5px system-ui;cursor:pointer;transition:border-color .15s}
+#costo .pa-sel:hover,#costo .pa-sel:focus-within{border-color:var(--acc)}
+#costo .pa-sel i{font-style:normal;color:var(--mute);font-size:12px}
+#costo .pa-sel select{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px;width:100%}
+#costo .pa-al{font:600 12px system-ui;color:var(--mute)}
+#costo .pa-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#costo .pa-t{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px 12px;min-width:0;transition:transform .15s,border-color .15s}
+#costo .pa-t:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+#costo .pa-t small{display:flex;align-items:center;gap:7px;font:700 12.5px system-ui;color:var(--ink2)}
+#costo .pa-t small b{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:800 12px system-ui}
+#costo .pa-v{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:8px 0 2px}
+#costo .pa-v strong{font:800 26px system-ui;color:var(--ink);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+#costo .pa-v em{font:800 12.5px system-ui;font-style:normal;white-space:nowrap}#costo .pa-v em.su{color:#ff5d73}#costo .pa-v em.giu{color:#4fd6a3}#costo .pa-v em.pari{color:var(--mute)}
+#costo .pa-t p{margin:0;font:600 11.5px system-ui;color:var(--mute)}
+#costo .pa-t>svg{display:block;width:100%;height:34px;margin-top:8px}#costo .pa-t small b svg{display:block}
+#costo .pa-due{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+#costo .pa-due>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+#costo .pa-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+#costo .pa-box h4{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 2px;font:800 14.5px system-ui;color:var(--ink)}
+#costo .pa-box h4 .info{margin-left:auto}#costo .pa-box>p:not(.infotesto){margin:0 0 10px;font:600 12px system-ui;color:var(--mute)}
+#costo .pa-box .infotesto.aperta{margin:6px 0 10px}
+#costo .pa-svg{width:100%;height:auto;display:block}#costo .pa-fin{font:800 12.5px system-ui}
+#costo .pa-ch{margin-left:auto;display:flex;gap:4px;flex:none}
+#costo .pa-ch button{white-space:nowrap;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);font:700 12px system-ui;cursor:pointer;transition:all .15s}
+#costo .pa-ch button:hover{color:var(--ink)}#costo .pa-ch button.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#costo .pa-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12px system-ui;color:var(--ink2);margin-top:6px}#costo .pa-lg span{display:flex;align-items:center;gap:6px}#costo .pa-lg b{width:14px;height:3px;border-radius:2px}
+#costo .pa-lg b.pa-trat{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
+#costo .pa-bar{display:grid;grid-template-columns:120px 1fr 58px;align-items:center;gap:10px;margin:9px 0;font:600 13px system-ui;color:var(--ink2)}
+#costo .pa-bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+#costo .pa-bar i u{display:block;height:100%;border-radius:5px}
+#costo .pa-bar b{text-align:right;font:800 13px system-ui;font-variant-numeric:tabular-nums}#costo .pa-bar b.su{color:#ff5d73}#costo .pa-bar b.giu{color:#4fd6a3}
+#costo .pa-f{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line)}#costo .pa-fat>p+.pa-f,#costo .pa-fat .infotesto+p+.pa-f{border-top:0}
+#costo .pa-fi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);font:800 15px system-ui;color:var(--ink)}
+#costo .pa-f>div:nth-child(2){flex:1;min-width:0}#costo .pa-f b{display:block;font:800 13.5px system-ui;color:var(--ink)}#costo .pa-f small{display:block;font:600 11.5px system-ui;color:var(--mute)}
+#costo .pa-fv{text-align:right;flex:none}#costo .pa-fv em{font:800 12px system-ui;font-style:normal}#costo .pa-fv em.su{color:#ff5d73}#costo .pa-fv em.giu{color:#4fd6a3}
+#costo .cvslot .cvcom{margin-top:0}
+#costo .cvdet{margin:26px 0 10px;font:800 15px system-ui;color:var(--ink)}
+#costo .cvmtg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#costo .cvappro{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#costo .cvappro>summary{cursor:pointer;list-style:none;padding:14px 16px;font:800 13.5px system-ui;color:var(--ink2)}
+#costo .cvappro>summary::-webkit-details-marker{display:none}#costo .cvappro>summary:before{content:"▸ ";color:var(--acc)}#costo .cvappro[open]>summary:before{content:"▾ "}
+#costo .cvappro>.cvdue,#costo .cvappro>.cvep{margin:0 12px 12px}
+@media(max-width:1100px){#costo .pa-due{grid-template-columns:1fr}}
+@media(max-width:700px){#costo .pa-k{grid-template-columns:repeat(2,minmax(0,1fr))}#costo .cvmtg2{grid-template-columns:1fr}}
+@media(max-width:420px){#costo .pa-v strong{font-size:22px}#costo .pa-bar{grid-template-columns:92px 1fr 52px}#costo .pa-t{padding:12px}}
+#costo .cvanche1{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-09T09",t:"Potere d'acquisto per paese",x:"Scegli il paese in alto: inflazione, alimentari, energia, crescita, disoccupazione e occupazione, quanto costa oggi la spesa rispetto a un'inflazione al 2%, cosa spinge i prezzi e il mutuo nei paesi dell'euro.",s:"costo",q:"#costo .pa-sel"},
   {d:"2026-12-08T19",t:"Costo della vita diventa Potere d'acquisto",x:"Stessa scheda nella pagina Mercati, nuovo nome: carburanti, bollette e mutuo, cioè quanto vale il tuo denaro nella spesa di ogni giorno.",s:"costo",q:"#costo h2"},
   {d:"2026-12-08T18",t:"Potere d'acquisto: mutuo prima casa",x:"Nuovo riquadro con Euribor 3 mesi e tassi medi dei mutui nuovi, variabile e fisso, in Italia e nella zona euro, con la rata su 100.000 € a 25 anni.",s:"costo",q:"#costo .cvmutuo"},
   {d:"2026-12-08T10",t:"Dashboard più ordinata",x:"In alto quattro riquadri: clima del mercato, posizioni estreme, prossimo dato e sintesi dei portafogli. Il grafico dei portafogli è nella pagina Portafogli, il Posizionamento in fondo al Report COT, i Paesi in Mercati › Paesi.",s:"sig",q:"#kpis"},

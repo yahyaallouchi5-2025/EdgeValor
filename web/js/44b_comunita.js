@@ -12,7 +12,9 @@
      1 commento al minuto e 20 al giorno, alla 3a segnalazione il commento si nasconde e parte un'email al fondatore.
    DEBUG (F12 -> Console): ebComunita.monta(), ebComunita.stato() */
 (function(){try{
- const PAESE="IT";
+ // v9.297 stanza = paese scelto nella scheda (selettore in alto); per ogni paese una community separata
+ const PAESE_=()=>(window.ebCosto&&ebCosto.paese&&ebCosto.paese())||"IT";
+ let PAESE=PAESE_();
  let SPIA="benzina";                    // "Anche per me" e' uno solo, sul tema: si salva sulla spia del tema (luce, gas, benzina, gasolio)
  const H=document.documentElement;
  let ST=null,carica=null,aperti=false,occupato=false,menu=null,MOD=[];
@@ -34,7 +36,13 @@
 
  // TEMA DELLA SETTIMANA dai dati della scheda: bolletta se si e' mossa di almeno il 3% nel mese, se no il carburante
  //   con la variazione maggiore in 8 settimane (stessi numeri delle spie)
- function tema(){const C=window.ebCosto&&ebCosto.dati();const base=T("Cosa noti nei prezzi della tua zona questa settimana?");if(!C||!C.carb)return base;
+ // v9.297 tema dai dati del paese scelto: energia se si muove di almeno il 5% in un anno, poi alimentari, poi inflazione.
+ //   "Anche per me" si salva sulle chiavi che il server accetta: energia -> "luce", alimentari -> "benzina", inflazione -> "gasolio".
+ function tema(){const C=window.ebCosto&&ebCosto.dati(),P=C&&C.paesi&&C.paesi[PAESE];
+  if(P&&P.k){const k=P.k,sg=(v,n)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);
+   if(k.NRG&&Math.abs(k.NRG.v)>=5){SPIA="luce";return `${T("Energia")} ${sg(k.NRG.v,0)}% ${T("in un anno: lo vedi anche nelle tue bollette?")}`;}
+   if(k.FOOD&&Math.abs(k.FOOD.v)>=3){SPIA="benzina";return `${T("Alimentari")} ${sg(k.FOOD.v,1)}% ${T("in un anno: lo vedi anche nella spesa?")}`;}
+   if(k.TOTAL){SPIA="gasolio";return `${T("Inflazione")} ${sg(k.TOTAL.v,1)}%: ${T("cosa noti nei prezzi della tua zona?")}`;}}const base=T("Cosa noti nei prezzi della tua zona questa settimana?");if(!C||!C.carb)return base;
   const sg=(v,n)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n),b=C.boll||{};
   const MM=typeof EB_LANG!="undefined"&&EB_LANG=="en"?["January","February","March","April","May","June","July","August","September","October","November","December"]
    :["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -55,9 +63,10 @@
   return false;}
 
  // ---------- box
- function box(){const sez=q("#costo");if(!sez)return;const sp=q(".cvspie",sez);if(!sp)return;
+ function box(){const sez=q("#costo");if(!sez)return;const sp=q(".cvspie",sez);if(!sp&&!q(".cvslot",sez))return;
   sez.querySelectorAll(".cvanche").forEach(x=>x.remove());               // versione semplice: niente bottoni sulle spie
-  let b=q(".cvcom",sez);if(!b){b=document.createElement("div");b.className="cvcom";sp.insertAdjacentElement("afterend",b);}
+  const slot=q(".cvslot",sez);                                            // v9.297 colonna destra della panoramica
+  let b=q(".cvcom",sez);if(!b){b=document.createElement("div");b.className="cvcom";if(slot)slot.appendChild(b);else sp.insertAdjacentElement("afterend",b);}
   const titolo=tema(),s=ST||{},L=s.commenti||[],vis=aperti?L:L.slice(0,2),n=(s.anche&&s.anche[SPIA])||0,on=(s.mie_anche||[]).includes(SPIA);
   const blocc=s.profilo&&s.profilo.bloccato;
   const msg=c=>`<div class="cvmsg" data-id="${c.id}"><span class="cvav">${ex((c.nick||"?")[0].toUpperCase())}</span><div>
@@ -67,9 +76,9 @@
      <button type="button" class="giu${c.mio_voto==-1?" on":""}" data-voto="-1" ${c.mio?"disabled":""} aria-label="${T("Non d'accordo")}" title="${T("Non d'accordo")}">${ICO.giu}<span>${c.giu||0}</span></button>
      ${c.segnalato?`<small class="cvseg">${T("Segnalato")}</small>`:""}</div>
     ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}</div></div>`;
-  b.innerHTML=`<div class="cvct"><b>Community</b><span>· ${T("Settimana")} ${settN(s.settimana)} · ${T("si chiude domenica")}</span>
+  b.innerHTML=`<div class="cvct"><b>Community</b><span>· ${window.ebCosto&&ebCosto.nome?ebCosto.nome(PAESE)+" · ":""}${T("Settimana")} ${settN(s.settimana)}</span>
     <button type="button" class="info" data-apri="cvi9" data-k="cvi9" aria-expanded="false" aria-label="${T("Come si legge")}">i</button></div>
-   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana sul tema scelto dai dati della scheda. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tienilo premuto (sul PC tasto destro).")}</p>
+   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tienilo premuto (sul PC tasto destro).")}</p>
    <h4 class="cvtit">${ex(titolo)}</h4>
    <div class="cvbar"><button type="button" class="cvanche1${on?" on":""}" aria-pressed="${on}">${on?"✓ ":""}${T("Anche per me")}</button><small>${n} ${n==1?T("persona"):T("persone")}</small></div>
    ${blocc?`<p class="cvnota">${T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
@@ -89,6 +98,7 @@
  function leggi(){return Promise.all([rpc("cv_stanza",{p_paese:PAESE,p_limite:100}),leggiMod()]).then(([r])=>{ST=r||{};box();})
   .catch(e=>{console.warn("[EdgeValor] community: stanza non letta",e);});}
  function monta(){const sez=q("#costo");if(!sez)return;
+  const p=PAESE_();if(p!==PAESE){PAESE=p;ST=null;aperti=false;menu=null;}             // cambio paese: altra stanza
   if(!admin()){sez.querySelectorAll(".cvcom,.cvanche").forEach(x=>x.remove());return;}     // per ora solo fondatore
   if(ST)box();
   if(!carica)carica=leggi().finally(()=>{carica=null;});}
