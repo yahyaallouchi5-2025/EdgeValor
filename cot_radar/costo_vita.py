@@ -131,7 +131,8 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_b
         fresca = adesso - datetime.fromisoformat(cache.get("agg", "")) < timedelta(hours=RIFAI_ORE)
     except ValueError:
         fresca = False
-    if scarica and not fresca:
+    # v9.295 copia "fresca" ma senza i tassi BCE (prima della v9.294): si rifa' subito per riempire il box mutuo
+    if scarica and (not fresca or "bce" not in cache):
         try:
             m = leggi_mase(get(URL_MASE))
             if len(m) > 100:
