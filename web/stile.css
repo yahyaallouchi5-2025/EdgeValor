@@ -6759,3 +6759,43 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #dopp .ovb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}#dopp .ovb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4fd6a3,#2ec4b6)}
 @media (max-width:760px){#dopp .ovgr{grid-template-columns:1fr;gap:12px}}
 @media (max-width:480px){#dopp .ovr{grid-template-columns:96px minmax(0,1fr);row-gap:4px}#dopp .ovr em{grid-column:1/3}}
+
+/* v9.292 COMMUNITY "Costo della vita" (44b_comunita.js): "Anche per me" sulle spie + discussione della settimana */
+#costo .cvanche{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#costo .cvanche button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:700 12px system-ui;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+#costo .cvanche button:hover{border-color:var(--acc);color:var(--ink)}
+#costo .cvanche button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);border-color:var(--acc);color:var(--acc)}
+#costo .cvanche small{font:600 11.5px system-ui;color:var(--mute);white-space:nowrap}
+#costo .cvcom{margin-top:12px}
+#costo .cvtema{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));margin-bottom:14px}
+#costo .cvtema b.sett{flex:none;padding:4px 9px;border-radius:8px;background:var(--acc);color:#04211e;font:800 11.5px system-ui;white-space:nowrap}
+#costo .cvtema div{font:700 14px/1.4 system-ui;color:var(--ink)}#costo .cvtema div small{display:block;font:600 12px system-ui;color:var(--mute);margin-top:3px}
+#costo .cvscrivi,#costo .cvnick{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;margin:0 0 16px}
+#costo .cvav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 13px system-ui;color:#04211e;background:linear-gradient(135deg,#4fd6a3,#5b9bff)}
+#costo .cvscrivi textarea,#costo .cvnick input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2,rgba(255,255,255,.03));color:var(--ink);font:14px/1.45 system-ui}
+#costo .cvscrivi textarea{min-height:64px;resize:vertical}
+#costo .cvscrivi textarea:focus,#costo .cvnick input:focus{outline:none;border-color:var(--acc)}
+#costo .cvnick b{font:800 13.5px system-ui;color:var(--ink)}#costo .cvnick small{font:600 12px system-ui;color:var(--mute)}
+#costo .cvnrow{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;margin:8px 0 6px}
+#costo .cvpie{display:flex;align-items:center;gap:10px;margin-top:8px;font:600 12px system-ui;color:var(--mute)}#costo .cvpie b{color:var(--ink)}
+#costo .cvpub{margin-left:auto;height:36px;padding:0 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#4fd6a3,#5b9bff);color:#04211e;font:800 13px system-ui;cursor:pointer;transition:filter .15s}
+#costo .cvpub:hover{filter:brightness(1.08)}#costo .cvpub:disabled{opacity:.6;cursor:default}
+#costo .cverr{margin:6px 0 0;font:700 12.5px system-ui;color:#ff5d73}
+#costo .cvnota{margin:4px 0 8px;font:600 13px system-ui;color:var(--mute)}
+#costo .cvmsg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+#costo .cvmsg .cvav{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
+#costo .cvmt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 12px system-ui;color:var(--mute)}
+#costo .cvmt b{color:var(--ink);font:800 13px system-ui}#costo .cvmt .zona{padding:1px 7px;border-radius:99px;border:1px solid var(--line);font:700 11px system-ui;color:var(--ink2)}
+#costo .cvmsg p{margin:5px 0 7px;font:14px/1.5 system-ui;color:var(--ink2);overflow-wrap:anywhere;white-space:pre-line}
+#costo .cvazioni{display:flex;align-items:center;gap:16px}
+#costo .cvazioni button{display:inline-flex;align-items:center;gap:5px;min-height:28px;background:none;border:0;padding:0;color:var(--mute);font:700 12.5px system-ui;font-variant-numeric:tabular-nums;cursor:pointer;transition:color .15s}
+#costo .cvazioni button:hover:not(:disabled){color:var(--ink)}#costo .cvazioni button:disabled{cursor:default;opacity:.75}
+#costo .cvazioni .su.on{color:#4fd6a3}#costo .cvazioni .giu.on{color:#ff5d73}#costo .cvazioni .fl{margin-left:auto}#costo .cvazioni .fl.on{color:#f5a524}
+#costo .cvaltri{display:block;width:100%;margin-top:6px;height:38px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--ink2);font:700 12.5px system-ui;cursor:pointer}
+#costo .cvaltri:hover{border-color:var(--acc);color:var(--ink)}
+#costo .cvmod{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#costo .cvmod summary{cursor:pointer;font:800 13px system-ui;color:#f5a524}
+#costo .cvmodr{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+#costo .cvmodr b{color:var(--ink)}#costo .cvmodr p{margin:4px 0 0;color:var(--ink2);font-size:13px}
+#costo .cvmodb{display:flex;gap:6px;flex:none}#costo .cvmodb button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:700 12px system-ui;cursor:pointer}
+@media(max-width:600px){#costo .cvtema{flex-direction:column;gap:8px}#costo .cvscrivi,#costo .cvnick,#costo .cvmsg{grid-template-columns:30px minmax(0,1fr)}#costo .cvav{width:30px;height:30px;font-size:12px}
+ #costo .cvnrow{grid-template-columns:1fr 1fr}#costo .cvnrow .cvpub{grid-column:1/-1;margin-left:0}#costo .cvmodr{flex-direction:column}}

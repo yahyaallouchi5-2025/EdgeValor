@@ -25,17 +25,17 @@
  const infoT=(t,k)=>`<p id="cvi${k}" class="sub infotesto">${t}</p>`;
 
  // ---------- spie
- function spiaCarb(nome,x){
+ function spiaCarb(nome,x,k){
   const t=TAG[x.tag];
   // motivo in una riga, coerente con l'etichetta: centesimi ancora da arrivare alla pompa (ritardi del Brent piu' scarto)
   const perche=(x.tag=="stabile"?T("In linea con il Brent."):`${T("Livello coerente con il Brent:")} ${cent(x.atteso)}.`)
    +(x.scarto>=0.05?" "+T("Margini di raffinazione alti."):x.scarto<=-0.05?" "+T("Margini di raffinazione bassi."):"");
-  return `<div class="cvspia"><small>${T(nome)}</small><b>${eu(x.p)}<u>€/l</u></b>
+  return `<div class="cvspia" data-spia="${k}"><small>${T(nome)}</small><b>${eu(x.p)}<u>€/l</u></b>
    <span class="cvvar ${cls(x.d8)}">${sg(x.d8,3)} € ${T("in 8 settimane")}</span><span class="cvtag ${t[0]}">${t[1]}</span><p>${perche}</p></div>`;}
- function spiaBoll(nome,x,g){
+ function spiaBoll(nome,x,g,k){
   const t=TAG[x.tag];
   const perche=g&&g.d3!=null?`${T("Gas europeo")} ${sg(g.d3,0)}% ${T("in 3 mesi: in passato oltre metà dell'effetto entro 3 mesi.")}`:"";
-  return `<div class="cvspia"><small>${T(nome)}</small><b>${sg(x.a12,1)}%<u>${T("in 12 mesi")}</u></b>
+  return `<div class="cvspia" data-spia="${k}"><small>${T(nome)}</small><b>${sg(x.a12,1)}%<u>${T("in 12 mesi")}</u></b>
    <span class="cvvar ${cls(x.m1)}">${sg(x.m1,1)}% ${T("a")} ${mese(x.al)}</span><span class="cvtag ${t[0]}">${t[1]}</span><p>${perche}</p></div>`;}
 
  // ---------- di cosa e' fatto un litro
@@ -71,7 +71,7 @@
    <p class="sub">${T("Carburanti e bollette in Italia: quanto costano oggi, di cosa è fatto il prezzo e dove spingono petrolio, gas e fase economica. Colori: rosso = costo in aumento, verde = costo in calo. Fonti: MASE (carburanti, ogni settimana), Eurostat (indici dei prezzi di luce e gas), FRED (Brent, gas europeo, PIL), CFTC (COT).")}</p>
    <div class="cvtesta"><span class="cvpill"><i></i>${T("Carburanti al")} ${giorno(c.al)} · ${T("bollette a")} ${mese((b.luce||{}).al)}</span></div>
    <div class="cvspie">
-    ${spiaCarb("Benzina",c.b)}${spiaCarb("Gasolio",c.g)}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu):""}
+    ${spiaCarb("Benzina",c.b,"benzina")}${spiaCarb("Gasolio",c.g,"gasolio")}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu,"luce"):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu,"gas"):""}
    </div>
    <div class="cvdue">
     <div class="cvbox"><h4>${T("Di cosa è fatto un litro")}${info("",1)}</h4>${infoT(T("Accisa fissa per legge (67,29 cent dal 2026, uguale per benzina e gasolio) e IVA al 22% sul totale. Petrolio = Brent della settimana in euro al litro. Il resto è raffinazione, trasporto, distribuzione e margini: sale quando il prodotto raffinato scarseggia."),1)}
@@ -102,6 +102,8 @@
     ${ep.map(e=>`<tr><td>${EN?e.en:T(e.n)} <small>${mese(e.a)} → ${mese(e.z)}</small></td>${["brent","gas","benzina","gasolio","luce_c","gas_c"].map(k=>`<td class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</td>`).join("")}</tr>`).join("")}</table></div>
     <div class="cvepl">${ep.map(e=>`<div class="cvepr"><b>${EN?e.en:T(e.n)}</b><small>${mese(e.a)} → ${mese(e.z)}</small>
      <div>${[["brent","Brent"],["gas",T("Gas Europa")],["benzina",T("Benzina")],["gasolio",T("Gasolio")],["luce_c",T("Luce")],["gas_c",T("Gas casa")]].map(([k,n])=>`<span><i>${n}</i><em class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</em></span>`).join("")}</div></div>`).join("")}</div></div>`:""}`;}
+ // v9.292 dopo ogni disegno la Community (44b_comunita.js) rimonta i suoi pezzi: "Anche per me" e la discussione
+ const disegna0=disegna;disegna=function(){disegna0();try{window.ebComunita&&ebComunita.monta();}catch(e){console.error("[EdgeValor] community:",e);}};
  disegna();
- window.ebCosto={disegna,dati:()=>C};
+ window.ebCosto={disegna:()=>disegna(),dati:()=>C};
 }catch(e){console.error("[EdgeValor] costo della vita:",e);}})();
