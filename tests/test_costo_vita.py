@@ -84,6 +84,36 @@ class Cache(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(t, c.FILE)))
 
 
+class Mutuo(unittest.TestCase):
+    """v9.294 box "Mutuo prima casa": rata alla francese, confronto a 12 mesi, niente box senza dati italiani."""
+    def test_rata(self):
+        from cot_radar import costo_vita as c
+        self.assertAlmostEqual(c.rata(3.0, 100000, 25), 474.21, places=1)   # valore di riferimento dei calcolatori bancari
+        self.assertAlmostEqual(c.rata(0, 120000, 10), 1000.0)
+
+    def test_mutuo(self):
+        from cot_radar import costo_vita as c
+        self.assertIsNone(c.mutuo({}))
+        bce = {"mir_IT_F": {"2025-10": 3.08, "2026-10": 3.48}, "mir_IT_P": {"2025-10": 3.35, "2026-10": 3.75},
+               "mir_U2_F": {"2026-10": 3.96}, "euribor": {"2026-10": 2.63}}
+        m = c.mutuo(bce)
+        self.assertEqual(m["it"]["var"]["t"], 3.48)
+        self.assertEqual(m["it"]["var"]["a12"], 0.4)
+        self.assertEqual(m["it"]["fisso"]["rata"], round(c.rata(3.75)))
+        self.assertIsNone(m["eu"]["var"]["a12"])                     # manca il dato di 12 mesi prima: niente confronto
+        self.assertIsNone(m["eu"]["fisso"])
+        self.assertEqual(m["serie"][-1], ["2026-10", 2.63, 3.48, 3.75])
+
+    def test_cache_bce_finta(self):
+        from cot_radar import costo_vita as c
+        finto = lambda fl, k, da: ({"MIR.M.IT.B.A2C.F.R.A.2250.EUR.N": [["2026-10", 3.48]], "MIR.M.U2.B.A2C.P.R.A.2250.EUR.N": [["2026-10", 3.5]]}
+                                   if fl == "MIR" else {"FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA": [["2026-10", 2.63]]})
+        ca = c.aggiorna_cache(cartella=None, get=lambda u: (_ for _ in ()).throw(OSError("rete")), get_bce=finto)
+        self.assertEqual(ca["bce"]["mir_IT_F"], {"2026-10": 3.48})
+        self.assertEqual(ca["bce"]["mir_U2_P"], {"2026-10": 3.5})
+        self.assertEqual(ca["bce"]["euribor"], {"2026-10": 2.63})
+
+
 class Sorveglianza(unittest.TestCase):
     def test_dati_fermi(self):
         from cot_radar import sorveglianza as s

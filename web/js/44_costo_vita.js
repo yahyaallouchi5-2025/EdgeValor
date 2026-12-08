@@ -47,8 +47,9 @@
    <div class="cvleg">${parti.map(p=>`<span><b style="background:${p[2]}"></b>${p[0]}<em>${eu(p[1],2)} €</em><small>${Math.round(100*p[1]/x.p)}%</small></span>`).join("")}</div>`;}
 
  // ---------- grafici SVG (linee; il secondo in scala logaritmica: il gas fa +1000%, le bollette +100%)
- function linee(serie,cols,log){
-  const W=640,H=230,X0=44,X1=630,Y0=16,Y1=200,f=log?Math.log10:v=>v;
+ function linee(serie,cols,log,larga){
+  // larga (v9.294): grafico a tutta larghezza su schermi ampi (box mutuo), stessa altezza
+  const W=larga&&innerWidth>900?1100:640,H=230,X0=50,X1=W-10,Y0=16,Y1=200,f=log?Math.log10:v=>v;
   const tutti=serie.flatMap(s=>s.filter(v=>v!=null&&v>0)).map(f);if(!tutti.length)return "";
   let lo=Math.min(...tutti),hi=Math.max(...tutti);const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd;
   const n=serie[0].length,X=i=>X0+(X1-X0)*i/(n-1),Y=v=>Y1-(Y1-Y0)*(f(v)-lo)/(hi-lo);
@@ -58,6 +59,22 @@
   const pl=serie.map((s,k)=>{let d="",su=false;s.forEach((v,i)=>{if(v==null||v<=0){su=false;return;}d+=(su?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);su=true;});
    return `<path d="${d}" fill="none" stroke="${cols[k]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;}).join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="cvsvg" role="img">${grid}${pl}</svg>`;}
+
+ // ---------- v9.294 MUTUO PRIMA CASA: Euribor e tassi medi dei mutui nuovi (BCE), rata su 100.000 euro a 25 anni.
+ //   Colori come le spie: rosso = costo in aumento rispetto a 12 mesi prima, verde = in calo.
+ function mutuoBox(M){
+  if(!M||!M.it||!M.it.var)return "";
+  const pt=v=>v==null?"—":fx(v,2).replace(/,?0+$/,m=>m.startsWith(",")&&m.length>1?"":m);
+  const tasso=(nome,x,sub)=>x?`<div class="cvmq"><small>${T(nome)}</small><b>${fx(x.t,2)}%</b>
+    ${x.a12!=null?`<span class="cvvar ${cls(x.a12)}">${sg(x.a12,2)} ${T("punti in 12 mesi")}</span>`:""}
+    ${x.rata!=null&&sub?`<p>${T("Rata")} <b class="cvrata">${fx(x.rata,0)} €</b> ${T("al mese")}${x.rata12!=null?` <span class="cvvar ${cls(x.rata-x.rata12)}">(${sg(x.rata-x.rata12,0)} €)</span>`:""}</p>`:sub===false?`<p>${T("Base dei mutui a tasso variabile")}</p>`:""}</div>`:"";
+  const eu=M.eu||{},ser=M.serie||[];
+  return `<div class="cvbox cvmutuo"><h4>${T("Mutuo prima casa")} <small>${T("Italia")} · ${mese(M.it.var.al)}</small>${info("",8)}</h4>
+   ${infoT(T("Tassi medi dei mutui nuovi per l'acquisto della casa, applicati davvero dalle banche (BCE). Variabile = tasso che cambia entro 1 anno; fisso = bloccato per oltre 10 anni. Rata: 100.000 € in 25 anni, rata costante. Tra parentesi la differenza con la rata di 12 mesi prima. Euribor 3 mesi = media del mese."),8)}
+   <div class="cvmtg">${tasso("Euribor 3 mesi",M.euribor,false)}${tasso("Mutuo variabile",M.it.var,true)}${tasso("Mutuo fisso oltre 10 anni",M.it.fisso,true)}</div>
+   ${eu.var||eu.fisso?`<p class="cvp cvmeu">${T("Zona euro")}: ${T("variabile")} <b>${eu.var?fx(eu.var.t,2)+"%":"—"}</b> · ${T("fisso")} <b>${eu.fisso?fx(eu.fisso.t,2)+"%":"—"}</b>${M.it.fisso&&eu.fisso?` · ${T("in Italia il fisso costa")} <b class="${cls(M.it.fisso.t-eu.fisso.t)}">${sg(M.it.fisso.t-eu.fisso.t,2)}</b> ${T("punti rispetto alla media")}`:""}</p>`:""}
+   ${ser.length>6?`${linee([ser.map(x=>x[1]),ser.map(x=>x[2]),ser.map(x=>x[3])],["#f5a524","#5b9bff","#b07cff"],false,true)}
+   <div class="cvlg"><span><b style="background:#f5a524"></b>Euribor 3 ${T("mesi")}</span><span><b style="background:#5b9bff"></b>${T("Mutuo variabile")}</span><span><b style="background:#b07cff"></b>${T("Mutuo fisso oltre 10 anni")}</span><span class="cvlgr">% · 3 ${T("anni")}</span></div>`:""}</div>`;}
 
  function disegna(){
   if(!C||!C.carb){el.innerHTML=`<h2>${T("Costo della vita")}</h2><p class="small">${T("Dati non disponibili: tornano con il prossimo aggiornamento.")}</p>`;return;}
@@ -90,6 +107,7 @@
      ${linee([s2.map(x=>x[1]),s2.map(x=>x[2]),s2.map(x=>x[3])],["#f5a524","#ff5d73","#b07cff"],true)}
      <div class="cvlg"><span><b style="background:#f5a524"></b>${T("Gas europeo")}</span><span><b style="background:#ff5d73"></b>${T("Bolletta luce")}</span><span><b style="background:#b07cff"></b>${T("Bolletta gas")}</span></div></div>
    </div>
+   ${mutuoBox(C.mutuo)}
    <div class="cvdue">
     ${f?`<div class="cvbox"><h4>${T("Fase economica")} · ${T("Italia")}${info("",3)}</h4>${infoT(T("Dal PIL reale trimestrale (Eurostat): due trimestri in calo = Recessione; ultimo trimestre tra −0,1% e +0,1% = Crescita ferma; sopra = Espansione; sotto −0,1% = Contrazione."),3)}
      <div class="cvfase">${FASI.map(([k,n])=>`<span class="${k==f.fase?"on":""}">${n}</span>`).join("")}</div>

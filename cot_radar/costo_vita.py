@@ -43,6 +43,10 @@ URL_MASE = "https://sisen.mase.gov.it/dgsaie/api/v1/weekly-prices/report/export?
 URL_FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}"
 FRED = {"brent": "DCOILBRENTEU", "cambio": "DEXUSEU", "gas": "PNGASEUUSDM", "luce_i": "CP0451ITM086NEST",
         "gas_i": "CP0452ITM086NEST", "carb_i": "CP0722ITM086NEST", "tutto_i": "CP0000ITM086NEST", "pil": "CLVMNACSCAB1GQIT"}
+# BCE: Euribor 3 mesi (media mensile) e tassi dei mutui casa nuovi (MIR): F = variabile o fisso fino a 1 anno,
+#   P = fisso oltre 10 anni; IT = Italia, U2 = zona euro. Chiavi salvate: "euribor", "mir_IT_F", "mir_U2_P"...
+BCE = {"euribor": ("FM", "M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA"), "mir": ("MIR", "M.IT+U2.B.A2C.F+P.R.A.2250.EUR.N")}
+MUTUO_CAPITALE, MUTUO_ANNI = 100000, 25
 LITRI_BARILE = 158.987
 IVA = 0.22
 # accise in euro per 1000 litri: (dal giorno, benzina, gasolio). Fonti: Agenzia delle Dogane 2012; taglio 2022 (decreti
@@ -112,7 +116,7 @@ def leggi_fred(testo):
     return out
 
 
-def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get):
+def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_bce=None):
     """storico/costo_vita.json: {"agg", "mase": [...], "fred": {nome: {data: valore}}}. Ogni fonte isolata."""
     f = os.path.join(cartella, FILE) if cartella else None
     cache = {}
@@ -142,6 +146,19 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get):
                     fr[nome] = d
             except Exception as e:
                 log.warning("costo della vita: %s non scaricato (%s), resta la copia precedente", serie, e)
+        # v9.294 MUTUO PRIMA CASA (Ya, 08/12/2026): Euribor 3 mesi e tassi medi dei mutui nuovi (BCE, statistiche MIR:
+        #   quanto le banche hanno applicato davvero), Italia e zona euro. Ogni serie isolata: se manca resta la copia.
+        #   get_bce: per i test; di default il lettore BCE di fonti.py (solo se si usa anche il lettore HTTP vero)
+        bce = cache.setdefault("bce", {})
+        if get_bce is None and get is _get:
+            from .fonti import get_ecb as get_bce
+        for nome, (flusso, chiave) in (BCE.items() if get_bce else ()):
+            try:
+                for k, punti in get_bce(flusso, chiave, "2015-01").items():
+                    if punti:
+                        bce[nome if "+" not in chiave else nome + "_" + k.split(".")[2] + "_" + k.split(".")[5]] = dict(punti)
+            except Exception as e:
+                log.warning("costo della vita: BCE %s non scaricata (%s), resta la copia precedente", nome, e)
         cache["agg"] = adesso.isoformat(timespec="minutes")
         if f:
             try:
@@ -355,6 +372,36 @@ def episodi(mase, fred):
     return out
 
 
+def rata(tasso, capitale=MUTUO_CAPITALE, anni=MUTUO_ANNI):
+    """Rata mensile alla francese (tasso annuo in %)."""
+    n, r = anni * 12, tasso / 1200
+    return capitale / n if r <= 0 else capitale * r / (1 - (1 + r) ** -n)
+
+
+def mutuo(bce):
+    """Box "Mutuo prima casa": Euribor e tassi medi dei mutui nuovi (Italia e zona euro), rata su 100.000 euro a 25 anni,
+    confronto con 12 mesi prima e serie di 3 anni per il grafico. None se mancano i tassi italiani."""
+    bce = bce or {}
+    it_f, it_p = bce.get("mir_IT_F") or {}, bce.get("mir_IT_P") or {}
+    if not it_f or not it_p:
+        return None
+    def blocco(serie):
+        if not serie:
+            return None
+        m = sorted(serie)
+        u, v = m[-1], serie[m[-1]]
+        prima = "%04d-%s" % (int(u[:4]) - 1, u[5:7])
+        return {"al": u, "t": round(v, 2), "a12": round(v - serie[prima], 2) if prima in serie else None,
+                "rata": round(rata(v)), "rata12": round(rata(serie[prima])) if prima in serie else None}
+    out = {"capitale": MUTUO_CAPITALE, "anni": MUTUO_ANNI, "euribor": blocco(bce.get("euribor")),
+           "it": {"var": blocco(it_f), "fisso": blocco(it_p)},
+           "eu": {"var": blocco(bce.get("mir_U2_F")), "fisso": blocco(bce.get("mir_U2_P"))}}
+    mesi = sorted(it_f)[-36:]
+    eur = bce.get("euribor") or {}
+    out["serie"] = [[m, round(eur[m], 3) if m in eur else None, it_f.get(m), it_p.get(m)] for m in mesi]
+    return out
+
+
 def calcola(cartella=CARTELLA, scarica=True, righe_cot=None, adesso=None):
     """Dati della scheda (D.cv), liberi per tutti. None se mancano i prezzi dei carburanti."""
     cache = aggiorna_cache(cartella, scarica=scarica, adesso=adesso)
@@ -362,7 +409,8 @@ def calcola(cartella=CARTELLA, scarica=True, righe_cot=None, adesso=None):
     c = carburanti(mase, fred)
     if not c:
         return None
-    d = {"agg": cache.get("agg"), "carb": c, "boll": bollette(fred), "fase": fase(fred), "episodi": episodi(mase, fred)}
+    d = {"agg": cache.get("agg"), "carb": c, "boll": bollette(fred), "fase": fase(fred), "episodi": episodi(mase, fred),
+         "mutuo": mutuo(cache.get("bce"))}
     if righe_cot is None:
         try:
             from . import storico
@@ -379,4 +427,5 @@ def per_stato(d):
         return None
     b = d.get("boll") or {}
     return {"carb": d["carb"]["al"], "luce": (b.get("luce") or {}).get("al"), "gas_eu": (b.get("gas_eu") or {}).get("al"),
-            "pil": (d.get("fase") or {}).get("q")}
+            "pil": (d.get("fase") or {}).get("q"),
+            "mutuo": (((d.get("mutuo") or {}).get("it") or {}).get("var") or {}).get("al")}

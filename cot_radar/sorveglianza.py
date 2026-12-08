@@ -423,7 +423,8 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                 out.append("Costo della vita: prezzi dei carburanti fermi al %s (%d giorni)." % (cv["carb"], g))
         except (KeyError, TypeError, ValueError):
             out.append("Costo della vita: data dei carburanti assente.")
-        for k, nome in (("luce", "indici delle bollette"), ("gas_eu", "prezzo del gas europeo")):
+        #   v9.294 anche i tassi dei mutui (BCE, mensili con circa 5 settimane di ritardo)
+        for k, nome in (("luce", "indici delle bollette"), ("gas_eu", "prezzo del gas europeo"), ("mutuo", "tassi dei mutui")):
             m = cv.get(k)
             if m and (adesso.year * 12 + adesso.month) - (int(m[:4]) * 12 + int(m[5:7])) > 3:
                 out.append("Costo della vita: %s fermi a %s." % (nome, m))

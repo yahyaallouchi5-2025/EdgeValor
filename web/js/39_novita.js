@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-08T18",t:"Costo della vita: mutuo prima casa",x:"Nuovo riquadro con Euribor 3 mesi e tassi medi dei mutui nuovi, variabile e fisso, in Italia e nella zona euro, con la rata su 100.000 € a 25 anni.",s:"costo",q:"#costo .cvmutuo"},
   {d:"2026-12-08T10",t:"Dashboard più ordinata",x:"In alto quattro riquadri: clima del mercato, posizioni estreme, prossimo dato e sintesi dei portafogli. Il grafico dei portafogli è nella pagina Portafogli, il Posizionamento in fondo al Report COT, i Paesi in Mercati › Paesi.",s:"sig",q:"#kpis"},
   {d:"2026-12-08T09",t:"Indici ETF: gestione della posizione",x:"La card Opportunità diventa Indici ETF: solo i segnali di oggi e, per ognuno, i tre passi Entrata, Mantieni e Liquida. Avvisi automatici per tutti i Premium, anche subito dopo la chiusura USA. I risultati dello studio sono nella (i).",s:"sig",q:"#dopp"},
   {d:"2026-12-08T08",t:"Costo della vita",x:"Nuova scheda nella pagina Mercati, per tutti: benzina, gasolio e bollette di luce e gas, di cosa è fatto il prezzo di un litro e dove spingono petrolio, gas e fase economica. Con gli episodi storici a confronto.",s:"sig",q:"#costo"},
