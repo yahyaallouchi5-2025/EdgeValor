@@ -6892,3 +6892,8 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 @media(max-width:700px){#costo .pa-k{grid-template-columns:repeat(2,minmax(0,1fr))}#costo .cvmtg2{grid-template-columns:1fr}}
 @media(max-width:420px){#costo .pa-v strong{font-size:22px}#costo .pa-bar{grid-template-columns:92px 1fr 52px}#costo .pa-t{padding:12px}}
 #costo .cvanche1{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+/* v9.298 Concentrazione delle posizioni: fino a 6 mercati in 2 colonne (nome sopra, etichetta sotto) */
+.kzal.kzal2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.kzal2 .kza{flex-direction:column;align-items:flex-start;gap:4px}
+.kzal2 .kza .kzan{font-size:13px}
+.kzal2 .kza b{font-size:11.5px;padding:2px 8px}

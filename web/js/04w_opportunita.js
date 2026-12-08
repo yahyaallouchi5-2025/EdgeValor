@@ -132,7 +132,8 @@ try{(function(){
    <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla chiusura della borsa USA, nella finestra di esecuzione, se la lancetta è arrivata in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
    <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")}</p>
-   <p><b>${T("Raccolta dati.")}</b> ${T("Registro reale delle operazioni dal 7 dicembre 2026: dopo 30 operazioni chiuse si confronta con lo studio.")}</p>
+   <p><b>${T("Raccolta dati.")}</b> ${T("Registro reale delle operazioni dal 7 dicembre 2026: dopo 30 operazioni chiuse si confronta con lo studio.")} ${T("Stato")}: <b>${statoReg()[0]}</b>.</p>
+   ${vicini().sotto?`<p><b>${T("Oggi.")}</b> ${vicini().sotto} ${T("indici su")} ${O.n_etf||21} ${T("sono sotto la media a 200 giorni: per loro nessun segnale rialzista.")}</p>`:""}
    <p><b>${T("Risultati Connors dal 2016")}</b></p>${tessere()}
    <p>${O.n_etf||21} ${T("indici")}. ${T("Nessuno stop: un'operazione può scendere prima di recuperare (nel 5% dei casi peggiori fino a")} ${sg(S.peggio,1)}%).</p>
    ${broker()}
@@ -169,14 +170,16 @@ try{(function(){
   const G=[["vicino","Opportunità di stasera"],["posizione","Posizioni aperte"],["chiusa","Liquidate ieri"]];
   // v9.287 (Ya, 07/12/2026) testata: "Indici ETF" con la (i) accanto e solo lo stato della raccolta dati (niente
   //   "Rialziste · ETF in euro, senza leva": sta nella (i)). Senza segnali: solo "Nessuna opportunita' oggi" e gli avvisi.
-  box.innerHTML=`<div class="ohd"><h3>${T("Indici ETF")}</h3>${info(guida())}<span class="oagg"><i style="background:${stc}"></i>${st}</span></div>
+  // v9.298 (Ya, 08/12/2026: "solo rumore, mettili nella (i)") stato della raccolta dati e indici sotto la media a 200 giorni
+  //   passano nella (i): in testata solo il titolo
+  box.innerHTML=`<div class="ohd"><h3>${T("Indici ETF")}</h3>${info(guida())}</div>
   <div class="oc${L.length?"":" ovuota"}">${L.length?`${barra()}
    <div class="ogr"><div class="olst">
     ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return R.length?`<h6><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>${R.map(riga).join("")}`:"";}).join("")}
    </div>
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
     ${gestione(x)}<div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
-   :`<div class="ovgr"><div><p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p>${vicini().sotto?`<p class="ovsub">${vicini().sotto} ${T("indici su")} ${O.n_etf||21} ${T("sono sotto la media a 200 giorni: per loro nessun segnale rialzista.")}</p>`:""}</div>${vicini().html}</div>`}</div>`;
+   :`<div class="ovgr"><div><p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p></div>${vicini().html}</div>`}</div>`;
   box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();

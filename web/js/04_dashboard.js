@@ -31,6 +31,7 @@ try{
  // v9.193 (Ya, 04/12/2026: "Concentrazione delle posizioni" al posto di "Mercati affollati", etichette professionali)
  //   CONCENTRAZIONE DELLE POSIZIONI: mercati con il COT Index agli estremi dei 3 anni (stessa regola della scheda COT:
  //   95 o piu' = long estremo, 5 o meno = short estremo, campo "crowded" di analisi.py), i piu' estremi prima.
+ // v9.298 (Ya 08/12: "usa lo spazio vuoto, 6 ci stanno") fino a 6 mercati in 2 colonne, dal piu' estremo (long o short)
  const AX=Object.values(D.assets).filter(a=>a.idx!=null&&a.key!="USD"&&a.crowded).sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50));
  const lng=AX.filter(a=>a.idx>=50).length,sht=AX.length-lng;
  // v9.231 (Ya, 05/12/2026: "petrolio 2, gas 3: non capisco cosa significa") ogni riga dice il nome intero e da che parte
@@ -59,7 +60,7 @@ try{
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};
  $("kpis").innerHTML=`<a class="kz kz1" href="#assets" data-vai="assets" title="Vai al report COT">${testa("conc","Concentrazione delle posizioni","Dove il posizionamento è agli estremi?")}
    <div class="kzb kzbaff"><div class="kznum"><div class="kzbig">${AX.length}</div><small>${AX.length==1?"mercato con posizioni estreme":"mercati con posizioni estreme"}</small></div></div>
-   ${AX.length?`<div class="kzal">${AX.slice(0,3).map(rAX).join("")}</div>${AX.length>3?`<div class="kzn">e altri ${AX.length-3}</div>`:""}`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}</a>
+   ${AX.length?`<div class="kzal${AX.length>1?" kzal2":""}">${AX.slice(0,6).map(rAX).join("")}</div>${AX.length>6?`<div class="kzn">e altri ${AX.length-6}</div>`:""}`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}</a>
   <a class="kz kz2" href="#mkt" data-vai="mkt" title="Vai al clima di mercato" style="--clima:${rc}">${testa("clima","Clima del mercato","Gli investitori hanno paura o fiducia?")}
    <div class="kzb kzbc"><div class="kzgauge" aria-hidden="true"><svg viewBox="0 0 132 74"><defs><linearGradient id="kzarco" x1="0" x2="1"><stop offset="0" stop-color="#f2716b"/><stop offset=".5" stop-color="#e9b44c"/><stop offset="1" stop-color="#4fd6a3"/></linearGradient></defs>
      <path d="M12 66 A54 54 0 0 1 120 66" fill="none" style="stroke:var(--soft)" stroke-width="12" stroke-linecap="round"/><path d="M12 66 A54 54 0 0 1 120 66" fill="none" stroke="url(#kzarco)" stroke-width="12" stroke-linecap="round" opacity=".9"/>
