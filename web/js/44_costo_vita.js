@@ -77,14 +77,14 @@
    <div class="cvlg"><span><b style="background:#f5a524"></b>Euribor 3 ${T("mesi")}</span><span><b style="background:#5b9bff"></b>${T("Mutuo variabile")}</span><span><b style="background:#b07cff"></b>${T("Mutuo fisso oltre 10 anni")}</span><span class="cvlgr">% · 3 ${T("anni")}</span></div>`:""}</div>`;}
 
  function disegna(){
-  if(!C||!C.carb){el.innerHTML=`<h2>${T("Costo della vita")}</h2><p class="small">${T("Dati non disponibili: tornano con il prossimo aggiornamento.")}</p>`;return;}
+  if(!C||!C.carb){el.innerHTML=`<h2>${T("Potere d'acquisto")}</h2><p class="small">${T("Dati non disponibili: tornano con il prossimo aggiornamento.")}</p>`;return;}
   const c=C.carb,b=C.boll||{},f=C.fase,cot=C.cot||{},ep=C.episodi||[];
   const s1=c.serie||[],s2=b.serie||[];
   const FASI=[["espansione",T("Espansione")],["ferma",T("Crescita ferma")],["contrazione",T("Contrazione")],["recessione",T("Recessione")]];
   const fTesto=f?{espansione:T("Con l'economia in crescita la domanda di energia spinge i prezzi."),ferma:T("Con la crescita ferma la domanda di energia non spinge i prezzi: pesano gli shock di offerta."),
    contrazione:T("Con il PIL in calo la domanda di energia si raffredda."),recessione:T("In recessione bollette e carburanti in media scendono.")}[f.fase]:"";
   const cotR=(nome,x)=>x?`<span><b>${T(nome)}</b> ${T("indice")} <b>${x.idx}/100</b> · ${x.idx>=80?`<em class="su">${T("concentrazione acquisti")}</em>`:x.idx<=20?`<em class="giu">${T("concentrazione vendite")}</em>`:T("neutro")}</span>`:"";
-  el.innerHTML=`<h2>${T("Costo della vita")}</h2>
+  el.innerHTML=`<h2>${T("Potere d'acquisto")}</h2>
    <p class="sub">${T("Carburanti e bollette in Italia: quanto costano oggi, di cosa è fatto il prezzo e dove spingono petrolio, gas e fase economica. Colori: rosso = costo in aumento, verde = costo in calo. Fonti: MASE (carburanti, ogni settimana), Eurostat (indici dei prezzi di luce e gas), FRED (Brent, gas europeo, PIL), CFTC (COT).")}</p>
    <div class="cvtesta"><span class="cvpill"><i></i>${T("Carburanti al")} ${giorno(c.al)} · ${T("bollette a")} ${mese((b.luce||{}).al)}</span></div>
    <div class="cvspie">
