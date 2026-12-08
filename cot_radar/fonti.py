@@ -281,6 +281,15 @@ def load_all():
         # Serie FRED non arrivate -> le chiediamo alle FONTI DI RISERVA (Tesoro USA, NY Fed, BCE...: vedi riserva.py).
         # Si aggiungono alla copia salvata solo i giorni NUOVI: dove abbiamo gia' il dato FRED, teniamo quello.
         mancanti = [sid for sid in FRED_IDS if sid not in f_fred or f_fred[sid].exception() is not None]
+        # v9.293 (08/12/2026) CAMBI FERMI ALLA FONTE: FRED a volte smette di aggiornare i cambi DEX... (pubblicazione
+        #   H.10 della Fed in ritardo: a dicembre 2026 fermi al 23/11). Se l'ultimo dato ha piu' di 6 giorni si chiedono
+        #   alla BCE solo i giorni mancanti; quando FRED riparte, il suo dato sostituisce quello della BCE.
+        limite = (date.today() - timedelta(days=6)).isoformat()
+        ferme = [sid for sid in FRED_IDS if sid.startswith("DEX") and sid not in mancanti
+                 and (fred["data"].get(sid) or [[""]])[-1][0] < limite]
+        if ferme:
+            log.info("FRED: %d cambi fermi da oltre 6 giorni, completati dalla BCE: %s", len(ferme), ", ".join(ferme))
+            mancanti += ferme
         if mancanti:
             dati_r, err_r = riserva.scarica(mancanti, since, http, get_ecb)
             for sid, punti in dati_r.items():
