@@ -79,8 +79,8 @@
   const msg=c=>`<div class="cvmsg" data-id="${c.id}"><span class="cvav">${ex((c.nick||"?")[0].toUpperCase())}</span><div>
     <p><b>${ex(c.nick)}</b>${ex(c.testo)}</p>
     <div class="cvazioni"><small>${fa(c.creato)}</small>
-     <button type="button" class="su${c.mio_voto==1?" on":""}" data-voto="1" ${c.mio?"disabled":""} aria-label="${T("D'accordo")}" title="${T("D'accordo")}">${ICO.su}<span>${c.su||0}</span></button>
-     <button type="button" class="giu${c.mio_voto==-1?" on":""}" data-voto="-1" ${c.mio?"disabled":""} aria-label="${T("Non d'accordo")}" title="${T("Non d'accordo")}">${ICO.giu}<span>${c.giu||0}</span></button>
+     <button type="button" class="su${c.mio_voto==1?" on":""}" data-voto="1" aria-label="${T("D'accordo")}" title="${T("D'accordo")}">${ICO.su}<span>${c.su||0}</span></button>
+     <button type="button" class="giu${c.mio_voto==-1?" on":""}" data-voto="-1" aria-label="${T("Non d'accordo")}" title="${T("Non d'accordo")}">${ICO.giu}<span>${c.giu||0}</span></button>
      ${c.mio?"":`<button type="button" class="cvflag${c.segnalato?" on":""}" data-flag ${c.segnalato?"disabled":""} aria-label="${T(c.segnalato?"Segnalato":"Segnala")}" title="${T(c.segnalato?"Segnalato":"Segnala")}">${ICO.flag}</button>`}</div>
     ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}
     ${GRAZIE.has(c.id)?`<div class="cvgrazie">${T("Grazie per aver segnalato questo commento: il nostro team farà una revisione entro 24 ore.")}</div>`:""}</div></div>`;

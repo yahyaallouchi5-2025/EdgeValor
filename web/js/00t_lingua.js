@@ -93,3 +93,4 @@ Object.assign(EB_EN,{"Mercati: copertine rinnovate": "Markets: new covers", "Pae
 Object.assign(EB_EN,{"Vedi tutti":"See all"});
 Object.assign(EB_EN,{"20-64 anni":"aged 20-64"});
 Object.assign(EB_EN,{"Pagine più pulite":"Cleaner pages","Meno scritte di spiegazione (restano nella (i)), nomi interi senza puntini e la barra di cosa compone un litro di carburante di nuovo visibile.":"Fewer explanatory captions (they stay in the (i)), full names without ellipses, and the bar showing what makes up a litre of fuel is visible again."});
+Object.assign(EB_EN,{"Community: ora puoi mettere 👍 o 👎 anche sul tuo commento.":"Community: you can now give 👍 or 👎 to your own comment too."});
