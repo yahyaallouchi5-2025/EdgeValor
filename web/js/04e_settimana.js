@@ -136,12 +136,19 @@ try{(function(){
  const arrivo=(t,nota)=>`<div class="ag-b ag-e"><span>${T(t)}</span><p class="ag-att">${T(nota[0])}</p><small>${T(nota[1])}</small></div>`;
  const lab=(cl,t)=>`<em class="ag-lab2 ${cl}">${T(t)}</em>`;
  function datoEsito(e,sc){const n=DRV[e.codice];
-  if(e.tipo=="banca"||/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)){const c=sc&&sc.cambio,g0=e.data;
+  if(e.tipo=="banca"||/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)){const g0=e.data;let c=sc&&sc.cambio,vivo=false;
+   // v9.320 decisione letta dal comunicato ufficiale nel minuto dell'annuncio (live.json "banche"): ha la precedenza
+   //   finche' la serie ufficiale del tasso (che arriva il giorno dopo) non riporta ancora il cambio
+   const L=(window.ebBanche||{})[n=="Fed"?"fed":n=="BCE"?"bce":""];
+   if(L&&L.data&&L.data>=g0&&(Date.parse(L.data)-Date.parse(g0))<=4*864e5&&!(c&&c.data&&c.data>g0)){
+    const f=x=>num(x,2),tx=n=="Fed"?(a,b)=>f(a)+"–"+f(b)+"%":a=>f(a)+"%";
+    vivo=true;c=n=="Fed"?{data:L.data,agg:L.data,var:L.var,v:tx(L.lo,L.hi),prima:tx(L.lo-L.var,L.hi-L.var)}
+                       :{data:L.data,agg:L.data,var:L.var,v:tx(L.v),prima:tx(L.v-L.var)};}
    if(!c)return arrivo("Il dato",["In arrivo","Decisione sui tassi"]);
-   const dopo=d=>d&&d>g0&&(Date.parse(d)-Date.parse(g0))<=4*864e5;
+   const dopo=d=>d&&(vivo?d>=g0:d>g0)&&(Date.parse(d)-Date.parse(g0))<=4*864e5;
    if(dopo(c.data)&&c.var){const su=c.var>0;
     return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v">${esc(c.v)} <i class="${su?"up":"down"}">${su?"&#9650; +":"&#9660; −"}${num(Math.abs(c.var),2)}</i></p><small>${T("prima")} ${esc(c.prima)}</small>${lab(su?"up":"down",su?"Tassi alzati":"Tassi tagliati")}</div>`;}
-   if(c.agg&&c.agg>g0)return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v">${esc(c.v)}</p><small>${T("tasso ufficiale")}</small>${lab("nn","Tassi invariati")}</div>`;
+   if(c.agg&&(vivo||c.agg>g0))return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v">${esc(c.v)}</p><small>${T("tasso ufficiale")}</small>${lab("nn","Tassi invariati")}</div>`;
    return arrivo("Il dato",["In arrivo domani","Tasso ufficiale dal giorno dopo"]);}
   // dato macro: vale solo se il periodo e' quello in uscita (mese prima; 2 mesi per le offerte di lavoro JOLTS)
   if(!sc||!sc.prec||!sc.periodo)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);
@@ -193,5 +200,6 @@ try{(function(){
     ${ST.length>1?`<div class="ag-alt">${ST.slice(1).map(s=>`<div><span class="ag-q">${quando(s.n0)}</span> <b>${esc(T(TIT[s.n0]||s.nome))}</b>${s.x>=3?` <span class="ag-vol">${T("Volatilità alta")}</span>`:""}${attese(cal,s.n0,P[s.n0])}</div>`).join("")}</div>`:""}`;}
   if(f[0]=="Indici")c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><span class="ag-lab">${T("Conti della settimana")}</span><div class="setw-v">${conti(cal)}</div></div>`);}
  disegna();
+ window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-e"))disegna();});   // v9.320 esito Fed/BCE appena letto
  window.ebSettimana={stato:S,disegna};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

@@ -8,6 +8,8 @@ try{(function(){
  async function leggi(){if(document.hidden)return;
   try{const r=await fetch(RAW+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();
    if(!d||!d.quando||d.quando===ultimo)return;
+   // v9.320 decisioni Fed/BCE (banche_live.py): valgono anche se il file e' di ore fa (la decisione non invecchia)
+   if(d.banche&&JSON.stringify(d.banche)!==JSON.stringify(window.ebBanche||null)){window.ebBanche=d.banche;window.dispatchEvent(new CustomEvent("eb-banche"));}
    if(Date.now()/1000-d.quando>6*3600)return;            // dati di oltre 6 ore fa: non sono "intraday", si ignorano
    ultimo=d.quando;window.ebLive=d;window.dispatchEvent(new CustomEvent("eb-live",{detail:d}));}catch(e){}}
  leggi();setInterval(leggi,60000);document.addEventListener("visibilitychange",leggi);

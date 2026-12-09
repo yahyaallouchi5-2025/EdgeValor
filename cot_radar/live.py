@@ -265,6 +265,13 @@ def main(argv):
         except (OSError, ValueError):
             prima = None
     dati = calcola(prima)
+    try:                                           # v9.320 decisioni Fed/BCE dal comunicato ufficiale (mai bloccante)
+        from . import banche_live
+        dati["banche"] = banche_live.calcola((prima or {}).get("banche"))
+    except Exception as e:
+        log.warning("live: decisioni Fed/BCE non aggiornate (%s)", type(e).__name__)
+        if (prima or {}).get("banche"):
+            dati["banche"] = prima["banche"]
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "live.json"), "w", encoding="utf-8") as f:
         json.dump(dati, f, separators=(",", ":"))

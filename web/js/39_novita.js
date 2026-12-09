@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-10T00",t:"Aggiornamento scheda Dashboard",x:"Fed e BCE: la decisione sui tassi compare nell'Agenda pochi minuti dopo l'annuncio, letta dal comunicato ufficiale.",s:"sig",q:"#settimana"},
   {d:"2026-12-09T23",t:"Aggiornamento scheda Dashboard",x:"Esito: dopo l'uscita la notizia chiave dell'Agenda mostra il dato, la reazione del tasso a 2 anni e la mossa della prima ora.",s:"sig",q:"#settimana"},
   {d:"2026-12-09T21",t:"Aggiornamento scheda Potere d'acquisto",x:"Community: ora puoi mettere 👍 o 👎 anche sul tuo commento.",s:"costo",q:"#costo"},
   {d:"2026-12-09T18",t:"Pagine più pulite",x:"Meno scritte di spiegazione (restano nella (i)), nomi interi senza puntini e la barra di cosa compone un litro di carburante di nuovo visibile.",s:"costo",q:"#costo"},
