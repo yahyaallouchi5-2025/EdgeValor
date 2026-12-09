@@ -155,10 +155,15 @@ def calcola(fred, cartella=None):
     """Dati della card. fred = {codice: [[data, valore]]} (download della Dashboard, circa 3 anni);
     cartella = archivio storico (per la tabella). None se mancano i dati."""
     g = {k: mensile(fred.get(k)) for k in ("CPIAUCSL", "UNRATE", "INDPRO", "DGS10", "DGS2", "BAMLH0A0HYM2")}
+    vero = dict(g["CPIAUCSL"])
     g["CPIAUCSL"] = colma(g["CPIAUCSL"])                    # v9.71 ottobre 2025 mai pubblicato
     if not (g["CPIAUCSL"] and g["UNRATE"] and g["INDPRO"]):
         return None
-    u = min(max(g["CPIAUCSL"]), max(g["INDPRO"]), max(g["UNRATE"]))      # ultimo mese con tutti e tre i dati
+    # v9.308 ultimo mese dell'inflazione con il mese di un anno prima VERO (non stimato da colma): stesso numero del
+    #   calendario ufficiale. Se non ce n'e' nessuno resta l'ultimo mese (meglio una stima che un buco).
+    ok = [m for m in vero if mm(m, -12) in vero]
+    u_cpi = max(ok) if ok else max(g["CPIAUCSL"])
+    u = min(u_cpi, max(g["INDPRO"]), max(g["UNRATE"]))      # ultimo mese con tutti e tre i dati
     out = stato(g["CPIAUCSL"], g["UNRATE"], g["INDPRO"], g["DGS10"], g["DGS2"], g["BAMLH0A0HYM2"], u)
     if not out:
         return None

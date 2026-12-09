@@ -103,8 +103,19 @@ def precedente(serie, trasf, extra=None):
     periodo = f"T{(m - 1) // 3 + 1} {a}" if trasf == "livello" else f"{MESI[m - 1]} {a}"
     if trasf == "diff" and len(serie) >= 2:
         return f"{_num(v - serie[-2][1], 0)} mila", periodo
-    if trasf == "yoy" and len(serie) >= 13 and serie[-13][1]:
-        return f"{_num((v / serie[-13][1] - 1) * 100)}% sull'anno", periodo
+    if trasf == "yoy":
+        # v9.308 (Ya, 09/12/2026: "inflazione USA con 3 numeri diversi") confronto con lo STESSO MESE dell'anno prima,
+        #   non con il 13esimo dato indietro: con un mese mai pubblicato (ottobre 2025, chiusura del governo USA) il
+        #   13esimo dato era settembre 2024 e la variazione usciva gonfiata (+4,1% invece di +3,7%). Se il mese di
+        #   un anno prima manca si usa l'ultimo mese che ce l'ha (lo stesso dato ufficiale del calendario).
+        val = {x[0][:7]: x[1] for x in serie if x[1]}
+        for d2, v2 in reversed(serie):
+            m2 = d2[:7]
+            base = val.get(f"{int(m2[:4]) - 1}{m2[4:]}")
+            if base and v2:
+                a2, mm2 = int(m2[:4]), int(m2[5:7])
+                return f"{_num((v2 / base - 1) * 100)}% sull'anno", f"{MESI[mm2 - 1]} {a2}"
+        return None
     if trasf == "mom" and len(serie) >= 2 and serie[-2][1]:
         return f"{_num((v / serie[-2][1] - 1) * 100)}% sul mese", periodo
     if trasf == "livello":

@@ -15,7 +15,9 @@ try{(function(){
  const unita=(v,u)=>v==null?null:num(v,Math.abs(v)<10?1:0)+(u=="%"?"%":"");
  function attese(cal,n0,quando){const g=quando&&quando.slice(0,10),m=((cal&&cal.macro)||[]).find(x=>x.nome==n0&&(!g||String(x.utc).slice(0,10)==g));
   if(!m)return "";const pv=unita(m.stima,m.unita),pr=unita(m.prec,m.unita);
-  return pv||pr?`<span class="setw-at">${[pv?`${T("previsto")} <b>${pv}</b>`:"",pr?`${T("precedente")} ${pr}`:""].filter(Boolean).join(" &middot; ")}${m.periodo?` <small>(${esc(per(m.periodo))})</small>`:""}</span>`:"";}
+  // v9.308 (Ya, 09/12/2026) il periodo e' quello del dato IN USCITA: va prima, non dopo "precedente" (sembrava il mese
+  //   del valore precedente). Es.: "dato di nov 2026 · previsto 3,9% · precedente 3,7%"
+  return pv||pr?`<span class="setw-at">${[m.periodo?`<small>${T("dato di")} ${esc(per(m.periodo))}</small>`:"",pv?`${T("previsto")} <b>${pv}</b>`:"",pr?`${T("precedente")} ${pr}`:""].filter(Boolean).join(" &middot; ")}</span>`:"";}
  // periodo del dato ("nov 2026", "T3 2026") nella lingua scelta
  const per=t=>EB_LANG=="en"?String(t).replace(/^T(\d)/,"Q$1").replace(/\b(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)\b/,x=>({gen:"Jan",feb:"Feb",mar:"Mar",apr:"Apr",mag:"May",giu:"Jun",lug:"Jul",ago:"Aug",set:"Sep",ott:"Oct",nov:"Nov",dic:"Dec"})[x]):t;
  const QD={prima:T("prima dell'apertura"),dopo:T("dopo la chiusura")};
@@ -124,10 +126,15 @@ try{(function(){
   const vicine=Object.keys(P).filter(n=>Date.parse(P[n])>ora&&Date.parse(P[n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a])-Date.parse(P[b]));
   const ST=vicine.map(n=>{const s=statNotizia(imp&&imp.ev,n);return s&&s.x>=1.4?Object.assign(s,{nome:NOMI[n]||n,n0:n}):null;}).filter(Boolean).slice(0,3);
   const quando=n=>{const d=new Date(P[n]);return `${GG.format(d)} · ${HH.format(d)}`;};
+  // v9.308 (Ya, 09/12/2026: niente doppioni in Dashboard) il conto alla rovescia della card "Prossimi dati ad alto
+  //   impatto" (tolta) passa qui, accanto all'evento chiave: "tra 1 g 4 h", "tra 35 min", "in corso"
+  const CD_AGENDA=false;   // v9.308 si accende insieme alla Dashboard senza la card "Prossimi dati" (anteprima)
+  const traQ=n=>{const ms=new Date(P[n])-Date.now();if(!(ms>-36e5))return "";if(ms<=0)return T("in corso");const h=Math.floor(ms/36e5),g=Math.floor(h/24);
+   return g>=1?T("tra # g # h").replace("#",g).replace("#",h-24*g):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));};
   const c=el.querySelector(".ag-c");
   if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
   else{const k=ST[0];
-   c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>
+   c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${CD_AGENDA&&traQ(k.n0)?`<span class="ag-cd">${traQ(k.n0)}</span>`:""}${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>
      <h3>${esc(T(TIT[k.n0]||k.nome))}</h3><p class="ag-p">${T(PERCHE[CAT(k.n0)]||"")}</p>${attese(cal,k.n0,P[k.n0])}
      <div class="ag-g">${giaPrezzi(prima(d1),g)}${storico(k,g)}${operatori(f)}</div>
      <p class="ag-o"><span>${T("Da osservare")}</span> ${T(OSS[f[0]])}</p></div>

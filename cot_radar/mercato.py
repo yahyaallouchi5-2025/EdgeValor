@@ -58,7 +58,11 @@ def market_model(fred, ecb):
         c1, c4 = chg(v, len(v) - 1), chg(v, len(v) - 1, 4)
         s4 = [sum(dv[i - 3:i + 1]) for i in range(3, len(dv))]          # mosse di 4 settimane, una per settimana
         drivers.append({
-            "key": d[0], "name": d[1], "unit": d[3], "value": v[-1],
+            # v9.308 (Ya, 09/12/2026: "VIX 23,26 in Macro, 21,83 in Volatilita'") il numero mostrato e' l'ULTIMO dato
+            #   dell'indicatore, non quello del giorno "ancora" (l'ultimo giorno comune a tutti, a volte 1-2 giorni
+            #   prima); le variazioni e gli z-score restano calcolati sull'ancora, come prima.
+            "key": d[0], "name": d[1], "unit": d[3], "value": (S[d[2]].last[1] if d[2] else v[-1]),
+            "al": (S[d[2]].last[0] if d[2] else anchor),
             "d1": round(c1 * mult[d[0]], 1) if c1 is not None else None,
             "d4": round(c4 * mult[d[0]], 1) if c4 is not None else None,
             # quanto e' insolita la mossa di 4 settimane rispetto agli ultimi 2 anni

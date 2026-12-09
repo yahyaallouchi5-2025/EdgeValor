@@ -15,8 +15,12 @@ try{
  if(!tutti.length&&D.cotsum){su=D.cotsum.su;giu=D.cotsum.giu;strong=D.cotsum.forti;}
  const r=D.market?D.market.risk:null;                       // -100 (paura) ... +100 (fiducia)
  // v9.67 provenienza del clima (registro degli stati, D.stati): "Paura dal 25/11 · prima Neutro", solo a cambio confermato
- const sc=D.stati&&D.stati.stati&&D.stati.stati.clima,climaPrima=sc&&sc.prima&&sc.dal?`${esc(sc.stato)} dal ${sc.dal.slice(8,10)}/${sc.dal.slice(5,7)} &middot; prima ${esc(sc.prima)}`:"";
  const [rl,rc]=r==null?["n/d","var(--mute)"]:r>=30?["FIDUCIA","var(--b)"]:r<=-30?["PAURA","var(--s)"]:["NEUTRO","var(--warn)"];
+ // v9.308 (Ya, 09/12/2026: la lancetta diceva PAURA e la riga sotto "Neutro dal 06/12") la lancetta e' il dato di oggi,
+ //   lo stato si conferma dopo 3 giorni di fila: se i due non coincidono la riga lo dice ("Paura da confermare")
+ const sc=D.stati&&D.stati.stati&&D.stati.stati.clima,scDal=sc&&sc.dal?` dal ${sc.dal.slice(8,10)}/${sc.dal.slice(5,7)}`:"";
+ const climaPrima=!sc||!sc.stato?"":String(sc.stato).toUpperCase()!=rl&&r!=null?`${rl[0]+rl.slice(1).toLowerCase()} da confermare &middot; ${esc(sc.stato)}${scDal}`
+  :sc.prima&&sc.dal?`${esc(sc.stato)}${scDal} &middot; prima ${esc(sc.prima)}`:"";
  const po=D.port,cot=D.sources[0]||{};
  const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const roma=(ymd,h)=>{const [y,m,d]=ymd.split("-").map(Number),g=Date.UTC(y,m-1,d,h);   // "ymd hh:00" a Roma (ora legale/solare)
@@ -54,7 +58,11 @@ try{
  const EVL=EVall.filter(e=>Date.parse(e.utc)>Date.now()&&Date.parse(e.utc)-Date.now()<7.5*864e5).sort((x,y)=>Date.parse(x.utc)-Date.parse(y.utc)).slice(0,14);
  const catEv=e=>e.tipo=="banca"?"Politica monetaria":/cpi|ppi|pce|infl/.test(e.codice)?"Inflazione":/nfp|claims|jolts|unemp|employ|job/.test(e.codice)?"Lavoro":/gdp|ism|retail|durable|pmi/.test(e.codice)?"Crescita":"Macro";
  const valEv=(v,u)=>Number(v).toLocaleString(EB_LOC,{maximumFractionDigits:2})+(u=="K"?(EB_LANG=="en"?"K":" mila"):esc(u||""));
- const EVk=EVL[0];
+ // v9.308 (Ya, 09/12/2026: "un evento impattante non lo voglio vedere duplicato") la card "Prossimi dati ad alto
+ //   impatto" ripeteva gli eventi dell'Agenda della settimana, nella stessa pagina: tolta. Il conto alla rovescia e' ora
+ //   accanto all'evento chiave dell'Agenda (04e_settimana.js). Il codice resta, spento, per tornare indietro in un attimo.
+ const CARD_EVENTI=true;      // v9.308 in attesa dell'OK di Ya sull'anteprima: per ora la card resta
+ const EVk=CARD_EVENTI?EVL[0]:null;
  const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
   const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};

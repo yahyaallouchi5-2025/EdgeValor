@@ -379,8 +379,13 @@ def calcola(fred, cartella=None, scarica=True):
         c = cli_eurozona(cli) if eid == "eur" else cli.get(ocse) or {}
         p = cpi.get(bis) or {}
         if eid == "usa" and usa_fred:                # inflazione USA: stessa serie della card USA (FRED, piu' fresca)
-            cpi_f = Q.colma(Q.mensile(fred.get("CPIAUCSL")))      # v9.71 ottobre 2025 mai pubblicato
+            vero = Q.mensile(fred.get("CPIAUCSL"))
+            cpi_f = Q.colma(vero)                                  # v9.71 ottobre 2025 mai pubblicato
             p = {m: (cpi_f[m] / cpi_f[Q.mm(m, -12)] - 1) * 100 for m in cpi_f if Q.mm(m, -12) in cpi_f} or p
+            # v9.308 l'ultimo dato mostrato deve avere il mese di un anno prima VERO: con la base stimata (ottobre 2025)
+            #   l'inflazione di ottobre 2026 usciva 3,9% contro il 3,7% ufficiale. Si tolgono solo i mesi finali stimati.
+            while p and not (max(p) in vero and Q.mm(max(p), -12) in vero):
+                del p[max(p)]
         u = Q.mensile(fred.get("UNRATE")) if eid == "usa" else (une.get(UNE_EUR if eid == "eur" else ocse) or {})
         try:
             st = fase(c, p, u)

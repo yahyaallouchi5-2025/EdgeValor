@@ -7043,3 +7043,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .phero .phper button.on{background:rgba(45,212,191,.16);color:var(--ink)}
 .phbig .phpct small{font:600 13px system-ui;color:var(--mute);margin-left:2px}
 @media (max-width:760px){.phero .phper{display:flex;width:100%;box-sizing:border-box}.phero .phper button{flex:1;text-align:center;padding:7px 4px}}
+
+/* v9.308 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
+.ag-cd{font:700 11.5px system-ui;color:#f5a524;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.35);padding:2px 8px;border-radius:999px;white-space:nowrap}
