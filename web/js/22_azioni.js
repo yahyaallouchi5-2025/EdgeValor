@@ -101,7 +101,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  async function leggiLive(){const det=document.querySelector(".azdett.on");if(document.hidden||(el.offsetParent===null&&!det))return;
   try{const r=await fetch(LIVE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();
    if(!d||!d.quando||d.quando===LV.quando||Date.now()/1000-d.quando>20*3600)return;
-   LV.p=d.p||{};LV.quando=d.quando;aggiornaLive();}catch(e){}}
+   LV.p=d.p||{};LV.quando=d.quando;aggiornaLive();dispatchEvent(new Event("eb-liveaz"));}catch(e){}}   // v9.301 avvisa il grafico della scheda
  setInterval(leggiLive,60000);document.addEventListener("visibilitychange",leggiLive);
  // v7.47 ETICHETTA DEL PREZZO LIVE: "LIVE" solo a borsa aperta. A borsa chiusa: "Chiusura" se l'ultimo prezzo e' quello
  //     della chiusura, altrimenti "Ultimo prezzo ... borsa chiusa" (es. giro dopo la chiusura non ancora arrivato).
@@ -351,12 +351,14 @@ try{(function(){const el=$("azioni");if(!el)return;
  function apri(tk){const t=ST.dati.titoli.find(x=>x.t==tk);if(!t)return;
   let ov=document.querySelector(".azdett");if(!ov){ov=document.createElement("div");ov.className="azdett";document.body.appendChild(ov);
    ov.addEventListener("click",e=>{if(e.target.closest(".azx"))chiudi();});
-   window.addEventListener("popstate",()=>{if(ov.classList.contains("on"))chiudi(true);});}
+   // v9.301 (Ya, 09/12/2026: "togliendo lo schermo intero del grafico torno all'Azionario") l'uscita dallo schermo intero
+   //   del grafico fa history.back() e si torna alla voce della scheda (azTitolo): la scheda resta aperta
+   window.addEventListener("popstate",()=>{if(ov.classList.contains("on")&&!(history.state&&history.state.azTitolo))chiudi(true);});}
   if(!ov.classList.contains("on")){try{history.pushState({azTitolo:tk},"");}catch(e){}}   // una sola voce anche se si passa da un titolo all'altro
   const chiudi=daCronologia=>{if(!ov.classList.contains("on"))return;
    if(!daCronologia){try{if(history.state&&history.state.azTitolo){history.back();return;}}catch(e){}}   // il popstate richiama chiudi(true)
    ov.classList.remove("on");document.documentElement.classList.remove("azaperto");document.removeEventListener("keydown",tasto);setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML="";},250);};
-  const tasto=e=>{if(e.key=="Escape")chiudi();};document.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
+  const tasto=e=>{if(e.key=="Escape"&&!document.documentElement.classList.contains("vfcaperto"))chiudi();};   // v9.301 Esc a schermo intero chiude solo lo schermo interodocument.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
   document.documentElement.classList.add("azaperto");                                  // blocca lo scorrimento della pagina sotto
   // v9.300 (Ya, 08/12/2026: "piu' spazio, piu' pulizia") testata Premium: nome, ticker e stellina; sotto i prossimi conti
   //   e il PDF sulla stessa riga. Prezzo e orario sono gia' sul grafico; la Forza scende sopra i rendimenti.
@@ -464,7 +466,9 @@ try{(function(){const el=$("azioni");if(!el)return;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
   bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(NUOVO?null:c.querySelector(".azutl"),c.querySelector(".azsen"),t);
   if(NUOVO){const g=c.querySelector(".azgc"),parti=u=>{if(!g.isConnected||g.dataset.ok)return;g.dataset.ok=1;
-    ebCandele(g,{id:"az",strumento:"AZ:"+t.t,generato:new Date().toISOString(),opz:{scheda:true,sym:t.t,nota:"",valute:["USD"],d1,cal:u?calConti(u,d1):[]}});
+    ebCandele(g,{id:"az",strumento:"AZ:"+t.t,generato:new Date().toISOString(),opz:{scheda:true,sym:t.t,nota:"",nome:t.n+" · "+t.t,valute:["USD"],d1,cal:u?calConti(u,d1):[],
+     aperto:()=>{const st=window.ebMercati?ebMercati.stato(gruppoMkt(t.t)):null;return st?st.aperto:false;},
+     prezzo:()=>{const v=LV.p[t.t];return v&&v[0]&&v[2]?{p:v[0],t:v[2],prev:v[1]>0?v[1]:0}:null;}}});
     if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}};
    // il grafico aspetta il file dei conti al massimo 1,5 secondi (le E arrivano insieme alle candele, un solo disegno)
    const tm=setTimeout(()=>parti(null),1500);utiliJ(t).then(u=>{clearTimeout(tm);if(!g.dataset.ok)parti(u);else if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}});

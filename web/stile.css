@@ -6958,3 +6958,5 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .azrzt{margin:14px 0 0;font-size:12px;color:var(--mute)}
 .azrzt+.azrz{margin-top:8px}
 @media (max-width:760px){.azcnt>div>span{white-space:normal;min-height:2.6em;line-height:1.3}}
+/* v9.301 nome dell'azienda nel grafico a schermo intero: niente freccia, niente clic */
+.vfc-nome.vfc-nfix{cursor:default}.vfc-nome.vfc-nfix:after{display:none}

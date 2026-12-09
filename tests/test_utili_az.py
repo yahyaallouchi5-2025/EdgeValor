@@ -25,3 +25,18 @@ class TestUtili(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSimboloConti(unittest.TestCase):
+    """v9.301 simbolo EODHD per il calendario dei conti: anche le borse che per i prezzi restano a Yahoo."""
+
+    def test_borse(self):
+        from cot_radar.utili_az import simbolo_conti
+        self.assertEqual(simbolo_conti("AAPL"), "AAPL.US")
+        self.assertEqual(simbolo_conti("SAP.DE"), "SAP.XETRA")
+        self.assertEqual(simbolo_conti("AVIO.MI"), "AVIO.MI")
+        self.assertEqual(simbolo_conti("0700.HK"), "0700.HK")
+        self.assertEqual(simbolo_conti("7203.T"), "7203.TSE")
+        self.assertEqual(simbolo_conti("RELIANCE.NS"), "RELIANCE.NSE")
+        self.assertEqual(simbolo_conti("HSBA.L"), "HSBA.LSE")
+        self.assertIsNone(simbolo_conti("^VIX"))

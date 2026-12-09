@@ -25,9 +25,26 @@ from .log import log
 
 VERSIONE = 1
 BLOCCO = 40                    # simboli per richiesta
-ULTIMI = 8
+ULTIMI = 20                    # v9.301 ultime 20 uscite (5 anni): lo studio dei conti usa quelle dentro i prezzi giornalieri
 GIORNI_SENT = 45
 RIFAI_ORE = 20
+
+
+# v9.301 (Ya, 09/12/2026: "i conti per ogni azienda, dove li fornisce EODHD") il calendario dei conti di EODHD copre
+#   anche le borse che per i PREZZI restano a Yahoo (Milano, Londra, Tokyo, Hong Kong, Cina, India). Per i conti si
+#   prova sempre il simbolo EODHD: se il piano non li da', il titolo resta senza file (come prima), mai un errore.
+BORSE_CONTI = {".MI": "MI", ".L": "LSE", ".T": "TSE", ".HK": "HK", ".SS": "SHG", ".SZ": "SHE", ".NS": "NSE", ".BO": "BSE"}
+
+
+def simbolo_conti(t):
+    """Ticker Yahoo -> simbolo EODHD per il calendario dei conti (prima quello dei prezzi, poi le borse solo-Yahoo)."""
+    sym = eodhd.simbolo(t)
+    if sym:
+        return sym
+    for suf, borsa in BORSE_CONTI.items():
+        if t.endswith(suf):
+            return t[: -len(suf)] + "." + borsa
+    return None
 
 
 def _num(v):
@@ -81,7 +98,7 @@ def aggiorna(cartella, el=None, oggi=None):
     adesso = datetime.now(timezone.utc)
     da_fare, saltati = {}, 0
     for t in titoli:
-        sym = eodhd.simbolo(t)
+        sym = simbolo_conti(t)
         if not sym or sym.endswith((".CC", ".INDX", ".FOREX")):
             continue
         vecchio = A._leggi(os.path.join(cartella, "pubblico", "utili", A._nome_file(t) + ".json")) or {}
@@ -97,7 +114,7 @@ def aggiorna(cartella, el=None, oggi=None):
     for i in range(0, len(simboli), BLOCCO):
         gruppo = simboli[i:i + BLOCCO]
         from .config import EODHD_COMPLETO       # v9.143 piano senza calendario utili: niente chiamata
-        cal = None if not EODHD_COMPLETO else eodhd.get("calendar/earnings", {"symbols": ",".join(gruppo), "from": (oggi - timedelta(days=730)).isoformat(),
+        cal = None if not EODHD_COMPLETO else eodhd.get("calendar/earnings", {"symbols": ",".join(gruppo), "from": (oggi - timedelta(days=1825)).isoformat(),
                                               "to": (oggi + timedelta(days=120)).isoformat()}, timeout=60, tentativi=2)
         sen = eodhd.get("sentiments", {"s": ",".join(gruppo), "from": (oggi - timedelta(days=GIORNI_SENT)).isoformat(),
                                        "to": oggi.isoformat()}, timeout=60, tentativi=2)

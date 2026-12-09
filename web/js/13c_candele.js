@@ -216,7 +216,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
   const LB=document.createElement("span");LB.className="vfc-lb";LB.hidden=true;
-  const APERTO=()=>!window.ebMercatoAperto||ebMercatoAperto(s[0]);
+  // v9.301 O.aperto = stato della borsa passato da chi apre il grafico (azioni: orari della borsa del titolo)
+  const APERTO=()=>O.aperto?!!O.aperto():!window.ebMercatoAperto||ebMercatoAperto(s[0]);
   // v9.177 FASCE A SCELTA (Ya, 03/12/2026: "rendili cliccabili, se voglio concentrarmi solo sul sell o sul buy"):
   //   "Speculatori comprano" / "vendono" nella legenda sono interruttori delle fasce verdi / rosse (ricordati nel
   //   browser). Per ora solo il fondatore; per gli altri la legenda resta com'era.
@@ -235,8 +236,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   if(leg&&leg.parentNode){const rg=document.createElement("div");rg.className="vfc-legr";leg.parentNode.insertBefore(rg,leg);rg.append(leg,LB);
    // v9.227 (Ya, 05/12/2026: "sono dentro il grafico ma non so dove mi trovo") NOME DELLO STRUMENTO in alto a sinistra,
    //   come su TradingView. Solo a schermo intero: fuori c'e' gia' il titolo della scheda (niente doppioni, vedi stile.css)
-   if(SK){let nome="";try{nome=(window.TV&&TV.spec&&typeof tvInfo=="function"?tvInfo(TV.spec).nome:"")||z.strumento||"";}catch(_){}
-    if(nome){const nm=document.createElement("b");nm.className="vfc-nome";nm.textContent=nome;rg.prepend(nm);}}}
+   // v9.301 azioni: O.nome (nome dell'azienda e ticker), senza la freccia del cambio mercato (vfc-nfix)
+   if(SK){let nome="";try{nome=O.nome||(window.TV&&TV.spec&&typeof tvInfo=="function"?tvInfo(TV.spec).nome:"")||z.strumento||"";}catch(_){}
+    if(nome){const nm=document.createElement("b");nm.className="vfc-nome"+(O.nome?" vfc-nfix":"");nm.textContent=nome;rg.prepend(nm);}}}
   function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
@@ -1040,7 +1042,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   del giro live (live.json "graf", 33_live.js -> evento eb-live), con l'ora accanto. Candele e indicatori restano sulle
   //   chiusure (nessun dato riscritto). Per ora SOLO il fondatore (html.eb-admin): poi a tutti con la licenza EODHD.
   const vivo=()=>{if(!box.isConnected){removeEventListener("eb-live",vivo);return;}
-   const x=LOKG()&&window.ebLive&&ebLive.graf&&ebLive.graf[s[0]];
+   // v9.301 O.prezzo = prezzo del giro live delle azioni (live_az.json, ogni 15 minuti a borsa aperta)
+   const x=LOKG()&&(O.prezzo?O.prezzo():window.ebLive&&ebLive.graf&&ebLive.graf[s[0]]);
    if(S.vivo&&S.vivo.ws)return;                                  // v9.163 c'e' il tempo reale: il giro di 15 minuti non serve
    const n=x&&x.p>0&&x.t?{p:x.p,t:x.t,prev:x.prev>0?x.prev:0}:null;if(JSON.stringify(n)==JSON.stringify(S.vivo||null))return;
    S.vivo=n;candelaViva();if(S.B[S.tf])ridisegna();};
@@ -1070,7 +1073,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const buco=!GIOR(S.tf)&&ini-L.t>(S.tf=="4h"?144e5:36e5),o0=buco?V.p:L.c;
    const x={t:ini,o:o0,h:Math.max(o0,V.p),l:Math.min(o0,V.p),c:V.p,viva:1};if(g)x.g=g;if(S.tf=="w"||S.tf=="m")x.k=PERIODO(S.tf,g);B.push(x);
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
-  addEventListener("eb-live",vivo);setTimeout(vivo,0);
+  addEventListener("eb-live",vivo);if(O.prezzo)addEventListener("eb-liveaz",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;
   window.ebCandele.candele=()=>({tf:S.tf,B:S.B[S.tf]});           // DEBUG v9.176: candele del timeframe aperto                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
   // v9.163 TEMPO REALE (Ya, 02/12/2026: "implementa il WebSocket sul grafico"): forex, crypto ed ETF USA ricevono il

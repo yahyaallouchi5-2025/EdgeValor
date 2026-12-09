@@ -64,7 +64,7 @@
   // sul telefono la tastiera si apre solo se si arriva scrivendo; altrimenti si scorre l'elenco
   if(testo||!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{inp.focus();const l=inp.value.length;inp.setSelectionRange(l,l);},40);}
  // aperture: tocco sul nome dello strumento (scheda o schermo intero)
- document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#tvtitolo .pair,.vfc-nome");if(!t)return;
+ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#tvtitolo .pair,.vfc-nome:not(.vfc-nfix)");if(!t)return;
   if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM)return;e.preventDefault();e.stopPropagation();apri("");},true);
  // con il grafico aperto, una lettera o un numero scritto (fuori dai campi) apre il selettore con quel testo
  document.addEventListener("keydown",e=>{if(M||e.ctrlKey||e.metaKey||e.altKey||e.key.length!=1||!/[a-z0-9&]/i.test(e.key))return;
