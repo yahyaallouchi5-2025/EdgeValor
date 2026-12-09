@@ -7103,3 +7103,7 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .ag-lab2{align-self:end;justify-self:start;margin-top:10px;font:700 12.5px Inter,system-ui;font-style:normal;padding:5px 10px;border-radius:9px}
 .ag-lab2.up{color:#38d39f;background:rgba(56,211,159,.12)}.ag-lab2.down{color:#f2716b;background:rgba(242,113,107,.12)}.ag-lab2.nn{color:var(--ink2);background:rgba(255,255,255,.06)}
 @media (max-width:760px){.ag-b .ag-v{font-size:22px}}
+/* v9.317 (Ya, 09/12/2026: "si puo' allineare? alle card") il pulsante riduci/espandi della barra parte alla stessa altezza
+   delle card della Dashboard (bordo alto) e "PRINCIPALE" e' centrato sulla sua riga */
+html.tst:not(.ridotta) .side.v2 .sbrand{top:28px}
+html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-height:30px;padding-top:0;padding-bottom:0}
