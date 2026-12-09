@@ -61,8 +61,18 @@ try{
  // v9.308 (Ya, 09/12/2026: "un evento impattante non lo voglio vedere duplicato") la card "Prossimi dati ad alto
  //   impatto" ripeteva gli eventi dell'Agenda della settimana, nella stessa pagina: tolta. Il conto alla rovescia e' ora
  //   accanto all'evento chiave dell'Agenda (04e_settimana.js). Il codice resta, spento, per tornare indietro in un attimo.
- const CARD_EVENTI=true;      // v9.308 in attesa dell'OK di Ya sull'anteprima: per ora la card resta
+ const CARD_EVENTI=false;     // v9.309 il carosello con stime, precedente e reazione resta spento
  const EVk=CARD_EVENTI?EVL[0]:null;
+ // v9.309 (Ya, 09/12/2026: "card prossime notizie ad alto impatto: non devono avere altri valori, solo elenco date da
+ //   programma settimanale. Piu' pulito senza rumore") al posto del carosello un ELENCO: giorno, ora, evento, valuta.
+ //   Niente numeri (stime, precedente, reazione): l'analisi dell'evento chiave e' nell'Agenda, qui sotto.
+ const LISTA_MAX=6,EVnome=e=>String(e.nome).replace(/\s*\(.*\)$/,"");
+ const listaEv=()=>EVL.length?`<a class="kz kz4 kzlista" href="#settimana" title="Vai all'Agenda della settimana">${testa("cot","Prossimi dati ad alto impatto","Quando escono questa settimana")}
+   <div class="kzl">${(()=>{let g0="";return EVL.slice(0,LISTA_MAX).map(e=>{const q=quandoEv(e),i=q.lastIndexOf(" "),g=q.slice(0,i);
+    // eventi raggruppati per giorno ("Oggi", "Domani", "Mar 15/12"): una riga = ora, evento, valuta (entra anche nella card stretta)
+    const t=g!=g0?`<div class="kzlg">${esc(g)}</div>`:"";g0=g;
+    return `${t}<div class="kzlr" title="${esc(EVnome(e))}"><span class="kzlh">${esc(q.slice(i+1))}</span><b>${esc(EVnome(e))}</b><em>${esc(e.valuta)}</em></div>`;}).join("");})()}</div>
+   ${EVL.length>LISTA_MAX?`<div class="kzn">${EVL.length-LISTA_MAX==1?"e 1 altro nell'Agenda":`e altri ${EVL.length-LISTA_MAX} nell'Agenda`}</div>`:""}</a>`:"";
  const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
   const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};
@@ -75,7 +85,7 @@ try{
      <g class="kzago" style="transform:rotate(${ang}deg)"><line x1="66" y1="66" x2="66" y2="22" stroke="#f1f5fb" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="66" cy="66" r="6" fill="#f1f5fb"/></svg>
      <div class="kzestremi"><span class="p">PAURA</span><span class="f">FIDUCIA</span></div></div>${"" /* v9.231 (Ya: "la lancetta spiega gia', togli Neutro") */}<span class="sr-only">${rl}</span></div>
    <div class="kzn" title="Misurato su paura (VIX), rischio delle obbligazioni e tassi, ultime 4 settimane">${climaPrima||"VIX, obbligazioni e tassi"}</div></a>
-  ${EVk?`<a class="kz kz4" href="#notizie" data-vai="notizie" title="Vai alle notizie">${testa("cot",EVL.length>1?"Prossimi dati ad alto impatto":"Prossimo dato ad alto impatto","Quali dati possono muovere i mercati?")}
+  ${listaEv()}${EVk?`<a class="kz kz4" href="#notizie" data-vai="notizie" title="Vai alle notizie">${testa("cot",EVL.length>1?"Prossimi dati ad alto impatto":"Prossimo dato ad alto impatto","Quali dati possono muovere i mercati?")}
    <div class="kzevs">${EVL.map((e,i)=>{const sc=((D.agenda.scenari||{})[e.codice])||{},rz=sc.reaz||{};
     const pr=sc.prec?esc(sc.prec):e.precE!=null?valEv(e.precE,e.unitaE):"",st=e.stima!=null?valEv(e.stima,e.unitaE):"";
     return `<div class="kzev${i?"":" on"}" data-i="${i}"${i?' aria-hidden="true"':""}><div class="kznt"><b>${esc(String(e.nome).replace(/\s*\(.*\)$/,""))}</b></div>

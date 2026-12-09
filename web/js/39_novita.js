@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-09T15",t:"Prossimi dati in elenco",x:"I prossimi dati ad alto impatto sono un elenco semplice di date e orari; l'analisi dell'evento chiave è nell'Agenda, con il conto alla rovescia.",s:"sig",q:"#settimana"},
   {d:"2026-12-09T14",t:"Aggiornamento scheda Portafogli",x:"La testata del portafoglio segue il periodo scelto in alto: valore finale, percentuale, rendimento annuo, drawdown, volatilità e mesi positivi sono tutti dello stesso periodo.",s:"port",q:"#port"},
   {d:"2026-12-09T13",t:"Aggiornamento scheda Potere d'acquisto",x:"Nuova card Carburanti in Europa: benzina e gasolio nei 27 paesi UE, con la media europea, la quota di tasse e le variazioni a 4 settimane e a 1 anno. Il paese scelto in alto è evidenziato.",s:"costo",q:"#costo"},
   {d:"2026-12-09T12",t:"Alert sui conti e sui grossi investitori",x:"Quando un'azione della tua watchlist pubblica i conti ricevi subito una notifica, appena esce il comunicato ufficiale. Con Premium anche le mosse dei grossi investitori sulle azioni che segui. Il piano Basic segue fino a 2 azioni.",s:"azioni",q:"#azioni"},
@@ -240,7 +241,10 @@
    clima:()=>({x:"Confermato dopo 3 giorni di fila.",q:".kz2"}),
    // v9.73 rotazione mensile dei portafogli: quanti mercati entrano ed escono per profilo (i nomi sono nella scheda)
    rotazione:c=>({t:`Rotazione di ${c.dopo.toLowerCase()}`,x:c.nota||"Composizione del mese aggiornata.",s:"port"})};
-  ((D.stati&&D.stati.cambi)||[]).forEach(c=>{const f=COME[c.gruppo];if(!f)return;const m=f(c);
+  // v9.309 (Ya, 09/12/2026: "niente doppioni") il cambio di fase dell'economia arriva gia' come alert nella campanella
+  //   ai Premium con l'alert "fase" acceso (di base acceso): a loro non si ripete qui. Basic e chi l'ha spento lo vedono.
+  let alertFase=false;try{const ev=JSON.parse(localStorage.getItem("ebAlertEv")||"{}");alertFase=typeof EB_PREMIUM!="undefined"&&EB_PREMIUM&&ev.fase!==false&&ev.fase!=="false";}catch(_){}
+  ((D.stati&&D.stati.cambi)||[]).forEach(c=>{const f=COME[c.gruppo];if(!f||(alertFase&&c.gruppo=="ciclo"))return;const m=f(c);
    NOVITA.push({d:c.d,t:m.t||`${c.nome}: ${c.prima} → ${c.dopo}`,x:m.x,s:m.s||"sig",q:m.q,h:m.h,lab:c.nome,apri:m.apri,cambio:1});});
   NOVITA.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.cambio||0)-(a.cambio||0));}catch(e){}   // a parita' di data prima i mercati
  // v9.67 DUE ELENCHI, ognuno con il suo limite: 10 voci "Mercati" e 10 "Piattaforma". Prima il limite era unico (10)

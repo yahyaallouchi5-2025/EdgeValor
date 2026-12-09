@@ -128,7 +128,7 @@ try{(function(){
   const quando=n=>{const d=new Date(P[n]);return `${GG.format(d)} · ${HH.format(d)}`;};
   // v9.308 (Ya, 09/12/2026: niente doppioni in Dashboard) il conto alla rovescia della card "Prossimi dati ad alto
   //   impatto" (tolta) passa qui, accanto all'evento chiave: "tra 1 g 4 h", "tra 35 min", "in corso"
-  const CD_AGENDA=false;   // v9.308 si accende insieme alla Dashboard senza la card "Prossimi dati" (anteprima)
+  const CD_AGENDA=true;    // v9.309 acceso: la card "Prossimi dati" della Dashboard e' tolta (anteprima approvata)
   const traQ=n=>{const ms=new Date(P[n])-Date.now();if(!(ms>-36e5))return "";if(ms<=0)return T("in corso");const h=Math.floor(ms/36e5),g=Math.floor(h/24);
    return g>=1?T("tra # g # h").replace("#",g).replace("#",h-24*g):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));};
   const c=el.querySelector(".ag-c");

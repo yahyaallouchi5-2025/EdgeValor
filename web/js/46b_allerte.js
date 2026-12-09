@@ -183,12 +183,15 @@ try{(function(){
  const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
  function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
   (ST.ev===undefined?ebSk(4,40,false):"")+(ST.ev===undefined?[]:MK).map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
- async function mkLeggi(){try{const r=await ebAccount.db("notifiche_pref?select=eventi");ST.ev=((r||[])[0]||{}).eventi||{};}catch(e){ST.ev=ST.ev||{};}
+ // v9.309 copia delle preferenze nel browser ("ebAlertEv"): Novita' (39_novita.js) non ripete il cambio di fase a chi
+ //   lo riceve gia' come alert nella campanella (Ya, 09/12/2026: "niente doppioni")
+ const mkSalvaLoc=()=>{try{localStorage.setItem("ebAlertEv",JSON.stringify(ST.ev||{}));}catch(_){}};
+ async function mkLeggi(){try{const r=await ebAccount.db("notifiche_pref?select=eventi");ST.ev=((r||[])[0]||{}).eventi||{};mkSalvaLoc();}catch(e){ST.ev=ST.ev||{};}
   if(PAN&&!PAN.hidden)disegnaPan();aggiornaPrf();}
- async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});disegnaPan();aggiornaPrf();
+ async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});mkSalvaLoc();disegnaPan();aggiornaPrf();
   try{await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({eventi:ST.ev,agg:new Date().toISOString()})});
    if(ST.ev[k]&&pushSi()&&!pushAttivo())avviso(T_("Accendi anche le notifiche su questo dispositivo"));}
-  catch(e){ST.ev=prima;disegnaPan();aggiornaPrf();avviso(T_("Non salvato: riprova tra poco"));}}
+  catch(e){ST.ev=prima;mkSalvaLoc();disegnaPan();aggiornaPrf();avviso(T_("Non salvato: riprova tra poco"));}}
  // v9.244 (Ya, 05/12/2026: "nel profilo, dove c'e' Gestisci abbonamento, Lascia una recensione, Email con le offerte")
  //   gli interruttori degli alert di mercato stanno nel PROFILO (voce "Alert di mercato" che si apre sul posto).
  //   Nella campanella resta solo il rimando. Niente ridisegno al tocco: si aggiornano classi e attributi (un nodo

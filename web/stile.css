@@ -7046,3 +7046,15 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 
 /* v9.308 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
 .ag-cd{font:700 11.5px system-ui;color:#f5a524;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.35);padding:2px 8px;border-radius:999px;white-space:nowrap}
+
+/* v9.309 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
+#kpis.kzg{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+/* v9.309 card "Prossimi dati ad alto impatto" come elenco di date: giorno, ora, evento, valuta (allineati in colonna) */
+.kzlista .kzl{display:flex;flex-direction:column;gap:2px}
+.kzlista .kzlg{font:700 10.5px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 2px}
+.kzlista .kzlg:first-child{margin-top:0}
+.kzlista .kzlr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:4px 0;font:600 13px system-ui;color:var(--ink)}
+.kzlista .kzlh{color:#f5a524;font-variant-numeric:tabular-nums;font-weight:700}
+.kzlista .kzlr b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzlista .kzlr em{font-style:normal;font:700 10.5px system-ui;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
