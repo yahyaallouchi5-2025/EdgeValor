@@ -178,7 +178,7 @@ try{(function(){
  //   notifiche_pref.eventi (fase, vix, cot, rot). Di base accesi i primi tre, spenta la rotazione (anteprima approvata da Ya).
  const MK=[["fase","Cambio di fase dell'economia","Es. Stati Uniti da Espansione a Stagflazione"],
   ["vix","Paura sui mercati (VIX)","Quando il VIX supera 25 e quando torna sotto 20"],
-  ["cot","Novità sulla tua watchlist","Segnali COT di valute e mercati, Forza delle azioni, acquisti di gruppo degli insider"],
+  ["cot","Novità sulla tua watchlist","Segnali COT di valute e mercati; azioni: Forza, insider, grossi investitori, conti usciti"],
   ["rot","Rotazione dei portafogli","Il giorno in cui cambiano le azioni"]];
  const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
  function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+

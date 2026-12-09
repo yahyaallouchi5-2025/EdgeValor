@@ -406,7 +406,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return g>=2?T("tra # giorni").replace("#",g):g==1?(h-24?T("tra 1 giorno e # h").replace("#",h-24):T("tra 1 giorno")):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));}
  // chip piccolo in testata: prossimi conti entro 30 giorni (campanella se il titolo e' nella lista: avviso attivo)
  function chipConti(ov,t,u){const P=u&&u.p;if(!P||!P.d)return;const tt=oraConti(P);if(tt-Date.now()>30*864e5||tt-Date.now()<-12*36e5)return;
-  const b=ov.querySelector(".azccs")||ov.querySelector(".azprz");if(!b||ov.querySelector(".azcc"))return;const mia=window.ebLista&&ebLista.ha&&ebLista.ha("az",t.t);
+  const b=ov.querySelector(".azccs")||ov.querySelector(".azprz");if(!b||ov.querySelector(".azcc"))return;const mia=window.ebLista&&(ebLista.conAlert?ebLista.conAlert("az",t.t):ebLista.ha&&ebLista.ha("az",t.t));   // v9.305 Basic: solo le prime 2
   b.insertAdjacentHTML(b.classList.contains("azccs")?"afterbegin":"afterend",`<div class="azcc" title="${T("Prossimi conti")}"><i class="azcc-e">E</i><b>${T("Conti")} ${traQuanto(tt)}</b><span>${gg(P.d).slice(0,5)}${QUANDO[P.quando]?" · "+T(QUANDO[P.quando]):""}${P.st!=null?" · "+T("stima")+" "+fx(P.st,2):""}</span>${mia?`<em class="azcc-n" title="${T("Avviso attivo: il titolo è nella tua lista")}">${BELLA}</em>`:""}</div>`);}
  const BELLA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
  // card "Conti" sotto il grafico: prossimi conti, mossa tipica, quante volte al rialzo, sopra le attese -> al rialzo

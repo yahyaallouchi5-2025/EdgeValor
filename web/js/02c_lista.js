@@ -26,7 +26,13 @@ try{(function(){
  const stella=(tp,id)=>{const on=ha(tp,id);
   return `<button type="button" class="stl${on?" on":""}" data-stl="${tp}:${esc(id)}" aria-pressed="${on}" title="${on?"Togli dalla mia lista":"Aggiungi alla mia lista"}" aria-label="${on?"Togli dalla mia lista":"Aggiungi alla mia lista"}">${SVG}</button>`;};
  function conta(){const n=TIPI.reduce((s,t)=>s+L[t].length,0),b=$("lnum");if(b){b.hidden=!n;b.textContent=n;}}
+ // v9.305 (Ya, 09/12/2026: "se clicca di aggiungere un'azione terza ... pop-up: devi passare al Premium") il Basic
+ //   segue fino a 2 azioni (sono quelle con l'alert "conti usciti"); la terza apre la finestra Premium. Chi ne aveva gia'
+ //   di piu' le tiene: il limite vale solo per le aggiunte. Paesi, forex e mercati restano senza limite.
+ const BASIC_AZ=2;
+ const basic=()=>typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;
  function cambia(tp,id){const a=L[tp],i=a.indexOf(id);
+  if(i<0&&tp=="az"&&basic()&&a.length>=BASIC_AZ)return "premium";
   if(i>=0)a.splice(i,1);else{if(a.length>=MAX)return false;a.push(id);}
   salva();conta();
   try{document.dispatchEvent(new Event("eblista"));}catch(e){}          // 36_account.js salva la lista sul profilo
@@ -39,7 +45,20 @@ try{(function(){
  // un solo ascolto per tutta la pagina, in "cattura": il clic sulla stellina non apre la riga che la contiene
  document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".stl");if(!b)return;
   ev.preventDefault();ev.stopPropagation();const [tp,...r]=b.dataset.stl.split(":");
-  if(!cambia(tp,r.join(":")))avviso("La lista è piena: togli una voce per aggiungerne un'altra.");},true);
+  const esito=cambia(tp,r.join(":"));
+  if(esito=="premium")limitePremium();else if(!esito)avviso("La lista è piena: togli una voce per aggiungerne un'altra.");},true);
+ // finestra Premium (stesso riquadro del grafico a candele Basic: 12_grafico.js)
+ function limitePremium(){if(document.querySelector(".tvlock"))return;
+  const box=document.createElement("div");box.className="cmodal tvlock";
+  box.innerHTML=`<div class="cmodal-box tvlock-b" role="dialog" aria-modal="true" aria-label="Premium"><button type="button" class="fbx tvlock-x" aria-label="Chiudi">&#x2715;</button>
+   ${ebBlocco(T("Hai già 2 azioni nella watchlist"),T("Con Premium la watchlist è senza limiti, con alert sugli acquisti degli insider e sui conti appena escono."))}</div>`;
+  document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
+  const via=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
+  const tasto=e=>{if(e.key=="Escape")via();};document.addEventListener("keydown",tasto);
+  box.addEventListener("click",e=>{if(e.target==box||e.target.closest(".tvlock-x")||e.target.closest("[data-premium]"))via();});
+  try{window.ebStat&&ebStat.ev("lista",{azione:"limite_basic",tipo:"az"});}catch(e){}}
+ // v9.305 posizione nella lista: per il Basic l'alert dei conti vale per le prime 2 azioni
+ const conAlert=(tp,id)=>{const i=(L[tp]||[]).indexOf(id);return i>=0&&(!basic()||tp!="az"||i<BASIC_AZ);};
  document.addEventListener("keydown",ev=>{if((ev.key=="Enter"||ev.key==" ")&&ev.target.classList&&ev.target.classList.contains("stl"))ev.stopPropagation();},true);
 
  /* ----- riquadro dentro la barra laterale, sotto la voce "La mia lista" (#lbox in index.html) ----- */
@@ -208,5 +227,5 @@ try{(function(){
   const par=q.split(/\s+/);
   return U.filter(x=>x[0]!="az"&&par.every(w=>x[4].includes(w))).sort((a,b)=>(a[2].toLowerCase().startsWith(q)?0:1)-(b[2].toLowerCase().startsWith(q)?0:1)||a[2].length-b[2].length)
    .slice(0,max||4).map(x=>({tp:x[0],id:x[1],nome:x[2],det:x[3],eti:x[5]||ETI[x[0]],cl:x[5]?"me":x[0]}));}
- window.ebLista={ha,stella,cambia,apri,esporta,importa,cercaQui,cercaAltro,vai};
+ window.ebLista={ha,conAlert,stella,cambia,apri,esporta,importa,cercaQui,cercaAltro,vai};
 })();}catch(e){console.error("[EdgeValor] la mia lista:",e);window.ebLista=window.ebLista||{ha:()=>false,stella:()=>"",cambia:()=>false,apri:()=>{}};}
