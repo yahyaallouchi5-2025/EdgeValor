@@ -288,6 +288,195 @@ def html(ultimi, cartella=None):
     return pagina_html
 
 
+# --------------------------------------------------------------------------- v9.313 HOME NUOVA (web/home.html)
+# Ya, 09/12/2026: "breve, efficace", fiducia e conversione, zero rumore. Numeri VERI dei 3 portafogli (in euro, come
+# il terminale), registro dal vivo, prossima rotazione e conteggi. Se manca anche un solo dato la funzione rende None
+# e crea() pubblica la home precedente (web/landing.html): mai "n.d." in pagina.
+# web/landing.html resta la CORNICE delle pagine interne (prezzi, faq, metodo, chi siamo, archivio COT).
+MESI_IT = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
+           "novembre", "dicembre")
+GIORNI_IT = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
+MENO = "−"                                         # segno meno tipografico (come nel terminale)
+
+
+def _pc(v, dec=1, segno=True):
+    """Percentuale all'italiana: +6,3% / −10,6%."""
+    from decimal import ROUND_HALF_UP, Decimal                 # arrotondamento come nel terminale: -2,15 -> -2,2
+    t = str(Decimal(str(abs(v))).quantize(Decimal(1).scaleb(-dec), rounding=ROUND_HALF_UP)).replace(".", ",")
+    return (MENO if v < 0 else ("+" if segno and v > 0 else "")) + t + "%"
+
+
+def _mig(v):
+    """Euro con il punto delle migliaia: 36.240 €."""
+    return f"{round(v):,}".replace(",", ".") + " €"
+
+
+def _data_it(iso, anno=True):
+    d = datetime.strptime(iso[:10], "%Y-%m-%d")
+    return f"{d.day} {MESI_IT[d.month - 1]}" + (f" {d.year}" if anno else "")
+
+
+def _foto():
+    """Foto del fondatore (data URI) presa dalla home precedente: una sola fonte."""
+    with open(os.path.join(WEB_DIR, "landing.html"), encoding="utf-8") as f:
+        m = re.search(r'<img src="(data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)" alt="Yahya Allouchi"', f.read())
+    return m.group(1) if m else None
+
+
+def _n_aziende(cartella):
+    if not cartella:
+        return None
+    try:
+        with open(os.path.join(cartella, "azioni", "top.json"), encoding="utf-8") as f:
+            return ((json.load(f).get("ampiezza") or {}).get("tot") or {}).get("n")
+    except (OSError, ValueError):
+        return None
+
+
+def _domande_home(v):
+    """Le 6 domande della home (testo e dati strutturati dalla stessa lista)."""
+    return [("Che cos'è EdgeValor?",
+             "Un terminale italiano di analisi quantitativa: portafogli modello con ISIN, azionario globale, macro, "
+             f"paesi e report COT, con regole provate sui dati dal {v['dal']}."),
+            ("Serve esperienza?",
+             "No. Scegli il profilo con un questionario di un minuto e copi gli ISIN nel tuo broker. Una volta al mese "
+             "il terminale indica cosa cambia."),
+            ("EdgeValor gestisce il mio denaro?",
+             "No. EdgeValor non è un broker, non chiede denaro da investire e non tocca il tuo conto: compri tu, dal "
+             "tuo broker."),
+            ("I risultati includono i costi?",
+             f"Sì: commissioni, spread e costi degli ETF sono inclusi. Lo storico parte dal {v['dal']} e dal {v['oos']} "
+             f"è verificato fuori campione; dal {v['reg_dal']} ogni mese è registrato dal vivo, anche quando è negativo."),
+            ("Quanto costa?",
+             f"Basic è senza costi. Premium costa {v['p_mese']} € al mese oppure {v['p_anno']} € all'anno, con "
+             f"{v['prova']} giorni di prova senza carta."),
+            ("Posso perdere denaro?",
+             "Sì. Ogni investimento può perdere valore e i risultati passati non garantiscono quelli futuri. EdgeValor "
+             "ha finalità educative e non è consulenza finanziaria.")]
+
+
+def dati_home(ultimi, cartella=None):
+    """Tutti i numeri della home nuova, gia' formattati. None se ne manca uno (si pubblica la home precedente)."""
+    from .pagine_pubbliche import ANNUALE, MENSILE, RISP
+    dati, extra = ultimi.get("data") or {}, ultimi.get("extra") or {}
+    port = extra.get("port") or {}
+    prof = {x.get("id"): x for x in port.get("profili") or []}
+    g = port.get("reale_g") or {}
+    out = {"PF": {}, "card": []}
+    for pid in ("conservativo", "moderato", "aggressivo"):
+        p = prof[pid]
+        tot, oos = p["stat_eur"]["totale"], p["stat_eur"]["oos"]
+        b = p["bench_p"]
+        bdd = b["stat"]["totale"]["maxdd"]
+        curva = [c[1] for c in p["curva"] if c[1]]
+        passo = max(1, len(curva) // 160)
+        cc = curva[::passo] + ([curva[-1]] if (len(curva) - 1) % passo else [])
+        v = {"nome": p["nome"], "rischio": p.get("rischio") or "", "fin": _mig(10000 * (1 + tot["totale"] / 100)),
+             "tot": _pc(tot["totale"], 0), "cagr": _pc(tot["cagr"]), "dd": _pc(tot["maxdd"]),
+             "bdd": f"{b['corto']}: {_pc(bdd)}", "bcorto": b["corto"], "bddv": bdd, "ddv": tot["maxdd"],
+             "mp": f"{round(tot['mesi_pos'])}%", "oos": _pc(oos["cagr"]), "c": [round(x, 2) for x in cc]}
+        if len(cc) < 20:
+            return None
+        out["PF"][pid] = {k: v[k] for k in ("fin", "tot", "cagr", "dd", "bdd", "mp", "c")}
+        out["card"].append((pid, v))
+    out["reg"] = [(prof[k]["nome"], g["profili"][k]["r"][-1]) for k in ("conservativo", "moderato", "aggressivo")]
+    out["reg"].append(("S&P 500", g["sp"]["r"][-1]))
+    out["reg_dal"] = _data_it(g["dal"])
+    pr = datetime.strptime(port["prossima"][:10], "%Y-%m-%d")
+    out["rot_breve"] = f"{GIORNI_IT[pr.weekday()]} {pr.day:02d}/{pr.month:02d} · 09:00"
+    out["rot_giorno"] = f"{pr.day} {MESI_IT[pr.month - 1]}"
+    out["dal"], out["oos"] = port["dal"][:4], port["oos_dal"][:4]
+    out["n_az"] = _n_aziende(cartella)
+    out["n_paesi"] = len((extra.get("paesi") or {}).get("paesi") or [])
+    out["n_mercati"] = len([k for k in (dati.get("assets") or {}) if k != "USD"])
+    out["foto"] = _foto()
+    out["p_mese"] = f"{MENSILE:.2f}".replace(".", ",")
+    out["p_anno_mese"] = f"{ANNUALE:.2f}".replace(".", ",")
+    out["p_anno"] = f"{round(ANNUALE * 12)}"
+    out["risp"] = str(RISP)
+    if not out["n_az"] or not out["n_paesi"] or not out["n_mercati"] or not out["foto"]:
+        return None
+    return out
+
+
+def html_home(ultimi, cartella=None):
+    """Home nuova (web/home.html) con i numeri veri. None se un dato manca o il modello non c'e'."""
+    try:
+        v = dati_home(ultimi, cartella)
+    except Exception as e:                                    # dato mancante o di forma diversa: home precedente
+        log.warning("home nuova non creata (%s: %s): resta la precedente", type(e).__name__, e)
+        return None
+    if not v:
+        log.warning("home nuova non creata: manca un dato, resta la precedente")
+        return None
+    try:
+        with open(os.path.join(WEB_DIR, "home.html"), encoding="utf-8") as f:
+            modello = f.read()
+    except OSError:
+        return None
+    m = next(x for k, x in v["card"] if k == "moderato")
+    carte = ""
+    colori = {"conservativo": "#2ee6c9", "moderato": "#5b9bff", "aggressivo": "#b46cff"}
+    # barre del drawdown in scala comune ai 3 profili: il drawdown piu' profondo (di solito un riferimento) e' pieno
+    sc = max(max(abs(c["ddv"]), abs(c["bddv"])) for _, c in v["card"]) or 1
+    for pid, x in v["card"]:
+        carte += (f'<div class="pr rv" style="--c:{colori[pid]}"><div class="pr-h"><b>{escape(x["nome"])}</b>'
+                  f'<span>Rischio {escape(x["rischio"].lower())}</span></div>'
+                  f'<div class="pr-big up num">{x["cagr"]}</div><small>all\'anno, media dal {v["dal"]}</small>'
+                  f'<div class="pr-dd"><div><span>Drawdown massimo</span><b class="down num">{x["dd"]}</b></div>'
+                  f'<div class="bar"><i style="transform:scaleX({abs(x["ddv"]) / sc:.2f})"></i></div>'
+                  f'<div><span>Riferimento {escape(x["bcorto"])}</span><b class="num">{_pc(x["bddv"])}</b></div>'
+                  f'<div class="bar b"><i style="transform:scaleX({abs(x["bddv"]) / sc:.2f})"></i></div></div>'
+                  f'<div class="pr-oos">Dal {v["oos"]}, fuori campione: <b>{x["oos"]}</b> l\'anno</div></div>')
+    reg = "".join(f'<div><small>{escape(n)}</small><b class="{"down" if r < 0 else "up" if r > 0 else ""} num">'
+                  f'{_pc(r)}</b></div>' for n, r in v["reg"])
+    anni = int(v["dal"]), datetime.now().year
+    asse = "".join(f"<span>{a}</span>" for a in [anni[0] + round((anni[1] - anni[0]) * i / 4) for i in range(4)]) + "<span>oggi</span>"
+    dom = _domande_home({"dal": v["dal"], "oos": v["oos"], "reg_dal": v["reg_dal"], "p_mese": v["p_mese"],
+                         "p_anno": v["p_anno"], "prova": PROVA})
+    faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in dom)
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Organization", "@id": "https://edgevalor.com/#org", "name": "EdgeValor", "alternateName": "Edge Valor",
+         "url": "https://edgevalor.com/", "logo": "https://edgevalor.com/icona-192.png", "foundingDate": "2026",
+         "founder": {"@id": "https://edgevalor.com/#fondatore"},
+         "sameAs": [TELEGRAM_CANALE, "https://www.trustpilot.com/review/edgevalor.com"],
+         "description": ("Terminale italiano di analisi quantitativa dei mercati finanziari, fondato da Yahya Allouchi, "
+                         "a finalità educativa e informativa: portafogli modello con ISIN, azionario globale, macro, paesi "
+                         f"e report COT, con regole provate sui dati dal {v['dal']}. Non è un intermediario e non gestisce denaro.")},
+        {"@type": "Person", "@id": "https://edgevalor.com/#fondatore", "name": "Yahya Allouchi",
+         "jobTitle": "Fondatore di EdgeValor", "worksFor": {"@id": "https://edgevalor.com/#org"},
+         "description": "Fondatore di EdgeValor. Studia i mercati finanziari dal 2019: analisi quantitativa, dati macroeconomici e gestione del rischio.",
+         "knowsAbout": ["analisi quantitativa", "mercati finanziari", "portafogli modello", "report COT", "macroeconomia"]},
+        {"@type": "WebSite", "@id": "https://edgevalor.com/#sito", "name": "EdgeValor", "url": "https://edgevalor.com/",
+         "inLanguage": "it", "publisher": {"@id": "https://edgevalor.com/#org"}},
+        {"@type": "SoftwareApplication", "name": "EdgeValor", "applicationCategory": "FinanceApplication",
+         "operatingSystem": "Web", "inLanguage": ["it", "en"], "publisher": {"@id": "https://edgevalor.com/#org"},
+         "offers": [{"@type": "Offer", "name": "Basic", "price": "0", "priceCurrency": "EUR"},
+                    {"@type": "Offer", "name": "Premium mensile", "price": f"{float(v['p_mese'].replace(',', '.')):.2f}", "priceCurrency": "EUR"},
+                    {"@type": "Offer", "name": "Premium annuale", "price": f"{float(v['p_anno']):.2f}", "priceCurrency": "EUR"}]},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                             for q, a in dom]}]}
+    valori = {
+        "{{LD}}": json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "{{PF_JSON}}": json.dumps(v["PF"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,
+        "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
+        "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
+        "{{ROT_BREVE}}": v["rot_breve"], "{{ROT_GIORNO}}": v["rot_giorno"],
+        "{{N_AZIENDE}}": f"{v['n_az']:,}".replace(",", "."), "{{N_PAESI}}": str(v["n_paesi"]), "{{N_MERCATI}}": str(v["n_mercati"]),
+        "{{P_MESE}}": v["p_mese"], "{{P_ANNO_MESE}}": v["p_anno_mese"], "{{P_ANNO}}": v["p_anno"], "{{RISP}}": v["risp"],
+        "{{PROVA}}": str(PROVA), "{{FOTO}}": v["foto"], "{{TELEGRAM}}": TELEGRAM_CANALE, "{{ICONE}}": ICONE_HEAD,
+        "{{STATISTICHE}}": pagina.statistiche(), "{{ANNO}}": str(datetime.now().year),
+        "{{CAMPAGNA}}": campagne.striscia(campagne.in_vista()) + campagne.finestra(campagne.in_vista()),
+    }
+    for k, x in valori.items():
+        modello = modello.replace(k, x)
+    if "{{" in modello:                                       # segnaposto dimenticato: meglio la home precedente
+        log.warning("home nuova non creata: segnaposto non sostituito %s", re.findall(r"\{\{[A-Z_]+\}\}", modello)[:3])
+        return None
+    return modello
+
+
 def legale():
     """Pagina delle NOTE LEGALI (web/legale.html -> /legale/): titolare e contatti da config, statistiche anonime."""
     titolare = (f"un servizio gestito da {escape(TITOLARE)}" if TITOLARE else
@@ -314,9 +503,10 @@ def crea(cartella):
         log.warning("landing page non aggiornata: mancano i dati della dashboard")
         return None
     f = os.path.join(cartella, "index.html")
-    home = html(pagina.ULTIMI, cartella)
+    home = html(pagina.ULTIMI, cartella)            # home precedente: resta la CORNICE delle pagine interne qui sotto
+    nuova = html_home(pagina.ULTIMI, cartella)      # v9.313 home nuova (None se manca un dato: si usa la precedente)
     with open(f, "w", encoding="utf-8") as fh:
-        fh.write(home)
+        fh.write(nuova or home)
     # v8.07 pagine pubbliche vere (prezzi, accedi, metodo, domande): servono a Google per le sotto-voci del risultato
     from . import pagine_pubbliche
     altre = pagine_pubbliche.crea(cartella, home)

@@ -1,0 +1,432 @@
+<!doctype html>
+<!--
+  home.html - HOME di EdgeValor (v9.313, Ya 09/12/2026: "breve, efficace", fiducia e conversione, zero rumore).
+  vetrina.py (html_home) sostituisce i segnaposto tra doppie graffe con i NUMERI VERI dell'ultimo aggiornamento:
+  statistiche dei 3 portafogli in euro (rendimento annuo, drawdown contro il riferimento, verifica fuori campione),
+  curve dal primo giorno dello storico, registro dal vivo, prossima rotazione, numero di aziende, paesi e mercati.
+  Se un dato manca, vetrina.py pubblica la home precedente (web/landing.html): mai dati mancanti in pagina.
+  ATTENZIONE: web/landing.html resta la CORNICE delle pagine interne (prezzi, faq, metodo, chi siamo, archivio COT):
+  stile e pie' di pagina di quelle pagine vengono da li', non da questo file.
+  Ordine: apertura con il portafoglio vero -> 4 garanzie -> come funziona (3 passi + ribilanciamento) -> risultati
+  dei 3 profili -> registro dal vivo -> il terminale (4 tessere) -> fondatore -> prezzi -> domande -> chiusura.
+  REGOLA: qui non entrano i NOMI della composizione dei portafogli (sono Premium): il ribilanciamento e' un esempio.
+  FOTO DEL FONDATORE: sfondo di un elemento (niente <img>): non si apre ingrandita, non si trascina, niente menu
+  "salva immagine" (tasto destro o pressione lunga). Lo screenshot del sistema nessun sito puo' impedirlo.
+-->
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EdgeValor · Il portafoglio del mese in 10 minuti, con i dati</title>
+<meta name="description" content="EdgeValor è il terminale italiano di analisi quantitativa dei mercati: tre portafogli modello con ISIN, regole provate sui dati dal {{BT_DAL}} e risultati registrati dal vivo. Azionario globale, macro, paesi e report COT.">
+<meta name="author" content="Yahya Allouchi"><meta name="theme-color" content="#050b18">
+<link rel="canonical" href="https://edgevalor.com/">
+<meta property="og:title" content="EdgeValor · Il portafoglio del mese in 10 minuti, con i dati">
+<meta property="og:description" content="Tre portafogli modello con ISIN, regole provate sui dati dal {{BT_DAL}} e risultati registrati dal vivo. Analisi quantitativa, non opinioni.">
+<meta property="og:url" content="https://edgevalor.com/"><meta property="og:site_name" content="EdgeValor"><meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://edgevalor.com/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="EdgeValor, terminale di analisi dei mercati">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://edgevalor.com/anteprima.jpg">
+{{ICONE}}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- dati strutturati per Google e per gli assistenti AI: chi siamo, il fondatore, cosa offre, prezzi, domande (vetrina.py) -->
+<script type="application/ld+json">{{LD}}</script>
+<style>
+/* ===== colori e misure (stessa palette del terminale) ===== */
+:root{--bg:#050b18;--bg2:#081228;--card:#0b1730;--card2:#0e1d3b;--line:#1a2d52;--line2:#243b66;
+ --ink:#f3f6fb;--ink2:#c4d0e3;--mute:#8797b3;--acc:#2ee6c9;--acc2:#5b9bff;--su:#38d39f;--giu:#f2716b;--oro:#f0b94d;
+ --r:20px;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.box{max-width:var(--max);margin:0 auto;padding:0 24px}
+section{padding:104px 0}
+.eti{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 "Inter";letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.eti::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+h2{font:800 clamp(30px,4.2vw,46px)/1.08 "Inter";margin:14px 0 14px}
+.sub{color:var(--ink2);font-size:18px;max-width:600px;margin:0}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--su)}.down{color:var(--giu)}
+
+/* ===== pulsanti ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:14px;font:700 16px "Inter";text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:linear-gradient(100deg,#2ee6c9,#4fb6ff);color:#04131f;box-shadow:0 10px 34px -10px rgba(46,230,201,.65)}
+.btn-p:hover{box-shadow:0 14px 40px -10px rgba(46,230,201,.85)}
+.btn-g{border-color:var(--line2);color:var(--ink);background:rgba(255,255,255,.02)}
+.btn-g:hover{border-color:var(--acc)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.micro{font-size:13.5px;color:var(--mute);display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:16px}
+.micro span{display:inline-flex;align-items:center;gap:6px}
+.micro span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--su)}
+
+/* ===== testata ===== */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,11,24,.72);border-bottom:1px solid rgba(26,45,82,.6)}
+header .box{display:flex;align-items:center;height:68px;gap:28px}
+.logo{display:flex;align-items:stretch;gap:10px;text-decoration:none}
+.logo i{width:5px;border-radius:3px;background:linear-gradient(180deg,#3ee0cf,#5b9bff);box-shadow:0 0 14px rgba(46,196,182,.6)}
+.logo b{font:900 19px/.9 "Inter";letter-spacing:-.7px}
+.g{background:linear-gradient(100deg,#3ee0cf,#2ec4b6 35%,#5b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.voci{display:flex;gap:26px;margin-left:auto;font-size:14.5px;font-weight:500}
+nav.voci a{text-decoration:none;color:var(--ink2);transition:color .15s}nav.voci a:hover{color:var(--ink)}
+.hdr-b{display:flex;gap:10px}.hdr-b .btn{height:40px;padding:0 16px;font-size:14px;border-radius:11px}
+
+/* ===== apertura ===== */
+.hero{padding:72px 0 88px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto 30%;height:900px;background:radial-gradient(closest-side,rgba(46,230,201,.13),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto auto -40% -20%;width:900px;height:700px;background:radial-gradient(closest-side,rgba(91,155,255,.10),transparent 70%);pointer-events:none}
+.hero .box{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center;position:relative;z-index:1}
+h1{font:900 clamp(40px,5.6vw,68px)/1.02 "Inter";letter-spacing:-.045em;margin:18px 0 22px}
+h1 em{font-style:normal}
+.hero .sub{font-size:19px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+
+/* carta del portafoglio (numeri veri, si cambia profilo) */
+.pf{background:linear-gradient(180deg,rgba(14,29,59,.92),rgba(9,19,40,.92));border:1px solid var(--line2);border-radius:24px;padding:22px;box-shadow:0 40px 80px -40px rgba(0,0,0,.8),0 0 0 1px rgba(46,230,201,.05) inset}
+.pf-tab{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.pf-tab button{height:38px;border:0;border-radius:10px;background:none;color:var(--mute);font:700 14px "Inter";cursor:pointer;transition:background .2s,color .2s}
+.pf-tab button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
+.pf-cap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 2px}
+.pf-cap b{font:800 34px/1 "Inter";letter-spacing:-.03em}
+.pf-cap span{color:var(--mute);font-size:14px}
+.pf-ri{font:700 15px "Inter";color:var(--su)}
+.pf-g{margin:14px -4px 6px;height:170px}
+.pf-g svg{width:100%;height:100%;display:block;overflow:visible}
+.pf-g .l{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(46,230,201,.45))}
+.pf-asse{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-bottom:16px}
+.pf-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pf-k div{display:grid;grid-template-rows:auto auto 1fr;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px}
+.pf-k small{display:block;color:var(--mute);font-size:11.5px;line-height:1.3;font-weight:600;letter-spacing:.02em}
+.pf-k b{display:block;font:800 22px/1.2 "Inter";margin-top:4px}
+.pf-k em{display:block;font-style:normal;color:var(--mute);font-size:11.5px;margin-top:2px}
+.pf-rot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(46,230,201,.07);border:1px solid rgba(46,230,201,.22);font-size:13.5px}
+.pf-rot b{color:var(--acc)}
+.pf-rot code{font:600 12.5px ui-monospace,Menlo,monospace;color:var(--ink2);background:rgba(255,255,255,.05);padding:4px 8px;border-radius:8px}
+
+/* ===== 4 garanzie ===== */
+.garanzie{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.012)}
+.garanzie .box{display:grid;grid-template-columns:repeat(4,1fr)}
+.gz{display:flex;align-items:flex-start;gap:14px;padding:26px 20px}
+.gz+.gz{border-left:1px solid var(--line)}
+.gz i{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(46,230,201,.09);color:var(--acc)}
+.gz i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gz b{display:block;font-size:15px;font-weight:700}.gz span{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+
+/* ===== come funziona ===== */
+.passi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px;counter-reset:p}
+.pa{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:28px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.pa::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font:800 17px "Inter";color:#04131f;background:linear-gradient(135deg,#2ee6c9,#4fb6ff);margin-bottom:22px}
+.pa h3{font:800 21px/1.25 "Inter"}.pa p{margin:8px 0 18px;color:var(--ink2);font-size:15.5px}
+.pa small{display:inline-block;white-space:nowrap;margin-top:auto;font-weight:700;font-size:12.5px;color:var(--acc);background:rgba(46,230,201,.08);padding:5px 10px;border-radius:99px}
+
+/* ===== risultati ===== */
+.ris-t{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.profili{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.pr{display:flex;flex-direction:column;padding:26px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.pr::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--c)}
+.pr-h{display:flex;justify-content:space-between;align-items:center}
+.pr-h b{font:800 19px "Inter"}.pr-h span{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:4px 10px;border-radius:99px}
+.pr-big{font:900 46px/1 "Inter";letter-spacing:-.04em;margin:22px 0 4px}
+.pr-big+small{color:var(--mute);font-size:13.5px}
+.pr-dd{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.pr-dd>div{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;width:100%;height:100%;border-radius:99px;background:var(--giu);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar.b i{background:#4a5a78}
+.pr-oos{margin-top:auto;padding-top:16px;font-size:13px;color:var(--mute)}.pr-oos b{color:var(--su)}
+.nota{margin-top:18px;color:var(--mute);font-size:13px}
+
+/* registro dal vivo */
+.reg{margin-top:28px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--bg2));padding:24px 26px;display:grid;grid-template-columns:1.1fr 2fr;gap:28px;align-items:center}
+.reg-t b{display:flex;align-items:center;gap:8px;font:800 18px "Inter"}
+.reg-t b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--su);box-shadow:0 0 0 4px rgba(56,211,159,.18);animation:pul 2s infinite}
+@keyframes pul{50%{box-shadow:0 0 0 8px rgba(56,211,159,0)}}
+.reg-t p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.reg-n{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.reg-n div{padding:14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.reg-n small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
+.reg-n b{font:800 22px/1.3 "Inter"}
+
+/* ===== dentro il terminale ===== */
+.dentro{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.dt{display:flex;flex-direction:column;padding:26px 24px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.dt:hover{border-color:var(--line2);transform:translateY(-3px)}
+.dt i{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.dt i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dt b{display:block;font:900 34px/1 "Inter";letter-spacing:-.03em;margin:22px 0 6px}
+.dt h3{font:700 16px/1.3 "Inter"}.dt p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
+
+/* ===== fondatore ===== */
+.fond{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;padding:40px;border-radius:28px;border:1px solid var(--line);background:radial-gradient(600px 300px at 0% 0%,rgba(46,230,201,.08),transparent 70%),var(--card)}
+.fond .foto{width:148px;height:148px;border-radius:50%;background:center/cover no-repeat;box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(46,230,201,.55);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.fond q{display:block;font:700 clamp(21px,2.4vw,27px)/1.35 "Inter";letter-spacing:-.02em;quotes:none}
+.fond .chi{margin-top:16px;color:var(--mute);font-size:14.5px}.fond .chi b{color:var(--ink)}
+.princ{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.princ span{font-size:13px;font-weight:600;color:var(--ink2);padding:7px 12px;border-radius:99px;border:1px solid var(--line2)}
+
+/* ===== prezzi ===== */
+.per{display:inline-flex;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-top:26px}
+.per button{height:38px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--mute);font:700 14px "Inter";cursor:pointer}
+.per button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
+.per em{font-style:normal;color:var(--su);margin-left:6px}
+.piani{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:22px}
+.pn{display:flex;flex-direction:column;padding:30px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.pn.prem{border-color:rgba(46,230,201,.45);background:radial-gradient(500px 260px at 100% 0%,rgba(46,230,201,.12),transparent 70%),var(--card2);box-shadow:0 30px 60px -30px rgba(46,230,201,.35)}
+.pn h3{font:800 20px "Inter";display:flex;align-items:center;gap:10px}
+.pn h3 span{font:800 11px "Inter";letter-spacing:.08em;color:#04131f;background:var(--acc);padding:4px 8px;border-radius:7px}
+.prz{margin:16px 0 4px;font:900 44px/1 "Inter";letter-spacing:-.04em}.prz small{font:600 15px "Inter";color:var(--mute);letter-spacing:0}
+.prz-s{color:var(--mute);font-size:13.5px;min-height:20px}
+.pn ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:11px;align-content:start;flex:1}
+.pn li{display:flex;gap:10px;font-size:15px;color:var(--ink2)}.pn li b{color:var(--ink)}
+.pn li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:rgba(56,211,159,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338d39f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.pn .btn{width:100%;margin-top:auto}
+
+/* ===== domande ===== */
+.faq{max-width:780px;margin-top:40px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 2px;font:700 17px "Inter"}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border-right:2.4px solid var(--mute);border-bottom:2.4px solid var(--mute);transform:rotate(45deg) translateY(-4px);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg) translateY(-2px);border-color:var(--acc)}
+details p{margin:0 0 22px;color:var(--ink2);font-size:15.5px;max-width:680px}
+
+/* ===== chiusura e fondo ===== */
+.fine{text-align:center;padding:72px 28px;border-radius:28px;border:1px solid var(--line2);background:radial-gradient(700px 320px at 50% 0%,rgba(46,230,201,.16),transparent 70%),var(--card)}
+.fine h2{margin-top:0}.fine .sub{margin:0 auto}.fine .cta,.fine .micro{justify-content:center}
+footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--mute);font-size:13.5px}
+footer .box>div:first-child{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}footer nav a{text-decoration:none}footer nav a:hover{color:var(--ink)}
+footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-width:900px}
+
+/* ===== entrata dolce durante lo scroll (si spegne con "riduci movimento") ===== */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.reg-t b::before{animation:none}}
+
+/* ===== tablet ===== */
+@media (max-width:1020px){
+ nav.voci{display:none}
+ .hero .box{grid-template-columns:1fr;gap:44px}
+ .garanzie .box{grid-template-columns:repeat(2,1fr)}.gz:nth-child(3){border-left:0}.gz:nth-child(n+3){border-top:1px solid var(--line)}
+ .dentro{grid-template-columns:repeat(2,1fr)}
+ .reg{grid-template-columns:1fr}
+}
+/* ===== telefono ===== */
+@media (max-width:700px){
+ .box{padding:0 18px}section{padding:76px 0}
+ .hero{padding:40px 0 64px}.hero .sub{font-size:17px}
+ .hdr-b .btn-g{border:0;padding:0 8px;background:none;color:var(--ink2)}.hdr-b .btn{height:38px;font-size:13.5px}
+ .pf-k small{min-height:2.6em}.dt h3{min-height:2.6em}
+ .garanzie .box{grid-template-columns:1fr 1fr}.gz{flex-direction:column;align-items:flex-start;gap:10px;padding:18px}.gz:nth-child(odd){border-left:0}
+ .pa{display:grid;grid-template-columns:40px 1fr;gap:0 16px;padding:22px 20px}.pa::before{grid-row:1/4;margin:0}.pa h3{font-size:19px;align-self:center}.pa small{justify-self:start;margin-top:12px}
+ .pr{padding:22px 20px}.pr-big{font-size:40px;margin-top:16px}.pr-dd{margin-top:16px;padding-top:14px}
+ .cta .btn{flex:1 1 100%}
+ .pf{padding:16px;border-radius:20px}.pf-cap b{font-size:29px}.pf-g{height:140px}
+ .pf-k b{font-size:19px}.pf-k div{padding:10px}
+ .pf-rot{flex-direction:column;align-items:flex-start}
+ .gz:nth-child(even){border-left:1px solid var(--line)}.gz:nth-child(n+3){border-top:1px solid var(--line)}
+ .passi,.profili{grid-template-columns:1fr}
+ .reg-n{grid-template-columns:repeat(2,1fr)}
+ .dentro{grid-template-columns:1fr 1fr;gap:12px}.dt{padding:20px 18px}.dt b{font-size:28px;margin-top:16px}
+ .fond{grid-template-columns:1fr;text-align:center;padding:30px 22px;gap:22px}.fond .foto{margin:0 auto;width:120px;height:120px}.princ{justify-content:center}
+ .piani{grid-template-columns:1fr}
+ .fine{padding:52px 20px}
+}
+
+/* ===== ribilanciamento: cambia solo cio' che serve ===== */
+.rib{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center;margin-top:18px;padding:32px;border-radius:var(--r);background:linear-gradient(135deg,rgba(46,230,201,.06),transparent 60%),var(--card);border:1px solid var(--line)}
+.rib h3{font:800 26px/1.2 "Inter"}.rib p{margin:10px 0 0;color:var(--ink2);font-size:15.5px;max-width:420px}
+.rib-l{display:grid;gap:8px}
+.rib-r{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);font-size:15px;font-weight:600}
+.rib-r em{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:92px;font:800 12.5px "Inter";font-style:normal;padding:5px 10px;border-radius:99px}
+.rib-r em svg{width:9px;height:9px;fill:currentColor;flex:none}
+.rib-r em.re{color:var(--ink2);background:rgba(255,255,255,.06)}
+.rib-r em.en{color:var(--su);background:rgba(56,211,159,.12)}
+.rib-r em.es{color:var(--giu);background:rgba(242,113,107,.12)}
+.rib-s{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:0 4px;color:var(--mute);font-size:12.5px}
+.rib-s b{color:var(--ink2)}
+@media (max-width:1020px){.rib{grid-template-columns:1fr;gap:24px}}
+@media (max-width:700px){.rib{padding:22px 18px}.rib h3{font-size:22px}.rib-r{font-size:14px;padding:11px 12px}.rib-r em{min-width:84px}}
+</style></head>
+<body>
+{{CAMPAGNA}}
+<header><div class="box">
+ <a class="logo" href="#" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>
+ <nav class="voci"><a href="#come">Come funziona</a><a href="#risultati">Risultati</a><a href="#dentro">Il terminale</a><a href="#prezzi">Prezzi</a><a href="#domande">Domande</a></nav>
+ <div class="hdr-b" data-pos="testata"><button class="btn btn-g" data-entra>Accedi</button><button class="btn btn-p" data-entra="reg">Prova Premium</button></div>
+</div></header>
+
+<main>
+<!-- APERTURA: la promessa in una riga e, accanto, il portafoglio vero (si cambia profilo con un tocco) -->
+<section class="hero" data-ev-vista="apertura"><div class="box">
+ <div>
+  <span class="eti">Analisi quantitativa dei mercati</span>
+  <h1>Il portafoglio del mese, <em class="g">in 10 minuti.</em></h1>
+  <p class="sub">Regole provate sui dati dal {{BT_DAL}}, risultati registrati dal vivo, ISIN pronti da copiare nel tuo broker. Con i numeri, non con le opinioni.</p>
+  <div class="cta" data-pos="apertura"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn btn-g" href="#risultati">Guarda i risultati</a></div>
+  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Disdici quando vuoi</span></div>
+ </div>
+ <div class="pf rv" aria-label="Portafogli modello EdgeValor dal {{BT_DAL}}">
+  <div class="pf-tab" role="tablist"><button data-p="conservativo" data-ev="landing_profilo">Conservativo</button><button data-p="moderato" class="on" data-ev="landing_profilo">Moderato</button><button data-p="aggressivo" data-ev="landing_profilo">Aggressivo</button></div>
+  <div class="pf-cap"><b class="num" id="pfFin">{{M_FIN}}</b><span>da 10.000 € nel {{BT_DAL}}</span></div>
+  <div class="pf-ri num" id="pfRi">{{M_TOT}} · costi inclusi</div>
+  <div class="pf-g"><svg viewBox="0 0 940 210" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2ee6c9" stop-opacity=".28"/><stop offset="1" stop-color="#2ee6c9" stop-opacity="0"/></linearGradient></defs><path id="pfA" fill="url(#ar)"/><path id="pfL" class="l"/></svg></div>
+  <div class="pf-asse">{{ASSE}}</div>
+  <div class="pf-k">
+   <div><small>Rendimento annuo</small><b class="up num" id="pfAn">{{M_CAGR}}</b><em>media dal {{BT_DAL}}</em></div>
+   <div><small>Drawdown massimo</small><b class="down num" id="pfDd">{{M_DD}}</b><em id="pfDb">{{M_BDD}}</em></div>
+   <div><small>Mesi positivi</small><b class="num" id="pfMp">{{M_MP}}</b><em>su tutti i mesi</em></div>
+  </div>
+  <div class="pf-rot"><span>Prossima rotazione <b>{{ROT_BREVE}}</b></span><code>ISIN pronti da copiare</code></div>
+ </div>
+</div></section>
+
+<!-- 4 GARANZIE: cio' che EdgeValor e' e non e' -->
+<div class="garanzie"><div class="box">
+ <div class="gz rv"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><div><b>Non gestiamo denaro</b><span>Compri tu, dal tuo broker</span></div></div>
+ <div class="gz rv"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/></svg></i><div><b>Senza leva</b><span>ETF e azioni a pronti</span></div></div>
+ <div class="gz rv"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>Dati dal {{BT_DAL}}</b><span>Fuori campione dal {{OOS_DAL}}</span></div></div>
+ <div class="gz rv"><i><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></i><div><b>Tutto registrato</b><span>Anche i mesi negativi</span></div></div>
+</div></div>
+
+<!-- COME FUNZIONA: 3 passi + il ribilanciamento (cambia solo cio' che serve) -->
+<section id="come" data-ev-vista="come"><div class="box">
+ <span class="eti">Come funziona</span>
+ <h2>Tre passi. Una volta al mese.</h2>
+ <p class="sub">Pensato per chi parte da zero e non vuole passare le ore davanti ai grafici.</p>
+ <div class="passi">
+  <div class="pa rv"><h3>Scegli il profilo</h3><p>Conservativo, Moderato o Aggressivo, in base al drawdown che sei disposto ad accettare.</p><small>Questionario di 1 minuto</small></div>
+  <div class="pa rv"><h3>Copia gli ISIN</h3><p>Il terminale ti dice cosa comprare e quante quote, sul tuo capitale. Funziona con qualsiasi broker.</p><small>ETF e azioni in euro</small></div>
+  <div class="pa rv"><h3>Segui la rotazione</h3><p>A inizio mese ti indica cosa cambia. Il resto del mese non devi fare nulla.</p><small>Avviso e conto alla rovescia</small></div>
+ </div>
+ <div class="rib rv">
+  <div><h3>Niente da stravolgere.</h3><p>A ogni rotazione quasi tutto resta com'è: compri o vendi solo ciò che entra o esce dal modello.</p></div>
+  <div>
+   <div class="rib-l" aria-label="Esempio di rotazione">
+    <div class="rib-r"><span>Azioni USA</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
+    <div class="rib-r"><span>Treasury 10 anni</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
+    <div class="rib-r"><span>Oro</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
+    <div class="rib-r"><span>Azioni emergenti</span><em class="es"><svg viewBox="0 0 10 10"><path d="M1 2h8L5 9z"/></svg>Esce</em></div>
+    <div class="rib-r"><span>Liquidità</span><em class="en"><svg viewBox="0 0 10 10"><path d="M1 8h8L5 1z"/></svg>Entra</em></div>
+   </div>
+   <div class="rib-s"><span>Esempio di rotazione</span><span><b>3</b> restano · <b>1</b> esce · <b>1</b> entra</span></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- RISULTATI: 3 profili, 3 numeri ciascuno; poi il registro dal vivo -->
+<section id="risultati" style="padding-top:0" data-ev-vista="risultati"><div class="box">
+ <span class="eti">Risultati</span><h2>Meno drawdown del loro riferimento.</h2>
+ <p class="sub">Ogni profilo contro il suo riferimento con la stessa quota di azioni.</p>
+ <div class="profili">{{PROFILI_HTML}}</div>
+ <div class="reg rv">
+  <div class="reg-t"><b>Registro dal vivo</b><p>Dal {{REG_DAL}}, in euro. Ogni mese resta scritto, anche quando è negativo.</p></div>
+  <div class="reg-n">{{REG_HTML}}</div>
+ </div>
+ <p class="nota">Storico simulato dal {{BT_DAL}} con commissioni, spread e costi degli ETF. I risultati passati non garantiscono quelli futuri.</p>
+</div></section>
+
+<!-- IL TERMINALE: 4 tessere, un numero ciascuna -->
+<section id="dentro" style="padding-top:0" data-ev-vista="dentro"><div class="box">
+ <span class="eti">Il terminale</span>
+ <h2>Tutto in un posto. Niente rumore.</h2>
+ <div class="dentro">
+  <div class="dt rv" style="--c:#2ee6c9"><i><svg viewBox="0 0 24 24"><path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/></svg></i><b class="num">3</b><h3>Portafogli modello</h3><p>Pesi, ISIN e rischio del mese.</p></div>
+  <div class="dt rv" style="--c:#5b9bff"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-6"/></svg></i><b class="num">{{N_AZIENDE}}</b><h3>Aziende nel mondo</h3><p>Forza, sconto dal massimo e trend.</p></div>
+  <div class="dt rv" style="--c:#f0b94d"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><b class="num">{{N_PAESI}}</b><h3>Paesi</h3><p>Crescita, inflazione e borsa.</p></div>
+  <div class="dt rv" style="--c:#b46cff"><i><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></i><b class="num">{{N_MERCATI}}</b><h3>Mercati</h3><p>Report COT, stagionalità e volatilità.</p></div>
+ </div>
+</div></section>
+
+<!-- FONDATORE: un volto, una frase, i principi. La foto e' uno sfondo (niente <img>): non si apre e non si salva -->
+<section style="padding-top:0" data-ev-vista="fondatore"><div class="box">
+ <div class="fond rv">
+  <div class="foto" role="img" aria-label="Yahya Allouchi, fondatore di EdgeValor" style="background-image:url({{FOTO}})"></div>
+  <div>
+   <q>Decido con l'analisi quantitativa, dati alla mano. Non con le opinioni.</q>
+   <div class="chi"><b>Yahya Allouchi</b> · Fondatore di EdgeValor · studia i mercati dal 2019</div>
+   <div class="princ"><span>Non siamo un broker</span><span>Non chiediamo denaro da investire</span><span>Ti scriviamo solo se sei registrato</span></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- PREZZI: Basic e Premium, annuale o mensile -->
+<section id="prezzi" style="padding-top:0" data-ev-vista="prezzi"><div class="box">
+ <span class="eti">Prezzi</span>
+ <h2>Inizia con {{PROVA}} giorni di Premium.</h2>
+ <p class="sub">Poi scegli tu. Nessun rinnovo nascosto.</p>
+ <div class="per" role="tablist"><button data-m="a" class="on">Annuale<em>−{{RISP}}%</em></button><button data-m="m">Mensile</button></div>
+ <div class="piani">
+  <div class="pn rv" data-pos="basic"><h3>Basic</h3><div class="prz">0 €</div><div class="prz-s">per sempre</div>
+   <ul><li>Quadro economico e clima di mercato</li><li>Paesi e report COT</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
+   <button class="btn btn-g" data-entra="reg">Crea l'account</button></div>
+  <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno, in un solo pagamento</div>
+   <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b> e selezione di oggi</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Tutto il Basic</li></ul>
+   <button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni</button></div>
+ </div>
+</div></section>
+
+<!-- DOMANDE: le 6 che contano (stesso testo nei dati strutturati, vetrina.py) -->
+<section id="domande" style="padding-top:0" data-ev-vista="domande"><div class="box">
+ <span class="eti">Domande</span><h2>Prima di entrare.</h2>
+ <div class="faq">{{FAQ_HTML}}</div>
+</div></section>
+
+<!-- CHIUSURA -->
+<section style="padding-top:0" data-ev-vista="finale"><div class="box">
+ <div class="fine rv" data-pos="finale">
+  <h2>Il prossimo portafoglio parte il <span class="g" style="white-space:nowrap">{{ROT_GIORNO}}</span>.</h2>
+  <p class="sub">Entra adesso e arriva alla rotazione con il tuo profilo già scelto.</p>
+  <div class="cta"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Disdici quando vuoi</span></div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="box">
+ <div><a class="logo" href="#" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>
+  <nav><a href="chi-siamo/">Chi siamo</a><a href="metodo/">Il metodo</a><a href="cot/">Report COT</a><a href="prezzi/">Prezzi</a><a href="faq/">Domande</a><a href="legale/#termini">Termini</a><a href="legale/#privacy">Privacy</a><a href="legale/#rischi">Avvertenze</a><a href="https://www.trustpilot.com/review/edgevalor.com" target="_blank" rel="noopener">Recensioni</a><a href="{{TELEGRAM}}" target="_blank" rel="noopener">Canale Telegram</a></nav></div>
+ <p class="avv">Vuoi scrivermi? Telegram <a href="https://t.me/Yahya_1294" target="_blank" rel="noopener">@Yahya_1294</a><br>© {{ANNO}} EdgeValor. Piattaforma a finalità esclusivamente educativa e informativa: non è un intermediario finanziario né un servizio di consulenza. Le analisi non costituiscono raccomandazioni personalizzate. Investire comporta il rischio di perdere parte o tutto il capitale; i risultati passati non garantiscono quelli futuri.</p>
+</div></footer>
+
+<!-- statistiche anonime senza cookie: prima degli script della pagina (vedi web/statistiche.js) -->
+<script>
+{{STATISTICHE}}
+</script>
+<script>
+/* PORTA UN AMICO: chi arriva con ?invito=CODICE lo ricorda fino alla registrazione (stesso sito del terminale) */
+try{var ci=new URLSearchParams(location.search).get("invito");if(ci&&/^[a-z0-9]{6,16}$/i.test(ci))localStorage.setItem("ebInvito",ci);}catch(e){}
+/* ENTRA: i pulsanti data-entra aprono il terminale; data-entra="reg" apre direttamente "Registrati".
+   ?vai=#scheda (link dal canale Telegram) torna a quella scheda; un link di accesso arrivato qui va subito al terminale */
+var vai=new URLSearchParams(location.search).get("vai")||"";
+if(/(^#|&)(access_token|error_description)=/.test(vai)){location.replace("terminale/"+vai);}
+function entra(){try{localStorage.setItem("eb_pass",new Date().toISOString());}catch(e){}
+ var dest="terminale/"+(this.getAttribute("data-entra")=="reg"?"?reg":"")+(/^#[a-z]+$/.test(vai)?vai:"");
+ setTimeout(function(){location.href=dest;},window.ebStat&&ebStat.attivo?250:0);}   // 250 ms: il tempo di registrare il click
+document.querySelectorAll("[data-entra]").forEach(function(b){b.addEventListener("click",entra);});
+
+/* PORTAFOGLIO IN APERTURA: curve vere (2006 -> oggi, valore di 10.000 euro) e numeri dei 3 profili (vetrina.py) */
+var PF={{PF_JSON}};
+var $=function(id){return document.getElementById(id);};
+var RIDUCI=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function disegna(n){var v=PF[n];if(!v)return;var c=v.c,lo=Math.min.apply(null,c),hi=Math.max.apply(null,c);
+ // scala logaritmica: la crescita composta si legge dritta; la curva riempie il riquadro
+ var L0=Math.log(lo),L1=Math.log(hi),d="";
+ for(var i=0;i<c.length;i++){var x=2+936*i/(c.length-1),y=202-(Math.log(c[i])-L0)/(L1-L0||1)*192;d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}
+ var L=$("pfL");L.setAttribute("d",d);$("pfA").setAttribute("d",d+"L938 210L2 210Z");
+ if(!RIDUCI&&L.getTotalLength){var t=L.getTotalLength();L.style.transition="none";L.style.strokeDasharray=t;L.style.strokeDashoffset=t;L.getBoundingClientRect();L.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)";L.style.strokeDashoffset=0;}
+ $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfDb").textContent=v.bdd;$("pfMp").textContent=v.mp;}
+document.querySelectorAll(".pf-tab button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".pf-tab button").forEach(function(x){x.classList.toggle("on",x==b);});disegna(b.dataset.p);};});
+disegna("moderato");
+
+/* PREZZI: annuale / mensile */
+document.querySelectorAll(".per button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".per button").forEach(function(x){x.classList.toggle("on",x==b);});
+ var a=b.dataset.m=="a";$("prz").innerHTML=(a?"{{P_ANNO_MESE}} €":"{{P_MESE}} €")+" <small>/ mese</small>";$("przS").textContent=a?"{{P_ANNO}} € all'anno, in un solo pagamento":"Paghi mese per mese, disdici quando vuoi";};});
+
+/* FOTO DEL FONDATORE: niente menu "salva immagine" (tasto destro / pressione lunga) e niente trascinamento */
+document.querySelectorAll(".fond").forEach(function(f){f.addEventListener("contextmenu",function(e){e.preventDefault();});f.addEventListener("dragstart",function(e){e.preventDefault();});});
+
+/* ENTRATA DOLCE degli elementi quando arrivano sullo schermo (spenta con "riduci movimento") */
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12});
+ document.querySelectorAll(".rv").forEach(function(e,i){e.style.transitionDelay=(i%4)*70+"ms";io.observe(e);});}
+else document.querySelectorAll(".rv").forEach(function(e){e.classList.add("in");});
+</script>
+</body></html>
