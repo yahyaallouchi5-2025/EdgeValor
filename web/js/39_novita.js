@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-09T14",t:"Aggiornamento scheda Portafogli",x:"La testata del portafoglio segue il periodo scelto in alto: valore finale, percentuale, rendimento annuo, drawdown, volatilità e mesi positivi sono tutti dello stesso periodo.",s:"port",q:"#port"},
   {d:"2026-12-09T13",t:"Aggiornamento scheda Potere d'acquisto",x:"Nuova card Carburanti in Europa: benzina e gasolio nei 27 paesi UE, con la media europea, la quota di tasse e le variazioni a 4 settimane e a 1 anno. Il paese scelto in alto è evidenziato.",s:"costo",q:"#costo"},
   {d:"2026-12-09T12",t:"Alert sui conti e sui grossi investitori",x:"Quando un'azione della tua watchlist pubblica i conti ricevi subito una notifica, appena esce il comunicato ufficiale. Con Premium anche le mosse dei grossi investitori sulle azioni che segui. Il piano Basic segue fino a 2 azioni.",s:"azioni",q:"#azioni"},
   {d:"2026-12-09T11",t:"Pagina azienda rinnovata",x:"Grafico come nei Mercati (assi trascinabili, schermo intero, giornaliero, settimanale e mensile, disegni e profilo), le E dei conti sul grafico, la card Conti con la reazione del prezzo alle ultime uscite e i prossimi conti in alto.",s:"azioni",q:"#azioni"},

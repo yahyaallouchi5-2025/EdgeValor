@@ -7037,3 +7037,9 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #costo .cvue-tutti:hover{border-color:#5b9bff}
 @media (max-width:640px){#costo .cvue-k{grid-template-columns:1fr 1fr}#costo .cvue-k>div:first-child{grid-column:1/-1}
  #costo .cvue-r{grid-template-columns:minmax(0,1fr) 44px 34px 52px;gap:8px;padding:6px 4px;font-size:12px}#costo .cvue-a,#costo .cvue-b,#costo .cvue-n{display:none}#costo .cvue-f{margin-right:4px}}
+/* v9.307 testata del portafoglio: periodo in alto (segmentato), la % del periodo con la sua dicitura */
+.phero .phper{display:inline-flex;width:max-content;max-width:100%;flex-wrap:nowrap;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);margin:14px 0 2px}
+.phero .phper button{padding:6px 13px;border-radius:8px;border:0}
+.phero .phper button.on{background:rgba(45,212,191,.16);color:var(--ink)}
+.phbig .phpct small{font:600 13px system-ui;color:var(--mute);margin-left:2px}
+@media (max-width:760px){.phero .phper{display:flex;width:100%;box-sizing:border-box}.phero .phper button{flex:1;text-align:center;padding:7px 4px}}

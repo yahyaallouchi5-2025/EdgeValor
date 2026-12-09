@@ -1020,30 +1020,60 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const svg=`<svg class="phg-s" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valore di 10.000 euro nel periodo"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
    <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${ax}${vy}</svg>`;
   return {svg,r:(s[s.length-1][1]/capitale-1)*100,da:s[0][0]};}
+ // v9.307 (Ya, 09/12/2026: "1 anno, 5 anni, tutto... mi confonde, non so quali percentuali") TUTTA LA TESTATA SEGUE IL
+ //   PERIODO SCELTO: il selettore sta in alto, poi capitale -> valore finale con la % del periodo, la riga "investiti il ..."
+ //   e i 4 numeri (rendimento annuo, drawdown, volatilita', mesi positivi) sullo stesso periodo, col riferimento accanto.
+ //   "Tutto" usa le statistiche del backend (con la verifica fuori campione); gli altri periodi si calcolano dalla curva
+ //   in euro del sito (stessi costi). Tolta la riga "Ultimi 12 mesi": e' il periodo "1 anno".
+ function hStat(p,k){const dal=hDal(p,k),c=(p.curva||[]).filter(x=>!dal||x[0]>=dal);if(c.length<3)return null;
+  // anni del periodo: 1 e 5 esatti per "1 anno" e "5 anni" (la curva e' settimanale: 52 settimane non sono 1,00 anni
+  //   e il rendimento annuo uscirebbe diverso dalla % del periodo), reali per "Dal 2016"
+  const f=c[c.length-1][1]/c[0][1],anni=k=="1a"?1:k=="5a"?5:(new Date(c[c.length-1][0])-new Date(c[0][0]))/315576e5;
+  const dd=a=>{let mx=-1/0,m=0;a.forEach(x=>{mx=Math.max(mx,x[1]);m=Math.min(m,x[1]/mx-1);});return m*100;};
+  const vol=a=>{const r=[];for(let i=1;i<a.length;i++)r.push(Math.log(a[i][1]/a[i-1][1]));if(r.length<4)return null;
+   const gg=(new Date(a[a.length-1][0])-new Date(a[0][0]))/864e5/r.length,mu=r.reduce((s,x)=>s+x,0)/r.length;
+   return Math.sqrt(r.reduce((s,x)=>s+(x-mu)**2,0)/(r.length-1)*365.25/gg)*100;};
+  const mesi=a=>{const fm={};a.forEach(x=>{fm[x[0].slice(0,7)]=x[1];});const v=Object.values(fm);let n=0,pos=0;
+   for(let i=1;i<v.length;i++){n++;if(v[i]>v[i-1])pos++;}return n?{n,pos:Math.round(pos/n*100)}:null;};
+  const b=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
+  return {f,r:(f-1)*100,da:c[0][0],anni,cagr:(Math.pow(f,1/Math.max(anni,.01))-1)*100,dd:dd(c),vol:vol(c),m:mesi(c),
+   bdd:b.length>2?dd(b):null,bvol:b.length>4?vol(b):null};}
+ // dicitura del periodo: "in 5 anni", "dal 2016", "dal 2006"
+ const hPerTxt=(k,S,anno)=>k=="1a"?"in 1 anno":k=="5a"?"in 5 anni":k=="oos"?"dal "+String(P.oos_dal||"").slice(0,4):"dal "+anno;
+ function hNum(p,t,anno){const S=hStat(p,hPer),tutto=hPer=="tutto"||!S,RN=rifP(p).corto||"Riferimento",RB=((rifP(p).stat||{}).totale)||{};
+  const cagr=tutto?t.cagr:S.cagr,dd=tutto?t.maxdd:S.dd,vo=tutto?t.vol:S.vol,mp=tutto?t.mesi_pos:(S.m||{}).pos;
+  const bdd=tutto?RB.maxdd:S.bdd,bvo=tutto?RB.vol:S.bvol,per=hPerTxt(hPer,S,anno);
+  return `<div class="phnum"><div><em>Rendimento annuo</em><b class="${cagr>=0?"up":"down"}">${pc(cagr)}</b><span>media ${per}${tutto?oosT(p):""}</span></div>
+    <div><em>Max drawdown</em><b class="down">${pc(dd)}</b><span>${bdd!=null?esc(RN)+": "+pc(bdd):"dal picco al minimo"}</span></div>
+    <div><em>Volatilit&agrave;</em><b>${vo!=null?fx(vo,1)+"%":"—"}</b><span>l'anno${bvo!=null?" &middot; "+esc(RN)+": "+fx(bvo,1)+"%":""}</span></div>
+    <div><em>Mesi positivi</em><b>${mp!=null?mp+"%":"—"}</b><span>${tutto?"su tutti i mesi":"su "+S.m.n+" mesi"}</span></div></div>`;}
+ // valore finale, % e riga sotto per il periodo scelto
+ function hFin(p,t,anno){const S=hStat(p,hPer),tutto=hPer=="tutto"||!S;
+  const te=p.stat_eur&&p.stat_eur.totale,ftu=te&&te.totale!=null?1+te.totale/100:t.totale!=null?1+t.totale/100:null;
+  const f=tutto?ftu:S.f,r=f!=null?(f-1)*100:null;
+  return {f,r,per:hPerTxt(hPer,S,anno),riga:tutto?`investiti nel ${anno}`:`investiti il ${gg(S.da)}`};}
  function hTesta(p,t,finale,anno){const g=hGraf(p),cf=p.cfr_sp,co=p.corrente,SP=((P.sp500||{}).stat||{}).totale||{},
   RB=((rifP(p).stat||{}).totale)||{},RN=rifP(p).corto||"Riferimento";
   const zz=v=>v==null?v:(Math.abs(v)<0.05?0:v),MES=x=>x?x[0].toUpperCase()+x.slice(1):"",m=p.mese;
   // v9.253 (Ya, 05/12/2026: "i 10.000 euro di partenza personalizzabili, e il profitto finale sul capitale inserito")
   //   primo numero = campo del capitale (minimo CAP_MIN, salvato nel browser come prima); valore finale = capitale x
   //   fattore della curva in euro dall'inizio (finale/10.000: stessa crescita composta, nessun arrotondamento intermedio)
-  const fatt=finale!=null?finale/10000:null;
-  return `<div class="phbig"><b><label class="pcap phcap" title="Il tuo capitale"><input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Il tuo capitale in euro"><span>€</span><svg class="phcap-ed" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><em class="phcap-t" aria-hidden="true">Il tuo capitale</em></label><span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span> <span aria-hidden="true">&rarr;</span> <span class="phfin" data-f="${fatt??""}">${fatt!=null?eur(capitale*fatt):"n/d"}</span></b>${t.totale!=null?`<em class="up">${pc(p.stat_eur&&p.stat_eur.totale&&p.stat_eur.totale.totale!=null?p.stat_eur.totale.totale:t.totale,0)}</em>`:""}</div>
-   <div class="phbs"><span class="phcap-s">${eur(capitale)}</span> investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese</div>
-   <div class="phper" role="tablist" aria-label="Periodo del grafico">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}<span class="phper-r">${g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:""}</span></div>
+  const F=hFin(p,t,anno);
+  return `<div class="phper" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>
+   <div class="phbig"><b><label class="pcap phcap" title="Il tuo capitale"><input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Il tuo capitale in euro"><span>€</span><svg class="phcap-ed" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><em class="phcap-t" aria-hidden="true">Il tuo capitale</em></label><span class="pcap-min" hidden>Minimo ${eur(CAP_MIN)}</span> <span aria-hidden="true">&rarr;</span> <span class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</span></b>${F.r!=null?`<em class="phpct ${F.r>=0?"up":"down"}">${pc(F.r,F.r>=100?0:1)} <small>${F.per}</small></em>`:""}</div>
+   <div class="phbs"><span class="phcap-s">${eur(capitale)}</span> <span class="phbs-r">${F.riga}</span> seguendo il portafoglio, ribilanciato ogni mese</div>
    <div class="phg">${g.svg}</div>
    <div class="phg-leg"><span><i class="lp"></i>${esc(p.nome)}</span>${(rifP(p).curva||[]).length?`<span><i class="lb"></i>${esc(rifP(p).corto||rifP(p).nome||"Riferimento")}${rifP(p).nome&&rifP(p).corto?` (${esc(rifP(p).nome)})`:""}</span>`:""}</div>
-   <div class="phnum"><div><em>Rendimento annuo</em><b class="up">${pc(t.cagr)}</b><span>media dal ${anno}${oosT(p)}</span></div>
-    ${/* v9.270 (Gemini/Ya 06/12/2026) drawdown e volatilita' confrontati con il riferimento del profilo (stessa quota di
-         azioni, la linea grigia del grafico); senza riferimento resta l'S&P 500 */""}
-    <div><em>Max drawdown</em><b class="down">${pc(t.maxdd)}</b><span>${RB.maxdd!=null?esc(RN)+": "+pc(RB.maxdd):SP.maxdd!=null?"S&amp;P 500: "+pc(SP.maxdd):"dal picco al minimo"}</span></div>
-    <div><em>Volatilit&agrave;</em><b>${t.vol!=null?fx(t.vol,1)+"%":"n/d"}</b><span>l'anno${RB.vol!=null?" &middot; "+esc(RN)+": "+fx(RB.vol,1)+"%":SP.vol!=null?" &middot; S&amp;P 500: "+fx(SP.vol,1)+"%":""}</span></div>
-    <div><em>Mesi positivi</em><b>${t.mesi_pos??"n/d"}%</b><span>su tutti i mesi</span></div></div>
-   ${cf&&cf.port&&cf.sp?`<div class="ph12"><span class="ph12t">Ultimi 12 mesi</span><span>${esc(p.nome)} <b class="${cf.port.r>=0?"up":"down"}">${pc(cf.port.r)}</b> &middot; drawdown <b class="down">${pc(cf.port.dd)}</b></span><span>S&amp;P 500 <b class="${cf.sp.r>=0?"up":"down"}">${pc(cf.sp.r)}</b> &middot; drawdown <b class="down">${pc(cf.sp.dd)}</b></span></div>`:""}
+   ${hNum(p,t,anno)}
    ${co&&!co.attesa&&co.r!=null?`<button type="button" class="phmese" data-vai-mese><i aria-hidden="true"></i><span>${MES(co.mese)} in corso <b class="${zz(co.r)>0?"up":zz(co.r)<0?"down":"flat"}">${pc(zz(co.r))}</b></span>${m&&m.media!=null?`<span class="phmese-m">media di ${esc(m.mese||co.mese)}: ${pc(m.media)}</span>`:""}<span class="phmese-v" aria-hidden="true">&rsaquo;</span></button>`:""}`;}
  function hLega(p){el.querySelectorAll(".phper [data-hp]").forEach(b=>b.onclick=()=>{hPer=b.dataset.hp;
    el.querySelectorAll(".phper [data-hp]").forEach(x=>{const on=x.dataset.hp==hPer;x.classList.toggle("on",on);x.setAttribute("aria-selected",on);});
-   const g=hGraf(p),box=el.querySelector(".phg"),r=el.querySelector(".phper-r");if(box)box.innerHTML=g.svg;
-   if(r)r.innerHTML=g.r!=null&&hPer!="tutto"?`<b class="${g.r>=0?"up":"down"}">${pc(g.r)}</b> dal ${gg(g.da)}`:"";});
+   const g=hGraf(p),box=el.querySelector(".phg");if(box)box.innerHTML=g.svg;
+   const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),fin=el.querySelector(".phfin"),pe=el.querySelector(".phpct"),
+    rg=el.querySelector(".phbs-r"),nu=el.querySelector(".phnum");
+   if(fin){fin.dataset.f=F.f??"";fin.textContent=F.f!=null?eur(capitale*F.f):"—";}
+   if(pe&&F.r!=null){pe.className="phpct "+(F.r>=0?"up":"down");pe.innerHTML=`${pc(F.r,F.r>=100?0:1)} <small>${F.per}</small>`;}
+   if(rg)rg.textContent=F.riga;if(nu)nu.outerHTML=hNum(p,t,anno);});
   const m=el.querySelector("[data-vai-mese]");if(m)m.onclick=()=>{const c=el.querySelector(".pmc");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});};
   // il grafico si ridisegna alla larghezza vera del riquadro: primo disegno, scheda aperta dopo (prima era nascosta e
   //   misurava 0: v9.253, Ya "all'ingresso il grafico e' stretto, si sistema solo cambiando periodo"), finestra o telefono girato
