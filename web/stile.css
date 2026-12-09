@@ -7107,3 +7107,45 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
    delle card della Dashboard (bordo alto) e "PRINCIPALE" e' centrato sulla sua riga */
 html.tst:not(.ridotta) .side.v2 .sbrand{top:28px}
 html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-height:30px;padding-top:0;padding-bottom:0}
+/* v9.319 (Ya, 09/12/2026) PANNELLO ADMIN riordinato: 4 numeri in una riga, chip dei filtri accanto alla ricerca,
+   elenco a colonne fisse con intestazione (iscritto · piano · ultimo accesso · azioni), fondo con due sezioni affiancate */
+.adbox .adnum{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adbox .adn,.adbox .adn:nth-child(n+5){grid-column:auto}
+.adbox .adn.premium b{color:var(--oro,#f0b94d)}.adbox .adn.prova b{color:var(--acc)}.adbox .adn.basic b{color:var(--ink2)}
+.adfiltri{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.adfiltri .adcerca{flex:1 1 220px;width:auto}
+.adchips{display:flex;gap:8px;flex-wrap:wrap}
+.adchip{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink2);font:700 12.5px system-ui;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.adchip em{font-style:normal;font-weight:900;color:var(--ink)}
+.adchip.scade em{color:#f2716b}.adchip.nuovi em{color:#38d39f}.adchip.passati em{color:var(--oro,#f0b94d)}
+.adchip:hover,.adchip.on{border-color:var(--acc)}.adchip.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.adhead,.adbox .adriga{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 236px;gap:14px;align-items:center}
+.adhead{padding:0 14px 8px;border-bottom:1px solid var(--line);color:var(--mute);font:800 10.5px system-ui;letter-spacing:.1em;text-transform:uppercase}
+.adhead span:last-child{text-align:right}
+.adbox .adlista{gap:0}
+.adbox .adriga{padding:13px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.adbox .adriga:hover{background:rgba(255,255,255,.02)}
+.adacc{display:flex;align-items:center;gap:7px;font:600 13px system-ui;color:var(--ink2);white-space:nowrap}
+.adacc::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.adacc.on{color:var(--ink)}.adacc.on::before{background:#38d39f;box-shadow:0 0 0 3px rgba(56,211,159,.15)}
+.adbox .adazioni{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:end}
+.adbox .adazioni .adb{height:32px;padding:0}.adbox .adazioni .admuto{grid-column:1/-1;text-align:right}
+.adbox .adazioni:has(.admot){grid-template-columns:minmax(0,1fr) 72px 72px}
+.adfondo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.adfondo .admotivi{margin-top:0}.adfondo .admotivi[open]{grid-column:1/-1}
+.adfondo .admotivi summary::before{content:none}
+.adfondo .admotivi summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.adfondo .admotivi[open] summary::after{transform:rotate(225deg)}
+.adfondo .admotivi summary b{font:800 12px system-ui;background:rgba(255,255,255,.07);padding:2px 9px;border-radius:99px}
+.adfondo .admotivi summary b:empty{display:none}
+@media (max-width:760px){
+ .adbox .adnum{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adhead{display:none}
+ .adbox .adriga{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"chi st" "acc acc" "az az";row-gap:8px}
+ .adbox .adriga>.adchi{grid-area:chi}.adbox .adriga>.adst{grid-area:st;align-items:flex-end}.adbox .adriga>.adacc{grid-area:acc}.adbox .adriga>.adazioni{grid-area:az}
+ .adbox .adazioni{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch}.adbox .adazioni .adb.vuoto{display:block;visibility:hidden}
+ .adfondo{grid-template-columns:1fr}}
+@media (max-width:760px){
+ .adbox .adriga>.adst{flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+ .adchips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.adchips::-webkit-scrollbar{display:none}
+ .adchip{flex:none;height:36px}}

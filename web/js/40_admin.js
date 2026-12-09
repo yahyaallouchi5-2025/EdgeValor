@@ -21,6 +21,7 @@
  const NUOVO=7*864e5;
  const nuovo=u=>u.creato&&Date.now()-Date.parse(u.creato)<NUOVO;
  const data=d=>d?new Date(d).toLocaleDateString(EB_LOC,{day:"2-digit",month:"short",year:"numeric"}):"—";
+ const dataB=d=>d?new Date(d).toLocaleDateString(EB_LOC,{day:"2-digit",month:"short"}):"—";   // v9.319 senza anno: entra su una riga
  const idDi=u=>u.numero?"EV-"+String(u.numero).padStart(4,"0"):"—";
  // v9.282 (Ya, 07/12/2026: privacy) EMAIL MASCHERATE: giu•••@gmail.com; l'email intera compare solo toccando l'email
  //   (un secondo tocco la rinasconde). Cosi' uno screenshot o il pannello aperto davanti ad altri non mostrano chi si e' iscritto.
@@ -38,6 +39,10 @@
  const ymd=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
  const CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
  const giorniA=d=>Math.max(0,Math.ceil((Date.parse(d)-Date.now())/GIORNO));
+ // v9.319 ultimo accesso: "oggi 21:40", "ieri 09:12", altrimenti la data; pallino verde se nelle ultime 24 ore
+ const recente=d=>d&&Date.now()-Date.parse(d)<GIORNO;
+ const accesso=d=>{if(!d)return "—";const t=new Date(d),o=new Date(),ieri=new Date(o.getTime()-GIORNO),hm=t.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});
+  return t.toDateString()==o.toDateString()?"oggi "+hm:t.toDateString()==ieri.toDateString()?"ieri "+hm:t.toLocaleDateString(EB_LOC,{day:"2-digit",month:"short"});};
  const FILTRI=[["tutti","Tutti"],["premium","Premium"],["prova","In prova"],["basic","Basic"],["scade","In scadenza"],["nuovi","Nuovi · 7 g"],["passati","Basic → Premium"]];
  const passa=u=>{const s=stato(u)[0];
   if(filtro=="premium"&&!(s=="premium"||s=="sempre"))return false;
@@ -54,10 +59,11 @@
     <button type="button" class="fbx" aria-label="Chiudi">&#x2715;</button></div>
    <p id="adinfo" class="sub infotesto">+1 mese aggiunge 30 giorni, +1 anno 365: se l'utente è ancora Premium si sommano alla scadenza, altrimenti partono da oggi. Revoca riporta subito a Basic. Alla scadenza l'utente torna Basic da solo. Ogni azione resta registrata.</p>
    <div class="adnum"></div>
-   <input type="search" class="adcerca" placeholder="Cerca email o ID" aria-label="Cerca email o ID">
+   <div class="adfiltri"><input type="search" class="adcerca" placeholder="Cerca email o ID" aria-label="Cerca email o ID"><div class="adchips"></div></div>
+   <div class="adhead" aria-hidden="true"><span>Iscritto</span><span>Piano</span><span>Ultimo accesso</span><span>Azioni</span></div>
    <div class="adlista" aria-live="polite"><p class="advuoto">Carico gli iscritti…</p></div>
-   <details class="admotivi"><summary>Motivi di uscita <b class="admn"></b></summary><div class="admcorpo"><p class="advuoto">Carico…</p></div></details>
-   <details class="admotivi adarch"><summary>Archivio pagamenti <b class="adan"></b></summary><div class="adacorpo admcorpo"><p class="advuoto">Carico…</p></div></details></div>`;
+   <div class="adfondo"><details class="admotivi"><summary>Motivi di uscita <b class="admn"></b></summary><div class="admcorpo"><p class="advuoto">Carico…</p></div></details>
+   <details class="admotivi adarch"><summary>Archivio pagamenti <b class="adan"></b></summary><div class="adacorpo admcorpo"><p class="advuoto">Carico…</p></div></details></div></div>`;
   document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
@@ -65,25 +71,29 @@
    m.textContent=v?m.dataset.e:m.dataset.m;m.setAttribute("aria-label",v?"Nascondi l'email":"Mostra l'email");});
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
   // il pulsante (i) usa il gestore comune di 01_base.js (data-apri="adinfo")
-  const lista=box.querySelector(".adlista"),num=box.querySelector(".adnum");
+  const lista=box.querySelector(".adlista"),num=box.querySelector(".adnum"),chips=box.querySelector(".adchips");
   box.querySelector(".adcerca").oninput=e=>{cerca=e.target.value;disegna();};
 
   // riepilogo in alto: un numero per stato; ogni riquadro e' anche il filtro (niente filtri doppi)
   function riepilogo(){const c={tutti:elenco.length,premium:0,prova:0,basic:0,scade:0,nuovi:0,passati:0};
    elenco.forEach(u=>{const s=stato(u)[0];c[s=="sempre"?"premium":s]++;if(inScadenza(u))c.scade++;if(nuovo(u))c.nuovi++;if(passaggi[u.id])c.passati++;});
-   num.innerHTML=FILTRI.map(f=>`<button type="button" class="adn ${f[0]}${filtro==f[0]?" on":""}" data-f="${f[0]}"><b>${c[f[0]]}</b><span>${f[1]}</span></button>`).join("");
-   num.querySelectorAll(".adn").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;disegna();});}
+   // v9.319 (Ya, 09/12/2026: "riordina UI UX") 4 numeri principali in una riga; In scadenza, Nuovi e Basic → Premium
+   //   diventano chip accanto alla ricerca (un tocco = filtro, di nuovo = tutti)
+   num.innerHTML=FILTRI.slice(0,4).map(f=>`<button type="button" class="adn ${f[0]}${filtro==f[0]?" on":""}" data-f="${f[0]}"><b>${c[f[0]]}</b><span>${f[1]}</span></button>`).join("");
+   chips.innerHTML=FILTRI.slice(4).map(f=>`<button type="button" class="adchip ${f[0]}${filtro==f[0]?" on":""}" data-f="${f[0]}">${f[1]} <em>${c[f[0]]}</em></button>`).join("");
+   box.querySelectorAll(".adn,.adchip").forEach(b=>b.onclick=()=>{filtro=filtro==b.dataset.f&&b.classList.contains("adchip")?"tutti":b.dataset.f;disegna();});}
 
   function disegna(){riepilogo();
    // v9.284 i piu' recenti in alto (prima l'elenco era per numero crescente: i nuovi finivano in fondo)
    const righe=elenco.filter(passa).sort((a,b)=>(Date.parse(b.creato)||0)-(Date.parse(a.creato)||0));
    if(!righe.length){lista.innerHTML=`<p class="advuoto">${elenco.length?"Nessun iscritto con questi filtri.":"Ancora nessun iscritto."}</p>`;return;}
    lista.innerHTML=righe.map(u=>{const s=stato(u),fisso=s[0]=="sempre";
-    const scad=s[2]?`${s[0]=="prova"?"prova ":""}fino al ${data(s[2])} · ${giorniA(s[2])} g`:(fisso?"senza scadenza":"");
+    const scad=s[2]?`fino al ${dataB(s[2])} · ${giorniA(s[2])} g`:(fisso?"senza scadenza":"");
     return `<div class="adriga" data-id="${u.id}">
      <div class="adchi"><span class="adid">${idDi(u)}${nuovo(u)?`<i class="adnew">Nuovo</i>`:""}</span><b>${emailM(u.email)}</b>
-      <small>Iscritto il ${data(u.creato)} · ultimo accesso ${data(u.ultimo_accesso)}</small>${pass(u)}</div>
-     <div class="adst"><span class="adpill ${s[0]}">${s[1]}</span><small class="${inScadenza(u)?"adwarn":""}">${scad}</small></div>
+      <small>iscritto il ${data(u.creato)}</small>${pass(u)}</div>
+     <div class="adst"><span class="adpill ${s[0]}">${s[1]}</span><small class="${inScadenza(u)?"adwarn":""}">${scad||"&nbsp;"}</small></div>
+     <div class="adacc${recente(u.ultimo_accesso)?" on":""}">${accesso(u.ultimo_accesso)}</div>
      <div class="adazioni">${fisso?`<small class="admuto">Gestito dal sistema</small>`:
       `<button type="button" class="adb pri" data-a="mese">+1 mese</button><button type="button" class="adb" data-a="anno">+1 anno</button>${s[0]=="premium"||s[0]=="prova"?`<button type="button" class="adb ko" data-a="revoca">Revoca</button>`:`<span class="adb vuoto" aria-hidden="true">Revoca</span>`}`}</div></div>`;}).join("");
    // v8.41 tolto il calendario (decisione di Ya, 20/11/2026): bastano +1 mese e +1 anno
@@ -92,7 +102,7 @@
   // v9.284 riga "Basic → Premium il ... · PayPal mensile 9.99 € | da te +1 anno" sotto l'iscritto
   function pass(u){const p=passaggi[u.id];if(!p)return "";
    const d=p.fonte=="paypal"?"PayPal "+esc(String(p.dettaglio||"").replace(/(\d)\.(\d)/g,"$1,$2")):"da te "+(p.dettaglio=="anno"?"+1 anno":"+1 mese");
-   return `<small class="adpass">Basic → Premium il ${data(p.quando)} · ${d}</small>`;}
+   return `<small class="adpass">Basic → Premium il ${dataB(p.quando)} · ${d}</small>`;}
 
   // (in Basic al posto di Revoca c'e' uno spazio invisibile: i pulsanti restano allineati in colonna)
   // azione su un iscritto: la revoca chiede conferma sul pulsante stesso (secondo tocco entro 4 s)
