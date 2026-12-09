@@ -7075,3 +7075,8 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 /* v9.310 card stretta (4 card in riga sul PC): senza la valuta il nome dell'evento si legge intero */
 @container (max-width:320px){.kzlista .kzlr{grid-template-columns:54px 38px minmax(0,1fr);gap:6px}.kzlista .kzlr em{display:none}}
 @container (max-width:320px){.kzlista .kzlr{grid-template-columns:50px 38px minmax(0,1fr);align-items:start}.kzlista .kzlr b{white-space:normal;line-height:1.25}}
+
+/* v9.311 copertine di Paesi e Notizie: sigle dei paesi, pillole delle uscite */
+.hbsig{font-size:15px;opacity:.6;letter-spacing:.5px}
+.hbpill{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.4}.hbpill.on{stroke:var(--acc);opacity:.8}
+.hbon{fill:var(--acc);opacity:.95}

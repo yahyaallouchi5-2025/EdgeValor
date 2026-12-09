@@ -52,12 +52,14 @@
   corr:[...Array(26)].map((_,i)=>{const x=14+i*11,y=128-i*4.2+((i*29)%26-13);return `<circle cx="${x}" cy="${y}" r="2.4" class="hbd"/>`;}).join("")+`<path d="M8 134 L292 18" class="hbl hbacc"/>`,
   // battito
   verifica:`<path d="M0 82 H80 L95 56 L110 112 L128 30 L146 98 L160 82 H300" class="hbl hbacc"/><circle cx="196" cy="30" r="5" class="hblive"/><text x="207" y="35" class="hbt hblivet">LIVE</text>`,
-  // v9.289 barre del PIL dei paesi
-  paesi:[...Array(9)].map((_,i)=>{const h=18+((i*41)%70);return `<rect x="${24+i*30}" y="${130-h}" width="18" height="${h}" rx="3" class="${i%3==2?"hbr":"hbg"}"/>`;}).join(""),
+  // v9.311 (Ya, 09/12/2026: "Notizie e Paesi sembrano uguali, ogni copertina deve rappresentare il suo mercato")
+  //   PAESI = classifica dei paesi: sigla e barra orizzontale della crescita (verde su, rossa giu')
+  paesi:[["US",150,"hbg"],["IN",210,"hbg"],["DE",80,"hbr"],["IT",110,"hbg"],["BR",60,"hbr"]].map(([c,w,k],i)=>`<text x="40" y="${30+i*24}" class="hbt hbsig">${c}</text><rect x="76" y="${19+i*24}" width="${w}" height="12" rx="6" class="${k}"/>`).join(""),
   // v9.286 prezzo alla pompa che sale a gradini e cifre del display
   costo:`${[["€/l",44,62],["kWh",176,104]].map(([t,x,y])=>`<text x="${x}" y="${y}" class="hbt hbnum">${t}</text>`).join("")}<path d="M0 128 H60 V112 H120 V96 H170 V70 H230 V84 H300" class="hbl hbacc"/>`,
-  // v8.87 candele con la linea gialla della notizia e la barretta della mossa della prima ora
-  notizie:[...Array(13)].map((_,i)=>{const x=14+i*22,h=14+((i*29)%30),y=i<6?54+((i*17)%18):(i==6?40:84+((i*13)%16));return `<rect x="${x-5}" y="${y}" width="10" height="${i==6?62:h}" rx="2" class="${i==6||i%4==1?"hbr":"hbg"}"/>`;}).join("")+`<line x1="146" x2="146" y1="10" y2="140" class="hbl hbacc" style="stroke-dasharray:4 4"/>`,
+  // v9.311 NOTIZIE = calendario delle uscite (CPI, NFP, FED) e il prezzo fermo che scatta all'ora della notizia
+  notizie:[["CPI",34],["NFP",122],["FED",210]].map(([t,x])=>`<rect x="${x}" y="112" width="56" height="24" rx="12" class="hbpill${t=="FED"?" on":""}"/><text x="${x+28}" y="129" text-anchor="middle" class="hbt hbsig${t=="FED"?" hbon":""}">${t}</text>`).join("")+
+   `<line x1="238" x2="238" y1="8" y2="106" class="hbl hbacc" style="stroke-dasharray:4 4"/><path d="M0 70 L30 66 L60 72 L90 67 L120 71 L150 68 L180 72 L210 67 L238 69 L246 30 L270 38 L300 26" class="hbl hbacc" style="opacity:.85"/><circle cx="246" cy="30" r="4.5" class="hblive"/>`,
   // righe di registro
   registro:[...Array(6)].map((_,i)=>`<rect x="24" y="${18+i*21}" width="${150+((i*41)%110)}" height="7" rx="3.5" class="hbd"/>`).join("")};
  // v8.62 ORDINE DI BASE deciso da Ya: Macro, COT, Stagionalita', Volatilita', Correlazioni, Forex, Crypto, Live, poi il resto.
