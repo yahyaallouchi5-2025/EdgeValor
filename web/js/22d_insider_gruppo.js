@@ -28,10 +28,15 @@
    <em class="ig-tag ${COL[r.tag]||"att"}">${esc(r.tag)}</em></${apri?"button":"div"}>`;};
  function disegna(box,d){const L=d.titoli,tot=d.totale||L.length,chiuso=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;
   if(!tot){box.innerHTML="";return;}
-  box.innerHTML=`<div class="card ig"><h3 class="ig-tit">Acquisti di gruppo degli insider <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>Almeno ${d.min_chi||2} dirigenti o consiglieri hanno comprato azioni sul mercato con soldi propri negli ultimi ${d.giorni||90} giorni (moduli Form 4 della SEC). Esclusi grandi azionisti, opzioni, regali e acquisti programmati. <b>Da allora</b>: prezzo di oggi rispetto al primo acquisto.</div></details><span class="small">ultimi ${d.giorni||90} giorni &middot; azioni USA</span></h3>
+  // v9.302 (Ya, 09/12/2026: "compressa da espandere, soprattutto da telefono") la card si apre e si chiude dall'intestazione:
+  //   chiusa mostra titolo, quanti titoli e il periodo; lo stato resta in memoria finche' la pagina e' aperta
+  box.innerHTML=`<details class="card ig ig-acc"${S.aperta?" open":""}><summary class="ig-sum"><span class="ig-st">Acquisti di gruppo degli insider</span>
+    <span class="ig-n">${tot} ${tot==1?"titolo":"titoli"}</span><small class="ig-per">ultimi ${d.giorni||90} giorni &middot; azioni USA</small><i class="ig-car" aria-hidden="true"></i></summary>
+   <div class="ig-body"><div class="ig-inf"><span>Almeno ${d.min_chi||2} dirigenti hanno comprato con soldi propri</span>${`<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>Almeno ${d.min_chi||2} dirigenti o consiglieri hanno comprato azioni sul mercato con soldi propri negli ultimi ${d.giorni||90} giorni (moduli Form 4 della SEC). Esclusi grandi azionisti, opzioni, regali e acquisti programmati. <b>Da allora</b>: prezzo di oggi rispetto al primo acquisto.</div></details>`}</div>
    <div class="ig-h" aria-hidden="true"><span>Titolo</span><span>Valore</span><span>Da allora</span></div>
    <div class="ig-l">${L.map(riga).join("")}</div>
-   ${chiuso&&tot>L.length?ebBlocco(`Altri ${tot-L.length} titoli con acquisti di gruppo`,"Elenco completo aggiornato ogni sera.",{cls:"ig-lk"}):""}</div>`;
+   ${chiuso&&tot>L.length?ebBlocco(`Altri ${tot-L.length} titoli con acquisti di gruppo`,"Elenco completo aggiornato ogni sera.",{cls:"ig-lk"}):""}</div></details>`;
+  box.querySelector(".ig-acc").addEventListener("toggle",e=>{S.aperta=e.target.open;});
   box.querySelectorAll(".ig-r[data-az]").forEach(b=>b.onclick=e=>{e.stopPropagation();window.ebApriTitolo&&ebApriTitolo(b.dataset.az);});}
  function monta(box){if(!box)return;if(S.dati){disegna(box,S.dati);return;}
   if(!box.innerHTML.trim())box.innerHTML=ebSk(4,40);                       // v9.242 scheletro durante il caricamento
