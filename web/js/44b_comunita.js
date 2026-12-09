@@ -18,6 +18,11 @@
  let SPIA="benzina";                    // "Anche per me" e' uno solo, sul tema: si salva sulla spia del tema (luce, gas, benzina, gasolio)
  const H=document.documentElement;
  let ST=null,carica=null,aperti=false,occupato=false,menu=null,MOD=[];
+ // v9.310 (Ya, 09/12/2026) segnalazione VISIBILE accanto ai pollici (bandierina gialla) e ringraziamento a chi segnala;
+ //   GRAZIE = commenti segnalati in questa visita (il messaggio resta finche' non si ricarica la pagina)
+ const GRAZIE=new Set();
+ // v9.310 link dall'email al fondatore: ?cv=<id commento> apre tutti i commenti e illumina quello segnalato
+ let CV_LINK=0;try{CV_LINK=+new URLSearchParams(location.search).get("cv")||0;}catch(_){}
  const q=(s,r)=>(r||document).querySelector(s);
  const ex=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const admin=()=>H.classList.contains("eb-admin");
@@ -28,6 +33,7 @@
   limite:"Hai raggiunto i 20 commenti di oggi.",tuo:"Non puoi votare un tuo commento."};
  const ICO={su:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/></svg>',
   giu:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13V4h3v9zM17 13l-4 8a2 2 0 0 1-3-2l1-5H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-1h10"/></svg>',
+  flag:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   inv:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 
  // quanto tempo fa
@@ -75,11 +81,12 @@
     <div class="cvazioni"><small>${fa(c.creato)}</small>
      <button type="button" class="su${c.mio_voto==1?" on":""}" data-voto="1" ${c.mio?"disabled":""} aria-label="${T("D'accordo")}" title="${T("D'accordo")}">${ICO.su}<span>${c.su||0}</span></button>
      <button type="button" class="giu${c.mio_voto==-1?" on":""}" data-voto="-1" ${c.mio?"disabled":""} aria-label="${T("Non d'accordo")}" title="${T("Non d'accordo")}">${ICO.giu}<span>${c.giu||0}</span></button>
-     ${c.segnalato?`<small class="cvseg">${T("Segnalato")}</small>`:""}</div>
-    ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}</div></div>`;
+     ${c.mio?"":`<button type="button" class="cvflag${c.segnalato?" on":""}" data-flag ${c.segnalato?"disabled":""} aria-label="${T(c.segnalato?"Segnalato":"Segnala")}" title="${T(c.segnalato?"Segnalato":"Segnala")}">${ICO.flag}</button>`}</div>
+    ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}
+    ${GRAZIE.has(c.id)?`<div class="cvgrazie">${T("Grazie per aver segnalato questo commento: il nostro team farà una revisione entro 24 ore.")}</div>`:""}</div></div>`;
   b.innerHTML=`<div class="cvct"><b>Community</b><span>· ${window.ebCosto&&ebCosto.nome?ebCosto.nome(PAESE)+" · ":""}${T("Settimana")} ${settN(s.settimana)}</span>
     <button type="button" class="info" data-apri="cvi9" data-k="cvi9" aria-expanded="false" aria-label="${T("Come si legge")}">i</button></div>
-   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tienilo premuto (sul PC tasto destro).")}</p>
+   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tocca la bandierina gialla. Oppure tienilo premuto (sul PC tasto destro).")}</p>
    <h4 class="cvtit">${ex(titolo)}</h4>
    <div class="cvbar"><button type="button" class="cvanche1${on?" on":""}" aria-pressed="${on}">${on?"✓ ":""}${T("Anche per me")}</button><small>${n} ${n==1?T("persona"):T("persone")}</small></div>
    ${blocc?`<p class="cvnota">${T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
@@ -87,6 +94,11 @@
    ${!aperti&&L.length>2?`<button type="button" class="cvaltri">${T("Vedi tutti i")} ${L.length} ${T("commenti")}</button>`:""}
    ${admin()&&MOD.length?`<button type="button" class="cvmodl">${T("Moderazione")}: ${MOD.length} ${MOD.length==1?T("commento segnalato"):T("commenti segnalati")}</button><div class="cvmodbox" hidden></div>`:""}`;}
 
+ // v9.310 dal link dell'email: scorre al commento (o alla sua riga in Moderazione) e lo illumina per qualche secondo
+ function vaiLink(){if(!CV_LINK)return;const id=CV_LINK;CV_LINK=0;
+  if(admin()&&MOD.some(c=>c.id==id))mostraMod();
+  const el=q(`#costo .cvmsg[data-id="${id}"]`)||q(`#costo .cvmodr[data-id="${id}"]`);if(!el)return;
+  el.classList.add("cvlink");el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.classList.remove("cvlink"),6000);}
  // ---------- moderazione (solo admin)
  function leggiMod(){if(!admin())return Promise.resolve();return rpc("cv_admin_lista",{}).then(r=>{MOD=Array.isArray(r)?r:[];}).catch(()=>{MOD=[];});}
  function mostraMod(){const d=q("#costo .cvmodbox");if(!d)return;d.hidden=!d.hidden;
@@ -96,7 +108,7 @@
  function errore(cod){const p=q("#costo .cverr");if(!p)return;p.textContent=T(ERR[cod]||"Operazione non riuscita: riprova tra poco.");p.hidden=false;}
 
  // ---------- lettura dal server e disegno
- function leggi(){return Promise.all([rpc("cv_stanza",{p_paese:PAESE,p_limite:100}),leggiMod()]).then(([r])=>{ST=r||{};box();})
+ function leggi(){return Promise.all([rpc("cv_stanza",{p_paese:PAESE,p_limite:100}),leggiMod()]).then(([r])=>{ST=r||{};if(CV_LINK)aperti=true;box();vaiLink();})
   .catch(e=>{console.warn("[EdgeValor] community: stanza non letta",e);});}
  function monta(){const sez=q("#costo");if(!sez)return;
   const p=PAESE_();if(p!==PAESE){PAESE=p;ST=null;aperti=false;menu=null;}             // cambio paese: altra stanza
@@ -111,7 +123,9 @@
   if(e.target.closest(".cvanche1")){esegui(rpc("cv_anche_tocca",{p_paese:PAESE,p_spia:SPIA}));return;}
   const v=e.target.closest(".cvazioni [data-voto]");
   if(v&&!v.disabled){const id=+v.closest(".cvmsg").dataset.id;esegui(rpc("cv_vota",{p_commento:id,p_voto:v.classList.contains("on")?0:+v.dataset.voto}));return;}
-  if(e.target.closest("[data-segnala]")){const id=+e.target.closest(".cvmsg").dataset.id;menu=null;esegui(rpc("cv_segnala",{p_commento:id}));return;}
+  const fl=e.target.closest(".cvazioni [data-flag]");
+  if(fl&&!fl.disabled){menu=+fl.closest(".cvmsg").dataset.id;box();return;}
+  if(e.target.closest("[data-segnala]")){const id=+e.target.closest(".cvmsg").dataset.id;menu=null;GRAZIE.add(id);esegui(rpc("cv_segnala",{p_commento:id}));return;}
   if(e.target.closest("[data-annulla]")){menu=null;box();return;}
   if(e.target.closest(".cvaltri")){aperti=true;box();return;}
   if(e.target.closest(".cvmodl")){mostraMod();return;}

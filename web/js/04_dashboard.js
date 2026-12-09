@@ -66,13 +66,16 @@ try{
  // v9.309 (Ya, 09/12/2026: "card prossime notizie ad alto impatto: non devono avere altri valori, solo elenco date da
  //   programma settimanale. Piu' pulito senza rumore") al posto del carosello un ELENCO: giorno, ora, evento, valuta.
  //   Niente numeri (stime, precedente, reazione): l'analisi dell'evento chiave e' nell'Agenda, qui sotto.
- const LISTA_MAX=6,EVnome=e=>String(e.nome).replace(/\s*\(.*\)$/,"");
- const listaEv=()=>EVL.length?`<a class="kz kz4 kzlista" href="#settimana" title="Vai all'Agenda della settimana">${testa("cot","Prossimi dati ad alto impatto","Quando escono questa settimana")}
-   <div class="kzl">${(()=>{let g0="";return EVL.slice(0,LISTA_MAX).map(e=>{const q=quandoEv(e),i=q.lastIndexOf(" "),g=q.slice(0,i);
-    // eventi raggruppati per giorno ("Oggi", "Domani", "Mar 15/12"): una riga = ora, evento, valuta (entra anche nella card stretta)
-    const t=g!=g0?`<div class="kzlg">${esc(g)}</div>`:"";g0=g;
-    return `${t}<div class="kzlr" title="${esc(EVnome(e))}"><span class="kzlh">${esc(q.slice(i+1))}</span><b>${esc(EVnome(e))}</b><em>${esc(e.valuta)}</em></div>`;}).join("");})()}</div>
-   ${EVL.length>LISTA_MAX?`<div class="kzn">${EVL.length-LISTA_MAX==1?"e 1 altro nell'Agenda":`e altri ${EVL.length-LISTA_MAX} nell'Agenda`}</div>`:""}</a>`:"";
+ // v9.310 (Ya, 09/12/2026: "si devono vedere tutti, anche 10 eventi, al volo, senza cercare l'altra") TUTTI gli eventi
+ //   dei prossimi 7 giorni, senza "e altri": righe compatte, il giorno solo sulla prima riga del giorno (una linea sottile
+ //   separa i giorni). Stessa altezza delle altre card; se gli eventi sono tantissimi l'elenco scorre dentro la card.
+ const EVnome=e=>String(e.nome).replace(/\s*\(.*\)$/,"");
+ const listaEv=()=>{if(!EVL.length)return "";let g0="";
+  // giorno: "Oggi", "Domani" o solo il giorno della settimana ("Mar"): gli eventi sono tutti entro 7 giorni
+  const righe=EVL.map(e=>{const q=quandoEv(e),i=q.lastIndexOf(" "),g=q.slice(0,i).replace(/\s\d+\/\d+$/,""),nuovo=g!=g0;g0=g;
+   return `<div class="kzlr${nuovo?" kzlnew":""}" title="${esc(EVnome(e))}"><span class="kzld">${nuovo?esc(g):""}</span><span class="kzlh">${esc(q.slice(i+1))}</span><b>${esc(EVnome(e))}</b><em>${esc(e.valuta)}</em></div>`;}).join("");
+  return `<a class="kz kz4 kzlista" href="#settimana" title="Vai all'Agenda della settimana">${testa("cot","Prossimi dati ad alto impatto","Quando escono questa settimana")}
+   <div class="kzl">${righe}</div></a>`;};
  const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
   const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};

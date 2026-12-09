@@ -86,6 +86,8 @@
   SE:["🇸🇪","Svezia","Sweden"],DK:["🇩🇰","Danimarca","Denmark"],CH:["🇨🇭","Svizzera","Switzerland"],NO:["🇳🇴","Norvegia","Norway"]};
  const nomeP=c=>NOMI[c]?NOMI[c][EN?2:1]:c;
  let PAESE="IT";try{const v=localStorage.getItem("ebPaesePA");if(v)PAESE=v;}catch(e){}
+ // v9.310 link dell'email di segnalazione della Community (?cv=<id>&cvp=<paese>): si apre la stanza di quel paese
+ try{const u=new URLSearchParams(location.search).get("cvp");if(u&&/^[A-Z]{2}$/.test(u))PAESE=u;}catch(e){}
  const PA=()=>(C&&C.paesi)||{};
  if(!PA()[PAESE])PAESE="IT";
  const pf=(v,n=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);

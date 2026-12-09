@@ -7050,11 +7050,28 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 /* v9.309 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
 #kpis.kzg{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 
-/* v9.309 card "Prossimi dati ad alto impatto" come elenco di date: giorno, ora, evento, valuta (allineati in colonna) */
-.kzlista .kzl{display:flex;flex-direction:column;gap:2px}
-.kzlista .kzlg{font:700 10.5px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 2px}
-.kzlista .kzlg:first-child{margin-top:0}
-.kzlista .kzlr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:4px 0;font:600 13px system-ui;color:var(--ink)}
+/* v9.310 card "Prossimi dati ad alto impatto": tutti gli eventi, righe compatte (giorno solo sulla prima riga del giorno) */
+.kzlista .kzl{display:flex;flex-direction:column;min-height:0;max-height:280px;overflow-y:auto;scrollbar-width:thin}
+.kzlista .kzlr{display:grid;grid-template-columns:58px 40px minmax(0,1fr) auto;align-items:center;gap:6px;padding:3px 0;font:600 12.5px system-ui;color:var(--ink)}
+.kzlista .kzlr.kzlnew:not(:first-child){border-top:1px solid var(--line);margin-top:3px;padding-top:6px}
+.kzlista .kzld{font:700 10.5px system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kzlista .kzlh{color:#f5a524;font-variant-numeric:tabular-nums;font-weight:700}
 .kzlista .kzlr b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kzlista .kzlr em{font-style:normal;font:700 10.5px system-ui;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.kzlista .kzlr em{font-style:normal;font:700 10px system-ui;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+@media (max-width:600px){.kzlista .kzl{max-height:none}.kzlista .kzlr{grid-template-columns:64px 44px minmax(0,1fr) auto;font-size:13.5px;padding:5px 0}}
+
+/* v9.310 Community: pollice su verde, giu' rosso, bandierina gialla per segnalare; ringraziamento; commento dal link */
+#costo .cvazioni .su{color:#4fd6a3}#costo .cvazioni .giu{color:#ff5d73}
+#costo .cvazioni .su.on{background:rgba(79,214,163,.16);border-color:rgba(79,214,163,.45)}
+#costo .cvazioni .giu.on{background:rgba(255,93,115,.14);border-color:rgba(255,93,115,.45)}
+#costo .cvazioni .cvflag{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;border-radius:8px;color:#f5c542;border:1px solid transparent;transition:background .15s,border-color .15s}
+#costo .cvazioni .cvflag:hover{background:rgba(245,197,66,.12);border-color:rgba(245,197,66,.4)}
+#costo .cvazioni .cvflag.on,#costo .cvazioni .cvflag:disabled{opacity:.55;cursor:default;background:rgba(245,197,66,.1)}
+#costo .cvazioni .cvflag:focus-visible{outline:2px solid #f5c542;outline-offset:1px}
+#costo .cvgrazie{margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.35);color:var(--ink);font:600 12.5px system-ui}
+#costo .cvlink{animation:cvlink 1.2s ease-in-out 3;border-radius:12px}
+@keyframes cvlink{0%,100%{box-shadow:0 0 0 0 rgba(245,197,66,0)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.65)}}
+#costo .cvazioni .su.on,#costo .cvazioni .giu.on{padding:0 7px;border-radius:8px;border:1px solid}
+/* v9.310 card stretta (4 card in riga sul PC): senza la valuta il nome dell'evento si legge intero */
+@container (max-width:320px){.kzlista .kzlr{grid-template-columns:54px 38px minmax(0,1fr);gap:6px}.kzlista .kzlr em{display:none}}
+@container (max-width:320px){.kzlista .kzlr{grid-template-columns:50px 38px minmax(0,1fr);align-items:start}.kzlista .kzlr b{white-space:normal;line-height:1.25}}
