@@ -4,9 +4,6 @@
  "riepilogo_cot": "2026-12-01",
  "agenda": {
   "arrivo": {
-   "us-gross-domestic-product-october-2026": "2026-10-29",
-   "us-personal-income-and-outlays-pce-october-2026": "2026-10-29",
-   "ecb-rate-decision-october-2026": "2026-10-29",
    "bank-of-japan-rate-decision-october-2026": "2026-10-30",
    "us-ism-manufacturing-pmi-november-2026": "2026-11-02",
    "rba-rate-decision-november-2026": "2026-11-03",
@@ -26,11 +23,10 @@
    "rba-2026-12-08": "2026-12-08",
    "rbnz-2026-12-09": "2026-12-09",
    "boc-2026-12-09": "2026-12-09",
-   "fomc-2026-12-09": "2026-12-09"
+   "fomc-2026-12-09": "2026-12-09",
+   "snb-2026-12-10": "2026-12-10"
   },
   "esito": {
-   "USD-2026-10-29": "2026-10-29",
-   "EUR-2026-10-29": "2026-10-29",
    "JPY-2026-10-30": "2026-10-30",
    "USD-2026-11-02": "2026-11-02",
    "AUD-2026-11-03": "2026-11-03",
@@ -51,5 +47,5 @@
   "rinvio": "2026-11-16-edgevalor"
  },
  "briefing": "2026-12-07",
- "aggiornato": "2026-12-08T17:06Z"
+ "aggiornato": "2026-12-09T06:10Z"
 }
