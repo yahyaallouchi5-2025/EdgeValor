@@ -6975,3 +6975,32 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .ig-body{padding:0 18px 14px}
 .ig-inf{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 @media (max-width:560px){.ig-sum{padding:14px 44px 14px 14px}.ig-body{padding:0 12px 12px}}
+/* v9.303 grandi investitori 2 per riga anche sul telefono (versione compatta) e "Mostra tutti" */
+@media (max-width:560px){
+ .gi-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .gi-iv{padding:12px 10px}
+ .gi-ih{flex-direction:column;gap:4px}
+ .gi-ih b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .gi-ih>div{min-width:0;max-width:100%}
+ .gi-ih>div span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+ .gi-pill{font-size:10.5px;padding:2px 7px}
+ .gi-km{grid-template-columns:1fr;margin:10px 0 6px}
+ .gi-km>div:not(:first-child){display:none}
+ .gi-km b{font-size:16px}
+ .gi-r{grid-template-columns:minmax(0,1fr) auto;gap:6px;font-size:11.5px;margin-top:5px}
+ .gi-r .gi-bar,.gi-r .gi-vb{display:none}
+ .gi-r em.su{color:#2ef29a;font-weight:700}.gi-r em.giu{color:var(--s);font-weight:700}
+ .gi-mv{gap:8px;flex-wrap:wrap;font-size:11px;padding-top:10px}
+}
+.gi-gr>.gi-iv{margin:0}
+.gi-tutti{display:block;margin:14px auto 0;padding:9px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 13px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
+.gi-tutti:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+/* i riquadri di confronto riempiono la riga anche quando sono meno di tre */
+.gi-cons{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+/* v9.303 Azioni scelte: navigazione snella < 1–5 di 20 > */
+.paz-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:2px 0 8px}
+.paz-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px/1 system-ui;cursor:pointer;display:grid;place-items:center;transition:border-color .15s,background .15s}
+.paz-nav button:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.paz-nav button:disabled{opacity:.35;cursor:default}
+.paz-nt{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
+.paz-nt b{color:var(--ink)}

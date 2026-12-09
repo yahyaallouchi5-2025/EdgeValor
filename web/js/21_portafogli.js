@@ -155,7 +155,9 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   // v8.46 rischio tassi (per tutti dal 21/11/2026): di quanto si muove l'ETF se il rendimento sale di 1 punto, dai dati degli
   //   ultimi 3 anni (portafogli.duration_empirica, libro CFA Vol. 6)
   const du=(P.duration||{})[c.k];
-  const motD=du?mot+` · <span title="Stima dai movimenti degli ultimi 3 anni (duration empirica): con i tassi in discesa vale al contrario">se i tassi salgono di 1 punto &asymp; ${fx(du,1)}%</span>`:mot;
+  // v9.302 (Ya, 09/12/2026: "troppo rumore, mettila nella i") la nota del capitale piccolo delle azioni scelte va nella (i)
+  const motSp=c.k=="AZ"&&PREM&&PIANO&&PIANO.azSp?`<br><b>Con ${eur(capitale)} ogni azione sarebbe sotto ${eur(AZ_MIN)}</b>: la quota delle azioni scelte (${eur(PIANO.azSp)}) si compra con l'ETF S&amp;P 500, come la contano i risultati in pagina. Da ${eur(PIANO.azDa)} si comprano le singole azioni.`:"";
+  const motD=(du?mot+` · <span title="Stima dai movimenti degli ultimi 3 anni (duration empirica): con i tassi in discesa vale al contrario">se i tassi salgono di 1 punto &asymp; ${fx(du,1)}%</span>`:mot)+motSp;
   const ue=c.ue?`<div class="pue"><span class="pue-n">${esc(c.ue.nome)}</span><button class="pisin" data-isin="${esc(c.ue.isin)}" title="Copia l'ISIN da cercare nell'app del broker"><code>${esc(c.ue.isin)}</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>`
    :`<span>${esc(c.strumento)}</span>`;
   let tit="";
@@ -165,11 +167,11 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   if(c.k=="AZ"){const VISIBILI=5,reg=c.titoli&&c.titoli.length,an=c.anteprima,lista=reg?c.titoli:(an&&an.titoli)||[];
    const quota=lista.length?c.peso/lista.length:0;if(azPag>=Math.ceil(lista.length/VISIBILI))azPag=0;
    // v9.270 capitale piccolo: la quota delle azioni scelte si compra con l'ETF S&P 500 (vedi AZ_MIN in piano)
-   const azSp=PREM&&PIANO&&PIANO.azSp?`<div class="paz-ante paz-sp"><b>Con ${eur(capitale)} ogni azione sarebbe sotto ${eur(AZ_MIN)}</b>: la quota delle azioni scelte (${eur(PIANO.azSp)}) si compra con l'ETF S&amp;P 500, come la contano i risultati in pagina. Da ${eur(PIANO.azDa)} si comprano le singole azioni.</div>`:"";
+   const azSp="";   // v9.302 nota spostata nella (i) (motSp)
    if(lista.length)tit=`<div class="paz">${azSp}${reg?"":`<div class="paz-ante"><b>Anteprima per ${MESI[+an.mese.slice(5,7)-1]}</b> &middot; calcolata il ${gg(an.al)} con i prezzi di oggi. La lista definitiva si fissa l'ultimo giorno di borsa dopo la chiusura ed entra il ${gg(P.prossima)}.</div>`}
     ${lista.map((x,ix)=>{const b=borsa(x.t),sett=(SETT[x.s]||[x.s||""])[0];return `<button class="paz-r clic" data-az="${esc(x.t)}" title="Apri nell'Azionario">
      <span class="paz-id"><b>${esc(x.t)}</b><span class="paz-n">${esc(x.n)}</span>${x.sost?`<span class="paz-sost" title="${esc(x.sost_n||x.sost)} (${esc(x.sost)}) non si compra su Scalable: sostituito dal candidato acquistabile successivo, stessi filtri">al posto di ${esc(x.sost_n||x.sost)}</span>`:""}<span class="paz-isin" data-isinaz="${esc(x.t)}" hidden></span></span><span class="paz-s">${esc(sett)}</span><span class="paz-b${b[1]?"":" no"}" title="${b[1]?"Borsa di quotazione":"Di solito non acquistabile dai broker europei per privati"}">${b[0]}</span><span class="paz-p"><b>${fx(quota,quota<1?2:1)}%</b><em data-peso="${quota}">${eur(capitale*quota/100)}</em>${PREM?`<span class="pq" data-tk="${esc(x.t)}">${quoteTxt(PIANO&&PIANO.righe.find(r=>r.az&&r.tk==x.t))}</span>`:""}</span></button>`;}).reduce((pg,r,ix)=>{(pg[Math.floor(ix/VISIBILI)]=pg[Math.floor(ix/VISIBILI)]||[]).push(r);return pg;},[]).map((r,k,tutte)=>
-     tutte.length<2?r.join(""):`${k==0?`<div class="paz-sw" role="tablist" aria-label="Azioni scelte">${tutte.map((x,j)=>`<button type="button" role="tab" data-azpg="${j}" aria-selected="${j==azPag}" class="${j==azPag?"on":""}">${j*VISIBILI+1}–${j*VISIBILI+x.length}</button>`).join("")}</div><div class="paz-pgs">`:""}<div class="paz-pg${k==azPag?" on":""}" data-pg="${k}">${r.join("")}</div>${k==tutte.length-1?"</div>":""}`).join("")}</div>`;
+     tutte.length<2?r.join(""):`${k==0?`<div class="paz-nav" data-tot="${lista.length}" data-n="${tutte.length}" data-vis="${VISIBILI}"><button type="button" data-azv="-1" aria-label="Azioni precedenti"${azPag==0?" disabled":""}>&lsaquo;</button><span class="paz-nt"><b>${azPag*VISIBILI+1}–${Math.min(lista.length,(azPag+1)*VISIBILI)}</b> di ${lista.length}</span><button type="button" data-azv="1" aria-label="Azioni successive"${azPag>=tutte.length-1?" disabled":""}>&rsaquo;</button></div><div class="paz-pgs">`:""}<div class="paz-pg${k==azPag?" on":""}" data-pg="${k}">${r.join("")}</div>${k==tutte.length-1?"</div>":""}`).join("")}</div>`;
    else tit=`<div class="small paz-vuoto">Le azioni (fino a 20) si scelgono l'ultimo giorno di borsa del mese, dopo la chiusura, ed entrano con la rotazione del ${gg(P.prossima)}.</div>`;}
   // l'elenco dei titoli sta su una riga a parte della griglia, a tutta larghezza (leggibile anche su telefono)
   return `<div class="prow${c.k=="AZ"?" prow-az":""}"><i style="background:${col}"></i><div class="pnome"><b>${c.k=="CASH"&&P.tasso_bce>0?"Liquidit&agrave; in XEON":esc(c.nome)}<details class="info pmot"><summary title="Perch&eacute; &egrave; in portafoglio" aria-label="Perch&eacute; &egrave; in portafoglio">i</summary><div>${motD}${c.k=="CASH"?`<br>${notaLiq()}`:c.ue&&c.ue.nota?`<br>${esc(c.ue.nota)}`:""}</div></details></b>${ue}</div>
@@ -1407,8 +1409,11 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   el.querySelectorAll(".pper button").forEach(b=>b.onclick=()=>{per=b.dataset.per;ridisegna(".pper");});
   {const g=el.querySelector(".plr-g");if(g&&p)cursoreCfr(g,serieLive(p),+g.dataset.w);}   // v9.122 cursore del grafico Live
   legaCfr();legaSez();miniCfr();
-  el.querySelectorAll(".paz-sw [data-azpg]").forEach(b=>b.onclick=e=>{e.stopPropagation();azPag=+b.dataset.azpg;const w=b.closest(".paz");
-   w.querySelectorAll(".paz-sw button").forEach(x=>{const on=x==b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on);});
+  // v9.302 (Ya, 09/12/2026: "un modello piu' snello") frecce < 1–5 di 20 > al posto dei 4 pulsanti 1-5 | 6-10 | 11-15 | 16-20
+  el.querySelectorAll(".paz-nav [data-azv]").forEach(b=>b.onclick=e=>{e.stopPropagation();const nv=b.closest(".paz-nav"),w=b.closest(".paz"),n=+nv.dataset.n,tot=+nv.dataset.tot,V=+nv.dataset.vis;
+   azPag=Math.max(0,Math.min(n-1,azPag+ +b.dataset.azv));
+   nv.querySelector(".paz-nt b").textContent=`${azPag*V+1}–${Math.min(tot,(azPag+1)*V)}`;
+   nv.querySelector('[data-azv="-1"]').disabled=azPag==0;nv.querySelector('[data-azv="1"]').disabled=azPag>=n-1;
    w.querySelectorAll(".paz-pg").forEach(x=>x.classList.toggle("on",+x.dataset.pg==azPag));});
   const bt=el.querySelector(".ptutte");if(bt)bt.onclick=()=>{tutteRot=!tutteRot;ridisegna(".ptutte");};
   el.querySelectorAll(".pcf-apri").forEach(b=>b.onclick=()=>apriCfr(cfrDati[b.dataset.k]));   // v8.54 grafico del confronto

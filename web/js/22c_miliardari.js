@@ -14,7 +14,7 @@
 (function(){try{
  const PER_TUTTI=true;                                    // v9.190 aperto a tutti (ok di Ya, 04/12/2026)
  const URL="../azioni/miliardari.json";
- const S={dati:null,prom:null,aperto:null,tab:"pos"};
+ const S={dati:null,prom:null,aperto:null,tab:"pos",tutti:false};
  const ok=()=>PER_TUTTI||document.documentElement.classList.contains("eb-admin");
  const data=d=>d?d.split("-").reverse().join("/"):"";
  const pc=v=>v==null?"n/d":fx(v,1)+"%";
@@ -52,7 +52,7 @@
   return `<button type="button" class="card gi-iv${S.aperto==s.id?" on":""}" data-gi="${esc(s.id)}" aria-expanded="${S.aperto==s.id}">
    <div class="gi-ih"><div><b>${esc(s.chi)}</b><span>${esc(s.fondo)}</span></div><span class="gi-pill">${esc(s.stile)}</span></div>
    <div class="gi-km"><div><span>Valore</span><b>${usd(s.tot)}</b></div><div><span>Titoli</span><b>${s.n}</b></div><div><span>Prime 10</span><b>${pc(s.top10)}</b></div></div>
-   <div class="gi-t3">${s.pos.slice(0,3).map(r=>`<div class="gi-r"><span class="gi-tk">${esc(r.t||"—")}</span>${barra(r.peso,m,r)}<em>${pc(r.peso)}</em>${varBreve(r)}</div>`).join("")}</div>
+   <div class="gi-t3">${s.pos.slice(0,3).map(r=>`<div class="gi-r"><span class="gi-tk">${esc(r.t||"—")}</span>${barra(r.peso,m,r)}<em class="${tono(r)}">${pc(r.peso)}</em>${varBreve(r)}</div>`).join("")}</div>
    <div class="gi-mv"><span>Nuove <b class="su">${s.nuove??0}</b></span><span>Aumentate <b class="su">${s.aumentate??0}</b></span><span>Vendute <b class="giu">${s.n_vendute??0}</b></span></div></button>`;}
 
  const VAR=r=>r.var=="nuova"?'<span class="gi-vr nuova">Nuova</span>':r.var=="aumentata"?`<span class="gi-vr su">+${pc(r.pct)}</span>`
@@ -75,14 +75,21 @@
   return `<div class="card gi-det"><div class="gi-dh"><h4>${esc(s.chi)} · ${esc(s.fondo)}</h4><span class="gi-dep">Dichiarazione del ${data(s.depositato)}</span></div>
    <div class="gi-tabs" role="tablist">${T.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>${corpo}</div>`;}
 
- function colonne(){return innerWidth<=560?1:innerWidth<=900?2:3;}
- function disegna(box){const d=S.dati,L=d.investitori,C=colonne(),ia=L.findIndex(s=>s.id==S.aperto);
+ // v9.302 (Ya, 09/12/2026: "vedere 2 per volta, meno rumore") anche sul telefono 2 card per riga (versione compatta:
+ //   valore, prime 3 posizioni e mosse del trimestre); si vedono le prime PRIME card, le altre con "Mostra tutti"
+ const PRIME=6;
+ function colonne(){return innerWidth<=900?2:3;}
+ function disegna(box){const d=S.dati,T0=d.investitori,C=colonne();
+  if(!S.tutti&&S.aperto&&T0.findIndex(s=>s.id==S.aperto)>=PRIME)S.tutti=true;   // card aperta tra le nascoste: si mostrano tutte
+  const L=S.tutti?T0:T0.slice(0,PRIME),ia=L.findIndex(s=>s.id==S.aperto);
   // il dettaglio va dopo l'ultima card della riga di quella aperta
   const dopo=ia<0?-1:Math.min(L.length-1,Math.floor(ia/C)*C+C-1);
   const per=L.map(s=>s.periodo||"").sort().pop()||"";   // trimestre piu' recente
   // v9.196 (Ya) UNA sola (i): prima c'erano la (i) e la riga "trimestre al" (che diventava una seconda (i))
-  box.innerHTML=`<h3 class="vft gi-tit">Grandi investitori <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Posizioni</b>: azioni USA dichiarate alla SEC (modulo 13F), ultime al ${data(per)}; il modulo esce fino a 45 giorni dopo la fine del trimestre. I pallini indicano quanti dei ${L.length} investitori hanno il titolo. <b>Mosse recenti</b>: quote oltre il 5% (13D, 13G) e acquisti o vendite di chi ha oltre il 10% (Form 4), dichiarati in pochi giorni.</div></details></h3>
-   ${confronto(d)}<div class="gi-gr">${L.map((s,i)=>card(s)+(i==dopo?dettaglio(L[ia]):"")).join("")}</div>`;
+  box.innerHTML=`<h3 class="vft gi-tit">Grandi investitori <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Posizioni</b>: azioni USA dichiarate alla SEC (modulo 13F), ultime al ${data(per)}; il modulo esce fino a 45 giorni dopo la fine del trimestre. I pallini indicano quanti dei ${T0.length} investitori hanno il titolo. <b>Mosse recenti</b>: quote oltre il 5% (13D, 13G) e acquisti o vendite di chi ha oltre il 10% (Form 4), dichiarati in pochi giorni.</div></details></h3>
+   ${confronto(d)}<div class="gi-gr">${L.map((s,i)=>card(s)+(i==dopo?dettaglio(L[ia]):"")).join("")}</div>
+   ${T0.length>PRIME?`<button type="button" class="gi-tutti">${S.tutti?"Mostra meno":"Mostra tutti ("+T0.length+")"}</button>`:""}`;
+  {const bt=box.querySelector(".gi-tutti");if(bt)bt.onclick=()=>{const su=S.tutti;S.tutti=!S.tutti;if(su)S.aperto=null;disegna(box);if(su)box.scrollIntoView({behavior:"smooth",block:"start"});};}
   box.querySelectorAll(".gi-iv").forEach(b=>b.onclick=()=>{S.aperto=S.aperto==b.dataset.gi?null:b.dataset.gi;S.tab="pos";disegna(box);
    const c=box.querySelector(".gi-det");if(c&&c.getBoundingClientRect().top>innerHeight-80)c.scrollIntoView({behavior:"smooth",block:"nearest"});});
   box.querySelectorAll(".gi-tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;disegna(box);});
