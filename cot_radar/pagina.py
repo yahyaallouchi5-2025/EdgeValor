@@ -525,7 +525,8 @@ def build(data_source=load_all, demo=False, sito=False):
     ULTIMI.update(data=clean({"assets": assets, "pairs": pairs}), bt_dal=(bt or {}).get("dal"), bt_n=(bt or {}).get("n"),
                   demo=demo, verifica=verifica, pc=pc_pag,
                   # v7.69 per le anteprime VERE della landing (vetrina.dentro): gli stessi oggetti della pagina
-                  extra={"port": port, "paesi": paesi_pag, "economie": quadro_pag, "market": market, "agenda": agenda_out})
+                  extra={"port": port, "paesi": paesi_pag, "economie": quadro_pag, "market": market, "agenda": agenda_out,
+                         "cv": cv})                                  # v9.315 carburanti per la home
     # "</" dentro <script> chiuderebbe il tag per errore: lo "spezziamo" in "<\/"
     return template().replace("{{PREMIUM}}", json.dumps(blocco or {"vuoto": True}) if sito else "null").replace("{{DATA}}", payload.replace("</", "<\\/")), clean(stato)
 

@@ -7,8 +7,9 @@
   Se un dato manca, vetrina.py pubblica la home precedente (web/landing.html): mai dati mancanti in pagina.
   ATTENZIONE: web/landing.html resta la CORNICE delle pagine interne (prezzi, faq, metodo, chi siamo, archivio COT):
   stile e pie' di pagina di quelle pagine vengono da li', non da questo file.
-  Ordine: apertura con il portafoglio vero -> 4 garanzie -> come funziona (3 passi + ribilanciamento) -> risultati
-  dei 3 profili -> registro dal vivo -> il terminale (4 tessere) -> fondatore -> prezzi -> domande -> chiusura.
+  Ordine (v9.315): apertura con il portafoglio vero -> 4 garanzie -> come funziona (3 passi + ribilanciamento +
+  registro dal vivo) -> il nostro grafico (vetrina.grafico_html) -> 5 tessere "oltre il portafoglio" -> fondatore ->
+  prezzi -> domande -> chiusura. Niente doppioni del drawdown: sta solo nella carta in apertura.
   REGOLA: qui non entrano i NOMI della composizione dei portafogli (sono Premium): il ribilanciamento e' un esempio.
   FOTO DEL FONDATORE: sfondo di un elemento (niente <img>): non si apre ingrandita, non si trascina, niente menu
   "salva immagine" (tasto destro o pressione lunga). Lo screenshot del sistema nessun sito puo' impedirlo.
@@ -245,12 +246,71 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 .rib-s b{color:var(--ink2)}
 @media (max-width:1020px){.rib{grid-template-columns:1fr;gap:24px}}
 @media (max-width:700px){.rib{padding:22px 18px}.rib h3{font-size:22px}.rib-r{font-size:14px;padding:11px 12px}.rib-r em{min-width:84px}}
+
+/* ===== grafico EdgeValor ===== */
+.gr{margin-top:40px;border-radius:24px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--card2),var(--bg2));padding:18px 18px 16px;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.gr-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 4px 14px;border-bottom:1px solid var(--line)}
+.gr-tit{display:flex;align-items:baseline;gap:10px}.gr-tit b{font:800 17px "Inter"}.gr-tit span{color:var(--ink2);font-weight:700}
+.gr-tf{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.gr-tf button{width:34px;height:28px;border:0;border-radius:8px;background:none;color:var(--mute);font:700 13px "Inter"}
+.gr-tf button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
+.gr-az{display:flex;gap:8px;margin-left:auto}
+.gr-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);font:700 13px "Inter";color:var(--ink2)}
+.gr-b.acc{color:var(--acc);border-color:rgba(46,230,201,.4)}
+.gr-b svg,.gr-al svg,.gr-pie svg,.nt i svg,.sc-h i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gr-c{position:relative;margin-top:12px;height:300px}
+.gr-c>svg{width:100%;height:100%;display:block}
+.gr-c .cg{stroke:rgba(255,255,255,.05)}.gr-c .ca{fill:#6d7d99;font:600 11px Inter}
+.gr-c .su{fill:#38d39f;stroke:#38d39f}.gr-c .gi{fill:#f2716b;stroke:#f2716b}.gr-c .w{stroke-width:1.2}
+.gr-c .al{stroke:#f0b94d;stroke-width:1.4;stroke-dasharray:6 5}
+.gr-c .lp{stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:2 4}
+.gr-c .ev{stroke:#b46cff;stroke-width:1.3;stroke-dasharray:4 4}
+.gr-al,.gr-lp{position:absolute;right:0;transform:translateY(-50%);display:inline-flex;align-items:center;gap:5px;font:800 11.5px "Inter";padding:3px 8px;border-radius:7px}
+.gr-al{right:auto;left:10px;color:#1b1300;background:#f0b94d}
+.gr-lp{color:#04131f;background:var(--ink)}
+.gr-ev{position:absolute;top:0;transform:translateX(-100%);margin-left:-6px;font:800 11.5px "Inter";color:#e6d4ff;background:rgba(180,108,255,.22);border:1px solid rgba(180,108,255,.45);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.gr-pie{display:flex;gap:10px 22px;flex-wrap:wrap;padding:14px 4px 0;margin-top:12px;border-top:1px solid var(--line);color:var(--ink2);font-size:13.5px;font-weight:600}
+.gr-pie span{display:inline-flex;align-items:center;gap:7px}.gr-pie svg{color:var(--acc)}
+/* ===== strumenti: 5 tessere (2 larghe + 3) ===== */
+.st{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:40px}
+.sc{grid-column:span 2;display:flex;flex-direction:column;padding:24px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.sc.w2{grid-column:span 3}.sc:hover{border-color:var(--line2);transform:translateY(-3px)}
+.sc-h{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.sc-h i{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.sc-h i svg{width:21px;height:21px}
+.sc h3{font:800 17px/1.3 "Inter"}.sc p{margin:4px 0 0;min-height:3em;color:var(--mute);font-size:14px;line-height:1.5}
+.sc-v{padding-top:20px}
+.nt{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.nt+.nt{margin-top:8px}.nt.sm{opacity:.6}
+.nt i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(240,185,77,.14);color:#f0b94d}
+.nt b{display:block;font-size:14px}.nt span{display:block;color:var(--mute);font-size:12.5px}
+.op{display:grid;gap:8px}
+.op span{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:12px;font:800 13.5px "Inter"}
+.op span::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.op .o1{color:var(--su);background:rgba(56,211,159,.1)}.op .o2{color:#7fb2ff;background:rgba(91,155,255,.1)}.op .o3{color:var(--giu);background:rgba(242,113,107,.1)}
+.gp{display:grid;gap:8px}
+.gp div{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.gp em{font-style:normal;font:800 12px "Inter";padding:3px 9px;border-radius:99px}
+.gp .sh{color:var(--giu);background:rgba(242,113,107,.12)}.gp .lo{color:var(--su);background:rgba(56,211,159,.12)}
+.hub{display:flex;flex-wrap:wrap;gap:7px}
+.hub span{font-size:12.5px;font-weight:700;color:var(--ink2);padding:6px 10px;border-radius:99px;border:1px solid var(--line2)}
+.pa2-n{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pa2-n div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.pa2-n small{display:block;color:var(--mute);font-size:12px;font-weight:600}.pa2-n b{font:800 17px "Inter"}
+.pa2-c{display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);font-size:13px}
+.pa2-c span{flex:1}.pa2-c em{font-style:normal;font-size:15px}
+@media (max-width:1020px){.st{grid-template-columns:1fr 1fr}.sc,.sc.w2{grid-column:auto}}
+@media (max-width:700px){.st{grid-template-columns:1fr;gap:12px}.sc p{min-height:0}.sc{padding:20px 18px}.gr{padding:14px 12px 12px;border-radius:20px}.gr-c{height:220px}.gr-az .gr-b:first-child{display:none}.gr-tit span{display:none}.gr-c .ca{display:none}.gr-bar{flex-wrap:nowrap;gap:10px}.gr-tf button{width:30px}.gr-pie{font-size:12.5px;gap:8px 16px}}
+
+.pf-k em.vs{color:var(--ink2);font-weight:700}
+.reg-per{display:block;margin-bottom:8px;color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pf-tag{font-style:normal;font:700 12.5px "Inter";color:var(--acc);background:rgba(46,230,201,.1);padding:4px 10px;border-radius:99px;white-space:nowrap}
 </style></head>
 <body>
 {{CAMPAGNA}}
 <header><div class="box">
  <a class="logo" href="#" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>
- <nav class="voci"><a href="#come">Come funziona</a><a href="#risultati">Risultati</a><a href="#dentro">Il terminale</a><a href="#prezzi">Prezzi</a><a href="#domande">Domande</a></nav>
+ <nav class="voci"><a href="#come">Come funziona</a><a href="#grafico">Il grafico</a><a href="#strumenti">Strumenti</a><a href="#prezzi">Prezzi</a><a href="#domande">Domande</a></nav>
  <div class="hdr-b" data-pos="testata"><button class="btn btn-g" data-entra>Accedi</button><button class="btn btn-p" data-entra="reg">Prova Premium</button></div>
 </div></header>
 
@@ -260,8 +320,8 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <div>
   <span class="eti">Analisi quantitativa dei mercati</span>
   <h1>Il portafoglio del mese, <em class="g">in 10 minuti.</em></h1>
-  <p class="sub">Regole provate sui dati dal {{BT_DAL}}, risultati registrati dal vivo, ISIN pronti da copiare nel tuo broker. Con i numeri, non con le opinioni.</p>
-  <div class="cta" data-pos="apertura"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn btn-g" href="#risultati">Guarda i risultati</a></div>
+  <p class="sub">Un portafoglio modello pronto da replicare sul tuo broker, con regole provate dal {{BT_DAL}} e risultati registrati dal vivo. Con i numeri, non con le opinioni.</p>
+  <div class="cta" data-pos="apertura"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn btn-g" href="#grafico">Guarda il terminale</a></div>
   <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Disdici quando vuoi</span></div>
  </div>
  <div class="pf rv" aria-label="Portafogli modello EdgeValor dal {{BT_DAL}}">
@@ -272,10 +332,10 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
   <div class="pf-asse">{{ASSE}}</div>
   <div class="pf-k">
    <div><small>Rendimento annuo</small><b class="up num" id="pfAn">{{M_CAGR}}</b><em>media dal {{BT_DAL}}</em></div>
-   <div><small>Drawdown massimo</small><b class="down num" id="pfDd">{{M_DD}}</b><em id="pfDb">{{M_BDD}}</em></div>
+   <div><small>Drawdown massimo</small><b class="down num" id="pfDd">{{M_DD}}</b><em id="pfDb" class="vs">vs {{M_BDD}}</em></div>
    <div><small>Mesi positivi</small><b class="num" id="pfMp">{{M_MP}}</b><em>su tutti i mesi</em></div>
   </div>
-  <div class="pf-rot"><span>Prossima rotazione <b>{{ROT_BREVE}}</b></span><code>ISIN pronti da copiare</code></div>
+  <div class="pf-rot"><span>Prossima rotazione <b>{{ROT_BREVE}}</b></span><em class="pf-tag">Ribilanciamento mensile</em></div>
  </div>
 </div></section>
 
@@ -310,29 +370,31 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
    <div class="rib-s"><span>Esempio di rotazione</span><span><b>3</b> restano · <b>1</b> esce · <b>1</b> entra</span></div>
   </div>
  </div>
-</div></section>
 
-<!-- RISULTATI: 3 profili, 3 numeri ciascuno; poi il registro dal vivo -->
-<section id="risultati" style="padding-top:0" data-ev-vista="risultati"><div class="box">
- <span class="eti">Risultati</span><h2>Meno drawdown del loro riferimento.</h2>
- <p class="sub">Ogni profilo contro il suo riferimento con la stessa quota di azioni.</p>
- <div class="profili">{{PROFILI_HTML}}</div>
  <div class="reg rv">
-  <div class="reg-t"><b>Registro dal vivo</b><p>Dal {{REG_DAL}}, in euro. Ogni mese resta scritto, anche quando è negativo.</p></div>
-  <div class="reg-n">{{REG_HTML}}</div>
+  <div class="reg-t"><b>Registro dal vivo</b><p>Ogni mese registrato, anche quelli negativi. Niente ritocchi.</p></div>
+  <div class="reg-r"><span class="reg-per">Dal {{REG_DAL}} a oggi · in totale, in euro</span><div class="reg-n">{{REG_HTML}}</div></div>
  </div>
  <p class="nota">Storico simulato dal {{BT_DAL}} con commissioni, spread e costi degli ETF. I risultati passati non garantiscono quelli futuri.</p>
 </div></section>
 
-<!-- IL TERMINALE: 4 tessere, un numero ciascuna -->
-<section id="dentro" style="padding-top:0" data-ev-vista="dentro"><div class="box">
- <span class="eti">Il terminale</span>
- <h2>Tutto in un posto. Niente rumore.</h2>
- <div class="dentro">
-  <div class="dt rv" style="--c:#2ee6c9"><i><svg viewBox="0 0 24 24"><path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/></svg></i><b class="num">3</b><h3>Portafogli modello</h3><p>Pesi, ISIN e rischio del mese.</p></div>
-  <div class="dt rv" style="--c:#5b9bff"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-6"/></svg></i><b class="num">{{N_AZIENDE}}</b><h3>Aziende nel mondo</h3><p>Forza, sconto dal massimo e trend.</p></div>
-  <div class="dt rv" style="--c:#f0b94d"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><b class="num">{{N_PAESI}}</b><h3>Paesi</h3><p>Crescita, inflazione e borsa.</p></div>
-  <div class="dt rv" style="--c:#b46cff"><i><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></i><b class="num">{{N_MERCATI}}</b><h3>Mercati</h3><p>Report COT, stagionalità e volatilità.</p></div>
+{{GRAFICO_HTML}}
+<!-- OLTRE IL PORTAFOGLIO: 5 tessere snelle -->
+<section id="strumenti" style="padding-top:0" data-ev-vista="strumenti"><div class="box">
+ <span class="eti">Oltre il portafoglio</span>
+ <h2>Quello che serve. Niente di più.</h2>
+ <div class="st">
+  <div class="sc rv w2" style="--c:#f0b94d"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><h3>Alert sugli earnings</h3><p>Le aziende della tua watchlist: ti avvisiamo appena escono i conti.</p></div></div>
+   <div class="sc-v"><div class="nt"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><b>Conti usciti · utile sopra le stime</b><span>La tua watchlist · adesso</span></div></div><div class="nt sm"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><b>Acquisti di un insider</b><span>La tua watchlist · ieri</span></div></div></div></div>
+  <div class="sc rv w2" style="--c:#2ee6c9"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></i><div><h3>Opportunità su indici ed ETF</h3><p>Fuori dal portafoglio: quando entrare, tenere e uscire, con l'ISIN da copiare.</p></div></div>
+   <div class="sc-v op"><span class="o1">Opportunità rialzista</span><span class="o2">Mantieni la posizione</span><span class="o3">Liquida la posizione</span></div></div>
+  <div class="sc rv" style="--c:#5b9bff"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-6"/></svg></i><div><h3>Dove si posizionano i grandi</h3><p>Speculatori e grandi investitori, ogni settimana.</p></div></div>
+   <div class="sc-v gp">{{COT_HTML}}</div></div>
+  <div class="sc rv" style="--c:#b46cff"><div class="sc-h"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><div><h3>Tutti i mercati, un posto</h3><p>Ogni scheda con la sua analisi.</p></div></div>
+   <div class="sc-v hub"><span>Macro</span><span>COT</span><span>Stagionalità</span><span>Volatilità</span><span>Correlazioni</span><span>Forex</span><span>Crypto</span><span>Paesi</span></div></div>
+  <div class="sc rv" style="--c:#ff7a8a"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M4 7h16l-2 12H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></i><div><h3>Potere d'acquisto</h3><p>Inflazione, carburanti, bollette e mutuo. Con la community.</p></div></div>
+   <div class="sc-v pa2">{{CARB_HTML}}
+    <div class="pa2-c"><span>Commenta cosa vedi nel tuo paese</span><em>&#128077;</em><em>&#128078;</em></div></div></div>
  </div>
 </div></section>
 
@@ -341,8 +403,8 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <div class="fond rv">
   <div class="foto" role="img" aria-label="Yahya Allouchi, fondatore di EdgeValor" style="background-image:url({{FOTO}})"></div>
   <div>
-   <q>Decido con l'analisi quantitativa, dati alla mano. Non con le opinioni.</q>
-   <div class="chi"><b>Yahya Allouchi</b> · Fondatore di EdgeValor · studia i mercati dal 2019</div>
+   <q>Ho costruito EdgeValor per investire con regole chiare, senza rumore né previsioni. Ogni dato che vedi qui è lo stesso che uso io.</q>
+   <div class="chi"><b>Yahya Allouchi</b> · Fondatore di EdgeValor · Analisi quantitativa dal 2019</div>
    <div class="princ"><span>Non siamo un broker</span><span>Non chiediamo denaro da investire</span><span>Ti scriviamo solo se sei registrato</span></div>
   </div>
  </div>
@@ -357,7 +419,7 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <div class="piani">
   <div class="pn rv" data-pos="basic"><h3>Basic</h3><div class="prz">0 €</div><div class="prz-s">per sempre</div>
    <ul><li>Quadro economico e clima di mercato</li><li>Paesi e report COT</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
-   <button class="btn btn-g" data-entra="reg">Crea l'account</button></div>
+   <button class="btn btn-g" data-entra="reg">Inizia con Basic</button></div>
   <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno, in un solo pagamento</div>
    <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b> e selezione di oggi</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Tutto il Basic</li></ul>
    <button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni</button></div>
@@ -413,7 +475,7 @@ function disegna(n){var v=PF[n];if(!v)return;var c=v.c,lo=Math.min.apply(null,c)
  for(var i=0;i<c.length;i++){var x=2+936*i/(c.length-1),y=202-(Math.log(c[i])-L0)/(L1-L0||1)*192;d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}
  var L=$("pfL");L.setAttribute("d",d);$("pfA").setAttribute("d",d+"L938 210L2 210Z");
  if(!RIDUCI&&L.getTotalLength){var t=L.getTotalLength();L.style.transition="none";L.style.strokeDasharray=t;L.style.strokeDashoffset=t;L.getBoundingClientRect();L.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)";L.style.strokeDashoffset=0;}
- $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfDb").textContent=v.bdd;$("pfMp").textContent=v.mp;}
+ $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfDb").textContent="vs "+v.bdd;$("pfMp").textContent=v.mp;}
 document.querySelectorAll(".pf-tab button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".pf-tab button").forEach(function(x){x.classList.toggle("on",x==b);});disegna(b.dataset.p);};});
 disegna("moderato");
 

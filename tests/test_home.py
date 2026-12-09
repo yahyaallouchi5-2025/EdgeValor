@@ -46,14 +46,30 @@ class TestHome(unittest.TestCase):
         self.assertIn("36.240 €", h)                     # 10.000 euro * (1 + 262,4%)
         self.assertIn("−10,6%", h)                  # segno meno tipografico
         self.assertIn("lun 04/01 · 09:00", h)
-        self.assertIn("1.229", h)
+        self.assertIn('id="strumenti"', h)             # v9.315 le 5 tessere (al posto dei conteggi)
         self.assertIn('"@type":"FAQPage"', h)
         fond = h[h.index('class="fond'):h.index("</section>", h.index('class="fond'))]
         self.assertNotIn("<img", fond)                   # foto come sfondo: non si apre e non si salva
 
     def test_dato_mancante_home_precedente(self):
         self.assertIsNone(vetrina.html_home(dati(senza="reale_g"), self.cart))
-        self.assertIsNone(vetrina.html_home(dati(), None))    # senza conteggio aziende
+
+    def test_grafico_e_tessere(self):
+        # v9.315 grafico con candele vere, alert e prossimo evento; mercati COT piu' estremi; carburanti
+        cand = [["2026-10-%02d" % (i % 28 + 1), 1.10, 1.11, 1.09, 1.10 + i / 1000] for i in range(40)]
+        h = vetrina.grafico_html(cand, "Fed · oggi 20:00")
+        self.assertIn('class="gr-ev"', h)
+        self.assertIn("1,1390", h)                           # ultimo prezzo con la virgola
+        self.assertEqual(h.count('class="w '), 40)           # una candela per giorno
+        ag = {"eventi": [{"nome": "Fed (FOMC)", "valuta": "USD", "impatto": "high", "utc": "2099-01-01T19:00Z", "uscito": False},
+                         {"nome": "BoJ", "valuta": "JPY", "impatto": "high", "utc": "2098-01-01T03:00Z", "uscito": False}]}
+        self.assertTrue(vetrina._evento(ag).startswith("Fed · "))
+        a = {"assets": {"CL": {"it": "Petrolio WTI", "idx": 3}, "ZB": {"it": "Treasury 30 anni", "idx": 96}, "GC": {"it": "Oro", "idx": 55}}}
+        r = vetrina._cot_righe(a)
+        self.assertLess(r.index("Petrolio WTI"), r.index("Oro"))
+        self.assertIn("&#9650; Long", r)
+        self.assertIn("1,895 €", vetrina._carb_html({"carb": {"b": {"p": 1.895}, "g": {"p": 2.171}}}))
+        self.assertEqual(vetrina._carb_html({}), "")
 
     def test_arrotondamento(self):
         self.assertEqual(vetrina._pc(-2.15), "−2,2%")

@@ -394,7 +394,7 @@ def dati_home(ultimi, cartella=None):
     out["p_anno_mese"] = f"{ANNUALE:.2f}".replace(".", ",")
     out["p_anno"] = f"{round(ANNUALE * 12)}"
     out["risp"] = str(RISP)
-    if not out["n_az"] or not out["n_paesi"] or not out["n_mercati"] or not out["foto"]:
+    if not out["foto"]:                                       # v9.315 i conteggi non sono piu' in pagina
         return None
     return out
 
@@ -415,6 +415,8 @@ def html_home(ultimi, cartella=None):
     except OSError:
         return None
     m = next(x for k, x in v["card"] if k == "moderato")
+    dati, extra = ultimi.get("data") or {}, ultimi.get("extra") or {}
+    cand = _candele()
     carte = ""
     colori = {"conservativo": "#2ee6c9", "moderato": "#5b9bff", "aggressivo": "#b46cff"}
     # barre del drawdown in scala comune ai 3 profili: il drawdown piu' profondo (di solito un riferimento) e' pieno
@@ -460,6 +462,9 @@ def html_home(ultimi, cartella=None):
         "{{LD}}": json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PF_JSON}}": json.dumps(v["PF"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,
+        # v9.315 grafico (sezione intera, "" se le candele non si leggono), mercati COT estremi, carburanti
+        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"))) if cand else ""),
+        "{{COT_HTML}}": _cot_righe(dati), "{{CARB_HTML}}": _carb_html(extra.get("cv")),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
         "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
         "{{ROT_BREVE}}": v["rot_breve"], "{{ROT_GIORNO}}": v["rot_giorno"],
@@ -475,6 +480,122 @@ def html_home(ultimi, cartella=None):
         log.warning("home nuova non creata: segnaposto non sostituito %s", re.findall(r"\{\{[A-Z_]+\}\}", modello)[:3])
         return None
     return modello
+
+
+# --------------------------------------------------------------------------- v9.315 HOME v3: grafico, COT, carburanti
+# Ya, 09/12/2026: al posto del blocco "Meno drawdown" (doppione dell'apertura) il NOSTRO grafico (candele vere di
+# EUR/USD, linea tratteggiata di un alert, prossimo dato ad alto impatto dell'agenda) e 5 tessere snelle.
+GRAF_SIMBOLO, GRAF_NOME, GRAF_N = "EURUSD.FOREX", "EUR/USD", 80
+CAMPANA = ('<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>'
+           '<path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>')
+
+
+def _candele(timeout=20):
+    """Ultime GRAF_N candele giornaliere [data, apertura, massimo, minimo, chiusura] dal ramo "orari" (solo sul sito
+    vero, serve GITHUB_REPOSITORY). In prova: variabile PROVA_CANDELE = file JSON locale. None se non si leggono."""
+    try:
+        prova = os.environ.get("PROVA_CANDELE")
+        if prova:
+            with open(prova, encoding="utf-8") as f:
+                d = json.load(f)
+        else:
+            repo = os.environ.get("GITHUB_REPOSITORY")
+            if not repo:
+                return None
+            url = f"https://raw.githubusercontent.com/{repo}/orari/pubblico/d1/{GRAF_SIMBOLO}.json"
+            req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/vetrina"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.load(r)
+        c = [x for x in d.get("d") or [] if len(x) >= 5 and all(v for v in x[1:5])][-GRAF_N:]
+        return c if len(c) >= 30 else None
+    except Exception as e:                            # rete o formato: la sezione del grafico non si mostra
+        log.warning("landing: candele del grafico non lette (%s)", type(e).__name__)
+        return None
+
+
+def _evento(agenda):
+    """Prossimo dato ad alto impatto su dollaro o euro (agenda.py): "Fed · oggi 20:00", "CPI USA · gio 14:30"."""
+    from zoneinfo import ZoneInfo
+    roma = ZoneInfo("Europe/Rome")
+    ora = datetime.now(timezone.utc)
+    prossimi = sorted((e for e in (agenda or {}).get("eventi") or []
+                       if e.get("utc") and not e.get("uscito") and e.get("impatto") == "high"
+                       and e.get("valuta") in ("USD", "EUR")), key=lambda e: e["utc"])
+    for e in prossimi:
+        t = datetime.strptime(e["utc"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+        if t <= ora:
+            continue
+        r, oggi = t.astimezone(roma), ora.astimezone(roma).date()
+        giorno = "oggi" if r.date() == oggi else GIORNI_IT[r.weekday()]
+        nome = re.sub(r"\s*\(.*\)$", "", e.get("nome") or "").strip()
+        return f"{nome} · {giorno} {r:%H:%M}" if nome else None
+    return None
+
+
+def grafico_html(candele, evento=None):
+    """Sezione "Il grafico": SVG disegnato qui (niente librerie), stessi colori del terminale."""
+    W, H, T, B = 940, 300, 14, 286
+    ult = candele[-1][4]
+    alert = round(ult * 1.0075 / 0.0005) * 0.0005                 # livello d'esempio poco sopra il prezzo
+    lo = min(x[3] for x in candele) - 0.002
+    hi = max(max(x[2] for x in candele), alert) + 0.002
+    Y = lambda v: T + (hi - v) / (hi - lo) * (B - T)
+    f4 = lambda v: f"{v:.4f}".replace(".", ",")
+    n, cw = len(candele), W / len(candele)
+    svg = ""
+    for k in range(5):
+        v = lo + (hi - lo) * k / 4
+        svg += (f'<line x1="0" x2="{W}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" class="cg"/>'
+                f'<text x="{W + 10}" y="{Y(v) + 4:.1f}" class="ca">{f4(v)}</text>')
+    for i, (_, o, h, l, c) in enumerate(candele):
+        x, cl = i * cw + cw / 2, ("su" if c >= o else "gi")
+        y1, y2 = Y(max(o, c)), Y(min(o, c))
+        svg += (f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{Y(h):.1f}" y2="{Y(l):.1f}" class="w {cl}"/>'
+                f'<rect x="{x - cw * .32:.1f}" y="{y1:.1f}" width="{cw * .64:.1f}" height="{max(1, y2 - y1):.1f}" rx="1" class="{cl}"/>')
+    xe = (n - 1) * cw + cw / 2
+    svg += (f'<line x1="0" x2="{W}" y1="{Y(alert):.1f}" y2="{Y(alert):.1f}" class="al"/>'
+            f'<line x1="0" x2="{W}" y1="{Y(ult):.1f}" y2="{Y(ult):.1f}" class="lp"/>')
+    ev = ""
+    if evento:
+        svg += f'<line x1="{xe:.1f}" x2="{xe:.1f}" y1="{T}" y2="{B}" class="ev"/>'
+        ev = f'<span class="gr-ev" style="left:{xe / 1010 * 100:.2f}%">{escape(evento)}</span>'
+    return f"""<!-- IL GRAFICO EDGEVALOR: candele vere ({GRAF_NOME} giornaliero), alert tratteggiato, prossimo dato in agenda -->
+<section id="grafico" style="padding-top:0" data-ev-vista="grafico"><div class="box">
+ <span class="eti">Il grafico</span>
+ <h2>Vuoi approfondire? C'è il terminale completo.</h2>
+ <p class="sub">Il nostro grafico su ogni mercato: candele giornaliere, settimanali e mensili, indicatori a scelta e alert con un tocco.</p>
+ <div class="gr rv">
+  <div class="gr-bar"><div class="gr-tit"><b>{GRAF_NOME}</b><span class="num">{f4(ult)}</span></div>
+   <div class="gr-tf"><button class="on">G</button><button>S</button><button>M</button></div>
+   <div class="gr-az"><span class="gr-b">Indicatori</span><span class="gr-b acc">{CAMPANA}Alert</span></div></div>
+  <div class="gr-c"><svg viewBox="0 0 1010 {H}" preserveAspectRatio="none" aria-label="Grafico {GRAF_NOME} giornaliero con un alert">{svg}</svg>
+   <span class="gr-al" style="top:{Y(alert) / H * 100:.2f}%">{CAMPANA}{f4(alert)}</span>
+   <span class="gr-lp num" style="top:{Y(ult) / H * 100:.2f}%">{f4(ult)}</span>{ev}</div>
+  <div class="gr-pie"><span>{CAMPANA}Alert sul prezzo</span><span><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 16h10"/></svg>Notizie sul grafico</span><span><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Profili salvati</span></div>
+ </div>
+</div></section>
+"""
+
+
+def _cot_righe(dati):
+    """I 3 mercati con il posizionamento degli speculatori piu' estremo (indice COT lontano da 50), come nella Dashboard."""
+    a = [x for k, x in (dati.get("assets") or {}).items() if k != "USD" and x.get("idx") is not None]
+    a.sort(key=lambda x: -abs(x["idx"] - 50))
+    return "".join(f'<div><span>{escape(x.get("it") or x.get("name") or "")}</span>'
+                   + ('<em class="lo">&#9650; Long</em>' if x["idx"] >= 50 else '<em class="sh">&#9660; Short</em>') + "</div>"
+                   for x in a[:3] if x.get("it") or x.get("name"))
+
+
+def _carb_html(cv):
+    """Benzina e gasolio in Italia (costo_vita.py), euro al litro. "" se mancano: la tessera resta senza numeri."""
+    c = (cv or {}).get("carb") or {}
+    try:
+        b, g = c["b"]["p"], c["g"]["p"]
+    except (KeyError, TypeError):
+        return ""
+    e = lambda v: f"{v:.3f}".replace(".", ",") + " €"
+    return (f'<div class="pa2-n"><div><small>Benzina</small><b class="num">{e(b)}</b></div>'
+            f'<div><small>Gasolio</small><b class="num">{e(g)}</b></div></div>')
 
 
 def legale():
