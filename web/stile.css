@@ -7004,3 +7004,9 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .paz-nav button:disabled{opacity:.35;cursor:default}
 .paz-nt{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
 .paz-nt b{color:var(--ink)}
+/* v9.304 ISIN copiabile di nuovo nella testata della pagina azienda, accanto al PDF */
+.azhr .azisin{display:inline-flex;margin-left:auto}
+.azhr .azisin:empty{display:none}
+.azhr .azisin+.pdfbtn{margin-left:0}
+.azhr .pisin{height:32px}
+@media (max-width:600px){.azhr .azisin .pisin{font-size:12px}}

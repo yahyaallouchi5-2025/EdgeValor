@@ -1,0 +1,846 @@
+{
+ "2002.T": {
+  "testo": "Nisshin Seifun Group è il principale gruppo giapponese della macinazione del grano: produce farine per pane, pasta e dolci, alimenti pronti e surgelati (pasta, mix per dolci) e, con le controllate, prodotti per la salute e mangimi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1900",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "CCEP": {
+  "testo": "Coca-Cola Europacific Partners è il più grande imbottigliatore indipendente di Coca-Cola: produce, distribuisce e vende le bevande del gruppo Coca-Cola (Coca-Cola, Fanta, Sprite, Monster) in Europa occidentale, Australia, Nuova Zelanda, Indonesia e Filippine.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2016",
+  "sede": "Uxbridge",
+  "paese": "Regno Unito",
+  "ceo": [
+   "Damian Gammell"
+  ]
+ },
+ "1209.HK": {
+  "testo": "China Resources Mixc Lifestyle Services gestisce centri commerciali a marchio Mixc e offre servizi di gestione immobiliare (property management) per complessi residenziali e uffici in Cina. È controllata dal gruppo statale China Resources.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "sede": "Shenzhen",
+  "paese": "Cina"
+ },
+ "2413.T": {
+  "testo": "M3 gestisce m3.com, la principale piattaforma online per i medici in Giappone, e vende alle case farmaceutiche servizi di marketing digitale, ricerca clinica e reclutamento di medici; opera anche in Europa, Stati Uniti e Cina.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2000",
+  "sede": "Tokyo",
+  "paese": "Giappone",
+  "ceo": [
+   "Itaru Tanimura"
+  ]
+ },
+ "3697.T": {
+  "testo": "SHIFT offre servizi di collaudo e controllo qualità del software (testing) e sviluppo di sistemi per banche, aziende e pubbliche amministrazioni giapponesi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2005",
+  "sede": "Tokyo",
+  "paese": "Giappone",
+  "ceo": [
+   "Masaru Tange"
+  ]
+ },
+ "4043.T": {
+  "testo": "Tokuyama è un gruppo chimico giapponese: produce soda caustica e cloro, cemento, polisilicio ad alta purezza per i semiconduttori, nitruro di alluminio e materiali per uso dentale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1918",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "4385.T": {
+  "testo": "Mercari gestisce l'omonima app di compravendita tra privati (mercato dell'usato) in Giappone e negli Stati Uniti e il servizio di pagamenti digitali Merpay.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2013",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "7741.T": {
+  "testo": "HOYA è un gruppo giapponese dell'ottica e della tecnologia: lenti per occhiali e lenti a contatto, endoscopi medicali (marchio Pentax), maschere e vetri per la produzione di semiconduttori e dischi rigidi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1941",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "8354.T": {
+  "testo": "Fukuoka Financial Group è una holding bancaria regionale dell'isola di Kyushu (Giappone): controlla Bank of Fukuoka, Kumamoto Bank, Juhachi-Shinwa Bank e la banca digitale Minna Bank.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2007",
+  "sede": "Fukuoka",
+  "paese": "Giappone"
+ },
+ "AMP.MI": {
+  "testo": "Amplifon è il leader mondiale nella vendita al dettaglio di apparecchi acustici e servizi per l'udito: oltre 10.000 punti vendita in più di 25 paesi, con audioprotesisti che seguono il cliente dalla visita all'apparecchio.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1950",
+  "sede": "Milano",
+  "paese": "Italia",
+  "ceo": [
+   "Enrico Vita"
+  ]
+ },
+ "DPLM.L": {
+  "testo": "Diploma è un gruppo britannico che distribuisce prodotti tecnici specializzati a clienti industriali: guarnizioni e sigillanti, connettori e cavi, componenti per controllo e misura, prodotti per laboratori e sanità.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "ceo": [
+   "Johnny Thomson"
+  ]
+ },
+ "MRU.TO": {
+  "testo": "Metro è una catena canadese di supermercati e farmacie attiva in Québec e Ontario con i marchi Metro, Super C, Food Basics, Jean Coutu e Brunet.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1947",
+  "sede": "Montréal",
+  "paese": "Canada",
+  "ceo": [
+   "Eric La Flèche"
+  ]
+ },
+ "REL.L": {
+  "testo": "RELX fornisce informazioni e strumenti di analisi ai professionisti: banche dati e riviste scientifiche e mediche (Elsevier), giuridiche (LexisNexis), servizi contro rischio e frodi (LexisNexis Risk) e fiere (RX).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1993",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "ceo": [
+   "Erik Engstrom"
+  ]
+ },
+ "TEN.MI": {
+  "testo": "Tenaris è uno dei maggiori produttori mondiali di tubi in acciaio senza saldatura per i pozzi di petrolio e gas e per l'industria, con i servizi collegati. Fa parte del gruppo Techint della famiglia Rocca.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2002",
+  "sede": "Lussemburgo",
+  "paese": "Lussemburgo",
+  "ceo": [
+   "Paolo Rocca"
+  ]
+ },
+ "600111.SS": {
+  "testo": "China Northern Rare Earth è il principale produttore cinese di terre rare leggere: estrae e separa i minerali del giacimento di Bayan Obo (Mongolia Interna) e produce metalli e materiali per magneti permanenti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1997",
+  "sede": "Baotou",
+  "paese": "Cina"
+ },
+ "600905.SS": {
+  "testo": "China Three Gorges Renewables produce energia rinnovabile in Cina con parchi eolici (anche in mare) e impianti solari. È controllata dal gruppo statale China Three Gorges, che gestisce la diga delle Tre Gole.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "601669.SS": {
+  "testo": "Power Construction Corporation of China (PowerChina) è un gruppo statale di ingegneria e costruzioni: dighe e centrali idroelettriche, impianti di energia, strade, ferrovie e infrastrutture in Cina e all'estero.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2011",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "603288.SS": {
+  "testo": "Foshan Haitian Flavouring and Food è il primo produttore cinese di condimenti: salsa di soia, salsa d'ostrica, aceto, pasta di soia e altre salse per la cucina.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1955",
+  "sede": "Foshan",
+  "paese": "Cina"
+ },
+ "603799.SS": {
+  "testo": "Zhejiang Huayou Cobalt produce cobalto, nichel e litio raffinati e materiali per i catodi delle batterie dei veicoli elettrici, con miniere e impianti in Africa e Indonesia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2002",
+  "sede": "Tongxiang",
+  "paese": "Cina"
+ },
+ "603986.SS": {
+  "testo": "GigaDevice Semiconductor progetta chip di memoria flash (NOR e NAND), microcontrollori della serie GD32 e sensori per elettronica di consumo, auto e industria.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2005",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "ETERNAL.NS": {
+  "testo": "Eternal (prima Zomato) è un gruppo indiano di servizi digitali: consegna di cibo a domicilio (Zomato), spesa consegnata in pochi minuti (Blinkit), biglietti per eventi e locali (District) e forniture per ristoranti (Hyperpure).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2008",
+  "sede": "Gurugram",
+  "paese": "India"
+ },
+ "TITAN.NS": {
+  "testo": "Titan Company, del gruppo Tata, produce e vende gioielli (Tanishq), orologi (Titan, Fastrack), occhiali e accessori; è il maggiore gioielliere organizzato dell'India.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1984",
+  "sede": "Bengaluru",
+  "paese": "India"
+ },
+ "TRENT.NS": {
+  "testo": "Trent, del gruppo Tata, gestisce catene di negozi di abbigliamento e moda in India (Westside, Zudio) e supermercati (Star).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1952",
+  "sede": "Mumbai",
+  "paese": "India"
+ },
+ "APOLLOHOSP.NS": {
+  "testo": "Apollo Hospitals è la più grande rete ospedaliera privata dell'India: ospedali, cliniche, farmacie, diagnostica e telemedicina.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1983",
+  "sede": "Chennai",
+  "paese": "India"
+ },
+ "BAJAJFINSV.NS": {
+  "testo": "Bajaj Finserv è la holding finanziaria del gruppo Bajaj: controlla Bajaj Finance (credito al consumo e prestiti), assicurazioni vita e danni e servizi di investimento.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2007",
+  "sede": "Pune",
+  "paese": "India"
+ },
+ "MAXHEALTH.NS": {
+  "testo": "Max Healthcare Institute gestisce una rete di ospedali privati specializzati nel nord dell'India (Nuova Delhi e dintorni), con servizi diagnostici e di assistenza a domicilio.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2000",
+  "sede": "Gurugram",
+  "paese": "India"
+ },
+ "NESTLEIND.NS": {
+  "testo": "Nestlé India è la filiale indiana del gruppo Nestlé: produce e vende noodles Maggi, caffè Nescafé, cioccolato KitKat, latte, alimenti per l'infanzia e bevande.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1959",
+  "sede": "Gurugram",
+  "paese": "India"
+ },
+ "POWERGRID.NS": {
+  "testo": "Power Grid Corporation of India è la società statale che gestisce la rete nazionale di trasmissione dell'elettricità dell'India (linee ad alta tensione e sottostazioni) e servizi di telecomunicazione.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1989",
+  "sede": "Gurugram",
+  "paese": "India"
+ },
+ "SHRIRAMFIN.NS": {
+  "testo": "Shriram Finance concede finanziamenti in India per l'acquisto di veicoli commerciali (anche usati), prestiti a piccole imprese, oro in pegno e credito al consumo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1979",
+  "sede": "Mumbai",
+  "paese": "India"
+ },
+ "3092.T": {
+  "testo": "ZOZO gestisce ZOZOTOWN, il principale negozio online di moda del Giappone, dove vende abbigliamento e accessori di centinaia di marchi; fa parte del gruppo LY Corporation.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1998",
+  "sede": "Chiba",
+  "paese": "Giappone"
+ },
+ "601888.SS": {
+  "testo": "China Tourism Group Duty Free gestisce i negozi duty free (senza tasse) negli aeroporti, porti e confini cinesi e i grandi centri commerciali duty free dell'isola di Hainan: profumi, cosmetici, moda e orologi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2008",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "7532.T": {
+  "testo": "Pan Pacific International Holdings gestisce la catena di grandi magazzini a prezzi bassi Don Quijote e i supermercati UNY in Giappone, con negozi anche in Asia e negli Stati Uniti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1980",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "9843.T": {
+  "testo": "Nitori Holdings è la prima catena giapponese di mobili e articoli per la casa: progetta, produce nelle proprie fabbriche e vende in centinaia di negozi Nitori in Giappone e in Asia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1967",
+  "sede": "Sapporo",
+  "paese": "Giappone"
+ },
+ "8252.T": {
+  "testo": "Marui Group gestisce i grandi magazzini Marui in Giappone e, soprattutto, la carta di credito Epos Card e i servizi finanziari collegati.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1931",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "PDD": {
+  "testo": "PDD Holdings gestisce Pinduoduo, una delle maggiori piattaforme cinesi di commercio online basata sugli acquisti di gruppo, e Temu, il negozio online internazionale a prezzi bassi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2015",
+  "sede": "Dublino",
+  "paese": "Irlanda"
+ },
+ "0322.HK": {
+  "testo": "Tingyi è il maggiore produttore cinese di noodles istantanei (marchio Master Kong) e produce bevande: tè freddi, succhi e, su licenza, le bibite PepsiCo in Cina.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1991",
+  "sede": "Tianjin",
+  "paese": "Cina"
+ },
+ "600809.SS": {
+  "testo": "Shanxi Xinghuacun Fen Wine produce il baijiu Fenjiu, uno dei più antichi e noti distillati cinesi a base di sorgo, e altri liquori.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1949",
+  "sede": "Fenyang",
+  "paese": "Cina"
+ },
+ "VYLR": {
+  "testo": "Vylor è la società delle sementi nata nel 2026 dalla separazione delle attività sementi di Corteva: sviluppa e vende sementi e genetica vegetale (mais, soia e altre colture) per aumentare le rese degli agricoltori.",
+  "fondata": "2026",
+  "sede": "Johnston (Iowa)",
+  "paese": "Stati Uniti",
+  "ceo": [
+   "Charles Magro"
+  ],
+  "fonte": "Profili societari (FXEmpire, Simply Wall St) e comunicati Corteva"
+ },
+ "601225.SS": {
+  "testo": "Shaanxi Coal Industry estrae e vende carbone dalle miniere della provincia dello Shaanxi, una delle maggiori aree carbonifere della Cina, e gestisce trasporti ferroviari del carbone.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2008",
+  "sede": "Xi'an",
+  "paese": "Cina"
+ },
+ "BPE.MI": {
+  "testo": "BPER Banca è un gruppo bancario italiano con radici in Emilia-Romagna: conti, prestiti, mutui, gestione del risparmio e assicurazioni per famiglie e imprese, con circa 1.700 filiali in Italia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1867",
+  "sede": "Modena",
+  "paese": "Italia"
+ },
+ "MB.MI": {
+  "testo": "Mediobanca è una banca italiana specializzata in banca d'affari (fusioni e acquisizioni, mercati dei capitali), gestione dei patrimoni privati (Mediobanca Private Banking, Banca Generali) e credito al consumo (Compass).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1946",
+  "sede": "Milano",
+  "paese": "Italia"
+ },
+ "PYPL": {
+  "testo": "PayPal Holdings gestisce sistemi di pagamento digitali: il portafoglio online PayPal, l'app Venmo, i pagamenti per i negozi online (Braintree) e il servizio Xoom per i trasferimenti di denaro all'estero.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1998",
+  "sede": "San Jose",
+  "paese": "Stati Uniti"
+ },
+ "1721.T": {
+  "testo": "COMSYS Holdings costruisce e mantiene infrastrutture di telecomunicazioni (reti in fibra, antenne per la telefonia mobile) e impianti elettrici e informatici in Giappone, soprattutto per NTT.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2003",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "1808.T": {
+  "testo": "HASEKO è una delle maggiori imprese di costruzione di condomini in Giappone: progetta, costruisce, vende e gestisce edifici residenziali.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1937",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "0001.HK": {
+  "testo": "CK Hutchison è un conglomerato di Hong Kong attivo in tutto il mondo: porti e terminal container, catene di negozi di salute e bellezza (A.S. Watson, Superdrug), infrastrutture e telecomunicazioni mobili (marchio 3).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2015",
+  "sede": "Hong Kong",
+  "paese": "Cina"
+ },
+ "600893.SS": {
+  "testo": "AECC Aviation Power progetta e produce motori per aerei militari e civili e loro componenti; fa parte del gruppo statale cinese Aero Engine Corporation of China.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1993",
+  "sede": "Xi'an",
+  "paese": "Cina"
+ },
+ "600150.SS": {
+  "testo": "China CSSC Holdings costruisce navi (portacontainer, petroliere, metaniere, navi da crociera) e motori navali; è la società quotata del gruppo statale China State Shipbuilding, il maggiore costruttore navale al mondo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1998",
+  "sede": "Shanghai",
+  "paese": "Cina"
+ },
+ "6532.T": {
+  "testo": "Baycurrent è una società giapponese di consulenza aziendale: strategia, trasformazione digitale e informatica per grandi gruppi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1998",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "9064.T": {
+  "testo": "Yamato Holdings gestisce Ta-Q-Bin, il principale servizio di consegna pacchi porta a porta del Giappone, oltre a logistica per le aziende e spedizioni internazionali.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1919",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "FDXF": {
+  "testo": "FedEx Freight gestisce il trasporto merci su camion a carico parziale (LTL) in Nord America: spedizioni di pallet per le imprese. È diventata una società indipendente il 1° giugno 2026 con la separazione da FedEx.",
+  "fonte": "Comunicato FedEx del 1° giugno 2026 e modulo 10-K",
+  "fondata": "2026",
+  "sede": "Memphis",
+  "paese": "Stati Uniti"
+ },
+ "RKLB": {
+  "testo": "Rocket Lab progetta e lancia piccoli razzi (Electron) per portare satelliti in orbita, sviluppa il razzo più grande Neutron e costruisce satelliti e componenti spaziali.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2006",
+  "sede": "Long Beach",
+  "paese": "Stati Uniti",
+  "ceo": [
+   "Peter Beck"
+  ]
+ },
+ "TT": {
+  "testo": "Trane Technologies produce impianti di climatizzazione, riscaldamento e refrigerazione per edifici (marchi Trane e American Standard) e per il trasporto refrigerato (Thermo King).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1871",
+  "sede": "Swords",
+  "paese": "Irlanda"
+ },
+ "4004.T": {
+  "testo": "Resonac Holdings (ex Showa Denko) produce materiali chimici avanzati, soprattutto per la fabbricazione e l'imballaggio dei semiconduttori, oltre a grafite per acciaierie e prodotti chimici di base.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1939",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "5201.T": {
+  "testo": "AGC (ex Asahi Glass) è uno dei maggiori produttori mondiali di vetro: vetri per edilizia e automobili, vetri per schermi, prodotti chimici (fluoro e soda caustica) e materiali per l'elettronica.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1907",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "600436.SS": {
+  "testo": "Zhangzhou Pientzehuang Pharmaceutical produce medicinali della medicina tradizionale cinese, in particolare il Pien Tze Huang per il fegato, e cosmetici.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1999",
+  "sede": "Zhangzhou",
+  "paese": "Cina"
+ },
+ "PODD": {
+  "testo": "Insulet produce Omnipod, una pompa per insulina senza tubi che si applica sulla pelle e si controlla con il telefono, usata da persone con diabete.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2000",
+  "sede": "Acton",
+  "paese": "Stati Uniti"
+ },
+ "0981.HK": {
+  "testo": "SMIC (Semiconductor Manufacturing International Corporation) è il maggiore produttore di chip per conto terzi della Cina: fabbrica semiconduttori progettati da altre aziende.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2000",
+  "sede": "Shanghai",
+  "paese": "Cina"
+ },
+ "600438.SS": {
+  "testo": "Tongwei produce polisilicio, celle e moduli solari, ed è anche un grande produttore cinese di mangimi per acquacoltura.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1996",
+  "sede": "Chengdu",
+  "paese": "Cina"
+ },
+ "688981.SS": {
+  "testo": "SMIC (Semiconductor Manufacturing International Corporation) è il maggiore produttore di chip per conto terzi della Cina: fabbrica semiconduttori progettati da altre aziende. Questa è la quotazione alla borsa di Shanghai.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2000",
+  "sede": "Shanghai",
+  "paese": "Cina"
+ },
+ "LITE": {
+  "testo": "Lumentum progetta e produce laser e componenti ottici per reti in fibra ottica, data center e intelligenza artificiale, e laser per l'industria e il riconoscimento 3D degli smartphone.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2015",
+  "sede": "San Jose",
+  "paese": "Stati Uniti"
+ },
+ "GEN": {
+  "testo": "Gen Digital produce software di sicurezza informatica e privacy per i consumatori: antivirus Norton, Avast e AVG, VPN e protezione dell'identità (LifeLock).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1982",
+  "sede": "Tempe",
+  "paese": "Stati Uniti"
+ },
+ "P": {
+  "testo": "Everpure (ex Pure Storage) produce sistemi di archiviazione dati interamente su memoria flash e software per gestire i dati di aziende, cloud e intelligenza artificiale.",
+  "fondata": "2009",
+  "sede": "Santa Clara",
+  "paese": "Stati Uniti",
+  "fonte": "Documenti SEC (modulo 8-K FY2026) e sito ufficiale"
+ },
+ "4689.T": {
+  "testo": "LY Corporation gestisce LINE, la principale app di messaggistica del Giappone, e Yahoo! Japan (motore di ricerca, notizie, commercio online), oltre al pagamento digitale PayPay.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1996",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "TRN.MI": {
+  "testo": "Terna gestisce la rete elettrica nazionale italiana ad alta e altissima tensione: trasporta l'elettricità dalle centrali alle reti di distribuzione e ne garantisce l'equilibrio in tempo reale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1999",
+  "sede": "Roma",
+  "paese": "Italia"
+ },
+ "RKT.L": {
+  "testo": "Reckitt Benckiser produce prodotti per la salute, l'igiene e la casa: Durex, Nurofen, Strepsils, Dettol, Lysol, Finish, Vanish e Air Wick.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1999",
+  "sede": "Slough",
+  "paese": "Regno Unito"
+ },
+ "SU.TO": {
+  "testo": "Suncor Energy è una compagnia petrolifera integrata canadese: estrae petrolio dalle sabbie bituminose dell'Alberta, lo raffina e lo vende nelle stazioni di servizio Petro-Canada.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1919",
+  "sede": "Calgary",
+  "paese": "Canada"
+ },
+ "BN.TO": {
+  "testo": "Brookfield Corporation è una società canadese di investimento e gestione di patrimoni: possiede e gestisce immobili, energia rinnovabile, infrastrutture, private equity e assicurazioni in tutto il mondo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1899",
+  "sede": "Toronto",
+  "paese": "Canada"
+ },
+ "TOU.TO": {
+  "testo": "Tourmaline Oil è il maggiore produttore di gas naturale del Canada: estrae gas e petrolio nell'Alberta e nella Columbia Britannica.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2008",
+  "sede": "Calgary",
+  "paese": "Canada"
+ },
+ "RIO.AX": {
+  "testo": "Rio Tinto è uno dei maggiori gruppi minerari del mondo: estrae minerale di ferro (soprattutto in Australia), rame, alluminio, litio e diamanti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1873",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "SGH.AX": {
+  "testo": "Seven Group Holdings è un conglomerato australiano: concessionarie di macchine movimento terra Caterpillar (WesTrac), noleggio di attrezzature (Boral, Coates), energia e una quota nella televisione Seven West Media.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "2010",
+  "sede": "Sydney",
+  "paese": "Australia"
+ },
+ "PME.AX": {
+  "testo": "Pro Medicus sviluppa software per la diagnostica per immagini (Visage): programmi che permettono a ospedali e radiologi di vedere e analizzare radiografie, TAC e risonanze.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda",
+  "fondata": "1983",
+  "sede": "Melbourne",
+  "paese": "Australia"
+ },
+ "3086.T": {
+  "testo": "J. Front Retailing gestisce grandi magazzini in Giappone (Daimaru e Matsuzakaya) e centri commerciali Parco, con attività immobiliari e carte di pagamento.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4755.T": {
+  "testo": "Rakuten Group gestisce Rakuten Ichiba, uno dei maggiori negozi online del Giappone, e servizi collegati: banca e carte di credito, telefonia mobile (Rakuten Mobile), viaggi e programma fedeltà Rakuten Points.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "5108.T": {
+  "testo": "Bridgestone è il maggiore produttore di pneumatici al mondo: gomme per auto, camion, aerei e macchine da lavoro (marchi Bridgestone e Firestone), oltre a ricambi e servizi per flotte.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "6753.T": {
+  "testo": "Sharp produce elettronica: televisori, elettrodomestici, purificatori d'aria, stampanti multifunzione per ufficio e componenti come schermi e sensori. È controllata dal gruppo taiwanese Foxconn.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ADS.DE": {
+  "testo": "Adidas progetta e vende scarpe, abbigliamento e attrezzature sportive in tutto il mondo; è il secondo marchio sportivo mondiale dopo Nike.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "BMW.DE": {
+  "testo": "BMW produce auto e moto di fascia alta con i marchi BMW, MINI, Rolls-Royce e BMW Motorrad, e offre finanziamenti e noleggio ai clienti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MONC.MI": {
+  "testo": "Moncler disegna e vende piumini e abbigliamento di lusso (Moncler) e abbigliamento sportivo-urbano (Stone Island), soprattutto nei propri negozi monomarca in tutto il mondo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "STLAM.MI": {
+  "testo": "Stellantis è il gruppo automobilistico nato nel 2021 dalla fusione di FCA e PSA: produce auto e veicoli commerciali con 14 marchi, tra cui Fiat, Jeep, Peugeot, Citroën, Opel, Alfa Romeo, Maserati e Ram.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "RMS.PA": {
+  "testo": "Hermès produce e vende beni di lusso: borse in pelle (Birkin, Kelly), foulard di seta, abbigliamento, profumi, orologi e articoli per la casa, quasi tutto realizzato in Francia nei propri laboratori artigiani.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "SBUX": {
+  "testo": "Starbucks gestisce la più grande catena di caffetterie al mondo (oltre 40.000 locali) e vende caffè in grani, capsule e bevande pronte nei supermercati.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "YUM": {
+  "testo": "Yum! Brands possiede le catene di ristoranti fast food KFC, Taco Bell, Pizza Hut e Habit Burger, gestite quasi tutte in franchising in oltre 150 paesi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "2282.T": {
+  "testo": "NH Foods è il maggiore gruppo giapponese della carne: alleva e lavora carni, produce prosciutti, salsicce e piatti pronti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ADM": {
+  "testo": "Archer-Daniels-Midland acquista, trasporta e trasforma prodotti agricoli (mais, soia, grano, semi oleosi) in oli, farine, mangimi, dolcificanti, ingredienti alimentari e biocarburanti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "OR.PA": {
+  "testo": "L'Oréal è il primo gruppo di cosmetici al mondo: trucco, cura della pelle e dei capelli e profumi con marchi come L'Oréal Paris, Garnier, Maybelline, Lancôme, Kérastase e La Roche-Posay.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "0857.HK": {
+  "testo": "PetroChina è la maggiore compagnia petrolifera della Cina, controllata dallo Stato: estrae petrolio e gas, li raffina, gestisce gasdotti e stazioni di servizio e produce prodotti chimici.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "601857.SS": {
+  "testo": "PetroChina è la maggiore compagnia petrolifera della Cina, controllata dallo Stato: estrae petrolio e gas, li raffina, gestisce gasdotti e stazioni di servizio e produce prodotti chimici. Questa è la quotazione alla borsa di Shanghai.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "COP": {
+  "testo": "ConocoPhillips è una delle maggiori compagnie statunitensi dedicate solo all'estrazione di petrolio e gas naturale (senza raffinerie), con giacimenti in Nord America, Norvegia, Australia, Asia e Medio Oriente.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "EXE": {
+  "testo": "Expand Energy, nata nel 2024 dalla fusione di Chesapeake Energy e Southwestern Energy, è il maggiore produttore di gas naturale degli Stati Uniti, con giacimenti negli Appalachi e in Louisiana.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "XOM": {
+  "testo": "ExxonMobil è la maggiore compagnia petrolifera privata degli Stati Uniti: estrae petrolio e gas, li raffina in carburanti (marchi Esso e Mobil), lubrificanti e prodotti chimici.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "8306.T": {
+  "testo": "Mitsubishi UFJ Financial Group è il maggiore gruppo bancario del Giappone: banca commerciale (MUFG Bank), fiduciaria, intermediazione mobiliare, carte di credito e una quota in Morgan Stanley.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "HBAN": {
+  "testo": "Huntington Bancshares è un gruppo bancario regionale statunitense del Midwest: conti, mutui, prestiti alle imprese, finanziamenti auto e gestione del risparmio.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MS": {
+  "testo": "Morgan Stanley è una delle maggiori banche d'affari del mondo: consulenza su fusioni e quotazioni, compravendita di titoli per clienti istituzionali e gestione dei patrimoni privati (wealth management) e dei fondi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MSCI": {
+  "testo": "MSCI crea gli indici di borsa usati da fondi ed ETF di tutto il mondo (come l'MSCI World) e fornisce strumenti di analisi del rischio e valutazioni ESG agli investitori.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DLR": {
+  "testo": "Digital Realty possiede e gestisce data center in tutto il mondo: affitta spazio, energia e connessioni a cloud, aziende e operatori di intelligenza artificiale. È una società immobiliare quotata (REIT).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "O": {
+  "testo": "Realty Income è una società immobiliare quotata (REIT) che possiede migliaia di negozi, magazzini e immobili commerciali affittati con contratti lunghi; paga il dividendo ogni mese.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "VNA.DE": {
+  "testo": "Vonovia è la maggiore società immobiliare residenziale della Germania: possiede e affitta circa mezzo milione di appartamenti in Germania, Svezia e Austria.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "5631.T": {
+  "testo": "The Japan Steel Works produce grandi pezzi in acciaio forgiato per centrali elettriche e nucleari, macchine per lo stampaggio della plastica, componenti per la difesa e materiali per l'idrogeno.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "5801.T": {
+  "testo": "Furukawa Electric produce cavi in fibra ottica e per l'energia, componenti per le reti di telecomunicazione e i data center, parti elettriche per auto e materiali in rame.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "6098.T": {
+  "testo": "Recruit Holdings gestisce siti per la ricerca di lavoro (Indeed e Glassdoor), servizi di selezione del personale e piattaforme per prenotazioni, immobili e matrimoni in Giappone.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "7912.T": {
+  "testo": "Dai Nippon Printing è un gruppo giapponese della stampa e dei materiali: imballaggi, carte di pagamento, pellicole per schermi e batterie, maschere per la produzione dei semiconduttori.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "8002.T": {
+  "testo": "Marubeni è una delle grandi società commerciali giapponesi (sogo shosha): commercia e investe in cereali e alimenti, energia, metalli, prodotti chimici, infrastrutture e macchinari in tutto il mondo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "9022.T": {
+  "testo": "Central Japan Railway (JR Central) gestisce lo Shinkansen Tokaido, il treno ad alta velocità tra Tokyo e Osaka, le ferrovie regionali del Giappone centrale e costruisce la linea a levitazione magnetica Chuo Shinkansen.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "9008.T": {
+  "testo": "Keio Corporation gestisce linee ferroviarie e autobus nella zona ovest di Tokyo e attività collegate: grandi magazzini, alberghi e immobili.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "AME": {
+  "testo": "AMETEK produce strumenti elettronici di misura e analisi e motori e componenti elettromeccanici per aerospazio, energia, medicina e industria.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ENR.DE": {
+  "testo": "Siemens Energy produce turbine a gas e a vapore, impianti eolici (Siemens Gamesa), trasformatori e sistemi per le reti elettriche ad alta tensione. È stata separata da Siemens nel 2020.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DG.PA": {
+  "testo": "Vinci è un grande gruppo francese delle costruzioni e delle concessioni: costruisce edifici e infrastrutture e gestisce autostrade (in Francia) e aeroporti in tutto il mondo.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ETN": {
+  "testo": "Eaton produce componenti per la gestione dell'energia elettrica: quadri, interruttori e sistemi di alimentazione per data center ed edifici, oltre a componenti per aerei e veicoli.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MMM": {
+  "testo": "3M produce decine di migliaia di prodotti industriali e di consumo: nastri adesivi e Post-it, abrasivi, materiali per l'elettronica, pellicole, prodotti per la sicurezza e la protezione personale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DE": {
+  "testo": "Deere & Company (John Deere) è il maggiore produttore mondiale di macchine agricole (trattori, mietitrebbie, seminatrici) e produce macchine per l'edilizia e la silvicoltura, con finanziamenti ai clienti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "UPS": {
+  "testo": "UPS (United Parcel Service) è una delle maggiori società di spedizioni al mondo: consegna pacchi e lettere, trasporto aereo merci e logistica per le imprese.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4005.T": {
+  "testo": "Sumitomo Chemical produce prodotti chimici di base, plastiche, prodotti per l'agricoltura (fitofarmaci), farmaci e materiali per schermi e semiconduttori.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4021.T": {
+  "testo": "Nissan Chemical produce prodotti chimici specializzati: materiali per schermi e semiconduttori, fitofarmaci per l'agricoltura, principi attivi farmaceutici e chimica di base.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "5214.T": {
+  "testo": "Nippon Electric Glass produce vetri speciali: vetro per schermi di TV e smartphone, fibra di vetro per plastiche rinforzate, vetri per l'elettronica e per l'edilizia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "3407.T": {
+  "testo": "Asahi Kasei è un gruppo chimico giapponese: materiali e fibre, separatori per batterie al litio, prodotti per l'edilizia e la casa, e una divisione sanitaria con farmaci e dispositivi medici (Zoll).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "GRASIM.NS": {
+  "testo": "Grasim Industries, del gruppo Aditya Birla, produce fibre di viscosa, prodotti chimici e vernici (Birla Opus) e controlla UltraTech Cement, il maggiore cementificio dell'India.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ROL": {
+  "testo": "Rollins offre servizi di disinfestazione e controllo di insetti e roditori a case e aziende negli Stati Uniti e nel mondo, soprattutto con il marchio Orkin.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "5411.T": {
+  "testo": "JFE Holdings è il secondo produttore di acciaio del Giappone: fabbrica acciaio per auto, edilizia e navi, e opera nell'ingegneria e nel commercio di prodotti siderurgici.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "HEI.DE": {
+  "testo": "Heidelberg Materials è uno dei maggiori produttori mondiali di materiali da costruzione: cemento, calcestruzzo, sabbia e ghiaia, in oltre 50 paesi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "1177.HK": {
+  "testo": "Sino Biopharmaceutical produce farmaci in Cina: medicinali per tumori, malattie del fegato, apparato respiratorio e cardiovascolare, sia generici sia innovativi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "PPG": {
+  "testo": "PPG Industries produce vernici e rivestimenti: per auto e carrozzerie, aerei, edilizia, industria e imballaggi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4568.T": {
+  "testo": "Daiichi Sankyo è un gruppo farmaceutico giapponese noto per i farmaci contro i tumori (tra cui Enhertu, sviluppato con AstraZeneca) e per farmaci cardiovascolari.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4183.T": {
+  "testo": "Mitsui Chemicals produce plastiche e materiali per auto, materiali per lenti di occhiali, imballaggi, prodotti per l'agricoltura e la sanità.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DHR": {
+  "testo": "Danaher è un gruppo di scienze della vita e diagnostica: strumenti e reagenti per laboratori, produzione di farmaci biologici e test diagnostici (marchi Beckman Coulter, Cepheid, Leica, Cytiva).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "4543.T": {
+  "testo": "Terumo produce dispositivi medici: cateteri e strumenti per la cardiologia, siringhe e infusioni, sistemi per il trattamento del sangue e le trasfusioni.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MDT": {
+  "testo": "Medtronic è uno dei maggiori produttori mondiali di dispositivi medici: pacemaker e defibrillatori, valvole cardiache, pompe per insulina, strumenti per la chirurgia e la neurologia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "SOLV": {
+  "testo": "Solventum produce prodotti sanitari separati da 3M nel 2024: medicazioni e prodotti per ferite, materiali dentali, filtri per la purificazione e software per gli ospedali.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MRK.DE": {
+  "testo": "Merck KGaA è un gruppo tedesco di scienza e tecnologia: farmaci (tumori, sclerosi multipla, fertilità), prodotti per laboratori e la produzione di farmaci, e materiali per semiconduttori e schermi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ASML": {
+  "testo": "ASML produce le macchine di litografia usate per fabbricare i chip, tra cui le uniche al mondo a luce ultravioletta estrema (EUV), indispensabili per i semiconduttori più avanzati.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ASML.AS": {
+  "testo": "ASML produce le macchine di litografia usate per fabbricare i chip, tra cui le uniche al mondo a luce ultravioletta estrema (EUV), indispensabili per i semiconduttori più avanzati. Questa è la quotazione di Amsterdam.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ROP": {
+  "testo": "Roper Technologies possiede aziende di software specializzato per settori di nicchia (sanità, edilizia, assicurazioni, trasporti) e di prodotti tecnologici come strumenti di misura.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ON": {
+  "testo": "ON Semiconductor (onsemi) produce chip di potenza e sensori d'immagine, soprattutto per auto elettriche, ricariche, energia solare e automazione industriale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "IFX.DE": {
+  "testo": "Infineon Technologies produce semiconduttori: chip di potenza per auto, energie rinnovabili e data center, microcontrollori e chip di sicurezza.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "PLTR": {
+  "testo": "Palantir Technologies sviluppa software di analisi dei dati e intelligenza artificiale (Gotham, Foundry, AIP) per governi, difesa e grandi aziende.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "PTC": {
+  "testo": "PTC sviluppa software per progettare e produrre prodotti industriali: progettazione 3D (Creo, Onshape), gestione del ciclo di vita del prodotto (Windchill) e servizi di assistenza.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "SNDK": {
+  "testo": "Sandisk produce memorie flash: schede di memoria e chiavette USB, dischi a stato solido (SSD) per computer e data center e chip di memoria NAND.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ORCL": {
+  "testo": "Oracle sviluppa software per le aziende (database Oracle, gestionali e applicazioni cloud) e affitta capacità di calcolo nel cloud, anche per l'intelligenza artificiale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DTE.DE": {
+  "testo": "Deutsche Telekom è il principale operatore di telecomunicazioni della Germania (telefonia fissa e mobile, internet, TV) e controlla T-Mobile US, uno dei tre grandi operatori mobili degli Stati Uniti.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "7974.T": {
+  "testo": "Nintendo progetta e vende console per videogiochi (Switch) e giochi come Mario, Zelda e Pokémon, e ricava sempre più da film e parchi a tema sui propri personaggi.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "VRSN": {
+  "testo": "VeriSign gestisce l'infrastruttura dei domini internet .com e .net: il registro che fa funzionare questi indirizzi web, e due dei 13 server radice della rete.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "AV.L": {
+  "testo": "Aviva è una delle maggiori compagnie di assicurazione del Regno Unito: polizze vita e danni, pensioni e gestione del risparmio, anche in Irlanda e Canada.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "CCH.L": {
+  "testo": "Coca-Cola HBC imbottiglia e distribuisce le bevande Coca-Cola (Coca-Cola, Fanta, Sprite, Monster) in 29 paesi di Europa (inclusa l'Italia), Russia e Africa.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "BARC.L": {
+  "testo": "Barclays è una delle maggiori banche britanniche: conti e mutui nel Regno Unito, carte di credito (Barclaycard) e una grande banca d'affari internazionale.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "DCC.L": {
+  "testo": "DCC distribuisce energia (gas in bombole, carburanti, energia per le imprese) in Europa e Stati Uniti, e prodotti tecnologici e sanitari.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "KGF.L": {
+  "testo": "Kingfisher gestisce catene di negozi del fai-da-te e per la casa in Europa: B&Q e Screwfix nel Regno Unito, Castorama e Brico Dépôt in Francia e Polonia.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "PSON.L": {
+  "testo": "Pearson è un gruppo dell'istruzione: corsi e certificazioni di inglese, test e valutazioni (come Pearson VUE), materiali e piattaforme digitali per scuole e università.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "MRO.L": {
+  "testo": "Melrose Industries, con la controllata GKN Aerospace, produce componenti per motori e strutture di aerei civili e militari.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "VOD.L": {
+  "testo": "Vodafone è uno dei maggiori operatori di telecomunicazioni d'Europa e Africa: telefonia mobile e fissa, internet a banda larga e servizi per le aziende.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "CCO.TO": {
+  "testo": "Cameco è uno dei maggiori produttori mondiali di uranio per le centrali nucleari, con miniere in Canada e Kazakistan, e servizi di conversione e combustibile nucleare (Westinghouse).",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "GSK.L": {
+  "testo": "GSK è un gruppo farmaceutico britannico: vaccini (tra cui quelli per l'herpes zoster e il virus respiratorio sinciziale), farmaci per HIV, malattie respiratorie e tumori.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ },
+ "ANT": {
+  "testo": "Anthropic sviluppa sistemi di intelligenza artificiale, tra cui l'assistente Claude, usati da persone e aziende per scrivere, analizzare dati e programmare; si occupa anche di ricerca sulla sicurezza dell'IA.",
+  "fonte": "Sito ufficiale e relazioni annuali dell'azienda"
+ }
+}

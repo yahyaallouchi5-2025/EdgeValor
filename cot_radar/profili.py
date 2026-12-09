@@ -416,3 +416,54 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
     log.warning("profili aziende: %d da aggiornare, %d aggiornati, %d senza voce su Wikidata%s", len(da_fare), fatti_ok,
                 len(mancanti), (" (es. " + ", ".join(mancanti[:8]) + ")") if mancanti else "")
     return {"aggiornati": fatti_ok, "mancanti": mancanti}
+
+
+# ---------- v9.304 DESCRIZIONI SCRITTE A MANO (Ya, 09/12/2026: "non posso comprare un'azione e non sapere cosa produce")
+# Per le aziende che Wikidata e Wikipedia non coprono (o coprono senza riassunto) la descrizione arriva da
+# cot_radar/descrizioni.json, scritto da Claude con fonti affidabili (sito dell'azienda, relazioni annuali, Borsa):
+#   {"TICKER": {"testo": "...", "fondata": "1925", "sede": "Milano", "paese": "Italia", "ceo": ["Nome Cognome"],
+#               "sito": "https://...", "fonte": "Sito ufficiale e relazione annuale 2025"}}
+# Si applica DOPO aggiorna() e non dipende dalla rete: il profilo prende la descrizione scritta a mano (anche al posto
+# di quella automatica, se troppo vaga); i dati gia' presenti da Wikidata (ISIN, dipendenti, borse...) restano. Mai bloccante.
+FILE_MANUALI = os.path.join(os.path.dirname(__file__), "descrizioni.json")
+
+
+def manuali():
+    try:
+        with open(FILE_MANUALI, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def unisci_manuale(p, m, t, oggi):
+    """Profilo esistente (anche vuoto o None) + descrizione scritta a mano -> profilo da pubblicare."""
+    p = dict(p or {})
+    if p.get("vuoto") or not p:
+        p = {"t": t, "agg": oggi.isoformat(), "v": VERSIONE, "rv": RICERCA, "borse": [], "acquisita_da": [], "ceo": []}
+    # v9.304 la descrizione a mano sostituisce anche quella automatica troppo vaga ("e' una holding giapponese...")
+    p["desc"] = {"testo": m["testo"], "lingua": "it", "manuale": 1}
+    for k in ("fondata", "sede", "paese", "sito"):
+        if not p.get(k) and m.get(k):
+            p[k] = m[k]
+    if not p.get("ceo") and m.get("ceo"):
+        p["ceo"] = list(m["ceo"])[:2]
+    p["fonte"] = m.get("fonte") or p.get("fonte") or "EdgeValor"
+    return p
+
+
+def applica_manuali(cartella, oggi=None):
+    """Scrive la descrizione a mano nei profili che non ce l'hanno. Restituisce quanti profili sono stati completati."""
+    oggi = oggi or date.today()
+    M, fatti = manuali(), 0
+    for t, m in M.items():
+        if not m.get("testo"):
+            continue
+        f = os.path.join(cartella, "pubblico", "profili", A._nome_file(t) + ".json")
+        p = A._leggi(f)
+        nuovo = unisci_manuale(p, m, t, oggi)          # la descrizione scritta a mano vince sempre (piu' chiara)
+        if nuovo != p:
+            A._scrivi(f, nuovo)
+            fatti += 1
+    log.warning("profili: %d descrizioni scritte a mano applicate (%d nel file)", fatti, len(M))
+    return fatti

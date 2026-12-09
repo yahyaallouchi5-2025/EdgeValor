@@ -1031,6 +1031,7 @@ def main(argv):
     try:
         from . import profili
         profili.aggiorna(cartella, el=titoli)
+        profili.applica_manuali(cartella)          # v9.304 descrizioni scritte a mano dove Wikipedia non arriva
     except Exception:
         import traceback
         log.error("profili aziende non aggiornati:\n%s", traceback.format_exc())

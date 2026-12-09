@@ -1,4 +1,4 @@
-/* ---------- 44b_comunita.js - v9.294 COMMUNITY della scheda "Costo della vita" (per ora SOLO ADMIN/fondatore) ----------
+/* ---------- 44b_comunita.js - v9.294 COMMUNITY della scheda "Costo della vita" (v9.304 aperta a tutti gli utenti con l'accesso) ----------
    Ya, 07-08/12/2026: "renderlo social", "like o dislike", poi "troppo incasinata, troppi click": versione SEMPLICE.
    COSA MOSTRA (un solo box sotto le spie)
      - "Community · Settimana N · si chiude domenica" e il tema della settimana scelto dai dati della scheda;
@@ -21,6 +21,7 @@
  const q=(s,r)=>(r||document).querySelector(s);
  const ex=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const admin=()=>H.classList.contains("eb-admin");
+ const loggato=()=>{try{return !!(window.ebAccount&&ebAccount.stato().sessione);}catch(_){return false;}};
  const rpc=(n,b)=>window.ebAccount&&ebAccount.rpc?ebAccount.rpc(n,b):Promise.reject(new Error("account non pronto"));
  const ERR={accesso:"Accedi per partecipare.",bloccato:"Il tuo account non può più scrivere nella Community.",
   lunghezza:"Il commento deve avere da 2 a 500 caratteri.",link:"I link non sono ammessi.",attendi:"Puoi scrivere un commento al minuto.",
@@ -99,7 +100,8 @@
   .catch(e=>{console.warn("[EdgeValor] community: stanza non letta",e);});}
  function monta(){const sez=q("#costo");if(!sez)return;
   const p=PAESE_();if(p!==PAESE){PAESE=p;ST=null;aperti=false;menu=null;}             // cambio paese: altra stanza
-  if(!admin()){sez.querySelectorAll(".cvcom,.cvanche").forEach(x=>x.remove());return;}     // per ora solo fondatore
+  // v9.304 (Ya, 09/12/2026: "community aperta a tutti") per tutti gli utenti con l'accesso (il server accetta solo utenti autenticati)
+  if(!loggato()){sez.querySelectorAll(".cvcom,.cvanche").forEach(x=>x.remove());return;}
   if(ST)box();
   if(!carica)carica=leggi().finally(()=>{carica=null;});}
  const esegui=(p,dopo)=>{occupato=true;return p.then(r=>{if(r&&r.ok===false&&r.errore)errore(r.errore);return leggi();}).catch(()=>errore()).finally(()=>{occupato=false;dopo&&dopo();});};
@@ -132,6 +134,8 @@
  // l'admin si scopre dopo il login (36_account.js mette html.eb-admin): si rimonta quando cambia
  let eraAdmin=admin();
  new MutationObserver(()=>{const a=admin();if(a!==eraAdmin){eraAdmin=a;monta();}}).observe(H,{attributes:true,attributeFilter:["class"]});
+ // v9.304 accesso o uscita dall'account: la community compare o sparisce senza ricaricare la pagina
+ let eraDentro=loggato();setInterval(()=>{const d=loggato();if(d!==eraDentro){eraDentro=d;ST=null;monta();}},4000);
  window.ebComunita={monta,stato:()=>ST};
  monta();
 }catch(e){console.error("[EdgeValor] community:",e);}})();
