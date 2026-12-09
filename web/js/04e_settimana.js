@@ -115,6 +115,56 @@ try{(function(){
    .sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50)).slice(0,2);
   if(!A.length)return box("Grandi operatori",T("Nessuna concentrazione"),T("Report COT della CFTC"));
   return box("Grandi operatori",A.map(a=>`${esc(a.it||a.name)} <span class="${a.idx>=80?"up":"down"}">${T(a.idx>=80?"concentrazione acquisti":"concentrazione vendite")}</span>`).join("<br>"),T("Report COT della CFTC · indice a 3 anni"));}
+ // v9.316 (Ya, 09/12/2026: "clicco sulla card e dove vedo esce l'inflazione USA mi deve uscire l'esito") ESITO nella stessa
+ //   card: dopo l'uscita la notizia chiave dell'ultimo giorno e mezzo diventa "Uscito" con 3 riquadri misurati:
+ //   IL DATO (valore uscito: scenari.py; per Fed e BCE la decisione dalla serie ufficiale del tasso, scenari.cambio),
+ //   REAZIONE DEI TASSI (tasso a 2 anni della valuta nel giorno dell'annuncio: agenda.py, z e punti base),
+ //   PRIMA ORA (registro impatto.py dello strumento della linguetta: mossa, volte il normale, verso della valuta).
+ //   Un riquadro senza dato vero dice "In arrivo" (il tasso a 2 anni arriva il giorno dopo); mai numeri inventati.
+ const DRV={"us-nfp":"NFP USA","us-cpi":"CPI USA","us-ppi":"PPI USA","us-retail-sales":"Vendite USA","us-pce":"PCE USA","us-jolts":"JOLTS USA",
+  "us-gdp":"PIL USA",fomc:"Fed",ecb:"BCE",boe:"BoE",boj:"BoJ",boc:"BoC",rba:"RBA",rbnz:"RBNZ",snb:"SNB"};
+ const TITU={Fed:"Decisione della Fed",BCE:"Decisione della BCE",BoE:"Decisione della Banca d'Inghilterra",BoJ:"Decisione della Banca del Giappone",
+  SNB:"Decisione della Banca nazionale svizzera",BoC:"Decisione della Banca del Canada",RBA:"Decisione della Banca d'Australia",RBNZ:"Decisione della Banca della Nuova Zelanda",
+  "CPI USA":"Uscita l'inflazione USA","PCE USA":"Uscita l'inflazione PCE USA","PPI USA":"Usciti i prezzi alla produzione USA","NFP USA":"Usciti i nuovi posti di lavoro USA",
+  "Vendite USA":"Uscite le vendite al dettaglio USA","JOLTS USA":"Uscite le offerte di lavoro USA","PIL USA":"Uscito il PIL USA"};
+ const MESI_IT=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+ const ESITO_ORE=36;                                            // l'esito resta visibile un giorno e mezzo dall'uscita
+ function esitoEvento(imp){const E=((D.agenda||{}).eventi||[]).filter(e=>e.uscito&&e.utc&&DRV[e.codice]&&Date.now()-Date.parse(e.utc)<ESITO_ORE*36e5&&Date.now()>=Date.parse(e.utc));
+  // stessa regola dell'evento chiave: la notizia deve muovere questo mercato (almeno 1,4 volte un'ora normale)
+  const ok=E.filter(e=>{const s=statNotizia(imp&&imp.ev,DRV[e.codice]);return s&&s.x>=1.4;});
+  return ok.sort((x,y)=>Date.parse(y.utc)-Date.parse(x.utc))[0]||null;}
+ const arrivo=(t,nota)=>`<div class="ag-b ag-e"><span>${T(t)}</span><p class="ag-att">${T(nota[0])}</p><small>${T(nota[1])}</small></div>`;
+ const lab=(cl,t)=>`<em class="ag-lab2 ${cl}">${T(t)}</em>`;
+ function datoEsito(e,sc){const n=DRV[e.codice];
+  if(e.tipo=="banca"||/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)){const c=sc&&sc.cambio,g0=e.data;
+   if(!c)return arrivo("Il dato",["In arrivo","Decisione sui tassi"]);
+   const dopo=d=>d&&d>g0&&(Date.parse(d)-Date.parse(g0))<=4*864e5;
+   if(dopo(c.data)&&c.var){const su=c.var>0;
+    return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v">${esc(c.v)} <i class="${su?"up":"down"}">${su?"&#9650; +":"&#9660; −"}${num(Math.abs(c.var),2)}</i></p><small>${T("prima")} ${esc(c.prima)}</small>${lab(su?"up":"down",su?"Tassi alzati":"Tassi tagliati")}</div>`;}
+   if(c.agg&&c.agg>g0)return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v">${esc(c.v)}</p><small>${T("tasso ufficiale")}</small>${lab("nn","Tassi invariati")}</div>`;
+   return arrivo("Il dato",["In arrivo domani","Tasso ufficiale dal giorno dopo"]);}
+  // dato macro: vale solo se il periodo e' quello in uscita (mese prima; 2 mesi per le offerte di lavoro JOLTS)
+  if(!sc||!sc.prec||!sc.periodo)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);
+  const d=new Date(e.data+"T12:00:00Z"),lag=e.codice=="us-jolts"?2:1,m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-lag,1));
+  const atteso=e.codice=="us-gdp"?null:`${MESI_IT[m.getUTCMonth()]} ${m.getUTCFullYear()}`;
+  if(atteso&&sc.periodo!==atteso)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);
+  if(!atteso&&e.codice=="us-gdp"){const q=Math.floor(d.getUTCMonth()/3)||4,a=q==4?d.getUTCFullYear()-1:d.getUTCFullYear();if(sc.periodo!==`T${q} ${a}`)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);}
+  const v=String(sc.prec),cl=/^[−-]/.test(v)?"down":/^\+/.test(v)?"up":"";
+  return `<div class="ag-b ag-e"><span>${T("Il dato")}</span><p class="ag-v ${cl}">${esc(v.replace(/^-/,"−"))}</p><small>${esc(T(sc.periodo))}</small></div>`;}
+ function tassiEsito(e){if(!["USD","EUR"].includes(e.valuta))return "";
+  const dove=e.valuta=="USD"?"Tasso USA a 2 anni":"Tasso euro a 2 anni";
+  if(e.pb==null||e.z==null)return arrivo("Reazione dei tassi",["In arrivo domani",dove+" a fine giornata"]);
+  const su=e.pb>0,forte=Math.abs(e.z)>=1;
+  return `<div class="ag-b ag-e"><span>${T("Reazione dei tassi")}</span><p class="ag-v ${e.pb?su?"up":"down":""}">${e.pb>0?"+":e.pb<0?"−":""}${num(Math.abs(e.pb))} pb</p><small>${T(dove)} · ${num(Math.abs(e.z))}× ${T("una giornata normale")}</small>${forte?lab(su?"up":"down",su?"Il mercato vede tassi più alti":"Il mercato vede tassi più bassi"):lab("nn","Nella norma")}</div>`;}
+ function primaOraEsito(e,imp,g){const n=DRV[e.codice],r=((imp&&imp.ev)||[]).find(x=>x[1]==n&&x[0]==e.utc);
+  if(!r)return arrivo("Prima ora",["In arrivo",(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))+" "+T("nell'ora dopo l'annuncio")]);
+  const su=r[2]>0,v=valN(n);
+  const ver=r[7]>0?[v+" più forte","up"]:r[7]<0?[v+" più debole","down"]:[v+" nella norma","nn"];
+  return `<div class="ag-b ag-e"><span>${T("Prima ora")}</span><p class="ag-v ${r[2]?su?"up":"down":""}">${sg(r[2])}%</p><small>${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))} · ${num(r[5])}× ${T("il normale")}</small>${lab(ver[1],ver[0])}</div>`;}
+ function cardEsito(e,imp,g){const n=DRV[e.codice],sc=((D.agenda||{}).scenari||{})[e.codice],d=new Date(e.utc);
+  return `<div class="ag-ev ag-usc"><div class="ag-top"><span class="ag-chip ag-chip-u">${T("Uscito")}</span><span class="ag-q">${GG.format(d)} · ${HH.format(d)}</span></div>
+   <h3>${esc(T(TITU[n]||n))}</h3>${sc&&sc.cosa?`<p class="ag-p">${esc(T(sc.cosa))}</p>`:""}
+   <div class="ag-g">${datoEsito(e,sc)}${tassiEsito(e)}${primaOraEsito(e,imp,g)}</div></div>`;}
  async function disegna(){const f=FAM[S.f];
   el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Evento chiave</b>: la prima notizia forte dei prossimi 7 giorni per questo mercato (nell'ora dell'annuncio il mercato si muove almeno 1,4 volte un'ora normale, misurato su almeno 12 uscite degli ultimi 3 anni). <b>Già nei prezzi?</b> Variazione degli ultimi 5 giorni confrontata con la variazione tipica di 5 giorni dell'ultimo anno (mediana): da 1,5 volte in su il movimento è ampio, un segno che parte dell'attesa può essere già entrata nel prezzo. Non è una misura certa: la reazione dipende dalla differenza tra quanto il mercato si aspetta e quanto viene annunciato. <b>Dopo l'annuncio</b>: cosa ha fatto il mercato a 24 ore quando, nell'ora dell'annuncio, la valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE) si è rafforzata o indebolita almeno 1,5 volte sulle altre coppie; si mostra solo se un verso prevale almeno 6 volte su 10, con almeno 8 casi. Sono frequenze del passato, non probabilità future. <b>Prima ora</b>: variazione mediana nell'ora dell'annuncio e quante volte un'ora normale (stessa ora nei 30 giorni prima). <b>Grandi operatori</b>: report COT della CFTC (dati del martedì); concentrazione acquisti = indice COT a 3 anni da 80 in su con posizione netta in acquisto, vendite = fino a 20 con posizione netta in vendita. <b>Previsto</b>: stima raccolta da EODHD. Nessuna indicazione operativa: solo dati misurati.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
@@ -132,7 +182,9 @@ try{(function(){
   const traQ=n=>{const ms=new Date(P[n])-Date.now();if(!(ms>-36e5))return "";if(ms<=0)return T("in corso");const h=Math.floor(ms/36e5),g=Math.floor(h/24);
    return g>=1?T("tra # g # h").replace("#",g).replace("#",h-24*g):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));};
   const c=el.querySelector(".ag-c");
-  if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
+  const ES=esitoEvento(imp);
+  if(ES){c.innerHTML=cardEsito(ES,imp,g)+(ST.length?`<div class="ag-alt">${ST.map(s=>`<div><span class="ag-q">${quando(s.n0)}</span> <b>${esc(T(TIT[s.n0]||s.nome))}</b>${s.x>=3?` <span class="ag-vol">${T("Volatilità alta")}</span>`:""}${attese(cal,s.n0,P[s.n0])}</div>`).join("")}</div>`:"");}
+  else if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
   else{const k=ST[0];
    c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${CD_AGENDA&&traQ(k.n0)?`<span class="ag-cd">${traQ(k.n0)}</span>`:""}${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>
      <h3>${esc(T(TIT[k.n0]||k.nome))}</h3><p class="ag-p">${T(PERCHE[CAT(k.n0)]||"")}</p>${attese(cal,k.n0,P[k.n0])}

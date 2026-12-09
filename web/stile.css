@@ -7093,3 +7093,13 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 @media (min-width:821px) and (max-width:1380px){.qe-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* v9.312 collaudo: sul telefono il mese in corso a tutta riga, Drawdown e Anni positivi affiancati (prima uno largo e uno mezzo) */
 @media (max-width:520px){#port .pmc-k.pkm>.pk:not(.pk-m){grid-column:auto!important}}
+/* v9.316 Agenda: stato "Uscito" della notizia chiave (esito misurato: dato, reazione dei tassi, prima ora) */
+.ag-chip.ag-chip-u{color:#04131f;background:var(--acc);border-color:transparent}
+.ag-usc .ag-b.ag-e{display:grid;grid-template-rows:auto auto auto 1fr;align-content:start}
+.ag-b .ag-v{font:900 24px/1.15 Inter,system-ui;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.ag-b .ag-v i{font:800 14px Inter,system-ui;font-style:normal;margin-left:6px}
+.ag-b .ag-v.up,.ag-b .ag-v .up{color:#38d39f}.ag-b .ag-v.down,.ag-b .ag-v .down{color:#f2716b}
+.ag-b .ag-att{font:800 15px Inter,system-ui;color:var(--warn);margin-top:2px}
+.ag-lab2{align-self:end;justify-self:start;margin-top:10px;font:700 12.5px Inter,system-ui;font-style:normal;padding:5px 10px;border-radius:9px}
+.ag-lab2.up{color:#38d39f;background:rgba(56,211,159,.12)}.ag-lab2.down{color:#f2716b;background:rgba(242,113,107,.12)}.ag-lab2.nn{color:var(--ink2);background:rgba(255,255,255,.06)}
+@media (max-width:760px){.ag-b .ag-v{font-size:22px}}

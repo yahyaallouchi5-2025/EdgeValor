@@ -159,6 +159,24 @@ def _date_evento(cod, rid, chiave, da):
     return [g for g in _date_uscita(rid, chiave, da) if uscita_valida(cod, g)]
 
 
+def cambio(serie, trasf, extra=None):
+    """v9.316 ESITO delle banche centrali nell'Agenda: ultima variazione del tasso ufficiale.
+    {"agg": ultimo giorno della serie, "data": giorno del cambio, "v": tasso di adesso, "prima": tasso prima,
+     "var": variazione in punti}. Fed = forchetta (DFEDTARL-DFEDTARU), BCE = tasso sui depositi (ECBDFR).
+    La serie e' giornaliera: il nuovo tasso compare dal giorno dopo la decisione. None se la serie e' corta."""
+    if not serie or len(serie) < 2:
+        return None
+    lo = {d: v for d, v in (extra or [])}
+    testo = lambda d, v: (f"{lo[d]:.2f}–{v:.2f}%" if trasf == "fed" and lo.get(d) is not None else f"{v:.2f}%").replace(".", ",")
+    i = len(serie) - 1
+    while i > 0 and serie[i - 1][1] == serie[-1][1]:
+        i -= 1
+    out = {"agg": serie[-1][0], "v": testo(*serie[-1])}
+    if i > 0:
+        out.update(data=serie[i][0], prima=testo(*serie[i - 1]), var=round(serie[i][1] - serie[i - 1][1], 2))
+    return out
+
+
 def calcola(fred, scarica=True, oggi=None):
     """{codice: {cosa, fam, alto, basso, prec, periodo, reaz}} per tutti i tipi di evento dell'agenda.
     fred = serie gia' scaricate dal sito (DGS2, ECBDFR); le altre serie USA si scaricano qui."""
@@ -183,6 +201,11 @@ def calcola(fred, scarica=True, oggi=None):
             p = (vecchio.get("prec"), vecchio.get("periodo")) if vecchio.get("prec") else None
         if p:
             out[cod]["prec"], out[cod]["periodo"] = p
+        if trasf in ("fed", "tasso"):                    # v9.316 ultima decisione, per l'esito nell'Agenda
+            try:
+                out[cod]["cambio"] = cambio(serie, trasf, extra) or vecchio.get("cambio")
+            except Exception:
+                out[cod]["cambio"] = vecchio.get("cambio")
         r = None
         if rid and chiave:
             try:
