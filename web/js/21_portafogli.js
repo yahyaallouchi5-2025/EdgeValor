@@ -364,7 +364,10 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  //        interruttore "Risultato del mese" / "Scenario peggiore" (drawdown dentro il mese); fumetto con i dettagli;
  //     3) quattro numeri chiave allineati (titoli su piu' righe non spostano i valori: CSS subgrid).
  let hmModo="r";                                         // modo della heat map, ricordato cambiando profilo
- function hmCelle(m,modo){const peg=m.anni.reduce((a,x)=>x.dd<a.dd?x:a,m.anni[0]),per={};m.anni.forEach(x=>per[x.a]=x);
+ function hmCelle(m,modo){
+  // v9.312 la casella "peggiore" e' l'anno con il RISULTATO peggiore: la griglia mostra i risultati, non il drawdown
+  //   (prima segnava l'anno del drawdown piu' profondo, che poteva chiudere in guadagno: "peggiore +1,7%" confondeva)
+  const peg=m.anni.reduce((a,x)=>x.r<a.r?x:a,m.anni[0]),per={};m.anni.forEach(x=>per[x.a]=x);
   const d0=Math.floor(m.anni[0].a/10)*10,d1=Math.floor(m.anni[m.anni.length-1].a/10)*10;
   const col=x=>{const t=Math.min(1,Math.abs(x)/(modo=="dd"?6:5));return modo=="dd"||x<0?`rgba(242,113,107,${(.12+.78*t).toFixed(2)})`:`rgba(79,214,163,${(.12+.78*t).toFixed(2)})`;};
   let h="";
@@ -394,7 +397,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   return `<div class="card pcontro"><div class="pctesta"><h3>Rischio di ${m.mese}</h3><details class="info pci"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Questo portafoglio tenuto in ogni ${m.mese} dal ${m.anni[0].a} (${m.n} anni). Peggior caso: ${m.mese} ${peg.a}, con 10.000 &euro; il conto sarebbe sceso fino a ${eur(10000*(1+m.dd_max/100))} durante il mese. Negli altri anni il drawdown non ha superato il ${pc(altri)}.</div></details></div>
    <div class="ptermo-t"><span>Drawdown peggiore di ${m.mese}</span>${oltre?`<em class="pko">Oltre il limite di ${fx(Math.abs(m.dd_max-lim),1)} punti</em>`:""}</div>
    <div class="ptermo"><div class="ptermo-r" style="width:${pos(m.dd_max)}%"></div><span class="ptermo-l" style="left:${pos(lim)}%"></span>
-    <span class="ptermo-e su" style="left:${pos(lim)}%">limite ${pc(lim,0)}</span><span class="ptermo-e giu" style="left:0;transform:none">0%</span>
+    <span class="ptermo-e su" style="left:${pos(lim)}%">limite ${pc(lim,0)}</span>${pos(m.dd_max)>22?`<span class="ptermo-e giu" style="left:0;transform:none">0%</span>`:""}
     <span class="ptermo-e giu" style="left:${pos(m.dd_max)}%">${pc(m.dd_max)}</span>
     ${/* v7.67 tolto il cursore "ora" da qui: era un doppione di quello sotto la griglia, che segue l'interruttore
          (Risultato del mese -> risultato di adesso; Scenario peggiore -> drawdown di adesso). Un solo "ora" alla volta. */""}</div>

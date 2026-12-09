@@ -50,9 +50,8 @@ try{(function(){
    const v=x=>`<b class="${x<0?"giu":x>0?"su":""}">${sg(x)}%</b>`;
    kp.insertAdjacentHTML("beforeend",`<a class="kz kz5" href="#port" data-vai="port" title="${T("Vai ai portafogli")}">
     <div class="kzt"><span class="kzico">${ico}</span><h3>${T("I portafogli")}</h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div>
-    <p class="kzq">${T("Dal")} ${dalTxt}, ${T("in euro")}</p>
     <div class="kzpf">${S.filter(x=>!x.sp).map(x=>`<span style="--c:${x.col}"><i>${esc(x.nome)}</i>${v(ult(x))}</span>`).join("")}</div>
-    ${S.find(x=>x.sp)?`<div class="kzn">S&amp;P 500 ${T("in euro")} ${sg(ult(S.find(x=>x.sp)))}%</div>`:""}</a>`);}}
+    ${S.find(x=>x.sp)?`<div class="kzn" title="${T("Dal")} ${dalTxt}">S&amp;P 500 ${T("in euro")} ${sg(ult(S.find(x=>x.sp)))}%</div>`:""}</a>`);}}
  let foco=null,primo=true;   // foco: la sola linea mostrata (null = tutte)
  const info=t=>`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div>${t}</div></details>`;
  const passo=(a,b,k)=>[0.5,1,2,5,10,20,25,50].find(x=>(b-a)/x<=k)||100;
@@ -132,7 +131,7 @@ try{(function(){
   {k:"rec",n:"Recupero dal minimo",d:"dal punto più basso a oggi",f:v=>sg(v)+"%",c:1}];
  function metriche(){const vis=foco?S.filter(s=>s.id==foco):S;
   return MET.map(m=>{const mx=Math.max(...S.map(s=>Math.abs(s.m[m.k])))||1;   // scala comune a tutti: le barre restano confrontabili anche con un solo profilo
-   return `<div class="pxm-t"><h5>${T(m.n)}<small>${T(m.d)}</small></h5>${vis.map(s=>`<div class="pxm-b${s.sp?" sp":""}" style="--c:${s.col}" title="${esc(s.nl||s.nome)}${m.x?": "+m.x(s):""}">
+   return `<div class="pxm-t"><h5>${T(m.n)}</h5>${vis.map(s=>`<div class="pxm-b${s.sp?" sp":""}" style="--c:${s.col}" title="${esc(s.nl||s.nome)}${m.x?": "+m.x(s):""}">
     <span class="pxm-tr"><i style="width:${(Math.abs(s.m[m.k])/mx*100).toFixed(0)}%"></i></span><b class="${m.c?(s.m[m.k]<0?"giu":"su"):""}">${m.f(s.m[m.k])}</b></div>`).join("")}</div>`;}).join("");}
 
  function disegna(){

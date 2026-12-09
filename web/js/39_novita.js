@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-09T18",t:"Pagine più pulite",x:"Meno scritte di spiegazione (restano nella (i)), nomi interi senza puntini e la barra di cosa compone un litro di carburante di nuovo visibile.",s:"costo",q:"#costo"},
   {d:"2026-12-09T17",t:"Mercati: copertine rinnovate",x:"Paesi e Notizie hanno ora un disegno proprio: la classifica dei paesi e le uscite dei dati con la reazione del prezzo.",s:"mercati",h:"mercati"},
   {d:"2026-12-09T16",t:"Aggiornamento scheda Potere d'acquisto",x:"Community: 👍 e 👎 colorati e una bandierina gialla per segnalare un commento. Il nostro team rivede ogni segnalazione entro 24 ore.",s:"costo",q:"#costo"},
   {d:"2026-12-09T15",t:"Prossimi dati in elenco",x:"I prossimi dati ad alto impatto sono un elenco semplice di date e orari; l'analisi dell'evento chiave è nell'Agenda, con il conto alla rovescia.",s:"sig",q:"#settimana"},

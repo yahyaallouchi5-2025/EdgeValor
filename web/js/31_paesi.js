@@ -44,7 +44,8 @@ try{(function(){
   ["reg","Regime",r=>({calma:0,normale:1,agitata:2})[B(r).reg],r=>{const g=REG[B(r).reg];return g?`<span class="pereg ${g[1]}">${g[0]}</span>`:"&ndash;";},"Regime"]];
  const PRIMI=5;let tutti=false;                             // v9.107d all'inizio i primi 5 (prima 10, Dashboard piu' corta): il resto con "Mostra tutti"
  let sel="Tutte",ord="pil",giu=true;                        // si apre ordinata per PIL, dal piu' alto
- const riga=r=>`<div class="per" data-iso="${r.iso}"><div class="pen">${ebLista.stella("pa",r.iso)}<b>${esc(r.nome)}</b><span>${gruppo=="Tutti"&&r.gr&&P.paesi.some(x=>x.gr&&x.gr!=r.gr)?esc(r.gr)+" &middot; ":""}${esc(r.area)}${r.etf?" &middot; "+esc(r.etf.replace(/^\^/,"")):""}</span></div>${
+ // v9.312 collaudo: paese senza borsa (nessun ETF) -> classe "nob": sulle card del telefono niente 6 trattini vuoti
+ const riga=r=>`<div class="per${B(r).m1==null&&B(r).vb==null?" nob":""}" data-iso="${r.iso}"><div class="pen">${ebLista.stella("pa",r.iso)}<b>${esc(r.nome)}</b><span>${gruppo=="Tutti"&&r.gr&&P.paesi.some(x=>x.gr&&x.gr!=r.gr)?esc(r.gr)+" &middot; ":""}${esc(r.area)}${r.etf?" &middot; "+esc(r.etf.replace(/^\^/,"")):""}</span></div>${
    COL.map(c=>`<div class="pec pec-${c[0]}" data-l="${c[4]}">${c[3](r)}</div>`).join("")}</div>`;
  const testa=()=>`<div class="per peth"><div class="pen pegr"><span></span><em>Economia</em><em>Borsa</em><em>Volatilit&agrave;</em></div><div class="pen">Paese</div>${
    COL.map(c=>`<button class="pec pec-${c[0]}${ord==c[0]?" on":""}" data-o="${c[0]}" title="Ordina">${c[1]}<i>${ord==c[0]?(giu?"&#9662;":"&#9652;"):""}</i></button>`).join("")}</div>`;

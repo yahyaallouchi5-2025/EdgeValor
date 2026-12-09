@@ -6445,7 +6445,7 @@ tr.pcfneg.on .pcf-chv{transform:rotate(90deg);stroke:var(--acc)}
 .pcomp .ptesta>div:first-child{min-width:0;flex:1 1 auto}
 @media (max-width:600px){.pdif{width:100%}.pdif-s{flex-basis:100%;padding-left:18px}}
 /* v9.265 iPhone SE (320 px): "Andamento portafoglio Aggressivo" non entrava in una riga e allargava la pagina */
-@media (max-width:400px){#port .pmc-t h3{flex-wrap:wrap;white-space:normal;min-width:0}}
+@media (max-width:370px){#port .pmc-t h3{flex-wrap:wrap;white-space:normal;min-width:0}}
 /* v9.266 auto-adattamento allo schermo (web/js/01b_adatta.js): l'elemento che sporgeva puo' restringersi e andare a capo;
    "ev-taglia" e' l'ultima difesa (taglia l'eccesso senza rompere gli elementi sticky) */
 .ev-adatta{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere;flex-shrink:1!important}
@@ -6683,7 +6683,7 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #costo .cvbox h4 small{font:600 11.5px system-ui;color:var(--mute);white-space:nowrap}#costo .cvbox h4 .info{margin-left:auto}
 #costo .cvbox .infotesto{margin:0 0 10px}
 #costo .cvclab{display:flex;justify-content:space-between;font:700 12.5px system-ui;color:var(--ink)}
-#costo .cvbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 8px}#costo .cvbar i{display:block}
+#costo .cvlbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 8px}#costo .cvlbar i{display:block}
 #costo .cvleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:12px}
 #costo .cvleg span{display:flex;align-items:center;gap:6px;min-width:0}#costo .cvleg b{width:9px;height:9px;border-radius:3px;flex:none}
 #costo .cvleg em{font-style:normal;font-weight:700;color:var(--ink);margin-left:auto;white-space:nowrap}#costo .cvleg small{color:var(--mute);width:30px;text-align:right}
@@ -7080,3 +7080,16 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .hbsig{font-size:15px;opacity:.6;letter-spacing:.5px}
 .hbpill{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.4}.hbpill.on{stroke:var(--acc);opacity:.8}
 .hbon{fill:var(--acc);opacity:.95}
+/* v9.312 collaudo: didascalia del Clima intera (andava a capo con "..." su PC); "Vedi tutti" della Concentrazione in accento */
+.kz2>.kzn{white-space:normal}
+.kzn.kzpiu{color:var(--acc);font-weight:700}
+/* v9.312 collaudo: la riga "10.000 EUR investiti nel ... seguendo il portafoglio" ripeteva capitale e anno gia' in alto */
+.phero .phbs{display:none}
+/* v9.312 collaudo: paese senza dati di borsa, sulle card restano solo PIL e inflazione (niente righe di trattini) */
+@media (max-width:820px){.per.nob .pec-m1,.per.nob .pec-a1,.per.nob .pec-su,.per.nob .pec-vb,.per.nob .pec-vl,.per.nob .pec-reg{display:none}}
+@media(max-width:600px){.scn small{white-space:normal}}
+/* v9.312 collaudo: Quadro economico a 6 colonne su PC, "Regno Unito" e "Australia" erano tagliati con "..." */
+@media (min-width:821px){.qe-row{gap:10px}.qe-row .qe-card{padding:14px 11px}.qe-row .qe-cn{gap:6px}.qe-row .qe-flag{width:20px;height:14px}.qe-row .qe-cn b{font-size:13.5px}.qe-row .qe-dot{flex:none}.qe-row .qe-dot+.qe-chev{margin-left:4px}}
+@media (min-width:821px) and (max-width:1380px){.qe-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* v9.312 collaudo: sul telefono il mese in corso a tutta riga, Drawdown e Anni positivi affiancati (prima uno largo e uno mezzo) */
+@media (max-width:520px){#port .pmc-k.pkm>.pk:not(.pk-m){grid-column:auto!important}}

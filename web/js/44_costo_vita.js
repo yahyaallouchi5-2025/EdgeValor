@@ -43,7 +43,7 @@
   if(x.accisa==null)return "";
   const parti=[[T("Accisa"),x.accisa,"#7d8597"],[T("IVA 22%"),x.iva,"#a3abbd"],[T("Petrolio (Brent)"),x.brent,"#f5a524"],[T("Raffinazione e margini"),x.resto,"#ff5d73"]];
   return `<div class="cvclab"><span>${T(nome)}</span><span>${eu(x.p)} €</span></div>
-   <div class="cvbar">${parti.map(p=>`<i style="flex:${Math.max(p[1],0).toFixed(4)};background:${p[2]}" title="${p[0]}"></i>`).join("")}</div>
+   <div class="cvlbar">${parti.map(p=>`<i style="flex:${Math.max(p[1],0).toFixed(4)};background:${p[2]}" title="${p[0]}"></i>`).join("")}</div>
    <div class="cvleg">${parti.map(p=>`<span><b style="background:${p[2]}"></b>${p[0]}<em>${eu(p[1],2)} €</em><small>${Math.round(100*p[1]/x.p)}%</small></span>`).join("")}</div>`;}
 
  // ---------- grafici SVG (linee; il secondo in scala logaritmica: il gas fa +1000%, le bollette +100%)
@@ -133,14 +133,14 @@
   g+=`</svg>`;
   const ini=da?mese(`${Math.floor(mese0/12)}-${String(mese0%12+1).padStart(2,"0")}`):mese(a0);
   return `<div class="pa-box pa-gr"><h4>${T("Quanto costa oggi la spesa")}<span class="pa-ch">${[["1a",T("1 anno")],["3a",T("3 anni")],["tutto",T("Dal 2021")]].map(([k,t])=>`<button type="button" data-per="${k}" class="${PER==k?"on":""}">${t}</button>`).join("")}</span></h4>
-   <p>${T("Prezzi da")} ${ini} ${T("a")} ${mese(a1)}, ${T("confrontati con un'inflazione stabile al 2% (tratteggio)")}</p>${g}
+   ${g}
    <div class="pa-lg">${ser.map(s=>`<span><b style="background:${s[2]}"></b>${s[0]}</span>`).join("")}<span><b class="pa-trat"></b>${T("Con inflazione al 2%")}</span></div></div>`;}
  function spinge(P){const k=P.k,v=[["NRG","Energia"],["FUEL","Carburanti"],["ELC_GAS","Luce e gas"],["FOOD","Alimentari"],["SERV","Servizi"],["IGD_NNRG","Altri beni"]].filter(x=>k[x[0]]);
   if(!v.length)return "";const mx=Math.max(...v.map(x=>Math.abs(k[x[0]].v)))||1;
   return `<div class="pa-box pa-sp"><h4>${T("Cosa spinge i prezzi")}</h4><p>${T("Variazione in 12 mesi per voce di spesa")}</p>
    ${v.map(([c,n])=>{const x=k[c].v;return `<div class="pa-bar"><span>${T(n)}</span><i><u style="width:${Math.max(2,Math.abs(x)/mx*100).toFixed(1)}%;background:${x>0?"#ff5d73":"#4fd6a3"}"></u></i><b class="${x>0?"su":x<0?"giu":""}">${pf(x)}%</b></div>`;}).join("")}</div>`;}
  function fattoriBox(){const F=C.fattori||{};if(!F.brent&&!F.gas&&!F.eur)return "";
-  const r=(ico,n,sub,v,u,m,inv)=>m==null?"":`<div class="pa-f"><span class="pa-fi">${ico}</span><div><b>${T(n)}</b><small>${T(sub)}</small></div><div class="pa-fv"><b>${v}</b><em class="${(m>0)!==!!inv?"su":"giu"}">${m>0?"▲":"▼"} ${pf(m)}%</em><small>${u}</small></div></div>`;
+  const r=(ico,n,sub,v,u,m,inv)=>m==null?"":`<div class="pa-f"><span class="pa-fi">${ico}</span><div><b>${T(n)}</b></div><div class="pa-fv"><b>${v}</b><em class="${(m>0)!==!!inv?"su":"giu"}">${m>0?"▲":"▼"} ${pf(m)}%</em><small>${u}</small></div></div>`;
   return `<div class="pa-box pa-fat"><h4>${T("Cosa muove i costi")}${info("",10)}</h4>${infoT(T("Petrolio e gas pesano su carburanti e bollette; un euro più debole rende più care le importazioni pagate in dollari. Variazione in circa un mese: rosso = spinge i costi in su, verde = in giù."),10)}<p>${T("Variazione in un mese")}</p>
    ${F.brent?r("🛢","Petrolio Brent","carburanti e trasporti",fx(F.brent.v,1)+" $",T("al barile"),F.brent.m1):""}
    ${F.gas?r("🔥","Gas europeo","bollette di casa",fx(F.gas.v,0)+" €",T("al MWh")+" · "+mese(F.gas.al),F.gas.m1):""}
@@ -159,12 +159,12 @@
     <span class="pa-al">${T("Dati a")} ${mese(k.TOTAL.al)}</span></div>
    ${infoT(T("Quanto vale il denaro nella spesa di ogni giorno, paese per paese: prezzi, lavoro e crescita (Eurostat), mutui (BCE). Colori: rosso = il potere d'acquisto peggiora (prezzi o disoccupazione in salita, PIL in calo), verde = migliora. Le frecce confrontano con il dato precedente."),0)}
    <div class="pa-k">
-    ${tessera("TOTAL","#5b9bff","Inflazione",k.TOTAL,T("prezzi in 12 mesi"),true,true)}
-    ${tessera("FOOD","#f5a524","Alimentari",k.FOOD,T("prezzi in 12 mesi"),true,true)}
-    ${tessera("NRG","#ff5d73","Energia",k.NRG,T("luce, gas e carburanti in 12 mesi"),true,true)}
-    ${tessera("pil","#4fd6a3","Crescita PIL",k.pil,k.pil?T("trimestre")+" "+trim(k.pil.al)+" "+T("sul precedente"):"",false,true)}
-    ${tessera("disocc","#b07cff","Disoccupazione",k.disocc,k.disocc?T("della forza lavoro")+" · "+mese(k.disocc.al):"",true,false)}
-    ${tessera("occup","#4fd6a3","Occupazione",k.occup,k.occup?T("20-64 anni al lavoro")+" · "+trim(k.occup.al):"",false,false)}</div>
+    ${tessera("TOTAL","#5b9bff","Inflazione",k.TOTAL,T("in 12 mesi"),true,true)}
+    ${tessera("FOOD","#f5a524","Alimentari",k.FOOD,T("in 12 mesi"),true,true)}
+    ${tessera("NRG","#ff5d73","Energia",k.NRG,T("in 12 mesi"),true,true)}
+    ${tessera("pil","#4fd6a3","Crescita PIL",k.pil,k.pil?trim(k.pil.al)+" "+T("sul precedente"):"",false,true)}
+    ${tessera("disocc","#b07cff","Disoccupazione",k.disocc,k.disocc?mese(k.disocc.al):"",true,false)}
+    ${tessera("occup","#4fd6a3","Occupazione",k.occup,k.occup?T("20-64 anni")+" · "+trim(k.occup.al):"",false,false)}</div>
    <div class="pa-due"><div>${spesa(P)}${spinge(P)}</div><div>${fattoriBox()}<div class="cvslot"></div></div></div>`;}
  // ---------- v9.306 CARBURANTI IN EUROPA (Ya, 09/12/2026: "prezzi dei carburanti per paese")
  //   D.cv.ue da cot_radar/costo_vita.py (Weekly Oil Bulletin della Commissione UE, prezzi settimanali tasse incluse):

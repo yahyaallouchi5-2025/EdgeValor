@@ -90,3 +90,6 @@ Object.assign(EB_EN,{"e # altro nell'Agenda": "and # more in the Agenda", "Oggi"
 Object.assign(EB_EN,{"Grazie per aver segnalato questo commento: il nostro team farà una revisione entro 24 ore.": "Thank you for reporting this comment: our team will review it within 24 hours."});
 Object.assign(EB_EN,{"Community: 👍 e 👎 colorati e una bandierina gialla per segnalare un commento. Il nostro team rivede ogni segnalazione entro 24 ore.": "Community: coloured 👍 and 👎 and a yellow flag to report a comment. Our team reviews every report within 24 hours."});
 Object.assign(EB_EN,{"Mercati: copertine rinnovate": "Markets: new covers", "Paesi e Notizie hanno ora un disegno proprio: la classifica dei paesi e le uscite dei dati con la reazione del prezzo.": "Countries and News now have their own design: the country ranking and data releases with the price reaction."});
+Object.assign(EB_EN,{"Vedi tutti":"See all"});
+Object.assign(EB_EN,{"20-64 anni":"aged 20-64"});
+Object.assign(EB_EN,{"Pagine più pulite":"Cleaner pages","Meno scritte di spiegazione (restano nella (i)), nomi interi senza puntini e la barra di cosa compone un litro di carburante di nuovo visibile.":"Fewer explanatory captions (they stay in the (i)), full names without ellipses, and the bar showing what makes up a litre of fuel is visible again."});
