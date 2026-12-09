@@ -140,6 +140,12 @@
   try{const r=await db("profili?select=prova_fino,premium_fino,sempre_premium,codice_invito,numero");P=(r&&r[0])||null;}
   catch(e){console.warn("[EdgeValor] account: profilo non letto",e);}
   aggiorna();
+  // v9.318 (Ya, 09/12/2026: "ultimo accesso non si aggiorna") la visita si segna ad ogni apertura del terminale e quando
+  //   si torna sulla scheda del browser: il login vero (last_sign_in_at) cambia solo rifacendo l'accesso. Il database
+  //   scrive al massimo una volta ogni 15 minuti (segna_visita); l'errore non blocca mai nulla.
+  const visita=()=>{if(S)db("rpc/segna_visita",{method:"POST",body:"{}"}).catch(()=>{});};
+  visita();
+  if(!window.__ebVisita){window.__ebVisita=1;document.addEventListener("visibilitychange",()=>{if(!document.hidden)visita();});}
   // v8.29 codice invito per chi entra con Google (i dati della registrazione non passano): una sola chiamata,
   // il database lo accetta solo per account nuovi e senza invitante, poi il codice ricordato si cancella
   try{const c=localStorage.getItem("ebInvito");if(c){await db("rpc/registra_invito",{method:"POST",body:JSON.stringify({p_codice:c})});localStorage.removeItem("ebInvito");}}
