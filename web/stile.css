@@ -7010,3 +7010,30 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .azhr .azisin+.pdfbtn{margin-left:0}
 .azhr .pisin{height:32px}
 @media (max-width:600px){.azhr .azisin .pisin{font-size:12px}}
+
+/* v9.306 Carburanti in Europa (44_costo_vita.js carbUE) */
+#costo .cvue{margin-top:12px}
+#costo .cvue-sw{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);margin-bottom:12px}
+#costo .cvue-sw button{border:0;background:none;color:var(--mute);font:700 12.5px system-ui;padding:6px 14px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+#costo .cvue-sw button:hover{color:var(--ink)}#costo .cvue-sw button.on{background:rgba(91,155,255,.16);color:var(--ink)}
+#costo .cvue-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#costo .cvue-k>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+#costo .cvue-k small{font:700 11px system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#costo .cvue-k b{font:800 21px system-ui;color:var(--ink)}#costo .cvue-k b em{font:600 12px system-ui;color:var(--mute);font-style:normal}
+#costo .cvue-k span{font:600 12px system-ui;color:var(--mute)}#costo .cvue-k em{font-style:normal}
+#costo .cvue .su{color:#ff5d73}#costo .cvue .giu{color:#4fd6a3}
+#costo .cvue-k b.su,#costo .cvue-k span.su{color:#ff5d73}#costo .cvue-k b.giu,#costo .cvue-k span.giu{color:#4fd6a3}
+#costo .cvue-r{display:grid;grid-template-columns:24px minmax(120px,1.3fr) minmax(60px,2fr) 54px 48px 58px 58px;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font:600 13px system-ui;color:var(--ink)}
+#costo .cvue-r:not(.cvue-h):hover{background:rgba(255,255,255,.03)}
+#costo .cvue-r.on{background:rgba(91,155,255,.12);box-shadow:inset 3px 0 0 #5b9bff}
+#costo .cvue-h{font:700 11px system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}#costo .cvue-h .cvue-b{background:none}
+#costo .cvue-n{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+#costo .cvue-p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#costo .cvue-f{margin-right:6px}
+#costo .cvue-b{height:8px;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden}
+#costo .cvue-b i{display:block;height:100%;border-radius:5px}#costo .cvue-b i.su{background:linear-gradient(90deg,#ff5d7355,#ff5d73)}#costo .cvue-b i.giu{background:linear-gradient(90deg,#4fd6a355,#4fd6a3)}
+#costo .cvue-v,#costo .cvue-t,#costo .cvue-c{text-align:right;font-variant-numeric:tabular-nums}
+#costo .cvue-v{font-weight:800}#costo .cvue-t{color:var(--mute)}
+#costo .cvue-tutti{display:block;margin:10px auto 0;border:1px solid var(--line);background:none;color:var(--ink);font:700 12.5px system-ui;padding:7px 16px;border-radius:9px;cursor:pointer}
+#costo .cvue-tutti:hover{border-color:#5b9bff}
+@media (max-width:640px){#costo .cvue-k{grid-template-columns:1fr 1fr}#costo .cvue-k>div:first-child{grid-column:1/-1}
+ #costo .cvue-r{grid-template-columns:minmax(0,1fr) 44px 34px 52px;gap:8px;padding:6px 4px;font-size:12px}#costo .cvue-a,#costo .cvue-b,#costo .cvue-n{display:none}#costo .cvue-f{margin-right:4px}}

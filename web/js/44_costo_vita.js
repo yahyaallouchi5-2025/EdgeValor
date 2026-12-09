@@ -164,6 +164,36 @@
     ${tessera("disocc","#b07cff","Disoccupazione",k.disocc,k.disocc?T("della forza lavoro")+" · "+mese(k.disocc.al):"",true,false)}
     ${tessera("occup","#4fd6a3","Occupazione",k.occup,k.occup?T("20-64 anni al lavoro")+" · "+trim(k.occup.al):"",false,false)}</div>
    <div class="pa-due"><div>${spesa(P)}${spinge(P)}</div><div>${fattoriBox()}<div class="cvslot"></div></div></div>`;}
+ // ---------- v9.306 CARBURANTI IN EUROPA (Ya, 09/12/2026: "prezzi dei carburanti per paese")
+ //   D.cv.ue da cot_radar/costo_vita.py (Weekly Oil Bulletin della Commissione UE, prezzi settimanali tasse incluse):
+ //   {al, p:{IT:{b,g,tb,tg,b4,g4,b52,g52}, ...}, ue:{b,g,b4,g4}}. b/g = benzina/gasolio in euro al litro, tb/tg = quota
+ //   di tasse (accise + IVA) sul prezzo, b4/g4 e b52/g52 = variazione % in 4 e 52 settimane. Il paese scelto in alto
+ //   e' evidenziato (se non e' nell'Unione, l'Italia). Benzina/Gasolio ricordato nel browser.
+ let CARB="b";try{const v=localStorage.getItem("ebCarbUE");if(v=="g")CARB="g";}catch(e){}
+ let CARB_TUTTI=false;
+ const ORD=n=>EN?n+(n%10==1&&n%100!=11?"st":n%10==2&&n%100!=12?"nd":n%10==3&&n%100!=13?"rd":"th"):n+"ª";
+ function carbUE(){const U=C&&C.ue;if(!U||!U.p||!U.ue)return "";const k=CARB,P=U.p;
+  const sel=P[PAESE]?PAESE:"IT",lista=Object.keys(P).filter(c=>P[c][k]!=null).sort((a,b)=>P[b][k]-P[a][k]);if(!P[sel]||lista.length<5)return "";
+  const media=U.ue[k],mx=P[lista[0]][k],mn=P[lista[lista.length-1]][k],pos=lista.indexOf(sel)+1,x=P[sel],dif=x[k]-media;
+  const pct=v=>v==null?"—":sg(v,1)+"%",nome=c=>`<span class="cvue-f">${(NOMI[c]||[""])[0]}</span>${nomeP(c)}`;
+  const vis=CARB_TUTTI?lista:lista.filter((c,i)=>i<10||c==sel);
+  const riga=c=>{const y=P[c],w=8+92*(y[k]-mn)/((mx-mn)||1);
+   return `<div class="cvue-r${c==sel?" on":""}"><span class="cvue-n">${lista.indexOf(c)+1}</span><span class="cvue-p">${nome(c)}</span>
+    <span class="cvue-b"><i class="${y[k]>media?"su":"giu"}" style="width:${w.toFixed(1)}%"></i></span><b class="cvue-v">${fx(y[k],3)}</b>
+    <span class="cvue-t">${y["t"+k]!=null?Math.round(y["t"+k]*100)+"%":"—"}</span><span class="cvue-c ${cls(y[k+"4"])}">${pct(y[k+"4"])}</span><span class="cvue-c cvue-a ${cls(y[k+"52"])}">${pct(y[k+"52"])}</span></div>`;};
+  return `<div class="cvbox cvue"><h4>${T("Carburanti in Europa")} <small>${T("settimana del")} ${giorno(U.al)}</small>${info("",12)}</h4>
+   ${infoT(T("Prezzo medio alla pompa della settimana in ogni paese dell'Unione europea, in euro al litro, tasse incluse. Tasse = accise e IVA sul prezzo. Colori: rosso = sopra la media UE o in aumento, verde = sotto la media o in calo."),12)}
+   <div class="cvue-sw" role="tablist">${[["b","Benzina"],["g","Gasolio"]].map(([c,n])=>`<button type="button" data-carb="${c}" class="${c==k?"on":""}" aria-pressed="${c==k}">${T(n)}</button>`).join("")}</div>
+   <div class="cvue-k">
+    <div><small>${nome(sel)}</small><b>${fx(x[k],3)} <em>€/l</em></b><span>${T("# più cara su #").replace("#",ORD(pos)).replace("#",lista.length)}</span></div>
+    <div><small>${T("Media UE")}</small><b>${fx(media,3)} <em>€/l</em></b><span class="${cls(dif)}">${nomeP(sel)} ${pct(dif/media*100)}</span></div>
+    <div><small>${T("In 4 settimane")}</small><b class="${cls(x[k+"4"])}">${pct(x[k+"4"])}</b><span>${T("media UE")} <em class="${cls(U.ue[k+"4"])}">${pct(U.ue[k+"4"])}</em></span></div></div>
+   <div class="cvue-l"><div class="cvue-r cvue-h"><span class="cvue-n">#</span><span class="cvue-p">${T("Paese")}</span><span class="cvue-b"></span><b class="cvue-v">€/l</b><span class="cvue-t">${T("Tasse")}</span><span class="cvue-c">${T("4 sett.")}</span><span class="cvue-c cvue-a">${T("1 anno")}</span></div>
+    ${vis.map(riga).join("")}</div>
+   ${lista.length>10?`<button type="button" class="cvue-tutti">${CARB_TUTTI?T("Mostra meno"):T("Mostra tutti")+" ("+lista.length+")"}</button>`:""}</div>`;}
+ el.addEventListener("click",e=>{const b=e.target.closest(".cvue-sw [data-carb]"),t=e.target.closest(".cvue-tutti");if(!b&&!t)return;
+  if(b){CARB=b.dataset.carb;try{localStorage.setItem("ebCarbUE",CARB);}catch(_){}}else CARB_TUTTI=!CARB_TUTTI;
+  const box=el.querySelector(".cvue");if(box)box.outerHTML=carbUE();});
  // cambio paese e periodo del grafico: si ridisegna la scheda (la community segue il paese)
  el.addEventListener("change",e=>{const s=e.target.closest(".pa-sel select");if(!s)return;PAESE=s.value;try{localStorage.setItem("ebPaesePA",PAESE);}catch(_){}disegna();});
  el.addEventListener("click",e=>{const b=e.target.closest(".pa-ch [data-per]");if(!b)return;PER=b.dataset.per;try{localStorage.setItem("ebPerPA",PER);}catch(_){}disegna();});
@@ -177,13 +207,14 @@
    contrazione:T("Con il PIL in calo la domanda di energia si raffredda."),recessione:T("In recessione bollette e carburanti in media scendono.")}[f.fase]:"";
   const cotR=(nome,x)=>x?`<span><b>${T(nome)}</b> ${T("indice")} <b>${x.idx}/100</b> · ${x.idx>=80?`<em class="su">${T("concentrazione acquisti")}</em>`:x.idx<=20?`<em class="giu">${T("concentrazione vendite")}</em>`:T("neutro")}</span>`:"";
   const P0=PA()[PAESE];
-  if(PAESE!="IT"&&P0){el.innerHTML=panoramica()+mutuoPaese(P0,PAESE);return;}
+  if(PAESE!="IT"&&P0){el.innerHTML=panoramica()+mutuoPaese(P0,PAESE)+carbUE();return;}
   el.innerHTML=`${P0?panoramica():`<h2>${T("Potere d'acquisto")}</h2>`}
    <h3 class="cvdet">${T("Carburanti e bollette in Italia")}</h3>
    <div class="cvtesta"><span class="cvpill"><i></i>${T("Carburanti al")} ${giorno(c.al)} · ${T("bollette a")} ${mese((b.luce||{}).al)}</span></div>
    <div class="cvspie">
     ${spiaCarb("Benzina",c.b,"benzina")}${spiaCarb("Gasolio",c.g,"gasolio")}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu,"luce"):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu,"gas"):""}
    </div>
+   ${carbUE()}
    <div class="cvdue">
     <div class="cvbox"><h4>${T("Di cosa è fatto un litro")}${info("",1)}</h4>${infoT(T("Accisa fissa per legge (67,29 cent dal 2026, uguale per benzina e gasolio) e IVA al 22% sul totale. Petrolio = Brent della settimana in euro al litro. Il resto è raffinazione, trasporto, distribuzione e margini: sale quando il prodotto raffinato scarseggia."),1)}
      ${comp("Benzina",c.b)}<div style="height:12px"></div>${comp("Gasolio",c.g)}</div>

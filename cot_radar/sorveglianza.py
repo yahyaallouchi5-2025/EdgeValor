@@ -423,6 +423,14 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                 out.append("Costo della vita: prezzi dei carburanti fermi al %s (%d giorni)." % (cv["carb"], g))
         except (KeyError, TypeError, ValueError):
             out.append("Costo della vita: data dei carburanti assente.")
+        #   v9.306 bollettino carburanti UE (settimanale, esce di lunedi' con qualche giorno di ritardo): fermo da 16 giorni
+        if "ue" in cv:
+            try:
+                g = (adesso.date() - date.fromisoformat(cv["ue"])).days
+                if g > 16:
+                    out.append("Costo della vita: carburanti in Europa fermi al %s (%d giorni)." % (cv["ue"], g))
+            except (TypeError, ValueError):
+                out.append("Costo della vita: carburanti in Europa assenti (bollettino UE non letto).")
         #   v9.294 anche i tassi dei mutui (BCE, mensili con circa 5 settimane di ritardo)
         if cv.get("pa_n") is not None and cv["pa_n"] < 20:          # v9.297 meno di 20 paesi su 29: Eurostat incompleto
             out.append("Costo della vita: potere d'acquisto per paese con solo %d paesi su 29." % cv["pa_n"])

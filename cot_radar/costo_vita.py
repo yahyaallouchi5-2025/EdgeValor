@@ -120,7 +120,7 @@ def leggi_fred(testo):
     return out
 
 
-def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_bce=None, get_eu=None):
+def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_bce=None, get_eu=None, get_ue=None):
     """storico/costo_vita.json: {"agg", "mase": [...], "fred": {nome: {data: valore}}}. Ogni fonte isolata."""
     f = os.path.join(cartella, FILE) if cartella else None
     cache = {}
@@ -136,7 +136,7 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_b
     except ValueError:
         fresca = False
     # v9.295 copia "fresca" ma senza i tassi BCE (prima della v9.294): si rifa' subito per riempire il box mutuo
-    if scarica and (not fresca or "bce" not in cache or "eu" not in cache):
+    if scarica and (not fresca or "bce" not in cache or "eu" not in cache or "ue" not in cache):
         try:
             m = leggi_mase(get(URL_MASE))
             if len(m) > 100:
@@ -170,6 +170,17 @@ def aggiorna_cache(cartella=CARTELLA, scarica=True, adesso=None, get=_get, get_b
         if get_eu:
             from . import potere
             cache["eu"] = potere.scarica(cache.get("eu"), get=get_eu)
+        # v9.306 CARBURANTI IN EUROPA (carburanti_ue.py): bollettino settimanale UE, ultime 60 settimane per paese.
+        #   Solo con il lettore HTTP vero o con un lettore di prova; se non risponde resta la copia precedente.
+        if get_ue is None and get is _get:
+            from .carburanti_ue import _get_bytes as get_ue
+        if get_ue:
+            from . import carburanti_ue
+            try:
+                cache["ue"] = carburanti_ue.scarica(get=get_ue)
+            except Exception as e:                       # noqa: BLE001 - mai bloccante
+                log.warning("costo della vita: carburanti UE non scaricati (%s), resta la copia precedente", e)
+                cache.setdefault("ue", None)
         cache["agg"] = adesso.isoformat(timespec="minutes")
         if f:
             try:
@@ -454,6 +465,13 @@ def calcola(cartella=CARTELLA, scarica=True, righe_cot=None, adesso=None):
         return None
     d = {"agg": cache.get("agg"), "carb": c, "boll": bollette(fred), "fase": fase(fred), "episodi": episodi(mase, fred),
          "mutuo": mutuo(cache.get("bce")), "fattori": fattori(fred, cache.get("bce"))}
+    # v9.306 carburanti nei paesi UE (None se il bollettino non c'e': la card non si mostra)
+    try:
+        from . import carburanti_ue
+        d["ue"] = carburanti_ue.riassunto(cache.get("ue"))
+    except Exception as e:                                   # noqa: BLE001
+        log.warning("carburanti UE: riassunto non calcolato (%s)", e)
+        d["ue"] = None
     # v9.297 potere d'acquisto per paese (Eurostat) con i mutui dei paesi dell'euro
     try:
         from . import potere
@@ -485,4 +503,5 @@ def per_stato(d):
             "pil": (d.get("fase") or {}).get("q"),
             "mutuo": (((d.get("mutuo") or {}).get("it") or {}).get("var") or {}).get("al"),
             # v9.297 potere d'acquisto per paese: quanti paesi e data dei prezzi italiani (Eurostat)
+            "ue": (d.get("ue") or {}).get("al"),         # v9.306 settimana del bollettino carburanti UE
             "pa_n": len(d.get("paesi") or {}), "pa_it": ((((d.get("paesi") or {}).get("IT") or {}).get("k") or {}).get("TOTAL") or {}).get("al")}
