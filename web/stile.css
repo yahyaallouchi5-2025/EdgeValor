@@ -7167,3 +7167,14 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
 html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;flex:none}
 .tmarchio a{display:inline-flex;align-items:center;gap:10px}.tmarchio svg.evm{width:1.15em;height:1.15em;flex:none}
 .ptlogo{align-items:center}.ptlogo svg.evm{width:40px;height:40px;flex:none}.ptlogo b{font:700 24px/1 "Inter",system-ui,sans-serif;letter-spacing:-.5px}
+/* v9.327 (Ya, 10/12/2026: "mi sarebbe piaciuto che fossero allineati") testata del terminale su telefono e tablet:
+   menu e icona EV sulla stessa linea centrale, nome nascosto (versione minimale B) */
+@media (max-width:900px){
+ .toptit{align-items:center}
+ .toptit>.smenu{margin-top:0;width:40px;height:40px;border-radius:11px}
+ .toptit>div{display:flex;align-items:center}.toptit .lead{display:none}   /* Ya: niente ingombro, solo menu e icona */
+ h1.tmarchio{display:flex;font-size:24px;line-height:1;margin:0;padding:0;text-shadow:none}
+ h1.tmarchio em{filter:none}
+ .tmarchio a{display:flex;gap:12px}.tmarchio svg.evm{width:32px;height:32px}
+ .tmarchio a>span{display:none}       /* Ya: "quello minimale, la B": su telefono e tablet solo l'icona accanto al menu */
+}
