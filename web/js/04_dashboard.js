@@ -72,8 +72,10 @@ try{
  const EVnome=e=>String(e.nome).replace(/\s*\(.*\)$/,"");
  const listaEv=()=>{if(!EVL.length)return "";let g0="";
   // giorno: "Oggi", "Domani" o solo il giorno della settimana ("Mar"): gli eventi sono tutti entro 7 giorni
-  const righe=EVL.map(e=>{const q=quandoEv(e),i=q.lastIndexOf(" "),g=q.slice(0,i).replace(/\s\d+\/\d+$/,""),nuovo=g!=g0;g0=g;
-   return `<div class="kzlr${nuovo?" kzlnew":""}" title="${esc(EVnome(e))}"><span class="kzld">${nuovo?esc(g):""}</span><span class="kzlh">${esc(q.slice(i+1))}</span><b>${esc(EVnome(e))}</b><em>${esc(e.valuta)}</em></div>`;}).join("");
+  // v9.328 (Ya, 10/12/2026: "non capisco se martedi' e' di questa settimana o della prossima") sotto il giorno, la data
+  //   piccola (15/12); "Oggi" e "Domani" restano senza data
+  const righe=EVL.map(e=>{const q=quandoEv(e),i=q.lastIndexOf(" "),dt=(q.slice(0,i).match(/\d+\/\d+$/)||[""])[0],g=q.slice(0,i).replace(/\s\d+\/\d+$/,""),nuovo=g!=g0;g0=g;
+   return `<div class="kzlr${nuovo?" kzlnew":""}" title="${esc(EVnome(e))}"><span class="kzld">${nuovo?esc(g)+(dt?`<small>${dt}</small>`:""):""}</span><span class="kzlh">${esc(q.slice(i+1))}</span><b>${esc(EVnome(e))}</b><em>${esc(e.valuta)}</em></div>`;}).join("");
   return `<a class="kz kz4 kzlista" href="#settimana" title="Vai all'Agenda della settimana">${testa("cot","Prossimi dati ad alto impatto","")}
    <div class="kzl">${righe}</div></a>`;};
  const quandoEv=e=>{const t=new Date(e.utc),og=new Date(),dm=new Date(Date.now()+864e5),st=(a,b)=>a.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"})==b.toLocaleDateString("it-IT",{timeZone:"Europe/Rome"});
