@@ -1052,7 +1052,7 @@ Object.assign(EB_EN,{"Altri":"Other",
 // v9.282 Novita' (grafico dei portafogli)
 Object.assign(EB_EN,{"Grafico dei portafogli più pulito: sotto resta solo il titolo Drawdown, la spiegazione è nella (i).":"Cleaner portfolio chart: below only the Drawdown title remains, the explanation is in the (i)."});
 // v9.283 card Opportunita' rialziste (04w_opportunita.js)
-Object.assign(EB_EN,{"1) Copia l'ISIN e cercalo nel tuo broker. 2) Entra alla chiusura della borsa USA, nella finestra di esecuzione, se la lancetta è arrivata in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.":"1) Copy the ISIN and search it in your broker. 2) Enter at the US market close, in the execution window, if the gauge has reached the end. 3) Every evening the card updates the exit level. 4) Sell at the first close in which the gauge reaches the end.",
+Object.assign(EB_EN,{"1) Copia l'ISIN e cercalo nel tuo broker. 2) La condizione si verifica alla chiusura della borsa USA, nella finestra indicata: soglia raggiunta = lancetta in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.":"1) Copy the ISIN and search it in your broker. 2) The condition is checked at the US market close, in the window shown: threshold reached = gauge at the end. 3) Every evening the card updates the exit level. 4) Sell at the first close in which the gauge reaches the end.",
  "Accedi per ricevere gli avvisi":"Sign in to receive alerts",
  "Avvisami":"Alert me",
  "Avvisami per":"Alert me for",
@@ -1197,3 +1197,8 @@ Object.assign(EB_EN,{"in uscita": "due now", "tra # giorni": "in # days", "tra 1
 Object.assign(EB_EN,{"in rialzo # volte su #": "up # times out of #", "in ribasso # volte su #": "down # times out of #", "# su #": "# of #", "In rialzo dopo i conti": "Up after earnings", "Utile sopra le attese": "EPS above estimates", "uscite degli ultimi 2 anni": "releases over the last 2 years", "in rialzo quando l'utile ha superato la stima": "up when EPS beat the estimate", "Reazione del prezzo a ogni uscita dei conti": "Price reaction to each earnings release"});
 Object.assign(EB_EN,{"volte in rialzo dopo i conti": "times up after earnings"});
 Object.assign(EB_EN,{"in rialzo con utile sopra la stima": "up when EPS beat the estimate"});
+Object.assign(EB_EN,{"▲ RIMBALZO RIALZISTA":"▲ BULLISH REBOUND","Soglia":"Threshold","chiusura":"close","soglia raggiunta":"threshold reached",
+ "In attesa":"Waiting","Soglia raggiunta · attendi la chiusura":"Threshold reached · wait for the close","Finestra aperta · soglia raggiunta":"Window open · threshold reached",
+ "Finestra aperta · soglia non raggiunta":"Window open · threshold not reached","In attesa del prezzo di chiusura":"Waiting for the closing price",
+ "Condizione verificata alla chiusura":"Condition met at the close","Condizione non verificata":"Condition not met",
+ "Opportunità: la card ora mostra la soglia, l'orario di verifica e una sola riga di stato.":"Opportunities: the card now shows the threshold, the check time and a single status line."});
