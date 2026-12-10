@@ -99,3 +99,4 @@ Object.assign(EB_EN,{"Fed e BCE: la decisione sui tassi compare nell'Agenda poch
 Object.assign(EB_EN,{"In arrivo stasera":"Coming tonight"});
 Object.assign(EB_EN,{"Esito in arrivo":"Outcome coming"});
 Object.assign(EB_EN,{"Sito in inglese":"Website in English","La pagina di presentazione ora è anche in inglese: edgevalor.com/en, da condividere con chi non parla italiano.":"The presentation page is now also in English: edgevalor.com/en, to share with people who don't speak Italian."});
+Object.assign(EB_EN,{"Nuovo logo":"New logo","Nuovo logo EdgeValor: l'icona EV a tratto unico, su sito, terminale e icona del browser.":"New EdgeValor logo: the single-stroke EV icon, on the website, the terminal and the browser icon."});

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-10T22",t:"Nuovo logo",x:"Nuovo logo EdgeValor: l'icona EV a tratto unico, su sito, terminale e icona del browser.",s:"sig"},
   {d:"2026-12-10T21",t:"Sito in inglese",x:"La pagina di presentazione ora è anche in inglese: edgevalor.com/en, da condividere con chi non parla italiano.",s:"sig"},
   {d:"2026-12-10T18",t:"Aggiornamento scheda Dashboard",x:"Opportunità: la card ora mostra la soglia, l'orario di verifica e una sola riga di stato.",s:"sig",q:"#dopp"},
   {d:"2026-12-10T00",t:"Aggiornamento scheda Dashboard",x:"Fed e BCE: la decisione sui tassi compare nell'Agenda pochi minuti dopo l'annuncio, letta dal comunicato ufficiale.",s:"sig",q:"#settimana"},

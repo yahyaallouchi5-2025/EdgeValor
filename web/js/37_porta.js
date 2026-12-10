@@ -98,7 +98,7 @@
 
  function apri(m,msg){if(m)modo=m;document.documentElement.classList.add("senzaccesso");
   if(!el){el=document.createElement("div");el.id="porta";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Accedi a EdgeValor");
-   el.innerHTML=`<div class="ptcielo"></div><main class="ptbox"><div class="ptlogo"><i></i><b>EDGE<br><em>VALOR</em></b></div><div class="ptcard"></div>
+   el.innerHTML=`<div class="ptcielo"></div><main class="ptbox"><div class="ptlogo"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evgp" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evgp)" stroke-width="2"/><g fill="none" stroke="url(#evgp)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<em>Valor</em></b></div><div class="ptcard"></div>
     <a class="ptsito" href="../">Cos'è EdgeValor?</a>
     <div class="ptlang vfseg" role="group" aria-label="Lingua"><button type="button" data-l="it">IT</button><button type="button" data-l="en">EN</button></div></main>`;document.body.appendChild(el);
    // v9.10 lingua scelta anche prima dell'accesso: chi non legge l'italiano passa all'inglese da qui

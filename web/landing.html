@@ -471,11 +471,14 @@ html[data-off="cm"]{--o1:#3ee0cf;--o2:#5b9bff;--o3:#b07cff}
 .dato .dsub{display:block;font-style:normal;font-weight:700;color:var(--ink);font-size:16.5px;margin:2px 0 8px}
 /* v9.30 Premium raggruppato per area */
 .pgr{display:grid;gap:14px}.pgr span{display:block;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a9c8ff;margin-bottom:8px}
+
+/* v9.326 LOGO DEFINITIVO (Ya, 10/12/2026: "logo definitivo il 3"): icona EV a tratto unico + EdgeValor su una riga */
+.blogo{align-items:center;gap:9px}.blogo svg.evm{width:30px;height:30px;flex:none;display:block}.blogo b{font:700 18px/1 "Inter",system-ui,sans-serif;letter-spacing:-.4px}
 </style></head>
 <body><div class="cielo"></div><div class="aurora a1"></div><div class="aurora a2"></div>
 
 <header id="testata" data-pos="testata"><div class="box">
- <a class="blogo" href="#" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>
+ <a class="blogo" href="#" aria-label="EdgeValor"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evg0" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evg0)" stroke-width="2"/><g fill="none" stroke="url(#evg0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span class="g">Valor</span></b></a>
  <nav class="voci"><a href="#pilastri">Il terminale</a><a href="#metodo">Perché EdgeValor</a><a href="cot/">Report COT</a><a href="prezzi/">Prezzi</a><a href="faq/">Domande</a><a href="{{TELEGRAM}}" target="_blank" rel="noopener">Telegram</a></nav>
  <button class="btn pri pic" data-entra><span data-etichetta>Accedi</span></button>
 </div></header>
@@ -672,7 +675,7 @@ html[data-off="cm"]{--o1:#3ee0cf;--o2:#5b9bff;--o3:#b07cff}
 <!-- v8.28 offerta Black Friday RIMOSSA: anche nascosta, Google leggeva i prezzi vecchi (9,90 / 89 euro) e li mostrava come attuali. -->
 <footer><div class="box">
  <div class="piede">
-  <div><a class="blogo" href="#" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>
+  <div><a class="blogo" href="#" aria-label="EdgeValor"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evg1" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evg1)" stroke-width="2"/><g fill="none" stroke="url(#evg1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span class="g">Valor</span></b></a>
    <p>Analisi quantitativa dei mercati: COT, stagionalità, correlazioni, macro, azionario e portafogli. Dati, non opinioni.</p>
    <!-- contatto diretto: discreto, in fondo alla pagina -->
    <p class="scrivi">Vuoi scrivermi direttamente?<br><a href="https://t.me/Yahya_1294" target="_blank" rel="noopener" data-ev="footer_tg_diretto">Telegram @Yahya_1294</a></p></div>

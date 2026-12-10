@@ -7161,3 +7161,9 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
 /* v9.324 esito dell'Agenda: solo i riquadri con il dato uscito, la griglia si adatta al loro numero */
 .ag-g.ag-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.ag-g.ag-g1{grid-template-columns:1fr}
 @media (max-width:760px){.ag-g.ag-g2{grid-template-columns:1fr}}
+
+/* v9.326 LOGO DEFINITIVO (Ya, 10/12/2026: "logo definitivo il 3"): icona EV a tratto unico + EdgeValor su una riga */
+.blogo{align-items:center;gap:9px}.blogo svg.evm{width:30px;height:30px;flex:none;display:block}.blogo b{font:700 18px/1 "Inter",system-ui,sans-serif;letter-spacing:-.4px}
+html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;flex:none}
+.tmarchio a{display:inline-flex;align-items:center;gap:10px}.tmarchio svg.evm{width:1.15em;height:1.15em;flex:none}
+.ptlogo{align-items:center}.ptlogo svg.evm{width:40px;height:40px;flex:none}.ptlogo b{font:700 24px/1 "Inter",system-ui,sans-serif;letter-spacing:-.5px}
