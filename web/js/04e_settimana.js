@@ -138,7 +138,8 @@ try{(function(){
  const ggRoma=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(d);
  const dopoQuando=e=>{const k=Math.round((Date.parse(ggRoma(new Date()))-Date.parse(ggRoma(new Date(e.utc))))/864e5);
   return k<=0?"In arrivo domani":k==1?"In arrivo stasera":"In arrivo";};
- const arrivo=(t,nota)=>`<div class="ag-b ag-e"><span>${T(t)}</span><p class="ag-att">${T(nota[0])}</p><small>${T(nota[1])}</small></div>`;
+ // v9.324 (Ya, 10/12/2026: "bisogna parlare del dato uscito") un riquadro senza dato vero non si mostra (prima: "In arrivo")
+ const arrivo=(t,nota)=>"";
  const lab=(cl,t)=>`<em class="ag-lab2 ${cl}">${T(t)}</em>`;
  function datoEsito(e,sc){const n=DRV[e.codice];
   if(e.tipo=="banca"||/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)){const g0=e.data;let c=sc&&sc.cambio,vivo=false;
@@ -176,7 +177,7 @@ try{(function(){
  function cardEsito(e,imp,g){const n=DRV[e.codice],sc=((D.agenda||{}).scenari||{})[e.codice],d=new Date(e.utc);
   return `<div class="ag-ev ag-usc"><div class="ag-top"><span class="ag-chip ag-chip-u">${T("Uscito")}</span><span class="ag-q">${GG.format(d)} · ${HH.format(d)}</span></div>
    <h3>${esc(T(TITU[n]||n))}</h3>${sc&&sc.cosa&&!/^Decisione/.test(TITU[n]||"")?`<p class="ag-p">${esc(T(sc.cosa))}</p>`:""}
-   <div class="ag-g">${datoEsito(e,sc)}${tassiEsito(e)}${primaOraEsito(e,imp,g)}</div></div>`;}
+   ${(B=>B?`<div class="ag-g ag-g${(B.match(/class="ag-b/g)||[]).length}">${B}</div>`:`<p class="ag-vuoto">${T("Esito in arrivo")}</p>`)(datoEsito(e,sc)+tassiEsito(e)+primaOraEsito(e,imp,g))}</div>`;}
  async function disegna(){const f=FAM[S.f];
   el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Evento chiave</b>: la prima notizia forte dei prossimi 7 giorni per questo mercato (nell'ora dell'annuncio il mercato si muove almeno 1,4 volte un'ora normale, misurato su almeno 12 uscite degli ultimi 3 anni). <b>Già nei prezzi?</b> Variazione degli ultimi 5 giorni confrontata con la variazione tipica di 5 giorni dell'ultimo anno (mediana): da 1,5 volte in su il movimento è ampio, un segno che parte dell'attesa può essere già entrata nel prezzo. Non è una misura certa: la reazione dipende dalla differenza tra quanto il mercato si aspetta e quanto viene annunciato. <b>Dopo l'annuncio</b>: cosa ha fatto il mercato a 24 ore quando, nell'ora dell'annuncio, la valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE) si è rafforzata o indebolita almeno 1,5 volte sulle altre coppie; si mostra solo se un verso prevale almeno 6 volte su 10, con almeno 8 casi. Sono frequenze del passato, non probabilità future. <b>Prima ora</b>: variazione mediana nell'ora dell'annuncio e quante volte un'ora normale (stessa ora nei 30 giorni prima). <b>Grandi operatori</b>: report COT della CFTC (dati del martedì); concentrazione acquisti = indice COT a 3 anni da 80 in su con posizione netta in acquisto, vendite = fino a 20 con posizione netta in vendita. <b>Previsto</b>: stima raccolta da EODHD. Nessuna indicazione operativa: solo dati misurati.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
@@ -195,14 +196,16 @@ try{(function(){
    return g>=1?T("tra # g # h").replace("#",g).replace("#",h-24*g):h>=1?T("tra # h").replace("#",h):T("tra # min").replace("#",Math.max(1,Math.round(ms/6e4)));};
   const c=el.querySelector(".ag-c");
   const ES=esitoEvento(imp);
-  if(ES){c.innerHTML=cardEsito(ES,imp,g)+(ST.length?`<div class="ag-alt">${ST.map(s=>`<div><span class="ag-q">${quando(s.n0)}</span> <b>${esc(T(TIT[s.n0]||s.nome))}</b>${s.x>=3?` <span class="ag-vol">${T("Volatilità alta")}</span>`:""}${attese(cal,s.n0,P[s.n0])}</div>`).join("")}</div>`:"");}
+  // v9.324 (Ya, 10/12/2026: "in agenda non devi riportare le stesse date") gli altri eventi della settimana sono gia'
+  //   nella card "Prossimi dati ad alto impatto": qui solo l'esito o l'evento chiave
+  if(ES){c.innerHTML=cardEsito(ES,imp,g);}
   else if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
   else{const k=ST[0];
    c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${CD_AGENDA&&traQ(k.n0)?`<span class="ag-cd">${traQ(k.n0)}</span>`:""}${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>
      <h3>${esc(T(TIT[k.n0]||k.nome))}</h3><p class="ag-p">${T(PERCHE[CAT(k.n0)]||"")}</p>${attese(cal,k.n0,P[k.n0])}
      <div class="ag-g">${giaPrezzi(prima(d1),g)}${storico(k,g)}${operatori(f)}</div>
      <p class="ag-o"><span>${T("Da osservare")}</span> ${T(OSS[f[0]])}</p></div>
-    ${ST.length>1?`<div class="ag-alt">${ST.slice(1).map(s=>`<div><span class="ag-q">${quando(s.n0)}</span> <b>${esc(T(TIT[s.n0]||s.nome))}</b>${s.x>=3?` <span class="ag-vol">${T("Volatilità alta")}</span>`:""}${attese(cal,s.n0,P[s.n0])}</div>`).join("")}</div>`:""}`;}
+`;}
   if(f[0]=="Indici")c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><span class="ag-lab">${T("Conti della settimana")}</span><div class="setw-v">${conti(cal)}</div></div>`);}
  disegna();
  window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-e"))disegna();});   // v9.320 esito Fed/BCE appena letto
