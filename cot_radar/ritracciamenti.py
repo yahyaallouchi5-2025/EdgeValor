@@ -64,6 +64,14 @@ ETF = [
     ("EWT", "Taiwan", "Taiwan"), ("EWW", "Messico", "Mexico"),
     ("MCHI", "Cina", "China"), ("INDA", "India", "India"), ("XLB", "Materiali USA", "US materials"),
 ]
+# v9.344 (Ya, 10/12/2026: "il prezzo dell'ETF svizzero su Scalable alle 22 e' fermo") SOLO INDICI USA PER I SEGNALI NUOVI.
+#   Il segnale si verifica alla chiusura USA (22:00 in Italia): a quell'ora gli ETF in euro su indici con la borsa locale
+#   chiusa (Europa, Asia) hanno il prezzo fermo alla chiusura locale. Studio dal 2016 (11 indici non USA, 420 operazioni):
+#   misurato sull'ETF USA in dollari +0,47% medio, con il prezzo in euro che si compra davvero -0,36% medio (56% positive);
+#   con segnale sulla chiusura locale +0,11% medio (circa zero dopo i costi). Indici USA: 202 operazioni, 77% positive,
+#   +0,54% medio. Gli altri indici restano nel grafico e nelle statistiche dello studio, ma niente segnali nuovi; le
+#   posizioni gia' aperte finiscono con la loro regola di uscita (nessuno resta senza uscita).
+USA = {"SPY", "QQQ", "IWM", "DIA", "XLB"}
 # ETF UCITS in euro da comprare (nome, ISIN). simile=True: stesso mercato ma indice principale del paese (DAX, FTSE 100,
 #   CAC 40, IBEX 35, FTSE MIB, MSCI Switzerland 20/35) invece dello stesso indice MSCI dell'ETF americano.
 UCITS = {
@@ -285,6 +293,8 @@ def aggiorna_registro(reg, serie):
                     del aperte[t]
                     cambiato = True
                 continue                              # uscita oggi: la ricerca riparte domani (come lo studio)
+            if t not in USA:                          # v9.344 segnali nuovi solo sugli indici USA
+                continue
             for lato in LATI:
                 if entra(lato, C[i], M(200, i), R[i]):
                     n = {"t": t, "lato": lato, "dal": d, "in": _r(C[i]), "al": None, "out": None, "r": None}
@@ -325,6 +335,22 @@ def stato_vantaggio(reg_rie, anno):
 
 
 # ---------------------------------------------------------------- calcolo per la pagina
+def aperta_reg(cartella, t, chiusa=False):
+    """v9.344 l'indice non USA ha un'operazione del registro dal vivo ancora aperta (o chiusa da meno di 2 giorni)?"""
+    try:
+        reg = leggi_registro(cartella)
+    except Exception:                                  # noqa: BLE001 - registro illeggibile: nessuna posizione
+        return False
+    for o in reg.get("operazioni", []):
+        if o.get("t") != t:
+            continue
+        if o.get("al") is None and not chiusa:
+            return True
+        if chiusa and o.get("al") and o["al"] >= (reg.get("ultimo") or ""):
+            return True
+    return False
+
+
 def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
     """Dati della card (dict) o None se mancano i prezzi. scrivi=True aggiorna il registro nell'archivio."""
     adesso = adesso or datetime.now(timezone.utc)
@@ -352,17 +378,23 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
             peg = min(lato * (C[k] / C[i] - 1) for k in range(i + 1, j + 1))
             if D[i] >= CAMBIO:
                 stat_l[lato].append((r, j - i, peg))
-                st[lato].append((r, j - i, peg))
-            if D[j] >= dal_anno:
+                if t in USA:                           # v9.344 statistiche della card: solo gli indici dei segnali
+                    st[lato].append((r, j - i, peg))
+            if D[j] >= dal_anno and t in USA:
                 anno.append((r, j - i, peg))
         c, s200, rsi = C[-1], M(200, len(C) - 1), R[-1]
         aperta = tutte[-1] if tutte and tutte[-1][1] is None else None
         chiusa = tutte[-1] if tutte and tutte[-1][1] == len(C) - 1 else None   # v9.283 liquidata all'ultima chiusura
+        # v9.344 indici non USA: una posizione si mostra solo se era gia' nel registro dal vivo (aperta prima del cambio)
+        if aperta and t not in USA and not aperta_reg(cartella, t):
+            aperta = None
+        if chiusa and t not in USA and not aperta_reg(cartella, t, chiusa=True):
+            chiusa = None
         if aperta:
             stato, lato = "posizione", aperta[2]
         elif chiusa:
             stato, lato = "chiusa", chiusa[2]
-        elif c > s200 and rsi is not None and rsi < VICINO_RSI:
+        elif t in USA and c > s200 and rsi is not None and rsi < VICINO_RSI:   # v9.344 nuovi segnali solo USA
             stato, lato = "vicino", 1
         else:
             stato, lato = "neutro", 1
@@ -423,7 +455,8 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
     return {"al": al, "oggi_ny": oggi_ny, "etf": [x for x in etf if x["stato"] != "neutro"],
             # v9.289 (Dashboard smart) per gli indici senza segnale: livello di entrata di domani in % (pe) e se sono sopra
             #   la media a 200 giorni; la card mostra "Piu' vicini a un segnale" anche quando non c'e' nessuna opportunita'
-            "neutri": [[x["t"], x["n"], x["en"], x["pe"], bool(x["sopra200"])] for x in etf if x["stato"] == "neutro"], "n_etf": len(serie),
+            "neutri": [[x["t"], x["n"], x["en"], x["pe"], bool(x["sopra200"])] for x in etf if x["stato"] == "neutro" and x["t"] in USA],
+            "n_etf": sum(1 for t in serie if t in USA),
             "studio": {"1": sintesi(st[1])}, "anno": a12, "registro": rie, "stato": stato,
             "min_chiuse": MIN_CHIUSE, "mancanti": mancanti}
 

@@ -98,6 +98,18 @@ class Registro(unittest.TestCase):
         r.aggiorna_registro(reg, {"SPY": (D, [c * 0.99 for c in C])})
         self.assertEqual(reg["operazioni"][0]["r"], o["r"])
 
+    def test_niente_segnali_nuovi_fuori_usa(self):
+        # v9.344 indici con la borsa chiusa alle 22: nessuna operazione nuova nel registro (prezzo in euro fermo)
+        D, C = self._serie_con_segnale()
+        reg = {"inizio": r.INIZIO, "ultimo": None, "ultimi": {}, "operazioni": []}
+        r.aggiorna_registro(reg, {"EWL": (D, C), "SPY": (D, C)})
+        self.assertEqual([o["t"] for o in reg["operazioni"]], ["SPY"])
+        # una posizione non USA gia' aperta prima del cambio riceve comunque la sua uscita
+        reg2 = {"inizio": r.INIZIO, "ultimo": None, "ultimi": {}, "operazioni": [
+            {"t": "EWL", "lato": 1, "dal": "2026-12-10", "in": C[D.index("2026-12-10")], "al": None, "out": None, "r": None}]}
+        r.aggiorna_registro(reg2, {"EWL": (D, C)})
+        self.assertIsNotNone(reg2["operazioni"][0]["al"])
+
     def test_niente_prima_di_inizio(self):
         D, C = serie_finta(400, 7, date(2024, 1, 2))           # finisce prima del 2026-12-07
         reg = {"inizio": r.INIZIO, "ultimo": None, "ultimi": {}, "operazioni": []}

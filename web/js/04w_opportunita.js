@@ -169,6 +169,8 @@ try{(function(){
  function guida(){const r=O.registro||{};
   return `<p><b>${T("Cosa sono.")}</b> ${T("Indici in salita da mesi che hanno appena avuto 2-3 giorni di ribasso. Nei dati dal 2016 recuperano in media in 4-5 giorni.")}</p>
    <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Soglia di entrata: la condizione si verifica alla chiusura della borsa USA, nella finestra indicata (lancetta in fondo). 3) In corso: la soglia di uscita si aggiorna ogni sera. 4) Soglia di uscita: la prima chiusura oltre la soglia conclude il rimbalzo.")}</p>
+   <p><b>${T("Solo indici USA.")}</b> ${T("Alle 22:00 le borse europee e asiatiche sono chiuse e l'ETF in euro ha il prezzo fermo: i segnali nascono solo sugli indici USA, aperti fino alla chiusura.")}</p>
+   <p><b>${T("Costi.")}</b> ${T("Commissioni fisse e spread pesano di più sugli importi piccoli: con 2 € a ordine, acquisto e vendita costano circa lo 0,4% su 1.000 € e lo 0,08% su 5.000 €. Le statistiche includono già lo 0,10% di costi per operazione.")}</p>
    <p><b>${T("Avvisi.")}</b> ${T("Automatici per ogni Premium: campanella, telefono e Telegram, a ogni cambio di stato della card.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
    <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")} ${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>

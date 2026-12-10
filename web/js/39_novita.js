@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-11T07",t:"Aggiornamento scheda Dashboard",x:"Indici ETF: segnali solo sugli indici USA, dove alle 22:00 il prezzo dell'ETF in euro si muove davvero. Nella (i) i costi per importo.",s:"sig",q:"#dopp"},
   {d:"2026-12-11T06",t:"Notifiche più brevi",x:"Le notifiche di Indici ETF e dei conti delle aziende ora sono brevi: il nome e lo stato, i dettagli si aprono nel terminale.",s:"sig"},
   {d:"2026-12-11T05",t:"Aggiornamento scheda Dashboard",x:"Agenda: dopo un dato, cosa hanno fatto dollaro, EUR/USD, oro, S&P 500 e Bitcoin le altre volte con lo stesso esito dal 2020, a 60 minuti, 4 ore e 24 ore.",s:"sig",q:"#settimana"},
   {d:"2026-12-11T04",t:"Aggiornamento scheda Dashboard",x:"Indici ETF: la card mostra lo stato una sola volta, sotto la lancetta, e il grafico è allineato alla card.",s:"sig",q:"#dopp"},
