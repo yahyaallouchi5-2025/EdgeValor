@@ -59,12 +59,17 @@ try{(function(){
   const [n,a]=await Promise.all([// v9.215 (Ya: "un limite, semplice e duraturo") nel pannello solo gli ultimi 8 avvisi degli ultimi 7 giorni
    // v9.288 (Ya, 07/12/2026: "aprendo le notifiche non devo trovarmi un iscritto") mai i "Nuovo iscritto" (solo email
    //   al fondatore) ne' gli avvisi di prova: esclusi gia' nella lettura, per tutti
-   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata,chiave&and=(chiave.not.like.riepilogo-*,chiave.not.like.iscritto-*)&tipo=neq.prova&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=8"),
+   ebAccount.db("notifiche?select=id,tipo,titolo,testo,asset,letta,creata,chiave&and=(chiave.not.like.riepilogo-*,chiave.not.like.iscritto-*)&tipo=neq.prova&creata=gte."+new Date(Date.now()-7*864e5).toISOString()+"&order=creata.desc&limit=20"),
    ebAccount.db("allerte?select=id,chiave,simbolo,nome,tipo,livello,attiva,scattata,valore,creata&order=creata.desc&limit=60")]);
   // v9.215 (Ya: "non arriva nessuna notifica nemmeno sul grafico") un avviso NUOVO compare subito a schermo
   //   v9.218 alla prima lettura: gli alert scattati nelle ultime 24 ore e non ancora letti (mentre il terminale era chiuso)
   const nuove=ST.visti?(n||[]).filter(x=>!x.letta&&!ST.visti.has(x.id)):(n||[]).filter(x=>!x.letta&&x.tipo=="allerta"&&Date.now()-Date.parse(x.creata)<864e5);ST.visti=new Set((n||[]).map(x=>x.id));
-  ST.notifiche=n||[];ST.allerte=a||[];ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();
+  // v9.335 (Ya, 10/12/2026: "se attivo un alert lo attivo sul prezzo di uno strumento, come TradingView") nel pannello
+  //   Notifiche del grafico SOLO gli alert di prezzo (tipo "allerta"). Opportunita' ETF, dati macro, Fed, fase
+  //   dell'economia restano su telefono, browser e Telegram (push lato server, invariati) e nelle card a comparsa a destra.
+  ST.tutte=n||[];ST.notifiche=ST.tutte.filter(x=>x.tipo=="allerta").slice(0,8);ST.allerte=a||[];
+  console.info("[EdgeValor] notifiche: alert di prezzo",ST.notifiche.length,"altre (fuori dal grafico)",ST.tutte.length-ST.notifiche.length);ST.caricato=Date.now();badge();if(PAN&&!PAN.hidden)disegnaPan();
+  // le card a comparsa a destra (con la X) restano per tutti gli avvisi nuovi, come prima (Ya, 10/12/2026: "lasciali cosi'")
   nuove.slice(0,3).reverse().forEach(x=>avvisoForte(x));
   try{dispatchEvent(new Event("eb-allerte"));}catch(_){}
   // alert in %: serve la chiusura di ieri del simbolo per disegnare le due linee
@@ -251,7 +256,7 @@ try{(function(){
   const comeFare=`<p class="alp-come">${T_("Per creare un alert apri un grafico, tocca il prezzo che ti interessa e poi il +.")}</p>`;
   PAN.innerHTML=`<div class="alp-h"><h3>${T_("Notifiche")}</h3>${nl?`<button type="button" class="alp-tutte">${T_("Segna tutte come lette")}</button>`:""}<button type="button" class="alp-x" aria-label="${T_("Chiudi")}">×</button></div>
 
-   <div class="alp-c">${notif}${attive}${storico}${comeFare}${`<button type="button" class="alp-push alp-vaimk">${BELL}<span><b>${T_("Alert di mercato")}</b><small>${T_("Nel Profilo: fase dell'economia, VIX, watchlist, rotazione")}</small></span></button>`}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
+   <div class="alp-c">${notif}${attive}${storico}${comeFare}${pushSi()&&!pushAttivo()||!pushSi()&&iOS()?`<button type="button" class="alp-push">${BELL}<span><b>${T_("Notifiche su questo dispositivo")}</b><small>${statoPush()}</small></span></button>`:""}${home()?"":`<button type="button" class="alp-push alp-app">${APPICO}<span><b>${T_("Installa l'app sul telefono")}</b><small>${T_("iPhone e Android: passi e notifiche")}</small></span></button>`}${TG.bot?`<button type="button" class="alp-push alp-tg${TG.collegato?" on":""}">${TGICO}<span><b>${TG.collegato?T_("Telegram collegato"):T_("Collega Telegram")}</b><small>${TG.collegato?T_("gli alert arrivano anche su Telegram · tocca per scollegare"):T_("ricevi gli alert anche su Telegram: si apre il bot, premi Avvia")}</small></span></button>`:""}</div>`;}
 
  // ---------- agganci: campanella in testata (solo per chi ha le allerte) e pulsante nel grafico
  function aggancia(){if(!ok())return;
