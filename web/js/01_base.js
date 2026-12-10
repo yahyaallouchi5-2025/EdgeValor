@@ -247,19 +247,30 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
   // antenato che fa da riferimento ai "fixed" (transform, filter...): si corregge lo scarto misurato
   const q=box.getBoundingClientRect(),dx=left-q.left,dy=top-q.top;
   if(Math.abs(dx)>1||Math.abs(dy)>1){metti(box,"left",Math.round(left+dx)+"px");metti(box,"top",Math.round(top+dy)+"px");}
+  // v9.343 (Ya, 10/12/2026: "occhio che sfarfalla nello scorrimento") misure salvate: mentre si scorre la pagina il
+  //   fumetto si SPOSTA soltanto (sposta), senza ricalcolare altezza e scorrimento a ogni fotogramma
+  box._eb={giu,dx:Math.abs(dx)>1?dx:0,dy:Math.abs(dy)>1?dy:0};
   if(st)box.scrollTop=st;}
+ // solo posizione (scorrimento della pagina): stessa larghezza, stessa altezza, stesso lato della (i)
+ function sposta(d){const box=d.querySelector(":scope>div"),s=d.querySelector(":scope>summary");if(!box||!s)return;
+  if(!box._eb||box.style.position!="fixed")return piazza(d);
+  const r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight;
+  if(r.bottom<0||r.top>H||r.right<0||r.left>W){d.open=false;pulisci(box);box._eb=null;return;}
+  const e=box._eb,top=Math.round((e.giu?r.bottom+M:r.top-M-box.offsetHeight)+e.dy);
+  metti(box,"top",top+"px");}
  document.addEventListener("toggle",ev=>{const d=ev.target;                // "toggle" non risale: si ascolta in cattura
   if(!d||!d.matches||!d.matches("details.info"))return;
   if(d.open){
    // una (i) alla volta: aprendone una si chiudono le altre (tranne quelle che la contengono)
    document.querySelectorAll("details.info[open]").forEach(x=>{if(x!==d&&!x.contains(d))x.open=false;});
    piazza(d);requestAnimationFrame(()=>{if(d.open)piazza(d);});}
-  else{const box=d.querySelector(":scope>div");box&&pulisci(box);}},true);
- const tutti=()=>document.querySelectorAll("details.info[open]").forEach(piazza);
+  else{const box=d.querySelector(":scope>div");if(box){pulisci(box);box._eb=null;}}},true);
+ const tutti=()=>document.querySelectorAll("details.info[open]").forEach(sposta);
  // lo scorrimento DENTRO un fumetto non lo ripiazza (prima lo riportava in cima a ogni tocco)
  let raf=0;const dopo=e=>{const t=e&&e.target;if(t&&t.nodeType==1&&t.closest&&t.closest("details.info>div"))return;
   if(!raf)raf=requestAnimationFrame(()=>{raf=0;tutti();});};
- window.addEventListener("scroll",dopo,{passive:true,capture:true});window.addEventListener("resize",dopo);
+ window.addEventListener("scroll",dopo,{passive:true,capture:true});
+ window.addEventListener("resize",()=>document.querySelectorAll("details.info[open]").forEach(piazza));   // ridimensionamento: misure nuove
  // fumetti gia' aperti quando la scheda viene disegnata (o riaperti dal codice senza evento): si piazzano lo stesso
  let oss=0;new MutationObserver(()=>{if(oss)return;oss=requestAnimationFrame(()=>{oss=0;
   document.querySelectorAll("details.info[open]").forEach(d=>{const b=d.querySelector(":scope>div");if(b&&b.style.position!="fixed")piazza(d);});});})
