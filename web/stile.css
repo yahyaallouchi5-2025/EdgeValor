@@ -7188,3 +7188,5 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .ag-r span{min-width:0}
 .ag-r b{font:800 17px Inter,system-ui;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;text-align:right}
 .ag-r b.up{color:#38d39f}.ag-r b.down{color:#f2716b}.ag-r b.or{color:#f5b544}.ag-r b.mu{color:var(--mute);font-weight:700;font-size:15px}
+/* v9.330 fascia della posizione in corso: soglia di uscita raggiunta = arancio pieno */
+#dopp .ofs.uv{background:#f5b544;color:#06121f}

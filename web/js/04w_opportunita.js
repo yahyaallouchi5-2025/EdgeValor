@@ -71,15 +71,17 @@ try{(function(){
 
  // stato mostrato: la posizione diventa "liquida" quando il prezzo del giorno raggiunge il livello di uscita
  function statoDi(x){if(x.stato=="posizione"){const o=oggi(x);if(o&&o.v>=x.px)return "liquida";}return x.stato;}
- const TAG={vicino:"▲ RIMBALZO RIALZISTA",posizione:"MANTIENI LA POSIZIONE",liquida:"LIQUIDA LA POSIZIONE",chiusa:"POSIZIONE LIQUIDATA"};
+ // v9.330 (Ya, 10/12/2026, anteprima approvata) linguaggio tecnico anche per la posizione: niente "mantieni/liquida"
+ const TAG={vicino:"▲ RIMBALZO RIALZISTA",posizione:"▲ RIMBALZO IN CORSO",liquida:"▲ RIMBALZO IN CORSO",chiusa:"CONCLUSA"};
  const BELL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
  // v9.287 spia degli avvisi (non cliccabile): dorata finche' il segnale e' in corso, grigia dopo la liquidazione
  function campanella(st){const on=st!="chiusa";
   return `<span class="obell${on?" on":""}" role="img" title="${on?T("Avvisi attivi"):T("Avvisi conclusi")}" aria-label="${on?T("Avvisi attivi"):T("Avvisi conclusi")}">${BELL}</span>`;}
 
+ // prezzo dalle 16:00 di NY del suo giorno (o di un giorno passato) = chiusura vera
+ function chiusuraVera(o){if(!o)return false;const q=parti(new Date(o.t*1000));return `${q.year}-${q.month}-${q.day}`<giornoNY()||+q.hour%24>=16;}
  function riga(x){const st=statoDi(x),o=oggi(x);let c=COL[st],az,q="",g="",fs="",tg="";
-  if(st=="vicino"){const p=o?o.v/x.pe:0,t=tempo(),ok=!!o&&o.v<=x.pe,fin=!!o&&(()=>{const q=parti(new Date(o.t*1000));   // prezzo dalle 16:00 di NY del suo giorno (o di un giorno passato) = chiusura vera
-    return `${q.year}-${q.month}-${q.day}`<giornoNY()||+q.hour%24>=16;})();
+  if(st=="vicino"){const p=o?o.v/x.pe:0,t=tempo(),ok=!!o&&o.v<=x.pe,fin=chiusuraVera(o);
    // v9.322 (Ya, 10/12/2026: "non possiamo usare il linguaggio compra ... meno parole") linguaggio tecnico: soglia +
    //   finestra, e UNA fascia di stato. Il prezzo live ha il ritardo di borsa (~15 minuti): "verificata"/"non verificata"
    //   solo con il prezzo di chiusura vero (timestamp dalle 16:00 di New York), prima si dice solo cosa mostra il prezzo.
@@ -93,11 +95,21 @@ try{(function(){
    q=o?`${T(fin?"chiusura":"ora")} ${sg(o.v)}%`:T("prezzo di oggi all'apertura USA");
    fs=`<div class="ofs ${f[0]}"><i></i>${T(f[1])}</div>`;
    g=f[0]=="no"?"":lancetta(p,ok?c:COL.vicino)+`<small>${!o?T("in attesa"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.pe-o.v),2)+"%"}</small>`;}
-  else if(st=="posizione"||st=="liquida"){const p=o?o.v/x.px:0,res=x.prezzo_in?((o?x.c*(1+o.v/100):x.c)/x.prezzo_in-1)*100:null;
-   az=st=="liquida"?`${T("Liquida alla chiusura")} · ${T("uscita a")} <b>${sg(x.px)}%</b>`:`${T("Liquida se chiude a")} <b>${sg(x.px)}%</b> ${T("o più")}`;
-   q=`${T("dentro dal")} ${gg(x.dal)} · <span class="${(res||0)>=0?"osu":"ogiu"}">${sg(res,1)}%</span>${o?` · ${T("ora")} ${sg(o.v)}%`:""}`;
-   g=lancetta(p,c)+`<small>${!o?T("in attesa"):o.v>=x.px?T("uscita raggiunta"):T("mancano")+" "+fx(Math.abs(x.px-o.v),2)+"%"}</small>`;}
-  else{az=`${T("Uscita alla chiusura del")} ${gg(x.d)} · <b class="${(x.r||0)>=0?"osu":"ogiu"}">${sg(x.r)}%</b> ${T("lordo")}`;q=`${T("dentro dal")} ${gg(x.dal)} · ${T("domani sparisce")}`;}
+  else if(st=="posizione"||st=="liquida"){const p=o?o.v/x.px:0,t=tempo(),ok=!!o&&o.v>=x.px,fin=chiusuraVera(o),
+    res=x.prezzo_in?((o?x.c*(1+o.v/100):x.c)/x.prezzo_in-1)*100:null;
+   // v9.330 stessa logica della soglia di entrata: UNA fascia di stato, "verificata" solo col prezzo di chiusura vero
+   const f=fin?(ok?["uv","Uscita verificata alla chiusura"]:["att","In attesa"])
+    :t.stato=="finita"?["att","In attesa del prezzo di chiusura"]
+    :t.stato=="aperta"?(ok?["uv","Finestra aperta · soglia raggiunta"]:["att","Finestra aperta · soglia non raggiunta"])
+    :ok?["liv","Soglia raggiunta · attendi la chiusura"]:["att","In attesa"];
+   c=ok?COL.liquida:COL.posizione;tg=`background:${COL.posizione}`;
+   az=`${T("Uscita")} <b class="osu">${sg(x.px)}%</b> · <b>${IT(t.fi)}–${IT(t.ch)}</b>`;
+   q=`${T("dal")} ${gg(x.dal)} · <span class="${(res||0)>=0?"osu":"ogiu"}">${sg(res,1)}%</span>${o?` · ${T(fin?"chiusura":"ora")} ${sg(o.v)}%`:""}`;
+   fs=`<div class="ofs ${f[0]}"><i></i>${T(f[1])}</div>`;
+   g=lancetta(p,c)+`<small>${!o?T("in attesa"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.px-o.v),2)+"%"}</small>`;}
+  else{c="#3a414d";tg="background:#3a414d;color:#c9d0dc";
+   az=`${T("Uscita")} ${gg(x.d)} · <b class="${(x.r||0)>=0?"osu":"ogiu"}">${sg(x.r)}%</b>`;
+   q=`${T("dal")} ${gg(x.dal)}${x.giorni?` · ${x.giorni} ${T(x.giorni==1?"giorno":"giorni")}`:""} · ${T("domani la card sparisce")}`;}
   return `<div class="or${x.t==sel?" on":""}" data-t="${x.t}" style="--c:${c}" role="button" tabindex="0"><div class="or1"><b>${esc(nome(x))}</b><small>${x.t}</small><span class="otag"${tg?` style="${tg}"`:""}>${T(TAG[st])}</span></div>
    <div class="or2"><div class="oaz">${az}<span class="oq">${q}</span></div>${g?`<div class="oga">${g}</div>`:""}</div>${fs}
    <div class="ois"><div class="oisn"><span title="${esc(x.etf||"")}">${esc(x.etf||"")}${x.simile?" *":""}</span><code>${esc(x.isin||"")}</code></div>
@@ -140,7 +152,8 @@ try{(function(){
 
  function guida(){const r=O.registro||{};
   return `<p><b>${T("Cosa sono.")}</b> ${T("Indici in salita da mesi che hanno appena avuto 2-3 giorni di ribasso. Nei dati dal 2016 recuperano in media in 4-5 giorni.")}</p>
-   <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) La condizione si verifica alla chiusura della borsa USA, nella finestra indicata: soglia raggiunta = lancetta in fondo. 3) Ogni sera la card aggiorna il livello di uscita. 4) Liquida alla prima chiusura in cui la lancetta arriva in fondo.")}</p>
+   <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Soglia di entrata: la condizione si verifica alla chiusura della borsa USA, nella finestra indicata (lancetta in fondo). 3) In corso: la soglia di uscita si aggiorna ogni sera. 4) Soglia di uscita: la prima chiusura oltre la soglia conclude il rimbalzo.")}</p>
+   <p><b>${T("Avvisi.")}</b> ${T("Automatici per ogni Premium: campanella, telefono e Telegram, a ogni cambio di stato della card.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
    <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")}</p>
    <p><b>${T("Raccolta dati.")}</b> ${T("Registro reale delle operazioni dal 7 dicembre 2026: dopo 30 operazioni chiuse si confronta con lo studio.")} ${T("Stato")}: <b>${statoReg()[0]}</b>.</p>
@@ -178,7 +191,7 @@ try{(function(){
  function disegna(){
   const L=O.etf;if(!L.find(y=>y.t==sel))sel=(L[0]||{}).t||null;
   const x=L.find(y=>y.t==sel),[st,stc]=statoReg();
-  const G=[["vicino","Opportunità di stasera"],["posizione","Posizioni aperte"],["chiusa","Liquidate ieri"]];
+  const G=[["vicino","Opportunità di stasera"],["posizione","Rimbalzi in corso"],["chiusa","Conclusi ieri"]];
   // v9.287 (Ya, 07/12/2026) testata: "Indici ETF" con la (i) accanto e solo lo stato della raccolta dati (niente
   //   "Rialziste · ETF in euro, senza leva": sta nella (i)). Senza segnali: solo "Nessuna opportunita' oggi" e gli avvisi.
   // v9.298 (Ya, 08/12/2026: "solo rumore, mettili nella (i)") stato della raccolta dati e indici sotto la media a 200 giorni
@@ -189,7 +202,7 @@ try{(function(){
     ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return R.length?`<h6><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>${R.map(riga).join("")}`:"";}).join("")}
    </div>
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
-    ${gestione(x)}<div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
+    <div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
    :`<div class="ovgr"><div><p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p></div>${vicini().html}</div>`}</div>`;
   box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g)grafico(g,x);

@@ -10,6 +10,7 @@
  const NOVITA=[
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
+  {d:"2026-12-11T00",t:"Aggiornamento scheda Dashboard",x:"Indici ETF: anche i rimbalzi in corso mostrano la soglia di uscita e una sola riga di stato; i passi sono nella (i).",s:"sig",q:"#dopp"},
   {d:"2026-12-10T23",t:"Aggiornamento scheda Dashboard",x:"Agenda: l'esito delle notizie ora si legge in righe tecniche: precedente e attuale, momentum e volatilità in %.",s:"sig",q:"#settimana"},
   {d:"2026-12-10T22",t:"Nuovo logo",x:"Nuovo logo EdgeValor: l'icona EV a tratto unico, su sito, terminale e icona del browser.",s:"sig"},
   {d:"2026-12-10T21",t:"Sito in inglese",x:"La pagina di presentazione ora è anche in inglese: edgevalor.com/en, da condividere con chi non parla italiano.",s:"sig"},
