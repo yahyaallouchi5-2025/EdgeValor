@@ -137,7 +137,12 @@ def pubblica(cartella_sito, cartella=CARTELLA, adesso=None):
         macro = calendario_eco.settimana(adesso=adesso, giorni=GIORNI)
     except Exception:
         macro = []
-    out = {"agg": adesso.isoformat(timespec="minutes"), "macro": macro, "utili": utili(cartella_sito, oggi, nomi),
+    try:                                                   # v9.334 dati usciti nelle ultime 40 ore (previsto e
+        usciti = calendario_eco.settimana(adesso=adesso - timedelta(hours=38), giorni=38 / 24)   # precedente per l'esito)
+    except Exception as e:
+        log.warning("calendario unico: dati usciti non letti (%s)", type(e).__name__)
+        usciti = []
+    out = {"agg": adesso.isoformat(timespec="minutes"), "macro": macro, "usciti": usciti, "utili": utili(cartella_sito, oggi, nomi),
            "ipo": [r for r in c.get("ipo", []) if r["d"] >= (oggi - timedelta(days=1)).isoformat()],
            "split": [r for r in c.get("split", []) if r["d"] >= oggi.isoformat()]}
     os.makedirs(os.path.join(cartella_sito, "calendario"), exist_ok=True)

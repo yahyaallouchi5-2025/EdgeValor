@@ -146,7 +146,14 @@ try{(function(){
  //   (volte - 1) x 100 -> 3,6 volte = +260%. Arancio da +40% in su (movimento ampio), grigio sotto.
  const riga=(t,v,cl="")=>`<div class="ag-r"><span>${T(t)}</span><b class="${cl}">${v}</b></div>`;
  const volPct=x=>{const p=Math.round((x-1)*100);return [(p>0?"+":p<0?"−":"")+Math.abs(p)+"%",p>=40?"or":"mu"];};
- function datoEsito(e,sc){const n=DRV[e.codice];
+ // v9.334 (Ya: "ora normale" suona male) "Volatilità sopra la media" / "sotto la media" (il valore resta col segno)
+ const volLab=x=>x<1?"Volatilità sotto la media":"Volatilità sopra la media";
+ // v9.334 (Ya, 10/12/2026: "dato prima / dato attuale", anteprima 3 approvata) stima e valore precedente dal calendario:
+ //   "usciti" = dati delle ultime 40 ore (calendario_unico.py), "macro" = da 2 ore fa in avanti. Stesso nome e stesso giorno.
+ const ESC_CAL=(cal,n,utc)=>{const g=String(utc).slice(0,10);return [...((cal&&cal.usciti)||[]),...((cal&&cal.macro)||[])].find(x=>x.nome==n&&String(x.utc).slice(0,10)==g)||null;};
+ const nume=v=>{const x=parseFloat(String(v).replace("−","-").replace(",",".").replace(/[^\d.+-]/g,""));return isFinite(x)?x:null;};
+ const fmtCal=(v,u)=>{const t=unita(v,u);return t==null?null:(v>0?"+":"")+t.replace(/^-/,"−");};
+ function datoEsito(e,sc,cal){const n=DRV[e.codice];
   if(e.tipo=="banca"||/^(Fed|BCE|BoE|BoJ|BoC|RBA|RBNZ|SNB)$/.test(n)){const g0=e.data;let c=sc&&sc.cambio,vivo=false;
    // v9.320 decisione letta dal comunicato ufficiale nel minuto dell'annuncio (live.json "banche"): ha la precedenza
    //   finche' la serie ufficiale del tasso (che arriva il giorno dopo) non riporta ancora il cambio
@@ -167,30 +174,54 @@ try{(function(){
   const atteso=e.codice=="us-gdp"?null:`${MESI_IT[m.getUTCMonth()]} ${m.getUTCFullYear()}`;
   if(atteso&&sc.periodo!==atteso)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);
   if(!atteso&&e.codice=="us-gdp"){const q=Math.floor(d.getUTCMonth()/3)||4,a=q==4?d.getUTCFullYear()-1:d.getUTCFullYear();if(sc.periodo!==`T${q} ${a}`)return arrivo("Il dato",["In arrivo","Valore ufficiale"]);}
-  const v=String(sc.prec),cl=/^[−-]/.test(v)?"down":/^\+/.test(v)?"up":"";
-  return `<div class="ag-b ag-e"><span>${T("Il dato")}</span>${riga("Attuale",esc(v.replace(/^-/,"−")),cl)}${riga("Periodo",esc(T(sc.periodo)),"mu")}</div>`;}
+  // il valore senza "sull'anno" / "sul mese" (la misura va nel sottotitolo, datoDi): stesse cifre di Previsto e Precedente
+  const v=String(sc.prec).replace(/\s+(sull'anno|sul mese|annualizzato)$/,""),cl=/^[−-]/.test(v)?"down":/^\+/.test(v)?"up":"";
+  let mc=ESC_CAL(cal,n,e.utc);const a=nume(v);
+  // controllo di coerenza: il calendario puo' dare la misura sul mese o un indice (PPI 160,25) mentre il dato e' sull'anno:
+  //   in quel caso Previsto e Precedente non si mostrano (mai confronti tra misure diverse)
+  if(mc&&(mc.unita!="%"||!/%/.test(v)||a==null||mc.prec==null||Math.abs(mc.prec-a)>Math.max(1.5,Math.abs(a)*0.5))){console.info("[EdgeValor] esito dato: calendario con misura diversa, non mostrato",n,mc);mc=null;}
+  const pv=mc&&fmtCal(mc.stima,mc.unita),pr=mc&&fmtCal(mc.prec,mc.unita);
+  const s0=mc&&mc.stima!=null?+mc.stima:null;
+  // confronto con la stima allo stesso numero di decimali mostrati (3,7 contro 3,9 -> sotto le attese)
+  const cmp=a==null||s0==null?null:Math.round(a*10)-Math.round(s0*10);
+  console.info("[EdgeValor] esito dato",n,{attuale:v,previsto:pv,precedente:pr,cmp});
+  return `<div class="ag-b ag-e"><span>${T("Il dato")}</span>${pv?riga("Previsto",esc(pv),"mu"):""}${pr?riga("Precedente",esc(pr),"mu"):""}${riga("Attuale",esc(v.replace(/^-/,"−")),cl)}${cmp==null?"":cmp>0?lab("up","Sopra le attese"):cmp<0?lab("down","Sotto le attese"):lab("nn","In linea con le attese")}</div>`;}
  function tassiEsito(e){if(!["USD","EUR"].includes(e.valuta))return "";
   const dove=e.valuta=="USD"?"Tasso USA a 2 anni":"Tasso euro a 2 anni";
   if(e.pb==null||e.z==null)return arrivo("Reazione dei tassi",[dopoQuando(e),dove+" a fine giornata"]);
   const su=e.pb>0,forte=Math.abs(e.z)>=1;
   const vz=volPct(Math.abs(e.z));
-  return `<div class="ag-b ag-e"><span>${T("Reazione dei tassi")} · ${T(dove.replace("Tasso ",""))}</span>${riga("Variazione",`${e.pb>0?"+":e.pb<0?"−":""}${num(Math.abs(e.pb))} pb`,e.pb?su?"up":"down":"")}${riga("Volatilità vs giornata normale",vz[0],vz[1])}${forte?lab(su?"up":"down",su?"Il mercato vede tassi più alti":"Il mercato vede tassi più bassi"):lab("nn","Nella norma")}</div>`;}
- function primaOraEsito(e,imp,g){const n=DRV[e.codice],r=((imp&&imp.ev)||[]).find(x=>x[1]==n&&x[0]==e.utc);
+  return `<div class="ag-b ag-e"><span>${T("Reazione dei tassi")} · ${T(dove.replace("Tasso ",""))}</span>${riga("Variazione",`${e.pb>0?"+":e.pb<0?"−":""}${num(Math.abs(e.pb))} pb`,e.pb?su?"up":"down":"")}${riga(volLab(Math.abs(e.z)),vz[0],vz[1])}${forte?lab(su?"up":"down",su?"Il mercato vede tassi più alti":"Il mercato vede tassi più bassi"):lab("nn","Nella norma")}</div>`;}
+ // v9.334 (anteprima 3) REAZIONE A 60 MINUTI della valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE):
+ //   media delle sue 6 coppie principali (impatto/valute.json, impatto.py valute_60). Etichetta solo se il movimento e'
+ //   ampio (almeno 1,4 volte il normale, la soglia dell'evento chiave): piu' forte / piu' debole, altrimenti nella norma.
+ function valutaEsito(e,VAL){const n=DRV[e.codice],cod=n=="BCE"?"EUR":/USA$|^Fed$/.test(n)?"USD":"";
+  const r=cod&&VAL&&VAL[cod]&&VAL[cod][e.utc+"|"+n];
+  if(!r){console.info("[EdgeValor] esito valuta: non ancora misurata",n,e.utc);return "";}
+  const nome=cod=="EUR"?"Euro":"Dollaro",vx=volPct(r[1]),ampio=r[1]>=1.4&&Math.abs(r[0])>=0.005;
+  return `<div class="ag-b ag-e"><span>${T(nome)} · ${T("reazione a 60 minuti")}</span>${riga("Variazione",sg(r[0])+"%",r[0]?r[0]>0?"up":"down":"")}${riga(volLab(r[1]),vx[0],vx[1])}${ampio?lab(r[0]>0?"up":"down",nome+(r[0]>0?" più forte":" più debole")):lab("nn",nome+" nella norma")}</div>`;}
+ function primaOraEsito(e,imp,g,conValuta){const n=DRV[e.codice],r=((imp&&imp.ev)||[]).find(x=>x[1]==n&&x[0]==e.utc);
   if(!r)return arrivo("Prima ora",["In arrivo",(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))+" "+T("nell'ora dopo l'annuncio")]);
   const su=r[2]>0,v=valN(n);
   const ver=r[7]>0?[v+" più forte","up"]:r[7]<0?[v+" più debole","down"]:[v+" nella norma","nn"];
   const vx=volPct(r[5]);
-  return `<div class="ag-b ag-e"><span>${T("Prima ora")} · ${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))}</span>${riga("Momentum",sg(r[2])+"%",r[2]?su?"up":"down":"")}${riga("Volatilità vs ora normale",vx[0],vx[1])}${lab(ver[1],ver[0])}</div>`;}
- function cardEsito(e,imp,g){const n=DRV[e.codice],sc=((D.agenda||{}).scenari||{})[e.codice],d=new Date(e.utc);
+  // con il riquadro della valuta gia' presente l'etichetta qui non si ripete (niente doppioni)
+  return `<div class="ag-b ag-e"><span>${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))} · ${T("reazione a 60 minuti")}</span>${riga("Variazione",sg(r[2])+"%",r[2]?su?"up":"down":"")}${riga(volLab(r[5]),vx[0],vx[1])}${conValuta?"":lab(ver[1],ver[0])}</div>`;}
+ // v9.334 (Ya: "periodo novembre ma siamo a dicembre, mi confonde") sotto il titolo: "Dato di novembre" (anno solo se diverso)
+ const datoDi=(sc,e)=>{if(!sc||!sc.periodo||e.tipo=="banca")return "";const y=String(new Date(e.utc).getUTCFullYear());
+  const mis=(String(sc.prec||"").match(/\s(sull'anno|sul mese|annualizzato)$/)||[])[1];
+  return T("Dato di")+" "+T(String(sc.periodo).replace(" "+y,""))+(mis?" · "+T(mis):"");};
+ function cardEsito(e,imp,g,cal,VAL){const n=DRV[e.codice],sc=((D.agenda||{}).scenari||{})[e.codice],d=new Date(e.utc);
+  const vl=valutaEsito(e,VAL),sotto=/^Decisione/.test(TITU[n]||"")?"":datoDi(sc,e);
   return `<div class="ag-ev ag-usc"><div class="ag-top"><span class="ag-chip ag-chip-u">${T("Uscito")}</span><span class="ag-q">${GG.format(d)} · ${HH.format(d)}</span></div>
-   <h3>${esc(T(TITU[n]||n))}</h3>${sc&&sc.cosa&&!/^Decisione/.test(TITU[n]||"")?`<p class="ag-p">${esc(T(sc.cosa))}</p>`:""}
-   ${(B=>B?`<div class="ag-g ag-g${(B.match(/class="ag-b/g)||[]).length}">${B}</div>`:`<p class="ag-vuoto">${T("Esito in arrivo")}</p>`)(datoEsito(e,sc)+tassiEsito(e)+primaOraEsito(e,imp,g))}</div>`;}
+   <h3>${esc(T(TITU[n]||n))}</h3>${sotto?`<p class="ag-p">${esc(sotto)}</p>`:""}
+   ${(B=>B?`<div class="ag-g ag-g${(B.match(/class="ag-b/g)||[]).length}">${B}</div>`:`<p class="ag-vuoto">${T("Esito in arrivo")}</p>`)(datoEsito(e,sc,cal)+vl+primaOraEsito(e,imp,g,!!vl)+tassiEsito(e))}</div>`;}
  async function disegna(){const f=FAM[S.f];
-  el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Evento chiave</b>: la prima notizia forte dei prossimi 7 giorni per questo mercato (nell'ora dell'annuncio il mercato si muove almeno 1,4 volte un'ora normale, misurato su almeno 12 uscite degli ultimi 3 anni). <b>Già nei prezzi?</b> Variazione degli ultimi 5 giorni confrontata con la variazione tipica di 5 giorni dell'ultimo anno (mediana): da 1,5 volte in su il movimento è ampio, un segno che parte dell'attesa può essere già entrata nel prezzo. Non è una misura certa: la reazione dipende dalla differenza tra quanto il mercato si aspetta e quanto viene annunciato. <b>Dopo l'annuncio</b>: cosa ha fatto il mercato a 24 ore quando, nell'ora dell'annuncio, la valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE) si è rafforzata o indebolita almeno 1,5 volte sulle altre coppie; si mostra solo se un verso prevale almeno 6 volte su 10, con almeno 8 casi. Sono frequenze del passato, non probabilità future. <b>Prima ora</b>: variazione mediana nell'ora dell'annuncio e quante volte un'ora normale (stessa ora nei 30 giorni prima). <b>Grandi operatori</b>: report COT della CFTC (dati del martedì); concentrazione acquisti = indice COT a 3 anni da 80 in su con posizione netta in acquisto, vendite = fino a 20 con posizione netta in vendita. <b>Previsto</b>: stima raccolta da EODHD. Nessuna indicazione operativa: solo dati misurati.</div></details>
+  el.innerHTML=`<div class="setw-h"><h2>Agenda della settimana</h2><details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Evento chiave</b>: la prima notizia forte dei prossimi 7 giorni per questo mercato (nell'ora dell'annuncio il mercato si muove almeno 1,4 volte un'ora normale, misurato su almeno 12 uscite degli ultimi 3 anni). <b>Già nei prezzi?</b> Variazione degli ultimi 5 giorni confrontata con la variazione tipica di 5 giorni dell'ultimo anno (mediana): da 1,5 volte in su il movimento è ampio, un segno che parte dell'attesa può essere già entrata nel prezzo. Non è una misura certa: la reazione dipende dalla differenza tra quanto il mercato si aspetta e quanto viene annunciato. <b>Dopo l'annuncio</b>: cosa ha fatto il mercato a 24 ore quando, nell'ora dell'annuncio, la valuta di chi pubblica (dollaro per Fed e dati USA, euro per la BCE) si è rafforzata o indebolita almeno 1,5 volte sulle altre coppie; si mostra solo se un verso prevale almeno 6 volte su 10, con almeno 8 casi. Sono frequenze del passato, non probabilità future. <b>Prima ora</b>: variazione mediana nell'ora dell'annuncio e quante volte un'ora normale (stessa ora nei 30 giorni prima). <b>Il dato.</b> Ogni dato misura il mese precedente: l'inflazione uscita a dicembre riguarda i prezzi di novembre. Previsto = stima media degli analisti prima dell'uscita. <b>Reazione a 60 minuti.</b> Quanto si muove il prezzo nell'ora dopo l'annuncio; per il dollaro (o l'euro) è la media delle sue 6 coppie principali. Volatilità sopra la media = quanto il movimento è più ampio della stessa ora nei 30 giorni precedenti. <b>Grandi operatori</b>: report COT della CFTC (dati del martedì); concentrazione acquisti = indice COT a 3 anni da 80 in su con posizione netta in acquisto, vendite = fino a 20 con posizione netta in vendita. <b>Previsto</b>: stima raccolta da EODHD. Nessuna indicazione operativa: solo dati misurati.</div></details>
     <div class="setw-tab" role="tablist">${FAM.map((x,i)=>`<button type="button" role="tab" data-f="${i}" class="${i==S.f?"on":""}" aria-selected="${i==S.f}">${x[0]}</button>`).join("")}</div></div>
    <div class="ag-c"><i class="sk" style="width:60%;height:18px"></i></div>`;
   el.querySelectorAll(".setw-tab button").forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;disegna();});
-  const [imp,cal,d1]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(CAL),leggi(BASE_D+f[2]+".json")]);
+  const [imp,cal,d1,VAL]=await Promise.all([leggi(BASE_I+f[3]+".json"),leggi(CAL),leggi(BASE_D+f[2]+".json"),leggi(BASE_I+"valute.json")]);
   if(FAM[S.f]!==f)return;                                      // l'utente ha gia' cambiato linguetta
   const P=D.annunci_pros||{},ora=Date.now(),g=GUIDA[f[0]];
   const vicine=Object.keys(P).filter(n=>Date.parse(P[n])>ora&&Date.parse(P[n])-ora<7*864e5).sort((a,b)=>Date.parse(P[a])-Date.parse(P[b]));
@@ -205,7 +236,7 @@ try{(function(){
   const ES=esitoEvento(imp);
   // v9.324 (Ya, 10/12/2026: "in agenda non devi riportare le stesse date") gli altri eventi della settimana sono gia'
   //   nella card "Prossimi dati ad alto impatto": qui solo l'esito o l'evento chiave
-  if(ES){c.innerHTML=cardEsito(ES,imp,g);}
+  if(ES){c.innerHTML=cardEsito(ES,imp,g,cal,VAL);}
   else if(!ST.length){c.innerHTML=`<p class="ag-vuoto">${T("Nessun evento forte nei prossimi 7 giorni su questo mercato.")}</p>${operatori(f).replace('ag-b','ag-b ag-solo')}`;}
   else{const k=ST[0];
    c.innerHTML=`<div class="ag-ev"><div class="ag-top"><span class="ag-chip">${T("Evento chiave")}</span><span class="ag-q">${quando(k.n0)}</span>${CD_AGENDA&&traQ(k.n0)?`<span class="ag-cd">${traQ(k.n0)}</span>`:""}${k.x>=3?`<span class="ag-vol">${T("Volatilità alta")}</span>`:""}</div>

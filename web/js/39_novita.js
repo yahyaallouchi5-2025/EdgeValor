@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-11T01",t:"Aggiornamento scheda Dashboard",x:"Nell'esito dell'Agenda il dato mostra Previsto, Precedente e Attuale, con sopra o sotto le attese; nuovo riquadro del dollaro (o dell'euro) con la reazione a 60 minuti.",s:"sig",q:"#settimana"},
   // v8.64 regola di Ya (21/11/2026): ogni scheda lavorata va nelle novita' con un messaggio semplice "Aggiornamento scheda X"
   // v8.73 d con l'ora ("AAAA-MM-GGTHH"): una seconda novita' nello stesso giorno risulta nuova anche per chi ha visto la prima
   {d:"2026-12-11T00",t:"Aggiornamento scheda Dashboard",x:"Indici ETF: anche i rimbalzi in corso mostrano la soglia di uscita e una sola riga di stato; i passi sono nella (i).",s:"sig",q:"#dopp"},

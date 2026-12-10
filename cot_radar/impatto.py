@@ -35,11 +35,14 @@ USO: stagionalita_orari.calcola() chiama prepara() per ogni simbolo e chiudi() a
 DEBUG: python -m cot_radar.impatto <cartella archivio> <simbolo>
 """
 import json
+import logging
 import os
 import statistics as st
 import sys
 from bisect import bisect_left, bisect_right
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+log = logging.getLogger(__name__)
 
 from . import perche
 
@@ -233,6 +236,37 @@ def per_esito(ev):
     return out
 
 
+# v9.334 (Ya, 10/12/2026: "dollaro rafforzato o debole dopo l'esito di una notizia, motore deterministico") REAZIONE
+#   DELLA VALUTA A 60 MINUTI: media della mossa della prima ora della valuta contro le principali (segno: + = valuta
+#   piu' forte) e media delle "volte il normale" delle stesse coppie. Serve almeno 4 coppie su 6 per notizia.
+PANIERE = {"USD": [("EURUSD.FOREX", -1), ("GBPUSD.FOREX", -1), ("AUDUSD.FOREX", -1),
+                   ("USDJPY.FOREX", 1), ("USDCHF.FOREX", 1), ("USDCAD.FOREX", 1)],
+           "EUR": [("EURUSD.FOREX", 1), ("EURJPY.FOREX", 1), ("EURGBP.FOREX", 1),
+                   ("EURCHF.FOREX", 1), ("EURCAD.FOREX", 1), ("EURAUD.FOREX", 1)]}
+GIORNI_VALUTE = 90                                            # nel file solo le notizie degli ultimi 90 giorni (leggero)
+
+
+def valute_60(dati, cart, adesso=None):
+    """Scrive impatto/valute.json = {"agg", "USD": {"utc|driver": [mossa %, volte il normale, coppie]}, "EUR": {...}}."""
+    adesso = adesso or datetime.now(timezone.utc)
+    da = (adesso - timedelta(days=GIORNI_VALUTE)).strftime("%Y-%m-%dT%H:%MZ")
+    per_sim = {d["s"]: {(e[0], e[1]): e for e in d["ev"] if e[0] >= da} for d in dati}
+    out = {"agg": adesso.strftime("%Y-%m-%dT%H:%MZ")}
+    for val, coppie in PANIERE.items():
+        chiavi = set().union(*[set(per_sim.get(s, {})) for s, _ in coppie])
+        res = {}
+        for k in sorted(chiavi):
+            L = [(seg * per_sim[s][k][2], per_sim[s][k][5]) for s, seg in coppie
+                 if k in per_sim.get(s, {}) and per_sim[s][k][2] is not None and per_sim[s][k][5] is not None]
+            if len(L) >= 4:
+                res[k[0] + "|" + k[1]] = [round(sum(a for a, _ in L) / len(L), 3), round(sum(b for _, b in L) / len(L), 2), len(L)]
+        out[val] = res
+        log.info("impatto: reazione %s a 60 minuti per %d notizie", val, len(res))
+    with open(os.path.join(cart, "valute.json"), "w") as fh:
+        json.dump(out, fh, separators=(",", ":"))
+    return out
+
+
 def chiudi(dati, uscita, annunci=None):
     """Secondo passo: esiti, statistiche, file per simbolo e indice. dati = lista di prepara() (None ignorati)."""
     dati = [d for d in dati if d]
@@ -252,6 +286,10 @@ def chiudi(dati, uscita, annunci=None):
         righe.append({"s": d["s"], "n": d["n"], "c": len(d["ev"]), "al": d["ev"][-1][0][:10],   # ultima notizia misurata
                       "m": {x["n"]: [x["casi"], x["x"], x["r1"], (es.get(x["n"]) or {}).get("+"),
                                      (es.get(x["n"]) or {}).get("-")] for x in stt}})
+    try:                                                      # v9.334 reazione della valuta (dollaro, euro) a 60 minuti
+        valute_60(dati, cart)
+    except Exception as e:
+        log.warning("impatto: reazione delle valute non scritta (%s: %s)", type(e).__name__, e)
     usati = {e[1] for d in dati for e in d["ev"]}             # tutti i driver del registro (anche con pochi casi)
     with open(os.path.join(cart, "indice.json"), "w") as fh:
         json.dump({"agg": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "soglia": SOGLIA,
