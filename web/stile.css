@@ -7211,3 +7211,13 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .anriavvia:hover{background:rgba(45,212,191,.18)}.anriavvia:disabled{opacity:.6;cursor:progress}
 .anriavvia svg{width:22px;height:22px;flex:none;fill:none;stroke:#2dd4bf;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .anriavvia span{display:flex;flex-direction:column;gap:2px;min-width:0}.anriavvia b{font-size:15px}.anriavvia small{color:var(--ink2);font-size:12.5px;line-height:1.35}
+
+/* v9.337 Trimestrali delle azioni: righe nome + simbolo | giorno · ora italiana */
+.ag-conti .tri-h{display:flex;align-items:center;gap:8px}.ag-conti .tri-h .ag-lab{margin:0}
+.ag-conti .tri-sub{margin:4px 0 4px;color:var(--mute);font-size:13px}
+.tri-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.tri-r:first-of-type{border-top:0}
+.tri-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tri-n b{font-weight:800;color:var(--ink)}
+.tri-n span{color:var(--mute);font-size:13px;margin-left:6px}.tri-n .setw-mia{font-style:normal;margin-left:6px;color:#f5b544}
+.tri-q{color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}.tri-q em{font-style:normal;color:#2dd4bf;font-weight:700}
+.tri-vuoto{color:var(--ink2);font-size:14px;margin:6px 0 0}

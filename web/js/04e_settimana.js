@@ -20,18 +20,27 @@ try{(function(){
   return pv||pr?`<span class="setw-at">${[m.periodo?`<small>${T("dato di")} ${esc(per(m.periodo))}</small>`:"",pv?`${T("previsto")} <b>${pv}</b>`:"",pr?`${T("precedente")} ${pr}`:""].filter(Boolean).join(" &middot; ")}</span>`:"";}
  // periodo del dato ("nov 2026", "T3 2026") nella lingua scelta
  const per=t=>EB_LANG=="en"?String(t).replace(/^T(\d)/,"Q$1").replace(/\b(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)\b/,x=>({gen:"Jan",feb:"Feb",mar:"Mar",apr:"Apr",mag:"May",giu:"Jun",lug:"Jul",ago:"Aug",set:"Sep",ott:"Oct",nov:"Nov",dic:"Dec"})[x]):t;
- const QD={prima:T("prima dell'apertura"),dopo:T("dopo la chiusura")};
+ // v9.337 (Ya, 10/12/2026: "conti della settimana di chi? dopo la chiusura, prima dell'apertura, cos'e' sto caos?
+ //   ... e altre 9 nel Calendario, ma quale calendario?") TRIMESTRALI DELLE AZIONI: una riga per azienda = nome, simbolo,
+ //   giorno e ORA ITALIANA indicativa. Niente "stima utile", niente rimando a un calendario che non c'e'.
+ //   Ora: Nord America (simbolo senza suffisso o .TO) prima dell'apertura 13:00, dopo la chiusura 22:00;
+ //   Europa (altri suffissi o indici europei) 07:00 e 18:00. Senza indicazione: solo il giorno.
+ const ORA_TRI=u=>{const eu=/\.(?!TO$)[A-Z]+$/.test(u.t)||(u.l||[]).some(x=>x=="sx5e"||x=="dax");
+  return u.quando=="prima"?(eu?"07:00":"13:00"):u.quando=="dopo"?(eu?"18:00":"22:00"):"";};
  function conti(cal){const ora=Date.now(),fino=ora+7*864e5;
   const L=((cal&&cal.utili)||[]).filter(u=>{const t=Date.parse(u.d+"T23:59:00Z");return t>=ora&&t<=fino+864e5;});
-  if(!L.length)return T("Nessuna azienda dell'Azionario con i conti nei prossimi 7 giorni.");
+  console.info("[EdgeValor] trimestrali: aziende nei prossimi 7 giorni",L.length);
+  if(!L.length)return `<p class="tri-vuoto">${T("Nessuna trimestrale delle azioni seguite nei prossimi 7 giorni.")}</p>`;
   const mia=u=>window.ebLista&&ebLista.ha&&ebLista.ha("az",u.t)?1:0;
   // ordine di scelta: la tua lista, poi Nasdaq-100, Euro Stoxx 50 e DAX, poi S&P 500 (senza capitalizzazione nei dati,
-  //   l'appartenenza agli indici dei titoli maggiori fa da misura della grandezza); poi in ordine di data
+  //   l'appartenenza agli indici dei titoli maggiori fa da misura della grandezza); poi in ordine di data e ora
   const peso=u=>mia(u)*10+((u.l||[]).some(x=>x=="ndx"||x=="sx5e"||x=="dax")?3:(u.l||[]).includes("sp500")?1:0);
-  const R=L.slice().sort((a,b)=>peso(b)-peso(a)||(a.d<b.d?-1:a.d>b.d?1:0)).slice(0,6).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const nome=u=>String(u.n||u.t).replace(/,?\s+(Inc|Corp|Corporation|Co|plc|PLC|Ltd|S\.p\.A|SE|AG|N\.V|SA)\.?$/,"");
-  return R.map(u=>`<span class="setw-cn"><b>${esc(nome(u))}</b> <small>${esc(u.t)}</small>${mia(u)?` <span class="setw-mia" title="${T("Nella tua lista")}">&#9733;</span>`:""} &middot; ${GG.format(new Date(u.d+"T12:00:00Z"))}${QD[u.quando]?" "+QD[u.quando]:""}${u.st!=null?` &middot; ${T("stima utile")} <b>${num(u.st,2)}</b>`:""}</span>`).join("")
-   +(L.length>R.length?`<small>${T("e altre # nel Calendario").replace("#",L.length-R.length)}</small>`:"");}
+  const k=u=>u.d+" "+(ORA_TRI(u)||"99");
+  const R=L.slice().sort((a,b)=>peso(b)-peso(a)||(k(a)<k(b)?-1:1)).slice(0,6).sort((a,b)=>k(a)<k(b)?-1:k(a)>k(b)?1:0);
+  const nome=u=>String(u.n||u.t).replace(/,?\s+(Inc|Corp|Corporation|Co|plc|PLC|Ltd|S\.p\.A|SE|AG|N\.V|SA|Athletica|Technology|Technologies)\.?$/,"");
+  const oggi=ggRoma(new Date()),domani=ggRoma(new Date(Date.now()+864e5));
+  const giorno=u=>u.d==oggi?`<em>${T("Oggi")}</em>`:u.d==domani?`<em>${T("Domani")}</em>`:GG.format(new Date(u.d+"T12:00:00Z"));
+  return R.map(u=>`<div class="tri-r"><div class="tri-n"><b>${esc(nome(u))}</b><span>${esc(u.t)}</span>${mia(u)?`<i class="setw-mia" title="${T("Nella tua lista")}">&#9733;</i>`:""}</div><div class="tri-q">${giorno(u)}${ORA_TRI(u)?" · "+ORA_TRI(u):""}</div></div>`).join("");}
  // famiglia: [nome, chiave COT guida, simbolo delle candele, simbolo del registro notizie]
  const FAM=[["Forex",null,"EURUSD.FOREX","EURUSD.FOREX"],["Oro","GOLD","XAUUSD.FOREX","GLD.US"],["Indici","SP500","GSPC.INDX","SPY.US"],["Crypto","BTC","BTC-USD.CC","BTC-USD.CC"]];
  const NOMI={"NFP USA":"Occupazione USA (NFP)","CPI USA":"Inflazione USA (CPI)","Vendite USA":"Vendite al dettaglio USA","PPI USA":"Prezzi alla produzione USA",
@@ -244,7 +253,7 @@ try{(function(){
      <div class="ag-g">${giaPrezzi(prima(d1),g)}${storico(k,g)}${operatori(f)}</div>
      <p class="ag-o"><span>${T("Da osservare")}</span> ${T(OSS[f[0]])}</p></div>
 `;}
-  if(f[0]=="Indici")c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><span class="ag-lab">${T("Conti della settimana")}</span><div class="setw-v">${conti(cal)}</div></div>`);}
+  if(f[0]=="Indici")c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><div class="tri-h"><span class="ag-lab">${T("Trimestrali delle azioni · 7 giorni")}</span><details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div><b>${T("Trimestrali.")}</b> ${T("Ogni tre mesi le aziende quotate pubblicano ricavi e utili. Qui le più grandi dei prossimi 7 giorni (prima quelle della tua watchlist). Orario italiano indicativo: 13:00 = prima dell'apertura di Wall Street, 22:00 = dopo la chiusura; per le aziende europee 07:00 e 18:00. L'esito arriva nella scheda dell'azione e, se la segui, come notifica.")}</div></details></div><p class="tri-sub">${T("Aziende che pubblicano i risultati del trimestre")}</p>${conti(cal)}</div>`);}
  disegna();
  window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-e"))disegna();});   // v9.320 esito Fed/BCE appena letto
  window.ebSettimana={stato:S,disegna};
