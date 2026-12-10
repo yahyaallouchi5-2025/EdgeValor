@@ -98,3 +98,4 @@ Object.assign(EB_EN,{"Uscito": "Released", "Il dato": "The figure", "prima": "be
 Object.assign(EB_EN,{"Fed e BCE: la decisione sui tassi compare nell'Agenda pochi minuti dopo l'annuncio, letta dal comunicato ufficiale.":"Fed and ECB: the rate decision appears in the Agenda a few minutes after the announcement, read from the official statement."});
 Object.assign(EB_EN,{"In arrivo stasera":"Coming tonight"});
 Object.assign(EB_EN,{"Esito in arrivo":"Outcome coming"});
+Object.assign(EB_EN,{"Sito in inglese":"Website in English","La pagina di presentazione ora è anche in inglese: edgevalor.com/en, da condividere con chi non parla italiano.":"The presentation page is now also in English: edgevalor.com/en, to share with people who don't speak Italian."});

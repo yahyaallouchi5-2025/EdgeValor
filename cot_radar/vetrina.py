@@ -399,8 +399,10 @@ def dati_home(ultimi, cartella=None):
     return out
 
 
-def html_home(ultimi, cartella=None):
-    """Home nuova (web/home.html) con i numeri veri. None se un dato manca o il modello non c'e'."""
+def html_home(ultimi, cartella=None, lang="it"):
+    """Home nuova (web/home.html) con i numeri veri. None se un dato manca o il modello non c'e'.
+    v9.325 lang="en": stessa pagina in inglese (parti dinamiche qui, testi fissi in vetrina_en.traduci)."""
+    from . import vetrina_en as EN
     try:
         v = dati_home(ultimi, cartella)
     except Exception as e:                                    # dato mancante o di forma diversa: home precedente
@@ -434,8 +436,20 @@ def html_home(ultimi, cartella=None):
                   f'{_pc(r)}</b></div>' for n, r in v["reg"])
     anni = int(v["dal"]), datetime.now().year
     asse = "".join(f"<span>{a}</span>" for a in [anni[0] + round((anni[1] - anni[0]) * i / 4) for i in range(4)]) + "<span>oggi</span>"
-    dom = _domande_home({"dal": v["dal"], "oos": v["oos"], "reg_dal": v["reg_dal"], "p_mese": v["p_mese"],
-                         "p_anno": v["p_anno"], "prova": PROVA})
+    en = lang == "en"
+    if en:                                                    # v9.325 date e numeri delle parti dinamiche in inglese
+        pt = (ultimi.get("extra") or {}).get("port") or {}
+        v["reg_dal"] = EN.data_en(datetime.strptime(pt["reale_g"]["dal"][:10], "%Y-%m-%d"))
+        pr = datetime.strptime(pt["prossima"][:10], "%Y-%m-%d")
+        v["rot_breve"] = f"{EN.GIORNI_EN[pr.weekday()]} {pr.day} {EN.MESI_EN[pr.month - 1][:3]} · 09:00"
+        v["rot_giorno"] = f"{pr.day} {EN.MESI_EN[pr.month - 1]}"
+        for k in ("p_mese", "p_anno_mese"):
+            v[k] = v[k].replace(",", ".")
+        v["PF"] = {p: {k: (EN._numeri(x) if isinstance(x, str) else x) for k, x in d.items()} for p, d in v["PF"].items()}
+        modello = (modello.replace("{{P_ANNO_MESE}} €", "€{{P_ANNO_MESE}}").replace("{{P_MESE}} €", "€{{P_MESE}}")
+                   .replace("{{P_ANNO}} € all'anno", "€{{P_ANNO}} all'anno"))
+    dom_v = {"dal": v["dal"], "oos": v["oos"], "reg_dal": v["reg_dal"], "p_mese": v["p_mese"], "p_anno": v["p_anno"], "prova": PROVA}
+    dom = EN.domande(dom_v) if en else _domande_home(dom_v)
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in dom)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Organization", "@id": "https://edgevalor.com/#org", "name": "EdgeValor", "alternateName": "Edge Valor",
@@ -463,8 +477,8 @@ def html_home(ultimi, cartella=None):
         "{{PF_JSON}}": json.dumps(v["PF"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,
         # v9.315 grafico (sezione intera, "" se le candele non si leggono), mercati COT estremi, carburanti
-        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"))) if cand else ""),
-        "{{COT_HTML}}": _cot_righe(dati), "{{CARB_HTML}}": _carb_html(extra.get("cv")),
+        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"), lang)) if cand else ""),
+        "{{COT_HTML}}": _cot_righe(dati, lang), "{{CARB_HTML}}": _carb_html(extra.get("cv")), "{{HREFLANG}}": EN.hreflang(),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
         "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
         "{{ROT_BREVE}}": v["rot_breve"], "{{ROT_GIORNO}}": v["rot_giorno"],
@@ -472,14 +486,14 @@ def html_home(ultimi, cartella=None):
         "{{P_MESE}}": v["p_mese"], "{{P_ANNO_MESE}}": v["p_anno_mese"], "{{P_ANNO}}": v["p_anno"], "{{RISP}}": v["risp"],
         "{{PROVA}}": str(PROVA), "{{FOTO}}": v["foto"], "{{TELEGRAM}}": TELEGRAM_CANALE, "{{ICONE}}": ICONE_HEAD,
         "{{STATISTICHE}}": pagina.statistiche(), "{{ANNO}}": str(datetime.now().year),
-        "{{CAMPAGNA}}": campagne.striscia(campagne.in_vista()) + campagne.finestra(campagne.in_vista()),
+        "{{CAMPAGNA}}": "" if en else campagne.striscia(campagne.in_vista()) + campagne.finestra(campagne.in_vista()),
     }
     for k, x in valori.items():
         modello = modello.replace(k, x)
     if "{{" in modello:                                       # segnaposto dimenticato: meglio la home precedente
         log.warning("home nuova non creata: segnaposto non sostituito %s", re.findall(r"\{\{[A-Z_]+\}\}", modello)[:3])
         return None
-    return modello
+    return EN.traduci(modello) if en else modello
 
 
 # --------------------------------------------------------------------------- v9.315 HOME v3: grafico, COT, carburanti
@@ -513,7 +527,7 @@ def _candele(timeout=20):
         return None
 
 
-def _evento(agenda):
+def _evento(agenda, lang="it"):
     """Prossimo dato ad alto impatto su dollaro o euro (agenda.py): "Fed · oggi 20:00", "CPI USA · gio 14:30"."""
     from zoneinfo import ZoneInfo
     roma = ZoneInfo("Europe/Rome")
@@ -526,8 +540,13 @@ def _evento(agenda):
         if t <= ora:
             continue
         r, oggi = t.astimezone(roma), ora.astimezone(roma).date()
-        giorno = "oggi" if r.date() == oggi else GIORNI_IT[r.weekday()]
-        nome = re.sub(r"\s*\(.*\)$", "", e.get("nome") or "").strip()
+        if lang == "en":                                  # v9.325 versione inglese della home
+            from .vetrina_en import EVENTI_EN, GIORNI_EN
+            giorno = "today" if r.date() == oggi else GIORNI_EN[r.weekday()]
+            nome = EVENTI_EN.get(e.get("codice"), "")
+        else:
+            giorno = "oggi" if r.date() == oggi else GIORNI_IT[r.weekday()]
+            nome = re.sub(r"\s*\(.*\)$", "", e.get("nome") or "").strip()
         return f"{nome} · {giorno} {r:%H:%M}" if nome else None
     return None
 
@@ -577,11 +596,12 @@ def grafico_html(candele, evento=None):
 """
 
 
-def _cot_righe(dati):
+def _cot_righe(dati, lang="it"):
     """I 3 mercati con il posizionamento degli speculatori piu' estremo (indice COT lontano da 50), come nella Dashboard."""
     a = [x for k, x in (dati.get("assets") or {}).items() if k != "USD" and x.get("idx") is not None]
     a.sort(key=lambda x: -abs(x["idx"] - 50))
-    return "".join(f'<div><span>{escape(x.get("it") or x.get("name") or "")}</span>'
+    nome = (lambda x: x.get("name") or x.get("it") or "") if lang == "en" else (lambda x: x.get("it") or x.get("name") or "")
+    return "".join(f'<div><span>{escape(nome(x))}</span>'
                    + ('<em class="lo">&#9650; Long</em>' if x["idx"] >= 50 else '<em class="sh">&#9660; Short</em>') + "</div>"
                    for x in a[:3] if x.get("it") or x.get("name"))
 
@@ -628,6 +648,17 @@ def crea(cartella):
     nuova = html_home(pagina.ULTIMI, cartella)      # v9.313 home nuova (None se manca un dato: si usa la precedente)
     with open(f, "w", encoding="utf-8") as fh:
         fh.write(nuova or home)
+    # v9.325 HOME IN INGLESE (edgevalor.com/en/): solo se c'e' la home nuova e la traduzione e' completa
+    en = None
+    if nuova:
+        try:
+            en = html_home(pagina.ULTIMI, cartella, lang="en")
+        except Exception as e:
+            log.warning("landing inglese non creata (%s: %s)", type(e).__name__, e)
+    if en:
+        os.makedirs(os.path.join(cartella, "en"), exist_ok=True)
+        with open(os.path.join(cartella, "en", "index.html"), "w", encoding="utf-8") as fh:
+            fh.write(en)
     # v8.07 pagine pubbliche vere (prezzi, accedi, metodo, domande): servono a Google per le sotto-voci del risultato
     from . import pagine_pubbliche
     altre = pagine_pubbliche.crea(cartella, home)
@@ -668,7 +699,7 @@ def crea(cartella):
     oggi = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     with open(os.path.join(cartella, "robots.txt"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("User-agent: *\nAllow: /\nDisallow: /terminale/\n\nSitemap: " + SITO_PUBBLICO + "sitemap.xml\n")
-    pagine = [(SITO_PUBBLICO, "1.0")] + [(u, "0.8") for u in altre] + [(SITO_PUBBLICO + "legale/", "0.3")]
+    pagine = [(SITO_PUBBLICO, "1.0")] + ([(SITO_PUBBLICO + "en/", "0.9")] if en else []) + [(u, "0.8") for u in altre] + [(SITO_PUBBLICO + "legale/", "0.3")]
     with open(os.path.join(cartella, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                  "".join(f"  <url><loc>{u}</loc><lastmod>{oggi}</lastmod><priority>{p}</priority></url>\n" for u, p in pagine) +

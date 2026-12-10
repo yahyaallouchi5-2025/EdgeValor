@@ -78,3 +78,35 @@ class TestHome(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHomeInglese(unittest.TestCase):
+    """v9.325 home in inglese (edgevalor.com/en/): tutta tradotta, numeri all'inglese, link e lingua giusti."""
+    def setUp(self):
+        self.cart = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.cart, "azioni"))
+        with open(os.path.join(self.cart, "azioni", "top.json"), "w") as f:
+            json.dump({"ampiezza": {"tot": {"n": 1229}}}, f)
+
+    def test_pagina_inglese(self):
+        h = vetrina.html_home(dati(), self.cart, lang="en")
+        self.assertIsNotNone(h)                            # None = testo italiano rimasto (vetrina_en.RESTI)
+        self.assertIn('<html lang="en">', h)
+        self.assertIn('href="https://edgevalor.com/en/"', h)
+        self.assertIn("€36,240", h)
+        self.assertIn("from €10,000 in 2006", h)
+        self.assertIn("Mon 4 Jan · 09:00", h)
+        self.assertIn('href="/chi-siamo/"', h)
+        self.assertIn('localStorage.setItem("ebLang","en")', h)
+        self.assertIn('"name":"What is EdgeValor?"', h)
+        self.assertNotIn("Prova Premium", h)
+
+    def test_italiana_invariata(self):
+        h = vetrina.html_home(dati(), self.cart)
+        self.assertIn('<html lang="it">', h)
+        self.assertIn('hreflang="en" href="https://edgevalor.com/en/"', h)
+        self.assertIn("36.240 €", h)
+
+    def test_numeri(self):
+        from cot_radar import vetrina_en
+        self.assertEqual(vetrina_en._numeri("da 36.240 € e −17,0% e 1.229"), "da €36,240 e −17.0% e 1,229")
