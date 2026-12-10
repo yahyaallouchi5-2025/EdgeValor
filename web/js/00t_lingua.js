@@ -100,3 +100,6 @@ Object.assign(EB_EN,{"In arrivo stasera":"Coming tonight"});
 Object.assign(EB_EN,{"Esito in arrivo":"Outcome coming"});
 Object.assign(EB_EN,{"Sito in inglese":"Website in English","La pagina di presentazione ora è anche in inglese: edgevalor.com/en, da condividere con chi non parla italiano.":"The presentation page is now also in English: edgevalor.com/en, to share with people who don't speak Italian."});
 Object.assign(EB_EN,{"Nuovo logo":"New logo","Nuovo logo EdgeValor: l'icona EV a tratto unico, su sito, terminale e icona del browser.":"New EdgeValor logo: the single-stroke EV icon, on the website, the terminal and the browser icon."});
+Object.assign(EB_EN,{"Precedente":"Previous","Attuale":"Current","Periodo":"Period","Momentum":"Momentum","Variazione":"Change","Volatilità vs giornata normale":"Volatility vs a normal day","Volatilità vs ora normale":"Volatility vs a normal hour","USA a 2 anni":"US 2-year","euro a 2 anni":"Euro 2-year"});
+Object.assign(EB_EN,{"volatilità":"volatility","vs il solito":"vs usual"});
+Object.assign(EB_EN,{"Agenda: l'esito delle notizie ora si legge in righe tecniche: precedente e attuale, momentum e volatilità in %.":"Agenda: news outcomes now read as technical rows: previous and current, momentum and volatility in %."});

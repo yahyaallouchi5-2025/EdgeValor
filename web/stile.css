@@ -7180,3 +7180,11 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 }
 .kzlista .kzld small{display:inline;margin-left:5px;font:600 10.5px system-ui;letter-spacing:0;text-transform:none;color:var(--mute);opacity:.75;font-variant-numeric:tabular-nums}   /* v9.328 data sotto il giorno */
 @container (max-width:320px){.kzlista .kzld small{display:block;margin:1px 0 0}}   /* card stretta (PC): data sotto il giorno, ora allineata al giorno */
+/* v9.329 esito dell'Agenda in righe tecniche: etichetta a sinistra, valore a destra (Precedente/Attuale, Momentum, Volatilita') */
+.ag-usc .ag-b.ag-e{display:flex;flex-direction:column}
+.ag-usc .ag-b.ag-e .ag-lab2{margin-top:auto;align-self:flex-start}
+.ag-usc .ag-b.ag-e .ag-r:last-of-type{margin-bottom:10px}
+.ag-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:7px;font-size:13px;color:var(--ink2)}
+.ag-r span{min-width:0}
+.ag-r b{font:800 17px Inter,system-ui;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;text-align:right}
+.ag-r b.up{color:#38d39f}.ag-r b.down{color:#f2716b}.ag-r b.or{color:#f5b544}.ag-r b.mu{color:var(--mute);font-weight:700;font-size:15px}
