@@ -101,8 +101,8 @@ TESTI = [
     (">Benzina<", ">Petrol<"), (">Gasolio<", ">Diesel<"),
     ("Commenta cosa vedi nel tuo paese", "Comment on what you see in your country"),
     # fondatore e fiducia
-    ("Ho costruito EdgeValor per investire con regole chiare, senza rumore né previsioni. Ogni dato che vedi qui è lo stesso che uso io.",
-     "I built EdgeValor to invest with clear rules, without noise or predictions. Every figure you see here is the same one I use."),
+    ("Ho costruito EdgeValor per investire con regole chiare, senza rumore né previsioni. Ogni numero che vedi qui è lo stesso che uso per gestire il mio portafoglio personale.",
+     "I built EdgeValor to invest with clear rules, without noise or predictions. Every number you see here is the same one I use to manage my personal portfolio."),
     ("· Fondatore di EdgeValor · Analisi quantitativa dal 2019", "· Founder of EdgeValor · Quantitative analysis since 2019"),
     ("Non siamo un broker", "We are not a broker"), ("Non chiediamo denaro da investire", "We never ask for money to invest"),
     ("Ti scriviamo solo se sei registrato", "We only email registered users"),
