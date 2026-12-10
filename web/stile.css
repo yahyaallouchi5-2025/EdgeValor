@@ -7205,3 +7205,9 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 /* v9.334 esito con 4 riquadri: 2 per riga su PC e tablet, 1 su telefono */
 .ag-g.ag-g4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.ag-g.ag-g4{grid-template-columns:1fr}}
+
+/* v9.336 Registro anomalie: tasto Riavvia (un click) */
+.anriavvia{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid rgba(45,212,191,.45);border-radius:12px;background:rgba(45,212,191,.10);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.anriavvia:hover{background:rgba(45,212,191,.18)}.anriavvia:disabled{opacity:.6;cursor:progress}
+.anriavvia svg{width:22px;height:22px;flex:none;fill:none;stroke:#2dd4bf;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.anriavvia span{display:flex;flex-direction:column;gap:2px;min-width:0}.anriavvia b{font-size:15px}.anriavvia small{color:var(--ink2);font-size:12.5px;line-height:1.35}

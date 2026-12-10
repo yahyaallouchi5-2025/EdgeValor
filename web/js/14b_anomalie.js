@@ -9,6 +9,13 @@
    Visibile solo con la classe "eb-admin" (account fondatore, 36_account.js): la riga e' nascosta anche dal CSS. */
 (function(){try{
  const ORE_FERMA=2.5,OGNI=10*60*1000;
+ // v9.336 (Ya, 10/12/2026: "anomalie quasi tutti i giorni, me ne aspettavo una al mese") quasi tutte si sistemano da sole
+ //   entro 1-2 ore (la sorveglianza ripara e rilancia i giri): in rosso solo quelle aperte da almeno ORE_ROSSE ore,
+ //   le piu' giovani stanno in "In verifica" (grigio). Il registro resta completo.
+ const ORE_ROSSE=2;
+ const RIAVVIA="https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/riavvia";
+ const GH_SORV="https://github.com/yahyaallouchi5-2025/EdgeValor/actions/workflows/sorveglianza.yml";
+ let RV="";                                                    // stato del tasto Riavvia (testo sotto il tasto)
  const admin=()=>document.documentElement.classList.contains("eb-admin");
  const btn=$("sanom"),tit=$("santit"),sot=$("ansub");if(!btn)return;
  let R=null,errore=false;
@@ -26,7 +33,9 @@
   if(errore)out.push({area:"Registro",testo:T("Registro anomalie non raggiungibile.")});
   else if(R&&R.agg&&ore(R.agg)>ORE_FERMA)out.push({area:"Sorveglianza",testo:T("Sorveglianza ferma: ultimo controllo")+" "+gm(R.agg)+"."});
   return out;}
- function riga(){const n=((R&&R.aperte)||[]).length+locali().length;
+ const vere=()=>((R&&R.aperte)||[]).filter(a=>!a.dal||ore(a.dal)>=ORE_ROSSE);
+ const giovani=()=>((R&&R.aperte)||[]).filter(a=>a.dal&&ore(a.dal)<ORE_ROSSE);
+ function riga(){const n=vere().length+locali().length;
   btn.classList.toggle("rit",n>0);btn.classList.toggle("avv",!R&&!errore);
   tit.textContent=!R&&!errore?T("Registro anomalie"):n?(n==1?T("1 anomalia"):n+" "+T("anomalie")):T("Nessuna anomalia");
   sot.textContent=R?T("Controllo")+" "+gm(R.agg):errore?T("non raggiungibile"):T("carico…");
@@ -37,12 +46,15 @@
   ebAccount.rpc("registro_anomalie").then(j=>{if(!j||typeof j!="object")throw new Error("vuoto");R=j;errore=false;riga();})
    .catch(()=>{errore=true;riga();});}
  // contenuto della finestra (ridisegnato a ogni ricarica, anche se e' aperta)
- function corpo(box){const ap=(R&&R.aperte)||[],lo=locali(),tutte=lo.concat(ap),ch=(R&&R.chiuse)||[],gi=((R&&R.giri)||[]).slice().reverse();
+ function corpo(box){const ap=vere(),gv=giovani(),lo=locali(),tutte=lo.concat(ap),ch=(R&&R.chiuse)||[],gi=((R&&R.giri)||[]).slice().reverse();
   const voce=(a,dove)=>`<li class="anv"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}</div></li>`;
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
    :`<div class="anstato ok"><b>OK</b><span>${R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
-  box.querySelector(".ancorpo").innerHTML=stato+
+  // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
+  const tasto=`<button type="button" class="anriavvia"${RV=="via"?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span><b>${T("Riavvia i controlli")}</b><small>${esc(RV&&RV!="via"?RV:T("Controlla tutto e ripara da sola: prezzi live e giri falliti"))}</small></span></button>`;
+  box.querySelector(".ancorpo").innerHTML=stato+tasto+
    (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`)).join("")}</ul>`:"")+
+   (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`)).join("")}</ul>`:"")+
    (gi.length?`<h4>${T("Ultime 72 ore")}</h4><div class="anore" role="img" aria-label="${T("Esito dei controlli orari")}">${gi.map(g=>`<i class="${g.n?"ko":"ok"}" title="${gm(g.t)} · ${g.n?g.n+" "+T("anomalie"):"OK"}"></i>`).join("")}</div>
     <div class="anleg"><span>${gm(gi[0].t)}</span><span>${gm(gi[gi.length-1].t)}</span></div>`:"")+
    // v9.31 riparazioni automatiche (riavvio dei prezzi live, giro fallito rilanciato): il problema si e' sistemato da solo
@@ -50,6 +62,18 @@
    (ch.length?`<h4>${T("Risolte")}</h4><ul class="anl chiuse">${ch.slice(0,12).map(a=>voce(a,`${gm(a.dal)} → ${gm(a.al)} · ${durata(ore(a.dal,a.al))}`)).join("")}</ul>`:"")+
    (!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
   box.querySelector(".ansott").textContent=R?T("Ultimo controllo")+" "+gm(R.agg)+" · "+T("ogni ora"):T("Controllo ogni ora");}
+ // v9.336 tasto Riavvia: funzione riavvia (solo admin) -> GitHub avvia sorveglianza.yml. Senza chiave GitHub nei
+ //   Secrets di Supabase si apre la pagina del workflow (li' "Run workflow")
+ async function riavvia(){if(RV=="via")return;RV="via";riga();
+  try{const tk=window.ebAccount&&ebAccount.token?await ebAccount.token():null;
+   const j=await fetch(RIAVVIA,{method:"POST",headers:{Authorization:"Bearer "+(tk||""),"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).catch(()=>({ok:false}));
+   console.info("[EdgeValor] anomalie: riavvio",j);
+   if(j.ok){RV=T("Riavvio avviato: l'esito compare qui entro 5 minuti");setTimeout(carica,4*60e3);setTimeout(()=>{RV="";carica();},8*60e3);}
+   else if(j.manca){RV=T("Chiave GitHub da collegare: si apre GitHub, premi Run workflow");window.open(GH_SORV,"_blank","noopener");}
+   else RV=T("Riavvio non riuscito: riprova tra un minuto");}
+  catch(e){console.warn("[EdgeValor] anomalie: riavvio",e);RV=T("Riavvio non riuscito: riprova tra un minuto");}
+  riga();}
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".anmodal .anriavvia"))riavvia();});
  function apri(){if(document.querySelector(".anmodal"))return;
   const box=document.createElement("div");box.className="cmodal anmodal";
   box.innerHTML=`<div class="cmodal-box anbox" role="dialog" aria-modal="true" aria-labelledby="ant">
