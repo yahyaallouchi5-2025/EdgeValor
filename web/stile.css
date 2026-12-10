@@ -7221,3 +7221,6 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .tri-n span{color:var(--mute);font-size:13px;margin-left:6px}.tri-n .setw-mia{font-style:normal;margin-left:6px;color:#f5b544}
 .tri-q{color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}.tri-q em{font-style:normal;color:#2dd4bf;font-weight:700}
 .tri-vuoto{color:var(--ink2);font-size:14px;margin:6px 0 0}
+
+/* v9.338 Indici ETF: niente fascia di stato; "non verificata" al posto della lancetta */
+#dopp .oga .ono{color:var(--mute);font-weight:700}

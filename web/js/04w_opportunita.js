@@ -94,7 +94,9 @@ try{(function(){
    az=`${T("Soglia")} <b class="osu">${sg(x.pe)}%</b> · <b>${IT(t.fi)}–${IT(t.ch)}</b>`;
    q=o?`${T(fin?"chiusura":"ora")} ${sg(o.v)}%`:T("prezzo di oggi all'apertura USA");
    fs=`<div class="ofs ${f[0]}"><i></i>${T(f[1])}</div>`;
-   g=f[0]=="no"?"":lancetta(p,ok?c:COL.vicino)+`<small>${!o?T("in attesa"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.pe-o.v),2)+"%"}</small>`;}
+   // v9.338 (Ya, 10/12/2026: "soglia raggiunta · attendi la chiusura e' rumore, c'e' gia' l'indicatore") niente fascia di
+   //   stato: lo stato e' solo sotto la lancetta (e nel colore della card), una volta sola
+   g=f[0]=="no"?`<small class="ono">${T("non verificata")}</small>`:lancetta(p,ok?c:COL.vicino)+`<small>${!o?T("in attesa"):fin&&ok?T("verificata alla chiusura"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.pe-o.v),2)+"%"}</small>`;}
   else if(st=="posizione"||st=="liquida"){const p=o?o.v/x.px:0,t=tempo(),ok=!!o&&o.v>=x.px,fin=chiusuraVera(o),
     res=x.prezzo_in?((o?x.c*(1+o.v/100):x.c)/x.prezzo_in-1)*100:null;
    // v9.330 stessa logica della soglia di entrata: UNA fascia di stato, "verificata" solo col prezzo di chiusura vero
@@ -106,17 +108,31 @@ try{(function(){
    az=`${T("Uscita")} <b class="osu">${sg(x.px)}%</b> · <b>${IT(t.fi)}–${IT(t.ch)}</b>`;
    q=`${T("dal")} ${gg(x.dal)} · <span class="${(res||0)>=0?"osu":"ogiu"}">${sg(res,1)}%</span>${o?` · ${T(fin?"chiusura":"ora")} ${sg(o.v)}%`:""}`;
    fs=`<div class="ofs ${f[0]}"><i></i>${T(f[1])}</div>`;
-   g=lancetta(p,c)+`<small>${!o?T("in attesa"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.px-o.v),2)+"%"}</small>`;}
+   g=lancetta(p,c)+`<small>${!o?T("in attesa"):fin&&ok?T("uscita verificata"):ok?T("soglia raggiunta"):T("mancano")+" "+fx(Math.abs(x.px-o.v),2)+"%"}</small>`;}
   else{c="#3a414d";tg="background:#3a414d;color:#c9d0dc";
    az=`${T("Uscita")} ${gg(x.d)} · <b class="${(x.r||0)>=0?"osu":"ogiu"}">${sg(x.r)}%</b>`;
    q=`${T("dal")} ${gg(x.dal)}${x.giorni?` · ${x.giorni} ${T(x.giorni==1?"giorno":"giorni")}`:""} · ${T("domani la card sparisce")}`;}
   return `<div class="or${x.t==sel?" on":""}" data-t="${x.t}" style="--c:${c}" role="button" tabindex="0"><div class="or1"><b>${esc(nome(x))}</b><small>${x.t}</small><span class="otag"${tg?` style="${tg}"`:""}>${T(TAG[st])}</span></div>
-   <div class="or2"><div class="oaz">${az}<span class="oq">${q}</span></div>${g?`<div class="oga">${g}</div>`:""}</div>${fs}
+   <div class="or2"><div class="oaz">${az}<span class="oq">${q}</span></div>${g?`<div class="oga">${g}</div>`:""}</div>
    <div class="ois"><div class="oisn"><span title="${esc(x.etf||"")}">${esc(x.etf||"")}${x.simile?" *":""}</span><code>${esc(x.isin||"")}</code></div>
     <button type="button" class="ocp" data-i="${esc(x.isin||"")}">${T("Copia ISIN")}</button>${campanella(st)}</div></div>`;}   // v9.287 campanella anche dopo la liquidazione (allineamento e prossimi segnali)
 
+ // v9.338 (Ya: "la card non e' allineata al grafico") su PC (colonne affiancate) il grafico finisce alla stessa altezza
+ //   dell'ultima card: l'asse delle date sta al fondo dell'ultima card (altezza tra 180 e 420 px). Telefono: 220.
+ function altezza(el,tel){if(tel||innerWidth<=900)return tel?220:280;
+  const L=el.closest(".ogr")&&[...el.closest(".ogr").querySelectorAll(".olst .or")].pop();if(!L)return 280;
+  const h=Math.round(L.getBoundingClientRect().bottom-el.getBoundingClientRect().top);
+  // +26 = etichette delle date sotto l'asse (fondo card = asse)
+  const H=h>0?Math.max(150,Math.min(420,h+26)):280;console.info("[EdgeValor] opportunita: altezza grafico",H);return H;}
+ // dopo il disegno: il fondo dell'area del grafico (sopra le date) va esattamente al fondo dell'ultima card (una correzione)
+ function allinea(g,x){if(innerWidth<=900||g.clientWidth<520)return;const L=g.closest(".ogr")&&[...g.closest(".ogr").querySelectorAll(".olst .or")].pop(),sv=g.querySelector("svg");
+  if(!L||!sv)return;
+  // misura sull'ULTIMA CARD (la colonna .olst si allunga col grafico: misurarla darebbe un circolo). La card cambia altezza dopo il disegno (prezzo live, caratteri): si riallinea a ogni cambio
+  if(window.ResizeObserver&&!L.__ro){L.__ro=new ResizeObserver(()=>{const gg=$("oppg"),xx=O.etf.find(y=>y.t==sel);if(gg&&xx&&gg.isConnected)allinea(gg,xx);});L.__ro.observe(L);}
+  const r=sv.getBoundingClientRect(),Hv=Math.round(L.getBoundingClientRect().bottom-r.top+26);   // 26 = spazio delle date (B)
+  if(Math.abs(Hv-r.height)>1&&Hv>=150&&Hv<=440){grafico(g,x,Hv);console.info("[EdgeValor] opportunita: grafico allineato alla card",Hv);}}
  // ---------- grafico dell'indice scelto: prezzo, entrata, uscita (niente indicatori: decisione di Ya)
- function grafico(el,x){const W=Math.max(280,el.clientWidth),tel=W<520,H=tel?220:280,L0=tel?44:54,R=tel?84:104,T0=14,B=26;
+ function grafico(el,x,Hf){const W=Math.max(280,el.clientWidth),tel=W<520,H=Hf||altezza(el,tel),L0=tel?44:54,R=tel?84:104,T0=14,B=26;
   const s=x.serie||[],n=s.length-1;if(n<2){el.innerHTML="";return;}
   const X=i=>L0+i/n*(W-L0-R),st=statoDi(x),liv=[];
   if(st=="vicino")liv.push([x.entra,COL.vicino,(tel?"":T("Entrata")+" ")+fx(x.entra),true]);
@@ -155,7 +171,7 @@ try{(function(){
    <p><b>${T("Come si usa.")}</b> ${T("1) Copia l'ISIN e cercalo nel tuo broker. 2) Soglia di entrata: la condizione si verifica alla chiusura della borsa USA, nella finestra indicata (lancetta in fondo). 3) In corso: la soglia di uscita si aggiorna ogni sera. 4) Soglia di uscita: la prima chiusura oltre la soglia conclude il rimbalzo.")}</p>
    <p><b>${T("Avvisi.")}</b> ${T("Automatici per ogni Premium: campanella, telefono e Telegram, a ogni cambio di stato della card.")}</p>
    <p><b>${T("Orari.")}</b> ${T("In ora italiana, aggiornati da soli con i cambi d'ora. Serve un broker che scambi l'ETF fino alla chiusura USA. Il prezzo del giorno arriva con circa 15 minuti di ritardo.")}</p>
-   <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")}</p>
+   <p><b>${T("Solo rialziste.")}</b> ${T("ETF in euro, senza leva. Le opportunità ribassiste non hanno superato i test e non vengono mostrate.")} ${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>
    <p><b>${T("Raccolta dati.")}</b> ${T("Registro reale delle operazioni dal 7 dicembre 2026: dopo 30 operazioni chiuse si confronta con lo studio.")} ${T("Stato")}: <b>${statoReg()[0]}</b>.</p>
    ${vicini().sotto?`<p><b>${T("Oggi.")}</b> ${vicini().sotto} ${T("indici su")} ${O.n_etf||21} ${T("sono sotto la media a 200 giorni: per loro nessun segnale rialzista.")}</p>`:""}
    <p><b>${T("Risultati Connors dal 2016")}</b></p>${tessere()}
@@ -202,10 +218,10 @@ try{(function(){
     ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return R.length?`<h6><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>${R.map(riga).join("")}`:"";}).join("")}
    </div>
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
-    <div class="ogbox" id="oppg"></div><p class="onota">${T("Livelli in % sulla chiusura di ieri: valgono per l'ETF in euro sullo stesso indice.")}</p>`:""}</div></div>`
+    <div class="ogbox" id="oppg"></div>`:""}</div></div>`
    :`<div class="ovgr"><div><p class="ovuoto"><b>${T("Nessuna opportunità oggi.")}</b></p></div>${vicini().html}</div>`}</div>`;
   box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
-  const g=$("oppg");if(x&&g)grafico(g,x);
+  const g=$("oppg");if(x&&g){grafico(g,x);allinea(g,x);}
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();
    const gx=box.querySelector(".ogx");if(gx&&innerWidth<=900)gx.scrollIntoView({behavior:"smooth",block:"start"});});
   box.querySelectorAll(".ocp").forEach(b=>b.onclick=()=>{const i=b.dataset.i;(navigator.clipboard?navigator.clipboard.writeText(i):Promise.reject()).catch(()=>{}).finally(()=>{
@@ -219,6 +235,6 @@ try{(function(){
   const b=box.querySelector(".otm");if(b){const t=document.createElement("div");t.innerHTML=barra();b.replaceWith(t.firstElementChild);}
   if(n%2==0&&tempo().aperta)leggiLive().then(()=>{const keep=window.scrollY;disegna();window.scrollTo(0,keep);});},30000);
  let lw=box.clientWidth;
- if(window.ResizeObserver)new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>4){lw=w;const g=$("oppg"),x=O.etf.find(y=>y.t==sel);if(g&&x)grafico(g,x);}}).observe(box);
+ if(window.ResizeObserver)new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>4){lw=w;const g=$("oppg"),x=O.etf.find(y=>y.t==sel);if(g&&x){grafico(g,x);allinea(g,x);}}}).observe(box);
  window.ebOpp={dati:()=>O,disegna,live:()=>LV};
 })();}catch(e){fail("Opportunità","dopp",e);}
