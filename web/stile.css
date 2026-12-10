@@ -7224,3 +7224,33 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 
 /* v9.338 Indici ETF: niente fascia di stato; "non verificata" al posto della lancetta */
 #dopp .oga .ono{color:var(--mute);font-weight:700}
+
+/* v9.340 Agenda: esito quantitativo (una card per tutti i mercati) */
+.aq .aq-dato{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.aq .aq-dato.aq-d2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.aq-t{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);min-width:0}
+.aq-t span{display:block;color:var(--mute);font:700 11.5px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aq-t b{display:block;font:800 20px Inter,system-ui;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.aq-t small{display:block;font-weight:700;font-size:12.5px;margin-top:2px}
+.aq-t.up{border-color:rgba(56,211,159,.5)}.aq-t.up b,.aq-t.up small{color:#38d39f}
+.aq-t.down{border-color:rgba(242,113,107,.5)}.aq-t.down b,.aq-t.down small{color:#f2716b}.aq-t.nn small{color:var(--ink2)}
+.aq .aq-h{margin:18px 0 8px;font:800 12px Inter,system-ui;letter-spacing:.07em;color:var(--ink2);text-transform:uppercase}
+.aq-tab{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.aq-tab th{color:var(--mute);font:700 12px Inter,system-ui;text-align:right;padding:0 4px 6px}.aq-tab th:first-child,.aq-tab td:first-child{width:24%;text-align:left}
+.aq-tab td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;vertical-align:top}.aq-tab td:first-child{font-weight:800;color:var(--ink)}
+.aq-tab td b{display:block;font-size:14.5px;white-space:nowrap}.aq-tab td small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.aq-tab b.up{color:#38d39f}.aq-tab b.down{color:#f2716b}.aq-tab b.mx{color:var(--ink2)}.aq-tab b.na{color:var(--mute);opacity:.6}
+.aq-vol{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.aq-vol b{white-space:nowrap}.aq-vol b.or{color:#f5b544}.aq-vol b.mu{color:var(--ink2)}
+.aq-oggi{display:flex;flex-wrap:wrap;gap:8px}.aq-oggi div{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--soft);font-size:13.5px;color:var(--ink2)}
+.aq-oggi b{margin-left:6px}.aq-oggi b.up{color:#38d39f}.aq-oggi b.down{color:#f2716b}
+@media (max-width:520px){.aq .aq-dato{gap:6px}.aq-t{padding:8px}.aq-t span{font-size:10.5px;letter-spacing:.03em}.aq-t b{font-size:16px}.aq-t small{font-size:11.5px}
+ .aq-tab,.aq-tab tbody,.aq-tab tr{display:block}.aq-tab tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 0}
+ .aq-tab tr:first-child{border-top:0}.aq-tab tr:first-child th:first-child{display:none}
+ .aq-tab th,.aq-tab td{width:auto!important;border:0;padding:3px 2px;text-align:right}
+ .aq-tab td:first-child{grid-column:1/-1;text-align:left!important;padding:4px 2px 0}.aq-tab td b{font-size:13.5px}
+ .aq-vol{flex-direction:column;gap:2px}}
+@media (max-width:400px){.aq-tab td b{font-size:12.5px;white-space:normal}.aq-tab th,.aq-tab td{padding:3px 1px}}
+#settimana .setw-tab[hidden]{display:none}
+@media (max-width:520px){.aq .aq-dato,.aq .aq-dato.aq-d2{grid-template-columns:1fr;gap:6px}
+ .aq-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px;padding:8px 12px}
+ .aq-t span{font-size:11.5px}.aq-t b{margin:0;text-align:right;font-size:17px}.aq-t small{grid-column:1/-1;text-align:right}}

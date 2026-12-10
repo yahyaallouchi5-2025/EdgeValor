@@ -243,6 +243,7 @@ PANIERE = {"USD": [("EURUSD.FOREX", -1), ("GBPUSD.FOREX", -1), ("AUDUSD.FOREX", 
                    ("USDJPY.FOREX", 1), ("USDCHF.FOREX", 1), ("USDCAD.FOREX", 1)],
            "EUR": [("EURUSD.FOREX", 1), ("EURJPY.FOREX", 1), ("EURGBP.FOREX", 1),
                    ("EURCHF.FOREX", 1), ("EURCAD.FOREX", 1), ("EURAUD.FOREX", 1)]}
+MERCATI_OGGI = ("EURUSD.FOREX", "GLD.US", "SPY.US", "BTC-USD.CC")   # v9.340 card dell'esito: reazione di oggi
 GIORNI_VALUTE = 90                                            # nel file solo le notizie degli ultimi 90 giorni (leggero)
 
 
@@ -262,6 +263,13 @@ def valute_60(dati, cart, adesso=None):
                 res[k[0] + "|" + k[1]] = [round(sum(a for a, _ in L) / len(L), 3), round(sum(b for _, b in L) / len(L), 2), len(L)]
         out[val] = res
         log.info("impatto: reazione %s a 60 minuti per %d notizie", val, len(res))
+    # v9.340 reazione a 60 minuti di oggi dei mercati della card dell'esito: {"utc|notizia": {simbolo: [mossa %, volte]}}
+    mk = {}
+    for s in MERCATI_OGGI:
+        for k, e in per_sim.get(s, {}).items():
+            if e[2] is not None:
+                mk.setdefault(k[0] + "|" + k[1], {})[s] = [round(e[2], 3), e[5]]
+    out["mk"] = mk
     with open(os.path.join(cart, "valute.json"), "w") as fh:
         json.dump(out, fh, separators=(",", ":"))
     return out
@@ -290,6 +298,11 @@ def chiudi(dati, uscita, annunci=None):
         valute_60(dati, cart)
     except Exception as e:
         log.warning("impatto: reazione delle valute non scritta (%s: %s)", type(e).__name__, e)
+    try:                                                      # v9.340 cosa hanno fatto i mercati le altre volte (esito)
+        from . import sorprese
+        sorprese.scrivi(dati, cart, uscita)
+    except Exception as e:
+        log.warning("impatto: sorprese non scritte (%s: %s)", type(e).__name__, e)
     usati = {e[1] for d in dati for e in d["ev"]}             # tutti i driver del registro (anche con pochi casi)
     with open(os.path.join(cart, "indice.json"), "w") as fh:
         json.dump({"agg": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "soglia": SOGLIA,

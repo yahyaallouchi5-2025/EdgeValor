@@ -353,5 +353,6 @@ def settimana(cartella=CARTELLA, adesso=None, giorni=GIORNI_NASTRO):
         out.append({"utc": t, "valuta": PAESI[paese], "codice": CODICI.get((paese, sigla), "eo-%s-%s" % (paese.lower(), sigla)),
                     "nome": "%s %s" % (CORTI.get(sigla, NOMI_NASTRO.get(sigla, sigla)), PAESI_NASTRO.get(paese, paese)),
                     "nomeL": "%s %s" % (NOMI_NASTRO.get(sigla, sigla), PAESI_NASTRO.get(paese, paese)),
-                    "periodo": periodo, "stima": est, "prec": prev, "unita": unita})
+                    "periodo": periodo, "stima": est, "prec": prev, "unita": unita,
+                    "att": _act})                                # v9.340 valore uscito (None prima dell'uscita)
     return out
