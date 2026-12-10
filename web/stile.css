@@ -7190,3 +7190,10 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .ag-r b.up{color:#38d39f}.ag-r b.down{color:#f2716b}.ag-r b.or{color:#f5b544}.ag-r b.mu{color:var(--mute);font-weight:700;font-size:15px}
 /* v9.330 fascia della posizione in corso: soglia di uscita raggiunta = arancio pieno */
 #dopp .ofs.uv{background:#f5b544;color:#06121f}
+/* v9.331 (Ya, 10/12/2026, foto da telefono: "MAR 15/..." tagliato, testo grande dell'iPhone) data SEMPRE sotto il
+   giorno: colonna in em (cresce con il testo del telefono), stessa per tutte le righe; ora allineata alla riga del giorno */
+.kzlista .kzld small{display:block;margin:1px 0 0}
+.kzlista .kzld{overflow:visible;text-overflow:clip}
+.kzlista .kzlr{align-items:start}
+@media (max-width:600px){.kzlista .kzlr{grid-template-columns:4.6em 3.5em minmax(0,1fr) auto;column-gap:8px}}
+@container (max-width:320px){.kzlista .kzlr{grid-template-columns:4.2em 3.2em minmax(0,1fr)}}
