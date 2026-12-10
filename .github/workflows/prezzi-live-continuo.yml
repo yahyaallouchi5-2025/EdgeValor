@@ -58,6 +58,15 @@ jobs:
             else
               echo "$(date -u +%H:%M) borse chiuse"
             fi
+            # v9.332 CHI CONTROLLA IL CONTROLLORE (10/12/2026: il runner della sorveglianza si e' spento e nessuno l'ha
+            #   riavviata per 4 ore): se il registro anomalie e' fermo da oltre 2 ore, la sorveglianza riparte da qui
+            ULT=$(curl -sf -m 20 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/commits/anomalie" \
+              | python3 -c "import json,sys,datetime as d;print(int(d.datetime.fromisoformat(json.load(sys.stdin)['commit']['committer']['date'].replace('Z','+00:00')).timestamp()))" 2>/dev/null || echo 0)
+            if [ "$ULT" -gt 0 ] && [ $(( $(date +%s) - ULT )) -gt 7200 ]; then
+              curl -sf -m 30 -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${{ github.repository }}/actions/workflows/sorveglianza.yml/dispatches" \
+                -d '{"ref":"main"}' && echo "$(date -u +%H:%M) sorveglianza ferma da oltre 2 ore: riavviata" || echo "riavvio della sorveglianza non riuscito"
+            fi
             # v9.53 STAFFETTA: il giro successivo parte adesso e resta in attesa finche' questo non finisce
             if [ "$PASSATA" = 0 ] && [ "$(date +%s)" -ge "$STAFFETTA" ]; then
               PASSATA=1
