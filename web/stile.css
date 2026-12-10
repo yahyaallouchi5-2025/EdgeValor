@@ -7254,3 +7254,9 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 @media (max-width:520px){.aq .aq-dato,.aq .aq-dato.aq-d2{grid-template-columns:1fr;gap:6px}
  .aq-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px;padding:8px 12px}
  .aq-t span{font-size:11.5px}.aq-t b{margin:0;text-align:right;font-size:17px}.aq-t small{grid-column:1/-1;text-align:right}}
+
+/* v9.345 trimestrali cliccabili: aprono la scheda dell'azione */
+.tri-r[data-tri]{cursor:pointer;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
+.tri-r[data-tri]:hover,.tri-r[data-tri]:focus-visible{background:rgba(255,255,255,.04);outline:none}
+.tri-r[data-tri]:hover .tri-n b{color:#2dd4bf}
+.tri-v{font-style:normal;color:var(--mute);margin-left:8px;font-size:16px}

@@ -40,7 +40,8 @@ try{(function(){
   const nome=u=>String(u.n||u.t).replace(/,?\s+(Inc|Corp|Corporation|Co|plc|PLC|Ltd|S\.p\.A|SE|AG|N\.V|SA|Athletica|Technology|Technologies)\.?$/,"");
   const oggi=ggRoma(new Date()),domani=ggRoma(new Date(Date.now()+864e5));
   const giorno=u=>u.d==oggi?`<em>${T("Oggi")}</em>`:u.d==domani?`<em>${T("Domani")}</em>`:GG.format(new Date(u.d+"T12:00:00Z"));
-  return R.map(u=>`<div class="tri-r"><div class="tri-n"><b>${esc(nome(u))}</b><span>${esc(u.t)}</span>${mia(u)?`<i class="setw-mia" title="${T("Nella tua lista")}">&#9733;</i>`:""}</div><div class="tri-q">${giorno(u)}${ORA_TRI(u)?" · "+ORA_TRI(u):""}</div></div>`).join("");}
+  // v9.345 (Ya, 10/12/2026: "devono portarmi all'azione se voglio analizzarla") ogni riga apre la scheda nell'Azionario
+  return R.map(u=>`<div class="tri-r" role="button" tabindex="0" data-tri="${esc(u.t)}" title="${T("Apri la scheda dell'azione")}"><div class="tri-n"><b>${esc(nome(u))}</b><span>${esc(u.t)}</span>${mia(u)?`<i class="setw-mia" title="${T("Nella tua lista")}">&#9733;</i>`:""}</div><div class="tri-q">${giorno(u)}${ORA_TRI(u)?" · "+ORA_TRI(u):""}<i class="tri-v" aria-hidden="true">›</i></div></div>`).join("");}
  // famiglia: [nome, chiave COT guida, simbolo delle candele, simbolo del registro notizie]
  const FAM=[["Forex",null,"EURUSD.FOREX","EURUSD.FOREX"],["Oro","GOLD","XAUUSD.FOREX","GLD.US"],["Indici","SP500","GSPC.INDX","SPY.US"],["Crypto","BTC","BTC-USD.CC","BTC-USD.CC"]];
  const NOMI={"NFP USA":"Occupazione USA (NFP)","CPI USA":"Inflazione USA (CPI)","Vendite USA":"Vendite al dettaglio USA","PPI USA":"Prezzi alla produzione USA",
@@ -266,6 +267,10 @@ try{(function(){
 `;}
   // v9.340 (Ya: "solo quando clicco Indici appaiono i conti, cosa c'entra") Trimestrali sempre visibili, sotto la card
   c.insertAdjacentHTML("beforeend",`<div class="ag-alt ag-conti"><div class="tri-h"><span class="ag-lab">${T("Trimestrali delle azioni · 7 giorni")}</span><details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div><b>${T("Trimestrali.")}</b> ${T("Ogni tre mesi le aziende quotate pubblicano ricavi e utili. Qui le più grandi dei prossimi 7 giorni (prima quelle della tua watchlist). Orario italiano indicativo: 13:00 = prima dell'apertura di Wall Street, 22:00 = dopo la chiusura; per le aziende europee 07:00 e 18:00. L'esito arriva nella scheda dell'azione e, se la segui, come notifica.")}</div></details></div><p class="tri-sub">${T("Aziende che pubblicano i risultati del trimestre")}</p>${conti(cal)}</div>`);}
+ // v9.345 clic (o Invio) su una trimestrale: scheda dell'azione nell'Azionario
+ const apriTri=e=>{const r=e.target.closest&&e.target.closest("[data-tri]");if(!r||!el.contains(r))return;if(e.type=="keydown"&&e.key!="Enter")return;
+  console.info("[EdgeValor] trimestrali: apro",r.dataset.tri);try{window.ebApriTitolo&&window.ebApriTitolo(r.dataset.tri);}catch(x){console.warn("[EdgeValor] trimestrali",x);}};
+ el.addEventListener("click",apriTri);el.addEventListener("keydown",apriTri);
  disegna();
  window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-usc"))disegna();});   // v9.320 esito Fed/BCE appena letto
  window.ebSettimana={stato:S,disegna};
