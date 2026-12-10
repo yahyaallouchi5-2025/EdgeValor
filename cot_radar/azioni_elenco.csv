@@ -784,7 +784,6 @@ SOLV;Solventum;salute;sp500
 STE;Steris;salute;sp500
 SUNPHARMA.NS;Sun Pharma;salute;nifty
 SYK;Stryker Corporation;salute;sp500
-TECH;Bio-Techne;salute;sp500
 TMO;Thermo Fisher Scientific;salute;sp500
 UHS;Universal Health Services;salute;sp500
 UNH;UnitedHealth Group;salute;sp500
@@ -997,7 +996,6 @@ VZ;Verizon;tlc;sp500
 A2A.MI;A2A;util;mib
 AEE;Ameren;util;sp500
 AEP;American Electric Power;util;ndx,sp500
-AES;AES Corporation;util;sp500
 ATO;Atmos Energy;util;sp500
 AWK;American Water Works;util;sp500
 CEG;Constellation Energy;util;ndx,sp500
