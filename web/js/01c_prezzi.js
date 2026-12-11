@@ -26,7 +26,8 @@ const EB_PREZZI=(()=>{
  //   promozionale (P-160435523W6069530NMDAQBI: 239,88 poi 359,88) costava PIU' del listino di oggi: non si propone piu'.
  //   id = piano PayPal nuovo: va creato dal fondatore (funzione paypal, crea_piani {promo:"71.64", annuale:"99.00"}).
  //   Finche' id e' vuoto le campagne con sconto restano spente per tutti (47_blackfriday.js: c.pronta).
- const PROMO={id:"",mese:"5,97 €",prezzo:"71,64 €",per:"il primo anno",poi:"99,00 €",sconto:"−27%"};
+ // v9.358 piano PayPal dei saldi creato l'11/12/2026 dall'account fondatore (paypal?azione=crea_piani): primo anno 71,64, poi 99,00
+ const PROMO={id:"P-3UK37919TG5993614NMOD3EY",mese:"5,97 €",prezzo:"71,64 €",per:"il primo anno",poi:"99,00 €",sconto:"−27%"};
  // v9.20 (Ya) prova di 7 giorni per chi si registra dal 24/11/2026 ore 20:40 (prima 14): stessa data del database
  const PROVA7=Date.parse("2026-11-24T20:40:00+01:00");
  const nuovi=t=>(t==null?Date.now():t)>=CAMBIO;

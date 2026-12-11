@@ -32,7 +32,7 @@ ROMA = ZoneInfo("Europe/Rome")
 COLORI = {"black": ("#ff8a00", "#ff2e7e", "#8b5cf6"), "cyber": ("#00e5ff", "#3d7bff", "#b14bff"),
           "inverno": ("#7dd3fc", "#818cf8", "#e0f2fe"), "pasqua": ("#34d399", "#f472b6", "#fde047"),
           "estate": ("#fde047", "#fb923c", "#f43f5e")}
-PROMO_PRONTA = False   # v9.182 listino B (12,90 / 99): offerta promozionale da ridecidere. Prima: True           # v9.18 piano PayPal promozionale creato (P-160435523W6069530NMDAQBI, -33% il primo anno)
+PROMO_PRONTA = True    # v9.358 piano PayPal saldi creato l'11/12/2026 (P-3UK37919TG5993614NMOD3EY: 71,64 il primo anno, poi 99,00). Prima False (v9.182)
 
 
 def pasqua(y):
