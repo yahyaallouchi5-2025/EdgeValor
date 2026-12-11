@@ -19,19 +19,14 @@ KEY = os.environ.get("EODHD_API_KEY", "")
 if not KEY:
     raise SystemExit("manca il secret EODHD_API_KEY")
 
+# v9.348 (Ya, 11/12/2026: "tutti i mercati con il nostro grafico") i future ".COMM" non esistono (prova del 03/12):
+# per i 13 mercati agricoli/energia rimasti si provano gli ETC di Londra e gli ETN USA che seguono il future.
 CANDIDATI = {
-    "DXY": ["DXY.INDX", "DX.COMM", "DX-Y.NYB.INDX", "USDX.INDX", "UUP.US"],
-    "VIX": ["VIX.INDX"],
-    "US2Y": ["ZT.COMM", "US2Y.GBOND", "SHY.US"], "US5Y": ["ZF.COMM", "US5Y.GBOND", "IEI.US"],
-    "US10Y": ["ZN.COMM", "US10Y.GBOND", "IEF.US"], "USBOND": ["ZB.COMM", "US30Y.GBOND", "TLT.US"],
-    "ULTRA": ["UB.COMM", "ZROZ.US", "EDV.US"], "FEDFUNDS": ["ZQ.COMM"], "SOFR": ["SR3.COMM"],
-    "HEATOIL": ["HO.COMM"], "PLATINUM": ["XPTUSD.FOREX", "PL.COMM", "PPLT.US"],
-    "PALLADIUM": ["XPDUSD.FOREX", "PA.COMM", "PALL.US"], "SOYOIL": ["ZL.COMM"], "SOYMEAL": ["ZM.COMM"],
-    "KCWHEAT": ["KE.COMM"], "RICE": ["ZR.COMM"], "COFFEE": ["KC.COMM"], "COCOA": ["CC.COMM"],
-    "COTTON": ["CT.COMM"], "OJ": ["OJ.COMM"], "CATTLE": ["LE.COMM"], "FEEDER": ["GF.COMM"],
-    "HOGS": ["HE.COMM"], "MILK": ["DC.COMM"],
-    # controlli: simboli che funzionano gia' (per capire se ".COMM" risponde in generale)
-    "_controllo": ["CL.COMM", "GC.COMM", "NG.COMM", "GLD.US"],
+    "COFFEE": ["COFF.LSE", "JO.US", "JJOFF.US"], "COCOA": ["COCO.LSE", "NIB.US"],
+    "COTTON": ["COTN.LSE", "BAL.US"], "SOYOIL": ["SOYO.LSE"], "SOYMEAL": ["SOYM.LSE"],
+    "HEATOIL": ["HEAT.LSE", "UHN.US"], "CATTLE": ["CATL.LSE", "COW.US"], "HOGS": ["HOGS.LSE"],
+    "FEEDER": ["AIGL.LSE"], "KCWHEAT": ["WEAT.LSE"], "OJ": ["OJ.US"], "RICE": ["RICE.LSE"], "MILK": ["MILK.LSE"],
+    "_controllo": ["SUGA.LSE", "CORN.LSE", "GLD.US"],
 }
 
 
@@ -56,7 +51,7 @@ def get(path, par):
 out = {"quando": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "simboli": {}}
 for mercato, lista in CANDIDATI.items():
     for s in lista:
-        c, js = get("eod/" + s, {"from": "2024-01-01"})
+        c, js = get("eod/" + s, {"from": "2014-01-01"})
         righe = js if isinstance(js, list) else []
         out["simboli"][s] = {"mercato": mercato, "http": c, "righe": len(righe),
                              "dal": righe[0].get("date") if righe else None, "al": righe[-1].get("date") if righe else None}
