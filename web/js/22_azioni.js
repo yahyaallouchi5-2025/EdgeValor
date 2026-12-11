@@ -322,7 +322,8 @@ try{(function(){const el=$("azioni");if(!el)return;
  //   eu = Euforia (spia di bolla: +100% oltre l'S&P 500 in 24 mesi, prezzo che accelera, volatilita' in salita)
  //   sc / ss = Sconto con / senza cassa (-60% dal massimo dei 24 mesi; flusso di cassa libero positivo o negativo)
  // I numeri storici vengono da studi/risultati_bolle_sconti.txt (azioni USA anche uscite dalla borsa, 1997-2024).
- const STT={eu:["Euforia","eu"],sc:["Sconto con cassa","sc"],ss:["Sconto senza cassa","ss"]};
+ // v9.350 (Ya, 11/12/2026: "Sconto senza cassa difficile da comprendere") nomi che dicono il fatto: forte calo dal massimo + segno della cassa libera
+ const STT={eu:["Euforia","eu"],sc:["Forte calo · cassa positiva","sc"],ss:["Forte calo · cassa negativa","ss"]};
  const statoChip=t=>STT[t.stt]?` <em class="az-st ${STT[t.stt][1]}">${STT[t.stt][0]}</em>`:"";
  // v8.79 STATO DEL TITOLO SEMPLIFICATO (richiesta di Ya: "troppo rumore, un'alternativa parametrica"):
  //   una riga con il fatto che fa scattare l'etichetta + UNA barra di rischio storico (fascia dei casi, con il
@@ -339,8 +340,8 @@ try{(function(){const el=$("azioni");if(!el)return;
    info="Spia di bolla: si accende quando ci sono tutte e tre le condizioni. 1) Il titolo ha fatto almeno il 100% in pi&ugrave; dell'S&amp;P 500 in 24 mesi. 2) Il prezzo accelera: pi&ugrave; di met&agrave; del rialzo &egrave; arrivata negli ultimi 6 mesi. 3) La volatilit&agrave; dei rendimenti mensili &egrave; salita di oltre il 30%. Nella storia delle azioni USA (anche quelle uscite dalla borsa) dopo questi segnali il titolo ha avuto un drawdown del 40% entro 2 anni nel 50% dei casi nel 1997-2010 e nel 65% nel 2011-2024, contro il 20-30% della media di tutti i titoli. Il titolo mediano, dopo 2 anni, ha fatto dal 28% al 70% in meno del mercato. Non dice quando: il picco pu&ograve; arrivare dopo.";
   }else{const f=v=>(Math.abs(v)>=1e9?fx(v/1e9,1)+" mld":fx(v/1e6,0)+" mln")+" $",con=s.k=="sc";
    fatto=`&minus;${Math.abs(s.dd)}% dal massimo dei 2 anni &middot; cassa libera <b class="${s.fcf>0?"up":"down"}" style="white-space:nowrap">${s.fcf<0?"&minus;":"+"}${f(Math.abs(s.fcf))}</b>`;
-   rischio=con?barra("Un altro &minus;50% entro 2 anni",29,33,"3 su 10",47,"senza cassa: 5 su 10","up")
-              :barra("Un altro &minus;50% entro 2 anni",46,48,"5 su 10",31,"con cassa: 3 su 10","down");
+   rischio=con?barra("Un altro &minus;50% entro 2 anni",29,33,"3 su 10",47,"con cassa negativa: 5 su 10","up")
+              :barra("Un altro &minus;50% entro 2 anni",46,48,"5 su 10",31,"con cassa positiva: 3 su 10","down");
    info=(con?"Il titolo ha perso almeno il 60% dal massimo dei 2 anni, ma l'ultimo bilancio mostra un flusso di cassa libero positivo (cassa operativa meno investimenti): l'azienda si finanzia da sola. Nella storia (2010-2024) questi casi hanno fatto come il mercato e solo 3 su 10 sono scesi di un altro 50%. &Egrave; il filtro che separa lo sconto dalla trappola."
               :"Il titolo ha perso almeno il 60% dal massimo dei 2 anni e l'ultimo bilancio mostra un flusso di cassa libero negativo: l'azienda brucia cassa. Nella storia (2010-2024) il titolo mediano ha fatto dal 20% al 24% in meno del mercato nell'anno dopo e 5 su 10 sono scesi di un altro 50% entro 2 anni.")
     +" Solo aziende USA con bilancio SEC recente; banche e assicurazioni escluse.";}

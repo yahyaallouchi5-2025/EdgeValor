@@ -112,6 +112,8 @@ def utc_vero(sym, ore):
     di Roma) e verificato su 27 coppie: il profilo orario prima del 2020 era spostato di 4 ore rispetto a dopo.
     Qui le candele vecchie del forex vengono riportate all'UTC vero (+4 ore d'estate, +5 d'inverno, ora legale USA).
     L'archivio sul ramo "orari" resta com'e' (dato grezzo): la correzione si applica ogni volta che lo si legge."""
+    if sym.endswith(".CC"):
+        return mezzanotte_cripto(ore)
     if not sym.endswith(".FOREX"):
         return ore
     from zoneinfo import ZoneInfo
@@ -120,6 +122,24 @@ def utc_vero(sym, ore):
         if ts < SOGLIA_1H:
             ts = int(datetime.fromtimestamp(ts, timezone.utc).replace(tzinfo=ny).timestamp())
         out.setdefault(ts, v)                            # l'ora doppia del cambio d'ora autunnale: resta la prima
+    return out
+
+
+def mezzanotte_cripto(ore):
+    """v9.350 ULTIMA ORA DEL GIORNO DELLE CRIPTO (confronto con Yahoo dell'11/12/2026): la barra oraria delle 23:00 UTC
+    di EODHD si ferma prima della mezzanotte. Esempio BTC 07/12: chiusura delle 23:00 a 47.662, apertura delle 00:00 a
+    47.390 (Yahoo chiude l'ora a 47.399). Massimo e minimo coincidevano, la chiusura giornaliera no (fino a 0,7%).
+    Le cripto si scambiano senza pause: la chiusura delle 23:00 e' l'apertura dell'ora dopo, quando c'e'.
+    L'archivio resta com'e' (dato grezzo): la correzione si applica ogni volta che lo si legge. Restituisce una copia."""
+    out, corrette = {}, 0
+    for ts, v in ore.items():
+        dopo = ore.get(ts + 3600)
+        if ts % 86400 == 23 * 3600 and dopo and dopo[0] > 0 and dopo[0] != v[3]:
+            v = [v[0], max(v[1], dopo[0]), min(v[2], dopo[0]), dopo[0]] + list(v[4:])
+            corrette += 1
+        out[ts] = v
+    if corrette:
+        log.info("cripto: chiusura delle 23:00 UTC allineata all'apertura successiva in %d giorni", corrette)
     return out
 
 

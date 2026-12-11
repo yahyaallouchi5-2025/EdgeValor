@@ -327,6 +327,16 @@ def giornaliere(ore, oggi=None, cripto=False):
             g[d] = [o, h, l, c]
         else:
             x[1], x[2], x[3] = max(x[1], h), min(x[2], l), c
+    if cripto:
+        # v9.350 (confronto con Yahoo dell'11/12/2026) le cripto non chiudono mai: la chiusura del giorno e' l'apertura
+        #   del giorno dopo. Serve perche' nell'archivio orario le ultime ore del giorno a volte mancano o sono troncate
+        #   (BTC 09/12: mancavano le 22:00 e le 23:00, chiusura a -0,55% da Yahoo). Massimo e minimo comprendono la chiusura.
+        gg = sorted(g)
+        for i, d in enumerate(gg[:-1]):
+            dopo = gg[i + 1]
+            if (dopo - d).days == 1 and g[dopo][0] > 0:
+                x, c = g[d], g[dopo][0]
+                x[1], x[2], x[3] = max(x[1], c), min(x[2], c), c
     return [[d.isoformat()] + [float(f"{v:.6g}") for v in x] for d, x in sorted(g.items())]
 
 
