@@ -7342,3 +7342,18 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .azq-c span{font:600 12.5px system-ui;padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .azq-c .su{color:#2fe0a0;border-color:rgba(47,224,160,.4)}.azq-c .giu{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
 @media (min-width:901px){.azq{flex-direction:row;align-items:center;gap:22px}.azq-a{flex:0 0 430px}.azq-c{flex:1;min-width:0}}
+/* v9.359 stato del titolo (Euforia / Forte calo) come riga in fondo al Quadro a 3 mesi */
+.azq-s{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.azq-s .az-st{font-style:normal}
+.azq-s .azq-sf{color:var(--ink)}
+.azq-s .azq-sr b{font-weight:800}
+.azq-s .info{margin-left:auto}
+@media (min-width:901px){.azq{flex-wrap:wrap}}
+.azq-s .az-st{font-size:12.5px;padding:4px 10px 4px 9px}
+/* v9.359 confronto "tutte le azioni" sotto i due numeri del Quadro a 3 mesi */
+.azq-n i{display:block;font-style:normal;font-size:12px;line-height:1.35;color:var(--mute);margin-top:3px}
+.azq-n i span{white-space:nowrap}
+/* v9.359 "Ripristina predefinite": spento se gia' predefinite, verde dopo il ripristino */
+.gs-reset:disabled{cursor:default;color:var(--mute);border-style:dashed;background:none}
+.gs-reset.ok:disabled{color:var(--b);border:1px solid color-mix(in srgb,var(--b) 50%,transparent);background:color-mix(in srgb,var(--b) 8%,transparent)}
+.gs-reset i{font-style:normal}

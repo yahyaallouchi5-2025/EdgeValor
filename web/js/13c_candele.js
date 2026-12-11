@@ -192,6 +192,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const GCOL=["","#089981","#26a69a","#22c55e","#2962ff","#00bcd4","#f23645","#ef5350","#ff6d00","#ffb300","#9c27b0","#d1d4dc","#5d606b"];
   const GSF={pred:"",nero:"#000000",notte:"#0b1430",grafite:"#1b1f27",blu:"#0f1b2d"};
   let GS=Object.assign({},GS0);try{const v=JSON.parse(localStorage.getItem("ebGraf")||"null");if(v&&typeof v=="object")for(const k in GS0)if(typeof v[k]==typeof GS0[k])GS[k]=v[k];}catch(_){}
+  let GS_OK=0;                                      // v9.359 fino a quando mostrare "Impostazioni ripristinate"
   const salvaGS=()=>{try{localStorage.setItem("ebGraf",JSON.stringify(GS));}catch(_){}pfAuto();};
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
@@ -578,7 +579,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-pt">Griglia</div>${sws("gh","Linee orizzontali")}${sws("gv","Linee verticali")}<div class="gs-r"><span>Colore</span>${sw("gcol",["","#2a3550","#3d4a66","#5d606b","#1f6f6a","#4a3d66"])}</div>${chip("gst",[["","Predefinita"]].concat(stili))}
     <div class="vfc-pt">Mirino</div><div class="gs-r"><span>Colore</span>${sw("xcol",["","#d1d4dc","#2962ff","#ffb300","#2ec4b6","#f23645"])}</div>${chip("xst",stili)}
     <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
-    <button type="button" class="gs-reset">Ripristina predefinite</button>`;}
+    ${(()=>{// v9.359 (Ya, 11/12/2026: "sembra buggato, non funzionante"): il ripristino funzionava, ma se le impostazioni erano
+     //   gia' quelle predefinite il clic non cambiava nulla e sembrava rotto. Ora: gia' predefinite = pulsante spento con
+     //   la scritta che lo dice; dopo il ripristino = "Ripristinate" con la spunta per 1,6 secondi (GS_OK).
+     const pred=Object.keys(GS0).every(k=>GS[k]===GS0[k]);
+     return GS_OK>Date.now()?`<button type="button" class="gs-reset ok" disabled><i aria-hidden="true">&#10003;</i> <span>Impostazioni ripristinate</span></button>`
+      :pred?`<button type="button" class="gs-reset" disabled>Impostazioni già predefinite</button>`
+      :`<button type="button" class="gs-reset">Ripristina predefinite</button>`;})()}`;}
   if(SK){const bS=W0.querySelector(".vfc-setb"),pS=W0.querySelector(".vfc-setp");
    // v9.254 (Ya, 05/12/2026: "il grafico deve aprirsi gia' salvato, il profilo deve vedersi, non nell'ingranaggio")
    //   [icona salva] = salva subito il profilo attivo; [nome ▾] = menu dei profili (applica, elimina, salva con nome).
@@ -614,12 +621,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    bS.onclick=e=>{e.stopPropagation();if(!pS.hidden){chiudiS();return;}
     {const pI=W0.querySelector(".vfc-pop:not(.vfc-setp)");if(pI&&!pI.hidden){pI.hidden=true;const bI=W0.querySelector(".vfc-indb");if(bI){bI.classList.remove("on");bI.setAttribute("aria-expanded","false");}}}
     PF.msg="";disegnaP();pS.hidden=false;bS.setAttribute("aria-expanded","true");bS.classList.add("on");
+    // v9.359 il pannello resta dentro lo schermo: se esce a destra si sposta a sinistra (sotto i 641 px e' gia' a tutta larghezza)
+    pS.style.left="";if(innerWidth>640){const r=pS.getBoundingClientRect(),d=r.right-(innerWidth-8);if(d>0)pS.style.left=-Math.min(d,Math.max(0,r.left-8))+"px";}
     if(window.ebAccount&&ebAccount.db)pfCarica().then(()=>{if(!pS.hidden)disegnaP();});};
    pS.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;
     if(b.dataset.tema){Object.assign(GS,GTEMI[b.dataset.tema]);}
     else if(b.dataset.b)GS[b.dataset.b]=!GS[b.dataset.b];
     else if(b.dataset.k)GS[b.dataset.k]=b.dataset.v;
-    else if(b.classList.contains("gs-reset"))GS=Object.assign({},GS0);
+    else if(b.classList.contains("gs-reset")){GS=Object.assign({},GS0);GS_OK=Date.now()+1600;console.log("[EdgeValor] grafico: impostazioni ripristinate");
+     setTimeout(()=>{if(!pS.hidden)disegnaP();},1700);}
     else return;
     if(!GS.corpo&&!GS.bordi&&GS.tipo!="linea"&&GS.tipo!="area")GS.bordi=true;   // senza corpo restano i bordi: la candela non sparisce
     cambia();});
