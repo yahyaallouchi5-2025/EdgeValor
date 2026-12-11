@@ -684,6 +684,16 @@ def pubblica(cartella, stato=None, titoli=None):
     SOSPESI.clear()
     SOSPESI.update(set(ev.get("delistati") or {}) | set(ev.get("fermi") or {}))
     spx = _leggi(os.path.join(cartella, "grezzi", _nome_file("^GSPC") + ".json"))     # v8.04 per lo stato del titolo
+    # v9.356 QUADRO A 3 MESI (quadro3m.py): si calcola PRIMA per tutte le azioni USA, perche' due dati (forza e
+    #   volatilita') sono una posizione nell'universo del giorno. Mai bloccante: senza quadro la scheda resta com'era.
+    quadri = {}
+    try:
+        from . import quadro3m
+        usa = [y["t"] for y in el if ("sp500" in y["l"] or "ndx" in y["l"]) and "." not in y["t"]]
+        quadri = quadro3m.tutti(usa, lambda t: _leggi(os.path.join(cartella, "grezzi", _nome_file(t) + ".json")),
+                                lambda t: _leggi(os.path.join(cartella, "pubblico", "bilanci", _nome_file(t) + ".json")))
+    except Exception as e:                               # noqa: BLE001
+        log.warning("quadro a 3 mesi non calcolato (%s: %s)", type(e).__name__, e)
     for x in el:
         rec = _leggi(os.path.join(cartella, "grezzi", _nome_file(x["t"]) + ".json"))
         r = riassunto(rec) if rec else None
@@ -723,6 +733,7 @@ def pubblica(cartella, stato=None, titoli=None):
         det = {"t": x["t"], "n": rec.get("nome") or x["nome"], "s": x["s"], "l": x["l"], "val": rec.get("valuta"),
                "borsa": rec.get("borsa"), "d": rec["d"], "m": rec.get("m") or [], "stag": stag,
                "tec": tecnica(rec["d"], rec.get("hl")), "stato": stt,                     # v7.7 analisi tecnica, v8.04 stato
+               "q3": quadri.get(x["t"]),                                                   # v9.356 quadro a 3 mesi (o None)
                # v9.270 candele dell'ultimo anno: [data, massimo, minimo, apertura] in rapporto alla chiusura del giorno
                "cd": [r for r in (rec.get("hl") or []) if len(r) == 4]}
         _scrivi(os.path.join(cartella, "pubblico", "titoli", _nome_file(x["t"]) + ".json"), det)

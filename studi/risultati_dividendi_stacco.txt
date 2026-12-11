@@ -1,0 +1,37 @@
+stacchi: 2886 su 410 titoli USA, dal 2005-03-22 al 2026-10-30; dividendo medio 0.58% del prezzo (mediana 0.50%)
+
+1) IL GIORNO DELLO STACCO: quanto scende il prezzo
+  dividendo (in % del prezzo del giorno prima)               n= 2886  media +0.559%  mediana +0.496%  positivi 100.0%
+  apertura dello stacco contro chiusura del giorno prima     n= 2886  media -0.538%  mediana -0.531%  positivi  23.9%
+  chiusura dello stacco contro chiusura del giorno prima     n= 2886  media -0.539%  mediana -0.578%  positivi  36.2%
+  calo all'apertura in rapporto al dividendo (stacchi oltre lo 0,4%): mediana 0.95 volte, n=1734
+
+2) COMPRA ALLA CHIUSURA DEL GIORNO PRIMA DELLO STACCO E TIENI
+ -- 1 sedute
+  lordo (prezzo + dividendo intero)                          n= 2886  media +0.044%  mediana +0.040%  positivi  50.9%
+  lordo oltre il mercato (meno SPY)                          n= 2886  media +0.017%  mediana -0.016%  positivi  49.4%
+  netto del dividendo tassato (62,9%), oltre il mercato      n= 2886  media -0.198%  mediana -0.233%  positivi  42.6%
+  CONFRONTO: compra alla chiusura DELLO stacco, oltre mercato n= 2872  media -0.064%  mediana -0.129%  positivi  46.3%
+ -- 5 sedute
+  lordo (prezzo + dividendo intero)                          n= 2867  media +0.125%  mediana +0.084%  positivi  51.2%
+  lordo oltre il mercato (meno SPY)                          n= 2867  media +0.005%  mediana -0.147%  positivi  48.0%
+  netto del dividendo tassato (62,9%), oltre il mercato      n= 2867  media -0.209%  mediana -0.358%  positivi  45.6%
+  CONFRONTO: compra alla chiusura DELLO stacco, oltre mercato n= 2864  media +0.038%  mediana -0.139%  positivi  48.7%
+ -- 20 sedute
+  lordo (prezzo + dividendo intero)                          n= 2825  media +0.551%  mediana +0.427%  positivi  52.5%
+  lordo oltre il mercato (meno SPY)                          n= 2825  media -0.275%  mediana -0.699%  positivi  46.1%
+  netto del dividendo tassato (62,9%), oltre il mercato      n= 2825  media -0.489%  mediana -0.886%  positivi  45.0%
+  CONFRONTO: compra alla chiusura DELLO stacco, oltre mercato n= 2821  media -0.318%  mediana -0.797%  positivi  46.1%
+ -- 60 sedute
+  lordo (prezzo + dividendo intero)                          n= 2515  media +3.723%  mediana +2.669%  positivi  58.9%
+  lordo oltre il mercato (meno SPY)                          n= 2515  media -0.968%  mediana -1.825%  positivi  44.2%
+  netto del dividendo tassato (62,9%), oltre il mercato      n= 2515  media -1.184%  mediana -2.054%  positivi  43.5%
+  CONFRONTO: compra alla chiusura DELLO stacco, oltre mercato n= 2507  media -0.995%  mediana -2.028%  positivi  43.9%
+
+3) PER GRANDEZZA DEL DIVIDENDO (tenuta 20 sedute, netto oltre il mercato)
+  terzo dei dividendi piu' piccoli (medio 0.21%)             n=  941  media -0.353%  mediana -0.823%  positivi  45.6%
+  terzo centrale (medio 0.50%)                               n=  941  media -0.569%  mediana -0.886%  positivi  45.2%
+  terzo dei dividendi piu' grandi (medio 1.02%)              n=  943  media -0.528%  mediana -1.066%  positivi  44.2%
+
+4) SU 1.000 EURO PER OPERAZIONE (tenuta 1 seduta): dividendo netto incassato e risultato netto, senza costi
+  dividendo lordo 5.77 EUR, netto in tasca 3.63 EUR; risultato netto medio -1.73 EUR (oltre il mercato -1.98 EUR)

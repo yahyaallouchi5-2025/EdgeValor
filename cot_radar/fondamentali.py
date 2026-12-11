@@ -120,6 +120,28 @@ def _annuali(fatti, concetti, durata=True):
     return {k: v[0] for k, v in out.items()}
 
 
+AZIONI_DILUITE = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"]
+
+
+def _azioni_anno(fatti):
+    """v9.356 {data di fine anno fiscale: azioni in circolazione (media diluita dell'anno)} dai 10-K, per il Quadro a 3 mesi
+    (quadro3m.py: riacquisti o nuove azioni emesse). Per la stessa data vince il valore depositato per ULTIMO: dopo un
+    frazionamento la SEC riporta anche l'anno prima sulla base nuova, quindi i due anni restano confrontabili."""
+    usgaap = (fatti or {}).get("facts", {}).get("us-gaap", {})
+    out = {}
+    for prio, c in enumerate(AZIONI_DILUITE):
+        for f in (usgaap.get(c) or {}).get("units", {}).get("shares") or []:
+            if not str(f.get("form", "")).startswith("10-K") or f.get("fp") != "FY" or not f.get("val") or not f.get("start"):
+                continue
+            fine = f.get("end")
+            if not fine or not 330 <= (date.fromisoformat(fine) - date.fromisoformat(f["start"])).days <= 400:
+                continue
+            cur = out.get(fine)
+            if cur is None or (cur[2] == prio and f.get("filed", "") >= cur[1]):
+                out[fine] = (f["val"], f.get("filed", ""), prio)
+    return {k: v[0] for k, v in out.items()}
+
+
 def estrai(fatti, settore=None):
     """Sintesi degli ultimi ANNI anni fiscali: {anni: [{a, fine, ricavi, utile, debito, cassa, pn, dn}], perdite,
     crescita (% annua dei ricavi), giudizio, motivo}. None se mancano ricavi o utile."""
@@ -130,6 +152,7 @@ def estrai(fatti, settore=None):
     cs, pn = _annuali(fatti, CASSA, False), _annuali(fatti, PN, False)
     fco, cpx = _annuali(fatti, FCO), _annuali(fatti, CAPEX)        # v8.04 flusso di cassa libero (stato del titolo)
     att = _annuali(fatti, ATTIVO, False)                           # v8.43 attivo totale (scomposizione del ROE)
+    azd = _azioni_anno(fatti)                                      # v9.356 azioni in circolazione (Quadro a 3 mesi)
     fini = sorted(set(ric) & set(ut))[-ANNI:]
     anni = []
     for f in fini:
@@ -140,7 +163,7 @@ def estrai(fatti, settore=None):
         anni.append({"a": int(f[:4]), "fine": f, "ricavi": ric[f], "utile": ut[f], "debito": deb, "cassa": cassa,
                      "pn": pn.get(f), "dn": (deb or 0) - (cassa or 0) if deb is not None or cassa is not None else None,
                      "fcf": fco[f] - abs(cpx.get(f) or 0) if fco.get(f) is not None else None,
-                     "attivo": att.get(f)})
+                     "attivo": att.get(f), "azd": azd.get(f)})
     if len(anni) < 2:
         return None
     perdite = sum(1 for x in anni if x["utile"] < 0)
@@ -280,7 +303,7 @@ def titoli_usa(el=None):
 
 
 # --------------------------------------------------------------------------- trimestrali (v6.54)
-VERSIONE_TRIM = 3               # v7.51: copertura del dividendo (rifare tutti i file). v7.15: concetto SEC piu' recente per i trimestri (vedi _periodi)
+VERSIONE_TRIM = 4               # v9.356: azioni in circolazione "azd" (rifare tutti i file). v7.51: copertura del dividendo (rifare tutti i file). v7.15: concetto SEC piu' recente per i trimestri (vedi _periodi)
 
 
 def _periodi(fatti, concetti, unita="USD"):

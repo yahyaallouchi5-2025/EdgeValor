@@ -1,0 +1,145 @@
+titoli con prezzi: 20123 (usciti dalla borsa: 14739); abbinati a un bilancio SEC: 8175; ultimo mese 2026-11  [caricati in 17s]
+casi (titolo-mese): 193957; con bilancio: 127998  [48s]
+
+======================================================================================================================================================
+1) OGNI DATO DA SOLO: i 3 mesi dopo. Periodo A = 2010-06 -> 2017-12, periodo B = 2018-01 -> 2026-08
+
+ -- periodo A
+  TUTTI I TITOLI (base)                          n= 90578  positivi  61.4%  oltre mercato -0.52% (mediana -0.43%)  titolo +3.32%  perdite pesanti 10.0%
+  prezzo sopra la media a 10 mesi, media in salita n= 50847  positivi  63.5%  oltre mercato -0.08% (mediana -0.07%)  titolo +3.55%  perdite pesanti  7.1%
+  trend incerto                                  n= 19761  positivi  59.4%  oltre mercato -0.90% (mediana -0.94%)  titolo +3.10%  perdite pesanti 11.4%
+  prezzo sotto la media a 10 mesi, media in discesa n= 19970  positivi  58.0%  oltre mercato -1.42% (mediana -1.18%)  titolo +2.86%  perdite pesanti 16.0%
+  forza a 12 mesi: terzo piu' forte              n= 30167  positivi  62.2%  oltre mercato -0.20% (mediana -0.20%)  titolo +3.65%  perdite pesanti  9.1%
+  forza a 12 mesi: terzo centrale                n= 30190  positivi  64.8%  oltre mercato +0.03% (mediana +0.05%)  titolo +3.88%  perdite pesanti  6.4%
+  forza a 12 mesi: terzo piu' debole             n= 30221  positivi  57.2%  oltre mercato -1.49% (mediana -1.42%)  titolo +2.34%  perdite pesanti 14.5%
+  forza a 6 mesi: terzo piu' forte               n= 30167  positivi  62.0%  oltre mercato -0.44% (mediana -0.49%)  titolo +3.42%  perdite pesanti  9.2%
+  forza a 6 mesi: terzo piu' debole              n= 30221  positivi  58.5%  oltre mercato -0.96% (mediana -0.81%)  titolo +2.87%  perdite pesanti 13.7%
+  ultimo mese: terzo piu' debole (rimbalzo?)     n= 30221  positivi  59.2%  oltre mercato -0.87% (mediana -0.82%)  titolo +2.97%  perdite pesanti 12.7%
+  ultimo mese: terzo piu' forte                  n= 30167  positivi  61.2%  oltre mercato -0.51% (mediana -0.45%)  titolo +3.33%  perdite pesanti 10.0%
+  niente forte calo                              n= 87328  positivi  61.7%  oltre mercato -0.47% (mediana -0.39%)  titolo +3.36%  perdite pesanti  9.3%
+  forte calo: -60% dal massimo dei 24 mesi       n=  3250  positivi  52.5%  oltre mercato -1.42% (mediana -2.63%)  titolo +2.94%  perdite pesanti 27.8%
+  niente euforia                                 n= 85912  positivi  61.7%  oltre mercato -0.49% (mediana -0.39%)  titolo +3.35%  perdite pesanti  9.5%
+  euforia: +100% oltre il mercato in 24 mesi     n=  4666  positivi  55.0%  oltre mercato -1.07% (mediana -1.44%)  titolo +2.63%  perdite pesanti 18.4%
+  volatilita': terzo piu' calmo                  n= 30221  positivi  66.1%  oltre mercato -0.08% (mediana -0.06%)  titolo +3.78%  perdite pesanti  3.4%
+  volatilita': terzo piu' agitato                n= 30167  positivi  55.8%  oltre mercato -1.37% (mediana -1.62%)  titolo +2.48%  perdite pesanti 18.4%
+  stagionalita' dei 3 mesi: positiva 7 anni su 10 o piu' n= 19898  positivi  66.5%  oltre mercato +0.12% (mediana +0.21%)  titolo +4.43%  perdite pesanti  6.2%
+  stagionalita' dei 3 mesi: positiva 4 anni su 10 o meno n=  5986  positivi  56.0%  oltre mercato -1.45% (mediana -1.71%)  titolo +2.04%  perdite pesanti 13.7%
+  S&P 500 sopra la media a 10 mesi               n= 79625  positivi  59.5%  oltre mercato -0.59% (mediana -0.46%)  titolo +2.60%  perdite pesanti 10.5%
+  S&P 500 sotto la media a 10 mesi               n= 10953  positivi  75.4%  oltre mercato -0.01% (mediana -0.22%)  titolo +8.74%  perdite pesanti  6.3%
+  cassa libera positiva                          n= 39138  positivi  63.5%  oltre mercato -0.04% (mediana +0.01%)  titolo +3.67%  perdite pesanti  8.3%
+  cassa libera negativa                          n=  4714  positivi  57.6%  oltre mercato -1.03% (mediana -1.16%)  titolo +2.67%  perdite pesanti 15.2%
+  utile annuo positivo                           n= 48680  positivi  63.2%  oltre mercato -0.10% (mediana -0.01%)  titolo +3.50%  perdite pesanti  8.3%
+  utile annuo negativo                           n=  6411  positivi  56.8%  oltre mercato -1.21% (mediana -1.30%)  titolo +2.83%  perdite pesanti 17.0%
+  ROE oltre il 15%                               n= 21430  positivi  63.1%  oltre mercato -0.10% (mediana +0.01%)  titolo +3.48%  perdite pesanti  8.2%
+  ROE sotto il 5% (o negativo)                   n=  9371  positivi  58.5%  oltre mercato -1.04% (mediana -0.81%)  titolo +2.86%  perdite pesanti 15.0%
+  ricavi in crescita oltre il 10%                n= 13615  positivi  59.2%  oltre mercato -0.83% (mediana -0.49%)  titolo +2.53%  perdite pesanti 11.7%
+  ricavi in calo                                 n=  9207  positivi  62.2%  oltre mercato -0.29% (mediana -0.41%)  titolo +3.40%  perdite pesanti  8.7%
+  azioni in circolazione in calo (riacquisti)    n=  9576  positivi  64.8%  oltre mercato +0.69% (mediana +0.51%)  titolo +4.21%  perdite pesanti  6.0%
+  nuove azioni emesse oltre il 5%                n=  4034  positivi  58.3%  oltre mercato -0.91% (mediana -0.61%)  titolo +2.62%  perdite pesanti 13.9%
+
+ -- periodo B
+  TUTTI I TITOLI (base)                          n=103379  positivi  55.1%  oltre mercato -1.50% (mediana -1.76%)  titolo +2.12%  perdite pesanti 15.1%
+  prezzo sopra la media a 10 mesi, media in salita n= 50561  positivi  54.8%  oltre mercato -1.40% (mediana -1.68%)  titolo +1.88%  perdite pesanti 13.3%
+  trend incerto                                  n= 23718  positivi  55.6%  oltre mercato -1.43% (mediana -1.77%)  titolo +2.47%  perdite pesanti 15.0%
+  prezzo sotto la media a 10 mesi, media in discesa n= 29100  positivi  55.0%  oltre mercato -1.78% (mediana -1.97%)  titolo +2.23%  perdite pesanti 18.1%
+  forza a 12 mesi: terzo piu' forte              n= 34424  positivi  54.2%  oltre mercato -1.49% (mediana -1.89%)  titolo +2.06%  perdite pesanti 15.9%
+  forza a 12 mesi: terzo centrale                n= 34461  positivi  56.7%  oltre mercato -1.21% (mediana -1.42%)  titolo +2.41%  perdite pesanti 10.9%
+  forza a 12 mesi: terzo piu' debole             n= 34494  positivi  54.3%  oltre mercato -1.81% (mediana -2.07%)  titolo +1.87%  perdite pesanti 18.4%
+  forza a 6 mesi: terzo piu' forte               n= 34424  positivi  55.1%  oltre mercato -1.18% (mediana -1.52%)  titolo +2.40%  perdite pesanti 15.2%
+  forza a 6 mesi: terzo piu' debole              n= 34494  positivi  53.0%  oltre mercato -2.24% (mediana -2.49%)  titolo +1.41%  perdite pesanti 18.9%
+  ultimo mese: terzo piu' debole (rimbalzo?)     n= 34494  positivi  53.7%  oltre mercato -1.77% (mediana -2.15%)  titolo +1.83%  perdite pesanti 17.4%
+  ultimo mese: terzo piu' forte                  n= 34424  positivi  54.7%  oltre mercato -1.58% (mediana -1.87%)  titolo +2.06%  perdite pesanti 16.0%
+  niente forte calo                              n= 97743  positivi  55.5%  oltre mercato -1.44% (mediana -1.67%)  titolo +2.17%  perdite pesanti 14.2%
+  forte calo: -60% dal massimo dei 24 mesi       n=  5636  positivi  48.3%  oltre mercato -1.75% (mediana -5.21%)  titolo +2.26%  perdite pesanti 30.8%
+  niente euforia                                 n= 96744  positivi  55.6%  oltre mercato -1.36% (mediana -1.62%)  titolo +2.29%  perdite pesanti 14.1%
+  euforia: +100% oltre il mercato in 24 mesi     n=  6635  positivi  46.9%  oltre mercato -3.55% (mediana -5.27%)  titolo -0.30%  perdite pesanti 29.9%
+  volatilita': terzo piu' calmo                  n= 34494  positivi  58.6%  oltre mercato -1.17% (mediana -1.26%)  titolo +2.50%  perdite pesanti  7.0%
+  volatilita': terzo piu' agitato                n= 34424  positivi  50.3%  oltre mercato -2.07% (mediana -3.44%)  titolo +1.52%  perdite pesanti 25.3%
+  stagionalita' dei 3 mesi: positiva 7 anni su 10 o piu' n= 24458  positivi  57.8%  oltre mercato -0.57% (mediana -0.67%)  titolo +2.79%  perdite pesanti 10.9%
+  stagionalita' dei 3 mesi: positiva 4 anni su 10 o meno n=  5713  positivi  53.5%  oltre mercato -2.22% (mediana -2.88%)  titolo +2.08%  perdite pesanti 18.3%
+  S&P 500 sopra la media a 10 mesi               n= 83504  positivi  53.3%  oltre mercato -1.74% (mediana -1.94%)  titolo +1.27%  perdite pesanti 15.9%
+  S&P 500 sotto la media a 10 mesi               n= 19875  positivi  62.5%  oltre mercato -0.46% (mediana -0.95%)  titolo +5.78%  perdite pesanti 11.6%
+  cassa libera positiva                          n= 58524  positivi  56.4%  oltre mercato -1.12% (mediana -1.39%)  titolo +2.62%  perdite pesanti 13.0%
+  cassa libera negativa                          n= 10255  positivi  51.1%  oltre mercato -2.76% (mediana -3.39%)  titolo +0.88%  perdite pesanti 23.5%
+  utile annuo positivo                           n= 60090  positivi  56.7%  oltre mercato -1.09% (mediana -1.29%)  titolo +2.61%  perdite pesanti 12.2%
+  utile annuo negativo                           n= 12817  positivi  50.2%  oltre mercato -2.25% (mediana -3.84%)  titolo +1.21%  perdite pesanti 25.5%
+  ROE oltre il 15%                               n= 29091  positivi  56.5%  oltre mercato -0.85% (mediana -1.11%)  titolo +2.78%  perdite pesanti 12.5%
+  ROE sotto il 5% (o negativo)                   n= 15996  positivi  51.3%  oltre mercato -2.25% (mediana -3.23%)  titolo +1.30%  perdite pesanti 22.2%
+  ricavi in crescita oltre il 10%                n= 27975  positivi  54.1%  oltre mercato -1.24% (mediana -1.56%)  titolo +2.14%  perdite pesanti 16.9%
+  ricavi in calo                                 n= 13283  positivi  56.5%  oltre mercato -1.21% (mediana -1.72%)  titolo +2.85%  perdite pesanti 13.0%
+  azioni in circolazione in calo (riacquisti)    n= 14791  positivi  57.5%  oltre mercato -0.68% (mediana -0.96%)  titolo +3.12%  perdite pesanti 12.0%
+  nuove azioni emesse oltre il 5%                n=  6848  positivi  50.2%  oltre mercato -2.89% (mediana -3.33%)  titolo +0.52%  perdite pesanti 22.8%
+
+ -- quali dati entrano nel punteggio (scelta sul solo periodo A; poi si guarda se il segno regge in B)
+  trend      A: buono-cattivo +1.34 punti, positivi 63.5% contro 58.0%  |  B: +0.38 punti, positivi 54.8% contro 55.0%  -> ENTRA (NON regge in B)
+  forza12    A: buono-cattivo +1.29 punti, positivi 62.2% contro 57.2%  |  B: +0.32 punti, positivi 54.2% contro 54.3%  -> ENTRA (NON regge in B)
+  forza6     A: buono-cattivo +0.52 punti, positivi 62.0% contro 58.5%  |  B: +1.06 punti, positivi 55.1% contro 53.0%  -> fuori
+  mese       A: buono-cattivo -0.36 punti, positivi 59.2% contro 61.2%  |  B: -0.18 punti, positivi 53.7% contro 54.7%  -> fuori
+  calo       A: buono-cattivo +0.95 punti, positivi 61.7% contro 52.5%  |  B: +0.31 punti, positivi 55.5% contro 48.3%  -> fuori
+  euforia    A: buono-cattivo +0.58 punti, positivi 61.7% contro 55.0%  |  B: +2.19 punti, positivi 55.6% contro 46.9%  -> fuori
+  vol        A: buono-cattivo +1.29 punti, positivi 66.1% contro 55.8%  |  B: +0.90 punti, positivi 58.6% contro 50.3%  -> ENTRA (regge in B)
+  stagione   A: buono-cattivo +1.57 punti, positivi 66.5% contro 56.0%  |  B: +1.64 punti, positivi 57.8% contro 53.5%  -> ENTRA (regge in B)
+  mercato    A: buono-cattivo -0.58 punti, positivi 59.5% contro 75.4%  |  B: -1.28 punti, positivi 53.3% contro 62.5%  -> fuori
+  cassa      A: buono-cattivo +1.00 punti, positivi 63.5% contro 57.6%  |  B: +1.64 punti, positivi 56.4% contro 51.1%  -> fuori
+  utile      A: buono-cattivo +1.11 punti, positivi 63.2% contro 56.8%  |  B: +1.16 punti, positivi 56.7% contro 50.2%  -> ENTRA (regge in B)
+  roe        A: buono-cattivo +0.94 punti, positivi 63.1% contro 58.5%  |  B: +1.40 punti, positivi 56.5% contro 51.3%  -> fuori
+  ricavi     A: buono-cattivo -0.54 punti, positivi 59.2% contro 62.2%  |  B: -0.03 punti, positivi 54.1% contro 56.5%  -> fuori
+  azioni     A: buono-cattivo +1.61 punti, positivi 64.8% contro 58.3%  |  B: +2.21 punti, positivi 57.5% contro 50.2%  -> ENTRA (regge in B)
+
+======================================================================================================================================================
+2) PUNTEGGIO = dati favorevoli meno dati sfavorevoli, tra quelli entrati: trend, forza12, vol, stagione, utile, azioni
+
+ -- periodo A (dove i dati sono stati scelti)
+  TUTTI I TITOLI (base)                          n= 90578  positivi  61.4%  oltre mercato -0.52% (mediana -0.43%)  titolo +3.32%  perdite pesanti 10.0%
+  punteggio -6                                   n=    24  (pochi casi)
+  punteggio -5                                   n=   426  positivi  46.5%  oltre mercato -4.49% (mediana -5.37%)  titolo -0.90%  perdite pesanti 27.9%
+  punteggio -4                                   n=  1368  positivi  52.7%  oltre mercato -2.47% (mediana -2.52%)  titolo +1.56%  perdite pesanti 25.8%
+  punteggio -3                                   n=  4701  positivi  52.9%  oltre mercato -2.58% (mediana -2.52%)  titolo +1.48%  perdite pesanti 22.5%
+  punteggio -2                                   n=  7536  positivi  54.3%  oltre mercato -2.15% (mediana -2.25%)  titolo +1.82%  perdite pesanti 18.4%
+  punteggio -1                                   n=  9183  positivi  57.3%  oltre mercato -1.38% (mediana -1.60%)  titolo +2.69%  perdite pesanti 14.2%
+  punteggio +0                                   n= 11243  positivi  59.2%  oltre mercato -0.77% (mediana -0.96%)  titolo +3.19%  perdite pesanti 11.8%
+  punteggio +1                                   n= 14574  positivi  60.5%  oltre mercato -0.42% (mediana -0.41%)  titolo +3.43%  perdite pesanti 10.0%
+  punteggio +2                                   n= 15664  positivi  64.4%  oltre mercato +0.20% (mediana +0.14%)  titolo +3.91%  perdite pesanti  6.7%
+  punteggio +3                                   n= 14206  positivi  66.6%  oltre mercato +0.16% (mediana +0.18%)  titolo +3.95%  perdite pesanti  4.4%
+  punteggio +4                                   n=  8429  positivi  67.6%  oltre mercato +0.24% (mediana +0.28%)  titolo +4.00%  perdite pesanti  3.3%
+  punteggio +5                                   n=  2876  positivi  66.6%  oltre mercato +0.32% (mediana +0.23%)  titolo +3.91%  perdite pesanti  2.6%
+  punteggio +6                                   n=   348  positivi  64.7%  oltre mercato +0.29% (mediana +0.18%)  titolo +3.51%  perdite pesanti  2.3%
+
+ -- periodo B (FUORI CAMPIONE)
+  TUTTI I TITOLI (base)                          n=103379  positivi  55.1%  oltre mercato -1.50% (mediana -1.76%)  titolo +2.12%  perdite pesanti 15.1%
+  punteggio -6                                   n=    93  (pochi casi)
+  punteggio -5                                   n=   769  positivi  41.2%  oltre mercato -5.92% (mediana -9.09%)  titolo -3.74%  perdite pesanti 39.5%
+  punteggio -4                                   n=  2389  positivi  47.5%  oltre mercato -2.33% (mediana -4.72%)  titolo +0.47%  perdite pesanti 32.0%
+  punteggio -3                                   n=  5075  positivi  48.5%  oltre mercato -2.77% (mediana -4.03%)  titolo +0.34%  perdite pesanti 28.2%
+  punteggio -2                                   n=  7866  positivi  52.2%  oltre mercato -2.27% (mediana -3.09%)  titolo +1.66%  perdite pesanti 22.7%
+  punteggio -1                                   n= 11816  positivi  53.9%  oltre mercato -1.86% (mediana -2.49%)  titolo +2.18%  perdite pesanti 18.5%
+  punteggio +0                                   n= 14471  positivi  55.2%  oltre mercato -1.52% (mediana -1.97%)  titolo +2.50%  perdite pesanti 15.9%
+  punteggio +1                                   n= 15987  positivi  55.2%  oltre mercato -1.64% (mediana -1.94%)  titolo +2.19%  perdite pesanti 14.8%
+  punteggio +2                                   n= 16528  positivi  57.0%  oltre mercato -1.07% (mediana -1.32%)  titolo +2.57%  perdite pesanti 11.8%
+  punteggio +3                                   n= 14830  positivi  57.3%  oltre mercato -0.91% (mediana -1.13%)  titolo +2.45%  perdite pesanti  9.7%
+  punteggio +4                                   n=  9640  positivi  57.3%  oltre mercato -0.74% (mediana -0.85%)  titolo +2.40%  perdite pesanti  7.4%
+  punteggio +5                                   n=  3429  positivi  57.4%  oltre mercato -0.90% (mediana -1.11%)  titolo +2.24%  perdite pesanti  7.3%
+  punteggio +6                                   n=   486  positivi  54.5%  oltre mercato -1.62% (mediana -1.11%)  titolo +1.17%  perdite pesanti 10.1%
+
+ -- TRE STATI (soglie dal periodo A: sfavorevole <= -1, favorevole >= +3)
+  periodo A
+    FAVOREVOLE                                   n= 25859  positivi  66.9%  oltre mercato +0.21% (mediana +0.21%)  titolo +3.96%  perdite pesanti  3.8%
+    NEUTRO                                       n= 41481  positivi  61.6%  oltre mercato -0.28% (mediana -0.28%)  titolo +3.55%  perdite pesanti  9.2%
+    SFAVOREVOLE                                  n= 23238  positivi  54.9%  oltre mercato -1.99% (mediana -2.06%)  titolo +2.03%  perdite pesanti 18.2%
+  periodo B (FUORI CAMPIONE)
+    FAVOREVOLE                                   n= 28385  positivi  57.3%  oltre mercato -0.86% (mediana -1.04%)  titolo +2.38%  perdite pesanti  8.7%
+    NEUTRO                                       n= 46986  positivi  55.8%  oltre mercato -1.40% (mediana -1.71%)  titolo +2.42%  perdite pesanti 14.1%
+    SFAVOREVOLE                                  n= 28008  positivi  51.5%  oltre mercato -2.32% (mediana -3.22%)  titolo +1.37%  perdite pesanti 23.2%
+
+ -- periodo B anno per anno: favorevole meno sfavorevole (punti oltre il mercato a 3 mesi) e positivi
+  2018: -0.01 punti   positivi 50% contro 54%   perdite pesanti 10% contro 18%   (casi 3212 / 3271)
+  2019: +4.88 punti   positivi 60% contro 46%   perdite pesanti 10% contro 25%   (casi 3651 / 3500)
+  2020: -6.32 punti   positivi 63% contro 70%   perdite pesanti 9% contro 12%   (casi 3105 / 3705)
+  2021: +7.93 punti   positivi 61% contro 40%   perdite pesanti 8% contro 33%   (casi 3270 / 2540)
+  2022: +3.63 punti   positivi 44% contro 42%   perdite pesanti 12% contro 32%   (casi 2686 / 4115)
+  2023: +1.89 punti   positivi 62% contro 54%   perdite pesanti 6% contro 22%   (casi 3266 / 3168)
+  2024: +2.46 punti   positivi 61% contro 50%   perdite pesanti 7% contro 22%   (casi 3905 / 2731)
+  2025: -1.20 punti   positivi 56% contro 56%   perdite pesanti 8% contro 21%   (casi 3201 / 2979)
+  2026: +1.49 punti   positivi 54% contro 49%   perdite pesanti 11% contro 26%   (casi 2089 / 1999)
+
+[fine in 55s]

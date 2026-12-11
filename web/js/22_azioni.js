@@ -332,7 +332,25 @@ try{(function(){const el=$("azioni");if(!el)return;
  const barra=(tit,lo,hi,val,rif,rifTxt,cl)=>`<div class="azrb"><div class="azrb-t"><span>${tit}</span><b class="${cl}">${val}</b></div>
    <div class="azrb-tr" role="img" aria-label="${tit}: ${val}; ${rifTxt}"><i class="fill ${cl}" style="left:${lo}%;width:${Math.max(2,hi-lo)}%"></i><i class="rif" style="left:${rif}%"></i></div>
    <div class="azrb-n"><span class="rift" style="left:${rif}%">${rifTxt}</span></div></div>`;
- function statoBox(ov,x){const s=x&&x.stato,c=ov.querySelector(".azcorpo");if(!s||!STT[s.k]||!c)return;
+ // v9.356 QUADRO A 3 MESI (Ya, 11/12/2026, anteprima approvata). Dati dal server (cot_radar/quadro3m.py, campo "q3" del
+ //   file del titolo): stato, due frequenze storiche e i dati che pesano. Se "q3" manca (azienda non USA, bilancio non
+ //   recente, storia corta) non si mostra nulla di inventato: resta l'etichetta di prima, se c'e'.
+ //   Regole e numeri: studi/studio_giudizio.py (verifica 2018-2026). Etichette: solo i dati a favore o contro.
+ const Q3S={fav:[T("Favorevole"),"fav"],neu:[T("Neutro"),"neu"],sfa:[T("Sfavorevole"),"sfa"]};
+ const Q3V={trend:[T("Trend in salita"),T("Trend in discesa")],forza:[T("Forza a 12 mesi alta"),T("Forza a 12 mesi bassa")],
+  vol:[T("Volatilità bassa"),T("Volatilità alta")],stag:[T("Stagionalità favorevole"),T("Stagionalità sfavorevole")],
+  utile:[T("Utile positivo"),T("Utile negativo")],az:[T("Riacquisto azioni"),T("Nuove azioni emesse")]};
+ function quadroBox(c,q){const S=Q3S[q.st];if(!S||!q.e||!q.v)return false;
+  const chip=Object.keys(Q3V).filter(k=>q.v[k]==1||q.v[k]==-1).sort((a,b)=>q.v[b]-q.v[a])
+   .map(k=>`<span class="${q.v[k]>0?"su":"giu"}">${q.v[k]>0?"&#9650;":"&#9660;"} ${Q3V[k][q.v[k]>0?0:1]}</span>`).join("");
+  console.log("[EdgeValor] quadro a 3 mesi:",q.st,"punti",q.pt,JSON.stringify(q.v));
+  c.insertAdjacentHTML("afterbegin",`<div class="azq ${S[1]}"><div class="azq-a"><div class="azq-t"><small>${T("QUADRO A 3 MESI")}</small><b>${S[0]}</b>
+    <details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Come si legge")}">i</summary><div>${T("Come sono andate, nei 3 mesi successivi, le azioni USA che avevano gli stessi dati di questa (2018-2026). «Positivi»: quante hanno chiuso i 3 mesi in rialzo. «Perdita oltre il 15%»: quante hanno perso più del 15%. Il quadro misura il rischio storico, non prevede il prezzo. Dati usati: trend, forza a 12 mesi, volatilità, stagionalità, utile e azioni in circolazione. Si aggiorna ogni giorno.")}</div></details></div>
+   <div class="azq-n"><div><small>${T("Positivi a 3 mesi")}</small><b>${esc(q.e[0])}</b></div><div><small>${T("Perdita oltre il 15%")}</small><b class="k">${esc(q.e[1])}</b></div></div></div>
+   ${chip?`<div class="azq-c">${chip}</div>`:""}</div>`);return true;}
+ function statoBox(ov,x){const c=ov.querySelector(".azcorpo");
+  try{if(c&&x&&x.q3&&quadroBox(c,x.q3))return;}catch(e){console.warn("[EdgeValor] quadro a 3 mesi",e);}
+  const s=x&&x.stato;if(!s||!STT[s.k]||!c)return;
   let fatto,rischio,info;
   if(s.k=="eu"){
    fatto=`+${s.rel}% oltre l'S&amp;P 500 in 2 anni`;

@@ -7324,3 +7324,21 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .m7dl.down{color:#ff6b6b}.m7dl.up{color:#2fe0a0}
 @media (min-width:901px){.m7s .m7ind{margin-top:auto;flex:none}.m7s .m7dv{flex:none}.m7s .m7frase{margin-top:12px;margin-bottom:auto;padding-top:0;font-size:14px}.m7s .m7w7{margin-top:4px}}
 .m7dv div{min-width:max-content!important;padding:0 10px}
+/* v9.356 QUADRO A 3 MESI nella scheda dell'azione (22_azioni.js -> quadroBox). Colore dello stato: verde favorevole,
+   giallo neutro, rosso sfavorevole. Su PC stato e numeri a sinistra, etichette a destra; sul telefono in colonna. */
+.azq{--q:#f3c75f;margin:0 0 18px;border:1px solid var(--line);border-left:4px solid var(--q);border-radius:16px;background:linear-gradient(180deg,var(--card),var(--card2));padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.azq.fav{--q:#2fe0a0}.azq.sfa{--q:#ff6b6b}
+.azq-a{display:flex;flex-direction:column;gap:12px;min-width:0}
+.azq-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.azq-t>small{font:700 11px system-ui;letter-spacing:.12em;color:var(--mute)}
+.azq-t>b{font-size:19px;font-weight:800;color:var(--q)}
+.azq-t .info{margin-left:auto}
+.azq-n{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.azq-n>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.22);min-width:0}
+.azq-n small{display:block;font-size:12.5px;color:var(--mute)}
+.azq-n b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.azq-n b.k{color:var(--q)}
+.azq-c{display:flex;flex-wrap:wrap;gap:6px;align-content:center}
+.azq-c span{font:600 12.5px system-ui;padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.azq-c .su{color:#2fe0a0;border-color:rgba(47,224,160,.4)}.azq-c .giu{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
+@media (min-width:901px){.azq{flex-direction:row;align-items:center;gap:22px}.azq-a{flex:0 0 430px}.azq-c{flex:1;min-width:0}}
