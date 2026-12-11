@@ -217,11 +217,14 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
    localStorage.setItem("ebSess",JSON.stringify({a:q.get("access_token"),r:q.get("refresh_token"),s:Date.now()+(+q.get("expires_in")||3600)*1000}));
    localStorage.removeItem("ebPK");}}catch(e){}
   let S=null;try{S=JSON.parse(localStorage.getItem("ebSess")||"null");}catch(e){}if(!S||!S.r)return null;
-  try{const c=JSON.parse(localStorage.getItem("ebPK")||"null");if(c&&c.id===B.id&&c.k)return c.k;}catch(e){}
+  // v9.357 la chiave ricordata vale al massimo 1 ora: dopo si richiede al database, che a prova o abbonamento scaduti
+  //   risponde null (prima restava valida fino alla pubblicazione successiva). Chiavi vecchie senza ora: si richiedono.
+  try{const c=JSON.parse(localStorage.getItem("ebPK")||"null");if(c&&c.id===B.id&&c.k&&c.t&&Date.now()-c.t<3600000)return c.k;
+   if(c)console.log("[EdgeValor] premium: chiave ricordata scaduta o di un'altra pubblicazione, la richiedo");}catch(e){}
   const t=await token(S);if(!t)return null;
   const r=await fetch(API+"/rest/v1/rpc/chiave_premium",{method:"POST",headers:{apikey:CHIAVE,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({pub:B.id})});
   const k=r.ok?await r.json().catch(()=>null):null;
-  try{k?localStorage.setItem("ebPK",JSON.stringify({id:B.id,k})):localStorage.removeItem("ebPK");}catch(e){}
+  try{k?localStorage.setItem("ebPK",JSON.stringify({id:B.id,k,t:Date.now()})):localStorage.removeItem("ebPK");}catch(e){}
   return k;}
  setTimeout(()=>avvia(null),6000);
  (async()=>{try{const k=await chiave();if(!k)return avvia(null);
