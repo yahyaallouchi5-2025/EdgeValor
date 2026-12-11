@@ -85,12 +85,47 @@
   BG:["🇧🇬","Bulgaria","Bulgaria"],PL:["🇵🇱","Polonia","Poland"],CZ:["🇨🇿","Cechia","Czechia"],HU:["🇭🇺","Ungheria","Hungary"],RO:["🇷🇴","Romania","Romania"],
   SE:["🇸🇪","Svezia","Sweden"],DK:["🇩🇰","Danimarca","Denmark"],CH:["🇨🇭","Svizzera","Switzerland"],NO:["🇳🇴","Norvegia","Norway"]};
  const nomeP=c=>NOMI[c]?NOMI[c][EN?2:1]:c;
- let PAESE="IT";try{const v=localStorage.getItem("ebPaesePA");if(v)PAESE=v;}catch(e){}
+ let PAESE="IT",SCELTO=false;try{const v=localStorage.getItem("ebPaesePA");if(v){PAESE=v;SCELTO=true;}}catch(e){}
  // v9.310 link dell'email di segnalazione della Community (?cv=<id>&cvp=<paese>): si apre la stanza di quel paese
- try{const u=new URLSearchParams(location.search).get("cvp");if(u&&/^[A-Z]{2}$/.test(u))PAESE=u;}catch(e){}
+ try{const u=new URLSearchParams(location.search).get("cvp");if(u&&/^[A-Z]{2}$/.test(u)){PAESE=u;SCELTO=true;}}catch(e){}
  const PA=()=>(C&&C.paesi)||{};
  if(!PA()[PAESE])PAESE="IT";
  const pf=(v,n=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);
+ // ---------- v9.352 SCELTA DEL PAESE ALL'INGRESSO (Ya, 11/12/2026: "quando la clicco deve uscire un questionario:
+ //   seleziona il tuo paese; solo dopo porta alla scheda con i dati del paese"). Finche' il paese non e' scelto la
+ //   scheda mostra solo questo riquadro; un tocco salva la scelta (localStorage "ebPaesePA") e apre i dati.
+ //   Il pulsante del paese in alto lo riapre. Ogni paese porta gia' il suo dato: prezzi in 12 mesi (rosso = in aumento).
+ //   Suggerito: dal paese o dalla lingua del dispositivo (navigator.language), altrimenti Italia.
+ let SCEGLI=!SCELTO,ORDP="az",CERCA="";
+ function suggerito(){try{const L=(navigator.language||"it-IT").toUpperCase().split("-"),reg=L[1]=="GR"?"EL":L[1];
+   if(reg&&PA()[reg])return reg;
+   const m={IT:"IT",DE:"DE",FR:"FR",ES:"ES",PT:"PT",NL:"NL",PL:"PL",EL:"EL",SV:"SE",DA:"DK",FI:"FI",CS:"CZ",HU:"HU",RO:"RO",BG:"BG",HR:"HR",SK:"SK",SL:"SI",ET:"EE",LV:"LV",LT:"LT",NB:"NO",NO:"NO"}[L[0]];
+   if(m&&PA()[m])return m;}catch(e){}return "IT";}
+ const prezzi=c=>{const k=(PA()[c]||{}).k;return k&&k.TOTAL?k.TOTAL.v:null;};
+ const prezziH=c=>{const v=prezzi(c);return v==null?"":`<b class="${v>0?"su":v<0?"giu":""}">${pf(v)}%</b>`;};
+ function listaPaesi(){const q=CERCA.trim().toLowerCase();
+  const L=Object.keys(NOMI).filter(c=>PA()[c]&&(!q||nomeP(c).toLowerCase().includes(q)));
+  L.sort(ORDP=="pr"?(a,b)=>(prezzi(b)??-99)-(prezzi(a)??-99):(a,b)=>nomeP(a).localeCompare(nomeP(b)));
+  return L.length?L.map(c=>`<button type="button" class="pap-p${c==PAESE&&SCELTO?" on":""}" data-pap="${c}"><i>${NOMI[c][0]}</i><span>${nomeP(c)}</span>${prezziH(c)}</button>`).join("")
+   :`<p class="small">${T("Nessun Paese con questo nome.")}</p>`;}
+ function scelta(){const sg0=SCELTO?PAESE:suggerito(),n=Object.keys(NOMI).filter(c=>PA()[c]).length,al=((PA()[sg0]||{}).k||{}).TOTAL;
+  console.log("[EdgeValor] potere d'acquisto: scelta del paese, suggerito",sg0);
+  return `<div class="pap"><div class="pap-t"><small>${T("POTERE D'ACQUISTO")}</small>${SCELTO?`<button type="button" class="pap-x" data-papx aria-label="${T("Chiudi")}">✕</button>`:""}
+    <h2>${T("Dove vivi?")}</h2><p>${T("Prezzi, lavoro e crescita del tuo Paese. Lo scegli una volta, lo cambi quando vuoi.")}</p></div>
+   <input class="pap-c" type="search" placeholder="${T("Cerca un Paese")}" aria-label="${T("Cerca un Paese")}" value="${esc(CERCA).replace(/"/g,"&quot;")}">
+   <button type="button" class="pap-s" data-pap="${sg0}"><i>${NOMI[sg0][0]}</i><span><b>${nomeP(sg0)}</b><small>${SCELTO?T("Paese attuale"):T("Suggerito per te")}</small></span>
+    <em>${prezziH(sg0)}<small>${T("prezzi in 12 mesi")}</small></em></button>
+   <div class="pap-o"><span>${n} ${T("PAESI")}</span><i><button type="button" class="${ORDP=="az"?"on":""}" data-papo="az">A–Z</button><button type="button" class="${ORDP=="pr"?"on":""}" data-papo="pr">${T("Prezzi")} ▲</button></i></div>
+   <div class="pap-l">${listaPaesi()}</div>
+   <div class="pap-f"><span>${T("Rosso = in aumento · Verde = in calo")}</span>${al?`<span>${T("Dati a")} ${mese(al.al)}</span>`:""}</div></div>`;}
+ el.addEventListener("click",e=>{
+  const p=e.target.closest("[data-pap]");
+  if(p){PAESE=p.dataset.pap;SCELTO=true;SCEGLI=false;CERCA="";try{localStorage.setItem("ebPaesePA",PAESE);}catch(_){}disegna();window.scrollTo(0,0);return;}
+  const o=e.target.closest("[data-papo]");if(o){ORDP=o.dataset.papo;disegna();return;}
+  if(e.target.closest("[data-papx]")){SCEGLI=false;CERCA="";disegna();return;}
+  if(e.target.closest(".pa-sel")){SCEGLI=true;disegna();window.scrollTo(0,0);}});
+ // la ricerca ridisegna solo l'elenco: il campo resta a fuoco mentre si scrive
+ el.addEventListener("input",e=>{const c=e.target.closest(".pap-c");if(!c)return;CERCA=c.value;const l=el.querySelector(".pap-l");if(l)l.innerHTML=listaPaesi();});
  const trim=q=>q?q.slice(5)+" "+q.slice(0,4):"";
  // mini-grafico di una metrica (2 anni)
  function sparkSvg(v,col){v=(v||[]).filter(x=>x!=null);if(v.length<2)return "";const lo=Math.min(...v),hi=Math.max(...v),W=200,H=34,X=i=>i*W/(v.length-1),Y=x=>H-3-(H-6)*(x-lo)/((hi-lo)||1);
@@ -152,10 +187,8 @@
    ${infoT(T("Tassi medi dei mutui nuovi per l'acquisto della casa, applicati davvero dalle banche (BCE). Variabile = tasso che cambia entro 1 anno; fisso = bloccato per oltre 10 anni. Rata: 100.000 € in 25 anni, rata costante. Tra parentesi la differenza con la rata di 12 mesi prima."),11)}
    <div class="cvmtg cvmtg2">${t("Mutuo variabile",m.var)}${t("Mutuo fisso oltre 10 anni",m.fisso)}</div></div>`;}
  function panoramica(){const P=PA()[PAESE];if(!P)return "";const k=P.k;
-  const opz=Object.keys(NOMI).filter(c=>PA()[c]).sort((a,b)=>a=="IT"?-1:b=="IT"?1:nomeP(a).localeCompare(nomeP(b)))
-   .map(c=>`<option value="${c}"${c==PAESE?" selected":""}>${NOMI[c][0]} ${nomeP(c)}</option>`).join("");
   return `<div class="pa-h"><h2>${T("Potere d'acquisto")}${info("",0)}</h2>
-    <label class="pa-sel"><span>${NOMI[PAESE][0]} ${nomeP(PAESE)}</span><i>▾</i><select aria-label="${T("Paese")}">${opz}</select></label>
+    <button type="button" class="pa-sel" aria-label="${T("Cambia Paese")}"><span>${NOMI[PAESE][0]} ${nomeP(PAESE)}</span><i>▾</i></button>
     <span class="pa-al">${T("Dati a")} ${mese(k.TOTAL.al)}</span></div>
    ${infoT(T("Quanto vale il denaro nella spesa di ogni giorno, paese per paese: prezzi, lavoro e crescita (Eurostat), mutui (BCE). Colori: rosso = il potere d'acquisto peggiora (prezzi o disoccupazione in salita, PIL in calo), verde = migliora. Le frecce confrontano con il dato precedente."),0)}
    <div class="pa-k">
@@ -197,7 +230,6 @@
   if(b){CARB=b.dataset.carb;try{localStorage.setItem("ebCarbUE",CARB);}catch(_){}}else CARB_TUTTI=!CARB_TUTTI;
   const box=el.querySelector(".cvue");if(box)box.outerHTML=carbUE();});
  // cambio paese e periodo del grafico: si ridisegna la scheda (la community segue il paese)
- el.addEventListener("change",e=>{const s=e.target.closest(".pa-sel select");if(!s)return;PAESE=s.value;try{localStorage.setItem("ebPaesePA",PAESE);}catch(_){}disegna();});
  el.addEventListener("click",e=>{const b=e.target.closest(".pa-ch [data-per]");if(!b)return;PER=b.dataset.per;try{localStorage.setItem("ebPerPA",PER);}catch(_){}disegna();});
 
  function disegna(){
@@ -208,6 +240,7 @@
   const fTesto=f?{espansione:T("Con l'economia in crescita la domanda di energia spinge i prezzi."),ferma:T("Con la crescita ferma la domanda di energia non spinge i prezzi: pesano gli shock di offerta."),
    contrazione:T("Con il PIL in calo la domanda di energia si raffredda."),recessione:T("In recessione bollette e carburanti in media scendono.")}[f.fase]:"";
   const cotR=(nome,x)=>x?`<span><b>${T(nome)}</b> ${T("indice")} <b>${x.idx}/100</b> · ${x.idx>=80?`<em class="su">${T("concentrazione acquisti")}</em>`:x.idx<=20?`<em class="giu">${T("concentrazione vendite")}</em>`:T("neutro")}</span>`:"";
+  if(SCEGLI&&Object.keys(PA()).length>1){el.innerHTML=scelta();return;}          // v9.352 prima il paese, poi i dati
   const P0=PA()[PAESE];
   if(PAESE!="IT"&&P0){el.innerHTML=panoramica()+mutuoPaese(P0,PAESE)+carbUE();return;}
   el.innerHTML=`${P0?panoramica():`<h2>${T("Potere d'acquisto")}</h2>`}

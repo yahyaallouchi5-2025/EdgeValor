@@ -7260,3 +7260,40 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .tri-r[data-tri]:hover,.tri-r[data-tri]:focus-visible{background:rgba(255,255,255,.04);outline:none}
 .tri-r[data-tri]:hover .tri-n b{color:#2dd4bf}
 .tri-v{font-style:normal;color:var(--mute);margin-left:8px;font-size:16px}
+/* v9.352 POTERE D'ACQUISTO: scelta del Paese all'ingresso (44_costo_vita.js -> scelta()). Rosso = prezzi in aumento, verde = in calo */
+#costo button.pa-sel{font-family:inherit}
+#costo .pap{max-width:600px;margin:8px auto 28px;background:linear-gradient(180deg,#161a23,#10131a);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+#costo .pap-t{position:relative;padding:22px 22px 4px}
+#costo .pap-t>small{font:700 11px system-ui;letter-spacing:.14em;color:#5fd6c8}
+#costo .pap-t h2{margin:6px 0 4px;font-size:24px;font-weight:800}
+#costo .pap-t p{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+#costo .pap-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+#costo .pap-x:hover{border-color:#5fd6c8}
+#costo .pap-c{display:block;width:calc(100% - 44px);margin:14px 22px 0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px system-ui;outline:none;-webkit-appearance:none;appearance:none}
+#costo .pap-c:focus{border-color:#5fd6c8}
+#costo .pap-s{display:flex;align-items:center;gap:14px;width:calc(100% - 44px);margin:12px 22px 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(95,214,200,.55);background:linear-gradient(135deg,rgba(95,214,200,.16),rgba(95,214,200,.04));color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+#costo .pap-s:hover{transform:translateY(-1px);border-color:#5fd6c8}
+#costo .pap-s>i{font-style:normal;font-size:34px;line-height:1}
+#costo .pap-s span{flex:1;min-width:0}#costo .pap-s span b{display:block;font-size:17px}
+#costo .pap-s small{display:block;color:var(--mute);font-size:12.5px;font-weight:500;white-space:nowrap}
+#costo .pap-s em{font-style:normal;text-align:right}#costo .pap-s em b{font-size:20px;font-weight:800}
+#costo .pap-o{display:flex;justify-content:space-between;align-items:center;margin:16px 22px 8px;font:700 11px system-ui;letter-spacing:.12em;color:var(--mute)}
+#costo .pap-o i{display:flex;gap:6px;font-style:normal}
+#costo .pap-o button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:600 12px system-ui;cursor:pointer}
+#costo .pap-o button.on{color:var(--ink);background:var(--card);border-color:#3a4152}
+#costo .pap-l{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 22px 16px}
+#costo .pap-l>p{grid-column:1/-1;margin:6px 0}
+#costo .pap-p{display:flex;align-items:center;gap:10px;min-width:0;height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px system-ui;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+#costo .pap-p:hover,#costo .pap-p:focus-visible{border-color:#5fd6c8;transform:translateY(-1px);outline:none}
+#costo .pap-p.on{border-color:#5fd6c8}
+#costo .pap-p i{font-style:normal;font-size:20px;flex:none;width:26px}
+#costo .pap-p span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#costo .pap-p b{font-size:13.5px;font-weight:700;flex:none}
+#costo .pap b.su{color:#ff5d6c}#costo .pap b.giu{color:#2fe0a0}
+#costo .pap-f{display:flex;justify-content:space-between;gap:10px;padding:12px 22px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}
+@media(max-width:560px){#costo .pap{margin:4px 0 20px;border-radius:18px}#costo .pap-t{padding:18px 16px 4px}#costo .pap-t h2{font-size:21px}
+ #costo .pap-c,#costo .pap-s{width:calc(100% - 32px);margin-left:16px;margin-right:16px}#costo .pap-o{margin-left:16px;margin-right:16px}
+ #costo .pap-l{grid-template-columns:1fr;padding:0 16px 14px}#costo .pap-f{padding:10px 16px;flex-direction:column;gap:2px}}
+@media(max-width:420px){#costo .pap-s{gap:10px;padding:12px}#costo .pap-s>i{font-size:28px}#costo .pap-s small{white-space:normal;font-size:12px}#costo .pap-s em b{font-size:18px}}
+@media(max-width:420px){#costo .pap-s em{flex:none}#costo .pap-s em small{font-size:11px}#costo .pap-s span small{overflow-wrap:anywhere}}
+@media(max-width:420px){#costo .pap-s em{max-width:92px}#costo .pap-s em small{white-space:normal;line-height:1.2}#costo .pap-s span b{overflow-wrap:anywhere}}
