@@ -98,7 +98,7 @@ def _testi(c):
     if c["offerta"] == "blocco":
         return (f"Fino al {data}: Premium annuale a 19,99 € al mese invece di 29,99 € (−33%), "
                 "bloccato finché resti abbonato.", "Blocca la tariffa")
-    return (f"Fino al {data}: Premium annuale −33% il primo anno, 19,99 € al mese invece di 29,99 €.",
+    return (f"Fino al {data}: Premium annuale −27% il primo anno, 5,97 € al mese invece di 8,25 €.",
             "Attiva l'offerta")
 
 
@@ -133,7 +133,7 @@ def dati_strutturati(c, mensile, annuale_anno):
     """schema.org Offer per /prezzi/ durante la campagna (Google: prezzo e date di validita')."""
     if not c:
         return ""
-    prezzo = "239.88" if c["offerta"] == "sconto" else f"{annuale_anno:.2f}"
+    prezzo = "71.64" if c["offerta"] == "sconto" else f"{annuale_anno:.2f}"
     d = {"@context": "https://schema.org", "@type": "Product", "name": "EdgeValor Premium",
          "description": "Terminale di analisi dei mercati finanziari: abbonamento Premium.",
          "brand": {"@type": "Brand", "name": "EdgeValor"},
@@ -165,9 +165,12 @@ def finestra(c, link="/terminale/?premium=1"):
         tit, sott, poi, cta = ("Blocca la tariffa attuale.",
                                f"Fino al {fino}: Premium annuale a 19,99 € al mese invece di 29,99 €, finché resti abbonato.",
                                "239,88 € all'anno · dal 1/12", "Blocca la tariffa")
+        perc, mese, barrato = "−33%", "19,99 €", "29,99 €"
     else:
-        tit, sott, poi, cta = ("Premium annuale −33%.", f"Fino al {fino}: il primo anno a 19,99 € al mese invece di 29,99 €.",
-                               "239,88 € il primo anno · invece di", "Attiva l'offerta")
+        # v9.354 (Ya, 11/12/2026) saldi rettificati sul listino B: 5,97 al mese il primo anno invece di 8,25
+        tit, sott, poi, cta = ("Premium annuale −27%.", f"Fino al {fino}: il primo anno a 5,97 € al mese invece di 8,25 €.",
+                               "71,64 € il primo anno · invece di", "Attiva l'offerta")
+        perc, mese, barrato = "−27%", "5,97 €", "99,00 €"
     return f"""<div class="evf" id="evf" hidden data-da="{da}" data-a="{a}" data-bf="{bf}" data-sab="{sab}" data-cy="{cy}" data-k="{c['k']}" data-anno="{c['anno']}" style="--c1:{c1};--c2:{c2};--c3:{c3}">
 <style>.evf{{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);opacity:0;transition:opacity .22s}}
 .evf[hidden]{{display:none}}.evf.on{{opacity:1}}
@@ -199,7 +202,7 @@ def finestra(c, link="/terminale/?premium=1"):
 <div class="eva"><span class="evt">{c["nome"]}</span><span class="evu"></span></div>
 <h2 id="evft">{tit}</h2><p class="evs">{sott}</p>
 <div class="evn" role="timer" aria-label="Tempo rimasto"><span><b>00</b><small>giorni</small></span><span><b>00</b><small>ore</small></span><span><b>00</b><small>min</small></span><span><b>00</b><small>sec</small></span></div>
-<div class="evp"><i>−33%</i><small>Premium annuale</small><div><strong>19,99 €</strong><span>/mese</span></div><small>{poi} <s>29,99 €</s></small></div>
+<div class="evp"><i>{perc}</i><small>Premium annuale</small><div><strong>{mese}</strong><span>/mese</span></div><small>{poi} <s>{barrato}</s></small></div>
 <a class="evv" href="{link}">{cta} &rarr;</a><button type="button" class="evd">Più tardi</button></div>
 <script>(function(){{var f=document.getElementById("evf");if(!f)return;var D=f.dataset,da=+D.da,a=+D.a,bf=+D.bf,sab=+D.sab,cy=+D.cy,ORE8=288e5;
 var oggi=function(){{return new Intl.DateTimeFormat("en-CA",{{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}}).format(new Date());}};

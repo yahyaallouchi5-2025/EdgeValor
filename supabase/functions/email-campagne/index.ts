@@ -1,5 +1,5 @@
 // ---------- email-campagne (v9.25): email delle offerte stagionali EdgeValor (Black Friday, Cyber Monday, Pasqua, saldi) ----------
-// Stile TradingView (idea di Ya): una grande immagine con il design delle card del sito (luci colorate, titolo, -33%)
+// Stile TradingView (idea di Ya): una grande immagine con il design delle card del sito (luci colorate, titolo, sconto)
 // e sotto poche righe semplici, un pulsante e la scadenza. L'immagine e' servita dal sito (edgevalor.com/email/,
 // creata da cot_radar/email_campagne_img.py) e allegata in linea (cid:testa), cosi' si vede subito senza "mostra immagini".
 // MODALITA':
@@ -30,26 +30,27 @@ const CORS = { "Access-Control-Allow-Origin": "https://edgevalor.com", "Access-C
 
 type Testi = { oggetto: string; antep: string; par: string[]; cta: string; fine: string; colore: string };
 // testi brevi, come nelle email di TradingView: cosa, quanto, fino a quando
+// v9.354 (Ya, 11/12/2026) SALDI SUL LISTINO DI OGGI (12,90 al mese, 99,00 l'anno = 8,25 al mese): il primo anno
+// dell'annuale costa 71,64 EUR (5,97 al mese, -27%), dal secondo anno 99,00. Prima i testi dicevano 19,99 invece di
+// 29,99: piu' del listino attuale. Vale per tutte le campagne, Black Friday compreso (dal 2027 e' uno sconto come le altre).
+const OFFERTA = "<b>5,97 € al mese</b> il primo anno invece di 8,25 €: il <b>27% in meno</b>";
+const POI = "Il primo anno paghi 71,64 € invece di 99,00 €. Dal secondo anno si rinnova a 99,00 €. Disdici quando vuoi dal Profilo.";
+const ANTEP = "Il primo anno a 5,97 € al mese invece di 8,25 €.";
 const CAMPAGNE: Record<string, Testi> = {
-  black: { oggetto: "Black Friday: blocca la tariffa attuale (−33%)", antep: "Premium annuale a 19,99 € al mese invece di 29,99 €.",
-    par: ["fino a lunedì 30 novembre Premium annuale costa <b>19,99 € al mese</b> invece di 29,99 €: il <b>33% in meno</b>, la metà del piano mensile.",
-          "La tariffa resta bloccata finché resti abbonato. Dal 1° dicembre il listino passa a 39,99 € al mese (29,99 € con l'annuale)."],
-    cta: "Blocca la tariffa", fine: "L'offerta termina lunedì 30 novembre alle 23:59 (ora italiana).", colore: "#ff5a3c" },
-  cyber: { oggetto: "Cyber Monday: ultimo giorno per bloccare la tariffa", antep: "Oggi è l'ultimo giorno: 19,99 € al mese invece di 29,99 €.",
-    par: ["oggi è l'ultimo giorno per avere Premium annuale a <b>19,99 € al mese</b> invece di 29,99 €: il <b>33% in meno</b>, bloccato finché resti abbonato.",
-          "Da domani il listino passa a 39,99 € al mese (29,99 € con l'annuale)."],
-    cta: "Blocca la tariffa", fine: "L'offerta termina stasera alle 23:59 (ora italiana).", colore: "#3d7bff" },
-  pasqua: { oggetto: "Offerta di Pasqua: Premium annuale −33%", antep: "Il primo anno a 19,99 € al mese invece di 29,99 €.",
-    par: ["per qualche giorno Premium annuale costa <b>19,99 € al mese</b> il primo anno invece di 29,99 €: il <b>33% in meno</b>, la metà del piano mensile.",
-          "Dal secondo anno si rinnova a 359,88 €. Disdici quando vuoi dal Profilo."],
+  black: { oggetto: "Black Friday: Premium annuale −27%", antep: ANTEP,
+    par: [`per il Black Friday Premium annuale costa ${OFFERTA}.`, POI],
+    cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì del Cyber Monday alle 23:59 (ora italiana).", colore: "#ff5a3c" },
+  cyber: { oggetto: "Cyber Monday: ultimo giorno per Premium annuale −27%", antep: "Oggi è l'ultimo giorno: 5,97 € al mese invece di 8,25 €.",
+    par: [`oggi è l'ultimo giorno: Premium annuale costa ${OFFERTA}.`, POI],
+    cta: "Attiva l'offerta", fine: "L'offerta termina stasera alle 23:59 (ora italiana).", colore: "#3d7bff" },
+  pasqua: { oggetto: "Offerta di Pasqua: Premium annuale −27%", antep: ANTEP,
+    par: [`per qualche giorno Premium annuale costa ${OFFERTA}.`, POI],
     cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì di Pasquetta alle 23:59 (ora italiana).", colore: "#34d399" },
-  estate: { oggetto: "Saldi d'estate: Premium annuale −33%", antep: "Il primo anno a 19,99 € al mese invece di 29,99 €.",
-    par: ["per i saldi d'estate Premium annuale costa <b>19,99 € al mese</b> il primo anno invece di 29,99 €: il <b>33% in meno</b>, la metà del piano mensile.",
-          "Dal secondo anno si rinnova a 359,88 €. Disdici quando vuoi dal Profilo."],
+  estate: { oggetto: "Saldi d'estate: Premium annuale −27%", antep: ANTEP,
+    par: [`per i saldi d'estate Premium annuale costa ${OFFERTA}.`, POI],
     cta: "Attiva l'offerta", fine: "L'offerta dura 9 giorni, fino alle 23:59 dell'ultimo giorno (ora italiana).", colore: "#fb923c" },
-  inverno: { oggetto: "Saldi d'inverno: Premium annuale −33%", antep: "Il primo anno a 19,99 € al mese invece di 29,99 €.",
-    par: ["per i saldi d'inverno Premium annuale costa <b>19,99 € al mese</b> il primo anno invece di 29,99 €: il <b>33% in meno</b>, la metà del piano mensile.",
-          "Dal secondo anno si rinnova a 359,88 €. Disdici quando vuoi dal Profilo."],
+  inverno: { oggetto: "Saldi d'inverno: Premium annuale −27%", antep: ANTEP,
+    par: [`per i saldi d'inverno Premium annuale costa ${OFFERTA}.`, POI],
     cta: "Attiva l'offerta", fine: "L'offerta termina il 10 gennaio alle 23:59 (ora italiana).", colore: "#818cf8" },
 };
 
@@ -79,7 +80,7 @@ function html(t: Testi, nome: string, no = NO_OFFERTE) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${t.antep}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000" style="${sf("#000000")};padding:20px 0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000" style="max-width:600px;${sf("#000000")}">
-<tr><td align="center" style="padding:10px 0 18px"><img src="cid:logo" width="110" height="50" alt="EdgeValor" style="display:block;border:0;width:110px;height:auto"></td></tr>
+<tr><td align="center" style="padding:10px 0 18px"><img src="cid:logo" width="185" height="44" alt="EdgeValor" style="display:block;border:0;width:185px;height:auto"></td></tr>
 <tr><td><a href="${LINK}"><img src="cid:testa" width="600" alt="${t.oggetto}" style="display:block;border:0;width:100%;max-width:600px;height:auto;border-radius:14px"></a></td></tr>
 <tr><td style="padding:26px 24px 6px">${P(nome ? `Ciao ${nome},` : "Ciao,")}${t.par.map(P).join("")}</td></tr>
 <tr><td align="center" style="padding:6px 24px 10px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:99px;${sf(t.colore)}">

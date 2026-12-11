@@ -54,7 +54,7 @@
   // v9.18 tutte pronte: il piano PayPal promozionale esiste (EB_PREZZI.PROMO)
   // v9.182 listino B (12,90 / 99): il piano promozionale 239,88 non ha piu' senso -> campagne "sconto" spente finche'
   //   non si decide una nuova offerta con il suo piano PayPal (resta solo il Black Friday 2026, gia' concluso)
-  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=c.offerta=="blocco";});
+  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=c.offerta=="blocco"||!!EB_PREZZI.PROMO.id;   /* v9.354 sconto: solo con il piano PayPal nuovo */});
   return L;}
  // campagna in corso adesso (o quella richiesta in anteprima dall'admin)
  let forzata=null;
@@ -85,13 +85,14 @@
    piani:[["annuale",T("Annuale"),V.annuale.mese,N.annuale.mese,`${V.annuale.prezzo} ${T("all'anno")}`,"−33%"],
           ["mensile",T("Mensile"),V.mensile.mese,N.mensile.mese,T("Mese per mese"),""]]};
   return {
-   striscia:T("Premium annuale −33% il primo anno."),
-   titolo:T("Premium annuale −33%."),
-   sott:T("Fino al")+" "+fino+": "+T("il primo anno a 19,99 € al mese invece di 29,99 €."),
-   info:T("Lo sconto vale per il primo anno del piano annuale: 239,88 € invece di 359,88 €. Dal secondo anno si rinnova a 359,88 €. Il piano mensile resta a 39,99 €. Paghi con PayPal o carta, disdici quando vuoi dal Profilo."),
+   // v9.354 saldi sul listino B: 5,97 al mese il primo anno invece di 8,25 (71,64 invece di 99,00), poi 99,00
+   striscia:T("Premium annuale −27% il primo anno."),
+   titolo:T("Premium annuale −27%."),
+   sott:T("Fino al")+" "+fino+": "+T("il primo anno a 5,97 € al mese invece di 8,25 €."),
+   info:T("Lo sconto vale per il primo anno del piano annuale: 71,64 € invece di 99,00 €. Dal secondo anno si rinnova a 99,00 €. Il piano mensile resta a 12,90 €. Paghi con PayPal o carta, disdici quando vuoi dal Profilo."),
    cta:T("Attiva l'offerta"),ctaBreve:T("Attiva"),
-   piani:[["annuale",T("Annuale"),"19,99 €",N.annuale.mese,`239,88 € ${T("il primo anno")}`,"−33%"],
-          ["mensile",T("Mensile"),N.mensile.mese,"",T("Mese per mese"),""]]};}
+   piani:[["annuale",T("Annuale"),EB_PREZZI.PROMO.mese,EB_PREZZI.LISTINO_B.annuale.mese,`${EB_PREZZI.PROMO.prezzo} ${T("il primo anno")}`,EB_PREZZI.PROMO.sconto],
+          ["mensile",T("Mensile"),EB_PREZZI.LISTINO_B.mensile.mese,"",T("Mese per mese"),""]]};}
 
  let mem={};try{mem=JSON.parse(localStorage.getItem("ebBF")||"{}");}catch(e){}
  const salva=()=>{try{localStorage.setItem("ebBF",JSON.stringify(mem));}catch(e){}};

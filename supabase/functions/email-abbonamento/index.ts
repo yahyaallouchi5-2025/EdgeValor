@@ -34,6 +34,11 @@ const IMPORTO: Record<string, string> = { mensile: "€27,00", annuale: "€239,
 const IMPORTO_NUOVO: Record<string, string> = { mensile: "€39,99", annuale: "€359,88" };
 const CAMBIO = Date.parse("2026-12-01T00:00:00+01:00");
 const nuovoListino = (d?: string | null) => (d ? Date.parse(d) : Date.now()) >= CAMBIO;
+// v9.354 listino B dal 03/12/2026 (12,90 al mese, 99,00 l'anno): prima l'email di chi si abbonava oggi poteva scrivere
+// 39,99 / 359,88 quando PayPal non restituiva l'importo pagato. Stesse date di 01c_prezzi.js (CAMBIO2).
+const IMPORTO_B: Record<string, string> = { mensile: "€12,90", annuale: "€99,00" };
+const CAMBIO2 = Date.parse("2026-12-03T00:00:00+01:00");
+const listinoDi = (d?: string | null) => { const t = d ? Date.parse(d) : Date.now(); return t >= CAMBIO2 ? IMPORTO_B : t >= CAMBIO ? IMPORTO_NUOVO : IMPORTO; };
 const NOME_PIANO: Record<string, string> = { mensile: "Premium Mensile", annuale: "Premium Annuale" };
 
 type Riga = { utente: string; email: string; numero: number | null; tipo: string; scadenza: string;
@@ -78,7 +83,7 @@ function testi(x: Riga): Mail {
       const riep: [string, string][] = [["Piano", x.piano ? NOME_PIANO[x.piano] || "Premium" : "Premium"]];
       // v9.18 importo VERO dell'ultimo pagamento PayPal (offerte stagionali: il primo anno costa meno); se manca, il listino
       const pagatoEur = x.importo && x.importo > 0 ? "€" + x.importo.toFixed(2).replace(".", ",") : null;
-      if (pagato) riep.push(["Importo", pagatoEur || (nuovoListino(x.abbonato_il) ? IMPORTO_NUOVO : IMPORTO)[x.piano!] || "—"], ["Pagamento", "completato"]);
+      if (pagato) riep.push(["Importo", pagatoEur || listinoDi(x.abbonato_il)[x.piano!] || "—"], ["Pagamento", "completato"]);
       riep.push(["Data di attivazione", breve(Date.now())]);
       riep.push(x.rinnovo ? ["Prossimo rinnovo", rinnovo] : ["Scadenza", breve(x.scadenza)]);
       return {
@@ -258,7 +263,7 @@ u + .body .eb{background-color:#d13b49!important;background-image:linear-gradien
 <body class="body" style="margin:0;padding:0;${sf(BG)};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BG}" style="${sf(BG)};padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CARD}" style="max-width:560px;${sf(CARD)};border:1px solid ${LINEA};border-radius:16px">
-<tr><td style="padding:26px 28px 6px"><img src="cid:logo" width="110" height="50" alt="EdgeValor" style="display:block;border:0;width:110px;height:auto"></td></tr>
+<tr><td style="padding:26px 28px 6px"><img src="cid:logo" width="185" height="44" alt="EdgeValor" style="display:block;border:0;width:185px;height:auto"></td></tr>
 <tr><td style="padding:14px 28px 4px">${gm(`<h1 style="margin:0 0 18px;font-size:21px;line-height:1.35;color:#f1f5fb">${t.testa}</h1>
 ${P(nome ? `Ciao ${esc(nome)},` : "Ciao,")}${t.par.map(P).join("")}${riep}${sez}${(t.dopo || []).map(P).join("")}${btn}${t.fine ? P(t.fine) : ""}`)}</td></tr>
 <tr><td style="padding:0 28px 24px;border-top:1px solid ${LINEA}">${gm(`<p style="margin:16px 0 0;font-size:15px;color:#f1f5fb"><b>Yahya Allouchi</b></p>

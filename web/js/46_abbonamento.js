@@ -105,7 +105,7 @@
    // v9.18 campagna stagionale con sconto: l'annuale passa al piano promozionale (primo anno -33%)
    const cmp=window.ebCampagne&&ebCampagne.attuale&&ebCampagne.attuale(),promo=!!(cmp&&cmp.offerta=="sconto"&&cmp.pronta&&!parte);
    if(promo)PIANI.annuale=Object.assign({},PIANI.annuale,{id:EB_PREZZI.PROMO.id,prezzo:EB_PREZZI.PROMO.prezzo,per:T("il primo anno"),
-    nota:`19,99 € ${T("al mese")} · −33% · ${T("poi")} 359,88 €`});
+    nota:`${EB_PREZZI.PROMO.mese} ${T("al mese")} · ${EB_PREZZI.PROMO.sconto} · ${T("poi")} ${EB_PREZZI.PROMO.poi}`});
    // Black Friday 2026: lo sconto si legge rispetto al prezzo dal 1/12 (29,99), non rispetto al mensile
    else if(!EB_PREZZI.nuovi())PIANI.annuale=Object.assign({},PIANI.annuale,{nota:`19,99 € ${T("al mese")} · −33% ${T("sul prezzo dal 1/12")}`});
    sott.textContent=frase;
