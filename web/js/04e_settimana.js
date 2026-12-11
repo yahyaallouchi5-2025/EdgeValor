@@ -138,9 +138,12 @@ try{(function(){
   "CPI USA":"Uscita l'inflazione USA","PCE USA":"Uscita l'inflazione PCE USA","PPI USA":"Usciti i prezzi alla produzione USA","NFP USA":"Usciti i nuovi posti di lavoro USA",
   "Vendite USA":"Uscite le vendite al dettaglio USA","JOLTS USA":"Uscite le offerte di lavoro USA","PIL USA":"Uscito il PIL USA"};
  const MESI_IT=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
- const ESITO_ORE=36;                                            // l'esito resta visibile un giorno e mezzo dall'uscita
- // v9.340 l'esito vale per tutti i mercati (una sola card, linguette nascoste): l'ultima notizia uscita nelle ultime 36 ore
- function esitoEvento(){const E=((D.agenda||{}).eventi||[]).filter(e=>e.uscito&&e.utc&&DRV[e.codice]&&Date.now()-Date.parse(e.utc)<ESITO_ORE*36e5&&Date.now()>=Date.parse(e.utc));
+ // v9.349 (Ya, 11/12/2026: "ha senso vedere i dati gia' usciti?") l'esito resta SOLO nel giorno dell'uscita (ora di Roma):
+ //   dalla mezzanotte la card torna al prossimo evento chiave. Prima restava 36 ore: il giorno dopo si leggeva un dato
+ //   che il mercato aveva gia' assorbito. Una sola card per tutti i mercati (v9.340), linguette nascoste.
+ function esitoEvento(){const oggi=ggRoma(new Date());
+  const E=((D.agenda||{}).eventi||[]).filter(e=>e.uscito&&e.utc&&DRV[e.codice]&&Date.now()>=Date.parse(e.utc)&&ggRoma(new Date(Date.parse(e.utc)))==oggi);
+  console.log("[agenda] esiti di oggi:",E.length);
   return E.sort((x,y)=>Date.parse(y.utc)-Date.parse(x.utc))[0]||null;}
  // v9.323 (collega di Ya, 10/12/2026: "si parla di domani mentre e' gia' oggi") il dato del giorno dopo e' detto rispetto a
  //   OGGI: giorno dell'annuncio -> "In arrivo domani", giorno dopo -> "In arrivo stasera" (costruzione delle 23:15), poi "In arrivo"
