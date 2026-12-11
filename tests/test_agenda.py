@@ -264,3 +264,32 @@ class FonteVuota(unittest.TestCase):
             self.assertTrue(eventi)                                # banche centrali / eventi principali / copia
             with open(copia, encoding="utf-8") as f:
                 self.assertEqual(json.load(f), salvato)            # la copia salvata resta com'era
+
+
+class TestEsitoBanche(unittest.TestCase):
+    """v9.351 esito delle banche centrali: tasso ufficiale al posto di "dato non ancora registrato"."""
+
+    def ev(self, cod, val, nome):
+        return {"id": cod + "-2026-12-09", "codice": cod, "nome": nome, "valuta": val, "tipo": "banca", "data": "2026-12-09",
+                "utc": "2026-12-09T19:00Z", "uscito": True, "unita": "", "precedente": None, "attuale": None,
+                "z": -1.0 if val == "USD" else None, "pb": -5.0 if val == "USD" else None, "esposti": []}
+
+    def test_fed_con_tasso_e_banche_senza_dati(self):
+        from cot_radar import avvisi
+        from datetime import datetime
+        a = {"credito": "https://x", "eventi": [self.ev("fomc", "USD", "Fed (FOMC)"), self.ev("boc", "CAD", "Bank of Canada")],
+             "scenari": {"fomc": {"cambio": {"agg": "2026-12-10", "v": "3,00–3,25%", "data": "2026-12-10",
+                                             "prima": "3,25–3,50%", "var": -0.25}}, "boc": {}}}
+        _, gruppi, st = avvisi.da_inviare(a, {"arrivo": {}, "esito": {}}, datetime(2026, 12, 12, 9, 0))
+        self.assertEqual([g["chiave"] for g in gruppi], ["USD-2026-12-09"])           # la BoC non ha nulla da dire
+        self.assertIn("CAD-2026-12-09", st["esito"])                                  # ma e' segnata: non si riprova
+        t = avvisi.testo_esito(gruppi, a["credito"], scenari=a["scenari"])
+        self.assertIn("tassi tagliati a 3,00–3,25% (prima 3,25–3,50%)", t)
+        self.assertNotIn("non ancora registrato", t)
+
+    def test_invariati_e_serie_non_aggiornata(self):
+        from cot_radar import avvisi
+        e = self.ev("ecb", "EUR", "BCE")
+        self.assertEqual(avvisi.tasso_banca(e, {"ecb": {"cambio": {"agg": "2026-12-10", "v": "2,50%", "data": "2026-09-16",
+                                                                   "prima": "2,25%", "var": 0.25}}}), "tassi invariati a 2,50%")
+        self.assertIsNone(avvisi.tasso_banca(e, {"ecb": {"cambio": {"agg": "2026-12-09", "v": "2,50%"}}}))

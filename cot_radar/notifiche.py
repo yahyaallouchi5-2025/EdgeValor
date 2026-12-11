@@ -438,7 +438,8 @@ def esegui(cartella, sito, env=None, adesso=None, invia=True, dati_sito=None):
             rinvio.append(avvisi.testo_arrivo(prossimi[:5], credito))
         briefing = []                                    # il briefing e' gia' dentro il rinvio: niente doppione
     testi_notizie = settimana + [avvisi.testo_arrivo(arrivo[i:i + 5], credito) for i in range(0, len(arrivo), 5)] + \
-                    [avvisi.testo_esito(gruppi[i:i + 4], credito) for i in range(0, len(gruppi), 4)]
+                    [avvisi.testo_esito(gruppi[i:i + 4], credito, scenari=(agenda_sito or {}).get("scenari"))
+                     for i in range(0, len(gruppi), 4)]
     esito = {"esito": "niente_di_nuovo", "inviati": 0, "ultimo_n": ultimo_n, "testi": testi, "briefing": briefing,
              "tipo": "settimanale" if settimanale else "eventi", "testi_notizie": testi_notizie}
     if not invia:
@@ -528,7 +529,7 @@ def prova_notizie(sito, env=None, dati_sito=None, adesso=None):
                                          agenda.get("credito") or "", prova=True))
     _, gruppi, _ = avvisi.da_inviare(agenda, {"arrivo": {}, "esito": {}}, adesso)
     if gruppi:                                          # l'esito piu' recente gia' pronto
-        testi.append(avvisi.testo_esito(gruppi[-1:], agenda.get("credito") or "", prova=True))
+        testi.append(avvisi.testo_esito(gruppi[-1:], agenda.get("credito") or "", prova=True, scenari=agenda.get("scenari")))
     if not (token and chat):
         log.error("mancano i Secrets TELEGRAM_BOT_TOKEN e/o TELEGRAM_CHAT_ID")
         return {"telegram": None, "messaggi": len(testi), "testi": testi}

@@ -346,7 +346,12 @@ def giornaliere(ore, oggi=None, cripto=False):
 def salva_ultimi_eod(sym, cartella, get=None):
     from . import eodhd
     get = get or eodhd.get
-    dal = (datetime.now(timezone.utc) - timedelta(days=15)).strftime("%Y-%m-%d")
+    # v9.351 ARCHIVIO DELLE CANDELE UFFICIALI (confronto con Yahoo dell'11/12/2026): il file _eod ora si ACCUMULA.
+    #   Primo giro (meno di 300 giorni salvati): si chiede tutto lo storico del grafico; poi solo gli ultimi 15 giorni,
+    #   uniti a quelli gia' salvati. Serve a candele_giornaliere, che per ETF USA e indici usa la candela ufficiale.
+    vecchie = {r[0]: r for r in ultimi_eod(sym, cartella)}
+    giorni = 15 if len(vecchie) >= 300 else int(D1_GIORNI * 1.45)
+    dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
     js = get("eod/" + sym, {"from": dal})
     righe = []
     for r in js if isinstance(js, list) else []:
@@ -357,10 +362,13 @@ def salva_ultimi_eod(sym, cartella, get=None):
         if v[3] > 0 and (sym.endswith(".CC") or datetime.strptime(g, "%Y-%m-%d").weekday() < 5):   # v9.221 cripto: anche il fine settimana
             righe.append([g] + [float(f"{x:.6g}") for x in v])
     if righe:
+        vecchie.update({r[0]: r for r in righe})
+        righe = [vecchie[g] for g in sorted(vecchie)][-D1_GIORNI:]
         cart = os.path.join(cartella, "_eod")
         os.makedirs(cart, exist_ok=True)
         with open(os.path.join(cart, sym + ".json"), "w") as fh:
             json.dump(righe, fh, separators=(",", ":"))
+        log.info("candele ufficiali EOD di %s: %d giorni in archivio (chiesti gli ultimi %d)", sym, len(righe), giorni)
     return len(righe)
 
 
@@ -378,6 +386,15 @@ def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
     extra = giorni EOD di riserva: si aggiungono solo quelli dopo l'ultimo giorno costruito dalle ore."""
     righe = giornaliere(ore, oggi, cripto=sym.endswith(".CC"))
     if righe and extra:
+        if sym.endswith((".US", ".INDX")):
+            # v9.351 ETF USA e indici: dove c'e', vale la CANDELA UFFICIALE di fine giornata (stessa di Yahoo e dei
+            #   broker). Quella ricostruita dalle ore perdeva a volte l'apertura d'asta o un minimo dentro la seduta
+            #   (09/12: minimo di S&P 500 e Nasdaq piu' alto dello 0,2-0,3%). I giorni senza candela ufficiale restano.
+            uff = {r[0]: r for r in extra}
+            cambiate = sum(1 for r in righe if r[0] in uff and uff[r[0]][1:5] != r[1:5])
+            righe = [list(uff.get(r[0], r)) for r in righe]
+            if cambiate:
+                log.info("giornaliero di %s: %d candele sostituite con quella ufficiale", sym, cambiate)
         righe += [r for r in sorted(extra) if r[0] > righe[-1][0]]
     if not righe:
         return 0

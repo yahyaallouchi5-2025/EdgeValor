@@ -47,8 +47,26 @@ class TestCandele(unittest.TestCase):
             S.candele_giornaliere("X.US", {ts("2026-11-20 15"): [1, 2, 0.5, 1.5, 60]}, d,
                                   __import__("datetime").date(2026, 11, 23), extra=ex)
             self.assertEqual(json.load(open(os.path.join(d, "d1", "X.US.json")))["d"],
-                             [["2026-11-20", 1.0, 2.0, 0.5, 1.5], ["2026-11-23", 1.5, 3.0, 1.4, 2.5]])
+                             [["2026-11-20", 9.0, 9.0, 9.0, 9.0], ["2026-11-23", 1.5, 3.0, 1.4, 2.5]])   # v9.351 vale la candela ufficiale
             self.assertEqual(S.ultimi_eod("Y.US", d), [])
+            # v9.351 forex: la candela ricostruita dalle ore resta (giornata che chiude alle 17 di New York)
+            S.candele_giornaliere("EURUSD.FOREX", {ts("2026-11-20 15"): [1, 2, 0.5, 1.5, 60]}, d,
+                                  __import__("datetime").date(2026, 11, 23), extra=ex)
+            self.assertEqual(json.load(open(os.path.join(d, "d1", "EURUSD.FOREX.json")))["d"][0],
+                             ["2026-11-20", 1.0, 2.0, 0.5, 1.5])
+
+    def test_archivio_eod_si_accumula(self):
+        """v9.351 il file _eod tiene i giorni gia' salvati e aggiorna quelli che tornano."""
+        with tempfile.TemporaryDirectory() as d:
+            S.salva_ultimi_eod("GSPC.INDX", d, get=lambda *a: [
+                {"date": "2026-11-19", "open": 5, "high": 6, "low": 4, "close": 5},
+                {"date": "2026-11-20", "open": 5, "high": 6, "low": 4, "close": 5.5}])
+            S.salva_ultimi_eod("GSPC.INDX", d, get=lambda *a: [
+                {"date": "2026-11-20", "open": 5, "high": 7, "low": 4, "close": 6},
+                {"date": "2026-11-23", "open": 6, "high": 7, "low": 5, "close": 6.5}])
+            self.assertEqual(S.ultimi_eod("GSPC.INDX", d),
+                             [["2026-11-19", 5.0, 6.0, 4.0, 5.0], ["2026-11-20", 5.0, 7.0, 4.0, 6.0],
+                              ["2026-11-23", 6.0, 7.0, 5.0, 6.5]])
 
 
 if __name__ == "__main__":

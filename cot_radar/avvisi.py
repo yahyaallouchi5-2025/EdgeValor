@@ -135,7 +135,32 @@ def direzione(e):
     return (1 if diff > 0 else -1), f"{'sopra' if diff > 0 else 'sotto'} il precedente"
 
 
-def testo_esito(gruppi, credito, prova=False):
+def tasso_banca(e, scenari):
+    """v9.351 (Ya, 11/12/2026: "dato non ancora registrato quando i dati sono ufficiali") ESITO DI UNA BANCA CENTRALE dal
+    tasso ufficiale (agenda["scenari"][codice]["cambio"], scenari.cambio: Fed e BCE da FRED). Il calendario non porta mai
+    il valore "attuale" delle riunioni, quindi prima usciva sempre "dato non ancora registrato".
+    Frase pronta ("tassi tagliati a ... (prima ...)", "tassi invariati a ...") oppure None se la serie non e' ancora
+    aggiornata o la banca non ha una serie nei nostri dati (BoC, RBNZ, BoE...)."""
+    c = ((scenari or {}).get(e.get("codice")) or {}).get("cambio") or {}
+    if e.get("tipo") != "banca" or not c.get("v") or not c.get("agg"):
+        return None
+    g = date.fromisoformat(e["data"])
+    if c.get("data") and g <= date.fromisoformat(c["data"]) <= g + timedelta(days=4):
+        return f"tassi {'alzati' if (c.get('var') or 0) > 0 else 'tagliati'} a {esc(c['v'])} (prima {esc(c.get('prima') or '')})"
+    if c["agg"] > e["data"]:                            # la serie arriva oltre il giorno della riunione e non e' cambiata
+        return f"tassi invariati a {esc(c['v'])}"
+    return None
+
+
+def _utile(g, scenari):
+    """v9.351 un blocco di esito si manda solo se dice qualcosa: reazione misurata (USD, EUR), un valore uscito,
+    oppure il tasso deciso dalla banca. Prima BoC e RBNZ uscivano con "dato non ancora registrato" e nessuna misura."""
+    e0 = g["eventi"][0]
+    return (e0["valuta"] in MISURABILI or any(e.get("attuale") not in (None, "") for e in g["eventi"])
+            or any(tasso_banca(e, scenari) for e in g["eventi"]))
+
+
+def testo_esito(gruppi, credito, prova=False, scenari=None):
     """Messaggio "esito delle notizie": un blocco per valuta e giorno (la reazione e' quella della giornata)."""
     simbolo = {"conferma": "✓", "contrasto": "✗", "neutro": "·"}
     blocchi = []
@@ -145,7 +170,9 @@ def testo_esito(gruppi, credito, prova=False):
         for e in g["eventi"]:
             att, prec = valore(e.get("attuale"), e.get("unita")), valore(e.get("precedente"), e.get("unita"))
             dati.append(f"<b>{esc(e['nome'])}</b>: " + (f"{att}" + (f" (precedente {prec})" if prec else "")
-                                                        if att else "dato non ancora registrato"))
+                                                        if att else tasso_banca(e, scenari)
+                                                        or ("decisione sui tassi" if e.get("tipo") == "banca"
+                                                            else "valore non disponibile")))
         righe = ["📊 " + " · ".join(dati) + f" — {date.fromisoformat(g['data']):%d/%m}"]
         if e0["valuta"] in MISURABILI:
             righe.append("Reazione: " + reazione(e0.get("z"), e0.get("pb"), e0["valuta"]))
@@ -182,6 +209,7 @@ def da_inviare(agenda, stato, adesso):
     rinvio = (stato or {}).get("rinvio")                 # v7.88: rinvio una tantum gia' fatto (notifiche.RINVIO)
     stato = {"arrivo": dict((stato or {}).get("arrivo") or {}), "esito": dict((stato or {}).get("esito") or {})}
     eventi = (agenda or {}).get("eventi") or []
+    scenari = (agenda or {}).get("scenari") or {}
     oggi = adesso.date()
     arrivo, gruppi = [], {}
     for e in eventi:
@@ -198,7 +226,7 @@ def da_inviare(agenda, stato, adesso):
     for g in gruppi.values():
         e0, eta = g["eventi"][0], (oggi - date.fromisoformat(g["data"])).days
         misura_ok = e0["valuta"] not in MISURABILI or e0.get("z") is not None
-        dati_ok = all(e.get("attuale") not in (None, "") for e in g["eventi"])
+        dati_ok = all(e.get("attuale") not in (None, "") or tasso_banca(e, scenari) for e in g["eventi"])   # v9.351 banche: basta il tasso ufficiale
         # pronto: reazione misurata e dati registrati (o almeno 2 giorni di attesa per i dati);
         # dopo ATTESA_MAX giorni parte comunque con quello che c'e'
         if (misura_ok and (dati_ok or eta >= 2)) or eta >= ATTESA_MAX:
@@ -215,7 +243,10 @@ def da_inviare(agenda, stato, adesso):
         nuovo["settimana"] = settimana
     if rinvio:
         nuovo["rinvio"] = rinvio
-    return arrivo, sorted(pronti, key=lambda g: g["chiave"]), nuovo
+    muti = [g["chiave"] for g in pronti if not _utile(g, scenari)]
+    if muti:                                            # v9.351 segnati come fatti, ma non si mandano (niente da dire)
+        print("avvisi: esiti senza dato ne' misura, non inviati:", ", ".join(sorted(muti)))
+    return arrivo, sorted((g for g in pronti if _utile(g, scenari)), key=lambda g: g["chiave"]), nuovo
 
 
 def stato_iniziale(agenda, adesso):

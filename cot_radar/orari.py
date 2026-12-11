@@ -271,7 +271,7 @@ def main(argv):
     # v9.145 ULTIMI GIORNI EOD DEGLI ETF USA (riserva del grafico giornaliero): se le ore di EODHD arrivano in
     #   ritardo, il giornaliero prende i giorni mancanti dalla candela EOD ufficiale (so.ultimi_eod). Mai bloccante.
     for sym, _, _ in universo():
-        if sym.endswith(".US"):
+        if sym.endswith((".US", ".INDX")):               # v9.351 anche gli indici: candela ufficiale nel giornaliero
             try:
                 so.salva_ultimi_eod(sym, cartella)
             except Exception as e:                      # noqa: BLE001
