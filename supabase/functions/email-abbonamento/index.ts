@@ -1,8 +1,12 @@
+// v9.355 ATTENZIONE: questa e' la versione in servizio (v23 del 05/12/2026, con l'email dell'ultimo giorno di prova) piu'
+// il logo nuovo e il listino B. La copia che stava nel progetto era piu' vecchia: non pubblicare mai una funzione senza
+// averla prima confrontata con quella in servizio.
 // ---------- email-abbonamento (v8.29, v8.93): email di servizio sull'abbonamento EdgeValor ----------
 // Parte da sola ogni ora (pg_cron + pg_net) e manda, tramite Resend:
 //   attivo            -> pagamento ricevuto / Premium attivato o rinnovato (riepilogo: piano, importo, date)
 //   promemoria        -> 3 giorni prima della scadenza (con abbonamento PayPal: avviso del rinnovo automatico)
-//   promemoria_prova  -> 3 giorni prima della fine della prova gratuita (se non ha Premium)
+//   promemoria_prova  -> 3 giorni prima della fine della prova (se non ha Premium)
+//   ultimo_prova      -> (v9.239) nelle ultime 24 ore della prova, una volta sola (se non ha Premium)
 //   basic             -> l'accesso e' finito: ora e' nel piano Basic
 //   disdetta          -> conferma della disdetta: Premium resta fino a scadenza, poi "basic"
 //   recensione        -> (v8.29) 7 giorni dopo il primo pagamento: invito sincero a recensire su Trustpilot, nessun premio
@@ -33,7 +37,6 @@ const PRIVACY = "https://edgevalor.com/legale/#privacy", CONDIZIONI = "https://e
 const IMPORTO: Record<string, string> = { mensile: "€27,00", annuale: "€239,88" };
 const IMPORTO_NUOVO: Record<string, string> = { mensile: "€39,99", annuale: "€359,88" };
 const CAMBIO = Date.parse("2026-12-01T00:00:00+01:00");
-const nuovoListino = (d?: string | null) => (d ? Date.parse(d) : Date.now()) >= CAMBIO;
 // v9.354 listino B dal 03/12/2026 (12,90 al mese, 99,00 l'anno): prima l'email di chi si abbonava oggi poteva scrivere
 // 39,99 / 359,88 quando PayPal non restituiva l'importo pagato. Stesse date di 01c_prezzi.js (CAMBIO2).
 const IMPORTO_B: Record<string, string> = { mensile: "€12,90", annuale: "€99,00" };
@@ -68,6 +71,16 @@ const lunga = (d: string | number) => new Date(d).toLocaleDateString("it-IT", { 
 const breve = (d: string | number) => new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", ...TZ });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const PIEDE_INFO = "Contenuti a scopo educativo e informativo, non consulenza finanziaria.";
+
+// v9.239 quando finisce la prova, a parole (ora italiana): "oggi", "stanotte", "domani mattina" (l'email parte alle 7:00
+//   del giorno della fine, o del giorno prima se finisce prima delle 9:00: vedi public.email_da_inviare4)
+const ore = (d: string) => new Date(d).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", ...TZ });
+const giornoRoma = (t: number) => new Date(t).toLocaleDateString("en-CA", TZ);
+function quando(d: string) {
+  const t = Date.parse(d), h = Number(new Date(t).toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", ...TZ }));
+  if (giornoRoma(t) == giornoRoma(Date.now())) return "oggi";
+  return h < 6 ? "stanotte" : "domani mattina";
+}
 
 // v9.14 giorni di prova: 14 per chi si e' registrato fino al 30/11/2026, 7 dopo (dalla registrazione alla fine della prova)
 const giorniProva = (x: Riga) => x.creato && x.prova_fino
@@ -125,6 +138,17 @@ function testi(x: Riga): Mail {
               "Poi il tuo account passerà al piano <b>Basic</b>, senza addebiti. Per continuare con Premium scegli il piano e attivi in un minuto."],
         btn: ["Scopri i piani Premium", PREMIUM],
         piede: "Ricevi questa email perché hai un account EdgeValor.",
+      };
+    case "ultimo_prova":  // v9.239 ultimo giorno della prova (ultime 24 ore), una volta sola
+      return {
+        oggetto: `La tua prova Premium finisce ${quando(x.scadenza)} · EdgeValor`,
+        testa: `La tua prova Premium finisce ${quando(x.scadenza)}.`,
+        par: [`la tua prova di ${P} finisce il <b>${lunga(x.scadenza)}</b> alle <b>${ore(x.scadenza)}</b>.`,
+              "Poi il terminale passa al piano <b>Basic</b>: grafico in diretta, alert e dati completi si bloccano. Nessun pagamento automatico."],
+        sez: [["Con Premium tieni", ["Grafico con prezzo in diretta, disegni e profili", "Alert sul telefono e via email",
+                                     "Segnali COT completi, Azionario e portafogli"]]],
+        btn: ["Continua con Premium", PREMIUM],
+        piede: "Ricevi questa email una sola volta, nell'ultimo giorno della tua prova EdgeValor.",
       };
     case "disdetta": {  // v8.18 conferma della disdetta: Premium resta fino alla fine del periodo pagato (decisione di Ya)
       const riep: [string, string][] = [["Piano", x.piano ? NOME_PIANO[x.piano] || "Premium" : "Premium"], ["Stato", "Disdetto"],
@@ -286,9 +310,9 @@ function testo(t: Mail, nome: string) {
 // ---------- v8.93 PDF DELLE CONDIZIONI ACCETTATE (allegato del benvenuto) ----------
 // Testo preso dalla pagina pubblica delle note legali nel momento dell'invio (pochi minuti dopo la conferma
 // dell'email): e' la versione in vigore quando l'utente si e' registrato. In testa i dati della registrazione.
-// I caratteri fuori dalla codifica dei font standard del PDF (es. "−", "≥", "→") si sostituiscono con equivalenti.
-const SOST: Record<string, string> = { "\u2212": "-", "\u2265": ">=", "\u2264": "<=", "\u2192": "->", "\u00a0": " ", "\u202f": " ",
-  "\u2011": "-", "\u2248": "~", "\u221a": "radq ", "\u2009": " " };
+// I caratteri fuori dalla codifica dei font standard del PDF (es. meno, maggiore-uguale, freccia) si sostituiscono con equivalenti.
+const SOST: Record<string, string> = { "−": "-", "≥": ">=", "≤": "<=", "→": "->", " ": " ", " ": " ",
+  "‑": "-", "≈": "~", "√": "radq ", " ": " " };
 const WIN = new Set("€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ");
 const pulito = (s: string) => [...s].map((c) => SOST[c] ?? ((c.charCodeAt(0) < 256 || WIN.has(c)) ? c : "")).join("");
 const entita = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -377,10 +401,8 @@ Deno.serve(async (req) => {
         return Response.json({ ...esito, nota: "prova gia' fatta in questi 10 minuti" });
       const base = { utente: "", email: admin, numero: 1, nome: "Yahya" };
       const tra = (g: number) => new Date(Date.now() + g * 864e5).toISOString();
-      // v8.93 modelli nuovi: benvenuto (con il PDF), regalo e revoca
-      const prove = [{ ...base, tipo: "benvenuto", rinnovo: false, piano: null, scadenza: tra(0), creato: tra(0), prova_fino: tra(14) },
-                     { ...base, tipo: "regalo", rinnovo: false, piano: "mese", scadenza: tra(30) },
-                     { ...base, tipo: "revoca", rinnovo: false, piano: null, scadenza: tra(0), motivo: "minacce" }] as Riga[];
+      // v9.239 modello dell'ultimo giorno di prova
+      const prove = [{ ...base, tipo: "ultimo_prova", rinnovo: false, piano: null, scadenza: tra(0.25) }] as Riga[];
       for (const x of prove) { await spedisci(admin, x, `test-${x.tipo}-${x.piano}-${x.rinnovo}-${ora}`); esito.inviate++; }
       return Response.json(esito);
     }
