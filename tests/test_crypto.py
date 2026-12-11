@@ -70,9 +70,20 @@ class Crypto(unittest.TestCase):
             if percorso == "eod/TON-USD.CC":
                 return None
             return [{"date": d, "close": c, "volume": v} for d, c, v in serie(100, 10.0, 0.1, 5.0)]
-        out = C.scarica(get)
+        out = C.scarica(get, oggi=date(2026, 11, 18))
         self.assertEqual(out["TON"]["sym"], "TON11419-USD.CC")
         self.assertEqual(sum(1 for c in chiamate if c.startswith("fundamentals/")), 1)    # niente altri tentativi
+
+    def test_scarica_scarta_il_simbolo_fermo(self):
+        """v9.348 il primo simbolo risponde ma e' fermo da anni: si usa il secondo (TON, UNI e APT sparivano)."""
+        def get(percorso, parametri=None, **kw):
+            if percorso.startswith("fundamentals/"):
+                return None
+            fine = date(2021, 12, 29) if percorso == "eod/TON-USD.CC" else date(2026, 11, 17)
+            return [{"date": d, "close": c, "volume": v} for d, c, v in serie(100, 10.0, 0.1, 5.0, fine=fine)]
+        out = C.scarica(get, oggi=date(2026, 11, 18))
+        self.assertEqual(out["TON"]["sym"], "TON11419-USD.CC")
+        self.assertEqual(out["BTC"]["sym"], "BTC-USD.CC")
 
     def test_ripiego_copia(self):
         with tempfile.TemporaryDirectory() as t:

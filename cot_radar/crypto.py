@@ -207,17 +207,23 @@ def _fond(sym, get):
             "tot": num("TotalSupply"), "max": num("MaxSupply")}
 
 
-def scarica(get=None):
+def scarica(get=None, oggi=None):
     """{sigla: {"sym", "serie": [(data, chiusura, volume)], "fond": {...}}} per le monete che rispondono."""
     if get is None:
         from .eodhd import get
     out, fond_ok = {}, True
+    oggi = oggi or datetime.now(timezone.utc).date()
     for sig, _, simboli, *_ in MONETE:
         for sym in simboli:
             try:
                 s = _eod(sym, DAL, get)
             except Exception as e:
                 log.warning("crypto: %s non scaricato (%s)", sym, type(e).__name__)
+                s = None
+            # v9.348 serie FERMA (es. TON-USD.CC si ferma nel 2021): si scarta e si prova il simbolo successivo,
+            #   altrimenti la moneta spariva dalla tabella (TON, UNI e APT mancavano per questo)
+            if s and len(s) > 40 and (oggi - datetime.strptime(s[-1][0], "%Y-%m-%d").date()).days > 10:
+                log.warning("crypto: %s fermo al %s, provo il simbolo successivo", sym, s[-1][0])
                 s = None
             if s and len(s) > 40:
                 f = {}

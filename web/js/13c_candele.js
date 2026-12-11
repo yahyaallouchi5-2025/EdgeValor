@@ -44,8 +44,13 @@
   US5Y:["IEI.US","ETF IEI sui Treasury 3-7 anni"],US10Y:["IEF.US","ETF IEF sui Treasury 7-10 anni"],
   USBOND:["TLT.US","ETF TLT sui Treasury 20+ anni"],ULTRA:["ZROZ.US","ETF ZROZ sui Treasury 25+ anni"],
   // v9.171 platino e palladio spot (solo candele giornaliere EOD, come oro e argento)
-  PLATINUM:["XPTUSD.FOREX"],PALLADIUM:["XPDUSD.FOREX"]};
- const SOLO_D0=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US"]);   // niente pulsante Orario
+  PLATINUM:["XPTUSD.FOREX"],PALLADIUM:["XPDUSD.FOREX"],
+  // v9.348 (Ya, 11/12/2026: "tutti i mercati con il nostro grafico, ma con gli stessi prezzi del mercato reale")
+  //   Fed Funds e SOFR: tasso ufficiale pubblicato dalla Fed, lo stesso che mostrava il grafico incorporato (il future
+  //   vale 100 meno il tasso: quotato al contrario, vedi WIDGET in 12_grafico.js). Solo giornaliero.
+  //   Agricoli, carne e gasolio restano su TradingView: del future non abbiamo le candele e un ETC avrebbe un prezzo diverso
+  FEDFUNDS:["DFF.FRED","Tasso effettivo dei Fed Funds"],SOFR:["SOFR.FRED","Tasso SOFR"]};
+ const SOLO_D0=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US","DFF.FRED","SOFR.FRED"]);   // niente pulsante Orario
  // v9.202 cripto: candele orarie solo per le 9 di cot_radar/orari.py (CRYPTO); le altre monete solo giornaliere
  const ORA_CC=new Set(["BTC","ETH","XRP","LTC","BCH","ADA","SOL","DOGE","BNB"].map(c=>c+"-USD.CC"));
  const SOLO_D={has:x=>SOLO_D0.has(x)||(/\.CC$/.test(x||"")&&!ORA_CC.has(x))};

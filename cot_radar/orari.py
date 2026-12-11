@@ -267,6 +267,11 @@ def main(argv):
             log.info("candele giornaliere EOD di %s: %d giorni", sym, so.candele_eod(sym, os.path.join(cartella, "pubblico")))
         except Exception as e:                          # noqa: BLE001
             log.warning("candele giornaliere EOD di %s non scritte (%s)", sym, e)
+    for sym in so.FRED_TASSI:                           # v9.348 tassi Fed Funds e SOFR (FRED, senza chiave). Mai bloccante
+        try:
+            log.info("candele dei tassi %s: %d giorni", sym, so.candele_fred(sym, os.path.join(cartella, "pubblico")))
+        except Exception as e:                          # noqa: BLE001
+            log.warning("candele dei tassi %s non scritte (%s)", sym, e)
     # v9.202 (Ya, 04/12/2026: "le monete cripto devono avere il grafico nel terminale") CANDELE GIORNALIERE DELLE CRIPTO
     #   della tabella (crypto.MONETE) che non hanno gia' le candele orarie (CRYPTO qui sopra): una richiesta EOD a testa,
     #   ~4 anni di giorni (weekend compresi). Mai bloccante: una moneta che non risponde resta senza grafico.

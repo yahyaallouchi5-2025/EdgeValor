@@ -387,6 +387,49 @@ SOLO_EOD = ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX",
             #   Verificati con strumenti/prova_eodhd3.py il 03/12: EOD si' (i future .COMM non ci sono nel piano)
             "XPTUSD.FOREX", "XPDUSD.FOREX", "DXY.INDX", "IEI.US", "ZROZ.US"]
 
+# v9.348 TASSI A BREVE (Fed Funds e SOFR): il future vale 100 meno il tasso, il grafico mostra il tasso ufficiale
+#   pubblicato dalla Fed (file CSV pubblico di FRED, senza chiave). simbolo del file d1 -> serie FRED
+FRED_TASSI = {"DFF.FRED": "DFF", "SOFR.FRED": "SOFR"}
+FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s"
+
+
+def candele_fred(sym, uscita, giorni=D1_GIORNI, leggi=None):
+    """Scrive <uscita>/d1/<sym>.json dal tasso giornaliero di FRED. Restituisce il numero di giorni (0 = niente).
+    Il tasso ha un solo valore al giorno: apertura = valore del giorno prima, cosi' le variazioni si vedono come candele."""
+    import urllib.request
+    dal = (datetime.now(timezone.utc) - timedelta(days=int(giorni * 1.45))).strftime("%Y-%m-%d")
+    if leggi is None:
+        def leggi(url):
+            req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/tassi"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+    testo = leggi(FRED_CSV % (FRED_TASSI[sym], dal)) or ""
+    righe, prima = [], None
+    for riga in testo.splitlines()[1:]:
+        pezzi = riga.strip().split(",")
+        try:
+            g, v = pezzi[0][:10], float(pezzi[1])
+            datetime.strptime(g, "%Y-%m-%d")
+        except (IndexError, ValueError):                # giorni senza dato (".") o riga storta: si saltano
+            continue
+        if datetime.strptime(g, "%Y-%m-%d").weekday() >= 5:
+            continue
+        o = v if prima is None else prima
+        righe.append([g, o, max(o, v), min(o, v), v])
+        prima = v
+    righe = righe[-giorni:]
+    log.info("tassi FRED %s: %d giorni letti, ultimo %s", sym, len(righe), righe[-1][0] if righe else "-")
+    if len(righe) < 30:
+        return 0
+    cart = os.path.join(uscita, "d1")
+    os.makedirs(cart, exist_ok=True)
+    with open(os.path.join(cart, sym + ".json"), "w") as fh:
+        json.dump({"s": sym, "d": righe}, fh, separators=(",", ":"))
+    return len(righe)
+
+
+FERMO_GIORNI = 10   # oltre questi giorni senza candele nuove un simbolo EOD e' considerato fermo
+
 
 def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
     """Scrive <uscita>/d1/<SIMBOLO>.json dalle candele giornaliere EOD. Restituisce il numero di giorni (0 = niente)."""
@@ -405,6 +448,12 @@ def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
             righe.append([g] + [float(f"{x:.6g}") for x in (o, h, l, c)])
     righe = righe[-giorni:]
     if len(righe) < 30:
+        return 0
+    # v9.348 SIMBOLO FERMO (revisione dei prezzi dell'11/12/2026): TON-USD.CC, UNI-USD.CC e APT-USD.CC rispondono ma
+    #   sono fermi da anni; il file nasceva lo stesso e il simbolo giusto (es. TON11419-USD.CC) non veniva mai provato.
+    #   Ultima candela piu' vecchia di FERMO_GIORNI = niente file: chi chiama passa al simbolo successivo.
+    if (datetime.now(timezone.utc).date() - datetime.strptime(righe[-1][0], "%Y-%m-%d").date()).days > FERMO_GIORNI:
+        log.warning("candele EOD di %s ferme al %s: file non scritto", sym, righe[-1][0])
         return 0
     cart = os.path.join(uscita, "d1")
     os.makedirs(cart, exist_ok=True)

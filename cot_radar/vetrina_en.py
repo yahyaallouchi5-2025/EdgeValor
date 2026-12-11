@@ -44,7 +44,7 @@ TESTI = [
     ("Mesi positivi", "Positive months"), ("su tutti i mesi", "of all months"),
     ("Prossima rotazione", "Next rotation"), ("Ribilanciamento mensile", "Monthly rebalancing"),
     ("Non gestiamo denaro", "We don't manage money"), ("Compri tu, dal tuo broker", "You buy, at your broker"),
-    ("Senza leva", "No leverage"), ("ETF e azioni a pronti", "Spot ETFs and stocks"),
+    ("Senza leva", "No leverage"), ("Solo ETF e azioni", "ETFs and stocks only"),
     ("Dati dal ", "Data since "), ("Fuori campione dal ", "Out of sample since "),
     ("Tutto registrato", "Everything recorded"), ("Anche i mesi negativi", "Negative months too"),
     # come funziona
