@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-11T14",t:"Aggiornamento scheda Azionario",x:"Magnifiche 7 più semplice: una riga per azienda dal peso maggiore al minore, e una sola barra che divide il movimento dell'indice tra le 7 e le altre.",s:"azioni"},
   {d:"2026-12-11T13",t:"Potere d'acquisto: scelta del Paese",x:"Potere d'acquisto: al primo ingresso scegli il tuo Paese, con ricerca e variazione dei prezzi in 12 mesi per ogni Paese. Lo cambi dal pulsante in alto.",s:"costo"},
   {d:"2026-12-11T12",t:"Esiti e candele ufficiali",x:"Telegram: l'esito delle banche centrali riporta il tasso deciso (Fed, BCE) e arriva appena il tasso è pubblicato. Indici ed ETF USA: il grafico giornaliero usa la candela ufficiale di fine giornata.",s:""},
   {d:"2026-12-11T11",t:"Aggiornamento scheda Azionario",x:"Azionario: le etichette «Sconto con cassa» e «Sconto senza cassa» ora si chiamano «Forte calo · cassa positiva» e «Forte calo · cassa negativa». Crypto: la chiusura giornaliera coincide con l'apertura del giorno dopo, come sui grafici di mercato.",s:"azioni"},

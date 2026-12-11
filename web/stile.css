@@ -7297,3 +7297,30 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 @media(max-width:420px){#costo .pap-s{gap:10px;padding:12px}#costo .pap-s>i{font-size:28px}#costo .pap-s small{white-space:normal;font-size:12px}#costo .pap-s em b{font-size:18px}}
 @media(max-width:420px){#costo .pap-s em{flex:none}#costo .pap-s em small{font-size:11px}#costo .pap-s span small{overflow-wrap:anywhere}}
 @media(max-width:420px){#costo .pap-s em{max-width:92px}#costo .pap-s em small{white-space:normal;line-height:1.2}#costo .pap-s span b{overflow-wrap:anywhere}}
+/* v9.353 MAGNIFICHE 7 semplificata (22b_mag7.js): una riga per azienda e una barra divisa per "Chi ha spinto".
+   .m7viva = le barre crescono all'ingresso (m7cresci) e poi respirano appena (m7respiro): solo quando cambia il dato mostrato */
+.m7big>b{font-size:48px;font-weight:800}
+.m7w7{display:grid;gap:2px}
+.m7wr{display:grid;grid-template-columns:58px minmax(0,1fr) 52px;align-items:center;gap:10px;height:28px}
+.m7wr>b{font-size:13.5px;color:var(--ink)}
+.m7wr>div{min-width:0}
+.m7wr i{display:block;height:10px;border-radius:6px;transform-origin:left center}
+.m7wr u{text-decoration:none;text-align:right;font-weight:700;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.m7ind{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.m7ind span{font-size:15px;font-weight:650;color:var(--ink)}
+.m7ind b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.m7dv{display:flex;gap:2px;height:34px;border-radius:10px;overflow:hidden;transform-origin:left center}
+.m7dv div{display:flex;align-items:center;justify-content:center;min-width:104px;padding:0 6px;font:700 13px system-ui;white-space:nowrap;color:#0d1512;background:var(--n);font-variant-numeric:tabular-nums}
+.m7dv div.up{background:#2fe0a0}.m7dv div.down{background:#ff6b6b;color:#2a0d0d}
+.m7dv div.alt.up{background:#1f9d73;color:#fff}.m7dv div.alt.down{background:#b85a5a;color:#fff}
+.m7frase{font-size:14px;color:var(--ink2)}.m7frase small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
+@keyframes m7cresci{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes m7respiro{from{transform:scaleX(1)}to{transform:scaleX(.975)}}
+.m7viva .m7wr i{animation:m7cresci .7s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*60ms) both,m7respiro 2.8s ease-in-out calc(1.2s + var(--k,0)*180ms) infinite alternate}
+.m7dv.m7viva{animation:m7cresci .7s cubic-bezier(.2,.8,.2,1) both}
+.m7w7:not(.m7viva) .m7wr i{animation:m7respiro 2.8s ease-in-out calc(var(--k,0)*180ms) infinite alternate}
+@media (max-width:600px){.m7big>b{font-size:44px}.m7dv div{min-width:96px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.m7wr i,.m7dv{animation:none!important}}
+.m7dl.down{color:#ff6b6b}.m7dl.up{color:#2fe0a0}
+@media (min-width:901px){.m7s .m7ind{margin-top:auto;flex:none}.m7s .m7dv{flex:none}.m7s .m7frase{margin-top:12px;margin-bottom:auto;padding-top:0;font-size:14px}.m7s .m7w7{margin-top:4px}}
+.m7dv div{min-width:max-content!important;padding:0 10px}

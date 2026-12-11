@@ -48,14 +48,13 @@
   const ZOOM=Math.max(1,60/Math.max(I.peso7||60,1));        // v9.16 le 7 occupano almeno il 60% della barra
   const fd=dlt==null?"":Math.abs(dlt)<0.5?`<span class="m7dl flat">&#9658; stabile in un anno</span>`
    :`<span class="m7dl ${dlt>0?"up":"down"}">${dlt>0?"&#9650;":"&#9660;"} <b>${seg(dlt)}${fx(dlt,1)}</b> punti in un anno</span>`;
-  return `<div class="m7peso"><div class="m7big"><b>${fx(I.peso7,0)}%</b><span>${S.idx=="ndx"?"del Nasdaq-100":"dell'S&amp;P 500"}</span>${fd}</div>${linea(st)}</div>
-   <div class="m7bar" role="img" aria-label="Peso delle 7: ${fx(I.peso7,1)}%">${T.map((t,i)=>{const w=I.pesi[t.t];if(w==null)return "";
-     // v9.16 (Ya): ogni azienda ha sempre il suo nome nella barra. Le 7 si "allargano" insieme (fattore ZOOM, stesse
-     // proporzioni tra loro) fino ad occupare almeno il 60% della barra; "Le altre" (rigata) prende il resto.
-     // Il peso esatto di ciascuna resta nella legenda sotto e nel fumetto.
-     return `<i style="flex:${w*ZOOM} 1 0;background:${COL[i]}" title="${esc(t.n)} ${fx(w,1)}%">${esc(t.t)}</i>`;}).join("")}
-    <i class="m7alt" style="flex:${Math.max(0,100-I.peso7*ZOOM)} 1 0" title="Altre ${altri} aziende ${fx(100-I.peso7,1)}%"><span>Le altre ${fx(100-I.peso7,0)}%</span></i></div>
-   <div class="m7leg">${T.map((t,i)=>I.pesi[t.t]==null?"":`<span><i style="background:${COL[i]}"></i>${esc(t.t)} <b>${fx(I.pesi[t.t],1)}%</b></span>`).join("")}</div>`;}
+  // v9.353 (Ya, 11/12/2026: "un'anteprima piu' intuitiva e facile da leggere", approvata) al posto della barra unica con
+  //   la legenda sotto: UNA RIGA PER AZIENDA, dalla piu' pesante alla piu' leggera (barra lunga = peso maggiore).
+  //   Le barre crescono all'ingresso e poi hanno un micromovimento (classe m7viva, solo quando cambia l'indice).
+  const R=T.map((t,i)=>[t,i,I.pesi[t.t]]).filter(x=>x[2]!=null).sort((x,y)=>y[2]-x[2]),mx=Math.max(0.1,...R.map(x=>x[2]));
+  return `<div class="m7peso"><div class="m7big"><b>${fx(I.peso7,0)}%</b><span>${S.idx=="ndx"?"del Nasdaq-100":"dell'S&amp;P 500"}</span>${fd}</div></div>
+   <div class="m7w7${S.vivaP?" m7viva":""}" role="img" aria-label="Peso delle 7: ${fx(I.peso7,1)}%. Le altre ${altri} aziende: ${fx(100-I.peso7,1)}%">${R.map(([t,i,w],k)=>
+    `<div class="m7wr" title="${esc(t.n)} ${fx(w,1)}%"><b>${esc(t.t)}</b><div><i style="width:${(w/mx*100).toFixed(1)}%;background:${COL[i]};--k:${k}"></i></div><u>${fx(w,1)}%</u></div>`).join("")}</div>`;}
 
  function spinta(I){const c=I.contrib[S.per];if(!c)return "";
   const R=[["Le 7",c.m7,"r7"],["Le altre",c.altri,""],["Indice",c.indice,"tot"],["Pesi uguali",c.pesi_uguali,"eq"]],
@@ -65,9 +64,14 @@
    if(Math.abs(c.indice)<0.05)f="Indice quasi fermo.";
    else if(Math.sign(c.m7)!=Math.sign(c.altri)&&Math.abs(c.m7)>0.05&&Math.abs(c.altri)>0.05)f=`Le 7 e il resto vanno in direzioni opposte.`;
    else f=`Le 7 spiegano il <b>${fx(Math.max(0,Math.min(100,c.m7/c.indice*100)),0)}%</b> del movimento.`;}
-  return `<div class="m7rows">${R.map(r=>{const v=r[1],w=v==null?0:Math.abs(v)/mx*50;
-    return `<div class="m7row ${r[2]}"><span>${r[0]}</span><div class="m7tr"><i class="m7z"></i><i class="m7f ${cls(v)}" style="${v<0?`right:50%`:`left:50%`};width:${w}%"></i></div>${pct(v,2)}</div>`;}).join("")}</div>
-   <p class="m7frase">${f}</p>`;}
+  // v9.353 il risultato dell'indice in grande + UNA barra divisa tra "Le 7" e "Le altre" (larghezza = punti di
+  //   contributo, colore = segno); "pesi uguali" e' una frase sotto. Prima erano quattro barre da confrontare a occhio.
+  const nomeI=S.idx=="ndx"?"Nasdaq-100":"S&amp;P 500",pt=v=>(v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),2);
+  const a7=Math.abs(c.m7||0),aa=Math.abs(c.altri||0);
+  const barra=c.m7==null||c.altri==null||a7+aa<0.01?"":`<div class="m7dv${S.vivaS?" m7viva":""}" role="img" aria-label="Le 7 ${pt(c.m7)} punti, le altre ${pt(c.altri)} punti">
+    <div class="${cls(c.m7)}" style="flex:${Math.max(a7,0.01)} 1 0"><span>Le 7</span>&nbsp;&middot; ${pt(c.m7)}</div><div class="alt ${cls(c.altri)}" style="flex:${Math.max(aa,0.01)} 1 0"><span>Le altre</span>&nbsp;&middot; ${pt(c.altri)}</div></div>`;
+  return `<div class="m7ind"><span>${nomeI}</span>${pct(c.indice,2)}</div>${barra}
+   <p class="m7frase">${f}${c.pesi_uguali==null?"":`<small>${T("A pesi uguali l'indice avrebbe fatto")} ${pt(c.pesi_uguali)}%.</small>`}</p>`;}
 
  function card(t,i){const w=S.idx=="sp500"?t.w_sp:t.w_ndx,f=t.f||{},g=!!S.gira[t.t];
   const v=(k,l,val,tit)=>`<div class="m7kv" title="${tit}"><span>${l}</span><b>${val}</b></div>`;
@@ -100,7 +104,10 @@
     <div class="m7grid">${d.titoli.map(card).join("")}</div>
    </div>`;}
 
- function disegna(box){if(!box||!box.isConnected||!S.dati)return;box.innerHTML=html(S.dati);
+ function disegna(box){if(!box||!box.isConnected||!S.dati)return;
+  // v9.353 le barre si animano solo quando cambia quello che mostrano (indice o periodo), non a ogni ridisegno della scheda
+  S.vivaP=S.visto!=S.idx;S.vivaS=S.vivaP||S.vistoP!=S.per;S.visto=S.idx;S.vistoP=S.per;
+  box.innerHTML=html(S.dati);
   box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{S.idx=b.dataset.i;disegna(box);});
   box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.per=b.dataset.p;disegna(box);});
   box.querySelectorAll(".m7c").forEach(c=>{const g=()=>{const t=c.dataset.t;S.gira[t]=!S.gira[t];c.classList.toggle("gira",S.gira[t]);c.setAttribute("aria-pressed",S.gira[t]);};
