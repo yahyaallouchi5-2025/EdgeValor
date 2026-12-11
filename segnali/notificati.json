@@ -1,7 +1,7 @@
 {
- "ultimo_n": 159,
- "hash": "4bd673834df24c6dc51af04689bca907a35b9f81e9fb332c20646b84e375adba",
- "riepilogo_cot": "2026-12-01",
+ "ultimo_n": 184,
+ "hash": "010b4bb01f8c9af2878cab79a16b1a25e4e1de9867485d5dadba990a1787ece5",
+ "riepilogo_cot": "2026-12-08",
  "agenda": {
   "arrivo": {
    "us-ism-manufacturing-pmi-november-2026": "2026-11-02",
@@ -51,5 +51,5 @@
   "rinvio": "2026-11-16-edgevalor"
  },
  "briefing": "2026-12-07",
- "aggiornato": "2026-12-11T08:37Z"
+ "aggiornato": "2026-12-11T22:24Z"
 }
