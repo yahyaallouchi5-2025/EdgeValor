@@ -10,7 +10,7 @@ PERCHE'
   leggibile, ma gli ETF che li replicano pubblicano OGNI GIORNO l'elenco completo dei titoli con il settore (obbligo di
   trasparenza): si legge quel file.
 
-FONTI (verificate il 12/12/2026: 201 titoli Australia, 213 Canada, tutti con il settore; i 43 + 59 titoli che avevamo
+FONTI (Australia e Canada qui sotto; Regno Unito ed Eurozona, v9.371, accanto a FONTI) (verificate il 12/12/2026: 201 titoli Australia, 213 Canada, tutti con il settore; i 43 + 59 titoli che avevamo
   ci sono tutti)
   asx50  -> iShares Core S&P/ASX 200 ETF (IOZ)                       sigla + ".AX"
   tsx60  -> iShares Core S&P/TSX Capped Composite Index ETF (XIC)    sigla + ".TO" (classi e quote: "TECK.B" ->
@@ -41,18 +41,35 @@ VERSIONE = 1
 GIORNI = 7                    # ogni listino si riscarica una volta a settimana (gli indici cambiano ogni 3 mesi)
 MIN_TITOLI = 150              # sotto questo numero il file non e' quello giusto: resta l'elenco di prima
 BLACKROCK = "https://www.blackrock.com/"
+ISHARES_US = "https://www.ishares.com/us/products/"
+# listino -> {"file": [(indirizzo, suffisso fisso | None = dalla colonna Exchange, vedi BORSE)], "min": titoli minimi}
+# v9.371 Regno Unito ed Eurozona (verificati il 12/12/2026: 460 titoli in tutto, 281 nuovi, prezzi presenti per 280).
+#   Gli ETF europei di iShares hanno cambiato sito e il loro file non si scarica piu' in modo stabile: si usano gli ETF
+#   quotati negli USA sugli stessi mercati, che pubblicano lo stesso tipo di file.
+#   gbr = MSCI United Kingdom (grandi e medie, EWU) + MSCI United Kingdom Small Cap (EWUS): Borsa di Londra
+#   emu = MSCI Eurozone (EZU): 10 paesi dell'euro, borsa di quotazione dalla colonna Exchange
 FONTI = {
-    "asx50": {"url": BLACKROCK + "au/products/251852/ishares-core-s-p-asx-200-etf/1478358644060.ajax"
-                     "?fileType=csv&fileName=IOZ_holdings&dataType=fund", "suff": ".AX"},
-    "tsx60": {"url": BLACKROCK + "ca/investors/en/products/239837/ishares-sptsx-capped-composite-index-etf/"
-                     "1464253357814.ajax?fileType=csv&fileName=XIC_holdings&dataType=fund", "suff": ".TO"},
+    "asx50": {"file": [(BLACKROCK + "au/products/251852/ishares-core-s-p-asx-200-etf/1478358644060.ajax"
+                        "?fileType=csv&fileName=IOZ_holdings&dataType=fund", ".AX")], "min": 150},
+    "tsx60": {"file": [(BLACKROCK + "ca/investors/en/products/239837/ishares-sptsx-capped-composite-index-etf/"
+                        "1464253357814.ajax?fileType=csv&fileName=XIC_holdings&dataType=fund", ".TO")], "min": 150},
+    "gbr": {"file": [(ISHARES_US + "239690/ishares-msci-united-kingdom-etf/latest-holdings.csv", None),
+                     (ISHARES_US + "239691/ishares-msci-united-kingdom-small-cap-etf/latest-holdings.csv", None)],
+            "min": 180},
+    "emu": {"file": [(ISHARES_US + "239644/ishares-msci-eurozone-etf/latest-holdings.csv", None)], "min": 150},
 }
+# borsa scritta nel file -> suffisso della sigla (come la fonte dei prezzi). Le borse non previste si saltano
+# (es. titoli dell'Eurozona quotati solo a New York).
+BORSE = {"London Stock Exchange": ".L", "Nyse Euronext - Euronext Paris": ".PA", "Xetra": ".DE",
+         "Deutsche Boerse Xetra": ".DE", "Euronext Amsterdam": ".AS", "Borsa Italiana": ".MI", "Bolsa De Madrid": ".MC",
+         "Nyse Euronext - Euronext Brussels": ".BR", "Nasdaq Omx Helsinki Ltd.": ".HE", "Wiener Boerse Ag": ".VI",
+         "Irish Stock Exchange - All Market": ".IR", "Nyse Euronext - Euronext Lisbon": ".LS"}
 # settore del file (GICS, in inglese) -> settore dell'Azionario (azioni.SETTORI)
 SETTORI = {"Materials": "mat", "Financials": "fin", "Industrials": "ind", "Real Estate": "imm",
            "Consumer Discretionary": "cdis", "Health Care": "salute", "Energy": "ener",
            "Information Technology": "tech", "Communication": "tlc", "Communication Services": "tlc",
            "Consumer Staples": "cstap", "Utilities": "util"}
-SIGLA_OK = re.compile(r"^[A-Z0-9]{1,6}([.-][A-Z]{1,2})?$")
+SIGLA_OK = re.compile(r"^[A-Z0-9]{1,6}(-[A-Z]{1,2})?$")           # dopo _sigla()
 MINUSCOLE = {"Of", "And", "The", "De", "Du", "La", "Le"}
 
 
@@ -68,8 +85,15 @@ def _scarica(url, timeout=60):
         return r.read().decode("utf-8-sig", "replace")
 
 
-def leggi_file(testo, suff):
-    """Testo del file dell'ETF -> {ticker: {t, nome, s}} delle sole azioni. Solleva ValueError se il file non torna."""
+def _sigla(t):
+    """Sigla del file -> sigla della fonte dei prezzi, senza suffisso: 'TECK.B' -> 'TECK-B', 'RR.' -> 'RR',
+    'BT.A' -> 'BT-A', 'NDA FI' -> 'NDA-FI'."""
+    return re.sub(r"[ ./]+", "-", str(t or "").strip().upper().rstrip(".")).strip("-")
+
+
+def leggi_file(testo, suff=None, minimo=MIN_TITOLI):
+    """Testo del file dell'ETF -> {ticker: {t, nome, s}} delle sole azioni. suff = suffisso fisso; None = dalla borsa
+    scritta nella riga (BORSE). Solleva ValueError se il file non torna."""
     righe = testo.splitlines()
     i = next((k for k, r in enumerate(righe) if r.startswith("Ticker,")), None)
     if i is None:
@@ -78,25 +102,31 @@ def leggi_file(testo, suff):
     for r in csv.DictReader(io.StringIO("\n".join(righe[i:]))):
         if (r.get("Asset Class") or "").strip() != "Equity":
             continue                                      # liquidita', garanzie, future
-        sig = (r.get("Ticker") or "").strip().upper()
-        if not SIGLA_OK.match(sig):
-            continue
+        sig = _sigla(r.get("Ticker"))
+        sf = suff or BORSE.get((r.get("Exchange") or "").strip())
+        if not sf or not SIGLA_OK.match(sig):
+            continue                                      # borsa non prevista, titolo sospeso o diritto senza sigla
         s = SETTORI.get((r.get("Sector") or "").strip())
         if not s:
             ignoti.add(r.get("Sector"))
             continue
-        t = sig.replace(".", "-") + suff
+        t = sig + sf
         out[t] = {"t": t, "nome": _nome(r.get("Name")), "s": s}
     if ignoti:
         raise ValueError("settori sconosciuti: %s" % sorted(str(x) for x in ignoti))
-    if len(out) < MIN_TITOLI:
+    if len(out) < minimo:
         raise ValueError("solo %d titoli" % len(out))
     return out
 
 
 def leggi_fonte(lid, get=None):
-    f = FONTI[lid]
-    return leggi_file((get or _scarica)(f["url"]), f["suff"])
+    """Tutti i file di un listino uniti. Se un file non torna, il listino intero resta com'era (niente elenchi a meta')."""
+    f, out = FONTI[lid], {}
+    for url, suff in f["file"]:
+        out.update(leggi_file((get or _scarica)(url), suff, minimo=1))
+    if len(out) < f["min"]:
+        raise ValueError("solo %d titoli" % len(out))
+    return out
 
 
 def _leggi(cartella):

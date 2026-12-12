@@ -51,8 +51,9 @@ class TestAggiorna(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             chiamate = []
 
-            def get(u):
-                chiamate.append(u)
+            def get(u):                                   # si contano solo Australia e Canada (suffisso fisso):
+                if "blackrock.com" in u:                  # gli altri listini qui non tornano e si riprovano a ogni giro
+                    chiamate.append(u)
                 return TESTO
             r = L.aggiorna(d, oggi=date(2026, 12, 12), get=get)
             self.assertEqual(r, {"asx50": 162, "tsx60": 162})
@@ -87,6 +88,40 @@ class TestElenco(unittest.TestCase):
             self.assertGreater(len(el), prima + 300)
             self.assertEqual(sum(x["t"] == "RY.TO" for x in el), 1)      # gia' nel CSV: resta la riga del CSV
             self.assertEqual(len(A.elenco()), prima)
+
+    def test_borsa_dalla_riga_e_sigle_particolari(self):
+        self.assertEqual([L._sigla(x) for x in ("TECK.B", "RR.", "BT.A", "NDA FI", "bp.")], ["TECK-B", "RR", "BT-A", "NDA-FI", "BP"])
+        testa = "Fund Holdings as of,\"Dec 10, 2026\"\n\nTicker,Name,Sector,Asset Class,Exchange\n"
+        righe = ['"RR.","ROLLS-ROYCE HOLDINGS PLC","Industrials","Equity","London Stock Exchange"',
+                 '"BT.A","BT GROUP PLC","Communication","Equity","London Stock Exchange"',
+                 '"NDA FI","NORDEA BANK","Financials","Equity","Nasdaq Omx Helsinki Ltd."',
+                 '"ENI","ENI","Energy","Equity","Borsa Italiana"',
+                 '"AER","AERCAP HOLDINGS","Industrials","Equity","NYSE"',
+                 '"-","PERNOD RICARD COUPON","Consumer Staples","Equity","Nyse Euronext - Euronext Paris"',
+                 '"USD","USD CASH","Cash and/or Derivatives","Cash","-"']
+        t = L.leggi_file(testa + "\n".join(righe), None, minimo=1)
+        self.assertEqual(sorted(t), ["BT-A.L", "ENI.MI", "NDA-FI.HE", "RR.L"])
+
+    def test_listino_di_piu_file_tutto_o_niente(self):
+        testa = "Ticker,Name,Sector,Asset Class,Exchange\n"
+        uno = testa + "\n".join('"A%d","SOC A%d","Energy","Equity","London Stock Exchange"' % (i, i) for i in range(100))
+        due = testa + "\n".join('"B%d","SOC B%d","Utilities","Equity","London Stock Exchange"' % (i, i) for i in range(100))
+        self.assertEqual(len(L.leggi_fonte("gbr", get=lambda u: uno if "239690" in u else due)), 200)
+        with self.assertRaises(ValueError):                 # il secondo file non arriva: niente elenco a meta'
+            L.leggi_fonte("gbr", get=lambda u: uno if "239690" in u else "<html>")
+
+    def test_titolo_del_csv_prende_il_listino_del_paese(self):
+        A.EXTRA[:] = [{"t": "AZN.L", "nome": "AstraZeneca", "s": "salute", "l": ["gbr"]},
+                      {"t": "NUOVA.L", "nome": "Nuova", "s": "ind", "l": ["gbr"]}]
+        try:
+            el = {x["t"]: x for x in A.elenco()}
+        finally:
+            A.EXTRA[:] = []
+        self.assertEqual(el["AZN.L"]["l"], ["ftse100", "gbr"])
+        self.assertEqual(el["NUOVA.L"]["l"], ["gbr"])
+        self.assertIn("gbr", el["IAG.L"]["l"])               # nel FTSE 100 ma non nell'ETF: resta nel listino del paese
+        self.assertNotIn("emu", el["ENI.MI"]["l"])           # listino non caricato: niente etichetta
+        self.assertNotIn("gbr", {x["t"]: x for x in A.elenco()}["AZN.L"]["l"])   # senza extra il CSV torna com'era
 
     def test_nomi_dei_listini(self):
         self.assertIn("ASX 200", A.LISTINI["asx50"])

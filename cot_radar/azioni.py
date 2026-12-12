@@ -85,6 +85,7 @@ SETTORI = [  # id, nome, ETF di riferimento USA (SPDR)
 LISTINI = {"sp500": "S&P 500", "ndx": "Nasdaq-100", "mib": "FTSE MIB", "dax": "DAX 40", "sx5e": "Euro Stoxx 50",
            "n225": "Nikkei 225", "hsi": "Hang Seng", "sse50": "SSE 50 Cina", "nifty": "Nifty 50 India",
            "ftse100": "FTSE 100", "tsx60": "S&P/TSX Composite Canada", "asx50": "S&P/ASX 200 Australia",   # v7.23: 3 nuove borse; v9.370 listini completi (listini_etf.py), id invariati
+           "gbr": "Regno Unito", "emu": "Eurozona",       # v9.371 listini ampi dai file degli ETF (listini_etf.py)
            "ipo": "Nuove quotazioni",                                  # v9.274 grandi aziende appena quotate (fuori dagli indici)
            "grandi": "Grandi investitori"}       # v9.364 titoli dei portafogli 13F fuori dagli indici (elenco_extra.py)
 INDICI = [("^GSPC", "S&P 500", "sp500"), ("^NDX", "Nasdaq-100", "ndx"), ("FTSEMIB.MI", "FTSE MIB", "mib"),
@@ -144,12 +145,26 @@ def elenco(percorso=ELENCO):
     # v9.364 titoli aggiunti da soli (elenco_extra.py: portafogli dei grandi investitori), solo per l'elenco di serie e
     #   solo dopo carica_extra(cartella): test e strumenti che leggono un altro CSV non cambiano
     if percorso == ELENCO and EXTRA:
-        noti = {x["t"] for x in out}
-        out += [dict(x, l=list(x["l"])) for x in EXTRA if x["t"] not in noti]
+        noti = {x["t"]: x for x in out}
+        for x in EXTRA:
+            if x["t"] in noti:                           # v9.371 titolo gia' nel CSV: prende anche il listino in piu'
+                noti[x["t"]]["l"] += [l for l in x["l"] if l not in noti[x["t"]]["l"]]   # (es. FTSE 100 + Regno Unito)
+            else:
+                noti[x["t"]] = dict(x, l=list(x["l"]))
+                out.append(noti[x["t"]])
+        # i listini "per paese" comprendono anche i titoli del CSV di quel paese che l'ETF non ha (es. 3 del FTSE 100)
+        presenti = {l for x in EXTRA for l in x["l"]}
+        for lid, suffissi in LISTINI_PAESE.items():
+            if lid in presenti:
+                for x in out:
+                    if x["t"].endswith(suffissi) and lid not in x["l"]:
+                        x["l"].append(lid)
     return out
 
 
 EXTRA = []
+# v9.371 listino "per paese" -> suffissi di borsa dei suoi titoli
+LISTINI_PAESE = {"gbr": (".L",), "emu": (".MI", ".DE", ".PA", ".AS", ".MC", ".BR", ".HE", ".VI", ".IR", ".LS")}
 
 
 def carica_extra(cartella):
@@ -160,10 +175,9 @@ def carica_extra(cartella):
         log.info("azioni: %d titoli aggiunti all'elenco (grandi investitori)", len(EXTRA))
         try:                                             # v9.370 listini completi dai file degli ETF (listini_etf.py)
             from . import listini_etf
-            gia = {x["t"] for x in EXTRA}
-            piu = [x for x in listini_etf.titoli(cartella) if x["t"] not in gia]
+            piu = listini_etf.titoli(cartella)
             EXTRA.extend(piu)
-            log.info("azioni: %d titoli dei listini completi (Australia, Canada)", len(piu))
+            log.info("azioni: %d righe dei listini completi (Australia, Canada, Regno Unito, Eurozona)", len(piu))
         except Exception as e:                           # noqa: BLE001
             log.warning("azioni: listini completi non letti (%s)", type(e).__name__)
     except Exception as e:                               # noqa: BLE001
@@ -814,7 +828,7 @@ def pubblica(cartella, stato=None, titoli=None):
     return indice
 
 
-AREE_AMPIEZZA = (("USA", ("",)), ("Europa", ("MI", "DE", "PA", "AS", "MC", "BR", "HE")),
+AREE_AMPIEZZA = (("USA", ("",)), ("Europa", ("MI", "DE", "PA", "AS", "MC", "BR", "HE", "VI", "IR", "LS")),
         ("Asia", ("T", "HK", "SS", "SZ", "NS", "BO")))
 
 
@@ -834,7 +848,7 @@ def ampiezza(righe):
 # settore, quanti titoli sono in trend rialzista e il punteggio medio, piu' gli indici della stessa economia.
 # Regno Unito, Australia e Canada non hanno titoli nell'Azionario: la Dashboard mostra solo i loro dati economici.
 ECONOMIE_BORSA = {"usa": (("",), ("^GSPC", "^NDX")),
-                  "eur": (("MI", "DE", "PA", "AS", "MC", "BR", "HE"), ("^STOXX50E", "^GDAXI", "FTSEMIB.MI")),
+                  "eur": (("MI", "DE", "PA", "AS", "MC", "BR", "HE", "VI", "IR", "LS"), ("^STOXX50E", "^GDAXI", "FTSEMIB.MI")),   # v9.371 + Austria, Irlanda, Portogallo
                   "jpn": (("T",), ("^N225",)),
                   "gbr": (("L",), ("^FTSE",)), "can": (("TO",), ("^GSPTSE",)), "aus": (("AX",), ("^AXJO",))}
 
