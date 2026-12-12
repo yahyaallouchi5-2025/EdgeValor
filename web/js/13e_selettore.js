@@ -64,11 +64,22 @@
   // si chiude quello che e' aperto (grafico di un mercato, anche a schermo intero, oppure scheda di un'azione) e si apre il nuovo
   const mod=document.getElementById("tvmodal"),graficoAperto=!!(mod&&!mod.hidden);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  // v9.365 SCHERMO INTERO (Ya, 12/12/2026: "esce un grafico sovrapposto a quello precedente"): prima si esce dallo schermo
+  //   intero del grafico aperto (torna nella sua scheda e toglie la sua voce dalla cronologia), poi si cambia mercato e,
+  //   quando il grafico nuovo e' pronto, si rientra a schermo intero: come su TradingView non si esce dalla vista.
+  const pieni=[...document.querySelectorAll("body>.vfc-full")],eraPieno=pieni.length>0;
+  pieni.forEach(w=>{try{w._esciPieno?w._esciPieno():w.remove();}catch(_){w.remove();}});
+  const dopo=eraPieno?170:0;                           // il tempo che serve alla cronologia per tornare indietro di una voce
+  const rientra=dove=>{if(!eraPieno)return;let giri=0;const vecchi=new Set(document.querySelectorAll(".vfc-w"));
+   const tic=setInterval(()=>{const w=[...document.querySelectorAll(dove+" .vfc-w")].find(v=>!vecchi.has(v)),b=w&&w.querySelector("[data-f]");
+    if(b&&w.querySelector("svg")){clearInterval(tic);if(!document.querySelector("body>.vfc-full"))b.click();}
+    else if(++giri>50)clearInterval(tic);},160);};
   if(x.spec[0]=="z"){                                   // verso un'azione
-   try{if(graficoAperto&&typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}
-   setTimeout(()=>window.ebApriTitolo&&ebApriTitolo(x.spec.slice(2)),graficoAperto?60:0);return;}
-  if(az){const b=document.querySelector(".azdett.on .azx");if(b)b.click();setTimeout(()=>apriGrafico(x.spec),220);return;}   // da un'azione a un mercato
-  try{if(typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}setTimeout(()=>apriGrafico(x.spec),30);}
+   setTimeout(()=>{try{if(graficoAperto&&typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}
+    setTimeout(()=>{window.ebApriTitolo&&ebApriTitolo(x.spec.slice(2));rientra(".azdett.on");},graficoAperto?60:0);},dopo);return;}
+  if(az){setTimeout(()=>{const b=document.querySelector(".azdett.on .azx");if(b)b.click();                 // da un'azione a un mercato
+    setTimeout(()=>{apriGrafico(x.spec);rientra("#tvmodal");},220);},dopo);return;}
+  setTimeout(()=>{try{if(typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}setTimeout(()=>{apriGrafico(x.spec);rientra("#tvmodal");},30);},dopo);}
  function chiudi(){if(!M)return;const m=M;M=null;m.classList.remove("on");document.removeEventListener("keydown",tasti,true);setTimeout(()=>m.remove(),180);}
  function tasti(e){if(!M)return;const n=vis.length;
   if(e.key=="Escape"){e.preventDefault();e.stopPropagation();chiudi();return;}

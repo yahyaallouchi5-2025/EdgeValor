@@ -201,6 +201,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.165 (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul grafico come su TradingView")
    ["lungo","Posizione long: ingresso, stop, obiettivo e quanto aprire",1],["corto","Posizione short: ingresso, stop, obiettivo e quanto aprire",1]];
   const DTV=DTOOL.filter(([k])=>!POS.has(k)||ADM());                 // strumenti mostrati (posizioni: per ora solo il fondatore)
+  // v9.365 (Ya, 12/12/2026: cambiando mercato a schermo intero il grafico vecchio restava sopra quello nuovo) a schermo
+  //   intero il grafico vive nel body (portale): se il suo riquadro viene ridisegnato o tolto, quel grafico resta orfano.
+  //   Prima di disegnare un grafico si chiudono i grafici a schermo intero che appartengono a QUESTO riquadro o a un
+  //   riquadro che non esiste piu'. I grafici di altri riquadri ancora vivi non si toccano.
+  document.querySelectorAll("body>.vfc-full").forEach(w=>{const casa=w._casa&&w._casa.p;
+   if(!casa||!casa.isConnected||casa===box||box.contains(casa)||casa.contains(box)){console.log("[EdgeValor] grafico: chiuso uno schermo intero rimasto aperto");
+    try{w._chiudiPieno?w._chiudiPieno():w.remove();}catch(_){w.remove();}if(w.isConnected)w.remove();
+    if(!document.querySelector("body>.vfc-full"))document.documentElement.classList.remove("vfcaperto");}});
   box.innerHTML=`<div class="vfc-w${SK?" vfc-sk":""}"><div class="vfc-t">${SK?"":"<b>Grafico</b>"}${s[1]?`<span class="vfc-n">${esc(s[1])}</span>`:""}
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}><span class="tfl">Giornaliero</span><span class="tfs">1G</span></button><button type="button" data-tf="4h"><span class="tfl">4 ore</span><span class="tfs">4H</span></button><button type="button" data-tf="h"${SK?"":' class="on"'}><span class="tfl">1 ora</span><span class="tfs">1H</span></button></div>
     <div class="vfc-tfw"><button type="button" class="vfc-tfb" aria-haspopup="true" aria-expanded="false" title="Timeframe"><span>${TFN[S.tf]}</span>${ico("giu")}</button>
@@ -1529,6 +1537,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const indietro=()=>esci(false);                     // tasto indietro del telefono/browser: la voce e' gia' tolta
   function esci(togliVoce){if(!S.full)return;removeEventListener("keydown",tasto);removeEventListener("popstate",indietro);stile(false);
    if(togliVoce){try{if(history.state&&history.state.vfcFull)history.back();}catch(_){}}}
+  W0._esciPieno=()=>esci(true);W0._chiudiPieno=()=>esci(false);   // v9.365 per il selettore dei mercati e per la pulizia degli orfani
   bf.onclick=e=>{e.stopPropagation();if(S.full){esci(true);return;}
    try{history.pushState({vfcFull:1},"");}catch(_){}addEventListener("keydown",tasto);addEventListener("popstate",indietro);stile(true);};
   // i clic dentro il grafico non devono chiudere la riga del segnale (13_verifica.js apre/chiude al clic sulla riga)
