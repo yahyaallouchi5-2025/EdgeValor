@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-12T17",t:"Drawdown delle crypto: solo storia con scambi veri",x:"Crypto: lo studio «Dopo i grandi drawdown» conta i casi da quando la moneta ha scambi di almeno 10 milioni di dollari al giorno. Escono i primi mesi senza mercato, che davano numeri fuori scala.",s:"btc"},
   {d:"2026-12-12T16",t:"Grandi investitori: titoli nell'Azionario",x:"Azionario: le aziende e gli ETF dei portafogli dei grandi investitori che non erano negli indici entrano nel terminale con grafico e scheda, nel nuovo listino «Grandi investitori».",s:"azioni"},
   {d:"2026-12-12T15",t:"Un solo selettore per tutti i mercati",x:"Grafico: toccando il nome dello strumento si cerca e si apre qualsiasi mercato, anche dalle azioni: Forex, indici, materie prime, crypto e tutte le azioni dell'Azionario.",s:"azioni"},
   {d:"2026-12-12T14",t:"Flussi 26 settimane: scala completa",x:"Grafico: la scala dei flussi COT si adatta da sola alla barra più lunga e mostra cinque livelli, dal massimo al minimo.",s:"assets"},

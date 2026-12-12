@@ -46,6 +46,8 @@ def main():
             v = [usd(r) for r in s[max(0, i - 29):i + 1]]
             return round(sum(v) / len(v)) if v else None
         ep = C.episodi_dd(s)
+        i0, dal_dd = C.inizio_studio(s, usd)                 # v9.366 studio nuovo: solo storia con scambi veri
+        ep2 = C.episodi_dd(s[i0:], dal=dal_dd) if dal_dd else {}
         episodi = {}
         for soglia, ev in ep.items():
             episodi[str(soglia)] = [{"d": e["d"], "max": e["max"], "p": sig3(s[pos[e["d"]]][1]), "pmax": sig3(s[pos[e["max"]]][1]),
@@ -55,7 +57,10 @@ def main():
         primi = [round(sum(usd(r) for r in s[k:k + 90]) / max(1, len(s[k:k + 90]))) for k in range(0, min(len(s), 540), 90)]
         out["monete"][sig] = {"sym": x.get("sym"), "dal": s[0][0], "al": s[-1][0], "giorni": len(s),
                               "senza_volume": sum(1 for r in s if not r[2]), "mancanti": mancanti, "salti": salti[:40],
-                              "n_salti": len(salti), "vol_primi": primi, "episodi": episodi, "sintesi": C.sintesi_dd(ep)}
+                              "n_salti": len(salti), "vol_primi": primi, "episodi": episodi, "sintesi": C.sintesi_dd(ep),
+                              "partenza": s[i0][0], "dal_dd": dal_dd, "sintesi_nuova": C.sintesi_dd(ep2),
+                              "casi_nuovi": {str(k): [[e["d"], e["r"].get(90), e["r"].get(365), e["fondo"], e["rec"]] for e in v]
+                                             for k, v in ep2.items()}}
         print(sig, x.get("sym"), s[0][0], len(s), "salti", len(salti), "mancanti", mancanti, flush=True)
     with open("diagnosi_crypto.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

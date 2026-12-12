@@ -336,10 +336,44 @@ def ciclo_halving(s, oggi):
 # di tornare al massimo, rispetto al prezzo dell'episodio), giorni per tornare al massimo di prima (None = non ancora).
 SOGLIE_DD = (30, 50, 70, 80, 90)
 ORIZZ_DD = (90, 180, 365)
+# v9.366 SOLO STORIA CON SCAMBI VERI (Ya, 12/12/2026: "i drawdown passati non coincidono, ha fatto anche il 600%").
+# Controllo su tutte le 26 monete (strumenti/prova_eodhd3.py, 12/12/2026): l'algoritmo era giusto (9 monete nate dal
+# 2019 in poi: numeri identici a una seconda fonte), ma la storia iniziale di alcune monete non e' un mercato vero:
+#   - SHIB 2020: scambi di poche migliaia di dollari al giorno, prezzi da 0,0000000001 e rendimenti a 12 mesi di
+#     +4.000.000%; LTC 2011-2013, XRP 2013, DOGE 2013: volumi assenti; AVAX, ETH, ETC, ICP: primo giorno di quotazione
+#     con un prezzo che il giorno dopo cambia di oltre 3 volte.
+# Due regole, uguali per tutte:
+#   1) PARTENZA: se nei primi GIORNI_QUOTAZIONE giorni il prezzo cambia di oltre SALTO volte da un giorno all'altro,
+#      la storia si conta da quel giorno (i prezzi prima non sono di mercato);
+#   2) SCAMBI: i casi si contano dal primo giorno in cui la media degli scambi degli ultimi 30 giorni arriva a
+#      VOL_MIN_DD dollari (con il volume presente in almeno GIORNI_VOL_MIN giorni su 30). Il massimo di riferimento
+#      resta quello di tutta la storia dalla partenza: un drawdown iniziato prima e ancora in corso non si conta dopo.
+VOL_MIN_DD = 10e6
+GIORNI_VOL_MIN = 20
+GIORNI_QUOTAZIONE = 180
+SALTO = 3.0
 
 
-def episodi_dd(serie, soglie=SOGLIE_DD, orizzonti=ORIZZ_DD):
-    """serie = [(data 'AAAA-MM-GG', chiusura, ...)] in ordine -> {soglia: [episodio]}."""
+def inizio_studio(serie, usd=None):
+    """serie = [(data, chiusura, volume)]; usd(riga) = scambi del giorno in dollari (default: il volume com'e').
+    -> (indice di partenza, data dal quale si contano i casi oppure None se la moneta non ha mai scambi sufficienti)."""
+    usd = usd or (lambda r: r[2] if len(r) > 2 else 0)
+    i0 = 0
+    for i in range(1, min(len(serie), GIORNI_QUOTAZIONE)):
+        a, b = serie[i - 1][1], serie[i][1]
+        if a > 0 and not (1 / SALTO < b / a < SALTO):
+            i0 = i
+    v = [usd(r) or 0 for r in serie]
+    for i in range(i0, len(serie)):
+        w = v[max(i0, i - 29):i + 1]
+        if sum(1 for x in w if x > 0) >= GIORNI_VOL_MIN and sum(w) / 30 >= VOL_MIN_DD:
+            return i0, serie[i][0][:10]
+    return i0, None
+
+
+def episodi_dd(serie, soglie=SOGLIE_DD, orizzonti=ORIZZ_DD, dal=None):
+    """serie = [(data 'AAAA-MM-GG', chiusura, ...)] in ordine -> {soglia: [episodio]}.
+    dal = 'AAAA-MM-GG': i casi prima di quel giorno non si contano (v9.366, vedi sopra); None = tutti."""
     d = [date.fromisoformat(x[0][:10]) for x in serie]
     p = [float(x[1]) for x in serie]
     pos = {x: i for i, x in enumerate(d)}
@@ -363,6 +397,8 @@ def episodi_dd(serie, soglie=SOGLIE_DD, orizzonti=ORIZZ_DD):
             if fatto or mx <= 0 or p[i] > mx * (1 - soglia / 100):
                 continue
             fatto = True
+            if dal and d[i].isoformat() < dal:          # v9.366 prima degli scambi veri: il caso non si conta
+                continue
             rend = {}
             for g in orizzonti:
                 j = avanti(i, g)
@@ -456,8 +492,12 @@ def calcola(dati, oggi=None):
         })
         # v9.205 studio dei drawdown della moneta (tutta la storia disponibile); episodi tenuti per la sintesi di tutte
         try:
-            ep = episodi_dd(s)
+            i0, dal_dd = inizio_studio(s, usd)         # v9.366 solo storia con scambi veri
+            ep = episodi_dd(s[i0:], dal=dal_dd) if dal_dd else {}
             righe[-1]["dd_st"] = sintesi_dd(ep)
+            righe[-1]["dd_dal"] = dal_dd
+            log.info("crypto: %s drawdown contati dal %s (partenza della storia %s), casi %s", sig, dal_dd, s[i0][0],
+                     {k: len(v) for k, v in ep.items()})
             for k, v in ep.items():
                 tutti_dd.setdefault(k, []).extend(v)
         except Exception as e:                         # mai bloccante per la scheda
