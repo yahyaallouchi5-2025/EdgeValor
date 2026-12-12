@@ -5497,6 +5497,9 @@ html.eb-admin .rsk{display:none}
 .gi-cr:first-of-type{border-top:0}
 .gi-tk{font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);text-align:left}
 .gi-nt{color:var(--mute)}
+.gi-cl{color:var(--mute);font-size:.85em;white-space:nowrap}
+.gi-sm{display:none}
+@media (max-width:560px){.gi-sm{display:block;font-size:10px;line-height:1.2;white-space:normal;max-width:46px}}
 button.gi-tk{all:unset;cursor:pointer;font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--acc);border-bottom:1px dashed color-mix(in srgb,var(--acc) 45%,transparent)}
 button.gi-tk:hover{color:var(--ink)}
 .gi-nm{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

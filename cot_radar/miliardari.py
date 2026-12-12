@@ -48,6 +48,22 @@ FIGI_MAX = 40                     # richieste OpenFIGI per giro (400 CUSIP)
 URL_DEP = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 URL_DIR = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/"
 URL_FIGI = "https://api.openfigi.com/v3/mapping"
+# v9.367 CUSIP che OpenFIGI non traduce (emittenti esteri quotati a New York, titoli diversi dalle azioni ordinarie):
+#   tabella fissa, vince su tutto. Verificati a mano il 12/12/2026. Una riga in piu' qui = una riga cliccabile in piu'.
+CUSIP_NOTI = {
+    "N07059210": "ASML",      # ASML Holding (registro di New York)
+    "G25508105": "CRH",       # CRH plc
+    "G61188127": "LBTYK",     # Liberty Global, classe C
+    "N62509109": "NAMS",      # NewAmsterdam Pharma
+    "H5919C104": "ONON",      # On Holding
+    "74736K101": "QRVO",      # Qorvo
+    "77543R102": "ROKU",      # Roku
+    "934423104": "WBD",       # Warner Bros. Discovery
+    "02079K404": "GOOGL",     # Alphabet, privilegiate convertibili 6,25% 2029 serie A
+    "02079K602": "GOOGL",     # Alphabet, privilegiate convertibili 6,25% 2029 serie B
+}
+# titoli che non sono azioni ordinarie: la riga apre la societa', il nome dice di che titolo si tratta
+CUSIP_NOTA = {"02079K404": "privilegiate convertibili", "02079K602": "privilegiate convertibili"}
 
 # Elenco fisso, scelto per notorieta' e stile diverso. "cik": piu' numeri quando la societa' ha cambiato codice
 # (Pershing Square dal 2026 deposita come "Pershing Square Inc."): vale il 13F piu' recente fra tutti.
@@ -326,7 +342,12 @@ def _figi(gruppo, ua, borsa):
 def _scegli(dati):
     """Ticker di una borsa USA (codici che iniziano con U: UN, UW, UQ...), azioni prima di tutto."""
     az = [d for d in dati if d.get("marketSector") == "Equity" and (d.get("exchCode") or "").startswith("U")]
-    return (az[0].get("ticker") or "").replace("/", "-") if az else ""
+    if az:
+        return (az[0].get("ticker") or "").replace("/", "-")
+    # v9.367 senza quotazione USA nella risposta: la quotazione di riflesso in Messico ha il ticker USA + "*" (QRVO*, ROKU*)
+    mx = [d for d in dati if d.get("securityType") == "Common Stock" and (d.get("exchCode") or "") in ("MM", "MF", "MU")
+          and (d.get("ticker") or "").endswith("*")]
+    return mx[0]["ticker"][:-1].replace("/", "-") if mx else ""
 
 
 def _per_nome(ua, cartella):
@@ -350,6 +371,11 @@ def tickers(nomi, cartella, ua):
     borse (si tiene la quotazione USA), 3) nome nell'elenco SEC (emittenti esteri: ASML, Smurfit Westrock...)."""
     f = os.path.join(cartella, "cusip_ticker.json")
     mappa = _leggi(f) or {}
+    fissi = {c: t for c, t in CUSIP_NOTI.items() if c in nomi and mappa.get(c) != t}
+    if fissi:                                              # v9.367 tabella fissa: vince sulla cache
+        mappa.update(fissi)
+        _scrivi(f, mappa)
+        log.info("13F: %d CUSIP dalla tabella fissa (%s)", len(fissi), ", ".join(sorted(fissi.values())))
     nuovi = [c for c in nomi if c and c not in mappa]
     if not nuovi:
         return mappa
@@ -477,6 +503,8 @@ def aggiorna(cartella, oggi=None):
         for r in s["pos"] + s["vendute"] + s["mosse"]:
             if not r.get("t") and r.get("cusip"):
                 r["t"] = mappa.get(r["cusip"]) or None
+            if r.get("cusip") in CUSIP_NOTA:               # v9.367 non e' un'azione ordinaria: il sito lo scrive dopo il nome
+                r["cl"] = CUSIP_NOTA[r["cusip"]]
     cons = consenso(schede, mappa)
     out = {"v": VERSIONE, "agg": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
            "investitori": schede, **cons}

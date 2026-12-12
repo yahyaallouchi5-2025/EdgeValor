@@ -9,6 +9,7 @@
    AGGANCIO: 22_azioni.js mette <div data-gi> sotto le Magnifiche 7 e chiama ebGrandi.monta(div) a ogni ridisegno;
      la card aperta e la linguetta restano in memoria.
    DEBUG (F12 -> Console): ebGrandi.dati() = ultimo file letto; gli errori iniziano con "[EdgeValor] grandi". */
+// v9.367 r.cl = titolo diverso dall'azione ordinaria (es. "privilegiate convertibili"): scritto in piccolo dopo il nome
 // v9.257 (Ya, 06/12/2026: "il clic che porta alla SEC e' una brutta esperienza: siamo un terminale professionale")
 //   niente link esterni alla SEC: la data della dichiarazione e le mosse restano come testo; i dati sono gia' spiegati qui.
 (function(){try{
@@ -21,8 +22,10 @@
  // valori in dollari: miliardi o milioni, una cifra decimale
  const usd=v=>v==null?"n/d":v>=1e9?fx(v/1e9,1)+" mld $":fx(v/1e6,0)+" mln $";
  // ticker: cliccabile se il titolo e' nell'elenco del terminale (si apre la sua scheda)
- const tk=t=>!t?'<span class="gi-tk gi-nt">—</span>':window.ebHaTitolo&&ebHaTitolo(t)
-  ?`<button type="button" class="gi-tk gi-ap" data-az="${esc(t)}">${esc(t)}</button>`:`<span class="gi-tk">${esc(t)}</span>`;
+ // v9.367 nq = la societa' non e' piu' quotata (comprata o tolta dal listino dopo la data del 13F): sigla spenta + nota nq()
+ const tk=(t,q)=>!t?'<span class="gi-tk gi-nt">—</span>':!q&&window.ebHaTitolo&&ebHaTitolo(t)
+  ?`<button type="button" class="gi-tk gi-ap" data-az="${esc(t)}">${esc(t)}</button>`:`<span class="gi-tk${q?" gi-nt":""}">${esc(t)}</span>`;
+ const nq=r=>(r.cl?` <small class="gi-cl">· ${esc(r.cl)}</small>`:"")+(r.nq?' <small class="gi-cl">· non più quotata</small>':"");
 
  function carica(){if(S.prom)return S.prom;
   return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
@@ -38,7 +41,7 @@
   // v9.225 (Ya, 05/12/2026 dal piano Basic: "si vede solo Piu' detenuti: dove sono gli altri?") nel file Basic "Piu' comprati"
   //   e "Piu' venduti" non ci sono (sono Premium): al loro posto il riquadro con il lucchetto, cosi' si capisce che esistono
   const chiuso=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;
-  const col=(t,sub,c,l)=>!l||!l.length?(chiuso?ebBlocco(t,sub,{cls:"gi-cc gi-lk"}):""):`<div class="card gi-cc ${c}"><b>${t}</b><small class="gi-cs">${sub}</small>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
+  const col=(t,sub,c,l)=>!l||!l.length?(chiuso?ebBlocco(t,sub,{cls:"gi-cc gi-lk"}):""):`<div class="card gi-cc ${c}"><b>${t}</b><small class="gi-cs">${sub}</small>${l.slice(0,5).map(x=>`<div class="gi-cr">${tk(x.t,x.nq)}<span class="gi-nm" title="${esc(x.nome)}">${esc(x.nome)}</span>${pall(x.chi.length,N)}</div>`).join("")}</div>`;
   return `<div class="gi-cons">${col("Più detenuti","In portafoglio al "+data(per),"",d.piu_presenti)}${col("Più comprati","Nuovi o aumentati · "+tri,"su",d.piu_comprati)}${col("Più venduti","Ridotti o chiusi · "+tri,"giu",d.piu_venduti)}</div>`;}
 
  // v9.196 (Ya: "aumentate in verde, vendute in rosso: il colore si capisce prima della spiegazione") la barra del peso
@@ -65,12 +68,12 @@
   const m=(s.pos[0]||{}).peso||1;let corpo="";
   if(basic&&S.tab!="pos")corpo=ebBlocco("Vendute e mosse recenti","Tutte le posizioni, cosa è stato venduto e i depositi degli ultimi giorni.");
   else if(S.tab=="pos")corpo=`<table class="gi-tab"><thead><tr><th>Titolo</th><th class="gi-hm">Società</th><th>Peso</th><th class="n gi-hm">Valore</th><th class="n">Trimestre</th></tr></thead><tbody>
-   ${s.pos.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-hm gi-nm">${esc(r.nome)}</td><td><div class="gi-pb">${barra(r.peso,m,r)}<span>${pc(r.peso)}</span></div></td><td class="n gi-hm">${usd(r.val)}</td><td class="n">${VAR(r)}</td></tr>`).join("")}</tbody></table>
+   ${s.pos.map(r=>`<tr><td>${tk(r.t,r.nq)}${r.nq?'<small class="gi-cl gi-sm">non più quotata</small>':""}</td><td class="gi-hm gi-nm">${esc(r.nome)}${nq(r)}</td><td><div class="gi-pb">${barra(r.peso,m,r)}<span>${pc(r.peso)}</span></div></td><td class="n gi-hm">${usd(r.val)}</td><td class="n">${VAR(r)}</td></tr>`).join("")}</tbody></table>
    ${basic?ebBlocco("Tutte le posizioni",`${s.n} titoli con peso, valore e variazione sul trimestre.`):s.n>s.pos.length?`<p class="gi-nota">Prime ${s.pos.length} posizioni su ${s.n}.</p>`:""}`;
   else if(S.tab=="ven")corpo=s.vendute.length?`<table class="gi-tab"><thead><tr><th>Titolo</th><th>Società</th><th class="n">Valore prima</th></tr></thead><tbody>
-   ${s.vendute.map(r=>`<tr><td>${tk(r.t)}</td><td class="gi-nm">${esc(r.nome)}</td><td class="n">${usd(r.val_prima)}</td></tr>`).join("")}</tbody></table>`:'<p class="gi-nota">Nessuna posizione venduta del tutto nel trimestre.</p>';
+   ${s.vendute.map(r=>`<tr><td>${tk(r.t,r.nq)}</td><td class="gi-nm">${esc(r.nome)}${nq(r)}</td><td class="n">${usd(r.val_prima)}</td></tr>`).join("")}</tbody></table>`:'<p class="gi-nota">Nessuna posizione venduta del tutto nel trimestre.</p>';
   else corpo=s.mosse.length?`<table class="gi-tab"><thead><tr><th>Data</th><th>Società</th><th class="n">Deposito</th></tr></thead><tbody>
-   ${s.mosse.map(x=>`<tr><td class="gi-dt">${data(x.d)}</td><td class="gi-nm">${x.t?tk(x.t)+" ":""}${esc(x.nome)}</td><td class="n">${mossa(x)}</td></tr>`).join("")}</tbody></table>`
+   ${s.mosse.map(x=>`<tr><td class="gi-dt">${data(x.d)}</td><td class="gi-nm">${x.t?tk(x.t,x.nq)+" ":""}${esc(x.nome)}</td><td class="n">${mossa(x)}</td></tr>`).join("")}</tbody></table>`
    :`<p class="gi-nota">Nessun deposito 13D, 13G o Form 4 dopo il ${data(s.periodo)}.</p>`;
   return `<div class="card gi-det"><div class="gi-dh"><h4>${esc(s.chi)} · ${esc(s.fondo)}</h4><span class="gi-dep">Dichiarazione del ${data(s.depositato)}</span></div>
    <div class="gi-tabs" role="tablist">${T.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>${corpo}</div>`;}

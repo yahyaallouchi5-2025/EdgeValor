@@ -977,6 +977,15 @@ def main(argv):
     if "--prova" in argv:
         titoli = elenco()[:12]
     else:
+        # v9.184 portafogli dei grandi investitori dai moduli 13F della SEC (miliardari.py): mai bloccante.
+        # v9.367 PRIMA dell'elenco aggiuntivo: un titolo nuovo in un portafoglio entra nel terminale nello stesso giro
+        #   (prima serviva un giro in piu' e per un giorno la riga restava non cliccabile).
+        try:
+            from . import miliardari
+            miliardari.aggiorna(cartella)
+        except Exception:
+            import traceback
+            log.error("portafogli 13F non aggiornati:\n%s", traceback.format_exc())
         # v9.364 titoli dei grandi investitori fuori dagli indici: entrano nell'elenco da soli (elenco_extra.py), mai bloccante
         try:
             from . import elenco_extra
@@ -1113,13 +1122,7 @@ def main(argv):
     except Exception:
         import traceback
         log.error("insider dei titoli non aggiornati:\n%s", traceback.format_exc())
-    # v9.184 portafogli dei grandi investitori dai moduli 13F della SEC (miliardari.py): mai bloccante
-    try:
-        from . import miliardari
-        miliardari.aggiorna(cartella)
-    except Exception:
-        import traceback
-        log.error("portafogli 13F non aggiornati:\n%s", traceback.format_exc())
+    # v9.367 i portafogli 13F (miliardari.py) si aggiornano all'inizio del giro, prima dell'elenco aggiuntivo (vedi main)
     # v9.90 utili rispetto alle attese e sentiment delle notizie (EODHD): mai bloccante
     try:
         from . import utili_az

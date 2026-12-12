@@ -133,4 +133,45 @@ def aggiorna(cartella, noti, oggi=None, get=None, pausa=PAUSA):
             json.dump(d, f, ensure_ascii=False, indent=0, sort_keys=True)
     log.info("elenco extra: %d titoli dei grandi investitori nell'Azionario, %d aggiunti ora%s, %d non trovati",
              len(d["titoli"]), len(aggiunti), (" (" + ", ".join(aggiunti[:10]) + ")") if aggiunti else "", len(d["no"]))
+    try:
+        segna(cartella, set(d["no"]))
+    except Exception as e:                               # noqa: BLE001  mai bloccante
+        log.warning("elenco extra: segno dei titoli non piu' quotati non scritto (%s)", type(e).__name__)
     return {"aggiunti": aggiunti, "totale": len(d["titoli"])}
+
+
+def segna(cartella, non_trovati):
+    """v9.367 nelle righe dei grandi investitori mette "nq": 1 ai titoli che la fonte dei prezzi non ha piu' (societa'
+    comprate o tolte dal listino dopo la data del 13F): il sito scrive "non piu' quotata" al posto di una sigla che non
+    si apre. Lo toglie se il titolo torna. -> numero di righe segnate."""
+    f = os.path.join(cartella, "pubblico", "miliardari.json")
+    try:
+        with open(f, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return 0
+    n, cambiato = 0, False
+
+    def riga(x):
+        nonlocal n, cambiato
+        t = str((x or {}).get("t") or "").upper().replace(".", "-").replace("/", "-")
+        if t and t in non_trovati:
+            n += 1
+            if x.get("nq") != 1:
+                x["nq"] = 1
+                cambiato = True
+        elif isinstance(x, dict) and "nq" in x:
+            del x["nq"]
+            cambiato = True
+    for s in d.get("investitori") or []:
+        for k in ("pos", "vendute", "mosse"):
+            for x in s.get(k) or []:
+                riga(x)
+    for k in ("piu_presenti", "piu_comprati", "piu_venduti"):
+        for x in d.get(k) or []:
+            riga(x)
+    if cambiato:
+        with open(f, "w", encoding="utf-8") as fh:
+            json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+    log.info("elenco extra: %d righe di titoli non piu' quotati", n)
+    return n
