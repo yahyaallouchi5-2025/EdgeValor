@@ -1,70 +1,67 @@
 # -*- coding: utf-8 -*-
 """
-prova_eodhd3.py - v9.366 CONTROLLO DELLO STUDIO "DOPO I GRANDI DRAWDOWN" DELLE CRYPTO (Ya, 12/12/2026: "i drawdown
-passati di XRP non coincidono: analizza tutte le crypto della scheda e correggi dove ci sono errori").
-Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). La versione precedente (simboli degli ETC)
-e' in prova_eodhd3_etc.py.
+prova_eodhd3.py - v9.370 PROVA: ELENCHI COMPLETI DEGLI INDICI CON I SETTORI (Ya, 12/12/2026: "bisogna allargare i
+listini di Eurozona, Regno Unito, Canada e Australia: tutti i dati dei loro panieri, come per gli Stati Uniti").
+Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). La versione precedente (drawdown delle
+crypto) e' in prova_eodhd3_crypto.py.
 
-COSA FA: scarica lo storico di ogni moneta come fa il terminale (cot_radar/crypto.py) e scrive, nel ramo
-"prova-eodhd3", il file diagnosi_crypto.json con:
-  - per ogni moneta: simbolo, prima e ultima data, giorni, giorni senza volume, giorni mancanti, salti di prezzo
-    anomali da un giorno all'altro (oltre x3 o sotto 1/3), volume medio in dollari dei primi mesi;
-  - per ogni soglia di drawdown, OGNI episodio: data, data del massimo, prezzo dell'episodio e del massimo, rendimento
-    a 3 e 12 mesi, ulteriore drawdown, giorni per tornare al massimo, volume medio in dollari dei 30 giorni prima.
-Serve a capire se un episodio viene da dati veri o da prezzi iniziali senza scambi. Nessuna serie completa di prezzi.
-Chiave solo dall'ambiente (EODHD_API_KEY), mai stampata.
+COSA FA: per ogni indice candidato chiede alla fonte dei prezzi l'elenco dei componenti e scrive, nel ramo
+"prova-eodhd3", il file indici_componenti.json con: risposta (codice HTTP o errore), numero di titoli, titoli per
+settore, borse dei titoli, quanti senza settore e i primi 5 titoli come esempio. Nessun prezzo.
+Serve a decidere DA DOVE prendere i listini allargati senza indovinare. Chiave solo dall'ambiente, mai stampata.
 """
+import collections
 import json
 import os
-import sys
-from datetime import date
+import time
+import urllib.error
+import urllib.request
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from cot_radar import crypto as C  # noqa: E402
+CANDIDATI = {
+    "Regno Unito": ["FTSE.INDX", "FTMC.INDX", "FTLC.INDX", "NMX.INDX", "FTAS.INDX"],
+    "Canada": ["GSPTSE.INDX", "TX60.INDX", "SPTSX.INDX"],
+    "Australia": ["AXJO.INDX", "AXKO.INDX", "AORD.INDX", "AXAT.INDX"],
+    "Eurozona": ["SXXE.INDX", "STOXX.INDX", "SXXP.INDX", "STOXX50E.INDX", "FCHI.INDX", "SBF120.INDX", "IBEX.INDX",
+                 "AEX.INDX", "GDAXI.INDX", "MDAXI.INDX", "SDAXI.INDX", "FTSEMIB.INDX", "ITLMS.INDX", "BFX.INDX",
+                 "N100.INDX", "OMXH25.INDX", "PSI20.INDX", "ATX.INDX", "ISEQ.INDX"],
+    "USA (controllo)": ["GSPC.INDX"],
+}
+URL = "https://eodhd.com/api/fundamentals/{c}?api_token={k}&fmt=json&filter=Components"
 
 
-def sig3(v):
-    return float("%.4g" % v) if v else v
+def chiedi(codice, chiave):
+    try:
+        with urllib.request.urlopen(URL.format(c=codice, k=chiave), timeout=60) as r:
+            dati = json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        return {"risposta": "HTTP %d" % e.code}
+    except Exception as e:                               # noqa: BLE001
+        return {"risposta": type(e).__name__}
+    righe = list(dati.values()) if isinstance(dati, dict) else (dati if isinstance(dati, list) else [])
+    righe = [x for x in righe if isinstance(x, dict) and x.get("Code")]
+    if not righe:
+        return {"risposta": "vuoto", "tipo": type(dati).__name__, "testo": str(dati)[:120]}
+    sett = collections.Counter((x.get("Sector") or "").strip() or "(senza settore)" for x in righe)
+    borse = collections.Counter(x.get("Exchange") or "?" for x in righe)
+    return {"risposta": "ok", "titoli": len(righe), "settori": dict(sett.most_common()), "borse": dict(borse.most_common()),
+            "senza_settore": sett.get("(senza settore)", 0), "campi": sorted(righe[0].keys()),
+            "esempi": [{k: x.get(k) for k in ("Code", "Exchange", "Name", "Sector", "Industry")} for x in righe[:5]]}
 
 
 def main():
-    dati = C.scarica()
-    b = (dati.get("BTC") or {}).get("serie") or []
-    in_dollari = bool(b) and sum(x[2] for x in b[-30:]) / max(1, len(b[-30:])) > 1e9
-    out = {"in_dollari": in_dollari, "monete": {}}
-    for sig, x in dati.items():
-        s = x["serie"]
-        usd = (lambda r: r[2]) if in_dollari else (lambda r: r[2] * r[1])
-        giorni = [date.fromisoformat(r[0]) for r in s]
-        mancanti = sum(max(0, (giorni[i] - giorni[i - 1]).days - 1) for i in range(1, len(giorni)))
-        salti = [[s[i][0], sig3(s[i - 1][1]), sig3(s[i][1])] for i in range(1, len(s))
-                 if s[i - 1][1] > 0 and not (1 / 3 < s[i][1] / s[i - 1][1] < 3)]
-        pos = {r[0]: i for i, r in enumerate(s)}
-
-        def vol30(d):
-            i = pos[d]
-            v = [usd(r) for r in s[max(0, i - 29):i + 1]]
-            return round(sum(v) / len(v)) if v else None
-        ep = C.episodi_dd(s)
-        i0, dal_dd = C.inizio_studio(s, usd)                 # v9.366 studio nuovo: solo storia con scambi veri
-        ep2 = C.episodi_dd(s[i0:], dal=dal_dd) if dal_dd else {}
-        episodi = {}
-        for soglia, ev in ep.items():
-            episodi[str(soglia)] = [{"d": e["d"], "max": e["max"], "p": sig3(s[pos[e["d"]]][1]), "pmax": sig3(s[pos[e["max"]]][1]),
-                                     "r3": e["r"].get(90), "r12": e["r"].get(365), "fondo": e["fondo"], "rec": e["rec"],
-                                     "vol30": vol30(e["d"]), "giorno": pos[e["d"]]} for e in ev]
-        # volume medio in dollari per ogni blocco di 90 giorni del primo anno e mezzo
-        primi = [round(sum(usd(r) for r in s[k:k + 90]) / max(1, len(s[k:k + 90]))) for k in range(0, min(len(s), 540), 90)]
-        out["monete"][sig] = {"sym": x.get("sym"), "dal": s[0][0], "al": s[-1][0], "giorni": len(s),
-                              "senza_volume": sum(1 for r in s if not r[2]), "mancanti": mancanti, "salti": salti[:40],
-                              "n_salti": len(salti), "vol_primi": primi, "episodi": episodi, "sintesi": C.sintesi_dd(ep),
-                              "partenza": s[i0][0], "dal_dd": dal_dd, "sintesi_nuova": C.sintesi_dd(ep2),
-                              "casi_nuovi": {str(k): [[e["d"], e["r"].get(90), e["r"].get(365), e["fondo"], e["rec"]] for e in v]
-                                             for k, v in ep2.items()}}
-        print(sig, x.get("sym"), s[0][0], len(s), "salti", len(salti), "mancanti", mancanti, flush=True)
-    with open("diagnosi_crypto.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    print("monete", len(out["monete"]))
+    chiave = os.environ.get("EODHD_API_KEY")
+    if not chiave:
+        print("manca EODHD_API_KEY")
+        return
+    out = {}
+    for area, codici in CANDIDATI.items():
+        for c in codici:
+            out.setdefault(area, {})[c] = chiedi(c, chiave)
+            r = out[area][c]
+            print(area, c, r.get("risposta"), r.get("titoli", ""), "senza settore:", r.get("senza_settore", ""))
+            time.sleep(0.4)
+    with open("indici_componenti.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
