@@ -100,8 +100,25 @@ try{(function(){
  // nome del file: EdgeValor-<parte>-AAAA-MM-GG.pdf (senza spazi e accenti)
  const nomeFile=parte=>{const t=new Date(),z=x=>String(x).padStart(2,"0");
   return `EdgeValor-${String(parte).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")}-${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}.pdf`;};
- // marchio: quadratino turchese + "EdgeValor" (stesso nome e colore della pagina)
- function marchio(d,x,y,sz,col){d.rett(x,y-sz*.78,sz*.78,sz*.78,{f:C.acc,r:sz*.18});return d.testo(x+sz,y,"EdgeValor",{s:sz,b:true,c:col});}
+ // marchio: v9.368 (Ya, 12/12/2026: "nel PDF non c'e' ancora il nostro logo aggiornato") lo stesso logo della pagina
+ //   (web/index.html, svg.evm su griglia 32x32): riquadro blu notte con bordo e lettere "EV" in sfumatura
+ //   turchese -> azzurro, poi "Edge" bianco e "Valor" turchese. Il PDF non ha sfumature: ogni tratto e' spezzato in
+ //   pezzetti colorati secondo la posizione lungo la diagonale (da 6,6 a 26,26), a occhio identico.
+ const LOGO_A=[0x3e,0xe0,0xcf],LOGO_B=[0x5b,0x9b,0xff];
+ const sfum=(px,py)=>{const t=Math.max(0,Math.min(1,((px-6)+(py-6))/40));return "#"+LOGO_A.map((a,i)=>Math.round(a+(LOGO_B[i]-a)*t).toString(16).padStart(2,"0")).join("");};
+ function logo(d,x,y,lato){const k=lato/32,P=(px,py)=>[x+px*k,y+py*k];
+  // tratto in sfumatura: punti sulla griglia 32x32, spezzati ogni ~1,5 unita'
+  const tratto=(pts,lw)=>{for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/1.5));
+    for(let j=0;j<n;j++){const x0=ax+(bx-ax)*j/n,y0=ay+(by-ay)*j/n,x1=ax+(bx-ax)*(j+1)/n,y1=ay+(by-ay)*(j+1)/n;
+     d.poli([P(x0,y0),P(x1,y1)],{s:sfum((x0+x1)/2,(y0+y1)/2),lw:lw*k});}}};
+  d.rett(x+k,y+k,30*k,30*k,{f:"#0b1426",r:9*k});
+  // bordo arrotondato (raggio 9) come spezzata chiusa
+  const b=[],arco=(cx,cy,a0)=>{for(let i=0;i<=6;i++){const a=(a0+i*15)*Math.PI/180;b.push([cx+9*Math.cos(a),cy+9*Math.sin(a)]);}};
+  arco(22,10,-90);arco(22,22,0);arco(10,22,90);arco(10,10,180);b.push(b[0]);tratto(b,2);
+  tratto([[14,8.5],[7.5,8.5],[7.5,23.5],[13,23.5]],3);tratto([[7.5,16],[11.5,16]],3);tratto([[14,8.5],[19,23.5],[24.5,8.5]],3);}
+ function marchio(d,x,y,sz,col){const lato=sz*1.18;logo(d,x,y-sz*.36-lato/2,lato);
+  const w=d.testo(x+lato+sz*.42,y,"Edge",{s:sz,b:true,c:col});
+  return lato+sz*.42+w+d.testo(x+lato+sz*.42+w,y,"Valor",{s:sz,b:true,c:"#3ee0cf"});}
  // testata della prima pagina: fascia blu notte, titolo e sottotitolo; ritorna la y da cui partire
  function testata(d,titolo,sotto){const {PW,M}=d;d.rett(0,0,PW,50,{f:C.navy});marchio(d,M,31,15,C.bianco);
   d.testo(PW-M,30,"Creato il "+ora(),{s:8.5,c:"#a9b8d0",a:"r"});

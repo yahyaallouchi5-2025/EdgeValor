@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-12T19",t:"Nuovo logo nei PDF",x:"I PDF di Portafogli e Azionario portano in alto il logo EdgeValor aggiornato, lo stesso del terminale.",s:"port"},
   {d:"2026-12-12T18",t:"Grandi investitori: ogni riga si apre",x:"Tutti i titoli nei portafogli dei grandi investitori ora si aprono con grafico e scheda: aggiunti 119 titoli che mancavano e gli ultimi rimasti senza sigla.",s:"azioni",q:".gi-tit"},
   {d:"2026-12-12T17",t:"Drawdown delle crypto: solo storia con scambi veri",x:"Crypto: lo studio «Dopo i grandi drawdown» conta i casi da quando la moneta ha scambi di almeno 10 milioni di dollari al giorno. Escono i primi mesi senza mercato, che davano numeri fuori scala.",s:"btc"},
   {d:"2026-12-12T16",t:"Grandi investitori: titoli nell'Azionario",x:"Azionario: le aziende e gli ETF dei portafogli dei grandi investitori che non erano negli indici entrano nel terminale con grafico e scheda, nel nuovo listino «Grandi investitori».",s:"azioni"},
