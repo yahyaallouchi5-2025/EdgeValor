@@ -40,48 +40,56 @@ def testo(x):
     return x.get("$") if isinstance(x, dict) else x
 
 
+TABELLE = {"prezzi base 2025": "0004052037", "prezzi base 2020": "0003427113",
+           "disoccupazione": "0003005865", "indicatori anticipatori": "0003446461"}
+# parole che scelgono la voce giusta di ogni classe (minuscolo): la prima che combacia vince
+SCELTE = {"cat": ["all items", "unemployment rate"], "area": ["japan", "all japan"], "sex": ["both sexes", "total"],
+          "age": ["15 years old and over", "total"]}
+
+
+def dettaglio(chiave, sid):
+    """Classi della tabella (codici e nomi) e ultimi valori con i filtri scelti da SCELTE."""
+    m = chiedi("getMetaInfo", chiave, statsDataId=sid)
+    classi = lista(m["GET_META_INFO"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"])
+    riass, filtri = [], {}
+    for c in classi:
+        voci = lista(c.get("CLASS"))
+        riass.append({"id": c.get("@id"), "nome": c.get("@name"), "n": len(voci),
+                      "voci": [[v.get("@code"), str(v.get("@name"))[:60], v.get("@unit")] for v in (voci[:45] if c.get("@id") != "time" else voci[-6:])]})
+        cid = str(c.get("@id"))
+        if cid == "time" or cid == "tab":
+            continue
+        for gruppo, parole in SCELTE.items():
+            for p in parole:
+                trovata = next((v for v in voci if str(v.get("@name", "")).strip().lower() == p), None) or \
+                    next((v for v in voci if p in str(v.get("@name", "")).lower()), None)
+                if trovata and cid not in filtri:
+                    filtri[cid] = trovata.get("@code")
+    par = {"cd" + k[0].upper() + k[1:]: v for k, v in filtri.items()}
+    d = chiedi("getStatsData", chiave, statsDataId=sid, metaGetFlg="N", cntGetFlg="N", limit=100000, **par)
+    val = lista(d["GET_STATS_DATA"]["STATISTICAL_DATA"].get("DATA_INF", {}).get("VALUE"))
+    stato = d["GET_STATS_DATA"].get("RESULT", {})
+    per_serie = {}
+    for v in val:
+        k = "|".join("%s=%s" % (a[1:], v[a]) for a in sorted(v) if a.startswith("@") and a not in ("@time", "@unit"))
+        per_serie.setdefault(k, []).append([v.get("@time"), v.get("$")])
+    serie = {k: sorted(x)[-16:] for k, x in list(per_serie.items())[:40]}
+    return {"classi": riass, "filtri": filtri, "stato": stato.get("STATUS"), "messaggio": stato.get("ERROR_MSG"),
+            "valori_totali": len(val), "serie": serie, "n_serie": len(per_serie)}
+
+
 def main():
     chiave = os.environ.get("ESTAT_APP_ID")
     out = {"chiave_presente": bool(chiave)}
-    if not chiave:
-        print("manca ESTAT_APP_ID")
-    else:
-        for nome, codice in STATISTICHE.items():
-            try:
-                j = chiedi("getStatsList", chiave, statsCode=codice, limit=400)
-                ris = j.get("GET_STATS_LIST", {})
-                stato = ris.get("RESULT", {})
-                tab = lista(ris.get("DATALIST_INF", {}).get("TABLE_INF"))
-                righe = [{"id": t.get("@id"), "titolo": str(testo(t.get("TITLE")))[:110], "ciclo": t.get("CYCLE"),
-                          "periodo": t.get("SURVEY_DATE"), "agg": t.get("UPDATED_DATE"),
-                          "statistica": str(testo(t.get("STATISTICS_NAME")))[:80]} for t in tab]
-                mensili = [r for r in righe if str(r["ciclo"]).lower().startswith("month")]
-                mensili.sort(key=lambda r: str(r["agg"]), reverse=True)
-                out[nome] = {"stato": stato.get("STATUS"), "messaggio": stato.get("ERROR_MSG"), "tabelle": len(righe),
-                             "mensili": len(mensili), "cicli": sorted({str(r["ciclo"]) for r in righe}),
-                             "prime_mensili": mensili[:25], "altre": [r for r in righe if r not in mensili][:6]}
-                print(nome, stato.get("STATUS"), len(righe), "tabelle,", len(mensili), "mensili")
-            except Exception as e:                       # noqa: BLE001
-                out[nome] = {"errore": type(e).__name__}
-                print(nome, "errore", type(e).__name__)
-            time.sleep(0.5)
-        # prezzi al consumo: metadati e ultimi valori delle tabelle mensili piu' recenti
-        det = []
-        for t in (out.get("prezzi al consumo") or {}).get("prime_mensili", [])[:6]:
-            try:
-                m = chiedi("getMetaInfo", chiave, statsDataId=t["id"])
-                classi = lista(m["GET_META_INFO"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"])
-                riass = [{"id": c.get("@id"), "nome": c.get("@name"),
-                          "voci": [(v.get("@code"), str(v.get("@name"))[:50]) for v in lista(c.get("CLASS"))[:14]],
-                          "n": len(lista(c.get("CLASS")))} for c in classi]
-                d = chiedi("getStatsData", chiave, statsDataId=t["id"], limit=40, metaGetFlg="N", cntGetFlg="N")
-                val = lista(d["GET_STATS_DATA"]["STATISTICAL_DATA"].get("DATA_INF", {}).get("VALUE"))[:40]
-                det.append({"id": t["id"], "titolo": t["titolo"], "classi": riass, "valori": val})
-            except Exception as e:                       # noqa: BLE001
-                det.append({"id": t["id"], "errore": type(e).__name__})
-            time.sleep(0.5)
-        out["prezzi_dettaglio"] = det
-    with open("estat.json", "w", encoding="utf-8") as f:
+    for nome, sid in TABELLE.items() if chiave else []:
+        try:
+            out[nome] = dict(dettaglio(chiave, sid), id=sid)
+            print(nome, out[nome]["stato"], out[nome]["valori_totali"], "valori,", out[nome]["n_serie"], "serie")
+        except Exception as e:                           # noqa: BLE001
+            out[nome] = {"id": sid, "errore": type(e).__name__, "testo": str(e)[:160].replace(chiave, "***")}
+            print(nome, "errore", type(e).__name__)
+        time.sleep(0.6)
+    with open("estat2.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
 
 
