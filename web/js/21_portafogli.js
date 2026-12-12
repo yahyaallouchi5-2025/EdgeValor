@@ -469,7 +469,10 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
 //   Colonne: mese, risultato, drawdown del mese, S&P 500 nello stesso mese (quando c'e').
 function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  const righe=(P.chiusure||[]).filter(x=>x.profili&&x.profili[p.id]).map(x=>{const r=x.profili[p.id];
-  return {nome:MES(MESI[+x.mese.slice(5)-1])+" "+x.mese.slice(0,4),r:r.r,dd:r.dd,sp:r.sp!=null?r.sp:(x.sp&&x.sp.r!=null?x.sp.r:null),corso:false};});
+  // v9.376 STESSI NUMERI IN EURO di "Mesi chiusi (live)" e della Traccia reale: prima questo registro mostrava la curva
+  //   tecnica in dollari (novembre 2026: Aggressivo -6,4% qui e -2,8% nel riquadro accanto). Ora un mese ha un solo numero.
+  const e=mcE(x,p.id),R=P.reale,k=R&&R.mesi?R.mesi.indexOf(x.mese):-1,spE=k>=0&&R.sp&&R.sp.r&&R.sp.r[k]!=null?R.sp.r[k]:null;
+  return {nome:MES(MESI[+x.mese.slice(5)-1])+" "+x.mese.slice(0,4),r:e.r,dd:e.dd,sp:spE!=null?spE:(r.sp!=null?r.sp:(x.sp&&x.sp.r!=null?x.sp.r:null)),corso:false};});
  const c=p.corrente;
  if(c&&c.live&&!righe.some(x=>x.nome.startsWith(MES(c.mese))&&x.nome.endsWith(c.al.slice(0,4))))
   righe.push({nome:MES(c.mese)+" "+c.al.slice(0,4),r:c.r,dd:c.dd,sp:c.sp&&c.sp.r!=null?c.sp.r:null,corso:true});
@@ -604,7 +607,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const via=()=>{cur.style.display="none";tip.hidden=true;};
   svg.addEventListener("mousemove",muovi);svg.addEventListener("touchmove",muovi,{passive:true});svg.addEventListener("touchstart",muovi,{passive:true});svg.addEventListener("mouseleave",via);}
  
- function fonteMese(mese,pid){const x=(P.chiusure||[]).find(z=>z.mese==mese&&z.profili&&z.profili[pid]);return x?x.profili[pid]:null;}
+ function fonteMese(mese,pid){const x=(P.chiusure||[]).find(z=>z.mese==mese&&z.profili&&z.profili[pid]);return x?mcE(x,pid):null;}   // v9.376 in euro
  const tagFonte=live=>live?`<span class="pfonte live" title="Mese seguito dal vivo: rotazione e prezzi registrati in tempo reale">Live</span>`
   :`<span class="pfonte sim" title="Calcolato dal modello con le stesse regole e i prezzi reali, prima dell'avvio del live (novembre 2026)">Simulato</span>`;
  // v9.257 (Ya, 06/12/2026: "perche' XEON e non lasciarla liquida nel broker?") la (i) della Liquidita' dice con il dato

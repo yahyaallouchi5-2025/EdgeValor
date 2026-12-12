@@ -171,3 +171,6 @@ Object.assign(EB_EN,{"Economia in crescita, inflazione in calo o stabile":"Growi
 ": crescita in calo, inflazione sotto il 3%.":": falling growth, inflation below 3%.",": crescita in calo, inflazione dal 3% in su.":": falling growth, inflation at 3% or above.",
 "Etichette del Quadro più precise":"More precise labels in the Economic picture",
 "Quadro economico: «Stagflazione» compare solo con l'inflazione dal 3% in su, altrimenti la fase è «Rallentamento». Fuori dagli USA l'avviso sulla disoccupazione si chiama «Allarme disoccupazione».":"Economic picture: “Stagflation” appears only with inflation at 3% or above, otherwise the phase is “Slowdown”. Outside the USA the unemployment warning is called “Unemployment alert”."});
+
+// v9.376 registro Live dei portafogli in euro
+Object.assign(EB_EN,{"Portafogli: un solo risultato per mese":"Portfolios: one result per month","Portafogli: il registro Live e le righe delle rotazioni mostrano il risultato del mese in euro, lo stesso numero del riquadro «Mesi chiusi».":"Portfolios: the Live log and the rotation rows show the month's result in euros, the same figure as the “Closed months” box."});
