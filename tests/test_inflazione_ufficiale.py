@@ -43,10 +43,18 @@ def abs_au(valori, fine="2026-10", serie=1):
                                                          for k in range(serie)}}]}})
 
 
-def finta(eu=None, uk=None, ca=None, au=None):
+def estat(valori, fine="2026-10", stato=0, extra=()):
+    righe = [{"@tab": "3", "@cat01": "0001", "@area": "00000", "@time": m[:4] + "00" + m[5:] + m[5:], "@unit": "%", "$": str(v)}
+             for m, v in zip(mesi(fine, len(valori)), valori)]
+    righe.append({"@tab": "3", "@cat01": "0001", "@area": "00000", "@time": "2025000000", "$": "3.0"})     # anno intero
+    righe.append({"@tab": "3", "@cat01": "0001", "@area": "00000", "@time": "2020000101", "$": "-"})       # dato mancante
+    return json.dumps({"GET_STATS_DATA": {"RESULT": {"STATUS": stato}, "STATISTICAL_DATA": {"DATA_INF": {"VALUE": righe + list(extra)}}}})
+
+
+def finta(eu=None, uk=None, ca=None, au=None, jp=None):
     """(get, post) finti: None = la fonte non risponde."""
     def get(url, timeout=0):
-        r = eu if "eurostat" in url else uk if "ons.gov" in url else au if "abs.gov" in url else None
+        r = eu if "eurostat" in url else uk if "ons.gov" in url else au if "abs.gov" in url else jp if "e-stat" in url else None
         if r is None:
             raise OSError("fonte non raggiungibile")
         return r
@@ -96,6 +104,42 @@ class TestLettura(unittest.TestCase):
         for _ in range(300):
             g, p = finta(*(rnd.choice(pezzi) for _ in range(4)))
             self.assertEqual(E.scarica_inflazione_ufficiale(g, p, OGGI), {})
+
+
+class TestGiappone(unittest.TestCase):
+    def setUp(self):
+        self.prima = os.environ.pop("ESTAT_APP_ID", None)
+
+    def tearDown(self):
+        os.environ.pop("ESTAT_APP_ID", None)
+        if self.prima is not None:
+            os.environ["ESTAT_APP_ID"] = self.prima
+
+    def test_senza_chiave_si_salta_e_le_altre_restano(self):
+        g, p = finta(**dict(BUONE, jp=estat([2.0] * 24)))
+        self.assertEqual(sorted(E.scarica_inflazione_ufficiale(g, p, OGGI)), ["AU", "CA", "GB", "XM"])
+
+    def test_con_la_chiave_legge_i_mesi_e_salta_anni_e_trattini(self):
+        os.environ["ESTAT_APP_ID"] = "chiave-di-prova"
+        altra = [{"@tab": "1", "@cat01": "0001", "@area": "00000", "@time": "2026001010", "$": "103.1"},      # indice, non variazione
+                 {"@tab": "3", "@cat01": "0001", "@area": "13100", "@time": "2026001010", "$": "9.9"}]       # solo Tokyo
+        g, p = finta(**dict(BUONE, jp=estat([1.5, 1.6, 1.9, 1.9, 2.1, 2.3] * 4, extra=altra)))
+        u = E.scarica_inflazione_ufficiale(g, p, OGGI)
+        self.assertEqual((max(u["JP"]), u["JP"]["2026-10"], u["JP"]["2026-09"], len(u["JP"])), ("2026-10", 2.3, 2.1, 24))
+
+    def test_stato_di_errore_e_chiave_mai_nei_messaggi(self):
+        os.environ["ESTAT_APP_ID"] = "chiave-segreta-123"
+        g, p = finta(**dict(BUONE, jp=estat([2.0] * 24, stato=100)))
+        self.assertNotIn("JP", E.scarica_inflazione_ufficiale(g, p, OGGI))
+
+        def get(url, timeout=0):
+            raise OSError("errore su " + url)                  # l'indirizzo contiene la chiave
+        with self.assertRaises(OSError) as c:
+            E._estat(get)
+        self.assertNotIn("chiave-segreta-123", str(c.exception))
+        with self.assertLogs("cot_radar", level="WARNING") as registro:
+            E.scarica_inflazione_ufficiale(get, p, OGGI)
+        self.assertNotIn("chiave-segreta-123", "\n".join(registro.output))
 
 
 class TestRegolaDiSicurezza(unittest.TestCase):

@@ -146,7 +146,13 @@ MESI_ONS = {"JAN": "01", "FEB": "02", "MAR": "03", "APR": "04", "MAY": "05", "JU
             "SEP": "09", "OCT": "10", "NOV": "11", "DEC": "12"}
 # codice BIS dell'economia -> tolleranza (punti) della differenza mediana con la BIS. Australia piu' larga: la BIS ha
 # il dato trimestrale ripetuto, quindi i mesi non possono coincidere.
-TOLLERANZA_INFL = {"XM": 0.3, "GB": 0.3, "CA": 0.3, "AU": 0.8}
+TOLLERANZA_INFL = {"XM": 0.3, "GB": 0.3, "CA": 0.3, "AU": 0.8, "JP": 0.3}
+# v9.373 GIAPPONE: istituto di statistica (e-Stat), indice dei prezzi al consumo base 2025, tutte le voci, tutto il
+#   Giappone, variazione sull'anno. Serve la chiave ESTAT_APP_ID (Secret di GitHub, creata da Ya il 13/12/2026): senza
+#   chiave la fonte si salta e resta la BIS. Verifica del 13/12/2026: settembre 2,1% come la BIS, e ha gia' ottobre.
+#   La tabella con base 2020 (0003427113) da' valori di 0,1 punti piu' alti: e' la serie vecchia, non si usa.
+URL_ESTAT = "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData"
+ESTAT_PREZZI = {"statsDataId": "0004052037", "cdTab": "3", "cdCat01": "0001", "cdArea": "00000"}
 MESI_CONFRONTO = 24                    # mesi in comune (i piu' recenti) usati per il confronto
 MIN_COMUNI = 6                         # sotto questo numero di mesi in comune il confronto non e' possibile
 INFL_PLAUSIBILE = (-5.0, 30.0)         # fuori da qui e' un errore della fonte, non un dato
@@ -189,8 +195,36 @@ def _abs(get):
     return {tempi[int(k)]: float(v[0]) for k, v in serie[0]["observations"].items() if v and v[0] is not None}
 
 
+class SenzaChiave(Exception):
+    """La fonte chiede una chiave che in questo ambiente non c'e' (prove in locale, test): si salta senza allarmi."""
+
+
+def _estat(get, chiave=None):
+    chiave = chiave if chiave is not None else os.environ.get("ESTAT_APP_ID")
+    if not chiave:
+        raise SenzaChiave("ESTAT_APP_ID")
+    par = dict(ESTAT_PREZZI, appId=chiave, lang="E", metaGetFlg="N", cntGetFlg="N", limit="100000")
+    try:
+        j = json.loads(get(URL_ESTAT + "?" + "&".join("%s=%s" % kv for kv in sorted(par.items()))))
+    except Exception as e:                               # la chiave non deve mai finire in un messaggio di errore
+        raise OSError(type(e).__name__) from None
+    ris = j["GET_STATS_DATA"]
+    if str(ris.get("RESULT", {}).get("STATUS")) != "0":
+        raise ValueError("stato %s" % ris.get("RESULT", {}).get("STATUS"))
+    valori = ris["STATISTICAL_DATA"]["DATA_INF"]["VALUE"]
+    out = {}
+    for v in valori if isinstance(valori, list) else [valori]:
+        t = str(v.get("@time", ""))                      # 'AAAA00MMMM' = mese; 'AAAA000000' = anno intero (si salta)
+        if len(t) == 10 and t[-2:] != "00" and (v.get("@tab"), v.get("@cat01"), v.get("@area")) == ("3", "0001", "00000"):
+            try:
+                out[t[:4] + "-" + t[-2:]] = float(v.get("$"))
+            except (TypeError, ValueError):              # "-" = dato non disponibile
+                pass
+    return out
+
+
 FONTI_INFL = (("XM", "Eurostat", _eurostat), ("GB", "ONS", _ons), ("CA", "Statistics Canada", _statcan),
-              ("AU", "ABS", _abs))
+              ("AU", "ABS", _abs), ("JP", "e-Stat", _estat))
 
 
 def scarica_inflazione_ufficiale(get=_get, post=_post, oggi=None):
@@ -211,6 +245,8 @@ def scarica_inflazione_ufficiale(get=_get, post=_post, oggi=None):
                 raise ValueError("valori fuori scala in %s" % strani[:3])
             out[codice] = s
             log.info("economie: inflazione %s da %s, %d mesi fino a %s (%.1f%%)", codice, nome, len(s), max(s), s[max(s)])
+        except SenzaChiave:
+            log.info("economie: inflazione %s da %s saltata (chiave assente in questo ambiente), resta la BIS", codice, nome)
         except Exception as e:                           # noqa: BLE001  una fonte giu' non ferma le altre
             log.warning("economie: inflazione %s da %s non letta (%s: %s), resta la BIS", codice, nome, type(e).__name__, e)
     return out
