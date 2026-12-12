@@ -263,12 +263,18 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  // v9.133 GRAFICO DEI FLUSSI ALTO (Ya, 01/12/2026: "lavorare in verticale, al passaggio sulle barre percentuale e data
  //   dell'uscita del COT"): 200 px di altezza, scala in % a sinistra, mesi sotto, fumetto con uscita, dato del martedi'
  //   e variazione; le ultime 3 settimane piene, le altre attenuate. Stessi dati di prima.
- const max=Math.max(...f.map(x=>Math.abs(x[1])),0.01),sc=[.5,1,2,2.5,5,10,20].find(q=>q*2>=max)||Math.ceil(max),top=sc*2,W=600,H=200,bw=W/f.length;
- const Yf=v=>H/2-v/top*(H/2-4),ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
+ // v9.362 SCALA CHE SI ADATTA DA SOLA (Ya, 12/12/2026: "come mai non ci sono altre percentuali? Una scala che si adatta,
+ //   fatta bene una volta per sempre"). Prima le etichette erano solo a meta' scala (+10% / -10%) anche con una barra
+ //   da -19%: la barra era giusta ma sembrava fuori scala. Ora il massimo della scala e' il primo valore "tondo" sopra
+ //   la barra piu' lunga (1, 2, 2,5, 5, 10 per ogni ordine di grandezza: 0,5% come 250%) e le etichette sono 5:
+ //   massimo, meta', zero, meta', minimo. Nessun elenco fisso da aggiornare.
+ const max=Math.max(...f.map(x=>Math.abs(x[1])),0.01),ord=Math.pow(10,Math.floor(Math.log10(max))),mant=max/ord,
+  top=+(([1,2,2.5,5,10].find(q=>q>=mant-1e-9)||10)*ord).toPrecision(6),sc=top/2,decS=sc>=1&&sc%1==0?0:(sc*10)%1==0?1:2,W=600,H=200,bw=W/f.length;
+ const Yf=v=>H/2-v/top*(H/2-9),ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
  const barre=f.map(([d,v],i)=>{const y0=Yf(Math.max(v,0)),y1=Yf(Math.min(v,0)),recente=i>=f.length-3;
   return `<rect data-i="${i}" x="${(i*bw+bw*.16).toFixed(1)}" y="${y0.toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(y1-y0,1).toFixed(1)}" rx="2"
    fill="${v>=0?"var(--sb)":"var(--ss)"}" opacity="${recente?1:.5}"/>`;}).join("");
- const griglia=[sc,-sc].map(q=>`<line x1="0" x2="${W}" y1="${Yf(q).toFixed(1)}" y2="${Yf(q).toFixed(1)}" class="sk-flr"/>`).join("");
+ const griglia=[top,sc,-sc,-top].map(q=>`<line x1="0" x2="${W}" y1="${Yf(q).toFixed(1)}" y2="${Yf(q).toFixed(1)}" class="sk-flr"/>`).join("");
  const fascia=`<rect x="${((f.length-3)*bw).toFixed(1)}" y="0" width="${(3*bw).toFixed(1)}" height="${H}" fill="var(--soft)" opacity=".7"/>`;
  const MM=EB_LANG=="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
  const mesi=f.map(([d],i)=>i&&d.slice(5,7)!=f[i-1][0].slice(5,7)?`<span style="left:${((i+.5)/f.length*100).toFixed(2)}%">${MM[+d.slice(5,7)-1]}</span>`:"").join("");
@@ -281,7 +287,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
      if(ADMg()&&pic.length%2)pic[pic.length-1].c=(pic[pic.length-1].c||"")+" sk-sola";return L.carte.map(carta).join("");})()}</div></div>
   <div class="sk-sez"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
    <div class="sk-fl"><p>${sintesiFlussi(f)}</p>
-    <div class="sk-flg"><div class="sk-fly">${[sc,0,-sc].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),sc%1?1:0)+"%":"0"}</span>`).join("")}</div>
+    <div class="sk-flg"><div class="sk-fly" style="min-width:${(fx(top,decS).length+2.6).toFixed(1)}ch">${[top,sc,0,-sc,-top].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),decS)+"%":"0"}</span>`).join("")}</div>
      <div class="sk-flp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}${griglia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="sk-fl0"/>${barre}</svg>
       <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div>`;
  // v9.169 DOLLARO nella Lettura di oggi (solo fondatore): distanza del DXY dalla media a 50 giorni rispetto ai 2 anni
