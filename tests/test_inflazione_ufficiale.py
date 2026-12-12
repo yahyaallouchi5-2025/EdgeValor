@@ -227,5 +227,49 @@ class TestCacheECalcolo(unittest.TestCase):
             self.assertIn("cli", c)                                     # le altre fonti cadute non cancellano nulla
 
 
+class TestRecupero(unittest.TestCase):
+    """v9.373 fonte ufficiale mancante nella cache fresca: si riprova solo quella famiglia, una volta l'ora."""
+
+    def test_riprova_una_volta_l_ora_senza_toccare_il_resto(self):
+        prima_chiave = os.environ.pop("ESTAT_APP_ID", None)
+        vero = E.scarica_inflazione_ufficiale
+        chiamate = []
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                completa = {c: {"2026-10": 3.0} for c in ("XM", "GB", "CA", "AU")}
+                base = {"agg": "2026-12-12T10:00+00:00", "cli": {"USA": {}}, "cpi": {"US": {}}, "une": {"EA": {}},
+                        "tassi": {"x": {}}, "cpi_uff": completa}
+                with open(os.path.join(d, E.FILE), "w") as f:
+                    json.dump(base, f)
+
+                def finto():
+                    chiamate.append(1)
+                    return {"JP": {"2026-10": 2.3}}
+                E.scarica_inflazione_ufficiale = finto
+                t0 = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
+                E.aggiorna_cache(d, adesso=t0)                           # senza chiave il Giappone non e' atteso: niente
+                self.assertEqual(len(chiamate), 0)
+                os.environ["ESTAT_APP_ID"] = "x"
+                c = E.aggiorna_cache(d, adesso=t0)                       # con la chiave manca il Giappone: si riprova
+                self.assertEqual((len(chiamate), c["cpi_uff"]["JP"], c["cpi_uff"]["XM"], c["agg"]),
+                                 (1, {"2026-10": 2.3}, {"2026-10": 3.0}, base["agg"]))
+                E.aggiorna_cache(d, adesso=t0)                           # ora c'e': niente
+                self.assertEqual(len(chiamate), 1)
+                # fonte che continua a mancare: un tentativo, poi riposo di un'ora
+                with open(os.path.join(d, E.FILE), "w") as f:
+                    json.dump(base, f)
+                E.scarica_inflazione_ufficiale = lambda: chiamate.append(1) or {}
+                E.aggiorna_cache(d, adesso=t0)
+                E.aggiorna_cache(d, adesso=t0.replace(minute=30))
+                self.assertEqual(len(chiamate), 2)
+                E.aggiorna_cache(d, adesso=t0.replace(hour=13, minute=5))
+                self.assertEqual(len(chiamate), 3)
+        finally:
+            E.scarica_inflazione_ufficiale = vero
+            os.environ.pop("ESTAT_APP_ID", None)
+            if prima_chiave is not None:
+                os.environ["ESTAT_APP_ID"] = prima_chiave
+
+
 if __name__ == "__main__":
     unittest.main()

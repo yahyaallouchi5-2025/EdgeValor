@@ -153,6 +153,7 @@ TOLLERANZA_INFL = {"XM": 0.3, "GB": 0.3, "CA": 0.3, "AU": 0.8, "JP": 0.3}
 #   La tabella con base 2020 (0003427113) da' valori di 0,1 punti piu' alti: e' la serie vecchia, non si usa.
 URL_ESTAT = "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData"
 ESTAT_PREZZI = {"statsDataId": "0004052037", "cdTab": "3", "cdCat01": "0001", "cdArea": "00000"}
+RIPROVA_UFF_ORE = 1                    # una fonte ufficiale mancante nella cache si riprova al massimo una volta l'ora
 MESI_CONFRONTO = 24                    # mesi in comune (i piu' recenti) usati per il confronto
 MIN_COMUNI = 6                         # sotto questo numero di mesi in comune il confronto non e' possibile
 INFL_PLAUSIBILE = (-5.0, 30.0)         # fuori da qui e' un errore della fonte, non un dato
@@ -339,6 +340,34 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
         fresca = False
     if "cpi_uff" not in cache:                          # v9.372 cache di prima delle fonti ufficiali: si riscarica subito
         fresca = False
+    # v9.373 RECUPERO DELLE FONTI UFFICIALI MANCANTI: se una fonte attesa non e' nella cache (appena collegata, come il
+    #   Giappone, o caduta al giro della mattina) si riprova SOLO quella famiglia di fonti, al massimo una volta l'ora,
+    #   senza aspettare il rinnovo delle 20 ore e senza riscaricare tutto il resto.
+    solo_uff = False
+    if scarica and fresca:
+        attese = [c for c, _, fn in FONTI_INFL if fn is not _estat or os.environ.get("ESTAT_APP_ID")]
+        mancano = [c for c in attese if c not in (cache.get("cpi_uff") or {})]
+        try:
+            riposo = adesso - datetime.fromisoformat(cache.get("cpi_uff_prova", "")) < timedelta(hours=RIPROVA_UFF_ORE)
+        except ValueError:
+            riposo = False
+        solo_uff = bool(mancano) and not riposo
+        if solo_uff:
+            log.info("economie: fonti ufficiali mancanti nella cache (%s): nuovo tentativo", ", ".join(mancano))
+    if solo_uff:
+        cache["cpi_uff_prova"] = adesso.isoformat(timespec="minutes")
+        try:
+            cache["cpi_uff"] = dict(cache.get("cpi_uff") or {}, **(scarica_inflazione_ufficiale() or {}))
+        except Exception as e:
+            log.warning("economie: cpi_uff non scaricato (%s), resta la copia precedente", e)
+        if f:
+            try:
+                tmp = f + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as fh:
+                    json.dump(cache, fh, separators=(",", ":"))
+                os.replace(tmp, f)
+            except OSError as e:
+                log.warning("economie: cache non salvata (%s)", e)
     if scarica and not fresca:
         for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione),
                            ("tassi", scarica_tassi), ("cpi_uff", scarica_inflazione_ufficiale)):
