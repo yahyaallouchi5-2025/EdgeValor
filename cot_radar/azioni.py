@@ -85,7 +85,8 @@ SETTORI = [  # id, nome, ETF di riferimento USA (SPDR)
 LISTINI = {"sp500": "S&P 500", "ndx": "Nasdaq-100", "mib": "FTSE MIB", "dax": "DAX 40", "sx5e": "Euro Stoxx 50",
            "n225": "Nikkei 225", "hsi": "Hang Seng", "sse50": "SSE 50 Cina", "nifty": "Nifty 50 India",
            "ftse100": "FTSE 100", "tsx60": "TSX 60 Canada", "asx50": "ASX 50 Australia",     # v7.23: 3 nuove borse
-           "ipo": "Nuove quotazioni"}                                  # v9.274 grandi aziende appena quotate (fuori dagli indici)
+           "ipo": "Nuove quotazioni",                                  # v9.274 grandi aziende appena quotate (fuori dagli indici)
+           "grandi": "Grandi investitori"}       # v9.364 titoli dei portafogli 13F fuori dagli indici (elenco_extra.py)
 INDICI = [("^GSPC", "S&P 500", "sp500"), ("^NDX", "Nasdaq-100", "ndx"), ("FTSEMIB.MI", "FTSE MIB", "mib"),
           ("^GDAXI", "DAX 40", "dax"), ("^STOXX50E", "Euro Stoxx 50", "sx5e"), ("^N225", "Nikkei 225", "n225"),
           ("^HSI", "Hang Seng", "hsi"), ("000001.SS", "Shanghai Composite", "sse50"), ("^NSEI", "Nifty 50", "nifty"),
@@ -140,7 +141,27 @@ def elenco(percorso=ELENCO):
     out = [{"t": r["ticker"], "nome": r["nome"], "s": r["settore"], "l": r["listini"].split(",")}
            for r in csv.DictReader(righe, delimiter=";")]
     NUOVE.update(x["t"] for x in out if "ipo" in x["l"])       # v9.274 nuove quotazioni: poche sedute bastano
+    # v9.364 titoli aggiunti da soli (elenco_extra.py: portafogli dei grandi investitori), solo per l'elenco di serie e
+    #   solo dopo carica_extra(cartella): test e strumenti che leggono un altro CSV non cambiano
+    if percorso == ELENCO and EXTRA:
+        noti = {x["t"] for x in out}
+        out += [dict(x, l=list(x["l"])) for x in EXTRA if x["t"] not in noti]
     return out
+
+
+EXTRA = []
+
+
+def carica_extra(cartella):
+    """v9.364 legge <cartella>/elenco_extra.json e da qui in poi elenco() comprende quei titoli. Mai bloccante."""
+    try:
+        from . import elenco_extra
+        EXTRA[:] = elenco_extra.titoli(cartella)
+        log.info("azioni: %d titoli aggiunti all'elenco (grandi investitori)", len(EXTRA))
+    except Exception as e:                               # noqa: BLE001
+        log.warning("azioni: elenco aggiuntivo non letto (%s)", type(e).__name__)
+        EXTRA[:] = []
+    return len(EXTRA)
 
 
 # --------------------------------------------------------------------------- download
@@ -689,7 +710,8 @@ def pubblica(cartella, stato=None, titoli=None):
     quadri = {}
     try:
         from . import quadro3m
-        usa = [y["t"] for y in el if ("sp500" in y["l"] or "ndx" in y["l"]) and "." not in y["t"]]
+        # v9.364 anche i titoli USA dei grandi investitori (listino "grandi"); gli ETF restano senza quadro (niente utile)
+        usa = [y["t"] for y in el if ("sp500" in y["l"] or "ndx" in y["l"] or "grandi" in y["l"]) and "." not in y["t"]]
         from . import bilanci_mondo
         _prezzi = lambda t: _leggi(os.path.join(cartella, "grezzi", _nome_file(t) + ".json"))      # noqa: E731
         _oggi = date.today()
@@ -954,6 +976,15 @@ def main(argv):
     titoli = None
     if "--prova" in argv:
         titoli = elenco()[:12]
+    else:
+        # v9.364 titoli dei grandi investitori fuori dagli indici: entrano nell'elenco da soli (elenco_extra.py), mai bloccante
+        try:
+            from . import elenco_extra
+            elenco_extra.aggiorna(cartella, [x["t"] for x in elenco()])
+        except Exception:
+            import traceback
+            log.error("elenco aggiuntivo non aggiornato:\n%s", traceback.format_exc())
+        carica_extra(cartella)
     # v6.86 --area asia|europa|usa: si scaricano solo i titoli di quell'area (gli altri restano alla copia del loro giro).
     # Senza --area (o "tutte", es. avvio a mano) si aggiornano tutti come prima.
     sel = argv[argv.index("--area") + 1] if "--area" in argv and argv.index("--area") + 1 < len(argv) else "tutte"
