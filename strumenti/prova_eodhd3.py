@@ -1,60 +1,66 @@
 # -*- coding: utf-8 -*-
 """
-prova_eodhd3.py - v9.170 QUALI SIMBOLI HA EODHD PER I MERCATI DEL COT SENZA GRAFICO? (Ya, 03/12/2026: "su 54 mercati
-del COT ne mancano 14 nel grafico EdgeValor: non voglio piu' dipendere da TradingView").
-Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). L'inventario del 29/11 e' in
-prova_eodhd3_inv.py (stesso workflow, versione precedente).
-Per ogni mercato si provano i simboli candidati (future continui ".COMM", indici, spot ".FOREX", ETF fedeli) con UNA
-richiesta di fine giornata dal 2024. COSA SCRIVE (ramo "prova-eodhd3", file simboli.json): SOLO metadati - codice
-http, numero di righe, prima e ultima data. Nessun prezzo. Chiave solo dall'ambiente (EODHD_API_KEY), mai stampata.
+prova_eodhd3.py - v9.366 CONTROLLO DELLO STUDIO "DOPO I GRANDI DRAWDOWN" DELLE CRYPTO (Ya, 12/12/2026: "i drawdown
+passati di XRP non coincidono: analizza tutte le crypto della scheda e correggi dove ci sono errori").
+Lanciato a mano dal workflow prova-eodhd3.yml (Actions -> Prova EODHD 3). La versione precedente (simboli degli ETC)
+e' in prova_eodhd3_etc.py.
+
+COSA FA: scarica lo storico di ogni moneta come fa il terminale (cot_radar/crypto.py) e scrive, nel ramo
+"prova-eodhd3", il file diagnosi_crypto.json con:
+  - per ogni moneta: simbolo, prima e ultima data, giorni, giorni senza volume, giorni mancanti, salti di prezzo
+    anomali da un giorno all'altro (oltre x3 o sotto 1/3), volume medio in dollari dei primi mesi;
+  - per ogni soglia di drawdown, OGNI episodio: data, data del massimo, prezzo dell'episodio e del massimo, rendimento
+    a 3 e 12 mesi, ulteriore drawdown, giorni per tornare al massimo, volume medio in dollari dei 30 giorni prima.
+Serve a capire se un episodio viene da dati veri o da prezzi iniziali senza scambi. Nessuna serie completa di prezzi.
+Chiave solo dall'ambiente (EODHD_API_KEY), mai stampata.
 """
 import json
 import os
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
+import sys
+from datetime import date
 
-KEY = os.environ.get("EODHD_API_KEY", "")
-if not KEY:
-    raise SystemExit("manca il secret EODHD_API_KEY")
-
-# v9.348 (Ya, 11/12/2026: "tutti i mercati con il nostro grafico") i future ".COMM" non esistono (prova del 03/12):
-# per i 13 mercati agricoli/energia rimasti si provano gli ETC di Londra e gli ETN USA che seguono il future.
-CANDIDATI = {
-    "COFFEE": ["COFF.LSE", "JO.US", "JJOFF.US"], "COCOA": ["COCO.LSE", "NIB.US"],
-    "COTTON": ["COTN.LSE", "BAL.US"], "SOYOIL": ["SOYO.LSE"], "SOYMEAL": ["SOYM.LSE"],
-    "HEATOIL": ["HEAT.LSE", "UHN.US"], "CATTLE": ["CATL.LSE", "COW.US"], "HOGS": ["HOGS.LSE"],
-    "FEEDER": ["AIGL.LSE"], "KCWHEAT": ["WEAT.LSE"], "OJ": ["OJ.US"], "RICE": ["RICE.LSE"], "MILK": ["MILK.LSE"],
-    "_controllo": ["SUGA.LSE", "CORN.LSE", "GLD.US"],
-}
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from cot_radar import crypto as C  # noqa: E402
 
 
-def get(path, par):
-    """(codice http, json o None). Nessun URL nei log: contiene la chiave."""
-    q = dict(par, api_token=KEY, fmt="json")
-    url = "https://eodhd.com/api/" + path + "?" + urllib.parse.urlencode(q)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/prova-simboli"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read()
-            try:
-                return r.status, json.loads(raw)
-            except ValueError:
-                return r.status, None
-    except urllib.error.HTTPError as e:
-        return e.code, None
-    except Exception as e:
-        return type(e).__name__, None
+def sig3(v):
+    return float("%.4g" % v) if v else v
 
 
-out = {"quando": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "simboli": {}}
-for mercato, lista in CANDIDATI.items():
-    for s in lista:
-        c, js = get("eod/" + s, {"from": "2014-01-01"})
-        righe = js if isinstance(js, list) else []
-        out["simboli"][s] = {"mercato": mercato, "http": c, "righe": len(righe),
-                             "dal": righe[0].get("date") if righe else None, "al": righe[-1].get("date") if righe else None}
-        print("%-10s %-16s %s %d" % (mercato, s, c, len(righe)))
-        time.sleep(0.3)
-json.dump(out, open("simboli.json", "w"), indent=1)
+def main():
+    dati = C.scarica()
+    b = (dati.get("BTC") or {}).get("serie") or []
+    in_dollari = bool(b) and sum(x[2] for x in b[-30:]) / max(1, len(b[-30:])) > 1e9
+    out = {"in_dollari": in_dollari, "monete": {}}
+    for sig, x in dati.items():
+        s = x["serie"]
+        usd = (lambda r: r[2]) if in_dollari else (lambda r: r[2] * r[1])
+        giorni = [date.fromisoformat(r[0]) for r in s]
+        mancanti = sum(max(0, (giorni[i] - giorni[i - 1]).days - 1) for i in range(1, len(giorni)))
+        salti = [[s[i][0], sig3(s[i - 1][1]), sig3(s[i][1])] for i in range(1, len(s))
+                 if s[i - 1][1] > 0 and not (1 / 3 < s[i][1] / s[i - 1][1] < 3)]
+        pos = {r[0]: i for i, r in enumerate(s)}
+
+        def vol30(d):
+            i = pos[d]
+            v = [usd(r) for r in s[max(0, i - 29):i + 1]]
+            return round(sum(v) / len(v)) if v else None
+        ep = C.episodi_dd(s)
+        episodi = {}
+        for soglia, ev in ep.items():
+            episodi[str(soglia)] = [{"d": e["d"], "max": e["max"], "p": sig3(s[pos[e["d"]]][1]), "pmax": sig3(s[pos[e["max"]]][1]),
+                                     "r3": e["r"].get(90), "r12": e["r"].get(365), "fondo": e["fondo"], "rec": e["rec"],
+                                     "vol30": vol30(e["d"]), "giorno": pos[e["d"]]} for e in ev]
+        # volume medio in dollari per ogni blocco di 90 giorni del primo anno e mezzo
+        primi = [round(sum(usd(r) for r in s[k:k + 90]) / max(1, len(s[k:k + 90]))) for k in range(0, min(len(s), 540), 90)]
+        out["monete"][sig] = {"sym": x.get("sym"), "dal": s[0][0], "al": s[-1][0], "giorni": len(s),
+                              "senza_volume": sum(1 for r in s if not r[2]), "mancanti": mancanti, "salti": salti[:40],
+                              "n_salti": len(salti), "vol_primi": primi, "episodi": episodi, "sintesi": C.sintesi_dd(ep)}
+        print(sig, x.get("sym"), s[0][0], len(s), "salti", len(salti), "mancanti", mancanti, flush=True)
+    with open("diagnosi_crypto.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print("monete", len(out["monete"]))
+
+
+if __name__ == "__main__":
+    main()
