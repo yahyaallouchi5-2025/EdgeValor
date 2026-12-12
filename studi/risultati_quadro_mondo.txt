@@ -1,0 +1,112 @@
+titoli con prezzi: 686  (per area: EU 187, JP 219, CN 134, IN 43, CA 60, AU 43)
+
+PROVA A - 4 dati di prezzo, 2010-2017
+  Europa
+    tutte le azioni          n= 15026  positivi  60.8%  perdita oltre 15%   6.1%  mediana  +2.9%
+    >= +2                    n=  5206  positivi  63.6%  perdita oltre 15%   3.1%  mediana  +3.2%
+    da 0 a +1                n=  5416  positivi  60.3%  perdita oltre 15%   5.7%  mediana  +2.8%
+    <= -1                    n=  4404  positivi  58.1%  perdita oltre 15%  10.3%  mediana  +2.7%
+  Giappone
+    tutte le azioni          n= 19747  positivi  58.8%  perdita oltre 15%   9.8%  mediana  +3.2%
+    >= +2                    n=  5117  positivi  58.7%  perdita oltre 15%   6.7%  mediana  +2.7%
+    da 0 a +1                n=  8001  positivi  58.1%  perdita oltre 15%   9.6%  mediana  +3.0%
+    <= -1                    n=  6629  positivi  59.6%  perdita oltre 15%  12.4%  mediana  +3.7%
+  Cina e Hong Kong
+    tutte le azioni          n=  8980  positivi  58.1%  perdita oltre 15%  10.6%  mediana  +2.9%
+    >= +2                    n=  2347  positivi  60.7%  perdita oltre 15%   6.9%  mediana  +3.3%
+    da 0 a +1                n=  3653  positivi  57.9%  perdita oltre 15%  11.0%  mediana  +3.0%
+    <= -1                    n=  2980  positivi  56.3%  perdita oltre 15%  13.1%  mediana  +2.3%
+  India
+    tutte le azioni          n=  3422  positivi  61.3%  perdita oltre 15%   6.9%  mediana  +3.8%
+    >= +2                    n=  1179  positivi  62.8%  perdita oltre 15%   5.4%  mediana  +4.2%
+    da 0 a +1                n=  1321  positivi  60.9%  perdita oltre 15%   6.7%  mediana  +3.7%
+    <= -1                    n=   922  positivi  60.1%  perdita oltre 15%   9.2%  mediana  +3.4%
+  Canada
+    tutte le azioni          n=  5110  positivi  63.5%  perdita oltre 15%   5.1%  mediana  +3.2%
+    >= +2                    n=  2063  positivi  66.6%  perdita oltre 15%   1.5%  mediana  +3.3%
+    da 0 a +1                n=  1747  positivi  66.2%  perdita oltre 15%   4.7%  mediana  +4.2%
+    <= -1                    n=  1300  positivi  55.2%  perdita oltre 15%  11.5%  mediana  +1.9%
+  Australia
+    tutte le azioni          n=  3744  positivi  61.1%  perdita oltre 15%   7.2%  mediana  +3.3%
+    >= +2                    n=  1314  positivi  64.0%  perdita oltre 15%   2.2%  mediana  +3.3%
+    da 0 a +1                n=  1382  positivi  63.4%  perdita oltre 15%   6.7%  mediana  +3.6%
+    <= -1                    n=  1048  positivi  54.6%  perdita oltre 15%  14.1%  mediana  +2.1%
+  Tutte le aree
+    tutte le azioni          n= 56029  positivi  60.0%  perdita oltre 15%   8.2%  mediana  +3.1%
+    >= +2                    n= 17226  positivi  62.1%  perdita oltre 15%   4.6%  mediana  +3.2%
+    da 0 a +1                n= 21520  positivi  59.8%  perdita oltre 15%   8.1%  mediana  +3.2%
+    <= -1                    n= 17283  positivi  58.0%  perdita oltre 15%  11.8%  mediana  +2.9%
+
+PROVA A - 4 dati di prezzo, 2018-2026
+  Europa
+    tutte le azioni          n= 18726  positivi  57.4%  perdita oltre 15%   8.9%  mediana  +2.5%
+    >= +2                    n=  5821  positivi  58.7%  perdita oltre 15%   6.2%  mediana  +2.5%
+    da 0 a +1                n=  6556  positivi  58.1%  perdita oltre 15%   9.0%  mediana  +2.7%
+    <= -1                    n=  6349  positivi  55.6%  perdita oltre 15%  11.4%  mediana  +2.2%
+  Giappone
+    tutte le azioni          n= 22585  positivi  56.7%  perdita oltre 15%   8.7%  mediana  +2.2%
+    >= +2                    n=  5868  positivi  57.4%  perdita oltre 15%   7.2%  mediana  +2.4%
+    da 0 a +1                n=  9120  positivi  56.6%  perdita oltre 15%   9.4%  mediana  +2.1%
+    <= -1                    n=  7597  positivi  56.4%  perdita oltre 15%   9.0%  mediana  +2.0%
+  Cina e Hong Kong
+    tutte le azioni          n= 12554  positivi  50.7%  perdita oltre 15%  13.2%  mediana  +0.3%
+    >= +2                    n=  2972  positivi  54.8%  perdita oltre 15%   8.2%  mediana  +1.6%
+    da 0 a +1                n=  4941  positivi  50.8%  perdita oltre 15%  12.9%  mediana  +0.3%
+    <= -1                    n=  4641  positivi  48.0%  perdita oltre 15%  16.9%  mediana  -0.6%
+  India
+    tutte le azioni          n=  4241  positivi  62.0%  perdita oltre 15%   7.3%  mediana  +3.8%
+    >= +2                    n=  1382  positivi  64.0%  perdita oltre 15%   5.0%  mediana  +4.2%
+    da 0 a +1                n=  1746  positivi  60.2%  perdita oltre 15%   7.7%  mediana  +3.3%
+    <= -1                    n=  1113  positivi  62.3%  perdita oltre 15%   9.4%  mediana  +3.8%
+  Canada
+    tutte le azioni          n=  6190  positivi  63.2%  perdita oltre 15%   6.0%  mediana  +3.9%
+    >= +2                    n=  2217  positivi  63.6%  perdita oltre 15%   3.8%  mediana  +3.4%
+    da 0 a +1                n=  2308  positivi  63.6%  perdita oltre 15%   6.5%  mediana  +4.3%
+    <= -1                    n=  1665  positivi  62.3%  perdita oltre 15%   8.3%  mediana  +4.2%
+  Australia
+    tutte le azioni          n=  4480  positivi  61.2%  perdita oltre 15%   7.3%  mediana  +3.6%
+    >= +2                    n=  1501  positivi  59.8%  perdita oltre 15%   6.0%  mediana  +2.9%
+    da 0 a +1                n=  1746  positivi  60.5%  perdita oltre 15%   7.7%  mediana  +3.4%
+    <= -1                    n=  1233  positivi  63.8%  perdita oltre 15%   8.4%  mediana  +5.0%
+  Tutte le aree
+    tutte le azioni          n= 68776  positivi  57.0%  perdita oltre 15%   9.2%  mediana  +2.3%
+    >= +2                    n= 19761  positivi  58.7%  perdita oltre 15%   6.4%  mediana  +2.6%
+    da 0 a +1                n= 26417  positivi  57.0%  perdita oltre 15%   9.5%  mediana  +2.3%
+    <= -1                    n= 22598  positivi  55.6%  perdita oltre 15%  11.2%  mediana  +1.9%
+
+PROVA B - 6 dati, soglie del terminale, dal 2023
+  Europa
+    tutte le azioni          n=  7580  positivi  60.2%  perdita oltre 15%   7.1%  mediana  +3.4%
+    favorevole (>= +3)       n=  2834  positivi  62.7%  perdita oltre 15%   4.7%  mediana  +3.7%
+    neutro                   n=  3415  positivi  59.8%  perdita oltre 15%   7.9%  mediana  +3.4%
+    sfavorevole (<= -1)      n=  1331  positivi  56.0%  perdita oltre 15%  10.2%  mediana  +2.2%
+  Giappone
+    tutte le azioni          n=  8525  positivi  60.2%  perdita oltre 15%   8.6%  mediana  +3.5%
+    favorevole (>= +3)       n=  2989  positivi  61.0%  perdita oltre 15%   7.0%  mediana  +3.7%
+    neutro                   n=  4394  positivi  60.7%  perdita oltre 15%   8.9%  mediana  +3.7%
+    sfavorevole (<= -1)      n=  1142  positivi  56.0%  perdita oltre 15%  11.4%  mediana  +2.3%
+  Cina e Hong Kong
+    tutte le azioni          n=  5535  positivi  52.0%  perdita oltre 15%  13.6%  mediana  +0.6%
+    favorevole (>= +3)       n=  1515  positivi  59.5%  perdita oltre 15%   6.4%  mediana  +2.9%
+    neutro                   n=  2722  positivi  49.6%  perdita oltre 15%  13.5%  mediana  -0.2%
+    sfavorevole (<= -1)      n=  1298  positivi  48.4%  perdita oltre 15%  22.3%  mediana  -0.7%
+  India
+    tutte le azioni          n=  1650  positivi  60.0%  perdita oltre 15%   6.4%  mediana  +3.0%
+    favorevole (>= +3)       n=   545  positivi  60.4%  perdita oltre 15%   4.8%  mediana  +3.4%
+    neutro                   n=   932  positivi  60.0%  perdita oltre 15%   6.5%  mediana  +3.0%
+    sfavorevole (<= -1)      n=   173  positivi  59.0%  perdita oltre 15%  11.0%  mediana  +2.1%
+  Canada
+    tutte le azioni          n=  2475  positivi  64.1%  perdita oltre 15%   5.0%  mediana  +4.5%
+    favorevole (>= +3)       n=  1024  positivi  66.6%  perdita oltre 15%   3.6%  mediana  +4.7%
+    neutro                   n=  1130  positivi  62.3%  perdita oltre 15%   5.7%  mediana  +4.4%
+    sfavorevole (<= -1)      n=   321  positivi  62.6%  perdita oltre 15%   6.9%  mediana  +3.9%
+  Australia
+    tutte le azioni          n=  1594  positivi  62.0%  perdita oltre 15%   6.1%  mediana  +3.8%
+    favorevole (>= +3)       n=   580  positivi  63.6%  perdita oltre 15%   2.8%  mediana  +3.8%
+    neutro                   n=   777  positivi  63.1%  perdita oltre 15%   6.6%  mediana  +4.3%
+    sfavorevole (<= -1)      n=   237  positivi  54.9%  perdita oltre 15%  12.7%  mediana  +1.8%
+  Tutte le aree
+    tutte le azioni          n= 27359  positivi  59.0%  perdita oltre 15%   8.6%  mediana  +3.0%
+    favorevole (>= +3)       n=  9487  positivi  62.0%  perdita oltre 15%   5.5%  mediana  +3.7%
+    neutro                   n= 13370  positivi  58.4%  perdita oltre 15%   9.0%  mediana  +2.8%
+    sfavorevole (<= -1)      n=  4502  positivi  54.3%  perdita oltre 15%  13.9%  mediana  +1.6%

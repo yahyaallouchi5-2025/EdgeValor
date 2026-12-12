@@ -690,8 +690,22 @@ def pubblica(cartella, stato=None, titoli=None):
     try:
         from . import quadro3m
         usa = [y["t"] for y in el if ("sp500" in y["l"] or "ndx" in y["l"]) and "." not in y["t"]]
-        quadri = quadro3m.tutti(usa, lambda t: _leggi(os.path.join(cartella, "grezzi", _nome_file(t) + ".json")),
-                                lambda t: _leggi(os.path.join(cartella, "pubblico", "bilanci", _nome_file(t) + ".json")))
+        from . import bilanci_mondo
+        _prezzi = lambda t: _leggi(os.path.join(cartella, "grezzi", _nome_file(t) + ".json"))      # noqa: E731
+        _oggi = date.today()
+
+        def _bilancio_usa(t):
+            # v9.360 bilancio SEC; se manca o e' vecchio (Exxon, Synchrony, APA...) i conti di bilanci_mondo.py
+            if bilanci_mondo._sec_recente(cartella, t, _oggi):
+                return _leggi(os.path.join(cartella, "pubblico", "bilanci", _nome_file(t) + ".json"))
+            return bilanci_mondo.leggi(cartella, t) or _leggi(os.path.join(cartella, "pubblico", "bilanci", _nome_file(t) + ".json"))
+        quadri = quadro3m.tutti(usa, _prezzi, _bilancio_usa)
+        # v9.360 azioni non USA: terzi dentro l'area, conti da bilanci_mondo.py, frequenze dello studio non USA
+        try:
+            quadri.update(quadro3m.tutti_mondo([y["t"] for y in el if quadro3m.area_di(y["t"])], _prezzi,
+                                               lambda t: bilanci_mondo.leggi(cartella, t)))
+        except Exception as e:                           # noqa: BLE001
+            log.warning("quadro a 3 mesi delle azioni non USA non calcolato (%s: %s)", type(e).__name__, e)
     except Exception as e:                               # noqa: BLE001
         log.warning("quadro a 3 mesi non calcolato (%s: %s)", type(e).__name__, e)
     for x in el:
@@ -996,6 +1010,14 @@ def main(argv):
         except Exception:
             import traceback
             log.error("dividendi dei titoli non aggiornati:\n%s", traceback.format_exc())
+    # v9.360 conti annuali delle aziende senza bilancio SEC (bilanci_mondo.py): PRIMA di pubblica(), che li usa per il
+    #   Quadro a 3 mesi. Una volta a settimana per titolo, mai bloccante.
+    try:
+        from . import bilanci_mondo
+        bilanci_mondo.aggiorna(cartella, titoli if titoli is not None else elenco())
+    except Exception:
+        import traceback
+        log.error("bilanci mondo non aggiornati:\n%s", traceback.format_exc())
     pubblica(cartella, stato, titoli)
     if sel not in ("usa", "tutte"):
         # giri Asia/Europa: solo prezzi e scheda. 5 azioni scelte, bilanci SEC e profili restano al giro USA della sera

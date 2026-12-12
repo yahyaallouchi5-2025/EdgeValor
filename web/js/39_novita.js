@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-12T12",t:"Quadro a 3 mesi in tutti i mercati",x:"Azionario: il Quadro a 3 mesi arriva anche sulle azioni di Europa, Regno Unito, Giappone, Cina e Hong Kong, India, Canada e Australia, con i conti annuali di ogni società. Sotto i due numeri c'è lo stesso dato per tutte le azioni; Euforia e Forte calo sono una riga dentro il Quadro.",s:"azioni"},
   {d:"2026-12-11T23",t:"Impostazioni del grafico",x:"Grafico: il pulsante «Ripristina predefinite» conferma il ripristino e si spegne quando le impostazioni sono già predefinite. Il pannello resta sempre dentro lo schermo.",s:"assets"},
   {d:"2026-12-11T16",t:"Quadro a 3 mesi",x:"Azionario: nelle aziende USA, sopra il grafico, il Quadro a 3 mesi: favorevole, neutro o sfavorevole, con quante azioni simili hanno chiuso in rialzo e quante hanno perso oltre il 15%.",s:"azioni"},
   {d:"2026-12-11T15",t:"Email con il nuovo logo",x:"Le email di EdgeValor (abbonamento, rinnovi, offerte) portano il nuovo logo del terminale.",s:""},

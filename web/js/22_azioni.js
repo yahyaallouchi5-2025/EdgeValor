@@ -340,29 +340,45 @@ try{(function(){const el=$("azioni");if(!el)return;
  const Q3V={trend:[T("Trend in salita"),T("Trend in discesa")],forza:[T("Forza a 12 mesi alta"),T("Forza a 12 mesi bassa")],
   vol:[T("Volatilità bassa"),T("Volatilità alta")],stag:[T("Stagionalità favorevole"),T("Stagionalità sfavorevole")],
   utile:[T("Utile positivo"),T("Utile negativo")],az:[T("Riacquisto azioni"),T("Nuove azioni emesse")]};
+ // v9.359 termine di confronto sotto i due numeri: TUTTE le azioni USA nello stesso periodo di verifica (2018-2026):
+ //   55,1% positivi a 3 mesi (6 su 10) e 15,1% con perdita oltre il 15% (1 su 7). Fonte: studi/risultati_giudizio.txt,
+ //   riga "TUTTI I TITOLI (base)" del periodo di verifica. Si aggiorna solo se si rifa' lo studio (come ESITI in quadro3m.py).
+ const Q3BASE=["6 su 10","1 su 7"];
  function quadroBox(c,q){const S=Q3S[q.st];if(!S||!q.e||!q.v)return false;
+  // v9.360 azioni non USA: il server manda il suo confronto (campo "b") e la (i) dice da quale studio vengono i numeri
+  const mondo=Array.isArray(q.b)&&q.b.length==2,base=mondo?q.b:Q3BASE;
   const chip=Object.keys(Q3V).filter(k=>q.v[k]==1||q.v[k]==-1).sort((a,b)=>q.v[b]-q.v[a])
    .map(k=>`<span class="${q.v[k]>0?"su":"giu"}">${q.v[k]>0?"&#9650;":"&#9660;"} ${Q3V[k][q.v[k]>0?0:1]}</span>`).join("");
   console.log("[EdgeValor] quadro a 3 mesi:",q.st,"punti",q.pt,JSON.stringify(q.v));
   c.insertAdjacentHTML("afterbegin",`<div class="azq ${S[1]}"><div class="azq-a"><div class="azq-t"><small>${T("QUADRO A 3 MESI")}</small><b>${S[0]}</b>
-    <details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Come si legge")}">i</summary><div>${T("Come sono andate, nei 3 mesi successivi, le azioni USA che avevano gli stessi dati di questa (2018-2026). «Positivi»: quante hanno chiuso i 3 mesi in rialzo. «Perdita oltre il 15%»: quante hanno perso più del 15%. Il quadro misura il rischio storico, non prevede il prezzo. Dati usati: trend, forza a 12 mesi, volatilità, stagionalità, utile e azioni in circolazione. Si aggiorna ogni giorno.")}</div></details></div>
-   <div class="azq-n"><div><small>${T("Positivi a 3 mesi")}</small><b>${esc(q.e[0])}</b></div><div><small>${T("Perdita oltre il 15%")}</small><b class="k">${esc(q.e[1])}</b></div></div></div>
+    <details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Come si legge")}">i</summary><div>${mondo?T("Come sono andate, nei 3 mesi successivi, le azioni fuori dagli USA che avevano gli stessi dati di questa (Europa, Giappone, Cina, India, Canada e Australia, 2023-2026, azioni oggi negli indici). «Positivi»: quante hanno chiuso i 3 mesi in rialzo. «Perdita oltre il 15%»: quante hanno perso più del 15%. Sotto, lo stesso dato per tutte le azioni. Tra i tre stati cambia soprattutto il rischio di perdita: il quadro misura il rischio storico, non prevede il prezzo. Forza e volatilità si confrontano con le azioni della stessa area. Utile e azioni in circolazione vengono dall'ultimo bilancio annuale della società. Si aggiorna ogni giorno."):T("Come sono andate, nei 3 mesi successivi, le azioni USA che avevano gli stessi dati di questa (2018-2026). «Positivi»: quante hanno chiuso i 3 mesi in rialzo. «Perdita oltre il 15%»: quante hanno perso più del 15%. Sotto, lo stesso dato per tutte le azioni. Tra i tre stati cambia soprattutto il rischio di perdita: il quadro misura il rischio storico, non prevede il prezzo. Dati usati: trend, forza a 12 mesi, volatilità, stagionalità, utile e azioni in circolazione. Si aggiorna ogni giorno.")}</div></details></div>
+   <div class="azq-n"><div><small>${T("Positivi a 3 mesi")}</small><b>${esc(q.e[0])}</b><i>${T("tutte le azioni")}: <span>${esc(base[0])}</span></i></div>
+    <div><small>${T("Perdita oltre il 15% in 3 mesi")}</small><b class="k">${esc(q.e[1])}</b><i>${T("tutte le azioni")}: <span>${esc(base[1])}</span></i></div></div></div>
    ${chip?`<div class="azq-c">${chip}</div>`:""}</div>`);return true;}
  function statoBox(ov,x){const c=ov.querySelector(".azcorpo");
-  try{if(c&&x&&x.q3&&quadroBox(c,x.q3))return;}catch(e){console.warn("[EdgeValor] quadro a 3 mesi",e);}
+  let q=false;try{q=!!(c&&x&&x.q3&&quadroBox(c,x.q3));}catch(e){console.warn("[EdgeValor] quadro a 3 mesi",e);}
   const s=x&&x.stato;if(!s||!STT[s.k]||!c)return;
-  let fatto,rischio,info;
+  let fatto,rischio,info,breve;
   if(s.k=="eu"){
    fatto=`+${s.rel}% oltre l'S&amp;P 500 in 2 anni`;
    rischio=barra("Drawdown del 40% entro 2 anni",50,65,"5-6 su 10",25,"tutti i titoli: 2-3 su 10","down");
+   breve=["Drawdown del 40% entro 2 anni","5-6 su 10","down"];
    info="Spia di bolla: si accende quando ci sono tutte e tre le condizioni. 1) Il titolo ha fatto almeno il 100% in pi&ugrave; dell'S&amp;P 500 in 24 mesi. 2) Il prezzo accelera: pi&ugrave; di met&agrave; del rialzo &egrave; arrivata negli ultimi 6 mesi. 3) La volatilit&agrave; dei rendimenti mensili &egrave; salita di oltre il 30%. Nella storia delle azioni USA (anche quelle uscite dalla borsa) dopo questi segnali il titolo ha avuto un drawdown del 40% entro 2 anni nel 50% dei casi nel 1997-2010 e nel 65% nel 2011-2024, contro il 20-30% della media di tutti i titoli. Il titolo mediano, dopo 2 anni, ha fatto dal 28% al 70% in meno del mercato. Non dice quando: il picco pu&ograve; arrivare dopo.";
   }else{const f=v=>(Math.abs(v)>=1e9?fx(v/1e9,1)+" mld":fx(v/1e6,0)+" mln")+" $",con=s.k=="sc";
    fatto=`&minus;${Math.abs(s.dd)}% dal massimo dei 2 anni &middot; cassa libera <b class="${s.fcf>0?"up":"down"}" style="white-space:nowrap">${s.fcf<0?"&minus;":"+"}${f(Math.abs(s.fcf))}</b>`;
    rischio=con?barra("Un altro &minus;50% entro 2 anni",29,33,"3 su 10",47,"con cassa negativa: 5 su 10","up")
               :barra("Un altro &minus;50% entro 2 anni",46,48,"5 su 10",31,"con cassa positiva: 3 su 10","down");
+   breve=["Un altro &minus;50% entro 2 anni",con?"3 su 10":"5 su 10",con?"up":"down"];
    info=(con?"Il titolo ha perso almeno il 60% dal massimo dei 2 anni, ma l'ultimo bilancio mostra un flusso di cassa libero positivo (cassa operativa meno investimenti): l'azienda si finanzia da sola. Nella storia (2010-2024) questi casi hanno fatto come il mercato e solo 3 su 10 sono scesi di un altro 50%. &Egrave; il filtro che separa lo sconto dalla trappola."
               :"Il titolo ha perso almeno il 60% dal massimo dei 2 anni e l'ultimo bilancio mostra un flusso di cassa libero negativo: l'azienda brucia cassa. Nella storia (2010-2024) il titolo mediano ha fatto dal 20% al 24% in meno del mercato nell'anno dopo e 5 su 10 sono scesi di un altro 50% entro 2 anni.")
     +" Solo aziende USA con bilancio SEC recente; banche e assicurazioni escluse.";}
+  // v9.359 con il Quadro a 3 mesi lo stato del titolo diventa una riga in fondo al Quadro (stessi dati e stessa (i)):
+  //   etichetta, il fatto che la fa scattare e il rischio storico in una riga; la barra resta solo nel riquadro vecchio.
+  const qb=q&&c.querySelector(".azq");
+  if(qb){console.log("[EdgeValor] quadro a 3 mesi: stato del titolo",s.k);
+   qb.insertAdjacentHTML("beforeend",`<div class="azq-s ${STT[s.k][1]}"><em class="az-st ${STT[s.k][1]}">${STT[s.k][0]}</em><span class="azq-sf">${fatto}</span>
+    <span class="azq-sr">${breve[0]}: <b class="${breve[2]}">${breve[1]}</b></span>
+    <details class="info"><summary title="Cosa significa" aria-label="Cosa significa">i</summary><div>${info}</div></details></div>`);return;}
   c.insertAdjacentHTML("afterbegin",`<div class="azstato"><div class="azsth"><em class="az-st ${STT[s.k][1]} big">${STT[s.k][0]}</em>
    <details class="info"><summary title="Cosa significa" aria-label="Cosa significa">i</summary><div>${info}</div></details></div><p class="azs-f">${fatto}</p>${rischio}</div>`);}
  window.ebStatoBox=statoBox;                          // DEBUG e anteprima: ebStatoBox(riquadro, {stato:{k:"eu",rel:140}})

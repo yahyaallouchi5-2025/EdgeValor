@@ -42,6 +42,24 @@ MESI_FERMO = 2
 MIN_UNIVERSO = 150
 # frequenze misurate nel periodo di verifica 2018-2026: [positivi a 3 mesi, perdita oltre il 15%] come "n su m"
 ESITI = {"fav": ["6 su 10", "1 su 11"], "neu": ["6 su 10", "1 su 7"], "sfa": ["5 su 10", "1 su 4"]}
+# v9.360 AZIONI FUORI DAGLI USA (studi/studio_quadro_mondo.py -> risultati_quadro_mondo.txt, prova B: 6 dati, stesse
+#   soglie, 2023-2026, 686 azioni di Europa, Giappone, Cina e Hong Kong, India, Canada, Australia). In OGNI area la
+#   perdita oltre il 15% cresce da favorevole a sfavorevole. Frequenze di tutte le aree insieme:
+#   favorevole 62,0% e 5,5%; neutro 58,4% e 9,0%; sfavorevole 54,3% e 13,9%; tutte le azioni 59,0% e 8,6%.
+ESITI_MONDO = {"fav": ["6 su 10", "1 su 18"], "neu": ["6 su 10", "1 su 11"], "sfa": ["5 su 10", "1 su 7"]}
+BASE_MONDO = ["6 su 10", "1 su 12"]
+MIN_AREA = 30                 # titoli validi per calcolare i terzi di un'area (nello studio: 30)
+AREE = {"EU": ("L", "MI", "DE", "PA", "AS", "MC", "BR", "HE", "SW", "ST", "CO", "OL", "LS", "VI", "IR"), "JP": ("T",),
+        "CN": ("HK", "SS", "SZ"), "IN": ("NS", "BO"), "CA": ("TO",), "AU": ("AX",)}
+
+
+def area_di(t):
+    """Area di un titolo dal suffisso della borsa ("ENI.MI" -> "EU"); None per gli USA e per le borse non previste."""
+    suff = t.rsplit(".", 1)[1] if "." in t else ""
+    for a, s in AREE.items():
+        if suff in s:
+            return a
+    return None
 
 
 def prezzo(pm, ult, k):
@@ -83,6 +101,12 @@ def ingressi(rec, bil, oggi=None):
                 q = u["azd"] / anni[-2]["azd"]
                 if 0.2 < q < 5:                          # fuori da qui e' un frazionamento o un dato rotto
                     az = q - 1
+            elif len(anni) >= 2 and u.get("az") and anni[-2].get("az") and anni[-2]["az"] > 0:
+                # v9.360 conti non SEC (bilanci_mondo.py): azioni a fine anno, NON corrette per i frazionamenti.
+                #   Oltre il 25% di variazione puo' essere un frazionamento: il dato non si usa (vale 0).
+                q = u["az"] / anni[-2]["az"]
+                if 0.75 < q < 1.25:
+                    az = q - 1
     return {"trend": trend, "forza": p[1] / p[12], "vol": vol, "stag": su / n if n >= STAG_ANNI else None,
             "utile": utile, "az": az}
 
@@ -94,12 +118,13 @@ def _terzi(valori):
     return {t: (-1 if i < n / 3 else 1 if i >= 2 * n / 3 else 0) for i, t in enumerate(o)}
 
 
-def stati(ing):
+def stati(ing, minimo=None, esiti=None, base=None):
     """{titolo: ingressi} -> {titolo: {"st": "fav"|"neu"|"sfa", "pt": punteggio, "v": {dato: +1|0|-1}, "e": [positivi, perdite]}}.
     Solo i titoli con tutti i dati di prezzo e l'utile; {} se l'universo valido e' troppo piccolo."""
     validi = {t: x for t, x in ing.items() if x and x.get("utile") is not None}
-    if len(validi) < MIN_UNIVERSO:
-        log.warning("quadro a 3 mesi: solo %d titoli con tutti i dati (minimo %d): non calcolato", len(validi), MIN_UNIVERSO)
+    minimo, esiti = minimo or MIN_UNIVERSO, esiti or ESITI
+    if len(validi) < minimo:
+        log.warning("quadro a 3 mesi: solo %d titoli con tutti i dati (minimo %d): non calcolato", len(validi), minimo)
         return {}
     forza = _terzi({t: x["forza"] for t, x in validi.items()})
     vol = _terzi({t: x["vol"] for t, x in validi.items()})
@@ -112,7 +137,9 @@ def stati(ing):
         pt = sum(v.values())
         st = "fav" if pt >= FAVOREVOLE else "sfa" if pt <= SFAVOREVOLE else "neu"
         conta[st] += 1
-        out[t] = {"st": st, "pt": pt, "v": v, "e": ESITI[st]}
+        out[t] = {"st": st, "pt": pt, "v": v, "e": esiti[st]}
+        if base:                                         # v9.360 azioni non USA: il confronto "tutte le azioni" e' diverso
+            out[t]["b"] = base
     log.info("quadro a 3 mesi: %d titoli (favorevole %d, neutro %d, sfavorevole %d); senza dati %d",
              len(out), conta["fav"], conta["neu"], conta["sfa"], len(ing) - len(out))
     return out
@@ -129,3 +156,23 @@ def tutti(titoli, leggi_prezzi, leggi_bilancio, oggi=None):
             log.info("quadro a 3 mesi: %s non calcolato (%s)", t, type(e).__name__)
             ing[t] = None
     return stati(ing)
+
+
+def tutti_mondo(titoli, leggi_prezzi, leggi_bilancio, oggi=None):
+    """v9.360 azioni NON USA: stesse regole, ma i terzi (forza, volatilita') si calcolano dentro l'area del titolo
+    (Europa, Giappone, Cina e Hong Kong, India, Canada, Australia) e le frequenze sono quelle dello studio sulle
+    azioni non USA. Un'area con meno di MIN_AREA titoli validi resta senza quadro. -> {titolo: stato con "b"}."""
+    per_area = {}
+    for t in titoli:
+        a = area_di(t)
+        if not a:
+            continue
+        try:
+            per_area.setdefault(a, {})[t] = ingressi(leggi_prezzi(t), leggi_bilancio(t), oggi)
+        except Exception as e:                           # noqa: BLE001
+            log.info("quadro a 3 mesi: %s non calcolato (%s)", t, type(e).__name__)
+    out = {}
+    for a, ing in sorted(per_area.items()):
+        log.info("quadro a 3 mesi, area %s: %d titoli", a, len(ing))
+        out.update(stati(ing, MIN_AREA, ESITI_MONDO, BASE_MONDO))
+    return out
