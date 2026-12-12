@@ -15,8 +15,11 @@ try{(function(){
  const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
  // le 4 fasi: frase breve, classe colore, nome internazionale ("Investment Clock")
  // v9.107 (Ya, 30/11/2026: "etichette basilari, per chiunque") il 4o elemento e' la MICRO-ETICHETTA dentro il riquadro della mappa
- const FASI={Ripresa:["cresce, inflazione in calo","qe-esp","Recovery","Economia in crescita, prezzi calmi"],Espansione:["cresce, inflazione in salita","qe-rec","Overheat","Economia in crescita, prezzi in salita"],
-             Rallentamento:["rallenta, inflazione in calo","qe-sta","Reflation","Economia che frena, prezzi in calo"],Stagflazione:["rallenta, inflazione in salita","qe-sur","Stagflation","Economia che frena, prezzi alti"]};
+ const FASI={Ripresa:["cresce, inflazione in calo","qe-esp","Recovery","Economia in crescita, inflazione in calo o stabile"],Espansione:["cresce, inflazione in salita","qe-rec","Overheat","Economia in crescita, inflazione in salita"],
+             Rallentamento:["rallenta, inflazione sotto il 3%","qe-sta","Reflation","Economia che frena, inflazione sotto il 3%"],Stagflazione:["rallenta, inflazione dal 3% in su","qe-sur","Stagflation","Economia che frena, inflazione dal 3% in su"]};
+ // v9.375 la regola di Sahm e' verificata come segnale di recessione solo sugli USA: per le altre economie l'avviso
+ //   dice quello che misura ("Allarme disoccupazione")
+ const ALL=x=>x.id=="usa"?"Allarme recessione":"Allarme disoccupazione";
  const ORD=["Ripresa","Espansione","Rallentamento","Stagflazione"];   // v9.68 "Rallentamento" si chiamava "Recessione"           // in alto: crescita su; a destra: inflazione su
  // mercati collegati a ogni economia (punteggio COT della Dashboard: D.assets[chiave].score da -100 a +100)
  const COLLEGATI={usa:["DXY","SP500","US10Y"],eur:["EUR","EAFE"],jpn:["JPY"],gbr:["GBP"],aus:["AUD","COPPER","GOLD"],can:["CAD","WTI"]};
@@ -52,8 +55,8 @@ try{(function(){
  const st=E.storico,cel=x=>x?`<td class="num ${x[0]>=0?"up":"down"}">${pc(x[0])}</td>`:`<td class="num">n/d</td>`;
  const tab=st?`<table class="qe-tab"><tr><th>Fase</th><th class="num">S&amp;P 500</th><th class="num">Treasury</th><th class="num">Oro</th></tr>${ORD.filter(r=>st[r]).map(r=>`<tr><td>${r}</td>${cel(st[r].sp)}${cel(st[r].tr)}${cel(st[r].oro)}</tr>`).join("")}</table>`:"";
  const infoSez=info(`<b>Crescita</b>: in salita se l'anticipatore OCSE supera di almeno 0,1 punti il dato di 3 mesi prima. USA, Eurozona, Regno Unito e Canada: decide la maggioranza di 3 indicatori (anticipatore OCSE, produzione industriale, vendite al dettaglio o PIL mensile). <b>Inflazione</b>: in salita se supera di 0,3 punti il dato di 6 mesi prima.<br>
-   <b>Ripresa</b>: crescita in salita, inflazione in calo o stabile sotto il 3%. <b>Espansione</b>: crescita in salita, inflazione in salita o stabile dal 3%. <b>Rallentamento</b>: crescita in calo, inflazione in calo o stabile sotto il 3%. <b>Stagflazione</b>: crescita in calo, inflazione in salita o stabile dal 3%.<br>
-   <b>Allarme recessione</b>: disoccupazione salita di 0,5 punti dal minimo dell'ultimo anno (regola di Sahm).<br>
+   <b>Ripresa</b>: crescita in salita, inflazione in calo o stabile sotto il 3%. <b>Espansione</b>: crescita in salita, inflazione in salita o stabile dal 3%. <b>Rallentamento</b>: crescita in calo, inflazione sotto il 3%. <b>Stagflazione</b>: crescita in calo, inflazione dal 3% in su.<br>
+   <b>Allarme recessione</b> (USA) e <b>Allarme disoccupazione</b>: disoccupazione salita di 0,5 punti dal minimo dell'ultimo anno (regola di Sahm, verificata sulle recessioni USA).<br>
    <b>PIL stimato</b> (USA): crescita del trimestre in corso stimata in tempo reale (GDPNow, Fed di Atlanta).<br>
    ${tab?`<b>USA, com'&egrave; andata</b>: rendimento medio annuo del mese dopo, per fase.${tab}`:""}
    Le fasi non entrano nei punteggi.`,"qe-is");
@@ -124,7 +127,7 @@ try{(function(){
  const ms=m=>m?`<em class="qe-me">${T(MS[+m.slice(5,7)-1]||"")}</em>`:"",msa=m=>m?`${T(MS[+m.slice(5,7)-1]||"")} ${m.slice(0,4)} &middot; `:"";
  const card=x=>{if(x.regime=="Recessione")x.regime="Rallentamento";const f=FASI[x.regime];
   return `<button type="button" class="qe-card${x.id==sel?" on":""}" data-id="${x.id}" aria-expanded="${x.id==sel}" aria-controls="qe-det" title="${x.id==sel?"Chiudi il dettaglio":"Apri il dettaglio"}">
-   <span class="qe-cn">${bandiera(x.id)}<b>${esc(x.nome)}</b>${x.allarme?`<i class="qe-dot" title="Allarme recessione"></i>`:""}<svg class="qe-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+   <span class="qe-cn">${bandiera(x.id)}<b>${esc(x.nome)}</b>${x.allarme?`<i class="qe-dot" title="${ALL(x)}"></i>`:""}<svg class="qe-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
    <span class="qe-riga"><span class="qe-chip ${f[1]}">${x.regime}</span>${prima(x)}</span>
    <span class="qe-cs"><span>Crescita ${x.voti?frV(x.cresce):fr(x.cli,x.cli3,"bene",x.cresce)}${ms(x.mese_cli)}</span>${x.infl==null?"":`<span>Inflazione ${fx(x.infl,1)}% ${x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male",x.sale)}${ms(x.mese_cpi)}</span>`}</span></button>`;};
  // v9.374 CRESCITA A MAGGIORANZA (USA, Eurozona, Regno Unito, Canada): x.voti = {su, tot, ind:[{k, su, mese, var}]}.
@@ -139,7 +142,7 @@ try{(function(){
     <span class="qe-ax qe-ax2">Inflazione &#9654;</span></div>`;
   // v7.64 "100 = media" spostato nel fumetto (i) dell intestazione: le schede non vanno a capo
   const tiles=[ind("Anticipatore OCSE",fx(x.cli,1),`${msa(x.mese_cli)}3 mesi fa ${fx(x.cli3,1)}`,fr(x.cli,x.cli3,"bene")),
-   ...((x.voti&&x.voti.ind)||[]).filter(v=>ATT[v.k]&&v.var!=null).map(v=>ind(ATT[v.k],(v.var>0?"+":"")+fx(v.var,1)+"%",`${msa(v.mese)}variazione in 6 mesi`,frV(v.su))),
+   ...((x.voti&&x.voti.ind)||[]).filter(v=>ATT[v.k]&&v.var!=null).map(v=>ind(ATT[v.k],(v.var>0?"+":"")+fx(v.var,v.var&&Math.abs(v.var)<0.05?2:1)+"%",`${msa(v.mese)}variazione in 6 mesi`,frV(v.su))),
    // v9.71 un numero vuoto non si mostra mai ("n/d"): la riga sparisce e l'anomalia arriva all'amministratore (controlli.schede)
    x.infl==null?"":ind("Inflazione",fx(x.infl,1)+"%",`${msa(x.mese_cpi)}<em class="qe-ti">${x.tipo_infl}</em> &middot; 6 mesi fa ${fx(x.infl6,1)}%`,x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male"))];
   if(x.disoc!=null)tiles.push(ind("Disoccupazione",fx(x.disoc,1)+"%",msa(x.mese_disoc)+(x.sahm!=null?`Sahm ${fx(x.sahm,2)} su 0,50`:""),""));
@@ -169,8 +172,8 @@ try{(function(){
    <div class="qe-dons">${col.map(a=>{const l=a.label||"NEUTRO",c=/BUY/.test(l)?"up":/SELL/.test(l)?"down":"neu";return `<div class="qe-d" title="${esc(a.name)}: ${eti(l)}">${ciambella((a.score+100)/2,(a.score>0?"+":"")+Math.round(a.score),c)}<b>${esc(a.name)}</b><small>${eti(l)}</small></div>`;}).join("")}</div></div>`:"";
   // v7.64 intestazione senza rumore: fase e bandiera; descrizione, mese dei dati e allarme nel fumetto (i).
   //  L'avviso in pagina compare SOLO se c'e' un allarme recessione (informazione che serve vedere subito).
-  return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">Allarme recessione</span>`:""}
-    <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: ${f[3].toLowerCase()}. Dati di ${meseIt(x.mese)}.${x.allarme?" <b>Allarme recessione</b> attivo.":""}${x.voti?` <b>Crescita</b>: ${x.voti.su} su ${x.voti.tot} indicatori in aumento.`:""}<br><b>Anticipatore OCSE</b>: sopra 100 la crescita &egrave; sopra la media. <b>Inflazione</b>: prezzi al consumo in 12 mesi. <b>Disoccupazione</b>: quota della forza lavoro senza impiego.`)}</span></div>
+  return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">${ALL(x)}</span>`:""}
+    <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: ${f[3].toLowerCase()}. Dati di ${meseIt(x.mese)}.${x.allarme?` <b>${ALL(x)}</b> attivo.`:""}${x.voti?` <b>Crescita</b>: ${x.voti.su} su ${x.voti.tot} indicatori in aumento.`:""}<br><b>Anticipatore OCSE</b>: sopra 100 la crescita &egrave; sopra la media. <b>Inflazione</b>: prezzi al consumo in 12 mesi. <b>Disoccupazione</b>: quota della forza lavoro senza impiego.`)}</span></div>
    <div class="qe-main">${mappa}<div class="qe-ind qe-n${tiles.filter(Boolean).length}">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
  /* v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py -> E.curve[id] = {paese, oggi:{3M,2Y,5Y,10Y,30Y}, anno:{...}, data, it?}).
     Grafico: rendimento per scadenza, oggi (linea piena) e un anno fa (tratteggio); per l'Eurozona Germania e Italia.

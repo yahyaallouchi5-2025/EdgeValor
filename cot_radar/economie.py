@@ -598,6 +598,11 @@ def direzione_infl(cpi, soglia=SOGLIA_INFL):
 def regime(cresce, sale, infl, infl6):
     """Fase del ciclo. Inflazione 'su' = in salita (con la soglia, direzione_infl) oppure ferma sopra INFL_ALTA."""
     ferma = abs(infl - infl6) <= SOGLIA_INFL
+    # v9.375 (Ya, 12/12/2026: "etichette che dicono il vero") con la crescita in calo il nome lo decide il LIVELLO
+    #   dell'inflazione, non il verso: "Stagflazione" solo dal 3% in su (INFL_ALTA), altrimenti "Rallentamento".
+    #   Prima il Giappone era "Stagflazione" con l'inflazione al 2,3% solo perche' in salita dall'1,4%.
+    if not cresce:
+        return Q.REGIMI[(False, infl >= INFL_ALTA)]
     return Q.REGIMI[(cresce, bool(sale) or (ferma and infl >= INFL_ALTA))]
 
 
@@ -645,7 +650,7 @@ def fase(cli, cpi, une, oggi_mese=None, att=None):
             validi = [Q.mm(m_cli, -j) for j in range(ATT_VALIDITA_MESI + 1) if Q.mm(m_cli, -j) in d]
             if validi:
                 v = variazione_attivita(att[k], validi[0])
-                ind.append({"k": k, "su": d[validi[0]], "mese": validi[0], "var": None if v is None else round(v, 1) + 0.0})
+                ind.append({"k": k, "su": d[validi[0]], "mese": validi[0], "var": None if v is None else round(v, 2) + 0.0})   # v9.375 due decimali: la scheda mostra "-0,03%" e non "0,0%"
             else:
                 log.warning("economie: indicatore %s fermo a %s (oltre %d mesi): non vota", k, max(d), ATT_VALIDITA_MESI)
         out["voti"] = {"su": sum(1 for x in ind if x["su"]), "tot": len(ind), "ind": ind}

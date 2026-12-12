@@ -161,3 +161,13 @@ Object.assign(EB_EN,{"Crescita con 3 indicatori":"Growth with 3 indicators","Qua
 "Produzione industriale":"Industrial production","Vendite al dettaglio":"Retail sales","PIL mensile":"Monthly GDP","variazione in 6 mesi":"change over 6 months",
 ": in salita se l'anticipatore OCSE supera di almeno # punti il dato di # mesi prima. USA, Eurozona, Regno Unito e Canada: decide la maggioranza di # indicatori (anticipatore OCSE, produzione industriale, vendite al dettaglio o PIL mensile).":": rising if the OECD leading indicator exceeds the figure of # months earlier by at least # points. USA, Eurozone, United Kingdom and Canada: the majority of # indicators decides (OECD leading indicator, industrial production, retail sales or monthly GDP).",
 ": # su # indicatori in aumento.":": # out of # indicators rising."});
+
+// v9.375 etichette del Quadro economico che dicono il vero
+Object.assign(EB_EN,{"Economia in crescita, inflazione in calo o stabile":"Growing economy, inflation falling or stable","Economia in crescita, inflazione in salita":"Growing economy, rising inflation",
+"Economia che frena, inflazione sotto il 3%":"Slowing economy, inflation below 3%","Economia che frena, inflazione dal 3% in su":"Slowing economy, inflation at 3% or above",
+"Allarme disoccupazione":"Unemployment alert",
+": economia in crescita, inflazione in calo o stabile.":": growing economy, inflation falling or stable.",": economia in crescita, inflazione in salita.":": growing economy, rising inflation.",
+": economia che frena, inflazione sotto il 3%.":": slowing economy, inflation below 3%.",": economia che frena, inflazione dal 3% in su.":": slowing economy, inflation at 3% or above.",
+": crescita in calo, inflazione sotto il 3%.":": falling growth, inflation below 3%.",": crescita in calo, inflazione dal 3% in su.":": falling growth, inflation at 3% or above.",
+"Etichette del Quadro più precise":"More precise labels in the Economic picture",
+"Quadro economico: «Stagflazione» compare solo con l'inflazione dal 3% in su, altrimenti la fase è «Rallentamento». Fuori dagli USA l'avviso sulla disoccupazione si chiama «Allarme disoccupazione».":"Economic picture: “Stagflation” appears only with inflation at 3% or above, otherwise the phase is “Slowdown”. Outside the USA the unemployment warning is called “Unemployment alert”."});

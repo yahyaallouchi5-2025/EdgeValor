@@ -134,5 +134,23 @@ class Scarico(unittest.TestCase):
         self.assertEqual({e for e, _, _ in E.FONTI_ATT}, set(E.ATT_ECONOMIE))
 
 
+
+
+class Etichette(unittest.TestCase):
+    """v9.375 con la crescita in calo il nome lo decide il livello dell'inflazione (3%), non il verso."""
+
+    def test_stagflazione_solo_dal_3_per_cento(self):
+        self.assertEqual(E.regime(False, True, 2.3, 1.4), "Rallentamento")     # Giappone 12/2026: in salita ma al 2,3%
+        self.assertEqual(E.regime(False, True, 3.7, 3.2), "Stagflazione")
+        self.assertEqual(E.regime(False, False, 4.5, 6.0), "Stagflazione")     # in calo ma ancora alta
+        self.assertEqual(E.regime(False, False, 2.0, 2.9), "Rallentamento")
+        self.assertEqual(E.regime(False, False, 3.0, 3.0), "Stagflazione")
+
+    def test_con_la_crescita_in_salita_non_cambia(self):
+        self.assertEqual(E.regime(True, True, 2.3, 1.4), "Espansione")
+        self.assertEqual(E.regime(True, False, 3.7, 4.2), "Ripresa")
+        self.assertEqual(E.regime(True, False, 3.5, 3.4), "Espansione")        # ferma sopra il 3%
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-13T04",t:"Etichette del Quadro più precise",x:"Quadro economico: «Stagflazione» compare solo con l'inflazione dal 3% in su, altrimenti la fase è «Rallentamento». Fuori dagli USA l'avviso sulla disoccupazione si chiama «Allarme disoccupazione».",s:"sig",q:"#quadro"},
   {d:"2026-12-13T03",t:"Crescita con 3 indicatori",x:"Quadro economico: per USA, Eurozona, Regno Unito e Canada la direzione della crescita è decisa dalla maggioranza di 3 indicatori: anticipatore OCSE, produzione industriale e vendite al dettaglio (Canada: PIL mensile).",s:"sig",q:"#quadro"},
   {d:"2026-12-13T02",t:"Giappone: inflazione dall'istituto di statistica",x:"Quadro economico: l'inflazione del Giappone arriva ora dall'istituto di statistica giapponese, con il dato del mese più recente.",s:"sig",q:"#quadro"},
   {d:"2026-12-13T01",t:"Quadro economico: inflazione dagli istituti ufficiali",x:"L'inflazione di Eurozona, Regno Unito, Canada e Australia arriva ora da Eurostat, ONS, Statistics Canada e ABS: dato più recente e, per l'Australia, mensile invece che trimestrale.",s:"sig",q:"#quadro"},
