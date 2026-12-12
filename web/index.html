@@ -194,8 +194,22 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
  let B=null,K=null,fatto=false;
  try{B=JSON.parse(document.getElementById("ebprem").textContent||"null");}catch(e){}
  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- async function apriBlocco(x){if(!K||!x||!B||x.id!==B.id)return null;
-  const chiaro=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(x.iv)},K,b64(x.c));
+ // v9.363 PAGINA RIMASTA APERTA DURANTE UNA NUOVA PUBBLICAZIONE (Ya, 12/12/2026: "Dettaglio non disponibile" sulle azioni):
+ //   i file Premium del sito (azioni) sono cifrati con la chiave dell'ULTIMA pubblicazione, la pagina aperta ha quella di
+ //   prima. Invece di fallire, si chiede al database la chiave della pubblicazione del file (stesso controllo dei
+ //   diritti: prova, abbonamento, riservati) e la si tiene in memoria. Nessun ricaricamento della pagina.
+ const ALTRE={};                                       // id pubblicazione -> promessa della chiave (null se il database non la da'); una sola richiesta per id
+ function chiaveDi(id){return id in ALTRE?ALTRE[id]:(ALTRE[id]=chiediChiave(id).catch(e=>{console.warn("[EdgeValor] premium: chiave non letta",e);delete ALTRE[id];return null;}));}
+ async function chiediChiave(id){
+  let S=null;try{S=JSON.parse(localStorage.getItem("ebSess")||"null");}catch(e){}if(!S||!S.r)return null;
+  const t=await token(S);if(!t)return null;
+  const r=await fetch(API+"/rest/v1/rpc/chiave_premium",{method:"POST",headers:{apikey:CHIAVE,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({pub:id})});
+  const k=r.ok?await r.json().catch(()=>null):null;
+  console.log("[EdgeValor] premium: file di un'altra pubblicazione, chiave "+(k?"ricevuta":"non ricevuta"));
+  return k?await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]):null;}
+ async function apriBlocco(x){if(!K||!x||!B)return null;
+  const kk=x.id===B.id?K:await chiaveDi(x.id);if(!kk)return null;
+  const chiaro=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(x.iv)},kk,b64(x.c));
   const flusso=new Blob([chiaro]).stream().pipeThrough(new DecompressionStream("deflate"));
   return JSON.parse(await new Response(flusso).text());}
  window.ebPrem={attivo:false,

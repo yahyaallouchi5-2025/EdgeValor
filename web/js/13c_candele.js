@@ -244,7 +244,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   come su TradingView. Solo a schermo intero: fuori c'e' gia' il titolo della scheda (niente doppioni, vedi stile.css)
    // v9.301 azioni: O.nome (nome dell'azienda e ticker), senza la freccia del cambio mercato (vfc-nfix)
    if(SK){let nome="";try{nome=O.nome||(window.TV&&TV.spec&&typeof tvInfo=="function"?tvInfo(TV.spec).nome:"")||z.strumento||"";}catch(_){}
-    if(nome){const nm=document.createElement("b");nm.className="vfc-nome"+(O.nome?" vfc-nfix":"");nm.textContent=nome;rg.prepend(nm);}}}
+    if(nome){const nm=document.createElement("b");nm.className="vfc-nome";   /* v9.363 anche sulle azioni il nome apre il selettore dei mercati (prima: vfc-nfix, nome fisso) */nm.textContent=nome;rg.prepend(nm);}}}
   function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")

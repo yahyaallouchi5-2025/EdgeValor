@@ -395,13 +395,14 @@ try{(function(){const el=$("azioni");if(!el)return;
    ov.classList.remove("on");document.documentElement.classList.remove("azaperto");document.removeEventListener("keydown",tasto);setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML="";},250);};
   const tasto=e=>{if(e.key=="Escape"&&!document.documentElement.classList.contains("vfcaperto"))chiudi();};   // v9.301 Esc a schermo intero chiude solo lo schermo interodocument.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
   document.documentElement.classList.add("azaperto");                                  // blocca lo scorrimento della pagina sotto
+  ov.dataset.tit=tk;                                    // v9.363 il selettore dei mercati (13e_selettore.js) sa quale azione e' aperta
   // v9.300 (Ya, 08/12/2026: "piu' spazio, piu' pulizia") testata Premium: nome, ticker e stellina; sotto i prossimi conti
   //   e il PDF sulla stessa riga. Prezzo e orario sono gia' sul grafico; la Forza scende sopra i rendimenti.
   const NUOVA=!!(EB_PREMIUM&&window.ebCandele);
   const dqBtn=t=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);return p?`<button type="button" class="azdqv" data-t="${esc(p.t)}">Seconda quotazione: la principale &egrave; <b>${esc(p.n)} &middot; ${esc(p.t)}</b><span aria-hidden="true">&rarr;</span></button>`:"";};
   ov.innerHTML=`<div class="azpan" role="dialog" aria-modal="true" aria-label="${esc(t.n)}">
    <div class="azbarra"><button class="azx" aria-label="Torna all'elenco dei titoli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
-    <span class="azbt"><b>${esc(t.n)}</b><small>${esc(t.t)}</small></span></div>
+    <span class="azbt${EB_PREMIUM?" azbt-sel":""}"${EB_PREMIUM?` role="button" tabindex="0" title="${T("Cambia mercato")}"`:""}><b>${esc(t.n)}</b><small>${esc(t.t)}</small></span></div>
    <div class="azwrap">
    ${NUOVA?`<div class="aztesta azt2"><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3>${dqBtn(t)}${evAvviso(t)}
     <div class="azhr"><span class="azccs"></span><span class="azisin"></span>${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div></div>`:`<div class="aztesta"><span class="small azsez">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).join(", ")} &middot; ${esc(borsa(t.t))}<span class="azisin"></span></span><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3><div class="azfzr">${forzaTesta(t)}${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div>${(()=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);   // v7.24 seconda quotazione: rimando alla principale

@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-12T15",t:"Un solo selettore per tutti i mercati",x:"Grafico: toccando il nome dello strumento si cerca e si apre qualsiasi mercato, anche dalle azioni: Forex, indici, materie prime, crypto e tutte le azioni dell'Azionario.",s:"azioni"},
   {d:"2026-12-12T14",t:"Flussi 26 settimane: scala completa",x:"Grafico: la scala dei flussi COT si adatta da sola alla barra più lunga e mostra cinque livelli, dal massimo al minimo.",s:"assets"},
   {d:"2026-12-12T13",t:"Avviso «Sei offline»",x:"Se cade la connessione il terminale si offusca e lo segnala: prezzi e alert non si aggiornano. Al ritorno della connessione riprende da solo.",s:""},
   {d:"2026-12-12T12",t:"Quadro a 3 mesi in tutti i mercati",x:"Azionario: il Quadro a 3 mesi arriva anche sulle azioni di Europa, Regno Unito, Giappone, Cina e Hong Kong, India, Canada e Australia, con i conti annuali di ogni società. Sotto i due numeri c'è lo stesso dato per tutte le azioni; Euforia e Forte calo sono una riga dentro il Quadro.",s:"azioni"},
