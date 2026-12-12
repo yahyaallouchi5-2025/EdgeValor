@@ -25,6 +25,14 @@ def flussi(ser, settimane=26):
     return [[n[i][0], round(n[i][1] - n[i - 1][1], 2)] for i in range(max(1, len(n) - settimane), len(n))]
 
 
+def flussi_ls(ser, settimane=26):
+    """v9.369 (Ya, 12/12/2026) dettaglio del fumetto dei flussi: per le stesse settimane di flussi() la variazione, in
+    contratti, dei long e degli short degli speculatori: [[long, short], ...] nello stesso ordine. Serve a leggere
+    COME e' cambiato il netto: long chiusi, short aperti o tutti e due."""
+    return [[round(ser[i]["long"] - ser[i - 1]["long"]), round(ser[i]["short"] - ser[i - 1]["short"])]
+            for i in range(max(1, len(ser) - settimane), len(ser))]
+
+
 def posizioni(ser, settimane=350):
     """v9.62 (Ya, 27/11/2026) riquadro "Speculatori · % open interest" del grafico: la posizione VERA di ogni settimana
     (netto Non Commercial in % dell'open interest) degli ultimi ~3 anni, cosi' copre tutto il grafico giornaliero
@@ -50,7 +58,7 @@ def analyse(cot_rows, fred, ecb):
         if not now:
             continue
         now.update(key=k, name=NOMI_EN.get(k, name), it=name, group=group, cot_prev=prev["cot"] if prev else None, mkt=None,
-                   flussi=flussi(ser), pos=posizioni(ser))
+                   flussi=flussi(ser), flussi_ls=flussi_ls(ser), pos=posizioni(ser))
         assets[k] = now
         hist[k] = ser
     missing = [a[0] for a in ASSETS if a[0] not in assets]

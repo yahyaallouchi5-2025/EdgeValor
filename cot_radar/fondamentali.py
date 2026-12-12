@@ -48,7 +48,19 @@ GIORNI_CIK = 7                  # la tabella ticker -> CIK si riscarica una volt
 # concetti XBRL (us-gaap) in ordine di preferenza: il primo con un valore per quell'anno vince
 RICAVI = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
           "RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense",
-          "TotalRevenuesAndOtherIncome", "InterestAndDividendIncomeOperating"]
+          "TotalRevenuesAndOtherIncome", "InterestAndDividendIncomeOperating",
+          "InterestIncomeOperating"]   # v9.369 societa' di credito al consumo (Synchrony): interessi attivi totali
+# v9.369 RICAVI RICAVATI: alcune societa' (APA) scrivono il totale dei ricavi con una voce propria, che la SEC non riporta
+#   fra i dati standard. Il conto economico pero' e' "ricavi - costi totali = utile prima delle imposte": quindi
+#   ricavi = costi totali + utile prima delle imposte (APA 2024: 8,20 + 1,53 = 9,74 mld, uguale al bilancio pubblicato).
+#   Si usa solo se le voci standard non arrivano all'ultimo anno dell'utile.
+COSTI_TOT = ["CostsAndExpenses"]
+UTILE_LORDO_IMPOSTE = ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"]
+# v9.369 SOCIETA' CON UN NUOVO NUMERO SEC: dopo una riorganizzazione (Exxon nel 2026: nuova capogruppo "ExxonMobil
+#   Holdings") la SEC apre un numero nuovo che ha solo le trimestrali recenti; i bilanci annuali restano sotto il numero
+#   di prima. ticker -> numero SEC di prima: i due archivi si leggono insieme (unisci_fatti).
+CIK_PRIMA = {"XOM": 34088}
 UTILE = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]
 DEBITO_TOT = ["LongTermDebt", "DebtLongtermAndShorttermCombinedAmount"]
 DEBITO_LUNGO = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
@@ -142,10 +154,40 @@ def _azioni_anno(fatti):
     return {k: v[0] for k, v in out.items()}
 
 
+def unisci_fatti(prima, dopo):
+    """v9.369 archivio SEC della societa' di prima + quello della nuova capogruppo: per ogni voce e unita' le due liste
+    di valori una dopo l'altra (prima la vecchia). Se una delle due manca torna l'altra."""
+    if not prima or not dopo:
+        return dopo or prima
+    out = {k: v for k, v in dopo.items() if k != "facts"}
+    out["facts"] = {}
+    for ns in set(prima.get("facts") or {}) | set(dopo.get("facts") or {}):
+        a, b = (prima.get("facts") or {}).get(ns) or {}, (dopo.get("facts") or {}).get(ns) or {}
+        out["facts"][ns] = {}
+        for c in set(a) | set(b):
+            ua, ub = (a.get(c) or {}).get("units") or {}, (b.get(c) or {}).get("units") or {}
+            out["facts"][ns][c] = dict(b.get(c) or a.get(c), units={u: (ua.get(u) or []) + (ub.get(u) or []) for u in set(ua) | set(ub)})
+    return out
+
+
+def _ricavi(fatti, ut):
+    """v9.369 ricavi annuali: voci standard; se non arrivano all'ultimo anno dell'utile, costi totali + utile prima
+    delle imposte (vedi COSTI_TOT), purche' quella serie arrivi piu' avanti."""
+    ric = _annuali(fatti, RICAVI)
+    if ut and (not ric or max(ric) < max(ut)):
+        c, p = _annuali(fatti, COSTI_TOT), _annuali(fatti, UTILE_LORDO_IMPOSTE)
+        der = {k: c[k] + p[k] for k in set(c) & set(p)}
+        if der and (not ric or max(der) > max(ric)):
+            log.info("bilanci SEC: ricavi ricavati da costi totali + utile prima delle imposte (ultimo anno %s)", max(der))
+            return der
+    return ric
+
+
 def estrai(fatti, settore=None):
     """Sintesi degli ultimi ANNI anni fiscali: {anni: [{a, fine, ricavi, utile, debito, cassa, pn, dn}], perdite,
     crescita (% annua dei ricavi), giudizio, motivo}. None se mancano ricavi o utile."""
-    ric, ut = _annuali(fatti, RICAVI), _annuali(fatti, UTILE)
+    ut = _annuali(fatti, UTILE)
+    ric = _ricavi(fatti, ut)
     if not ric or not ut:
         return None
     dt, dl, db = _annuali(fatti, DEBITO_TOT, False), _annuali(fatti, DEBITO_LUNGO, False), _annuali(fatti, DEBITO_BREVE, False)
@@ -356,6 +398,11 @@ def trimestri(fatti):
     Le variazioni sull'anno prima le calcola il sito (stesso trimestre di ~1 anno prima)."""
     ric = _trimestrali(_periodi(fatti, RICAVI))
     ut = _trimestrali(_periodi(fatti, UTILE))
+    if ut and (not ric or max(ric) < max(ut)):            # v9.369 ricavi ricavati (vedi COSTI_TOT), come per gli anni
+        c, p = _periodi(fatti, COSTI_TOT), _periodi(fatti, UTILE_LORDO_IMPOSTE)
+        der = _trimestrali({k: c[k] + p[k] for k in set(c) & set(p)})
+        if der and (not ric or max(der) > max(ric)):
+            ric = der
     eps = _trimestrali(_periodi(fatti, EPS, "USD/shares"))
     fini = sorted(set(ric) & set(ut))[-TRIMESTRI:]
     out = []
@@ -410,6 +457,11 @@ def aggiorna(cartella, oggi=None, el=None, scarica=None, pausa=PAUSA):
             fatti = get(URL_FATTI.format(cik=cik)) if cik else None
             if pausa and cik:
                 time.sleep(pausa)
+            if t.upper() in CIK_PRIMA and CIK_PRIMA[t.upper()] != cik:   # v9.369 bilanci annuali sotto il numero di prima
+                try:
+                    fatti = unisci_fatti(get(URL_FATTI.format(cik=CIK_PRIMA[t.upper()])), fatti)
+                except Exception as e:
+                    log.warning("bilanci SEC: %s archivio di prima non letto (%s: %s)", t, type(e).__name__, e)
             try:                                         # un'azienda con dati strani NON deve fermare le altre
                 sintesi = estrai(fatti, x.get("s")) if fatti else None
             except Exception as e:

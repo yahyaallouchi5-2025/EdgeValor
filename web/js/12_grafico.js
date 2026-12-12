@@ -53,6 +53,15 @@ function flussiDi(spec){const t=spec.slice(0,1),k=spec.slice(2);
  if(t=="a"){const f=(D.assets[k]||{}).flussi||[],inv=invDi(k);return f.map(([d,v])=>[d,inv?-v:v]);}
  const p=D.pairs.find(x=>x.pair==k)||{},fb=new Map((D.assets[p.base]||{}).flussi||[]),fq=new Map((D.assets[p.quote]||{}).flussi||[]);
  return [...fb.keys()].filter(d=>fq.has(d)).sort().map(d=>[d,+(fb.get(d)-fq.get(d)).toFixed(2)]);}
+/* v9.369 (Ya, 12/12/2026) DETTAGLIO DEL FLUSSO nel fumetto: variazione in contratti dei long e degli short degli
+   speculatori nella settimana (analisi.flussi_ls, stesso ordine di flussi). Dice COME e' cambiato il netto: long chiusi,
+   short aperti o tutti e due. Strumento: una riga. Coppia: una riga per valuta. Strumento quotato al contrario: long e
+   short scambiati (un long sul future e' uno short su quello che mostra il grafico). -> [{n: nome|null, l, s}] */
+function flussiLs(spec,d){const t=spec.slice(0,1),k=spec.slice(2);
+ const di=(a)=>{const x=D.assets[a]||{},f=x.flussi||[],ls=x.flussi_ls||[],i=f.findIndex(q=>q[0]==d);return i<0||!ls[i]?null:ls[i];};
+ if(t=="a"){const r=di(k);return !r?[]:[invDi(k)?{n:null,l:r[1],s:r[0]}:{n:null,l:r[0],s:r[1]}];}
+ const p=D.pairs.find(x=>x.pair==k)||{};
+ return [p.base,p.quote].map(a=>{const r=di(a);return r?{n:a,l:r[0],s:r[1]}:null;}).filter(Boolean);}
 /* Lettura delle ultime 3 settimane (swing): somma dei flussi e quante settimane vanno nella stessa direzione.
    3 su 3 nello stesso verso = flusso CONCENTRATO (posizionamento che si sta costruendo), 2 su 3 = prevalente. */
 function tre(f){const u=f.slice(-3),tot=u.reduce((s,x)=>s+x[1],0),su=u.filter(x=>x[1]>0).length,giu=u.filter(x=>x[1]<0).length;
@@ -307,7 +316,9 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];
    rs.forEach((x,j)=>x.classList.toggle("on",j==i));
-   tip.innerHTML=`<b>Uscita ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em><small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
+   tip.innerHTML=`<b>Uscita ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em>${flussiLs(spec,d).map(q=>{
+     const num=(n,su)=>`<i style="color:${!n?"var(--ink2)":(n>0)==su?"var(--sb)":"var(--ss)"}">${n>0?"+":n<0?"−":""}${(()=>{try{return Math.abs(n).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"});}catch(e){return fx(Math.abs(n),0);}})()}</i>`;   // "always": in italiano anche 1.328 ha il punto
+     return `<span class="sk-tls">${q.n?`<u>${esc(q.n)}</u>`:""}Long ${num(q.l,true)}<s>·</s>Short ${num(q.s,false)}${q.n?"":" "+T("contratti")}</span>`;}).join("")}<small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
    tip.hidden=false;const x=(i+.5)/f.length*r.width,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";};
   const via=()=>{tip.hidden=true;rs.forEach(x=>x.classList.remove("on"));};
   fp.addEventListener("pointermove",mostra);fp.addEventListener("pointerdown",mostra);fp.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});
