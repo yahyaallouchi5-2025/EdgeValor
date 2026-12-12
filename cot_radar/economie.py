@@ -123,6 +123,124 @@ def scarica_inflazione(get=_get):
     return out
 
 
+# --------------------------------------------------------------------------- v9.372 INFLAZIONE DAGLI ISTITUTI UFFICIALI
+# (Ya, 12/12/2026: "aggiungi delle fonti, Eurostat eccetera: dobbiamo avere dati affidabili")
+# La BIS raccoglie i dati degli istituti nazionali ma li pubblica dopo: l'Eurozona era un mese indietro e l'Australia
+# aveva lo stesso valore trimestrale ripetuto su tre mesi (3,9% "ferma" mentre il dato mensile vero era salito al 4,9%).
+# Qui si legge l'inflazione annua direttamente da chi la calcola. Verifica del 12/12/2026 sui mesi in comune con la BIS:
+#   Eurozona (Eurostat, HICP)        differenza mediana 0,03 punti su 142 mesi, e ha un mese in piu' (stima flash)
+#   Regno Unito (ONS, CPI)           0,04 su 322 mesi
+#   Canada (Statistics Canada, CPI)  0,02 su 148 mesi (variazione annua calcolata dall'indice)
+#   Australia (ABS, CPI mensile)     serie mensile vera, dal 2025-04: per i mesi prima resta la BIS
+# USA: gia' da FRED (calcola). Giappone: resta la BIS (l'istituto giapponese chiede una chiave).
+# REGOLA DI SICUREZZA (unisci_inflazione): il dato ufficiale sostituisce quello BIS mese per mese SOLO se sui mesi in
+# comune le due serie raccontano la stessa cosa (differenza mediana entro la tolleranza); altrimenti resta la BIS e lo
+# si scrive nel log. Ogni fonte e' isolata: se una cade, le altre e la BIS restano.
+URL_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_cphi_m"
+                "?format=JSON&geo=EA&indic=TOTAL&unit=RT12&sinceTimePeriod={dal}")
+URL_ONS = "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data"
+URL_STATCAN = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+VETTORE_CPI_CANADA = 41690973          # indice dei prezzi al consumo, tutte le voci, Canada (2002=100)
+URL_ABS = "https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/3.10001.10.50.M?format=jsondata"
+MESI_ONS = {"JAN": "01", "FEB": "02", "MAR": "03", "APR": "04", "MAY": "05", "JUN": "06", "JUL": "07", "AUG": "08",
+            "SEP": "09", "OCT": "10", "NOV": "11", "DEC": "12"}
+# codice BIS dell'economia -> tolleranza (punti) della differenza mediana con la BIS. Australia piu' larga: la BIS ha
+# il dato trimestrale ripetuto, quindi i mesi non possono coincidere.
+TOLLERANZA_INFL = {"XM": 0.3, "GB": 0.3, "CA": 0.3, "AU": 0.8}
+MESI_CONFRONTO = 24                    # mesi in comune (i piu' recenti) usati per il confronto
+MIN_COMUNI = 6                         # sotto questo numero di mesi in comune il confronto non e' possibile
+INFL_PLAUSIBILE = (-5.0, 30.0)         # fuori da qui e' un errore della fonte, non un dato
+
+
+def _post(url, corpo, timeout=120):
+    req = urllib.request.Request(url, data=json.dumps(corpo).encode(),
+                                 headers={"User-Agent": UA, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def _eurostat(get):
+    j = json.loads(get(URL_EUROSTAT.format(dal="2015-01")))
+    mesi = {v: k for k, v in j["dimension"]["time"]["category"]["index"].items()}
+    return {mesi[int(k)]: float(v) for k, v in j["value"].items() if v is not None}
+
+
+def _ons(get):
+    out = {}
+    for x in json.loads(get(URL_ONS)).get("months") or []:
+        p = str(x.get("date", "")).split()
+        if len(p) == 2 and p[1].upper() in MESI_ONS and x.get("value") not in ("", None):
+            out[p[0] + "-" + MESI_ONS[p[1].upper()]] = float(x["value"])
+    return out
+
+
+def _statcan(get, post=_post):
+    j = json.loads(post(URL_STATCAN, [{"vectorId": VETTORE_CPI_CANADA, "latestN": 160}]))
+    idx = {p["refPer"][:7]: float(p["value"]) for p in j[0]["object"]["vectorDataPoint"] if p.get("value") is not None}
+    return {m: round((v / idx[Q.mm(m, -12)] - 1) * 100, 1) for m, v in idx.items() if idx.get(Q.mm(m, -12))}
+
+
+def _abs(get):
+    j = json.loads(get(URL_ABS))
+    tempi = [v["id"] for v in j["data"]["structure"]["dimensions"]["observation"][0]["values"]]
+    serie = list(j["data"]["dataSets"][0]["series"].values())
+    if len(serie) != 1:
+        raise ValueError("attesa una serie, trovate %d" % len(serie))
+    return {tempi[int(k)]: float(v[0]) for k, v in serie[0]["observations"].items() if v and v[0] is not None}
+
+
+FONTI_INFL = (("XM", "Eurostat", _eurostat), ("GB", "ONS", _ons), ("CA", "Statistics Canada", _statcan),
+              ("AU", "ABS", _abs))
+
+
+def scarica_inflazione_ufficiale(get=_get, post=_post, oggi=None):
+    """{codice BIS: {'AAAA-MM': inflazione annua %}} dagli istituti ufficiali. Ogni fonte e' isolata; una serie passa
+    solo se ha almeno 12 mesi, valori plausibili e nessun mese nel futuro."""
+    adesso = (oggi or datetime.now(timezone.utc).date()).strftime("%Y-%m")
+    out = {}
+    for codice, nome, fn in FONTI_INFL:
+        try:
+            s = fn(get, post) if fn is _statcan else fn(get)
+            s = {m: v for m, v in s.items() if _MESE.match(str(m)) and isinstance(v, float) and math.isfinite(v)}
+            if len(s) < 12:
+                raise ValueError("solo %d mesi" % len(s))
+            if max(s) > adesso:
+                raise ValueError("mese nel futuro: %s" % max(s))
+            strani = [m for m, v in s.items() if not INFL_PLAUSIBILE[0] <= v <= INFL_PLAUSIBILE[1]]
+            if strani:
+                raise ValueError("valori fuori scala in %s" % strani[:3])
+            out[codice] = s
+            log.info("economie: inflazione %s da %s, %d mesi fino a %s (%.1f%%)", codice, nome, len(s), max(s), s[max(s)])
+        except Exception as e:                           # noqa: BLE001  una fonte giu' non ferma le altre
+            log.warning("economie: inflazione %s da %s non letta (%s: %s), resta la BIS", codice, nome, type(e).__name__, e)
+    return out
+
+
+def unisci_inflazione(bis, ufficiale, tolleranza):
+    """Serie da usare: quella BIS con sopra i mesi dell'istituto ufficiale, se le due sono coerenti. -> (serie, fonte)
+    fonte = "ufficiale" | "BIS". Senza serie ufficiale, o se sui mesi in comune la differenza mediana supera la
+    tolleranza, o se l'ufficiale e' piu' vecchia della BIS, resta la BIS (mai un dato peggiore di prima)."""
+    bis, uff = solo_mesi(bis), solo_mesi(ufficiale)
+    if not uff:
+        return bis, "BIS"
+    if not bis:
+        return uff, "ufficiale"
+    if max(uff) < max(bis):
+        log.warning("economie: inflazione ufficiale ferma a %s, la BIS arriva a %s: resta la BIS", max(uff), max(bis))
+        return bis, "BIS"
+    comuni = sorted(set(bis) & set(uff))[-MESI_CONFRONTO:]
+    if len(comuni) < MIN_COMUNI:
+        log.warning("economie: solo %d mesi in comune tra ufficiale e BIS: resta la BIS", len(comuni))
+        return bis, "BIS"
+    diff = sorted(abs(bis[m] - uff[m]) for m in comuni)
+    mediana = diff[len(diff) // 2]
+    if mediana > tolleranza:
+        log.warning("economie: inflazione ufficiale diversa dalla BIS (mediana %.2f punti su %d mesi, tolleranza %.2f): "
+                    "resta la BIS", mediana, len(comuni), tolleranza)
+        return bis, "BIS"
+    return dict(bis, **uff), "ufficiale"
+
+
 def scarica_tassi(get=_get):
     """{serie FRED: {'AAAA-MM': %}} per tutte le serie di TASSI (una richiesta per serie; una serie che non risponde
     resta fuori e le altre restano valide)."""
@@ -183,12 +301,16 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
         fresca = False
     if not cache.get("tassi"):                          # v9.259 cache di prima delle curve: si riscarica subito
         fresca = False
+    if "cpi_uff" not in cache:                          # v9.372 cache di prima delle fonti ufficiali: si riscarica subito
+        fresca = False
     if scarica and not fresca:
         for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione),
-                           ("tassi", scarica_tassi)):
+                           ("tassi", scarica_tassi), ("cpi_uff", scarica_inflazione_ufficiale)):
             try:
                 dati = fn()
-                if dati:
+                if chiave == "cpi_uff":                 # v9.372 fonte per fonte: chi non risponde oggi tiene la copia di ieri
+                    cache[chiave] = dict(cache.get(chiave) or {}, **(dati or {}))
+                elif dati:
                     cache[chiave] = dati
             except Exception as e:                     # una fonte giu' non ferma le altre
                 log.warning("economie: %s non scaricato (%s), resta la copia precedente", chiave, e)
@@ -378,6 +500,12 @@ def calcola(fred, cartella=None, scarica=True):
     for eid, nome, ocse, bis, valuta in ECONOMIE:
         c = cli_eurozona(cli) if eid == "eur" else cli.get(ocse) or {}
         p = cpi.get(bis) or {}
+        fonte_infl = "BIS"
+        if bis in TOLLERANZA_INFL:                   # v9.372 istituto ufficiale al posto della BIS, se coerente
+            try:
+                p, fonte_infl = unisci_inflazione(p, (cache.get("cpi_uff") or {}).get(bis), TOLLERANZA_INFL[bis])
+            except Exception as e:
+                log.warning("economie: inflazione ufficiale di %s non usata (%s)", nome, e)
         if eid == "usa" and usa_fred:                # inflazione USA: stessa serie della card USA (FRED, piu' fresca)
             vero = Q.mensile(fred.get("CPIAUCSL"))
             cpi_f = Q.colma(vero)                                  # v9.71 ottobre 2025 mai pubblicato
@@ -386,6 +514,7 @@ def calcola(fred, cartella=None, scarica=True):
             #   l'inflazione di ottobre 2026 usciva 3,9% contro il 3,7% ufficiale. Si tolgono solo i mesi finali stimati.
             while p and not (max(p) in vero and Q.mm(max(p), -12) in vero):
                 del p[max(p)]
+            fonte_infl = "FRED" if p else fonte_infl
         u = Q.mensile(fred.get("UNRATE")) if eid == "usa" else (une.get(UNE_EUR if eid == "eur" else ocse) or {})
         try:
             st = fase(c, p, u)
@@ -395,7 +524,7 @@ def calcola(fred, cartella=None, scarica=True):
         if not st:
             log.warning("economie: %s senza dati sufficienti", nome)
             continue
-        st.update({"id": eid, "nome": nome, "valuta": valuta})
+        st.update({"id": eid, "nome": nome, "valuta": valuta, "fonte_infl": fonte_infl})
         try:                                         # v9.259 pendenza della curva 10 anni - 3 mesi (mai bloccante)
             tl, tb = TASSI.get(eid, (None, None))
             c3 = curva_10_3((cache.get("tassi") or {}).get(tl), (cache.get("tassi") or {}).get(tb))
