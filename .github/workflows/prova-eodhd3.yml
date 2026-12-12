@@ -15,6 +15,7 @@ jobs:
       - name: Interroga EODHD
         env:
           EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}       # v9.373 istituto di statistica giapponese (inflazione)
         run: mkdir out && cd out && python3 -u ../strumenti/prova_eodhd3.py
       - name: Salva nel ramo "prova-eodhd3"
         run: |
