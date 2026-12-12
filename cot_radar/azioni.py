@@ -84,7 +84,7 @@ SETTORI = [  # id, nome, ETF di riferimento USA (SPDR)
 ]
 LISTINI = {"sp500": "S&P 500", "ndx": "Nasdaq-100", "mib": "FTSE MIB", "dax": "DAX 40", "sx5e": "Euro Stoxx 50",
            "n225": "Nikkei 225", "hsi": "Hang Seng", "sse50": "SSE 50 Cina", "nifty": "Nifty 50 India",
-           "ftse100": "FTSE 100", "tsx60": "TSX 60 Canada", "asx50": "ASX 50 Australia",     # v7.23: 3 nuove borse
+           "ftse100": "FTSE 100", "tsx60": "S&P/TSX Composite Canada", "asx50": "S&P/ASX 200 Australia",   # v7.23: 3 nuove borse; v9.370 listini completi (listini_etf.py), id invariati
            "ipo": "Nuove quotazioni",                                  # v9.274 grandi aziende appena quotate (fuori dagli indici)
            "grandi": "Grandi investitori"}       # v9.364 titoli dei portafogli 13F fuori dagli indici (elenco_extra.py)
 INDICI = [("^GSPC", "S&P 500", "sp500"), ("^NDX", "Nasdaq-100", "ndx"), ("FTSEMIB.MI", "FTSE MIB", "mib"),
@@ -158,6 +158,14 @@ def carica_extra(cartella):
         from . import elenco_extra
         EXTRA[:] = elenco_extra.titoli(cartella)
         log.info("azioni: %d titoli aggiunti all'elenco (grandi investitori)", len(EXTRA))
+        try:                                             # v9.370 listini completi dai file degli ETF (listini_etf.py)
+            from . import listini_etf
+            gia = {x["t"] for x in EXTRA}
+            piu = [x for x in listini_etf.titoli(cartella) if x["t"] not in gia]
+            EXTRA.extend(piu)
+            log.info("azioni: %d titoli dei listini completi (Australia, Canada)", len(piu))
+        except Exception as e:                           # noqa: BLE001
+            log.warning("azioni: listini completi non letti (%s)", type(e).__name__)
     except Exception as e:                               # noqa: BLE001
         log.warning("azioni: elenco aggiuntivo non letto (%s)", type(e).__name__)
         EXTRA[:] = []
@@ -993,6 +1001,16 @@ def main(argv):
         except Exception:
             import traceback
             log.error("elenco aggiuntivo non aggiornato:\n%s", traceback.format_exc())
+        # v9.370 listini completi di Australia e Canada dal file ufficiale dell'ETF (una volta a settimana), mai bloccante
+        #   Il download parte solo nel giro vero (dove c'e' la chiave dei prezzi) o con LISTINI_ETF=1: i test e le prove
+        #   in locale non toccano la rete; l'elenco gia' salvato si legge comunque (carica_extra).
+        try:
+            from . import listini_etf
+            if os.environ.get("EODHD_API_KEY") or os.environ.get("LISTINI_ETF") == "1":
+                listini_etf.aggiorna(cartella)
+        except Exception:
+            import traceback
+            log.error("listini completi non aggiornati:\n%s", traceback.format_exc())
         carica_extra(cartella)
     # v6.86 --area asia|europa|usa: si scaricano solo i titoli di quell'area (gli altri restano alla copia del loro giro).
     # Senza --area (o "tutte", es. avvio a mano) si aggiornano tutti come prima.

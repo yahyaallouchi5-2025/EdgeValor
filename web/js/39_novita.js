@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-12T23",t:"Australia e Canada: listini completi",x:"Azionario: entrano tutti i titoli dell'S&P/ASX 200 (200 titoli, prima 43) e dell'S&P/TSX Composite (oltre 210, prima 59), ognuno con settore, grafico e scheda. Il Quadro economico legge i settori su panieri più ampi.",s:"azioni"},
   {d:"2026-12-12T21",t:"Flussi COT: long e short in contratti",x:"Nel grafico dei flussi a 26 settimane il fumetto di ogni barra mostra quanti contratti long e short sono cambiati: si legge se il netto si è mosso per long chiusi, short aperti o entrambi.",s:"sig"},
   {d:"2026-12-12T20",t:"Bilanci di Exxon, Synchrony, APA e Xcel",x:"Azionario: tornano i bilanci annuali e trimestrali di Exxon Mobil, Synchrony, APA e Xcel Energy, letti dai documenti SEC.",s:"azioni"},
   {d:"2026-12-12T19",t:"Nuovo logo nei PDF",x:"I PDF di Portafogli e Azionario portano in alto il logo EdgeValor aggiornato, lo stesso del terminale.",s:"port"},

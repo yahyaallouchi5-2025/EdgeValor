@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+"""
+listini_etf.py - v9.370 LISTINI COMPLETI DAI FILE UFFICIALI DEGLI ETF (Ya, 12/12/2026: "bisogna allargare i listini...
+dobbiamo avere tutti i dati dei loro panieri, dall'immobiliare ai beni di consumo, come abbiamo fatto con gli Stati
+Uniti. Dati affidabili").
+
+PERCHE'
+  Nell'Azionario l'Australia aveva 43 titoli (ASX 50) e il Canada 59 (TSX 60): quasi tutti i settori sotto 10 titoli,
+  troppo pochi per leggere la salute di un settore nel Quadro economico. Gli indici completi non sono pubblici in forma
+  leggibile, ma gli ETF che li replicano pubblicano OGNI GIORNO l'elenco completo dei titoli con il settore (obbligo di
+  trasparenza): si legge quel file.
+
+FONTI (verificate il 12/12/2026: 201 titoli Australia, 213 Canada, tutti con il settore; i 43 + 59 titoli che avevamo
+  ci sono tutti)
+  asx50  -> iShares Core S&P/ASX 200 ETF (IOZ)                       sigla + ".AX"
+  tsx60  -> iShares Core S&P/TSX Capped Composite Index ETF (XIC)    sigla + ".TO" (classi e quote: "TECK.B" ->
+            "TECK-B.TO", "REI.UN" -> "REI-UN.TO", come le scrive la fonte dei prezzi)
+  Gli id dei listini restano quelli di prima (asx50, tsx60): cambia solo il nome mostrato (azioni.LISTINI).
+
+FLUSSO
+  aggiorna(cartella): una volta a settimana per listino scarica il file, tiene solo le azioni (niente liquidita' ne'
+  future), traduce il settore nei nostri 11 e scrive <cartella>/elenco_listini.json. Controlli prima di scrivere:
+  almeno MIN_TITOLI righe e nessun settore sconosciuto; se qualcosa non torna resta l'elenco di prima (mai bloccante).
+  titoli(cartella) -> [{t, nome, s, l}] per azioni.elenco() (azioni.carica_extra).
+  Un titolo uscito dall'indice esce dall'elenco al download dopo; i titoli del CSV fisso non si toccano mai.
+
+SOLO LIBRERIA STANDARD. DEBUG: python -c "from cot_radar import listini_etf as l; print(len(l.leggi_fonte('asx50')))"
+"""
+import csv
+import io
+import json
+import os
+import re
+import urllib.request
+from datetime import date, timedelta
+
+from .log import log
+
+FILE = "elenco_listini.json"
+VERSIONE = 1
+GIORNI = 7                    # ogni listino si riscarica una volta a settimana (gli indici cambiano ogni 3 mesi)
+MIN_TITOLI = 150              # sotto questo numero il file non e' quello giusto: resta l'elenco di prima
+BLACKROCK = "https://www.blackrock.com/"
+FONTI = {
+    "asx50": {"url": BLACKROCK + "au/products/251852/ishares-core-s-p-asx-200-etf/1478358644060.ajax"
+                     "?fileType=csv&fileName=IOZ_holdings&dataType=fund", "suff": ".AX"},
+    "tsx60": {"url": BLACKROCK + "ca/investors/en/products/239837/ishares-sptsx-capped-composite-index-etf/"
+                     "1464253357814.ajax?fileType=csv&fileName=XIC_holdings&dataType=fund", "suff": ".TO"},
+}
+# settore del file (GICS, in inglese) -> settore dell'Azionario (azioni.SETTORI)
+SETTORI = {"Materials": "mat", "Financials": "fin", "Industrials": "ind", "Real Estate": "imm",
+           "Consumer Discretionary": "cdis", "Health Care": "salute", "Energy": "ener",
+           "Information Technology": "tech", "Communication": "tlc", "Communication Services": "tlc",
+           "Consumer Staples": "cstap", "Utilities": "util"}
+SIGLA_OK = re.compile(r"^[A-Z0-9]{1,6}([.-][A-Z]{1,2})?$")
+MINUSCOLE = {"Of", "And", "The", "De", "Du", "La", "Le"}
+
+
+def _nome(s):
+    """'COMMONWEALTH BANK OF AUSTRALIA' -> 'Commonwealth Bank of Australia' (il nome vero arriva poi dai prezzi)."""
+    p = [w.capitalize() if len(w) > 3 or w.capitalize() in MINUSCOLE else w for w in str(s or "").split()]
+    return " ".join(w.lower() if i and w in MINUSCOLE else w for i, w in enumerate(p))
+
+
+def _scarica(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (cot-radar/azioni)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8-sig", "replace")
+
+
+def leggi_file(testo, suff):
+    """Testo del file dell'ETF -> {ticker: {t, nome, s}} delle sole azioni. Solleva ValueError se il file non torna."""
+    righe = testo.splitlines()
+    i = next((k for k, r in enumerate(righe) if r.startswith("Ticker,")), None)
+    if i is None:
+        raise ValueError("intestazione non trovata")
+    out, ignoti = {}, set()
+    for r in csv.DictReader(io.StringIO("\n".join(righe[i:]))):
+        if (r.get("Asset Class") or "").strip() != "Equity":
+            continue                                      # liquidita', garanzie, future
+        sig = (r.get("Ticker") or "").strip().upper()
+        if not SIGLA_OK.match(sig):
+            continue
+        s = SETTORI.get((r.get("Sector") or "").strip())
+        if not s:
+            ignoti.add(r.get("Sector"))
+            continue
+        t = sig.replace(".", "-") + suff
+        out[t] = {"t": t, "nome": _nome(r.get("Name")), "s": s}
+    if ignoti:
+        raise ValueError("settori sconosciuti: %s" % sorted(str(x) for x in ignoti))
+    if len(out) < MIN_TITOLI:
+        raise ValueError("solo %d titoli" % len(out))
+    return out
+
+
+def leggi_fonte(lid, get=None):
+    f = FONTI[lid]
+    return leggi_file((get or _scarica)(f["url"]), f["suff"])
+
+
+def _leggi(cartella):
+    try:
+        with open(os.path.join(cartella, FILE), encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict) and isinstance(d.get("listini"), dict):
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"v": VERSIONE, "listini": {}}
+
+
+def aggiorna(cartella, oggi=None, get=None):
+    """Riscarica i listini scaduti. -> {lid: numero di titoli}. Mai bloccante: un listino che non si legge resta com'era."""
+    oggi = oggi or date.today()
+    d = _leggi(cartella)
+    limite, cambiato = (oggi - timedelta(days=GIORNI)).isoformat(), False
+    for lid in FONTI:
+        vecchio = d["listini"].get(lid) or {}
+        if vecchio.get("titoli") and vecchio.get("agg", "") > limite:
+            continue
+        try:
+            tit = leggi_fonte(lid, get)
+        except Exception as e:                           # noqa: BLE001
+            log.warning("listini ETF: %s non aggiornato (%s: %s), resta l'elenco di prima (%d titoli)", lid,
+                        type(e).__name__, e, len(vecchio.get("titoli") or {}))
+            continue
+        prima = set(vecchio.get("titoli") or {})
+        d["listini"][lid] = {"agg": oggi.isoformat(), "titoli": tit}
+        cambiato = True
+        log.info("listini ETF: %s %d titoli (entrati %d, usciti %d)", lid, len(tit), len(set(tit) - prima) if prima else 0,
+                 len(prima - set(tit)))
+    if cambiato:
+        d["v"] = VERSIONE
+        os.makedirs(cartella, exist_ok=True)
+        tmp = os.path.join(cartella, FILE + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=0, sort_keys=True)
+        os.replace(tmp, os.path.join(cartella, FILE))
+    return {lid: len((x or {}).get("titoli") or {}) for lid, x in d["listini"].items()}
+
+
+def titoli(cartella):
+    """[{t, nome, s, l: [lid]}] di tutti i listini letti, per azioni.elenco()."""
+    out = []
+    for lid, x in sorted(_leggi(cartella)["listini"].items()):
+        if lid not in FONTI:
+            continue
+        out += [{"t": r["t"], "nome": r["nome"], "s": r["s"], "l": [lid]} for _, r in sorted((x.get("titoli") or {}).items())]
+    return out
