@@ -90,6 +90,7 @@ jobs:
         env:
           EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}   # v6.97: prezzi ETF ed ETF in euro da EODHD (Yahoo di riserva)
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}       # v9.373 istituto di statistica giapponese (inflazione del Quadro economico)
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
         run: python main.py --out public
