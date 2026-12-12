@@ -7383,3 +7383,6 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .azbt-sel:after{content:"";flex:none;align-self:center;width:7px;height:7px;margin:0 2px 3px 2px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
 @media(hover:hover){.azbt-sel:hover{color:var(--acc);opacity:1}.azbt-sel:hover:after{border-color:var(--acc)}}
 .azbt-sel:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* v9.374 telefoni da 320px (iPhone SE): le etichette lunghe delle schede del Quadro ("Produzione industriale",
+   "Curva 10 anni – 3 mesi") uscivano di 7-8px dalla scheda. Margine interno e carattere un filo piu' piccoli. */
+@media (max-width:340px){.qe-main>.qe-ind .qe-i,.cd-ind .qe-i{padding:10px 7px}.qe-main>.qe-ind .qe-i small,.cd-ind .qe-i small{font-size:10px;overflow:hidden;text-overflow:ellipsis}}

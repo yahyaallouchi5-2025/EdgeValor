@@ -278,6 +278,94 @@ def unisci_inflazione(bis, ufficiale, tolleranza):
     return dict(bis, **uff), "ufficiale"
 
 
+
+# --------------------------------------------------------------------------- crescita: produzione e vendite (v9.374)
+# v9.374 (Ya, 12/12/2026: "confermo anch'io che 3 indicatori non 1") CRESCITA CON 3 INDICATORI.
+#   La direzione della crescita non la decide piu' il solo anticipatore OCSE: decide la MAGGIORANZA di tre indicatori
+#   (anticipatore OCSE, produzione industriale, vendite al dettaglio in volume). Prova sullo storico dal 2000, regola
+#   fissata prima di guardare i numeri, confronto con il PIL trimestrale (USA: recessioni NBER):
+#     USA         contrazioni viste 89% -> 96%, falsi "in calo" 43% -> 24%
+#     Eurozona    79% -> 93%, 38% -> 27%          Regno Unito 44% -> 53%, 51% -> 36%
+#     Canada      54% -> 54%, 51% -> 21%  (terzo indicatore: PIL mensile; i volumi al dettaglio partono dal 2017)
+#   NON attiva per Giappone (peggiora: 62% -> 55% e cambi di direzione piu' che doppi) e Australia (non esiste una
+#   produzione industriale mensile; occupati e spesa salgono quasi sempre: 81% -> 38%): li' resta il solo anticipatore.
+#   Fonti senza chiave: Eurostat (sts_inpr_m, sts_trtu_m), ONS (k222, j5ek), Statistics Canada, OCSE (USA).
+ATT_ECONOMIE = ("usa", "eur", "gbr", "can")
+ATT_NOMI = {"ip": "Produzione industriale", "ret": "Vendite al dettaglio", "pil": "PIL mensile"}
+URL_ATT_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{tab}?format=JSON&geo=EA20"
+                    "&s_adj=SCA&unit=I21&{filtro}&sinceTimePeriod={dal}")
+URL_ATT_ONS = {"ip": "https://www.ons.gov.uk/economy/economicoutputandproductivity/output/timeseries/k222/diop/data",
+               "ret": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/j5ek/drsi/data"}
+VETTORI_ATT_CANADA = {"ip": 65201219, "pil": 65201210}   # produzione industriale e PIL di tutte le industrie (volumi)
+URL_ATT_OCSE = OCSE + "OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3/USA.M.PRVM+TOVM.IX.BTE+G47.Y...?startPeriod={dal}&format=csvfile"
+ATT_MESI_STATCAN = 420
+ATT_VALIDITA_MESI = 3                  # un indicatore vota con l'ultimo dato, se non e' piu' vecchio di 3 mesi
+
+
+def _att_eurostat(get):
+    out = {}
+    for k, tab, filtro in (("ip", "sts_inpr_m", "nace_r2=B-D"), ("ret", "sts_trtu_m", "nace_r2=G47&indic_bt=VOL_SLS")):
+        j = json.loads(get(URL_ATT_EUROSTAT.format(tab=tab, filtro=filtro, dal="1995-01")))
+        mesi = {v: k2 for k2, v in j["dimension"]["time"]["category"]["index"].items()}
+        out[k] = {mesi[int(i)]: float(v) for i, v in (j.get("value") or {}).items() if v is not None}
+    return out
+
+
+def _att_ons(get):
+    out = {}
+    for k, url in URL_ATT_ONS.items():
+        ser = {}
+        for x in json.loads(get(url)).get("months") or []:
+            try:
+                ser["%s-%s" % (x["year"], MESI_ONS[str(x["month"])[:3].upper()])] = float(x["value"])
+            except (KeyError, TypeError, ValueError):
+                continue
+        out[k] = ser
+    return out
+
+
+def _att_statcan(get, post=None):
+    post = post or _post
+    j = json.loads(post(URL_STATCAN, [{"vectorId": v, "latestN": ATT_MESI_STATCAN} for v in VETTORI_ATT_CANADA.values()]))
+    per_vettore = {int(x["object"]["vectorId"]): x["object"]["vectorDataPoint"] for x in j if x.get("status") == "SUCCESS"}
+    return {k: {p["refPer"][:7]: float(p["value"]) for p in per_vettore.get(v, []) if p.get("value") is not None}
+            for k, v in VETTORI_ATT_CANADA.items()}
+
+
+def _att_ocse_usa(get):
+    out = {"ip": {}, "ret": {}}
+    for r in _righe(get(URL_ATT_OCSE.format(dal="1960-01"))):
+        try:
+            out["ip" if r["MEASURE"] == "PRVM" else "ret"][r["TIME_PERIOD"]] = float(r["OBS_VALUE"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+FONTI_ATT = (("usa", "OCSE", _att_ocse_usa), ("eur", "Eurostat", _att_eurostat), ("gbr", "ONS", _att_ons),
+             ("can", "Statistics Canada", _att_statcan))
+
+
+def scarica_attivita(get=_get, post=None):
+    """Produzione e vendite delle economie in ATT_ECONOMIE: {id: {"ip": {mese: indice}, "ret"|"pil": {...}}}.
+    Ogni fonte e' isolata: chi non risponde manca dal risultato (in cache resta la sua copia precedente)."""
+    out = {}
+    for eid, nome, fn in FONTI_ATT:
+        try:
+            d = fn(get, post) if fn is _att_statcan else fn(get)
+            d = {k: solo_mesi(v) for k, v in (d or {}).items()}
+            d = {k: v for k, v in d.items() if len(v) >= 24}
+            if d:
+                out[eid] = d
+                log.info("economie: attivita' %s da %s: %s", eid, nome,
+                         ", ".join("%s %d mesi fino a %s" % (k, len(v), max(v)) for k, v in d.items()))
+            else:
+                log.warning("economie: attivita' %s da %s senza dati utilizzabili", eid, nome)
+        except Exception as e:
+            log.warning("economie: attivita' %s da %s non scaricata (%s)", eid, nome, e)
+    return out
+
+
 def scarica_tassi(get=_get):
     """{serie FRED: {'AAAA-MM': %}} per tutte le serie di TASSI (una richiesta per serie; una serie che non risponde
     resta fuori e le altre restano valide)."""
@@ -340,6 +428,8 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
         fresca = False
     if "cpi_uff" not in cache:                          # v9.372 cache di prima delle fonti ufficiali: si riscarica subito
         fresca = False
+    if "att" not in cache:                              # v9.374 cache di prima di produzione e vendite: si riscarica subito
+        fresca = False
     # v9.373 RECUPERO DELLE FONTI UFFICIALI MANCANTI: se una fonte attesa non e' nella cache (appena collegata, come il
     #   Giappone, o caduta al giro della mattina) si riprova SOLO quella famiglia di fonti, al massimo una volta l'ora,
     #   senza aspettare il rinnovo delle 20 ore e senza riscaricare tutto il resto.
@@ -370,10 +460,11 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
                 log.warning("economie: cache non salvata (%s)", e)
     if scarica and not fresca:
         for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione),
-                           ("tassi", scarica_tassi), ("cpi_uff", scarica_inflazione_ufficiale)):
+                           ("tassi", scarica_tassi), ("cpi_uff", scarica_inflazione_ufficiale),
+                           ("att", scarica_attivita)):
             try:
                 dati = fn()
-                if chiave == "cpi_uff":                 # v9.372 fonte per fonte: chi non risponde oggi tiene la copia di ieri
+                if chiave in ("cpi_uff", "att"):        # v9.372 fonte per fonte: chi non risponde oggi tiene la copia di ieri
                     cache[chiave] = dict(cache.get(chiave) or {}, **(dati or {}))
                 elif dati:
                     cache[chiave] = dati
@@ -433,6 +524,49 @@ def direzione(cli, soglia=SOGLIA_CLI):
     return out
 
 
+def direzione_attivita(serie):
+    """{mese: True se l'attivita' sale}: media degli ultimi 3 mesi contro la media dei 3 mesi di 6 mesi prima
+    (produzione, vendite e PIL mensile sono indici di volume: la media a 3 mesi toglie il rumore del singolo mese)."""
+    out = {}
+    for m in sorted(serie):
+        a = [serie.get(Q.mm(m, -k)) for k in range(3)]
+        b = [serie.get(Q.mm(m, -6 - k)) for k in range(3)]
+        if None in a or None in b:
+            continue
+        out[m] = sum(a) > sum(b)
+    return out
+
+
+def variazione_attivita(serie, m):
+    """Variazione % della media a 3 mesi rispetto a quella di 6 mesi prima (il numero mostrato nella scheda)."""
+    a = [serie.get(Q.mm(m, -k)) for k in range(3)]
+    b = [serie.get(Q.mm(m, -6 - k)) for k in range(3)]
+    if None in a or None in b or not sum(b):
+        return None
+    return (sum(a) / sum(b) - 1) * 100
+
+
+def direzione_voto(dir_cli, altre):
+    """{mese: True se la crescita sale} a MAGGIORANZA: l'anticipatore OCSE (dir_cli) piu' le direzioni in `altre`.
+    Ogni indicatore vota con il suo ultimo dato, vecchio al massimo ATT_VALIDITA_MESI mesi. Parita' (es. 1 contro 1
+    quando un indicatore manca) = resta la direzione del mese prima. Senza altri indicatori = solo anticipatore."""
+    out, prec = {}, None
+    for m in sorted(dir_cli):
+        voti = [dir_cli[m]]
+        for d in altre:
+            for k in range(ATT_VALIDITA_MESI + 1):
+                if Q.mm(m, -k) in d:
+                    voti.append(d[Q.mm(m, -k)])
+                    break
+        su = sum(voti)
+        if su * 2 != len(voti):
+            prec = su * 2 > len(voti)
+        elif prec is None:
+            prec = True
+        out[m] = prec
+    return out
+
+
 # v9.104 INFLAZIONE CON SOGLIA E LIVELLO (Ya, 30/11/2026: "come devono essere i dati quando un'economia e' in
 #   espansione, stagflazione o reflazione? In base a cosa?"). Fonti: Investment Clock (Merrill Lynch) = direzione di
 #   crescita e inflazione rispetto al loro andamento; Dalio (Principles): "solo due forze, crescita e inflazione, ognuna
@@ -477,15 +611,21 @@ def tipo_infl(infl, infl6, sale):
     return "In calo" if not sale else "In salita"
 
 
-def fase(cli, cpi, une, oggi_mese=None):
-    """Stato di un'economia con le sue serie mensili {'AAAA-MM': v}. None se mancano i dati essenziali."""
+def fase(cli, cpi, une, oggi_mese=None, att=None):
+    """Stato di un'economia con le sue serie mensili {'AAAA-MM': v}. None se mancano i dati essenziali.
+    att (v9.374) = {"ip": serie, "ret"|"pil": serie}: se c'e', la crescita si decide a maggioranza di 3 indicatori."""
     cli, cpi, une = solo_mesi(cli), solo_mesi(cpi), solo_mesi(une)
+    att = {k: solo_mesi(v) for k, v in (att or {}).items() if solo_mesi(v)}
     if not cli or not cpi:
         return None
     m_cli = max(cli)
     m_cpi = max(cpi)
     try:
-        dire = direzione(cli)                           # v9.68 con la soglia minima (SOGLIA_CLI)
+        dire = dire_cli = direzione(cli)                # v9.68 con la soglia minima (SOGLIA_CLI)
+        dire_att = {k: direzione_attivita(v) for k, v in att.items()}
+        dire_att = {k: d for k, d in dire_att.items() if d}
+        if dire_att:                                    # v9.374 maggioranza di 3 indicatori
+            dire = direzione_voto(dire_cli, list(dire_att.values()))
         cresce = dire[m_cli]
         dinf = direzione_infl(cpi)                      # v9.104 con la soglia minima (SOGLIA_INFL)
         sale = dinf[m_cpi]
@@ -499,6 +639,19 @@ def fase(cli, cpi, une, oggi_mese=None):
            "cli": round(cli[m_cli], 2), "cli3": round(cli[Q.mm(m_cli, -3)], 2),
            "ferma": abs(cli[m_cli] - cli[Q.mm(m_cli, -3)]) <= SOGLIA_CLI,     # v9.68 movimento dentro la soglia
            "infl": round(infl, 1), "infl6": round(infl6, 1)}
+    if dire_att:                                        # v9.374 i voti di oggi, per la scheda
+        ind = [{"k": "cli", "su": dire_cli[m_cli], "mese": m_cli}]
+        for k, d in dire_att.items():
+            validi = [Q.mm(m_cli, -j) for j in range(ATT_VALIDITA_MESI + 1) if Q.mm(m_cli, -j) in d]
+            if validi:
+                v = variazione_attivita(att[k], validi[0])
+                ind.append({"k": k, "su": d[validi[0]], "mese": validi[0], "var": None if v is None else round(v, 1) + 0.0})
+            else:
+                log.warning("economie: indicatore %s fermo a %s (oltre %d mesi): non vota", k, max(d), ATT_VALIDITA_MESI)
+        out["voti"] = {"su": sum(1 for x in ind if x["su"]), "tot": len(ind), "ind": ind}
+        log.info("economie: crescita a maggioranza %d su %d in aumento (%s) -> %s", out["voti"]["su"], len(ind),
+                 ", ".join("%s %s %s" % (x["k"], "su" if x["su"] else "giu", x["mese"]) for x in ind),
+                 "su" if cresce else "giu")
     # v8.44 ULTIMO CAMBIO DI FASE CONFERMATO (avviso nelle Novita'): la fase del mese deve restare uguale CONFERMA_MESI
     #   mesi di fila (studi/risultati_conferma_stati.txt: con 2 mesi i cambi che durano meno di 3 mesi scendono dal
     #   43% al 10%). Solo per l'avviso: la scheda mostra sempre la fase di oggi.
@@ -524,7 +677,7 @@ def fase(cli, cpi, une, oggi_mese=None):
     return out
 
 
-def storico_usa(cli, cartella):
+def storico_usa(cli, cartella, att=None):
     """Tabella della (i): rendimento medio annualizzato del mese dopo per fase, dal 1990 (oro dal 2004), con la regola
     di oggi (CLI + inflazione). Inflazione USA dal CPI archiviato (FRED), pubblicato con 1 mese di ritardo."""
     cpi_i = Q.colma(Q._csv(cartella, "CPIAUCSL.csv"))
@@ -534,6 +687,9 @@ def storico_usa(cli, cartella):
         return None
     yoy = {m: (cpi_i[m] / cpi_i[Q.mm(m, -12)] - 1) * 100 for m in cpi_i if Q.mm(m, -12) in cpi_i}
     tab, dc, di = {}, direzione(cli), direzione_infl(yoy)       # v9.104 stessa regola della scheda (con le soglie)
+    altre = [d for d in (direzione_attivita(solo_mesi(v)) for v in (att or {}).values()) if d]
+    if altre:                                                   # v9.374 stessa maggioranza della scheda
+        dc = direzione_voto(dc, altre)
     for m in sorted(x for x in spx if x >= Q.STORICO_DAL):
         u, n = Q.mm(m, -1), Q.mm(m, 1)                 # a fine mese m si conosce il dato del mese prima
         if u not in dc or u not in di or n not in spx:
@@ -582,7 +738,7 @@ def calcola(fred, cartella=None, scarica=True):
             fonte_infl = "FRED" if p else fonte_infl
         u = Q.mensile(fred.get("UNRATE")) if eid == "usa" else (une.get(UNE_EUR if eid == "eur" else ocse) or {})
         try:
-            st = fase(c, p, u)
+            st = fase(c, p, u, att=(cache.get("att") or {}).get(eid) if eid in ATT_ECONOMIE else None)
         except Exception as e:                       # un'economia con dati strani non toglie le altre
             log.warning("economie: %s non calcolata (%s)", nome, e)
             st = None
@@ -617,7 +773,7 @@ def calcola(fred, cartella=None, scarica=True):
         log.warning("economie: ciclo del debito non calcolato (%s)", e)
     if cartella and cli.get("USA"):
         try:
-            res["storico"] = storico_usa(cli["USA"], cartella)
+            res["storico"] = storico_usa(solo_mesi(cli["USA"]), cartella, att=(cache.get("att") or {}).get("usa"))
         except Exception as e:
             log.warning("economie: storico USA non calcolato (%s)", e)
     return res
