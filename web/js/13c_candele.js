@@ -1303,8 +1303,19 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      const bx=Math.max(pl+2,Math.min(R-w-2,(x1+x2)/2-w/2)),by=su?Math.max(pt+2,y1-24):Math.min(pt+PH-22,y2+4);
      o+=`<rect class="vfc-dmb ${su?"su":"giu"}" x="${bx}" y="${by}" width="${w}" height="20" rx="4"/><text class="vfc-dmt" x="${bx+6}" y="${by+14}">${t}</text>`;}}
    else if(P.length==1)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${P[0].y}" r="4"/>`;
-   if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${k=="oriz"?(pl+R)/2:q.x}" cy="${k=="vert"?pt+PH/2:q.y}" r="5"/>`;
+   // v9.378 (Ya, 13/12/2026: "come su TradingView") RETTANGOLO CON 8 MANIGLIE: 4 angoli + il centro dei 4 lati
+   if(sel&&k=="rett"&&P.length>1)for(const h of rettMan(P[0],P[1]))o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${h.x}" cy="${h.y}" r="${h.xi!=null&&h.yi!=null?5:4.2}"/>`;
+   else if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${k=="oriz"?(pl+R)/2:q.x}" cy="${k=="vert"?pt+PH/2:q.y}" r="5"/>`;
    return {o,lab};}
+  // v9.378 le 8 maniglie del rettangolo tra i punti a e b (pixel). xi / yi = quale dei due punti cambia in orizzontale
+  //   (tempo) e in verticale (prezzo) quando la maniglia si trascina: angolo = entrambi, lato = uno solo.
+  //   cur = cursore del mouse sulla maniglia. L'indice della maniglia nel trascinamento e' RETT0 + posizione.
+  const RETT0=10;
+  function rettMan(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,d=(a.x<b.x)==(a.y<b.y);   // d: a e b sulla diagonale "\"
+   return [{x:a.x,y:a.y,xi:0,yi:0,cur:d?"nwse-resize":"nesw-resize"},{x:b.x,y:a.y,xi:1,yi:0,cur:d?"nesw-resize":"nwse-resize"},
+    {x:b.x,y:b.y,xi:1,yi:1,cur:d?"nwse-resize":"nesw-resize"},{x:a.x,y:b.y,xi:0,yi:1,cur:d?"nesw-resize":"nwse-resize"},
+    {x:mx,y:a.y,xi:null,yi:0,cur:"ns-resize"},{x:mx,y:b.y,xi:null,yi:1,cur:"ns-resize"},
+    {x:a.x,y:my,xi:0,yi:null,cur:"ew-resize"},{x:b.x,y:my,xi:1,yi:null,cur:"ew-resize"}];}
   let DY=[];                                                   // altezze delle etichette dei disegni sulla scala
   function disegniSvg(){DY=[];if(!G.cw)return {svg:"",lab:""};let o="",lab="";
    const tutti=DS.nasc?[]:DIS.map((D,i)=>[D,DS.sel===i,false]);if(DS.bozza)tutti.push([DS.bozza,true,true]);
@@ -1326,8 +1337,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else if(D.k=="rett"||D.k=="misura")dd=px>=x1&&px<=x2&&py>=y1&&py<=y2?0:Math.min(seg({x:x1,y:y1},{x:x2,y:y1}),seg({x:x1,y:y2},{x:x2,y:y2}),seg({x:x1,y:y1},{x:x1,y:y2}),seg({x:x2,y:y1},{x:x2,y:y2}));
      else if(D.k=="fib"){dd=seg(a,b);const ys=FIB.map(f=>p2y(D.p[1].y+(D.p[0].y-D.p[1].y)*f));
       if(px>=x1-tol)for(const y of ys)dd=Math.min(dd,Math.abs(py-y));}
-     P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4)man=j;});}
-    if(D.k!="oriz"&&D.k!="vert"&&P.length>1)P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4){man=j;dd=0;}});
+     if(D.k!="rett")P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4)man=j;});}
+    if(D.k=="rett"&&P.length>1){let bd=1e9;      // v9.378 la maniglia piu' vicina tra le 8 (gli angoli vincono sui lati a pari distanza)
+     rettMan(P[0],P[1]).forEach((h,j)=>{const q=Math.hypot(px-h.x,py-h.y);if(q<=tol+4&&q<bd-0.01){bd=q;man=RETT0+j;dd=0;}});}
+    else if(D.k!="oriz"&&D.k!="vert"&&P.length>1)P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4){man=j;dd=0;}});
     if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};});
    return best;}
   // barretta di stile del disegno scelto (come TradingView): colore, spessore, tratteggio, cancella
@@ -1422,7 +1435,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function dMuovi(e){if(!SK||G.W==null)return;const p=pos(e);
    // v9.246 col mouse, passando su un disegno il cursore diventa la manina (pallino = presa): si sa prima di cliccare
    if(!DS.drag&&e.pointerType=="mouse"&&DS.tool=="cur"){const h=!DS.nasc&&p.x<=G.W-G.pr&&p.y>=G.pt&&p.y<=G.pt+G.PH?colpito(p.x,p.y,10):null,
-     cu=h?(h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
+     cu=h?(h.man>=RETT0&&DIS[h.i]&&DIS[h.i].k=="rett"?rettMan(...DIS[h.i].p.map(q=>({x:t2x(q.t),y:p2y(q.y)})))[h.man-RETT0].cur:h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
    if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
     if(d.boz){if(DS.bozza)DS.bozza.p[1]=punto(p.x,p.y);ridisegna();return;}
     const D=DIS[d.i];if(!D)return;
@@ -1433,6 +1446,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else if(d.man==1)D.p[1].y=dir>0?Math.min(q.y,E0-eps):Math.max(q.y,E0+eps);
      else if(d.man==2)D.p[2].y=dir>0?Math.max(q.y,E0+eps):Math.min(q.y,E0-eps);
      else if(d.man==3){const t=Math.max(q.t,i2t(t2i(D.p[0].t)+1));D.p[1].t=D.p[2].t=t;}}
+    else if(D.k=="rett"&&d.man!=null&&d.man>=RETT0&&d.orig){            // v9.378 angolo: tempo e prezzo; lato: solo uno dei due
+     const q=punto(p.x,p.y),h=rettMan({x:0,y:0},{x:1,y:1})[d.man-RETT0];
+     if(h){if(h.xi!=null)D.p[h.xi]={...D.p[h.xi],t:q.t};if(h.yi!=null)D.p[h.yi]={...D.p[h.yi],y:q.y};}}
     else if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
     else if(d.orig){const di=(p.x-d.x)/G.cw,dp=-(p.y-d.y)/G.PH*(G.hi-G.lo);
      D.p=d.orig.map(q=>({t:D.k=="oriz"?q.t:i2t(Math.round(t2i(q.t)+di)),y:D.k=="vert"?q.y:q.y+dp}));}
