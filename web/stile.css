@@ -7508,3 +7508,34 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
    (tutte le etichette alte come la piu' alta, cosi' i valori partono alla stessa altezza) */
 .bmini>div{justify-content:flex-start}
 .bmini>div>span:first-child{line-height:1.35}   /* altezza uguale per tutte le etichette: la mette bAllinea() in 22_azioni.js */
+/* ---------- v9.386 NOTIZIE: menu a tendina accanto alla legenda e pallina della reazione ---------- */
+.vfc-nfw{position:relative;display:inline-flex;order:-1}
+.vfc-legr:has(.vfc-nfw)>.vfc-leg{flex:0 1 auto;order:-2}   /* Notizie subito dopo Comprano / Vendono / Report COT */
+.vfc-nfb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 9px;border-radius:8px;border:1px solid var(--line);color:var(--ink2,#b9c2cf);font:600 12px system-ui;cursor:pointer}
+.vfc-nfb:hover,.vfc-nfb[aria-expanded="true"]{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));color:var(--ink)}
+.vfc-nfb .lg-lev{display:inline-block;width:0;height:11px;border-left:2px dashed var(--warn)}
+.vfc-nfb em{font-style:normal;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);font:700 10.5px/16px system-ui;text-align:center}
+.vfc-nfb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.vfc-nfb[aria-expanded="true"] svg{transform:rotate(180deg)}
+.vfc-nfm{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:290px;max-width:calc(100vw - 24px);padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card2,#121418);box-shadow:0 14px 36px rgba(0,0,0,.5);display:grid;gap:1px}
+.vfc-nfm[hidden]{display:none}
+.vfc-nfm button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;font:600 13px system-ui;color:var(--ink2,#b9c2cf);cursor:pointer}
+.vfc-nfm button:hover{background:var(--soft);color:var(--ink)}.vfc-nfm button.on{color:var(--ink)}
+.vfc-nfm button.on .vfc-sw{background:color-mix(in srgb,var(--acc) 75%,transparent)}.vfc-nfm button.on .vfc-sw::after{transform:translateX(14px);background:#fff}
+.vfc-nfm p{margin:4px 10px 6px;font:500 11.5px/1.4 system-ui;color:var(--mute)}
+@media (hover:none),(pointer:coarse){.vfc-nfb{height:30px}.vfc-nfm button{padding:11px 10px}}
+.vfc-rzp rect{stroke:var(--card2,#0f1319);stroke-width:1.5}.vfc-rzp text{font:800 10px system-ui;fill:#fff;pointer-events:none}
+.vfc-rzp.su rect{fill:var(--b)}.vfc-rzp.giu rect{fill:var(--s)}.vfc-rzp.pari circle{fill:#6b7483;stroke:var(--card2,#0f1319);stroke-width:1.5}
+.vfc-rzp.su text{fill:#04211e}
+.vfc-rzp{cursor:pointer}
+.vfc-rzt b.vfc-rzs{color:var(--b)}.vfc-rzt b.vfc-rzg{color:var(--s)}.vfc-rzt b.vfc-rzp{color:var(--mute)}
+/* v9.387 conti di un'azione: tondo "E" in fondo al grafico, come TradingView */
+.vfc-eb{cursor:pointer}
+.vfc-eb circle{stroke:var(--card2,#0f1319);stroke-width:2}
+.vfc-eb text{font:800 10.5px system-ui;pointer-events:none;fill:#fff}
+.vfc-eb.su circle{fill:var(--b)}.vfc-eb.su text{fill:#04211e}
+.vfc-eb.giu circle{fill:var(--s)}
+.vfc-eb.pari circle{fill:#6b7483}
+.vfc-eb.fut circle{fill:var(--card2,#0f1319);stroke:#8a93a3;stroke-width:1.6;stroke-dasharray:3 2}.vfc-eb.fut text{fill:#c9d3e6}
+.vfc-eb:hover circle{filter:brightness(1.15)}
+.vfc-nfm button small{font:500 12px system-ui;color:var(--mute)}

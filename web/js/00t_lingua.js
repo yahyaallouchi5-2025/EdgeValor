@@ -220,6 +220,10 @@ Object.assign(EB_EN,{"Grafico: nuova finestra Indicatori":"Chart: new Indicators
 "I tuoi profili del grafico":"Your chart profiles","Profili del grafico":"Chart profiles",
 "Nascondi le linee del report COT":"Hide the COT report lines","Linea di tendenza":"Trend line","Ora e fuso orario del grafico":"Chart time and time zone"});
 
+// v9.386-387 notizie (menu e reazione) e tondi E dei conti
+Object.assign(EB_EN,{"Grafico: utili e reazione alle notizie":"Chart: earnings and news reaction","Sul grafico di un'azione le uscite degli utili sono tondi E in basso: verde sopra la stima, rosso sotto, tratteggiato il prossimo. Un clic mostra stima, effettivo e reazione del prezzo. Notizie: nuovo menu accanto alla legenda e, sotto ogni notizia uscita, la reazione della valuta del paese.":"On a stock chart earnings releases are E circles at the bottom: green above the estimate, red below, dashed for the next one. A click shows estimate, actual and price reaction. News: new menu next to the legend and, under each release, the reaction of that country's currency.",
+"Notizie":"News","Notizie sul grafico":"News on the chart","Sotto ogni notizia uscita, la reazione della valuta del paese che l'ha pubblicata.":"Under each release, the reaction of the currency of the country that published it.","Tassi":"Rates","Inflazione":"Inflation","Lavoro":"Jobs","Crescita":"Growth"});
+
 // v9.385
 Object.assign(EB_EN,{"Bilancio più ordinato":"Tidier Financials","Nella scheda Bilancio i valori delle card sono sulla stessa linea e le barre del grafico hanno una larghezza fissa su ogni schermo.":"In Financials the card values sit on the same line and the chart bars keep a fixed width on every screen."});
 
