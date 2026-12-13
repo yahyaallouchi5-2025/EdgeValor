@@ -174,3 +174,19 @@ Object.assign(EB_EN,{"Economia in crescita, inflazione in calo o stabile":"Growi
 
 // v9.376 registro Live dei portafogli in euro
 Object.assign(EB_EN,{"Portafogli: un solo risultato per mese":"Portfolios: one result per month","Portafogli: il registro Live e le righe delle rotazioni mostrano il risultato del mese in euro, lo stesso numero del riquadro «Mesi chiusi».":"Portfolios: the Live log and the rotation rows show the month's result in euros, the same figure as the “Closed months” box."});
+
+// v9.377 ciclo economico nei portafogli Conservativo e Moderato
+Object.assign(EB_EN,{"Ciclo economico":"Economic cycle","Ripresa · +#% azioni":"Recovery · +#% equities","Espansione · +#% rame e petrolio":"Expansion · +#% copper and oil","Espansione · +#,#% rame e petrolio":"Expansion · +#.#% copper and oil",
+"Stagflazione · +#% oro":"Stagflation · +#% gold","Rallentamento · +#% Treasury":"Slowdown · +#% Treasuries","da liquidità e Treasury":"from cash and Treasuries","da Treasury e liquidità":"from Treasuries and cash",
+"dagli indici azionari":"from equity indices","dalla prossima rotazione":"from the next rotation",
+"A ogni rotazione fino a # punti si spostano in base alla fase dell'economia USA (crescita dalla produzione industriale, inflazione dalla variazione in # mesi; dati di # mesi prima).":"At each rotation up to # points move according to the phase of the US economy (growth from industrial production, inflation from its #-month change; data from # months earlier).",
+": da liquidità e Treasury alle azioni.":": from cash and Treasuries to equities.",": # punti a rame e petrolio.":": # points to copper and oil.",": dalle azioni all'oro.":": from equities to gold.",
+": dalle azioni al Treasury. Nel test dal #, anche fuori campione dal #, aumenta il rendimento e riduce il drawdown massimo.":": from equities to Treasuries. In the test since #, also out of sample since #, it raises the return and reduces the maximum drawdown.",
+"Portafogli: ciclo economico":"Portfolios: economic cycle","Conservativo e Moderato: dalla rotazione di gennaio fino a 10 punti si spostano in base alla fase dell'economia USA (più azioni in Ripresa, rame e petrolio in Espansione, oro in Stagflazione, Treasury in Rallentamento). I mesi già pubblicati non cambiano.":"Conservative and Moderate: from the January rotation up to 10 points move according to the phase of the US economy (more equities in Recovery, copper and oil in Expansion, gold in Stagflation, Treasuries in Slowdown). Months already published do not change."});
+Object.assign(EB_EN,{"+#% azioni":"+#% equities","+#% rame e petrolio":"+#% copper and oil","+#,#% rame e petrolio":"+#.#% copper and oil","+#% oro":"+#% gold","+#% Treasury":"+#% Treasuries"});
+Object.assign(EB_EN,{"rame e petrolio":"copper and oil"});
+if(!EB_EN["azioni"])EB_EN["azioni"]="equities";if(!EB_EN["oro"])EB_EN["oro"]="gold";
+Object.assign(EB_EN,{"nessuno spostamento questo mese":"no move this month","petrolio":"oil","rame":"copper","liquidità":"cash",
+": dalle azioni al Treasury. Un mercato in pausa non riceve punti: la sua parte resta in liquidità. Nel test dal #, anche fuori campione dal #, aumenta il rendimento e riduce il drawdown massimo.":": from equities to Treasuries. A paused market receives no points: its share stays in cash. In the test since #, also out of sample since #, it raises the return and reduces the maximum drawdown.",
+"· Ciclo economico, Conservativo e Moderato: a ogni rotazione fino a # punti si spostano in base alla fase dell'economia USA (Ripresa: azioni; Espansione: rame e petrolio; Stagflazione: oro; Rallentamento: Treasury).":"· Economic cycle, Conservative and Moderate: at each rotation up to # points move according to the phase of the US economy (Recovery: equities; Expansion: copper and oil; Stagflation: gold; Slowdown: Treasuries)."});
+if(!EB_EN["e"])EB_EN["e"]="and";if(!EB_EN["da"])EB_EN["da"]="from";

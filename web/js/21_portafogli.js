@@ -184,9 +184,22 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  //   200 giorni) la quota USA scende a meta', il resto in liquidita'. Dati: p.freno_tech {attivo, quota}.
  function frenoRiga(p){const f=p.freno_tech;if(!f)return "";
   return `<div class="pdif ${f.attivo?"on":"off"}"><span class="pdif-p"></span><span>Freno tecnologia <b>${f.attivo?"attivo &middot; USA a met&agrave;":"spento"}</b></span><span class="pdif-s">Nasdaq ${f.attivo?"sotto":"in linea con"} l'S&amp;P 500</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Ogni mese si confronta il Nasdaq-100 con l'S&amp;P 500. Se il rapporto tra i due &egrave; sotto la sua media a 200 giorni (le grandi aziende tecnologiche perdono forza), la quota in S&amp;P 500 e Nasdaq-100 scende a met&agrave; e il resto va in liquidit&agrave;. Dal 2006 attivo nel ${f.quota}% dei mesi. Nel test fuori campione dal 2016 riduce il drawdown massimo su tutti e tre i profili.</div></details></div>`;}
- function difesaRiga(p){const f=frenoRiga(p),d=p.difesa;if(!f&&!d)return "";
+ // v9.377 CICLO ECONOMICO (Conservativo e Moderato): a ogni rotazione fino a 10 punti si spostano in base alla fase USA.
+ //   Dati: p.ciclo {fase, punti, attivo, dal} (cot_radar/portafogli.py). Prima di "dal" la riga dice da quando parte.
+ // v9.377 la riga mostra lo spostamento VERO della rotazione (c.a = mercati che ricevono, c.da = mercati che cedono,
+ //   in punti: cot_radar/portafogli.py), non quello teorico: se un mercato di arrivo e' in pausa la quota va in liquidita'
+ //   e la riga lo dice; se non c'e' nulla da spostare dice "nessuno spostamento".
+ const tC=x=>typeof T=="function"?T(x):x;
+ const CICLO_AZ=["SP500","NASDAQ","EAFE","EM"],CICLO_N={US10Y:"Treasury",GOLD:"oro",COPPER:"rame",WTI:"petrolio",CASH:"liquidità"};
+ const cicloNomi=l=>{const ks=l.map(x=>x[0]),az=ks.filter(k=>CICLO_AZ.includes(k)),altri=ks.filter(k=>!CICLO_AZ.includes(k)).map(k=>tC(CICLO_N[k]||k));
+  const n=(az.length?[tC("azioni")]:[]).concat(altri);return n.length>1?n.slice(0,-1).join(", ")+" "+tC("e")+" "+n[n.length-1]:n[0]||"";};
+ function cicloRiga(p){const c=p.ciclo;if(!c||!c.fase)return "";
+  const on=!!c.attivo,a=c.a||[],da=c.da||[],pt=a.reduce((t,x)=>t+x[1],0);
+  const sotto=!on?"dalla prossima rotazione":!a.length?tC("nessuno spostamento questo mese"):`+${fx(pt,pt%1?1:0)}% ${cicloNomi(a)}, ${tC("da")} ${cicloNomi(da)}`;
+  return `<div class="pdif ${on&&a.length?"on":"off"}"><span class="pdif-p"></span><span>Ciclo economico <b>${on?c.fase:`dal ${gg(P.prossima&&P.prossima>=c.dal?P.prossima:c.dal)}`}</b></span><span class="pdif-s">${sotto}</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>A ogni rotazione fino a ${c.punti} punti si spostano in base alla fase dell'economia USA (crescita dalla produzione industriale, inflazione dalla variazione in 6 mesi; dati di 2 mesi prima). <b>Ripresa</b>: da liquidit&agrave; e Treasury alle azioni. <b>Espansione</b>: ${c.punti/2} punti a rame e petrolio. <b>Stagflazione</b>: dalle azioni all'oro. <b>Rallentamento</b>: dalle azioni al Treasury. Un mercato in pausa non riceve punti: la sua parte resta in liquidit&agrave;. Nel test dal 2006, anche fuori campione dal 2016, aumenta il rendimento e riduce il drawdown massimo.</div></details></div>`;}
+ function difesaRiga(p){const f=frenoRiga(p),d=p.difesa,c=cicloRiga(p);if(!f&&!d&&!c)return "";
   // v9.268 le righe di stato in un contenitore: stessa larghezza (la piu' lunga), una sotto l'altra
-  return `<div class="pdifs">${f}${d?difesaSola(d):""}</div>`;}
+  return `<div class="pdifs">${f}${d?difesaSola(d):""}${c}</div>`;}
  function difesaSola(d){
   return `<div class="pdif ${d.attiva?"on":"off"}"><span class="pdif-p"></span><span>Difesa Treasury <b>${d.attiva?`attiva &middot; +${d.punti}%`:"spenta"}</b></span><span class="pdif-s">crescita USA ${d.attiva?"in calo":"in aumento"}</span><details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Ogni mese si guarda la crescita annua della produzione industriale USA (dato di 2 mesi prima). Se è scesa rispetto a 3 mesi prima, ${d.punti} punti degli indici azionari passano al Treasury 10 anni; quando risale tornano agli indici. Dal 2006 attiva nel ${d.quota}% dei mesi. Nel test fuori campione dal 2016 riduce il drawdown massimo con un rendimento quasi uguale.</div></details></div>`;}
  // v9.268 PROFILO DI RISCHIO (Ya, 06/12/2026: "l'asimmetria e' il vero valore, mostrala"): quanta parte dei rialzi e dei

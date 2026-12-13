@@ -159,14 +159,14 @@ STRUMENTI_UE = {
 #     rapporto rendimento/volatilita' fuori campione).
 #   - statistiche anche IN EURO senza copertura del cambio (stat_eur), come le vede un investitore italiano.
 PROFILI = [
-    {"id": "conservativo", "freno_tech": True, "nome": "Conservativo", "rischio": "Basso", "dd": 14, "az": .05,
+    {"id": "conservativo", "freno_tech": True, "nome": "Conservativo", "rischio": "Basso", "dd": 14, "az": .05, "ciclo": .10,
      "base": {"SP500": .15, "EAFE": .10, "COPPER": .025, "WTI": .025, "US10Y": .225, "GOLD": .15, "CASH": .325},
      "descr": "Protezione del capitale prima di tutto: liquidità, Treasury e oro come cuscinetto sempre presente, "
               "azioni globali, un 5% di rame e petrolio contro l'inflazione e una piccola quota di 5 azioni scelte.",
      # v7.61 testo da dicembre 2026 (la quota delle azioni scelte passa all'S&P 500)
      "descr_dic": "Protezione del capitale prima di tutto: liquidità, Treasury e oro come cuscinetto sempre presente, "
                   "azioni globali e un 5% di rame e petrolio contro l'inflazione."},
-    {"id": "moderato", "freno_tech": True, "nome": "Moderato", "rischio": "Medio", "dd": 17, "az": .10,
+    {"id": "moderato", "freno_tech": True, "nome": "Moderato", "rischio": "Medio", "dd": 17, "az": .10, "ciclo": .10,
      "base": {"SP500": .30, "EAFE": .10, "EM": .05, "COPPER": .025, "WTI": .025, "US10Y": .15, "GOLD": .15, "CASH": .20},
      "descr": "Equilibrio tra crescita e difesa: azioni USA, Europa/Asia ed emergenti bilanciate da Treasury, oro, "
               "liquidità e un 5% di rame e petrolio, più un 10% in 5 azioni scelte ogni mese.",
@@ -638,6 +638,103 @@ def difesa_calo(pesi, punti):
     return out
 
 
+# v9.377 CICLO ECONOMICO A 4 FASI (Ya, 13/12/2026: "il taramento in base all'economia"). Conservativo e Moderato.
+#   A ogni rotazione fino a CICLO punti (10) si spostano in base alla fase USA, nota con i dati gia' pubblicati:
+#     crescita = produzione industriale (CRESCITA_CALO, la stessa della difesa dell'Aggressivo, dato di 2 mesi prima);
+#     inflazione = in salita o in calo a 6 mesi con soglia di 0,3 punti (INFL_SALE, dato di 2 mesi prima).
+#   Ripresa (crescita su, inflazione giu')        liquidita' e Treasury -> indici azionari tenuti
+#   Espansione (su, su)                           Treasury e liquidita' -> rame e petrolio tenuti (meta' dei punti)
+#   Stagflazione (giu', su)                       indici azionari -> oro
+#   Rallentamento (giu', giu')                    indici azionari -> Treasury
+#   Prova sul motore completo, 2006-2026, euro, costi inclusi (studio del 13/12/2026):
+#     Conservativo 4,8% / -7,9% -> 5,2% / -7,2%   (2006-15: 4,5 -> 5,0; dal 2016: 5,0 -> 5,3)
+#     Moderato     6,3% / -10,6% -> 6,8% / -9,5%  (2006-15: 5,7 -> 6,1; dal 2016: 6,9 -> 7,4)
+#   Regge con 5, 10 e 15 punti e con i dati piu' vecchi di un mese; con le fasi spostate di 6, 12 e 18 mesi
+#   (controprova) il risultato e' peggiore di oggi. NON attivo sull'Aggressivo: +0,1 punti, peggio nel 2006-15 e nel 2025.
+#   I mesi gia' pubblicati dal vivo (novembre e dicembre 2026) restano com'erano: la regola vale dalle rotazioni
+#   prima del live (storico) e da CICLO_DAL in poi.
+CICLO_DAL = "2027-01-01"
+CICLO_SCAMBIA = False          # il cambio di fase da solo non fa scambiare (vedi nota in calcola: provato, non conviene)
+SOGLIA_INFL_CICLO = 0.30
+INFL_SALE = {}                 # {mese: True se l'inflazione USA sale}; si riempie in calcola(); vuota = regola spenta
+FASI_CICLO = {(True, False): "Ripresa", (True, True): "Espansione", (False, True): "Stagflazione", (False, False): "Rallentamento"}
+
+
+def fasi_inflazione(cartella):
+    """{mese: True se l'inflazione annua USA (CPI, FRED) e' salita di oltre 0,3 punti in 6 mesi, False se e' scesa di
+    oltre 0,3; in mezzo resta la direzione del mese prima}. Dati: <cartella>/CPIAUCSL.csv. {} se il file manca."""
+    f = os.path.join(cartella, "CPIAUCSL.csv")
+    if not os.path.exists(f):
+        return {}
+    v = {}
+    with open(f, encoding="utf-8") as fh:
+        for r in fh:
+            p = r.strip().split(",")
+            try:
+                v[p[0][:7]] = float(p[-1])
+            except (ValueError, IndexError):
+                continue
+    from .quadro import colma                # un mese mai pubblicato (ottobre 2025) si stima dai due vicini
+    v = colma(v)
+    annua = {m: (v[m] / v[_mese_meno(m, 12)] - 1) * 100 for m in v if _mese_meno(m, 12) in v}
+    out, prec = {}, None
+    for m in sorted(annua):
+        m6 = _mese_meno(m, 6)
+        if m6 not in annua:
+            continue
+        d = annua[m] - annua[m6]
+        prec = True if d > SOGLIA_INFL_CICLO else False if d < -SOGLIA_INFL_CICLO else (prec if prec is not None else d > 0)
+        out[m] = prec
+    return out
+
+
+def fase_ciclo(giorno):
+    """Fase del ciclo USA valida per la rotazione del giorno 'AAAA-MM-GG' (None se mancano i dati)."""
+    calo, sale = CRESCITA_CALO.get(_mese_meno(giorno[:7], 1)), INFL_SALE.get(_mese_meno(giorno[:7], 2))
+    if calo is None or sale is None:
+        return None
+    return FASI_CICLO[(not calo, sale)]
+
+
+def ciclo_attivo(profilo, giorno):
+    """La regola del ciclo vale per questo profilo in questa data? (i mesi live gia' pubblicati restano com'erano)"""
+    return bool(profilo.get("ciclo")) and (giorno < LIVE_V3_DAL or giorno >= CICLO_DAL)
+
+
+def _sposta(pesi, da, a, q):
+    """Sposta fino a q (in proporzione ai pesi tenuti) dai mercati 'da' ai mercati 'a' TENUTI; se nessuno dei mercati
+    di arrivo e' tenuto (in pausa sotto la media a 200 giorni) la quota va in liquidita'."""
+    src = {k: w for k, w in pesi.items() if k in da and w > 0}
+    tot = sum(src.values())
+    if not tot or not q:
+        return pesi
+    q = min(q, tot)
+    out = dict(pesi)
+    for k, w in src.items():
+        out[k] = w - q * w / tot
+    dst = {k: pesi[k] for k in a if pesi.get(k, 0) > 0 and k != "CASH"}
+    if not dst:
+        out["CASH"] = out.get("CASH", 0) + q
+    else:
+        td = sum(dst.values())
+        for k, w in dst.items():
+            out[k] = out[k] + q * w / td
+    return out
+
+
+def ciclo(pesi, fase, q):
+    """Composizione dopo lo spostamento del ciclo (vedi la tabella sopra). fase None = nessuno spostamento."""
+    if fase == "Ripresa":
+        return _sposta(pesi, {"CASH", "US10Y"}, set(INDICI_AZ), q)
+    if fase == "Espansione":
+        return _sposta(pesi, {"US10Y", "CASH"}, {"COPPER", "WTI"}, q / 2)
+    if fase == "Stagflazione":
+        return _sposta(pesi, set(INDICI_AZ), {"GOLD"}, q)
+    if fase == "Rallentamento":
+        return _sposta(pesi, set(INDICI_AZ), {"US10Y"}, q)
+    return pesi
+
+
 # v9.268 FRENO TECNOLOGIA ("S4", studi/studio_sp500_regime.py, robustezza 06/12/2026): quando il Nasdaq-100 fa peggio
 #   dell'S&P 500 (rapporto QQQ/SPY sotto la sua media a 200 giorni: le 7 magnifiche perdono forza), la quota USA tenuta
 #   (S&P 500 + Nasdaq-100) scende a META' e l'altra meta' va in liquidita'. Tutti e 3 i profili. Dati fino al giorno prima.
@@ -736,6 +833,15 @@ def scegli(profilo, g, i, sc, regola=None, giorno=None):
         pesi = difesa_calo(pesi, profilo["difesa_calo"])
     if profilo.get("freno_tech") and 0 < i <= len(g.date) and tecnologia_debole(g, min(i, len(g.date))):
         pesi = freno_tech(pesi)                                 # v9.268 tecnologia debole: quota USA a meta'
+    if ciclo_attivo(profilo, giorno):                           # v9.377 spostamento del ciclo economico
+        prima = pesi
+        pesi = ciclo(pesi, fase_ciclo(giorno), profilo["ciclo"])
+        # lo spostamento VERO di questa rotazione (la scheda mostra questo, non quello teorico: se i mercati di
+        # partenza non bastano i punti sono meno di 10; se quelli di arrivo sono in pausa la quota va in liquidita')
+        d = {k: round((pesi.get(k, 0) - prima.get(k, 0)) * 100, 1) for k in set(pesi) | set(prima)}
+        g.__dict__.setdefault("_ciclo", {})[(profilo.get("id"), tuple(sorted(profilo["base"])), giorno)] = {
+            "a": sorted(([k, v] for k, v in d.items() if v >= 0.05), key=lambda x: -x[1]),
+            "da": sorted(([k, -v] for k, v in d.items() if v <= -0.05), key=lambda x: -x[1])}
     pesi = {k: round(v, 4) for k, v in pesi.items() if v >= 0.005}
     return pesi, info, esclusi
 
@@ -2291,6 +2397,13 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     px_tutti = dict(px)
     CRESCITA_CALO.clear()
     CRESCITA_CALO.update(fasi_crescita(cartella))      # v9.263 fase della crescita USA (difesa dell'Aggressivo)
+    INFL_SALE.clear()
+    INFL_SALE.update(fasi_inflazione(cartella))        # v9.377 direzione dell'inflazione USA (ciclo a 4 fasi)
+    if not INFL_SALE or not CRESCITA_CALO:             # senza dati la regola resta spenta: i numeri tornano quelli di prima
+        log.warning("portafogli: ciclo economico SPENTO, mancano i dati (%s): controllare CPIAUCSL.csv e INDPRO.csv",
+                    "inflazione" if not INFL_SALE else "crescita")
+    log.info("portafogli: ciclo economico: crescita %d mesi, inflazione %d mesi, fase della prossima rotazione %s",
+             len(CRESCITA_CALO), len(INFL_SALE), fase_ciclo(date.today().isoformat()))
     ss = serie_satellite(sat, [d for d, _ in px["SPY"]])
     if ss:
         px_tutti["SAT"] = ss
@@ -2378,6 +2491,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                 insieme = insieme | {"_difesa"}
             if prof.get("freno_tech") and tecnologia_debole(g, min(i, len(g.date))):
                 insieme = insieme | {"_tech"}
+            if CICLO_SCAMBIA and ciclo_attivo(prof, g.date[i] if i < len(g.date) else (attesa or g.date[-1])):
+                insieme = insieme | {"_ciclo_%s" % fase_ciclo(g.date[i] if i < len(g.date) else (attesa or g.date[-1]))}
             # RIBILANCIO LENTO: si scambia solo se cambia l'insieme dei mercati o a inizio trimestre
             if prec is None or insieme != prec or g.date[i][5:7] in TRIMESTRI:
                 piani[i] = pesi
@@ -2522,6 +2637,12 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                            "attiva": bool(CRESCITA_CALO.get(_mese_meno(mese_rot, 1))),
                            "quota": round(100 * sum(1 for i in giorni if CRESCITA_CALO.get(_mese_meno(g.date[i][:7], 1)))
                                           / max(1, len(giorni)))}} if prof.get("difesa_calo") and CRESCITA_CALO else {}),
+            # v9.377 ciclo economico: fase valida per la rotazione mostrata e punti spostati (None se non ancora attivo)
+            **({"ciclo": {"punti": round(prof["ciclo"] * 100), "fase": fase_ciclo(attesa or g.date[ultimo_rib]),
+                          "attivo": ciclo_attivo(prof, attesa or g.date[ultimo_rib]), "dal": CICLO_DAL,
+                          **(g.__dict__.get("_ciclo", {}).get((prof["id"], tuple(sorted(prof["base"])),
+                                                                attesa or g.date[ultimo_rib])) or {"a": [], "da": []})}}
+               if prof.get("ciclo") and INFL_SALE and CRESCITA_CALO else {}),
             "rischio": prof.get("rischio"),
             "az": round(az_on * 100),
             "base": base_out + ([{"k": "AZ", "nome": TUTTI["AZ"][2], "peso": round(az_on * 100)}] if az_on else []),
