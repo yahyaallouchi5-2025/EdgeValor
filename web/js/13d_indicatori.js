@@ -1,0 +1,89 @@
+
+/* ---------- 13d_indicatori.js - v9.382 CATALOGO DEGLI INDICATORI TECNICI ----------
+   (Ya, 13/12/2026: "finestra Indicatori come TradingView, con valori personalizzabili; piu' ne aggiungi meglio e'")
+   Solo CALCOLI e CATALOGO: nessun disegno qui. Il grafico (13c_candele.js) chiede EB_IND.calcola(id, candele, valori).
+   Candele = {o:[], h:[], l:[], c:[], v:[]|null} (stessa lunghezza; v = volume, null se il mercato non lo ha).
+   Ogni indicatore del catalogo:
+     id, nome, cat ("Tendenza" | "Oscillatori" | "Volatilita'" | "Volume"), dove ("prezzo" = sopra le candele,
+     "sotto" = riquadro separato), par = [{k, nome, def, min, max, passo}], linee = nomi delle serie restituite,
+     vol = true se serve il volume, f(candele, valori) -> {nomeLinea: [numeri o null]}.
+   Un valore mancante (inizio serie) e' sempre null, mai 0. I valori fuori dai limiti tornano nei limiti (EB_IND.valori).
+   DEBUG (F12): EB_IND.catalogo.map(x=>x.id) · EB_IND.calcola("rsi",{c:[...]},{n:14}) */
+const EB_IND=(function(){
+ const N=n=>Array(n).fill(null);
+ // medie
+ function sma(x,n){const o=N(x.length);let s=0,k=0;for(let i=0;i<x.length;i++){if(x[i]==null){s=0;k=0;continue;}s+=x[i];k++;if(k>n){s-=x[i-n];k=n;}if(k==n)o[i]=s/n;}return o;}
+ function ema(x,n){const o=N(x.length),a=2/(n+1);let e=null,s=0,k=0;for(let i=0;i<x.length;i++){if(x[i]==null)continue;if(e==null){s+=x[i];k++;if(k==n){e=s/n;o[i]=e;}}else{e=x[i]*a+e*(1-a);o[i]=e;}}return o;}
+ function rma(x,n){const o=N(x.length);let e=null,s=0,k=0;for(let i=0;i<x.length;i++){if(x[i]==null)continue;if(e==null){s+=x[i];k++;if(k==n){e=s/n;o[i]=e;}}else{e=(e*(n-1)+x[i])/n;o[i]=e;}}return o;}   // media di Wilder
+ function wma(x,n){const o=N(x.length),d=n*(n+1)/2;for(let i=n-1;i<x.length;i++){let s=0,ok=true;for(let j=0;j<n;j++){const v=x[i-j];if(v==null){ok=false;break;}s+=v*(n-j);}if(ok)o[i]=s/d;}return o;}
+ const MED={semplice:sma,esponenziale:ema,ponderata:wma};
+ function dev(x,n){const m=sma(x,n),o=N(x.length);for(let i=n-1;i<x.length;i++){if(m[i]==null)continue;let s=0;for(let j=0;j<n;j++)s+=(x[i-j]-m[i])**2;o[i]=Math.sqrt(s/n);}return o;}
+ function mass(x,n){const o=N(x.length);for(let i=n-1;i<x.length;i++){let m=-Infinity;for(let j=0;j<n;j++)if(x[i-j]>m)m=x[i-j];o[i]=m;}return o;}
+ function minn(x,n){const o=N(x.length);for(let i=n-1;i<x.length;i++){let m=Infinity;for(let j=0;j<n;j++)if(x[i-j]<m)m=x[i-j];o[i]=m;}return o;}
+ function tr(K){return K.c.map((c,i)=>i?Math.max(K.h[i]-K.l[i],Math.abs(K.h[i]-K.c[i-1]),Math.abs(K.l[i]-K.c[i-1])):K.h[i]-K.l[i]);}
+ const tip=K=>K.c.map((c,i)=>(K.h[i]+K.l[i]+c)/3);
+ // indicatori
+ function rsi(K,p){const c=K.c,su=N(c.length),giu=N(c.length);for(let i=1;i<c.length;i++){const d=c[i]-c[i-1];su[i]=d>0?d:0;giu[i]=d<0?-d:0;}
+  const a=rma(su,p.n),b=rma(giu,p.n);return {rsi:c.map((_,i)=>a[i]==null?null:b[i]==0?100:100-100/(1+a[i]/b[i]))};}
+ function macd(K,p){const f=ema(K.c,p.veloce),s=ema(K.c,p.lenta),m=f.map((v,i)=>v==null||s[i]==null?null:v-s[i]),sg=ema(m,p.segnale);return {macd:m,segnale:sg,istogramma:m.map((v,i)=>v==null||sg[i]==null?null:v-sg[i])};}
+ function boll(K,p){const m=sma(K.c,p.n),d=dev(K.c,p.n);return {media:m,alta:m.map((v,i)=>v==null?null:v+p.dev*d[i]),bassa:m.map((v,i)=>v==null?null:v-p.dev*d[i])};}
+ function atr(K,p){return {atr:rma(tr(K),p.n)};}
+ function canale(K,p){const a=mass(K.h,p.n),b=minn(K.l,p.n);return {massimo:a,minimo:b,centro:a.map((v,i)=>v==null?null:(v+b[i])/2)};}
+ function stoc(K,p){const a=mass(K.h,p.n),b=minn(K.l,p.n),k0=K.c.map((c,i)=>a[i]==null?null:a[i]==b[i]?50:(c-b[i])/(a[i]-b[i])*100),k=sma(k0,p.k);return {k,d:sma(k,p.d)};}
+ function cci(K,p){const t=tip(K),m=sma(t,p.n),o=N(t.length);for(let i=p.n-1;i<t.length;i++){if(m[i]==null)continue;let s=0;for(let j=0;j<p.n;j++)s+=Math.abs(t[i-j]-m[i]);const md=s/p.n;o[i]=md?(t[i]-m[i])/(0.015*md):0;}return {cci:o};}
+ function will(K,p){const a=mass(K.h,p.n),b=minn(K.l,p.n);return {r:K.c.map((c,i)=>a[i]==null?null:a[i]==b[i]?-50:(a[i]-c)/(a[i]-b[i])*-100)};}
+ function roc(K,p){return {roc:K.c.map((c,i)=>i<p.n||!K.c[i-p.n]?null:(c/K.c[i-p.n]-1)*100)};}
+ function mom(K,p){return {momentum:K.c.map((c,i)=>i<p.n?null:c-K.c[i-p.n])};}
+ function adx(K,p){const n=K.c.length,pd=N(n),md=N(n),t=tr(K);for(let i=1;i<n;i++){const u=K.h[i]-K.h[i-1],d=K.l[i-1]-K.l[i];pd[i]=u>d&&u>0?u:0;md[i]=d>u&&d>0?d:0;}
+  const a=rma(t.map((v,i)=>i?v:null),p.n),P=rma(pd,p.n),M=rma(md,p.n),dp=P.map((v,i)=>v==null||!a[i]?null:v/a[i]*100),dm=M.map((v,i)=>v==null||!a[i]?null:v/a[i]*100);
+  const dx=dp.map((v,i)=>v==null?null:v+dm[i]?Math.abs(v-dm[i])/(v+dm[i])*100:0);return {adx:rma(dx,p.n),piu:dp,meno:dm};}
+ function kelt(K,p){const m=ema(K.c,p.n),a=rma(tr(K),p.n);return {media:m,alta:m.map((v,i)=>v==null||a[i]==null?null:v+p.mult*a[i]),bassa:m.map((v,i)=>v==null||a[i]==null?null:v-p.mult*a[i])};}
+ function supert(K,p){const a=rma(tr(K),p.n),n=K.c.length,o=N(n),ver=N(n);let su=null,giu=null,dir=1;
+  for(let i=0;i<n;i++){if(a[i]==null)continue;const mid=(K.h[i]+K.l[i])/2,b1=mid+p.mult*a[i],b2=mid-p.mult*a[i];
+   su=su==null||b1<su||K.c[i-1]>su?b1:su;giu=giu==null||b2>giu||K.c[i-1]<giu?b2:giu;
+   if(K.c[i]>su)dir=1;else if(K.c[i]<giu)dir=-1;o[i]=dir>0?giu:su;ver[i]=dir;}
+  return {supertrend:o,verso:ver};}
+ function sar(K,p){const n=K.c.length,o=N(n);if(n<2)return {sar:o};let su=K.c[1]>=K.c[0],ep=su?K.h[0]:K.l[0],s=su?K.l[0]:K.h[0],af=p.passo;
+  for(let i=1;i<n;i++){s=s+af*(ep-s);if(su){s=Math.min(s,K.l[i-1],i>1?K.l[i-2]:K.l[i-1]);if(K.l[i]<s){su=false;s=ep;ep=K.l[i];af=p.passo;}else if(K.h[i]>ep){ep=K.h[i];af=Math.min(p.max,af+p.passo);}}
+   else{s=Math.max(s,K.h[i-1],i>1?K.h[i-2]:K.h[i-1]);if(K.h[i]>s){su=true;s=ep;ep=K.h[i];af=p.passo;}else if(K.l[i]<ep){ep=K.l[i];af=Math.min(p.max,af+p.passo);}}o[i]=s;}
+  return {sar:o};}
+ function ichi(K,p){const mz=n=>{const a=mass(K.h,n),b=minn(K.l,n);return a.map((v,i)=>v==null?null:(v+b[i])/2);};const te=mz(p.tenkan),ki=mz(p.kijun),sb=mz(p.senkou);
+  return {tenkan:te,kijun:ki,spanA:te.map((v,i)=>v==null||ki[i]==null?null:(v+ki[i])/2),spanB:sb,avanti:p.kijun};}     // le due "span" si disegnano spostate avanti di `avanti` candele
+ function obv(K){let s=0;return {obv:K.c.map((c,i)=>{if(i)s+=c>K.c[i-1]?K.v[i]:c<K.c[i-1]?-K.v[i]:0;return s;})};}
+ function mfi(K,p){const t=tip(K),n=t.length,o=N(n);for(let i=p.n;i<n;i++){let a=0,b=0;for(let j=0;j<p.n;j++){const k=i-j,f=t[k]*K.v[k];if(t[k]>t[k-1])a+=f;else if(t[k]<t[k-1])b+=f;}o[i]=b==0?100:100-100/(1+a/b);}return {mfi:o};}
+ function volm(K,p){return {volume:K.v.slice(),media:sma(K.v,p.n)};}
+ // VWAP: da = indice della candela di partenza (ancorato); sess = indici in cui inizia una nuova sessione (di sessione)
+ function vwap(K,p){const n=K.c.length,o=N(n),t=tip(K),ini=new Set(p.sess||[]);let a=0,b=0;for(let i=Math.max(0,p.da||0);i<n;i++){if(ini.has(i)){a=0;b=0;}a+=t[i]*K.v[i];b+=K.v[i];o[i]=b?a/b:null;}return {vwap:o};}
+ const P=(k,nome,def,min,max,passo)=>({k,nome,def,min,max,passo:passo||1});
+ const catalogo=[
+  {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
+  {id:"canale",nome:"Canale massimi e minimi",cat:"Tendenza",dove:"prezzo",par:[P("n","Periodo",55,5,300)],linee:["massimo","minimo","centro"],f:canale},
+  {id:"macd",nome:"MACD",cat:"Tendenza",dove:"sotto",par:[P("veloce","Media veloce",12,2,100),P("lenta","Media lenta",26,3,200),P("segnale","Segnale",9,2,50)],linee:["macd","segnale","istogramma"],f:macd},
+  {id:"adx",nome:"ADX",cat:"Tendenza",dove:"sotto",par:[P("n","Periodo",14,5,60)],linee:["adx","piu","meno"],f:adx},
+  {id:"supertrend",nome:"Supertrend",cat:"Tendenza",dove:"prezzo",par:[P("n","Periodo ATR",10,5,60),P("mult","Moltiplicatore",3,1,6,0.5)],linee:["supertrend"],f:supert},
+  {id:"sar",nome:"Parabolic SAR",cat:"Tendenza",dove:"prezzo",par:[P("passo","Passo",0.02,0.005,0.1,0.005),P("max","Massimo",0.2,0.05,0.5,0.05)],linee:["sar"],f:sar},
+  {id:"ichimoku",nome:"Ichimoku",cat:"Tendenza",dove:"prezzo",par:[P("tenkan","Tenkan",9,3,60),P("kijun","Kijun",26,5,120),P("senkou","Senkou B",52,10,240)],linee:["tenkan","kijun","spanA","spanB"],f:ichi},
+  {id:"rsi",nome:"RSI",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,2,100),P("basso","Ipervenduto sotto",30,5,45),P("alto","Ipercomprato sopra",70,55,95)],linee:["rsi"],f:rsi},
+  {id:"stocastico",nome:"Stocastico",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100),P("k","Media %K",3,1,20),P("d","Media %D",3,1,20)],linee:["k","d"],f:stoc},
+  {id:"cci",nome:"CCI",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",20,5,100)],linee:["cci"],f:cci},
+  {id:"williams",nome:"Williams %R",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100)],linee:["r"],f:will},
+  {id:"roc",nome:"ROC (variazione %)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",12,1,250)],linee:["roc"],f:roc},
+  {id:"momentum",nome:"Momentum",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",10,1,250)],linee:["momentum"],f:mom},
+  {id:"bollinger",nome:"Bande di Bollinger",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("dev","Deviazioni",2,0.5,4,0.5)],linee:["media","alta","bassa"],f:boll},
+  {id:"keltner",nome:"Canale di Keltner",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("mult","Moltiplicatore ATR",2,0.5,5,0.5)],linee:["media","alta","bassa"],f:kelt},
+  {id:"atr",nome:"ATR",cat:"Volatilità",dove:"sotto",par:[P("n","Periodo",14,2,100)],linee:["atr"],f:atr},
+  {id:"volume",nome:"Volume",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Media",20,2,200)],linee:["volume","media"],f:volm},
+  {id:"obv",nome:"OBV",cat:"Volume",dove:"sotto",vol:true,par:[],linee:["obv"],f:obv},
+  {id:"mfi",nome:"Money Flow Index",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Periodo",14,2,100)],linee:["mfi"],f:mfi},
+  {id:"vwap",nome:"VWAP ancorato",cat:"Volume",dove:"prezzo",vol:true,par:[],linee:["vwap"],f:vwap},
+  {id:"vwaps",nome:"VWAP di sessione",cat:"Volume",dove:"prezzo",vol:true,intraday:true,par:[],linee:["vwap"],f:vwap}];
+ const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
+ // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
+ function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];
+   if(p.scelte)o[p.k]=p.scelte.includes(x)?x:p.def;else{x=typeof x=="number"&&isFinite(x)?x:p.def;o[p.k]=Math.min(p.max,Math.max(p.min,x));}}
+  if(v){if(v.da!=null)o.da=v.da;if(v.sess)o.sess=v.sess;}return o;}
+ function calcola(id,K,v){const d=per[id];if(!d||!K||!K.c||!K.c.length)return null;if(d.vol&&!(K.v&&K.v.some(x=>x>0)))return null;   // senza volume vero l'indicatore non si calcola
+  try{return d.f(K,valori(id,v));}catch(e){console.error("[EdgeValor] indicatore "+id+":",e);return null;}}
+ return {catalogo,per,valori,calcola};
+})();
+if(typeof module!="undefined")module.exports=EB_IND;

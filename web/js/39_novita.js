@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-13T16",t:"Grafico: nuova finestra Indicatori",x:"Il pulsante Indicatori del grafico apre una finestra con 16 indicatori tecnici: medie, RSI, MACD, Bollinger e altri, con valori e colore a scelta. Quelli accesi sono elencati sul grafico: occhio per nasconderli, ruota per le impostazioni, X per toglierli. Azionario: la (i) dei Settori spiega beni voluttuari e prima necessità.",s:""},
   {d:"2026-12-13T09",t:"Mercati: titoli più leggibili",x:"Nella pagina Mercati i nomi delle schede sono in grassetto e centrati.",s:"mercati"},
   {d:"2026-12-13T08",t:"Quadro economico più chiaro",x:"Quadro economico: la freccia della crescita segue sempre la fase; l'anticipatore fermo ha la freccia grigia. Regno Unito: la disoccupazione mostra i tre mesi a cui si riferisce.",s:"sig",q:"#quadro"},
   {d:"2026-12-13T07",t:"Rettangolo con 8 maniglie",x:"Disegni sul grafico: il rettangolo si allarga dai quattro angoli e dal centro dei quattro lati, e si sposta trascinando l'interno.",s:"sig"},
