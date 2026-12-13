@@ -8,7 +8,7 @@ COSA FA
   scarica i conti annuali pubblicati dalla societa' nel suo paese, dalla stessa fonte dei prezzi dell'Azionario
   (ultimi 4 anni): utile netto, azioni in circolazione a fine anno, flusso di cassa libero, debito, cassa, patrimonio.
   Scrive <cartella>/bilanci_mondo/<TITOLO>.json:
-     {"t", "val" (valuta dei conti), "agg" (giorno del download), "v", "anni": [{"a", "fine", "utile", "az", "fcf",
+     {"t", "val" (valuta dei conti), "agg" (giorno del download), "v", "anni": [{"a", "fine", "ricavi", "utile", "az", "fcf",
       "debito", "cassa", "pn", "attivo"}]}     (un campo mancante alla fonte resta assente: mai inventato)
 A COSA SERVE  Quadro a 3 mesi delle azioni estere (quadro3m.py). I file SEC (pubblico/bilanci) non si toccano.
 QUANDO  una volta a settimana per titolo (ogni titolo ha il suo giorno), subito se il file manca. Mai bloccante: un
@@ -25,12 +25,13 @@ from datetime import date, timedelta
 
 from .log import log
 
-VERSIONE = 1
+VERSIONE = 2                  # v9.384: +ricavi (i file della versione 1 si riscaricano da soli, MAX_GIRO per giro)
 URL = ("https://{h}.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{t}"
        "?type={tipi}&period1=1300000000&period2={ora}")
 HOST = ("query1", "query2")
 # campo della fonte -> nostro campo
-CAMPI = {"annualNetIncome": "utile", "annualOrdinarySharesNumber": "az", "annualFreeCashFlow": "fcf",
+# ricavi: la fonte riempie quasi sempre "OperatingRevenue"; "TotalRevenue", quando c'e', ha la precedenza (vedi estrai)
+CAMPI = {"annualOperatingRevenue": "ricavi", "annualTotalRevenue": "ricavi", "annualNetIncome": "utile", "annualOrdinarySharesNumber": "az", "annualFreeCashFlow": "fcf",
          "annualTotalDebt": "debito", "annualCashAndCashEquivalents": "cassa", "annualStockholdersEquity": "pn",
          "annualTotalAssets": "attivo"}
 PAUSA = 0.25                  # secondi tra un titolo e l'altro
@@ -63,7 +64,10 @@ def estrai(t, grezzo, oggi):
             fine = (x or {}).get("asOfDate")
             if v is None or not fine or (x.get("periodType") or "12M") != "12M":
                 continue
-            anni.setdefault(fine, {"a": int(fine[:4]), "fine": fine})[CAMPI[k]] = v
+            riga = anni.setdefault(fine, {"a": int(fine[:4]), "fine": fine})
+            if k == "annualOperatingRevenue" and "ricavi" in riga:
+                continue                                 # gia' scritto da TotalRevenue
+            riga[CAMPI[k]] = v
             valuta = x.get("currencyCode") or valuta
     righe = [anni[f] for f in sorted(anni) if anni[f].get("utile") is not None]
     if not righe:

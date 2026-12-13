@@ -220,6 +220,12 @@ Object.assign(EB_EN,{"Grafico: nuova finestra Indicatori":"Chart: new Indicators
 "I tuoi profili del grafico":"Your chart profiles","Profili del grafico":"Chart profiles",
 "Nascondi le linee del report COT":"Hide the COT report lines","Linea di tendenza":"Trend line","Ora e fuso orario del grafico":"Chart time and time zone"});
 
+// v9.384 scheda Bilancio delle aziende senza deposito SEC
+Object.assign(EB_EN,{"Bilancio anche per le aziende non USA":"Financials for non-US companies too","Nella scheda di un'azione quotata fuori dagli Stati Uniti trovi ora il Bilancio: ricavi, utile, anni in perdita e debito netto degli ultimi anni, nella valuta dei conti.":"The page of a stock listed outside the United States now shows Financials: revenue, earnings, loss-making years and net debt for the latest years, in the reporting currency.",
+"Conti non disponibili per questa azienda.":"Accounts not available for this company.","Conti annuali pubblicati dall'azienda nel suo paese, nella valuta del bilancio:":"Annual accounts published by the company in its own country, in the reporting currency:",". Si aggiornano ogni settimana. Semestrali e trimestrali non incluse.":". Updated every week. Half-year and quarterly reports not included.",
+"Flusso di cassa libero #":"Free cash flow #","Utile":"Earnings","Perdita":"Loss","Flusso di cassa libero":"Free cash flow","Patrimonio netto":"Shareholders' equity","Utile per anno":"Earnings per year"});
+EB_RX.push([/^([\u2212-]?[\d.,]+) (mld|mln) (\S+)$/,(m,n,u,c)=>n+" "+(u=="mld"?"bn":"m")+" "+c]);   // "19,5 mld A$" -> "19.5 bn A$" in ogni valuta
+
 // v9.383 indicatori del grafico: doppio clic e menu del tasto destro
 Object.assign(EB_EN,{"Questa scheda legge i bilanci depositati negli Stati Uniti (SEC). L'azienda è quotata e pubblica i conti nel suo paese.":"This card reads the financial statements filed in the United States (SEC). The company is listed and publishes its accounts in its own country.","Grafico: doppio clic, tasto destro e rotellina":"Chart: double click, right click and mouse wheel","Da computer, doppio clic su un indicatore del grafico apre le sue impostazioni. Con il tasto destro compare il menu: Impostazioni, Nascondi, Togli dal grafico. Rotellina del mouse sulla scala dei prezzi: allunga o accorcia le candele in verticale.":"On a computer, double clicking an indicator on the chart opens its settings. Right click shows the menu: Settings, Hide, Remove from chart. Mouse wheel over the price scale: stretches or compresses the candles vertically."});
 

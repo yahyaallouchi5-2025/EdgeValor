@@ -7501,3 +7501,6 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-tm button[data-m="via"]{color:var(--s)}
 .vfc-tm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .vfc-tl .vfc-tlc,.vfc-tl .vfc-tla{padding:0 7px;min-width:28px;justify-content:center}
+/* v9.384 card della Dashboard che al Basic aprono una scheda Premium: lucchetto al posto della freccia */
+.kzprem .kzvai{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--oro) 12%,transparent)}
+.kzprem .kzvai svg{width:14px;height:14px;fill:none;stroke:var(--oro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

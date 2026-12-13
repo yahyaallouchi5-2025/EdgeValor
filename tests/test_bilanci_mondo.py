@@ -113,3 +113,24 @@ class QuadroMondo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RicaviV9384(unittest.TestCase):
+    """v9.384 scheda Bilancio delle aziende non USA: i ricavi entrano nel file (OperatingRevenue; TotalRevenue ha la precedenza)."""
+
+    def _g(self, tipi):
+        v = lambda x: {"asOfDate": "2025-12-31", "periodType": "12M", "currencyCode": "EUR", "reportedValue": {"raw": x}}
+        return {"timeseries": {"result": [{"meta": {"type": [k]}, k: [v(x)]} for k, x in tipi]}}
+
+    def test_ricavi_da_operating(self):
+        d = B.estrai("ENI.MI", self._g([("annualNetIncome", 10.0), ("annualOperatingRevenue", 80.0), ("annualTotalRevenue", None)][:2]), date(2026, 12, 13))
+        self.assertEqual(d["anni"][-1]["ricavi"], 80.0)
+
+    def test_total_ha_la_precedenza_in_ogni_ordine(self):
+        for ordine in ([("annualTotalRevenue", 90.0), ("annualOperatingRevenue", 80.0)], [("annualOperatingRevenue", 80.0), ("annualTotalRevenue", 90.0)]):
+            d = B.estrai("X.MI", self._g([("annualNetIncome", 10.0)] + ordine), date(2026, 12, 13))
+            self.assertEqual(d["anni"][-1]["ricavi"], 90.0)
+
+    def test_senza_ricavi_il_campo_resta_assente(self):
+        d = B.estrai("X.MI", self._g([("annualNetIncome", 10.0)]), date(2026, 12, 13))
+        self.assertNotIn("ricavi", d["anni"][-1])

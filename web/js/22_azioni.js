@@ -688,10 +688,49 @@ try{(function(){const el=$("azioni");if(!el)return;
  const GIU={"SOLIDA":["ok","Solida"],"NELLA MEDIA":["med","Nella media"],"INDEBITATA":["ko","Indebitata"]};
  function dollari(v){if(v==null)return "n/d";const a=Math.abs(v),s=v<0?"&minus;":"";
   return a>=1e9?s+fx(a/1e9,a>=1e11?0:1)+" mld $":a>=1e6?s+fx(a/1e6,0)+" mln $":s+fx(a,0)+" $";}
+ // --- v9.384 BILANCIO DELLE AZIENDE SENZA DEPOSITO SEC (Ya, 13/12/2026, urgente: "applica per tutte le aziende fuori USA")
+ //     FLUSSO: 1) cot_radar/bilanci_mondo.py scarica ogni settimana i conti annuali (ultimi 4 anni) nel ramo azioni,
+ //        bilanci_mondo/<T>.json = {val, agg, anni:[{a, fine, ricavi?, utile, fcf?, debito?, cassa?, pn?, attivo?}]}
+ //     2) qui si leggono solo se manca il file SEC  3) stessa scheda delle aziende USA, nella valuta dei conti.
+ //     Solo fatti: niente giudizio ne' tipo di Lynch (le soglie sono tarate sui bilanci SEC). Un campo assente resta "n/d".
+ //     Banche, assicurazioni e immobiliare: patrimonio netto al posto del debito netto (per loro il debito non e' confrontabile).
+ //     DEBUG (F12): fetch(EB_RAW+"azioni/bilanci_mondo/QBE.AX.json").then(r=>r.json()).then(console.log)
+ function soldi(v,val){if(v==null||!isFinite(v))return "n/d";const a=Math.abs(v),s=v<0?"&minus;":"",u=" "+((SIMB[val]||val||"")+"").trim();   // SIMB: simboli delle valute, definiti in cima al file
+  const n=(x,d)=>x.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});   // 3.848 mld ¥: il punto delle migliaia anche a 4 cifre
+  return a>=1e9?s+n(a/1e9,a>=1e11?0:1)+" mld"+u:a>=1e6?s+n(a/1e6,0)+" mln"+u:s+n(a,0)+u;}
+ function bilancioMondo(box,t){const vuoto=()=>{box.innerHTML=`<h4 class="aztit">Bilancio</h4><p class="small">Conti non disponibili per questa azienda.</p>`;};
+  fetch(EB_RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(e=>{console.warn("[EdgeValor] bilancio non USA non letto:",t.t,e);return null;}).then(m=>{
+   if(!box.isConnected)return;const A=((m&&m.anni)||[]).filter(y=>y&&y.utile!=null).slice(-5);if(!A.length){console.info("[EdgeValor] bilancio non USA assente:",t.t);vuoto();return;}
+   const val=m.val||"",u=A[A.length-1],S=v=>soldi(v,val),haR=A.some(y=>y.ricavi>0),fin=t.s=="fin"||t.s=="imm",perd=A.filter(y=>y.utile<0).length;
+   const dn=u.debito!=null&&u.cassa!=null?u.debito-u.cassa:null,p0=A.find(y=>y.ricavi>0),nA=p0?u.a-p0.a:0;
+   const cres=haR&&p0&&nA>0&&u.ricavi>0?(Math.pow(u.ricavi/p0.ricavi,1/nA)-1)*100:null;
+   const mx=Math.max(1,...A.map(y=>Math.abs(haR?y.ricavi||0:y.utile||0))),W=440,H=150,T=10,B=22,bw=W/A.length;
+   const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));
+   const barre=A.map((y,i)=>{const x=i*bw,r=Ys(y.ricavi||0),uu=y.utile>=0?Ys(y.utile):Yn(y.utile);
+    return (haR?`<rect x="${(x+bw*.16).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"/>`:"")+
+     `<rect x="${(x+bw*(haR?.52:.3)).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${(bw*(haR?.32:.4)).toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"/>
+     <text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="pax">${y.a}</text>`;}).join("");
+   box.innerHTML=`<h4 class="aztit">Bilancio <span class="small">${A.length} anni</span>
+     <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Conti annuali pubblicati dall'azienda nel suo paese, nella valuta del bilancio: <b>${esc(val||"n/d")}</b>. Si aggiornano ogni settimana. Semestrali e trimestrali non incluse.</div></details></h4>
+    <div class="azmini bmini">${haR?`<div><span>Ricavi ${u.a}</span><b>${S(u.ricavi)}</b>${cres!=null?`<em class="${cres>=0?"up":"down"}">${cres>0?"+":""}${fx(cres,1)}% l'anno</em>`:""}</div>`:`<div><span>Flusso di cassa libero ${u.a}</span><b class="${u.fcf==null?"":u.fcf>=0?"up":"down"}">${S(u.fcf)}</b></div>`}
+     <div><span>Utile netto ${u.a}</span><b class="${u.utile>=0?"up":"down"}">${S(u.utile)}</b>${u.ricavi>0?`<em>margine ${fx(u.utile/u.ricavi*100,1)}%</em>`:""}</div>
+     <div><span>Anni in perdita</span><b class="${perd?"down":"up"}">${perd} su ${A.length}</b></div>
+     ${fin?`<div><span>Patrimonio netto</span><b>${S(u.pn)}</b></div>`:`<div><span>${dn!=null&&dn<0?"Liquidit&agrave; netta":"Debito netto"}</span><b>${dn==null?"n/d":S(Math.abs(dn))}</b><em>${dn!=null&&u.utile>0&&dn>0?fx(dn/u.utile,1)+" anni di utile":""}</em></div>`}</div>
+    <div class="bbox"><svg viewBox="0 0 ${W} ${H}" class="bsvg" preserveAspectRatio="none" role="img" aria-label="${haR?"Ricavi e utile per anno":"Utile per anno"}"><line x1="0" x2="${W}" y1="${Y0}" y2="${Y0}" class="pm0"/>${barre}
+     ${A.map((y,i)=>`<rect x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" class="bzona" data-i="${i}"/>`).join("")}</svg><div class="btip" hidden></div></div>
+    <div class="pmasse bleg">${haR?`<span><i class="bric"></i>ricavi</span>`:""}<span><i class="butu"></i>utile</span><span><i class="bper"></i>perdita</span></div>`;
+   const bb=box.querySelector(".bbox"),tip=bb.querySelector(".btip");
+   const mostra=e=>{const z=e.target.closest(".bzona");if(!z)return;const y=A[+z.dataset.i];
+    bb.querySelectorAll(".bzona").forEach(q=>q.classList.toggle("on",q===z));
+    tip.innerHTML=`<b>${y.a}</b>${y.ricavi>0?`<span>Ricavi <b>${S(y.ricavi)}</b></span>`:""}<span>${y.utile>=0?"Utile":"Perdita"} <b class="${y.utile>=0?"up":"down"}">${S(y.utile)}</b></span>${y.ricavi>0?`<span>Margine <b>${fx(y.utile/y.ricavi*100,1)}%</b></span>`:""}${y.fcf!=null?`<span>Flusso di cassa libero <b class="${y.fcf>=0?"up":"down"}">${S(y.fcf)}</b></span>`:""}`;
+    tip.hidden=false;const r=bb.getBoundingClientRect(),zr=z.getBoundingClientRect(),w=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(r.width-w,zr.left-r.left+zr.width/2-w/2))+"px";};
+   bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);
+   console.info("[EdgeValor] bilancio non USA:",t.t,val,A.length,"anni, ricavi",haR,"aggiornato",m.agg);});}
  function bilancio(box,t){if(!box)return;
   fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{
    if(!box.isConnected)return;
-   if(!b||!b.anni||!b.anni.length){box.innerHTML=`<h4 class="aztit">Bilancio e trimestrali</h4><p class="small">${/\.[A-Z]{1,3}$/.test(t.t)?"Questa scheda legge i bilanci depositati negli Stati Uniti (SEC). L'azienda è quotata e pubblica i conti nel suo paese.":"Disponibile solo per le aziende USA."}</p>`;return;}   // v9.383 (Ya su QBE.AX: "non hanno l'obbligo di pubblicare?") il limite e' della scheda, non dell'azienda
+   if(!b||!b.anni||!b.anni.length){bilancioMondo(box,t);return;}   // v9.384 senza bilancio SEC: conti annuali pubblicati dall'azienda nel suo paese
    const A=b.anni,u=A[A.length-1],g=GIU[b.giudizio]||["med",b.giudizio];
    const mx=Math.max(1,...A.map(y=>Math.abs(y.ricavi||0))),W=440,H=150,T=10,B=22,bw=(W/A.length);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));   // zero al 78%: le perdite scendono sotto

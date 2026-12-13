@@ -33,9 +33,11 @@
  //   dentro #posiz: per il Basic tutto il blocco diventa un solo riquadro con lucchetto (i dati sono cifrati Premium)
  const po=$("posiz");
  if(po)po.innerHTML=`<h2>Posizionamento</h2>${ebBlocco("Dove puntano gli speculatori","Forex, materie prime, indici, tassi e crypto: i segnali attivi di questa settimana.",{velo:true,righe:6,cls:"plk-scheda"})}`;
- // la card "Clima del mercato" resta visibile, ma non porta piu' alla scheda Macro (niente ponti)
+ // v9.384 (Ya, 13/12/2026: "nel Basic il Clima del mercato non si clicca, come mai?") la card sembrava rotta.
+ //   Ora fa come le card della pagina Mercati: apre la scheda Macro, che al Basic mostra solo il lucchetto "Passa a Premium"
+ //   (i dati Premium non sono nella pagina: nessun ponte verso contenuti veri). Al posto della freccia, il lucchetto.
  document.querySelectorAll('#kpis .kz2,[data-vai="mkt"],[data-vai="verifica"]').forEach(c=>{if(c.closest("#mercati,.ngrp"))return;
-  ["href","data-vai","title"].forEach(n=>c.removeAttribute(n));c.classList.add("kzferma");});
+  c.classList.add("kzprem");c.setAttribute("title","Premium");const v=c.querySelector(".kzvai");if(v)v.innerHTML=LUCCHETTO;});
  // 3) pagina Mercati: lucchetto sulle card delle schede chiuse (la card apre la scheda, che mostra solo il lucchetto)
  function hub(){document.querySelectorAll("#mercati [data-t],#mercati [data-vai]").forEach(c=>{const k=c.dataset.t||c.dataset.vai;
    if(CHIUSE[k]&&!c.querySelector(".hblk")){c.classList.add("hbchiusa");c.insertAdjacentHTML("beforeend",`<span class="hblk" title="Premium">${LUCCHETTO}</span>`);}});}
