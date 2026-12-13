@@ -7504,3 +7504,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 /* v9.384 card della Dashboard che al Basic aprono una scheda Premium: lucchetto al posto della freccia */
 .kzprem .kzvai{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--oro) 12%,transparent)}
 .kzprem .kzvai svg{width:14px;height:14px;fill:none;stroke:var(--oro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* v9.385 (Ya: "valori non allineati") card del Bilancio: etichetta in alto, valore sempre sulla stessa riga in tutte le card
+   (tutte le etichette alte come la piu' alta, cosi' i valori partono alla stessa altezza) */
+.bmini>div{justify-content:flex-start}
+.bmini>div>span:first-child{line-height:1.35}   /* altezza uguale per tutte le etichette: la mette bAllinea() in 22_azioni.js */

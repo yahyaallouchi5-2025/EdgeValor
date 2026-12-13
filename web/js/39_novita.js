@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-13T21",t:"Bilancio più ordinato",x:"Nella scheda Bilancio i valori delle card sono sulla stessa linea e le barre del grafico hanno una larghezza fissa su ogni schermo.",s:"azioni"},
   {d:"2026-12-13T20",t:"Bilancio anche per le aziende non USA",x:"Nella scheda di un'azione quotata fuori dagli Stati Uniti trovi ora il Bilancio: ricavi, utile, anni in perdita e debito netto degli ultimi anni, nella valuta dei conti.",s:"azioni"},
   {d:"2026-12-13T18",t:"Grafico: doppio clic, tasto destro e rotellina",x:"Da computer, doppio clic su un indicatore del grafico apre le sue impostazioni. Con il tasto destro compare il menu: Impostazioni, Nascondi, Togli dal grafico. Rotellina del mouse sulla scala dei prezzi: allunga o accorcia le candele in verticale.",s:""},
   {d:"2026-12-13T16",t:"Grafico: nuova finestra Indicatori",x:"Il pulsante Indicatori del grafico apre una finestra con 16 indicatori tecnici: medie, RSI, MACD, Bollinger e altri, con valori e colore a scelta. Quelli accesi sono elencati sul grafico: occhio per nasconderli, ruota per le impostazioni, X per toglierli. Azionario: la (i) dei Settori spiega beni voluttuari e prima necessità.",s:""},

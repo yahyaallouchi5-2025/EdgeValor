@@ -220,6 +220,9 @@ Object.assign(EB_EN,{"Grafico: nuova finestra Indicatori":"Chart: new Indicators
 "I tuoi profili del grafico":"Your chart profiles","Profili del grafico":"Chart profiles",
 "Nascondi le linee del report COT":"Hide the COT report lines","Linea di tendenza":"Trend line","Ora e fuso orario del grafico":"Chart time and time zone"});
 
+// v9.385
+Object.assign(EB_EN,{"Bilancio più ordinato":"Tidier Financials","Nella scheda Bilancio i valori delle card sono sulla stessa linea e le barre del grafico hanno una larghezza fissa su ogni schermo.":"In Financials the card values sit on the same line and the chart bars keep a fixed width on every screen."});
+
 // v9.384 scheda Bilancio delle aziende senza deposito SEC
 Object.assign(EB_EN,{"Bilancio anche per le aziende non USA":"Financials for non-US companies too","Nella scheda di un'azione quotata fuori dagli Stati Uniti trovi ora il Bilancio: ricavi, utile, anni in perdita e debito netto degli ultimi anni, nella valuta dei conti.":"The page of a stock listed outside the United States now shows Financials: revenue, earnings, loss-making years and net debt for the latest years, in the reporting currency.",
 "Conti non disponibili per questa azienda.":"Accounts not available for this company.","Conti annuali pubblicati dall'azienda nel suo paese, nella valuta del bilancio:":"Annual accounts published by the company in its own country, in the reporting currency:",". Si aggiornano ogni settimana. Semestrali e trimestrali non incluse.":". Updated every week. Half-year and quarterly reports not included.",

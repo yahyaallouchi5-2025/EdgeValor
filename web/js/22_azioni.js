@@ -698,17 +698,27 @@ try{(function(){const el=$("azioni");if(!el)return;
  function soldi(v,val){if(v==null||!isFinite(v))return "n/d";const a=Math.abs(v),s=v<0?"&minus;":"",u=" "+((SIMB[val]||val||"")+"").trim();   // SIMB: simboli delle valute, definiti in cima al file
   const n=(x,d)=>x.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});   // 3.848 mld ¥: il punto delle migliaia anche a 4 cifre
   return a>=1e9?s+n(a/1e9,a>=1e11?0:1)+" mld"+u:a>=1e6?s+n(a/1e6,0)+" mln"+u:s+n(a,0)+u;}
+ // v9.385 (Ya, 13/12/2026: "barre troppo larghe") il grafico del Bilancio si disegna alla larghezza vera del riquadro
+ //   (niente stiramento: barre e anni restano proporzionati) con barre al massimo 22 px (26 px se c'e' solo l'utile).
+ //   Se il riquadro cambia larghezza di oltre 30 px (telefono ruotato, finestra ridimensionata) si ridisegna.
+ const bLarg=box=>Math.max(260,Math.round(box.clientWidth||440));
+ function bBarre(bw,due){const w=Math.min(bw*(due?.32:.4),due?22:26),g=due?3:0;return {w,a:bw/2-(due?w+g:w/2),b:bw/2+g-(due?0:w/2)};}   // a = ricavi, b = utile (x dentro l'anno)
+ // etichette delle card alte come la piu' alta (una riga se tutte ci stanno, due se una va a capo): valori sulla stessa linea
+ function bAllinea(box){const L=[...box.querySelectorAll(".bmini>div>span:first-child")];if(!L.length)return;L.forEach(e=>e.style.minHeight="");
+  const h=Math.max(...L.map(e=>e.offsetHeight));if(h)L.forEach(e=>e.style.minHeight=h+"px");}
+ function bRidisegna(box,fn){if(box._ro)box._ro.disconnect();if(typeof ResizeObserver=="undefined")return;bAllinea(box);let w0=box.clientWidth;
+  const ro=new ResizeObserver(()=>{const w=box.clientWidth;if(!box.isConnected){ro.disconnect();return;}bAllinea(box);if(w&&Math.abs(w-w0)>30){w0=w;ro.disconnect();console.debug("[EdgeValor] bilancio ridisegnato a",w,"px");fn();}});ro.observe(box);box._ro=ro;}
  function bilancioMondo(box,t){const vuoto=()=>{box.innerHTML=`<h4 class="aztit">Bilancio</h4><p class="small">Conti non disponibili per questa azienda.</p>`;};
   fetch(EB_RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(e=>{console.warn("[EdgeValor] bilancio non USA non letto:",t.t,e);return null;}).then(m=>{
    if(!box.isConnected)return;const A=((m&&m.anni)||[]).filter(y=>y&&y.utile!=null).slice(-5);if(!A.length){console.info("[EdgeValor] bilancio non USA assente:",t.t);vuoto();return;}
    const val=m.val||"",u=A[A.length-1],S=v=>soldi(v,val),haR=A.some(y=>y.ricavi>0),fin=t.s=="fin"||t.s=="imm",perd=A.filter(y=>y.utile<0).length;
    const dn=u.debito!=null&&u.cassa!=null?u.debito-u.cassa:null,p0=A.find(y=>y.ricavi>0),nA=p0?u.a-p0.a:0;
    const cres=haR&&p0&&nA>0&&u.ricavi>0?(Math.pow(u.ricavi/p0.ricavi,1/nA)-1)*100:null;
-   const mx=Math.max(1,...A.map(y=>Math.abs(haR?y.ricavi||0:y.utile||0))),W=440,H=150,T=10,B=22,bw=W/A.length;
+   const mx=Math.max(1,...A.map(y=>Math.abs(haR?y.ricavi||0:y.utile||0))),W=bLarg(box),H=160,T=10,B=22,bw=W/A.length,K=bBarre(bw,haR);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));
    const barre=A.map((y,i)=>{const x=i*bw,r=Ys(y.ricavi||0),uu=y.utile>=0?Ys(y.utile):Yn(y.utile);
-    return (haR?`<rect x="${(x+bw*.16).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"/>`:"")+
-     `<rect x="${(x+bw*(haR?.52:.3)).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${(bw*(haR?.32:.4)).toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"/>
+    return (haR?`<rect x="${(x+K.a).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${K.w.toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"/>`:"")+
+     `<rect x="${(x+K.b).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${K.w.toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"/>
      <text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="pax">${y.a}</text>`;}).join("");
    box.innerHTML=`<h4 class="aztit">Bilancio <span class="small">${A.length} anni</span>
      <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Conti annuali pubblicati dall'azienda nel suo paese, nella valuta del bilancio: <b>${esc(val||"n/d")}</b>. Si aggiornano ogni settimana. Semestrali e trimestrali non incluse.</div></details></h4>
@@ -725,18 +735,18 @@ try{(function(){const el=$("azioni");if(!el)return;
     tip.innerHTML=`<b>${y.a}</b>${y.ricavi>0?`<span>Ricavi <b>${S(y.ricavi)}</b></span>`:""}<span>${y.utile>=0?"Utile":"Perdita"} <b class="${y.utile>=0?"up":"down"}">${S(y.utile)}</b></span>${y.ricavi>0?`<span>Margine <b>${fx(y.utile/y.ricavi*100,1)}%</b></span>`:""}${y.fcf!=null?`<span>Flusso di cassa libero <b class="${y.fcf>=0?"up":"down"}">${S(y.fcf)}</b></span>`:""}`;
     tip.hidden=false;const r=bb.getBoundingClientRect(),zr=z.getBoundingClientRect(),w=tip.offsetWidth;
     tip.style.left=Math.max(0,Math.min(r.width-w,zr.left-r.left+zr.width/2-w/2))+"px";};
-   bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);
+   bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);bRidisegna(box,()=>bilancioMondo(box,t));
    console.info("[EdgeValor] bilancio non USA:",t.t,val,A.length,"anni, ricavi",haR,"aggiornato",m.agg);});}
  function bilancio(box,t){if(!box)return;
   fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{
    if(!box.isConnected)return;
    if(!b||!b.anni||!b.anni.length){bilancioMondo(box,t);return;}   // v9.384 senza bilancio SEC: conti annuali pubblicati dall'azienda nel suo paese
    const A=b.anni,u=A[A.length-1],g=GIU[b.giudizio]||["med",b.giudizio];
-   const mx=Math.max(1,...A.map(y=>Math.abs(y.ricavi||0))),W=440,H=150,T=10,B=22,bw=(W/A.length);
+   const mx=Math.max(1,...A.map(y=>Math.abs(y.ricavi||0))),W=bLarg(box),H=160,T=10,B=22,bw=(W/A.length),K=bBarre(bw,true);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));   // zero al 78%: le perdite scendono sotto
    const barre=A.map((y,i)=>{const x=i*bw,r=Ys(y.ricavi||0),uu=y.utile>=0?Ys(y.utile):Yn(y.utile);
-    return `<rect x="${(x+bw*.16).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"><title>${y.a}: ricavi ${dollari(y.ricavi).replace("&minus;","-")}</title></rect>
-     <rect x="${(x+bw*.52).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${(bw*.32).toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"><title>${y.a}: utile ${dollari(y.utile).replace("&minus;","-")}</title></rect>
+    return `<rect x="${(x+K.a).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${K.w.toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"><title>${y.a}: ricavi ${dollari(y.ricavi).replace("&minus;","-")}</title></rect>
+     <rect x="${(x+K.b).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${K.w.toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"><title>${y.a}: utile ${dollari(y.utile).replace("&minus;","-")}</title></rect>
      <text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="pax">${y.a}</text>`;}).join("");
    box.innerHTML=`<h4 class="aztit">Bilancio <span class="small">${A.length} anni</span>
      <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Bilanci annuali ufficiali (10-K): arrivano 2-3 mesi dopo la chiusura dell'anno fiscale e qui si aggiornano ogni settimana. I giudizi seguono soglie fisse, indicate nella (i) di ogni riquadro.</div></details></h4>
@@ -756,7 +766,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     tip.innerHTML=`<b>${y.a}</b><span>Ricavi <b>${dollari(y.ricavi)}</b></span><span>${y.utile>=0?"Utile":"Perdita"} <b class="${y.utile>=0?"up":"down"}">${dollari(y.utile)}</b></span>${y.ricavi?`<span>Margine <b>${fx(y.utile/y.ricavi*100,1)}%</b></span>`:""}`;
     tip.hidden=false;const r=bb.getBoundingClientRect(),zr=z.getBoundingClientRect(),w=tip.offsetWidth;
     tip.style.left=Math.max(0,Math.min(r.width-w,zr.left-r.left+zr.width/2-w/2))+"px";};
-   bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);
+   bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);bRidisegna(box,()=>bilancio(box,t));
    bb.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"){tip.hidden=true;bb.querySelectorAll(".bzona").forEach(q=>q.classList.remove("on"));}});});}
 
  // --- v8.43 DA DOVE VIENE IL ROE (scomposizione DuPont, libro CFA Vol. 4 cap. 11). Solo lettura, nessun giudizio.
