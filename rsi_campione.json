@@ -1,0 +1,2610 @@
+{
+ "campione": 2500,
+ "usati": {
+  "quotata": 572,
+  "delistata": 1462
+ },
+ "seme": 20261213,
+ "base_al_giorno": {
+  "is": 0.144,
+  "oos": 2.1916
+ },
+ "giorni_base": {
+  "is": 1229888,
+  "oos": 1017817
+ },
+ "righe": [
+  {
+   "entrata": "RSI<30",
+   "uscita": "RSI>50",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 7625,
+     "media": 1.1,
+     "mediana": 3.33,
+     "vinte": 66.8,
+     "giorni": 22.6,
+     "al_giorno": 0.0486,
+     "pf": 1.24,
+     "peggiore": -99.7,
+     "sotto_meno50": 1.65,
+     "fine_storico": 0.18
+    },
+    "quotate": {
+     "n": 2512,
+     "media": 1.77,
+     "mediana": 3.45,
+     "vinte": 70.4,
+     "giorni": 21.2,
+     "al_giorno": 0.0838,
+     "pf": 1.56,
+     "peggiore": -84.4,
+     "sotto_meno50": 0.64,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 5113,
+     "media": 0.77,
+     "mediana": 3.21,
+     "vinte": 65.0,
+     "giorni": 23.3,
+     "al_giorno": 0.0329,
+     "pf": 1.14,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.15,
+     "fine_storico": 0.27
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 6587,
+     "media": 0.93,
+     "mediana": 3.27,
+     "vinte": 66.0,
+     "giorni": 22.9,
+     "al_giorno": 0.0405,
+     "pf": 1.2,
+     "peggiore": -99.3,
+     "sotto_meno50": 1.21,
+     "fine_storico": 1.64
+    },
+    "quotate": {
+     "n": 4467,
+     "media": 1.07,
+     "mediana": 3.31,
+     "vinte": 67.1,
+     "giorni": 22.4,
+     "al_giorno": 0.0476,
+     "pf": 1.27,
+     "peggiore": -97.6,
+     "sotto_meno50": 0.74,
+     "fine_storico": 1.77
+    },
+    "uscite": {
+     "n": 2120,
+     "media": 0.63,
+     "mediana": 3.1,
+     "vinte": 63.7,
+     "giorni": 23.9,
+     "al_giorno": 0.0265,
+     "pf": 1.11,
+     "peggiore": -99.3,
+     "sotto_meno50": 2.22,
+     "fine_storico": 1.37
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "RSI>50",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 10078,
+     "media": 0.58,
+     "mediana": 3.13,
+     "vinte": 60.5,
+     "giorni": 15.4,
+     "al_giorno": 0.0379,
+     "pf": 1.11,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.61,
+     "fine_storico": 0.09
+    },
+    "quotate": {
+     "n": 3279,
+     "media": 0.98,
+     "mediana": 3.37,
+     "vinte": 63.1,
+     "giorni": 14.5,
+     "al_giorno": 0.0673,
+     "pf": 1.23,
+     "peggiore": -69.4,
+     "sotto_meno50": 0.12,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 6799,
+     "media": 0.4,
+     "mediana": 2.97,
+     "vinte": 59.3,
+     "giorni": 15.9,
+     "al_giorno": 0.0249,
+     "pf": 1.06,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.84,
+     "fine_storico": 0.13
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 8820,
+     "media": 0.76,
+     "mediana": 2.97,
+     "vinte": 60.5,
+     "giorni": 15.8,
+     "al_giorno": 0.048,
+     "pf": 1.15,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.37,
+     "fine_storico": 1.09
+    },
+    "quotate": {
+     "n": 5913,
+     "media": 0.81,
+     "mediana": 3.04,
+     "vinte": 61.7,
+     "giorni": 15.6,
+     "al_giorno": 0.0516,
+     "pf": 1.18,
+     "peggiore": -95.5,
+     "sotto_meno50": 0.25,
+     "fine_storico": 1.17
+    },
+    "uscite": {
+     "n": 2907,
+     "media": 0.66,
+     "mediana": 2.65,
+     "vinte": 58.0,
+     "giorni": 16.2,
+     "al_giorno": 0.0408,
+     "pf": 1.11,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.62,
+     "fine_storico": 0.93
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "RSI>70",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 6532,
+     "media": 2.58,
+     "mediana": 2.77,
+     "vinte": 56.4,
+     "giorni": 54.4,
+     "al_giorno": 0.0474,
+     "pf": 1.33,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.97,
+     "fine_storico": 0.49
+    },
+    "quotate": {
+     "n": 2152,
+     "media": 2.95,
+     "mediana": 4.08,
+     "vinte": 60.3,
+     "giorni": 54.6,
+     "al_giorno": 0.0541,
+     "pf": 1.53,
+     "peggiore": -84.4,
+     "sotto_meno50": 1.16,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 4380,
+     "media": 2.4,
+     "mediana": 1.96,
+     "vinte": 54.4,
+     "giorni": 54.4,
+     "al_giorno": 0.0442,
+     "pf": 1.26,
+     "peggiore": -99.7,
+     "sotto_meno50": 3.86,
+     "fine_storico": 0.73
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 5669,
+     "media": 2.23,
+     "mediana": 2.63,
+     "vinte": 56.4,
+     "giorni": 52.8,
+     "al_giorno": 0.0422,
+     "pf": 1.31,
+     "peggiore": -100.1,
+     "sotto_meno50": 1.94,
+     "fine_storico": 3.74
+    },
+    "quotate": {
+     "n": 3840,
+     "media": 2.75,
+     "mediana": 2.95,
+     "vinte": 57.5,
+     "giorni": 52.7,
+     "al_giorno": 0.0522,
+     "pf": 1.43,
+     "peggiore": -97.6,
+     "sotto_meno50": 1.28,
+     "fine_storico": 3.83
+    },
+    "uscite": {
+     "n": 1829,
+     "media": 1.13,
+     "mediana": 1.86,
+     "vinte": 54.0,
+     "giorni": 53.0,
+     "al_giorno": 0.0214,
+     "pf": 1.13,
+     "peggiore": -100.1,
+     "sotto_meno50": 3.34,
+     "fine_storico": 3.55
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "RSI>70",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 9326,
+     "media": 1.08,
+     "mediana": -5.39,
+     "vinte": 43.4,
+     "giorni": 36.2,
+     "al_giorno": 0.0299,
+     "pf": 1.13,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.05,
+     "fine_storico": 0.26
+    },
+    "quotate": {
+     "n": 3036,
+     "media": 1.57,
+     "mediana": -3.98,
+     "vinte": 45.9,
+     "giorni": 36.7,
+     "al_giorno": 0.0429,
+     "pf": 1.26,
+     "peggiore": -69.4,
+     "sotto_meno50": 0.13,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 6290,
+     "media": 0.84,
+     "mediana": -6.01,
+     "vinte": 42.2,
+     "giorni": 36.0,
+     "al_giorno": 0.0234,
+     "pf": 1.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.49,
+     "fine_storico": 0.38
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 8252,
+     "media": 2.0,
+     "mediana": -4.14,
+     "vinte": 45.0,
+     "giorni": 35.4,
+     "al_giorno": 0.0565,
+     "pf": 1.28,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.51,
+     "fine_storico": 2.25
+    },
+    "quotate": {
+     "n": 5535,
+     "media": 2.34,
+     "mediana": -3.56,
+     "vinte": 46.0,
+     "giorni": 35.6,
+     "al_giorno": 0.0656,
+     "pf": 1.35,
+     "peggiore": -95.5,
+     "sotto_meno50": 0.31,
+     "fine_storico": 2.38
+    },
+    "uscite": {
+     "n": 2717,
+     "media": 1.32,
+     "mediana": -5.05,
+     "vinte": 42.8,
+     "giorni": 35.0,
+     "al_giorno": 0.0378,
+     "pf": 1.16,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.92,
+     "fine_storico": 1.99
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 6579,
+     "media": 2.36,
+     "mediana": 3.05,
+     "vinte": 56.9,
+     "giorni": 52.4,
+     "al_giorno": 0.0451,
+     "pf": 1.3,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.93,
+     "fine_storico": 0.33
+    },
+    "quotate": {
+     "n": 2161,
+     "media": 2.7,
+     "mediana": 4.46,
+     "vinte": 60.8,
+     "giorni": 52.2,
+     "al_giorno": 0.0518,
+     "pf": 1.49,
+     "peggiore": -84.4,
+     "sotto_meno50": 1.11,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 4418,
+     "media": 2.2,
+     "mediana": 2.3,
+     "vinte": 55.0,
+     "giorni": 52.5,
+     "al_giorno": 0.0418,
+     "pf": 1.24,
+     "peggiore": -99.7,
+     "sotto_meno50": 3.83,
+     "fine_storico": 0.5
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 5692,
+     "media": 1.98,
+     "mediana": 2.82,
+     "vinte": 56.6,
+     "giorni": 51.3,
+     "al_giorno": 0.0387,
+     "pf": 1.28,
+     "peggiore": -99.3,
+     "sotto_meno50": 1.93,
+     "fine_storico": 3.41
+    },
+    "quotate": {
+     "n": 3851,
+     "media": 2.52,
+     "mediana": 3.35,
+     "vinte": 57.8,
+     "giorni": 51.1,
+     "al_giorno": 0.0493,
+     "pf": 1.39,
+     "peggiore": -97.6,
+     "sotto_meno50": 1.27,
+     "fine_storico": 3.69
+    },
+    "uscite": {
+     "n": 1841,
+     "media": 0.86,
+     "mediana": 1.91,
+     "vinte": 54.0,
+     "giorni": 51.6,
+     "al_giorno": 0.0167,
+     "pf": 1.1,
+     "peggiore": -99.3,
+     "sotto_meno50": 3.31,
+     "fine_storico": 2.82
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 9369,
+     "media": 0.99,
+     "mediana": -5.26,
+     "vinte": 43.8,
+     "giorni": 34.7,
+     "al_giorno": 0.0286,
+     "pf": 1.12,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.0,
+     "fine_storico": 0.16
+    },
+    "quotate": {
+     "n": 3042,
+     "media": 1.45,
+     "mediana": -3.74,
+     "vinte": 46.4,
+     "giorni": 34.7,
+     "al_giorno": 0.0419,
+     "pf": 1.24,
+     "peggiore": -69.4,
+     "sotto_meno50": 0.13,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 6327,
+     "media": 0.77,
+     "mediana": -5.89,
+     "vinte": 42.6,
+     "giorni": 34.7,
+     "al_giorno": 0.0222,
+     "pf": 1.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.42,
+     "fine_storico": 0.24
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 8272,
+     "media": 1.81,
+     "mediana": -4.08,
+     "vinte": 45.2,
+     "giorni": 34.2,
+     "al_giorno": 0.053,
+     "pf": 1.25,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.52,
+     "fine_storico": 2.1
+    },
+    "quotate": {
+     "n": 5549,
+     "media": 2.21,
+     "mediana": -3.52,
+     "vinte": 46.4,
+     "giorni": 34.3,
+     "al_giorno": 0.0644,
+     "pf": 1.33,
+     "peggiore": -95.5,
+     "sotto_meno50": 0.32,
+     "fine_storico": 2.31
+    },
+    "uscite": {
+     "n": 2723,
+     "media": 1.0,
+     "mediana": -5.09,
+     "vinte": 42.7,
+     "giorni": 34.0,
+     "al_giorno": 0.0295,
+     "pf": 1.12,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.92,
+     "fine_storico": 1.69
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 8736,
+     "media": 0.82,
+     "mediana": 1.01,
+     "vinte": 54.1,
+     "giorni": 21.0,
+     "al_giorno": 0.0393,
+     "pf": 1.16,
+     "peggiore": -99.7,
+     "sotto_meno50": 0.88,
+     "fine_storico": 0.21
+    },
+    "quotate": {
+     "n": 2806,
+     "media": 1.56,
+     "mediana": 1.53,
+     "vinte": 57.7,
+     "giorni": 21.0,
+     "al_giorno": 0.0743,
+     "pf": 1.43,
+     "peggiore": -66.1,
+     "sotto_meno50": 0.32,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 5930,
+     "media": 0.47,
+     "mediana": 0.65,
+     "vinte": 52.4,
+     "giorni": 21.0,
+     "al_giorno": 0.0226,
+     "pf": 1.08,
+     "peggiore": -99.7,
+     "sotto_meno50": 1.15,
+     "fine_storico": 0.3
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 7536,
+     "media": 0.52,
+     "mediana": 0.71,
+     "vinte": 53.1,
+     "giorni": 20.8,
+     "al_giorno": 0.0249,
+     "pf": 1.1,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.69,
+     "fine_storico": 1.34
+    },
+    "quotate": {
+     "n": 5047,
+     "media": 0.86,
+     "mediana": 0.88,
+     "vinte": 54.0,
+     "giorni": 20.8,
+     "al_giorno": 0.0414,
+     "pf": 1.19,
+     "peggiore": -73.1,
+     "sotto_meno50": 0.44,
+     "fine_storico": 1.37
+    },
+    "uscite": {
+     "n": 2489,
+     "media": -0.18,
+     "mediana": 0.29,
+     "vinte": 51.2,
+     "giorni": 20.9,
+     "al_giorno": -0.0086,
+     "pf": 0.97,
+     "peggiore": -100.1,
+     "sotto_meno50": 1.21,
+     "fine_storico": 1.29
+    }
+   }
+  },
+  {
+   "entrata": "RSI<30",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 10395,
+     "media": 0.4,
+     "mediana": 0.02,
+     "vinte": 50.0,
+     "giorni": 17.6,
+     "al_giorno": 0.0227,
+     "pf": 1.07,
+     "peggiore": -99.6,
+     "sotto_meno50": 0.55,
+     "fine_storico": 0.13
+    },
+    "quotate": {
+     "n": 3337,
+     "media": 0.91,
+     "mediana": 0.79,
+     "vinte": 52.9,
+     "giorni": 17.6,
+     "al_giorno": 0.0517,
+     "pf": 1.22,
+     "peggiore": -64.1,
+     "sotto_meno50": 0.12,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 7058,
+     "media": 0.16,
+     "mediana": -0.38,
+     "vinte": 48.7,
+     "giorni": 17.6,
+     "al_giorno": 0.0089,
+     "pf": 1.03,
+     "peggiore": -99.6,
+     "sotto_meno50": 0.75,
+     "fine_storico": 0.18
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 9063,
+     "media": 0.56,
+     "mediana": 0.02,
+     "vinte": 50.1,
+     "giorni": 17.6,
+     "al_giorno": 0.0318,
+     "pf": 1.11,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.22,
+     "fine_storico": 1.08
+    },
+    "quotate": {
+     "n": 6062,
+     "media": 0.86,
+     "mediana": 0.25,
+     "vinte": 51.1,
+     "giorni": 17.7,
+     "al_giorno": 0.0487,
+     "pf": 1.18,
+     "peggiore": -66.3,
+     "sotto_meno50": 0.15,
+     "fine_storico": 1.07
+    },
+    "uscite": {
+     "n": 3001,
+     "media": -0.05,
+     "mediana": -0.65,
+     "vinte": 48.1,
+     "giorni": 17.4,
+     "al_giorno": -0.003,
+     "pf": 0.99,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.37,
+     "fine_storico": 1.1
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "RSI>50",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 12975,
+     "media": 0.41,
+     "mediana": 2.76,
+     "vinte": 67.4,
+     "giorni": 19.6,
+     "al_giorno": 0.0208,
+     "pf": 1.1,
+     "peggiore": -99.7,
+     "sotto_meno50": 1.46,
+     "fine_storico": 0.12
+    },
+    "quotate": {
+     "n": 4622,
+     "media": 1.27,
+     "mediana": 2.78,
+     "vinte": 71.0,
+     "giorni": 18.1,
+     "al_giorno": 0.0705,
+     "pf": 1.46,
+     "peggiore": -86.9,
+     "sotto_meno50": 0.48,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 8353,
+     "media": -0.07,
+     "mediana": 2.72,
+     "vinte": 65.3,
+     "giorni": 20.4,
+     "al_giorno": -0.0035,
+     "pf": 0.99,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.01,
+     "fine_storico": 0.18
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 11285,
+     "media": 0.7,
+     "mediana": 2.75,
+     "vinte": 66.5,
+     "giorni": 19.7,
+     "al_giorno": 0.0357,
+     "pf": 1.18,
+     "peggiore": -99.3,
+     "sotto_meno50": 1.05,
+     "fine_storico": 1.23
+    },
+    "quotate": {
+     "n": 7762,
+     "media": 0.8,
+     "mediana": 2.83,
+     "vinte": 67.3,
+     "giorni": 19.3,
+     "al_giorno": 0.0415,
+     "pf": 1.22,
+     "peggiore": -98.3,
+     "sotto_meno50": 0.64,
+     "fine_storico": 1.24
+    },
+    "uscite": {
+     "n": 3523,
+     "media": 0.49,
+     "mediana": 2.52,
+     "vinte": 64.6,
+     "giorni": 20.5,
+     "al_giorno": 0.0237,
+     "pf": 1.1,
+     "peggiore": -99.3,
+     "sotto_meno50": 1.96,
+     "fine_storico": 1.22
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "RSI>50",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 16661,
+     "media": -0.06,
+     "mediana": 2.65,
+     "vinte": 62.2,
+     "giorni": 13.5,
+     "al_giorno": -0.0044,
+     "pf": 0.99,
+     "peggiore": -99.1,
+     "sotto_meno50": 0.53,
+     "fine_storico": 0.08
+    },
+    "quotate": {
+     "n": 5785,
+     "media": 0.64,
+     "mediana": 2.7,
+     "vinte": 65.2,
+     "giorni": 12.8,
+     "al_giorno": 0.0495,
+     "pf": 1.17,
+     "peggiore": -82.3,
+     "sotto_meno50": 0.09,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 10876,
+     "media": -0.43,
+     "mediana": 2.59,
+     "vinte": 60.6,
+     "giorni": 13.9,
+     "al_giorno": -0.0309,
+     "pf": 0.92,
+     "peggiore": -99.1,
+     "sotto_meno50": 0.76,
+     "fine_storico": 0.12
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 14562,
+     "media": 0.49,
+     "mediana": 2.64,
+     "vinte": 62.1,
+     "giorni": 13.7,
+     "al_giorno": 0.0354,
+     "pf": 1.11,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.26,
+     "fine_storico": 0.78
+    },
+    "quotate": {
+     "n": 9958,
+     "media": 0.57,
+     "mediana": 2.8,
+     "vinte": 63.3,
+     "giorni": 13.6,
+     "al_giorno": 0.0418,
+     "pf": 1.14,
+     "peggiore": -90.6,
+     "sotto_meno50": 0.19,
+     "fine_storico": 0.79
+    },
+    "uscite": {
+     "n": 4604,
+     "media": 0.31,
+     "mediana": 2.22,
+     "vinte": 59.4,
+     "giorni": 14.2,
+     "al_giorno": 0.0221,
+     "pf": 1.06,
+     "peggiore": -99.3,
+     "sotto_meno50": 0.41,
+     "fine_storico": 0.76
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "RSI>70",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 9465,
+     "media": 1.22,
+     "mediana": 2.92,
+     "vinte": 56.3,
+     "giorni": 53.4,
+     "al_giorno": 0.0229,
+     "pf": 1.16,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.62,
+     "fine_storico": 0.41
+    },
+    "quotate": {
+     "n": 3344,
+     "media": 2.52,
+     "mediana": 4.22,
+     "vinte": 60.5,
+     "giorni": 53.2,
+     "al_giorno": 0.0473,
+     "pf": 1.48,
+     "peggiore": -86.9,
+     "sotto_meno50": 0.93,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 6121,
+     "media": 0.51,
+     "mediana": 1.95,
+     "vinte": 54.0,
+     "giorni": 53.4,
+     "al_giorno": 0.0095,
+     "pf": 1.06,
+     "peggiore": -99.7,
+     "sotto_meno50": 3.55,
+     "fine_storico": 0.64
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 8124,
+     "media": 2.06,
+     "mediana": 2.86,
+     "vinte": 56.7,
+     "giorni": 51.8,
+     "al_giorno": 0.0398,
+     "pf": 1.29,
+     "peggiore": -100.1,
+     "sotto_meno50": 1.78,
+     "fine_storico": 3.2
+    },
+    "quotate": {
+     "n": 5559,
+     "media": 2.39,
+     "mediana": 3.62,
+     "vinte": 58.0,
+     "giorni": 51.8,
+     "al_giorno": 0.0462,
+     "pf": 1.37,
+     "peggiore": -98.3,
+     "sotto_meno50": 1.3,
+     "fine_storico": 3.17
+    },
+    "uscite": {
+     "n": 2565,
+     "media": 1.34,
+     "mediana": 1.35,
+     "vinte": 53.9,
+     "giorni": 51.8,
+     "al_giorno": 0.0259,
+     "pf": 1.16,
+     "peggiore": -100.1,
+     "sotto_meno50": 2.85,
+     "fine_storico": 3.27
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "RSI>70",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 13472,
+     "media": 0.14,
+     "mediana": -5.07,
+     "vinte": 43.9,
+     "giorni": 35.4,
+     "al_giorno": 0.004,
+     "pf": 1.02,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.91,
+     "fine_storico": 0.22
+    },
+    "quotate": {
+     "n": 4644,
+     "media": 1.21,
+     "mediana": -2.41,
+     "vinte": 47.3,
+     "giorni": 36.2,
+     "al_giorno": 0.0335,
+     "pf": 1.21,
+     "peggiore": -82.3,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 8828,
+     "media": -0.42,
+     "mediana": -5.87,
+     "vinte": 42.1,
+     "giorni": 34.9,
+     "al_giorno": -0.0121,
+     "pf": 0.95,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.34,
+     "fine_storico": 0.33
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 11699,
+     "media": 1.78,
+     "mediana": -4.09,
+     "vinte": 44.8,
+     "giorni": 34.7,
+     "al_giorno": 0.0515,
+     "pf": 1.25,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.41,
+     "fine_storico": 2.06
+    },
+    "quotate": {
+     "n": 7991,
+     "media": 2.13,
+     "mediana": -3.56,
+     "vinte": 45.9,
+     "giorni": 34.8,
+     "al_giorno": 0.0613,
+     "pf": 1.33,
+     "peggiore": -90.6,
+     "sotto_meno50": 0.26,
+     "fine_storico": 2.15
+    },
+    "uscite": {
+     "n": 3708,
+     "media": 1.03,
+     "mediana": -5.04,
+     "vinte": 42.3,
+     "giorni": 34.4,
+     "al_giorno": 0.03,
+     "pf": 1.13,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.73,
+     "fine_storico": 1.86
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 9586,
+     "media": 0.99,
+     "mediana": 4.18,
+     "vinte": 58.3,
+     "giorni": 49.8,
+     "al_giorno": 0.0199,
+     "pf": 1.13,
+     "peggiore": -99.7,
+     "sotto_meno50": 2.62,
+     "fine_storico": 0.25
+    },
+    "quotate": {
+     "n": 3392,
+     "media": 2.43,
+     "mediana": 5.18,
+     "vinte": 62.7,
+     "giorni": 48.9,
+     "al_giorno": 0.0496,
+     "pf": 1.47,
+     "peggiore": -86.9,
+     "sotto_meno50": 0.88,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 6194,
+     "media": 0.2,
+     "mediana": 3.25,
+     "vinte": 55.9,
+     "giorni": 50.3,
+     "al_giorno": 0.004,
+     "pf": 1.02,
+     "peggiore": -99.7,
+     "sotto_meno50": 3.57,
+     "fine_storico": 0.39
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 8238,
+     "media": 1.74,
+     "mediana": 3.95,
+     "vinte": 58.3,
+     "giorni": 48.5,
+     "al_giorno": 0.0358,
+     "pf": 1.25,
+     "peggiore": -98.3,
+     "sotto_meno50": 1.75,
+     "fine_storico": 2.84
+    },
+    "quotate": {
+     "n": 5633,
+     "media": 1.98,
+     "mediana": 4.57,
+     "vinte": 59.4,
+     "giorni": 48.4,
+     "al_giorno": 0.0409,
+     "pf": 1.31,
+     "peggiore": -98.3,
+     "sotto_meno50": 1.28,
+     "fine_storico": 2.93
+    },
+    "uscite": {
+     "n": 2605,
+     "media": 1.22,
+     "mediana": 2.34,
+     "vinte": 55.9,
+     "giorni": 48.8,
+     "al_giorno": 0.0249,
+     "pf": 1.15,
+     "peggiore": -97.9,
+     "sotto_meno50": 2.76,
+     "fine_storico": 2.65
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 13586,
+     "media": 0.05,
+     "mediana": -4.68,
+     "vinte": 45.4,
+     "giorni": 32.8,
+     "al_giorno": 0.0014,
+     "pf": 1.01,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.89,
+     "fine_storico": 0.13
+    },
+    "quotate": {
+     "n": 4688,
+     "media": 1.18,
+     "mediana": -1.25,
+     "vinte": 48.9,
+     "giorni": 32.9,
+     "al_giorno": 0.036,
+     "pf": 1.21,
+     "peggiore": -82.3,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 8898,
+     "media": -0.55,
+     "mediana": -5.64,
+     "vinte": 43.6,
+     "giorni": 32.7,
+     "al_giorno": -0.017,
+     "pf": 0.94,
+     "peggiore": -100.2,
+     "sotto_meno50": 1.3,
+     "fine_storico": 0.19
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 11810,
+     "media": 1.52,
+     "mediana": -3.51,
+     "vinte": 45.8,
+     "giorni": 32.3,
+     "al_giorno": 0.047,
+     "pf": 1.22,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.41,
+     "fine_storico": 1.89
+    },
+    "quotate": {
+     "n": 8061,
+     "media": 1.84,
+     "mediana": -2.89,
+     "vinte": 47.0,
+     "giorni": 32.4,
+     "al_giorno": 0.0568,
+     "pf": 1.29,
+     "peggiore": -90.6,
+     "sotto_meno50": 0.26,
+     "fine_storico": 2.06
+    },
+    "uscite": {
+     "n": 3749,
+     "media": 0.84,
+     "mediana": -4.63,
+     "vinte": 43.2,
+     "giorni": 32.2,
+     "al_giorno": 0.026,
+     "pf": 1.1,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.72,
+     "fine_storico": 1.52
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 14099,
+     "media": 0.35,
+     "mediana": 0.69,
+     "vinte": 53.0,
+     "giorni": 21.0,
+     "al_giorno": 0.0165,
+     "pf": 1.07,
+     "peggiore": -99.7,
+     "sotto_meno50": 0.7,
+     "fine_storico": 0.16
+    },
+    "quotate": {
+     "n": 4890,
+     "media": 1.11,
+     "mediana": 1.31,
+     "vinte": 56.4,
+     "giorni": 21.0,
+     "al_giorno": 0.0529,
+     "pf": 1.31,
+     "peggiore": -71.9,
+     "sotto_meno50": 0.2,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 9209,
+     "media": -0.06,
+     "mediana": 0.37,
+     "vinte": 51.3,
+     "giorni": 21.0,
+     "al_giorno": -0.0029,
+     "pf": 0.99,
+     "peggiore": -99.7,
+     "sotto_meno50": 0.97,
+     "fine_storico": 0.25
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 12400,
+     "media": 0.65,
+     "mediana": 0.52,
+     "vinte": 52.1,
+     "giorni": 20.9,
+     "al_giorno": 0.0313,
+     "pf": 1.13,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.65,
+     "fine_storico": 1.23
+    },
+    "quotate": {
+     "n": 8487,
+     "media": 0.89,
+     "mediana": 0.78,
+     "vinte": 53.2,
+     "giorni": 20.9,
+     "al_giorno": 0.0426,
+     "pf": 1.2,
+     "peggiore": -76.5,
+     "sotto_meno50": 0.45,
+     "fine_storico": 1.2
+    },
+    "uscite": {
+     "n": 3913,
+     "media": 0.14,
+     "mediana": -0.02,
+     "vinte": 49.9,
+     "giorni": 20.9,
+     "al_giorno": 0.0067,
+     "pf": 1.02,
+     "peggiore": -100.1,
+     "sotto_meno50": 1.07,
+     "fine_storico": 1.28
+    }
+   }
+  },
+  {
+   "entrata": "nuovo minimo a 55 giorni",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 16497,
+     "media": -0.12,
+     "mediana": -0.06,
+     "vinte": 49.8,
+     "giorni": 17.6,
+     "al_giorno": -0.0066,
+     "pf": 0.98,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.45,
+     "fine_storico": 0.1
+    },
+    "quotate": {
+     "n": 5655,
+     "media": 0.59,
+     "mediana": 0.61,
+     "vinte": 52.6,
+     "giorni": 17.8,
+     "al_giorno": 0.0333,
+     "pf": 1.14,
+     "peggiore": -82.3,
+     "sotto_meno50": 0.09,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 10842,
+     "media": -0.48,
+     "mediana": -0.56,
+     "vinte": 48.3,
+     "giorni": 17.6,
+     "al_giorno": -0.0276,
+     "pf": 0.92,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.64,
+     "fine_storico": 0.16
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 14426,
+     "media": 0.5,
+     "mediana": -0.22,
+     "vinte": 49.2,
+     "giorni": 17.7,
+     "al_giorno": 0.028,
+     "pf": 1.1,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.19,
+     "fine_storico": 0.96
+    },
+    "quotate": {
+     "n": 9854,
+     "media": 0.73,
+     "mediana": 0.13,
+     "vinte": 50.4,
+     "giorni": 17.8,
+     "al_giorno": 0.0411,
+     "pf": 1.16,
+     "peggiore": -76.5,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.96
+    },
+    "uscite": {
+     "n": 4572,
+     "media": -0.01,
+     "mediana": -0.8,
+     "vinte": 46.7,
+     "giorni": 17.5,
+     "al_giorno": -0.0008,
+     "pf": 1.0,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.37,
+     "fine_storico": 0.96
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "RSI>50",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 58749,
+     "media": 18.93,
+     "mediana": -0.2,
+     "vinte": 44.1,
+     "giorni": 2.1,
+     "al_giorno": 9.0206,
+     "pf": 20.49,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.03,
+     "fine_storico": 0.05
+    },
+    "quotate": {
+     "n": 22847,
+     "media": -0.18,
+     "mediana": -0.2,
+     "vinte": 43.8,
+     "giorni": 2.1,
+     "al_giorno": -0.0872,
+     "pf": 0.78,
+     "peggiore": -45.7,
+     "sotto_meno50": 0.0,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 35902,
+     "media": 31.1,
+     "mediana": -0.2,
+     "vinte": 44.4,
+     "giorni": 2.1,
+     "al_giorno": 14.6635,
+     "pf": 30.15,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.05,
+     "fine_storico": 0.08
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 47157,
+     "media": 4.19,
+     "mediana": -0.2,
+     "vinte": 43.7,
+     "giorni": 2.1,
+     "al_giorno": 1.9959,
+     "pf": 4.75,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.04,
+     "fine_storico": 0.08
+    },
+    "quotate": {
+     "n": 33337,
+     "media": -0.23,
+     "mediana": -0.2,
+     "vinte": 44.5,
+     "giorni": 2.1,
+     "al_giorno": -0.1096,
+     "pf": 0.79,
+     "peggiore": -66.0,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.01
+    },
+    "uscite": {
+     "n": 13820,
+     "media": 14.86,
+     "mediana": -0.2,
+     "vinte": 41.9,
+     "giorni": 2.1,
+     "al_giorno": 7.041,
+     "pf": 13.19,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.07,
+     "fine_storico": 0.24
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "RSI>50",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 58761,
+     "media": 18.93,
+     "mediana": -0.2,
+     "vinte": 44.1,
+     "giorni": 2.0,
+     "al_giorno": 9.2951,
+     "pf": 20.44,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.03,
+     "fine_storico": 0.05
+    },
+    "quotate": {
+     "n": 22848,
+     "media": -0.18,
+     "mediana": -0.2,
+     "vinte": 43.8,
+     "giorni": 2.0,
+     "al_giorno": -0.0913,
+     "pf": 0.78,
+     "peggiore": -29.7,
+     "sotto_meno50": 0.0,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 35913,
+     "media": 31.08,
+     "mediana": -0.2,
+     "vinte": 44.3,
+     "giorni": 2.0,
+     "al_giorno": 15.1643,
+     "pf": 30.1,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.05,
+     "fine_storico": 0.08
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 47173,
+     "media": 4.18,
+     "mediana": -0.2,
+     "vinte": 43.7,
+     "giorni": 2.0,
+     "al_giorno": 2.0682,
+     "pf": 4.74,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.03,
+     "fine_storico": 0.07
+    },
+    "quotate": {
+     "n": 33348,
+     "media": -0.23,
+     "mediana": -0.2,
+     "vinte": 44.5,
+     "giorni": 2.0,
+     "al_giorno": -0.1156,
+     "pf": 0.78,
+     "peggiore": -59.7,
+     "sotto_meno50": 0.01,
+     "fine_storico": 0.01
+    },
+    "uscite": {
+     "n": 13825,
+     "media": 14.84,
+     "mediana": -0.2,
+     "vinte": 41.9,
+     "giorni": 2.0,
+     "al_giorno": 7.2981,
+     "pf": 13.08,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.07,
+     "fine_storico": 0.21
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "RSI>70",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 32963,
+     "media": 24.94,
+     "mediana": 0.75,
+     "vinte": 62.6,
+     "giorni": 16.6,
+     "al_giorno": 1.5044,
+     "pf": 11.11,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.53,
+     "fine_storico": 0.32
+    },
+    "quotate": {
+     "n": 12284,
+     "media": 0.33,
+     "mediana": 0.78,
+     "vinte": 63.8,
+     "giorni": 17.2,
+     "al_giorno": 0.0194,
+     "pf": 1.16,
+     "peggiore": -82.5,
+     "sotto_meno50": 0.2,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 20679,
+     "media": 39.56,
+     "mediana": 0.73,
+     "vinte": 61.8,
+     "giorni": 16.2,
+     "al_giorno": 2.4386,
+     "pf": 15.52,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.73,
+     "fine_storico": 0.51
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 27073,
+     "media": 0.79,
+     "mediana": 0.72,
+     "vinte": 61.8,
+     "giorni": 15.9,
+     "al_giorno": 0.0498,
+     "pf": 1.3,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.65,
+     "fine_storico": 0.89
+    },
+    "quotate": {
+     "n": 18731,
+     "media": 0.32,
+     "mediana": 0.83,
+     "vinte": 63.5,
+     "giorni": 16.3,
+     "al_giorno": 0.0194,
+     "pf": 1.12,
+     "peggiore": -94.6,
+     "sotto_meno50": 0.49,
+     "fine_storico": 0.67
+    },
+    "uscite": {
+     "n": 8342,
+     "media": 1.87,
+     "mediana": 0.43,
+     "vinte": 58.0,
+     "giorni": 15.2,
+     "al_giorno": 0.1229,
+     "pf": 1.63,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.99,
+     "fine_storico": 1.38
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "RSI>70",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 35167,
+     "media": 23.21,
+     "mediana": 0.41,
+     "vinte": 56.7,
+     "giorni": 9.4,
+     "al_giorno": 2.4744,
+     "pf": 10.65,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.13,
+     "fine_storico": 0.25
+    },
+    "quotate": {
+     "n": 13184,
+     "media": 0.01,
+     "mediana": 0.44,
+     "vinte": 57.5,
+     "giorni": 9.7,
+     "al_giorno": 0.0015,
+     "pf": 1.01,
+     "peggiore": -72.9,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 21983,
+     "media": 37.12,
+     "mediana": 0.4,
+     "vinte": 56.2,
+     "giorni": 9.2,
+     "al_giorno": 4.0518,
+     "pf": 15.27,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.2,
+     "fine_storico": 0.4
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 28883,
+     "media": 0.09,
+     "mediana": 0.36,
+     "vinte": 56.0,
+     "giorni": 9.1,
+     "al_giorno": 0.0097,
+     "pf": 1.03,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.12,
+     "fine_storico": 0.5
+    },
+    "quotate": {
+     "n": 20048,
+     "media": 0.04,
+     "mediana": 0.47,
+     "vinte": 57.4,
+     "giorni": 9.2,
+     "al_giorno": 0.0042,
+     "pf": 1.02,
+     "peggiore": -87.3,
+     "sotto_meno50": 0.06,
+     "fine_storico": 0.31
+    },
+    "uscite": {
+     "n": 8835,
+     "media": 0.2,
+     "mediana": 0.15,
+     "vinte": 52.8,
+     "giorni": 8.8,
+     "al_giorno": 0.0227,
+     "pf": 1.07,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.25,
+     "fine_storico": 0.92
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 45511,
+     "media": 34.92,
+     "mediana": 0.68,
+     "vinte": 71.3,
+     "giorni": 9.7,
+     "al_giorno": 3.6071,
+     "pf": 23.95,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.43,
+     "fine_storico": 0.19
+    },
+    "quotate": {
+     "n": 17706,
+     "media": 0.04,
+     "mediana": 0.61,
+     "vinte": 71.4,
+     "giorni": 9.5,
+     "al_giorno": 0.0042,
+     "pf": 1.03,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.15,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 27805,
+     "media": 57.14,
+     "mediana": 0.73,
+     "vinte": 71.2,
+     "giorni": 9.8,
+     "al_giorno": 5.8313,
+     "pf": 33.9,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.6,
+     "fine_storico": 0.31
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 36616,
+     "media": 14.02,
+     "mediana": 0.68,
+     "vinte": 70.0,
+     "giorni": 9.8,
+     "al_giorno": 1.4336,
+     "pf": 9.03,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.55,
+     "fine_storico": 0.54
+    },
+    "quotate": {
+     "n": 25875,
+     "media": 0.09,
+     "mediana": 0.71,
+     "vinte": 71.3,
+     "giorni": 9.6,
+     "al_giorno": 0.0094,
+     "pf": 1.06,
+     "peggiore": -94.6,
+     "sotto_meno50": 0.39,
+     "fine_storico": 0.34
+    },
+    "uscite": {
+     "n": 10741,
+     "media": 47.58,
+     "mediana": 0.6,
+     "vinte": 66.9,
+     "giorni": 10.3,
+     "al_giorno": 4.627,
+     "pf": 22.88,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.94,
+     "fine_storico": 1.01
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 47530,
+     "media": 33.29,
+     "mediana": 0.55,
+     "vinte": 66.2,
+     "giorni": 4.9,
+     "al_giorno": 6.7508,
+     "pf": 22.53,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.08,
+     "fine_storico": 0.15
+    },
+    "quotate": {
+     "n": 18498,
+     "media": -0.14,
+     "mediana": 0.5,
+     "vinte": 66.2,
+     "giorni": 4.8,
+     "al_giorno": -0.0301,
+     "pf": 0.89,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 29032,
+     "media": 54.59,
+     "mediana": 0.59,
+     "vinte": 66.2,
+     "giorni": 5.0,
+     "al_giorno": 10.8617,
+     "pf": 32.77,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.12,
+     "fine_storico": 0.24
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 38258,
+     "media": -0.06,
+     "mediana": 0.53,
+     "vinte": 64.9,
+     "giorni": 5.0,
+     "al_giorno": -0.0124,
+     "pf": 0.96,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.1,
+     "fine_storico": 0.26
+    },
+    "quotate": {
+     "n": 27051,
+     "media": -0.08,
+     "mediana": 0.58,
+     "vinte": 66.3,
+     "giorni": 4.8,
+     "al_giorno": -0.0162,
+     "pf": 0.95,
+     "peggiore": -87.3,
+     "sotto_meno50": 0.06,
+     "fine_storico": 0.13
+    },
+    "uscite": {
+     "n": 11207,
+     "media": -0.02,
+     "mediana": 0.43,
+     "vinte": 61.7,
+     "giorni": 5.3,
+     "al_giorno": -0.0039,
+     "pf": 0.99,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.21,
+     "fine_storico": 0.57
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 21164,
+     "media": 20.78,
+     "mediana": 0.37,
+     "vinte": 52.3,
+     "giorni": 20.9,
+     "al_giorno": 0.9929,
+     "pf": 6.4,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.29,
+     "fine_storico": 0.61
+    },
+    "quotate": {
+     "n": 8038,
+     "media": 0.28,
+     "mediana": 0.56,
+     "vinte": 53.4,
+     "giorni": 21.0,
+     "al_giorno": 0.0135,
+     "pf": 1.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.09,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 13126,
+     "media": 33.34,
+     "mediana": 0.26,
+     "vinte": 51.7,
+     "giorni": 20.9,
+     "al_giorno": 1.5958,
+     "pf": 8.83,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.42,
+     "fine_storico": 0.99
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 17104,
+     "media": 0.36,
+     "mediana": 0.04,
+     "vinte": 50.3,
+     "giorni": 20.9,
+     "al_giorno": 0.0172,
+     "pf": 1.08,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.51,
+     "fine_storico": 1.28
+    },
+    "quotate": {
+     "n": 11913,
+     "media": 0.2,
+     "mediana": 0.11,
+     "vinte": 50.6,
+     "giorni": 20.9,
+     "al_giorno": 0.0096,
+     "pf": 1.05,
+     "peggiore": -90.8,
+     "sotto_meno50": 0.37,
+     "fine_storico": 0.55
+    },
+    "uscite": {
+     "n": 5191,
+     "media": 0.72,
+     "mediana": -0.02,
+     "vinte": 49.6,
+     "giorni": 20.7,
+     "al_giorno": 0.0348,
+     "pf": 1.15,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.83,
+     "fine_storico": 2.95
+    }
+   }
+  },
+  {
+   "entrata": "nuovo massimo a 55 giorni",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 21686,
+     "media": 20.12,
+     "mediana": -0.2,
+     "vinte": 48.9,
+     "giorni": 17.6,
+     "al_giorno": 1.1405,
+     "pf": 6.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.27,
+     "fine_storico": 0.57
+    },
+    "quotate": {
+     "n": 8241,
+     "media": 0.06,
+     "mediana": -0.03,
+     "vinte": 49.8,
+     "giorni": 17.7,
+     "al_giorno": 0.0032,
+     "pf": 1.02,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.04,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 13445,
+     "media": 32.42,
+     "mediana": -0.27,
+     "vinte": 48.3,
+     "giorni": 17.6,
+     "al_giorno": 1.8437,
+     "pf": 8.4,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.42,
+     "fine_storico": 0.91
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 17533,
+     "media": 0.23,
+     "mediana": -0.48,
+     "vinte": 46.9,
+     "giorni": 17.4,
+     "al_giorno": 0.0133,
+     "pf": 1.05,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.21,
+     "fine_storico": 1.06
+    },
+    "quotate": {
+     "n": 12198,
+     "media": 0.12,
+     "mediana": -0.51,
+     "vinte": 47.2,
+     "giorni": 17.6,
+     "al_giorno": 0.0069,
+     "pf": 1.03,
+     "peggiore": -73.4,
+     "sotto_meno50": 0.09,
+     "fine_storico": 0.45
+    },
+    "uscite": {
+     "n": 5335,
+     "media": 0.49,
+     "mediana": -0.42,
+     "vinte": 46.1,
+     "giorni": 17.2,
+     "al_giorno": 0.0283,
+     "pf": 1.1,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.49,
+     "fine_storico": 2.44
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "RSI>50",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 38791,
+     "media": 49.3,
+     "mediana": -0.2,
+     "vinte": 41.7,
+     "giorni": 2.0,
+     "al_giorno": 24.1027,
+     "pf": 48.48,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.04,
+     "fine_storico": 0.06
+    },
+    "quotate": {
+     "n": 13488,
+     "media": -0.25,
+     "mediana": -0.2,
+     "vinte": 42.8,
+     "giorni": 2.0,
+     "al_giorno": -0.1224,
+     "pf": 0.72,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.01,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 25303,
+     "media": 75.71,
+     "mediana": -0.2,
+     "vinte": 41.1,
+     "giorni": 2.1,
+     "al_giorno": 36.8527,
+     "pf": 68.82,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.06,
+     "fine_storico": 0.09
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 31791,
+     "media": -0.17,
+     "mediana": -0.2,
+     "vinte": 42.9,
+     "giorni": 2.1,
+     "al_giorno": -0.081,
+     "pf": 0.86,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.14
+    },
+    "quotate": {
+     "n": 21260,
+     "media": -0.23,
+     "mediana": -0.2,
+     "vinte": 44.5,
+     "giorni": 2.0,
+     "al_giorno": -0.1108,
+     "pf": 0.8,
+     "peggiore": -58.3,
+     "sotto_meno50": 0.01,
+     "fine_storico": 0.01
+    },
+    "uscite": {
+     "n": 10531,
+     "media": -0.05,
+     "mediana": -0.2,
+     "vinte": 39.7,
+     "giorni": 2.1,
+     "al_giorno": -0.0218,
+     "pf": 0.96,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.03,
+     "fine_storico": 0.39
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "RSI>50",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 38825,
+     "media": 49.25,
+     "mediana": -0.2,
+     "vinte": 41.6,
+     "giorni": 2.0,
+     "al_giorno": 24.4139,
+     "pf": 48.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.04,
+     "fine_storico": 0.06
+    },
+    "quotate": {
+     "n": 13502,
+     "media": -0.26,
+     "mediana": -0.2,
+     "vinte": 42.8,
+     "giorni": 2.0,
+     "al_giorno": -0.1281,
+     "pf": 0.71,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.01,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 25323,
+     "media": 75.64,
+     "mediana": -0.2,
+     "vinte": 41.0,
+     "giorni": 2.0,
+     "al_giorno": 37.3553,
+     "pf": 68.29,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.05,
+     "fine_storico": 0.09
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 31812,
+     "media": -0.17,
+     "mediana": -0.2,
+     "vinte": 42.8,
+     "giorni": 2.0,
+     "al_giorno": -0.0847,
+     "pf": 0.86,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.01,
+     "fine_storico": 0.13
+    },
+    "quotate": {
+     "n": 21269,
+     "media": -0.23,
+     "mediana": -0.2,
+     "vinte": 44.5,
+     "giorni": 2.0,
+     "al_giorno": -0.1138,
+     "pf": 0.8,
+     "peggiore": -49.3,
+     "sotto_meno50": 0.0,
+     "fine_storico": 0.01
+    },
+    "uscite": {
+     "n": 10543,
+     "media": -0.05,
+     "mediana": -0.2,
+     "vinte": 39.5,
+     "giorni": 2.0,
+     "al_giorno": -0.0269,
+     "pf": 0.96,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.37
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "RSI>70",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 34207,
+     "media": 49.43,
+     "mediana": 0.3,
+     "vinte": 57.6,
+     "giorni": 9.5,
+     "al_giorno": 5.1968,
+     "pf": 30.28,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.4,
+     "fine_storico": 0.2
+    },
+    "quotate": {
+     "n": 11786,
+     "media": 0.09,
+     "mediana": 0.37,
+     "vinte": 60.0,
+     "giorni": 10.1,
+     "al_giorno": 0.0091,
+     "pf": 1.07,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 22421,
+     "media": 75.37,
+     "mediana": 0.26,
+     "vinte": 56.4,
+     "giorni": 9.2,
+     "al_giorno": 8.1868,
+     "pf": 41.76,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.55,
+     "fine_storico": 0.3
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 28251,
+     "media": 0.0,
+     "mediana": 0.3,
+     "vinte": 57.4,
+     "giorni": 9.7,
+     "al_giorno": 0.0005,
+     "pf": 1.0,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.54,
+     "fine_storico": 0.54
+    },
+    "quotate": {
+     "n": 18735,
+     "media": -0.02,
+     "mediana": 0.44,
+     "vinte": 60.3,
+     "giorni": 10.0,
+     "al_giorno": -0.0022,
+     "pf": 0.99,
+     "peggiore": -96.8,
+     "sotto_meno50": 0.41,
+     "fine_storico": 0.3
+    },
+    "uscite": {
+     "n": 9516,
+     "media": 0.06,
+     "mediana": 0.06,
+     "vinte": 51.8,
+     "giorni": 9.1,
+     "al_giorno": 0.0062,
+     "pf": 1.03,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.81,
+     "fine_storico": 1.0
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "RSI>70",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 35077,
+     "media": 48.04,
+     "mediana": 0.15,
+     "vinte": 53.9,
+     "giorni": 5.0,
+     "al_giorno": 9.5447,
+     "pf": 31.04,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.07,
+     "fine_storico": 0.14
+    },
+    "quotate": {
+     "n": 12113,
+     "media": -0.13,
+     "mediana": 0.24,
+     "vinte": 56.2,
+     "giorni": 5.2,
+     "al_giorno": -0.0241,
+     "pf": 0.91,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 22964,
+     "media": 73.45,
+     "mediana": 0.11,
+     "vinte": 52.7,
+     "giorni": 4.9,
+     "al_giorno": 14.8623,
+     "pf": 43.77,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.1,
+     "fine_storico": 0.21
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 28949,
+     "media": -0.14,
+     "mediana": 0.15,
+     "vinte": 53.6,
+     "giorni": 5.1,
+     "al_giorno": -0.0278,
+     "pf": 0.92,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.1,
+     "fine_storico": 0.28
+    },
+    "quotate": {
+     "n": 19231,
+     "media": -0.19,
+     "mediana": 0.27,
+     "vinte": 56.1,
+     "giorni": 5.2,
+     "al_giorno": -0.0375,
+     "pf": 0.89,
+     "peggiore": -87.3,
+     "sotto_meno50": 0.07,
+     "fine_storico": 0.1
+    },
+    "uscite": {
+     "n": 9718,
+     "media": -0.04,
+     "mediana": -0.03,
+     "vinte": 48.8,
+     "giorni": 4.9,
+     "al_giorno": -0.0077,
+     "pf": 0.98,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.16,
+     "fine_storico": 0.65
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 29133,
+     "media": 2.12,
+     "mediana": 0.83,
+     "vinte": 73.1,
+     "giorni": 11.5,
+     "al_giorno": 0.1855,
+     "pf": 2.15,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.59,
+     "fine_storico": 0.3
+    },
+    "quotate": {
+     "n": 10696,
+     "media": 0.07,
+     "mediana": 0.75,
+     "vinte": 73.7,
+     "giorni": 11.0,
+     "al_giorno": 0.0062,
+     "pf": 1.05,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.15,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 18437,
+     "media": 3.32,
+     "mediana": 0.9,
+     "vinte": 72.7,
+     "giorni": 11.7,
+     "al_giorno": 0.2826,
+     "pf": 2.57,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.85,
+     "fine_storico": 0.47
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 24194,
+     "media": 0.1,
+     "mediana": 0.83,
+     "vinte": 71.6,
+     "giorni": 11.7,
+     "al_giorno": 0.0083,
+     "pf": 1.04,
+     "peggiore": -100.1,
+     "sotto_meno50": 0.76,
+     "fine_storico": 0.7
+    },
+    "quotate": {
+     "n": 16688,
+     "media": 0.01,
+     "mediana": 0.87,
+     "vinte": 72.8,
+     "giorni": 11.4,
+     "al_giorno": 0.0006,
+     "pf": 1.0,
+     "peggiore": -98.4,
+     "sotto_meno50": 0.53,
+     "fine_storico": 0.35
+    },
+    "uscite": {
+     "n": 7506,
+     "media": 0.3,
+     "mediana": 0.75,
+     "vinte": 68.8,
+     "giorni": 12.4,
+     "al_giorno": 0.024,
+     "pf": 1.11,
+     "peggiore": -100.1,
+     "sotto_meno50": 1.25,
+     "fine_storico": 1.49
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "massimo a 55 giorni",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 29823,
+     "media": 1.87,
+     "mediana": 0.64,
+     "vinte": 66.6,
+     "giorni": 5.8,
+     "al_giorno": 0.3199,
+     "pf": 2.0,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.22
+    },
+    "quotate": {
+     "n": 10928,
+     "media": -0.14,
+     "mediana": 0.58,
+     "vinte": 67.3,
+     "giorni": 5.4,
+     "al_giorno": -0.025,
+     "pf": 0.91,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.02,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 18895,
+     "media": 3.03,
+     "mediana": 0.67,
+     "vinte": 66.2,
+     "giorni": 6.1,
+     "al_giorno": 0.4977,
+     "pf": 2.44,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.16,
+     "fine_storico": 0.35
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 24804,
+     "media": -0.1,
+     "mediana": 0.63,
+     "vinte": 65.3,
+     "giorni": 5.9,
+     "al_giorno": -0.0164,
+     "pf": 0.96,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.13,
+     "fine_storico": 0.36
+    },
+    "quotate": {
+     "n": 17100,
+     "media": -0.2,
+     "mediana": 0.68,
+     "vinte": 66.4,
+     "giorni": 5.6,
+     "al_giorno": -0.0358,
+     "pf": 0.9,
+     "peggiore": -87.3,
+     "sotto_meno50": 0.09,
+     "fine_storico": 0.11
+    },
+    "uscite": {
+     "n": 7704,
+     "media": 0.14,
+     "mediana": 0.51,
+     "vinte": 62.8,
+     "giorni": 6.4,
+     "al_giorno": 0.0213,
+     "pf": 1.05,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.22,
+     "fine_storico": 0.93
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": null,
+   "is": {
+    "tutte": {
+     "n": 13725,
+     "media": 0.53,
+     "mediana": 0.22,
+     "vinte": 51.5,
+     "giorni": 20.9,
+     "al_giorno": 0.0251,
+     "pf": 1.13,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.4,
+     "fine_storico": 0.68
+    },
+    "quotate": {
+     "n": 4964,
+     "media": 0.14,
+     "mediana": 0.32,
+     "vinte": 52.1,
+     "giorni": 21.0,
+     "al_giorno": 0.0068,
+     "pf": 1.04,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.1,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 8761,
+     "media": 0.74,
+     "mediana": 0.15,
+     "vinte": 51.1,
+     "giorni": 20.9,
+     "al_giorno": 0.0355,
+     "pf": 1.17,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.57,
+     "fine_storico": 1.06
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 11309,
+     "media": 0.04,
+     "mediana": -0.1,
+     "vinte": 49.3,
+     "giorni": 20.8,
+     "al_giorno": 0.0019,
+     "pf": 1.01,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.61,
+     "fine_storico": 1.28
+    },
+    "quotate": {
+     "n": 7708,
+     "media": -0.03,
+     "mediana": -0.08,
+     "vinte": 49.6,
+     "giorni": 21.0,
+     "al_giorno": -0.0012,
+     "pf": 0.99,
+     "peggiore": -92.7,
+     "sotto_meno50": 0.44,
+     "fine_storico": 0.34
+    },
+    "uscite": {
+     "n": 3601,
+     "media": 0.18,
+     "mediana": -0.1,
+     "vinte": 48.6,
+     "giorni": 20.6,
+     "al_giorno": 0.0088,
+     "pf": 1.03,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.97,
+     "fine_storico": 3.3
+    }
+   }
+  },
+  {
+   "entrata": "RSI>70",
+   "uscita": "dopo 20 sedute",
+   "stop_atr": 3.0,
+   "is": {
+    "tutte": {
+     "n": 13962,
+     "media": 0.25,
+     "mediana": -0.37,
+     "vinte": 47.5,
+     "giorni": 17.4,
+     "al_giorno": 0.0146,
+     "pf": 1.06,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.24,
+     "fine_storico": 0.62
+    },
+    "quotate": {
+     "n": 5039,
+     "media": -0.05,
+     "mediana": -0.26,
+     "vinte": 48.0,
+     "giorni": 17.5,
+     "al_giorno": -0.0027,
+     "pf": 0.99,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.08,
+     "fine_storico": 0.0
+    },
+    "uscite": {
+     "n": 8923,
+     "media": 0.42,
+     "mediana": -0.46,
+     "vinte": 47.1,
+     "giorni": 17.3,
+     "al_giorno": 0.0244,
+     "pf": 1.09,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.34,
+     "fine_storico": 0.98
+    }
+   },
+   "oos": {
+    "tutte": {
+     "n": 11505,
+     "media": -0.07,
+     "mediana": -0.8,
+     "vinte": 45.6,
+     "giorni": 17.2,
+     "al_giorno": -0.0039,
+     "pf": 0.99,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.21,
+     "fine_storico": 1.09
+    },
+    "quotate": {
+     "n": 7839,
+     "media": -0.1,
+     "mediana": -0.92,
+     "vinte": 46.0,
+     "giorni": 17.4,
+     "al_giorno": -0.0055,
+     "pf": 0.98,
+     "peggiore": -73.1,
+     "sotto_meno50": 0.11,
+     "fine_storico": 0.28
+    },
+    "uscite": {
+     "n": 3666,
+     "media": -0.01,
+     "mediana": -0.6,
+     "vinte": 44.8,
+     "giorni": 17.0,
+     "al_giorno": -0.0004,
+     "pf": 1.0,
+     "peggiore": -100.2,
+     "sotto_meno50": 0.41,
+     "fine_storico": 2.81
+    }
+   }
+  }
+ ]
+}
