@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-13T08",t:"Quadro economico più chiaro",x:"Quadro economico: la freccia della crescita segue sempre la fase; l'anticipatore fermo ha la freccia grigia. Regno Unito: la disoccupazione mostra i tre mesi a cui si riferisce.",s:"sig",q:"#quadro"},
   {d:"2026-12-13T07",t:"Rettangolo con 8 maniglie",x:"Disegni sul grafico: il rettangolo si allarga dai quattro angoli e dal centro dei quattro lati, e si sposta trascinando l'interno.",s:"sig"},
   {d:"2026-12-13T06",t:"Portafogli: ciclo economico",x:"Conservativo e Moderato: dalla rotazione di gennaio fino a 10 punti si spostano in base alla fase dell'economia USA (più azioni in Ripresa, rame e petrolio in Espansione, oro in Stagflazione, Treasury in Rallentamento). I mesi già pubblicati non cambiano.",s:"port"},
   {d:"2026-12-13T05",t:"Portafogli: un solo risultato per mese",x:"Portafogli: il registro Live e le righe delle rotazioni mostrano il risultato del mese in euro, lo stesso numero del riquadro «Mesi chiusi».",s:"port"},

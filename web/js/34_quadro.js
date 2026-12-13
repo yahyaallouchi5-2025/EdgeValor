@@ -129,10 +129,18 @@ try{(function(){
   return `<button type="button" class="qe-card${x.id==sel?" on":""}" data-id="${x.id}" aria-expanded="${x.id==sel}" aria-controls="qe-det" title="${x.id==sel?"Chiudi il dettaglio":"Apri il dettaglio"}">
    <span class="qe-cn">${bandiera(x.id)}<b>${esc(x.nome)}</b>${x.allarme?`<i class="qe-dot" title="${ALL(x)}"></i>`:""}<svg class="qe-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
    <span class="qe-riga"><span class="qe-chip ${f[1]}">${x.regime}</span>${prima(x)}</span>
-   <span class="qe-cs"><span>Crescita ${x.voti?frV(x.cresce):fr(x.cli,x.cli3,"bene",x.cresce)}${ms(x.mese_cli)}</span>${x.infl==null?"":`<span>Inflazione ${fx(x.infl,1)}% ${x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male",x.sale)}${ms(x.mese_cpi)}</span>`}</span></button>`;};
+   <span class="qe-cs"><span>Crescita ${frV(x.cresce)}${ms(x.mese_cli)}</span>${x.infl==null?"":`<span>Inflazione ${fx(x.infl,1)}% ${x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male",x.sale)}${ms(x.mese_cpi)}</span>`}</span></button>`;};
  // v9.374 CRESCITA A MAGGIORANZA (USA, Eurozona, Regno Unito, Canada): x.voti = {su, tot, ind:[{k, su, mese, var}]}.
  //   k = "cli" (anticipatore OCSE), "ip" (produzione industriale), "ret" (vendite al dettaglio), "pil" (PIL mensile);
  //   var = variazione % della media a 3 mesi rispetto a 6 mesi prima. La freccia della riga segue il voto.
+ // v9.379 (controllo "a primo impatto sembra un errore?") FRECCE COERENTI: la riga "Crescita" mostra sempre la direzione
+ //   usata per la fase (verde su, rossa giu'); la scheda "Anticipatore OCSE" mostra il dato: se si e' mosso meno della
+ //   soglia (x.ferma, 0,1 punti in 3 mesi) la freccia e' grigia orizzontale, perche' per la regola quel dato e' fermo
+ //   e resta la direzione di prima. Prima: Eurozona con anticipatore "in salita" verde e crescita rossa; Australia con
+ //   crescita grigia e fase "Stagflazione".
+ // v9.379 Regno Unito: la disoccupazione ufficiale e' la media di tre mesi centrata sul mese indicato (es. agosto =
+ //   luglio-settembre): l'etichetta mostra il trimestre vero, cosi' non sembra un dato vecchio di un mese
+ const tri=m=>{const i=+m.slice(5,7)-1,a=+m.slice(0,4),p=(i+11)%12,d=(i+1)%12;return `${T(MS[p]||"")}&ndash;${T(MS[d]||"")} ${d<i?a+1:a} &middot; `;};
  const frV=su=>`<i class="qe-fr ${su?"up":"down"}" title="${su?"In salita":"In discesa"}">${su?"&#9650;":"&#9660;"}</i>`;
  const ATT={ip:"Produzione industriale",ret:"Vendite al dettaglio",pil:"PIL mensile"};
  function dettaglio(x){const f=FASI[x.regime],b=borsa&&borsa.economie&&borsa.economie[x.id],nomiS=(borsa&&borsa.settori)||{};
@@ -141,11 +149,11 @@ try{(function(){
     ${ORD.map(r=>`<div class="qe-c ${FASI[r][1]}${r==x.regime?" on":""}"><b>${r}</b><small class="qe-cm">${FASI[r][3]}</small>${r==x.regime?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}
     <span class="qe-ax qe-ax2">Inflazione &#9654;</span></div>`;
   // v7.64 "100 = media" spostato nel fumetto (i) dell intestazione: le schede non vanno a capo
-  const tiles=[ind("Anticipatore OCSE",fx(x.cli,1),`${msa(x.mese_cli)}3 mesi fa ${fx(x.cli3,1)}`,fr(x.cli,x.cli3,"bene")),
+  const tiles=[ind("Anticipatore OCSE",fx(x.cli,1),`${msa(x.mese_cli)}3 mesi fa ${fx(x.cli3,1)}`,x.ferma?`<i class="qe-fr flat" title="Stabile: variazione entro 0,1 punti">&#9654;</i>`:fr(x.cli,x.cli3,"bene")),
    ...((x.voti&&x.voti.ind)||[]).filter(v=>ATT[v.k]&&v.var!=null).map(v=>ind(ATT[v.k],(v.var>0?"+":"")+fx(v.var,v.var&&Math.abs(v.var)<0.05?2:1)+"%",`${msa(v.mese)}variazione in 6 mesi`,frV(v.su))),
    // v9.71 un numero vuoto non si mostra mai ("n/d"): la riga sparisce e l'anomalia arriva all'amministratore (controlli.schede)
    x.infl==null?"":ind("Inflazione",fx(x.infl,1)+"%",`${msa(x.mese_cpi)}<em class="qe-ti">${x.tipo_infl}</em> &middot; 6 mesi fa ${fx(x.infl6,1)}%`,x.infl_ferma?`<i class="qe-fr flat" title="Stabile">&#9654;</i>`:fr(x.infl,x.infl6,"male"))];
-  if(x.disoc!=null)tiles.push(ind("Disoccupazione",fx(x.disoc,1)+"%",msa(x.mese_disoc)+(x.sahm!=null?`Sahm ${fx(x.sahm,2)} su 0,50`:""),""));
+  if(x.disoc!=null)tiles.push(ind("Disoccupazione",fx(x.disoc,1)+"%",(x.id=="gbr"&&x.mese_disoc?tri(x.mese_disoc):msa(x.mese_disoc))+(x.sahm!=null?`Sahm ${fx(x.sahm,2)} su 0,50`:""),""));
   // v9.259 (Ya, 06/12/2026) PENDENZA DELLA CURVA per tutte e 6 le economie, stessa misura: rendimento del titolo di Stato
   //   a 10 anni meno tasso a 3 mesi (OCSE via FRED, mensile; Eurozona = Germania; Regno Unito: tasso a breve overnight).
   //   Sotto zero = curva invertita. Mini grafico degli ultimi 5 anni con lo zero. Sostituisce la "Curva 10-2" solo USA.

@@ -193,3 +193,10 @@ if(!EB_EN["e"])EB_EN["e"]="and";if(!EB_EN["da"])EB_EN["da"]="from";
 
 // v9.378 rettangolo dei disegni con 8 maniglie
 Object.assign(EB_EN,{"Rettangolo con 8 maniglie":"Rectangle with 8 handles","Disegni sul grafico: il rettangolo si allarga dai quattro angoli e dal centro dei quattro lati, e si sposta trascinando l'interno.":"Chart drawings: the rectangle resizes from its four corners and from the middle of its four sides, and moves by dragging its inside."});
+
+// v9.379 scheda USA del Quadro: voci rimaste in italiano nella versione inglese
+Object.assign(EB_EN,{"PIL stimato":"Estimated GDP","Debito privato / PIL":"Private debt / GDP","Rata delle famiglie":"Household debt payments","Tasso reale della Fed":"Fed real rate","Spread aziende Baa":"Baa corporate spread",
+"# anno fa #":"# year ago #","# anno fa +#":"# year ago +#","# anno fa -#":"# year ago -#","# punti in # anni":"# points in # years","+# punti in # anni":"+# points in # years","-# punti in # anni":"-# points in # years",
+"# in # anno":"# in # year","+# in # anno":"+# in # year","-# in # anno":"-# in # year","del reddito":"of income","media dal # #%":"average since # #%","tasso #% meno inflazione #%":"rate #% minus inflation #%",
+"credito calmo":"calm credit","stress sopra #":"stress above #","credito sotto stress":"credit under stress","Stabile: variazione entro 0,1 punti":"Stable: change within 0.1 points",
+"Quadro economico più chiaro":"Clearer Economic picture","Quadro economico: la freccia della crescita segue sempre la fase; l'anticipatore fermo ha la freccia grigia. Regno Unito: la disoccupazione mostra i tre mesi a cui si riferisce.":"Economic picture: the growth arrow always follows the phase; a flat leading indicator shows a grey arrow. United Kingdom: unemployment shows the three months it refers to."});
