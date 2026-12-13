@@ -335,7 +335,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b> · ${T("stima","estimate")} ${f2(e.e)} · ${T("effettivo","actual")} <b class="${es=="su"?"vfc-rzs":es=="giu"?"vfc-rzg":""}">${f2(e.a)}</b>${e.sp!=null?` (${e.sp>0?"+":""}${fx(e.sp,1)}%)`:""}${e.rz!=null?` · ${T("reazione","reaction")} <b class="${e.rz>=0?"vfc-rzs":"vfc-rzg"}">${e.rz>0?"+":""}${fx(e.rz,1)}%</b>`:""}</span>`;};
   const descr=e=>{if(e.f=="conti")return descrE(e);const es=esito(e),cor=(box.clientWidth||innerWidth)<600,nome=`${sig(e.s)} ${cor?e.p=="GB"?"UK":e.p:PAESE[e.p]||e.p}`+(e.per?` (${per(e.per)})`:""),
     pv=e.e!=null?` · ${T("previsto","forecast")} ${numN(e.e,e.u)}`:"",pc=e.pr!=null?` · ${cor?T("prec.","prev."):T("precedente","previous")} ${numN(e.pr,e.u)}`:"";
-   if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv}${pc}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):""}</span>`;
+   if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv}${pc}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):" · "+T("valore uscito non ancora disponibile","actual not yet available")+rzTesto(e)}</span>`;
    return `<span class="vfc-tn vfc-ce"><b>${esc(nome)}</b>${pv} · ${T("uscito","actual")} <b class="vfc-n${es}">${numN(e.a,e.u)}</b>${pc}${es=="su"?" · "+(cor?T("sopra","above"):T("sopra le attese","above forecast")):es=="giu"?" · "+(cor?T("sotto","below"):T("sotto le attese","below forecast")):es=="pari"?" · "+T("in linea","in line"):""}${rzTesto(e)}</span>`;};
   const filtrate=()=>CAL?CAL.filter(e=>S.nf[e.f]):[];
   // v9.386 REAZIONE ALLA NOTIZIA (Ya, 13/12/2026: "una pallina con freccia su o giu' sulla valuta colpita: vedo il prezzo
@@ -348,7 +348,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   DEBUG (F12): ebCandele.reazioni() = elenco delle reazioni calcolate
   const VALP={US:"USD",EU:"EUR",GB:"GBP",JP:"JPY",CA:"CAD",AU:"AUD",NZ:"NZD",CH:"CHF"},CP=/^([A-Z]{3})([A-Z]{3})\.FOREX$/.exec(s[0]||"");
   let oreRz=null;   // promessa delle candele orarie per le reazioni (una volta sola)
-  function reazione(e){if(e.a==null||e.t>Date.now()||e.f=="conti")return null;if(e.rz0!==undefined)return e.rz0;
+  function reazione(e){if(e.t>Date.now()||e.f=="conti")return null;   // v9.388 anche senza il valore uscito: si misura il prezzoif(e.rz0!==undefined)return e.rz0;
    const H=S.B.h,D=S.B.d;let p=null,dove="";
    if(!H&&!oreRz&&SK&&!O.d1&&e.t>Date.now()-95*864e5){oreRz=carica("h").then(()=>{for(const x of CAL||[])delete x.rz0;console.info("[EdgeValor] reazioni: candele orarie pronte",(S.B.h||[]).length);ridisegna();}).catch(er=>{console.warn("[EdgeValor] reazioni: candele orarie non lette",er);return null;});}
    if(H&&H.length&&e.t>=H[0].t){let k=-1;for(let i=H.length-1;i>=0;i--)if(H[i].t<=e.t){k=i;break;}
@@ -394,7 +394,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   data del primo giorno del periodo (g), cosi' fasce, COT e notizie si agganciano come nel giornaliero
    if(tf=="w"||tf=="m")return carica("d").then(Dd=>{const T=S.Bt&&S.Bt.d,src=T?T.B:Dd,B=[];
      for(const x of src||[]){const k=PERIODO(tf,x.g),u=B[B.length-1];
-      if(u&&u.k==k){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({k,t:x.t,g:x.g,o:x.o,h:x.h,l:x.l,c:x.c});}
+      if(u&&u.k==k){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;if(x.v!=null)u.v=(u.v||0)+x.v;}else B.push({k,t:x.t,g:x.g,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v!=null?x.v:null});}   // v9.388 volume = somma dei giorni
      return S.B[tf]=B;});
    if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=ini4h(s[0],x.t),u=B[B.length-1];
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
@@ -404,7 +404,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.222 (Ya, sabato: grafico di Bitcoin fermo) i file vecchi mettevano sabato e domenica delle cripto nel lunedi': una
    //   candela con data FUTURA faceva scartare il prezzo di adesso. Per le cripto una giornata dopo oggi diventa oggi (UTC).
    // v9.300 O.d1 = candele giornaliere passate da chi apre il grafico (scheda di un'azione: [[data, o, h, l, c]])
-   if(O.d1)return Promise.resolve(S.B.d=O.d1.map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4]})));
+   if(O.d1)return Promise.resolve(S.B.d=O.d1.map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4],v:r[5]!=null?r[5]:null})));   // v9.388 + volume
    const oggiU=new Date().toISOString().slice(0,10),cr=/\.CC$/.test(s[0]);
    return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>{const g=cr&&r[0]>oggiU?oggiU:r[0];return {t:Date.parse(g+"T12:00Z"),g,o:r[1],h:r[2],l:r[3],c:r[4]};}).filter((x,i,A)=>!A[i+1]||A[i+1].g!==x.g));}
   // v9.176 ORE DI OGGI (Ya, 03/12/2026: "candela lunghissima su H1 e H4"): i file orari arrivano una volta per notte;
@@ -739,16 +739,27 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // serie di un indicatore sul timeframe: calcolata su TUTTE le candele (anche quelle tagliate a sinistra), poi allineata a quelle a schermo
   function tecSerie(t,tf){if(!TEC_OK)return null;const cur=S.B[tf]||[],n=cur.length;if(!n)return null;const bt=S.Bt&&S.Bt[tf],k=bt?bt.k:0;
    const key=tf+"|"+t.id+"|"+JSON.stringify(t.v)+"|"+n+"|"+cur[n-1].c+"|"+k,M=S.TC||(S.TC={});if(M[t.u]&&M[t.u].key==key)return M[t.u].r;
-   const F=k?bt.B.slice(0,k).concat(cur):cur,K={o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F[0].v!=null?F.map(b=>b.v||0):null};
-   const r0=EB_IND.calcola(t.id,K,t.v);let r=null;if(r0){r={};for(const x in r0)r[x]=Array.isArray(r0[x])?(k?r0[x].slice(k):r0[x]):r0[x];}
+   const F=k?bt.B.slice(0,k).concat(cur):cur,K={o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
+   const r0=EB_IND.calcola(t.id,K,Object.assign({},t.v,tecAncora(t,F)));let r=null;if(r0){r={};for(const x in r0)r[x]=Array.isArray(r0[x])?(k?r0[x].slice(k):r0[x]):r0[x];}
    else if(!EB_IND.per[t.id].vol)console.warn("[EdgeValor] indicatore senza valori:",t.id,tf,n);
    M[t.u]={key,r};return r;}
-  function tecVol(){const B=S.B[S.tf]||[];return B.length>0&&B[0].v!=null&&B.some(b=>b.v>0);}
+  function tecVol(){const B=S.B[S.tf]||[];return B.some(b=>b.v>0);}
+  // v9.388 VWAP: da dove parte. Ancorato = scelta dell'utente (inizio anno, ultimi conti, massimo o minimo a 52 settimane,
+  //   inizio del grafico); di sessione = riparte a ogni giorno (solo grafici intraday). F = tutte le candele del timeframe.
+  function tecAncora(t,F){const n=F.length;if(!n)return {};
+   if(t.id=="vwaps"){const s=[];let g0="";F.forEach((b,i)=>{const g=giornoDi(b.t);if(g!=g0){s.push(i);g0=g;}});return {sess:s};}
+   if(t.id!="vwap")return {};const a=(t.v||{}).ancora||"inizio anno";let da=0;
+   if(a=="inizio anno"){const y=new Date(F[n-1].t).getUTCFullYear();da=F.findIndex(b=>new Date(b.t).getUTCFullYear()==y);}
+   else if(a=="ultimi conti"&&O.cal){const c=(CAL||[]).filter(e=>e.t<=Date.now()&&e.a!=null).pop();if(c){const g=giornoDi(c.t);da=F.findIndex(b=>(b.g||giornoDi(b.t))>=g);}}
+   else if(a=="massimo a 52 settimane"||a=="minimo a 52 settimane"){const mx=a[0]=="m"&&a[1]=="a",z=Math.max(0,n-(S.tf=="w"?52:S.tf=="m"?12:252));let j=z;
+    for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
+   if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
   function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="mm")return ({semplice:"MA",esponenziale:"EMA",ponderata:"WMA"}[v.tipo]||"MA")+" "+v.n;
+   if(t.id=="vwap")return "VWAP "+(v.ancora||"inizio anno");   // v9.388 l'ancora nel nome: "VWAP inizio anno"
    const nn=d.par.filter(p=>!p.scelte&&!(t.id=="rsi"&&p.k!="n")).map(p=>(+v[p.k]).toLocaleString(EB_LOC,{maximumFractionDigits:3}));return (TEC_BR[t.id]||d.nome)+(nn.length?" "+nn.join(" · "):"");}
   // valori scelti in una riga: "14 · ipervenduto 30 · ipercomprato 70", "20 · 2"; senza valori resta la descrizione
   function tecPar(t){const d=EB_IND.per[t.id],v=t.v||{},n=x=>typeof x=="number"?x.toLocaleString(EB_LOC,{maximumFractionDigits:3}):x;if(t.id=="rsi")return `${v.n} · ipervenduto ${v.basso} · ipercomprato ${v.alto}`;
@@ -805,7 +816,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const nE=okc("EdgeValor")?evD.filter(b=>!b.classList.contains("nq")).length:0;pop.querySelector('[data-g="EdgeValor"]').hidden=!nE;visti+=nE;
    let h="";
    for(const c of ["Tendenza","Oscillatori","Volatilità","Volume"]){if(!okc(c))continue;
-    const L=EB_IND.catalogo.filter(d=>d.cat==c&&(!d.vol||hv)&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)));if(!L.length)continue;visti+=L.length;
+    const L=EB_IND.catalogo.filter(d=>d.cat==c&&(!d.vol||hv)&&(!d.intraday||!GIOR(S.tf))&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)));if(!L.length)continue;visti+=L.length;
     h+=`<div class="vfc-fg"><div class="vfc-pt">${c}</div>`+L.map(d=>{const A=S.tec.filter(t=>t.id==d.id),sg=`<i class="vfc-tb">${TEC_SG[d.id]||""}</i>`;
       const riga=(t,sub)=>`<div class="vfc-tr on${sub?" figlio":""}${F.imp==t.u?" sel":""}" data-imp="${t.u}">${sub?`<i class="vfc-tb"><i class="vfc-dot" style="background:${t.col}"></i></i>`:sg}<span><b>${sub?esc(tecEt(t)):d.nome}</b>${sub?"":`<small>${esc(tecPar(t))}</small>`}</span><button type="button" class="vfc-ti" data-imp="${t.u}" aria-label="Impostazioni" title="Impostazioni">${ico("ruota")}</button><button type="button" class="vfc-pm via" data-via="${t.u}" aria-label="Togli dal grafico" title="Togli dal grafico"></button></div>`;
       return !d.multi&&A[0]?riga(A[0]):`<div class="vfc-tr" data-add="${d.id}">${sg}<span><b>${d.nome}</b><small>${TEC_D[d.id]||""}</small></span><button type="button" class="vfc-pm" data-add="${d.id}" aria-label="Aggiungi al grafico" title="Aggiungi al grafico"></button></div>`+A.map(t=>riga(t,true)).join("");}).join("")+`</div>`;}
@@ -974,7 +985,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(CAL){const ultimoG=B[N-1].g,dopo=(g0)=>{let k=0,dd=new Date(Date.parse(ultimoG+"T12:00Z"));const fine=Date.parse(g0+"T12:00Z");
      while(dd.getTime()<fine){dd=new Date(dd.getTime()+864e5);if(dd.getUTCDay()%6)k++;}return k;};
     const pos=e=>{if(d){const g0=giornoDi(e.t);return g0<=ultimoG?idxG(g0):N-1+dopo(g0);}
-     if(e.t<=B[N-1].t){const k=idx(e.t);return k+Math.max(0,Math.min(1,(e.t-B[k].t)/DUR()))-.5;}return N-1+(e.t-B[N-1].t)/DUR()-.5;};
+     if(e.t<=B[N-1].t)return idx(e.t);return N-1+Math.max(1,Math.round((e.t-B[N-1].t)/DUR()));};   // v9.388 (Ya: "non allineato alla candela") al centro della candela dell'uscita, come TradingView
     let L=[];for(const e of filtrate()){const xi=pos(e),x=X(xi);if(x<pl-2||x>W-pr+2)continue;L.push([x,e]);}
     // troppe linee per la larghezza (una ogni ~16 px al massimo): si tolgono prima le secondarie (core, PPI, PMI...),
     // poi restano solo i tassi. Avvicinando il grafico (zoom) ricompaiono tutte.
@@ -1018,9 +1029,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else G.eb=null;
     // v9.386 pallina della reazione in fondo a ogni notizia uscita (verde = valuta del paese in rialzo, rossa = in calo,
     //   grigia = piatta). Due palline che si toccano: resta la prima (le altre si leggono nel fumetto). Clic = fumetto.
-    {let ult=-1e9;const yb=pt+PH-13;G.rzp=[];
-     for(const q of grp){if(q.fu)continue;const r=reazione(q.e);if(!r)continue;const t=r.dir==0?"":(r.val&&CP?r.val+" ":"")+(r.dir>0?"▲":"▼"),w=!t?8:t.length>1?t.length*6.2+10:16;
-      const x0=Math.max(pl+1,Math.min(W-pr-w-1,q.x-w/2));if(x0<ult+3)continue;ult=x0+w;G.rzp.push({x0,x1:x0+w,y0:yb-9,y1:yb+9,e:q.e});
+    {const yb=pt+PH-13;G.rzp=[];
+     // v9.388 (Ya: "l'ultimo dato non mostra nulla") prima le reazioni piu' forti: se due palline si toccano resta la piu'
+     //   ampia (un puntino grigio non copre piu' un USD ▲ vicino). Le altre si leggono nel fumetto della candela.
+     const C=[];for(const q of grp){if(q.fu)continue;const r=reazione(q.e);if(!r)continue;const t=r.dir==0?"":(r.val&&CP?r.val+" ":"")+(r.dir>0?"▲":"▼"),w=!t?8:t.length>1?t.length*6.2+10:16;
+      C.push({q,r,t,w,x0:Math.max(pl+1,Math.min(W-pr-w-1,q.x-w/2))});}
+     C.sort((a,b)=>(b.r.dir!=0)-(a.r.dir!=0)||Math.abs(b.r.p)-Math.abs(a.r.p));
+     const messi=[];for(const z of C){if(messi.some(m=>z.x0<m.x0+m.w+3&&m.x0<z.x0+z.w+3))continue;messi.push(z);}
+     for(const {q,r,t,w,x0} of messi){G.rzp.push({x0,x1:x0+w,y0:yb-9,y1:yb+9,e:q.e});
       svg+=t?`<g class="vfc-rzp ${r.dir>0?"su":"giu"}"><rect x="${x0.toFixed(1)}" y="${yb-9}" width="${w.toFixed(1)}" height="18" rx="9"/><text x="${(x0+w/2).toFixed(1)}" y="${yb+3.5}" text-anchor="middle">${t}</text></g>`
        :`<g class="vfc-rzp pari"><circle cx="${(x0+4).toFixed(1)}" cy="${yb}" r="4"/></g>`;}}   // piatta: puntino grigio
     G.nl=L.filter(([x,e])=>e.t<=Date.now()||fx.has(x));}

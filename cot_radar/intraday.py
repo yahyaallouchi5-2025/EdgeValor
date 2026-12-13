@@ -7,7 +7,8 @@ DUE FONTI, ZERO SPRECHI
      (aggiorna()): EODHD per i titoli che copre (USA, Toronto, Sydney, Xetra, Parigi, Amsterdam...), Londra da EODHD
      convertita da pence a sterline, Milano da Yahoo (EODHD non la copre). Tokyo, Hong Kong, Cina e India: niente
      intraday nel nostro piano -> nessun file, la scheda non mostra le due linguette.
-     File: pubblico/intraday/<TICKER>.json  {"t", "agg", "b": [[timestamp, chiusura], ...]}  (~8 KB a titolo)
+     File: pubblico/intraday/<TICKER>.json  {"t", "agg", "b": [[timestamp, chiusura], ...], "v": [volume, ...]}
+     v9.388 "v" = volume di ogni barra (stessa lunghezza di "b"; assente se la fonte non lo da'). ~8 KB + ~3 KB a titolo
   2) "Oggi" = un punto ogni 15 minuti raccolto dal ciclo dei prezzi live (live.py -> serie_oggi()): nessuna chiamata
      in piu'. File piccoli nel ramo "live": oggi/<TICKER>.json  [[timestamp, prezzo], ...]  (~1 KB a titolo).
   La pagina unisce le due: se le barre a 5 minuti non hanno ancora la seduta di oggi, aggiunge i punti live.
@@ -48,9 +49,9 @@ def simbolo(t, valuta=None):
 def sedute(barre, n=SEDUTE):
     """Solo le ultime n sedute (giorni UTC distinti: nessuna borsa nostra attraversa la mezzanotte UTC in seduta,
     tranne Sydney che pero' sta tutta tra le 23 e le 6 UTC del giorno dopo -> si usa l'ora +2 per non spezzarla)."""
-    giorni = sorted({datetime.fromtimestamp(ts + 2 * 3600, timezone.utc).date() for ts, _ in barre})[-n:]
+    giorni = sorted({datetime.fromtimestamp(r[0] + 2 * 3600, timezone.utc).date() for r in barre})[-n:]
     tieni = set(giorni)
-    return [[ts, v] for ts, v in barre if datetime.fromtimestamp(ts + 2 * 3600, timezone.utc).date() in tieni]
+    return [list(r) for r in barre if datetime.fromtimestamp(r[0] + 2 * 3600, timezone.utc).date() in tieni]   # righe [ts, prezzo(, volume)]
 
 
 def da_eodhd(sym, fattore, adesso):
@@ -59,9 +60,9 @@ def da_eodhd(sym, fattore, adesso):
         return None
     out = []
     for x in js:
-        ts, c = x.get("timestamp"), x.get("close")
+        ts, c, vo = x.get("timestamp"), x.get("close"), x.get("volume")
         if isinstance(ts, (int, float)) and isinstance(c, (int, float)) and c > 0:
-            out.append([int(ts), round(c * fattore, 4)])
+            out.append([int(ts), round(c * fattore, 4), int(vo) if isinstance(vo, (int, float)) and vo >= 0 else 0])
     return out
 
 
@@ -72,8 +73,10 @@ def da_yahoo(t, adesso):
             req = urllib.request.Request(A.YAHOO.format(h=h, t=urllib.parse.quote(t), q=q), headers={"User-Agent": "cot-radar/intraday"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 res = json.load(r)["chart"]["result"][0]
-            c = res["indicators"]["quote"][0]["close"]
-            return [[int(ts), round(float(v), 4)] for ts, v in zip(res.get("timestamp") or [], c) if v]
+            q = res["indicators"]["quote"][0]
+            c, vo = q["close"], q.get("volume") or []
+            return [[int(ts), round(float(v), 4), int(vo[j] or 0) if j < len(vo) else 0]
+                    for j, (ts, v) in enumerate(zip(res.get("timestamp") or [], c)) if v]
         except Exception:
             time.sleep(1)
     return None
@@ -86,7 +89,9 @@ def rettifica(barre, split):
     if not split or not split.get("f") or not split.get("data"):
         return barre
     giorno = lambda ts: datetime.fromtimestamp(ts + 2 * 3600, timezone.utc).date().isoformat()
-    return [[ts, round(v * split["f"], 4) if giorno(ts) < split["data"] else v] for ts, v in barre]
+    # v9.388 anche il volume: prima del frazionamento le azioni erano meno (10:1 -> f 0,1 -> volume x10)
+    return [[r[0], round(r[1] * split["f"], 4)] + ([int(round(r[2] / split["f"]))] if len(r) > 2 else []) if giorno(r[0]) < split["data"]
+            else list(r) for r in barre]
 
 
 def scarica(t, valuta, adesso, split=None):
@@ -116,10 +121,13 @@ def aggiorna(cartella, el=None, adesso=None, split=None):
         t, valuta = lavoro
         if time.time() - inizio > TEMPO_MAX:
             return False
-        b = scarica(t, valuta, adesso, (split or {}).get(t))
-        if not b:
+        righe = scarica(t, valuta, adesso, (split or {}).get(t))
+        if not righe:
             return False
-        A._scrivi(os.path.join(cartella, "pubblico", "intraday", A._nome_file(t) + ".json"), {"t": t, "agg": agg, "b": b})
+        out = {"t": t, "agg": agg, "b": [[r[0], r[1]] for r in righe]}
+        if any(len(r) > 2 and r[2] > 0 for r in righe):          # v9.388 volume a 5 minuti, solo se la fonte lo da'
+            out["v"] = [r[2] if len(r) > 2 else 0 for r in righe]
+        A._scrivi(os.path.join(cartella, "pubblico", "intraday", A._nome_file(t) + ".json"), out)
         return True
 
     with ThreadPoolExecutor(max_workers=6) as ex:              # 6 richieste insieme: ~1.300 titoli in pochi minuti

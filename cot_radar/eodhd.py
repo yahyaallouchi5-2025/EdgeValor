@@ -113,7 +113,7 @@ def get(percorso, parametri=None, timeout=60, tentativi=TENTATIVI):
     return None
 
 
-def serie(sym, dal, periodo="d", hl=None):
+def serie(sym, dal, periodo="d", hl=None, vo=None):
     """[(data, prezzo RETTIFICATO per dividendi e frazionamenti)] dal giorno `dal`; periodo "d" o "m" (mensile).
     hl: lista da riempire con [data, massimo/chiusura, minimo/chiusura] (v9.131 ATR vero, vedi azioni.rapporti_hl)."""
     js = get("eod/" + sym, {"from": dal, "period": periodo})
@@ -129,6 +129,12 @@ def serie(sym, dal, periodo="d", hl=None):
                 r = rapporti_hl(x["date"], x.get("high"), x.get("low"), x.get("close"), x.get("open"))
                 if r:
                     hl.append(r)
+            # v9.388 volume del giorno in azioni di OGGI: EODHD lo da' non rettificato, quindi si porta sulla stessa base
+            #   del prezzo rettificato (frazionamento 4:1 -> volume di prima x4). Il dividendo sposta il fattore di poco (<3%).
+            if vo is not None and periodo == "d":
+                n, c = x.get("volume"), x.get("close")
+                if isinstance(n, (int, float)) and n >= 0 and c and c > 0:
+                    vo.append([x["date"], int(round(n * c / v))])
     return sorted(out.items()) or None
 
 
@@ -138,16 +144,16 @@ def scarica_azione(t, intervallo="1d", periodo="2y"):
     sym = simbolo(t)
     if not sym:
         return None
-    hl = []                                               # v9.131 massimi/minimi per l'ATR vero
+    hl, vo = [], []                                       # v9.131 massimi/minimi per l'ATR vero, v9.388 volumi
     if intervallo == "1mo":
         pts = serie(sym, "1970-01-01", "m")
     else:
         giorni = 10 if periodo == "5d" else 740           # 5 giorni di borsa ~ 10 di calendario; 2 anni ~ 740
-        pts = serie(sym, (date.today() - timedelta(days=giorni)).isoformat(), hl=hl)
+        pts = serie(sym, (date.today() - timedelta(days=giorni)).isoformat(), hl=hl, vo=vo)
     if not pts:
         return None
     borsa = sym.rsplit(".", 1)[1]
-    meta = {"valuta": VALUTA.get(borsa), "fonte": "eodhd", "hl": hl}   # nome e borsa restano quelli gia' salvati
+    meta = {"valuta": VALUTA.get(borsa), "fonte": "eodhd", "hl": hl, "vo": vo}   # nome e borsa restano quelli gia' salvati
     return meta, pts
 
 

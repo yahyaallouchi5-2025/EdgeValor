@@ -427,7 +427,9 @@ try{(function(){const el=$("azioni");if(!el)return;
  //   prossima con la data); al tocco: stima, effettivo, scarto e reazione del prezzo. Sotto il grafico la card "Conti":
  //   prossima uscita, mossa tipica del titolo ai conti e quante volte e' salito, misurate sulle uscite del file utili.
  // candele [data, o, h, l, c] da x.d (chiusure rettificate) e x.cd (rapporti di apertura, massimo e minimo)
- function d1Di(x){const c=candele(x.d,x.cd,false);if(c)return c.map(r=>[r[0],r[2],r[3],r[4],r[1]]);return x.d.map(p=>[p[0],p[1],p[1],p[1],p[1]]);}
+ // v9.388 sesto valore = volume del giorno (x.vo, dal ramo azioni); null se manca: il grafico accende Volume, OBV, MFI e VWAP
+ function d1Di(x){const V=new Map((x.vo||[]).map(r=>[r[0],r[1]])),v=g=>V.has(g)?V.get(g):null;
+  const c=candele(x.d,x.cd,false);if(c)return c.map(r=>[r[0],r[2],r[3],r[4],r[1],v(r[0])]);return x.d.map(p=>[p[0],p[1],p[1],p[1],p[1],v(p[0])]);}
  // reazione del prezzo a un'uscita: dopo la chiusura = giorno dopo sulla chiusura del giorno; prima dell'apertura =
  //   giorno stesso sulla chiusura del giorno prima; orario ignoto = dal giorno prima al giorno dopo
  function reazione(d1,o){const i=d1.findIndex(r=>r[0]>=o.d);if(i<1)return null;const c=k=>d1[k]&&d1[k][4];

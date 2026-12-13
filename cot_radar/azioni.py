@@ -221,7 +221,7 @@ def min_punti(intervallo, periodo, ticker=None):
 # v9.270 (Ya, 06/12/2026: "voglio le candele, non piu' il grafico a linee") 520 sedute = 2 anni di candele nel grafico
 #   del titolo; l'ATR (Wilder a 14) usa le stesse righe. Prima 70 sedute, solo per l'ATR.
 HL_N = 520
-HL_V = 2                                        # versione delle righe: 2 = con l'apertura (candele). Sotto: 1 scarico completo
+HL_V = 3                                        # versione delle righe: 2 = con l'apertura (candele), 3 = + volumi (v9.388). Sotto: 1 scarico completo
 
 
 def _i(lista, j):
@@ -253,6 +253,13 @@ def unisci_hl(vecchio, nuovo, n=HL_N):
     """Copia dei massimi/minimi aggiornata: i giorni nuovi sostituiscono quelli vecchi, restano gli ultimi n."""
     m = {r[0]: r for r in (vecchio or []) if isinstance(r, list) and len(r) in (3, 4)}
     m.update({r[0]: r for r in (nuovo or [])})
+    return [m[k] for k in sorted(m)][-n:]
+
+
+def unisci_vo(vecchio, nuovo, n=HL_N):
+    """v9.388 copia dei volumi [data, volume] aggiornata: i giorni nuovi sostituiscono quelli vecchi, restano gli ultimi n."""
+    m = {r[0]: r for r in (vecchio or []) if isinstance(r, list) and len(r) == 2}
+    m.update({r[0]: list(r) for r in (nuovo or []) if isinstance(r, list) and len(r) == 2})
     return [m[k] for k in sorted(m)][-n:]
 
 
@@ -298,7 +305,7 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
             ind = res["indicators"]
             valori = (ind.get("adjclose") or [{}])[0].get("adjclose") or ind["quote"][0]["close"]
             qt = (ind.get("quote") or [{}])[0]
-            out, hl = {}, []
+            out, hl, vo = {}, [], []
             for j, (ts, v) in enumerate(zip(res.get("timestamp") or [], valori)):
                 if v is not None and v > 0:
                     d = data_yahoo(ts, m)                   # v7.64 fuso della borsa (vedi calcoli.data_yahoo)
@@ -307,6 +314,9 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                         r = rapporti_hl(d, *(_i(qt.get(k), j) for k in ("high", "low", "close", "open")))
                         if r:
                             hl.append(r)
+                        n = _i(qt.get("volume"), j)            # v9.388 volume (Yahoo lo da' gia' sulla base di oggi)
+                        if isinstance(n, (int, float)) and n >= 0:
+                            vo.append([d, int(n)])
             pts = _valida(sorted(out.items()), min_punti(intervallo, periodo, ticker))
             if pts and intervallo == "1mo" and not mensile_ok(pts):
                 log.warning("Yahoo %s: storico mensile non mensile (granularita' %s)", ticker, m.get("dataGranularity"))
@@ -316,7 +326,7 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                 pts, valuta = [(d, round(v / 100, 4)) for d, v in pts], "GBP"
             if pts:
                 return {"nome": m.get("longName") or m.get("shortName"), "valuta": valuta,
-                        "borsa": m.get("fullExchangeName") or m.get("exchangeName"), "hl": hl[-HL_N:]}, pts
+                        "borsa": m.get("fullExchangeName") or m.get("exchangeName"), "hl": hl[-HL_N:], "vo": vo[-HL_N:]}, pts
             # Risposta arrivata ma inutilizzabile: per lo storico MENSILE e' sempre la stessa (titolo quotato da poco o con
             # buchi), quindi riprovare e' solo tempo perso -> ci si ferma subito e aggiorna() usa i prezzi giornalieri.
             if intervallo == "1mo":
@@ -523,10 +533,13 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
             di_fila, ultimi = 0, []
             meta = dict(nuovo[0])
             hl = meta.pop("hl", None)                 # v9.131 massimi/minimi: uniti alla copia (5 giorni nuovi + vecchi)
+            vo = meta.pop("vo", None)                 # v9.388 volumi: stessa regola
             rec = dict(vecchio, t=t, agg=oggi.isoformat(), agg_ora=datetime.now(timezone.utc).strftime("%H:%M"), d=d,
                        **{k: v for k, v in meta.items() if v})
             if completo or hl:                         # dopo uno scarico completo "hl" c'e' sempre (anche vuoto):
                 rec["hl"] = unisci_hl(None if completo else vecchio.get("hl"), hl)   # niente scarichi completi a ripetizione
+            if completo or vo:
+                rec["vo"] = unisci_vo(None if completo else vecchio.get("vo"), vo)
             if completo:
                 rec["agg_full"] = oggi.isoformat()
                 rec["hl_v"] = HL_V                     # v9.270 righe con l'apertura: niente altri scarichi completi
@@ -793,7 +806,9 @@ def pubblica(cartella, stato=None, titoli=None):
                "tec": tecnica(rec["d"], rec.get("hl")), "stato": stt,                     # v7.7 analisi tecnica, v8.04 stato
                "q3": quadri.get(x["t"]),                                                   # v9.356 quadro a 3 mesi (o None)
                # v9.270 candele dell'ultimo anno: [data, massimo, minimo, apertura] in rapporto alla chiusura del giorno
-               "cd": [r for r in (rec.get("hl") or []) if len(r) == 4]}
+               "cd": [r for r in (rec.get("hl") or []) if len(r) == 4],
+               # v9.388 volumi degli stessi giorni delle candele: [[data, volume], ...] (assente se la fonte non li da')
+               **({"vo": [r for r in rec["vo"] if r[1] > 0]} if any(r[1] > 0 for r in rec.get("vo") or []) else {})}
         _scrivi(os.path.join(cartella, "pubblico", "titoli", _nome_file(x["t"]) + ".json"), det)
         mensili[x["t"]] = [v for _, v in (rec.get("m") or [])[:-1]]   # SMART DISCOUNT: solo mesi chiusi
         dettagli += 1

@@ -49,11 +49,11 @@ const EB_IND=(function(){
   return {sar:o};}
  function ichi(K,p){const mz=n=>{const a=mass(K.h,n),b=minn(K.l,n);return a.map((v,i)=>v==null?null:(v+b[i])/2);};const te=mz(p.tenkan),ki=mz(p.kijun),sb=mz(p.senkou);
   return {tenkan:te,kijun:ki,spanA:te.map((v,i)=>v==null||ki[i]==null?null:(v+ki[i])/2),spanB:sb,avanti:p.kijun};}     // le due "span" si disegnano spostate avanti di `avanti` candele
- function obv(K){let s=0;return {obv:K.c.map((c,i)=>{if(i)s+=c>K.c[i-1]?K.v[i]:c<K.c[i-1]?-K.v[i]:0;return s;})};}
- function mfi(K,p){const t=tip(K),n=t.length,o=N(n);for(let i=p.n;i<n;i++){let a=0,b=0;for(let j=0;j<p.n;j++){const k=i-j,f=t[k]*K.v[k];if(t[k]>t[k-1])a+=f;else if(t[k]<t[k-1])b+=f;}o[i]=b==0?100:100-100/(1+a/b);}return {mfi:o};}
+ function obv(K){let s=0;return {obv:K.c.map((c,i)=>{const v=K.v[i]||0;if(i)s+=c>K.c[i-1]?v:c<K.c[i-1]?-v:0;return s;})};}   // volume mancante = 0
+ function mfi(K,p){const t=tip(K),n=t.length,o=N(n);for(let i=p.n;i<n;i++){let a=0,b=0;for(let j=0;j<p.n;j++){const k=i-j,f=t[k]*(K.v[k]||0);if(t[k]>t[k-1])a+=f;else if(t[k]<t[k-1])b+=f;}o[i]=b==0?100:100-100/(1+a/b);}return {mfi:o};}
  function volm(K,p){return {volume:K.v.slice(),media:sma(K.v,p.n)};}
  // VWAP: da = indice della candela di partenza (ancorato); sess = indici in cui inizia una nuova sessione (di sessione)
- function vwap(K,p){const n=K.c.length,o=N(n),t=tip(K),ini=new Set(p.sess||[]);let a=0,b=0;for(let i=Math.max(0,p.da||0);i<n;i++){if(ini.has(i)){a=0;b=0;}a+=t[i]*K.v[i];b+=K.v[i];o[i]=b?a/b:null;}return {vwap:o};}
+ function vwap(K,p){const n=K.c.length,o=N(n),t=tip(K),ini=new Set(p.sess||[]);let a=0,b=0;for(let i=Math.max(0,p.da||0);i<n;i++){if(ini.has(i)){a=0;b=0;}const v=K.v[i]||0;a+=t[i]*v;b+=v;o[i]=b?a/b:null;}return {vwap:o};}
  const P=(k,nome,def,min,max,passo)=>({k,nome,def,min,max,passo:passo||1});
  const catalogo=[
   {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
@@ -75,7 +75,7 @@ const EB_IND=(function(){
   {id:"volume",nome:"Volume",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Media",20,2,200)],linee:["volume","media"],f:volm},
   {id:"obv",nome:"OBV",cat:"Volume",dove:"sotto",vol:true,par:[],linee:["obv"],f:obv},
   {id:"mfi",nome:"Money Flow Index",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Periodo",14,2,100)],linee:["mfi"],f:mfi},
-  {id:"vwap",nome:"VWAP ancorato",cat:"Volume",dove:"prezzo",vol:true,par:[],linee:["vwap"],f:vwap},
+  {id:"vwap",nome:"VWAP ancorato",cat:"Volume",dove:"prezzo",vol:true,par:[{k:"ancora",nome:"Ancorato a",def:"inizio anno",scelte:["inizio anno","ultimi conti","massimo a 52 settimane","minimo a 52 settimane","inizio grafico"]}],linee:["vwap"],f:vwap},
   {id:"vwaps",nome:"VWAP di sessione",cat:"Volume",dove:"prezzo",vol:true,intraday:true,par:[],linee:["vwap"],f:vwap}];
  const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti

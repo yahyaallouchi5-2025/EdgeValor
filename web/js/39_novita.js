@@ -8,6 +8,8 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T09",t:"Notizie allineate alle candele",x:"Le linee delle notizie sono al centro della candela in cui escono. La reazione della valuta compare sotto ogni notizia uscita, anche quando il valore non è ancora disponibile.",s:""},
+  {d:"2026-12-14T08",t:"Volumi nel grafico delle azioni",x:"Nella finestra Indicatori delle azioni ci sono ora Volume, OBV, Money Flow Index e VWAP ancorato (a inizio anno, ultimi conti, massimo o minimo a 52 settimane, inizio del grafico).",s:"azioni"},
   {d:"2026-12-13T22",t:"Grafico: utili e reazione alle notizie",x:"Sul grafico di un'azione le uscite degli utili sono tondi E in basso: verde sopra la stima, rosso sotto, tratteggiato il prossimo. Un clic mostra stima, effettivo e reazione del prezzo. Notizie: nuovo menu accanto alla legenda e, sotto ogni notizia uscita, la reazione della valuta del paese.",s:""},
   {d:"2026-12-13T21",t:"Bilancio più ordinato",x:"Nella scheda Bilancio i valori delle card sono sulla stessa linea e le barre del grafico hanno una larghezza fissa su ogni schermo.",s:"azioni"},
   {d:"2026-12-13T20",t:"Bilancio anche per le aziende non USA",x:"Nella scheda di un'azione quotata fuori dagli Stati Uniti trovi ora il Bilancio: ricavi, utile, anni in perdita e debito netto degli ultimi anni, nella valuta dei conti.",s:"azioni"},
