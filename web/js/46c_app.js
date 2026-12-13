@@ -19,9 +19,9 @@
   scar:S('<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/>'),ing:S('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>')};
  const PASSI={
   ios:[[ICO.cond,"Tocca Condividi","In basso in Safari"],[ICO.piu,"Aggiungi alla schermata Home","Scorri l'elenco e tocca la voce"],
-       [ICO.tel,"Apri EdgeValor dalla Home","Poi accendi le notifiche negli alert"],[ICO.camp,"Impostazioni › Notifiche › EdgeValor","Accendi queste tre voci:"]],
+       [ICO.tel,"Apri EdgeValor dalla Home","Poi attiva le notifiche negli alert"],[ICO.camp,"Impostazioni › Notifiche › EdgeValor","Attiva queste tre voci:"]],
   android:[[ICO.menu,"Tocca il menu ⋮","In alto a destra in Chrome"],[ICO.scar,"Installa app","Oppure «Aggiungi a schermata Home»"],
-       [ICO.tel,"Apri EdgeValor dalla Home","Poi accendi le notifiche negli alert"],[ICO.ing,"Impostazioni › App › EdgeValor › Notifiche","Accendi le notifiche e consenti i popup"]]};
+       [ICO.tel,"Apri EdgeValor dalla Home","Poi attiva le notifiche negli alert"],[ICO.ing,"Impostazioni › App › EdgeValor › Notifiche","Attiva le notifiche e consenti i popup"]]};
  const IOS3=["Schermata di blocco","Centro notifiche","Banner"];
  let W=null;
  function apri(quale){if(W)return;const q=quale||(android()?"android":"ios");
@@ -44,7 +44,7 @@
   W.querySelector(".apx").onclick=chiudi;W.onclick=e=>{if(e.target==W)chiudi();};}
  // ---------- v9.241 TUTORIAL A PASSI (Ya, 05/12/2026: "tutti gli utenti, compresi me, almeno una volta lo devono vedere")
  //   Finestra con 3 passi e i pallini di avanzamento: 1) installa l'app (saltato se EdgeValor e' gia' aperto come app),
- //   2) accendi le notifiche, 3) dove sono gli alert di mercato (solo Premium: la campanella in alto viene evidenziata).
+ //   2) attiva le notifiche, 3) dove sono gli alert di mercato (solo Premium: la campanella in alto viene evidenziata).
  //   Si apre da sola UNA volta per dispositivo a chi ha fatto l'accesso (chiave locale ebTourApp), mai sopra altre finestre.
  const KT="ebTourApp",premium=()=>!!(window.ebAccount&&ebAccount.premium&&ebAccount.premium());
  const visto=()=>{try{return localStorage.getItem(KT)==="1";}catch(e){return true;}};
@@ -94,11 +94,11 @@
      const b=C.querySelector(".apora");if(b)b.onclick=async()=>{try{invito.prompt();await invito.userChoice;}catch(e){}invito=null;};};
     C.querySelectorAll(".apseg button").forEach(b=>b.onclick=()=>m(b.dataset.s));m(os);}
    else if(k=="notifiche"){const ios=os=="ios"&&!android();
-    C.innerHTML=`${passo}<h3 id="apt">${T_("Accendi le notifiche")}</h3><p class="apsub">${T_("Gli alert arrivano sul telefono anche a terminale chiuso.")}</p>${ILL.notifiche}
+    C.innerHTML=`${passo}<h3 id="apt">${T_("Attiva le notifiche")}</h3><p class="apsub">${T_("Gli alert arrivano sul telefono anche a terminale chiuso.")}</p>${ILL.notifiche}
      <button type="button" class="apora apatt">${T_("Attiva su questo dispositivo")}</button><p class="apesito" aria-live="polite"></p>
-     ${ios?`<div class="appa"><span class="apn">${ICO.camp}</span><span><b>${T_("Impostazioni › Notifiche › EdgeValor")}</b><small>${T_("Accendi queste tre voci:")}</small></span></div>
+     ${ios?`<div class="appa"><span class="apn">${ICO.camp}</span><span><b>${T_("Impostazioni › Notifiche › EdgeValor")}</b><small>${T_("Attiva queste tre voci:")}</small></span></div>
      <div class="apios">${IOS3.map(x=>`<div>${T_(x)}<i aria-hidden="true"></i></div>`).join("")}</div>`
-     :`<div class="appa"><span class="apn">${ICO.ing}</span><span><b>${T_("Impostazioni › App › EdgeValor › Notifiche")}</b><small>${T_("Accendi le notifiche e consenti i popup")}</small></span></div>`}`;
+     :`<div class="appa"><span class="apn">${ICO.ing}</span><span><b>${T_("Impostazioni › App › EdgeValor › Notifiche")}</b><small>${T_("Attiva le notifiche e consenti i popup")}</small></span></div>`}`;
     const b=C.querySelector(".apatt"),es=C.querySelector(".apesito");
     b.onclick=async()=>{if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!app()){es.textContent=T_("Su iPhone prima aggiungi EdgeValor alla schermata Home (passo 1), poi aprilo da lì.");return;}
      if(!window.ebAllerte||!ebAllerte.iscrivi){es.textContent=T_("Notifiche disponibili dopo l'accesso.");return;}

@@ -195,7 +195,7 @@ try{(function(){
   if(PAN&&!PAN.hidden)disegnaPan();aggiornaPrf();}
  async function mkCambia(k){const prima=Object.assign({},ST.ev||{});ST.ev=Object.assign({},prima,{[k]:!mkOn(k)});mkSalvaLoc();disegnaPan();aggiornaPrf();
   try{await ebAccount.db("notifiche_pref?on_conflict=utente",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({eventi:ST.ev,agg:new Date().toISOString()})});
-   if(ST.ev[k]&&pushSi()&&!pushAttivo())avviso(T_("Accendi anche le notifiche su questo dispositivo"));}
+   if(ST.ev[k]&&pushSi()&&!pushAttivo())avviso(T_("Attiva anche le notifiche su questo dispositivo"));}
   catch(e){ST.ev=prima;mkSalvaLoc();disegnaPan();aggiornaPrf();avviso(T_("Non salvato: riprova tra poco"));}}
  // v9.244 (Ya, 05/12/2026: "nel profilo, dove c'e' Gestisci abbonamento, Lascia una recensione, Email con le offerte")
  //   gli interruttori degli alert di mercato stanno nel PROFILO (voce "Alert di mercato" che si apre sul posto).
@@ -208,7 +208,7 @@ try{(function(){
   PRF.innerHTML=`<button type="button" class="sitem pfvoce pfmkb" aria-expanded="${!!apri}">${BELL}<span>${T_("Alert di mercato")} <small class="pfmkn">${prfConta()}</small></span>${CHEV}</button>
    <div class="pfmkc"${apri?"":" hidden"}><p class="pfmks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>
    ${MK.map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("")}
-   ${pushSi()&&!pushAttivo()?`<button type="button" class="pfmkp">${T_("Accendi le notifiche su questo dispositivo")}</button>`:""}</div>`;
+   ${pushSi()&&!pushAttivo()?`<button type="button" class="pfmkp">${T_("Attiva le notifiche su questo dispositivo")}</button>`:""}</div>`;
   PRF.classList.toggle("carica",ST.ev===undefined);
   PRF.onclick=async e=>{const b=e.target.closest(".pfmkb");if(b){const c=PRF.querySelector(".pfmkc"),ap=c.hidden;c.hidden=!ap;PRFap=ap;b.setAttribute("aria-expanded",ap);return;}
    const mk=e.target.closest("[data-mk]");if(mk){if(ST.ev===undefined)return;mkCambia(mk.dataset.mk);return;}
