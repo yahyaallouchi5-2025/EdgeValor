@@ -316,7 +316,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];
    rs.forEach((x,j)=>x.classList.toggle("on",j==i));
-   tip.innerHTML=`<b>Uscita ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em>${flussiLs(spec,d).map(q=>{
+   tip.innerHTML=`<b>Report del ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em>${flussiLs(spec,d).map(q=>{
      const num=(n,su)=>`<i style="color:${!n?"var(--ink2)":(n>0)==su?"var(--sb)":"var(--ss)"}">${n>0?"+":n<0?"−":""}${(()=>{try{return Math.abs(n).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"});}catch(e){return fx(Math.abs(n),0);}})()}</i>`;   // "always": in italiano anche 1.328 ha il punto
      return `<span class="sk-tls">${q.n?`<u>${esc(q.n)}</u>`:""}Long ${num(q.l,true)}<s>·</s>Short ${num(q.s,false)}${q.n?"":" "+T("contratti")}</span>`;}).join("")}<small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
    tip.hidden=false;const x=(i+.5)/f.length*r.width,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";};

@@ -8,6 +8,9 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T10",t:"Barra laterale più ordinata",x:"Telegram e Invita amici sono due piccole card affiancate in fondo alla barra.",s:""},
+  {d:"2026-12-14T10",t:"Asse del tempo nel futuro",x:"Trascinando il grafico verso sinistra l'asse mostra i giorni e i mesi in arrivo, con le notizie in calendario. Nell'orario il fine settimana non conta.",s:""},
+  {d:"2026-12-14T10",t:"Valori usciti delle notizie",x:"Inflazione, lavoro, vendite, PIL e tassi di USA ed Eurozona arrivano dalle fonti ufficiali, controllati sui dati passati prima di comparire.",s:""},
   {d:"2026-12-14T09",t:"Notizie allineate alle candele",x:"Le linee delle notizie sono al centro della candela in cui escono. La reazione della valuta compare sotto ogni notizia uscita, anche quando il valore non è ancora disponibile.",s:""},
   {d:"2026-12-14T08",t:"Volumi nel grafico delle azioni",x:"Nella finestra Indicatori delle azioni ci sono ora Volume, OBV, Money Flow Index e VWAP ancorato (a inizio anno, ultimi conti, massimo o minimo a 52 settimane, inizio del grafico).",s:"azioni"},
   {d:"2026-12-13T22",t:"Grafico: utili e reazione alle notizie",x:"Sul grafico di un'azione le uscite degli utili sono tondi E in basso: verde sopra la stima, rosso sotto, tratteggiato il prossimo. Un clic mostra stima, effettivo e reazione del prezzo. Notizie: nuovo menu accanto alla legenda e, sotto ogni notizia uscita, la reazione della valuta del paese.",s:""},

@@ -903,7 +903,31 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // limiti della vista: almeno 12 candele, al massimo tutte (+ un po' di spazio vuoto a destra, come TradingView)
   function limita(v,N){let n=v.i1-v.i0;n=Math.max(ADM()?5:12,Math.min(N+12,n));
    if(v.i1-v.i0!=n){const c=(v.i0+v.i1)/2;v.i0=c-n/2;v.i1=c+n/2;}
-   if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+n*.3){v.i0-=v.i1-(N+n*.3);v.i1=N+n*.3;}}
+   // v9.390 (Ya: "come TradingView, l'asse si stende nel futuro") a destra si puo' scorrere fino a lasciare 1/8 di candele:
+   //   lo spazio vuoto mostra le date future e le notizie in arrivo (prima al massimo il 30% della vista)
+   const fut=n*.875;if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+fut){v.i0-=v.i1-(N+fut);v.i1=N+fut;}}
+  // v9.390 tempo di una candela "virtuale" nello spazio vuoto a destra (indice i oltre l'ultima candela N-1):
+  //   giornaliero = giorni feriali (come le linee delle notizie future), settimanale +7 giorni, mensile +1 mese,
+  //   orario = durata della candela. Serve all'asse del tempo per scrivere le date anche dove non ci sono candele.
+  // candele anche nel fine settimana (crypto)? Si guarda l'ultimo mese
+  function sabDom(B){const N=B.length;for(let i=Math.max(0,N-25);i<N;i++){const g=B[i].g;if(g&&new Date(g+"T12:00Z").getUTCDay()%6==0)return true;}return false;}
+  function tempoFuturo(B,i){const N=B.length,u=B[N-1],k=i-(N-1);if(k<=0)return B[Math.max(0,Math.min(N-1,i))];
+   const t0=Date.parse(u.g?u.g+"T12:00Z":new Date(u.t).toISOString().slice(0,10)+"T12:00Z");let t;
+   if(S.tf=="d"){if(sabDom(B))t=t0+k*864e5;                     // crypto: si scambia anche sabato e domenica
+    else{let dd=t0+Math.floor(k/5)*7*864e5,c=k%5;while(c>0){dd+=864e5;if(new Date(dd).getUTCDay()%6)c--;}t=dd;}}
+   else if(S.tf=="w")t=t0+k*7*864e5;
+   else if(S.tf=="m"){const x=new Date(t0);x.setUTCMonth(x.getUTCMonth()+k);t=x.getTime();}
+   else t=oreFuture(B)[k-1];
+   return {t,g:new Date(t).toISOString().slice(0,10),fut:1};}
+  // orario: le candele future saltano il fine settimana (borsa e forex chiusi, come TradingView); crypto no.
+  //   Lista calcolata una volta per ultima candela e intervallo (memo), cosi' trascinare resta fluido.
+  function oreFuture(B){const u=B[B.length-1],ch=S.tf+"|"+u.t;if(S.oreF&&S.oreF.ch==ch)return S.oreF.l;
+   const tutti=sabDomH(B),l=[];let t=u.t;while(l.length<1200){t+=DUR();const x=new Date(t),w=x.getUTCDay(),h=x.getUTCHours();
+    if(tutti||!(w==6||(w==0&&h<21)||(w==5&&h>=22)))l.push(t);}
+   S.oreF={ch,l};return l;}
+  function sabDomH(B){const N=B.length;for(let i=Math.max(0,N-200);i<N;i++){if(new Date(B[i].t).getUTCDay()==6)return true;}return false;}
+  // indice (anche frazionario oltre l'ultima candela) dell'istante futuro t nell'orario
+  function idxFuturoH(B,t){const l=oreFuture(B);let a=0,b=l.length-1;if(t<=l[0])return B.length;while(b-a>1){const c=(a+b)>>1;l[c]<=t?a=c:b=c;}return B.length+(l[b]<=t?b:a);}
 
   function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
    misure();limita(v,N);const {W,H,pl,pr,pt,pb,PW,PH}=G,n=v.i1-v.i0,cw=PW/n;
@@ -939,8 +963,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const mesi=d&&(n>45||S.tf!="d");                               // v9.170 settimanale e mensile: sempre i mesi
    const fmtT=d?(mesi?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(mesi?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);
    let prima=a0>0?chiave(B[a0-1]):"",ultEt=-99,ultSep=-99;
-   for(let i=a0;i<=a1;i++){const x=B[i],k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
+   const aT=Math.max(a1,Math.min(N-1+800,Math.ceil(v.i1))),domSera=!d&&!sabDomH(B);        // v9.390 anche lo spazio vuoto a destra (date future)
+   for(let i=a0;i<=aT;i++){const x=i<N?B[i]:tempoFuturo(B,i),k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
+    // v9.390 orario: la domenica sera (apertura del forex, 1-2 candele) non ruba il posto all'etichetta del lunedi'
+    if(!d&&domSera&&new Date(k+"T12:00Z").getUTCDay()==0)continue;
     if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(xx+3+fmtT(x).length*6.4<W-(G.clkW||(SK?124:0))-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
    const corpo=Math.max(1,Math.min(ADM()?64:11,cw*(ADM()?.72:.64)));   // v9.178 fondatore: le candele crescono con lo zoom (come TradingView)
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
@@ -983,9 +1010,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(r<0)return;fine2[r]=x0+w;svg+=etichetta(x,r?pt-15:pt-5,cl,nome,r1);});}
    // v9.86 LINEE DELLE NOTIZIE (calendario economico): passate e future, filtrate, con sigla ed esito in cima
    if(CAL){const ultimoG=B[N-1].g,dopo=(g0)=>{let k=0,dd=new Date(Date.parse(ultimoG+"T12:00Z"));const fine=Date.parse(g0+"T12:00Z");
-     while(dd.getTime()<fine){dd=new Date(dd.getTime()+864e5);if(dd.getUTCDay()%6)k++;}return k;};
+     const tutti=sabDom(B);while(dd.getTime()<fine){dd=new Date(dd.getTime()+864e5);if(tutti||dd.getUTCDay()%6)k++;}return k;};   // v9.390 crypto: tutti i giorni
     const pos=e=>{if(d){const g0=giornoDi(e.t);return g0<=ultimoG?idxG(g0):N-1+dopo(g0);}
-     if(e.t<=B[N-1].t)return idx(e.t);return N-1+Math.max(1,Math.round((e.t-B[N-1].t)/DUR()));};   // v9.388 (Ya: "non allineato alla candela") al centro della candela dell'uscita, come TradingView
+     if(e.t<=B[N-1].t)return idx(e.t);return Math.max(N,idxFuturoH(B,e.t));};   // v9.390 senza fine settimana, come l'asse   // v9.388 (Ya: "non allineato alla candela") al centro della candela dell'uscita, come TradingView
     let L=[];for(const e of filtrate()){const xi=pos(e),x=X(xi);if(x<pl-2||x>W-pr+2)continue;L.push([x,e]);}
     // troppe linee per la larghezza (una ogni ~16 px al massimo): si tolgono prima le secondarie (core, PPI, PMI...),
     // poi restano solo i tassi. Avvicinando il grafico (zoom) ricompaiono tutte.

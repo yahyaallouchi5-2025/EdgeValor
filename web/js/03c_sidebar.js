@@ -58,14 +58,19 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  // v9.64 (Ya, 27/11/2026) due gruppi distinti: PRINCIPALE (le schede) e IL MIO SPAZIO (watchlist, invita amici)
  const spazio=document.createElement("div");spazio.className="sgruppo spaziog";spazio.innerHTML=`<small class="stit2">${T("Il mio spazio")}</small>`;
  mezzo.append(term,spazio);
- if(gLista)spazio.append(gLista);if(gInvita)spazio.append(gInvita);
+ if(gLista)spazio.append(gLista);   // v9.390 "Invita amici" scende nel piede, accanto a Telegram (sotto, punto 3)
  // nomi chiari: "La mia watchlist" (una sola parola, niente doppione) e "+1 mese" sull'invito
  const ls=lista&&lista.querySelector("span");if(ls)ls.textContent=T("La mia watchlist");    // il numero resta nel badge #lnum di sempre
  const iv=$("invita");if(iv&&!iv.querySelector(".schip")){const s=iv.querySelector("span");if(s)s.insertAdjacentHTML("afterend",`<em class="schip">${T("+1 mese")}</em>`);}
 
  // ---- 3) PIEDE FISSO: Telegram compatto, stato dei dati, profilo (menu a comparsa sopra la card)
  const piede=document.createElement("div");piede.className="spiede";
- if(fondo){fondo.before(piede);if(tg)piede.append(tg);if(sdati)piede.append(sdati);if(stato)piede.append(stato);piede.append(fondo);}
+ // v9.390 (Ya, 13/12/2026: "metà e metà, due piccole card allineate in orizzontale") Telegram e Invita amici affiancati:
+ //   stessi elementi di prima (il link al canale e il pulsante #invita di 32_invita.js), cambia solo dove stanno.
+ const due=document.createElement("div");due.className="sdue";
+ if(tg){due.append(tg);const b=tg.querySelector("b");if(b)b.textContent="Telegram";}
+ if(gInvita){gInvita.classList.add("sinvg");due.append(gInvita);}
+ if(fondo){fondo.before(piede);if(due.children.length)piede.append(due);if(sdati)piede.append(sdati);if(stato)piede.append(stato);piede.append(fondo);}
  const nov=$("novapri");if(nov)nov.hidden=true;                         // le Novita' sono sulla stellina
  // avatar con le iniziali al posto dell'icona (quando l'account e' letto)
  const pf=$("pfapri");

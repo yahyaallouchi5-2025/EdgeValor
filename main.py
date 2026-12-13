@@ -224,6 +224,11 @@ def main(argv):
                 pattern.copia_nel_sito(folder)
         except Exception:
             log.warning("dati azioni non copiati nel sito:\n%s", traceback.format_exc())
+        try:                                 # v9.390 valori usciti e settimana da fonti pubbliche (EODHD senza calendario)
+            from cot_radar import calendario_pub
+            calendario_pub.completa()
+        except Exception:
+            log.warning("calendario da fonti pubbliche non completato:\n%s", traceback.format_exc())
         try:                                 # v9.85 calendario economico per le linee delle notizie sui grafici
             from cot_radar import calendario_eco
             log.info("calendario economico sul sito: %s", ", ".join(calendario_eco.pubblica(folder)) or "nessuna valuta")
