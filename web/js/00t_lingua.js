@@ -200,3 +200,6 @@ Object.assign(EB_EN,{"PIL stimato":"Estimated GDP","Debito privato / PIL":"Priva
 "# in # anno":"# in # year","+# in # anno":"+# in # year","-# in # anno":"-# in # year","del reddito":"of income","media dal # #%":"average since # #%","tasso #% meno inflazione #%":"rate #% minus inflation #%",
 "credito calmo":"calm credit","stress sopra #":"stress above #","credito sotto stress":"credit under stress","Stabile: variazione entro 0,1 punti":"Stable: change within 0.1 points",
 "Quadro economico più chiaro":"Clearer Economic picture","Quadro economico: la freccia della crescita segue sempre la fase; l'anticipatore fermo ha la freccia grigia. Regno Unito: la disoccupazione mostra i tre mesi a cui si riferisce.":"Economic picture: the growth arrow always follows the phase; a flat leading indicator shows a grey arrow. United Kingdom: unemployment shows the three months it refers to."});
+
+// v9.380 titoli delle schede Mercati
+Object.assign(EB_EN,{"Mercati: titoli più leggibili":"Markets: clearer titles","Nella pagina Mercati i nomi delle schede sono in grassetto e centrati.":"On the Markets page the card names are bold and centred."});
