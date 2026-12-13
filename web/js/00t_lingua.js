@@ -220,5 +220,8 @@ Object.assign(EB_EN,{"Grafico: nuova finestra Indicatori":"Chart: new Indicators
 "I tuoi profili del grafico":"Your chart profiles","Profili del grafico":"Chart profiles",
 "Nascondi le linee del report COT":"Hide the COT report lines","Linea di tendenza":"Trend line","Ora e fuso orario del grafico":"Chart time and time zone"});
 
+// v9.383 indicatori del grafico: doppio clic e menu del tasto destro
+Object.assign(EB_EN,{"Questa scheda legge i bilanci depositati negli Stati Uniti (SEC). L'azienda è quotata e pubblica i conti nel suo paese.":"This card reads the financial statements filed in the United States (SEC). The company is listed and publishes its accounts in its own country.","Grafico: doppio clic, tasto destro e rotellina":"Chart: double click, right click and mouse wheel","Da computer, doppio clic su un indicatore del grafico apre le sue impostazioni. Con il tasto destro compare il menu: Impostazioni, Nascondi, Togli dal grafico. Rotellina del mouse sulla scala dei prezzi: allunga o accorcia le candele in verticale.":"On a computer, double clicking an indicator on the chart opens its settings. Right click shows the menu: Settings, Hide, Remove from chart. Mouse wheel over the price scale: stretches or compresses the candles vertically."});
+
 // v9.380 titoli delle schede Mercati
 Object.assign(EB_EN,{"Mercati: titoli più leggibili":"Markets: clearer titles","Nella pagina Mercati i nomi delle schede sono in grassetto e centrati.":"On the Markets page the card names are bold and centred."});

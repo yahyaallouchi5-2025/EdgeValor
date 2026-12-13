@@ -691,7 +691,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  function bilancio(box,t){if(!box)return;
   fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{
    if(!box.isConnected)return;
-   if(!b||!b.anni||!b.anni.length){box.innerHTML=`<h4 class="aztit">Bilancio e trimestrali</h4><p class="small">Disponibile solo per le aziende USA.</p>`;return;}
+   if(!b||!b.anni||!b.anni.length){box.innerHTML=`<h4 class="aztit">Bilancio e trimestrali</h4><p class="small">${/\.[A-Z]{1,3}$/.test(t.t)?"Questa scheda legge i bilanci depositati negli Stati Uniti (SEC). L'azienda è quotata e pubblica i conti nel suo paese.":"Disponibile solo per le aziende USA."}</p>`;return;}   // v9.383 (Ya su QBE.AX: "non hanno l'obbligo di pubblicare?") il limite e' della scheda, non dell'azienda
    const A=b.anni,u=A[A.length-1],g=GIU[b.giudizio]||["med",b.giudizio];
    const mx=Math.max(1,...A.map(y=>Math.abs(y.ricavi||0))),W=440,H=150,T=10,B=22,bw=(W/A.length);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));   // zero al 78%: le perdite scendono sotto

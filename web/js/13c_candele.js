@@ -729,11 +729,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // ELENCO SUL GRAFICO: una riga per indicatore acceso (occhio = nascondi, ruota = impostazioni, X = togli), "Comprimi" e "+ Indicatore"
   function tecLeg(){const TL=S.TL;if(!TL)return;const vecchi=[...W0.querySelectorAll(".vfc-fin [data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).map(b=>({i:b.dataset.i,n:b.dataset.n}));
    const n=vecchi.length+S.tec.length;if(!n){TL.innerHTML="";TL.hidden=true;return;}TL.hidden=false;
-   if(S.tecC){TL.innerHTML=`<button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="false" title="Mostra gli indicatori">${ico("giu")}<span>${n==1?"1 indicatore":n+" indicatori"}</span></button>`;return;}
+   if(S.tecC){TL.innerHTML=`<button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="false" title="Mostra gli indicatori" aria-label="Mostra gli indicatori">${ico("giu")}<span>${n}</span></button>`;return;}   // v9.383 (Ya: "meno rumore, bastano i segni") solo freccia e numero
    const B1=(a,t,k)=>`<button type="button" data-a="${a}" title="${t}" aria-label="${t}">${ico(k)}</button>`;
    TL.innerHTML=vecchi.map(v=>`<div class="vfc-tlr" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${B1("via","Togli dal grafico","x")}</div>`).join("")+
     S.tec.map(t=>`<div class="vfc-tlr${t.vis?"":" off"}" data-u="${t.u}"><i class="vfc-dot" style="background:${t.id=="supertrend"?"var(--b)":t.col}"></i><b>${esc(tecEt(t))}</b>${B1("occhio",t.vis?"Nascondi":"Mostra",t.vis?"occhio":"occhiono")}${B1("imp","Impostazioni","ruota")}${B1("via","Togli dal grafico","x")}</div>`).join("")+
-    `<div class="vfc-tlp"><button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="true" title="Comprimi l'elenco">${ico("su")}<span>Comprimi</span></button><button type="button" class="vfc-tla" data-a="agg" title="Aggiungi un indicatore" aria-label="Aggiungi un indicatore">${ico("piu")}<span>Indicatore</span></button></div>`;}
+    `<div class="vfc-tlp"><button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="true" title="Comprimi l'elenco" aria-label="Comprimi l'elenco">${ico("su")}</button><button type="button" class="vfc-tla" data-a="agg" title="Aggiungi un indicatore" aria-label="Aggiungi un indicatore">${ico("piu")}</button></div>`;}
   // STATISTICA DELL'RSI sulle candele a schermo: ogni ingresso nella zona e' un caso; esito = variazione dopo 20 candele.
   //   Accanto il riferimento (una candela qualsiasi): senza quello il numero non dice se la zona conta davvero.
   function tecStat(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf);if(!R||!R.rsi)return "";const r=R.rsi,N=B.length,H=20,es=i=>(B[i+H].c/B[i].c-1)*100;
@@ -779,6 +779,22 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const fm=pop.querySelector(".vfc-fm");fm.textContent=F.msg||"";fm.hidden=!F.msg;
    const fi=pop.querySelector(".vfc-fi"),t=F.imp&&S.tec.find(z=>z.u==F.imp);pop.querySelector(".vfc-fb").classList.toggle("due",!!t);
    if(t){if(fi.dataset.u!=t.u){fi.dataset.u=t.u;fi.innerHTML=tecImpHTML(t);tecStatAgg();}fi.hidden=false;}else{fi.hidden=true;fi.innerHTML="";fi.dataset.u="";}}
+  function tecOcchio(t){t.vis=!t.vis;if(EB_IND.per[t.id].dove=="sotto"){S.ord=S.ord.filter(k=>k!="t:"+t.u);if(t.vis){S.ord.push("t:"+t.u);tecLim(g.clientWidth||innerWidth);}}tecCambia();}
+  // MENU DEL TASTO DESTRO su un indicatore: Impostazioni, Nascondi / Mostra, Togli dal grafico. Si chiude con un clic fuori, Esc, rotella.
+  function tecMenuChiudi(){const m=S.TM;if(!m)return;S.TM=null;m.remove();if(m._via)m._via();}
+  function tecMenu(x,cx,cy){tecMenuChiudi();const t=x.t,m=document.createElement("div");m.className="vfc-tm";m.setAttribute("role","menu");
+   const V=(a,k,n)=>`<button type="button" role="menuitem" data-m="${a}">${ico(k)}<span>${n}</span></button>`;
+   m.innerHTML=`<b>${esc(t?tecEt(t):x.n)}</b>`+(t?V("imp","ruota","Impostazioni")+V("occhio",t.vis?"occhio":"occhiono",t.vis?"Nascondi":"Mostra"):"")+V("via","x","Togli dal grafico");
+   W0.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(cx,innerWidth-r.width-6))+"px";m.style.top=Math.max(6,Math.min(cy,innerHeight-r.height-6))+"px";S.TM=m;
+   m.addEventListener("contextmenu",e=>e.preventDefault());
+   m.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;e.stopPropagation();const a=b.dataset.m;tecMenuChiudi();
+    if(t){if(!S.tec.includes(t))return;if(a=="imp")tecApri(t.u);else if(a=="occhio")tecOcchio(t);else if(a=="via")tecTogli(t.u);}
+    else if(a=="via"){const bb=W0.querySelector('.vfc-fin [data-i="'+x.vi+'"]');if(bb&&S.ind[x.vi])bb.click();}});
+   // Esc chiude solo il menu (l'evento si ferma qui: il grafico resta aperto)
+   const fuori=e=>{if(e.type=="keydown"){if(e.key=="Escape"){e.preventDefault();e.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(e.target))tecMenuChiudi();};
+   ["pointerdown","wheel","keydown"].forEach(n=>addEventListener(n,fuori,true));addEventListener("resize",tecMenuChiudi);
+   m._via=()=>{["pointerdown","wheel","keydown"].forEach(n=>removeEventListener(n,fuori,true));removeEventListener("resize",tecMenuChiudi);};
+   const p=m.querySelector("button");if(p)p.focus({preventScroll:true});}
   // avvio: elenco dentro l'area del grafico, eventi della finestra
   function tecAvvia(){if(!TEC_OK)return;const gw=W0.querySelector(".vfc-gw"),pop=W0.querySelector(".vfc-fin");if(!gw||!pop)return;
    const TL=document.createElement("div");TL.className="vfc-tl";TL.hidden=true;gw.appendChild(TL);S.TL=TL;
@@ -787,9 +803,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(a=="cmp"){S.tecC=!S.tecC;tecSalva();tecLeg();}
     else if(a=="agg")tecApri();
     else if(a=="imp"&&t)tecApri(t.u);
-    else if(a=="occhio"&&t){t.vis=!t.vis;if(EB_IND.per[t.id].dove=="sotto"){S.ord=S.ord.filter(k=>k!="t:"+t.u);if(t.vis){S.ord.push("t:"+t.u);tecLim(g.clientWidth||innerWidth);}}tecCambia();}
+    else if(a=="occhio"&&t)tecOcchio(t);
     else if(a=="via"){if(t)tecTogli(t.u);else if(r&&r.dataset.vi){const bb=pop.querySelector('[data-i="'+r.dataset.vi+'"]');if(bb)bb.click();}}});
    ["pointerdown","mousedown","touchstart","wheel","dblclick","contextmenu"].forEach(n=>TL.addEventListener(n,e=>e.stopPropagation(),{passive:true}));
+   // v9.383 (Ya, 13/12/2026: "doppio clic sull'indicatore porta alle impostazioni; tasto destro per toglierlo o tararlo")
+   //   Vale sulla linea nel grafico, sul riquadro sotto le candele e sulla riga dell'elenco. Dal telefono restano i pulsanti dell'elenco.
+   const tecDa=e=>{if(e.target.closest&&e.target.closest("button"))return null;let el=e.target.closest&&e.target.closest("[data-tu],.vfc-tlr");
+    if(!el&&document.elementsFromPoint)for(const x of document.elementsFromPoint(e.clientX,e.clientY)){if(!g.contains(x))break;el=x.closest("[data-tu]");if(el)break;}   // sopra la linea puo' esserci il mirino o una riga della griglia: si guarda anche sotto
+    if(!el)return null;const u=el.dataset.tu||el.dataset.u;
+    return u?{t:S.tec.find(z=>z.u==u)}:el.dataset.vi?{vi:el.dataset.vi,n:(el.querySelector("b")||{}).textContent||""}:null;};
+   const dop=e=>{const x=tecDa(e);if(!x||!x.t)return;e.preventDefault();e.stopPropagation();tecMenuChiudi();tecApri(x.t.u);};
+   const des=e=>{if(e.pointerType=="touch")return;const x=tecDa(e);if(!x||(!x.t&&!x.vi))return;e.preventDefault();e.stopPropagation();tecMenu(x,e.clientX,e.clientY);};
+   [g,TL].forEach(el=>{el.addEventListener("dblclick",dop);el.addEventListener("contextmenu",des);});
    pop.addEventListener("click",e=>{const el=e.target.closest("[data-cat],[data-add],[data-via],[data-imp],[data-ind],[data-col],[data-zone],[data-pred],[data-ok],.vfc-fx");if(!el)return;const D=el.dataset,F=S.fin,fi=pop.querySelector(".vfc-fi");
     if(el.classList.contains("vfc-fx"))tecChiudi();
     else if(D.cat){F.cat=D.cat;tecFin();}
@@ -975,22 +1000,23 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(S.ind.m200)svg+=`<path class="vfc-ma m200" d="${linea(I.m200,Y)}"/>`;
     if(S.ind.m50)svg+=`<path class="vfc-ma m50" d="${linea(I.m50,Y)}"/>`;
     // v9.382 INDICATORI TECNICI SOPRA LE CANDELE (ritagliati nell'area del prezzo: una media lontana non invade i riquadri sotto)
-    if(S.tec.length){let q="";const P=(arr,c,ex)=>`<path class="vfc-te${ex||""}" style="stroke:${c}" d="${linea(arr,Y)}"/>`;
+    if(S.tec.length){let q="",q1="",hit="";const H=d=>{hit+=`<path class="vfc-teh" d="${d}"/>`;return d;},P=(arr,c,ex)=>`<path class="vfc-te${ex||""}" style="stroke:${c}" d="${H(linea(arr,Y))}"/>`;   // v9.383 H: stessa linea, larga e trasparente, per prenderla col mouse
      const fascia=(alta,bassa,c)=>{let su="",giu="";for(let i=a0;i<=a1;i++){if(alta[i]==null||bassa[i]==null)continue;su+=(su?"L":"M")+X(i).toFixed(1)+" "+Y(alta[i]).toFixed(1);giu="L"+X(i).toFixed(1)+" "+Y(bassa[i]).toFixed(1)+giu;}
       return su?`<path class="vfc-tef" style="fill:${c}" d="${su+giu}Z"/>`:"";};
-     for(const t of S.tec){if(!t.vis)continue;const R=tecSerie(t,S.tf);if(!R)continue;const c=t.col;
+     for(const t of S.tec){if(!t.vis)continue;const R=tecSerie(t,S.tf);if(!R)continue;const c=t.col,q0=q;q="";hit="";
       if(t.id=="mm")q+=P(R.media,c);
       else if(t.id=="canale")q+=P(R.massimo,c)+P(R.minimo,c)+P(R.centro,c," tr");
       else if(t.id=="bollinger"||t.id=="keltner")q+=fascia(R.alta,R.bassa,c)+P(R.alta,c)+P(R.bassa,c)+P(R.media,c," tr");
-      else if(t.id=="supertrend")q+=`<path class="vfc-te su" d="${linea(R.supertrend.map((v,i)=>R.verso[i]>0?v:null),Y)}"/><path class="vfc-te giu" d="${linea(R.supertrend.map((v,i)=>R.verso[i]<0?v:null),Y)}"/>`;
+      else if(t.id=="supertrend")q+=`<path class="vfc-te su" d="${H(linea(R.supertrend.map((v,i)=>R.verso[i]>0?v:null),Y))}"/><path class="vfc-te giu" d="${H(linea(R.supertrend.map((v,i)=>R.verso[i]<0?v:null),Y))}"/>`;
       else if(t.id=="sar"){const r=Math.max(1.2,Math.min(2.4,cw*.22));for(let i=a0;i<=a1;i++)if(R.sar[i]!=null)q+=`<circle class="vfc-ted" style="fill:${c}" cx="${X(i).toFixed(1)}" cy="${Y(R.sar[i]).toFixed(1)}" r="${r.toFixed(1)}"/>`;}
       else if(t.id=="ichimoku"){const av=R.avanti||0,sp=a=>a.map((_,i)=>i>=av?a[i-av]:null),A=sp(R.spanA),Bs=sp(R.spanB);   // le due linee della nuvola sono spostate avanti di `avanti` candele
-       q+=fascia(A,Bs,c)+`<path class="vfc-te su fine" d="${linea(A,Y)}"/><path class="vfc-te giu fine" d="${linea(Bs,Y)}"/>`+P(R.tenkan,c)+P(R.kijun,"#f3c75f");}
+       q+=fascia(A,Bs,c)+`<path class="vfc-te su fine" d="${H(linea(A,Y))}"/><path class="vfc-te giu fine" d="${H(linea(Bs,Y))}"/>`+P(R.tenkan,c)+P(R.kijun,"#f3c75f");}
       else if(R.vwap)q+=P(R.vwap,c);
       // RSI: candele in ipervenduto (punto verde sotto) e in ipercomprato (punto rosso sopra)
       if(t.id=="rsi"&&t.zone!==false){const r=Math.max(1.6,Math.min(3,cw*.28));for(let i=a0;i<=a1;i++){const v=R.rsi[i];if(v==null)continue;
         if(v<=t.v.basso)q+=`<circle class="vfc-tez su" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].l)+r+5).toFixed(1)}" r="${r.toFixed(1)}"/>`;
-        else if(v>=t.v.alto)q+=`<circle class="vfc-tez giu" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].h)-r-5).toFixed(1)}" r="${r.toFixed(1)}"/>`;}}}
+        else if(v>=t.v.alto)q+=`<circle class="vfc-tez giu" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].h)-r-5).toFixed(1)}" r="${r.toFixed(1)}"/>`;}}
+      q=q0+(q?`<g class="vfc-teg" data-tu="${t.u}">${q}${hit}</g>`:"");}
      if(q)svg+=`<clipPath id="vfcclipte"><rect x="${pl}" y="${pt}" width="${PW}" height="${PH}"/></clipPath><g clip-path="url(#vfcclipte)">${q}</g>`;}
     const tag=(y,txt,cl)=>`<rect class="vfc-rt ${cl}" x="${W-pr+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(y+4).toFixed(1)}">${txt}</text>`;
     const ult=arr=>{for(let i=Math.min(N-1,a1);i>=a0;i--)if(arr[i]!=null)return arr[i];return null;};
@@ -1036,6 +1062,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       const pr0=LN[0],u=ult(R[pr0]),ty=u!=null?Math.max(r0+9,Math.min(r0+h-9,YR(u))):null;
       destra+=(h>=50?liv.filter(l=>(l==0||dentro(l))&&(ty==null||Math.abs(YR(l)-ty)>=16)).map(l=>`<text class="vfc-ax" x="${W-pr+6}" y="${(YR(l)+4).toFixed(1)}">${fx(l,0)}</text>`).join(""):"")+
        (u!=null?`<rect class="vfc-rt" style="fill:${c}" x="${W-pr+1}" y="${(ty-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(ty+4).toFixed(1)}">${tecV(t,u)}</text>`:"");
+      svg+=`<rect class="vfc-teq" data-tu="${t.u}" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;   // v9.383 doppio clic e tasto destro sul riquadro
       continue;}
      if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);
       // zone: sopra 80 ipercomprato (rosso tenue), sotto 20 ipervenduto (verde tenue); linea a gradini come il report
@@ -1719,6 +1746,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function autoBtn(){const b=W0.querySelector("[data-auto]");if(!b)return;const on=!S.man;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);}
   {const b=W0.querySelector("[data-auto]");if(b)b.onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.man=S.man?null:{lo:G.lo,hi:G.hi};S.yz=1;S.yo=0;S.ys=null;autoBtn();ridisegna();};}
   g.addEventListener("wheel",e=>{if(!S.v[S.tf]||G.W==null)return;e.preventDefault();const p=pos(e);
+   // v9.383 (Ya, 13/12/2026: "come su TradingView") rotellina sulla scala dei prezzi: allunga o accorcia le candele in verticale
+   //   (stessa regola del trascinamento sulla scala; doppio clic sulla scala = di nuovo automatica). Dal telefono resta il trascinamento.
+   if(p.x>G.W-G.pr&&p.y<G.pt+G.PH&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){const f=Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0015);
+    if(ADM()){const c=(G.lo+G.hi)/2,h=(G.hi-G.lo)/2*f;if(h>0&&isFinite(h)){S.man={lo:c-h,hi:c+h};autoBtn();}}
+    else S.yz=Math.max(.1,Math.min(20,S.yz*f));
+    ridisegna();return;}
    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const v=S.v[S.tf],sh=e.deltaX/G.cw*.6;v.i0+=sh;v.i1+=sh;ridisegna();}
    else zoom(Math.exp(e.deltaY*.0015),p.x);},{passive:false});
   W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();zoom(b.dataset.z>0?.7:1/.7);});

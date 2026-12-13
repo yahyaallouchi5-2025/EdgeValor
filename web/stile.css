@@ -7489,3 +7489,15 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 }
 @media (max-width:340px){.vfc-fr{font-size:13px}.vfc-fr input{width:88px}.vfc-fr select{width:138px}.vfc-ft,.vfc-fih{padding:12px}.vfc-fc{margin:10px 12px}.vfc-fcat{padding:0 12px 10px}.vfc-fcm{padding:12px}}
 .vfc-fst i,.vfc-fl i.tn,.vfc-tip i.tn{font-style:normal}
+/* v9.383 indicatori: area sensibile delle linee (doppio clic = impostazioni, tasto destro = menu) e menu del tasto destro */
+.vfc-teh{fill:none;stroke:transparent;stroke-width:9;pointer-events:stroke;cursor:pointer}
+.vfc-tef,.vfc-tez{pointer-events:none}
+.vfc-teq{fill:transparent;stroke:none;pointer-events:all}
+@media (hover:none),(pointer:coarse){.vfc-teh,.vfc-teq{pointer-events:none}}
+.vfc-tm{position:fixed;z-index:1300;min-width:200px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 16px 40px rgba(0,0,0,.55);display:grid;gap:1px}
+.vfc-tm b{padding:6px 10px 7px;font:700 12px system-ui;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.vfc-tm button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font:600 13.5px system-ui;color:var(--ink);cursor:pointer}
+.vfc-tm button:hover,.vfc-tm button:focus-visible{background:var(--soft)}
+.vfc-tm button[data-m="via"]{color:var(--s)}
+.vfc-tm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vfc-tl .vfc-tlc,.vfc-tl .vfc-tla{padding:0 7px;min-width:28px;justify-content:center}
