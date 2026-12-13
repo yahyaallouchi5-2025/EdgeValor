@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T11",t:"Nuova icona dell'app",x:"L'app installata su Android e Windows prende il logo EV da sola nei prossimi giorni. Su iPhone l'icona cambia togliendo e riaggiungendo EdgeValor alla schermata Home.",s:""},
   {d:"2026-12-14T10",t:"Barra laterale più ordinata",x:"Telegram e Invita amici sono due piccole card affiancate in fondo alla barra.",s:""},
   {d:"2026-12-14T10",t:"Asse del tempo nel futuro",x:"Trascinando il grafico verso sinistra l'asse mostra i giorni e i mesi in arrivo, con le notizie in calendario. Nell'orario il fine settimana non conta.",s:""},
   {d:"2026-12-14T10",t:"Valori usciti delle notizie",x:"Inflazione, lavoro, vendite, PIL e tassi di USA ed Eurozona arrivano dalle fonti ufficiali, controllati sui dati passati prima di comparire.",s:""},
