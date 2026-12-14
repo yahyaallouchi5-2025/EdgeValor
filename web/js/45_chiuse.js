@@ -15,7 +15,7 @@
  if(EB_PREMIUM)return;
  const CHIUSE={
   pairs:["Forex","Tutte le coppie di valute ordinate per punteggio, con carry e divergenze."],
-  volat:["Volatilità","Quanto si muove ogni strumento: regime di adesso, settimana, giorno e mese."],
+  volat:["Volatilità e correlazioni","Quanto si muove ogni strumento e chi si muove insieme o al contrario, tra prezzi e flussi."],   // v9.397 una sola scheda
   stag:["Stagionalità","Gli effetti stagionali affidabili, strumento per strumento."],
   corr:["Correlazioni","Chi si muove insieme e chi al contrario, tra prezzi e flussi."],
   mkt:["Macro","I driver del mercato, quanto è già scontato nei prezzi e la liquidità della Fed."],
@@ -25,6 +25,8 @@
  // 1) schede chiuse
  for(const k in CHIUSE){const s=$(k);if(!s)continue;const [t,x]=CHIUSE[k];
   s.innerHTML=`<h2>${t}</h2>${ebBlocco(t,x,{velo:true,righe:7,cls:"plk-scheda"})}`;}
+ // v9.397 le correlazioni si aprono sotto la volatilita': un solo lucchetto (niente doppione)
+ {const sc=$("corr");if(sc&&CHIUSE.corr&&CHIUSE.volat)sc.innerHTML="";}
  // 2) Dashboard. v8.65 (Ya, 22/11/2026): "Nuovi dati COT" e' aperta al Basic (conto alla rovescia e data del report:
  //    nessun dato Premium). Resta solo senza collegamento alla scheda COT, che e' chiusa (niente ponti).
  // v9.148 (Ya, 02/12/2026) report COT e Crypto APERTI al Basic (dati pubblici altrove): la card "Nuovi dati COT" torna a

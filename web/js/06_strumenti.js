@@ -29,10 +29,12 @@ const nomeS=a=>EN_S?(NOMI_EN[a.key]||a.name):NOMI_S[a.key]||(typeof accenti=="fu
 // cinque livelli dal punteggio: classe colore, parola, freccia
 const livello=s=>s>=40?[5,"Pressione in acquisto","su"]:s>=15?[4,"Comprano","su"]:s>-15?[3,"Neutri","piatto"]:s>-40?[2,"Vendono","giu"]:[1,"Pressione in vendita","giu"];
 // cosa vuol dire, in parole (per tassi e VIX "comprare" non e' intuitivo)
-function significato(a,c){if(c==3)return "nessuna direzione netta";const su=c>3;
+// v9.397 (Ya: "riduci il rumore") la frase resta solo dove la parola non basta (tassi, VIX): "Comprano" + "scommettono sul
+//   rialzo" diceva due volte la stessa cosa
+function significato(a,c){if(c==3)return "";const su=c>3;
  if(a.group=="Tassi USA")return su?"scommettono su tassi in calo":"scommettono su tassi in rialzo";
  if(a.key=="VIX")return su?"si aspettano più volatilità":"si aspettano mercati calmi";
- return su?"scommettono sul rialzo":"scommettono sul ribasso";}
+ return "";}
 const FC_ICO={su:'<path d="M12 19V5M5 12l7-7 7 7"/>',giu:'<path d="M12 5v14M5 12l7 7 7-7"/>',piatto:'<path d="M5 12h14"/>',
  gira:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',graf:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>'};
 const fcIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FC_ICO[k]}</svg>`;
@@ -72,11 +74,11 @@ function carta(a){const s=a.score,[c,t,ic]=livello(s),n=nomeS(a);
   ["In 4 settimane",a.d_net4!=null?`<i class="qe-fr ${a.d_net4>0?"up":a.d_net4<0?"down":"neu"}">${a.d_net4>0?"&#9650;":a.d_net4<0?"&#9660;":"&#9654;"}</i> ${fmt(a.d_net4)}`:null],["Produttori e banche",a.comm?a.comm.idx+"/100":null],
   ["Segnali giusti",a.affid?`${a.affid.hit}% su ${a.affid.n}`:null]].filter(x=>x[1]!=null);
  return `<div class="fc c${c}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(n)}: ${t}. Tocca per i numeri"><div class="fc-in">
-  <div class="fc-fr"><div class="fc-top"><div><b>${esc(n)}</b><small>${esc(a.group)}</small></div><span class="fc-gira" title="Tocca per i numeri">${fcIco("gira")}</span></div>
+  <div class="fc-fr"><div class="fc-top"><div><b>${esc(n)}</b>${"" /* v9.397 categoria tolta: e' gia' nel titolo del gruppo */}</div><span class="fc-gira" title="Tocca per i numeri">${fcIco("gira")}</span></div>
    ${a.d_net4?`<span class="fc-tend"><i class="qe-fr ${a.d_net4>0?"up":"down"}">${a.d_net4>0?"&#9650;":"&#9660;"}</i>${a.d_net4>0?"più acquisti":"più vendite"} nel mese</span>`:""}
    ${a.crowded?`<span class="fc-pill" title="${RECORD_NOTA}">${recordCOT(a.idx)}</span>`:""}
-   <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><strong>${t}</strong><span>${significato(a,c)}</span></div></div>
-   <div class="fc-metro"><i class="m${c}" style="left:${posMetro(s,c)}%"></i></div><div class="fc-metro-l"><span>vendono</span><span>comprano</span></div></div>
+   <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><strong>${t}</strong>${significato(a,c)?`<span>${significato(a,c)}</span>`:""}</div></div>
+   <div class="fc-metro" title="${EN_S?"from selling to buying":"da vendono a comprano"}"><i class="m${c}" style="left:${posMetro(s,c)}%"></i></div></div>
   <div class="fc-bk"><div class="fc-top"><div><b>${esc(n)}</b><small>I numeri</small></div><span class="fc-azioni"><span class="fc-graf" role="button" tabindex="0" data-tv="a:${a.key}" title="Grafico a candele">${fcIco("graf")}Grafico</span><span class="fc-gira">${fcIco("gira")}</span></span></div>
    <dl class="fc-kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></div>`;}
 

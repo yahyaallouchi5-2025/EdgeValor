@@ -29,9 +29,15 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape")chiudiMenu();});
 window.addEventListener("scroll",chiudiMenu,{passive:true});window.addEventListener("resize",chiudiMenu);
 $("nav").addEventListener("scroll",posiziona,{passive:true});      // la barra che scorre di lato riallinea il menu
 document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button[data-t],section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");const sez=$(b.dataset.t);if(sez)sez.classList.add("on");chiudiMenu();segnaGruppi();window.scrollTo({top:0});});
+ b.classList.add("on");const sez=$(b.dataset.t);if(sez)sez.classList.add("on");
+ if(b.dataset.t=="volat"){const c=$("corr");if(c)c.classList.add("on");}       // v9.397 sotto la volatilita' le correlazioni
+ chiudiMenu();segnaGruppi();window.scrollTo({top:0});});
+// v9.397 (Ya: "unisci Volatilita' e Correlazioni") una sola scheda: #corr sta subito dopo #volat e si apre con lei.
+//   I vecchi link a #corr (ricerca, novita', Telegram) aprono la scheda unita e scendono alle correlazioni.
+{const sv=$("volat"),sc=$("corr");if(sv&&sc&&sv.nextElementSibling!==sc)sv.after(sc);}
 // v7.72 se la scheda non esiste non succede niente (prima: errore rosso in pagina, visto il 15/11/2026)
-var go=t=>{const b=/^[a-z]+$/.test(t||"")&&document.querySelector(`#nav button[data-t=${t}]`);if(b)b.click();return !!b;};
+var go=t=>{if(t=="corr"){const ok=go("volat");setTimeout(()=>{const c=$("corr");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});},120);return ok;}
+ const b=/^[a-z]+$/.test(t||"")&&document.querySelector(`#nav button[data-t=${t}]`);if(b)b.click();return !!b;};
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-vai]");if(!a)return;ev.preventDefault();
  try{if(!$("tvmodal").hidden)chiudiGrafico();}catch(e){}go(a.dataset.vai);});
 // LINK DIRETTO a una scheda (es. .../#registro dai messaggi Telegram): si apre dopo che tutte le schede sono pronte

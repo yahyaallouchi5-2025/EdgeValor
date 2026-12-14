@@ -49,7 +49,7 @@ try{
   <div class="kv"><span>1 settimana</span><b>${sg(d.d1,1)}${u}</b><span>4 settimane</span><b class="${cls}">${sg(d.d4,1)}${u}</b><span>Forza del movimento</span><b>${Math.abs(d.z4)>=1.5?'forte':Math.abs(d.z4)>=.75?'media':'debole'}</b></div>${spark(d.spark,"var(--c1)")}</div>`;};
  let h=`<h2>Il mercato in questo momento</h2>${/* v9.133 tolta la riga "Ultimo dato" (e la sua (i)): Ya, 01/12/2026 */""}
  ${climaHTML(r,X)}
- <div class="grid k3">${X.drivers.map(dcard).join("")}</div>
+ <div class="grid k3">${(X.drivers||[]).map(dcard).join("")}</div>
  <h2>Quanto &egrave; gi&agrave; scontato nei prezzi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div>Mossa implicita: variazione del prezzo nelle ultime 4 settimane stimata da tasso USA 2 anni, rendimento reale 10 anni, inflazione attesa, VIX, spread high yield e differenziale 2 anni USA-Europa (regressione ridge, stimata escludendo le ultime 4 settimane). Confronto con la variazione reale: lo scarto diventa il punteggio Mercato, ridotto se l'R&sup2; del modello &egrave; basso.</div></details></h2>
  <div class="tablewrap"><table id="mtable"></table></div>`;
  const F=D.fed;
