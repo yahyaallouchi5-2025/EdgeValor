@@ -131,7 +131,7 @@
  // giorno di mercato di un istante (chiusura delle 17 di New York, come le candele giornaliere): sab/dom -> lunedi'
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
- const ICO={meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
+ const ICO={dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
@@ -300,12 +300,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const dif=(v,ref)=>{const a=Math.abs(ref),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return Math.abs(v).toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
   function ohlcT(i){const oh=W0.querySelector(".vfc-ohlc"),B=S.B[S.tf];if(!oh)return;if(!B||!B.length){oh.innerHTML="";return;}
    if(i==null||!B[i])i=B.length-1;const x=B[i],p=i>0?B[i-1].c:x.o,ch=x.c-p,pc=p?ch/p*100:0,cl=x.c>=x.o?"su":"giu",cv=ch>=0?"su":"giu";
-   const h=`<em>A <b class="${cl}">${fmt(x.o)}</b></em><em>Max <b class="${cl}">${fmt(x.h)}</b></em><em>Min <b class="${cl}">${fmt(x.l)}</b></em><em>C <b class="${cl}">${fmt(x.c)}</b></em><em><b class="${cv}">${ch>=0?"+":"−"}${dif(ch,x.c)} (${pc>=0?"+":"−"}${fx(Math.abs(pc),2)}%)</b></em>`;
+   const [eA,eM,em]=EB_LANG=="en"?["O","H","L"]:["A","Max","Min"],h=`<em>${eA} <b class="${cl}">${fmt(x.o)}</b></em><em>${eM} <b class="${cl}">${fmt(x.h)}</b></em><em>${em} <b class="${cl}">${fmt(x.l)}</b></em><em>C <b class="${cl}">${fmt(x.c)}</b></em><em><b class="${cv}">${ch>=0?"+":"−"}${dif(ch,x.c)} (${pc>=0?"+":"−"}${fx(Math.abs(pc),2)}%)</b></em>`;
    if(oh.innerHTML!==h)oh.innerHTML=h;}
-  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(SK){/* v9.394 testata: senza prezzi in diretta lo stato del mercato si vede lo stesso */const ap=APERTO(),h=esc(typeof T=="function"?T(ap?"Mercato aperto":"Mercato chiuso"):(ap?"Mercato aperto":"Mercato chiuso"));if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",ap);LB.hidden=false;}else LB.hidden=true;return;}
-   if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
-   const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
-    :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+ORAMIN.format(LV.t*1000);
+  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento","Price updating"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso","Market closed"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(SK){/* v9.394 testata: senza prezzi in diretta lo stato del mercato si vede lo stesso */const ap=APERTO(),h=esc(typeof T=="function"?T(ap?"Mercato aperto":"Mercato chiuso",ap?"Market open":"Market closed"):(ap?"Mercato aperto":"Mercato chiuso"));if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",ap);LB.hidden=false;}else LB.hidden=true;return;}
+   if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso","Market closed"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
+   const tx=LV.ws?(typeof T=="function"?T("In diretta","Live"):"In diretta")
+    :(typeof T=="function"?T("Prezzo delle","Price at"):"Prezzo delle")+" "+ORAMIN.format(LV.t*1000);
    const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
@@ -1745,8 +1745,36 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const tastoD=e=>{if(!g.isConnected){removeEventListener("keydown",tastoD);return;}
     if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;
     if((e.key=="Delete"||e.key=="Backspace")&&DS.sel!=null){e.preventDefault();cancella();}
-    else if(e.key=="Escape"&&(DS.bozza||DS.tool!="cur"||DS.sel!=null)){DS.sel=null;strumento("cur");e.stopPropagation();}};
-   addEventListener("keydown",tastoD,true);}
+    else if(e.key=="Escape"&&(DS.bozza||DS.tool!="cur"||DS.sel!=null)){DS.sel=null;strumento("cur");e.stopPropagation();}
+    // v9.395 SCORCIATOIE (Ya: "come TradingView"): solo col grafico a schermo (offsetParent) e senza Alt.
+    //   Ctrl+G griglia sì/no | Ctrl+C copia il disegno scelto | Ctrl+V incolla | Ctrl+D duplica | Canc gia' sopra
+    //   Ctrl+C senza disegno scelto (o con testo selezionato) resta la copia normale del browser
+    else if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&g.offsetParent!==null){const k=(e.key||"").toLowerCase();
+     if(k=="g"){e.preventDefault();e.stopPropagation();grigliaSiNo();}
+     else if(k=="c"&&DS.sel!=null&&!String(getSelection&&getSelection()||"")){e.preventDefault();copiaD();}
+     else if(k=="v"&&window.ebDisClip){e.preventDefault();incollaD();}
+     else if(k=="d"&&DS.sel!=null){e.preventDefault();duplicaD();}}};
+   addEventListener("keydown",tastoD,true);
+   // tasto destro su un disegno: menu Duplica / Copia / Elimina (prima del menu degli indicatori, fase di cattura)
+   g.addEventListener("contextmenu",e=>{if(e.pointerType=="touch"||DS.nasc||G.W==null)return;const p=pos(e);if(p.x>G.W-G.pr||p.y<G.pt||p.y>G.pt+G.PH)return;
+    const c=colpito(p.x,p.y,10);if(!c)return;e.preventDefault();e.stopPropagation();DS.sel=c.i;DS.cest=0;aggiornaDT();ridisegna();menuD(e.clientX,e.clientY);},true);}
+  // copia / incolla / duplica dei disegni. Gli appunti valgono anche su un altro mercato (window.ebDisClip);
+  //   la copia incollata scende del 3% dell'altezza visibile, cosi' si vede subito che e' un disegno nuovo
+  function copiaD(){if(DS.sel==null||!DIS[DS.sel])return;window.ebDisClip=JSON.parse(JSON.stringify(DIS[DS.sel]));console.log("[EdgeValor] disegno copiato:",window.ebDisClip.k);}
+  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c)),dy=G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0;
+   D.p.forEach(q=>{if(typeof q.y=="number")q.y-=dy;});DIS.push(D);DS.sel=DIS.length-1;DS.cest=0;window.ebDisClip=JSON.parse(JSON.stringify(D));salvaD();aggiornaDT();ridisegna();console.log("[EdgeValor] disegno incollato:",D.k);}
+  function duplicaD(){copiaD();incollaD();}
+  function grigliaSiNo(){const on=!(GS.gh||GS.gv);GS.gh=on;GS.gv=on;salvaGS();applicaGS();if(S.B[S.tf])ridisegna();console.log("[EdgeValor] griglia:",on?"si":"no");}
+  function menuD(cx,cy){tecMenuChiudi();const m=document.createElement("div");m.className="vfc-tm";m.setAttribute("role","menu");
+   const V=(a,k,n,sc)=>`<button type="button" role="menuitem" data-m="${a}">${ico(k)}<span>${n}</span>${sc?`<kbd>${sc}</kbd>`:""}</button>`,mac=/Mac|iP/.test(navigator.platform||"")?"⌘":"Ctrl+";
+   m.innerHTML=`<b>${T("Disegno","Drawing")}</b>`+V("dup","dup",T("Duplica","Duplicate"),mac+"D")+V("cop","dup",T("Copia","Copy"),mac+"C")+V("via","cestino",T("Elimina","Delete"),EB_LANG=="en"?"Del":"Canc");
+   W0.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(cx,innerWidth-r.width-6))+"px";m.style.top=Math.max(6,Math.min(cy,innerHeight-r.height-6))+"px";S.TM=m;
+   m.addEventListener("contextmenu",e=>e.preventDefault());
+   m.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;e.stopPropagation();const a=b.dataset.m;tecMenuChiudi();
+    if(a=="dup")duplicaD();else if(a=="cop")copiaD();else if(a=="via"&&DS.sel!=null)cancella();});
+   const fuori=e=>{if(e.type=="keydown"){if(e.key=="Escape"){e.preventDefault();e.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(e.target))tecMenuChiudi();};
+   ["pointerdown","wheel","keydown"].forEach(n=>addEventListener(n,fuori,true));addEventListener("resize",tecMenuChiudi);
+   m._via=()=>{["pointerdown","wheel","keydown"].forEach(n=>removeEventListener(n,fuori,true));removeEventListener("resize",tecMenuChiudi);};}
   // gesti dei disegni: ascoltati PRIMA di quelli del grafico (fase di cattura); se il gesto e' un disegno il grafico
   //   non si sposta. Col cursore e nessun disegno toccato, tutto resta come prima (sposta, zoom, mirino).
   function dGiu(e){if(!SK||!S.v[S.tf]||G.W==null||e.button>0)return;const p=pos(e);
