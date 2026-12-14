@@ -46,7 +46,13 @@
     <span class="vr-k"><b>−${fx(r.costo,1)}</b><small>punti l'anno</small></span>
     <span class="vr-d"><b class="down">${sg(r.dd)}</b><small>${r.mesi==null?"non ancora recuperato":"recuperato in "+fx(r.mesi,1)+" mesi"}</small></span></div>`;}).join("")}</div>
    ${S.vix?`<div class="card vr vrvix"><h3 class="vr-tit">Movimento atteso dal VIX<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>VIX &divide; 16 = deviazione standard attesa di una seduta dell'S&amp;P 500, in % (16 = &radic;256, circa le sedute di un anno). Con distribuzione normale l'indice resta entro questo intervallo in 2 sedute su 3 (68%).</div></details></h3>
-    <div class="vr-vx"><b>&plusmn;${fx(S.vix.v/16,2)}%</b><span>al giorno sull'S&amp;P 500 &middot; VIX ${fx(S.vix.v,2)} del ${gg(S.vix.g)}</span></div></div>`:""}`;}
+    <div class="vr-vx"><b>&plusmn;${fx(S.vix.v/16,2)}%</b><span>al giorno sull'S&amp;P 500 &middot; VIX ${fx(S.vix.v,2)} del ${gg(S.vix.g)}</span></div>${vixPaura(S.vix.v)}</div>`:""}`;}
+ // v9.405 (libro Technical Trading Mastery, verificato in studi/ttm_vix.py, VIX FRED dal 1990, eventi distanti almeno 20 sedute):
+ //   VIX sopra 30 -> S&P 500 nei 20 giorni dopo: 1990-2009 +2,0% (33 su 46 positivi), 2010-2026 +2,6% (21 su 28); totale 54 su 74
+ //   = 3 volte su 4, media +2,2% (un giorno qualsiasi +0,6%). Drawdown nell'attesa: tipico 3-4%, peggiore -46% (2008).
+ //   Solo fatti storici. Oggi sopra 30: riga evidenziata.
+ function vixPaura(v){const su=v>30;
+  return `<div class="vr-vp${su?" on":""}"><span class="vr-vpt">${su?"Oggi sopra 30":"Quando supera 30"}</span><span>nei 20 giorni dopo l'S&amp;P 500 &egrave; salito <b>3 volte su 4</b> &middot; media <b class="up">+2,2%</b> &middot; 74 casi dal 1990 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>VIX sopra 30</b> = paura alta sui mercati. Dal 1990, nei 20 giorni di borsa successivi l'S&amp;P 500 &egrave; salito 54 volte su 74 (in media +2,2%; un periodo qualsiasi di 20 giorni +0,6%). Il dato regge sia prima sia dopo il 2010. Nell'attesa il drawdown tipico &egrave; stato del 3-4%, il peggiore &minus;46% nel 2008.</div></details></span></div>`;}
  function monta(){const box=document.getElementById("vlrischio");if(!box||box.dataset.ok)return;box.dataset.ok="1";
   const parti=()=>{if(!S.dati&&!box.innerHTML.trim())box.innerHTML=ebSk(3,90);   // v9.242 scheletro durante il caricamento
    return carica().then(()=>{if(box.isConnected)disegna(box);}).catch(e=>{box.innerHTML="";console.warn("[EdgeValor] volatilita' e rischio",e);});};
