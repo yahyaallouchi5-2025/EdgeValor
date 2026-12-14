@@ -7648,3 +7648,34 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .lg-rngv .rg-da{color:var(--ink3,#8a94a6);font-size:12px}.lg-rngv.vec .rg-da{color:#f5a524}.lg-rngv.vec .lg-rng{opacity:.45}
 .lg-rng{display:inline-block;width:14px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--acc) 30%,transparent);border:1.5px solid var(--acc)}
 .lg-rngv .info summary{width:18px;height:18px;font-size:11px}.lg-rngv .info>div{font:400 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);white-space:normal}
+
+/* v9.402 Range 5G: pulsante Fissa/Sblocca, ventaglio fissato (pieno, ambra) e ventaglio vivo tenue quando ce n'e' uno fissato */
+.rg-fx{font:600 11.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:4px 9px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;margin-left:2px}
+.rg-fx:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.lg-rngx{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.lg-rngx b{color:var(--ink)}.lg-rngx small{color:#f5a524;font-size:12px}
+.lg-rngx .rg-fx{border-color:#f5a524;color:#f5a524}.lg-rngx.scad small{color:var(--ink3,#8a94a6)}
+.lg-rngf{display:inline-block;width:14px;height:8px;border-radius:2px;background:rgba(245,165,36,.28);border:1.5px solid #f5a524}
+.lg-rngv.tenue{opacity:.6}
+.vfc-rgxf{fill:rgba(245,165,36,.13);stroke:none}.vfc-rgxl{fill:none;stroke:#f5a524;stroke-width:1.6}
+.vfc-rgf.tenue{opacity:.45}
+.vfc-rt.rngx{fill:#f5a524}
+/* v9.402 telefono e tablet: la legenda del Range 5G occupa 2-4 righe -> il grafico si allunga per non schiacciare le candele */
+@media (max-width:900px){
+ .tvpannello.v2 .tvchart:has(.lg-rngv){height:clamp(480px,74dvh,700px)}
+ .tvpannello.v2 .tvchart:has(.lg-rngx),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="1"]){height:clamp(560px,84dvh,780px)}
+ .tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="2"]),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="3"]),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="4"]){height:clamp(620px,92dvh,860px)}
+}
+
+/* v9.402 Range 5G a due colori: verde = fin dove puo' salire, rosso = fin dove puo' scendere */
+.vfc-rgf.su{fill:rgba(31,196,140,.14)}.vfc-rgf.giu{fill:rgba(255,77,77,.13)}
+.vfc-rgl.su{stroke:#1fc48c}.vfc-rgl.giu{stroke:#ff4d4d}.vfc-rgc{stroke:var(--ink3,#8a94a6)}
+.vfc-rgl.tenue,.vfc-rgc.tenue{opacity:.4}
+.vfc-rt.rng.su{fill:#1fc48c}.vfc-rt.rng.giu{fill:#ff4d4d}
+.lg-rng{background:linear-gradient(180deg,rgba(31,196,140,.45) 50%,rgba(255,77,77,.45) 50%);border-color:var(--ink3,#8a94a6)}
+.rg-su,.rg-su b,.rg-su span{color:#1fc48c}.rg-giu,.rg-giu b,.rg-giu span{color:#ff4d4d}
+.lg-rngv .rg-su b,.lg-rngv .rg-giu b,.lg-rngx .rg-su b,.lg-rngx .rg-giu b{font-weight:700}
+.vfc-rgxl{fill:none;stroke-width:2}.vfc-rgxl.su{stroke:#1fc48c}.vfc-rgxl.giu{stroke:#ff4d4d}.vfc-rgxo{fill:#f5a524;stroke:var(--card2,#111);stroke-width:1.5}
+.vfc-rgf.su.tenue,.vfc-rgf.giu.tenue{opacity:.35}
+.lg-rngf{background:linear-gradient(180deg,rgba(31,196,140,.6) 50%,rgba(255,77,77,.6) 50%);border-color:#f5a524}
+.rg-a{display:none}
+@media (max-width:640px){.rg-w{display:none}.rg-a{display:inline}.lg-rngv,.lg-rngx{gap:4px 6px}}
