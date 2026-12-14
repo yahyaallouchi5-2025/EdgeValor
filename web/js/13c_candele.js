@@ -186,7 +186,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const COT=NM||O.d1?[]:MON?MON.cot.map(ts):SK?[]:[t0];   // v9.300 azioni (O.d1): niente report COT
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,dxy:false,prof:false,rsi:false,cotx:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   S.ind.svolta=false;
@@ -249,7 +249,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       <div class="vfc-ft"><b>Indicatori</b><button type="button" class="vfc-fx" aria-label="Chiudi" title="Chiudi">${ico("x")}</button></div>
       <label class="vfc-fc">${ico("lente")}<input type="search" placeholder="Cerca un indicatore" aria-label="Cerca un indicatore" autocomplete="off" enterkeyhint="search"></label>
       <div class="vfc-fcat" role="group" aria-label="Categorie"></div><p class="vfc-fm" hidden></p>
-      <div class="vfc-fls"><div class="vfc-fg" data-g="EdgeValor"><div class="vfc-pt">EdgeValor</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],
+      <div class="vfc-fls"><div class="vfc-fg" data-g="EdgeValor"><div class="vfc-pt">EdgeValor</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],["rng","Algoritmo Range 5G","Zona probabile dei prossimi 5 giorni (9 su 10)"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
      ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],
      ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].filter(([k])=>!O.d1||!["cot","cotx","cor","dxy"].includes(k)).map(([k,t,ti])=>`<button type="button" data-i="${k}" data-n="${t}"><i class="vfc-tb"><i class="vfc-dot"></i></i><span><b>${t}</b><small>${ti}</small></span><i class="vfc-pm"></i></button>`).join("")}</div></div>
@@ -492,7 +492,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.55 legenda della scheda: fasce e tacche del COT, notizie e solo gli indicatori accesi (niente voci a vuoto)
   // v9.202 monete cripto senza COT (tutte tranne Bitcoin ed Ether): niente voci "Speculatori" e "Report COT" in legenda
   const NOCOT=/\.CC$/.test(s[0])&&!SIM[z.strumento]||!!O.d1;
-  function legSK(tf){return (GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+  // v9.401 voce dell'Algoritmo Range 5G in legenda, con la (i) che lo spiega in parole semplici
+  // v9.401 ora del prezzo di partenza in legenda: "da 47.332 delle 19:28" (oggi) o "da 47.332 del 12/12" (giorni prima)
+  function rngDa(R){const d=new Date(R.t),og=new Date(),p=n=>String(n).padStart(2,"0"),stesso=d.toDateString()==og.toDateString();
+   return (EN?"from ":"da ")+fmt(R.c)+(stesso?(EN?" at ":" delle ")+p(d.getHours())+":"+p(d.getMinutes()):(EN?" on ":" del ")+p(d.getDate())+"/"+p(d.getMonth()+1))+(R.vec?(EN?" · old price":" · prezzo vecchio"):"");}
+  function legRng(){if(!SK||!S.ind.rng)return "";const R=rangeOra();if(!R)return `<span class="lg-rngv">Algoritmo Range 5G: servono almeno 250 giorni di storia</span>`;
+   const z=R.f[4],u=R.c,pc=v=>(v>=u?"+":"−")+fx(Math.abs(v/u-1)*100,1)+"%";
+   return `<span class="lg-rngv${R.vec?" vec":""}"><i class="lg-rng"></i>Range 5G (9 su 10): <b class="rg-lo">${fmt(z[1])}</b> <span class="rg-lop">${pc(z[1])}</span> &ndash; <b class="rg-hi">${fmt(z[3])}</b> <span class="rg-hip">${pc(z[3])}</span> <small class="rg-da">${rngDa(R)}</small><details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Algoritmo Range 5G</b>: la zona in cui il prezzo &egrave; rimasto 9 volte su 10 nei 5 giorni successivi, calcolata sui movimenti reali di questo strumento negli ultimi ${R.n} giorni. Parte dall'ultimo prezzo disponibile e si sposta da sola a ogni nuovo prezzo: il ventaglio segue il mercato, non la chiusura di ieri. Bordo alto e basso: dove il movimento normale finisce; oltre, la mossa &egrave; fuori dal comune. Utile per mettere stop e obiettivi dentro misure realistiche. Verificato su 121 mercati dal 1960: dentro l'87-93% delle volte.</div></details></span>`;}
+  function legSK(tf){return legRng()+(GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
@@ -541,6 +548,28 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      for(const t of Object.keys(att)){if(j-att[t]>8){delete att[t];continue;}
       if(t=="max"?B[x.i].c<m:B[x.i].c>m){sv.push({i:x.i,t});delete att[t];}}}}
    return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv};}
+  /* v9.401 ALGORITMO RANGE 5G (Ya, 14/12/2026: "chiamalo algoritmo, con la (i) semplice, su tutti i mercati").
+     Dallo studio del libro di Millard (formula del libro corretta: il range cresce con la radice del tempo, non col tempo):
+     per h = 1..5 giorni si prendono le variazioni REALI a h giorni delle ultime 1000 candele giornaliere (minimo 250)
+     e se ne tengono il 5%, il 50% e il 95%: il prezzo di oggi moltiplicato per queste variazioni da' il bordo basso,
+     il centro e il bordo alto dei prossimi h giorni. Verifica su 121 mercati (indici, azioni, forex, materie prime,
+     crypto, ETF) dal 1960 al 2026, solo dati passati a ogni giorno: dentro l'86,6-92,6% delle volte (mediana 89,4%,
+     atteso 90%). Script: studi/range5_test.py. rangeAlg() -> {r:[[h, basso, centro, alto] come RAPPORTI sul prezzo], n}.
+     v9.401 (Ya: "la forchetta si deve adeguare al prezzo, non devo entrare in ritardo") i rapporti si calcolano dalla
+     storia giornaliera, ma il ventaglio parte dall'ULTIMO PREZZO DISPONIBILE (rangeOra): tempo reale o giro dei 15
+     minuti se c'e', altrimenti l'ultima candela del timeframe aperto. Ogni nuovo prezzo sposta subito tutto il ventaglio.
+     DEBUG: F12 -> Console -> ebRange (ultimo calcolo) */
+  function rangeAlg(){const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d;if(!B||B.length<256)return null;
+   const k=B.length+":"+B[B.length-1].t+":"+B[B.length-1].c;if(S.RNG&&S.RNG.k==k)return S.RNG;
+   const c=B.map(x=>x.c),n=c.length,q=(a,p)=>a[Math.floor((a.length-1)*p)],f=[];
+   for(let h=1;h<=5;h++){const v=[];for(let i=Math.max(h,n-1000);i<n;i++)if(c[i]>0&&c[i-h]>0)v.push(Math.log(c[i]/c[i-h]));
+    v.sort((a,b)=>a-b);if(v.length<200)return null;f.push([h,Math.exp(q(v,.05)),Math.exp(q(v,.5)),Math.exp(q(v,.95))]);}
+   S.RNG={k,r:f,n:Math.min(1000,n-1)};
+   console.log("[EdgeValor] Algoritmo Range 5G:",s[0],"rapporti a 5 giorni",f[4][1].toFixed(4),"-",f[4][3].toFixed(4),"su",S.RNG.n,"giorni");return S.RNG;}
+  // ventaglio in prezzi dall'ultimo prezzo disponibile: {c prezzo di partenza, t ora del prezzo (ms), f:[[h,basso,centro,alto]], n}
+  function rangeOra(){const R=rangeAlg();if(!R)return null;const B=S.B[S.tf]||S.B.d,U=B&&B[B.length-1];if(!U)return null;
+   const LV=S.vivo&&S.vivo.p>0&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,P=LV?LV.p:U.c,t=LV?LV.t*1000:U.t;
+   const o={c:P,t,n:R.n,vec:Date.now()-t>4*864e5,f:R.r.map(([h,a,m,b])=>[h,P*a,P*m,P*b])};window.ebRange=o;return o;}
   // v9.165 LIVELLI 55 GIORNI (Ya, 02/12/2026: "i livelli vanno mostrati comunque sul grafico a candele, serve un
   //   indicatore, non si capisce dove bisogna entrare"): massimo e minimo delle 55 sedute PRECEDENTI (canale di Donchian;
   //   sulle crypto e' la regola che ha retto alla verifica: 321 operazioni). Sempre dalle candele giornaliere, anche
@@ -960,6 +989,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   e finivano sopra le scritte in alto quando il prezzo si era allontanato molto dalla MA 200)
    const L55=SK&&S.ind.liv&&ADM()?livelli():null;let LY=[],L55T=[];   // v9.165 livelli 55 giorni (LY = altezze delle etichette, L55T = etichette da mettere sulla scala)
    if(SK&&S.ind.liv&&ADM()&&!S.B.d&&!S.l55c){S.l55c=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
+   const RG=SK&&S.ind.rng?rangeOra():null;                                   // v9.401 Algoritmo Range 5G
+   if(SK&&S.ind.rng&&!S.B.d&&!S.rngc){S.rngc=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
+   if(RG&&S.tf=="d"&&a1>=N-1){const z=RG.f[4];if(z[1]<lo)lo=z[1];if(z[3]>hi)hi=z[3];}   // il ventaglio entra nella scala
    if(L55&&S.tf=="d")for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
    if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const MAN=ADM()&&S.man;                         // v9.178 scala MANUALE (come TradingView): minimo e massimo fissi
    if(MAN){lo=S.man.lo;hi=S.man.hi;}else{const mid=(lo+hi)/2+S.yo;let half=(hi-lo)/2*1.08*S.yz||hi*.001;
@@ -1160,6 +1192,17 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       if(y>=pt&&y<=pt+PH){svg+=`<text class="vfc-l55t ${cl}" x="${R-6}" y="${(cl=="su"?y-5:y+13).toFixed(1)}" text-anchor="end">${nome}</text>`;
        L55T.push([y,fmt(v),"l55 "+cl]);}
       else{const ye=y<pt?pt+9:pt+PH-9;L55T.push([ye,(y<pt?"▲":"▼")+fmt(v),"l55 "+cl,1]);}}}
+    // v9.401 ALGORITMO RANGE 5G: giornaliero = ventaglio dall'ultima candela ai prossimi 5 giorni (bordo alto, centro,
+    //   bordo basso); orario / 4 ore / settimanale = bordi a 5 giorni come linee orizzontali. Etichette sulla scala.
+    if(RG){const R=W-pr,u=RG.c,z=RG.f[4],pc=v=>(v>=u?"+":"−")+fx(Math.abs(v/u-1)*100,1)+"%";
+     if(S.tf=="d"){const x0=X(N-1),P=i=>X(N-1+RG.f[i][0]).toFixed(1);
+      const al=RG.f.map((f,i)=>P(i)+" "+Y(f[3]).toFixed(1)),ba=RG.f.map((f,i)=>P(i)+" "+Y(f[1]).toFixed(1)),ce=RG.f.map((f,i)=>P(i)+" "+Y(f[2]).toFixed(1)),o=x0.toFixed(1)+" "+Y(u).toFixed(1);
+      svg+=`<path class="vfc-rgf" d="M${o}L${al.join("L")}L${ba.slice().reverse().join("L")}Z"/><path class="vfc-rgl" d="M${o}L${al.join("L")}M${o}L${ba.join("L")}"/><path class="vfc-rgc" d="M${o}L${ce.join("L")}"/>`;}
+     else for(const v of [z[1],z[3]])svg+=`<path class="vfc-rgl" d="M${pl} ${Y(v).toFixed(1)}H${R}" stroke-dasharray="6 4"/>`;
+     for(const v of [z[3],z[1]]){const y=Y(v);if(y>=pt&&y<=pt+PH)L55T.push([y,fmt(v),"rng"]);else L55T.push([y<pt?pt+9:pt+PH-9,(y<pt?"▲":"▼")+fmt(v),"rng",1]);}
+     const lb=leg.querySelector(".rg-lo");
+     if(!lb)leg.innerHTML=legSK(S.tf);
+     else{lb.textContent=fmt(z[1]);leg.querySelector(".rg-hi").textContent=fmt(z[3]);leg.querySelector(".rg-lop").textContent=pc(z[1]);leg.querySelector(".rg-hip").textContent=pc(z[3]);const da=leg.querySelector(".rg-da");if(da)da.textContent=rngDa(RG);leg.querySelector(".lg-rngv").classList.toggle("vec",!!RG.vec);}}   // legenda coi valori appena il calcolo e' pronto
     // v9.382 la barra dei disegni (a sinistra, alta) non copre piu' il nome del riquadro: dove si sovrappone, il nome parte alla sua destra
     const dtR=(G.panes||[]).length?(()=>{const e=W0.querySelector(".vfc-dt");if(!e||!e.offsetWidth)return null;const a=e.getBoundingClientRect(),b=g.getBoundingClientRect();return a.left-b.left<60?{x:a.right-b.left+6,y1:a.top-b.top,y2:a.bottom-b.top}:null;})():null;
     for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${dtR&&r0+14>dtR.y1&&r0<dtR.y2?Math.max(pl+4,Math.round(dtR.x)):pl+4}" y="${r0+12}">${t}</text>`;

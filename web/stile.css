@@ -7640,3 +7640,11 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 @media (max-width:900px){.ocbar2{flex-direction:column;align-items:stretch}.ocgrp{justify-content:space-between}}
 @media (max-width:760px){.octiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ocvr>b{font-size:16px}.octl{padding:10px 11px 12px}.ocstat{flex-direction:column;align-items:flex-start;gap:4px}.occard{padding:12px}
  .ocbar2{padding-right:0}.ocgrp{min-width:0;flex-direction:column;align-items:stretch;gap:5px}.ocgrp:first-child .oclab{min-height:34px;display:flex;align-items:center}.ocseg{width:100%;overflow-x:auto;scrollbar-width:none}.ocseg button{flex:1 1 auto;justify-content:center;padding:7px 6px;font-size:11.5px}}
+/* ---------- v9.401 ALGORITMO RANGE 5G sul grafico a candele (13c_candele.js): ventaglio dei prossimi 5 giorni ---------- */
+.vfc-rgf{fill:color-mix(in srgb,var(--acc) 13%,transparent);stroke:none}
+.vfc-rgl{fill:none;stroke:var(--acc);stroke-width:1.5;opacity:.95}.vfc-rgc{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.vfc-rt.rng{fill:var(--acc)}
+.lg-rngv{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.lg-rngv b{color:var(--ink)}
+.lg-rngv .rg-da{color:var(--ink3,#8a94a6);font-size:12px}.lg-rngv.vec .rg-da{color:#f5a524}.lg-rngv.vec .lg-rng{opacity:.45}
+.lg-rng{display:inline-block;width:14px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--acc) 30%,transparent);border:1.5px solid var(--acc)}
+.lg-rngv .info summary{width:18px;height:18px;font-size:11px}.lg-rngv .info>div{font:400 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);white-space:normal}

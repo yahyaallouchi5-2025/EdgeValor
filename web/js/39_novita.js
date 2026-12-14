@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T19:40",t:"Algoritmo Range 5G sul grafico",x:"Nel grafico a candele, menu Indicatori: la zona in cui il prezzo è rimasto 9 volte su 10 nei 5 giorni successivi, calcolata sui movimenti reali di ogni strumento. Parte dall'ultimo prezzo e si aggiorna a ogni nuovo prezzo. Verificato su 121 mercati.",s:""},
   {d:"2026-12-14T23",t:"Analisi on-chain di Bitcoin: zoom e riquadri più chiari",x:"Nel grafico di Bitcoin puoi ingrandire un periodo (+ e −, rotellina o due dita), spostarti trascinando e cambiare l'altezza del pannello sotto. I fattori macro colorano tutta la storia dal 2011. Riquadri più compatti.",s:"btc",q:".ocsez"},
   {d:"2026-12-14T22",t:"Bitcoin: un solo grafico con gli indicatori",x:"Scheda Crypto più pulita: quattro riquadri con la lettura di oggi e un solo grafico di Bitcoin. Scegli i colori sul prezzo (MVRV, fasi NUPL, Mayer, bussola) e l'indicatore sotto il prezzo, come l'RSI. C'è anche lo schermo intero.",s:"btc",q:".ocsez"},
   {d:"2026-12-14T20",t:"Ciclo on-chain di Bitcoin e halving",x:"Nella scheda Crypto: MVRV con le zone, prezzo realizzato, NUPL, Mayer e Puell, la statistica della zona di oggi e il conto alla rovescia al prossimo halving. Il grafico si apre al tocco.",s:"btc"},
