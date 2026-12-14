@@ -7575,3 +7575,14 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 @media(hover:hover){#tvtitolo .pair:hover:before,.vfc-full .vfc-nome:hover:before{background:var(--acc)}}
 /* v9.395 scorciatoia accanto alla voce del menu del disegno (Duplica  Ctrl+D) */
 .vfc-tm kbd{margin-left:auto;padding-left:16px;font:600 11px system-ui;color:var(--mute)}
+/* v9.396 PROFILO DEI VOLUMI (disegno A-B e profilo di sessione) e VWAP ANCORATO ---------------------------------------
+   barre verdi = volume in salita, rosse = in discesa; area di valore piu' piena; POC = riga con piu' volume */
+.vfc-vp{stroke:none}.vfc-vp.su{fill:var(--b);fill-opacity:.22}.vfc-vp.giu{fill:var(--s);fill-opacity:.2}
+.vfc-vp.su.va{fill-opacity:.42}.vfc-vp.giu.va{fill-opacity:.38}
+.vfc-vpoc{stroke:#f3c75f;stroke-width:1.4}
+.vfc-vva{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.vfc-vpb{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:2 4;opacity:.35}.vfc-vpb.sel{opacity:.8}
+.vfc-avb{fill:none;stroke-dasharray:5 4;opacity:.7}.vfc-avl{fill:none}
+.vfc-dc .vfc-dcv,.vfc-dc.pos .vfc-dcv{display:none}
+.vfc-dc.pv .vfc-dcv.pv,.vfc-dc.av .vfc-dcv.av{display:inline-flex}
+.vfc-dcv input{width:40px}

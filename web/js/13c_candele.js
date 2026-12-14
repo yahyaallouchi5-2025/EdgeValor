@@ -131,7 +131,7 @@
  // giorno di mercato di un istante (chiusura delle 17 di New York, come le candele giornaliere): sab/dom -> lunedi'
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
- const ICO={dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
+ const ICO={profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
@@ -226,6 +226,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
    ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2],
+   // v9.396 (Ya: "identico a TradingView") profilo dei volumi da A a B e VWAP ancorato trascinabile
+   ["profv","Profilo dei volumi: trascina dal punto A al punto B",2],["avwap","VWAP ancorato: tocca la candela di partenza",1],
    // v9.165 (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul grafico come su TradingView")
    ["lungo","Posizione long: ingresso, stop, obiettivo e quanto aprire",1],["corto","Posizione short: ingresso, stop, obiettivo e quanto aprire",1]];
   const DTV=DTOOL.filter(([k])=>!POS.has(k)||ADM());                 // strumenti mostrati (posizioni: per ora solo il fondatore)
@@ -1131,7 +1133,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       else if(t.id=="sar"){const r=Math.max(1.2,Math.min(2.4,cw*.22));for(let i=a0;i<=a1;i++)if(R.sar[i]!=null)q+=`<circle class="vfc-ted" style="fill:${c}" cx="${X(i).toFixed(1)}" cy="${Y(R.sar[i]).toFixed(1)}" r="${r.toFixed(1)}"/>`;}
       else if(t.id=="ichimoku"){const av=R.avanti||0,sp=a=>a.map((_,i)=>i>=av?a[i-av]:null),A=sp(R.spanA),Bs=sp(R.spanB);   // le due linee della nuvola sono spostate avanti di `avanti` candele
        q+=fascia(A,Bs,c)+`<path class="vfc-te su fine" d="${H(linea(A,Y))}"/><path class="vfc-te giu fine" d="${H(linea(Bs,Y))}"/>`+P(R.tenkan,c)+P(R.kijun,"#f3c75f");}
-      else if(R.vwap)q+=P(R.vwap,c);
+      else if(R.vwap)q+=(R.alta&&R.alta.some(v=>v!=null)?fascia(R.alta,R.bassa,c)+P(R.alta,c," tr")+P(R.bassa,c," tr"):"")+P(R.vwap,c);   // v9.396 bande come TradingView
+      else if(t.id=="svp"&&!d){let s0=a0;while(s0>0&&giornoDi(B[s0-1].t)==giornoDi(B[a0].t))s0--;   // ogni seduta (giorno di borsa) ha il suo profilo
+       for(let i=s0;i<=a1;){const g0=giornoDi(B[i].t);let j=i;while(j+1<B.length&&giornoDi(B[j+1].t)==g0)j++;
+        const pv=profiloVol(B,i,j,t.v.righe,t.v.va);if(pv){const x0=X(i)-cw/2,x1=X(j)+cw/2;q+=profiloSVG(pv,x0,(x1-x0)*.7,x1,Y);}i=j+1;}}
       // RSI: candele in ipervenduto (punto verde sotto) e in ipercomprato (punto rosso sopra)
       if(t.id=="rsi"&&t.zone!==false){const r=Math.max(1.6,Math.min(3,cw*.28));for(let i=a0;i<=a1;i++){const v=R.rsi[i];if(v==null)continue;
         if(v<=t.v.basso)q+=`<circle class="vfc-tez su" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].l)+r+5).toFixed(1)}" r="${r.toFixed(1)}"/>`;
@@ -1587,6 +1592,31 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],st=dir>0?x.l<=Sp:x.h>=Sp,ob=dir>0?x.h>=Tg:x.l<=Tg;
      if(st){esito="stop";break;}if(ob){esito="obiettivo";break;}}}
    return {dir,E,Sp,Tg,rp,rr,rischio,ctrv,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito};}
+  // v9.396 PROFILO DEI VOLUMI su un tratto di candele [i0,i1]: righe di prezzo tra minimo e massimo del tratto, volume di
+  //   ogni candela distribuito sul suo range (senza volume pesa il tempo, come TradingView). Volume in salita (chiusura >=
+  //   apertura) e in discesa separati; POC = riga con piu' volume; area di valore = righe piu' piene fino a va% del totale.
+  function profiloVol(B,i0,i1,righe,va){i0=Math.max(0,i0);i1=Math.min(B.length-1,i1);if(i1<i0)return null;let lo=Infinity,hi=-Infinity,cV=false;
+   for(let i=i0;i<=i1;i++){const x=B[i];if(x.l<lo)lo=x.l;if(x.h>hi)hi=x.h;if(x.v>0)cV=true;}
+   if(!(hi>lo))return null;const n=Math.max(6,Math.min(100,Math.round(righe)||24)),bh=(hi-lo)/n,su=new Array(n).fill(0),gi=new Array(n).fill(0);
+   for(let i=i0;i<=i1;i++){const x=B[i],pe=cV?(x.v||0):1,r=Math.max(x.h-x.l,bh*.01),A=x.c>=x.o?su:gi;
+    for(let b=Math.max(0,Math.floor((x.l-lo)/bh));b<=Math.min(n-1,Math.floor((x.h-lo)/bh));b++){const da=lo+b*bh;A[b]+=pe*Math.max(x.h==x.l?1:0,Math.min(da+bh,x.h)-Math.max(da,x.l))/r;}}
+   const w=su.map((v,b)=>v+gi[b]),tot=w.reduce((p,q)=>p+q,0);if(!(tot>0))return null;
+   const ord=w.map((v,b)=>[v,b]).sort((p,q)=>q[0]-p[0]),inVA=new Set();let acc=0;for(const [v,b] of ord){if(acc>=tot*(va||70)/100)break;inVA.add(b);acc+=v;}
+   const poc=ord[0][1],vb=[...inVA];return {lo,hi,bh,n,su,gi,w,mx:ord[0][0],inVA,poc,vah:lo+(Math.max(...vb)+1)*bh,val:lo+Math.min(...vb)*bh,cV};}
+  // barre del profilo: partono da x0 e crescono verso destra fino a larg px; POC e bordi dell'area di valore fino a xF
+  function profiloSVG(pv,x0,larg,xF,Yf){let o="";for(let b=0;b<pv.n;b++){if(!pv.w[b])continue;const y1=Yf(pv.lo+(b+1)*pv.bh),y2=Yf(pv.lo+b*pv.bh),hh=Math.max(1,y2-y1-1).toFixed(1),yy=(y1+.5).toFixed(1),va=pv.inVA.has(b)?" va":"";
+    const ws=pv.su[b]/pv.mx*larg,wg=pv.gi[b]/pv.mx*larg;
+    if(ws>.2)o+=`<rect class="vfc-vp su${va}" x="${x0.toFixed(1)}" y="${yy}" width="${ws.toFixed(1)}" height="${hh}"/>`;
+    if(wg>.2)o+=`<rect class="vfc-vp giu${va}" x="${(x0+ws).toFixed(1)}" y="${yy}" width="${wg.toFixed(1)}" height="${hh}"/>`;}
+   const yp=Yf(pv.lo+(pv.poc+.5)*pv.bh);o+=`<line class="vfc-vpoc" x1="${x0.toFixed(1)}" x2="${xF.toFixed(1)}" y1="${yp.toFixed(1)}" y2="${yp.toFixed(1)}"/>`;
+   for(const v of [pv.vah,pv.val]){const y=Yf(v);o+=`<line class="vfc-vva" x1="${x0.toFixed(1)}" x2="${xF.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;}
+   return o;}
+  // v9.396 VWAP ANCORATO (disegno): dalla candela del punto in poi; bande = +/- k deviazioni pesate per il volume
+  function avwapSerie(D){const B=S.B[S.tf];if(!B||!B.length||!D.p[0])return null;const ia=Math.max(0,Math.min(B.length-1,Math.round(t2i(D.p[0].t))));
+   const m=D.o&&D.o.bande!=null?+D.o.bande:1,cV=B.some(x=>x.v>0),v=[],al=[],ba=[];let a=0,b=0,q=0;
+   for(let i=ia;i<B.length;i++){const x=B[i],tp=(x.h+x.l+x.c)/3,pe=cV?(x.v||0):1;a+=tp*pe;b+=pe;q+=tp*tp*pe;const m0=b?a/b:null;v[i]=m0;
+    if(b&&m>0){const sd=Math.sqrt(Math.max(0,q/b-m0*m0));al[i]=m0+m*sd;ba[i]=m0-m*sd;}}
+   return {ia,v,al,ba,m};}
   // un disegno in SVG; sel = scelto (pallini per trascinare). Linee orizzontali e verticali su mezzo pixel: nitide
   function unDisegno(D,sel,bozza){const {pl,pr,pt,PH,W}=G,R=W-pr,k=D.k,P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y),p:q}));
    const cl=`vfc-d${sel?" sel":""}${bozza?" boz":""}`,h=v=>Math.round(v)+.5;let o="",lab="";
@@ -1618,6 +1648,17 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     lab+=tg(yT,fmt(c.Tg),"su")+tg(yS,fmt(c.Sp),"giu")+tg(yE,fmt(c.E),"ent");
     if(sel)for(const [x,y] of [[x0,yE],[x0,yS],[x0,yT],[x1,yE]])o+=`<circle class="vfc-dh vfc-ph" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`;
     return {o,lab};}
+   if(k=="avwap"){const A=avwapSerie(D);if(A){const v0=S.v[S.tf],j0=Math.max(A.ia,Math.floor(v0.i0)),j1=Math.min(S.B[S.tf].length-1,Math.ceil(v0.i1)),xi=i=>G.pl+(i-v0.i0+.5)*G.cw;
+     const pth=arr=>{let dd="";for(let i=j0;i<=j1;i++){if(arr[i]==null)continue;dd+=(dd?"L":"M")+xi(i).toFixed(1)+" "+p2y(arr[i]).toFixed(1);}return dd;};
+     if(A.m>0){const da=pth(A.al),db=pth(A.ba);if(da)o+=`<path class="${cl} vfc-avb"${SA} d="${da}"/><path class="${cl} vfc-avb"${SA} d="${db}"/>`;}
+     const dv=pth(A.v);if(dv)o+=`<path class="${cl} vfc-avl"${SA} d="${dv}"/>`;const u=A.v[S.B[S.tf].length-1];if(u!=null)lab+=tagP(p2y(u),fmt(u),sel?"on":"");}
+    // maniglia sull'inizio della linea (prezzo tipico della candela d'ancoraggio), come TradingView
+    if(sel){const cy=A&&A.v[A.ia]!=null?p2y(A.v[A.ia]):P[0].y;o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${cy.toFixed(1)}" r="5"/>`;}return {o,lab};}
+   if(k=="profv"&&P.length>1){const B=S.B[S.tf],xa=Math.min(P[0].x,P[1].x),xb=Math.max(P[0].x,P[1].x),ia=Math.round(t2i(Math.min(D.p[0].t,D.p[1].t))),ib=Math.round(t2i(Math.max(D.p[0].t,D.p[1].t)));
+     const pv=B&&profiloVol(B,ia,ib,D.o&&D.o.righe||24,D.o&&D.o.va||70);
+     if(pv){const yh=p2y(pv.hi),yl=p2y(pv.lo);o+=`<rect class="vfc-vpb${sel?" sel":""}" x="${xa.toFixed(1)}" y="${yh.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${Math.max(1,yl-yh).toFixed(1)}"/>`+profiloSVG(pv,xa,(xb-xa)*.3,xb,p2y);
+      lab+=tagP(p2y(pv.lo+(pv.poc+.5)*pv.bh),fmt(pv.lo+(pv.poc+.5)*pv.bh),"z");}
+     if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${q.x}" cy="${q.y}" r="5"/>`;return {o,lab};}
    if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmt(P[0].p.y),sel?"on":"");}
    else if(k=="vert"){const x=h(P[0].x);o+=`<line class="${cl}"${SA} x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}"/>`;lab+=tagT(x,ddata(P[0].p.t));}
    else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
@@ -1665,11 +1706,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(man<0&&px>=x0&&px<=x1&&py>=Math.min(yS,yT)&&py<=Math.max(yS,yT))dd=0;
      if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};return;}
     const P=D.p.map(q=>({x:t2x(q.t),y:p2y(q.y)}));let dd=1e9,man=-1;
+    if(D.k=="avwap"){const A=avwapSerie(D),ay=A&&A.v[A.ia]!=null?p2y(A.v[A.ia]):P[0].y;if(Math.hypot(px-P[0].x,py-ay)<=tol+4){man=0;dd=0;}
+     else if(A){const v0=S.v[S.tf],i=Math.round(v0.i0+(px-G.pl)/G.cw-.5);for(const arr of [A.v,A.al,A.ba]){const v=arr[i];if(v!=null)dd=Math.min(dd,Math.abs(py-p2y(v)));}}
+     if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};return;}
     const seg=(a,b)=>{const L=(b.x-a.x)**2+(b.y-a.y)**2,u=L?Math.max(0,Math.min(1,((px-a.x)*(b.x-a.x)+(py-a.y)*(b.y-a.y))/L)):0;return Math.hypot(px-a.x-u*(b.x-a.x),py-a.y-u*(b.y-a.y));};
     if(D.k=="oriz")dd=Math.abs(py-P[0].y);else if(D.k=="vert")dd=Math.abs(px-P[0].x);
     else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
      if(D.k=="trend")dd=seg(a,b);
      else if(D.k=="zona")dd=py>=y1&&py<=y2?0:Math.min(Math.abs(py-y1),Math.abs(py-y2));
+     else if(D.k=="profv")dd=px>=x1&&px<=x2?0:Math.min(Math.abs(px-x1),Math.abs(px-x2));      // v9.396 tutto il tratto A-B
      else if(D.k=="rett"||D.k=="misura")dd=px>=x1&&px<=x2&&py>=y1&&py<=y2?0:Math.min(seg({x:x1,y:y1},{x:x2,y:y1}),seg({x:x1,y:y2},{x:x2,y:y2}),seg({x:x1,y:y1},{x:x1,y:y2}),seg({x:x2,y:y1},{x:x2,y:y2}));
      else if(D.k=="fib"){dd=seg(a,b);const ys=FIB.map(f=>p2y(D.p[1].y+(D.p[0].y-D.p[1].y)*f));
       if(px>=x1-tol)for(const y of ys)dd=Math.min(dd,Math.abs(py-y));}
@@ -1687,10 +1732,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.165 posizione scelta: capitale e rischio % (al posto di colori e spessori)
    `<span class="vfc-dcp"><label><span>Capitale</span><input type="number" inputmode="decimal" min="100" step="100" data-pk="cap" aria-label="Capitale in euro"><em>€</em></label>`+
    `<label><span>Rischio</span><input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" data-pk="pct" aria-label="Rischio in percentuale"><em>%</em></label></span>`+
+   // v9.396 valori del profilo dei volumi (righe, area di valore) e del VWAP ancorato (bande), come TradingView
+   `<span class="vfc-dcp vfc-dcv pv"><label><span>${EB_LANG=="en"?"Rows":"Righe"}</span><input type="number" inputmode="numeric" min="6" max="100" step="1" data-vk="righe" aria-label="Righe"></label>`+
+   `<label><span>${EB_LANG=="en"?"Value area":"Area di valore"}</span><input type="number" inputmode="numeric" min="50" max="95" step="5" data-vk="va" aria-label="Area di valore"><em>%</em></label></span>`+
+   `<span class="vfc-dcp vfc-dcv av"><label><span>${EB_LANG=="en"?"Bands":"Bande"}</span><input type="number" inputmode="decimal" min="0" max="3" step="0.5" data-vk="bande" aria-label="Bande in deviazioni"><em>σ</em></label></span>`+
    `<button type="button" data-dd title="Cancella il disegno" aria-label="Cancella il disegno">${ico("cestino")}</button>`;
   if(SK)W0.appendChild(dc);
   dc.addEventListener("pointerdown",e=>e.stopPropagation());
   // capitale e rischio della posizione: salvati nel browser, la posizione si ricalcola subito
+  // valori del profilo / VWAP ancorato: salvati nel disegno (D.o), dentro i limiti
+  const VLIM={righe:[6,100,24],va:[50,95,70],bande:[0,3,1]};
+  dc.addEventListener("change",e=>{const i=e.target,D=DIS[DS.sel];if(!i.dataset||!i.dataset.vk||!D)return;const [mn,mx,df]=VLIM[i.dataset.vk],v=parseFloat(String(i.value).replace(",","."));
+   D.o=D.o||{};D.o[i.dataset.vk]=isFinite(v)?Math.min(mx,Math.max(mn,v)):df;i.value=D.o[i.dataset.vk];salvaD();ridisegna();console.log("[EdgeValor] disegno",D.k,i.dataset.vk,D.o[i.dataset.vk]);});
   dc.addEventListener("change",e=>{const i=e.target;if(!i.dataset||!i.dataset.pk)return;const o=OPZR(),v=parseFloat(String(i.value).replace(",","."));
    if(isFinite(v)&&v>0){o[i.dataset.pk]=i.dataset.pk=="pct"?Math.min(10,Math.max(.1,v)):Math.min(1e9,Math.max(100,v));salvaR(o);}
    i.value=o[i.dataset.pk];ridisegna();});
@@ -1698,7 +1751,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(b.dataset.c)D.c=b.dataset.c;else if(b.dataset.w)D.w=[0,1.2,2,3][+b.dataset.w];else if(b.dataset.ds!=null)D.s=!D.s;else if(b.dataset.dd!=null){cancella();return;}
    DS.ult={c:D.c,w:D.w,s:D.s};salvaD();aggiornaDT();ridisegna();});
   function stileDC(){const D=DS.sel!=null&&!DS.nasc?DIS[DS.sel]:null;dc.hidden=!D;if(!D)return;
-   dc.classList.toggle("pos",POS.has(D.k));
+   dc.classList.toggle("pos",POS.has(D.k));dc.classList.toggle("pv",D.k=="profv");dc.classList.toggle("av",D.k=="avwap");
+   dc.querySelectorAll("[data-vk]").forEach(i=>{if(document.activeElement!==i){const L=VLIM[i.dataset.vk];i.value=D.o&&D.o[i.dataset.vk]!=null?D.o[i.dataset.vk]:L[2];}});
    if(POS.has(D.k)){const o=OPZR();dc.querySelectorAll("[data-pk]").forEach(i=>{if(document.activeElement!==i)i.value=o[i.dataset.pk];});}
    dc.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",(D.c||COLD[0])==b.dataset.c));
    dc.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",(D.w||2)==[0,1.2,2,3][+b.dataset.w]));

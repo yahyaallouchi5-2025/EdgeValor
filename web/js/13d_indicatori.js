@@ -53,7 +53,11 @@ const EB_IND=(function(){
  function mfi(K,p){const t=tip(K),n=t.length,o=N(n);for(let i=p.n;i<n;i++){let a=0,b=0;for(let j=0;j<p.n;j++){const k=i-j,f=t[k]*(K.v[k]||0);if(t[k]>t[k-1])a+=f;else if(t[k]<t[k-1])b+=f;}o[i]=b==0?100:100-100/(1+a/b);}return {mfi:o};}
  function volm(K,p){return {volume:K.v.slice(),media:sma(K.v,p.n)};}
  // VWAP: da = indice della candela di partenza (ancorato); sess = indici in cui inizia una nuova sessione (di sessione)
- function vwap(K,p){const n=K.c.length,o=N(n),t=tip(K),ini=new Set(p.sess||[]);let a=0,b=0;for(let i=Math.max(0,p.da||0);i<n;i++){if(ini.has(i)){a=0;b=0;}const v=K.v[i]||0;a+=t[i]*v;b+=v;o[i]=b?a/b:null;}return {vwap:o};}
+ // v9.396 (Ya: "come TradingView") bande del VWAP = VWAP +/- k deviazioni standard pesate per il volume (k = 0: niente bande)
+ function vwap(K,p){const n=K.c.length,o=N(n),al=N(n),ba=N(n),t=tip(K),ini=new Set(p.sess||[]),m=+p.bande||0;let a=0,b=0,q=0;
+  for(let i=Math.max(0,p.da||0);i<n;i++){if(ini.has(i)){a=0;b=0;q=0;}const v=K.v[i]||0;a+=t[i]*v;b+=v;q+=t[i]*t[i]*v;o[i]=b?a/b:null;
+   if(b&&m>0){const sd=Math.sqrt(Math.max(0,q/b-o[i]*o[i]));al[i]=o[i]+m*sd;ba[i]=o[i]-m*sd;}}
+  return {vwap:o,alta:al,bassa:ba};}
  const P=(k,nome,def,min,max,passo)=>({k,nome,def,min,max,passo:passo||1});
  const catalogo=[
   {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
@@ -75,8 +79,11 @@ const EB_IND=(function(){
   {id:"volume",nome:"Volume",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Media",20,2,200)],linee:["volume","media"],f:volm},
   {id:"obv",nome:"OBV",cat:"Volume",dove:"sotto",vol:true,par:[],linee:["obv"],f:obv},
   {id:"mfi",nome:"Money Flow Index",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Periodo",14,2,100)],linee:["mfi"],f:mfi},
-  {id:"vwap",nome:"VWAP ancorato",cat:"Volume",dove:"prezzo",vol:true,par:[{k:"ancora",nome:"Ancorato a",def:"inizio anno",scelte:["inizio anno","ultimi conti","massimo a 52 settimane","minimo a 52 settimane","inizio grafico"]}],linee:["vwap"],f:vwap},
-  {id:"vwaps",nome:"VWAP di sessione",cat:"Volume",dove:"prezzo",vol:true,intraday:true,par:[],linee:["vwap"],f:vwap}];
+  {id:"vwap",nome:"VWAP ancorato",cat:"Volume",dove:"prezzo",vol:true,par:[{k:"ancora",nome:"Ancorato a",def:"inizio anno",scelte:["inizio anno","ultimi conti","massimo a 52 settimane","minimo a 52 settimane","inizio grafico"]},P("bande","Bande (deviazioni, 0 = nessuna)",1,0,3,0.5)],linee:["vwap","alta","bassa"],f:vwap},
+  {id:"vwaps",nome:"VWAP di sessione",cat:"Volume",dove:"prezzo",vol:true,intraday:true,par:[P("bande","Bande (deviazioni, 0 = nessuna)",1,0,3,0.5)],linee:["vwap","alta","bassa"],f:vwap},
+  // v9.396 PROFILO DEI VOLUMI DI SESSIONE (fisso, una seduta per volta): il disegno e' in 13c_candele.js (svpSVG);
+  //   qui solo il catalogo e i valori. Senza volume pesa il tempo passato a ogni prezzo, come TradingView.
+  {id:"svp",nome:"Profilo dei volumi di sessione",cat:"Volume",dove:"prezzo",intraday:true,par:[P("righe","Righe",24,6,100),P("va","Area di valore %",70,50,95,5)],linee:["poc"],f:K=>({poc:N(K.c.length)})}];
  const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
  function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];
