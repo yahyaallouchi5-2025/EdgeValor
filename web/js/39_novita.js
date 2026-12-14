@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T23",t:"Analisi on-chain di Bitcoin: zoom e riquadri più chiari",x:"Nel grafico di Bitcoin puoi ingrandire un periodo (+ e −, rotellina o due dita), spostarti trascinando e cambiare l'altezza del pannello sotto. I fattori macro colorano tutta la storia dal 2011. Riquadri più compatti.",s:"btc",q:".ocsez"},
   {d:"2026-12-14T22",t:"Bitcoin: un solo grafico con gli indicatori",x:"Scheda Crypto più pulita: quattro riquadri con la lettura di oggi e un solo grafico di Bitcoin. Scegli i colori sul prezzo (MVRV, fasi NUPL, Mayer, bussola) e l'indicatore sotto il prezzo, come l'RSI. C'è anche lo schermo intero.",s:"btc",q:".ocsez"},
   {d:"2026-12-14T20",t:"Ciclo on-chain di Bitcoin e halving",x:"Nella scheda Crypto: MVRV con le zone, prezzo realizzato, NUPL, Mayer e Puell, la statistica della zona di oggi e il conto alla rovescia al prossimo halving. Il grafico si apre al tocco.",s:"btc"},
   {d:"2026-12-14T15",t:"Mercati più ordinati",x:"Volatilità e correlazioni sono in una sola scheda. Le card del Report COT sono più corte: niente scritte ripetute.",s:"volat"},

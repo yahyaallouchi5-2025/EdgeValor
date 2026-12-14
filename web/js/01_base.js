@@ -219,9 +219,9 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
  const metti=(b,k,v)=>b.style.setProperty(k,v,"important");
  function pulisci(box){PROP.forEach(k=>box.style.removeProperty(k));}
  // la card (o il riquadro) che contiene la (i): primo antenato "a forma di card" largo almeno 240 px
- function cardDi(d){let e=d.parentElement;
+ function cardDi(d,min=240){let e=d.parentElement;
   for(let n=0;e&&e!==document.body&&n<12;n++,e=e.parentElement){const cs=getComputedStyle(e),r=e.getBoundingClientRect();
-   if(r.width>=240&&(parseFloat(cs.borderTopLeftRadius)>=8||/(^|\s)(card|pcard|sk-sez|ptest|tvcot|gpannello)(\s|$)/.test(e.className||"")||e.tagName=="SECTION"||e.tagName=="DIALOG"))return r;}
+   if(r.width>=min&&(parseFloat(cs.borderTopLeftRadius)>=8||/(^|\s)(card|pcard|sk-sez|ptest|tvcot|gpannello)(\s|$)/.test(e.className||"")||e.tagName=="SECTION"||e.tagName=="DIALOG"))return r;}
   return null;}
  function piazza(d){const box=d.querySelector(":scope>div"),s=d.querySelector(":scope>summary");if(!box||!s)return;
   // v9.291 (Ya, 07/12/2026: "non riesco a scorrere verso il basso della (i)", da telefono): a ogni scorrimento il fumetto
@@ -230,7 +230,11 @@ window.addEventListener("unhandledrejection",ev=>{window.__errori.push({sezione:
   const r=s.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight;
   if(!r.width&&!r.height){return;}                                            // (i) nascosta
   if(r.bottom<0||r.top>H||r.right<0||r.left>W){d.open=false;pulisci(box);return;}   // la (i) e' uscita dallo schermo: chiudi
-  const c=cardDi(d),cl=c?Math.max(M,c.left+10):M,cr=c?Math.min(W-M,c.right-10):W-M;
+  // v9.400 (Ya, 14/12/2026: "le (i) di sentiment e halving si vedono male") card piccola (es. i riquadri della scheda
+  //   Crypto, larghi ~250 px): invece di tutto lo schermo si usa la card piu' grande che la contiene, cosi' il fumetto
+  //   resta dentro la colonna dei contenuti e non sborda a destra
+  let c=cardDi(d);if(c&&c.right-c.left-20<240)c=cardDi(d,c.right-c.left+40)||c;
+  const cl=c?Math.max(M,c.left+10):M,cr=c?Math.min(W-M,c.right-10):W-M;
   let a=cl,b=cr;if(b-a<240){a=M;b=W-M;}                                       // card troppo stretta: si usa lo schermo
   const w=Math.min(420,b-a);
   metti(box,"position","fixed");metti(box,"right","auto");metti(box,"bottom","auto");metti(box,"margin","0");metti(box,"transform","none");

@@ -31,7 +31,8 @@ class Bussola(unittest.TestCase):
         self.assertEqual(set(X["storico"]), {"3"})                     # sempre favorevole: un solo gruppo
         self.assertGreater(X["storico"]["3"]["n"], 100)
         self.assertEqual(X["corr"]["regime"], "normale")
-        self.assertEqual(len(X["serie"]), B.SETT_GRAFICO)
+        # v9.400 tutta la storia (fino a SETT_GRAFICO settimane): qui ~11 anni di dati finti
+        self.assertTrue(500 < len(X["serie"]) <= B.SETT_GRAFICO)
         self.assertEqual(len(X["fattori"][0]["spark"]), 52)
 
     def test_tutto_contrario_zero(self):

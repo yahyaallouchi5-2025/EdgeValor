@@ -15,7 +15,9 @@
    DISEGNO:
      1) 4 riquadri con la lettura di oggi: ciclo on-chain (MVRV), bussola macro (Premium), sentiment, prossimo halving;
      2) UN grafico di Bitcoin (scala logaritmica, settimanale):
-        - "Colori sul prezzo" (si sceglie): Ciclo MVRV | Fasi NUPL | Mayer | Bussola macro (Premium, ultimi 3 anni);
+        - "Colori sul prezzo" (si sceglie): MVRV | Fasi NUPL | Mayer | Fattori macro (Premium, dal 2011; v9.400: era "Bussola");
+        - v9.400 ZOOM: rotellina (a schermo intero; fuori con Ctrl), due dita sul telefono, pulsanti + / - / reimposta;
+          trascinando il prezzo ci si sposta nel tempo; la riga tra prezzo e indicatore si trascina per cambiare le altezze;
         - "Sotto il prezzo" come l'RSI (si sceglie): MVRV | NUPL | Mayer | Puell, con le loro zone;
         - "Periodo": 4 anni | 10 anni | Dal 2011;
         - prezzo realizzato = linea gialla tratteggiata, halving = linee verticali, mirino con tutti i valori della settimana;
@@ -50,26 +52,27 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  const BMS=(EB_PREMIUM&&X&&X.serie)||[],BCOL=[C.r,C.y,C.vc,C.v],BPAR=[L("Vento contrario","Headwind"),L("Vento debole","Weak wind"),L("Vento a favore","Tailwind"),L("Vento forte","Strong tailwind")];
  const bmDi=d=>{if(!BMS.length||d<BMS[0][0])return null;let lo=0,hi=BMS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BMS[m][0]<=d)lo=m;else hi=m-1;}return BMS[lo][2];};
  // ---------- scelte di chi guarda (ricordate nel browser, se si puo')
- const CH="ebBtcGraf";let ST={col:"mvrv",sot:"mvrv",per:10};
+ const CH="ebBtcGraf";let ST={col:"mvrv",sot:"mvrv",per:10,h2:.27};   // h2 = quota d'altezza del pannello sotto
+ let Z={a:0,b:1};                                                          // finestra di zoom (0-1 del periodo scelto)
  try{Object.assign(ST,JSON.parse(localStorage.getItem(CH)||"{}"));}catch(e){}
  if(ST.col=="bm"&&!BMS.length)ST.col="mvrv";
  const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(ST));}catch(e){}};
 
  // ================= 1) QUATTRO RIQUADRI =================
- const tile=(tit,val,col,par,sub,inf,extra="")=>`<div class="octl">${extra}<small>${tit}${inf?" "+inf:""}</small><b style="color:${col}">${val}</b><span style="color:${col}">${par}</span><em>${sub}</em></div>`;
+ const tile=(tit,val,col,par,sub,inf,extra="")=>`<div class="octl">${extra}<small><span class="octt">${tit}</span>${inf||""}</small><div class="ocvr"><b style="color:${col}">${val}</b><span style="--c:${col}">${par}</span></div></div>`;
  let T1="",T2="",T3="",T4="";
  if(O&&O.mvrv!=null){const z=zonaDi("mvrv",O.mvrv),nz=zonaDi("nupl",O.nupl);
-  T1=tile(L("Ciclo on-chain","On-chain cycle"),"MVRV "+nn(O.mvrv),z[2],z[3],(O.gz>1?L(`da ${O.gz} giorni`,`for ${O.gz} days`)+" &middot; ":"")+"NUPL "+nz[3].toLowerCase(),
-   info(L(`<b>MVRV</b>: valore di mercato di Bitcoin diviso per il valore realizzato (ogni moneta contata al prezzo del suo ultimo spostamento). Sotto 1 il prezzo (${usd(O.prezzo)}) &egrave; sotto il costo medio della rete (${usd(O.pr)}). <b>NUPL</b> ${nn(O.nupl)}: guadagno o perdita non realizzata della rete. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Dati del ${gg(O.al)}.`,
-    `<b>MVRV</b>: Bitcoin's market value divided by its realized value (each coin counted at the price it last moved). Below 1 the price (${usd(O.prezzo)}) is under the network's average cost (${usd(O.pr)}). <b>NUPL</b> ${nn(O.nupl)}: the network's unrealized profit or loss. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Data of ${gg(O.al)}.`)));}
+  T1=tile(L("Ciclo on-chain (MVRV)","On-chain cycle (MVRV)"),nn(O.mvrv),z[2],z[3],(O.gz>1?L(`da ${O.gz} giorni`,`for ${O.gz} days`)+" &middot; ":"")+"NUPL "+nz[3].toLowerCase(),
+   info(L(`${O.gz>1?`In zona &laquo;${z[3].toLowerCase()}&raquo; da ${O.gz} giorni. `:""}<b>MVRV</b> (Market Value to Realized Value): valore di mercato di Bitcoin diviso per il valore realizzato (ogni moneta contata al prezzo del suo ultimo spostamento). Sotto 1 il prezzo (${usd(O.prezzo)}) &egrave; sotto il costo medio della rete (${usd(O.pr)}). <b>NUPL</b> (Net Unrealized Profit/Loss) ${nn(O.nupl)}: guadagno o perdita non ancora incassata della rete. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Dati del ${gg(O.al)}.`,
+    `${O.gz>1?`In the "${z[3].toLowerCase()}" zone for ${O.gz} days. `:""}<b>MVRV</b> (Market Value to Realized Value): Bitcoin's market value divided by its realized value (each coin counted at the price it last moved). Below 1 the price (${usd(O.prezzo)}) is under the network's average cost (${usd(O.pr)}). <b>NUPL</b> ${nn(O.nupl)}: the network's unrealized profit or loss. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Data of ${gg(O.al)}.`)));}
  if(EB_PREMIUM&&X&&X.fattori){const P=X.punteggio,sf=X.fattori.filter(f=>!f.fav).length;
   const fat=X.fattori.map(f=>`${esc(f.nome)} ${f.v3==null?"n/d":f.unita=="pt"?nn(f.v3)+" pt":pc(f.v3)} (${f.fav?L("favorevole","favourable"):L("sfavorevole","unfavourable")})`).join("; ");
   const St=(D.stag||{}).BTC,M=St&&St.mesi,mi=+new Intl.DateTimeFormat("en",{timeZone:"Europe/Rome",month:"numeric"}).format(new Date())-1,sm=M&&M[mi];
   const Sx=(X.storico||{})[String(P)];
-  T2=tile(L("Bussola macro","Macro compass"),`${P} ${L("su","of")} 3`,BCOL[P],BPAR[P],L(`${sf} fattori sfavorevoli`,`${sf} unfavourable factors`),
+  T2=tile(L("Fattori macro","Macro factors"),`${P} ${L("su","of")} 3`,BCOL[P],BPAR[P],L(`${sf} fattori sfavorevoli`,`${sf} unfavourable factors`),
    info(L(`Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: ${fat}.${Sx&&Sx.n?` Dal ${X.dal}, con ${P} su 3, il mese dopo Bitcoin &egrave; salito nel ${Sx.pos}% dei mesi (media ${pc(Sx.media)}).`:""}${sm&&sm.n?` Stagionalit&agrave; del mese: mediana ${pc(sm.med)}, in rialzo ${sm.su} anni su ${sm.n}.`:""} Dati al ${gg(X.agg)}.`,
     `Three macro factors over the last 3 months, one point each if favourable: ${fat}.${Sx&&Sx.n?` Since ${X.dal}, with ${P} of 3, Bitcoin rose the following month in ${Sx.pos}% of months (average ${pc(Sx.media)}).`:""}${sm&&sm.n?` Seasonality of the month: median ${pc(sm.med)}, up ${sm.su} years of ${sm.n}.`:""} Data as of ${gg(X.agg)}.`)));}
- else T2=`<div class="octl ocpr"><small>${L("Bussola macro","Macro compass")} <i class="oclk">PREMIUM</i></small><b>${LUCCHETTO}</b><span>${L("Tre fattori macro e la storia dal 2011","Three macro factors and history since 2011")}</span><button type="button" class="ocpb" data-premium>${L("Passa a Premium","Go Premium")}</button></div>`;
+ else T2=`<div class="octl ocpr"><small><span class="octt">${L("Fattori macro","Macro factors")}</span><i class="oclk">PREMIUM</i></small><b>${LUCCHETTO}</b><span>${L("Tre fattori macro e la storia dal 2011","Three macro factors and history since 2011")}</span><button type="button" class="ocpb" data-premium>${L("Passa a Premium","Go Premium")}</button></div>`;
  if(SE&&(SE.fng||SE.cot)){const F=SE.fng,Co=SE.cot,fc=v=>v<25?C.r:v<45?C.y:v<=55?C.g:v<=75?C.vc:C.v;
   const cot=Co&&Co.spec&&Co.spec.indice!=null?L(`grandi speculatori CME ${Co.spec.indice}/100`,`CME large speculators ${Co.spec.indice}/100`):"";
   T3=F?tile(L("Sentiment","Sentiment"),F.v,fc(F.v),esc(EN?({"Paura estrema":"Extreme fear","Paura":"Fear","Neutro":"Neutral","Avidità":"Greed","Avidità estrema":"Extreme greed"}[F.cl]||F.cl||""):(F.cl||"")),cot,
@@ -77,7 +80,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
     `<b>Fear &amp; Greed</b>: crypto market mood from 0 (extreme fear) to 100 (extreme greed), data of ${gg(F.d)}.${Co?` <b>CME futures</b>: small traders ${(Co.retail||{}).indice??"n/a"}/100, large speculators ${(Co.spec||{}).indice??"n/a"}/100 (position versus the last year, report of ${gg(Co.d)}).`:""} It is context: on its own it has not anticipated Bitcoin consistently.`))):"";}
  const H=O&&O.halv;
  if(H){const dec=v=>{let d=0;while(d<8&&Math.abs(v*10**d-Math.round(v*10**d))>1e-9)d++;return d;};
-  T4=tile(L("Prossimo halving","Next halving"),"~"+dl(H.data),"var(--acc)",L(`ciclo al ${H.ciclo}%`,`cycle at ${H.ciclo}%`),L(`${fx(H.manca,0)} blocchi mancanti`,`${fx(H.manca,0)} blocks to go`),
+  T4=tile(L("Prossimo halving","Next halving"),"~"+dl(H.data),"var(--acc)",L(`ciclo ${H.ciclo}%`,`cycle ${H.ciclo}%`),L(`${fx(H.manca,0)} blocchi mancanti`,`${fx(H.manca,0)} blocks to go`),
    info(L(`<b>Halving</b>: ogni 210.000 blocchi (circa 4 anni) la ricompensa per ogni blocco si dimezza: da ${fx(H.premio,dec(H.premio))} a ${fx(H.dopo,dec(H.dopo))} BTC, nuove monete al giorno da ~${fx(Math.round(H.bpd*H.premio),0)} a ~${fx(Math.round(H.bpd*H.dopo),0)}. Rallenta l'emissione: il totale non superer&agrave; mai 21 milioni (gi&agrave; emesso il ${fx(H.emesse||0,1)}%). &Egrave; scritto nelle regole della rete e avviene in automatico. Data stimata dalla velocit&agrave; dei blocchi degli ultimi 30 giorni. Ultimo halving: ${gg(H.ult)}.`,
     `<b>Halving</b>: every 210,000 blocks (about 4 years) the reward per block is cut in half: from ${fx(H.premio,dec(H.premio))} to ${fx(H.dopo,dec(H.dopo))} BTC, new coins per day from ~${fx(Math.round(H.bpd*H.premio),0)} to ~${fx(Math.round(H.bpd*H.dopo),0)}. It slows issuance: the total will never exceed 21 million (${fx(H.emesse||0,1)}% already issued). It is written into the network's rules and happens automatically. Date estimated from the block pace of the last 30 days. Last halving: ${gg(H.ult)}.`)),
    `<u class="occic" style="--w:${Math.max(2,Math.min(100,H.ciclo))}%"></u>`);}
@@ -86,14 +89,15 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  // ================= 2) GRAFICO UNICO =================
  const S=(O&&O.storia)||[];
  const seg=(id,lab,opz,v)=>`<div class="ocgrp"><span class="oclab">${lab}</span><div class="ocseg" data-k="${id}" role="group" aria-label="${lab}">${opz.map(([k,t,lock])=>`<button type="button" data-v="${k}" class="${String(k)==String(v)?"on":""}${lock?" lk":""}" aria-pressed="${String(k)==String(v)}"${lock?` title="${L("Solo Premium","Premium only")}"`:""}>${t}${lock?` ${LUCCHETTO}`:""}</button>`).join("")}</div></div>`;
- const grafico=S.length>20?`<h2>${L("Bitcoin e i suoi indicatori","Bitcoin and its indicators")} ${info(L(
-   "Bitcoin settimanale in scala logaritmica. <b>Colori sul prezzo</b>: la zona dell'indicatore scelto in ogni settimana, cos&igrave; si vede cosa ha fatto il prezzo dopo. <b>Sotto il prezzo</b>: l'indicatore con le sue zone, come l'RSI. Linea gialla tratteggiata = prezzo realizzato (costo medio della rete). Linee verticali = halving. <b>Fasi NUPL</b>: capitolazione sotto 0, speranza o paura fino a 0,25, ottimismo fino a 0,5, fiducia fino a 0,75, euforia oltre.",
-   "Weekly Bitcoin on a log scale. <b>Colours on the price</b>: the zone of the chosen indicator each week, so you can see what the price did next. <b>Below the price</b>: the indicator with its zones, like RSI. Dashed yellow line = realized price (the network's average cost). Vertical lines = halvings. <b>NUPL phases</b>: capitulation below 0, hope or fear up to 0.25, optimism up to 0.5, belief up to 0.75, euphoria above."))}</h2>
+ const grafico=S.length>20?`<h2>${L("Analisi on-chain di Bitcoin","Bitcoin on-chain analysis")} ${info(L(
+   "<b>MVRV</b> (Market Value to Realized Value): valore di mercato diviso per il prezzo medio a cui la rete ha comprato. Sotto 1 il prezzo &egrave; sotto il costo medio. <b>NUPL</b> (Net Unrealized Profit/Loss): guadagno o perdita non ancora incassata della rete, da capitolazione (sotto 0) a euforia (sopra 0,75). <b>Mayer Multiple</b>: prezzo diviso per la media degli ultimi 200 giorni. <b>Puell Multiple</b>: ricavi giornalieri dei minatori divisi per la media di un anno. <b>Fattori macro</b>: condizioni finanziarie, dollaro e credito high yield, un punto per ogni fattore favorevole. Linea gialla tratteggiata: prezzo realizzato. Linee verticali: halving. <b>Zoom</b>: rotellina, due dita o + e &minus;; trascina il grafico per spostarti e la riga tra i due grafici per cambiarne l'altezza.",
+   "<b>MVRV</b> (Market Value to Realized Value): market value divided by the average price the network paid. Below 1 the price is under the average cost. <b>NUPL</b> (Net Unrealized Profit/Loss): the network's profit or loss not yet taken, from capitulation (below 0) to euphoria (above 0.75). <b>Mayer Multiple</b>: price divided by its 200-day average. <b>Puell Multiple</b>: miners' daily revenue divided by its one-year average. <b>Macro factors</b>: financial conditions, the dollar and high-yield credit, one point for each favourable factor. Dashed yellow line: realized price. Vertical lines: halvings. <b>Zoom</b>: mouse wheel, two fingers or + and &minus;; drag the chart to move and the line between the two charts to change their height."))}</h2>
   <div class="occard"><div class="ocbar2">
-   ${seg("col",L("Colori sul prezzo","Price colours"),[["mvrv","MVRV"],["nupl",L("Fasi NUPL","NUPL phases")],["mayer","Mayer"],["bm",L("Bussola","Compass"),!BMS.length]],ST.col)}
+   ${seg("col",L("Colori sul prezzo","Price colours"),[["mvrv","MVRV"],["nupl",L("Fasi NUPL","NUPL phases")],["mayer","Mayer"],["bm","Macro",!BMS.length]],ST.col)}
    ${seg("sot",L("Sotto il prezzo","Below the price"),[["mvrv","MVRV"],["nupl","NUPL"],["mayer","Mayer"],["puell","Puell"]],ST.sot)}
    ${seg("per",L("Periodo","Period"),[[4,L("4 anni","4 years")],[10,L("10 anni","10 years")],[99,L("Dal 2011","Since 2011")]],ST.per)}</div><button type="button" class="ocfs" aria-pressed="false" title="${L("Schermo intero","Full screen")}" aria-label="${L("Schermo intero","Full screen")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ocfa" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="ocfb" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
-   <div class="ocleg"></div><div class="ocgw"><div class="ocsvg"></div><div class="octip" hidden></div></div></div>`:"";
+   <div class="ocleg"></div><div class="ocgw"><div class="ocsvg"></div><div class="ochit"></div><div class="octip" hidden></div>
+    <div class="oczm" role="group" aria-label="Zoom"><button type="button" data-z="-" title="${L("Riduci","Zoom out")}" aria-label="${L("Riduci","Zoom out")}">&minus;</button><button type="button" data-z="+" title="${L("Ingrandisci","Zoom in")}" aria-label="${L("Ingrandisci","Zoom in")}">+</button><button type="button" data-z="0" class="oczr" title="${L("Reimposta","Reset")}" aria-label="${L("Reimposta lo zoom","Reset zoom")}" hidden>&#8634;</button></div></div></div>`:"";
  // ================= 3) STATISTICA DELLA ZONA DI OGGI =================
  const St=O&&O.stat,ZN=[L("sottovalutato (MVRV sotto 1)","undervalued (MVRV below 1)"),"",L("caro (MVRV 2,4-3,5)","expensive (MVRV 2.4-3.5)"),L("molto caro (MVRV sopra 3,5)","very expensive (MVRV above 3.5)")];
  const stat=St?`<div class="ocstat" style="--zc:${IND.mvrv.z[St.zona][2]}"><b>${St.su} ${L("su","of")} ${St.n}</b><span>${L(
@@ -107,14 +111,20 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  if(!grafico)return;
 
  // ---------- disegno del grafico
- const card=box.querySelector(".occard"),sv=box.querySelector(".ocsvg"),tip=box.querySelector(".octip"),leg=box.querySelector(".ocleg");let G=null;
+ // v9.400 strato trasparente sopra il grafico che riceve mouse e dita: il disegno si rifà a ogni zoom e un dito
+ //   rimasto su un elemento cancellato non manderebbe piu' i movimenti (zoom a due dita e riga trascinata si fermavano)
+ const card=box.querySelector(".occard"),sv=box.querySelector(".ocsvg"),hit=box.querySelector(".ochit"),tip=box.querySelector(".octip"),leg=box.querySelector(".ocleg");let G=null;
  function colore(s){if(ST.col=="bm")return "#e6e9ee";const z=zonaDi(ST.col,IND[ST.col].v(s));return z?z[2]:C.g;}
  function disegna(){const W=Math.max(240,sv.clientWidth||600),mob=W<600,FULL=card.classList.contains("ocfull"),GAP=14,B=22,Lm=4,R=46,T=8;
   // a schermo intero il grafico prende tutta l'altezza libera sotto i comandi (il pannello sotto cresce un po')
-  const H2=FULL?Math.round(Math.max(mob?92:112,innerHeight*.2)):mob?92:112,
-        H1=FULL?Math.max(160,Math.round(innerHeight-(sv.getBoundingClientRect().top-card.getBoundingClientRect().top)-H2-GAP-B-20)):mob?230:300,HT=H1+GAP+H2+B;
+  //   v9.400 l'altezza totale si divide tra prezzo e pannello sotto secondo ST.h2 (si cambia trascinando la riga tra i due)
+  const TA=FULL?Math.max(260,Math.round(innerHeight-(sv.getBoundingClientRect().top-card.getBoundingClientRect().top)-GAP-B-20)):mob?322:412,
+        H2=Math.round(TA*Math.max(.15,Math.min(.6,ST.h2||.27))),H1=TA-H2,HT=H1+GAP+H2+B;
   const fine=S[S.length-1][0],da=ST.per==99?"0000":String(+fine.slice(0,4)-ST.per)+fine.slice(4);
-  const Dd=S.filter(s=>s[0]>=da),N=Dd.length;if(N<5)return;
+  const Dall=S.filter(s=>s[0]>=da),NA=Dall.length;if(NA<5)return;
+  // finestra di zoom: almeno 12 settimane
+  const i0=Math.max(0,Math.floor(Z.a*(NA-1))),i1=Math.min(NA-1,Math.max(i0+11,Math.ceil(Z.b*(NA-1))));
+  const Dd=Dall.slice(i0,i1+1),N=Dd.length;zr.hidden=Z.a<=0&&Z.b>=1;
   const lg=Math.log10,pv=Dd.flatMap(s=>[s[1],s[2]]).filter(v=>v>0),lo=lg(Math.min(...pv))-.05,hi=lg(Math.max(...pv))+.05;
   const Xx=i=>Lm+i/(N-1)*(W-Lm-R),Y=p=>T+(hi-lg(p))/(hi-lo)*(H1-T);let g="";
   // griglia logaritmica: 1, 2, 5 per ogni potenza di 10 (sul telefono solo 1 e 5 se le righe sono troppe)
@@ -138,11 +148,15 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   for(const v of I.lv)g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y2(v).toFixed(1)}" y2="${Y2(v).toFixed(1)}" class="oclv"/><text x="${W-R+5}" y="${(Y2(v)+4).toFixed(1)}" class="octx">${(v<0?"−":"")+fx(Math.abs(v),v%1?(v*10%1?2:1):0)}</text>`;
   const pi=Dd.map((s,i)=>{const v=I.v(s);return v==null?null:Xx(i).toFixed(1)+" "+Y2(v).toFixed(1);}).filter(Boolean);
   g+=`<path d="M${pi.join("L")}" class="ocil"/><rect x="${Lm+4}" y="${y0+4}" width="${I.n.length*6.6+10}" height="17" rx="5" class="ocpan"/><text x="${Lm+9}" y="${y0+16}" class="ocin">${I.n}</text>`;
-  // anni sull'asse
-  let ua="";const passo=N>420?(mob?3:2):N>200&&mob?2:1;Dd.forEach((s,i)=>{const a=s[0].slice(0,4);if(a!=ua&&i>3&&+a%passo==0)g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${a}</text>`;ua=a;});
+  // asse del tempo: anni; con lo zoom sotto i 2 anni (circa 104 settimane) anche i mesi (trimestri sul telefono)
+  if(N>104){let ua="";const passo=N>420?(mob?3:2):N>200&&mob?2:1;Dd.forEach((s,i)=>{const a=s[0].slice(0,4);if(a!=ua&&i>3&&+a%passo==0)g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${a}</text>`;ua=a;});}
+  else{let um="";const pm=N>52||mob?3:1;Dd.forEach((s,i)=>{const m=s[0].slice(0,7);if(m!=um&&i>1&&(+m.slice(5)-1)%pm==0){const t=new Date(s[0]+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short"})+(m.slice(5)=="01"||i<6?" "+m.slice(2,4):"");
+    g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${t}</text>`;}um=m;});}
+  // riga tra prezzo e pannello sotto: si trascina per cambiare le altezze
+  g+=`<rect class="ocspl" x="${Lm}" y="${H1+1}" width="${W-Lm-R}" height="${GAP-2}"/><line class="ocspg" x1="${(W-R)/2-14}" x2="${(W-R)/2+14}" y1="${H1+GAP/2}" y2="${H1+GAP/2}"/>`;
   g+=`<line class="ocmir" x1="0" x2="0" y1="${T}" y2="${H1+GAP+H2}" style="display:none"/>`;
   sv.innerHTML=`<svg width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="${L("Bitcoin settimanale con gli indicatori on-chain","Weekly Bitcoin with on-chain indicators")}">${g}</svg>`;
-  G={Dd,N,Xx,W,Lm,R};
+  G={Dd,N,Xx,W,Lm,R,H1,GAP,TA,NA,T};
   // legenda dei colori sul prezzo
   const zl=ST.col=="bm"?[0,1,2,3].map(k=>[BCOL[k],`${k} ${L("su","of")} 3`]):IND[ST.col].z.map(z=>[z[2],z[3]]);
   leg.innerHTML=zl.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")+`<span><i class="ocrpi"></i>${L("Prezzo realizzato","Realized price")}</span>`;
@@ -153,14 +167,42 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   m.setAttribute("x1",G.Xx(i));m.setAttribute("x2",G.Xx(i));m.style.display="";
   const z=ST.col=="bm"?null:zonaDi(ST.col,IND[ST.col].v(s)),b=bmDi(s[0]);
   tip.hidden=false;tip.innerHTML=`<b>${dl(s[0])}</b><span>${L("Prezzo","Price")} ${usd(s[1])} &middot; ${L("realizzato","realized")} ${usd(s[2])}</span>
-   <span>MVRV ${nn(s[3])} &middot; NUPL ${nn(1-1/s[3])}</span><span>Mayer ${nn(s[4])}${s[5]!=null?" &middot; Puell "+nn(s[5]):""}</span>${z?`<span style="color:${z[2]}">${z[3]}</span>`:""}${b!=null?`<span style="color:${BCOL[b]}">${L("Bussola","Compass")} ${b} ${L("su","of")} 3</span>`:""}`;
+   <span>MVRV ${nn(s[3])} &middot; NUPL ${nn(1-1/s[3])}</span><span>Mayer ${nn(s[4])}${s[5]!=null?" &middot; Puell "+nn(s[5]):""}</span>${z?`<span style="color:${z[2]}">${z[3]}</span>`:""}${b!=null?`<span style="color:${BCOL[b]}">${L("Fattori macro","Macro factors")} ${b} ${L("su","of")} 3</span>`:""}`;
   const tw=tip.offsetWidth;tip.style.left=Math.max(0,G.Xx(i)+12+tw>G.W?G.Xx(i)-tw-12:G.Xx(i)+12)+"px";}
  const via=()=>{tip.hidden=true;const m=sv.querySelector(".ocmir");if(m)m.style.display="none";};
  // dopo un tocco il browser simula anche il mouse: il mouseleave finto non deve chiudere il mirino
- let tocco=0;sv.addEventListener("mousemove",mirino);
- sv.addEventListener("touchstart",e=>{tocco=Date.now();mirino(e);},{passive:true});sv.addEventListener("touchmove",mirino,{passive:true});
- sv.addEventListener("mouseleave",()=>{if(Date.now()-tocco>1000)via();});
- sv.addEventListener("touchend",()=>{tocco=Date.now();setTimeout(()=>{if(Date.now()-tocco>=1500)via();},1600);});
+ let tocco=0;hit.addEventListener("mousemove",e=>{if(G){const y=e.clientY-sv.getBoundingClientRect().top;hit.style.cursor=y>=G.H1-3&&y<=G.H1+G.GAP+3?"row-resize":tr&&tr.mosso?"grabbing":"grab";}
+  if(!tr||!tr.mosso)mirino(e);});
+ hit.addEventListener("touchstart",e=>{tocco=Date.now();if(e.touches.length==1)mirino(e);},{passive:true});hit.addEventListener("touchmove",e=>{if(e.touches.length==1&&!th)mirino(e);},{passive:true});
+ hit.addEventListener("mouseleave",()=>{if(Date.now()-tocco>1000)via();});
+ hit.addEventListener("touchend",()=>{tocco=Date.now();setTimeout(()=>{if(Date.now()-tocco>=1500)via();},1600);});
+ // ---------- v9.400 ZOOM E SPOSTAMENTO (Ya: "zoom tattico, soprattutto a schermo intero")
+ //   zooma(f, c): f<1 ingrandisce, f>1 riduce, intorno al punto c (0-1 della finestra visibile)
+ function zooma(f,c=.5){const w=Z.b-Z.a,nw=Math.max(12/Math.max(G?G.NA:100,13),Math.min(1,w*f)),cx=Z.a+w*c;
+  let a=cx-nw*c,b=a+nw;if(a<0){b-=a;a=0;}if(b>1){a-=b-1;b=1;}Z={a:Math.max(0,a),b:Math.min(1,b)};via();disegna();}
+ function sposta(dx){if(!G)return;const w=Z.b-Z.a;let a=Z.a-dx/(G.W-G.Lm-G.R)*w;a=Math.max(0,Math.min(1-w,a));if(a!=Z.a){Z={a,b:a+w};disegna();}}
+ const zr=box.querySelector(".oczr");
+ box.querySelector(".oczm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const z=b.dataset.z;
+  if(z=="0"){Z={a:0,b:1};via();disegna();}else zooma(z=="+"?.6:1/.6,1);/* i pulsanti tengono fermo il lato destro (oggi) */console.log("[crypto cima] zoom",z,JSON.stringify(Z));});
+ // rotellina: a schermo intero sempre, altrimenti con Ctrl (cosi' la pagina continua a scorrere normalmente)
+ hit.addEventListener("wheel",e=>{if(!card.classList.contains("ocfull")&&!e.ctrlKey)return;e.preventDefault();if(!G)return;
+  const r=sv.getBoundingClientRect(),c=Math.max(0,Math.min(1,(e.clientX-r.left-G.Lm)/(G.W-G.Lm-G.R)));zooma(e.deltaY>0?1.2:1/1.2,c);},{passive:false});
+ // mouse: trascinando il prezzo ci si sposta; trascinando la riga in mezzo si cambiano le altezze
+ let tr=null;
+ hit.addEventListener("mousedown",e=>{if(!G||e.button)return;const r=sv.getBoundingClientRect(),y=e.clientY-r.top;
+  tr={x:e.clientX,y:e.clientY,h:y>=G.H1-3&&y<=G.H1+G.GAP+3,h2:ST.h2};if(tr.h)e.preventDefault();});
+ addEventListener("mousemove",e=>{if(!tr)return;if(tr.h){ST.h2=Math.max(.15,Math.min(.6,tr.h2-(e.clientY-tr.y)/G.TA));disegna();return;}
+  const dx=e.clientX-tr.x;if(Math.abs(dx)>2){via();sposta(dx);tr.x=e.clientX;tr.mosso=1;}});
+ addEventListener("mouseup",()=>{if(tr&&tr.h){salva();console.log("[crypto cima] altezza pannello",ST.h2.toFixed(2));}tr=null;});
+ // telefono: due dita = zoom e spostamento; un dito sulla riga in mezzo = altezze; un dito sul grafico = mirino
+ let pz=null,th=null;
+ hit.addEventListener("touchstart",e=>{if(!G)return;const r=sv.getBoundingClientRect();
+  if(e.touches.length==2){const [p,q]=e.touches;pz={d:Math.abs(p.clientX-q.clientX)||1,c:((p.clientX+q.clientX)/2-r.left-G.Lm)/(G.W-G.Lm-G.R),x:(p.clientX+q.clientX)/2};via();}
+  else{const y=e.touches[0].clientY-r.top;th=y>=G.H1-6&&y<=G.H1+G.GAP+6?{y:e.touches[0].clientY,h2:ST.h2}:null;}},{passive:true});
+ hit.addEventListener("touchmove",e=>{if(pz&&e.touches.length==2){e.preventDefault();const [p,q]=e.touches,d=Math.abs(p.clientX-q.clientX)||1,x=(p.clientX+q.clientX)/2;
+   if(Math.abs(d/pz.d-1)>.04){zooma(pz.d/d,Math.max(0,Math.min(1,pz.c)));pz.d=d;}if(Math.abs(x-pz.x)>2){sposta(x-pz.x);pz.x=x;}}
+  else if(th){e.preventDefault();ST.h2=Math.max(.15,Math.min(.6,th.h2-(e.touches[0].clientY-th.y)/G.TA));via();disegna();}},{passive:false});
+ hit.addEventListener("touchend",e=>{if(e.touches.length<2)pz=null;if(th&&!e.touches.length){th=null;salva();}});
  // ---------- scelte
  // ---------- SCHERMO INTERO (Ya, 14/12/2026): la card del grafico copre lo schermo; si esce col pulsante, con Esc o col
  //   tasto "indietro" del telefono (una voce nella cronologia, come il grafico a candele)
@@ -176,9 +218,9 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  addEventListener("resize",()=>{if(card.classList.contains("ocfull"))disegna();});
  box.querySelectorAll(".ocseg").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("lk")){console.log("[crypto cima] bussola sul prezzo: solo Premium");const p=document.createElement("button");p.setAttribute("data-premium","");p.hidden=true;box.appendChild(p);p.click();p.remove();return;}
-  const k=sg.dataset.k;ST[k]=k=="per"?+b.dataset.v:b.dataset.v;salva();
+  const k=sg.dataset.k;ST[k]=k=="per"?+b.dataset.v:b.dataset.v;if(k=="per")Z={a:0,b:1};salva();
   sg.querySelectorAll("button").forEach(x=>{const on=x==b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});via();disegna();}));
  disegna();
  let lw=0;new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>30){lw=w;disegna();}}).observe(box);
- window.ebOnchain={disegna,pieno,stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
+ window.ebOnchain={disegna,pieno,zooma,zoom:()=>({...Z}),stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
 })();}catch(e){fail("Cima della scheda Crypto","btc",e);}

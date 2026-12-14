@@ -34,7 +34,9 @@ FILE = "btc_macro.json"
 DAL = "2010-07-01"              # tutto lo storico di Bitcoin (EODHD parte dal 13/07/2010)
 STORIA_DAL = "2011-01"          # lo studio parte dal 2011: prima Bitcoin era un mercato troppo piccolo
 MESI_TREND = 3                  # i fattori si misurano sui 3 mesi precedenti
-SETT_GRAFICO = 156              # 3 anni di settimane nel grafico
+SETT_GRAFICO = 832              # v9.400 (Ya: "si vede solo una parte di grafico, sembra un'anomalia") tutta la storia dal 2011
+                                #   (era 156 = 3 anni): il grafico unico della scheda Crypto colora il prezzo con i fattori macro
+                                #   su qualsiasi periodo. Le settimane senza tutti i dati contano come fattore non favorevole.
 EODHD = {"btc": "BTC-USD.CC", "dxy": "DXY.INDX", "hyg": "HYG.US", "spx": "GSPC.INDX", "oro": "XAUUSD.FOREX"}
 FRED = {"nfci": "NFCI", "vix": "VIXCLS"}
 # i tre fattori: (chiave, nome, unita', favorevole se la variazione e' ... , come si misura la variazione)
@@ -159,7 +161,7 @@ def calcola(S, oggi=None):
             per[p].append(math.log(b1 / b0) * 100)
     storico = {str(p): {"media": round(sum(v) / len(v), 1), "pos": round(100 * sum(1 for x in v if x > 0) / len(v)),
                         "n": len(v)} for p, v in per.items() if v}
-    # 3) GRAFICO: Bitcoin settimanale (ultimi 3 anni) con il punteggio di ogni settimana (13 settimane = 3 mesi)
+    # 3) GRAFICO: Bitcoin settimanale (dal 2011, v9.400) con il punteggio di ogni settimana (13 settimane = 3 mesi)
     W = {k: _settimane(S[k]) for k in ["btc"] + [f[0] for f in FATTORI]}
     sett = sorted(W["btc"])
     serie = []
