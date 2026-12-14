@@ -35,6 +35,6 @@ const EB_PREZZI=(()=>{
  return {CAMBIO,CAMBIO2,VECCHI,NUOVI,LISTINO_B,PROMO,nuovi:()=>nuovi(),listino:()=>del(Date.now()),
   di:d=>{const t=Date.parse(d||"");return del(isNaN(t)?Date.now():t);},
   // durata della prova per chi si registra adesso (la crea il database: privato.nuovo_utente, stessa data)
-  // v9.60 chi arriva con il link di un amico (?invito=, ricordato in localStorage "ebInvito") prova 14 giorni
-  prova:()=>{try{if(localStorage.getItem("ebInvito"))return 14;}catch(e){}return Date.now()>=PROVA7?7:14;}};
+  // v9.60 chi arrivava con il link di un amico provava 14 giorni; v9.393 (Ya) 7 giorni per tutti, link compreso
+  prova:()=>Date.now()>=PROVA7?7:14};
 })();

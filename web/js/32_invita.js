@@ -46,9 +46,9 @@ try{(function(){
   box.innerHTML=`<div class="cmodal-box ivbox" role="dialog" aria-modal="true" aria-labelledby="ivt">
    <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.4-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></span>
     <div><h3 id="ivt">${T("Invita amici")} <button type="button" class="info" data-apri="ivinfo" aria-expanded="false" aria-label="${T("Come funziona")}">i</button></h3>
-     <p>${T("Con il tuo link il tuo amico prova Premium per 14 giorni invece di 7. Se si abbona, tu ricevi 1 mese di Premium.")}</p></div>
+     <p>${T("Il tuo amico prova Premium per 7 giorni. Se si abbona, tu ricevi 1 mese di Premium.")}</p></div>
     <button type="button" class="fbx" aria-label="${T("Chiudi")}">&#x2715;</button></div>
-   <p id="ivinfo" class="sub infotesto">${T("Chi si iscrive con il tuo link prova Premium per 14 giorni invece di 7. Il tuo mese si aggiunge da solo quando l'amico fa il primo pagamento, ed è segnato qui sotto. La sola iscrizione non basta; se il pagamento viene rimborsato, il mese si toglie. Non c'è un limite di amici. Degli amici vedi solo lo stato, mai nome o email.")}</p>
+   <p id="ivinfo" class="sub infotesto">${T("Chi si iscrive con il tuo link prova Premium per 7 giorni. Il tuo mese si aggiunge da solo quando l'amico fa il primo pagamento, ed è segnato qui sotto. La sola iscrizione non basta; se il pagamento viene rimborsato, il mese si toglie. Non c'è un limite di amici. Degli amici vedi solo lo stato, mai nome o email.")}</p>
    <div class="ivlink"><input type="text" readonly value="${esc(url)}" aria-label="${T("Il tuo link personale")}">
     <button type="button" class="ivcopia">${ICO_COPIA}<span>${T("Copia")}</span></button>
     ${navigator.share?`<button type="button" class="ivcond" aria-label="${T("Condividi")}">${ICO_COND}<span>${T("Condividi")}</span></button>`:""}</div>
