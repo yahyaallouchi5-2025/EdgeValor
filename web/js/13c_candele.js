@@ -1415,7 +1415,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      rs=el.getBoundingClientRect(),rp=ck.offsetParent.getBoundingClientRect(),hh=ck.offsetHeight||14;
      ck.style.top=Math.round(rs.top-rp.top+yb-4-hh/2)+"px";ck.style.bottom="auto";G.clkW=ck.offsetWidth;}}
    // la linea della candela letta resta dove era (prima spariva a ogni ridisegno: tremolio)
-   if(S.ci!=null&&S.ci>=a0&&S.ci<=a1)mirino();}
+   if(S.ci!=null&&S.ci>=a0&&S.ci<=Math.max(a1,Math.ceil(v.i1)))mirino();}   // v9.404 anche nello spazio futuro
   // v9.210 alert dal grafico: scheda del terminale, utente con gli alert (Premium), strumento con prezzo vero
   function ALOK(){return SK&&window.ebAllerte&&ebAllerte.ok&&ebAllerte.ok()&&!!ebAllerte.strumentoAttivo;}
   // menu del "+": "Aggiungi alert su ... a X" e "Disegna una linea orizzontale a X" (foglio in basso sul telefono)
@@ -1488,7 +1488,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     const vic=ord.length?G.nl.filter(([x])=>Math.abs(x-ord[0][0])<1):[];
     if(vic.length){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));
      mostraFl(`<b>${d?DATA.format(vic[0][1].t):ORA.format(vic[0][1].t)}</b>`+vic.map(([,e])=>descr(e)).join(""),px);return;}}
-   const i=Math.max(G.a0,Math.min(G.a1,Math.round(v.i0+(px-G.pl)/G.cw-.5))),x=B[i];if(!x)return;S.ci=i;if(SK)ohlcT(i);
+   // v9.404 (Ya: "il misurino si blocca sulla candela corrente") il mirino scorre anche nello spazio vuoto a destra:
+   //   oltre l'ultima candela mostra la data / ora futura e il prezzo dove sta il mouse (utile col Range 5G e coi disegni)
+   const iF=Math.max(G.a1,Math.ceil(v.i1)-1),i=Math.max(G.a0,Math.min(iF,Math.round(v.i0+(px-G.pl)/G.cw-.5)));
+   if(i>=B.length){const u=B[B.length-1],fu=tempoFuturo(B,i);S.ci=i;if(SK)ohlcT(null);
+    S.cp=py!=null?G.hi-(py-G.pt)/G.PH*(G.hi-G.lo):u.c;mirino();
+    mostraFl(`<b>${d?DATA.format(fu.t):ORA.format(fu.t)}</b><span class="vfc-tn">${EB_LANG=="en"?"future":"futuro"}${py!=null?` · ${fmt(S.cp)}`:""}</span>`,px);return;}
+   const x=B[i];if(!x)return;S.ci=i;if(SK)ohlcT(i);
    // prezzo del mirino: dove sta il mouse; col dito (tocco) la chiusura della candela, che e' quella che si legge
    S.cp=py!=null?G.hi-(py-G.pt)/G.PH*(G.hi-G.lo):x.c;mirino();
    const dentro=t=>d?giornoDi(t)==x.g:t>=x.t&&t<x.t+DUR(),g0=d?x.g:new Date(x.t).toISOString().slice(0,10);

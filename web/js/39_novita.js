@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T22:36",t:"Mirino libero oltre l'ultima candela",x:"Nel grafico il mirino scorre anche nello spazio vuoto a destra: mostra la data futura e il prezzo dove punti, utile con il Range 5G e i disegni.",s:""},
   {d:"2026-12-14T21:45",t:"Range 5G tarato su ogni mercato",x:"Colori neutri: il ventaglio misura l'ampiezza del movimento, non la direzione. La zona si adatta alla volatilità del momento: più larga quando il mercato è agitato, più stretta quando è calmo. Nella (i) trovi come si usa con i prezzi di oggi e la prova su quel mercato. Su orario e 4 ore il ventaglio dura 5 giorni di borsa.",s:""},
   {d:"2026-12-14T21:25",t:"Range 5G: verde e rosso, Fissa e scadenza",x:"Il ventaglio mostra in verde fin dove può salire il prezzo e in rosso fin dove può scendere nei 5 giorni di borsa, con la scadenza in legenda. Con Fissa lo blocchi al tuo ingresso; un clic su Range 5G in legenda lo toglie o lo rimette.",s:""},
   {d:"2026-12-14T19:40",t:"Algoritmo Range 5G sul grafico",x:"Nel grafico a candele, menu Indicatori: la zona in cui il prezzo è rimasto 9 volte su 10 nei 5 giorni successivi, calcolata sui movimenti reali di ogni strumento. Parte dall'ultimo prezzo e si aggiorna a ogni nuovo prezzo. Verificato su 121 mercati.",s:""},
