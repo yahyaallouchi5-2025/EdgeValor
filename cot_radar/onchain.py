@@ -31,7 +31,7 @@ ANOMALIE (Ya: "cablati per le anomalie"): dato vecchio, MVRV fuori scala, salti 
   (storico/onchain.json) con la sua data e la sorveglianza manda l'email al fondatore (stato.json -> "oc").
   RESET: non serve un archivio da azzerare. Ogni giro riscarica TUTTA la storia e ricalcola da capo, quindi un dato
   sbagliato sparisce da solo al giro dopo; il file salvato serve solo come paracadute.
-DEBUG: python -c "from cot_radar import onchain as o; import json; d=o.calcola(o.scarica()); d.pop('serie'); print(json.dumps(d, indent=1))"
+DEBUG: python -c "from cot_radar import onchain as o; import json; d=o.calcola(o.scarica()); d.pop('storia'); print(json.dumps(d, indent=1))"
 """
 import json
 import math
@@ -50,7 +50,7 @@ STAT_ZONE = (0, 2, 3)           # la zona neutra non ha una statistica (non e' u
 PAUSA_EPISODIO = 30             # giorni fuori zona prima di contare un nuovo episodio
 ORIZZONTE = 365                 # 12 mesi
 DIVISIONE = "2019-01-01"        # verifica fuori campione: 2011-2018 contro 2019-oggi
-SETT_GRAFICO = 209              # 4 anni di settimane nel grafico che si apre al tocco
+STORIA_DAL = "2011-01-01"       # v9.399 grafico unico della scheda Crypto: tutta la storia, un punto a settimana
 BLOCCHI_HALVING = 210000
 # date ufficiali degli halving passati (UTC). I conteggi giornalieri possono sbagliare di un blocco a cavallo della
 # mezzanotte (2024: blocco 840.000 alle 00:09 del 20/04): per le date gia' avvenute vale questa tabella.
@@ -196,12 +196,30 @@ def calcola(righe):
             break
         gz += 1
     st = statistica(giorni, zo) if zo in STAT_ZONE else None
-    # serie del grafico: un punto a settimana (stesso giorno della settimana di oggi), ultimi 4 anni
-    serie = [[r["d"], round(r["p"]), round(p)] for r, p in zip(v, pr)][::-1][::7][:SETT_GRAFICO][::-1]
+    # v9.399 STORIA per il grafico unico di Bitcoin (Ya: "gli indicatori li voglio vedere sul prezzo, come l'RSI"):
+    #   un punto a settimana (stesso giorno della settimana di oggi) dal 2011:
+    #   [data, prezzo, prezzo realizzato, MVRV, Mayer, Puell]. Il NUPL si ricava in pagina: 1 - 1/MVRV.
+    ps = [r["p"] for r in v]
+    iss_d = {r["d"]: r["iss"] for r in righe}
+    iss_l = [r["iss"] for r in righe]
+    pos = {r["d"]: i for i, r in enumerate(righe)}
+    storia = []
+    for i in range(len(v) - 1, -1, -7):
+        r = v[i]
+        if r["d"] < STORIA_DAL:
+            break
+        m200 = _media(ps[max(0, i - 199):i + 1])
+        j = pos[r["d"]]
+        m365 = _media(iss_l[max(0, j - 364):j + 1])
+        pu = iss_d.get(r["d"]) / m365 if iss_d.get(r["d"]) and m365 and j >= 364 else None
+        p = r["p"]
+        storia.append([r["d"], round(p, 2 if p < 100 else 0), round(pr[i], 2 if pr[i] < 100 else 0), round(r["mvrv"], 3),
+                       round(p / m200, 3) if m200 else None, None if pu is None else round(pu, 3)])
+    storia.reverse()
     out = {"al": ult["d"], "prezzo": round(ult["p"]), "mvrv": round(ult["mvrv"], 3), "zona": zo, "gz": gz,
            "pr": round(pr[-1]), "nupl": round(1 - 1 / ult["mvrv"], 3), "z": None if z is None else round(z, 2),
            "mayer": round(mayer, 2), "puell": None if puell is None else round(puell, 2),
-           "stat": st if st and st["robusta"] else None, "serie": serie, "halv": halving(righe)}
+           "stat": st if st and st["robusta"] else None, "storia": storia, "halv": halving(righe)}
     if out["halv"]:                                                # quota dei 21 milioni gia' emessa
         out["halv"]["emesse"] = round(ult["sply"] / 21e6 * 100, 2)
     log.info("on-chain: %s MVRV %.3f (zona %d da %d giorni), prezzo realizzato %d, Mayer %.2f, Puell %s, statistica %s",

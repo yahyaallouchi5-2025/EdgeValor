@@ -35,6 +35,16 @@ class TestFormule(unittest.TestCase):
         self.assertEqual(d["zona"], 1)
         self.assertIsNone(d["stat"])                     # zona neutra: nessuna statistica
 
+    def test_storia_settimanale(self):
+        # v9.399 grafico unico: un punto ogni 7 giorni dal 2011, ultimo punto = ultimo giorno, NUPL ricavabile dall'MVRV
+        r = giorni_finti(n=1500, mvrv=lambda i: 2.0, dal=date(2011, 1, 1))
+        st = o.calcola(r)["storia"]
+        self.assertEqual(st[-1][0], r[-1]["d"])
+        self.assertEqual((date.fromisoformat(st[-1][0]) - date.fromisoformat(st[-2][0])).days, 7)
+        self.assertEqual(st[-1][1:5], [100.0, 50.0, 2.0, 1.0])
+        self.assertEqual(st[-1][5], 1.0)                     # Puell con un anno di dati
+        self.assertIsNone(st[0][5])                          # meno di un anno: niente Puell
+
     def test_giorni_in_zona(self):
         r = giorni_finti(mvrv=lambda i: 0.9 if i >= 1490 else 1.5)
         self.assertEqual(o.calcola(r)["gz"], 10)

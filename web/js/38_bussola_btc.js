@@ -12,7 +12,13 @@
      3) a sinistra: barre "il mese dopo, per punteggio" (storia dal 2011, evidenziato il punteggio di oggi);
         a destra: "con chi si muove" = correlazione con S&P 500 e oro, ultime 52 settimane e tipica del regime attuale.
    Basic: lucchetto. Spiegazioni solo nella (i). DEBUG: F12 -> Console -> D.btcmacro */
+// v9.399 (Ya, 14/12/2026: "troppo rumore, due grafici di Bitcoin duplicati: uno fatto bene") la cima della scheda Crypto
+//   la disegna 38b_onchain.js: 4 riquadri (on-chain, bussola, sentiment, halving) + UN SOLO grafico di Bitcoin con gli
+//   indicatori sul prezzo. Questo file resta com'era (calcoli, mirino, stagionalita'): rimettendo BTC_UNICA=false torna la
+//   vecchia scheda con bussola e termometro separati, senza toccare altro.
+const BTC_UNICA=true;
 try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
+ if(BTC_UNICA){console.log("[bussola BTC] disegnata dentro la cima unica della scheda Crypto (38b_onchain.js)");return;}
  // senza dati (PC senza chiave EODHD, primo giro) la scheda lo dice in una riga invece di restare vuota
  termometro(el);                                           // v7.94 termometro del sentiment: anche in Basic, anche senza bussola
  // senza dati della bussola: in Basic sono cifrati (lucchetto), in Premium arrivano al prossimo aggiornamento

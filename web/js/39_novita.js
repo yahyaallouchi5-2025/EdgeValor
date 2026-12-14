@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T22",t:"Bitcoin: un solo grafico con gli indicatori",x:"Scheda Crypto più pulita: quattro riquadri con la lettura di oggi e un solo grafico di Bitcoin. Scegli i colori sul prezzo (MVRV, fasi NUPL, Mayer, bussola) e l'indicatore sotto il prezzo, come l'RSI. C'è anche lo schermo intero.",s:"btc",q:".ocsez"},
   {d:"2026-12-14T20",t:"Ciclo on-chain di Bitcoin e halving",x:"Nella scheda Crypto: MVRV con le zone, prezzo realizzato, NUPL, Mayer e Puell, la statistica della zona di oggi e il conto alla rovescia al prossimo halving. Il grafico si apre al tocco.",s:"btc"},
   {d:"2026-12-14T15",t:"Mercati più ordinati",x:"Volatilità e correlazioni sono in una sola scheda. Le card del Report COT sono più corte: niente scritte ripetute.",s:"volat"},
   {d:"2026-12-14T14",t:"Profilo dei volumi e VWAP ancorato",x:"Nei disegni: profilo dei volumi da un punto A a un punto B e VWAP ancorato da trascinare. Negli indicatori: profilo dei volumi di sessione. Righe, area di valore e bande si cambiano come su TradingView.",s:""},
@@ -156,7 +157,7 @@
   {d:"2026-12-05T11",s:"sig",fn:"ebNovProfili",t:"Grafico: profili salvati, alert dal mirino, barra regolabile",x:"Il grafico si apre pulito: scegli indicatori e colori e salvali come profilo con un nome (ingranaggio). Tocca un prezzo e poi + per creare un alert su quel livello. Da PC trascina il bordo della barra laterale per allargarla.",p:true},
   {d:"2026-12-04T23:10",t:"Alert di prezzo e notifiche",x:"Nel grafico di un mercato tocca Alert: scegli il livello e ricevi l'avviso nella campanella, per email e sul telefono. Ricevi anche i dati macro in arrivo e le mosse dei grandi investitori sui titoli della tua lista.",s:"sig",fn:"ebNovAlert",p:true},
   {d:"2026-12-04T23",t:"Tutte le criptovalute nel grafico",x:"Cerca una moneta (es. NEAR, Solana) dalla ricerca in alto: si apre il grafico a candele con il profilo, chi c'è dietro e i massimi e minimi storici.",s:"btc",pre:"ebApriRicerca",q:".sqwrap .scerca,.hdcerca .scerca"},
-  {d:"2026-12-04T19",t:"Bussola macro di Bitcoin più chiara",x:"La stagionalità del mese affianca i tre fattori macro. Sotto, cosa ha fatto Bitcoin il mese dopo quando il quadro era come oggi.",s:"btc",q:".bmsez"},
+  {d:"2026-12-04T19",t:"Bussola macro di Bitcoin più chiara",x:"La stagionalità del mese affianca i tre fattori macro. Sotto, cosa ha fatto Bitcoin il mese dopo quando il quadro era come oggi.",s:"btc",q:".ocsez"},
   {d:"2026-12-04T18",t:"Grandi investitori più leggibili",x:"Barre in verde per le posizioni comprate, in rosso per quelle ridotte, in blu per quelle invariate. Ogni riquadro indica il periodo a cui si riferisce.",s:"azioni",q:".gi-tit"},
   {d:"2026-12-04T17",t:"Nuove card in Dashboard",x:"Concentrazione delle posizioni: i mercati con il posizionamento agli estremi dei 3 anni. Prossimo dato ad alto impatto con conto alla rovescia e reazione storica. Il conto alla rovescia del COT è nella scheda Report COT.",s:"sig",q:"#kpis .kz1"},
  {d:"2026-12-04T16",t:"I portafogli in Dashboard",x:"In cima alla Dashboard i tre portafogli giorno per giorno dal registro, in euro con i costi, e il drawdown massimo. In alto la campanella delle novità.",s:"port",q:"#pdash"},
