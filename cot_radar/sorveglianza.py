@@ -439,6 +439,20 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
             m = cv.get(k)
             if m and (adesso.year * 12 + adesso.month) - (int(m[:4]) * 12 + int(m[5:7])) > 3:
                 out.append("Costo della vita: %s fermi a %s." % (nome, m))
+    # 20) v9.398 SCHEDA ON-CHAIN (onchain.py): anomalie dei dati (salti, MVRV fuori scala), dati fermi, pagina rimasta
+    #   sull'ultimo calcolo valido. Il dato esce con un giorno di ritardo: fermo = piu' di 4 giorni.
+    oc = (stato or {}).get("oc")
+    if isinstance(oc, dict):
+        for m in oc.get("anom") or []:
+            out.append("On-chain: %s." % m)
+        if oc.get("vecchio"):
+            out.append("On-chain: nuovo calcolo non riuscito, online l'ultimo valido (dati del %s)." % (oc.get("al") or "?"))
+        try:
+            g = (adesso.date() - date.fromisoformat(oc["al"])).days
+            if g > 4 and not any("fermi" in m for m in oc.get("anom") or []):
+                out.append("On-chain: dati fermi al %s (%d giorni)." % (oc["al"], g))
+        except (KeyError, TypeError, ValueError):
+            pass
     # 9-10) v9.13 COT: report uscito ma non nel sito; riepilogo settimanale su Telegram non partito
     ultimo = (stato or {}).get("cot_ultimo")
     if ultimo:
@@ -556,7 +570,8 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
         ("Giri programmati", ("Giro \"",)), ("Tempo reale", ("Tempo reale:", "Prezzi del grafico:")),
         ("Grandi investitori", ("Grandi investitori:",)), ("Magnifiche 7", ("Magnifiche 7:",)),
         ("Opportunità", ("Opportunità:",)),                                     # v9.281 card della Dashboard
-        ("Costo della vita", ("Costo della vita:",)))                           # v9.286 scheda della pagina Mercati
+        ("Costo della vita", ("Costo della vita:",)),                           # v9.286 scheda della pagina Mercati
+        ("On-chain", ("On-chain:",)))                                           # v9.398 ciclo on-chain di Bitcoin
 
 
 # v9.56 ERRORI DEL TERMINALE (Ya: "collega sempre al log di anomalie"): ogni volta che una sezione si rompe per un

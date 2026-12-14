@@ -7586,3 +7586,41 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-dc .vfc-dcv,.vfc-dc.pos .vfc-dcv{display:none}
 .vfc-dc.pv .vfc-dcv.pv,.vfc-dc.av .vfc-dcv.av{display:inline-flex}
 .vfc-dcv input{width:40px}
+/* ---------- v9.398 CICLO ON-CHAIN DI BITCOIN + HALVING (38b_onchain.js), scheda Crypto sotto il termometro ---------- */
+.ocsez{margin:6px 0 26px}.ocsez h2{display:flex;align-items:center;gap:8px}
+.occard{padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2));transition:border-color .2s,box-shadow .2s}
+.occard:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.octop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ocmu{color:var(--mute);font-size:12.5px;line-height:1.45}.ocdata{white-space:nowrap}
+.ocbig{font:800 34px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;margin:4px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.ocpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font:800 12px system-ui,sans-serif;color:var(--zc);background:color-mix(in srgb,var(--zc) 15%,transparent)}
+.ocbar{position:relative;height:12px;border-radius:99px;margin:16px 11px 6px;background:linear-gradient(90deg,var(--sb) 0 22%,#3a4250 22% 60%,var(--warn) 60% 80%,var(--s) 80% 100%)}
+.ocbar i{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--zc);transform:translateX(-50%);box-shadow:0 0 12px color-mix(in srgb,var(--zc) 70%,transparent)}
+.oczl{display:grid;grid-template-columns:22% 38% 20% 20%;font:700 11px system-ui,sans-serif;color:var(--mute);margin:0 11px}
+.oczl span:nth-child(2),.oczl span:nth-child(3){text-align:center}.oczl span:last-child{text-align:right}
+.ockp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.ock{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);transition:border-color .2s}
+.ock:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.ock small{display:block;color:var(--mute);font:700 11.5px system-ui,sans-serif}.ock b{display:block;font:800 18px system-ui,sans-serif;margin-top:3px;font-variant-numeric:tabular-nums}
+.ock em{display:block;font-style:normal;font-size:11.5px;line-height:1.35;color:var(--mute);margin-top:2px}
+.ocu{color:var(--b)}.ocd{color:var(--s)}.ocw{color:var(--warn)}
+.ocstat{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--zc) 35%,transparent);background:color-mix(in srgb,var(--zc) 7%,transparent);display:flex;gap:14px;align-items:center}
+.ocstat b{font:800 22px system-ui,sans-serif;color:var(--zc);white-space:nowrap}.ocstat span{color:var(--ink2);font-size:13px;line-height:1.45}
+.ochv{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+.ochvt{display:flex;justify-content:space-between;align-items:center;gap:10px}.ochvt>span{display:flex;align-items:center;gap:8px;font:800 13px system-ui,sans-serif}
+.ochvt>b{font:800 18px system-ui,sans-serif;color:var(--acc)}
+.ochvn{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:12.5px;color:var(--mute)}.ochvn b{color:var(--ink);font-variant-numeric:tabular-nums}
+.occic{height:8px;border-radius:99px;background:#2a303a;margin-top:10px;overflow:hidden}.occic u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 45%,transparent),var(--acc))}
+.occicl{display:flex;justify-content:space-between;font:700 11px system-ui,sans-serif;color:var(--mute);margin-top:5px}
+.ocbtn{margin-top:14px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:700 13px system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.ocbtn::after{content:" \25BE";color:var(--mute)}.ocbtn.on::after{content:" \25B4"}
+.ocbtn:hover,.ocbtn.on{border-color:color-mix(in srgb,var(--acc) 50%,var(--line));color:var(--ink);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.ocgr{position:relative;margin-top:12px}.ocleg{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12px system-ui,sans-serif;color:var(--mute);margin-bottom:8px}
+.ocleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.ocleg i.ocz{height:10px;background:color-mix(in srgb,var(--b) 35%,transparent)}
+.ocsvg{width:100%;overflow:hidden;touch-action:pan-y}.ocsvg svg{display:block}
+.ocgl{stroke:#1b1f27}.octx{fill:var(--mute);font:10px system-ui,sans-serif}.ocsh{fill:color-mix(in srgb,var(--b) 18%,transparent)}
+.ocrp{fill:none;stroke:#f3c75f;stroke-width:2}.ocpp{fill:none;stroke:var(--ink);stroke-width:1.6}.ocmir{stroke:var(--mute);stroke-dasharray:3 3}
+.octip{position:absolute;top:34px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(14,16,21,.95);font-size:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.octip span{color:var(--ink2)}
+@media (max-width:760px){.ockp{grid-template-columns:1fr 1fr}.ocbig{font-size:28px}.octop{flex-direction:column;gap:4px}.ocdata{order:-1}.ocstat{flex-direction:column;align-items:flex-start;gap:4px}
+ .oczl{font-size:10px}.occard{padding:16px 14px}}

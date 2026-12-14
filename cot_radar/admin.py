@@ -21,7 +21,10 @@ ITERAZIONI = 250_000          # PBKDF2: piu' alto = piu' lento indovinare la pas
 
 # campi di stato.json che restano PUBBLICI (servono al sito e ai controlli automatici, nessun dettaglio interno)
 CAMPI_PUBBLICI = ("creato", "esito", "fonti", "strumenti", "coppie", "mercato", "demo", "cot_ultimo",   # v9.13 cot_ultimo
-                  "port_al", "port_riserva")   # v9.160 spia dei portafogli (una data e un si/no: nessun dettaglio interno)
+                  "port_al", "port_riserva",   # v9.160 spia dei portafogli (una data e un si/no)
+                  # v9.398 riassunti per la sorveglianza (solo date e testi dei controlli, nessun dato personale). Prima
+                  #   "ritr" e "cv" erano scritti in stato ma tolti qui: i controlli 18 e 19 della sorveglianza non partivano mai.
+                  "ritr", "cv", "oc")
 
 
 def pubblico(stato):

@@ -26,7 +26,7 @@ from .cot import cot_series
 from .fonti import get_cftc_tutto, get_fred, load_all, recupera_archivio, recupera_cot, scarica_archivio
 from .log import log, raccoglitore
 from .mercato import fed_liquidity
-from . import agenda, backtest, carry, correlazioni, costo_vita, notizie, portafogli, registro, ritracciamenti, stagionalita, storico, tattica, volatilita
+from . import agenda, backtest, carry, correlazioni, costo_vita, notizie, onchain, portafogli, registro, ritracciamenti, stagionalita, storico, tattica, volatilita
 from .admin import pubblico
 
 
@@ -233,6 +233,14 @@ def build(data_source=load_all, demo=False, sito=False):
             btcsent = btc_macro.sentimento_per_pagina()
         except Exception:
             log.warning("termometro BTC non calcolato:\n%s", traceback.format_exc())
+    # v9.398 CICLO ON-CHAIN + HALVING (onchain.py, scheda Crypto, pubblico): isolato, con paracadute sull'ultimo calcolo
+    #   valido (storico/onchain.json). Le anomalie vanno in stato.json -> sorveglianza -> email al fondatore.
+    oc = None
+    if not demo:
+        try:
+            oc = onchain.per_pagina()
+        except Exception:
+            log.warning("on-chain non calcolato:\n%s", traceback.format_exc())
     # v8.01 SCHEDA CRYPTO (crypto.py): Bitcoin e le principali altcoin da EODHD. Isolata: se EODHD non risponde
     # resta l'ultimo calcolo valido (storico/crypto.json).
     crypto_pag = None
@@ -444,6 +452,8 @@ def build(data_source=load_all, demo=False, sito=False):
         "ritr": ritracciamenti.per_stato(ritr),
         # v9.286 scheda Costo della vita: data dell'ultimo dato di ogni fonte (email al fondatore se si fermano)
         "cv": costo_vita.per_stato(cv),
+        # v9.398 scheda on-chain: data del dato, anomalie trovate, ripiego sull'ultimo calcolo valido
+        "oc": None if demo else onchain.per_stato(oc),
     }
     # v9.140 PROSSIMA USCITA di ogni notizia per la scheda Notizie: {nome breve: "AAAA-MM-GGTHH:MMZ"} dalle date
     # ufficiali (perche.annunci: USA, BCE e altre banche centrali). Nessuna fonte a pagamento. Se fallisce: {}.
@@ -478,7 +488,7 @@ def build(data_source=load_all, demo=False, sito=False):
             "assets": assets, "pairs": pairs, "corr": corr, "corr_px": corr_px, "market": market, "fed": fed,
             "order": [a[0] for a in ASSETS] + ["USD"], "sectors": SECTORS, "stato": pubblico(stato), "admin": "__ADMIN__", "eventi": news["prossimi"], "agenda": agenda_out,
             "stag": stag, "stag_meta": stag_meta, "reg": reg, "bt": bt, "cmp": cmp_pag, "vol": vol, "tat": tat, "port": port, "opp": ritr, "cv": cv, "fore": fore,
-            "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
+            "carry": carry_pag, "carry_st": carry_st, "btcmacro": btcmacro, "btcsent": btcsent, "onchain": onchain.per_sito(oc), "crypto": crypto_pag, "paesi": paesi_pag, "categorie": cat_pag, "economie": quadro_pag, "rinnovo": rinnovo_pag, "sconto_sp": sconto_pag,
             "tv": {k: {"s": v[0], "inv": v[1]} for k, v in TV_SYMBOLS.items()}, "tvp": TV_PAIRS,
             "neutri7": neutri7(reg, t0_utc), "stati": stati_pag, "annunci_pros": annunci_pros, "eodhd_completo": EODHD_COMPLETO}
     # "stato" pubblico = solo esito e fonti; "admin" = segnaposto che main.py sostituisce con il registro

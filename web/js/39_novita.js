@@ -8,6 +8,7 @@
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
  const NOVITA=[
+  {d:"2026-12-14T20",t:"Ciclo on-chain di Bitcoin e halving",x:"Nella scheda Crypto: MVRV con le zone, prezzo realizzato, NUPL, Mayer e Puell, la statistica della zona di oggi e il conto alla rovescia al prossimo halving. Il grafico si apre al tocco.",s:"btc"},
   {d:"2026-12-14T15",t:"Mercati più ordinati",x:"Volatilità e correlazioni sono in una sola scheda. Le card del Report COT sono più corte: niente scritte ripetute.",s:"volat"},
   {d:"2026-12-14T14",t:"Profilo dei volumi e VWAP ancorato",x:"Nei disegni: profilo dei volumi da un punto A a un punto B e VWAP ancorato da trascinare. Negli indicatori: profilo dei volumi di sessione. Righe, area di valore e bande si cambiano come su TradingView.",s:""},
   {d:"2026-12-14T13",t:"Scorciatoie sui disegni",x:"Ctrl+G accende o spegne la griglia. Su un disegno scelto: Ctrl+C copia, Ctrl+V incolla, Ctrl+D duplica, Canc elimina. Col tasto destro sul disegno: Duplica, Copia, Elimina.",s:""},
