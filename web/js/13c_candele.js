@@ -159,7 +159,11 @@
 // v9.174 prezzi in diretta: fondatore + abbonati paganti (04g_prezzi_lista.js chiede al server); mercato aperto o chiuso
 const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
  const POS=new Set(["lungo","corto"]);                              // disegni "posizione" (calcolatore sul grafico)
- const TFN={m:"Monthly",w:"Weekly",d:"Daily","4h":"H4",h:"H1"};    // nomi brevi del timeframe (menu a tendina)
+ const TFN={m:"Monthly",w:"Weekly",d:"Daily","4h":"H4",h:"H1"};
+ // v9.394 (Ya: testata come TradingView) timeframe in riga sul PC (sigle) e nome lungo nel titolo dentro il grafico
+ const TFC={h:"1h","4h":"4h",d:"D",w:EB_LANG=="en"?"W":"S",m:"M"},TFL={h:"1 ora","4h":"4 ore",d:"1 giorno",w:"1 settimana",m:"1 mese"};
+ // traduzione senza T(): dentro ebCandele c'e' una T locale (dichiarata piu' avanti) che qui non si puo' usare
+ const TTL=k=>{const t=TFL[k];return EB_LANG=="en"&&EB_EN[t]||t;};    // nomi brevi del timeframe (menu a tendina)
  // v9.170 (Ya, 03/12/2026: "il time frame mensile e settimanale su tutti gli strumenti") settimanale e mensile si
  //   costruiscono dalle candele giornaliere: valgono come il giornaliero per date, fasce degli speculatori e notizie
  const GIOR=tf=>tf=="d"||tf=="w"||tf=="m";
@@ -237,6 +241,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-seg" role="group"><button type="button" data-tf="d"${SK?' class="on"':""}><span class="tfl">Giornaliero</span><span class="tfs">1G</span></button><button type="button" data-tf="4h"><span class="tfl">4 ore</span><span class="tfs">4H</span></button><button type="button" data-tf="h"${SK?"":' class="on"'}><span class="tfl">1 ora</span><span class="tfs">1H</span></button></div>
     <div class="vfc-tfw"><button type="button" class="vfc-tfb" aria-haspopup="true" aria-expanded="false" title="Timeframe"><span>${TFN[S.tf]}</span>${ico("giu")}</button>
      <div class="vfc-tfm" hidden role="menu" aria-label="Timeframe">${["m","w","d","4h","h"].map(k=>`<button type="button" role="menuitemradio" data-tf="${k}"${S.tf==k?' class="on"':""}>${TFN[k]}</button>`).join("")}</div></div>
+    ${SK?`<div class="vfc-tfr" role="group" aria-label="Timeframe">${["h","4h","d","w","m"].map(k=>`<button type="button" data-tf="${k}" title="${TTL(k)}"${S.tf==k?' class="on"':""}>${TFC[k]}</button>`).join("")}</div>`:""}
     ${SK?`<div class="vfc-indw"><button type="button" class="vfc-indb" aria-haspopup="true" aria-expanded="false" title="Indicatori e notizie sul grafico">${ico("ind")}<span>Indicatori</span><em class="vfc-indn"></em></button>
      <div class="vfc-pop vfc-fin" hidden role="dialog" aria-modal="true" aria-label="Indicatori"><div class="vfc-fb"><div class="vfc-fe">
       <div class="vfc-ft"><b>Indicatori</b><button type="button" class="vfc-fx" aria-label="Chiudi" title="Chiudi">${ico("x")}</button></div>
@@ -282,8 +287,22 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   come su TradingView. Solo a schermo intero: fuori c'e' gia' il titolo della scheda (niente doppioni, vedi stile.css)
    // v9.301 azioni: O.nome (nome dell'azienda e ticker), senza la freccia del cambio mercato (vfc-nfix)
    if(SK){let nome="";try{nome=O.nome||(window.TV&&TV.spec&&typeof tvInfo=="function"?tvInfo(TV.spec).nome:"")||z.strumento||"";}catch(_){}
-    if(nome){const nm=document.createElement("b");nm.className="vfc-nome";   /* v9.363 anche sulle azioni il nome apre il selettore dei mercati (prima: vfc-nfix, nome fisso) */nm.textContent=nome;rg.prepend(nm);}}}
-  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else LB.hidden=true;return;}
+    // v9.394 TESTATA (Ya, 13/12/2026: "come TradingView: titolo con i valori e mercato chiuso o aperto, senza rumore"):
+    //   riga .vfc-tt sopra la legenda = nome (solo a schermo intero, come prima) · timeframe · stato (pillola LB di sempre)
+    //   · A / Max / Min / C e variazione della candela sotto il mirino (senza mirino: l'ultima). La legenda resta sotto.
+    const tt=document.createElement("div");tt.className="vfc-tt";rg.parentNode.insertBefore(tt,rg);
+    if(nome){const nm=document.createElement("b");nm.className="vfc-nome";   /* v9.363 anche sulle azioni il nome apre il selettore dei mercati (prima: vfc-nfix, nome fisso) */nm.textContent=nome;tt.append(nm);}
+    const tf_=document.createElement("span");tf_.className="vfc-ttf";tf_.textContent=TTL(S.tf);
+    const oh=document.createElement("span");oh.className="vfc-ohlc";tt.append(tf_,LB,oh);}}
+  // valori della candela i nella testata (i null = ultima candela). Colori: candela in salita verde, in discesa rossa;
+  //   variazione sulla chiusura della candela prima, come TradingView. Log solo se manca la serie.
+  // variazione con gli stessi decimali del prezzo (fmt da solo darebbe 5 decimali a una differenza piccola)
+  const dif=(v,ref)=>{const a=Math.abs(ref),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return Math.abs(v).toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
+  function ohlcT(i){const oh=W0.querySelector(".vfc-ohlc"),B=S.B[S.tf];if(!oh)return;if(!B||!B.length){oh.innerHTML="";return;}
+   if(i==null||!B[i])i=B.length-1;const x=B[i],p=i>0?B[i-1].c:x.o,ch=x.c-p,pc=p?ch/p*100:0,cl=x.c>=x.o?"su":"giu",cv=ch>=0?"su":"giu";
+   const h=`<em>A <b class="${cl}">${fmt(x.o)}</b></em><em>Max <b class="${cl}">${fmt(x.h)}</b></em><em>Min <b class="${cl}">${fmt(x.l)}</b></em><em>C <b class="${cl}">${fmt(x.c)}</b></em><em><b class="${cv}">${ch>=0?"+":"−"}${dif(ch,x.c)} (${pc>=0?"+":"−"}${fx(Math.abs(pc),2)}%)</b></em>`;
+   if(oh.innerHTML!==h)oh.innerHTML=h;}
+  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(SK){/* v9.394 testata: senza prezzi in diretta lo stato del mercato si vede lo stesso */const ap=APERTO(),h=esc(typeof T=="function"?T(ap?"Mercato aperto":"Mercato chiuso"):(ap?"Mercato aperto":"Mercato chiuso"));if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",ap);LB.hidden=false;}else LB.hidden=true;return;}
    if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
    const tx=LV.ws?(typeof T=="function"?T("In diretta"):"In diretta")
     :(typeof T=="function"?T("Prezzo delle"):"Prezzo delle")+" "+ORAMIN.format(LV.t*1000);
@@ -369,7 +388,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function nfDriver(k){if(!CAL)return "";const v=[];for(const e of CAL){if(e.f!=k)continue;const n=k=="tassi"?BANCA[e.p]||e.p:sig(e.s);if(n&&!v.includes(n))v.push(n);}
    v.sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99));return v.slice(0,4).map(esc).join(", ");}
   function filtri(){if(NM||!CAL||O.cal)return;if(!nfBox){nfBox=document.createElement("div");nfBox.className="vfc-nfw";
-    const rg=leg.closest(".vfc-legr");if(rg)rg.insertBefore(nfBox,LB);else leg.after(nfBox);
+    const rg=leg.closest(".vfc-legr");if(rg)rg.insertBefore(nfBox,LB.parentNode==rg?LB:null);else leg.after(nfBox);   // v9.394 nella scheda LB sta nella testata (.vfc-tt): il menu va in fondo alla riga
     nfBox.onclick=e=>{e.stopPropagation();if(e.target.closest(".vfc-nfb")){S.nfApre=!S.nfApre;filtri();return;}const b=e.target.closest("[data-nf]");if(!b)return;S.nf[b.dataset.nf]=!S.nf[b.dataset.nf];
      try{localStorage.setItem("ebNot2",JSON.stringify(S.nf));}catch(_){}console.info("[EdgeValor] notizie sul grafico:",JSON.stringify(S.nf));pfAuto();filtri();ridisegna();};
     const fuori=e=>{if(!nfBox.isConnected){document.removeEventListener("pointerdown",fuori,true);return;}if(S.nfApre&&!nfBox.contains(e.target)){S.nfApre=false;filtri();}};
@@ -433,7 +452,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const tel=(S.full?innerWidth:g.clientWidth)<560,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):tel?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;{const b=W0.querySelector("[data-auto]");if(b){b.classList.add("on");b.setAttribute("aria-pressed",true);}}
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
-   {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];}            // v9.165 nome sul pulsante del menu
+   {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];const t2=W0.querySelector(".vfc-ttf");if(t2)t2.textContent=TTL(tf);}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
     :GIOR(tf)?`${FB()}${FBC()}<span><i class="lg-ev"></i>Notizie</span>`
     :`${FB()}${FBC()}<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
@@ -929,7 +948,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // indice (anche frazionario oltre l'ultima candela) dell'istante futuro t nell'orario
   function idxFuturoH(B,t){const l=oreFuture(B);let a=0,b=l.length-1;if(t<=l[0])return B.length;while(b-a>1){const c=(a+b)>>1;l[c]<=t?a=c:b=c;}return B.length+(l[b]<=t?b:a);}
 
-  function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
+  function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;if(SK)ohlcT(S.ci);const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
    misure();limita(v,N);const {W,H,pl,pr,pt,pb,PW,PH}=G,n=v.i1-v.i0,cw=PW/n;
    const X=i=>pl+(i-v.i0+.5)*cw,a0=Math.max(0,Math.floor(v.i0)),a1=Math.min(N-1,Math.ceil(v.i1));
    const vis=B.slice(a0,a1+1);if(!vis.length)return;
@@ -1352,14 +1371,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     const vic=ord.length?G.nl.filter(([x])=>Math.abs(x-ord[0][0])<1):[];
     if(vic.length){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));
      mostraFl(`<b>${d?DATA.format(vic[0][1].t):ORA.format(vic[0][1].t)}</b>`+vic.map(([,e])=>descr(e)).join(""),px);return;}}
-   const i=Math.max(G.a0,Math.min(G.a1,Math.round(v.i0+(px-G.pl)/G.cw-.5))),x=B[i];if(!x)return;S.ci=i;
+   const i=Math.max(G.a0,Math.min(G.a1,Math.round(v.i0+(px-G.pl)/G.cw-.5))),x=B[i];if(!x)return;S.ci=i;if(SK)ohlcT(i);
    // prezzo del mirino: dove sta il mouse; col dito (tocco) la chiusura della candela, che e' quella che si legge
    S.cp=py!=null?G.hi-(py-G.pt)/G.PH*(G.hi-G.lo):x.c;mirino();
    const dentro=t=>d?giornoDi(t)==x.g:t>=x.t&&t<x.t+DUR(),g0=d?x.g:new Date(x.t).toISOString().slice(0,10);
    const ep=EP.find(e=>g0>=e.a&&(!e.b||g0<=e.b)),na=ANN.filter(a=>dentro(a.t)),nn=CAL&&!NM?[]:na.map(a=>a.n),cc=COT.some(dentro);
    const nc=CAL&&!NM?filtrate().filter(e=>dentro(e.t)):[];
    const rz=!d&&na.find(a=>a.r);                       // v8.86 modalita' notizie: la reazione misurata (cot_radar/impatto.py)
-   mostraFl(`<b>${d?DATA.format(x.t):ORA.format(x.t)}</b><span>A ${fmt(x.o)} · Max ${fmt(x.h)} · Min ${fmt(x.l)} · C <b class="${x.c>=x.o?"up":"down"}">${fmt(x.c)}</b></span>`+
+   mostraFl(`<b>${d?DATA.format(x.t):ORA.format(x.t)}</b>${SK&&W0.querySelector(".vfc-ohlc")?"":`<span>A ${fmt(x.o)} · Max ${fmt(x.h)} · Min ${fmt(x.l)} · C <b class="${x.c>=x.o?"up":"down"}">${fmt(x.c)}</b></span>`}`+
     (ep?`<span class="${ep.v>0?"up":"down"}">${ep.forte?(ep.v>0?"Speculatori: pressione in acquisto":"Speculatori: pressione in vendita"):(ep.v>0?"Speculatori: comprano":"Speculatori: vendono")}</span>`:"")+
     (nn.length?`<span class="vfc-tn">${nn.map(esc).join(", ")}</span>`:"")+nc.map(descr).join("")+
     (SK?(()=>{const I=indicatori(S.tf),q=[];if(S.ind.m50&&I.m50[i]!=null)q.push(`MA 50 ${fmt(I.m50[i])}`);if(S.ind.m200&&I.m200[i]!=null)q.push(`MA 200 ${fmt(I.m200[i])}`);
@@ -1372,7 +1391,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       const fuori=t.id=="rsi"&&(vv[0]>=t.v.alto||vv[0]<=t.v.basso);q.push(`<i class="tn">${esc(tecEt(t))}</i> <b${fuori?' class="vfc-rw"':""}>${vv.map(v=>tecV(t,v)).join(" / ")}</b>${fuori?(vv[0]>=t.v.alto?" (ipercomprato)":" (ipervenduto)"):""}`);}
      return q.length?`<span>${q.join(" · ")}</span>`:"";})():"")+
     (rz?`<span>Prima ora <b class="${rz.r[2]>=0?"up":"down"}">${pcM(rz.r[2])}</b> (${fx(rz.r[5],1)}× la stessa ora) · 4 ore ${pcM(rz.r[3])} · 24 ore ${pcM(rz.r[4])}</span>`:"")+(cc?`<span class="vfc-tc">Report COT</span>`:""),px);}
-  function nascondi(){S.ci=null;S.cp=null;g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));fl.hidden=true;}
+  function nascondi(){S.ci=null;S.cp=null;if(SK)ohlcT(null);g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));fl.hidden=true;}
 
   // ---------- gesti: trascina = sposta; due dita / rotella = zoom; scala prezzi = allunga; tocco = lettura
   let raf=0;const ridisegna=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;disegna();});};

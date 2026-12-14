@@ -7551,3 +7551,25 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-eb.fut circle{fill:var(--card2,#0f1319);stroke:#8a93a3;stroke-width:1.6;stroke-dasharray:3 2}.vfc-eb.fut text{fill:#c9d3e6}
 .vfc-eb:hover circle{filter:brightness(1.15)}
 .vfc-nfm button small{font:500 12px system-ui;color:var(--mute)}
+/* v9.394 TESTATA DEL GRAFICO (Ya, 13/12/2026: "come TradingView, pulito, senza rumore") ------------------------------
+   .vfc-tfr = timeframe in riga sul PC (sul telefono resta la tendina .vfc-tfw) | .vfc-tt = titolo dentro il grafico:
+   nome (solo a schermo intero), timeframe, stato del mercato (pillola .vfc-lb), valori A/Max/Min/C della candela
+   lente davanti al nome del mercato: si capisce che li' si cerca un altro mercato */
+.vfc-tfr{display:none;gap:2px;align-items:center}
+.vfc-tfr button{height:30px;min-width:34px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--ink2);font:700 13px system-ui;cursor:pointer;transition:background .15s,color .15s}
+.vfc-tfr button:hover{background:var(--soft);color:var(--ink)}
+.vfc-tfr button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.vfc-tfr button[hidden]{display:none}
+@media (min-width:641px){.vfc-w.vfc-sk .vfc-tfr{display:inline-flex}.vfc-w.vfc-sk .vfc-tfw{display:none}}
+.vfc-tt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 6px;min-height:22px}
+.vfc-ttf{color:var(--mute);font:600 12.5px system-ui;white-space:nowrap}
+.vfc-tt .vfc-lb{margin-left:0}
+.vfc-ohlc{display:flex;flex-wrap:wrap;gap:2px 10px;font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
+.vfc-ohlc:empty{display:none}
+.vfc-ohlc em{font-style:normal;white-space:nowrap}.vfc-ohlc b{font-weight:600}
+.vfc-ohlc b.su{color:var(--b)}.vfc-ohlc b.giu{color:var(--s)}
+@media (max-width:640px){.vfc-ohlc{width:100%;gap:2px 8px;font-size:11.5px}.vfc-tt{gap:3px 8px;margin:0 0 4px}}
+#tvtitolo .pair:before,.vfc-full .vfc-nome:before{content:"";display:inline-block;width:15px;height:15px;margin:0 8px 0 0;vertical-align:-2px;background:var(--mute);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;transition:background .15s}
+@media(hover:hover){#tvtitolo .pair:hover:before,.vfc-full .vfc-nome:hover:before{background:var(--acc)}}
