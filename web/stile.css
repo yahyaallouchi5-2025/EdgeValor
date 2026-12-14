@@ -7679,3 +7679,14 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .lg-rngf{background:linear-gradient(180deg,rgba(31,196,140,.6) 50%,rgba(255,77,77,.6) 50%);border-color:#f5a524}
 .rg-a{display:none}
 @media (max-width:640px){.rg-w{display:none}.rg-a{display:inline}.lg-rngv,.lg-rngx{gap:4px 6px}}
+.lg-rngv .info b.rg-su{color:#1fc48c}.lg-rngv .info b.rg-giu{color:#ff4d4d}
+
+/* v9.403 (Ya: "colori neutri, biancastro non accecante") il ventaglio non indica la direzione: niente verde/rosso, solo prezzi del range */
+.vfc-rgf.su,.vfc-rgf.giu{fill:rgba(226,232,240,.07)}
+.vfc-rgl.su,.vfc-rgl.giu,.vfc-rgxl.su,.vfc-rgxl.giu{stroke:rgba(226,232,240,.72)}
+.vfc-rgc{stroke:rgba(226,232,240,.38)}
+.vfc-rt.rng.su,.vfc-rt.rng.giu{fill:#cfd6e0}
+.lg-rng,.lg-rngf{background:rgba(226,232,240,.18);border-color:rgba(226,232,240,.7)}.lg-rngf{border-color:#f5a524}
+.rg-su,.rg-su b,.rg-su span,.rg-giu,.rg-giu b,.rg-giu span{color:var(--ink2,#c3cad5)}
+.lg-rngv .rg-su b,.lg-rngv .rg-giu b,.lg-rngx .rg-su b,.lg-rngx .rg-giu b{color:var(--ink,#e8edf3)}
+.lg-rngv .info b.rg-su,.lg-rngv .info b.rg-giu{color:var(--ink,#e8edf3)}

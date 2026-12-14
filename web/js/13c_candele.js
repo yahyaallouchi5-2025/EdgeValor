@@ -457,8 +457,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
-    if(b-a<20){a=Math.max(0,N-120);b=N;}return {i0:a,i1:b+1};}
-   const tel=(S.full?innerWidth:g.clientWidth)<560,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):tel?66:130),dx=SK&&!NM?Math.round(n*.14):2;return {i0:N-n+dx,i1:N+dx};}
+    if(b-a<20){a=Math.max(0,N-120);b=N;}
+    {const kg=SK&&S.ind&&S.ind.rng?candeleGiorno(tf):0;if(kg&&b+1<N+5*kg+3)return {i0:Math.max(0,N-5*kg-3),i1:N+5*kg+3};}   // v9.403 orario col Range: 5 giorni prima, 5 giorni dopo
+    return {i0:a,i1:b+1};}
+   const tel=(S.full?innerWidth:g.clientWidth)<560,RGD=tf=="d"&&SK&&S.ind&&S.ind.rng,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):RGD?(tel?34:60):tel?66:130),   /* v9.403 giornaliero col Range: meno candele, i 5 giorni si leggono */dx0=SK&&!NM?Math.round(n*.14):2,
+    kg=SK&&S.ind&&S.ind.rng?candeleGiorno(tf):0,dx=kg?Math.max(dx0,5*kg+3):dx0;   // v9.403 col Range 5G acceso lo spazio a destra contiene i 5 giorni
+   return {i0:N-n+dx,i1:N+dx};}
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;{const b=W0.querySelector("[data-auto]");if(b){b.classList.add("on");b.setAttribute("aria-pressed",true);}}
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];const t2=W0.querySelector(".vfc-ttf");if(t2)t2.textContent=TTL(tf);}            // v9.165 nome sul pulsante del menu
@@ -512,8 +516,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const z=R.f[4],u=R.c,pc=(v,b)=>(v>=b?"+":"−")+fx(Math.abs(v/b-1)*100,1)+"%",F=rngFix(),scad=F&&Date.now()>F.sc;
    // v9.402 (i) tarata sui test (studi/range5_edge.py, range5_dir.py): il ventaglio NON da' la direzione, misura quanto
    //   puo' muoversi il prezzo; sui 121 mercati i bordi non danno un vantaggio stabile, lo stop oltre il bordo si'
-   const info=EN?`<b>Range 5D algorithm</b>: how far the price can move in the next 5 trading days. Green: 9 times out of 10 the price did not rise above this level. Red: 9 times out of 10 it did not fall below. It measures the size of the move, not the direction. Long: stop below the red edge, target on the green edge. Short: the opposite. Valid 5 trading days from its starting price; <b>Fix</b> freezes it at your entry. Computed on the last ${R.n} days; tested on 121 markets since 1960: inside 87-93% of the time.`
-    :`<b>Algoritmo Range 5G</b>: quanto pu&ograve; muoversi il prezzo nei prossimi 5 giorni di borsa. Verde: 9 volte su 10 il prezzo non &egrave; salito oltre questo livello. Rosso: 9 volte su 10 non &egrave; sceso sotto. Misura l'ampiezza del movimento, non la direzione. Long: stop sotto il bordo rosso, obiettivo sul bordo verde. Short: il contrario. Vale 5 giorni di borsa dal prezzo di partenza; con <b>Fissa</b> lo blocchi al tuo ingresso. Calcolato sugli ultimi ${R.n} giorni; verificato su 121 mercati dal 1960: dentro l'87-93% delle volte.`;
+   // v9.403 (Ya: "l'utente deve capire al volo come si usa, nel tecnico non nel teorico") (i) = istruzioni pratiche coi prezzi di oggi
+   const CP=R.cop,SC=ggmm(R.sc),HI=fmt(z[3]),LO=fmt(z[1]);
+   const info=EN?`<b>How to use it (today's prices)</b><br>1. The fan does not pick the direction: you do.<br>2. <b>Long</b>: stop below <b class="rg-giu">${LO}</b>, target up to <b class="rg-su">${HI}</b>.<br>3. <b>Short</b>: stop above <b class="rg-su">${HI}</b>, target down to <b class="rg-giu">${LO}</b>.<br>4. Press <b>Fix</b> at entry: the levels stay still until ${SC}.<br>5. At expiry, read the new fan.<br><b>Why</b>: 9 times out of 10 the price stayed between the two edges over 5 trading days${CP?`; on this market inside ${fx(CP.p,1)}% of the time over ${CP.t.toLocaleString("en")} tests since ${CP.a}`:""}. A stop inside the fan is likely hit by normal moves; a target beyond it is unlikely within 5 days.`
+    :`<b>Come si usa (prezzi di oggi)</b><br>1. Il ventaglio non sceglie la direzione: la scegli tu.<br>2. <b>Long</b>: stop sotto <b class="rg-giu">${LO}</b>, obiettivo fino a <b class="rg-su">${HI}</b>.<br>3. <b>Short</b>: stop sopra <b class="rg-su">${HI}</b>, obiettivo fino a <b class="rg-giu">${LO}</b>.<br>4. All'ingresso premi <b>Fissa</b>: i livelli restano fermi fino al ${SC}.<br>5. Alla scadenza rileggi il ventaglio nuovo.<br><b>Perch&eacute;</b>: 9 volte su 10 il prezzo &egrave; rimasto tra i due bordi nei 5 giorni di borsa${CP?`; su questo mercato dentro il ${fx(CP.p,1)}% delle volte su ${CP.t.toLocaleString("it")} prove dal ${CP.a}`:""}. Uno stop dentro il ventaglio scatta spesso per movimenti normali; un obiettivo oltre &egrave; raro in 5 giorni.`;
    const vivo=`<span class="lg-rngv${R.vec?" vec":""}${F&&!scad?" tenue":""}">${tg(true)} <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b class="rg-hi">${fmt(z[3])}</b> <span class="rg-hip">${pc(z[3],u)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b class="rg-lo">${fmt(z[1])}</b> <span class="rg-lop">${pc(z[1],u)}</span></span> <small class="rg-da">${rngDa(R)}</small>${F?"":`<button type="button" class="rg-fx" data-rgfix="1" title="${EN?"Freeze the fan at this price for 5 trading days":"Blocca il ventaglio a questo prezzo per 5 giorni di borsa"}">${EN?"Fix":"Fissa"}</button>`}<details class="info"><summary title="${EN?"How to read it":"Come si legge"}" aria-label="${EN?"How to read it":"Come si legge"}">i</summary><div>${info}</div></details></span>`;
    if(!F)return vivo;const y=F.f[4];
    return `<span class="lg-rngx${scad?" scad":""}"><i class="lg-rngf"></i>${EN?"Fixed on":"Fissato il"} ${ggmm(F.t)} ${EN?"from":"da"} ${fmt(F.c)}: <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b>${fmt(y[3])}</b> <span>${pc(y[3],F.c)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b>${fmt(y[1])}</b> <span>${pc(y[1],F.c)}</span></span> <small>${scad?(EN?"expired on ":"scaduto il ")+ggmm(F.sc):(EN?"until ":"fino al ")+ggmm(F.sc)}</small><button type="button" class="rg-fx" data-rgfix="0">${EN?"Unlock":"Sblocca"}</button></span>`+vivo;}
@@ -577,13 +583,27 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      storia giornaliera, ma il ventaglio parte dall'ULTIMO PREZZO DISPONIBILE (rangeOra): tempo reale o giro dei 15
      minuti se c'e', altrimenti l'ultima candela del timeframe aperto. Ogni nuovo prezzo sposta subito tutto il ventaglio.
      DEBUG: F12 -> Console -> ebRange (ultimo calcolo) */
+  // v9.403 TARATURA (studi/range5_fhs.py, 121 mercati): le variazioni passate a h giorni si dividono per la volatilita' del
+  //   momento (media mobile esponenziale dei quadrati, lambda 0,94), si prendono i quantili 5-50-95% sugli ultimi 1000 giorni
+  //   e si rimoltiplicano per la volatilita' di OGGI. Mercato agitato -> zona piu' larga, mercato calmo -> piu' stretta.
+  //   Copertura: 88,5-90,4% su ogni mercato (prima 86,6-92,6%); dal 2024 minimo 86% (prima 74,5%: oro, argento, petrolio).
+  //   cop = prova sulla storia di QUESTO strumento caricata nel grafico (solo dati passati, giorno per giorno).
   function rangeAlg(){const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d;if(!B||B.length<256)return null;
    const k=B.length+":"+B[B.length-1].t+":"+B[B.length-1].c;if(S.RNG&&S.RNG.k==k)return S.RNG;
-   const c=B.map(x=>x.c),n=c.length,q=(a,p)=>a[Math.floor((a.length-1)*p)],f=[];
-   for(let h=1;h<=5;h++){const v=[];for(let i=Math.max(h,n-1000);i<n;i++)if(c[i]>0&&c[i-h]>0)v.push(Math.log(c[i]/c[i-h]));
-    v.sort((a,b)=>a-b);if(v.length<200)return null;f.push([h,Math.exp(q(v,.05)),Math.exp(q(v,.5)),Math.exp(q(v,.95))]);}
-   S.RNG={k,r:f,n:Math.min(1000,n-1)};
-   console.log("[EdgeValor] Algoritmo Range 5G:",s[0],"rapporti a 5 giorni",f[4][1].toFixed(4),"-",f[4][3].toFixed(4),"su",S.RNG.n,"giorni");return S.RNG;}
+   const c=B.map(x=>x.c),n=c.length,q=(a,p)=>a[Math.floor((a.length-1)*p)],L=.94,v=new Array(n).fill(null);
+   {let s2=0,m=0;for(let i=1;i<Math.min(n,31);i++)if(c[i]>0&&c[i-1]>0){const r=Math.log(c[i]/c[i-1]);s2+=r*r;m++;}s2=m?s2/m:1e-8;
+    for(let i=1;i<n;i++){if(c[i]>0&&c[i-1]>0){const r=Math.log(c[i]/c[i-1]);s2=L*s2+(1-L)*r*r;}v[i]=Math.sqrt(Math.max(s2,1e-12));}}
+   const Z=h=>{const z=new Array(n).fill(null);for(let i=h+1;i<n;i++)if(c[i]>0&&c[i-h]>0&&v[i-h])z[i]=Math.log(c[i]/c[i-h])/v[i-h];return z;};
+   const ZH=[null,Z(1),Z(2),Z(3),Z(4),Z(5)],f=[],vo=v[n-1];
+   for(let h=1;h<=5;h++){const a=[];for(let i=Math.max(h+1,n-1000);i<n;i++)if(ZH[h][i]!=null)a.push(ZH[h][i]);
+    a.sort((x,y)=>x-y);if(a.length<200)return null;f.push([h,Math.exp(q(a,.05)*vo),Math.exp(q(a,.5)*vo),Math.exp(q(a,.95)*vo)]);}
+   let cop=null;{const z5=ZH[5],pa=Math.max(2,Math.ceil((n-260)/1500));let d=0,t=0,a0=null;
+    for(let i=255;i<n-5;i+=pa){const a=[];for(let j=Math.max(6,i-1000);j<=i;j++)if(z5[j]!=null)a.push(z5[j]);if(a.length<200||!(c[i+5]>0)||!(c[i]>0))continue;
+     a.sort((x,y)=>x-y);const fv=Math.log(c[i+5]/c[i]);d+=fv>=q(a,.05)*v[i]&&fv<=q(a,.95)*v[i]?1:0;t++;if(a0==null)a0=new Date(B[i].t).getUTCFullYear();}
+    if(t>=100)cop={p:d/t*100,t,a:a0};}
+   S.RNG={k,r:f,n:Math.min(1000,n-1),cop};
+   console.log("[EdgeValor] Algoritmo Range 5G:",s[0],"rapporti a 5 giorni",f[4][1].toFixed(4),"-",f[4][3].toFixed(4),"vol giornaliera",(vo*100).toFixed(2)+"%",
+    "| prova su questo strumento:",cop?cop.p.toFixed(1)+"% dentro su "+cop.t+" prove dal "+cop.a:"storia insufficiente");return S.RNG;}
   // ventaglio in prezzi dall'ultimo prezzo disponibile: {c prezzo di partenza, t ora del prezzo (ms), f:[[h,basso,centro,alto]], n}
   // v9.402 SCADENZA e VENTAGLIO FISSATO (Ya: "la sua durata da quando si verifica"; libro di Millard: la zona si calcola
   //   da un giorno preciso, giorno 1, e vale 5 giorni di borsa). scad5(t) = fine del 5o giorno di borsa dopo t: strumenti
@@ -597,9 +617,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function rngFix(){try{const o=JSON.parse(localStorage.getItem(FIXK)||"{}")[s[0]];return o&&o.f&&o.c>0?o:null;}catch(_){return null;}}
   function rngFixSalva(o){try{const a=JSON.parse(localStorage.getItem(FIXK)||"{}");if(o)a[s[0]]=o;else delete a[s[0]];localStorage.setItem(FIXK,JSON.stringify(a));}catch(_){}
    console.log("[EdgeValor] Range 5G:",o?"ventaglio fissato da "+o.c+" fino a "+new Date(o.sc).toLocaleDateString():"ventaglio sbloccato",s[0]);}
+  // v9.403 (Ya: "la proiezione sembra corta, non ha il timing di 5 giorni?") quante candele fanno un giorno di borsa
+  //   sul timeframe aperto: giornaliero 1; orario / 4 ore = candele delle ultime 200 diviso i giorni distinti (borsa 7, futures 23, cripto 24)
+  function candeleGiorno(tf){if(tf=="d")return 1;if(tf!="h"&&tf!="4h")return 0;const B=S.B[tf]||[];if(B.length<20)return 0;
+   const u=B.slice(-200),gg=new Set(u.map(x=>new Date(x.t).toISOString().slice(0,10)));return Math.max(1,Math.round(u.length/Math.max(1,gg.size)));}
   function rangeOra(){const R=rangeAlg();if(!R)return null;const B=S.B[S.tf]||S.B.d,U=B&&B[B.length-1];if(!U)return null;
    const LV=S.vivo&&S.vivo.p>0&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,P=LV?LV.p:U.c,t=LV?LV.t*1000:U.t;
-   const o={c:P,t,sc:scad5(t),n:R.n,vec:Date.now()-t>4*864e5,f:R.r.map(([h,a,m,b])=>[h,P*a,P*m,P*b])};window.ebRange=o;return o;}
+   const o={c:P,t,sc:scad5(t),n:R.n,cop:R.cop,vec:Date.now()-t>4*864e5,f:R.r.map(([h,a,m,b])=>[h,P*a,P*m,P*b])};window.ebRange=o;return o;}
   // v9.165 LIVELLI 55 GIORNI (Ya, 02/12/2026: "i livelli vanno mostrati comunque sul grafico a candele, serve un
   //   indicatore, non si capisce dove bisogna entrare"): massimo e minimo delle 55 sedute PRECEDENTI (canale di Donchian;
   //   sulle crypto e' la regola che ha retto alla verifica: 321 operazioni). Sempre dalle candele giornaliere, anche
@@ -807,6 +831,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    W0.querySelectorAll("[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.i;S.ind[k]=!S.ind[k];
     if(["cotx","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      tecLim(g.clientWidth);}
+    // v9.403 acceso il Range 5G: la vista lascia a destra lo spazio dei 5 giorni (solo se non hai spostato o ingrandito a mano)
+    if(k=="rng"&&S.ind.rng&&S.B[S.tf]&&!S.man){const V=vistaIniziale(S.tf),c=S.v[S.tf];if(!c||c.i1<V.i1)S.v[S.tf]=V;}
     aggiorna();tecLeg();tecFin();
     try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}pfAuto();leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
@@ -1021,7 +1047,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(SK&&S.ind.liv&&ADM()&&!S.B.d&&!S.l55c){S.l55c=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
    const RG=SK&&S.ind.rng&&rngVis()?rangeOra():null;                                   // v9.401 Algoritmo Range 5G
    if(SK&&S.ind.rng&&!S.B.d&&!S.rngc){S.rngc=1;carica("d").then(()=>ridisegna());}   // orario: servono le giornaliere
-   if(RG&&S.tf=="d"&&a1>=N-1){const z=RG.f[4];if(z[1]<lo)lo=z[1];if(z[3]>hi)hi=z[3];}   // il ventaglio entra nella scala
+   if(RG&&candeleGiorno(S.tf)&&a1>=N-1){const z=RG.f[4];if(z[1]<lo)lo=z[1];if(z[3]>hi)hi=z[3];}   // il ventaglio entra nella scala
    if(RG&&a1>=N-1){const F=rngFix();if(F&&Date.now()<=F.sc){const z=F.f[4];if(z[1]<lo)lo=z[1];if(z[3]>hi)hi=z[3];}}   // v9.402 anche il ventaglio fissato
    if(L55&&S.tf=="d")for(let i=a0;i<=a1;i++){const u=L55.up[i],w=L55.dn[i];if(u!=null){if(u>hi)hi=u;if(w<lo)lo=w;}}
    if(SK){const I0=indicatori(S.tf);for(const k of ["m50","m200"])if(S.ind[k])for(let i=a0;i<=a1;i++){const v=I0[k][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}}const MAN=ADM()&&S.man;                         // v9.178 scala MANUALE (come TradingView): minimo e massimo fissi
@@ -1226,7 +1252,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     // v9.401 ALGORITMO RANGE 5G: giornaliero = ventaglio dall'ultima candela ai prossimi 5 giorni (bordo alto, centro,
     //   bordo basso); orario / 4 ore / settimanale = bordi a 5 giorni come linee orizzontali. Etichette sulla scala.
     if(RG){const R=W-pr,u=RG.c,z=RG.f[4],pc=v=>(v>=u?"+":"−")+fx(Math.abs(v/u-1)*100,1)+"%";
-     if(S.tf=="d"){const x0=X(N-.5),P=i=>X(N-1+RG.f[i][0]).toFixed(1);   // v9.402 parte subito dopo l'ultima candela, non sopra
+     const KG=candeleGiorno(S.tf);   // v9.403 il ventaglio dura 5 giorni di borsa anche su orario e 4 ore
+     if(KG){const x0=X(N-.5),P=i=>X(N-1+RG.f[i][0]*KG).toFixed(1);   // v9.402 parte subito dopo l'ultima candela, non sopra
       const al=RG.f.map((f,i)=>P(i)+" "+Y(f[3]).toFixed(1)),ba=RG.f.map((f,i)=>P(i)+" "+Y(f[1]).toFixed(1)),ce=RG.f.map((f,i)=>P(i)+" "+Y(f[2]).toFixed(1)),o=x0.toFixed(1)+" "+Y(u).toFixed(1);
       const tn=(()=>{const F=rngFix();return F&&Date.now()<=F.sc?" tenue":"";})();
       // v9.402 (Ya: "tutto verde non si capisce se su o giu'") meta' alta verde = fin dove puo' salire, meta' bassa rossa = fin dove puo' scendere
@@ -1234,8 +1261,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else{svg+=`<path class="vfc-rgl giu" d="M${pl} ${Y(z[1]).toFixed(1)}H${R}" stroke-dasharray="6 4"/><path class="vfc-rgl su" d="M${pl} ${Y(z[3]).toFixed(1)}H${R}" stroke-dasharray="6 4"/>`;}
      const FX=rngFix();
      if(FX&&Date.now()<=FX.sc){const zf=FX.f[4];
-      if(S.tf=="d"){let i0=-1;for(let i=N-1;i>=0;i--)if(B[i].t<=FX.t){i0=i;break;}   // giorno 1 = candela del momento in cui hai fissato
-       if(i0>=0){const P=i=>X(i0+FX.f[i][0]).toFixed(1),o=X(i0+.5).toFixed(1)+" "+Y(FX.c).toFixed(1);
+      if(KG){let i0=-1;for(let i=N-1;i>=0;i--)if(B[i].t<=FX.t){i0=i;break;}   // giorno 1 = candela del momento in cui hai fissato
+       if(i0>=0){const P=i=>X(i0+FX.f[i][0]*KG).toFixed(1),o=X(i0+.5).toFixed(1)+" "+Y(FX.c).toFixed(1);
         const al=FX.f.map((f,i)=>P(i)+" "+Y(f[3]).toFixed(1)),ba=FX.f.map((f,i)=>P(i)+" "+Y(f[1]).toFixed(1)),ce=FX.f.map((f,i)=>P(i)+" "+Y(f[2]).toFixed(1));
         // fissato = stessi colori (verde su, rosso giu'), pieno; punto ambra = il tuo ingresso
         svg+=`<path class="vfc-rgf su" d="M${o}L${al.join("L")}L${ce.slice().reverse().join("L")}Z"/><path class="vfc-rgf giu" d="M${o}L${ce.join("L")}L${ba.slice().reverse().join("L")}Z"/><path class="vfc-rgxl su" d="M${o}L${al.join("L")}"/><path class="vfc-rgxl giu" d="M${o}L${ba.join("L")}"/><circle class="vfc-rgxo" cx="${X(i0+.5).toFixed(1)}" cy="${Y(FX.c).toFixed(1)}" r="4"/>`;}}
