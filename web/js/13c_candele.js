@@ -1438,6 +1438,76 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(b.dataset.a=="al")ebAllerte.apri(st,p);
 
     else{const B=S.B[S.tf];if(B&&B.length)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}};}
+  // v9.406 MENU DEL TASTO DESTRO SUL GRAFICO (Ya: "col tasto destro escono le impostazioni del browser, implementiamo
+  //   funzioni utili"). Solo col mouse e solo dentro l'area delle candele; Maiusc + tasto destro = menu del browser.
+  //   Voci al prezzo cliccato (alert, linea, long/short con stop e obiettivo dal Range 5G, copia) e sul grafico (Range 5G,
+  //   vista, immagine PNG, nuova scheda). Scorciatoie: Alt+A alert, Alt+H linea, Alt+L long, Alt+S short al prezzo del mirino.
+  const ICX={copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+   png:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
+   tab:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+   fissa:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+   rng:'<path d="M4 12h3M7 12l12-7M7 12l12 7"/>'};
+  const icx=k=>ICX[k]?`<svg viewBox="0 0 24 24" aria-hidden="true">${ICX[k]}</svg>`:ico(k);
+  // posizione long/short al prezzo p: stop e obiettivo dal Range 5G (bordi a 5 giorni), altrimenti la regola di nuovaPos (ATR)
+  function posQui(k,p){const B=S.B[S.tf];if(!B||!B.length||!(p>0))return;const R=SK&&rangeAlg();const q={t:B[B.length-1].t,y:p};
+   let D=nuovaPos(k,q);
+   if(R){const z=R.r[4],lo=p*z[1],hi=p*z[3];D.p[1].y=k=="lungo"?lo:hi;D.p[2].y=k=="lungo"?hi:lo;}
+   console.log("[EdgeValor] menu: posizione",k,"a",p,R?"con stop/obiettivo dal Range 5G":"con ATR");fineDisegno(D);}
+  function lineaQui(p){const B=S.B[S.tf];if(B&&B.length&&p>0)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}
+  function alertQui(p){const st=ALOK()?ebAllerte.strumentoAttivo():null;if(st&&p>0)ebAllerte.apri(st,p);}
+  // immagine del grafico: gli SVG del riquadro con gli stili calcolati copiati dentro (senza, il PNG uscirebbe senza colori)
+  function salvaPNG(){try{nascondi();const r=g.getBoundingClientRect(),sc=2,cv=document.createElement("canvas");cv.width=Math.round(r.width*sc);cv.height=Math.round(r.height*sc);
+    const cx=cv.getContext("2d");cx.fillStyle=getComputedStyle(W0).backgroundColor&&getComputedStyle(W0).backgroundColor!="rgba(0, 0, 0, 0)"?getComputedStyle(W0).backgroundColor:getComputedStyle(document.body).backgroundColor||"#0f1115";cx.fillRect(0,0,cv.width,cv.height);
+    const P=["fill","stroke","stroke-width","stroke-dasharray","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","text-anchor","visibility","display"];
+    const svgs=[...g.querySelectorAll("svg")].filter(v=>v.getBoundingClientRect().width>50);let fatti=0;
+    const nome=((document.getElementById("tvmodal")||W0).querySelector(".vfc-nome,.pair")||{}).textContent||String(s[1]||s[0]||"grafico");
+    const fine=()=>{if(++fatti<svgs.length)return;
+      // firma in basso a sinistra: EdgeValor · strumento · timeframe · data
+      cx.font=`600 ${12*sc}px system-ui,-apple-system,Segoe UI,sans-serif`;cx.fillStyle="rgba(226,232,240,.55)";
+      cx.fillText(`EdgeValor · ${nome} · ${TTL(S.tf)} · ${new Date().toLocaleDateString(EB_LOC)}`,10*sc,cv.height-8*sc);
+      cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);
+      a.download=`EdgeValor ${nome.replace(/[^\w .-]+/g,"").trim()} ${S.tf} ${new Date().toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      console.log("[EdgeValor] menu: immagine del grafico salvata",cv.width+"x"+cv.height);},"image/png");};
+    for(const v of svgs){const b=v.getBoundingClientRect(),cl=v.cloneNode(true),orig=[v,...v.querySelectorAll("*")],copia=[cl,...cl.querySelectorAll("*")];
+     orig.forEach((el,i)=>{const cs=getComputedStyle(el);copia[i].setAttribute("style",P.map(k=>k+":"+cs.getPropertyValue(k)).join(";"));});
+     cl.setAttribute("width",b.width);cl.setAttribute("height",b.height);cl.setAttribute("xmlns","http://www.w3.org/2000/svg");
+     const im=new Image();im.onload=()=>{cx.drawImage(im,(b.left-r.left)*sc,(b.top-r.top)*sc,b.width*sc,b.height*sc);fine();};im.onerror=()=>{console.warn("[EdgeValor] menu: un livello del grafico non e' entrato nell'immagine");fine();};
+     im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(cl));}
+    if(!svgs.length)console.warn("[EdgeValor] menu: nessun grafico da salvare");}catch(er){console.warn("[EdgeValor] menu: immagine non salvata",er);}}
+  function menuCtx(e){const p=pos(e);if(p.x>G.W-G.pr||p.y<G.pt||p.y>G.pt+G.PH)return false;
+   const px=G.hi-(p.y-G.pt)/G.PH*(G.hi-G.lo);if(!(px>0))return false;const PX=fmt(px),EN=EB_LANG=="en",T2=(it,en)=>EN?en:it;
+   tecMenuChiudi();const m=document.createElement("div");m.className="vfc-tm vfc-ctx";m.setAttribute("role","menu");   // stesso stile del menu dei disegni
+   const st=ALOK()?ebAllerte.strumentoAttivo():null,rOn=SK&&S.ind.rng,F=rOn&&rngFix(),vis=rOn&&rngVis();
+   const v=(a,ic,t,sc,dis)=>`<button type="button" data-c="${a}" role="menuitem"${dis?" disabled":""}>${icx(ic)}<span>${t}</span>${sc?`<kbd>${sc}</kbd>`:""}</button>`;
+   m.innerHTML=`<b>${T2("Al prezzo","At price")} ${PX}</b>`+
+    (st?v("al","bell",T2("Allerta a ","Alert at ")+`<b>${PX}</b>`,"Alt+A"):"")+
+    v("li","oriz",T2("Linea orizzontale qui","Horizontal line here"),"Alt+H")+
+    (ADM()?v("lo","lungo",T2("Long da qui","Long from here"),"Alt+L")+v("sh","corto",T2("Short da qui","Short from here"),"Alt+S"):"")+
+    v("cp","copia",T2("Copia prezzo","Copy price"))+`<hr>`+
+    (SK?(rOn&&vis?v("fx","fissa",F?T2("Sblocca Range 5G","Unlock Range 5D"):T2("Fissa Range 5G","Fix Range 5D")):"")+
+     v("rg","rng",rOn&&vis?T2("Nascondi Range 5G","Hide Range 5D"):T2("Mostra Range 5G","Show Range 5D")):"")+
+    v("rv","reset",T2("Ripristina vista","Reset view"))+v("pn","png",T2("Salva immagine (PNG)","Save image (PNG)"))+
+    v("nt","tab",T2("Apri in una nuova scheda","Open in a new tab"));
+   W0.appendChild(m);const rr=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(e.clientX+2,innerWidth-rr.width-6))+"px";m.style.top=Math.max(6,Math.min(e.clientY+2,innerHeight-rr.height-6))+"px";S.TM=m;
+   m.addEventListener("contextmenu",ev=>ev.preventDefault());
+   const fuori=ev=>{if(ev.type=="keydown"){if(ev.key=="Escape"){ev.preventDefault();ev.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(ev.target))tecMenuChiudi();};
+   const ev3=["pointerdown","wheel","keydown"];ev3.forEach(n=>addEventListener(n,fuori,true));m._via=()=>ev3.forEach(n=>removeEventListener(n,fuori,true));
+   const via=tecMenuChiudi;
+   m.onclick=ev=>{const b=ev.target.closest("[data-c]");if(!b||b.disabled)return;ev.stopPropagation();via();const a=b.dataset.c;console.log("[EdgeValor] menu tasto destro:",a,PX);
+    if(a=="al")alertQui(px);else if(a=="li")lineaQui(px);else if(a=="lo")posQui("lungo",px);else if(a=="sh")posQui("corto",px);
+    else if(a=="cp"){const t=String(+px.toPrecision(8));try{navigator.clipboard.writeText(fmt(px));}catch(_){console.warn("[EdgeValor] menu: copia non riuscita",t);}}
+    else if(a=="fx"){const R=rangeOra();if(F)rngFixSalva(null);else if(R)rngFixSalva({c:R.c,t:R.t,sc:R.sc,f:R.f});leg.innerHTML=legSK(S.tf);ridisegna();}
+    else if(a=="rg"){if(!rOn){const bi=W0.querySelector('[data-i="rng"]');if(bi)bi.click();try{localStorage.setItem("ebRngVis","1");}catch(_){}}
+     else{try{localStorage.setItem("ebRngVis",vis?"0":"1");}catch(_){}}leg.innerHTML=legSK(S.tf);ridisegna();}
+    else if(a=="rv"){const r=W0.querySelector("[data-r]");if(r)r.click();}
+    else if(a=="pn")salvaPNG();
+    else if(a=="nt"){const sp=window.TV&&TV.spec;if(sp)window.open(location.pathname+"#g="+encodeURIComponent(sp)+"&tf="+S.tf,"_blank","noopener");}};
+   return true;}
+  if(SK){g.addEventListener("contextmenu",e=>{if(e.shiftKey||!S.v[S.tf]||G.W==null)return;if(menuCtx(e)){e.preventDefault();nascondi();}});
+   // scorciatoie col mouse sul grafico: prezzo del mirino
+   addEventListener("keydown",e=>{if(!W0.isConnected||!e.altKey||e.ctrlKey||e.metaKey||S.cp==null||S.ci==null||!g.matches(":hover"))return;
+    const k=e.key.toLowerCase();const f={a:()=>alertQui(S.cp),h:()=>lineaQui(S.cp),l:()=>ADM()&&posQui("lungo",S.cp),s:()=>ADM()&&posQui("corto",S.cp)}[k];
+    if(f){e.preventDefault();console.log("[EdgeValor] scorciatoia Alt+"+k.toUpperCase(),S.cp);f();}});}
   // v9.213 TRASCINARE UN ALERT: si prende la linea (entro 9 px, 14 col dito) o la sua etichetta sulla scala e si porta
   //   al prezzo voluto; al rilascio il livello si salva (sopra/sotto si adatta al prezzo di adesso). Uno spostamento
   //   sotto i 3 px non cambia nulla (un tocco non sposta l'alert).
@@ -1832,7 +1902,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
      if(D.k=="trend")dd=seg(a,b);
      else if(D.k=="zona")dd=py>=y1&&py<=y2?0:Math.min(Math.abs(py-y1),Math.abs(py-y2));
-     else if(D.k=="profv")dd=px>=x1&&px<=x2?0:Math.min(Math.abs(px-x1),Math.abs(px-x2));      // v9.396 tutto il tratto A-B
+     else if(D.k=="profv"){   // v9.406 (Ya: "trascinando il grafico si sposta sempre il profilo") si prende solo sulle barre
+      //   del profilo (primo 30% della larghezza) o sul bordo del riquadro; il resto del tratto A-B lascia spostare il grafico
+      const Bq=S.B[S.tf],pv=Bq&&profiloVol(Bq,Math.round(t2i(Math.min(D.p[0].t,D.p[1].t))),Math.round(t2i(Math.max(D.p[0].t,D.p[1].t))),D.o&&D.o.righe||24,D.o&&D.o.va||70);
+      if(pv){const yh=p2y(pv.hi),yl=p2y(pv.lo),xi=x1+(x2-x1)*.3,dentroY=py>=yh&&py<=yl,dentroX=px>=x1&&px<=x2;
+       if(dentroY&&px>=x1&&px<=xi)dd=0;
+       else{const bordo=[dentroY?Math.abs(px-x1):1e9,dentroY?Math.abs(px-x2):1e9,dentroX?Math.abs(py-yh):1e9,dentroX?Math.abs(py-yl):1e9];dd=Math.min(...bordo);}}
+      else dd=Math.min(Math.abs(px-x1),Math.abs(px-x2));}
      else if(D.k=="rett"||D.k=="misura")dd=px>=x1&&px<=x2&&py>=y1&&py<=y2?0:Math.min(seg({x:x1,y:y1},{x:x2,y:y1}),seg({x:x1,y:y2},{x:x2,y:y2}),seg({x:x1,y:y1},{x:x1,y:y2}),seg({x:x2,y:y1},{x:x2,y:y2}));
      else if(D.k=="fib"){dd=seg(a,b);const ys=FIB.map(f=>p2y(D.p[1].y+(D.p[0].y-D.p[1].y)*f));
       if(px>=x1-tol)for(const y of ys)dd=Math.min(dd,Math.abs(py-y));}

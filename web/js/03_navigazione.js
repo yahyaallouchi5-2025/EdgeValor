@@ -43,6 +43,14 @@ document.addEventListener("click",ev=>{const a=ev.target.closest("[data-vai]");i
 // LINK DIRETTO a una scheda (es. .../#registro dai messaggi Telegram): si apre dopo che tutte le schede sono pronte
 // (solo schede che esistono davvero: "registro" sparisce quando il registro admin non e' pubblicato)
 setTimeout(()=>{const t=location.hash.slice(1);if(/^[a-z]+$/.test(t)&&$(t)&&document.querySelector(`#nav button[data-t=${t}]`))go(t);},0);
+// v9.406 "Apri in una nuova scheda" dal tasto destro del grafico: #g=<strumento>&tf=<timeframe> apre quel grafico
+//   (quando il terminale ha finito di caricare: si riprova per qualche secondo) e poi pulisce l'indirizzo.
+(function(){const m=location.hash.match(/^#g=([^&]+)(?:&tf=([a-z0-9]+))?/);if(!m)return;const sp=decodeURIComponent(m[1]),tf=m[2];let n=0;
+ const prova=()=>{if(typeof apriGrafico!="function"||!document.querySelector("#nav")){if(++n<40)setTimeout(prova,250);return;}
+  try{apriGrafico(sp);console.log("[EdgeValor] grafico da nuova scheda:",sp,tf||"");
+   if(tf)setTimeout(()=>{const b=document.querySelector(`.vfc-w [data-tf="${tf}"]`);if(b&&!b.classList.contains("on"))b.click();},1800);
+   history.replaceState(null,"",location.pathname+location.search);}catch(e){console.warn("[EdgeValor] grafico da nuova scheda non aperto",e);}};
+ setTimeout(prova,600);})();
 }catch(e){fail('Navigazione','nav',e);}
 
 /* ---------- grafici ----------
