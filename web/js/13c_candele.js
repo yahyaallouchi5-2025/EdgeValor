@@ -149,7 +149,8 @@
  ICO.salva='<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>';   // v9.230 profili del grafico
  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  // v9.382 icone della finestra Indicatori e dell'elenco sul grafico
- Object.assign(ICO,{x:'<path d="M6 6l12 12M18 6L6 18"/>',lente:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',su:'<path d="M6 15l6-6 6 6"/>',indietro:'<path d="M15 5l-7 7 7 7"/>',
+ Object.assign(ICO,{lucchetto:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',lucchettoap:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>',   // v9.408 Fissa/Sblocca del Range 5G
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',lente:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',su:'<path d="M6 15l6-6 6 6"/>',indietro:'<path d="M15 5l-7 7 7 7"/>',
   occhiono:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.5 6.6C3.6 8.5 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   ruota:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'});
  // v9.165 le novita' del grafico partono dal profilo del fondatore (classe html.eb-admin), poi per tutti
@@ -215,7 +216,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
   //   ribasso, corpo, bordi e ombre, colore in base alla chiusura precedente, sfondo, griglia orizzontale e verticale
   //   con colore e stile, mirino, linea dell'ultimo prezzo, filigrana col nome. Restano in questo browser ("ebGraf").
-  const GS0={tipo:"candele",su:"",giu:"",corpo:true,bordi:false,ombre:true,prec:false,sfondo:"pred",grad:false,gh:true,gv:true,gcol:"",gst:"",xcol:"",xst:"tratteggio",prezzo:true,fil:false};
+  const GS0={tipo:"candele",su:"",giu:"",corpo:true,bordi:false,ombre:true,prec:false,sfondo:"pred",grad:false,gh:true,gv:true,gcol:"",gst:"",xcol:"",xst:"tratteggio",prezzo:true,fil:false,ohlc:true};   /* v9.409 ohlc = prezzi della candela nella testata (sul telefono mai) */
   const GTEMI={"EdgeValor":{su:"",giu:""},"TradingView":{su:"#089981",giu:"#f23645"},"Classico":{su:"#26a69a",giu:"#ef5350"},"Daltonici":{su:"#2962ff",giu:"#ff6d00"},"Monocromo":{su:"#d1d4dc",giu:"#5d606b"}};
   const GCOL=["","#089981","#26a69a","#22c55e","#2962ff","#00bcd4","#f23645","#ef5350","#ff6d00","#ffb300","#9c27b0","#d1d4dc","#5d606b"];
   const GSF={pred:"",nero:"#000000",notte:"#0b1430",grafite:"#1b1f27",blu:"#0f1b2d"};
@@ -311,11 +312,39 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(i==null||!B[i])i=B.length-1;const x=B[i],p=i>0?B[i-1].c:x.o,ch=x.c-p,pc=p?ch/p*100:0,cl=x.c>=x.o?"su":"giu",cv=ch>=0?"su":"giu";
    const [eA,eM,em]=EB_LANG=="en"?["O","H","L"]:["A","Max","Min"],h=`<em>${eA} <b class="${cl}">${fmt(x.o)}</b></em><em>${eM} <b class="${cl}">${fmt(x.h)}</b></em><em>${em} <b class="${cl}">${fmt(x.l)}</b></em><em>C <b class="${cl}">${fmt(x.c)}</b></em><em><b class="${cv}">${ch>=0?"+":"−"}${dif(ch,x.c)} (${pc>=0?"+":"−"}${fx(Math.abs(pc),2)}%)</b></em>`;
    if(oh.innerHTML!==h)oh.innerHTML=h;}
-  function statoPrezzo(LV){if(!LV){if(LOKG()&&APERTO()){const h=esc(typeof T=="function"?T("Prezzo in aggiornamento","Price updating"):"Prezzo in aggiornamento");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(LOKG()&&!APERTO()&&SK){const h=esc(typeof T=="function"?T("Mercato chiuso","Market closed"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;}else if(SK){/* v9.394 testata: senza prezzi in diretta lo stato del mercato si vede lo stesso */const ap=APERTO(),h=esc(typeof T=="function"?T(ap?"Mercato aperto":"Mercato chiuso",ap?"Market open":"Market closed"):(ap?"Mercato aperto":"Mercato chiuso"));if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",ap);LB.hidden=false;}else LB.hidden=true;return;}
-   if(!APERTO()){const h=esc(typeof T=="function"?T("Mercato chiuso","Market closed"):"Mercato chiuso");if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.remove("on");LB.hidden=false;return;}   // v9.174
-   const tx=LV.ws?(typeof T=="function"?T("In diretta","Live"):"In diretta")
-    :(typeof T=="function"?T("Prezzo delle","Price at"):"Prezzo delle")+" "+ORAMIN.format(LV.t*1000);
-   const h=(LV.ws?'<i class="vfc-lpd"></i>':"")+esc(tx);if(LB.innerHTML!==h)LB.innerHTML=h;LB.classList.toggle("on",!!LV.ws);LB.hidden=false;}
+  // v9.409 (Ya, 15/12/2026: "come TradingView, meno rumore possibile; la D sta per delay") STATO COMPATTO: pallino verde
+  //   = mercato aperto, grigio = chiuso, "D" arancione = prezzo in ritardo (non in diretta). Il testo completo sta nel
+  //   fumetto (title) e per i lettori di schermo (aria-label). Stessi casi di prima, cambia solo come si scrive.
+  function statoLB(ap,ritardo,testo,dett){const h=`<i class="vfc-std${ap?" on":""}"></i>${ritardo?`<b class="vfc-dly">${DLY}</b>`:""}`;
+   if(LB.innerHTML!==h)LB.innerHTML=h;LB.title=testo;LB.setAttribute("aria-label",testo);LB.classList.toggle("on",ap);LB.classList.add("cmp");LB.hidden=false;
+   LB.setAttribute("role","button");LB.tabIndex=0;LB._st={ap,ritardo,testo,dett:dett||""};}
+  const TT=(a,b)=>typeof T=="function"?T(a,b):a;
+  const DLY=EB_LANG=="en"?"D":"R";   // v9.409 (Ya: "R sta per ritardo, D per delay, in base alla lingua")
+  // v9.409 (Ya: "cliccando la D appare il messaggio, come TradingView") tocco sul pallino o sulla D = riquadro con lo stato:
+  //   "Dati in differita" + da quando e' l'ultimo prezzo; in diretta o a mercato chiuso solo lo stato
+  const nomeS=()=>{const e=W0.querySelector(".vfc-nome");return (e&&e.textContent)||String(s[0]).replace(/\.(FOREX|INDX|CC|US)$/,"");};
+  const fa=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/6e4));return m<1?TT("adesso","just now"):m<60?m+" "+TT("minuti fa","minutes ago"):Math.round(m/60)+" "+TT("ore fa","hours ago");};
+  let LBP=null;const chiudiLBP=()=>{if(LBP){LBP.remove();LBP=null;}};
+  function apriLBP(){chiudiLBP();const st=LB._st;if(!st)return;const d=document.createElement("div");d.className="vfc-dpop";d.setAttribute("role","dialog");
+   d.innerHTML=st.ritardo?`<div class="vfc-dph"><b class="vfc-dly">${DLY}</b><b>${esc(TT("Dati in ritardo","Delayed data"))}</b></div><p>${st.dett}</p>`
+    :`<div class="vfc-dph"><i class="vfc-std${st.ap?" on":""}"></i><b>${esc(st.testo)}</b></div>${st.dett?`<p>${st.dett}</p>`:""}`;
+   W0.appendChild(d);const r=LB.getBoundingClientRect(),w0=W0.getBoundingClientRect();
+   d.style.top=Math.round(r.bottom-w0.top+8)+"px";d.style.left=Math.round(Math.max(4,Math.min(r.left-w0.left,w0.width-d.offsetWidth-4)))+"px";LBP=d;
+   console.log("[EdgeValor] stato del prezzo:",st.testo);}
+  LB.addEventListener("click",e=>{e.stopPropagation();if(LBP)chiudiLBP();else apriLBP();});
+  LB.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();LB.click();}});
+  addEventListener("pointerdown",e=>{if(LBP&&!LBP.contains(e.target)&&!LB.contains(e.target))chiudiLBP();},true);
+  function statoPrezzo(LV){const ap=APERTO(),N=esc(nomeS());
+   if(!LV){if(!SK&&!(LOKG()&&ap)){LB.hidden=true;return;}
+    if(!ap){statoLB(false,false,TT("Mercato chiuso","Market closed"));return;}
+    const B=S.B[S.tf],U=B&&B[B.length-1],gior=SOLO_D.has(s[0])||!!O.d1;   // azioni: candele giornaliere
+    statoLB(true,true,TT("Mercato aperto","Market open")+" · "+TT("prezzi in ritardo","delayed prices"),
+     gior?`${TT("I prezzi di","Prices for")} <b>${N}</b> ${TT("si aggiornano a fine giornata: l'ultima candela è quella dell'ultima chiusura.","update at the end of the day: the last candle is the latest close.")}`
+      :`${TT("I prezzi di","Prices for")} <b>${N}</b> ${TT("arrivano in ritardo: le candele si aggiornano ogni ora","are delayed: candles update every hour")}${U?` (${TT("ultima delle","last at")} ${ORAMIN.format(U.t)})`:""}.`);return;}
+   if(!ap){statoLB(false,false,TT("Mercato chiuso","Market closed"));return;}   // v9.174
+   if(LV.ws){statoLB(true,false,TT("Mercato aperto","Market open")+" · "+TT("prezzi in diretta","live prices"));return;}
+   statoLB(true,true,TT("Mercato aperto","Market open")+" · "+TT("prezzi in ritardo","delayed prices")+" · "+TT("Prezzo delle","Price at")+" "+ORAMIN.format(LV.t*1000),
+    `${TT("I prezzi di","Prices for")} <b>${N}</b> ${TT("arrivano in ritardo","are delayed")}: ${TT("ultimo prezzo delle","last price at")} <b>${ORAMIN.format(LV.t*1000)}</b> (${fa(LV.t*1000)}).`);}
   // v9.83 (Ya, 28/11/2026: "la (i) sopra, da telefono non si clicca") sul telefono la riga degli indicatori scorre di lato
   //   e ha una sfumatura (mask) sul bordo destro: su iPhone la (i) finiva sfumata e il suo fumetto tagliato dalla riga.
   //   Sul telefono la (i) va accanto ai pulsanti ripristina / schermo intero, fuori dalla riga che scorre.
@@ -510,8 +539,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    return (EN?"from ":"da ")+fmt(R.c)+(stesso?(EN?" at ":" delle ")+p(d.getHours())+":"+p(d.getMinutes()):(EN?" on ":" del ")+p(d.getDate())+"/"+p(d.getMonth()+1))+(R.vec?(EN?" · old price":" · prezzo vecchio"):"")+(EN?" · until ":" · fino al ")+ggmm(R.sc);}
   // v9.402 legenda: ventaglio vivo (con scadenza e pulsante "Fissa") e, se fissato, il ventaglio fermo con "Sblocca"
   function legRng(){if(!SK||!S.ind.rng)return "";
-   const tg=on=>`<button type="button" class="vfc-fb${on?"":" off"}" data-rgtg="1" aria-pressed="${on}" title="${on?(EN?"Hide":"Nascondi"):(EN?"Show":"Mostra")} ${EN?"the fan":"il ventaglio"}"><i class="lg-rng"></i>Range 5G${on?` (${EN?"9 out of 10":"9 su 10"}):`:""}</button>`;
-   if(!rngVis())return `<span class="lg-rngv">${tg(false)}</span>`;
+   // v9.408 (Ya, 15/12/2026: "mostra/nascondi e blocco a parita' degli altri indicatori, senza disagi") occhio e lucchetto
+   //   stanno nella riga "Algoritmo Range 5G" sopra il grafico; nascosto = niente in legenda, come gli altri indicatori
+   if(!rngVis())return "";
    const R=rangeOra();if(!R)return `<span class="lg-rngv">${EN?"Range 5D algorithm: needs at least 250 days of history":"Algoritmo Range 5G: servono almeno 250 giorni di storia"}</span>`;
    const z=R.f[4],u=R.c,pc=(v,b)=>(v>=b?"+":"−")+fx(Math.abs(v/b-1)*100,1)+"%",F=rngFix(),scad=F&&Date.now()>F.sc;
    // v9.402 (i) tarata sui test (studi/range5_edge.py, range5_dir.py): il ventaglio NON da' la direzione, misura quanto
@@ -520,9 +550,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const CP=R.cop,SC=ggmm(R.sc),HI=fmt(z[3]),LO=fmt(z[1]);
    const info=EN?`<b>How to use it (today's prices)</b><br>1. The fan does not pick the direction: you do.<br>2. <b>Long</b>: stop below <b class="rg-giu">${LO}</b>, target up to <b class="rg-su">${HI}</b>.<br>3. <b>Short</b>: stop above <b class="rg-su">${HI}</b>, target down to <b class="rg-giu">${LO}</b>.<br>4. Press <b>Fix</b> at entry: the levels stay still until ${SC}.<br>5. At expiry, read the new fan.<br><b>Why</b>: 9 times out of 10 the price stayed between the two edges over 5 trading days${CP?`; on this market inside ${fx(CP.p,1)}% of the time over ${CP.t.toLocaleString("en")} tests since ${CP.a}`:""}. A stop inside the fan is likely hit by normal moves; a target beyond it is unlikely within 5 days.`
     :`<b>Come si usa (prezzi di oggi)</b><br>1. Il ventaglio non sceglie la direzione: la scegli tu.<br>2. <b>Long</b>: stop sotto <b class="rg-giu">${LO}</b>, obiettivo fino a <b class="rg-su">${HI}</b>.<br>3. <b>Short</b>: stop sopra <b class="rg-su">${HI}</b>, obiettivo fino a <b class="rg-giu">${LO}</b>.<br>4. All'ingresso premi <b>Fissa</b>: i livelli restano fermi fino al ${SC}.<br>5. Alla scadenza rileggi il ventaglio nuovo.<br><b>Perch&eacute;</b>: 9 volte su 10 il prezzo &egrave; rimasto tra i due bordi nei 5 giorni di borsa${CP?`; su questo mercato dentro il ${fx(CP.p,1)}% delle volte su ${CP.t.toLocaleString("it")} prove dal ${CP.a}`:""}. Uno stop dentro il ventaglio scatta spesso per movimenti normali; un obiettivo oltre &egrave; raro in 5 giorni.`;
-   const vivo=`<span class="lg-rngv${R.vec?" vec":""}${F&&!scad?" tenue":""}">${tg(true)} <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b class="rg-hi">${fmt(z[3])}</b> <span class="rg-hip">${pc(z[3],u)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b class="rg-lo">${fmt(z[1])}</b> <span class="rg-lop">${pc(z[1],u)}</span></span> <small class="rg-da">${rngDa(R)}</small>${F?"":`<button type="button" class="rg-fx" data-rgfix="1" title="${EN?"Freeze the fan at this price for 5 trading days":"Blocca il ventaglio a questo prezzo per 5 giorni di borsa"}">${EN?"Fix":"Fissa"}</button>`}<details class="info"><summary title="${EN?"How to read it":"Come si legge"}" aria-label="${EN?"How to read it":"Come si legge"}">i</summary><div>${info}</div></details></span>`;
+   const INF=`<details class="info"><summary title="${EN?"How to read it":"Come si legge"}" aria-label="${EN?"How to read it":"Come si legge"}">i</summary><div>${info}</div></details>`;
+   const vivo=`<span class="lg-rngv${R.vec?" vec":""}${F&&!scad?" tenue":""}"><span class="lg-rnn">Range 5G (${EN?"9 out of 10":"9 su 10"}):</span> <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b class="rg-hi">${fmt(z[3])}</b> <span class="rg-hip">${pc(z[3],u)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b class="rg-lo">${fmt(z[1])}</b> <span class="rg-lop">${pc(z[1],u)}</span></span> <small class="rg-da">${rngDa(R)}</small>${INF}</span>`;
    if(!F)return vivo;const y=F.f[4];
-   return `<span class="lg-rngx${scad?" scad":""}"><i class="lg-rngf"></i>${EN?"Fixed on":"Fissato il"} ${ggmm(F.t)} ${EN?"from":"da"} ${fmt(F.c)}: <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b>${fmt(y[3])}</b> <span>${pc(y[3],F.c)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b>${fmt(y[1])}</b> <span>${pc(y[1],F.c)}</span></span> <small>${scad?(EN?"expired on ":"scaduto il ")+ggmm(F.sc):(EN?"until ":"fino al ")+ggmm(F.sc)}</small><button type="button" class="rg-fx" data-rgfix="0">${EN?"Unlock":"Sblocca"}</button></span>`+vivo;}
+   // v9.408 fissato e non scaduto: una sola riga (quella fissata, col lucchetto); scaduto: la fissata e sotto quella di oggi
+   return `<span class="lg-rngx${scad?" scad":""}"><span class="lg-rnf">${ico("lucchetto")}</span>${EN?"Fixed on":"Fissato il"} ${ggmm(F.t)} ${EN?"from":"da"} ${fmt(F.c)}: <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b>${fmt(y[3])}</b> <span>${pc(y[3],F.c)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b>${fmt(y[1])}</b> <span>${pc(y[1],F.c)}</span></span> <small>${scad?(EN?"expired on ":"scaduto il ")+ggmm(F.sc):(EN?"until ":"fino al ")+ggmm(F.sc)}</small>${scad?"":INF}</span>`+(scad?vivo:"");}
   function legSK(tf){return legRng()+(GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
@@ -676,7 +708,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function applicaGS(){const st=W0.style,v=(k,x)=>x?st.setProperty(k,x):st.removeProperty(k);
    v("--cs-su",GS.su);v("--cs-giu",GS.giu);v("--cs-bg",GSF[GS.sfondo]||"");v("--cs-grid",GS.gcol);v("--cs-x",GS.xcol);
    const c=W0.classList;c.toggle("gs-nocorpo",!GS.corpo);c.toggle("gs-bordi",GS.bordi);c.toggle("gs-noombre",!GS.ombre);c.toggle("gs-noh",!GS.gh);
-   c.toggle("gs-nov",!GS.gv);c.toggle("gs-noprezzo",!GS.prezzo);c.toggle("gs-grad",GS.grad);c.toggle("gs-sf",!!GSF[GS.sfondo]||GS.grad);
+   c.toggle("gs-nov",!GS.gv);c.toggle("gs-noohlc",GS.ohlc===false);c.toggle("gs-noprezzo",!GS.prezzo);c.toggle("gs-grad",GS.grad);c.toggle("gs-sf",!!GSF[GS.sfondo]||GS.grad);
    ["continua","tratteggio","punti"].forEach(t=>{c.toggle("gs-g-"+t,GS.gst==t);c.toggle("gs-x-"+t,GS.xst==t);});}
   // v9.213 PROFILI DEL GRAFICO (Ya, 05/12/2026: "un salvataggio profilo con nome, proprio come TradingView"): un profilo
   //   = indicatori accesi, notizie, fasce degli speculatori e impostazioni del grafico (colori, griglia, tipo). Si salva
@@ -756,7 +788,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <div class="vfc-pt">Sfondo</div>${chip("sfondo",[["pred","Predefinito"],["nero","Nero"],["notte","Notte"],["blu","Blu"],["grafite","Grafite"]])}${sws("grad","Sfumatura")}
     <div class="vfc-pt">Griglia</div>${sws("gh","Linee orizzontali")}${sws("gv","Linee verticali")}<div class="gs-r"><span>Colore</span>${sw("gcol",["","#2a3550","#3d4a66","#5d606b","#1f6f6a","#4a3d66"])}</div>${chip("gst",[["","Predefinita"]].concat(stili))}
     <div class="vfc-pt">Mirino</div><div class="gs-r"><span>Colore</span>${sw("xcol",["","#d1d4dc","#2962ff","#ffb300","#2ec4b6","#f23645"])}</div>${chip("xst",stili)}
-    <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${sws("fil","Nome dello strumento sullo sfondo")}
+    <div class="vfc-pt">Scala e testo</div>${sws("prezzo","Linea dell'ultimo prezzo")}${matchMedia("(max-width:640px)").matches?"":sws("ohlc","Prezzi della candela in alto")}${sws("fil","Nome dello strumento sullo sfondo")}
     ${(()=>{// v9.359 (Ya, 11/12/2026: "sembra buggato, non funzionante"): il ripristino funzionava, ma se le impostazioni erano
      //   gia' quelle predefinite il clic non cambiava nulla e sembrava rotto. Ora: gia' predefinite = pulsante spento con
      //   la scritta che lo dice; dopo il ripristino = "Ripristinate" con la spunta per 1,6 secondi (GS_OK).
@@ -887,7 +919,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const n=vecchi.length+S.tec.length;if(!n){TL.innerHTML="";TL.hidden=true;return;}TL.hidden=false;
    if(S.tecC){TL.innerHTML=`<button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="false" title="Mostra gli indicatori" aria-label="Mostra gli indicatori">${ico("giu")}<span>${n}</span></button>`;return;}   // v9.383 (Ya: "meno rumore, bastano i segni") solo freccia e numero
    const B1=(a,t,k)=>`<button type="button" data-a="${a}" title="${t}" aria-label="${t}">${ico(k)}</button>`;
-   TL.innerHTML=vecchi.map(v=>`<div class="vfc-tlr" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${B1("via","Togli dal grafico","x")}</div>`).join("")+
+   // v9.408 Range 5G: occhio (mostra/nascondi) e lucchetto (Fissa/Sblocca) come gli altri indicatori
+   const rgB=()=>{const vi=rngVis(),F=rngFix();return B1("rgv",vi?"Nascondi":"Mostra",vi?"occhio":"occhiono")+
+     `<button type="button" data-a="rgfx" class="${F?"on":""}" title="${F?"Sblocca il ventaglio":"Fissa il ventaglio a questo prezzo per 5 giorni di borsa"}" aria-label="${F?"Sblocca il ventaglio":"Fissa il ventaglio"}" aria-pressed="${!!F}">${ico(F?"lucchetto":"lucchettoap")}</button>`;};
+   TL.innerHTML=vecchi.map(v=>`<div class="vfc-tlr${v.i=="rng"&&!rngVis()?" off":""}" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${v.i=="rng"?rgB():""}${B1("via","Togli dal grafico","x")}</div>`).join("")+
     S.tec.map(t=>`<div class="vfc-tlr${t.vis?"":" off"}" data-u="${t.u}"><i class="vfc-dot" style="background:${t.id=="supertrend"?"var(--b)":t.col}"></i><b>${esc(tecEt(t))}</b>${B1("occhio",t.vis?"Nascondi":"Mostra",t.vis?"occhio":"occhiono")}${B1("imp","Impostazioni","ruota")}${B1("via","Togli dal grafico","x")}</div>`).join("")+
     `<div class="vfc-tlp"><button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="true" title="Comprimi l'elenco" aria-label="Comprimi l'elenco">${ico("su")}</button><button type="button" class="vfc-tla" data-a="agg" title="Aggiungi un indicatore" aria-label="Aggiungi un indicatore">${ico("piu")}</button></div>`;}
   // STATISTICA DELL'RSI sulle candele a schermo: ogni ingresso nella zona e' un caso; esito = variazione dopo 20 candele.
@@ -935,16 +970,22 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const fm=pop.querySelector(".vfc-fm");fm.textContent=F.msg||"";fm.hidden=!F.msg;
    const fi=pop.querySelector(".vfc-fi"),t=F.imp&&S.tec.find(z=>z.u==F.imp);pop.querySelector(".vfc-fb").classList.toggle("due",!!t);
    if(t){if(fi.dataset.u!=t.u){fi.dataset.u=t.u;fi.innerHTML=tecImpHTML(t);tecStatAgg();}fi.hidden=false;}else{fi.hidden=true;fi.innerHTML="";fi.dataset.u="";}}
+  // v9.408 occhio e lucchetto del Range 5G (riga dell'indicatore e suo tasto destro): un solo punto
+  function rngAz(a){if(a=="rgv"){const on=!rngVis();try{localStorage.setItem("ebRngVis",on?"1":"0");}catch(_){}console.log("[EdgeValor] Range 5G:",on?"mostrato":"nascosto");}
+   else{const R=rangeOra();if(rngFix())rngFixSalva(null);else if(R)rngFixSalva({c:R.c,t:R.t,sc:R.sc,f:R.f});console.log("[EdgeValor] Range 5G:",rngFix()?"fissato":"sbloccato");}
+   leg.innerHTML=legSK(S.tf);tecLeg();if(S.B[S.tf])ridisegna();}
   function tecOcchio(t){t.vis=!t.vis;if(EB_IND.per[t.id].dove=="sotto"){S.ord=S.ord.filter(k=>k!="t:"+t.u);if(t.vis){S.ord.push("t:"+t.u);tecLim(g.clientWidth||innerWidth);}}tecCambia();}
   // MENU DEL TASTO DESTRO su un indicatore: Impostazioni, Nascondi / Mostra, Togli dal grafico. Si chiude con un clic fuori, Esc, rotella.
   function tecMenuChiudi(){const m=S.TM;if(!m)return;S.TM=null;m.remove();if(m._via)m._via();}
   function tecMenu(x,cx,cy){tecMenuChiudi();const t=x.t,m=document.createElement("div");m.className="vfc-tm";m.setAttribute("role","menu");
    const V=(a,k,n)=>`<button type="button" role="menuitem" data-m="${a}">${ico(k)}<span>${n}</span></button>`;
-   m.innerHTML=`<b>${esc(t?tecEt(t):x.n)}</b>`+(t?V("imp","ruota","Impostazioni")+V("occhio",t.vis?"occhio":"occhiono",t.vis?"Nascondi":"Mostra"):"")+V("via","x","Togli dal grafico");
+   m.innerHTML=`<b>${esc(t?tecEt(t):x.n)}</b>`+(t?V("imp","ruota","Impostazioni")+V("occhio",t.vis?"occhio":"occhiono",t.vis?"Nascondi":"Mostra"):"")+
+    (!t&&x.vi=="rng"?V("rgv",rngVis()?"occhio":"occhiono",rngVis()?"Nascondi":"Mostra")+V("rgfx",rngFix()?"lucchetto":"lucchettoap",rngFix()?"Sblocca":"Fissa"):"")+V("via","x","Togli dal grafico");
    W0.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(cx,innerWidth-r.width-6))+"px";m.style.top=Math.max(6,Math.min(cy,innerHeight-r.height-6))+"px";S.TM=m;
    m.addEventListener("contextmenu",e=>e.preventDefault());
    m.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;e.stopPropagation();const a=b.dataset.m;tecMenuChiudi();
     if(t){if(!S.tec.includes(t))return;if(a=="imp")tecApri(t.u);else if(a=="occhio")tecOcchio(t);else if(a=="via")tecTogli(t.u);}
+    else if(a=="rgv"||a=="rgfx")rngAz(a);
     else if(a=="via"){const bb=W0.querySelector('.vfc-fin [data-i="'+x.vi+'"]');if(bb&&S.ind[x.vi])bb.click();}});
    // Esc chiude solo il menu (l'evento si ferma qui: il grafico resta aperto)
    const fuori=e=>{if(e.type=="keydown"){if(e.key=="Escape"){e.preventDefault();e.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(e.target))tecMenuChiudi();};
@@ -960,6 +1001,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(a=="agg")tecApri();
     else if(a=="imp"&&t)tecApri(t.u);
     else if(a=="occhio"&&t)tecOcchio(t);
+    else if(a=="rgv"||a=="rgfx")rngAz(a);
     else if(a=="via"){if(t)tecTogli(t.u);else if(r&&r.dataset.vi){const bb=pop.querySelector('[data-i="'+r.dataset.vi+'"]');if(bb)bb.click();}}});
    ["pointerdown","mousedown","touchstart","wheel","dblclick","contextmenu"].forEach(n=>TL.addEventListener(n,e=>e.stopPropagation(),{passive:true}));
    // v9.383 (Ya, 13/12/2026: "doppio clic sull'indicatore porta alle impostazioni; tasto destro per toglierlo o tararlo")
@@ -1499,9 +1541,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    m.onclick=ev=>{const b=ev.target.closest("[data-c]");if(!b||b.disabled)return;ev.stopPropagation();via();const a=b.dataset.c;console.log("[EdgeValor] menu tasto destro:",a,PX);
     if(a=="al")alertQui(px);else if(a=="li")lineaQui(px);else if(a=="lo")posQui("lungo",px);else if(a=="sh")posQui("corto",px);
     else if(a=="cp"){const t=String(+px.toPrecision(8));try{navigator.clipboard.writeText(fmt(px));}catch(_){console.warn("[EdgeValor] menu: copia non riuscita",t);}}
-    else if(a=="fx"){const R=rangeOra();if(F)rngFixSalva(null);else if(R)rngFixSalva({c:R.c,t:R.t,sc:R.sc,f:R.f});leg.innerHTML=legSK(S.tf);ridisegna();}
-    else if(a=="rg"){if(!rOn){const bi=W0.querySelector('[data-i="rng"]');if(bi)bi.click();try{localStorage.setItem("ebRngVis","1");}catch(_){}}
-     else{try{localStorage.setItem("ebRngVis",vis?"0":"1");}catch(_){}}leg.innerHTML=legSK(S.tf);ridisegna();}
+    else if(a=="fx")rngAz("rgfx");   // v9.408 stesso punto della riga dell'indicatore
+    else if(a=="rg"){if(!rOn){const bi=W0.querySelector('[data-i="rng"]');if(bi)bi.click();}else rngAz("rgv");}
     else if(a=="rv"){const r=W0.querySelector("[data-r]");if(r)r.click();}
     else if(a=="pn")salvaPNG();
     else if(a=="nt"){const sp=window.TV&&TV.spec;if(sp)window.open(location.pathname+"#g="+encodeURIComponent(sp)+"&tf="+S.tf,"_blank","noopener");}};

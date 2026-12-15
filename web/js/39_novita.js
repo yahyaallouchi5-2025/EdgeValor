@@ -9,6 +9,8 @@
 (function(){try{
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-15T16:20",t:"Grafico più pulito",x:"In alto sul grafico solo un pallino (verde = mercato aperto) e la R quando i prezzi sono in ritardo: toccandola si legge di quanto. Sul telefono niente prezzi della candela; sul PC si spengono dall'ingranaggio. Range 5G: occhio e lucchetto sulla sua riga, come gli altri indicatori.",s:""},
+  {d:"2026-12-15T16:15",t:"Indici ETF sempre ordinata",x:"La card ha sempre la stessa struttura: i tre gruppi e lo spazio del grafico. Quando nasce un'opportunità si accende al suo posto.",s:""},
   {d:"2026-12-15T15:05",t:"Azionario più ordinato",x:"Il titolo Azionario è allineato al menu. Lo stato delle borse dice solo Mercati aperti o Mercati chiusi: quali borse e le prossime aperture sono nella (i).",s:""},
   {d:"2026-12-15T14:10",t:"Calcolatore dei lotti su long e short",x:"La posizione long o short mostra subito quanto aprire: lotti su cambi e CFD, azioni intere sulle azioni. Conta lo spread, il minimo e il passo dello strumento e il cambio in euro; si aggiorna mentre sposti stop e ingresso o cambi il rischio %. Il Range 5G acceso ora si vede sempre.",s:""},
   {d:"2026-12-15T11:49",t:"Azionario più pulito",x:"Gli indici si scelgono dalle card (secondo clic = tutti): resta una sola riga di gruppi e la ricerca libera. Il profilo dei volumi ora si prende solo dalle sue barre: trascinando il grafico resta fermo sulle sue candele.",s:""},

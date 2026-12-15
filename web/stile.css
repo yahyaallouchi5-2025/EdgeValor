@@ -7721,3 +7721,30 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .lg-rnn{display:inline-flex;align-items:center;gap:6px;color:var(--ink2,#c5ccd8)}
 .lg-rnf{display:inline-grid;place-items:center;margin-right:5px;vertical-align:-2px}.lg-rnf svg{width:13px;height:13px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
 .lg-rngx.scad .lg-rnf svg{stroke:#f5a524}
+/* v9.408 Indici ETF: ESOSCHELETRO fisso (Ya: "non si deve ingigantire o diminuire"): ogni gruppo vuoto ha un riquadro
+   alto come la sua card piena (186 / 170 / 154 px misurati), a destra la testata e la cornice del grafico fino in fondo
+   alla colonna di sinistra (come il grafico vero). Quando nasce un segnale si accende dentro lo stesso spazio. */
+#dopp h6.o0{opacity:.6}
+#dopp .ovv{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 14px;margin-bottom:9px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 3%,transparent);font-size:13px;color:var(--mute)}
+#dopp .ovv.vicino{min-height:186px;font-size:14.5px;font-weight:700;color:var(--ink)}#dopp .ovv.posizione{min-height:170px}#dopp .ovv.chiusa{min-height:154px}
+#dopp .ogx:has(.ogvv){display:flex;flex-direction:column}
+#dopp .ovh b{color:var(--mute);font-weight:600}
+#dopp .ogvv{flex:1;box-sizing:border-box;margin-bottom:9px;display:flex;align-items:center;justify-content:center;text-align:center;margin-top:8px;padding:16px;border-radius:12px;border:1px dashed var(--line);
+ background:repeating-linear-gradient(180deg,transparent 0 63px,color-mix(in srgb,var(--line) 55%,transparent) 63px 64px)}
+#dopp .ogvv>p{margin:0;max-width:280px;font-size:13px;color:var(--mute);line-height:1.5}
+@media (max-width:900px){#dopp .ogvv{flex:none;height:249px;margin-bottom:0}}   /* = altezza del grafico vero sul telefono */
+/* v9.409 TESTATA COMPATTA (Ya: "come TradingView, meno rumore"): stato = pallino (verde aperto, grigio chiuso) +
+   "D" arancione se i prezzi sono in ritardo; testo completo nel fumetto. Prezzi A/Max/Min/C: mai sul telefono,
+   sul PC si spengono dalle impostazioni del grafico ("Prezzi della candela in alto") */
+.vfc-lb.cmp{padding:0;border:0;background:none;gap:5px;cursor:help}
+.vfc-lb.cmp.on{background:none;border:0}
+.vfc-std{width:9px;height:9px;border-radius:50%;background:#6b7280;flex:none}
+.vfc-std.on{background:#2ec4b6;box-shadow:0 0 0 0 #2ec4b680;animation:azpulse 2s infinite}
+.vfc-dly{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:800 11px system-ui,sans-serif;color:#f5a524;background:color-mix(in srgb,#f5a524 18%,transparent)}
+.gs-noohlc .vfc-ohlc{display:none}
+@media (max-width:640px){.vfc-ohlc{display:none}}
+@media (prefers-reduced-motion:reduce){.vfc-std.on{animation:none}}
+.vfc-dpop{position:absolute;z-index:40;width:max-content;max-width:min(320px,calc(100% - 8px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2,#121418);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.vfc-dph{display:flex;align-items:center;gap:8px}.vfc-dph>b:last-child{font-size:14.5px;color:var(--ink)}
+.vfc-dpop .vfc-dly+b{color:#f5a524}
+.vfc-dpop p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
