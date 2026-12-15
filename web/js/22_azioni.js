@@ -505,7 +505,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   c.querySelectorAll(".azper button").forEach(b=>b.onclick=()=>{ST.per=b.dataset.p;corpo(ov,t,x);});
   bilancio(c.querySelector(".azbil"),t);profilo(c.querySelector(".azprof"),t);notizie(c.querySelector(".aznews"),t);dividendi(c.querySelector(".azdiv:not(.azins)"),t);insider(c.querySelector(".azins"),t);utili(NUOVO?null:c.querySelector(".azutl"),c.querySelector(".azsen"),t);
   if(NUOVO){const g=c.querySelector(".azgc"),parti=u=>{if(!g.isConnected||g.dataset.ok)return;g.dataset.ok=1;
-    ebCandele(g,{id:"az",strumento:"AZ:"+t.t,generato:new Date().toISOString(),opz:{scheda:true,sym:t.t,nota:"",nome:t.n+" · "+t.t,valute:["USD"],d1,cal:u?calConti(u,d1):[],
+    ebCandele(g,{id:"az",strumento:"AZ:"+t.t,generato:new Date().toISOString(),opz:{scheda:true,sym:t.t,nota:"",nome:t.n+" · "+t.t,valute:["USD"],val:x.val||"",d1,cal:u?calConti(u,d1):[],
      aperto:()=>{const st=window.ebMercati?ebMercati.stato(gruppoMkt(t.t)):null;return st?st.aperto:false;},
      prezzo:()=>{const v=LV.p[t.t];return v&&v[0]&&v[2]?{p:v[0],t:v[2],prev:v[1]>0?v[1]:0}:null;}}});
     if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}};
