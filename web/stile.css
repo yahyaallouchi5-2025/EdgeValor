@@ -7748,3 +7748,11 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .vfc-dph{display:flex;align-items:center;gap:8px}.vfc-dph>b:last-child{font-size:14.5px;color:var(--ink)}
 .vfc-dpop .vfc-dly+b{color:#f5a524}
 .vfc-dpop p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+/* v9.411 Indici ETF comprimibile: chiusa = solo titolo e barra del tempo; freccia a destra del titolo */
+#dopp .otit{cursor:pointer}
+#dopp .otg{all:unset;cursor:pointer;margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);color:var(--mute);transition:background .15s,color .15s,border-color .15s}
+#dopp .otg:hover{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 50%,var(--line));background:var(--soft)}
+#dopp .otg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#dopp .otg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;transform:rotate(180deg)}
+#dopp .otg[aria-expanded="false"] svg{transform:none}
+#dopp .oc.chiusa .ogr{display:none}

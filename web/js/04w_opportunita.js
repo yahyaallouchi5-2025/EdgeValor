@@ -221,15 +221,23 @@ try{(function(){
   //   "Nessuna ..."), a destra il grafico oppure, senza segnali, lo stesso spazio con gli indici piu' vicini a un segnale
   const VU={vicino:"Nessuna opportunità oggi.",posizione:"Nessun rimbalzo in corso.",chiusa:"Nessuna operazione conclusa ieri."};
   const VI=vicini();console.log("[EdgeValor] Indici ETF:",L.length,"segnali","· vicini",VI.html?"sì":"no");
-  box.innerHTML=`<div class="ohd"><h3>${T("Indici ETF")}</h3>${info(guida())}</div>
-  <div class="oc">${barra()}
+  // v9.411 (Ya, 15/12/2026: "lascia che si comprime e si espande") la card si chiude lasciando solo titolo e barra del
+  //   tempo. Scelta salvata nel browser, separata per "senza segnali" e "con segnali"; senza scelta: chiusa se non ci sono
+  //   segnali, aperta se ci sono (un'opportunita' nuova non resta nascosta solo perche' ieri la card era vuota e chiusa)
+  const kA="ebOppChiusa_"+(L.length?"p":"v");let ch=!L.length;try{const v=localStorage.getItem(kA);if(v!=null)ch=v=="1";}catch(_){}
+  box.innerHTML=`<div class="ohd"><h3 class="otit" role="button" tabindex="0" aria-expanded="${!ch}">${T("Indici ETF")}</h3>${info(guida())}
+   <button type="button" class="otg" aria-expanded="${!ch}" aria-label="${T(ch?"Espandi":"Comprimi")}" title="${T(ch?"Espandi":"Comprimi")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="oc${ch?" chiusa":""}">${barra()}
    <div class="ogr"><div class="olst">
     ${G.map(([k,t])=>{const R=L.filter(y=>y.stato==k);return `<h6${R.length?"":` class="o0"`}><i style="background:${COL[k]}"></i>${T(t)} · ${R.length}</h6>`+
       (R.length?R.map(riga).join(""):`<div class="ovv ${k}" style="--c:${COL[k]}">${T(VU[k])}</div>`);}).join("")}
    </div>
    <div class="ogx">${x?`<div class="ogh"><b>${esc(nome(x))}</b><span>${x.t} ${T("in dollari")} · ${fx(x.c)} ${T("alla chiusura del")} ${gg(x.d)}</span></div>
     <div class="ogbox" id="oppg"></div>`:`<div class="ogh ovh"><b>${T("Grafico dell'indice")}</b></div><div class="ogvv"><p>${T("Qui compare il grafico dell'indice quando nasce un'opportunità.")}</p></div>`}</div></div></div>`;
-  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");   // la card prende il posto della vetrina
+  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");
+  const apriChiudi=()=>{const c=!box.querySelector(".oc").classList.contains("chiusa");try{localStorage.setItem(kA,c?"1":"0");}catch(_){}
+   console.log("[EdgeValor] Indici ETF:",c?"compressa":"espansa");disegna();};
+  box.querySelector(".otg").onclick=apriChiudi;const tt=box.querySelector(".otit");tt.onclick=apriChiudi;tt.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();apriChiudi();}};   // la card prende il posto della vetrina
   const g=$("oppg");if(x&&g){grafico(g,x);allinea(g,x);}
   box.querySelectorAll(".or").forEach(b=>b.onclick=e=>{if(e.target.closest("button"))return;sel=b.dataset.t;disegna();
    const gx=box.querySelector(".ogx");if(gx&&innerWidth<=900)gx.scrollIntoView({behavior:"smooth",block:"start"});});
