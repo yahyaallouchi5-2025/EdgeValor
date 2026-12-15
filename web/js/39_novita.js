@@ -9,6 +9,7 @@
 (function(){try{
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-15T19:10",t:"Versare subito o aspettare?",x:"Nel Rendimento reale de Il mio conto, la (i) riporta il dato: aspettare un calo del 10% prima di investire ha battuto il versamento mensile solo 2 volte su 10.",s:""},
   {d:"2026-12-15T16:20",t:"Grafico più pulito",x:"In alto sul grafico solo un pallino (verde = mercato aperto) e la R quando i prezzi sono in ritardo: toccandola si legge di quanto. Sul telefono niente prezzi della candela; sul PC si spengono dall'ingranaggio. Range 5G: occhio e lucchetto sulla sua riga, come gli altri indicatori.",s:""},
   {d:"2026-12-15T16:15",t:"Indici ETF sempre ordinata",x:"La card ha sempre la stessa struttura: i tre gruppi e lo spazio del grafico. Quando nasce un'opportunità si accende al suo posto.",s:""},
   {d:"2026-12-15T15:05",t:"Azionario più ordinato",x:"Il titolo Azionario è allineato al menu. Lo stato delle borse dice solo Mercati aperti o Mercati chiusi: quali borse e le prossime aperture sono nella (i).",s:""},
