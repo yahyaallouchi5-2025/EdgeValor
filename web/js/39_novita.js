@@ -9,6 +9,7 @@
 (function(){try{
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-15T15:05",t:"Azionario più ordinato",x:"Il titolo Azionario è allineato al menu. Lo stato delle borse dice solo Mercati aperti o Mercati chiusi: quali borse e le prossime aperture sono nella (i).",s:""},
   {d:"2026-12-15T14:10",t:"Calcolatore dei lotti su long e short",x:"La posizione long o short mostra subito quanto aprire: lotti su cambi e CFD, azioni intere sulle azioni. Conta lo spread, il minimo e il passo dello strumento e il cambio in euro; si aggiorna mentre sposti stop e ingresso o cambi il rischio %. Il Range 5G acceso ora si vede sempre.",s:""},
   {d:"2026-12-15T11:49",t:"Azionario più pulito",x:"Gli indici si scelgono dalle card (secondo clic = tutti): resta una sola riga di gruppi e la ricerca libera. Il profilo dei volumi ora si prende solo dalle sue barre: trascinando il grafico resta fermo sulle sue candele.",s:""},
   {d:"2026-12-14T23:02",t:"VIX sopra 30: cosa è successo dopo",x:"Nella card Movimento atteso dal VIX: quando il VIX supera 30, nei 20 giorni dopo l'S&P 500 è salito 3 volte su 4 (74 casi dal 1990). Quando succede la riga si evidenzia.",s:""},

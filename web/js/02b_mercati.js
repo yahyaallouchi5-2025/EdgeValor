@@ -3,7 +3,7 @@
    fuso, orari, giorni lavorativi e festivita'. Finche' il file non arriva (o se manca) valgono gli orari fissi qui
    sotto, senza festivita'.
    window.ebMercati:
-     .html()           badge "Aperti: ..." (verde) o "Mercati chiusi · apre ..." (rosso lampeggiante) + (i)
+     .html()           badge "Mercati aperti" (verde) o "Mercati chiusi" (rosso lampeggiante) + (i) con borse e aperture
      .stato(gruppo)    {aperto, prossima: Date|null, festivo: nome|null} per "USA", "Canada", "Europa", "Londra", "Australia"
      .oraIt(data)      "mar 10/11, 09:00" in ora italiana
    Quando il calendario arriva si lancia l'evento "eb-mercati" (le schede ridisegnano il badge).
@@ -36,8 +36,10 @@ try{(function(){
    +(prox.length?`<br>Prossime aperture: ${prox.map(x=>`<b>${x[0]}</b> ${oraIt(x[1].prossima)}`).join(", ")}.`:"")
    +`<br>Orari e festivit&agrave; ufficiali di ogni borsa${CAL?"":" (calendario in caricamento: per ora solo gli orari)"}. Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.`;
   const i=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>${prima?prima+"<br>":""}${testo}</div></details>`;
-  return aperti.length?`<span class="azmk on"><i></i>Aperti: ${aperti.join(" + ")}</span>${i}`
-   :`<span class="azmk off"><i></i>Mercati chiusi${prox.length?` &middot; apre ${prox[0][0]} ${oraIt(prox[0][1].prossima)}`:""}</span>${i}`;}
+  // v9.408 (Ya, 15/12/2026: "voglio vedere mercati aperti con il lampeggiante verde e basta") badge corto: quali borse
+  //   sono aperte e la prossima apertura stanno nella (i)
+  console.debug("[EdgeValor] mercati aperti:",aperti.join(", ")||"nessuno");
+  return aperti.length?`<span class="azmk on"><i></i>Mercati aperti</span>${i}`:`<span class="azmk off"><i></i>Mercati chiusi</span>${i}`;}
  // v7.47 il prezzo (timestamp in secondi) e' quello di chiusura? Vero se, nell'ora locale della borsa, e' uguale o
  // successivo a 2 minuti prima della chiusura (EODHD a borsa chiusa riporta l'ultimo scambio delle 16:00/17:30).
  function allaChiusura(g,ts){if(!ts)return false;const d=new Date(ts*1000);

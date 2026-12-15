@@ -54,7 +54,7 @@ try{(function(){const el=$("azioni");if(!el)return;
 
  // --- scheletro di attesa (blocchi grigi che "respirano" al posto dei contenuti)
  const sk=(w,h,extra="")=>`<i class="sk" style="width:${w};height:${h}px;${extra}"></i>`;
- function scheletro(){el.innerHTML=`<h2>Azionario per settore</h2><p class="sub">Caricamento dei titoli in corso&hellip;</p>
+ function scheletro(){el.innerHTML=`<h2>Azionario</h2><p class="sub">Caricamento dei titoli in corso&hellip;</p>
   <div class="azbar">${sk("240px",38,"border-radius:99px")}${sk("320px",38,"border-radius:99px")}</div>
   <div class="azidx">${Array(6).fill(`<div class="card azsk">${sk("60%",14)}${sk("80%",26)}${sk("50%",12)}</div>`).join("")}</div>
   <div class="azset">${Array(11).fill(`<div class="azsc azsk">${sk("70%",14)}${sk("45%",24)}${sk("100%",6)}</div>`).join("")}</div>
@@ -69,7 +69,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    .then(d=>{(d.titoli||[]).forEach(t=>{if(t.dmax!=null)t.sdo=t.dmax;});ST.dati=d;window.__azioni=d;disegna();leggiLive();
     if(d.anomalia)ebManutenzione({scheda:"azioni",codice:d.anomalia.codice,quando:d.anomalia.quando,dal:d.aggiornato});})
    .catch(e=>{console.error("[EdgeValor] azioni non caricate:",e);
-    el.innerHTML=`<h2>Azionario per settore</h2><div class="card azvuoto"><span class="pav-i grande" aria-hidden="true">!</span><h3>Dati azionari momentaneamente non disponibili</h3><p class="small">La scheda torna appena il servizio &egrave; di nuovo regolare.</p></div>`;
+    el.innerHTML=`<h2>Azionario</h2><div class="card azvuoto"><span class="pav-i grande" aria-hidden="true">!</span><h3>Dati azionari momentaneamente non disponibili</h3><p class="small">La scheda torna appena il servizio &egrave; di nuovo regolare.</p></div>`;
     if(/^https?:/.test(location.protocol)){const n=new Date(),z=x=>String(x).padStart(2,"0");
      ebManutenzione({scheda:"azioni",codice:"503",quando:`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())} ${z(n.getHours())}:${z(n.getMinutes())}`});}});}
  // la sezione vuota e' alta 0 px (l'IntersectionObserver non sempre la vede): si carica al clic sulla scheda
@@ -157,7 +157,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  function ordinati(righe){return [...righe].sort((a,b)=>{const k=ST.ord;if(k=="n")return ST.dir*String(a.n).localeCompare(String(b.n));
   const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return ST.dir*(x-y);});}
  function pdfAz(){const E=window.ebPdf,d0=ST.dati;if(!E||!d0)return;const C=E.C,mese=MESI[oggiRoma().m],Mz=mese[0].toUpperCase()+mese.slice(1);
-  const base=filtrati(false),righe=ordinati(filtrati(true)),T="Azionario per settore";
+  const base=filtrati(false),righe=ordinati(filtrati(true)),T="Azionario";   // v9.408 (Ya: "Azionario per settore diventa Azionario")
   const NOMI_ORD={rk:"posizione",n:"nome",pt:"forza",sdo:"sconto dal massimo",p:"prezzo",v1g:"1 giorno",v1m:"1 mese",v3m:"3 mesi",vytd:"da gennaio",v1a:"1 anno",st_pos:"stagionalità",t200:"media 200 giorni"};
   const filtri=[ST.list!="tutti"?"Listino: "+nomeList(ST.list):"Tutti i listini",ST.set!="tutti"?"Settore: "+nomeSet(ST.set):"Tutti i settori",
    ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",...FILTRI.filter(g=>ST.f[g[0]]).map(([k,n,op])=>n+": "+(op.find(x=>x[0]==ST.f[k])||[,""])[1]),`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
@@ -224,7 +224,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const np=Math.max(1,Math.ceil(ord.length/PAG));if(ST.pag>np)ST.pag=np;
   const vis=ord.slice((ST.pag-1)*PAG,ST.pag*PAG);
   AZ_I=`<b>Forza 0-100</b>: confronto serale con tutti i titoli (rendimento a 12 e 3 mesi, trend, stagionalit&agrave; di ${mese}). <b>Forte</b> da 65, <b>Debole</b> sotto 35.`;
-  el.innerHTML=`<div class="aztesta"><h2>Azionario per settore</h2></div>
+  el.innerHTML=`<div class="aztesta"><h2>Azionario</h2></div>
    <div class="azbar"><span class="azmkw" data-mk>${mercatiHTML(AZ_I)}</span>
     <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="${T("Cerca titolo, ticker o mercato")}" value="${esc(ST.cerca)}" aria-label="${T("Cerca titolo, ticker o mercato")}" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
     <div class="filters azlist">${/* v9.406 (Ya: "chip e card degli indici sembrano duplicati") i listini che hanno gia' la card dell'indice

@@ -210,7 +210,7 @@ Object.assign(EB_EN,{
 ": tocca un settore per filtrare, un titolo per grafico, bilancio e stagionalità. Tocca le colonne per ordinare.":": tap a sector to filter, a stock for chart, financials and seasonality. Tap the columns to sort.",
 "Titoli di Stati Uniti, Europa, Giappone, Hong Kong, Cina e India. Dettagli nella Guida.":"Stocks from the United States, Europe, Japan, Hong Kong, China and India. Details in the Guide.",
 ": i prezzi accanto ai titoli si aggiornano da soli con circa 15 minuti di ritardo (punto verde).":": prices next to the stocks update by themselves with about a 15-minute delay (green dot).",
-"Mercati chiusi":"Markets closed",
+"Mercati chiusi":"Markets closed","Mercati aperti":"Markets open",
 "Prossime aperture:":"Next openings:",
 "Orari e festività ufficiali di ogni borsa (calendario in caricamento: per ora solo gli orari). Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.":"Official hours and holidays of each exchange (calendar loading: hours only for now). An order sent while the market is closed is executed at the open, at that moment's price.",
 "Orari e festività ufficiali di ogni borsa. Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.":"Official hours and holidays of each exchange. An order sent while the market is closed is executed at the open, at that moment's price.",

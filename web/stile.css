@@ -7703,7 +7703,8 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .vfc-ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}.vfc-ctx span b{font-variant-numeric:tabular-nums;color:var(--ink)}
 .vfc-ctx button svg{color:var(--acc,#2bb5a0)}.vfc-ctx button[disabled]{opacity:.4;cursor:default}
 /* v9.406 (Ya: "allinea Azionario per settore come la Dashboard, non appiccicato alla ricerca") piu' aria sopra e sotto il titolo */
-#azioni .aztesta{margin:0 0 18px;padding-top:14px}
+/* v9.408 (Ya: "allinealo orizzontalmente alla Dashboard") titolo sulla stessa riga della voce Dashboard del menu */
+#azioni .aztesta{margin:0 0 18px;padding-top:36px}
 @media (max-width:640px){#azioni .aztesta{margin:0 0 14px;padding-top:6px}}
 /* v9.407 calcolatore dei lotti nella barretta della posizione: spread, lotto dei CFD, (i) */
 .vfc-dcp .vfc-dsp,.vfc-dcp .vfc-dlt,.vfc-dcp .vfc-dci{display:none}
@@ -7714,3 +7715,9 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 @media (max-width:640px){.vfc-dcp .vfc-dsp>span,.vfc-dcp .vfc-dlt>span{display:inline;font-size:10.5px}.vfc-dcp input[data-lk="sp"]{width:36px}.vfc-dcp input[data-lk="lot"]{width:44px}}
 .vfc-dcp label>span{white-space:nowrap}
 @media (max-width:640px){.vfc-dc.pos{flex-wrap:wrap;max-width:calc(100% - 8px)}.vfc-dc.pos .vfc-dcp{flex-wrap:wrap;row-gap:4px}.vfc-dcp input[data-pk="cap"]{width:52px}}
+/* v9.408 Range 5G: occhio e lucchetto nella riga dell'indicatore; lucchetto chiuso sempre visibile e colorato */
+.vfc-tlr button.on{color:var(--acc)}
+@media (hover:hover) and (pointer:fine){.vfc-tlr button.on{display:grid}}
+.lg-rnn{display:inline-flex;align-items:center;gap:6px;color:var(--ink2,#c5ccd8)}
+.lg-rnf{display:inline-grid;place-items:center;margin-right:5px;vertical-align:-2px}.lg-rnf svg{width:13px;height:13px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
+.lg-rngx.scad .lg-rnf svg{stroke:#f5a524}
