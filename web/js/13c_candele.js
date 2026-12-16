@@ -355,6 +355,28 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   mirino, come TradingView: col mouse segue il puntatore, da telefono compare al tocco. Il riquadro sotto resta
   //   fisso con il solo suggerimento dei gesti: il grafico non cambia piu' misura.
   const fl=document.createElement("div");fl.className="vfc-fl";fl.hidden=true;fl.setAttribute("role","status");W0.appendChild(fl);
+  // v9.425 SCHEDINA DEI CONTI (Ya, 16/12/2026: "le E non sono cliccabili... come su TradingView una piccola scheda con i dati
+  //   earnings"). Prima il clic sulla E usava il fumetto del mirino: su PC bastava muovere il mouse e il mirino lo
+  //   sovrascriveva, quindi sembrava che il clic non facesse nulla. Ora la E apre una schedina sua, ferma sopra il tondo,
+  //   che resta aperta finche' non si tocca altrove sul grafico, la X o Esc. DEBUG (F12): ebCandele.conti()
+  const ec=document.createElement("div");ec.className="vfc-ecard";ec.hidden=true;ec.setAttribute("role","dialog");W0.appendChild(ec);
+  function chiudiE(){if(!ec.hidden){ec.hidden=true;console.log("[conti] schedina chiusa");}}
+  function mostraE(q){const e=q.e,es=esito(e),fu=e.t>Date.now(),f2=v=>v==null?"‒":fx(v,2),pc=v=>(v>0?"+":"")+fx(v,1)+"%",
+    cl=v=>v==null?"":v>0?"vfc-rzs":v<0?"vfc-rzg":"",gg=Math.ceil((e.t-Date.now())/864e5),
+    riga=(k,v)=>`<div class="ecr"><span>${k}</span><b>${v}</b></div>`;
+   let h=`<div class="ech"><i class="ecp ${fu?"fut":es||"pari"}"></i><div><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b><small>${DATA.format(e.t)}${e.q?" · "+esc(e.q):""}</small></div><button type="button" class="ecx" aria-label="${T("Chiudi","Close")}">×</button></div>`;
+   if(fu)h+=riga(T("Mancano","Time left"),gg<=1?T("domani","tomorrow"):gg+" "+T("giorni","days"))+riga(T("Stima utile per azione","EPS estimate"),f2(e.e));
+   else{h+=riga(T("Stima utile per azione","EPS estimate"),f2(e.e))+riga(T("Utile effettivo","Reported EPS"),`<span class="${es=="su"?"vfc-rzs":es=="giu"?"vfc-rzg":""}">${f2(e.a)}</span>`);
+    if(e.sp!=null)h+=riga(T("Sorpresa","Surprise"),`<span class="${cl(e.sp)}">${pc(e.sp)}</span>`);
+    if(e.rz!=null)h+=riga(T("Reazione del prezzo","Price reaction"),`<span class="${cl(e.rz)}">${pc(e.rz)}</span>`);}
+   ec.innerHTML=h;ec.hidden=false;fl.hidden=true;ec.querySelector(".ecx").onclick=ev=>{ev.stopPropagation();chiudiE();};
+   // posizione: centrata sopra il tondo, dentro i bordi del grafico
+   const r=g.getBoundingClientRect(),w0=W0.getBoundingClientRect(),sc=G.W?r.width/G.W:1,cx=(r.left-w0.left)+((q.x0+q.x1)/2)*sc;
+   const w=ec.offsetWidth,hh=ec.offsetHeight,lib=r.left-w0.left+4,dx=r.right-w0.left-4;
+   ec.style.left=Math.round(Math.max(lib,Math.min(dx-w,cx-w/2)))+"px";
+   ec.style.top=Math.round(Math.max(r.top-w0.top+4,(r.top-w0.top)+q.y0*sc-hh-8))+"px";
+   console.log("[conti] schedina",e.per,DATA.format(e.t),fu?"futuri":"usciti");}
+  document.addEventListener("keydown",e=>{if(e.key=="Escape")chiudiE();});
   function mostraFl(html,px){fl.innerHTML=html;fl.hidden=false;
    const r=g.getBoundingClientRect(),w0=W0.getBoundingClientRect(),sc=G.W?r.width/G.W:1,x=(r.left-w0.left)+(px??G.W/2)*sc;
    const w=fl.offsetWidth,lib=r.left-w0.left,dx=r.right-w0.left;
@@ -2278,9 +2300,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // niente menu del tocco lungo (copia/salva immagine) sul grafico
   g.addEventListener("contextmenu",e=>{if(gesto&&gesto.touch)e.preventDefault();});
   g.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size)nascondi();});
+  // v9.425 un tocco in qualunque altro punto della pagina chiude la schedina dei conti (la E la riapre al clic)
+  {const fuori=ev=>{if(!ec.isConnected){document.removeEventListener("pointerdown",fuori,true);return;}if(!ec.contains(ev.target))chiudiE();};
+   document.addEventListener("pointerdown",fuori,true);}
   // v9.386 clic su una pallina della reazione: fumetto della notizia (cosa e' uscito, previsto, reazione)
   g.addEventListener("click",e=>{const Z=(G.rzp||[]).concat(G.eb||[]);if(!Z.length)return;const p=pos(e),q=Z.find(z=>p.x>=z.x0-3&&p.x<=z.x1+3&&p.y>=z.y0-4&&p.y<=z.y1+4);if(!q)return;
-   e.stopPropagation();const qq=new Date(q.e.t);   // i conti hanno solo il giorno (l'orario e' "prima dell'apertura" / "dopo la chiusura")
+   e.stopPropagation();if(q.e.f=="conti"){mostraE(q);return;}const qq=new Date(q.e.t);   // i conti hanno solo il giorno (l'orario e' "prima dell'apertura" / "dopo la chiusura")
    mostraFl(`<b>${DATA.format(q.e.t)}${q.e.f=="conti"?"":` · ${String(qq.getHours()).padStart(2,"0")}:${String(qq.getMinutes()).padStart(2,"0")}`}</b>`+descr(q.e),(q.x0+q.x1)/2);});
   g.addEventListener("dblclick",e=>{const p=pos(e);
    if(inRiga(p)){S.phU=null;try{localStorage.removeItem("ebPanH");}catch(_){}ridisegna();return;}   // doppio clic sulla riga = altezza automatica
