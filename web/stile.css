@@ -7763,3 +7763,21 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .anvista.anriatt{color:var(--ink2)}
 .antutte{display:block;width:100%;margin:6px 0 2px;padding:9px 12px}
 @media (max-width:600px){.anv .anvista{margin-left:0;align-self:flex-start}}
+/* v9.421 righello del grafico on-chain di Bitcoin */
+.oczm .ocrul{display:grid;place-items:center;padding:0}.oczm .ocrul svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.oczm .ocrul.on{color:#0b1015;background:var(--acc);border-color:var(--acc)}
+.ocmode .ochit{cursor:crosshair!important}
+.ocmisl{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
+.ocmisd{stroke:#ef4444;stroke-width:1.4;stroke-dasharray:4 3}
+.ocmisp{fill:#0e1015;stroke:var(--ink);stroke-width:2}
+.ocmisx{fill:var(--ink);font:700 12px system-ui,sans-serif}
+.ocmis{position:absolute;right:54px;top:44px;z-index:3;width:272px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(14,16,21,.96);box-shadow:0 10px 26px rgba(0,0,0,.4);font-size:12.5px;display:flex;flex-direction:column;gap:5px}
+.ocmis[hidden]{display:none}
+.ocmh{display:flex;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}.ocmh b{font-size:13px}.ocmh span{color:var(--ink2);margin-left:auto}
+.ocmx{border:0;background:none;color:var(--ink2);cursor:pointer;font-size:13px;padding:0 2px}.ocmx:hover{color:var(--ink)}
+.ocmr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ocmr span{color:var(--ink2)}.ocmr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ocmr small{color:var(--mute);font-weight:400}.ocmr .up{color:#22c55e}.ocmr .down{color:#ef4444}
+.ocmt{padding-top:4px;border-top:1px solid var(--line)}
+.ocmis.sx{right:auto;left:54px}
+.ocmis.sotto{position:relative;left:auto;right:auto;top:auto;width:auto;max-width:440px;margin:10px 0 0 auto}
+@media (max-width:600px){.ocmis.sotto{max-width:none}}

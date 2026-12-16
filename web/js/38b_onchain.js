@@ -96,8 +96,8 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
    ${seg("col",L("Colori sul prezzo","Price colours"),[["mvrv","MVRV"],["nupl",L("Fasi NUPL","NUPL phases")],["mayer","Mayer"],["bm","Macro",!BMS.length]],ST.col)}
    ${seg("sot",L("Sotto il prezzo","Below the price"),[["mvrv","MVRV"],["nupl","NUPL"],["mayer","Mayer"],["puell","Puell"]],ST.sot)}
    ${seg("per",L("Periodo","Period"),[[4,L("4 anni","4 years")],[10,L("10 anni","10 years")],[99,L("Dal 2011","Since 2011")]],ST.per)}</div><button type="button" class="ocfs" aria-pressed="false" title="${L("Schermo intero","Full screen")}" aria-label="${L("Schermo intero","Full screen")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ocfa" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="ocfb" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
-   <div class="ocleg"></div><div class="ocgw"><div class="ocsvg"></div><div class="ochit"></div><div class="octip" hidden></div>
-    <div class="oczm" role="group" aria-label="Zoom"><button type="button" data-z="-" title="${L("Riduci","Zoom out")}" aria-label="${L("Riduci","Zoom out")}">&minus;</button><button type="button" data-z="+" title="${L("Ingrandisci","Zoom in")}" aria-label="${L("Ingrandisci","Zoom in")}">+</button><button type="button" data-z="0" class="oczr" title="${L("Reimposta","Reset")}" aria-label="${L("Reimposta lo zoom","Reset zoom")}" hidden>&#8634;</button></div></div></div>`:"";
+   <div class="ocleg"></div><div class="ocgw"><div class="ocsvg"></div><div class="ochit"></div><div class="octip" hidden></div><div class="ocmis" hidden></div>
+    <div class="oczm" role="group" aria-label="Zoom"><button type="button" data-z="-" title="${L("Riduci","Zoom out")}" aria-label="${L("Riduci","Zoom out")}">&minus;</button><button type="button" data-z="+" title="${L("Ingrandisci","Zoom in")}" aria-label="${L("Ingrandisci","Zoom in")}">+</button><button type="button" data-z="r" class="ocrul" aria-pressed="false" title="${L("Righello: trascina da A a B","Ruler: drag from A to B")}" aria-label="${L("Righello","Ruler")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M10 8.5l2 2M13 5.5l2 2M4.5 14l1.5 1.5"/></svg></button><button type="button" data-z="0" class="oczr" title="${L("Reimposta","Reset")}" aria-label="${L("Reimposta lo zoom","Reset zoom")}" hidden>&#8634;</button></div></div></div>`:"";
  // ================= 3) STATISTICA DELLA ZONA DI OGGI =================
  const St=O&&O.stat,ZN=[L("sottovalutato (MVRV sotto 1)","undervalued (MVRV below 1)"),"",L("caro (MVRV 2,4-3,5)","expensive (MVRV 2.4-3.5)"),L("molto caro (MVRV sopra 3,5)","very expensive (MVRV above 3.5)")];
  const stat=St?`<div class="ocstat" style="--zc:${IND.mvrv.z[St.zona][2]}"><b>${St.su} ${L("su","of")} ${St.n}</b><span>${L(
@@ -152,17 +152,26 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   if(N>104){let ua="";const passo=N>420?(mob?3:2):N>200&&mob?2:1;Dd.forEach((s,i)=>{const a=s[0].slice(0,4);if(a!=ua&&i>3&&+a%passo==0)g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${a}</text>`;ua=a;});}
   else{let um="";const pm=N>52||mob?3:1;Dd.forEach((s,i)=>{const m=s[0].slice(0,7);if(m!=um&&i>1&&(+m.slice(5)-1)%pm==0){const t=new Date(s[0]+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short"})+(m.slice(5)=="01"||i<6?" "+m.slice(2,4):"");
     g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${t}</text>`;}um=m;});}
+  // v9.421 RIGHELLO: fascia da A a B, linee verticali e punti sul prezzo (i numeri nel riquadro .ocmis)
+  if(MR.a&&MR.b&&MR.a!=MR.b){const [da_,db_]=MR.a<MR.b?[MR.a,MR.b]:[MR.b,MR.a],ia=Dd.findIndex(s=>s[0]>=da_),ibx=Dd.findIndex(s=>s[0]>db_),ib=ibx<0?N-1:ibx-1;
+   if(ia>=0&&ib>=ia){const m=misura(da_,db_),col=m&&m.v>=0?C.v:C.r,xa=Xx(ia),xb=Xx(ib);
+    g+=`<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H1-T}" fill="${col}" opacity=".10"/>`+
+     `<line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H1}" class="ocmisl"/><line x1="${xb.toFixed(1)}" x2="${xb.toFixed(1)}" y1="${T}" y2="${H1}" class="ocmisl"/>`;
+    if(m&&Dd[ia][0]==m.a[0])g+=`<circle cx="${xa.toFixed(1)}" cy="${Y(m.a[1]).toFixed(1)}" r="4.5" class="ocmisp"/><text x="${(xa+7).toFixed(1)}" y="${(Y(m.a[1])-7).toFixed(1)}" class="ocmisx">A</text>`;
+    if(m&&Dd[ib][0]==m.b[0])g+=`<circle cx="${xb.toFixed(1)}" cy="${Y(m.b[1]).toFixed(1)}" r="4.5" class="ocmisp" style="stroke:${col}"/><text x="${(xb+7).toFixed(1)}" y="${(Y(m.b[1])-7).toFixed(1)}" class="ocmisx">B</text>`;
+    if(m&&m.dd<0){const ip=Dd.findIndex(s=>s[0]==m.pk[0]),it=Dd.findIndex(s=>s[0]==m.tr[0]);   // drawdown massimo: tratteggio dal massimo al minimo
+     if(ip>=0&&it>=0)g+=`<line x1="${Xx(ip).toFixed(1)}" y1="${Y(m.pk[1]).toFixed(1)}" x2="${Xx(it).toFixed(1)}" y2="${Y(m.tr[1]).toFixed(1)}" class="ocmisd"/>`;}}}
   // riga tra prezzo e pannello sotto: si trascina per cambiare le altezze
   g+=`<rect class="ocspl" x="${Lm}" y="${H1+1}" width="${W-Lm-R}" height="${GAP-2}"/><line class="ocspg" x1="${(W-R)/2-14}" x2="${(W-R)/2+14}" y1="${H1+GAP/2}" y2="${H1+GAP/2}"/>`;
   g+=`<line class="ocmir" x1="0" x2="0" y1="${T}" y2="${H1+GAP+H2}" style="display:none"/>`;
   sv.innerHTML=`<svg width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="${L("Bitcoin settimanale con gli indicatori on-chain","Weekly Bitcoin with on-chain indicators")}">${g}</svg>`;
-  G={Dd,N,Xx,W,Lm,R,H1,GAP,TA,NA,T};
+  G={Dd,N,Xx,W,Lm,R,H1,GAP,TA,NA,T};mostraMisura();
   // legenda dei colori sul prezzo
   const zl=ST.col=="bm"?[0,1,2,3].map(k=>[BCOL[k],`${k} ${L("su","of")} 3`]):IND[ST.col].z.map(z=>[z[2],z[3]]);
   leg.innerHTML=zl.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")+`<span><i class="ocrpi"></i>${L("Prezzo realizzato","Realized price")}</span>`;
   console.log("[crypto cima] grafico:",N,"settimane | colori",ST.col,"| sotto",ST.sot,"| periodo",ST.per);}
  // ---------- mirino: data, prezzo e valori della settimana sotto il mouse o il dito
- function mirino(e){if(!G)return;const r=sv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+ function mirino(e){if(!G||mtr||MR.on)return;const r=sv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
   const i=Math.max(0,Math.min(G.N-1,Math.round((x-G.Lm)/(G.W-G.Lm-G.R)*(G.N-1)))),s=G.Dd[i],m=sv.querySelector(".ocmir");if(!m)return;
   m.setAttribute("x1",G.Xx(i));m.setAttribute("x2",G.Xx(i));m.style.display="";
   const z=ST.col=="bm"?null:zonaDi(ST.col,IND[ST.col].v(s)),b=bmDi(s[0]);
@@ -176,6 +185,51 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  hit.addEventListener("touchstart",e=>{tocco=Date.now();if(e.touches.length==1)mirino(e);},{passive:true});hit.addEventListener("touchmove",e=>{if(e.touches.length==1&&!th)mirino(e);},{passive:true});
  hit.addEventListener("mouseleave",()=>{if(Date.now()-tocco>1000)via();});
  hit.addEventListener("touchend",()=>{tocco=Date.now();setTimeout(()=>{if(Date.now()-tocco>=1500)via();},1600);});
+ // ---------- v9.421 RIGHELLO (Ya, 16/12/2026: "trascino da A a B e vedo il tempo impiegato e il drawdown sofferto")
+ //   Si accende col pulsante accanto al "+". Mouse: si trascina da A a B. Telefono: un dito trascina da A a B.
+ //   I punti cadono sulle chiusure settimanali della serie (stessi dati del grafico). Calcoli su TUTTA la serie (S),
+ //   non solo sulla parte visibile: prezzo in A e in B, variazione, durata, drawdown massimo dentro il tratto (dal
+ //   massimo al minimo successivo), rialzo massimo (dal minimo al massimo successivo) e, se il prezzo e' sceso sotto A,
+ //   quando e' tornato al prezzo di A (anche dopo B). Esc o il pulsante spengono il righello.
+ const MR={on:false,a:null,b:null};const mis=box.querySelector(".ocmis");
+ const giorni=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+ function durataTxt(g){if(g<60)return g+" "+L(g==1?"giorno":"giorni",g==1?"day":"days");const mesi=Math.round(g/30.44);
+  if(mesi<24)return mesi+" "+L(mesi==1?"mese":"mesi",mesi==1?"month":"months");const a=Math.floor(mesi/12),m=mesi%12;
+  return a+" "+L("anni","years")+(m?" "+L("e","and")+" "+m+" "+L(m==1?"mese":"mesi",m==1?"month":"months"):"");}
+ function misura(da_,db_){const T_=S.filter(s=>s[0]>=da_&&s[0]<=db_&&s[1]>0);if(T_.length<2)return null;
+  const a=T_[0],b=T_[T_.length-1];let pk=a,dd=0,ddP=a,ddT=a,tr=a,up=0,upT=a,upP=a;
+  for(const s of T_){if(s[1]>pk[1])pk=s;const d=s[1]/pk[1]-1;if(d<dd){dd=d;ddP=pk;ddT=s;}
+   if(s[1]<tr[1])tr=s;const u=s[1]/tr[1]-1;if(u>up){up=u;upT=tr;upP=s;}}
+  // recupero del drawdown massimo: prima settimana dopo il minimo in cui il prezzo torna al massimo da cui era sceso
+  //   (si cerca anche dopo B, fino a oggi); la durata parte dal massimo
+  let rit=null;if(dd<0)for(const s of S){if(s[0]>ddT[0]&&s[1]>=ddP[1]){rit=s;break;}}
+  const r={a,b,v:b[1]/a[1]-1,g:giorni(a[0],b[0]),dd,pk:ddP,tr:ddT,ddg:giorni(ddP[0],ddT[0]),up,upT,upP,upg:giorni(upT[0],upP[0]),rit};
+  return r;}
+ function mostraMisura(){if(!G||!MR.a||!MR.b||MR.a==MR.b){mis.hidden=true;return;}const [da_,db_]=MR.a<MR.b?[MR.a,MR.b]:[MR.b,MR.a],m=misura(da_,db_);
+  if(!m){mis.hidden=true;return;}const cv=m.v>=0?"up":"down";
+  mis.innerHTML=`<div class="ocmh"><b>${L("Righello","Ruler")}</b><span>${durataTxt(m.g)}</span><button type="button" class="ocmx" aria-label="${L("Chiudi la misura","Close the measure")}">&#x2715;</button></div>
+   <div class="ocmr"><span>A &middot; ${dl(m.a[0])}</span><b>${usd(m.a[1])}</b></div>
+   <div class="ocmr"><span>B &middot; ${dl(m.b[0])}</span><b>${usd(m.b[1])}</b></div>
+   <div class="ocmr ocmt"><span>${L("Variazione da A a B","Change from A to B")}</span><b class="${cv}">${pc(m.v*100)}</b></div>
+   <div class="ocmr"><span>${L("Drawdown massimo","Max drawdown")}${m.dd<0?` <small>${L("in","in")} ${durataTxt(m.ddg)}</small>`:""}</span><b class="${m.dd<0?"down":""}">${m.dd<0?pc(m.dd*100):"0%"}</b></div>
+   <div class="ocmr"><span>${L("Rialzo massimo","Max rise")}${m.up>0?` <small>${L("in","in")} ${durataTxt(m.upg)}</small>`:""}</span><b class="${m.up>0?"up":""}">${m.up>0?pc(m.up*100):"0%"}</b></div>
+   ${m.dd<0?`<div class="ocmr"><span>${L("Tempo di recupero","Recovery time")}</span><b>${m.rit?durataTxt(giorni(m.pk[0],m.rit[0])):L("non ancora","not yet")}</b></div>`:""}`;
+  // il riquadro va dal lato opposto alla misura (non copre A e B); sotto il grafico su telefono e tablet (CSS)
+  const ia=G.Dd.findIndex(s=>s[0]>=m.a[0]),ib=G.Dd.findIndex(s=>s[0]>=m.b[0]),cx=ia<0&&ib<0?G.W:((ia<0?0:G.Xx(ia))+(ib<0?G.W:G.Xx(ib)))/2;
+  mis.classList.toggle("sx",cx>G.W*.55);mis.classList.toggle("sotto",G.W<860);   // grafico stretto: riquadro sotto il grafico
+  mis.hidden=false;console.log("[crypto cima] righello",m.a[0],"->",m.b[0],"| var",(m.v*100).toFixed(1)+"% | dd",(m.dd*100).toFixed(1)+"% | giorni",m.g);}
+ mis.addEventListener("click",e=>{if(e.target.closest(".ocmx")){MR.a=MR.b=null;disegna();}});
+ function righello(si){MR.on=si;const b=box.querySelector(".ocrul");b.classList.toggle("on",si);b.setAttribute("aria-pressed",si);
+  card.classList.toggle("ocmode",si);if(!si){MR.a=MR.b=null;}via();disegna();console.log("[crypto cima] righello",si?"acceso":"spento");}
+ const dataX=cx=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(G.N-1,Math.round((cx-r.left-G.Lm)/(G.W-G.Lm-G.R)*(G.N-1))));return G.Dd[i][0];};
+ let mtr=false;
+ hit.addEventListener("mousedown",e=>{if(!MR.on||!G||e.button)return;e.preventDefault();e.stopImmediatePropagation();MR.a=MR.b=dataX(e.clientX);mtr=true;disegna();},true);
+ addEventListener("mousemove",e=>{if(!mtr)return;const d=dataX(e.clientX);if(d!=MR.b){MR.b=d;disegna();}});
+ addEventListener("mouseup",()=>{mtr=false;});
+ hit.addEventListener("touchstart",e=>{if(!MR.on||!G||e.touches.length!=1)return;e.stopImmediatePropagation();MR.a=MR.b=dataX(e.touches[0].clientX);mtr=true;disegna();},{capture:true,passive:true});
+ hit.addEventListener("touchmove",e=>{if(!mtr||e.touches.length!=1)return;e.preventDefault();e.stopImmediatePropagation();const d=dataX(e.touches[0].clientX);if(d!=MR.b){MR.b=d;disegna();}},{capture:true,passive:false});
+ hit.addEventListener("touchend",()=>{mtr=false;},true);
+ addEventListener("keydown",e=>{if(e.key=="Escape"&&MR.on)righello(false);});
  // ---------- v9.400 ZOOM E SPOSTAMENTO (Ya: "zoom tattico, soprattutto a schermo intero")
  //   zooma(f, c): f<1 ingrandisce, f>1 riduce, intorno al punto c (0-1 della finestra visibile)
  function zooma(f,c=.5){const w=Z.b-Z.a,nw=Math.max(12/Math.max(G?G.NA:100,13),Math.min(1,w*f)),cx=Z.a+w*c;
@@ -183,6 +237,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  function sposta(dx){if(!G)return;const w=Z.b-Z.a;let a=Z.a-dx/(G.W-G.Lm-G.R)*w;a=Math.max(0,Math.min(1-w,a));if(a!=Z.a){Z={a,b:a+w};disegna();}}
  const zr=box.querySelector(".oczr");
  box.querySelector(".oczm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const z=b.dataset.z;
+  if(z=="r"){righello(!MR.on);return;}
   if(z=="0"){Z={a:0,b:1};via();disegna();}else zooma(z=="+"?.6:1/.6,1);/* i pulsanti tengono fermo il lato destro (oggi) */console.log("[crypto cima] zoom",z,JSON.stringify(Z));});
  // rotellina: a schermo intero sempre, altrimenti con Ctrl (cosi' la pagina continua a scorrere normalmente)
  hit.addEventListener("wheel",e=>{if(!card.classList.contains("ocfull")&&!e.ctrlKey)return;e.preventDefault();if(!G)return;
@@ -222,5 +277,5 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   sg.querySelectorAll("button").forEach(x=>{const on=x==b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});via();disegna();}));
  disegna();
  let lw=0;new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>30){lw=w;disegna();}}).observe(box);
- window.ebOnchain={disegna,pieno,zooma,zoom:()=>({...Z}),stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
+ window.ebOnchain={disegna,pieno,zooma,righello,misura:(a,b)=>{MR.a=a;MR.b=b;disegna();return misura(a<b?a:b,a<b?b:a);},zoom:()=>({...Z}),stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
 })();}catch(e){fail("Cima della scheda Crypto","btc",e);}
