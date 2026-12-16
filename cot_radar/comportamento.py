@@ -36,7 +36,7 @@ ULTIMI = 6                                   # episodi recenti mandati alla pagi
 # v9.247 (Ya, 05/12/2026: "le fasce partono dal 19/12/2024, prima non ci sono") le fasce coprono tutto il grafico
 #   giornaliero: stessa profondita' delle candele D1 (stagionalita_orari.D1_GIORNI, ~4 anni; prima 750 giorni = ~2 anni,
 #   scelto per una pagina leggera). Le fasce viaggiano in verifica.json (file a richiesta): ~+50 KB.
-BANDE_GIORNI = 1430
+BANDE_GIORNI = 2190   # v9.433 come D1_GIORNI (le fasce coprono tutto il giornaliero)
 
 # condizioni: (nome A, prova A, nome B, prova B) sulle informazioni dell'ingresso
 COND = (("Flusso forte", lambda e: e["forte"], "Flusso normale", lambda e: not e["forte"]),

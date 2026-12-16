@@ -268,7 +268,8 @@ def nome(sym):
 # File mensili <uscita>/h1/<SIMBOLO>/<AAAA-MM>.json dal mese in cui e' partito il registro live: la pagina scarica solo
 # i mesi che le servono e i mesi passati restano per sempre (non si perdono quando passa il tempo).
 # Formato: {"s": simbolo, "t0": inizio del mese in secondi UTC, "b": [[ore dall'inizio del mese, o, h, l, c], ...]}.
-H1_DAL = "2026-08"                       # v8.79 dal primo segnale del registro live (21/08/2026)
+H1_DAL = "2025-10"                       # v9.433 (Ya: indicatori sfasati sull'H1 e H4) ~14 mesi: il grafico ne scarica 12
+#   e toglie le prime 199 candele di avvio; prima "2026-08" (dal primo segnale del registro live, 21/08/2026)
 
 
 def candele_mensili(sym, ore, uscita, dal=H1_DAL):
@@ -296,7 +297,7 @@ def candele_mensili(sym, ore, uscita, dal=H1_DAL):
 # USA la chiusura delle 16 cade nello stesso giorno; per le crypto (24 ore) il giorno finisce alle 17 di New York.
 # Sabato e domenica non sono giorni di mercato: le barre a mercato chiuso si scartano (v9.240). Cripto: giorno UTC (v9.221).
 # Formato: {"s": simbolo, "d": [["AAAA-MM-GG", o, h, l, c], ...]}.
-D1_GIORNI = 1430   # v9.83 ~4 anni (prima 1130): il grafico toglie le prime 200 candele (servono solo a calcolare la MA 200)
+D1_GIORNI = 2190   # v9.433 ~6 anni (Ya: indicatori corretti anche sul settimanale: la MA 200 settimanale vuole 4 anni di avvio); prima 1430. v9.83 ~4 anni (prima 1130): il grafico toglie le prime 200 candele (servono solo a calcolare la MA 200)
                    #   e mostra ~3 anni completi di MA 50 / MA 200 / RSI / ATR
 NY = ZoneInfo("America/New_York")
 
@@ -350,7 +351,8 @@ def salva_ultimi_eod(sym, cartella, get=None):
     #   Primo giro (meno di 300 giorni salvati): si chiede tutto lo storico del grafico; poi solo gli ultimi 15 giorni,
     #   uniti a quelli gia' salvati. Serve a candele_giornaliere, che per ETF USA e indici usa la candela ufficiale.
     vecchie = {r[0]: r for r in ultimi_eod(sym, cartella)}
-    giorni = 15 if len(vecchie) >= 300 else int(D1_GIORNI * 1.45)
+    # v9.433 archivio piu' corto dello storico del grafico (D1_GIORNI allungato): una volta si richiede tutto
+    giorni = 15 if len(vecchie) >= D1_GIORNI * .65 else int(D1_GIORNI * 1.45)
     dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
     js = get("eod/" + sym, {"from": dal})
     righe = []

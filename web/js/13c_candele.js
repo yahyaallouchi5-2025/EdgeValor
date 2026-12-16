@@ -477,7 +477,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      return S.B[tf]=B;});
    if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=ini4h(s[0],x.t),u=B[B.length-1];
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
-   if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-100*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
+   if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-ORE_GG*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
      B.sort((a,b)=>a.t-b.t);return oreRecenti(B).then(()=>S.B.h=B);});
    // v9.222 (Ya, sabato: grafico di Bitcoin fermo) i file vecchi mettevano sabato e domenica delle cripto nel lunedi': una
@@ -506,6 +506,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      //   (candele continue, senza scalini vuoti). Le candele di EODHD e quelle registrate restano come sono.
      for(const x of nuove){const P=B.length?B[B.length-1]:null;if(x.rado&&P&&x.t-P.t==36e5&&x.o!=P.c){x.o=P.c;x.h=Math.max(x.h,x.o);x.l=Math.min(x.l,x.o);}delete x.rado;B.push(x);}});}
   // vista iniziale: orario = la settimana del segnale; giornaliero = ultimi 6 mesi (3 da telefono)
+  // v9.433 (Ya, 16/12/2026: "cambio timeframe e si sfasano gli indicatori", "il grafico non si rimpicciolisce") nella scheda
+  //   le ore si scaricano per ~1 anno (prima 100 giorni): sul 4 ore di un ETF c'erano 221 candele, la MA 200 compariva
+  //   solo sulle ultime 21 e la rotellina non poteva allargare oltre le candele caricate. Ora ogni timeframe ha lo
+  //   storico per far partire gli indicatori dalla prima candela a schermo (si tolgono le candele di avvio, come nel D).
+  const ORE_GG=365;
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
     if(b-a<20){a=Math.max(0,N-120);b=N;}
@@ -1065,6 +1070,22 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    pop.querySelector(".vfc-fi").addEventListener("input",()=>tecStatAgg());
    pop.querySelector(".vfc-fi").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("input")){e.preventDefault();const b=pop.querySelector("[data-ok]");if(b)b.click();}});
    window.ebCandele=window.ebCandele||{};window.ebCandele.tec=()=>S.tec.map(t=>{const R=tecSerie(t,S.tf),o={};if(R)for(const k in R)if(Array.isArray(R[k]))o[k]=R[k][R[k].length-1];return {id:t.id,et:tecEt(t),v:t.v,vis:t.vis,ultimo:o};});
+   // v9.433 DEBUG / prova automatica (ind/tftutti.js): per ogni indicatore sul timeframe aperto controlla che la serie sia
+   //   lunga quanto le candele, che abbia il valore dell'ultima candela, da che candela parte e che coincida con un
+   //   ricalcolo da zero sulle candele di QUESTO timeframe (niente valori rimasti dal timeframe di prima).
+   //   F12 -> Console -> ebCandele.verifica()
+   window.ebCandele.verifica=()=>{const B=S.B[S.tf]||[],n=B.length,bt=S.Bt&&S.Bt[S.tf],k=bt?bt.k:0,F=k?bt.B.slice(0,k).concat(B):B;
+    const K={o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
+    const ind=S.tec.map(t=>{const R=tecSerie(t,S.tf),o={id:t.id};if(!R){o.problema=EB_IND.per[t.id].vol&&!K.v?null:"nessun valore";return o;}
+     const ch=Object.keys(R).filter(x=>Array.isArray(R[x])&&R[x].some(v=>v!=null)),m=ch[0];if(!m){o.problema="serie vuota";return o;}
+     const L=R[m];o.serie=m;o.primo=L.findIndex(v=>v!=null);o.ultimo=L[L.length-1];
+     if(L.length!=n)o.problema="lunghezza "+L.length+" su "+n+" candele";
+     else if(o.ultimo==null&&!(t.id=="dpo"&&t.v&&t.v.centrato=="sì"))o.problema="manca il valore dell'ultima candela";
+     else if(o.primo>Math.max(3,n*.05))o.problema="parte alla candela "+o.primo+" di "+n+(k?"":" (storico corto)");
+     if(!o.problema){const r0=EB_IND.calcola(t.id,K,Object.assign({},t.v,tecAncora(t,F))),z=r0&&r0[m]?r0[m][r0[m].length-1]:null;
+      if(z!=null&&o.ultimo!=null&&Math.abs(z-o.ultimo)>1e-9*Math.max(1,Math.abs(z)))o.problema="valore "+o.ultimo+" diverso dal ricalcolo "+z;}
+     return o;});
+    return {tf:S.tf,n,k,ultima:n?new Date(B[n-1].t).toISOString():null,ind};};
    tecLeg();}
 
   // ---------- geometria comune a disegno e gesti

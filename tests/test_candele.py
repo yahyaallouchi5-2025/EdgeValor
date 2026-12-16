@@ -17,7 +17,7 @@ def ts(s):
 
 class TestCandele(unittest.TestCase):
     def test_mesi_e_formato(self):
-        ore = {ts("2026-07-31 23"): [1, 2, 0.5, 1.5, 60],          # prima del registro (parte ad agosto 2026): esclusa
+        ore = {ts("2025-09-30 23"): [1, 2, 0.5, 1.5, 60],          # prima di H1_DAL (ottobre 2025): esclusa
                ts("2026-10-31 23"): [1.123456789, 1.2, 1.1, 1.15, 60],
                ts("2026-11-02 01"): [2, 3, 1, 2.5, 60]}
         with tempfile.TemporaryDirectory() as d:
@@ -81,7 +81,7 @@ class TestGiornaliere(unittest.TestCase):
                ts("2026-11-19 23"): [1.1, 1.3, 1.05, 1.25, 60],    # gio 18:00 NY -> venerdi' (dopo le 17)
                ts("2026-11-20 15"): [1.25, 1.26, 1.0, 1.02, 60],   # ven 10:00 NY -> venerdi'
                ts("2026-11-22 23"): [2.0, 2.1, 1.9, 2.05, 60],     # dom 18:00 NY -> lunedi'
-               ts("2021-01-04 12"): [9, 9, 9, 9, 60]}              # troppo vecchia: esclusa (oltre D1_GIORNI)
+               ts("2019-01-04 12"): [9, 9, 9, 9, 60]}              # troppo vecchia: esclusa (oltre D1_GIORNI)
         g = S.giornaliere(ore, date(2026, 11, 23))
         self.assertEqual([x[0] for x in g], ["2026-11-19", "2026-11-20", "2026-11-23"])
         self.assertEqual(g[1][1:], [1.1, 1.3, 1.0, 1.02])          # apertura, massimo, minimo, chiusura del venerdi'
