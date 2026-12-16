@@ -18,6 +18,12 @@
    DEBUG (F12 -> Console): ebOpp.dati(), ebOpp.disegna(), ebOpp.live() */
 try{(function(){
  const box=$("dopp");if(!box)return;
+ // v9.424 (Ya, 16/12/2026: "nel Basic si vede ancora la selezione delle azioni: qui va l'Indici ETF, censurato") chi e'
+ //   Basic vede la card Indici ETF con il velo e il lucchetto (stesso posto e stessa testata del Premium), non la vetrina
+ //   delle azioni. I dati D.opp restano cifrati: nel velo ci sono solo righe finte sfocate.
+ if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM&&!(D.opp&&Array.isArray(D.opp.etf))){
+  box.innerHTML=`<div class="ohd"><h3 class="otit">${T("Indici ETF")}</h3></div>`+ebBlocco(T("Opportunità del giorno"),T("Livello di entrata e di uscita sugli indici, ETF in euro con ISIN e avvisi."),{velo:true,righe:6,cls:"oplk"});
+  box.classList.add("pieno");document.documentElement.classList.add("eb-opp");console.log("[EdgeValor] Indici ETF: Basic, card con il lucchetto");return;}
  const O=D.opp;if(!O||!Array.isArray(O.etf))return;
  const EN=EB_LANG=="en",LOC=EN?"en-US":"it-IT";
  const COL={vicino:"#4fd6a3",posizione:"#5b9bff",liquida:"#f5a524",chiusa:"#f5a524"};   // ribassista (non usato): #f2716b

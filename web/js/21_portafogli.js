@@ -1438,9 +1438,9 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ${hero(p)}
    ${/* v9.249 rotazione e questionario dopo la testata; l'andamento del mese in corso dopo cosa comprare */""}<div class="ptop">${testa()}</div>
    ${PREM?`
-   <div class="pgrid pgrid3">${composizione(p)}${contro(p)}${corso(p)}</div>`:`${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:6})}
-   <div class="pgrid plkgrid">${contro(p)}</div>
-   ${corso(p)}`}`:""}
+   <div class="pgrid pgrid3">${composizione(p)}${contro(p)}${corso(p)}</div>`:`${/* v9.424 (Ya: "quel vuoto sembra rotto") Basic con la STESSA griglia del Premium: al posto della lista il riquadro
+     velato con il lucchetto (colonna sinistra, tutta l'altezza), a destra rischio del mese e andamento: nessun buco */""}
+   <div class="pgrid pgrid3 plkgrid3">${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:14,cls:"pcomp"})}${contro(p)}${corso(p)}</div>`}`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
