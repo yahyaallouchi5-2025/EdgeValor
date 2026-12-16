@@ -102,7 +102,9 @@ def get(percorso, parametri=None, timeout=60, tentativi=TENTATIVI):
         except urllib.error.HTTPError as e:
             CHIAMATE["errori"] += 1
             if e.code in (401, 402, 403, 404):         # chiave/piano/simbolo: riprovare non serve
-                log.info("EODHD %s: HTTP %s", percorso.split("?")[0], e.code)
+                # v9.425 401/402/403 nel registro del giro (prima restavano nascosti: i conti USA fermi dall'08/12 non
+                #   lasciavano traccia); 404 = simbolo inesistente, resta in silenzio
+                (log.info if e.code == 404 else log.warning)("EODHD %s: HTTP %s", percorso.split("?")[0], e.code)
                 return None
             log.warning("EODHD %s: HTTP %s (tentativo %d/%d)", percorso, e.code, n + 1, tentativi)
         except Exception as e:                         # rete, risposta non JSON...

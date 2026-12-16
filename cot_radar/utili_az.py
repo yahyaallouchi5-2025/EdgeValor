@@ -36,6 +36,39 @@ RIFAI_ORE = 20
 BORSE_CONTI = {".MI": "MI", ".L": "LSE", ".T": "TSE", ".HK": "HK", ".SS": "SHG", ".SZ": "SHE", ".NS": "NSE", ".BO": "BSE"}
 
 
+# v9.425 (Ya, 16/12/2026: "JBL e' uscita oggi, il terminale ha inviato un alert?") dal 09/12 i conti delle azioni USA
+#   non si aggiornavano piu': con 5 anni di storico (v9.301) la richiesta per 40 titoli USA veniva rifiutata e TUTTI i
+#   blocchi USA restavano ai file dell'08/12 (le borse estere, con meno dati, passavano). Ora un blocco rifiutato si
+#   rifa' a pezzi da PEZZO titoli; se anche il pezzo viene rifiutato, si chiedono 2 anni (come prima della v9.301).
+#   Mai bloccante: un pezzo che fallisce del tutto resta al file di prima. I conteggi finiscono nel registro del giro.
+PEZZO = 8
+
+
+def calendario(gruppo, oggi, get=None):
+    """calendar/earnings per un blocco di simboli -> {"earnings": [...]} oppure None se non arriva nulla."""
+    get = get or eodhd.get
+    fino = (oggi + timedelta(days=120)).isoformat()
+    def chiedi(simboli, giorni):
+        return get("calendar/earnings", {"symbols": ",".join(simboli), "from": (oggi - timedelta(days=giorni)).isoformat(),
+                                         "to": fino}, timeout=60, tentativi=2)
+    cal = chiedi(gruppo, 1825)
+    if isinstance(cal, dict):
+        return cal
+    righe, ok, ridotti = [], 0, 0
+    for i in range(0, len(gruppo), PEZZO):
+        pezzo = gruppo[i:i + PEZZO]
+        c = chiedi(pezzo, 1825)
+        if not isinstance(c, dict):
+            c = chiedi(pezzo, 730)
+            ridotti += isinstance(c, dict)
+        if isinstance(c, dict):
+            ok += 1
+            righe += c.get("earnings") or []
+    log.warning("utili: blocco da %d rifiutato, rifatto a pezzi da %d: %d pezzi arrivati (%d con 2 anni)",
+                len(gruppo), PEZZO, ok, ridotti)
+    return {"earnings": righe} if ok else None
+
+
 def simbolo_conti(t):
     """Ticker Yahoo -> simbolo EODHD per il calendario dei conti (prima quello dei prezzi, poi le borse solo-Yahoo)."""
     sym = eodhd.simbolo(t)
@@ -114,8 +147,7 @@ def aggiorna(cartella, el=None, oggi=None):
     for i in range(0, len(simboli), BLOCCO):
         gruppo = simboli[i:i + BLOCCO]
         from .config import EODHD_COMPLETO       # v9.143 piano senza calendario utili: niente chiamata
-        cal = None if not EODHD_COMPLETO else eodhd.get("calendar/earnings", {"symbols": ",".join(gruppo), "from": (oggi - timedelta(days=1825)).isoformat(),
-                                              "to": (oggi + timedelta(days=120)).isoformat()}, timeout=60, tentativi=2)
+        cal = None if not EODHD_COMPLETO else calendario(gruppo, oggi)
         sen = eodhd.get("sentiments", {"s": ",".join(gruppo), "from": (oggi - timedelta(days=GIORNI_SENT)).isoformat(),
                                        "to": oggi.isoformat()}, timeout=60, tentativi=2)
         if not isinstance(cal, dict) and not isinstance(sen, dict):
