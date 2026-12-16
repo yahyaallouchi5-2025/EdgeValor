@@ -381,7 +381,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  let fatto=false;
  const parti=()=>{if(fatto)return;fatto=true;if(TV.spec!==spec||$("tvmodal").hidden)return;box.innerHTML="";
   ebCandele(box,{id:"sk",strumento:ck.k,generato:new Date().toISOString(),
-   opz:{scheda:true,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),manca:()=>{if(TV.spec===spec&&!$("tvmodal").hidden)usaTV();}}});};
+   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),manca:()=>{if(TV.spec===spec&&!$("tvmodal").hidden)usaTV();}}});};
  // fasce e notizie arrivano con verifica.json: si aspetta al massimo 2,5 secondi, poi il grafico parte comunque
  //   (un solo disegno: niente grafico che si ridisegna sotto il dito)
  // v9.81 (Ya, 28/11/2026: "dove sono gli speculatori passati e le fasce verticali?") se il file arrivava DOPO i 2,5

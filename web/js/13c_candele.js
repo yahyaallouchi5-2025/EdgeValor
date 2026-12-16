@@ -132,7 +132,7 @@
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
  const ICO={profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
-  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fin:'<rect x="3" y="7" width="12" height="12" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
   vert:'<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',trend:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
@@ -262,7 +262,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
-    <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero">${ico("full")}</button></div></div>
+    <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
@@ -2389,11 +2389,20 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    bf.innerHTML=ico(on?"esci":"full");bf.title=on?"Esci dallo schermo intero":"Schermo intero";bf.setAttribute("aria-label",bf.title);ridisegna();}
   const tasto=e=>{if(e.key=="Escape")esci(true);};
   const indietro=()=>esci(false);                     // tasto indietro del telefono/browser: la voce e' gia' tolta
-  function esci(togliVoce){if(!S.full)return;removeEventListener("keydown",tasto);removeEventListener("popstate",indietro);stile(false);
+  function esci(togliVoce){if(!S.full||window.EB_FIN)return;   // v9.435 nella finestra separata il grafico resta sempre a tutta paginaremoveEventListener("keydown",tasto);removeEventListener("popstate",indietro);stile(false);
    if(togliVoce){try{if(history.state&&history.state.vfcFull)history.back();}catch(_){}}}
   W0._esciPieno=()=>esci(true);W0._chiudiPieno=()=>esci(false);   // v9.365 per il selettore dei mercati e per la pulizia degli orfani
   bf.onclick=e=>{e.stopPropagation();if(S.full){esci(true);return;}
    try{history.pushState({vfcFull:1},"");}catch(_){}addEventListener("keydown",tasto);addEventListener("popstate",indietro);stile(true);};
+  // v9.435 APRI IN UNA FINESTRA (Ya, 16/12/2026: "doppi e tripli schermi: analizzare sul grafico e sbirciare sul terminale").
+  //   Apre lo stesso terminale con ?finestra=<grafico>&tf=<timeframe> (47a_finestra.js): solo il grafico, a tutta pagina,
+  //   con gli stessi indicatori (sono nel browser, "ebTec1") e lo stesso account. Da PC una finestra separata da spostare
+  //   su un altro schermo, dal telefono una nuova scheda. Un grafico = una finestra (nome fisso: niente doppioni).
+  {const bp=W0.querySelector("[data-pop]");if(bp)bp.onclick=e=>{e.stopPropagation();
+   const u=location.pathname+"?finestra="+encodeURIComponent(O.pop)+"&tf="+encodeURIComponent(S.tf)+(EB_LANG=="en"?"&lang=en":"");
+   const pc=!matchMedia("(max-width:760px),(pointer:coarse)").matches,w=window.open(u,"ebfin_"+String(O.pop).replace(/\W/g,"_"),pc?"popup,width="+Math.min(1600,screen.availWidth-40)+",height="+Math.min(950,screen.availHeight-60):"");
+   console.log("[EdgeValor] grafico aperto in una finestra:",O.pop,S.tf,w?"ok":"bloccata dal browser");
+   if(!w){const m=document.createElement("div");m.className="vfc-popav";m.textContent=EB_LANG=="en"?"The browser blocked the window: allow pop-ups for edgevalor.com.":"Il browser ha bloccato la finestra: consenti i popup per edgevalor.com.";W0.appendChild(m);setTimeout(()=>m.remove(),5000);}};}
   // i clic dentro il grafico non devono chiudere la riga del segnale (13_verifica.js apre/chiude al clic sulla riga)
   W0.addEventListener("click",e=>e.stopPropagation());
   // v9.223 OROLOGIO del grafico: ora del dispositivo con i secondi + fuso, come TradingView (angolo in basso a destra)

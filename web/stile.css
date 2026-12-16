@@ -7818,3 +7818,24 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 #costo .cvcom.cvtop .cvtit{font-size:18px}
 /* v9.424 Basic: il lucchetto di "Cosa comprare e quanto" riempie la colonna sinistra della griglia (niente vuoto) */
 .plkgrid3>.plk.pcomp{margin:0;min-height:320px;height:100%;align-content:stretch}
+
+/* v9.435 FINESTRA SEPARATA DEL GRAFICO (47a_finestra.js): barra in alto, grafico a tutta pagina sotto, copertura di pausa */
+html.eb-fin,html.eb-fin body{overflow:hidden}
+.ebfin-bar{position:fixed;z-index:9700;left:0;right:0;top:0;height:30px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;background:#0b0f15;border-bottom:1px solid #1f2836;color:#9fb0c6;font:600 12.5px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden}
+.ebfin-tit{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}.ebfin-tit b{color:#eef2f8}
+.ebfin-led{flex:none;width:8px;height:8px;border-radius:50%;background:#38d39f;box-shadow:0 0 8px #38d39f}
+.ebfin-bar.off .ebfin-led{background:#f2716b;box-shadow:0 0 8px #f2716b}.ebfin-st{color:#6d7d99}
+html.eb-fin .vfc-w.vfc-full{top:30px;height:calc(100% - 30px);bottom:auto}
+.ebfin-vel{position:fixed;z-index:9690;inset:30px 0 0 0;display:grid;place-items:center;background:var(--bg,#07090d);color:#9fb0c6;font:600 14px Inter,system-ui,sans-serif}
+.ebfin-vel[hidden]{display:none}
+.ebfin-vel.car{grid-auto-flow:column;gap:10px;place-content:center}
+.ebfin-vel.blocco{z-index:9710;background:rgba(7,9,13,.92);backdrop-filter:blur(8px)}
+.ebfin-sp{width:16px;height:16px;border-radius:50%;border:2px solid #2a3546;border-top-color:#2ee6c9;animation:ebfinsp .8s linear infinite}
+@keyframes ebfinsp{to{transform:rotate(360deg)}}
+.ebfin-box{width:min(380px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:18px;background:#11161f;border:1px solid #2a3546;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.ebfin-box svg{width:30px;height:30px;fill:none;stroke:#f0b94d;stroke-width:2;stroke-linecap:round;margin-bottom:8px}
+.ebfin-box b{display:block;color:#eef2f8;font:800 17px Inter,system-ui,sans-serif;margin-bottom:6px}.ebfin-box span{display:block;line-height:1.5}
+.ebfin-btn{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:11px;background:linear-gradient(90deg,#2ee6c9,#4ea8ff);color:#04131f;font:800 14px Inter,system-ui,sans-serif;text-decoration:none}
+.vfc-popav{position:absolute;z-index:40;top:54px;right:14px;max-width:300px;padding:10px 12px;border-radius:11px;background:#11161f;border:1px solid #f0b94d;color:#eef2f8;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra separata non si esce dalla pagina intera */
+@media (max-width:600px){.ebfin-st{display:none}}
