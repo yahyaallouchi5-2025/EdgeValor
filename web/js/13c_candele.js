@@ -1173,8 +1173,16 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const idxG=g0=>{let a=0,b=N-1;while(b-a>1){const c=(a+b)>>1;B[c].g<=g0?a=c:b=c;}return B[b].g<=g0?b:a;};
    let svg=`<defs><clipPath id="vfcclip${esc(z.id)}"><rect x="${pl}" y="0" width="${PW}" height="${H}"/></clipPath></defs><g clip-path="url(#vfcclip${esc(z.id)})">`;
    // fasce degli speculatori (sotto a tutto): giornaliero e orario
-   for(const e of EP){const ia=d?idxG(e.a):idx(Date.parse(e.a+"T00:00Z")),ib=e.b?(d?idxG(e.b):idx(Date.parse(e.b+"T23:59Z"))):N-1;
-    if(ib<a0||ia>a1||!fbOn(e.v>0?"su":"giu"))continue;svg+=`<rect class="vfc-b ${e.v>0?"su":"giu"}${e.forte?" forte":""}" x="${X(ia)-cw/2}" y="${pt}" width="${(ib-ia+1)*cw}" height="${PH}"/>`;}
+   // v9.433 (Ya, 16/12/2026: "le linee del report COT non sono allineate con le fasce verdi e rosse") la fascia parte e
+   //   finisce ESATTAMENTE sulla linea del report che la apre e su quella che la chiude: nel giornaliero al centro della
+   //   candela del giorno di uscita (come la linea), nell'orario all'ora vera dell'uscita (prima: mezzanotte del giorno,
+   //   cioe' quasi un giorno prima della linea, e mezza candela prima nel giornaliero)
+   const xOra=t=>{const k=idx(t);return X(k+Math.max(0,Math.min(1,(t-B[k].t)/DUR()))-.5);},cotDel=g0=>COT.find(t=>giornoDi(t)==g0);
+   for(const e of EP){if(!fbOn(e.v>0?"su":"giu"))continue;let xa,xb;
+    if(d){const ia=idxG(e.a),ib=e.b?idxG(e.b):N-1;if(ib<a0||ia>a1)continue;xa=X(ia);xb=e.b?X(ib):X(N-1)+cw/2;}
+    else{const ta=cotDel(e.a),tb=e.b?cotDel(e.b):null;xa=ta!=null?xOra(ta):X(idx(Date.parse(e.a+"T00:00Z")))-cw/2;
+     xb=!e.b?X(N-1)+cw/2:tb!=null?xOra(tb):X(idx(Date.parse(e.b+"T23:59Z")))+cw/2;}
+    if(xb<pl||xa>W-pr||xb<=xa)continue;svg+=`<rect class="vfc-b ${e.v>0?"su":"giu"}${e.forte?" forte":""}" x="${xa}" y="${pt}" width="${Math.max(1,xb-xa)}" height="${PH}"/>`;}
    // separatori e etichette del tempo (mai sovrapposte): mesi nel giornaliero (giorni se molto ingrandito), giorni nell'orario
    const mesi=d&&(n>45||S.tf!="d");                               // v9.170 settimanale e mensile: sempre i mesi
    const fmtT=d?(mesi?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(mesi?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);
@@ -1204,15 +1212,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     // v9.246 (Ya: "in Daily non mostra le linee tratteggiate") anche nel giornaliero la linea verticale del report, come in H1/H4
     //   Settimanale e mensile: un report a ogni candela (o piu'), le linee sarebbero un muro: linea solo sull'ULTIMO report,
     //   tacche in basso per tutti. Una sola linea per candela.
-    {const vis=COT.filter(t=>t>=tMin&&t<=tMax),ult=vis.length?Math.max(...vis):null,fatte=new Set();
+    // v9.433 (Ya: "linee verticali tratteggiate cosi' tante") con la vista larga i report a meno di 44 px l'uno dall'altro
+    //   diventerebbero un muro: restano le tacche sull'asse e la linea dell'ultimo report; avvicinando tornano tutte.
+    {const vis=COT.filter(t=>t>=tMin&&t<=tMax),ult=vis.length?Math.max(...vis):null,fatte=new Set(),fitte=5*cw<44;
      for(const t of vis){const x=X(idxG(giornoDi(t)));svg+=`<line class="vfc-tk" x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+5}"/>`;
-      if(!fbOn("cot")||fatte.has(x)||(S.tf!="d"&&t!==ult))continue;fatte.add(x);svg+=`<line class="vfc-l cot${S.tf=="d"?" gd":""}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`;}}
+      if(!fbOn("cot")||fatte.has(x)||((S.tf!="d"||fitte)&&t!==ult))continue;fatte.add(x);svg+=`<line class="vfc-l cot${S.tf=="d"?" gd":""}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`;}}
     if(!CAL)for(const a of ANN){if(a.t<tMin||a.t>tMax)continue;svg+=`<circle class="vfc-pt" cx="${X(idxG(giornoDi(a.t)))}" cy="${H-5}" r="2.6"/>`;}
     for(const [t,cl,nome] of [[ing,"ing","Ingresso"],[usc,"usc","Uscita"]]){if(isNaN(t)||t<tMin||t>tMax)continue;const x=X(idxG(giornoDi(t)));
      svg+=`<line class="vfc-l ${cl}" x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}"/>`+etichetta(x,pt-7,cl,nome);}
    }else{ // orario: linee all'ora esatta (COT, notizie, ingresso, uscita), etichette sfalsate se vicine
     // "Segnale" = quando il terminale ha registrato il segnale (COT 70% + mercato 30%: non sempre coincide con l'uscita del COT)
-    const L=[];if(fbOn("cot"))for(const t of COT)if(t>=tMin&&t<=tMax)L.push([t,"cot",SK?"":"COT"]);
+    const L=[];if(fbOn("cot")){const v=COT.filter(t=>t>=tMin&&t<=tMax),u=v.length?Math.max(...v):null,fitte=v.length>1&&(xOra(u)-xOra(Math.min(...v)))/(v.length-1)<44;   // v9.433 vista larga: solo l'ultimo report
+     for(const t of v)if(!fitte||t===u)L.push([t,"cot",SK?"":"COT"]);}
     for(const a of (CAL&&!NM?[]:ANN))if(a.t>=tMin&&a.t<=tMax){L.push([a.t,"ev",a.n,a.r&&a.r[2]]);
      // v8.86 traccia della reazione: barretta dalla chiusura dell'ora prima alla chiusura della candela della notizia
      if(a.r){const k=idx(a.t);if(k>0&&B[k].t<=a.t&&a.t<B[k].t+DUR()){const x=X(k)+cw*.55;

@@ -35,7 +35,7 @@ try{(function(){
   di(t){return this.t[t]||null;},
   async carica(){if(Date.now()-this.letto<3e5||!window.ebAccount||!ebAccount.rpc)return false;this.letto=Date.now();
    try{const r=await ebAccount.rpc("conti_esiti");this.t=(r&&r.t)||{};console.info("[EdgeValor] esiti dei conti",Object.keys(this.t).length);
-    window.dispatchEvent(new Event("eb-esiti"));return true;}catch(e){console.warn("[EdgeValor] esiti dei conti non letti",e);this.letto=0;return false;}}};
+    window.dispatchEvent(new Event("eb-esiti"));return true;}catch(e){if(!/senza sessione/.test(e&&e.message))console.warn("[EdgeValor] esiti dei conti non letti",e);this.letto=0;return false;}}};   // v9.433 senza accesso (nessuna sessione) non e' un errore: niente avviso
  const esitoTri=u=>{const E=ebEsitiConti.di(u.t);if(!E||E.d!=u.d)return "";const n=v=>(v>0?"+":"&minus;")+num(Math.abs(v),1)+"%";
   return E.a==null||E.e==null||E.p==null?`<b class="tri-es">${T("conti usciti")}</b>`:E.a>E.e?`<b class="tri-es su">${T("utile # sulla stima").replace("#",n(E.p))}</b>`
    :E.a<E.e?`<b class="tri-es giu">${T("utile # sulla stima").replace("#",n(E.p))}</b>`:`<b class="tri-es">${T("utile in linea con la stima")}</b>`;};
