@@ -6,7 +6,7 @@ Object.assign(EB_EN,{
 "Volatilità per asset":"Volatility by asset",
 ": per ogni strumento il movimento medio per giorno della settimana, la settimana media e quella al #° percentile (P# # su #), la volatilità per mese del calendario e anno per anno, e il":": for each instrument the average move by day of the week, the average week and the one at the #th percentile (P# # out of #), volatility by calendar month and year by year, and the",
 "regime di adesso":"current regime",
-"(ultime # settimane rispetto agli ultimi # anni: calma, normale, agitata). Ogni segnale riporta il regime in cui è nato e le statistiche si possono leggere anche per regime: così si scopre se il COT funziona meglio a mercato calmo o agitato.":"(last # weeks versus the last # years: calm, normal, agitated). Each signal records the regime it was born in and statistics can also be read by regime: this shows whether the COT works better in calm or agitated markets.",
+"(ultime # settimane rispetto agli ultimi # anni: calma, normale, agitata). Ogni segnale riporta il regime in cui è nato e le statistiche si possono leggere anche per regime: così si scopre se il COT funziona meglio a mercato calmo o agitato.":"(last # weeks versus the last # years: calm, normal, turbulent). Each signal records the regime it was born in and statistics can also be read by regime: this shows whether the COT works better in calm or turbulent markets.",
 "Tre profili (conservativo, moderato, aggressivo) con una":"Three profiles (conservative, moderate, aggressive) with a",
 "di ETF ed ETC acquistabili in euro.":"of ETFs and ETCs that can be bought in euro.",
 "Il primo giorno di borsa di ogni mese":"The first trading day of each month",

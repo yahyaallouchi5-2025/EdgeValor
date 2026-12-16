@@ -466,7 +466,12 @@ try{(function(){const el=$("azioni");if(!el)return;
    ${R.length?`<p class="azrzt">${T("Reazione del prezzo a ogni uscita dei conti")}</p><div class="azrz" role="img" aria-label="${T("Reazione del prezzo alle ultime uscite")}">${R.slice().reverse().map(z=>`<div title="${gg(z.o.d)}"><b class="${z.r>=0?"up":"down"}">${z.r>0?"+":"&minus;"}${fx(Math.abs(z.r),1)}%</b><span class="azub"><i class="${z.r>=0?"su":"giu"}" style="height:${Math.max(4,Math.min(100,Math.abs(z.r)/Math.max(...R.map(q=>Math.abs(q.r)))*100))}%"></i></span><em>${esc(trim(z.o.per))||gg(z.o.d).slice(3)}</em></div>`).join("")}</div>`:""}`;
   box.hidden=false;}
  // eventi E per il grafico (calendario dei conti di 13c_candele.js)
- function calConti(u,d1){const L=(u.u||[]).filter(o=>o.d).map(o=>({t:Date.parse(o.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(o.per),a:o.ef,e:o.st,sp:o.sorp,q:QUANDO[o.quando]?T(QUANDO[o.quando]):"",rz:reazione(d1,o)}));
+ // v9.427 (Ya, 16/12/2026: "JBL e' uscita alle 13 e non vedo l'esito") conti usciti oggi: l'esito arriva dal server ogni
+ //   10 minuti (window.ebEsitiConti, 04e_settimana.js) prima del giro notturno; la E del giorno diventa "uscita" con i numeri.
+ function conEsito(u){const E=window.ebEsitiConti&&ebEsitiConti.di(u.t);if(!E||!u.p||u.p.d!=E.d||(u.u||[]).some(o=>o.d==E.d))return u;
+  console.info("[EdgeValor] conti: esito di oggi sul grafico",u.t,E);
+  return Object.assign({},u,{u:[{d:E.d,per:u.p.per,st:E.e,ef:E.a,sorp:E.p,quando:u.p.quando}].concat(u.u||[]),p:null});}
+ function calConti(u,d1){u=conEsito(u);const L=(u.u||[]).filter(o=>o.d).map(o=>({t:Date.parse(o.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(o.per),a:o.ef,e:o.st,sp:o.sorp,q:QUANDO[o.quando]?T(QUANDO[o.quando]):"",rz:reazione(d1,o)}));
   if(u.p&&u.p.d)L.push({t:Date.parse(u.p.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(u.p.per),a:null,e:u.p.st,q:QUANDO[u.p.quando]?T(QUANDO[u.p.quando]):""});
   return L.filter(e=>!isNaN(e.t));}
  function corpo(ov,t,x){const c=ov.querySelector(".azcorpo");

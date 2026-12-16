@@ -5,7 +5,7 @@
    DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
 "Invita un amico: se si abbona, ricevi # mese di Premium":"Invite a friend: if they subscribe, you get # month of Premium",
-": calma, normale o agitata rispetto agli ultimi 5 anni. Nei nostri studi, dopo un mese «agitato» il drawdown tipico del mese seguente è circa −7%, dopo uno «calmo» circa −4,5%. Tocca un titolo di colonna per ordinare.":": calm, normal or agitated compared with the last 5 years. In our studies, after an «agitated» month the typical drawdown of the following month is about −7%, after a «calm» one about −4.5%. Tap a column header to sort.",
+": calma, normale o agitata rispetto agli ultimi 5 anni. Nei nostri studi, dopo un mese «agitato» il drawdown tipico del mese seguente è circa −7%, dopo uno «calmo» circa −4,5%. Tocca un titolo di colonna per ordinare.":": calm, normal or turbulent compared with the last 5 years. In our studies, after an «turbulent» month the typical drawdown of the following month is about −7%, after a «calm» one about −4.5%. Tap a column header to sort.",
 "Sviluppati ed emergenti come li classifica MSCI. Frontiera = economie più piccole, con borse meno accessibili agli investitori esteri: crescono spesso di più, ma con rischi e liquidità diversi. Un trattino = nessun ETF dedicato.":"Developed and emerging as classified by MSCI. Frontier = smaller economies, with stock markets less accessible to foreign investors: they often grow faster, but with different risks and liquidity. A dash = no dedicated ETF.",
 "Bilancio Fed di questa settimana":"Fed balance sheet this week",
 ": esce ven # ore # invece di gio # per festività USA (Giorno del Ringraziamento).":": released Fri # at # instead of Thu # because of a US holiday (Thanksgiving).",
@@ -169,7 +169,7 @@ Object.assign(EB_EN,{
 "Economy: aggiornata il #":"Economy: updated on #",
 "prezzi di chiusura del #":"closing prices of #",
 "Numero = % di volte in rialzo":"Number = % of times up",
-"Ora di Roma, ora legale inclusa · dati dal # al #":"Rome time, daylight saving included · data from # to #.",
+"Ora di Roma, ora legale inclusa · dati dal # al #":"Rome time, daylight saving included · data from # to #",
 "# giorni":"# days",
 "# anni":"# years",
 "nessuna variazione in settimana, # in # settimane; netto # (#% open interest), COT Index #":"no change this week, # in # weeks; net # (#% open interest), COT Index #",

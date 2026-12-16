@@ -248,7 +248,7 @@ Object.assign(EB_EN,{
 ": economia in crescita, prezzi in salita.":": growing economy, rising prices.",
 "Economia in crescita":"Growing economy",
 "Economia in calo":"Shrinking economy",
-"Borsa agitata":"Agitated market",
+"Borsa agitata":"Turbulent market",
 "Volatilità # mese":"Volatility # month",
 "Volatilità # anno":"Volatility # year",
 "# anno":"1 year",
@@ -855,8 +855,8 @@ Object.assign(EB_EN,{"Nuove quotazioni":"New listings","Azionario: nuove quotazi
 "Nuovo filtro con le grandi aziende appena quotate, fuori dagli indici. La prima è Anthropic (ANT), al Nasdaq dal 19/11/2026: il bilancio trimestrale compare con il primo deposito alla SEC.":"New filter with large newly listed companies, outside the indices. The first is Anthropic (ANT), on the Nasdaq since 19/11/2026: the quarterly report appears with the first SEC filing."});
 // v9.276 testi gia' presenti e rimasti in italiano nella versione inglese (audit del 06/12/2026)
 Object.assign(EB_EN,{
-": volatilità delle ultime 20 sedute confrontata con gli ultimi 5 anni: calmo sotto il 33° percentile, agitato sopra il 67°.": ": volatility of the last 20 sessions compared with the last 5 years: calm below the 33rd percentile, agitated above the 67th.",
-": volatilità delle ultime # sedute confrontata con gli ultimi # anni: calmo sotto il #° percentile, agitato sopra il #°.": ": volatility of the last # sessions compared with the last # years: calm below the #rd percentile, agitated above the #th.",
+": volatilità delle ultime 20 sedute confrontata con gli ultimi 5 anni: calmo sotto il 33° percentile, agitato sopra il 67°.": ": volatility of the last 20 sessions compared with the last 5 years: calm below the 33rd percentile, turbulent above the 67th.",
+": volatilità delle ultime # sedute confrontata con gli ultimi # anni: calmo sotto il #° percentile, agitato sopra il #°.": ": volatility of the last # sessions compared with the last # years: calm below the #rd percentile, turbulent above the #th.",
 "Trascina per allargare o restringere · doppio clic: larghezza predefinita": "Drag to widen or narrow · double click: default width",
 "Larghezza della barra laterale": "Sidebar width",
 "Etichetta dal punteggio finale (COT e mercato), da −100 a +100": "Label from the final score (COT and market), from −100 to +100",

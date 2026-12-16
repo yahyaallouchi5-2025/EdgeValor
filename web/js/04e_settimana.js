@@ -27,6 +27,18 @@ try{(function(){
  //   Europa (altri suffissi o indici europei) 07:00 e 18:00. Senza indicazione: solo il giorno.
  const ORA_TRI=u=>{const eu=/\.(?!TO$)[A-Z]+$/.test(u.t)||(u.l||[]).some(x=>x=="sx5e"||x=="dax");
   return u.quando=="prima"?(eu?"07:00":"13:00"):u.quando=="dopo"?(eu?"18:00":"22:00"):"";};
+ // v9.427 (Ya, 16/12/2026: "JBL e' uscita oggi alle 13, mi piacerebbe vedere l'esito al suo posto") ESITO DEI CONTI USCITI:
+ //   la funzione allerte-mercato legge ogni 10 minuti utile effettivo e stima delle aziende con i conti oggi o ieri e li
+ //   salva; qui si leggono (public.conti_esiti, al massimo ogni 5 minuti) e la riga mostra l'esito al posto dell'orario.
+ //   Lo usa anche il grafico dell'azione (22_azioni.js). DEBUG (F12): ebEsitiConti.t
+ window.ebEsitiConti=window.ebEsitiConti||{t:{},letto:0,
+  di(t){return this.t[t]||null;},
+  async carica(){if(Date.now()-this.letto<3e5||!window.ebAccount||!ebAccount.rpc)return false;this.letto=Date.now();
+   try{const r=await ebAccount.rpc("conti_esiti");this.t=(r&&r.t)||{};console.info("[EdgeValor] esiti dei conti",Object.keys(this.t).length);
+    window.dispatchEvent(new Event("eb-esiti"));return true;}catch(e){console.warn("[EdgeValor] esiti dei conti non letti",e);this.letto=0;return false;}}};
+ const esitoTri=u=>{const E=ebEsitiConti.di(u.t);if(!E||E.d!=u.d)return "";const n=v=>(v>0?"+":"&minus;")+num(Math.abs(v),1)+"%";
+  return E.e==null||E.p==null?`<b class="tri-es">${T("conti usciti")}</b>`:E.a>E.e?`<b class="tri-es su">${T("utile # sulla stima").replace("#",n(E.p))}</b>`
+   :E.a<E.e?`<b class="tri-es giu">${T("utile # sulla stima").replace("#",n(E.p))}</b>`:`<b class="tri-es">${T("utile in linea con la stima")}</b>`;};
  function conti(cal){const ora=Date.now(),fino=ora+7*864e5;
   const L=((cal&&cal.utili)||[]).filter(u=>{const t=Date.parse(u.d+"T23:59:00Z");return t>=ora&&t<=fino+864e5;});
   console.info("[EdgeValor] trimestrali: aziende nei prossimi 7 giorni",L.length);
@@ -41,7 +53,7 @@ try{(function(){
   const oggi=ggRoma(new Date()),domani=ggRoma(new Date(Date.now()+864e5));
   const giorno=u=>u.d==oggi?`<em>${T("Oggi")}</em>`:u.d==domani?`<em>${T("Domani")}</em>`:GG.format(new Date(u.d+"T12:00:00Z"));
   // v9.345 (Ya, 10/12/2026: "devono portarmi all'azione se voglio analizzarla") ogni riga apre la scheda nell'Azionario
-  return R.map(u=>`<div class="tri-r" role="button" tabindex="0" data-tri="${esc(u.t)}" title="${T("Apri la scheda dell'azione")}"><div class="tri-n"><b>${esc(nome(u))}</b><span>${esc(u.t)}</span>${mia(u)?`<i class="setw-mia" title="${T("Nella tua lista")}">&#9733;</i>`:""}</div><div class="tri-q">${giorno(u)}${ORA_TRI(u)?" · "+ORA_TRI(u):""}<i class="tri-v" aria-hidden="true">›</i></div></div>`).join("");}
+  return R.map(u=>`<div class="tri-r" role="button" tabindex="0" data-tri="${esc(u.t)}" title="${T("Apri la scheda dell'azione")}"><div class="tri-n"><b>${esc(nome(u))}</b><span>${esc(u.t)}</span>${mia(u)?`<i class="setw-mia" title="${T("Nella tua lista")}">&#9733;</i>`:""}</div><div class="tri-q">${giorno(u)}${esitoTri(u)?" · "+esitoTri(u):ORA_TRI(u)?" · "+ORA_TRI(u):""}<i class="tri-v" aria-hidden="true">›</i></div></div>`).join("");}
  // famiglia: [nome, chiave COT guida, simbolo delle candele, simbolo del registro notizie]
  const FAM=[["Forex",null,"EURUSD.FOREX","EURUSD.FOREX"],["Oro","GOLD","XAUUSD.FOREX","GLD.US"],["Indici","SP500","GSPC.INDX","SPY.US"],["Crypto","BTC","BTC-USD.CC","BTC-USD.CC"]];
  const NOMI={"NFP USA":"Occupazione USA (NFP)","CPI USA":"Inflazione USA (CPI)","Vendite USA":"Vendite al dettaglio USA","PPI USA":"Prezzi alla produzione USA",
@@ -275,6 +287,9 @@ try{(function(){
   console.info("[EdgeValor] trimestrali: apro",r.dataset.tri);try{window.ebApriTitolo&&window.ebApriTitolo(r.dataset.tri);}catch(x){console.warn("[EdgeValor] trimestrali",x);}};
  el.addEventListener("click",apriTri);el.addEventListener("keydown",apriTri);
  disegna();
+ // v9.427 esiti dei conti: lettura all'avvio e ogni 5 minuti; ridisegno solo se c'e' la lista delle trimestrali
+ window.addEventListener("eb-esiti",()=>{if(el.isConnected&&el.querySelector(".ag-conti"))disegna();});
+ setTimeout(()=>ebEsitiConti.carica(),1500);setInterval(()=>{if(!document.hidden)ebEsitiConti.carica();},3e5);
  window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-usc"))disegna();});   // v9.320 esito Fed/BCE appena letto
  window.ebSettimana={stato:S,disegna};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

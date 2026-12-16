@@ -7,9 +7,10 @@
    cambia da sola (stesse regole del calcolo in Python, controllate ogni notte; se non tornano arriva la mail).
    Le celle non affidabili ("neutro") restano visibili ma grigie (scelta di Ya, 13/11/2026). */
 try{(function(){const el=$("stag");if(!el)return;
- const BASE=EB_RAW+"orari/pubblico/",GG=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],
+ const BASE=EB_RAW+"orari/pubblico/",EN=typeof EB_LANG!="undefined"&&EB_LANG=="en",   // v9.427 sigle di giorni e mesi anche in inglese (prima restavano "Lun", "Mer"...)
+  GG=EN?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],
   GGL=["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"],
-  MM=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"],
+  MM=EN?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"],
   MML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],
   FASI={1:"Forex e metalli",2:"Crypto",3:"ETF USA",4:"Indici"};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";   // data AAAA-MM-GG -> GG/MM/AAAA
@@ -101,7 +102,7 @@ try{(function(){const el=$("stag");if(!el)return;
    const t1=(X.gsett||{})[String(a.wd)],t2=(X.gmese||{})[String(a.g)],t3=(X.data||{})[a.data];
    const tre=[t1,t2,t3].filter(Boolean),media=tre.length?[tre.reduce((s,c)=>s+c[0],0),tre.reduce((s,c)=>s+c[1],0)/tre.length,tre.reduce((s,c)=>s+c[2],0)/tre.length]:null;
    const oggi=`<div class="card sr-oggi"><div class="sr-grid${soloG?" sr-g4":""}">${soloG?"":tessera("Fascia "+String(a.ora).padStart(2,"0")+"-"+String((a.ora+1)%24).padStart(2,"0"),ora,"nessun dato in questa fascia")}${tessera("Tutti i "+GGL[a.wd],t1)}${tessera("Ogni giorno "+a.g,t2)}${tessera("Ogni "+a.g+" "+MML[a.m-1],t3)}
-     <div class="sr-t media"><span>Media giornata</span><b style="color:${media?"var(--ink2)":"var(--mute)"}">${media?fx(media[1],0)+"%":"n/d"}<i>${media?"in rialzo":""}</i></b><small>${media?"media "+pc(media[2])+" &middot; "+tre.length+" letture":"pochi dati"}</small></div></div></div>`;
+     <div class="sr-t media"><span>Media giornata</span><b style="color:${media?"var(--ink2)":"var(--mute)"}">${media?fx(media[1],0)+"%":"n/d"}<i>${media?"in rialzo":""}</i></b><small>${media?"media "+pc(media[2])+" &middot; "+tre.length+(EN?" readings":" letture"):"pochi dati"}</small></div></div></div>`;
    let tab="",sub="";
    if(R.vista=="ora"){const g=R.gsel??String(a.wd),T=g=="tutti"?X.ora.tutti:X.ora[g]||{};
     const giorniD=Object.keys(X.ora).filter(k=>k!="tutti").sort();
