@@ -1469,7 +1469,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     const y=G.pt+(G.hi-a.livello)/(G.hi-G.lo)*G.PH;if(y<G.pt||y>G.pt+G.PH)continue;if(!a.fisso)G.al.push({id:a.id,y});
     // etichetta sulla linea come su TradingView (Ya, 05/12/2026): nome dello strumento, tipo di alert, prezzo e un
     //   cestino piccolo per eliminarlo. Si trascina prendendo la linea o l'etichetta.
-    const et=a.fisso?`${ALS.nome} · ${a.pct>0?"+":"−"}${fx(Math.abs(a.pct),1)}% ${fmt(a.livello)}`:`${ALS.nome} · Incrocio ${fmt(a.livello)}`,ew=Math.round(et.length*5.9+18),ex=Math.max(G.pl+6,Math.min(W-pr-ew-34,G.pl+Math.round((W-pr-G.pl)*.30)));
+    const et=a.fisso?`${ALS.nome} · ${a.pct>0?"+":"−"}${fx(Math.abs(a.pct),1)}% ${fmt(a.livello)}`:`${ALS.nome} · ${T("Incrocio","Cross")} ${fmt(a.livello)}`,ew=Math.round(et.length*5.9+18),ex=Math.max(G.pl+6,Math.min(W-pr-ew-34,G.pl+Math.round((W-pr-G.pl)*.30)));
     svg+=`<line class="vfc-al${inMano?" mano":""}" x1="${G.pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`+
      `<g class="vfc-ale${inMano?" mano":""}"><rect x="${ex}" y="${y-11}" width="${ew+26}" height="22" rx="6"/><text x="${ex+9}" y="${y+4}">${esc(et)}</text><path class="sep" d="M${ex+ew} ${y-7}v14"/></g>`+
      `<g class="vfc-aldel" data-al="${a.id}" role="button" aria-label="Elimina questo alert"><title>Elimina questo alert</title><rect x="${ex+ew}" y="${y-11}" width="26" height="22" rx="6"/><path d="M${ex+ew+7.5} ${y-4}h11M${ex+ew+11} ${y-4}v-2.5h4v2.5M${ex+ew+9} ${y-4}l.7 9h6.6l.7-9"/></g>`+
