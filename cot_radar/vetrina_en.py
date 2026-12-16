@@ -76,6 +76,7 @@ TESTI = [
      " with commissions, spreads and ETF costs. Past results do not guarantee future results."),
     # grafico
     ("Vuoi approfondire? C'è il terminale completo.", "Want to go deeper? The full terminal is there."),
+    ("Un'azione · ", "A stock · "),   # v9.433 scheda del grafico di un'azione
     ("Il nostro grafico su ogni mercato: candele giornaliere, settimanali e mensili, indicatori a scelta e alert con un tocco.",
      "Our chart on every market: daily, weekly and monthly candles, indicators of your choice and one-tap alerts."),
     (">Indicatori<", ">Indicators<"), ("Alert sul prezzo", "Price alerts"), ("Notizie sul grafico", "News on the chart"),

@@ -479,7 +479,9 @@ def html_home(ultimi, cartella=None, lang="it"):
         "{{PF_JSON}}": json.dumps(v["PF"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,
         # v9.315 grafico (sezione intera, "" se le candele non si leggono), mercati COT estremi, carburanti
-        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"), lang)) if cand else ""),
+        # v9.433 + scheda "Un'azione" (vetrina_azione.py): candele vere, conti E, ventaglio Range 5G e Sinewave
+        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"), lang), _azione(lang)) if cand else ""),
+        "{{VIDEO_HTML}}": video_html(lang),
         "{{COT_HTML}}": _cot_righe(dati, lang), "{{CARB_HTML}}": _carb_html(extra.get("cv")), "{{HREFLANG}}": EN.hreflang(),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
         "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
@@ -553,8 +555,45 @@ def _evento(agenda, lang="it"):
     return None
 
 
-def grafico_html(candele, evento=None):
-    """Sezione "Il grafico": SVG disegnato qui (niente librerie), stessi colori del terminale."""
+def _azione(lang):
+    from . import vetrina_azione
+    return vetrina_azione.html(lang)
+
+
+# v9.433 VIDEO DEL TERMINALE (Ya, 16/12/2026: "pubblicare il reel sulla landing, integrato"): il file lo carica Ya da
+#   GitHub in web/media/ (reel-it.mp4, reel-en.mp4: i video non passano dai pacchetti di testo). Senza file niente sezione.
+# v9.436 (Ya, 16/12/2026: "implementa quel reel senza musica, facciamo prima") un solo video muto per le due lingue
+REEL = {"it": "reel.mp4", "en": "reel.mp4"}
+
+
+def video_html(lang="it"):
+    f = REEL["en" if lang == "en" else "it"]
+    if not os.path.exists(os.path.join(WEB_DIR, "media", f)):
+        return ""
+    if lang == "en":
+        t = ("In 30 seconds", "See the terminal in action.", "What you find inside, straight to the point.",
+             [("E", "Company earnings on the chart", ": estimate, reported EPS and price reaction."),
+              ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
+              ("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the market you are watching."),
+              ("!", "Alerts and news on the chart", ", with the notification on your phone.")], "Turn on sound", "Terminal video", "Mute")
+    else:
+        t = ("In 30 secondi", "Guarda il terminale in azione.", "Quello che trovi dentro, senza giri di parole.",
+             [("E", "Conti delle aziende sul grafico", ": stima, utile effettivo e reazione del prezzo."),
+              ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e righello per misurare ogni drawdown."),
+              ("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, provati sul mercato che guardi."),
+              ("!", "Alert e notizie sul grafico", ", con l'avviso sul telefono.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
+    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
+    return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
+<section id="video"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
+  <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
+ <div class="tel rv"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="/media/{f}#t=0.5"></video>
+  <span class="dur">0:28</span></div></div></section>
+"""
+
+
+def grafico_html(candele, evento=None, azione=(None, None)):
+    """Sezione "Il grafico": SVG disegnato qui (niente librerie), stessi colori del terminale.
+    v9.433 azione = (nome breve, pannello) da vetrina_azione: due schede, prima l'azione, poi EUR/USD."""
     W, H, T, B = 940, 300, 14, 286
     ult = candele[-1][4]
     alert = round(ult * 1.0075 / 0.0005) * 0.0005                 # livello d'esempio poco sopra il prezzo
@@ -576,6 +615,13 @@ def grafico_html(candele, evento=None):
     xe = (n - 1) * cw + cw / 2
     svg += (f'<line x1="0" x2="{W}" y1="{Y(alert):.1f}" y2="{Y(alert):.1f}" class="al"/>'
             f'<line x1="0" x2="{W}" y1="{Y(ult):.1f}" y2="{Y(ult):.1f}" class="lp"/>')
+    nome_az, pann = azione or (None, None)
+    tabs = nasc = az = ""
+    if pann:
+        tabs = (f'<div class="gr-tabs" role="tablist"><button type="button" role="tab" class="on" data-gt="az">Un\'azione · {escape(nome_az)}</button>'
+                f'<button type="button" role="tab" data-gt="fx">{GRAF_NOME}</button></div>')
+        nasc = ' data-gp="fx" hidden'
+        az = f'\n <div class="gr rv" data-gp="az">{pann}</div>'
     ev = ""
     if evento:
         svg += f'<line x1="{xe:.1f}" x2="{xe:.1f}" y1="{T}" y2="{B}" class="ev"/>'
@@ -585,7 +631,7 @@ def grafico_html(candele, evento=None):
  <span class="eti">Il grafico</span>
  <h2>Vuoi approfondire? C'è il terminale completo.</h2>
  <p class="sub">Il nostro grafico su ogni mercato: candele giornaliere, settimanali e mensili, indicatori a scelta e alert con un tocco.</p>
- <div class="gr rv">
+ {tabs}<div class="gr rv"{nasc}>
   <div class="gr-bar"><div class="gr-tit"><b>{GRAF_NOME}</b><span class="num">{f4(ult)}</span></div>
    <div class="gr-tf"><button class="on">G</button><button>S</button><button>M</button></div>
    <div class="gr-az"><span class="gr-b">Indicatori</span><span class="gr-b acc">{CAMPANA}Alert</span></div></div>
@@ -593,7 +639,7 @@ def grafico_html(candele, evento=None):
    <span class="gr-al" style="top:{Y(alert) / H * 100:.2f}%">{CAMPANA}{f4(alert)}</span>
    <span class="gr-lp num" style="top:{Y(ult) / H * 100:.2f}%">{f4(ult)}</span>{ev}</div>
   <div class="gr-pie"><span>{CAMPANA}Alert sul prezzo</span><span><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 16h10"/></svg>Notizie sul grafico</span><span><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Profili salvati</span></div>
- </div>
+ </div>{az}
 </div></section>
 """
 
@@ -686,6 +732,16 @@ def crea(cartella):
         social_img.crea(cartella)
     except Exception as e:
         log.warning("anteprima del sito non creata (%s: %s)", type(e).__name__, e)
+    # v9.433 video del terminale (web/media/reel-it.mp4, reel-en.mp4, caricati da Ya su GitHub) -> edgevalor.com/media/
+    try:
+        import shutil
+        for f in set(REEL.values()):
+            src = os.path.join(WEB_DIR, "media", f)
+            if os.path.exists(src):
+                os.makedirs(os.path.join(cartella, "media"), exist_ok=True)
+                shutil.copyfile(src, os.path.join(cartella, "media", f))
+    except Exception as e:
+        log.warning("video della landing non copiato (%s: %s)", type(e).__name__, e)
     # v8.06 icona del sito come file (per Google: favicon nei risultati e logo dell'organizzazione)
     with open(os.path.join(cartella, "favicon.svg"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(FAVICON_SVG)
