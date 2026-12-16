@@ -1,0 +1,22 @@
+Periodo 2006-01-03 - 2026-12-10. Misura in euro, stesse rotazioni del sito, costo copertura 0.15% l'anno.
+
+=== Conservativo ===
+                                        STUDIO 2006-2015    |   VERIFICA 2016-oggi   | crisi 2008   2020   2022
+                                      CAGR   Vol  MaxDD  R/V |  CAGR   Vol  MaxDD  R/V |
+T   solo Treasury coperti              4.5   5.0   -8.0 0.90 |   4.6   4.8   -7.1 0.96 |  -2.5   -4.4   -6.7
+T+A Treasury e azioni USA coperti      4.1   4.7   -6.8 0.87 |   4.1   4.7   -7.5 0.87 |  -2.5   -3.8   -7.3
+TUTTO coperto                          4.0   5.1   -6.0 0.78 |   3.6   4.9  -10.0 0.73 |  -4.0   -3.6   -9.0
+
+=== Moderato ===
+                                        STUDIO 2006-2015    |   VERIFICA 2016-oggi   | crisi 2008   2020   2022
+                                      CAGR   Vol  MaxDD  R/V |  CAGR   Vol  MaxDD  R/V |
+T   solo Treasury coperti              5.7   7.1  -10.7 0.80 |   6.6   6.7   -7.4 0.99 |  -5.4   -7.1   -5.7
+T+A Treasury e azioni USA coperti      5.0   6.7   -8.8 0.75 |   5.6   6.4   -9.3 0.87 |  -4.7   -6.4   -6.8
+TUTTO coperto                          4.9   7.1   -8.4 0.69 |   5.1   6.6  -11.1 0.77 |  -4.0   -6.0   -9.6
+
+=== Aggressivo ===
+                                        STUDIO 2006-2015    |   VERIFICA 2016-oggi   | crisi 2008   2020   2022
+                                      CAGR   Vol  MaxDD  R/V |  CAGR   Vol  MaxDD  R/V |
+T   solo Treasury coperti             10.1  10.7  -13.6 0.94 |  13.3  10.0  -10.2 1.33 |  -7.0   -9.5   -5.5
+T+A Treasury e azioni USA coperti      8.9  10.1  -12.8 0.88 |  11.3   9.3  -11.8 1.22 |  -6.2   -8.7   -6.7
+TUTTO coperto                          8.8  10.5  -13.6 0.84 |  11.5   9.8  -14.1 1.17 |  -5.3   -8.2   -9.5

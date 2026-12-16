@@ -179,7 +179,10 @@ PROFILI = [
      "descr": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio e una piccola quota "
               "di Bitcoin, più il 15% in 5 azioni scelte. Drawdown più ampi, ripagati da un rendimento più alto.",
      "descr_dic": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio, una piccola quota "
-                  "di Bitcoin e il 15% in azioni scelte ogni mese (fino a 20). Drawdown più ampi, ripagati da un rendimento più alto."},
+                  "di Bitcoin e il 15% in azioni scelte ogni mese (fino a 20). Drawdown più ampi, ripagati da un rendimento più alto.",
+     # v9.419 da gennaio 2027 la quota delle azioni scelte passa all'S&P 500
+     "descr_gen": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio e una piccola "
+                  "quota di Bitcoin. Drawdown più ampi, ripagati da un rendimento più alto."},
 ]
 # Mercati SENZA filtro di trend: la difesa resta sempre in portafoglio (il filtro li faceva entrare e uscire di
 # continuo: tanti scambi, tasse e costi per un beneficio che nello studio non c'era).
@@ -215,6 +218,15 @@ AZ_FINO = "2026-12-01"
 # v7.61 (Ya, 12/11/2026): dopo AZ_FINO la quota resta SOLO in questi profili, con la regola nuova delle azioni scelte
 # (fino a 20 titoli, quota divisa tra quelli tenuti: satellite.py). Negli altri passa all'S&P 500 come deciso il 7/11.
 AZ_DOPO = ("aggressivo",)
+# v9.419 (Ya, 16/12/2026: "e' questione di dati quantitativi"): dalla rotazione di GENNAIO 2027 anche l'Aggressivo
+# passa la quota delle azioni scelte all'S&P 500 (ETF in euro, IE00B5BMR087). Studio studi/studio_azioni_scelte_costi.py
+# (dati senza bias di sopravvivenza, quota = 15% del capitale, commissioni fisse vere, spread + cambio, tasse 26%):
+# le azioni scelte ruotano ~300 ordini l'anno contro 2 dell'S&P 500. Regola fissata prima: tenerle solo se a 3 anni
+# battono l'S&P 500 almeno 6 volte su 10 E rendono di piu' dopo le tasse in entrambi i periodi, con 10.000 e 25.000 euro.
+# Risultato: con 1 euro a ordine la quota da 10.000 euro si azzera, con 25.000 euro vince 2,5 volte su 10 (3,4% contro
+# 6,8% dopo tasse nel 2005-15); anche a 50.000 euro vince 4,9 volte su 10. Solo a commissione zero vincerebbe (6,7 su
+# 10) ma con drawdown peggiore 6,8 volte su 10. Il registro dei mesi passati non si riscrive.
+AZ_DOPO_FINO = "2027-01-01"
 for _p in PROFILI:                                   # mercati ammessi = quelli della base (per la pagina)
     _p["ammessi"] = [k for k in _p["base"] if k != "CASH"] + (["AZ"] if _p.get("az") else [])
 INIZIO = "2006-01-01"          # primo ribilanciamento (prima i dati degli ETF sono troppo pochi)
@@ -783,7 +795,7 @@ def scegli(profilo, g, i, sc, regola=None, giorno=None):
     giorno = giorno or g.date[i]
     pesi, info, esclusi = {}, {}, []
     az0 = profilo.get("az", 0)                                  # quota originale (scala la base)
-    az = az0 if (giorno < AZ_FINO or profilo.get("id") in AZ_DOPO) else 0   # v7.1/v7.61: da dicembre solo l'Aggressivo
+    az = az0 if (giorno < AZ_FINO or (profilo.get("id") in AZ_DOPO and giorno < AZ_DOPO_FINO)) else 0   # v7.1/v7.61/v9.419
     if az:
         # QUOTA AZIONI SCELTE: accesa solo se l'S&P 500 e' sopra la sua media a 200 giorni (filtro di MERCATO:
         # nel 2008 senza filtro la quota perdeva il 55%), altrimenti va in liquidita' come gli ETF in pausa.
@@ -2611,7 +2623,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         # v7.61: da dicembre 2026 (AZ_FINO) la quota delle azioni scelte resta solo nei profili AZ_DOPO; negli altri
         # la base la mostra dentro l'S&P 500 e la descrizione e' quella nuova (descr_dic)
         dic = (attesa or g.date[ultimo_rib]) >= AZ_FINO
-        az_on = prof.get("az", 0) if (not dic or prof["id"] in AZ_DOPO) else 0
+        gen = (attesa or g.date[ultimo_rib]) >= AZ_DOPO_FINO          # v9.419 da gennaio 2027 nessun profilo
+        az_on = prof.get("az", 0) if (not dic or (prof["id"] in AZ_DOPO and not gen)) else 0
         base_out = [{"k": k, "nome": TUTTI[k][2],
                      "peso": round((w * (1 - prof.get("az", 0)) + (prof.get("az", 0) - az_on if k == "SP500" else 0)) * 100)}
                     for k, w in prof["base"].items()]
@@ -2630,7 +2643,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         if not attesa:
             mostrati.append(dict(corrente)[prof["id"]])
         out_prof.append({
-            "id": prof["id"], "nome": prof["nome"], "descr": prof.get("descr_dic") if dic else prof["descr"],
+            "id": prof["id"], "nome": prof["nome"], "descr": (prof.get("descr_gen") or prof.get("descr_dic")) if gen else prof.get("descr_dic") if dic else prof["descr"],
             "dd_rif": prof["dd"],
             # v9.263 difesa con la crescita USA in calo: stato del mese e quota dei mesi con la difesa dal 2006
             **({"difesa": {"punti": round(prof["difesa_calo"] * 100),
