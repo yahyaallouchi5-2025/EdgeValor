@@ -85,6 +85,13 @@ ORE_OPPORTUNITA = 30
 # trimestre prima quando la scadenza di legge (45 giorni) e' passata da GIORNI_13F_MARGINE giorni = deposito non trovato.
 MILIARDARI = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/miliardari.json"
 MAG7 = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/mag7.json"   # v9.196
+# v9.428 CONTI DELLE AZIONI (utili_az.py, fonte Nasdaq): file di 3 grandi aziende USA; fermi da piu' di ORE_CONTI ore
+#   = anomalia (dall'08 al 16/12/2026 sono rimasti fermi senza che nessun controllo lo dicesse). Riparazione: giro USA
+#   delle Azioni avviato in automatico, al massimo una volta ogni ORE_TRA_CONTI ore.
+CONTI_AZ = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/utili/%s.json"
+CONTI_CAMPIONE = ("AAPL", "MSFT", "JPM")
+ORE_CONTI = 36
+ORE_TRA_CONTI = 6
 ORE_13F = 96               # copre il fine settimana (venerdi' sera -> lunedi' mattina) con margine
 GIORNI_13F_MARGINE = 3
 CURSORE_TG = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/notificati.json"   # v9.13 riepilogo COT
@@ -350,7 +357,7 @@ def candele_d1(adesso, leggi=None):
 
 
 def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, eventi=None, archivio=None, orari=None,
-             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None, m7=None):
+             cursore=None, accesso=None, az_stato=None, ponte=None, opp=None, gi=None, m7=None, conti=None):
     """Lista di frasi (in italiano) con cio' che non va. Vuota = tutto regolare.
     stato = stato.json del sito; indice = azioni/indice.json; live = live.json; giri = {nome: (conclusione, url)};
     cursore = notificati.json (v9.13, riepilogo COT su Telegram)."""
@@ -361,6 +368,9 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
     # 17) v9.196 Magnifiche 7 (mag7.py): stesso schema, None = non richiesto
     if m7 is not None:
         out += problemi_mag7(adesso, m7)
+    # 18) v9.428 conti delle azioni (esiti e prossime date): None = non richiesto
+    if conti is not None:
+        out += problemi_conti(adesso, conti)
     # 15) v9.173 messaggi Telegram "Opportunita'" (opportunita.py): il cursore registra l'ultimo giro riuscito
     if isinstance(opp, dict) and opp.get("ultimo_giro"):
         try:
@@ -607,6 +617,24 @@ def problemi_13f(adesso, gi):
     return out
 
 
+def problemi_conti(adesso, conti):
+    """v9.428 frasi sui conti delle azioni: conti = {ticker: pubblico/utili/<T>.json} di CONTI_CAMPIONE ({} = non letti).
+    Vale l'aggiornamento piu' recente dei tre: se e' piu' vecchio di ORE_CONTI (fine settimana compreso) e' un'anomalia."""
+    agg = []
+    for v in (conti or {}).values():
+        try:
+            agg.append(datetime.fromisoformat(str(v.get("agg"))).astimezone(timezone.utc))
+        except (AttributeError, TypeError, ValueError):
+            pass
+    if not agg:
+        return ["Conti delle azioni fermi: file dei conti non leggibili."]
+    h = (adesso - max(agg)).total_seconds() / 3600
+    if h > soglia_ore(adesso, ORE_CONTI):
+        return ["Conti delle azioni fermi da %d ore (ultimo aggiornamento %s UTC): esiti e prossime date non si aggiornano."
+                % (h, max(agg).strftime("%d/%m %H:%M"))]
+    return []
+
+
 def problemi_mag7(adesso, m7):
     """v9.196 (Ya: "le Magnifiche 7 non devono mai andare in anomalia") frasi su pubblico/mag7.json del ramo azioni:
     file non leggibile, dati fermi (piu' di 1 giorno di borsa perso: oggi la chiusura arriva a sera), titoli mancanti
@@ -752,7 +780,7 @@ GIORNI_MEMORIA = 3       # dopo 3 giorni si dimenticano le riparazioni fatte
 
 def riparabile(testo):
     """True se la sorveglianza prova a riparare da sola questo problema."""
-    return testo.startswith("Prezzi live fermi") or testo.startswith("Ultimo giro \"")
+    return testo.startswith("Prezzi live fermi") or testo.startswith("Ultimo giro \"") or testo.startswith("Conti delle azioni fermi da")
 
 
 def _api(url, token, corpo):
@@ -798,6 +826,14 @@ def ripara(prob, prec, adesso, token, chiama=None, in_corso=None):
                 azioni.append("Prezzi live: ciclo riavviato in automatico.")
         # v9.31b si avvia un giro NUOVO sul codice piu' recente (non si rifa' il giro vecchio: il 25/11 il rilancio
         # del "Test" fallito ripeteva il codice di prima della correzione e falliva di nuovo)
+        # v9.428 conti fermi: giro USA delle Azioni (aggiorna i conti dal Nasdaq), al massimo ogni ORE_TRA_CONTI ore
+        if p.startswith("Conti delle azioni fermi da"):
+            if "conti" in mem and _eta_ore(adesso, mem["conti"]) < ORE_TRA_CONTI:
+                continue
+            if token and chiama(base + "workflows/azioni.yml/dispatches", token, {"ref": "main", "inputs": {"area": "usa"}}):
+                mem["conti"] = ora
+                azioni.append("Conti delle azioni: giro USA avviato in automatico.")
+            continue
         m = re.match(r'Ultimo giro "(.+?)" fallito.*?/runs/(\d+)', p)
         file = next((f for f, n in WORKFLOW.items() if m and n == m.group(1)), None)
         if m and file and "run_" + m.group(2) not in mem:
@@ -1005,7 +1041,8 @@ def main(argv):
                     ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso)] + candele_d1(adesso) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
                     gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {},
-                    m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {})
+                    m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {},
+                    conti={t: x for t in CONTI_CAMPIONE for x in [_prova(lambda t=t: _json(CONTI_AZ % t + "?t=%d" % adesso.timestamp()))] if x})
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))

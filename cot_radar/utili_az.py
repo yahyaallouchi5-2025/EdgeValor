@@ -123,6 +123,13 @@ def sentiment(righe):
 
 def aggiorna(cartella, el=None, oggi=None):
     """Aggiorna pubblico/utili/ per i titoli coperti da EODHD. Restituisce {"aggiornati", "saltati"}."""
+    # v9.428 conti delle azioni USA dal calendario pubblico del Nasdaq (il calendario EODHD non e' nel piano):
+    #   gira sempre, anche senza chiave EODHD, ed e' mai bloccante
+    try:
+        nasdaq(cartella, el=el, oggi=oggi)
+    except Exception:
+        import traceback
+        log.error("conti dal Nasdaq non aggiornati:\n%s", traceback.format_exc())
     if not eodhd.attivo():
         return {"aggiornati": 0, "saltati": 0}
     oggi = oggi or date.today()
@@ -170,3 +177,102 @@ def aggiorna(cartella, el=None, oggi=None):
             fatti += 1
     log.warning("utili e sentiment dei titoli: %d aggiornati, %d gia' freschi", fatti, saltati)
     return {"aggiornati": fatti, "saltati": saltati}
+
+
+# ---------- v9.428 CONTI USA DAL NASDAQ (Ya, 16/12/2026: "quando escono gli esiti arrivano subito, sul grafico e sulle schede;
+#   fai in modo che non dipenda da te"). Il calendario dei conti EODHD non e' incluso nel piano (EODHD_COMPLETO = False,
+#   risposta 403): dall'08/12 i file pubblico/utili/ delle azioni USA non si aggiornavano piu'. Fonte pubblica senza chiave:
+#   https://api.nasdaq.com/api/calendar/earnings?date=AAAA-MM-GG -> per ogni azienda "eps" (effettivo, dopo l'uscita),
+#   "epsForecast" (stima), "time" (prima dell'apertura / dopo la chiusura), "fiscalQuarterEnding" ("Nov/2026").
+#   A ogni giro: gli ultimi INDIETRO giorni (esiti) e i prossimi AVANTI giorni (prossima data con la stima), una lettura per
+#   giorno, pausa breve. Solo azioni USA (simbolo senza suffisso). Si fonde con il file esistente (stessa data = si aggiorna).
+#   Gli esiti del giorno arrivano anche ogni 10 minuti dalla funzione allerte-mercato (agenda e grafico, public.conti_esiti).
+INDIETRO, AVANTI, PAUSA_NQ = 10, 100, 0.25
+_MESI_EN = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+
+
+def _usd(v):
+    """'$1.77' -> 1.77, '($0.12)' -> -0.12, 'N/A' o vuoto -> None."""
+    x = str(v or "").replace("$", "").replace(",", "").strip()
+    if not x or x.upper() == "N/A":
+        return None
+    neg = x.startswith("(") and x.endswith(")")
+    try:
+        n = float(x.strip("()"))
+    except ValueError:
+        return None
+    return -n if neg else n
+
+
+def _fine_trimestre(fq):
+    """'Nov/2026' -> '2026-11-30' (ultimo giorno del mese: e' il periodo dei conti)."""
+    try:
+        m, a = str(fq).split("/")
+        m, a = _MESI_EN[m[:3]], int(a)
+    except (ValueError, KeyError):
+        return ""
+    return (date(a + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+
+
+def _leggi_nasdaq(giorno):
+    """Righe del calendario Nasdaq di un giorno ([] se non risponde)."""
+    import json
+    import urllib.request
+    req = urllib.request.Request(f"https://api.nasdaq.com/api/calendar/earnings?date={giorno}",
+                                 headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.load(r)
+    return ((j or {}).get("data") or {}).get("rows") or []
+
+
+def nasdaq(cartella, el=None, oggi=None, leggi=None, pausa=PAUSA_NQ):
+    """Aggiorna pubblico/utili/<T>.json delle azioni USA con esiti e prossime date dal Nasdaq. -> {"esiti", "prossimi", "file", "giorni_ko"}."""
+    import time
+    oggi = oggi or date.today()
+    leggi = leggi or _leggi_nasdaq
+    elenco = el if el is not None else A.elenco()
+    usa = {(x["t"] if isinstance(x, dict) else x) for x in elenco}
+    usa = {t for t in usa if t and "." not in t and "=" not in t and "^" not in t}
+    passati, futuri, ko = {}, {}, 0
+    for k in range(-INDIETRO, AVANTI + 1):
+        g = (oggi + timedelta(days=k)).isoformat()
+        try:
+            righe = leggi(g)
+        except Exception as e:                       # un giorno che non risponde non ferma gli altri
+            ko += 1
+            log.warning("conti Nasdaq: %s non letto (%s)", g, type(e).__name__)
+            righe = []
+        for r in righe:
+            t = str(r.get("symbol") or "").replace("/", "-").upper()
+            if t not in usa:
+                continue
+            st, ef = _usd(r.get("epsForecast")), _usd(r.get("eps"))
+            x = {"d": g, "per": _fine_trimestre(r.get("fiscalQuarterEnding")), "st": st, "ef": ef,
+                 "quando": {"time-pre-market": "prima", "time-after-hours": "dopo"}.get(str(r.get("time") or ""), "")}
+            if ef is not None and g <= oggi.isoformat():
+                x["sorp"] = round((ef - st) / abs(st) * 100, 1) if st is not None and abs(st) >= 0.01 else None
+                passati.setdefault(t, {})[g] = x
+            elif g >= oggi.isoformat() and t not in futuri:
+                futuri[t] = x                        # il primo giorno futuro (o di oggi senza esito) = prossimi conti
+        if pausa:
+            time.sleep(pausa)
+    adesso = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    scritti = 0
+    for t in set(passati) | set(futuri):
+        f = os.path.join(cartella, "pubblico", "utili", A._nome_file(t) + ".json")
+        v = A._leggi(f) or {"t": t, "v": VERSIONE, "u": [], "p": None, "s": []}
+        u = {o["d"]: o for o in (v.get("u") or []) if o.get("d")}
+        for d, x in (passati.get(t) or {}).items():
+            vecchio = u.get(d) or {}
+            u[d] = {**vecchio, **{k2: v2 for k2, v2 in x.items() if v2 not in (None, "")}}
+        p = futuri.get(t) or v.get("p")
+        if p and (p.get("d", "") < oggi.isoformat() or p.get("d") in (passati.get(t) or {})):
+            p = None                                 # data passata o conti gia' usciti: niente "prossimi"
+        v.update({"t": t, "v": VERSIONE, "agg": adesso, "u": sorted(u.values(), key=lambda o: o["d"], reverse=True)[:ULTIMI], "p": p})
+        A._scrivi(f, v)
+        scritti += 1
+    out = {"esiti": sum(len(x) for x in passati.values()), "prossimi": len(futuri), "file": scritti, "giorni_ko": ko}
+    log.warning("conti Nasdaq: %s", out)
+    if ko > (INDIETRO + AVANTI) // 2:
+        log.error("conti Nasdaq: %d giorni su %d non letti", ko, INDIETRO + AVANTI + 1)
+    return out
