@@ -33,8 +33,20 @@
   if(errore)out.push({area:"Registro",testo:T("Registro anomalie non raggiungibile.")});
   else if(R&&R.agg&&ore(R.agg)>ORE_FERMA)out.push({area:"Sorveglianza",testo:T("Sorveglianza ferma: ultimo controllo")+" "+gm(R.agg)+"."});
   return out;}
- const vere=()=>((R&&R.aperte)||[]).filter(a=>!a.dal||ore(a.dal)>=ORE_ROSSE);
- const giovani=()=>((R&&R.aperte)||[]).filter(a=>a.dal&&ore(a.dal)<ORE_ROSSE);
+ // v9.420 (Ya, 16/12/2026: "dammi autonomia: resettare l'anomalia con un paio di clic, senza dipendere da te")
+ //   "Segna come vista": l'anomalia esce dal conteggio rosso per 24 ore (tabella privato.anomalie_silenzi, funzione
+ //   registro_anomalie_silenzia, solo admin). Se allo scadere il problema c'e' ancora torna rossa da sola: niente si
+ //   nasconde per sempre. "Riattiva" la rimette subito tra le aperte. R.silenzi = {chiave: fino (ora italiana)}.
+ const ORE_VISTA=24;
+ const fino=a=>{const f=a&&a.k&&R&&R.silenzi&&R.silenzi[a.k];return f&&f>oraRoma()?f:null;};
+ const aperteR=()=>((R&&R.aperte)||[]).filter(a=>!fino(a));
+ const viste=()=>((R&&R.aperte)||[]).filter(a=>fino(a));
+ const vere=()=>aperteR().filter(a=>!a.dal||ore(a.dal)>=ORE_ROSSE);
+ const giovani=()=>aperteR().filter(a=>a.dal&&ore(a.dal)<ORE_ROSSE);
+ let SK=[];                                                   // chiavi delle anomalie con il tasto (indice nel data-si)
+ const tastoSi=(a,ore_)=>{if(!a.k)return "";SK.push(a.k);const i=SK.length-1;
+  return ore_?`<button type="button" class="anvista" data-si="${i}" data-ore="${ore_}">${T("Segna come vista")}</button>`
+   :`<button type="button" class="anvista anriatt" data-si="${i}" data-ore="0">${T("Riattiva")}</button>`;};
  function riga(){const n=vere().length+locali().length;
   btn.classList.toggle("rit",n>0);btn.classList.toggle("avv",!R&&!errore);
   tit.textContent=!R&&!errore?T("Registro anomalie"):n?(n==1?T("1 anomalia"):n+" "+T("anomalie")):T("Nessuna anomalia");
@@ -47,14 +59,17 @@
    .catch(()=>{errore=true;riga();});}
  // contenuto della finestra (ridisegnato a ogni ricarica, anche se e' aperta)
  function corpo(box){const ap=vere(),gv=giovani(),lo=locali(),tutte=lo.concat(ap),ch=(R&&R.chiuse)||[],gi=((R&&R.giri)||[]).slice().reverse();
-  const voce=(a,dove)=>`<li class="anv"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}</div></li>`;
+  SK=[];const vs=viste();
+  const voce=(a,dove,tb)=>`<li class="anv"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}</div>${tb||""}</li>`;
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
-   :`<div class="anstato ok"><b>OK</b><span>${R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
+   :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
   // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
   const tasto=`<button type="button" class="anriavvia"${RV=="via"?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span><b>${T("Riavvia i controlli")}</b><small>${esc(RV&&RV!="via"?RV:T("Controlla tutto e ripara da sola: prezzi live e giri falliti"))}</small></span></button>`;
   box.querySelector(".ancorpo").innerHTML=stato+tasto+
-   (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`)).join("")}</ul>`:"")+
-   (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`)).join("")}</ul>`:"")+
+   (ap.length+gv.length>1?`<button type="button" class="anvista antutte" data-si="*" data-ore="${ORE_VISTA}">${T("Segna tutte come viste")}</button>`:"")+
+   (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
+   (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
+   (vs.length?`<h4>${T("Viste")}</h4><ul class="anl chiuse">${vs.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("se il problema c'è ancora torna rossa il")} ${gm(fino(a))}`,tastoSi(a,0))).join("")}</ul>`:"")+
    (gi.length?`<h4>${T("Ultime 72 ore")}</h4><div class="anore" role="img" aria-label="${T("Esito dei controlli orari")}">${gi.map(g=>`<i class="${g.n?"ko":"ok"}" title="${gm(g.t)} · ${g.n?g.n+" "+T("anomalie"):"OK"}"></i>`).join("")}</div>
     <div class="anleg"><span>${gm(gi[0].t)}</span><span>${gm(gi[gi.length-1].t)}</span></div>`:"")+
    // v9.31 riparazioni automatiche (riavvio dei prezzi live, giro fallito rilanciato): il problema si e' sistemato da solo
@@ -74,13 +89,19 @@
   catch(e){console.warn("[EdgeValor] anomalie: riavvio",e);RV=T("Riavvio non riuscito: riprova tra un minuto");}
   riga();}
  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".anmodal .anriavvia"))riavvia();});
+ // v9.420 "Segna come vista" / "Segna tutte come viste" / "Riattiva": un clic, poi il registro si ricarica
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;
+  const k=b.dataset.si=="*"?"*":SK[+b.dataset.si],h=+b.dataset.ore;if(!k||!window.ebAccount)return;
+  b.disabled=true;b.textContent=T("salvo…");
+  ebAccount.rpc("registro_anomalie_silenzia",{p_k:k,p_ore:h}).then(j=>{console.info("[EdgeValor] anomalie: vista",k,h,j);carica();})
+   .catch(err=>{console.warn("[EdgeValor] anomalie: vista",err);b.disabled=false;b.textContent=T("Non riuscito: riprova");});});
  function apri(){if(document.querySelector(".anmodal"))return;
   const box=document.createElement("div");box.className="cmodal anmodal";
   box.innerHTML=`<div class="cmodal-box anbox" role="dialog" aria-modal="true" aria-labelledby="ant">
    <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
     <div><h3 id="ant">${T("Registro anomalie")} <button type="button" class="info" data-apri="aninfo" aria-expanded="false" aria-label="${T("Come funziona")}">i</button></h3><p class="ansott"></p></div>
     <button type="button" class="fbx" aria-label="${T("Chiudi")}">&#x2715;</button></div>
-   <p id="aninfo" class="sub infotesto">${T("Ogni ora la sorveglianza controlla: sito pubblicato e senza errori, fonti COT, FRED e BCE, report COT arrivato dopo l'uscita CFTC, riepilogo COT su Telegram, Azionario, prezzi live a borsa aperta, giri automatici, archivio storico e stagionalità oraria. Due volte al giorno controlla anche l'aspetto del sito su PC e telefono: testi sovrapposti, pagine troppo larghe, animazioni che possono sfarfallare. I guasti passeggeri (prezzi live fermi, giro fallito) si riparano da soli: l'email privata arriva solo se il problema resta anche al controllo dopo. Gli iscritti non ricevono nulla. Visibile solo all'account fondatore.")}</p>
+   <p id="aninfo" class="sub infotesto">${T("Ogni ora la sorveglianza controlla: sito pubblicato e senza errori, fonti COT, FRED e BCE, report COT arrivato dopo l'uscita CFTC, riepilogo COT su Telegram, Azionario, prezzi live a borsa aperta, giri automatici, archivio storico e stagionalità oraria. Due volte al giorno controlla anche l'aspetto del sito su PC e telefono: testi sovrapposti, pagine troppo larghe, animazioni che possono sfarfallare. I guasti passeggeri (prezzi live fermi, giro fallito) si riparano da soli: l'email privata arriva solo se il problema resta anche al controllo dopo. Gli iscritti non ricevono nulla. Visibile solo all'account fondatore.")}<br>${T("Riavvia i controlli rifà subito il giro. Segna come vista toglie un'anomalia dal rosso per 24 ore: se il problema c'è ancora torna da sola, Riattiva la rimette subito.")}</p>
    <div class="ancorpo" aria-live="polite"></div></div>`;
   document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};

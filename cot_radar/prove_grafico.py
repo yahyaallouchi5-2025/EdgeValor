@@ -77,7 +77,7 @@ STATO = r"""()=>{const W=document.querySelector(".vfc-w");if(!W)return null;
   finestra:{x:wr.left,y:wr.top,w:wr.width,h:wr.height},g:q(".vfc-g"),piu:q(".vfc-yadd"),voce:q('.vfc-alm [data-a="al"]'),
   etichetta:q(".vfc-ale rect"),cestino:q(".vfc-aldel"),linee:W.querySelectorAll("line.vfc-al").length,
   nome:q(".vfc-nome"),nomeTesto:(W.querySelector(".vfc-nome")||{}).textContent||"",orologio:q(".vfc-clk"),barra:q(".vfc-dt"),tasto:q("[data-f]"),
-  attivo:!!rt.attivo,ws:Object.assign({},window.__ws),stato:(W.querySelector(".vfc-lb")||{}).textContent||"",
+  attivo:!!rt.attivo,ws:Object.assign({},window.__ws),stato:(lb=>lb?(lb.getAttribute("aria-label")||lb.textContent||"")+(lb.querySelector(".vfc-dly")?" [R]":""):"")(W.querySelector(".vfc-lb")),
   alw:!!fin,alwSopra:sopra,db:(window.__db||[]).slice(),html:document.documentElement.classList.contains("vfcaperto"),
   larga:Math.max(document.documentElement.scrollWidth,innerWidth)>innerWidth+2};}"""
 
@@ -227,8 +227,10 @@ def prova_premium(br, html, schermo, opz, pieno):
                     s1["ws"]["chiusi"] - s0["ws"]["chiusi"]))
             if s1["ws"]["prezzi"] - s0["ws"]["prezzi"] < 12:
                 out.append("prezzo in diretta: arrivati solo %d prezzi in 12 secondi" % (s1["ws"]["prezzi"] - s0["ws"]["prezzi"]))
-            if "In diretta" not in s1["stato"]:
-                out.append('prezzo in diretta: la scritta dice "%s" invece di "In diretta"' % s1["stato"].strip()[:40])
+            # v9.420 dalla v9.409 la testata mostra solo il pallino (e la R se in ritardo): lo stato completo e' nel
+            #   fumetto/aria-label ("Mercato aperto · prezzi in diretta"). In diretta = testo giusto E nessuna R.
+            if "in diretta" not in s1["stato"].lower() or "[R]" in s1["stato"]:
+                out.append('prezzo in diretta: lo stato dice "%s" invece di "prezzi in diretta"' % s1["stato"].strip()[:60])
 
         # 2) ALERT DAL "+": mirino -> "+" -> menu -> finestra sopra a tutto -> "Crea alert" -> salvato
         g = S()["g"]
