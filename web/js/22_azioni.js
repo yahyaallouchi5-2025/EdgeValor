@@ -471,7 +471,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  // eventi E per il grafico (calendario dei conti di 13c_candele.js)
  // v9.427 (Ya, 16/12/2026: "JBL e' uscita alle 13 e non vedo l'esito") conti usciti oggi: l'esito arriva dal server ogni
  //   10 minuti (window.ebEsitiConti, 04e_settimana.js) prima del giro notturno; la E del giorno diventa "uscita" con i numeri.
- function conEsito(u){const E=window.ebEsitiConti&&ebEsitiConti.di(u.t);if(!E||!u.p||u.p.d!=E.d||(u.u||[]).some(o=>o.d==E.d))return u;
+ function conEsito(u){const E=window.ebEsitiConti&&ebEsitiConti.di(u.t);if(!E||E.a==null||!u.p||u.p.d!=E.d||(u.u||[]).some(o=>o.d==E.d))return u;
   console.info("[EdgeValor] conti: esito di oggi sul grafico",u.t,E);
   return Object.assign({},u,{u:[{d:E.d,per:u.p.per,st:E.e,ef:E.a,sorp:E.p,quando:u.p.quando}].concat(u.u||[]),p:null});}
  function calConti(u,d1){u=conEsito(u);const L=(u.u||[]).filter(o=>o.d).map(o=>({t:Date.parse(o.d+"T12:00Z"),f:"conti",s:"E",p:"",per:trim(o.per),a:o.ef,e:o.st,sp:o.sorp,q:QUANDO[o.quando]?T(QUANDO[o.quando]):"",rz:reazione(d1,o)}));

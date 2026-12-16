@@ -39,6 +39,34 @@ const EB_IND=(function(){
  //   non centrato: chiusura di oggi meno la media di b candele fa (si calcola fino all'ultima candela);
  //   centrato: chiusura di b candele fa meno la media di oggi, disegnata b candele indietro (cicli allineati al prezzo,
  //   ma le ultime b candele restano vuote perche' la media "di dopo" non esiste ancora).
+ // v9.432 SINEWAVE DI EHLERS (Ya, 16/12/2026: "un indicatore di cicli, il piu' interessante"). Da J. Ehlers, "Rocket Science
+ //   for Traders" (2001), stessa formula del suo codice: prezzo medio (massimo+minimo)/2 lisciato, trasformata di Hilbert
+ //   per misurare il CICLO DOMINANTE (in candele) e la sua fase; Sine = seno della fase, Lead = seno della fase +45 gradi.
+ //   Lettura: Lead che incrocia Sine verso l'alto = minimo di ciclo, verso il basso = massimo di ciclo.
+ //   MODO TENDENZA (Ehlers): se le due onde non si incrociano da piu' di mezzo ciclo, o la fase avanza troppo piano o troppo in
+ //   fretta rispetto al ciclo misurato, il mercato e' in tendenza: i segnali di ciclo non valgono (serie "tendenza" = 1).
+ //   Valori: ciclo minimo e massimo cercati (Ehlers: 6 e 50 candele). Serie in piu': "ciclo" (durata in candele).
+ function sinewave(K,p){const L=K.c.length,pr=K.h.map((h,i)=>(h+K.l[i])/2),Z=()=>new Array(L).fill(0),R=Math.PI/180;
+  const sm=Z(),de=Z(),q1=Z(),i1=Z(),ji=Z(),jq=Z(),i2=Z(),q2=Z(),re=Z(),im=Z(),per=Z(),sp=Z();
+  const sine=N(L),lead=N(L),ciclo=N(L),tend=N(L),hil=(x,i)=>0.0962*x[i]+0.5769*x[i-2]-0.5769*x[i-4]-0.0962*x[i-6];
+  let ph0=0,giorni=0;
+  for(let i=0;i<L;i++){per[i]=i?per[i-1]:0;sp[i]=i?sp[i-1]:0;if(i<6||pr[i]==null)continue;
+   sm[i]=(4*pr[i]+3*pr[i-1]+2*pr[i-2]+pr[i-3])/10;const k=0.075*per[i-1]+0.54;
+   de[i]=hil(sm,i)*k;q1[i]=hil(de,i)*k;i1[i]=de[i-3];ji[i]=hil(i1,i)*k;jq[i]=hil(q1,i)*k;
+   i2[i]=0.2*(i1[i]-jq[i])+0.8*i2[i-1];q2[i]=0.2*(q1[i]+ji[i])+0.8*q2[i-1];
+   re[i]=0.2*(i2[i]*i2[i-1]+q2[i]*q2[i-1])+0.8*re[i-1];im[i]=0.2*(i2[i]*q2[i-1]-q2[i]*i2[i-1])+0.8*im[i-1];
+   let P=per[i-1];if(im[i]!=0&&re[i]!=0)P=360/(Math.atan(im[i]/re[i])/R);
+   if(per[i-1]>0)P=Math.min(1.5*per[i-1],Math.max(0.67*per[i-1],P));P=Math.min(p.max,Math.max(p.min,P));
+   per[i]=0.2*P+0.8*per[i-1];sp[i]=0.33*per[i]+0.67*sp[i-1];
+   const dc=Math.round(sp[i]);if(i<dc+6||i<40)continue;    // prima di 40 candele il ciclo non e' ancora stabile
+   let rp=0,ip=0;for(let c=0;c<dc;c++){rp+=Math.sin(R*360*c/dc)*sm[i-c];ip+=Math.cos(R*360*c/dc)*sm[i-c];}
+   let ph=Math.abs(ip)>0?Math.atan(rp/ip)/R:0;if(Math.abs(ip)<=0.001)ph+=90*Math.sign(rp);
+   ph+=90+360/sp[i];if(ip<0)ph+=180;if(ph>315)ph-=360;
+   sine[i]=Math.sin(ph*R);lead[i]=Math.sin((ph+45)*R);ciclo[i]=sp[i];
+   // modo tendenza di Ehlers
+   let t=1;giorni++;const inc=sine[i-1]!=null&&lead[i-1]!=null&&((lead[i]>sine[i])!=(lead[i-1]>sine[i-1]));if(inc){giorni=0;t=0;}
+   if(giorni<0.5*sp[i])t=0;const dph=ph-ph0;if(dph>0.67*360/sp[i]&&dph<1.5*360/sp[i])t=0;ph0=ph;tend[i]=t;}
+  return {sine,lead,ciclo,tendenza:tend};}
  function dpo(K,p){const c=K.c,m=sma(c,p.n),b=Math.floor(p.n/2)+1,o=N(c.length);
   if(p.centrato=="sì"){for(let i=b;i<c.length;i++)if(m[i]!=null&&c[i-b]!=null)o[i-b]=c[i-b]-m[i];}
   else for(let i=b;i<c.length;i++)if(m[i-b]!=null&&c[i]!=null)o[i]=c[i]-m[i-b];
@@ -82,6 +110,7 @@ const EB_IND=(function(){
   {id:"williams",nome:"Williams %R",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100)],linee:["r"],f:will},
   {id:"roc",nome:"ROC (variazione %)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",12,1,250)],linee:["roc"],f:roc},
   {id:"momentum",nome:"Momentum",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",10,1,250)],linee:["momentum"],f:mom},
+  {id:"sinewave",nome:"Sinewave di Ehlers (cicli)",cat:"Oscillatori",dove:"sotto",par:[P("min","Ciclo minimo (candele)",6,4,20),P("max","Ciclo massimo (candele)",50,20,100)],linee:["sine","lead"],f:sinewave},
   {id:"dpo",nome:"Detrend (DPO)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",21,4,200),{k:"centrato",nome:"Centrato",def:"no",scelte:["no","sì"]}],linee:["dpo"],f:dpo},
   {id:"bollinger",nome:"Bande di Bollinger",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("dev","Deviazioni",2,0.5,4,0.5)],linee:["media","alta","bassa"],f:boll},
   {id:"keltner",nome:"Canale di Keltner",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("mult","Moltiplicatore ATR",2,0.5,5,0.5)],linee:["media","alta","bassa"],f:kelt},

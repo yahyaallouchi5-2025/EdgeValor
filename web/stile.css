@@ -7552,6 +7552,10 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-eb.pari circle{fill:#6b7483}
 .vfc-eb.fut circle{fill:var(--card2,#0f1319);stroke:#8a93a3;stroke-width:1.6;stroke-dasharray:3 2}.vfc-eb.fut text{fill:#c9d3e6}
 .vfc-eb:hover circle{filter:brightness(1.15)}
+.vfc-swt{fill:rgba(160,170,190,.09)}   /* v9.432 Sinewave: tratti in tendenza */
+/* v9.432 la colonna del grafico (.azgc, z-index 0) chiudeva le finestre del grafico nel suo livello: i titoli della colonna
+   di destra (Dividendi, Insider) passavano sopra la finestra Indicatori. Con una finestra aperta la colonna sale sopra. */
+.azgc:has(.vfc-pop:not([hidden])){z-index:30}
 /* v9.425 schedina dei conti (clic sulla E) */
 .vfc-ecard{position:absolute;z-index:8;width:236px;max-width:calc(100% - 16px);background:var(--card2,#0f1319);border:1px solid var(--line,#263041);border-radius:12px;padding:10px 12px 8px;box-shadow:0 10px 28px rgba(0,0,0,.5);font-size:12.5px;color:var(--ink2)}
 .vfc-ecard[hidden]{display:none}
