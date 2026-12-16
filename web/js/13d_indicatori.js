@@ -34,6 +34,15 @@ const EB_IND=(function(){
  function will(K,p){const a=mass(K.h,p.n),b=minn(K.l,p.n);return {r:K.c.map((c,i)=>a[i]==null?null:a[i]==b[i]?-50:(a[i]-c)/(a[i]-b[i])*-100)};}
  function roc(K,p){return {roc:K.c.map((c,i)=>i<p.n||!K.c[i-p.n]?null:(c/K.c[i-p.n]-1)*100)};}
  function mom(K,p){return {momentum:K.c.map((c,i)=>i<p.n?null:c-K.c[i-p.n])};}
+ // v9.430 DETREND (Detrended Price Oscillator, Ya 16/12/2026: "mostra i punti di forza di un'inversione"): toglie la tendenza
+ //   e lascia i cicli. Media semplice di n candele; ritardo b = n/2 + 1 (intero). Formula identica a TradingView:
+ //   non centrato: chiusura di oggi meno la media di b candele fa (si calcola fino all'ultima candela);
+ //   centrato: chiusura di b candele fa meno la media di oggi, disegnata b candele indietro (cicli allineati al prezzo,
+ //   ma le ultime b candele restano vuote perche' la media "di dopo" non esiste ancora).
+ function dpo(K,p){const c=K.c,m=sma(c,p.n),b=Math.floor(p.n/2)+1,o=N(c.length);
+  if(p.centrato=="sì"){for(let i=b;i<c.length;i++)if(m[i]!=null&&c[i-b]!=null)o[i-b]=c[i-b]-m[i];}
+  else for(let i=b;i<c.length;i++)if(m[i-b]!=null&&c[i]!=null)o[i]=c[i]-m[i-b];
+  return {dpo:o};}
  function adx(K,p){const n=K.c.length,pd=N(n),md=N(n),t=tr(K);for(let i=1;i<n;i++){const u=K.h[i]-K.h[i-1],d=K.l[i-1]-K.l[i];pd[i]=u>d&&u>0?u:0;md[i]=d>u&&d>0?d:0;}
   const a=rma(t.map((v,i)=>i?v:null),p.n),P=rma(pd,p.n),M=rma(md,p.n),dp=P.map((v,i)=>v==null||!a[i]?null:v/a[i]*100),dm=M.map((v,i)=>v==null||!a[i]?null:v/a[i]*100);
   const dx=dp.map((v,i)=>v==null?null:v+dm[i]?Math.abs(v-dm[i])/(v+dm[i])*100:0);return {adx:rma(dx,p.n),piu:dp,meno:dm};}
@@ -73,6 +82,7 @@ const EB_IND=(function(){
   {id:"williams",nome:"Williams %R",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100)],linee:["r"],f:will},
   {id:"roc",nome:"ROC (variazione %)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",12,1,250)],linee:["roc"],f:roc},
   {id:"momentum",nome:"Momentum",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",10,1,250)],linee:["momentum"],f:mom},
+  {id:"dpo",nome:"Detrend (DPO)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",21,4,200),{k:"centrato",nome:"Centrato",def:"no",scelte:["no","sì"]}],linee:["dpo"],f:dpo},
   {id:"bollinger",nome:"Bande di Bollinger",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("dev","Deviazioni",2,0.5,4,0.5)],linee:["media","alta","bassa"],f:boll},
   {id:"keltner",nome:"Canale di Keltner",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("mult","Moltiplicatore ATR",2,0.5,5,0.5)],linee:["media","alta","bassa"],f:kelt},
   {id:"atr",nome:"ATR",cat:"Volatilità",dove:"sotto",par:[P("n","Periodo",14,2,100)],linee:["atr"],f:atr},

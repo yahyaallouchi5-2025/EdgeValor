@@ -197,10 +197,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   DEBUG (F12): JSON.parse(localStorage.ebTec1) · localStorage.removeItem("ebTec1") riparte pulito
   const TEC_COL=["#b48cff","#5b9bff","#f3c75f","#f472b6","#38bdf8","#fb923c"],TEC_MAX=10,TEC_OK=SK&&typeof EB_IND!="undefined";
   S.tec=[];S.tecC=null;S.ord=[];S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
-  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
-  const TEC_BR={canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta"};
+  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
+  const TEC_BR={dpo:"DPO",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta"};
   const TEC_D={mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
-   rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",
+   rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",dpo:"Prezzo senza la tendenza: sopra zero = sopra la sua media, i picchi segnano i cicli",
    bollinger:"Media con due bande: più larghe quando il prezzo si muove di più",keltner:"Media con due bande a distanza di ATR",atr:"Ampiezza media delle candele",volume:"Quantità scambiata a ogni candela",obv:"Volumi sommati nelle candele in rialzo, tolti in quelle in ribasso",mfi:"Come l'RSI, pesato per i volumi",vwap:"Prezzo medio pesato per i volumi da una candela a scelta",vwaps:"Prezzo medio pesato per i volumi, riparte a ogni seduta"};
   const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
   const tecSalva=()=>{try{localStorage.setItem("ebTec1",JSON.stringify({l:S.tec,c:S.tecC}));}catch(_){}};
@@ -918,7 +918,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
    if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
-  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";
+  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="mm")return ({semplice:"MA",esponenziale:"EMA",ponderata:"WMA"}[v.tipo]||"MA")+" "+v.n;
@@ -1350,7 +1350,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
-      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0]}[id],liv={rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],roc:[0],momentum:[0]}[id]||[];
+      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0]}[id],liv={rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],roc:[0],momentum:[0]}[id]||[];
       let lo=Infinity,hi=-Infinity;
       if(fisso){lo=fisso[0];hi=fisso[1];}
       else{for(const n of LN)for(let i=a0;i<=a1;i++){const v=R[n][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}
