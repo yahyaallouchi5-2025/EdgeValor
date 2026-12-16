@@ -110,7 +110,7 @@
    :`<p class="small">${T("Nessun Paese con questo nome.")}</p>`;}
  function scelta(){const sg0=SCELTO?PAESE:suggerito(),n=Object.keys(NOMI).filter(c=>PA()[c]).length,al=((PA()[sg0]||{}).k||{}).TOTAL;
   console.log("[EdgeValor] potere d'acquisto: scelta del paese, suggerito",sg0);
-  return `<div class="pap"><div class="pap-t"><small>${T("POTERE D'ACQUISTO")}</small>${SCELTO?`<button type="button" class="pap-x" data-papx aria-label="${T("Chiudi")}">✕</button>`:""}
+  return `<div class="pap"><div class="pap-t">${/* v9.423 scritta tolta: il nome e' gia' nel selettore della scheda Paesi */""}${SCELTO?`<button type="button" class="pap-x" data-papx aria-label="${T("Chiudi")}">✕</button>`:""}
     <h2>${T("Dove vivi?")}</h2><p>${T("Prezzi, lavoro e crescita del tuo Paese. Lo scegli una volta, lo cambi quando vuoi.")}</p></div>
    <input class="pap-c" type="search" placeholder="${T("Cerca un Paese")}" aria-label="${T("Cerca un Paese")}" value="${esc(CERCA).replace(/"/g,"&quot;")}">
    <button type="button" class="pap-s" data-pap="${sg0}"><i>${NOMI[sg0][0]}</i><span><b>${nomeP(sg0)}</b><small>${SCELTO?T("Paese attuale"):T("Suggerito per te")}</small></span>

@@ -63,7 +63,8 @@
   // righe di registro
   registro:[...Array(6)].map((_,i)=>`<rect x="24" y="${18+i*21}" width="${150+((i*41)%110)}" height="7" rx="3.5" class="hbd"/>`).join("")};
  // v8.62 ORDINE DI BASE deciso da Ya: Macro, COT, Stagionalita', Volatilita', Correlazioni, Forex, Crypto, Live, poi il resto.
- const BASE=["mkt","costo","paesi","assets","stag","volat","corr","pairs","btc","verifica","notizie","registro"],KO="ebOrdineHub";
+ // v9.423 schede unite: Macro e notizie, COT e Live, Paesi e potere d'acquisto (le seconde non hanno piu' una card)
+ const BASE=["mkt","assets","stag","volat","btc","paesi","corr","pairs","verifica","notizie","costo","registro"],KO="ebOrdineHub";
  // v8.95 ordine dell'utente: le schede nuove (non ancora nel suo ordine) vanno in coda nell'ordine di base
  let ORD=BASE.slice();
  function applica(o){if(!Array.isArray(o))return false;const v=o.filter(t=>BASE.includes(t));if(!v.length)return false;

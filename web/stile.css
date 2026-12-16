@@ -7784,3 +7784,15 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 /* v9.422 riga tra candele e riquadri degli indicatori: si trascina per cambiarne l'altezza */
 .vfc-pgrip{stroke:#4b5563;stroke-width:3;stroke-linecap:round}
 .vfc-rsz{cursor:row-resize!important}
+/* v9.423 selettore delle schede unite (Macro/Notizie, COT/Live, Paesi/Potere d'acquisto) */
+.fsub{display:flex;gap:4px;width:max-content;max-width:100%;margin:4px 0 16px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.fsub[hidden]{display:none}
+.fsub button{border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.fsub button:hover{color:var(--ink)}.fsub button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
+@media (max-width:600px){.fsub{width:100%}.fsub button{flex:1;padding:9px 6px;font-size:13.5px}}
+/* titoli che ripetono la voce del selettore: si toglie solo la parola, la (i) resta al suo posto */
+#verifica.fs-h2>h2:first-of-type,#notizie.fs-h2 .nz-h h2{display:none}
+#paesi.fs-h2 h2.peh,#costo.fs-h2 .pa-h h2{font-size:0;margin-bottom:6px}#paesi.fs-h2 h2.peh .info,#costo.fs-h2 .pa-h h2 .info{font-size:15px}
+/* v9.423 Community in cima alla scheda: box messo in evidenza */
+#costo .cvcom.cvtop{margin:8px 0 18px;border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 12%,transparent),0 10px 30px rgba(0,0,0,.25)}
+#costo .cvcom.cvtop .cvtit{font-size:18px}

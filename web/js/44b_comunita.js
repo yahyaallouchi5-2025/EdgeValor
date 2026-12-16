@@ -73,8 +73,13 @@
  function box(){const sez=q("#costo");if(!sez)return;const sp=q(".cvspie",sez);if(!sp&&!q(".cvslot",sez))return;
   sez.querySelectorAll(".cvanche").forEach(x=>x.remove());               // versione semplice: niente bottoni sulle spie
   const slot=q(".cvslot",sez);                                            // v9.297 colonna destra della panoramica
-  let b=q(".cvcom",sez);if(!b){b=document.createElement("div");b.className="cvcom";if(slot)slot.appendChild(b);else sp.insertAdjacentElement("afterend",b);}
-  const titolo=tema(),s=ST||{},L=s.commenti||[],vis=aperti?L:L.slice(0,2),n=(s.anche&&s.anche[SPIA])||0,on=(s.mie_anche||[]).includes(SPIA);
+  let b=q(".cvcom",sez);if(!b){b=document.createElement("div");b.className="cvcom";}
+  // v9.423 (Ya, 16/12/2026: "la scheda si chiama Community, voglio dare luce ai commenti") i commenti vanno IN CIMA,
+  //   subito sotto il paese scelto; i dati di prezzi e bollette restano sotto come contesto
+  const cima=q(".pa-h",sez);b.classList.add("cvtop");
+  if(cima){const dopo=cima.nextElementSibling&&cima.nextElementSibling.classList.contains("infotesto")?cima.nextElementSibling:cima;if(dopo.nextElementSibling!==b)dopo.after(b);}
+  else if(!b.isConnected){if(slot)slot.appendChild(b);else sp.insertAdjacentElement("afterend",b);}
+  const titolo=tema(),s=ST||{},L=s.commenti||[],vis=aperti?L:L.slice(0,4),n=(s.anche&&s.anche[SPIA])||0,on=(s.mie_anche||[]).includes(SPIA);
   const blocc=s.profilo&&s.profilo.bloccato;
   const msg=c=>`<div class="cvmsg" data-id="${c.id}"><span class="cvav">${ex((c.nick||"?")[0].toUpperCase())}</span><div>
     <p><b>${ex(c.nick)}</b>${ex(c.testo)}</p>
@@ -84,14 +89,14 @@
      ${c.mio?"":`<button type="button" class="cvflag${c.segnalato?" on":""}" data-flag ${c.segnalato?"disabled":""} aria-label="${T(c.segnalato?"Segnalato":"Segnala")}" title="${T(c.segnalato?"Segnalato":"Segnala")}">${ICO.flag}</button>`}</div>
     ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}
     ${GRAZIE.has(c.id)?`<div class="cvgrazie">${T("Grazie per aver segnalato questo commento: il nostro team farà una revisione entro 24 ore.")}</div>`:""}</div></div>`;
-  b.innerHTML=`<div class="cvct"><b>Community</b><span>· ${window.ebCosto&&ebCosto.nome?ebCosto.nome(PAESE)+" · ":""}${T("Settimana")} ${settN(s.settimana)}</span>
+  b.innerHTML=`<div class="cvct">${/* v9.423 "Community" e' gia' nel selettore della scheda */""}<span>${window.ebCosto&&ebCosto.nome?ebCosto.nome(PAESE)+" · ":""}${T("Settimana")} ${settN(s.settimana)}</span>
     <button type="button" class="info" data-apri="cvi9" data-k="cvi9" aria-expanded="false" aria-label="${T("Come si legge")}">i</button></div>
    <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tocca la bandierina gialla. Oppure tienilo premuto (sul PC tasto destro).")}</p>
    <h4 class="cvtit">${ex(titolo)}</h4>
    <div class="cvbar"><button type="button" class="cvanche1${on?" on":""}" aria-pressed="${on}">${on?"✓ ":""}${T("Anche per me")}</button><small>${n} ${n==1?T("persona"):T("persone")}</small></div>
    ${blocc?`<p class="cvnota">${T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
    ${L.length?vis.map(msg).join(""):`<p class="cvnota">${T("Ancora nessun commento: scrivi tu il primo.")}</p>`}
-   ${!aperti&&L.length>2?`<button type="button" class="cvaltri">${T("Vedi tutti i")} ${L.length} ${T("commenti")}</button>`:""}
+   ${!aperti&&L.length>4?`<button type="button" class="cvaltri">${T("Vedi tutti i")} ${L.length} ${T("commenti")}</button>`:""}
    ${admin()&&MOD.length?`<button type="button" class="cvmodl">${T("Moderazione")}: ${MOD.length} ${MOD.length==1?T("commento segnalato"):T("commenti segnalati")}</button><div class="cvmodbox" hidden></div>`:""}`;}
 
  // v9.310 dal link dell'email: scorre al commento (o alla sua riga in Moderazione) e lo illumina per qualche secondo

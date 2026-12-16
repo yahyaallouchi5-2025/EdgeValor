@@ -31,7 +31,23 @@ $("nav").addEventListener("scroll",posiziona,{passive:true});      // la barra c
 document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button[data-t],section").forEach(x=>x.classList.remove("on"));
  b.classList.add("on");const sez=$(b.dataset.t);if(sez)sez.classList.add("on");
  if(b.dataset.t=="volat"){const c=$("corr");if(c)c.classList.add("on");}       // v9.397 sotto la volatilita' le correlazioni
+ fusione(b.dataset.t);
  chiudiMenu();segnaGruppi();window.scrollTo({top:0});});
+// v9.423 SCHEDE UNITE (Ya, 16/12/2026: "Macro con Notizie, Paesi con Potere d'acquisto, COT con Live"): ogni coppia e'
+//   una sola card nella pagina Mercati, col nome corto della scheda madre (Macro, COT, Paesi: Ya, "si sottintende"); in cima alle due schede c'e' un selettore a due voci che passa dall'una all'altra.
+//   Le sezioni restano quelle di prima (dati, lucchetti Premium e link diretti invariati): il selettore sta FUORI dalle
+//   sezioni, cosi' quando una scheda si ridisegna non lo cancella. DEBUG: document.getElementById("fsub")
+function fusione(t){const C=[["mkt","Macro"],["notizie","Notizie"],["assets","COT"],["verifica","Live"],["paesi","Paesi"],["costo","Community"]];
+ let f=$("fsub");const i=C.findIndex(c=>c[0]==t),sez=$(t);
+ if(i<0||!sez){if(f)f.hidden=true;return;}
+ const a=C[i-i%2],b=C[i-i%2+1];
+ if(!f){f=document.createElement("div");f.id="fsub";f.className="fsub";f.setAttribute("role","tablist");
+  f.addEventListener("click",e=>{const x=e.target.closest("[data-fs]");if(x&&!x.classList.contains("on"))go(x.dataset.fs);});}
+ // il titolo della scheda che ripete la voce del selettore (Notizie, Live, Paesi) si nasconde (classe sulla sezione: resta
+ //   anche quando la scheda si ridisegna); la sua (i) passa accanto al selettore e apre lo stesso fumetto
+ const DUP=["notizie","verifica","paesi","costo"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
+ f.innerHTML=[a,b].map(c=>`<button type="button" role="tab" data-fs="${c[0]}" class="${c[0]==t?"on":""}" aria-selected="${c[0]==t}">${typeof T=="function"?T(c[1]):c[1]}</button>`).join("");
+ sez.before(f);f.hidden=false;console.log("[EdgeValor] scheda unita:",a[0],"+",b[0],"| aperta",t);}
 // v9.397 (Ya: "unisci Volatilita' e Correlazioni") una sola scheda: #corr sta subito dopo #volat e si apre con lei.
 //   I vecchi link a #corr (ricerca, novita', Telegram) aprono la scheda unita e scendono alle correlazioni.
 {const sv=$("volat"),sc=$("corr");if(sv&&sc&&sv.nextElementSibling!==sc)sv.after(sc);}

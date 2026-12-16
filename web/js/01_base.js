@@ -164,9 +164,15 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 let fermoDa=Date.now();
 ["pointerdown","keydown","scroll","touchstart"].forEach(e=>addEventListener(e,()=>{fermoDa=Date.now();},{passive:true}));
 function occupato(){const a=document.activeElement;
- return !!(document.querySelector(".cmodal.on,.fbmodal,#porta:not([hidden]),.azdett.on")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}
+ // v9.423 (Ya: "se sto analizzando un asset e il refresh mi porta alla Dashboard perdo l'analisi") anche il grafico aperto
+ //   (finestra o schermo intero) e il grafico on-chain a schermo intero contano come "sta lavorando"
+ return !!(document.querySelector(".cmodal.on,.fbmodal,#porta:not([hidden]),.azdett.on,#tvmodal:not([hidden])")||
+  document.documentElement.classList.contains("vfcaperto")||document.documentElement.classList.contains("ocnoscroll")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}
 function ricarica(){if(!window.__nuovaVersione)return;
- if(!document.hidden&&(Date.now()-fermoDa<120000||occupato()))return;          // l'utente sta usando la pagina: si aspetta
+ // v9.423 con un'analisi aperta non si ricarica MAI, nemmeno se la pagina e' nascosta (es. si passa al broker e si torna):
+ //   la versione nuova arriva quando l'analisi e' chiusa e l'utente e' fermo da 2 minuti (o la pagina e' nascosta)
+ if(occupato())return;
+ if(!document.hidden&&Date.now()-fermoDa<120000)return;          // l'utente sta usando la pagina: si aspetta
  try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}
  location.reload();}
 function controllaVersione(){if(!/^https?:/.test(location.protocol)||!D.stato||!D.stato.creato)return;

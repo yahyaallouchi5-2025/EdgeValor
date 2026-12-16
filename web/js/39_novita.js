@@ -7,11 +7,18 @@
    Niente dati da server: le novita' escono con la versione del sito che le contiene.
    DEBUG: F12 -> Console -> localStorage.removeItem("ebNovita") fa ricomparire il pallino. */
 (function(){try{
+ // v9.423 (Ya: "Mostrami portava all'Azionario a caso") le novita' del grafico delle azioni aprono un grafico vero
+ //   (Apple) e illuminano quello: la funzione apre la pagina al primo giro e restituisce il grafico quando e' pronto
+ window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
+  if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
-  {d:"2026-12-16T17:20",t:"Grafico: indicatori più alti o più bassi",x:"Trascina la riga tra le candele e l'RSI (o gli altri indicatori sotto) per allargarli o stringerli; doppio clic sulla riga per tornare all'altezza automatica. Le E dei conti sono più grandi: un tocco mostra stima, effettivo e reazione, sui prossimi conti anche quanti giorni mancano.",s:"azioni"},
- {d:"2026-12-16T16:40",t:"Righello sul grafico di Bitcoin",x:"Nell'analisi on-chain, il pulsante accanto al + misura un tratto da A a B: prezzo in A e in B, variazione, durata, drawdown e rialzo massimi e tempo di recupero.",s:"btc"},
- {d:"2026-12-16T16:35",t:"Andamento portafoglio più pulito",x:"Tolta la scritta In corso ripetuta: il mese in corso è già indicato in alto e nella barra del mese.",s:"port"},
+  {d:"2026-12-16T18:15",t:"Aggiornamenti senza perdere l'analisi",x:"Con un grafico o la pagina di un'azione aperta il terminale non si ricarica più per le versioni nuove, nemmeno se passi a un'altra app: si aggiorna quando chiudi l'analisi.",s:""},
+ {d:"2026-12-16T18:10",t:"Community in primo piano",x:"In Paesi › Community, scelto il tuo Paese, la discussione della settimana è in cima con gli ultimi commenti; prezzi, bollette e mutuo sono subito sotto.",s:"costo",q:"#costo .cvcom"},
+ {d:"2026-12-16T18:05",t:"Mercati più semplici: 6 schede",x:"Notizie è dentro Macro, Live dentro COT, Community dentro Paesi: in cima alla scheda un selettore passa da una all'altra.",s:"mercati"},
+ {d:"2026-12-16T17:20",t:"Grafico: indicatori più alti o più bassi",x:"Trascina la riga tra le candele e l'RSI (o gli altri indicatori sotto) per allargarli o stringerli; doppio clic sulla riga per tornare all'altezza automatica. Le E dei conti sono più grandi: un tocco mostra stima, effettivo e reazione, sui prossimi conti anche quanti giorni mancano.",s:"azioni",fn:"ebNvGraficoAzione"},
+ {d:"2026-12-16T16:40",t:"Righello sul grafico di Bitcoin",x:"Nell'analisi on-chain, il pulsante accanto al + misura un tratto da A a B: prezzo in A e in B, variazione, durata, drawdown e rialzo massimi e tempo di recupero.",s:"btc",q:".oczm"},
+ {d:"2026-12-16T16:35",t:"Andamento portafoglio più pulito",x:"Tolta la scritta In corso ripetuta: il mese in corso è già indicato in alto e nella barra del mese.",s:"port",q:".pmc"},
  {d:"2026-12-16T13:30",t:"Aggressivo: S&P 500 al posto delle azioni scelte",x:"Dalla rotazione di gennaio la quota del 15% passa all'S&P 500 (ETF in euro): i test con commissioni, spread e tasse reali danno le azioni scelte sotto l'S&P 500 con i capitali fino a 50.000 €, per i circa 300 ordini l'anno.",s:"port"},
  {d:"2026-12-15T20:05",t:"Indici ETF comprimibile",x:"La card si chiude lasciando solo il titolo e la barra della giornata: tocca il titolo o la freccia per aprirla. Quando nasce un segnale parte aperta.",s:""},
   {d:"2026-12-15T19:10",t:"Versare subito o aspettare?",x:"Nel Rendimento reale de Il mio conto, la (i) riporta il dato: aspettare un calo del 10% prima di investire ha battuto il versamento mensile solo 2 volte su 10.",s:""},
