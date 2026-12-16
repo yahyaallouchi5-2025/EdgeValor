@@ -38,9 +38,13 @@ try{(function(){
  const trP=s=>{if(typeof s!="string")return s;s=s.replace(/(^|[^A-Za-z])n\/d(?![A-Za-z])/g,"$1–");return window.ebTr?ebTr(s):s;};
  function Doc(o){o=o||{};const land=!!o.land,PW=land?841.89:595.28,PH=land?595.28:841.89,M=36;
   const pg=[];let cur=null;
+  const imm=[],immPg=[];   // v9.429 immagini JPEG (byte) e, per ogni pagina, i nomi /ImN che usa
   const d={PW,PH,M,C,
    // nuova pagina (diventa quella su cui si disegna)
-   pagina(){cur=[];pg.push(cur);return d;},
+   pagina(){cur=[];pg.push(cur);immPg.push([]);return d;},
+   // v9.429 immagine JPEG (byte, larghezza e altezza in pixel) nel riquadro x,y,w,h (y = bordo alto)
+   jpeg(x,y,w,h,by,pw,ph){const i=imm.length;imm.push({by,pw,ph});immPg[pg.length-1].push(i);
+    cur.push(`q ${n2(w)} 0 0 ${n2(h)} ${n2(x)} ${n2(PH-y-h)} cm /Im${i} Do Q`);},
    larghezza(s,sz,b){return larg(codici(s),sz||9,b);},
    // testo: y = linea di base misurata dall'alto; op.a = "l" | "r" | "c"
    testo(x,y,s,op){op=op||{};s=trP(s);const sz=op.s||9,b=!!op.b,cod=codici(s),w=larg(cod,sz,b);
@@ -75,22 +79,63 @@ try{(function(){
    // unisce tutto e scarica; piede(n, totale) disegna il fondo di ogni pagina
    salva(nome,titolo,piedeF){
     if(piedeF)pg.forEach((p,i)=>{cur=p;piedeF(i+1,pg.length);});
-    let out="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const off=[],N=pg.length,info=5+2*N;
+    let out="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const off=[],N=pg.length,info=5+2*N,im0=info+1;
     const add=(n,b)=>{off[n]=out.length;out+=n+" 0 obj\n"+b+"\nendobj\n";};
     add(1,"<< /Type /Catalog /Pages 2 0 R >>");
     add(2,`<< /Type /Pages /Kids [${pg.map((_,i)=>(6+2*i)+" 0 R").join(" ")}] /Count ${N} >>`);
     add(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     add(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
     pg.forEach((p,i)=>{const s=p.join("\n");add(5+2*i,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
-     add(6+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n2(PW)} ${n2(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${5+2*i} 0 R >>`);});
+     const xo=immPg[i].length?` /XObject << ${immPg[i].map(k=>`/Im${k} ${im0+k} 0 R`).join(" ")} >>`:"";
+     add(6+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n2(PW)} ${n2(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${5+2*i} 0 R >>`);});
     const z=x=>String(x).padStart(2,"0"),t=new Date();
     add(info,`<< /Title (${escP(codici(titolo))}) /Creator (EdgeValor) /Producer (EdgeValor) /CreationDate (D:${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}) >>`);
-    const x0=out.length;out+=`xref\n0 ${info+1}\n0000000000 65535 f \n`;
-    for(let i=1;i<=info;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";
-    out+=`trailer\n<< /Size ${info+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${x0}\n%%EOF\n`;
-    const by=new Uint8Array(out.length);for(let i=0;i<out.length;i++)by[i]=out.charCodeAt(i)&255;
+    // v9.429 immagini: flusso JPEG cosi' com'e' (DCTDecode), byte copiati uno a uno nella stringa del file
+    imm.forEach((m,k)=>{let b="";for(let j=0;j<m.by.length;j+=8192)b+=String.fromCharCode.apply(null,m.by.subarray(j,j+8192));
+     add(im0+k,`<< /Type /XObject /Subtype /Image /Width ${m.pw} /Height ${m.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.by.length} >>\nstream\n${b}\nendstream`);});
+    const tot=info+imm.length;
+    const x0=out.length;out+=`xref\n0 ${tot+1}\n0000000000 65535 f \n`;
+    for(let i=1;i<=tot;i++)out+=String(off[i]).padStart(10,"0")+" 00000 n \n";
+    out+=`trailer\n<< /Size ${tot+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${x0}\n%%EOF\n`;
+    const by=new Uint8Array(out.length);for(let i=0;i<out.length;i++)by[i]=out.charCodeAt(i)&255;   // nei byte delle immagini il codice e' gia' 0-255
     if(nome)scarica(new Blob([by],{type:"application/pdf"}),nome);return by;}};
   return d;}
+
+ // ---------- v9.429 FOTOGRAFIA DI UNA SCHEDA (Ya, 16/12/2026: "il PDF di un'azione deve fotografare la scheda stessa,
+ //   grafico compreso, fino alla stagionalita' mensile"). La scheda vera (stessi colori, grafico con gli indicatori scelti)
+ //   si cattura con html-to-image (19 KB, il browser stesso disegna la scheda: tutto il CSS moderno, a differenza di
+ //   html2canvas che non legge color()), caricato SOLO al clic da jsdelivr (versione fissa + controllo d'integrita'), e si divide in
+ //   pagine A4 verticali a sfondo scuro, una fetta per pagina, con logo e numero di pagina. Se la cattura non riesce il
+ //   chiamante usa il PDF disegnato di prima (nessun disagio). DEBUG (F12): "[EdgeValor] foto pdf".
+ const HTI={src:"https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js",sri:"sha384-UbfRVKN3/elS1r7JcK2FhmPP+KlJ4CvYwbyYD7tH+uTkbT9bNJr9eJeQ0FoFbAgz"};
+ let htiP=null;
+ function hti(){if(window.htmlToImage)return Promise.resolve(window.htmlToImage);
+  return htiP=htiP||new Promise((ok,ko)=>{const s=document.createElement("script");s.src=HTI.src;s.integrity=HTI.sri;s.crossOrigin="anonymous";s.referrerPolicy="no-referrer";
+   s.onload=()=>window.htmlToImage?ok(window.htmlToImage):ko(new Error("html-to-image assente"));s.onerror=()=>{htiP=null;ko(new Error("html-to-image non caricato"));};document.head.appendChild(s);});}
+ const b64byte=u=>{const s=atob(u.split(",")[1]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;};
+ async function foto(el,o){o=o||{};if(!el)throw new Error("scheda assente");const t0=performance.now();const H=await hti();
+  const sfondo=getComputedStyle(document.body).backgroundColor||"#0b0f14",W=el.scrollWidth,sc=Math.min(2,Math.max(1,2400/W));
+  // fuori dalla foto: pulsante PDF e fumetti aperti (servono solo a schermo)
+  const via=n=>!(n.classList&&(n.classList.contains("pdfbtn")||n.classList.contains("vfc-ecard")||n.classList.contains("vfc-fl")));
+  // margini a zero nella copia: la scheda centrata (margin auto) altrimenti esce spostata e tagliata a destra
+  const op={backgroundColor:sfondo,pixelRatio:sc,filter:via,width:W,height:el.scrollHeight,style:{margin:"0"},cacheBust:false};
+  const tela=await H.toCanvas(el,op).catch(e=>{console.warn("[EdgeValor] foto pdf: riprovo senza caratteri incorporati",e);return H.toCanvas(el,Object.assign({},op,{skipFonts:true}));});
+  // punti di taglio "puliti": il fondo di ogni blocco (card, grafico, griglie) misurato sulla pagina, in pixel della foto
+  const r0=el.getBoundingClientRect(),tagli=[...el.querySelectorAll(".card,.azq,.vfc-w,.azgrid>*,.azgrid>*>*,.azstag,h3,.azfonte")]
+   .map(n=>Math.round((n.getBoundingClientRect().bottom-r0.top+6)*sc)).filter(v=>v>0).sort((a,b)=>a-b);
+  // scheda larga (PC): pagine orizzontali, testo leggibile; telefono: verticali
+  const d=Doc({land:W>800}),{PW,PH}=d,mg=18,top=30,fondo=26,lw=PW-2*mg,k=tela.width/lw,hMax=Math.floor((PH-top-fondo)*k);
+  let nP=0;
+  for(let y=0,h;y<tela.height-2;y+=h){h=Math.min(hMax,tela.height-y);
+   if(y+h<tela.height){const t=tagli.filter(v=>v>y+hMax*.45&&v<=y+hMax).pop();if(t)h=t-y;}   // taglio al fondo dell'ultimo blocco intero
+   nP++;const c=document.createElement("canvas");c.width=tela.width;c.height=h;
+   const g=c.getContext("2d");g.fillStyle=sfondo;g.fillRect(0,0,c.width,h);g.drawImage(tela,0,y,tela.width,h,0,0,tela.width,h);
+   d.pagina();d.rett(0,0,PW,PH,{f:"#0b0f14"});d.jpeg(mg,top,lw,h/k,b64byte(c.toDataURL("image/jpeg",.9)),c.width,h);}
+  d.salva(nomeFile(o.nome||"scheda"),o.titolo||"EdgeValor",(n,tot)=>{marchio(d,mg,19,10,"#e8eef6");
+   d.testo(PW-mg,19,(o.titolo?o.titolo+" · ":"")+ora(),{s:8,c:"#8a96a8",a:"r"});
+   d.testo(mg,PH-10,trP("Solo a scopo educativo, non consulenza finanziaria. I risultati passati non garantiscono quelli futuri."),{s:6.5,c:"#6b7789"});
+   d.testo(PW-mg,PH-10,`Pagina ${n} di ${tot}`,{s:6.5,c:"#6b7789",a:"r"});});
+  console.info("[EdgeValor] foto pdf",{px:[tela.width,tela.height],pagine:nP,ms:Math.round(performance.now()-t0)});}
 
  // download senza aprire nuove schede: link temporaneo con l'attributo download (telefono e PC)
  function scarica(blob,nome){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;a.rel="noopener";
@@ -144,5 +189,5 @@ try{(function(){
   setTimeout(()=>{Promise.resolve().then(fn).catch(e=>{console.error("[EdgeValor] pdf:",e);alert(trP("PDF non creato: riprova tra poco."));})
    .finally(()=>{btn.disabled=false;t.textContent=orig;});},30);}
 
- window.ebPdf={Doc,C,chiaro,testata,testataMini,piede,sezione,ora,scarica,nomeFile,bottone,avvia};
+ window.ebPdf={Doc,C,chiaro,testata,testataMini,piede,sezione,ora,scarica,nomeFile,bottone,avvia,foto};
 })();}catch(e){console.error("[EdgeValor] pdf:",e);}

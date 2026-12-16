@@ -413,7 +413,10 @@ try{(function(){const el=$("azioni");if(!el)return;
   ST.tit=null;                                                                           // il PDF non deve mai usare i dati del titolo aperto prima
   ov.scrollTop=0;leggiLive();
   const dqv=ov.querySelector(".azdqv");if(dqv)dqv.onclick=()=>apri(dqv.dataset.t);
-  const pb=ov.querySelector(".azpdf");if(pb)pb.onclick=()=>ebPdf.avvia(pb,()=>pdfTit(t));
+  // v9.429 PDF = fotografia della scheda (grafico compreso, fino alla stagionalita' mensile); se la cattura non riesce,
+  //   il PDF disegnato di prima
+  const pb=ov.querySelector(".azpdf");if(pb)pb.onclick=()=>ebPdf.avvia(pb,()=>ebPdf.foto(ov.querySelector(".azwrap"),{nome:t.t,titolo:(t.n||t.t)+" · "+t.t})
+   .catch(e=>{console.warn("[EdgeValor] foto pdf non riuscita, PDF disegnato",e);return pdfTit(t);}));
   requestAnimationFrame(()=>ov.classList.add("on"));ov.querySelector(".azx").focus({preventScroll:true});
   try{window.ebStat&&ebStat.ev("azione",{ticker:tk});}catch(e){}
   // v7.93 Basic: testata della scheda (nome, settore, prezzo) e lucchetto al posto di grafico, forza, bilanci e notizie
