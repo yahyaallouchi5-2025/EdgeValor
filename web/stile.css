@@ -7544,7 +7544,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 /* v9.387 conti di un'azione: tondo "E" in fondo al grafico, come TradingView */
 .vfc-eb{cursor:pointer}
 .vfc-eb circle{stroke:var(--card2,#0f1319);stroke-width:2}
-.vfc-eb text{font:800 10.5px system-ui;pointer-events:none;fill:#fff}
+.vfc-eb text{font:800 13px system-ui;pointer-events:none;fill:#fff}
 .vfc-eb.su circle{fill:var(--b)}.vfc-eb.su text{fill:#04211e}
 .vfc-eb.giu circle{fill:var(--s)}
 .vfc-eb.pari circle{fill:#6b7483}
@@ -7781,3 +7781,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .ocmis.sx{right:auto;left:54px}
 .ocmis.sotto{position:relative;left:auto;right:auto;top:auto;width:auto;max-width:440px;margin:10px 0 0 auto}
 @media (max-width:600px){.ocmis.sotto{max-width:none}}
+/* v9.422 riga tra candele e riquadri degli indicatori: si trascina per cambiarne l'altezza */
+.vfc-pgrip{stroke:#4b5563;stroke-width:3;stroke-linecap:round}
+.vfc-rsz{cursor:row-resize!important}

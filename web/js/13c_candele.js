@@ -388,7 +388,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // sul telefono la riga e' piu' corta (paese in sigla, "prec."): il riquadro sotto il grafico resta basso
   // v9.300 conti di un'azione: utile per azione effettivo contro stima e reazione del prezzo ai conti
   const descrE=e=>{const es=esito(e),f2=v=>v==null?"‒":fx(v,2);
-   if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b>${e.e!=null?` · ${T("stima","estimate")} ${f2(e.e)}`:""}${e.q?" · "+esc(e.q):""}${e.t>Date.now()?" · "+T("in arrivo","upcoming"):""}</span>`;
+   if(e.a==null)return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b>${e.e!=null?` · ${T("stima","estimate")} ${f2(e.e)}`:""}${e.q?" · "+esc(e.q):""}${e.t>Date.now()?" · "+(g=>g<=1?T("domani","tomorrow"):T("tra","in")+" "+g+" "+T("giorni","days"))(Math.ceil((e.t-Date.now())/864e5)):""}</span>`;   // v9.422 quanti giorni mancano
    return `<span class="vfc-tn vfc-ce"><b>${T("Conti","Earnings")}${e.per?" "+esc(per(e.per)):""}</b> · ${T("stima","estimate")} ${f2(e.e)} · ${T("effettivo","actual")} <b class="${es=="su"?"vfc-rzs":es=="giu"?"vfc-rzg":""}">${f2(e.a)}</b>${e.sp!=null?` (${e.sp>0?"+":""}${fx(e.sp,1)}%)`:""}${e.rz!=null?` · ${T("reazione","reaction")} <b class="${e.rz>=0?"vfc-rzs":"vfc-rzg"}">${e.rz>0?"+":""}${fx(e.rz,1)}%</b>`:""}</span>`;};
   const descr=e=>{if(e.f=="conti")return descrE(e);const es=esito(e),cor=(box.clientWidth||innerWidth)<600,nome=`${sig(e.s)} ${cor?e.p=="GB"?"UK":e.p:PAESE[e.p]||e.p}`+(e.per?` (${per(e.per)})`:""),
     pv=e.e!=null?` · ${T("previsto","forecast")} ${numN(e.e,e.u)}`:"",pc=e.pr!=null?` · ${cor?T("prec.","prev."):T("precedente","previous")} ${numN(e.pr,e.u)}`:"";
@@ -1049,6 +1049,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    W0.dataset.np=att.length;                                     // il CSS allunga il riquadro del grafico con i riquadri accesi
    let ph=att.length?Math.round(Math.max(44,Math.min(86,G.H*.17))):0;
    if(att.length&&lib-att.length*(ph+10)<lib*.45)ph=Math.max(34,Math.floor((lib*.55)/att.length-10));
+   // v9.422 (Ya: "l'RSI, dai la possibilita' di allargarlo e restringerlo") altezza dei riquadri scelta trascinando la riga
+   //   tra candele e riquadri (S.phU, ricordata nel browser). Limiti: almeno 30 px, le candele tengono almeno il 30%.
+   if(att.length&&S.phU)ph=Math.round(Math.max(30,Math.min(S.phU,(lib*.7)/att.length-10)));
    G.PW=G.W-G.pl-G.pr;G.PH=lib-att.length*(ph+10);
    G.panes=att.map((k,j)=>({k,y0:G.pt+G.PH+10+j*(ph+10),h:ph}));G.rh=0;}
   // limiti della vista: almeno 12 candele, al massimo tutte (+ un po' di spazio vuoto a destra, come TradingView)
@@ -1203,11 +1206,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     //   Verde = utile per azione sopra la stima, rosso = sotto, grigio = in linea o senza stima; prossimi conti = tondo vuoto
     //   tratteggiato (se la data e' oltre il bordo destro resta attaccato al bordo). Clic (o tocco) = fumetto con stima,
     //   effettivo, sorpresa e reazione del prezzo. DEBUG (F12): ebCandele.conti()
-    if(O.cal){const yb=pt+PH-13,ora=Date.now();G.eb=[];let ult=-1e9;
+    // v9.422 (Ya: "E leggermente piu' cicciotelle") tondo da 12 px di raggio, lettera piu' grande, zona di tocco piu' larga
+    if(O.cal){const yb=pt+PH-16,ora=Date.now();G.eb=[];let ult=-1e9;
      for(const e of CAL){let x=X(pos(e));const fu=e.t>ora;if(x<pl+9)continue;let bordo=false;if(x>W-pr-11){if(!fu)continue;x=W-pr-11;bordo=true;}
-      if(Math.abs(x-ult)<20&&!fu)continue;ult=x;const es=esito(e),cl=fu?"fut":es=="su"?"su":es=="giu"?"giu":"pari";
-      G.eb.push({x0:x-10,x1:x+10,y0:yb-10,y1:yb+10,e,bordo});
-      svg+=`<g class="vfc-eb ${cl}"><circle cx="${x.toFixed(1)}" cy="${yb}" r="9.5"/><text x="${x.toFixed(1)}" y="${yb+4}" text-anchor="middle">E</text></g>`;}}
+      if(Math.abs(x-ult)<26&&!fu)continue;ult=x;const es=esito(e),cl=fu?"fut":es=="su"?"su":es=="giu"?"giu":"pari";
+      G.eb.push({x0:x-13,x1:x+13,y0:yb-13,y1:yb+13,e,bordo});
+      svg+=`<g class="vfc-eb ${cl}"><circle cx="${x.toFixed(1)}" cy="${yb}" r="12"/><text x="${x.toFixed(1)}" y="${yb+4.5}" text-anchor="middle">E</text></g>`;}}
     else G.eb=null;
     // v9.386 pallina della reazione in fondo a ogni notizia uscita (verde = valuta del paese in rialzo, rossa = in calo,
     //   grigia = piatta). Due palline che si toccano: resta la prima (le altre si leggono nel fumetto). Clic = fumetto.
@@ -1319,6 +1323,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else{const q=c=>leg.querySelector(".lg-rngv "+c);lb.textContent=fmt(z[1]);q(".rg-hi").textContent=fmt(z[3]);q(".rg-lop").textContent=pc(z[1]);q(".rg-hip").textContent=pc(z[3]);const da=q(".rg-da");if(da)da.textContent=rngDa(RG);leg.querySelector(".lg-rngv").classList.toggle("vec",!!RG.vec);}}   // legenda coi valori appena il calcolo e' pronto
     // v9.382 la barra dei disegni (a sinistra, alta) non copre piu' il nome del riquadro: dove si sovrappone, il nome parte alla sua destra
     const dtR=(G.panes||[]).length?(()=>{const e=W0.querySelector(".vfc-dt");if(!e||!e.offsetWidth)return null;const a=e.getBoundingClientRect(),b=g.getBoundingClientRect();return a.left-b.left<60?{x:a.right-b.left+6,y1:a.top-b.top,y2:a.bottom-b.top}:null;})():null;
+    if((G.panes||[]).length){const yr=pt+PH+5,xc=pl+(W-pl-pr)/2;svg+=`<line class="vfc-pgrip" x1="${xc-14}" x2="${xc+14}" y1="${yr}" y2="${yr}"/>`;}
     for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${dtR&&r0+14>dtR.y1&&r0<dtR.y2?Math.max(pl+4,Math.round(dtR.x)):pl+4}" y="${r0+12}">${t}</text>`;
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
@@ -1723,6 +1728,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
+  try{const h=+localStorage.getItem("ebPanH");if(h>0)S.phU=h;}catch(_){}
+  // v9.422 riga tra le candele e i riquadri degli indicatori (10 px sotto le candele): si trascina per cambiare l'altezza
+  const inRiga=p=>G.panes&&G.panes.length&&p.x<G.W-G.pr&&p.y>=G.pt+G.PH-3&&p.y<=G.pt+G.PH+13;
+  // col dito la pagina scorrerebbe in verticale (touch-action pan-y) e annullerebbe il trascinamento: sulla riga no
+  g.addEventListener("touchstart",e=>{if(e.touches.length==1&&G.W!=null&&inRiga(pos(e.touches[0])))e.preventDefault();},{passive:false});
   const pos=e=>{const r=g.getBoundingClientRect();return {x:(e.clientX-r.left)*G.W/r.width,y:(e.clientY-r.top)*G.H/r.height};};
   // ---------- v9.116 DISEGNI (come TradingView): linee, fasce, rettangoli, Fibonacci e misura
   //   Ogni punto si salva come (istante, prezzo), non in pixel: con zoom, spostamento e cambio Giornaliero/Orario il
@@ -2211,6 +2221,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    P.set(e.pointerId,p);
    if(P.size==2){clearTimeout(S.tm);if(S.ci!=null)nascondi();const [a,b]=[...P.values()];gesto={tipo:"pinch",d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2};return;}
    // zona del tocco: scala dei prezzi (destra) = allunga in verticale; scala del tempo (sotto) = zoom orizzontale
+   if(inRiga(p)){gesto={tipo:"riquadri",x:p.x,y:p.y,mosso:true,touch:e.pointerType!="mouse",id:e.pointerId,ph:G.panes[0].h,n:G.panes.length};
+    try{g.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();return;}
    gesto={tipo:p.x>G.W-G.pr?"asse":p.y>G.H-G.pb?"tempo":"sposta",x:p.x,y:p.y,mosso:false,v:{...S.v[S.tf]},yz:S.yz,yo:S.yo,touch:e.pointerType!="mouse",id:e.pointerId,m0:{lo:G.lo,hi:G.hi}};
    // v8.88 DITO FERMO 0,35 s = MIRINO (come TradingView da telefono): poi trascinando si legge candela per candela
    if(gesto.touch&&gesto.tipo=="sposta"){const gg=gesto;clearTimeout(S.tm);
@@ -2218,8 +2230,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v8.88 un dito che resta dopo lo zoom a due dita continua a spostare (prima si bloccava fino al rilascio)
   const nuovoSposta=(id,p)=>{gesto={tipo:"sposta",x:p.x,y:p.y,mosso:true,v:{...S.v[S.tf]},yz:S.yz,yo:S.yo,touch:true,id};};
   g.addEventListener("pointermove",e=>{if(G.W==null)return;const p=pos(e);
-   if(!P.has(e.pointerId)){if(e.pointerType=="mouse"&&S.v[S.tf])leggiCandela(p.x,p.y);return;}
+   if(!P.has(e.pointerId)){if(e.pointerType=="mouse"){g.classList.toggle("vfc-rsz",!!inRiga(p));if(S.v[S.tf])leggiCandela(p.x,p.y);}return;}
    P.set(e.pointerId,p);if(!gesto)return;
+   // v9.422 trascinando la riga in su i riquadri si allargano, in giu' si stringono (tutti della stessa altezza)
+   if(gesto.tipo=="riquadri"){e.preventDefault();S.phU=Math.max(30,gesto.ph-(p.y-gesto.y)/gesto.n);ridisegna();return;}
    if(gesto.tipo=="pinch"&&P.size==2){const [a,b]=[...P.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(dd>10){zoom(gesto.d/dd,gesto.cx);gesto.d=dd;}return;}
    let dx=p.x-gesto.x,dy=p.y-gesto.y;
    if(gesto.tipo=="mirino"){leggiCandela(p.x,p.y);return;}
@@ -2250,6 +2264,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    else if(S.yz!=1||gesto.yo)S.yo=gesto.yo+dy*(G.hi-G.lo)/G.PH;        // scala manuale: si sposta anche in verticale
    ridisegna();if(e.pointerType=="mouse")leggiCandela(p.x,p.y);});
   const rilascio=e=>{const p=P.get(e.pointerId);P.delete(e.pointerId);clearTimeout(S.tm);
+   if(gesto&&gesto.tipo=="riquadri"){try{localStorage.setItem("ebPanH",String(Math.round(S.phU)));}catch(_){}console.log("[EdgeValor] grafico: altezza riquadri",Math.round(G.panes&&G.panes[0]?G.panes[0].h:0));}
    if(gesto&&gesto.tipo=="sposta"&&!gesto.mosso&&p)leggiCandela(p.x);
    if(gesto&&gesto.tipo=="pinch"&&P.size==1){const [[id,q]]=[...P.entries()];nuovoSposta(id,q);return;}
    if(!P.size){gesto=null;if(S.ys)S.ys.anima=true;ridisegna();}};   // a gesto finito la scala finisce di adattarsi
@@ -2267,7 +2282,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   g.addEventListener("click",e=>{const Z=(G.rzp||[]).concat(G.eb||[]);if(!Z.length)return;const p=pos(e),q=Z.find(z=>p.x>=z.x0-3&&p.x<=z.x1+3&&p.y>=z.y0-4&&p.y<=z.y1+4);if(!q)return;
    e.stopPropagation();const qq=new Date(q.e.t);   // i conti hanno solo il giorno (l'orario e' "prima dell'apertura" / "dopo la chiusura")
    mostraFl(`<b>${DATA.format(q.e.t)}${q.e.f=="conti"?"":` · ${String(qq.getHours()).padStart(2,"0")}:${String(qq.getMinutes()).padStart(2,"0")}`}</b>`+descr(q.e),(q.x0+q.x1)/2);});
-  g.addEventListener("dblclick",e=>{const p=pos(e);if(p.x>G.W-G.pr){S.yz=1;S.yo=0;S.man=null;autoBtn();ridisegna();}});
+  g.addEventListener("dblclick",e=>{const p=pos(e);
+   if(inRiga(p)){S.phU=null;try{localStorage.removeItem("ebPanH");}catch(_){}ridisegna();return;}   // doppio clic sulla riga = altezza automatica
+   if(p.x>G.W-G.pr){S.yz=1;S.yo=0;S.man=null;autoBtn();ridisegna();}});
   // v9.178 pulsante "A": acceso = scala automatica; un clic con la scala manuale la riporta automatica
   function autoBtn(){const b=W0.querySelector("[data-auto]");if(!b)return;const on=!S.man;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);}
   {const b=W0.querySelector("[data-auto]");if(b)b.onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.man=S.man?null:{lo:G.lo,hi:G.hi};S.yz=1;S.yo=0;S.ys=null;autoBtn();ridisegna();};}

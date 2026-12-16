@@ -9,7 +9,8 @@
 (function(){try{
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
-  {d:"2026-12-16T16:40",t:"Righello sul grafico di Bitcoin",x:"Nell'analisi on-chain, il pulsante accanto al + misura un tratto da A a B: prezzo in A e in B, variazione, durata, drawdown e rialzo massimi e tempo di recupero.",s:"btc"},
+  {d:"2026-12-16T17:20",t:"Grafico: indicatori più alti o più bassi",x:"Trascina la riga tra le candele e l'RSI (o gli altri indicatori sotto) per allargarli o stringerli; doppio clic sulla riga per tornare all'altezza automatica. Le E dei conti sono più grandi: un tocco mostra stima, effettivo e reazione, sui prossimi conti anche quanti giorni mancano.",s:"azioni"},
+ {d:"2026-12-16T16:40",t:"Righello sul grafico di Bitcoin",x:"Nell'analisi on-chain, il pulsante accanto al + misura un tratto da A a B: prezzo in A e in B, variazione, durata, drawdown e rialzo massimi e tempo di recupero.",s:"btc"},
  {d:"2026-12-16T16:35",t:"Andamento portafoglio più pulito",x:"Tolta la scritta In corso ripetuta: il mese in corso è già indicato in alto e nella barra del mese.",s:"port"},
  {d:"2026-12-16T13:30",t:"Aggressivo: S&P 500 al posto delle azioni scelte",x:"Dalla rotazione di gennaio la quota del 15% passa all'S&P 500 (ETF in euro): i test con commissioni, spread e tasse reali danno le azioni scelte sotto l'S&P 500 con i capitali fino a 50.000 €, per i circa 300 ordini l'anno.",s:"port"},
  {d:"2026-12-15T20:05",t:"Indici ETF comprimibile",x:"La card si chiude lasciando solo il titolo e la barra della giornata: tocca il titolo o la freccia per aprirla. Quando nasce un segnale parte aperta.",s:""},
