@@ -1,0 +1,56 @@
+[dati] 107936 candele orarie dal 2013-11-19
+[dati] 4h: 26755 candele dal 2013-11-19 al 2026-12-16
+[dati] d: 4434 candele dal 2013-11-19 al 2026-12-15
+[dati] w: 632 candele dal 2013-11-18 al 2026-11-30
+
+segnali 10706
+=================== TIMEFRAME 4h ===================
+engulfing  tutti        STUDIO n 2585 R medio  -0.171 t -6.76 a favore  35.9% stop   55% | dir 1/5/10   43/  46/  48% (caso   50% a 5) || VERIFICA n 528 R medio  -0.209 a favore  35.4% dir 5   47% (caso   50%)
+engulfing  col trend    STUDIO n 1339 R medio  -0.122 t  -3.4 a favore  37.6% stop   55% | dir 1/5/10   43/  48/  51% (caso   50% a 5) || VERIFICA n 258 R medio  -0.235 a favore  35.7% dir 5   48% (caso   50%)
+engulfing  contro trend STUDIO n 1246 R medio  -0.224 t -6.29 a favore  34.1% stop   57% | dir 1/5/10   43/  45/  45% (caso   50% a 5) || VERIFICA n 270 R medio  -0.183 a favore  35.2% dir 5   46% (caso   50%)
+soldati    tutti        STUDIO n  225 R medio  -0.136 t -1.95 a favore  39.6% stop   41% | dir 1/5/10   37/  46/  47% (caso   50% a 5) || VERIFICA n  48 R medio   0.023 a favore  43.8% dir 5   56% (caso   50%)
+soldati    col trend    STUDIO n  149 R medio   -0.07 t -0.78 a favore  40.3% stop   38% | dir 1/5/10   42/  48/  46% (caso   50% a 5) || VERIFICA n  25 R medio   0.206 a favore  52.0% dir 5   64% (caso   50%)
+soldati    contro trend STUDIO n   76 R medio  -0.264 t -2.49 a favore  38.2% stop   46% | dir 1/5/10   29/  42/  49% (caso   50% a 5) || VERIFICA n  23 R medio  -0.176 a favore  34.8% dir 5   48% (caso   50%)
+stella     tutti        STUDIO n  662 R medio  -0.248 t -5.45 a favore  33.5% stop   54% | dir 1/5/10   39/  45/  46% (caso   50% a 5) || VERIFICA n 141 R medio    0.01 a favore  43.3% dir 5   55% (caso   50%)
+stella     col trend    STUDIO n  299 R medio  -0.223 t -3.21 a favore  35.5% stop   55% | dir 1/5/10   38/  45/  47% (caso   50% a 5) || VERIFICA n  73 R medio  -0.138 a favore  35.6% dir 5   47% (caso   50%)
+stella     contro trend STUDIO n  363 R medio  -0.269 t -4.46 a favore  32.0% stop   53% | dir 1/5/10   40/  45/  45% (caso   50% a 5) || VERIFICA n  68 R medio   0.169 a favore  51.5% dir 5   65% (caso   50%)
+assorbe3   tutti        STUDIO n 3824 R medio  -0.117 t -6.14 a favore  38.3% stop   46% | dir 1/5/10   43/  46/  47% (caso   50% a 5) || VERIFICA n 804 R medio  -0.133 a favore  38.2% dir 5   49% (caso   50%)
+assorbe3   col trend    STUDIO n 1927 R medio   -0.05 t  -1.8 a favore  40.2% stop   44% | dir 1/5/10   44/  46/  47% (caso   50% a 5) || VERIFICA n 406 R medio   -0.05 a favore  40.4% dir 5   47% (caso   50%)
+assorbe3   contro trend STUDIO n 1897 R medio  -0.184 t -7.13 a favore  36.3% stop   47% | dir 1/5/10   42/  46/  46% (caso   50% a 5) || VERIFICA n 398 R medio  -0.217 a favore  35.9% dir 5   50% (caso   50%)
+strike4    tutti        STUDIO n   75 R medio  -0.038 t -0.28 a favore  41.3% stop   40% | dir 1/5/10   44/  49/  48% (caso   50% a 5) || VERIFICA n  18 R medio  -0.018 a favore  38.9% dir 5   61% (caso   50%)
+strike4    col trend    STUDIO n   42 R medio  -0.033 t -0.18 a favore  40.5% stop   40% | dir 1/5/10   40/  60/  45% (caso   50% a 5) || VERIFICA n   5 R medio   0.062 a favore  40.0% dir 5   40% (caso   50%)
+strike4    contro trend STUDIO n   33 R medio  -0.044 t -0.22 a favore  42.4% stop   39% | dir 1/5/10   48/  36/  52% (caso   50% a 5) || VERIFICA n  13 R medio  -0.049 a favore  38.5% dir 5   69% (caso   50%)
+=================== TIMEFRAME d ===================
+engulfing  tutti        STUDIO n  464 R medio  -0.003 t -0.05 a favore  40.1% stop   52% | dir 1/5/10   48/  46/  49% (caso   50% a 5) || VERIFICA n  89 R medio   0.093 a favore  42.7% dir 5   65% (caso   50%)
+engulfing  col trend    STUDIO n  235 R medio    0.01 t  0.12 a favore  41.7% stop   51% | dir 1/5/10   49/  49/  52% (caso   50% a 5) || VERIFICA n  44 R medio  -0.024 a favore  36.4% dir 5   57% (caso   51%)
+engulfing  contro trend STUDIO n  225 R medio  -0.022 t -0.26 a favore  38.7% stop   54% | dir 1/5/10   47/  43/  46% (caso   50% a 5) || VERIFICA n  45 R medio   0.207 a favore  48.9% dir 5   73% (caso   50%)
+soldati    tutti        STUDIO n   55 R medio   0.385 t   2.4 a favore  58.2% stop   29% | dir 1/5/10   40/  60/  64% (caso   52% a 5) || VERIFICA n  10 R medio  -0.243 a favore  50.0% dir 5   60% (caso   51%)
+soldati    col trend    STUDIO n   39 R medio    0.58 t  3.17 a favore  69.2% stop   21% | dir 1/5/10   46/  72/  74% (caso   52% a 5) || VERIFICA n   6 R medio  -0.191 a favore  50.0% dir 5   67% (caso   50%)
+soldati    contro trend STUDIO n   16 R medio  -0.089 t -0.29 a favore  31.2% stop   50% | dir 1/5/10   25/  31/  38% (caso   51% a 5) || VERIFICA n   4 R medio   -0.32 a favore  50.0% dir 5   50% (caso   51%)
+stella     tutti        STUDIO n  112 R medio  -0.045 t -0.39 a favore  42.0% stop   50% | dir 1/5/10   44/  49/  45% (caso   50% a 5) || VERIFICA n  20 R medio  -0.466 a favore  25.0% dir 5   40% (caso   50%)
+stella     col trend    STUDIO n   58 R medio   0.018 t  0.11 a favore  44.8% stop   50% | dir 1/5/10   50/  52/  50% (caso   50% a 5) || VERIFICA n  12 R medio   -0.51 a favore  25.0% dir 5   33% (caso   51%)
+stella     contro trend STUDIO n   54 R medio  -0.112 t -0.72 a favore  38.9% stop   50% | dir 1/5/10   37/  46/  39% (caso   50% a 5) || VERIFICA n   8 R medio  -0.401 a favore  25.0% dir 5   50% (caso   49%)
+assorbe3   tutti        STUDIO n  669 R medio   0.065 t  1.38 a favore  43.3% stop   45% | dir 1/5/10   46/  48/  49% (caso   50% a 5) || VERIFICA n 146 R medio   0.063 a favore  45.2% dir 5   50% (caso   50%)
+assorbe3   col trend    STUDIO n  343 R medio   0.084 t  1.28 a favore  44.6% stop   44% | dir 1/5/10   47/  49/  52% (caso   50% a 5) || VERIFICA n  72 R medio   0.153 a favore  47.2% dir 5   49% (caso   51%)
+assorbe3   contro trend STUDIO n  318 R medio   0.038 t  0.56 a favore  41.8% stop   46% | dir 1/5/10   44/  47/  45% (caso   50% a 5) || VERIFICA n  74 R medio  -0.025 a favore  43.2% dir 5   50% (caso   49%)
+strike4    tutti        STUDIO n   13 R medio   0.009 t  0.03 a favore  53.8% stop   31% | dir 1/5/10   38/  54/  54% (caso   50% a 5) || VERIFICA n   5 R medio  -0.581 a favore  20.0% dir 5   60% (caso   49%)
+strike4    col trend    STUDIO n    6 R medio   0.213 t  0.46 a favore  66.7% stop   33% | dir 1/5/10   33/  50/  67% (caso   50% a 5) || VERIFICA n   2 R medio  -1.078 a favore   0.0% dir 5    0% (caso   50%)
+strike4    contro trend STUDIO n    7 R medio  -0.166 t -0.65 a favore  42.9% stop   29% | dir 1/5/10   43/  57/  43% (caso   50% a 5) || VERIFICA n   3 R medio   -0.25 a favore  33.3% dir 5  100% (caso   49%)
+=================== TIMEFRAME w ===================
+engulfing  tutti        STUDIO n   61 R medio  -0.122 t -0.75 a favore  32.8% stop   61% | dir 1/5/10   51/  51/  44% (caso   50% a 5) || VERIFICA n  14 R medio  -0.008 a favore  42.9% dir 5   50% (caso   50%)
+engulfing  col trend    STUDIO n   35 R medio  -0.423 t -2.17 a favore  20.0% stop   74% | dir 1/5/10   40/  46/  40% (caso   52% a 5) || VERIFICA n   8 R medio   0.008 a favore  50.0% dir 5   62% (caso   50%)
+engulfing  contro trend STUDIO n   26 R medio   0.283 t  1.07 a favore  50.0% stop   42% | dir 1/5/10   65/  58/  50% (caso   48% a 5) || VERIFICA n   6 R medio  -0.029 a favore  33.3% dir 5   33% (caso   51%)
+soldati    tutti        STUDIO n    3 R medio   0.123 t  0.26 a favore  33.3% stop    0% | dir 1/5/10    0/   0/  33% (caso   56% a 5) || VERIFICA n   3 R medio   0.253 a favore  33.3% dir 5   33% (caso   49%)
+soldati    col trend    STUDIO n    2 R medio   0.486 t  0.92 a favore  50.0% stop    0% | dir 1/5/10    0/   0/  50% (caso   56% a 5) || VERIFICA n   1 R medio       - a favore     -% dir 5    0% (caso   48%)
+soldati    contro trend STUDIO n    1 R medio       - t     - a favore     -% stop    0% | dir 1/5/10    0/   0/   0% (caso   56% a 5) || VERIFICA n   2 R medio   0.484 a favore  50.0% dir 5   50% (caso   50%)
+stella     tutti        STUDIO n   15 R medio   0.037 t  0.13 a favore  33.3% stop   33% | dir 1/5/10   67/  60/  47% (caso   50% a 5) || VERIFICA n   1 R medio       - a favore     -% dir 5  100% (caso   52%)
+stella     col trend    STUDIO n    8 R medio   0.114 t  0.23 a favore  37.5% stop   50% | dir 1/5/10   62/  62/  62% (caso   51% a 5) || VERIFICA n   0 R medio       - a favore     -% dir 5    0% (caso    0%)
+stella     contro trend STUDIO n    6 R medio   0.038 t  0.11 a favore  33.3% stop   17% | dir 1/5/10   67/  50/  33% (caso   50% a 5) || VERIFICA n   1 R medio       - a favore     -% dir 5  100% (caso   52%)
+assorbe3   tutti        STUDIO n   94 R medio   0.244 t  1.86 a favore  46.8% stop   38% | dir 1/5/10   48/  43/  47% (caso   50% a 5) || VERIFICA n  20 R medio    0.34 a favore  55.0% dir 5   60% (caso   50%)
+assorbe3   col trend    STUDIO n   56 R medio    0.31 t   1.8 a favore  46.4% stop   34% | dir 1/5/10   52/  45/  48% (caso   52% a 5) || VERIFICA n  11 R medio  -0.136 a favore  36.4% dir 5   45% (caso   50%)
+assorbe3   contro trend STUDIO n   36 R medio   0.117 t  0.57 a favore  47.2% stop   47% | dir 1/5/10   42/  39/  44% (caso   49% a 5) || VERIFICA n   9 R medio   0.922 a favore  77.8% dir 5   78% (caso   51%)
+strike4    tutti        STUDIO n    1 R medio       - t     - a favore     -% stop    0% | dir 1/5/10  100/ 100/ 100% (caso   44% a 5) || VERIFICA n   1 R medio       - a favore     -% dir 5    0% (caso   52%)
+strike4    col trend    STUDIO n    0 R medio       - t     - a favore     -% stop    0% | dir 1/5/10    0/   0/   0% (caso    0% a 5) || VERIFICA n   1 R medio       - a favore     -% dir 5    0% (caso   52%)
+strike4    contro trend STUDIO n    1 R medio       - t     - a favore     -% stop    0% | dir 1/5/10  100/ 100/ 100% (caso   44% a 5) || VERIFICA n   0 R medio       - a favore     -% dir 5    0% (caso    0%)
+=================== VERDETTO ===================
+Nessun pattern supera le soglie (t >= 2,85 nello studio con almeno 30 operazioni e risultato > 0 nella verifica).
