@@ -1423,7 +1423,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     // v9.382 la barra dei disegni (a sinistra, alta) non copre piu' il nome del riquadro: dove si sovrappone, il nome parte alla sua destra
     const dtR=(G.panes||[]).length?(()=>{const e=W0.querySelector(".vfc-dt");if(!e||!e.offsetWidth)return null;const a=e.getBoundingClientRect(),b=g.getBoundingClientRect();return a.left-b.left<60?{x:a.right-b.left+6,y1:a.top-b.top,y2:a.bottom-b.top}:null;})():null;
     if((G.panes||[]).length){const yr=pt+PH+5,xc=pl+(W-pl-pr)/2;svg+=`<line class="vfc-pgrip" x1="${xc-14}" x2="${xc+14}" y1="${yr}" y2="${yr}"/>`;}
-    for(const P of G.panes||[]){const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${dtR&&r0+14>dtR.y1&&r0<dtR.y2?Math.max(pl+4,Math.round(dtR.x)):pl+4}" y="${r0+12}">${t}</text>`;
+    for(const P of G.panes||[]){P.Y=null;const r0=P.y0,h=P.h,TXT=t=>`<text class="vfc-rl" x="${dtR&&r0+14>dtR.y1&&r0<dtR.y2?Math.max(pl+4,Math.round(dtR.x)):pl+4}" y="${r0+12}">${t}</text>`;
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
@@ -1434,7 +1434,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
        if(!isFinite(lo)){svg+=TXT(tecEt(t));continue;}
        if(liv.length==1||id=="volume"||id=="adx"){lo=Math.min(lo,0);hi=Math.max(hi,0);}
        if(!(hi>lo))hi=lo+(Math.abs(lo)||1);}
-      const mg=fisso?0:14,YR=v=>r0+mg+(hi-v)/(hi-lo)*(h-mg-(fisso?0:3)),col2={segnale:"#f3c75f",d:"#f3c75f",media:"#f3c75f",lead:"#f3c75f",piu:"var(--b)",meno:"var(--s)"};
+      const mg=fisso?0:14,YR=v=>r0+mg+(hi-v)/(hi-lo)*(h-mg-(fisso?0:3));P.Y=YR;P.tid=id;const col2={segnale:"#f3c75f",d:"#f3c75f",media:"#f3c75f",lead:"#f3c75f",piu:"var(--b)",meno:"var(--s)"};
       const dentro=l=>l>lo&&l<hi;
       if(liv.length==2&&fisso)svg+=`<rect class="vfc-tz" style="fill:${c}" x="${pl}" y="${YR(liv[0]).toFixed(1)}" width="${PW}" height="${(YR(liv[1])-YR(liv[0])).toFixed(1)}"/>`;
       // v9.432 Sinewave: fasce grigie dove Ehlers vede una tendenza (lì gli incroci di ciclo non valgono)
@@ -1453,7 +1453,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
        (u!=null?`<rect class="vfc-rt" style="fill:${c}" x="${W-pr+1}" y="${(ty-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(ty+4).toFixed(1)}">${tecV(t,u)}</text>`:"");
       svg+=`<rect class="vfc-teq" data-tu="${t.u}" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;   // v9.383 doppio clic e tasto destro sul riquadro
       continue;}
-     if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);
+     if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);P.Y=YR;
       // zone: sopra 80 ipercomprato (rosso tenue), sotto 20 ipervenduto (verde tenue); linea a gradini come il report
       let dd="",su=false;for(let i=a0;i<=a1;i++){const v=I.cotx[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YR(v);
        dd+=(su?"H"+x.toFixed(1)+"V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1))+"H"+(x+cw).toFixed(1);su=true;}
@@ -1466,7 +1466,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      //   report, scala simmetrica sulle candele visibili (zero al centro), pallino a ogni incrocio: verde = speculatori
      //   sopra i commerciali, rosso = sotto. A destra gli ultimi valori delle due linee.
      if(P.k=="coti"){let m=0;for(let i=a0;i<=a1;i++){if(I.cot[i]!=null)m=Math.max(m,Math.abs(I.cot[i]));if(I.cmc[i]!=null)m=Math.max(m,Math.abs(I.cmc[i]));}
-      m=(m||1)*1.08;const YR=v=>r0+14+(m-v)/(2*m)*(h-17),   /* sopra restano 14 px per il titolo del riquadro */gr=arr=>{let dd="",su=false;for(let i=a0;i<=a1;i++){const v=arr[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YR(v);
+      m=(m||1)*1.08;const YR=v=>r0+14+(m-v)/(2*m)*(h-17);P.Y=YR;const   /* sopra restano 14 px per il titolo del riquadro */gr=arr=>{let dd="",su=false;for(let i=a0;i<=a1;i++){const v=arr[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YR(v);
        dd+=(su?"H"+x.toFixed(1)+"V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1))+"H"+(x+cw).toFixed(1);su=true;}return dd;};
       svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(0).toFixed(1)}" y2="${YR(0).toFixed(1)}"/><path class="vfc-ccm" d="${gr(I.cmc)}"/><path class="vfc-cnc" d="${gr(I.cot)}"/>`;
       for(const e of I.inc){if(e.i<a0||e.i>a1||I.cot[e.i]==null)continue;svg+=`<circle class="vfc-cinc ${e.v>0?"su":"giu"}" cx="${(X(e.i)-cw/2).toFixed(1)}" cy="${YR(I.cot[e.i]).toFixed(1)}" r="${h>=50?3.5:2.5}"/>`;}
@@ -1474,17 +1474,17 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       const un=ult(I.cot),uc=ult(I.cmc);let yn=un!=null?Math.max(r0+9,Math.min(r0+h-9,YR(un))):null,yc=uc!=null?Math.max(r0+9,Math.min(r0+h-9,YR(uc))):null;
       if(yn!=null&&yc!=null&&Math.abs(yn-yc)<19){const md=(yn+yc)/2,sp=yn<=yc?-1:1;yn=Math.max(r0+9,Math.min(r0+h-9,md+sp*9.5));yc=Math.max(r0+9,Math.min(r0+h-9,md-sp*9.5));}
       destra+=(yc!=null?tag(yc,(uc>0?"+":"")+fx(uc,0)+"%","ccm"):"")+(yn!=null?tag(yn,(un>0?"+":"")+fx(un,0)+"%","cnc"):"");}
-     if(P.k=="rsi"){const YR=v=>r0+(100-v)/100*h,u=ult(I.rsi);
+     if(P.k=="rsi"){const YR=v=>r0+(100-v)/100*h,u=ult(I.rsi);P.Y=YR;
       svg+=`<rect class="vfc-rz7" x="${pl}" y="${YR(70)}" width="${PW}" height="${YR(30)-YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(70)}" y2="${YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(30)}" y2="${YR(30)}"/>`+
        `<path class="vfc-rsi" d="${linea(I.rsi,YR)}"/>`+TXT("RSI 14");
       destra+=(h>=50?[70,30].filter(l=>u==null||Math.abs(YR(l)-YR(u))>=16).map(l=>`<text class="vfc-ax" x="${W-pr+6}" y="${YR(l)+4}">${l}</text>`).join(""):"")+(u!=null?tag(YR(u),fx(u,0),"rsi"+(u>=70||u<=30?" alto":"")):"");}
-     if(P.k=="atr"){let m=0;for(let i=a0;i<=a1;i++)if(I.atr[i]!=null)m=Math.max(m,I.atr[i]);m=m*1.15||1;const YA=v=>r0+h-(v/m)*(h-14),u=ult(I.atr);
+     if(P.k=="atr"){let m=0;for(let i=a0;i<=a1;i++)if(I.atr[i]!=null)m=Math.max(m,I.atr[i]);m=m*1.15||1;const YA=v=>r0+h-(v/m)*(h-14),u=ult(I.atr);P.Y=YA;
       // regime: striscia colorata alla base, una cella per candela
       for(let i=a0;i<=a1;i++){const rg=I.reg[i];if(rg==null||rg==1)continue;svg+=`<rect class="vfc-rg${rg}" x="${(X(i)-cw/2).toFixed(1)}" y="${r0+h-4}" width="${(cw+.4).toFixed(1)}" height="4"/>`;}
       svg+=`<path class="vfc-atr" d="${linea(I.atr,YA)}"/>`+TXT(S.tf=="d"?"ATR 14 · % al giorno":S.tf=="w"?"ATR 14 · % a settimana":S.tf=="m"?"ATR 14 · % al mese":"ATR 14 · % all'ora");
       if(u!=null)destra+=tag(YA(u),fx(u,2)+"%","atr");}
      if(P.k=="cot"){let m=0;for(let i=a0;i<=a1;i++)if(I.cot[i]!=null)m=Math.max(m,Math.abs(I.cot[i]));m=(m||1)*1.15;
-      const YC=v=>r0+h/2-(v/m)*(h/2-6),z0=YC(0);let pos="",neg="",dd="",su=false,px=null;
+      const YC=v=>r0+h/2-(v/m)*(h/2-6),z0=YC(0);P.Y=YC;let pos="",neg="",dd="",su=false,px=null;
       for(let i=a0;i<=a1;i++){const v=I.cot[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YC(v);
        dd+=(su?"H"+x.toFixed(1)+"V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1))+"H"+(x+cw).toFixed(1);su=true;
        const r=`<rect x="${x.toFixed(1)}" y="${Math.min(y,z0).toFixed(1)}" width="${(cw+.4).toFixed(1)}" height="${Math.abs(y-z0).toFixed(1)}"/>`;if(v>=0)pos+=r;else neg+=r;}
@@ -1498,7 +1498,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       else{dxyGrafico();const X2=S.DXY;
        if(!X2)svg+=TXT("Dollaro (DXY)"+(X2===null?" · non disponibile":" · carico…"));
        else{let m=2;for(let i=a0;i<=a1;i++)for(const a of [X2.e,X2.hi,X2.lo])if(a[i]!=null)m=Math.max(m,Math.abs(a[i]));m*=1.1;
-        const YD=v=>r0+h/2-v/m*(h/2-5);let su="",giu="",band="",band2="",dd="",on=false;
+        const YD=v=>r0+h/2-v/m*(h/2-5);P.Y=YD;let su="",giu="",band="",band2="",dd="",on=false;
         for(let i=a0;i<=a1;i++){const v=X2.e[i];if(v==null){on=false;continue;}const x=X(i);
          dd+=(on?"L":"M")+x.toFixed(1)+" "+YD(v).toFixed(1);on=true;
          if(X2.hi[i]!=null){band+=(band?"L":"M")+x.toFixed(1)+" "+YD(X2.hi[i]).toFixed(1);band2=" L"+x.toFixed(1)+" "+YD(X2.lo[i]).toFixed(1)+band2;
@@ -1508,7 +1508,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
          TXT(W<600?"DXY · dist. media 50 g":"Dollaro (DXY) · distanza dalla media a 50 giorni");
         const u=ult(X2.e),k=Math.min(N-1,a1);
         if(u!=null){const cl=(X2.hi[k]!=null&&u>=X2.hi[k])||(X2.lo[k]!=null&&u<=X2.lo[k])?"dxa":"dx";/* v9.172 arancio = esteso */destra+=tag(YD(u),(u>0?"+":"")+fx(u,2)+"%",cl);}}}}
-     if(P.k=="cor"){const YK=v=>r0+h/2-v*(h/2-6);
+     if(P.k=="cor"){const YK=v=>r0+h/2-v*(h/2-6);P.Y=YK;
       svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YK(0)}" y2="${YK(0)}"/>`;
       if(S.tf!="d")svg+=TXT("Correlazione · solo nel grafico giornaliero");
       else{correlazioni();const C=S.COR;let et="";
@@ -1900,6 +1900,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // chiusura della pagina (computer spento, scheda chiusa): ultimo invio; ogni minuto si riprova cio' che non e' partito
    const dChiudi=()=>{if(!W0.isConnected){removeEventListener("pagehide",dChiudi);return;}dInvia(true);pfAuto(true);};addEventListener("pagehide",dChiudi);
    const dGiro=setInterval(()=>{if(!W0.isConnected){clearInterval(dGiro);return;}if(ls(DPK)==="1")dInvia(true);pfAuto(true);},60000);}
+  // v9.444 DEBUG: disegni dei riquadri sotto, riquadro di appartenenza e se ora si vede
+  window.ebCandele.disegniRiquadri=()=>{const r=DIS.filter(D=>D.pane).map(D=>({k:D.k,pane:D.pane,pid:D.pid||null,visibile:!!paneDi(D),p:D.p}));console.log("[disegni riquadri]",r.length,r);return r;};
   window.ebCandele.disegniAccount=()=>({simbolo:s[0],disegni:DIS.length,stato:DSY.stato,daInviare:ls(DPK)==="1"});
   const NPUNTI=Object.fromEntries(DTOOL.map(x=>[x[0],x[2]]));
   // istante <-> posizione (indice di candela con decimali); oltre l'ultima candela si prosegue col passo medio recente
@@ -1910,9 +1912,27 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let a=0,b=N-1;while(b-a>1){const c=(a+b)>>1;B[c].t<=t?a=c:b=c;}return a+(t-B[a].t)/Math.max(1,B[b].t-B[a].t);};
   const px2i=px=>S.v[S.tf].i0+(px-G.pl)/G.cw-.5,py2p=py=>G.hi-(py-G.pt)/G.PH*(G.hi-G.lo);
   const p2y=p=>G.pt+(G.hi-p)/(G.hi-G.lo)*G.PH,t2x=t=>G.pl+(t2i(t)-S.v[S.tf].i0+.5)*G.cw;
+  // v9.444 DISEGNI SUI RIQUADRI SOTTO IL GRAFICO (Ya, 17/12/2026: "una linea di divergenza sull'RSI deve restare anche se
+  //   muovo il grafico, come TradingView"). Un disegno fatto in un riquadro porta D.pane = chiave del riquadro ("t:<id
+  //   indicatore>", "cotx", "coti", ...) e D.pid = tipo di indicatore (es. "rsi"); i suoi punti sono (istante, VALORE
+  //   dell'indicatore), non pixel: con zoom, spostamento e cambio di timeframe resta sulla candela e sul valore giusti.
+  //   Il disegno vive con la scala del riquadro: conPane() presta per un attimo al disegno l'area e la scala del riquadro
+  //   (G.pt, G.PH, G.hi, G.lo), cosi' tutte le funzioni dei disegni (p2y, py2p, etichette, presa col mouse) valgono uguali.
+  //   Se il riquadro e' chiuso il disegno resta salvato ma non si vede; riaprendo un indicatore dello stesso tipo ricompare.
+  //   Nei riquadri: linee orizzontali, verticali, di tendenza, fasce e rettangoli; magnete spento (non ci sono candele).
+  //   DEBUG: F12 -> ebCandele.disegniRiquadri()
+  const DPANE=new Set(["oriz","vert","trend","zona","rett"]);
+  function paneDi(D){const L=G.panes||[];if(!D||!D.pane)return null;let P=L.find(q=>q.k==D.pane&&q.Y);
+   if(!P&&D.pid)P=L.find(q=>q.tid==D.pid&&q.Y);return P||null;}
+  function paneA(py){return (G.panes||[]).find(q=>q.Y&&py>=q.y0&&py<=q.y0+q.h)||null;}
+  function conPane(P,fn){if(!P)return fn();const y0=P.Y(0),y1=P.Y(1),k=y1-y0;if(!k||!isFinite(k))return null;
+   const sv={pt:G.pt,PH:G.PH,hi:G.hi,lo:G.lo,_pane:G._pane};G.pt=P.y0;G.PH=P.h;G.hi=(P.y0-y0)/k;G.lo=(P.y0+P.h-y0)/k;G._pane=P.k;
+   try{return fn();}finally{Object.assign(G,sv);}}
+  const conD=(D,fn)=>D&&D.pane?(paneDi(D)?conPane(paneDi(D),fn):null):fn();
+  const fmD=v=>G._pane?fx(v,Math.abs(v)>=1000?0:2):fmt(v);   // valori dell'indicatore: 2 decimali (non i decimali del prezzo)
   // punto del grafico sotto il dito/mouse: x sul centro della candela, prezzo agganciato (magnete) se vicino
   function punto(px,py){const B=S.B[S.tf],N=B.length;let i=Math.round(px2i(px)),p=py2p(py);
-   if(DS.magn&&i>=0&&i<N){const x=B[i];let m=null,dm=14;for(const q of [x.o,x.h,x.l,x.c]){const dd=Math.abs(p2y(q)-py);if(dd<dm){dm=dd;m=q;}}if(m!=null)p=m;}
+   if(DS.magn&&!G._pane&&i>=0&&i<N){const x=B[i];let m=null,dm=14;for(const q of [x.o,x.h,x.l,x.c]){const dd=Math.abs(p2y(q)-py);if(dd<dm){dm=dd;m=q;}}if(m!=null)p=m;}
    return {t:i2t(i),y:p};}
   const ddata=t=>GIOR(S.tf)?DATA.format(t):ORA.format(t);
   const pcD=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":"")+fx(v,2)+"%";};
@@ -2032,7 +2052,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const col=COLD.includes(D.c)?D.c:COLD[0],wd=(D.w||2)+(sel?.5:0),ds=D.s?";stroke-dasharray:6 4":bozza?";stroke-dasharray:4 3":"";
    const SA=` style="stroke:${col};stroke-width:${wd}${ds}"`,SAF=` style="stroke:${col};stroke-width:${wd}${ds};fill:${col};fill-opacity:.12"`,SF=` style="fill:${col}"`,ST=` style="fill:${CHIARI.includes(col)?"#131722":"#fff"}"`;
    const tagP=(y,txt,c)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-dtag ${c||""}"${SF} x="${R+1}" y="${y-9}" width="${pr-2}" height="18" rx="3"/><text class="vfc-dtt"${ST} x="${R+6}" y="${y+4}">${txt}</text>`);
-   const tagT=(x,txt)=>{if(x<pl||x>R)return "";const w=txt.length*6.2+10,x0=Math.max(pl,Math.min(R-w,x-w/2));
+   const tagT=(x,txt)=>{if(x<pl||x>R||G._pane)return "";   /* v9.444 nei riquadri sotto niente data sotto la linea (coprirebbe il riquadro dopo) */const w=txt.length*6.2+10,x0=Math.max(pl,Math.min(R-w,x-w/2));
     return `<rect class="vfc-dtag"${SF} x="${x0}" y="${pt+PH+3}" width="${w}" height="17" rx="3"/><text class="vfc-dtt"${ST} x="${x0+5}" y="${pt+PH+15}">${txt}</text>`;};
    // v9.165 posizione long / short: zona verde dell'obiettivo, zona rossa dello stop, linea d'ingresso, prezzo di adesso.
    //   Etichette fuori dalle zone (come TradingView): obiettivo dal suo lato, stop dall'altro, riepilogo sulla linea d'ingresso.
@@ -2072,7 +2092,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(pv){const yh=p2y(pv.hi),yl=p2y(pv.lo);o+=`<rect class="vfc-vpb${sel?" sel":""}" x="${xa.toFixed(1)}" y="${yh.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${Math.max(1,yl-yh).toFixed(1)}"/>`+profiloSVG(pv,xa,(xb-xa)*.3,xb,p2y);
       lab+=tagP(p2y(pv.lo+(pv.poc+.5)*pv.bh),fmt(pv.lo+(pv.poc+.5)*pv.bh),"z");}
      if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${q.x}" cy="${q.y}" r="5"/>`;return {o,lab};}
-   if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmt(P[0].p.y),sel?"on":"");}
+   if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmD(P[0].p.y),sel?"on":"");}
    else if(k=="vert"){const x=h(P[0].x);o+=`<line class="${cl}"${SA} x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}"/>`;lab+=tagT(x,ddata(P[0].p.t));}
    else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
     if(k=="trend")o+=`<line class="${cl}"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;
@@ -2080,16 +2100,16 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      o+=`<rect class="${cl} vfc-df"${SAF} x="${X1}" y="${h(y1)}" width="${Math.max(1,X2-X1)}" height="${Math.max(1,h(y2)-h(y1))}"/>`;
      const lo=Math.min(a.p.y,b.p.y),hi=Math.max(a.p.y,b.p.y),tx=k=="zona"?pl+6:Math.max(pl+4,x1+11),dy=k=="rett"?3:0;   // v9.379 rettangolo: testo scostato dalle maniglie degli angoli
      // v9.119 prezzo alto in alto, prezzo basso in basso; la % va dal primo punto al secondo (giu' = negativa) e sta sul lato del secondo punto
-     const pc=pcD(a.p.y,b.p.y),giu=b.p.y<a.p.y,tA=fmt(hi)+(giu?"":" · "+pc),tB=fmt(lo)+(giu?" · "+pc:"");
+     const pc=pcD(a.p.y,b.p.y),giu=b.p.y<a.p.y,tA=fmD(hi)+(giu?"":" · "+pc),tB=fmD(lo)+(giu?" · "+pc:"");
      if(y2-y1>=34)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13+dy}">${tA}</text><text class="vfc-dlt"${SF} x="${tx}" y="${h(y2)-5-dy}">${tB}</text>`;
-     else if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmt(a.p.y)} → ${fmt(b.p.y)} · ${pc}</text>`;
-     lab+=tagP(h(y1),fmt(hi),"z")+tagP(h(y2),fmt(lo),"z");}
+     else if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmD(a.p.y)} → ${fmD(b.p.y)} · ${pc}</text>`;
+     lab+=tagP(h(y1),fmD(hi),"z")+tagP(h(y2),fmD(lo),"z");}
     if(k=="fib"){const xa=h(x1);for(const f of FIB){const pr0=b.p.y+(a.p.y-b.p.y)*f,y=h(p2y(pr0));if(y<pt||y>pt+PH)continue;
-      o+=`<line class="${cl} vfc-dfl${f==.5||f==.618?" k":""}"${SA} x1="${xa}" x2="${R}" y1="${y}" y2="${y}"/><text class="vfc-dlt"${SF} x="${xa+4}" y="${y-3}">${fx(f*100,1)}% · ${fmt(pr0)}</text>`;}
+      o+=`<line class="${cl} vfc-dfl${f==.5||f==.618?" k":""}"${SA} x1="${xa}" x2="${R}" y1="${y}" y2="${y}"/><text class="vfc-dlt"${SF} x="${xa+4}" y="${y-3}">${fx(f*100,1)}% · ${fmD(pr0)}</text>`;}
      o+=`<line class="${cl} vfc-dgu"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;}
     if(k=="misura"){const su=b.p.y>=a.p.y,nc=Math.round(Math.abs(t2i(b.p.t)-t2i(a.p.t)));
      o+=`<rect class="vfc-dm ${su?"su":"giu"}" x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}"/><line class="vfc-dmg ${su?"su":"giu"}" x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;
-     const t=`${pcD(a.p.y,b.p.y)} · ${(b.p.y-a.p.y>0?"+":"")+fmt(b.p.y-a.p.y)} · ${nc} ${nc==1?"candela":"candele"}`,w=t.length*6.3+12;
+     const t=`${pcD(a.p.y,b.p.y)} · ${(b.p.y-a.p.y>0?"+":"")+fmD(b.p.y-a.p.y)} · ${nc} ${nc==1?"candela":"candele"}`,w=t.length*6.3+12;
      const bx=Math.max(pl+2,Math.min(R-w-2,(x1+x2)/2-w/2)),by=su?Math.max(pt+2,y1-24):Math.min(pt+PH-22,y2+4);
      o+=`<rect class="vfc-dmb ${su?"su":"giu"}" x="${bx}" y="${by}" width="${w}" height="20" rx="4"/><text class="vfc-dmt" x="${bx+6}" y="${by+14}">${t}</text>`;}}
    else if(P.length==1)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${P[0].y}" r="4"/>`;
@@ -2109,11 +2129,19 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   let DY=[];                                                   // altezze delle etichette dei disegni sulla scala
   function disegniSvg(){DY=[];if(!G.cw)return {svg:"",lab:""};let o="",lab="";
    const tutti=DS.nasc?[]:DIS.map((D,i)=>[D,DS.sel===i,false]);if(DS.bozza)tutti.push([DS.bozza,true,true]);
-   for(const [D,sel,b] of tutti){const r=unDisegno(D,sel,b);o+=r.o;lab+=r.lab;}
-   return {svg:o?`<g class="vfc-dg" clip-path="url(#vfcdc${esc(z.id)})"><clipPath id="vfcdc${esc(z.id)}"><rect x="${G.pl}" y="${G.pt}" width="${G.PW}" height="${G.PH}"/></clipPath>${o}</g>`:"",lab};}
+   const PZ={};   // v9.444 disegni dei riquadri sotto: un gruppo per riquadro, ritagliato sul riquadro
+   for(const [D,sel,b] of tutti){if(D.pane){const P=paneDi(D);if(!P)continue;const r=conPane(P,()=>unDisegno(D,sel,b));if(!r)continue;
+     (PZ[P.k]=PZ[P.k]||{P,o:""}).o+=r.o;lab+=r.lab;continue;}
+    const r=unDisegno(D,sel,b);o+=r.o;lab+=r.lab;}
+   let sv=o?`<g class="vfc-dg" clip-path="url(#vfcdc${esc(z.id)})"><clipPath id="vfcdc${esc(z.id)}"><rect x="${G.pl}" y="${G.pt}" width="${G.PW}" height="${G.PH}"/></clipPath>${o}</g>`:"";
+   Object.values(PZ).forEach(({P,o:po},j)=>{const id="vfcdp"+esc(z.id)+"_"+j;sv+=`<g class="vfc-dg" clip-path="url(#${id})"><clipPath id="${id}"><rect x="${G.pl}" y="${P.y0}" width="${G.PW}" height="${P.h}"/></clipPath>${po}</g>`;});
+   return {svg:sv,lab};}
   // distanza (px) da un disegno: per sceglierlo col cursore; maniglia = indice del punto se vicino a un pallino
-  function colpito(px,py,tol){let best=null;
+  function colpito(px,py,tol){let best=null;const Pa=paneA(py),inPr=py>=G.pt&&py<=G.pt+G.PH;
    DIS.forEach((D,i)=>{if(DS.nasc)return;
+    // v9.444 nell'area dei prezzi solo i disegni dei prezzi, in un riquadro solo i disegni di quel riquadro
+    if(D.pane){const P=paneDi(D);if(!P||P!==Pa)return;conPane(P,()=>colpito1(D,i));return;}if(!inPr)return;colpito1(D,i);});
+   function colpito1(D,i){
     if(POS.has(D.k)&&D.p.length==3){const {x0,x1,yE,yS,yT}=geoPos(D);let dd=1e9,man=-1;
      [[x0,yE],[x0,yS],[x0,yT],[x1,yE]].forEach(([x,y],j)=>{if(man<0&&Math.hypot(px-x,py-y)<=tol+4){man=j;dd=0;}});
      if(man<0&&px>=x0&&px<=x1&&py>=Math.min(yS,yT)&&py<=Math.max(yS,yT))dd=0;
@@ -2141,7 +2169,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(D.k=="rett"&&P.length>1){let bd=1e9;      // v9.378 la maniglia piu' vicina tra le 8 (gli angoli vincono sui lati a pari distanza)
      rettMan(P[0],P[1]).forEach((h,j)=>{const q=Math.hypot(px-h.x,py-h.y);if(q<=tol+4&&q<bd-0.01){bd=q;man=RETT0+j;dd=0;}});}
     else if(D.k!="oriz"&&D.k!="vert"&&P.length>1)P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4){man=j;dd=0;}});
-    if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};});
+    if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};}
    return best;}
   // barretta di stile del disegno scelto (come TradingView): colore, spessore, tratteggio, cancella
   const dc=document.createElement("div");dc.className="vfc-dc";dc.hidden=true;dc.setAttribute("role","toolbar");dc.setAttribute("aria-label","Stile del disegno");
@@ -2253,12 +2281,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else if(k=="d"&&DS.sel!=null){e.preventDefault();duplicaD();}}};
    addEventListener("keydown",tastoD,true);
    // tasto destro su un disegno: menu Duplica / Copia / Elimina (prima del menu degli indicatori, fase di cattura)
-   g.addEventListener("contextmenu",e=>{if(e.pointerType=="touch"||DS.nasc||G.W==null)return;const p=pos(e);if(p.x>G.W-G.pr||p.y<G.pt||p.y>G.pt+G.PH)return;
+   g.addEventListener("contextmenu",e=>{if(e.pointerType=="touch"||DS.nasc||G.W==null)return;const p=pos(e);if(p.x>G.W-G.pr||((p.y<G.pt||p.y>G.pt+G.PH)&&!paneA(p.y)))return;   /* v9.444 anche sui disegni dei riquadri */
     const c=colpito(p.x,p.y,10);if(!c)return;e.preventDefault();e.stopPropagation();DS.sel=c.i;DS.cest=0;aggiornaDT();ridisegna();menuD(e.clientX,e.clientY);},true);}
   // copia / incolla / duplica dei disegni. Gli appunti valgono anche su un altro mercato (window.ebDisClip);
   //   la copia incollata scende del 3% dell'altezza visibile, cosi' si vede subito che e' un disegno nuovo
   function copiaD(){if(DS.sel==null||!DIS[DS.sel])return;window.ebDisClip=JSON.parse(JSON.stringify(DIS[DS.sel]));console.log("[EdgeValor] disegno copiato:",window.ebDisClip.k);}
-  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c)),dy=G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0;
+  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c)),dy=(D.pane?conD(D,()=>(G.hi-G.lo)*.03):G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0)||0;   /* v9.444 disegno di un riquadro: 3% della sua scala */
    D.p.forEach(q=>{if(typeof q.y=="number")q.y-=dy;});DIS.push(D);DS.sel=DIS.length-1;DS.cest=0;window.ebDisClip=JSON.parse(JSON.stringify(D));salvaD();aggiornaDT();ridisegna();console.log("[EdgeValor] disegno incollato:",D.k);}
   function duplicaD(){copiaD();incollaD();}
   function grigliaSiNo(){const on=!(GS.gh||GS.gv);GS.gh=on;GS.gv=on;salvaGS();applicaGS();if(S.B[S.tf])ridisegna();console.log("[EdgeValor] griglia:",on?"si":"no");}
@@ -2275,18 +2303,25 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // gesti dei disegni: ascoltati PRIMA di quelli del grafico (fase di cattura); se il gesto e' un disegno il grafico
   //   non si sposta. Col cursore e nessun disegno toccato, tutto resta come prima (sposta, zoom, mirino).
   function dGiu(e){if(!SK||!S.v[S.tf]||G.W==null||e.button>0)return;const p=pos(e);
-   if(p.x>G.W-G.pr||p.y>G.pt+G.PH||p.y<G.pt)return;            // scale e riquadri sotto: gesti normali
+   // v9.444 anche nei riquadri sotto (RSI, MACD, COT...): il gesto si fa con la scala del riquadro toccato
+   const Pa=p.x<=G.W-G.pr&&!(p.y>=G.pt&&p.y<=G.pt+G.PH)?paneA(p.y):null;
+   if(p.x>G.W-G.pr||(!Pa&&(p.y>G.pt+G.PH||p.y<G.pt)))return;            // scale e spazi tra i riquadri: gesti normali
+   if(Pa&&DS.tool!="cur"&&!DPANE.has(DS.tool))return;           // posizione, Fibonacci, misura, profilo, VWAP: solo sui prezzi
+   if(Pa&&DS.tool!="cur")return conPane(Pa,()=>dGiu1(e,p,Pa));   // col cursore la presa (colpito) usa la scala di ogni disegno
+   dGiu1(e,p,null);}
+  function dGiu1(e,p,Pa){
    if(e.isPrimary===false)return;
    // v9.246 (Ya, 05/12/2026: "se clicco a qualche millimetro da un disegno deve prenderlo, non due clic") area di presa
    //   piu' larga: 10 px col mouse (prima 6), 22 px col dito (prima 14); il disegno piu' vicino vince
    const touch=e.pointerType!="mouse",tol=touch?22:10;
    if(touch&&!S.full&&DS.tool=="cur")return;                     // telefono fuori dallo schermo intero: il dito scorre la pagina
    if(DS.misura&&DS.tool=="cur"){DS.misura=null;DS.bozza=null;ridisegna();}
+   const segna=D=>{if(Pa){D.pane=Pa.k;if(Pa.tid)D.pid=Pa.tid;}return D;};
    if(DS.tool!="cur"){const q=punto(p.x,p.y),n=NPUNTI[DS.tool];
     if(n==1&&POS.has(DS.tool)){fineDisegno(nuovaPos(DS.tool,q));}          // v9.165 posizione: pronta con un tocco
-    else if(n==1){fineDisegno({k:DS.tool,p:[q]});DS.drag={i:DS.sel,man:0,id:e.pointerId,touch};}
-    else if(DS.bozza&&DS.bozza.k==DS.tool){DS.bozza.p[1]=q;const D=DS.bozza;DS.bozza=null;fineDisegno(D);}
-    else{DS.bozza={k:DS.tool,p:[q,q]};DS.drag={boz:true,x:p.x,y:p.y,id:e.pointerId,touch};ridisegna();}
+    else if(n==1){fineDisegno(segna({k:DS.tool,p:[q]}));DS.drag={i:DS.sel,man:0,id:e.pointerId,touch};}
+    else if(DS.bozza&&DS.bozza.k==DS.tool){DS.bozza.p[1]=(DS.bozza.pane||null)==(Pa?Pa.k:null)?q:conD(DS.bozza,()=>punto(p.x,p.y))||q;const D=DS.bozza;DS.bozza=null;fineDisegno(D);}
+    else{DS.bozza=segna({k:DS.tool,p:[q,q]});DS.drag={boz:true,x:p.x,y:p.y,id:e.pointerId,touch};ridisegna();}
     try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();return;}
    const c=colpito(p.x,p.y,tol);
    if(!c){if(DS.sel!=null){DS.sel=null;aggiornaDT();ridisegna();}return;}
@@ -2295,11 +2330,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    try{g.setPointerCapture(e.pointerId);}catch(_){}e.stopImmediatePropagation();e.preventDefault();ridisegna();}
   function dMuovi(e){if(!SK||G.W==null)return;const p=pos(e);
    // v9.246 col mouse, passando su un disegno il cursore diventa la manina (pallino = presa): si sa prima di cliccare
-   if(!DS.drag&&e.pointerType=="mouse"&&DS.tool=="cur"){const h=!DS.nasc&&p.x<=G.W-G.pr&&p.y>=G.pt&&p.y<=G.pt+G.PH?colpito(p.x,p.y,10):null,
-     cu=h?(h.man>=RETT0&&DIS[h.i]&&DIS[h.i].k=="rett"?rettMan(...DIS[h.i].p.map(q=>({x:t2x(q.t),y:p2y(q.y)})))[h.man-RETT0].cur:h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
+   if(!DS.drag&&e.pointerType=="mouse"&&DS.tool=="cur"){const h=!DS.nasc&&p.x<=G.W-G.pr&&((p.y>=G.pt&&p.y<=G.pt+G.PH)||paneA(p.y))?colpito(p.x,p.y,10):null,
+     cu=h?(h.man>=RETT0&&DIS[h.i]&&DIS[h.i].k=="rett"?conD(DIS[h.i],()=>rettMan(...DIS[h.i].p.map(q=>({x:t2x(q.t),y:p2y(q.y)})))[h.man-RETT0].cur):h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
    if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
-    if(d.boz){if(DS.bozza)DS.bozza.p[1]=punto(p.x,p.y);ridisegna();return;}
+    if(d.boz){if(DS.bozza)conD(DS.bozza,()=>{DS.bozza.p[1]=punto(p.x,p.y);});ridisegna();return;}
     const D=DIS[d.i];if(!D)return;
+    if(D.pane&&!G._pane){conD(D,()=>dTrascina(d,D,p));d.mosso=true;ridisegna();return;}   // v9.444 disegno di un riquadro
+    dTrascina(d,D,p);d.mosso=true;ridisegna();return;}
+   if(DS.bozza&&DS.bozza.k!="misura"&&e.pointerType=="mouse"){conD(DS.bozza,()=>{DS.bozza.p[1]=punto(p.x,p.y);});ridisegna();}}   // anteprima col mouse
+  function dTrascina(d,D,p){   // v9.444 spostamento di un disegno (punti o tutto il disegno)
     if(POS.has(D.k)&&d.man!=null&&d.man>=0&&d.orig){const q=punto(p.x,p.y),dir=D.k=="lungo"?1:-1,E0=D.p[0].y,eps=Math.abs(E0)*1e-4;
      // ingresso: si sposta (anche nel tempo); stop e obiettivo solo in verticale e sempre dal loro lato; bordo destro solo in orizzontale
      if(d.man==0){D.p[0]={t:q.t,y:q.y};const tm=i2t(t2i(q.t)+1);if(D.p[1].t<tm)D.p[1].t=D.p[2].t=tm;
@@ -2313,9 +2352,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
     else if(d.orig){const di=(p.x-d.x)/G.cw,dp=-(p.y-d.y)/G.PH*(G.hi-G.lo);
      D.p=d.orig.map(q=>({t:D.k=="oriz"?q.t:i2t(Math.round(t2i(q.t)+di)),y:D.k=="vert"?q.y:q.y+dp}));}
-    else if(d.man===0)D.p[0]=punto(p.x,p.y);
-    d.mosso=true;ridisegna();return;}
-   if(DS.bozza&&DS.bozza.k!="misura"&&e.pointerType=="mouse"){DS.bozza.p[1]=punto(p.x,p.y);ridisegna();}}   // anteprima col mouse
+    else if(d.man===0)D.p[0]=punto(p.x,p.y);}
   function dSu(e){if(!DS.drag||e.pointerId!==DS.drag.id)return;const d=DS.drag,p=pos(e);DS.drag=null;e.stopImmediatePropagation();
    if(d.boz&&DS.bozza){const mosso=Math.hypot(p.x-d.x,p.y-d.y)>(d.touch?12:6);
     if(mosso){const D=DS.bozza;DS.bozza=null;fineDisegno(D);}                 // tocca e trascina: fatto
