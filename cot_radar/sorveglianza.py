@@ -323,7 +323,10 @@ def registratore_ore(adesso, prova=None):
 #   di Bitcoin "di lunedi'" vista il sabato. Un mercato per tipo: cripto (tutti i giorni di calendario UTC), forex e
 #   azioni USA (giorni di borsa). Anomalia se: una data e' nel futuro, mancano giorni recenti, il file e' fermo.
 D1 = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/d1/%s.json"
-D1_CONTROLLO = (("BTC-USD.CC", "cripto"), ("EURUSD.FOREX", "forex"), ("SPY.US", "usa"))
+D1_CONTROLLO = (("BTC-USD.CC", "cripto"), ("EURUSD.FOREX", "forex"), ("SPY.US", "usa"),
+                # v9.438 (pulizia dei prezzi del 17/12/2026) i casi trovati fermi o sbagliati: FTSE MIB e FTSE 100 (riserva
+                #   Yahoo), tassi Fed Funds e SOFR (riserva Fed di New York), un ETF frazionato (XLK, 2 per 1 il 05/12/2025)
+                ("FTSEMIB.INDX", "usa"), ("FTSE.INDX", "usa"), ("DFF.FRED", "tassi"), ("SOFR.FRED", "tassi"), ("XLK.US", "usa"))
 
 
 def candele_d1(adesso, leggi=None):
@@ -351,8 +354,14 @@ def candele_d1(adesso, leggi=None):
             if manca:
                 out.append("Candele giornaliere di %s: mancano %d giorni dell'ultima settimana (%s)."
                            % (sym, len(manca), ", ".join(g.strftime("%d/%m") for g in manca[:3])))
-        elif (oggi - giorni[-1]).days > 4:
+        elif (oggi - giorni[-1]).days > (6 if tipo == "tassi" else 4):   # tassi: escono con 1-2 giorni di ritardo
             out.append("Candele giornaliere di %s ferme al %s." % (sym, giorni[-1].strftime("%d/%m")))
+        # v9.438 frazionamento non rettificato: il grafico mostrerebbe un crollo o un balzo mai avvenuti
+        if sym.endswith(".US"):
+            from .stagionalita_orari import frazionamenti
+            for g, k in frazionamenti(righe):
+                out.append("Candele giornaliere di %s: frazionamento del %s non rettificato (prezzo diviso per %g in un giorno)."
+                           % (sym, g, k))
     return out
 
 

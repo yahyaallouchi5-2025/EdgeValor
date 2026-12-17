@@ -119,3 +119,51 @@ class TestGiornaliereCripto(unittest.TestCase):
         g = S.giornaliere(ore, date(2026, 12, 5))
         self.assertEqual([r[0] for r in g], ["2026-12-04", "2026-12-07"])
         self.assertEqual(g[1][1], 1.17)                                   # apertura del lunedi' = domenica sera
+
+
+class TestPulizia(unittest.TestCase):
+    """v9.438 pulizia dei prezzi: frazionamenti riproporzionati, tassi dalla Fed di New York se FRED non risponde."""
+    def test_frazionamento_2_per_1(self):
+        ore = {}
+        for i in range(30):                                   # 30 giorni di borsa, una candela alle 15 UTC
+            g = datetime(2026, 10, 1, 15, tzinfo=timezone.utc) + __import__("datetime").timedelta(days=i)
+            if g.weekday() >= 5:
+                continue
+            p = 300.0 if i < 15 else 150.0
+            ore[int(g.timestamp())] = [p, p + 1, p - 1, p, 10]
+        fr = S.rettifica_frazionamenti("XLK.US", ore, oggi=__import__("datetime").date(2026, 11, 5))
+        self.assertEqual(len(fr), 1)
+        self.assertEqual(fr[0][1], 2)
+        self.assertTrue(all(abs(v[3] - 150) < 1e-9 for v in ore.values()))   # tutto lo storico allo stesso livello
+        self.assertEqual(S.rettifica_frazionamenti("EURUSD.FOREX", {1: [1, 1, 1, 1, 1]}), [])   # solo ETF/azioni USA
+
+    def test_nessun_falso_frazionamento(self):
+        righe = [["2026-10-%02d" % (i + 1), 100, 101, 99, 100 * (1.03 ** i)] for i in range(20)]
+        self.assertEqual(S.frazionamenti(righe), [])
+
+    def test_tassi_fed_di_new_york(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "d1"))
+            vecchio = [["2026-10-%02d" % i, 4.1, 4.1, 4.1, 4.1] for i in range(1, 31)] + [["2026-12-09", 4.1, 4.1, 4.1, 4.1]]
+            json.dump({"s": "DFF.FRED", "d": vecchio}, open(os.path.join(d, "d1", "DFF.FRED.json"), "w"))
+            def giu(url):
+                raise OSError("FRED giu")
+            ny = lambda url: json.dumps({"refRates": [{"effectiveDate": "2026-12-15", "percentRate": 4.14},
+                                                      {"effectiveDate": "2026-12-14", "percentRate": 4.14},
+                                                      {"effectiveDate": "2026-12-09", "percentRate": 4.1}]})
+            n = S.candele_fred("DFF.FRED", d, leggi=giu, leggi_nyfed=ny)
+            righe = json.load(open(os.path.join(d, "d1", "DFF.FRED.json")))["d"]
+            self.assertEqual(n, 33)
+            self.assertEqual(righe[-1], ["2026-12-15", 4.14, 4.14, 4.14, 4.14])
+
+    def test_indice_fermo_usa_yahoo(self):
+        vero = S.yahoo_candele
+        try:
+            S.yahoo_candele = lambda t, c, **k: [["2026-12-%02d" % i, 44000, 44100, 43900, 44050] for i in range(1, 17)]
+            with tempfile.TemporaryDirectory() as d:
+                ore = {ts("2021-09-03 15"): [25000, 25100, 24900, 25050, 1]}      # ore ferme al 2021
+                self.assertEqual(S.candele_giornaliere("FTSEMIB.INDX", ore, d, cartella=d), 16)
+                righe = json.load(open(os.path.join(d, "d1", "FTSEMIB.INDX.json")))["d"]
+                self.assertEqual(righe[-1][0], "2026-12-16")
+        finally:
+            S.yahoo_candele = vero

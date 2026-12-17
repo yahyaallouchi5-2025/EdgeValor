@@ -132,7 +132,10 @@ class CandeleD1(unittest.TestCase):
         fx = [g.isoformat() for g in bd if g.weekday() < 5] + ([(oggi + timedelta(days=2)).isoformat()] if futuro else [])
         return {"BTC-USD.CC": {"d": [[g, 1, 1, 1, 1] for g in sorted(cr)]},
                 "EURUSD.FOREX": {"d": [[g, 1, 1, 1, 1] for g in sorted(fx)]},
-                "SPY.US": {"d": [[g.isoformat(), 1, 1, 1, 1] for g in bd if g.weekday() < 5]}}
+                "SPY.US": {"d": [[g.isoformat(), 1, 1, 1, 1] for g in bd if g.weekday() < 5]},
+                # v9.438 nuovi mercati controllati (stesse candele regolari dei giorni di borsa)
+                **{k: {"d": [[g.isoformat(), 1, 1, 1, 1] for g in bd if g.weekday() < 5]}
+                   for k in ("FTSEMIB.INDX", "FTSE.INDX", "DFF.FRED", "SOFR.FRED", "XLK.US")}}
 
     def test_regolare_e_difetti(self):
         from datetime import datetime, timezone
@@ -144,6 +147,22 @@ class CandeleD1(unittest.TestCase):
         p = S.candele_d1(adesso, lambda s: brutto[s])
         self.assertTrue(any("EURUSD.FOREX" in x and "futuro" in x for x in p))
         self.assertTrue(any("BTC-USD.CC" in x and "mancano" in x for x in p))
+
+    def test_fermo_e_frazionamento(self):
+        # v9.438 indice fermo da anni e ETF con il prezzo dimezzato in un giorno (frazionamento non rettificato)
+        from datetime import datetime, timezone
+        from cot_radar import sorveglianza as S
+        adesso = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+        d = self._dati(adesso.date())
+        d["FTSEMIB.INDX"] = {"d": [["2021-09-02", 1, 1, 1, 1], ["2021-09-03", 1, 1, 1, 1]]}
+        x = d["XLK.US"]["d"]
+        for r in x[:5]:
+            r[1:5] = [290, 291, 289, 290]
+        for r in x[5:]:
+            r[1:5] = [145, 146, 144, 145]
+        p = S.candele_d1(adesso, lambda s: d[s])
+        self.assertTrue(any("FTSEMIB.INDX" in y and "ferme" in y for y in p))
+        self.assertTrue(any("XLK.US" in y and "frazionamento" in y for y in p))
 
     def test_domenica_sera_forex(self):
         # domenica dopo le 17 di New York il forex ha gia' la candela del lunedi': non e' un'anomalia

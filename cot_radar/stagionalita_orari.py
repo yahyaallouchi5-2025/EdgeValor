@@ -383,7 +383,95 @@ def ultimi_eod(sym, cartella):
         return []
 
 
-def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
+# v9.438 FRAZIONAMENTI (pulizia dei prezzi del 17/12/2026: XLB, XLE, XLK, XLU, XLY dimezzati il 05/12/2025, UNG x4 nel
+#   2024, WEAT x5 nel 2025): le ore e le candele EOD di EODHD sono prezzi NON rettificati, quindi il grafico mostrava un
+#   crollo o un balzo mai avvenuti e gli indicatori che li attraversano erano falsati. Come i broker e TradingView, lo
+#   storico PRIMA del frazionamento si riproporziona (prezzo / k). Riconoscimento dai dati: da una chiusura alla
+#   successiva il prezzo cambia di un rapporto "tondo" (2, 3, 4, 5, 8, 10, 20 o l'inverso) entro il 6% e l'apertura
+#   del giorno nuovo e' gia' al livello nuovo (lo scalino e' nella notte, non dentro la seduta). Solo ETF e azioni USA.
+SPLIT_K = (2, 3, 4, 5, 8, 10, 15, 20)
+
+
+def _giorno_ny(ts):
+    """Giorno di mercato di una candela oraria (chiusura delle 17 di New York, come giornaliere)."""
+    return (datetime.fromtimestamp(ts, NY) + timedelta(hours=7)).date().isoformat()
+
+
+def frazionamenti(righe):
+    """[[giorno, o, h, l, c]] giornaliere NON rettificate -> [(primo giorno dopo il frazionamento, k)] dove k = vecchio
+    prezzo / prezzo nuovo (2 = frazionamento 2 per 1, 0.25 = raggruppamento 1 per 4)."""
+    out = []
+    for a, b in zip(righe, righe[1:]):
+        pc, o, c = a[4], b[1], b[4]
+        if not (pc > 0 and c > 0 and o > 0):
+            continue
+        r = pc / c
+        for k in SPLIT_K:
+            for kk in (k, 1 / k):
+                if abs(r / kk - 1) < .06 and abs(pc / o / kk - 1) < .15:
+                    out.append((b[0], kk))
+    return out
+
+
+def rettifica_frazionamenti(sym, ore, extra=None, oggi=None):
+    """Riproporziona IN PLACE le ore (e le candele EOD extra) prima di ogni frazionamento. -> elenco dei frazionamenti."""
+    if not sym.endswith(".US") or not ore:
+        return []
+    fr = frazionamenti(giornaliere(ore, oggi))
+    for g, k in fr:
+        for ts, v in ore.items():
+            if _giorno_ny(ts) < g:
+                ore[ts] = [x / k for x in v[:4]] + list(v[4:])
+        for r in extra or []:
+            if r[0] < g:
+                r[1:5] = [float(f"{x / k:.6g}") for x in r[1:5]]
+        log.warning("%s: frazionamento %s il %s, storico precedente riproporzionato", sym,
+                    f"{k:g} per 1" if k >= 1 else f"1 per {1 / k:g}", g)
+    return fr
+
+
+# v9.438 INDICI SENZA ORE (FTSE MIB fermo al 03/09/2021, FTSE 100 al 17/07/2023): EODHD non da' piu' ne' ore ne'
+#   candele EOD di Milano e Londra, quindi il file non veniva piu' riscritto e il grafico mostrava il prezzo di anni fa.
+#   Riserva: candele giornaliere di Yahoo (FTSEMIB.MI, ^FTSE) con copia salvata se Yahoo non risponde.
+def yahoo_candele(ticker, cartella, giorni=D1_GIORNI, tentativi=3):
+    """[[giorno, o, h, l, c]] giornaliere di Yahoo (giorno della borsa del titolo). [] se non arrivano."""
+    copia = os.path.join(cartella, "_yahooc_" + ticker.replace("=", "_").replace("^", "") + ".json")
+    q = urllib.parse.urlencode({"period1": int(time.time() - giorni * 1.45 * 86400), "period2": int(time.time()), "interval": "1d"})
+    for n in range(tentativi):
+        try:
+            time.sleep(1)
+            req = urllib.request.Request(YAHOO_URL.format(h=("query1", "query2")[n % 2], t=urllib.parse.quote(ticker), q=q),
+                                         headers={"User-Agent": "Mozilla/5.0 edgevalor/candele"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                res = json.load(r)["chart"]["result"][0]
+            fuso = ZoneInfo(res["meta"].get("exchangeTimezoneName") or "Europe/Rome")
+            qq = res["indicators"]["quote"][0]
+            out = {}
+            for i, ts in enumerate(res.get("timestamp") or []):
+                v = [qq.get(k, [None] * (i + 1))[i] for k in ("open", "high", "low", "close")]
+                if any(x is None or x <= 0 for x in v):
+                    continue
+                g = datetime.fromtimestamp(ts, fuso).date()
+                if g.weekday() < 5:
+                    out[g.isoformat()] = [float(f"{x:.6g}") for x in v]
+            righe = [[g] + out[g] for g in sorted(out)][-giorni:]
+            if len(righe) > 200:
+                with open(copia, "w") as fh:
+                    json.dump(righe, fh, separators=(",", ":"))
+                return righe
+            log.warning("Yahoo %s: candele troppo poche (%d)", ticker, len(righe))
+        except Exception as e:                          # noqa: BLE001
+            log.warning("Yahoo %s: %s (tentativo %d/%d)", ticker, getattr(e, "code", type(e).__name__), n + 1, tentativi)
+        time.sleep(2 * (3 ** n))
+    try:
+        with open(copia) as fh:
+            log.info("Yahoo %s: uso le candele salvate", ticker)
+            return json.load(fh)
+    except (OSError, ValueError):
+        return []
+
+
+def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None, cartella=None):
     """Scrive <uscita>/d1/<SIMBOLO>.json. Restituisce il numero di giorni scritti (0 = niente file).
     extra = giorni EOD di riserva: si aggiungono solo quelli dopo l'ultimo giorno costruito dalle ore."""
     righe = giornaliere(ore, oggi, cripto=sym.endswith(".CC"))
@@ -398,6 +486,14 @@ def candele_giornaliere(sym, ore, uscita, oggi=None, extra=None):
             if cambiate:
                 log.info("giornaliero di %s: %d candele sostituite con quella ufficiale", sym, cambiate)
         righe += [r for r in sorted(extra) if r[0] > righe[-1][0]]
+    # v9.438 indice fermo o senza ore: candele di Yahoo (solo nel giro vero, con la cartella dei dati)
+    fermo = not righe or (datetime.now(timezone.utc).date() - datetime.strptime(righe[-1][0], "%Y-%m-%d").date()).days > FERMO_GIORNI
+    if fermo and cartella and sym.endswith(".INDX") and sym in YAHOO_GIORNO:
+        y = yahoo_candele(YAHOO_GIORNO[sym], cartella)
+        if y and (not righe or y[-1][0] > righe[-1][0]):
+            log.warning("giornaliero di %s: ore ferme al %s, uso le candele di Yahoo (fino al %s)", sym,
+                        righe[-1][0] if righe else "-", y[-1][0])
+            righe = y
     if not righe:
         return 0
     cart = os.path.join(uscita, "d1")
@@ -422,17 +518,52 @@ FRED_TASSI = {"DFF.FRED": "DFF", "SOFR.FRED": "SOFR"}
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s"
 
 
-def candele_fred(sym, uscita, giorni=D1_GIORNI, leggi=None):
+NYFED = {"DFF.FRED": "unsecured/effr", "SOFR.FRED": "secured/sofr"}
+NYFED_URL = "https://markets.newyorkfed.org/api/rates/%s/last/60.json"
+
+
+def nyfed_tassi(sym, leggi=None):
+    """v9.438 {giorno: tasso} degli ultimi 60 giorni di borsa dalla Fed di New York (EFFR = Fed Funds, SOFR). {} se non
+    risponde. DEBUG: python -c "from cot_radar import stagionalita_orari as s; print(s.nyfed_tassi('DFF.FRED'))" """
+    if sym not in NYFED:
+        return {}
+    try:
+        if leggi is None:
+            req = urllib.request.Request(NYFED_URL % NYFED[sym], headers={"User-Agent": "edgevalor/tassi"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                testo = r.read().decode("utf-8", "replace")
+        else:
+            testo = leggi(NYFED_URL % NYFED[sym])
+        out = {}
+        for x in json.loads(testo).get("refRates") or []:
+            g, v = str(x.get("effectiveDate"))[:10], x.get("percentRate")
+            if v is not None and datetime.strptime(g, "%Y-%m-%d").weekday() < 5:
+                out[g] = float(v)
+        return out
+    except Exception as e:                              # noqa: BLE001 - mai bloccante
+        log.warning("tassi %s: Fed di New York non letta (%s)", sym, type(e).__name__)
+        return {}
+
+
+def candele_fred(sym, uscita, giorni=D1_GIORNI, leggi=None, leggi_nyfed=None):
     """Scrive <uscita>/d1/<sym>.json dal tasso giornaliero di FRED. Restituisce il numero di giorni (0 = niente).
     Il tasso ha un solo valore al giorno: apertura = valore del giorno prima, cosi' le variazioni si vedono come candele."""
     import urllib.request
     dal = (datetime.now(timezone.utc) - timedelta(days=int(giorni * 1.45))).strftime("%Y-%m-%d")
+    leggi_dato = leggi                                  # in prova (leggi passato) anche la Fed di New York non va in rete
     if leggi is None:
         def leggi(url):
             req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/tassi"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode("utf-8", "replace")
-    testo = leggi(FRED_CSV % (FRED_TASSI[sym], dal)) or ""
+    # v9.438 (Fed Funds e SOFR fermi al 09/12/2026: FRED dal server di GitHub risponde a tratti) FRED puo' non
+    #   rispondere: il file non si azzera, si riparte dalle candele gia' pubblicate e i giorni nuovi arrivano dalla
+    #   Fed di New York (fonte ufficiale dei due tassi, API pubblica senza chiave: nyfed_tassi)
+    try:
+        testo = leggi(FRED_CSV % (FRED_TASSI[sym], dal)) or ""
+    except Exception as e:                              # noqa: BLE001
+        log.warning("tassi FRED %s: FRED non risponde (%s), uso la Fed di New York", sym, type(e).__name__)
+        testo = ""
     righe, prima = [], None
     for riga in testo.splitlines()[1:]:
         pezzi = riga.strip().split(",")
@@ -446,6 +577,22 @@ def candele_fred(sym, uscita, giorni=D1_GIORNI, leggi=None):
         o = v if prima is None else prima
         righe.append([g, o, max(o, v), min(o, v), v])
         prima = v
+    if len(righe) < 30:                                 # FRED vuoto: si riparte dal file gia' pubblicato
+        try:
+            with open(os.path.join(uscita, "d1", sym + ".json")) as fh:
+                righe = json.load(fh).get("d") or []
+            prima = righe[-1][4] if righe else None
+            log.info("tassi FRED %s: riparto dal file pubblicato (%d giorni)", sym, len(righe))
+        except (OSError, ValueError):
+            righe = []
+    ultimo = righe[-1][0] if righe else ""
+    nuovi = sorted((g, v) for g, v in nyfed_tassi(sym, leggi_nyfed or leggi_dato).items() if g > ultimo)
+    for g, v in nuovi:
+        o = v if prima is None else prima
+        righe.append([g, o, max(o, v), min(o, v), v])
+        prima = v
+    if nuovi:
+        log.info("tassi %s: %d giorni nuovi dalla Fed di New York (fino al %s)", sym, len(nuovi), nuovi[-1][0])
     righe = righe[-giorni:]
     log.info("tassi FRED %s: %d giorni letti, ultimo %s", sym, len(righe), righe[-1][0] if righe else "-")
     if len(righe) < 30:
@@ -483,6 +630,12 @@ def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
     #   Ultima candela piu' vecchia di FERMO_GIORNI = niente file: chi chiama passa al simbolo successivo.
     if (datetime.now(timezone.utc).date() - datetime.strptime(righe[-1][0], "%Y-%m-%d").date()).days > FERMO_GIORNI:
         log.warning("candele EOD di %s ferme al %s: file non scritto", sym, righe[-1][0])
+        # v9.438 il file vecchio di un simbolo fermo (es. TON-USD.CC fermo al 2021) si toglie: non deve restare un
+        #   grafico con prezzi di anni fa (la moneta usa il simbolo successivo che risponde)
+        vecchio = os.path.join(uscita, "d1", sym + ".json")
+        if os.path.exists(vecchio):
+            os.remove(vecchio)
+            log.warning("candele EOD di %s: tolto il file fermo", sym)
         return 0
     cart = os.path.join(uscita, "d1")
     os.makedirs(cart, exist_ok=True)
@@ -509,8 +662,10 @@ def calcola(cartella, uscita):
     for sym, fase, _ in orari.universo():
         ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))   # v7.65 forex vecchio: da ora di New York a UTC
         try:                                            # v8.75 candele per la scheda Live (mai bloccante)
+            extra = ultimi_eod(sym, cartella)
+            rettifica_frazionamenti(sym, ore, extra)    # v9.438 storico riproporzionato ai frazionamenti (ETF USA)
             candele_mensili(sym, ore, uscita)
-            candele_giornaliere(sym, ore, uscita, extra=ultimi_eod(sym, cartella))   # v8.84 grafico giornaliero (+ v9.145 riserva EOD)
+            candele_giornaliere(sym, ore, uscita, extra=extra, cartella=cartella)   # v8.84 grafico giornaliero (+ v9.145 riserva EOD, v9.438 Yahoo)
         except (OSError, ValueError) as e:
             log.warning("candele orarie mensili di %s non scritte (%s)", sym, e)
         try:                                            # v8.86 impatto delle notizie macro (mai bloccante)
