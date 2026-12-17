@@ -330,12 +330,19 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 #video li{display:flex;gap:12px;align-items:flex-start;color:var(--ink2);font-size:16px;line-height:1.45}
 #video li b{color:var(--ink)}
 #video li i{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(46,230,201,.12);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
-#video .pc{justify-self:end;width:100%;max-width:680px;padding:0 6%}
-#video .scr{position:relative;box-sizing:content-box;aspect-ratio:16/10;border:10px solid #121826;border-bottom-width:14px;border-radius:18px 18px 6px 6px;overflow:hidden;background:#07090d;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px rgba(46,230,201,.10);outline:1px solid rgba(46,230,201,.25)}
-#video video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-#video .base{position:relative;height:16px;margin:0 -6.4%;background:linear-gradient(180deg,#232b3b,#10151f);border-radius:2px 2px 16px 16px;box-shadow:0 18px 30px rgba(0,0,0,.5)}
-#video .base:before{content:"";position:absolute;left:50%;top:0;width:16%;height:6px;transform:translateX(-50%);background:#0b0f17;border-radius:0 0 8px 8px}
-@media (max-width:760px){#video .vd{grid-template-columns:1fr;gap:28px}#video .pc{justify-self:stretch;max-width:none;padding:0 5%}#video .base{margin:0 -5.3%}#video li{font-size:15px}}
+/* v9.451 portatile in prospettiva con la tastiera (Ya: "inclinare il PC in modo che si veda la tastiera") */
+/* lo schermo si apre quando la sezione entra in vista (classe "in") e resta appena inclinato; il video prende la propria altezza 16:10 e non viene mai ritagliato (su Safari object-fit:cover tagliava l'indicatore) */
+#video .pc{justify-self:end;width:100%;max-width:700px;padding:0 8.4%;perspective:1600px;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
+#video .scr{position:relative;border:10px solid #121826;border-bottom-width:12px;border-radius:16px 16px 4px 4px;overflow:hidden;background:#07090d;box-shadow:0 0 70px rgba(46,230,201,.10);outline:1px solid rgba(46,230,201,.25);transform-origin:50% 100%;transform:rotateX(-86deg);transition:transform 1.6s cubic-bezier(.2,.75,.25,1) .25s}
+#video .pc.in .scr{transform:rotateX(6deg)}
+#video .scr:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#1b2231,#0b0f17);transition:opacity 1.1s ease .45s}
+#video .pc.in .scr:after{opacity:0}
+@media (prefers-reduced-motion:reduce){#video .scr{transform:none;transition:none}#video .scr:after{display:none}}
+#video video{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#07090d;display:block}
+#video .base{position:relative;margin:0 -10.5%;aspect-ratio:100/15;clip-path:polygon(7.2% 0,92.8% 0,100% 86%,99.2% 100%,.8% 100%,0 86%);background:linear-gradient(180deg,#2b3447 0%,#1b2231 62%,#121823 86%,#0b0f17 100%)}
+#video .base:before{content:"";position:absolute;left:15%;right:15%;top:9%;height:50%;clip-path:polygon(2.5% 0,97.5% 0,100% 100%,0 100%);background-color:#0c1018;background-image:linear-gradient(90deg,#273043 2px,transparent 2px),linear-gradient(#273043 2px,transparent 2px);background-size:6.25% 25%}
+#video .base:after{content:"";position:absolute;left:50%;top:64%;width:21%;height:20%;transform:translateX(-50%);border-radius:5px;background:#232c3d;box-shadow:inset 0 0 0 1px #313c52}
+@media (max-width:760px){#video .vd{grid-template-columns:1fr;gap:28px}#video .pc{justify-self:stretch;max-width:none;padding:0 9%}#video li{font-size:15px}}
 @media (max-width:700px){.gr-c.gr-c2{height:380px!important}.gr-leg{font-size:12px}.ae{width:22px;height:22px;font-size:11px}}
 /* ===== strumenti: 5 tessere (2 larghe + 3) ===== */
 .st{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:40px}

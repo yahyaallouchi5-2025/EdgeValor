@@ -567,7 +567,7 @@ def _azione(lang):
 # v9.440 (Ya, 17/12/2026: "gestisci") il video sta nello spazio pubblico "media" di Supabase (solo lettura per tutti,
 #   caricabile una sola volta): niente file pesanti nel repository. Se un giorno c'e' web/media/<file>, vince quello.
 # v9.449 (Ya, 17/12/2026: "applica il reel sul portatile") reel orizzontale 16:10 senza audio, scene: cicli, Bitcoin, COT, long
-REEL = {"it": "reel_pc.mp4", "en": "reel_pc.mp4"}
+REEL = {"it": "reel_pc2.mp4", "en": "reel_pc2.mp4"}   # v9.451 scene piu' lunghe (41 s)
 REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
 
 
@@ -583,13 +583,13 @@ def video_html(lang="it"):
     src = video_src(f)
     print("[vetrina] video del terminale:", src)
     if lang == "en":
-        t = ("In 30 seconds", "See the terminal in action.", "Everything you need to read the markets, in one terminal.",
+        t = ("In 40 seconds", "See the terminal in action.", "Everything you need to read the markets, in one terminal.",
              [("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the market you are watching."),
               ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
               ("C", "COT report on the chart", ": speculators and commercials, every week."),
               ("L", "Long and short on the chart", ": stop, target and how many lots to open.")], "Turn on sound", "Terminal video", "Mute")
     else:
-        t = ("In 30 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per leggere i mercati, in un solo terminale.",
+        t = ("In 40 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per leggere i mercati, in un solo terminale.",
              [("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, provati sul mercato che stai guardando."),
               ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e un righello per misurare ogni drawdown."),
               ("C", "Report COT sul grafico", ": speculatori e commerciali, ogni settimana."),
