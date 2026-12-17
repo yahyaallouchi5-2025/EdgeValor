@@ -564,12 +564,22 @@ def _azione(lang):
 #   GitHub in web/media/ (reel-it.mp4, reel-en.mp4: i video non passano dai pacchetti di testo). Senza file niente sezione.
 # v9.436 (Ya, 16/12/2026: "implementa quel reel senza musica, facciamo prima") un solo video muto per le due lingue
 REEL = {"it": "reel.mp4", "en": "reel.mp4"}
+# v9.440 (Ya, 17/12/2026: "gestisci") il video sta nello spazio pubblico "media" di Supabase (solo lettura per tutti,
+#   caricabile una sola volta): niente file pesanti nel repository. Se un giorno c'e' web/media/<file>, vince quello.
+REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
+
+
+def video_src(f):
+    """Indirizzo del video: copia locale del sito se presente, altrimenti Supabase."""
+    if os.path.exists(os.path.join(WEB_DIR, "media", f)):
+        return "/media/" + f
+    return REEL_URL + f
 
 
 def video_html(lang="it"):
     f = REEL["en" if lang == "en" else "it"]
-    if not os.path.exists(os.path.join(WEB_DIR, "media", f)):
-        return ""
+    src = video_src(f)
+    print("[vetrina] video del terminale:", src)
     if lang == "en":
         t = ("In 30 seconds", "See the terminal in action.", "What you find inside, straight to the point.",
              [("E", "Company earnings on the chart", ": estimate, reported EPS and price reaction."),
@@ -586,7 +596,7 @@ def video_html(lang="it"):
     return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
 <section id="video"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
   <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
- <div class="tel rv"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="/media/{f}#t=0.5"></video>
+ <div class="tel rv"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=0.5"></video>
   <span class="dur">0:28</span></div></div></section>
 """
 

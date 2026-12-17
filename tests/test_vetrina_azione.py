@@ -52,8 +52,10 @@ class TestAzione(unittest.TestCase):
         self.assertNotIn("gr-tabs", vetrina.grafico_html(cand, None))
 
     def test_video_solo_col_file(self):
-        self.assertEqual(vetrina.video_html("it"), "") if not os.path.exists(
-            os.path.join(vetrina.WEB_DIR, "media", "reel-it.mp4")) else None
+        # v9.440 il video c'e' sempre (Supabase se manca la copia locale), una volta sola nella sezione
+        h = vetrina.video_html("it")
+        self.assertEqual(h.count("<video"), 1)
+        self.assertIn("reel.mp4#t=0.5", h)
 
 
 if __name__ == "__main__":
