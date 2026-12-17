@@ -1,0 +1,31 @@
+STUDIO ORO E TITOLI DI STATO (studi/studio_oro_titoli.py) - 17/12/2026, storico al 2026-12-16
+Periodo 2006-01-03 - 2026-12-16 (20.9 anni). Misura: EURO, acquisto prudente, costi inclusi
+
+=== CONSERVATIVO
+                                    STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022
+                                  CAGR   Vol  MaxDD  R/V|  CAGR   Vol  MaxDD  R/V|
+0 attuale (oro 15, Tsy 22,5)       4.9   6.0   -9.0 0.817|   5.1   5.3   -6.4 0.962|  -3.5   -4.6   -4.8
+A oro 10, Tsy +5                   4.9   5.8   -8.8 0.845|   4.6   5.1   -6.5 0.902|  -3.1   -4.1   -4.5  scartata
+B oro 20, Tsy -5                   5.0   6.4   -9.0 0.781|   5.6   5.6   -6.4 1.000|  -4.0   -4.9   -5.0  ENTRA
+C oro 20, liquidita' -5            5.3   6.7   -9.6 0.791|   5.7   5.8   -6.9 0.983|  -4.2   -4.9   -5.4  ENTRA
+D oro 25, Tsy -5, liq. -5          5.3   7.2   -9.8 0.736|   6.1   6.2   -6.7 0.984|  -4.7   -5.4   -5.5  scartata
+E Tsy -5 in liquidita'             4.6   5.7   -8.5 0.807|   5.0   5.1   -5.9 0.980|  -3.2   -4.6   -4.5  ENTRA
+
+=== MODERATO
+                                    STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022
+                                  CAGR   Vol  MaxDD  R/V|  CAGR   Vol  MaxDD  R/V|
+0 attuale (oro 15, Tsy 15)         6.0   7.7  -11.6 0.779|   6.8   7.0   -7.4 0.971|  -6.0   -7.4   -4.4
+A oro 10, Tsy +5                   5.9   7.5  -11.3 0.787|   6.3   6.9   -7.5 0.913|  -6.1   -7.2   -4.2  scartata
+B oro 20, Tsy -5                   6.0   8.0  -11.6 0.750|   7.3   7.3   -7.7 1.000|  -5.9   -7.7   -4.7  ENTRA
+C oro 20, liquidita' -5            6.4   8.2  -12.0 0.780|   7.3   7.4   -7.4 0.986|  -5.8   -7.4   -5.1  ENTRA
+D oro 25, Tsy -5, liq. -5          6.4   8.6  -12.0 0.744|   7.8   7.7   -8.1 1.013|  -5.9   -8.1   -5.2  ENTRA
+E Tsy -5 in liquidita'             5.7   7.5  -11.0 0.760|   6.8   6.9   -7.4 0.986|  -6.0   -7.4   -4.1  ENTRA
+
+=== AGGRESSIVO
+                                    STUDIO 2006-2015     |  FUORI CAMPIONE 2016+   | crisi 2008  2020  2022
+                                  CAGR   Vol  MaxDD  R/V|  CAGR   Vol  MaxDD  R/V|
+0 attuale (oro 15, Tsy 5)         10.0  11.7  -15.1 0.855|  13.5  10.7  -13.1 1.262| -10.0  -13.1   -6.3
+A oro 10, Tsy 10                   9.9  11.3  -15.3 0.876|  13.4  10.6  -12.6 1.264| -10.1  -12.6   -6.4  ENTRA
+B oro 20, Tsy 0                   10.1  11.8  -15.1 0.856|  13.4  10.7  -13.5 1.252| -10.2  -13.5   -6.1  scartata
+C oro 20, indici -5               10.1  11.5  -14.9 0.878|  13.6  10.6  -12.8 1.283|  -9.2  -12.8   -6.0  ENTRA
+E Tsy 0, indici +5                10.2  12.2  -15.7 0.836|  13.5  10.9  -13.8 1.239| -10.9  -13.8   -6.5  scartata

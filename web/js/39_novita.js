@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-17T16:30",t:"Aggressivo: più oro da febbraio",p:1,x:"Dalla rotazione di febbraio 2027 nel portafoglio Aggressivo l'oro passa dal 15% al 20% della base e gli indici azionari scendono di 5 punti. Provato dal 2006, dentro e fuori campione: drawdown più contenuto nelle crisi del 2008, 2020 e 2022, con lo stesso rendimento. Conservativo e Moderato restano invariati."},
   {d:"2026-12-17T14:30",t:"Prezzi dei grafici ripuliti",x:"FTSE MIB e FTSE 100 tornano aggiornati; gli ETF frazionati (XLB, XLE, XLK, XLU, XLY, UNG, WEAT) hanno lo storico riproporzionato come sui broker, senza salti finti; tassi Fed Funds e SOFR di nuovo al giorno."},
   {d:"2026-12-17T13:00",t:"Uscita dallo schermo intero",x:"Corretto: uscendo dallo schermo intero il grafico torna di nuovo al suo posto nella scheda."},
   {d:"2026-12-17T00:30",t:"Sito: video del terminale e grafico di un'azione",x:"Nella pagina di presentazione ci sono ora il video del terminale e il grafico di un'azione con conti (E), ventaglio Range 5G e Sinewave, calcolati sui dati veri."},

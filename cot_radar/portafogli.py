@@ -196,13 +196,21 @@ COMPATTO_SOTTO = 10000
 UNISCI_COMPATTO = {"NASDAQ": "SP500"}
 
 
-def profilo_compatto(prof):
-    """Copia del profilo con i mercati di UNISCI_COMPATTO uniti al mercato indicato (stessa somma dei pesi)."""
-    base = dict(prof["base"])
+def _unisci(b):
+    base = dict(b)
     for k, dest in UNISCI_COMPATTO.items():
         if k in base:
             base[dest] = base.get(dest, 0) + base.pop(k)
-    return dict(prof, base=base)
+    return base
+
+
+def profilo_compatto(prof):
+    """Copia del profilo con i mercati di UNISCI_COMPATTO uniti al mercato indicato (stessa somma dei pesi).
+    v9.439 anche la base nuova (base_nuova, BASE_NUOVA_DAL) si unisce allo stesso modo."""
+    out = dict(prof, base=_unisci(prof["base"]))
+    if prof.get("base_nuova"):
+        out["base_nuova"] = _unisci(prof["base_nuova"])
+    return out
 
 
 # RIBILANCIO LENTO: ogni primo giorno di borsa del mese si CONTROLLA, ma si scambia solo se un mercato entra o esce
@@ -227,6 +235,42 @@ AZ_DOPO = ("aggressivo",)
 # 6,8% dopo tasse nel 2005-15); anche a 50.000 euro vince 4,9 volte su 10. Solo a commissione zero vincerebbe (6,7 su
 # 10) ma con drawdown peggiore 6,8 volte su 10. Il registro dei mesi passati non si riscrive.
 AZ_DOPO_FINO = "2027-01-01"
+# v9.439 (Ya, 17/12/2026: "vai, con precisione chirurgica") AGGRESSIVO: ORO 20%, INDICI AZIONARI -5 PUNTI dalla rotazione
+#   di FEBBRAIO 2027. Studio studi/studio_oro_titoli.py (motore vero, euro, acquisto prudente, costi inclusi), regola di
+#   scelta fissata prima: e' l'unica variante che migliora in tutti e due i periodi e in tutte e tre le crisi.
+#     attuale       2006-15 10,0% / -15,1% (R/V 0,855)   dal 2016 13,5% / -13,1% (R/V 1,262)   crisi 2008/2020/2022 -10,0/-13,1/-6,3
+#     oro 20, -5    2006-15 10,1% / -14,9% (R/V 0,878)   dal 2016 13,6% / -12,8% (R/V 1,283)   crisi                -9,2/-12,8/-6,0
+#   I 5 punti si tolgono a S&P 500, Nasdaq-100, Europa/Giappone ed emergenti in proporzione (stessa formula dello studio).
+#   Conservativo e Moderato restano al 15% di oro: piu' oro rende di piu' solo dal 2016 (rialzo eccezionale dell'oro) e
+#   peggiora il 2006-15 e le crisi. Come per la regola del ciclo (CICLO_DAL): la base nuova vale per lo storico prima del
+#   live e da BASE_NUOVA_DAL in poi; i mesi gia' pubblicati dal vivo (novembre 2026 - gennaio 2027) restano com'erano.
+BASE_NUOVA_DAL = "2027-02-01"
+
+
+def _base_oro20(b, meno=0.05, oro=0.05):
+    out = dict(b)
+    out["GOLD"] = out["GOLD"] + oro
+    ind = ("SP500", "NASDAQ", "EAFE", "EM")             # = INDICI_AZ (definito piu' sotto nel file)
+    tot = sum(out[k] for k in ind if k in out)
+    for k in ind:
+        if k in out:
+            out[k] = out[k] * (tot - meno) / tot
+    assert abs(sum(out.values()) - 1) < 1e-9, sum(out.values())
+    return out
+
+
+for _p in PROFILI:
+    if _p["id"] == "aggressivo":
+        _p["base_nuova"] = _base_oro20(_p["base"])
+
+
+def base_di(profilo, giorno):
+    """v9.439 pesi base del profilo validi per la rotazione del giorno (la base nuova vale prima del live e da BASE_NUOVA_DAL)."""
+    if profilo.get("base_nuova") and (giorno < LIVE_V3_DAL or giorno >= BASE_NUOVA_DAL):
+        return profilo["base_nuova"]
+    return profilo["base"]
+
+
 for _p in PROFILI:                                   # mercati ammessi = quelli della base (per la pagina)
     _p["ammessi"] = [k for k in _p["base"] if k != "CASH"] + (["AZ"] if _p.get("az") else [])
 INIZIO = "2006-01-01"          # primo ribilanciamento (prima i dati degli ETF sono troppo pochi)
@@ -815,7 +859,7 @@ def scegli(profilo, g, i, sc, regola=None, giorno=None):
             pesi["CASH"] = az
             esclusi.append({"k": "AZ", "score": None, "trend": trend, "base": round(az * 100, 1),
                             "motivo": "S&P 500 sotto la media a 200 giorni: le azioni scelte sono in pausa nella liquidità"})
-    for k, w in profilo["base"].items():
+    for k, w in base_di(profilo, giorno).items():          # v9.439 base valida in questa data
         w = w * (1 - az0)                                       # la base occupa cio' che resta dopo la quota azioni
         if k == "SP500" and az0 and not az:
             w += az0                                            # v7.1: quota delle 5 azioni -> S&P 500 (stesso filtro)

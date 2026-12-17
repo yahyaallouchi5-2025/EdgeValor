@@ -51,7 +51,7 @@ class Portafogli(unittest.TestCase):
                 for k, w in pesi.items():
                     if k != "CASH":
                         self.assertIn(k, prof["ammessi"])                         # solo mercati del profilo
-                        self.assertLessEqual(w, prof["base"][k] + 1e-6)          # mai oltre il peso della base
+                        self.assertLessEqual(w, P.base_di(prof, g.date[i])[k] + 1e-6)   # mai oltre il peso della base valida in quella data (v9.439)
 
     def test_trend_negativo_peso_in_liquidita(self):
         px = dict(self.px)
