@@ -1,3 +1,8 @@
+// v9.450 GIORNO VERO DEL REPORT COT (Ya, 18/12/2026: "report del 17, oggi giovedì: è un errore?"):
+//   di norma il dato e' del martedi' e la CFTC lo pubblica il venerdi' (+3 giorni); con le festivita' la CFTC sposta
+//   il calendario (es. dato di lunedi' 14/12/2026 pubblicato mercoledi' 16/12). Le etichette usano il giorno reale del dato.
+function cotGiorno(d){try{return ["domenica","luned\u00ec","marted\u00ec","mercoled\u00ec","gioved\u00ec","venerd\u00ec","sabato"][new Date(Date.parse(d+"T12:00Z")).getUTCDay()];}catch(e){return "";}}
+function cotUscita(d){try{const t=Date.parse(d+"T12:00Z"),g=new Date(t).getUTCDay();return new Date(t+(g==1?2:3)*864e5).toISOString().slice(0,10);}catch(e){return d;}}
 /* ---------- grafico a candele (TradingView) ----------
    Clic su una scheda, una riga di tabella o uno strumento -> si apre un pannello con il grafico a candele.
    Il widget gratuito di TradingView si carica SOLO al primo clic (la dashboard resta veloce e funziona offline).
@@ -153,7 +158,7 @@ function lettura(spec,f,p,k,inv){
  const dett=[],metti=(t,v,h)=>{dett.push({t,v,h});};
  metti("Speculatori in dettaglio",`${pc1(uv)} ultima sett.`,`<b>Speculatori</b> (grandi fondi): nell'ultima settimana hanno <b style="color:${uv>=0?verde:rosso}">${uv>=0?"comprato":"venduto"}</b> (${pc1(uv)} dei contratti aperti).
   Nelle ultime 3 settimane ${n3<2?"la direzione &egrave; mista":`hanno ${compra?"comprato":"venduto"} ${n3==3?"tutte e 3 le settimane":"2 settimane su 3"} (<b style="color:${compra?verde:rosso}">${pc1(t.tot)}</b> in totale)`}.
-  ${pos?`Oggi: ${pos}.`:""} <span class="small">Dato di marted&igrave; ${fd(ud)}, uscito venerd&igrave; ${fd(ven.toISOString().slice(0,10))}.</span>`);
+  ${pos?`Oggi: ${pos}.`:""} <span class="small">Dato di ${cotGiorno(ud)} ${fd(ud)}, uscito ${cotGiorno(cotUscita(ud))} ${fd(cotUscita(ud))}.</span>`);
  // --- Commercials (chi produce o usa davvero il sottostante e si copre)
  const acc=o.comm_acc,cm=gambe.map(g=>{const c=(D.assets[g]||{}).comm;return c&&(c.idx>=80||c.idx<=20)?`COT Index ${c.idx>=80?"da 80 in su":"fino a 20"} su ${esc(g)}`:null;}).filter(Boolean);
  const cmTesto=cm.length?cm.join(" &middot; "):"nessuna indicazione";
@@ -328,9 +333,9 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];
    rs.forEach((x,j)=>x.classList.toggle("on",j==i));
-   tip.innerHTML=`<b>Report del ${fd(ven(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em>${flussiLs(spec,d).map(q=>{
+   tip.innerHTML=`<b>Report del ${fd(cotUscita(d))}</b><em style="color:${v>=0?"var(--sb)":"var(--ss)"}">${sgn(v)} open interest</em>${flussiLs(spec,d).map(q=>{
      const num=(n,su)=>`<i style="color:${!n?"var(--ink2)":(n>0)==su?"var(--sb)":"var(--ss)"}">${n>0?"+":n<0?"−":""}${(()=>{try{return Math.abs(n).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"});}catch(e){return fx(Math.abs(n),0);}})()}</i>`;   // "always": in italiano anche 1.328 ha il punto
-     return `<span class="sk-tls">${q.n?`<u>${esc(q.n)}</u>`:""}Long ${num(q.l,true)}<s>·</s>Short ${num(q.s,false)}${q.n?"":" "+T("contratti")}</span>`;}).join("")}<small>speculatori, dato di marted&igrave; ${fd(d)}</small>`;
+     return `<span class="sk-tls">${q.n?`<u>${esc(q.n)}</u>`:""}Long ${num(q.l,true)}<s>·</s>Short ${num(q.s,false)}${q.n?"":" "+T("contratti")}</span>`;}).join("")}<small>speculatori, dato di ${cotGiorno(d)} ${fd(d)}</small>`;
    tip.hidden=false;const x=(i+.5)/f.length*r.width,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";};
   const via=()=>{tip.hidden=true;rs.forEach(x=>x.classList.remove("on"));};
   fp.addEventListener("pointermove",mostra);fp.addEventListener("pointerdown",mostra);fp.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")via();});
