@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-17T13:00",t:"Uscita dallo schermo intero",x:"Corretto: uscendo dallo schermo intero il grafico torna di nuovo al suo posto nella scheda."},
   {d:"2026-12-17T00:30",t:"Sito: video del terminale e grafico di un'azione",x:"Nella pagina di presentazione ci sono ora il video del terminale e il grafico di un'azione con conti (E), ventaglio Range 5G e Sinewave, calcolati sui dati veri."},
   {d:"2026-12-17T00:10",t:"Grafico in una finestra separata",p:1,x:"Nuovo pulsante accanto a schermo intero: apre il grafico in una finestra a parte, da spostare su un altro schermo mentre usi il terminale. Stesso mercato, timeframe e indicatori; resta collegato al tuo account e si mette in pausa se esci."},
   {d:"2026-12-16T23:55",t:"Linee del report COT allineate alle fasce",x:"Le fasce verdi e rosse degli speculatori ora partono e finiscono esattamente sulla linea del report COT, anche su 1 ora e 4 ore. Con la vista larga resta solo la linea dell'ultimo report (gli altri sono tacche sull'asse): avvicinando tornano tutte."},

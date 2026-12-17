@@ -2389,7 +2389,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    bf.innerHTML=ico(on?"esci":"full");bf.title=on?"Esci dallo schermo intero":"Schermo intero";bf.setAttribute("aria-label",bf.title);ridisegna();}
   const tasto=e=>{if(e.key=="Escape")esci(true);};
   const indietro=()=>esci(false);                     // tasto indietro del telefono/browser: la voce e' gia' tolta
-  function esci(togliVoce){if(!S.full||window.EB_FIN)return;   // v9.435 nella finestra separata il grafico resta sempre a tutta paginaremoveEventListener("keydown",tasto);removeEventListener("popstate",indietro);stile(false);
+  // v9.435 nella finestra separata (window.EB_FIN, 47a_finestra.js) il grafico resta sempre a tutta pagina
+  // v9.437 (controllo visivo fallito dal 17/12 00:52) il commento qui sopra prima stava sulla stessa riga e "spegneva"
+  //   il resto della funzione: uscendo dallo schermo intero il grafico non tornava nella scheda
+  function esci(togliVoce){if(!S.full||window.EB_FIN)return;removeEventListener("keydown",tasto);removeEventListener("popstate",indietro);stile(false);
    if(togliVoce){try{if(history.state&&history.state.vfcFull)history.back();}catch(_){}}}
   W0._esciPieno=()=>esci(true);W0._chiudiPieno=()=>esci(false);   // v9.365 per il selettore dei mercati e per la pulizia degli orfani
   bf.onclick=e=>{e.stopPropagation();if(S.full){esci(true);return;}
