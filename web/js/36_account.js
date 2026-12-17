@@ -269,6 +269,11 @@ aggiorna();mostra(false);avviso("Sei uscito dal profilo");
   // v7.95 chiamata a una funzione del database con l'accesso dell'utente (usata dal riquadro Admin)
   rpc:(nome,corpo)=>db("rpc/"+nome,{method:"POST",body:JSON.stringify(corpo||{})}),
   db:(percorso,opz)=>db(percorso,opz),            // v9.203 tabelle con RLS (allerte, notifiche): 44_allerte.js
+  // v9.447 caricamento di un file nello spazio di Supabase con l'accesso dell'utente (immagini del grafico condivise)
+  file:async(percorso,corpo,tipo)=>{const t=await codice();if(!t)throw new Error("senza sessione");
+   const r=await fetch(API+"/storage/v1/object/"+percorso,{method:"POST",headers:Object.assign(intest(t),{"Content-Type":tipo,"x-upsert":"false"}),body:corpo});
+   if(!r.ok)throw new Error("HTTP "+r.status);return API+"/storage/v1/object/public/"+percorso;},
+  pubblico:percorso=>API+"/storage/v1/object/public/"+percorso,
   // v8.11 per l'area abbonamento (46_abbonamento.js): codice di accesso valido e rilettura del profilo
   token:()=>codice(),ricarica:()=>{P=null;return carica().then(()=>{if(!box.hidden)disegna();});},
   // v8.95 ordine delle card della pagina Mercati (41_hub_mercati.js), colonna "ordine" della propria riga in "liste"

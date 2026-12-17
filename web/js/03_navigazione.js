@@ -61,8 +61,14 @@ document.addEventListener("click",ev=>{const a=ev.target.closest("[data-vai]");i
 setTimeout(()=>{const t=location.hash.slice(1);if(/^[a-z]+$/.test(t)&&$(t)&&document.querySelector(`#nav button[data-t=${t}]`))go(t);},0);
 // v9.406 "Apri in una nuova scheda" dal tasto destro del grafico: #g=<strumento>&tf=<timeframe> apre quel grafico
 //   (quando il terminale ha finito di caricare: si riprova per qualche secondo) e poi pulisce l'indirizzo.
-(function(){const m=location.hash.match(/^#g=([^&]+)(?:&tf=([a-z0-9]+))?/);if(!m)return;const sp=decodeURIComponent(m[1]),tf=m[2];let n=0;
+// v9.447 anche dalla pagina di un'immagine condivisa (edgevalor.com/x/): "Apri il grafico" lascia {h:"#g=...",t} in
+//   localStorage "ebApri"; chi non ha ancora fatto l'accesso lo ritrova dopo l'accesso (valido 24 ore), poi si cancella.
+(function(){let h=location.hash;if(!/^#g=/.test(h)){try{const x=JSON.parse(localStorage.getItem("ebApri")||"null");h=x&&x.h&&Date.now()-x.t<864e5?x.h:"";}catch(_){h="";}}
+ const m=h.match(/^#g=([^&]+)(?:&tf=([a-z0-9]+))?/);if(!m)return;const sp=decodeURIComponent(m[1]),tf=m[2];let n=0;
  const prova=()=>{if(typeof apriGrafico!="function"||!document.querySelector("#nav")){if(++n<40)setTimeout(prova,250);return;}
+  const ses=window.ebAccount&&ebAccount.stato&&ebAccount.stato().sessione;
+  if(!ses){try{localStorage.setItem("ebApri",JSON.stringify({h,t:Date.now()}));}catch(_){}console.log("[EdgeValor] grafico condiviso: dopo l'accesso",sp);return;}
+  try{localStorage.removeItem("ebApri");}catch(_){}
   try{apriGrafico(sp);console.log("[EdgeValor] grafico da nuova scheda:",sp,tf||"");
    if(tf)setTimeout(()=>{const b=document.querySelector(`.vfc-w [data-tf="${tf}"]`);if(b&&!b.classList.contains("on"))b.click();},1800);
    history.replaceState(null,"",location.pathname+location.search);}catch(e){console.warn("[EdgeValor] grafico da nuova scheda non aperto",e);}};

@@ -24,6 +24,7 @@ import re
 from urllib.parse import quote   # v8.23 indirizzo di ritorno del pulsante Google
 from .config import SITO_PUBBLICO, SUPABASE_PUBBLICA, SUPABASE_URL, TELEGRAM_CANALE
 from .log import log
+RAW_D1 = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/orari/pubblico/d1/"   # v9.447 prezzo di oggi nella pagina /x/
 
 TG = TELEGRAM_CANALE
 from datetime import datetime
@@ -217,6 +218,61 @@ OFFERTE = f"""
 <div id="omot" class="omot" hidden></div>
 <div class="fine" style="justify-content:center;text-align:center"><a class="btn sec" href="/terminale/">Torna al terminale</a></div>
 """
+# v9.447 IMMAGINE DEL GRAFICO CONDIVISA (Ya, 17/12/2026: "come TradingView: chi apre il link vede il mercato e per usare il
+#   grafico deve accedere"). edgevalor.com/x/?i=<id>: legge dallo spazio pubblico "istantanee" di Supabase l'immagine
+#   (x/<id>.png) e i suoi dati (x/<id>.json: strumento, nome, timeframe, prezzo, ora). Immagine grande, clic = schermo
+#   intero; "Apri il grafico" porta al terminale su quel mercato e timeframe (chi non ha fatto l'accesso passa dall'accesso
+#   e il grafico si apre dopo: localStorage "ebApri", 03_navigazione.js). Prezzo di oggi dal file giornaliero pubblico.
+#   Le immagini non scadono. Pagina fuori da Google (noindex) e fuori dalla sitemap.
+ISTANTANEA = """
+<div class="xtit"><div><h1 id="xnome">Grafico condiviso</h1><p id="xsub">Carico l'immagine…</p></div>
+ <button type="button" class="btn sec" id="xcp">Copia link</button></div>
+<button type="button" class="xfr" id="xfr" aria-label="Guarda a schermo intero"><img id="ximg" alt="Grafico condiviso"><span>Schermo intero</span></button>
+<div class="xcta"><div><h2>Vuoi vederlo dal vivo?</h2><p>Disegna, cambia timeframe e aggiungi indicatori su questo mercato. 7 giorni di prova.</p></div>
+ <a class="btn pri" id="xapri" href="/terminale/">Apri il grafico</a></div>
+<div class="xvel" id="xvel" hidden><img id="xbig" alt=""><button type="button" class="xchiudi" aria-label="Chiudi">&times;</button></div>
+"""
+CSS_ISTANTANEA = """
+.xtit{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.xtit h1{margin:0;font:800 clamp(26px,3.4vw,38px)/1.1 "Inter Display","Inter",system-ui;letter-spacing:-1px}
+.xtit p{margin:6px 0 0;color:var(--mute);font-size:15px}.xtit p b{color:var(--ink2)}.xtit p b.su{color:var(--su,#38d39f)}.xtit p b.giu{color:var(--giu,#f2716b)}
+.xfr{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b0f17;cursor:zoom-in}
+.xfr img{display:block;width:100%;height:auto;min-height:200px}
+.xfr span{position:absolute;right:12px;top:12px;padding:6px 12px;border-radius:99px;background:rgba(5,11,24,.8);border:1px solid var(--line);color:var(--ink2);font:600 13px "Inter",system-ui;opacity:0;transition:opacity .2s}
+.xfr:hover span{opacity:1}
+.xcta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:20px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:rgba(11,29,66,.45)}
+.xcta h2{margin:0 0 4px;font-size:20px}.xcta p{margin:0;color:var(--ink2)}
+.xvel{position:fixed;inset:0;z-index:100;background:rgba(3,7,15,.94);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.xvel[hidden]{display:none}.xvel img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.xchiudi{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(11,23,48,.9);color:var(--ink);font-size:24px;cursor:pointer}
+@media (max-width:640px){.xcta{padding:18px}.xcta .btn{width:100%;justify-content:center}.xtit .btn{display:none}}
+"""
+JS_ISTANTANEA = """<script>(function(){var API="__API__",RAW="__RAW__";
+ var id=(location.search.match(/[?&]i=([A-Za-z0-9]{10})(?:&|$)/)||[])[1],$=function(x){return document.getElementById(x);};
+ function sub(h){$("xsub").innerHTML=h;}
+ if(!id){$("xnome").textContent="Immagine non trovata";sub("Il link non è completo.");$("xfr").hidden=true;return;}
+ var url=API+"/storage/v1/object/public/istantanee/x/"+id;
+ $("ximg").src=url+".png";$("xbig").src=url+".png";
+ $("ximg").onerror=function(){$("xnome").textContent="Immagine non trovata";sub("Il link non è valido o l'immagine non c'è più.");$("xfr").hidden=true;};
+ $("xfr").onclick=function(){$("xvel").hidden=false;};$("xvel").onclick=function(){$("xvel").hidden=true;};
+ addEventListener("keydown",function(e){if(e.key=="Escape")$("xvel").hidden=true;});
+ $("xcp").onclick=function(){try{navigator.clipboard.writeText(location.href);$("xcp").textContent="Link copiato";}catch(e){}};
+ var TF={h:"1 ora","4h":"4 ore",d:"giornaliero",w:"settimanale",m:"mensile"};
+ var DEC=null;   // decimali del prezzo di allora: il prezzo di oggi si scrive con gli stessi
+ function num(v){if(v==null)return "–";var d=DEC!=null?DEC:(v>=1000?2:v>=1?4:5);return Number(v).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});}
+ fetch(url+".json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(m){
+  if(m.p!=null){var dp=String(m.p).split(".")[1];DEC=Math.min(6,dp?dp.length:0);}
+  var nome=(m.nome||"Grafico")+" · "+(TF[m.tf]||m.tf||"");$("xnome").textContent=nome;document.title=nome+" · EdgeValor";
+  var d=new Date(m.t),p=function(n){return String(n).padStart(2,"0");};
+  var testo="Condiviso il "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" alle "+p(d.getHours())+":"+p(d.getMinutes())+(m.p!=null?" · prezzo allora <b>"+num(m.p)+"</b>":"");sub(testo);
+  if(m.s){var h="#g="+encodeURIComponent(m.s)+(m.tf?"&tf="+m.tf:"");$("xapri").href="/terminale/"+h;
+   $("xapri").onclick=function(){try{localStorage.setItem("ebApri",JSON.stringify({h:h,t:Date.now()}));}catch(e){}};}
+  // prezzo di oggi: ultima chiusura del file giornaliero pubblico dello strumento (se c'e')
+  if(m.sym&&m.p!=null)fetch(RAW+encodeURIComponent(m.sym)+".json").then(function(r){return r.ok?r.json():null;}).then(function(x){
+   var u=x&&x.d&&x.d.length?+x.d[x.d.length-1][4]:null;if(!u)return;var v=(u/m.p-1)*100;if(Math.abs(v)<0.005)v=0;
+   sub(testo+" · oggi <b class=\\""+(v>=0?"su":"giu")+"\\">"+num(u)+" ("+(v>=0?"+":"")+v.toFixed(2).replace(".",",")+"%)</b>");}).catch(function(){});
+ }).catch(function(){sub("Grafico condiviso da un utente EdgeValor.");});
+})();</script>"""
 # v9.33 MOTIVO (facoltativo) dopo la disiscrizione: scelte a pillola + nota + Invia -> funzione motivo-uscita (email a Ya)
 CSS_OFFERTE = """
 .omot{max-width:560px;margin:36px auto 0;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(11,29,66,.45);display:flex;flex-direction:column;gap:14px}
@@ -324,5 +380,9 @@ def crea(cartella, home):
     # v9.28 disiscrizione dalle offerte: pagina scritta ma NON restituita (fuori dalla sitemap) e fuori da Google
     scrivi(cartella, "offerte", "Email con le offerte · EdgeValor", "Scegli se ricevere le email con le offerte di EdgeValor.",
            OFFERTE, testa, piede, extra=JS_OFFERTE.replace("__API__", SUPABASE_URL), css=CSS_OFFERTE,
+           head='<meta name="robots" content="noindex">')
+    # v9.447 pagina delle immagini condivise: fuori dalla sitemap e da Google
+    scrivi(cartella, "x", "Grafico condiviso · EdgeValor", "Un grafico condiviso dal terminale EdgeValor.",
+           ISTANTANEA, testa, piede, extra=JS_ISTANTANEA.replace("__API__", SUPABASE_URL).replace("__RAW__", RAW_D1), css=CSS_ISTANTANEA,
            head='<meta name="robots" content="noindex">')
     return fatte

@@ -1606,7 +1606,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   funzioni utili"). Solo col mouse e solo dentro l'area delle candele; Maiusc + tasto destro = menu del browser.
   //   Voci al prezzo cliccato (alert, linea, long/short con stop e obiettivo dal Range 5G, copia) e sul grafico (Range 5G,
   //   vista, immagine PNG, nuova scheda). Scorciatoie: Alt+A alert, Alt+H linea, Alt+L long, Alt+S short al prezzo del mirino.
-  const ICX={copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  const ICX={link:'<path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1-1"/>',copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
    png:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
    tab:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
    fissa:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -1620,7 +1620,45 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function lineaQui(p){const B=S.B[S.tf];if(B&&B.length&&p>0)fineDisegno({k:"oriz",p:[{t:B[B.length-1].t,y:p}]});}
   function alertQui(p){const st=ALOK()?ebAllerte.strumentoAttivo():null;if(st&&p>0)ebAllerte.apri(st,p);}
   // immagine del grafico: gli SVG del riquadro con gli stili calcolati copiati dentro (senza, il PNG uscirebbe senza colori)
-  function salvaPNG(){try{nascondi();const r=g.getBoundingClientRect(),sc=2,cv=document.createElement("canvas");cv.width=Math.round(r.width*sc);cv.height=Math.round(r.height*sc);
+  /* v9.447 IMMAGINE CONDIVISA CON LINK (Ya, 17/12/2026: "come TradingView, porta chi lo apre su EdgeValor; l'immagine non
+     scade mai"). L'immagine del grafico (stessa di "Salva immagine") va nello spazio pubblico "istantanee" di Supabase
+     come x/<id>.png con accanto x/<id>.json (strumento, nome, timeframe, prezzo, ora); una riga nella tabella istantanee
+     tiene la galleria "Le mie immagini". Il link https://edgevalor.com/x/?i=<id> apre la pagina pubblica con l'immagine e
+     "Apri il grafico" (accesso, poi quel mercato su quel timeframe). id = 10 lettere/cifre casuali (non si indovina).
+     DEBUG: console "[EdgeValor] link immagine: ..." */
+  function toast(t){let el=W0.querySelector(".vfc-toast");if(!el){el=document.createElement("div");el.className="vfc-toast";el.setAttribute("role","status");W0.appendChild(el);}
+   el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),3200);}
+  function linkImmagine(){const EN=EB_LANG=="en",A=window.ebAccount;
+   if(!A||!A.file||!A.stato().sessione){toast(EN?"Sign in to create the link":"Accedi per creare il link");return;}
+   const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
+   toast(EN?"Creating the link…":"Creo il link…");
+   salvaPNG((blob,nome)=>{const B=S.B[S.tf]||[],u=B[B.length-1],spec=(window.TV&&TV.spec)||"",prezzo=u?u.c:null;
+    const meta={v:1,s:spec,sym:s[0],nome:String(nome||"").trim(),tf:S.tf,p:prezzo,t:new Date().toISOString(),lang:EB_LANG};
+    A.file("istantanee/x/"+id+".png",blob,"image/png")
+     .then(()=>A.file("istantanee/x/"+id+".json",JSON.stringify(meta),"application/json"))
+     .then(()=>A.db("istantanee",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({id,simbolo:spec,nome:meta.nome,tf:S.tf,prezzo})}).catch(e=>console.warn("[EdgeValor] link immagine: galleria non aggiornata",e)))
+     .then(()=>{const url="https://edgevalor.com/x/?i="+id;console.log("[EdgeValor] link immagine:",url);
+      const fatto=()=>toast(EN?"Link copied":"Link copiato");
+      try{navigator.clipboard.writeText(url).then(fatto,()=>{prompt(EN?"Image link":"Link dell'immagine",url);});}catch(_){prompt(EN?"Image link":"Link dell'immagine",url);}})
+     .catch(e=>{console.warn("[EdgeValor] link immagine: non riuscito",e);toast(EN?"Link not created, try again":"Link non creato, riprova");});});}
+  // galleria "Le mie immagini": ultime 60, clic = apre la pagina condivisa, pulsante = copia il link, cestino = toglie dalla galleria
+  function galleria(){const EN=EB_LANG=="en",A=window.ebAccount;if(!A||!A.db||!A.stato().sessione){toast(EN?"Sign in to see your images":"Accedi per vedere le tue immagini");return;}
+   let m=document.querySelector(".vfc-gal");if(m)m.remove();m=document.createElement("div");m.className="vfc-gal";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My images":"Le mie immagini");
+   m.innerHTML=`<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"My images":"Le mie immagini"}</b><button type="button" class="vfc-galx" aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div><div class="vfc-galg"><p class="vfc-galv">${EN?"Loading…":"Carico…"}</p></div></div>`;
+   document.body.appendChild(m);const chiudi=()=>{m.remove();removeEventListener("keydown",esc1,true);},esc1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   addEventListener("keydown",esc1,true);m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx"))chiudi();});
+   const dd=t=>{const x=new Date(t),p=n=>String(n).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+" "+p(x.getHours())+":"+p(x.getMinutes());};
+   const TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"};
+   A.db("istantanee?select=id,nome,tf,creato&order=creato.desc&limit=60").then(r=>{const g=m.querySelector(".vfc-galg");
+    if(!r||!r.length){g.innerHTML=`<p class="vfc-galv">${EN?"No images yet: right click on the chart, then \"Copy image link\".":"Ancora nessuna immagine: tasto destro sul grafico, poi \"Copia link dell'immagine\"."}</p>`;return;}
+    g.innerHTML=r.map(x=>`<div class="vfc-gali" data-id="${esc(x.id)}"><a href="https://edgevalor.com/x/?i=${esc(x.id)}" target="_blank" rel="noopener"><img loading="lazy" src="${A.pubblico("istantanee/x/"+x.id+".png")}" alt=""></a>
+      <div class="vfc-galt"><span><b>${esc(x.nome||"")}</b> · ${TF[x.tf]||esc(x.tf||"")}<small>${dd(x.creato)}</small></span>
+      <button type="button" data-cp title="${EN?"Copy link":"Copia link"}" aria-label="${EN?"Copy link":"Copia link"}">${icx("link")}</button><button type="button" data-via title="${EN?"Remove from gallery":"Togli dalla galleria"}" aria-label="${EN?"Remove from gallery":"Togli dalla galleria"}">${ico("cestino")}</button></div></div>`).join("");
+    g.onclick=e=>{const it=e.target.closest(".vfc-gali");if(!it)return;const id=it.dataset.id;
+     if(e.target.closest("[data-cp]")){try{navigator.clipboard.writeText("https://edgevalor.com/x/?i="+id);}catch(_){}toast(EN?"Link copied":"Link copiato");}
+     else if(e.target.closest("[data-via]")){A.db("istantanee?id=eq."+encodeURIComponent(id),{method:"DELETE",h:{Prefer:"return=minimal"}}).then(()=>{it.remove();console.log("[EdgeValor] galleria: tolta",id);}).catch(er=>console.warn("[EdgeValor] galleria:",er));}};})
+   .catch(e=>{console.warn("[EdgeValor] galleria:",e);m.querySelector(".vfc-galg").innerHTML=`<p class="vfc-galv">${EN?"Gallery not available right now.":"Galleria non disponibile in questo momento."}</p>`;});}
+  function salvaPNG(cb){try{nascondi();   /* v9.447 cb(blob, nome): l'immagine va al chiamante (link condiviso) invece che nei download */const r=g.getBoundingClientRect(),sc=2,cv=document.createElement("canvas");cv.width=Math.round(r.width*sc);cv.height=Math.round(r.height*sc);
     const cx=cv.getContext("2d");cx.fillStyle=getComputedStyle(W0).backgroundColor&&getComputedStyle(W0).backgroundColor!="rgba(0, 0, 0, 0)"?getComputedStyle(W0).backgroundColor:getComputedStyle(document.body).backgroundColor||"#0f1115";cx.fillRect(0,0,cv.width,cv.height);
     const P=["fill","stroke","stroke-width","stroke-dasharray","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","text-anchor","visibility","display"];
     const svgs=[...g.querySelectorAll("svg")].filter(v=>v.getBoundingClientRect().width>50);let fatti=0;
@@ -1629,7 +1667,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       // firma in basso a sinistra: EdgeValor · strumento · timeframe · data
       cx.font=`600 ${12*sc}px system-ui,-apple-system,Segoe UI,sans-serif`;cx.fillStyle="rgba(226,232,240,.55)";
       cx.fillText(`EdgeValor · ${nome} · ${TTL(S.tf)} · ${new Date().toLocaleDateString(EB_LOC)}`,10*sc,cv.height-8*sc);
-      cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);
+      cv.toBlob(b=>{if(cb){cb(b,nome);return;}const a=document.createElement("a");a.href=URL.createObjectURL(b);
       a.download=`EdgeValor ${nome.replace(/[^\w .-]+/g,"").trim()} ${S.tf} ${new Date().toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
       console.log("[EdgeValor] menu: immagine del grafico salvata",cv.width+"x"+cv.height);},"image/png");};
     for(const v of svgs){const b=v.getBoundingClientRect(),cl=v.cloneNode(true),orig=[v,...v.querySelectorAll("*")],copia=[cl,...cl.querySelectorAll("*")];
@@ -1651,6 +1689,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     (SK?(rOn&&vis?v("fx","fissa",F?T2("Sblocca Range 5G","Unlock Range 5D"):T2("Fissa Range 5G","Fix Range 5D")):"")+
      v("rg","rng",rOn&&vis?T2("Nascondi Range 5G","Hide Range 5D"):T2("Mostra Range 5G","Show Range 5D")):"")+
     v("rv","reset",T2("Ripristina vista","Reset view"))+v("pn","png",T2("Salva immagine (PNG)","Save image (PNG)"))+
+    v("ln","link",T2("Copia link dell'immagine","Copy image link"))+v("gal","png",T2("Le mie immagini","My images"))+
     v("nt","tab",T2("Apri in una nuova scheda","Open in a new tab"));
    W0.appendChild(m);const rr=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(e.clientX+2,innerWidth-rr.width-6))+"px";m.style.top=Math.max(6,Math.min(e.clientY+2,innerHeight-rr.height-6))+"px";S.TM=m;
    m.addEventListener("contextmenu",ev=>ev.preventDefault());
@@ -1664,6 +1703,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(a=="rg"){if(!rOn){const bi=W0.querySelector('[data-i="rng"]');if(bi)bi.click();}else rngAz("rgv");}
     else if(a=="rv"){const r=W0.querySelector("[data-r]");if(r)r.click();}
     else if(a=="pn")salvaPNG();
+    else if(a=="ln")linkImmagine();
+    else if(a=="gal")galleria();
     else if(a=="nt"){const sp=window.TV&&TV.spec;if(sp)window.open(location.pathname+"#g="+encodeURIComponent(sp)+"&tf="+S.tf,"_blank","noopener");}};
    return true;}
   // v9.445 MENU DEL TASTO DESTRO SUL PANNELLO "LETTURA DI OGGI" (Ya, 17/12/2026: "non devo dare all'utente la sensazione

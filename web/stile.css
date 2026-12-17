@@ -7853,3 +7853,18 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-leg .lg-ccm{background:#9aa6bd;margin-left:6px}
 .vfc-tnc{color:#38bdf8}.vfc-tcm{color:#9aa6bd}
 .vfc-ctx kbd.vfc-ok{color:var(--b);font-weight:700}   /* v9.445 voce gia accesa nel menu del pannello */
+
+/* v9.447 link dell'immagine del grafico: avviso breve e galleria "Le mie immagini" (13c_candele.js) */
+.vfc-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:1400;padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px "Inter",system-ui;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.vfc-toast.on{opacity:1;transform:translate(-50%,0)}
+.vfc-gal{position:fixed;inset:0;z-index:1350;background:rgba(3,7,15,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.vfc-galb{width:min(980px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.vfc-galh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.vfc-galh b{font-size:16px}
+.vfc-galx{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:grid;place-items:center}.vfc-galx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.vfc-galg{overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vfc-galv{grid-column:1/-1;color:var(--mute);margin:10px 0}
+.vfc-gali{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.2);transition:border-color .2s}.vfc-gali:hover{border-color:var(--acc,#2bb5a0)}
+.vfc-gali img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left}
+.vfc-galt{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px;color:var(--ink2)}.vfc-galt span{flex:1;min-width:0}.vfc-galt small{display:block;color:var(--mute);font-size:11.5px}
+.vfc-galt button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:grid;place-items:center}.vfc-galt button:hover{color:var(--ink);border-color:var(--acc,#2bb5a0)}
+.vfc-galt button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
