@@ -187,7 +187,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const COT=NM||O.d1?[]:MON?MON.cot.map(ts):SK?[]:[t0];   // v9.300 azioni (O.d1): niente report COT
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,coti:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   S.ind.svolta=false;
@@ -211,7 +211,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(era.length){for(const [k,id,v,col] of era){S.ind[k]=false;if(S.tec.length<TEC_MAX&&!S.tec.some(t=>t.id==id&&(id!="mm"||t.v.n==v.n)))S.tec.push(tecNuovo(id,v,col));}
     try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}tecSalva();console.info("[EdgeValor] indicatori di prima passati al nuovo elenco:",era.map(e=>e[0]).join(", "));}}
   S.ind.m50=S.ind.m200=S.ind.rsi=false;
-  if(O.d1)["cot","cotx","cor","dxy"].forEach(k=>S.ind[k]=false);   // v9.300 azioni: indicatori del COT e del dollaro spenti anche se salvati                                             // v9.176 tolta: anche se era salvata accesa
+  if(O.d1)["cot","cotx","coti","cor","dxy"].forEach(k=>S.ind[k]=false);   // v9.300 azioni: indicatori del COT e del dollaro spenti anche se salvati                                             // v9.176 tolta: anche se era salvata accesa
   // v9.125 IMPOSTAZIONI DEL GRAFICO (Ya, 01/12/2026: "un ingranaggio come TradingView per colori delle candele, ombre,
   //   griglia..."). Stesse voci di TradingView (Impostazioni > Simbolo / Canvas): tipo di grafico, colori di rialzo e
   //   ribasso, corpo, bordi e ombre, colore in base alla chiusura precedente, sfondo, griglia orizzontale e verticale
@@ -252,8 +252,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       <div class="vfc-fcat" role="group" aria-label="Categorie"></div><p class="vfc-fm" hidden></p>
       <div class="vfc-fls"><div class="vfc-fg" data-g="EdgeValor"><div class="vfc-pt">EdgeValor</div><div class="vfc-ind" role="group" aria-label="Indicatori">${[["liv","Livelli 55 giorni","Massimo e minimo degli ultimi 55 giorni"],["rng","Algoritmo Range 5G","Zona probabile dei prossimi 5 giorni (9 su 10)"],
      ["prof","Profilo","Livelli dove il prezzo è rimasto di più"],["cot","COT","Posizione netta degli speculatori"],
-     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],
-     ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].filter(([k])=>!O.d1||!["cot","cotx","cor","dxy"].includes(k)).map(([k,t,ti])=>`<button type="button" data-i="${k}" data-n="${t}"><i class="vfc-tb"><i class="vfc-dot"></i></i><span><b>${t}</b><small>${ti}</small></span><i class="vfc-pm"></i></button>`).join("")}</div></div>
+     ["cotx","COT Index","Speculatori nel range dei 3 anni (0-100)"],["coti","COT: speculatori e commerciali","Le due categorie e i loro incroci"],
+     ["cor","Correlazione","Legame con dollaro e S&P 500"],["dxy","Dollaro (DXY)","Distanza dalla media a 50 giorni"]].filter(([k])=>!O.d1||!["cot","cotx","coti","cor","dxy"].includes(k)).map(([k,t,ti])=>`<button type="button" data-i="${k}" data-n="${t}"><i class="vfc-tb"><i class="vfc-dot"></i></i><span><b>${t}</b><small>${ti}</small></span><i class="vfc-pm"></i></button>`).join("")}</div></div>
        <div class="vfc-tcat"></div>
        <div class="vfc-fg" data-g="Notizie"><div class="vfc-pt vfc-ptn" hidden>Notizie sul grafico</div><div class="vfc-popn"></div></div>
        <p class="vfc-fv" hidden>Nessun indicatore trovato</p></div></div><div class="vfc-fi" hidden></div></div></div></div>
@@ -540,7 +540,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     //   Le serie assenti per lo strumento (es. niente COT) non contano.
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
       k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150?k0:pri(I.m200);   // mai meno di 150 candele
-     if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):I[x].slice(k));S.I[tf]=J;}}
+     if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
@@ -582,7 +582,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(!F)return vivo;const y=F.f[4];
    // v9.408 fissato e non scaduto: una sola riga (quella fissata, col lucchetto); scaduto: la fissata e sotto quella di oggi
    return `<span class="lg-rngx${scad?" scad":""}"><span class="lg-rnf">${ico("lucchetto")}</span>${EN?"Fixed on":"Fissato il"} ${ggmm(F.t)} ${EN?"from":"da"} ${fmt(F.c)}: <span class="rg-su"><span class="rg-w">${EN?"up to":"rialzo fino a"}</span><span class="rg-a">&#9650;</span> <b>${fmt(y[3])}</b> <span>${pc(y[3],F.c)}</span></span> &middot; <span class="rg-giu"><span class="rg-w">${EN?"down to":"ribasso fino a"}</span><span class="rg-a">&#9660;</span> <b>${fmt(y[1])}</b> <span>${pc(y[1],F.c)}</span></span> <small>${scad?(EN?"expired on ":"scaduto il ")+ggmm(F.sc):(EN?"until ":"fino al ")+ggmm(F.sc)}</small>${scad?"":INF}</span>`+(scad?vivo:"");}
-  function legSK(tf){return legRng()+(GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
+  // v9.441 legenda del riquadro "COT: speculatori e commerciali" con la (i): come si legge e cosa dicono i numeri
+  function legCoti(){if(!SK||!S.ind.coti||!(O.cotc&&O.cotc.length))return "";
+   const info=EN?`<b>How to read it</b><br>Blue line: speculators' net position (Non Commercial). Grey line: commercials' net position (Commercial, who hedge the risk). Both in % of open contracts, updated each Friday with the COT report.<br><b>Dots</b>: green = speculators cross above commercials, red = below.<br><b>What it tells you</b>: the direction of positioning, not a signal. The cross comes together with the price move: since 2015, holding until the opposite cross, about 1 in 3 went the right way on currencies and commodities (49 markets).`
+    :`<b>Come si legge</b><br>Linea azzurra: posizione netta degli speculatori (Non Commercial). Linea grigia: posizione netta dei commerciali (Commercial, chi copre il rischio). Entrambe in % dei contratti aperti, aggiornate ogni venerd&igrave; col report COT.<br><b>Pallini</b>: verde = gli speculatori passano sopra i commerciali, rosso = sotto.<br><b>Cosa dice</b>: la direzione del posizionamento, non un segnale. L'incrocio arriva insieme al movimento del prezzo: dal 2015, tenendo fino all'incrocio opposto, circa 1 su 3 &egrave; andato a favore su valute e materie prime (49 mercati).`;
+   return `<span class="lg-coti"><i class="lg-cnc"></i>${EN?"Speculators":"Speculatori"} <i class="lg-ccm"></i>${EN?"Commercials":"Commerciali"}<details class="info"><summary title="${EN?"How to read it":"Come si legge"}" aria-label="${EN?"How to read it":"Come si legge"}">i</summary><div>${info}</div></details></span>`;}
+  function legSK(tf){return legRng()+legCoti()+(GIOR(tf)?`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-ev"></i>Notizie</span>`}`
     :`${NOCOT?"":FB()+FBC()}${CAL||NM?"":`<span><i class="lg-lev"></i>Notizie</span>`}`)+
    "";}   // MA 50 / MA 200: il colore e' gia' sui pulsanti degli indicatori (niente voce doppia in legenda)
   // v9.55 INDICATORI calcolati una volta sola su tutte le candele del timeframe (non solo su quelle visibili:
@@ -603,10 +608,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.87 la posizione cambia il giorno VERO di uscita del report: di norma il venerdi', ma nelle settimane con una
    //   festivita' federale USA la CFTC pubblica il lunedi' dopo (es. Thanksgiving). Le date reali arrivano dal registro
    //   (D.reg.mon.cot, calcolate dal server con calendario.uscita_cot); senza registro resta il venerdi'.
+   // v9.441 (Ya, 17/12/2026: "resti fisso a prescindere dal time frame") giorno a cui leggere il report per ogni candela:
+   //   orarie e giornaliere = il loro giorno; SETTIMANALI e MENSILI = l'ULTIMO giorno della candela (il giorno prima della
+   //   candela dopo; per l'ultima, oggi), cosi' la candela della settimana mostra il report uscito quella settimana e
+   //   l'ultimo valore e' lo stesso di 1h, 4h e giornaliero (prima la settimanale restava al report precedente).
+   const OGGI=new Date().toISOString().slice(0,10),FINE=i=>(tf=="w"||tf=="m")?(i<N-1?addGiorni(B[i+1].g,-1):OGGI):GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
    const USC=MON&&MON.cot?MON.cot.map(t=>String(t).slice(0,10)).sort():[];
    const reale=v=>{if(!USC.length)return v;const mar=addGiorni(v,-3);for(const u of USC)if(u>=mar&&u<=addGiorni(v,7))return u;return v;};
    const cot=new Array(N).fill(null),C=(O.cot||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1);
-   if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+   if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=FINE(i);
      while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10))cot[i]=C[k][1];}}
    // v9.91 COT INDEX (Ya, 29/11/2026: al posto dell'ATR, "ipercomprato / ipervenduto degli speculatori"): per ogni report,
    //   (posizione - minimo) / (massimo - minimo) x 100 sui report degli ultimi 3 anni (almeno 26 report, mezzo anno).
@@ -614,7 +624,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const CX=C.map(([d0,v],j)=>{const da=addGiorni(d0,-1096),w=[];for(let q=j;q>=0&&C[q][0]>=da;q--)w.push(C[q][1]);
     if(w.length<26)return [d0,null];const lo=Math.min(...w),hi=Math.max(...w);return [d0,hi>lo?(v-lo)/(hi-lo)*100:50];});
    const cotx=new Array(N).fill(null);
-   if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+   if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=FINE(i);
      while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10))cotx[i]=CX[k][1];}}
    // v9.124 SVOLTA CONFERMATA (studio del 01/12/2026, 27 mercati 2006-2026): il COT Index entra sopra 80 (o sotto 20) e
    //   entro 8 settimane una chiusura SETTIMANALE passa sotto (o sopra) la media delle ultime 10 chiusure settimanali.
@@ -630,7 +640,19 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(j<9)continue;let m=0;for(let q=j-9;q<=j;q++)m+=B[sett[q].i].c;m/=10;
      for(const t of Object.keys(att)){if(j-att[t]>8){delete att[t];continue;}
       if(t=="max"?B[x.i].c<m:B[x.i].c>m){sv.push({i:x.i,t});delete att[t];}}}}
-   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv};}
+   // v9.441 COT: SPECULATORI E COMMERCIALI (Ya, 17/12/2026: "resti fisso a prescindere dal cambio del time frame").
+   //   Stessa mappatura della linea degli speculatori: a ogni candela, di QUALSIASI timeframe, l'ultimo report uscito
+   //   (venerdi' dell'uscita, spostato dal registro se festivo) prima della data della candela. Il valore dipende solo
+   //   dalla data, quindi e' identico su 1h, 4h, giornaliero e settimanale; l'incrocio cade sulla prima candela del
+   //   report in cui (speculatori - commerciali) cambia segno. Solo lettura (studi/studio_incrocio_cot.py: non e' un segnale).
+   const CC=(O.cotc||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1),cmc=new Array(N).fill(null),inc=[];
+   if(CC.length&&C.length){const mc=new Map(CC),ult=C[C.length-1][0];let k=-1,kc=-1,seg=0,kv=-1;
+    for(let i=0;i<N;i++){const g0=FINE(i);
+     while(k+1<C.length&&C[k+1][0]<=g0)k++;while(kc+1<CC.length&&CC[kc+1][0]<=g0)kc++;
+     if(kc<0||g0>addGiorni(ult,10))continue;cmc[i]=CC[kc][1];
+     if(k>=0&&k!=kv&&mc.has(C[k][0])){const d0=C[k][1]-mc.get(C[k][0]),sg=d0>0?1:d0<0?-1:0;
+      if(sg&&seg&&sg!=seg)inc.push({i,v:sg});if(sg)seg=sg;kv=k;}}}
+   return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv,cmc,inc};}
   /* v9.401 ALGORITMO RANGE 5G (Ya, 14/12/2026: "chiamalo algoritmo, con la (i) semplice, su tutti i mercati").
      Dallo studio del libro di Millard (formula del libro corretta: il range cresce con la radice del tempo, non col tempo):
      per h = 1..5 giorni si prendono le variazioni REALI a h giorni delle ultime 1000 candele giornaliere (minimo 250)
@@ -884,11 +906,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length+S.tec.length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};tecAgg=aggiorna;
    aggiorna();
    // v9.57 TELEFONO: al massimo 2 riquadri sotto le candele; accendendone un terzo si spegne quello acceso da piu' tempo
-   S.ord=["cotx","rsi","cor","dxy"].filter(k=>S.ind[k]).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto").map(t=>"t:"+t.u));
+   S.ord=["cotx","coti","rsi","cor","dxy"].filter(k=>S.ind[k]).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto").map(t=>"t:"+t.u));
    tecLim(box.clientWidth||innerWidth);   // anche all'apertura da telefono
    aggiorna();
    W0.querySelectorAll("[data-i]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.i;S.ind[k]=!S.ind[k];
-    if(["cotx","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
+    if(["cotx","coti","rsi","cor","dxy"].includes(k)){S.ord=S.ord.filter(x=>x!=k);if(S.ind[k])S.ord.push(k);
      tecLim(g.clientWidth);}
     // v9.403 acceso il Range 5G: la vista lascia a destra lo spazio dei 5 giorni (solo se non hai spostato o ingrandito a mano)
     // v9.407 (Ya, 15/12/2026: "l'ho inserito su un'azione e non e' apparso") se la vista era spostata a mano il ventaglio
@@ -899,6 +921,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}pfAuto();leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
    if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"],[data-i="svolta"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;S.ind.svolta=false;}
+   // v9.441 senza i Commercial (crypto senza report legacy, azioni) niente "COT: speculatori e commerciali"
+   if(!(O.cot&&O.cot.length&&O.cotc&&O.cotc.length)){W0.querySelectorAll('[data-i="coti"]').forEach(b=>b.hidden=true);S.ind.coti=false;}
    aggiorna();tecAvvia();}
   // ===== v9.382 INDICATORI TECNICI: serie, etichette, elenco sul grafico, finestra =====
   // FLUSSO: 1) S.tec (scelte) -> 2) tecSerie (calcolo, in memoria finche' candele e valori non cambiano) -> 3) disegna
@@ -1074,6 +1098,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   lunga quanto le candele, che abbia il valore dell'ultima candela, da che candela parte e che coincida con un
    //   ricalcolo da zero sulle candele di QUESTO timeframe (niente valori rimasti dal timeframe di prima).
    //   F12 -> Console -> ebCandele.verifica()
+   // v9.441 F12 -> ebCandele.coti(): riquadro speculatori/commerciali sul timeframe aperto (candele con il dato, ultimi
+   //   valori, giorni degli incroci). Gli incroci devono cadere negli stessi giorni su ogni timeframe.
+   window.ebCandele.coti=()=>{const B=S.B[S.tf]||[],I=indicatori(S.tf),gg=i=>GIOR(S.tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+    let a=-1;for(let i=0;i<B.length;i++)if(I.cmc[i]!=null){a=i;break;}
+    const r={tf:S.tf,n:B.length,dal:a>=0?gg(a):null,con:I.cmc.filter(v=>v!=null).length,ult:[I.cot,I.cmc].map(v=>{for(let i=v.length-1;i>=0;i--)if(v[i]!=null)return v[i];return null;}),inc:I.inc.map(e=>[gg(e.i),e.v])};
+    console.log("[coti]",r.tf,"candele",r.n,"con il dato",r.con,"dal",r.dal,"incroci",r.inc.length);return r;};
    window.ebCandele.verifica=()=>{const B=S.B[S.tf]||[],n=B.length,bt=S.Bt&&S.Bt[S.tf],k=bt?bt.k:0,F=k?bt.B.slice(0,k).concat(B):B;
     const K={o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
     const ind=S.tec.map(t=>{const R=tecSerie(t,S.tf),o={id:t.id};if(!R){o.problema=EB_IND.per[t.id].vol&&!K.v?null:"nessun valore";return o;}
@@ -1102,7 +1132,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   correlazione. Le candele tengono sempre almeno il 45% dell'altezza: con tanti riquadri accesi si stringono loro.
    // v9.87 (Ya: "gli speculatori direttamente sul grafico delle candele, con la precedenza") il COT non e' piu' un
    //   riquadro sotto: si disegna sopra le candele (vedi "SPECULATORI SUL PREZZO" in disegna)
-   let att=SK?["cotx","rsi","cor","dxy"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto"&&tecSerie(t,S.tf)).map(t=>"t:"+t.u)):[];const lib=G.H-G.pt-G.pb;
+   let att=SK?["cotx","coti","rsi","cor","dxy"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))&&(k!="coti"||(O.cot&&O.cot.length&&O.cotc&&O.cotc.length))).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto"&&tecSerie(t,S.tf)).map(t=>"t:"+t.u)):[];const lib=G.H-G.pt-G.pb;
    {const lim=W<600?2:4;if(att.length>lim)att=att.filter(k=>(S.ord||[]).slice(-lim).includes(k)).slice(0,lim);}   // telefono: gli ultimi 2 accesi; schermi larghi: 4
    W0.dataset.np=att.length;                                     // il CSS allunga il riquadro del grafico con i riquadri accesi
    let ph=att.length?Math.round(Math.max(44,Math.min(86,G.H*.17))):0;
@@ -1432,6 +1462,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
        `<path class="vfc-cx" d="${dd}"/>`+TXT("COT Index · 3 anni");
       destra+=(h>=50?[80,20].filter(l=>u==null||Math.abs(YR(l)-YR(u))>=16).map(l=>`<text class="vfc-ax" x="${W-pr+6}" y="${YR(l)+4}">${l}</text>`).join(""):"")+
        (u!=null?tag(YR(u),fx(u,0),"cotx"+(u>=80?" alto":u<=20?" basso":"")):"");}
+     // v9.441 riquadro COT: SPECULATORI (azzurro) E COMMERCIALI (grigio) in % dei contratti aperti, a gradini come il
+     //   report, scala simmetrica sulle candele visibili (zero al centro), pallino a ogni incrocio: verde = speculatori
+     //   sopra i commerciali, rosso = sotto. A destra gli ultimi valori delle due linee.
+     if(P.k=="coti"){let m=0;for(let i=a0;i<=a1;i++){if(I.cot[i]!=null)m=Math.max(m,Math.abs(I.cot[i]));if(I.cmc[i]!=null)m=Math.max(m,Math.abs(I.cmc[i]));}
+      m=(m||1)*1.08;const YR=v=>r0+14+(m-v)/(2*m)*(h-17),   /* sopra restano 14 px per il titolo del riquadro */gr=arr=>{let dd="",su=false;for(let i=a0;i<=a1;i++){const v=arr[i];if(v==null){su=false;continue;}const x=X(i)-cw/2,y=YR(v);
+       dd+=(su?"H"+x.toFixed(1)+"V"+y.toFixed(1):"M"+x.toFixed(1)+" "+y.toFixed(1))+"H"+(x+cw).toFixed(1);su=true;}return dd;};
+      svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(0).toFixed(1)}" y2="${YR(0).toFixed(1)}"/><path class="vfc-ccm" d="${gr(I.cmc)}"/><path class="vfc-cnc" d="${gr(I.cot)}"/>`;
+      for(const e of I.inc){if(e.i<a0||e.i>a1||I.cot[e.i]==null)continue;svg+=`<circle class="vfc-cinc ${e.v>0?"su":"giu"}" cx="${(X(e.i)-cw/2).toFixed(1)}" cy="${YR(I.cot[e.i]).toFixed(1)}" r="${h>=50?3.5:2.5}"/>`;}
+      svg+=TXT(EN?"Speculators and commercials · % OI":"Speculatori e commerciali · % OI");
+      const un=ult(I.cot),uc=ult(I.cmc);let yn=un!=null?Math.max(r0+9,Math.min(r0+h-9,YR(un))):null,yc=uc!=null?Math.max(r0+9,Math.min(r0+h-9,YR(uc))):null;
+      if(yn!=null&&yc!=null&&Math.abs(yn-yc)<19){const md=(yn+yc)/2,sp=yn<=yc?-1:1;yn=Math.max(r0+9,Math.min(r0+h-9,md+sp*9.5));yc=Math.max(r0+9,Math.min(r0+h-9,md-sp*9.5));}
+      destra+=(yc!=null?tag(yc,(uc>0?"+":"")+fx(uc,0)+"%","ccm"):"")+(yn!=null?tag(yn,(un>0?"+":"")+fx(un,0)+"%","cnc"):"");}
      if(P.k=="rsi"){const YR=v=>r0+(100-v)/100*h,u=ult(I.rsi);
       svg+=`<rect class="vfc-rz7" x="${pl}" y="${YR(70)}" width="${PW}" height="${YR(30)-YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(70)}" y2="${YR(70)}"/><line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(30)}" y2="${YR(30)}"/>`+
        `<path class="vfc-rsi" d="${linea(I.rsi,YR)}"/>`+TXT("RSI 14");
@@ -1697,6 +1739,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     (nn.length?`<span class="vfc-tn">${nn.map(esc).join(", ")}</span>`:"")+nc.map(descr).join("")+
     (SK?(()=>{const I=indicatori(S.tf),q=[];if(S.ind.m50&&I.m50[i]!=null)q.push(`MA 50 ${fmt(I.m50[i])}`);if(S.ind.m200&&I.m200[i]!=null)q.push(`MA 200 ${fmt(I.m200[i])}`);
      if(S.ind.cot&&I.cot[i]!=null)q.push(`Speculatori ${I.cot[i]>0?"+":""}${fx(I.cot[i],1)}%`);
+     if(S.ind.coti&&I.cot[i]!=null&&I.cmc[i]!=null)q.push(`<span class="vfc-tnc">${EN?"Speculators":"Speculatori"} ${I.cot[i]>0?"+":""}${fx(I.cot[i],1)}%</span> · <span class="vfc-tcm">${EN?"Commercials":"Commerciali"} ${I.cmc[i]>0?"+":""}${fx(I.cmc[i],1)}%</span>`);
      if(S.ind.cotx&&I.cotx[i]!=null)q.push(`COT Index <b class="${I.cotx[i]>=80||I.cotx[i]<=20?"vfc-rw":""}">${fx(I.cotx[i],0)}</b>${I.cotx[i]>=80?" (ipercomprato)":I.cotx[i]<=20?" (ipervenduto)":""}`);
      if(S.ind.svolta&&d&&I.sv){const e=I.sv.find(z=>z.i==i);if(e)q.push(`<b class="vfc-svt ${e.t=="min"?"su":"giu"}">Svolta confermata ${e.t=="min"?"&#9650; al rialzo":"&#9660; al ribasso"}</b>`);}
      if(S.ind.rsi&&I.rsi[i]!=null)q.push(`RSI <b class="${I.rsi[i]>=70||I.rsi[i]<=30?"vfc-rw":""}">${fx(I.rsi[i],0)}</b>`);

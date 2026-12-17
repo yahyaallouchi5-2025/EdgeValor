@@ -358,6 +358,15 @@ function storicoPos(spec){const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.asset
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
   const mq=new Map(q);const o=b.filter(x=>mq.has(x[0])).map(x=>[ven(x[0]),+(x[1]-mq.get(x[0])).toFixed(2)]);return o.length?o:null;}
  const s=P(k);if(!s||!s.length)return null;const inv=invDi(k);return s.map(x=>[ven(x[0]),inv?-x[1]:x[1]]);}
+// v9.441 (Ya, 17/12/2026: "commercials e non commercials, l'incrocio come lettura") netto dei Commercial in % OI per
+//   settimana (terzo valore di D.pos, cot_radar/analisi.posizioni), con le stesse regole della linea degli speculatori:
+//   cambia al venerdi' dell'uscita, coppie = valuta base meno valuta quotata, strumenti invertiti col segno opposto.
+function storicoComm(spec){try{const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null;
+ const ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);let o;
+ if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
+  const mq=new Map(q.filter(x=>x[2]!=null).map(x=>[x[0],x[2]]));o=b.filter(x=>x[2]!=null&&mq.has(x[0])).map(x=>[ven(x[0]),+(x[2]-mq.get(x[0])).toFixed(2)]);}
+ else{const s=P(k);if(!s)return null;const inv=invDi(k);o=s.filter(x=>x[2]!=null).map(x=>[ven(x[0]),inv?-x[2]:x[2]]);}
+ return o.length>26?o:null;}catch(e){return null;}}
 function livelliCOT(spec){try{const st=storicoPos(spec);if(st&&st.length>26)return st;
  const k=spec.slice(2),f=flussiDi(spec);if(!f.length)return null;
  const pc=g=>(D.assets[g]||{}).pct_oi;let ora;
@@ -381,7 +390,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  let fatto=false;
  const parti=()=>{if(fatto)return;fatto=true;if(TV.spec!==spec||$("tvmodal").hidden)return;box.innerHTML="";
   ebCandele(box,{id:"sk",strumento:ck.k,generato:new Date().toISOString(),
-   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),manca:()=>{if(TV.spec===spec&&!$("tvmodal").hidden)usaTV();}}});};
+   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),cotc:storicoComm(spec),manca:()=>{if(TV.spec===spec&&!$("tvmodal").hidden)usaTV();}}});};
  // fasce e notizie arrivano con verifica.json: si aspetta al massimo 2,5 secondi, poi il grafico parte comunque
  //   (un solo disegno: niente grafico che si ridisegna sotto il dito)
  // v9.81 (Ya, 28/11/2026: "dove sono gli speculatori passati e le fasce verticali?") se il file arrivava DOPO i 2,5

@@ -39,8 +39,19 @@ def posizioni(ser, settimane=350):
     (prima si ricostruiva a ritroso dai flussi delle ultime 26 settimane: meta' grafico restava vuoto).
     Formato compatto: [[martedi' di riferimento, %], ...]. Va nel file Premium caricato a richiesta (verifica.json).
     v9.102 (Ya, 29/11: "solito!!", COT Index vuoto all'inizio del grafico): 350 settimane (~6,7 anni, prima 160). Il COT
-    Index guarda i 3 anni PRIMA di ogni candela: con 160 settimane i primi ~3 anni del grafico (~3,3 anni) restavano vuoti."""
-    return [[x["date"], round(x["net"] / x["oi"] * 100, 1)] for x in ser[-settimane:] if x.get("oi")]
+    Index guarda i 3 anni PRIMA di ogni candela: con 160 settimane i primi ~3 anni del grafico (~3,3 anni) restavano vuoti.
+    v9.441 (Ya, 17/12/2026: "commercials e non commercials sul grafico, l'incrocio come lettura") terzo valore = netto
+    dei Commercial (hedger) in % dell'open interest, per il riquadro "COT: speculatori e commerciali" del grafico.
+    Se il report non ha i Commercial resta [data, %] (il grafico disegna solo la linea degli speculatori)."""
+    out = []
+    for x in ser[-settimane:]:
+        if not x.get("oi"):
+            continue
+        r = [x["date"], round(x["net"] / x["oi"] * 100, 1)]
+        if x.get("comm") is not None:
+            r.append(round(x["comm"] / x["oi"] * 100, 1))
+        out.append(r)
+    return out
 
 
 def analyse(cot_rows, fred, ecb):

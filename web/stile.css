@@ -7839,3 +7839,16 @@ html.eb-fin .vfc-w.vfc-full{top:30px;height:calc(100% - 30px);bottom:auto}
 .vfc-popav{position:absolute;z-index:40;top:54px;right:14px;max-width:300px;padding:10px 12px;border-radius:11px;background:#11161f;border:1px solid #f0b94d;color:#eef2f8;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 14px 30px rgba(0,0,0,.5)}
 html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra separata non si esce dalla pagina intera */
 @media (max-width:600px){.ebfin-st{display:none}}
+
+/* v9.441 riquadro "COT: speculatori e commerciali" (13c_candele.js): azzurro = speculatori, grigio = commerciali,
+   pallini verdi/rossi agli incroci; etichette a destra coi colori delle linee; voci in legenda con la (i) */
+.vfc-cnc{fill:none;stroke:#38bdf8;stroke-width:1.7;stroke-linejoin:round}
+.vfc-ccm{fill:none;stroke:#9aa6bd;stroke-width:1.5;stroke-linejoin:round}
+.vfc-cinc{stroke:#0b1220;stroke-width:1.2}.vfc-cinc.su{fill:var(--b)}.vfc-cinc.giu{fill:var(--s)}
+.vfc-rt.cnc{fill:#38bdf8}.vfc-rt.ccm{fill:#9aa6bd}
+.vfc-ind button[data-i="coti"].on{border-color:#38bdf8;box-shadow:inset 0 -2px 0 #38bdf8}
+[data-i="coti"] .vfc-dot,[data-vi="coti"] .vfc-dot{background:#38bdf8}
+.vfc-leg .lg-coti{display:inline-flex;align-items:center;gap:6px}
+.vfc-leg .lg-cnc,.vfc-leg .lg-ccm{display:inline-block;width:14px;height:2px;border:0;border-radius:2px;background:#38bdf8}
+.vfc-leg .lg-ccm{background:#9aa6bd;margin-left:6px}
+.vfc-tnc{color:#38bdf8}.vfc-tcm{color:#9aa6bd}
