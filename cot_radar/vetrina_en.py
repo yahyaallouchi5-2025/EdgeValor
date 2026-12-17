@@ -123,7 +123,7 @@ TESTI = [
     ("Entra adesso e arriva alla rotazione con il tuo profilo già scelto.", "Join now and reach the rotation with your profile already chosen."),
     (">Chi siamo<", ">About us<"), (">Il metodo<", ">The method<"), (">Report COT<", ">COT reports<"),
     (">Termini<", ">Terms<"), (">Avvertenze<", ">Risk notice<"), (">Recensioni<", ">Reviews<"),
-    (">Canale Telegram<", ">Telegram channel<"), ("Vuoi scrivermi? Telegram", "Want to write to me? Telegram"),
+    (">Canale Telegram<", ">Telegram channel<"), ("<span>Seguici</span>", "<span>Follow us</span>"), ("EdgeValor su Instagram", "EdgeValor on Instagram"), ("Canale Telegram di EdgeValor", "EdgeValor Telegram channel"), ("Vuoi scrivermi? Telegram", "Want to write to me? Telegram"),
     ("Piattaforma a finalità esclusivamente educativa e informativa: non è un intermediario finanziario né un servizio di consulenza. "
      "Le analisi non costituiscono raccomandazioni personalizzate. Investire comporta il rischio di perdere parte o tutto il capitale; "
      "i risultati passati non garantiscono quelli futuri.",

@@ -196,6 +196,18 @@ details p{margin:0 0 22px;color:var(--ink2);font-size:15.5px;max-width:680px}
 footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--mute);font-size:13.5px}
 footer .box>div:first-child{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
 footer nav{display:flex;gap:22px;flex-wrap:wrap}footer nav a{text-decoration:none}footer nav a:hover{color:var(--ink)}
+/* v9.442 riga "Seguici": pillole con icona, hover con colore del social */
+footer .soc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+footer .soc>span{font-weight:650;color:var(--ink2);margin-right:4px}
+footer .soc a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(10,22,48,.6);color:var(--ink2);text-decoration:none;font-weight:600;transition:border-color .2s,transform .2s,color .2s,background .2s}
+footer .soc a b{font-weight:600;color:var(--mute)}
+footer .soc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+footer .soc svg .pt{fill:currentColor;stroke:none}footer .soc .tg svg{fill:currentColor;stroke:none}
+footer .soc a:hover{transform:translateY(-1px);color:var(--ink)}
+footer .soc .ig:hover{border-color:#e1306c;background:linear-gradient(135deg,rgba(254,218,117,.12),rgba(214,41,118,.16),rgba(79,91,213,.16))}
+footer .soc .ig:hover svg{color:#f56aa0}
+footer .soc .tg:hover{border-color:#2aabee;background:rgba(42,171,238,.12)}footer .soc .tg:hover svg{color:#2aabee}
+@media (max-width:600px){footer .soc>span{width:100%}footer .soc a{padding:7px 12px}footer .soc a b{display:none}}
 footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-width:900px}
 
 /* ===== entrata dolce durante lo scroll (si spegne con "riduci movimento") ===== */
@@ -500,7 +512,11 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 
 <footer><div class="box">
  <div><a class="logo" href="#" aria-label="EdgeValor"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evg1" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evg1)" stroke-width="2"/><g fill="none" stroke="url(#evg1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span class="g">Valor</span></b></a>
-  <nav><a href="chi-siamo/">Chi siamo</a><a href="metodo/">Il metodo</a><a href="cot/">Report COT</a><a href="prezzi/">Prezzi</a><a href="faq/">Domande</a><a href="en/" hreflang="en" lang="en">English</a><a href="legale/#termini">Termini</a><a href="legale/#privacy">Privacy</a><a href="legale/#rischi">Avvertenze</a><a href="https://www.trustpilot.com/review/edgevalor.com" target="_blank" rel="noopener">Recensioni</a><a href="{{TELEGRAM}}" target="_blank" rel="noopener">Canale Telegram</a></nav></div>
+  <nav><a href="chi-siamo/">Chi siamo</a><a href="metodo/">Il metodo</a><a href="cot/">Report COT</a><a href="prezzi/">Prezzi</a><a href="faq/">Domande</a><a href="en/" hreflang="en" lang="en">English</a><a href="legale/#termini">Termini</a><a href="legale/#privacy">Privacy</a><a href="legale/#rischi">Avvertenze</a><a href="https://www.trustpilot.com/review/edgevalor.com" target="_blank" rel="noopener">Recensioni</a></nav></div>
+ <!-- v9.442 (Ya, 17/12/2026: "in fondo alla landing manca il canale Instagram") profili social con icona, Instagram per primo -->
+ <div class="soc"><span>Seguici</span>
+  <a class="ig" href="https://www.instagram.com/edgevalor/" target="_blank" rel="noopener" aria-label="EdgeValor su Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" class="pt"/></svg>Instagram <b>@edgevalor</b></a>
+  <a class="tg" href="{{TELEGRAM}}" target="_blank" rel="noopener" aria-label="Canale Telegram di EdgeValor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.2l5.6 2.1L18 7l-7.2 7.6.1 5.4 3.1-3.6 4.6 3.4z"/></svg>Telegram</a></div>
  <p class="avv">Vuoi scrivermi? Telegram <a href="https://t.me/Yahya_1294" target="_blank" rel="noopener">@Yahya_1294</a><br>© {{ANNO}} EdgeValor. Piattaforma a finalità esclusivamente educativa e informativa: non è un intermediario finanziario né un servizio di consulenza. Le analisi non costituiscono raccomandazioni personalizzate. Investire comporta il rischio di perdere parte o tutto il capitale; i risultati passati non garantiscono quelli futuri.</p>
 </div></footer>
 
