@@ -324,15 +324,18 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 .aer{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;color:var(--ink2)}.aer b{color:var(--ink)}
 .aer b.up{color:#38d39f}.aer b.down{color:#f2716b}
 .gr-spi{margin:12px 4px 0;color:var(--mute);font-size:13.5px;line-height:1.5}.gr-spi b{color:var(--acc)}
-#video .vd{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+/* v9.449 video su un portatile (16:10), bordo destro allineato alla scheda dell'apertura */
+#video .vd{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center}
 #video ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
 #video li{display:flex;gap:12px;align-items:flex-start;color:var(--ink2);font-size:16px;line-height:1.45}
 #video li b{color:var(--ink)}
 #video li i{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(46,230,201,.12);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
-#video .tel{justify-self:center;position:relative;width:300px;aspect-ratio:9/16;border-radius:34px;overflow:hidden;border:2px solid rgba(46,230,201,.35);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(46,230,201,.12);background:#07090d}
-#video video{width:100%;height:100%;object-fit:cover;display:block}
-#video .dur{position:absolute;left:12px;top:12px;border-radius:20px;padding:5px 10px;background:rgba(10,14,20,.72);color:var(--acc);font:700 12px "Inter"}
-@media (max-width:760px){#video .vd{grid-template-columns:1fr;gap:28px}#video .tel{width:min(300px,80vw)}#video li{font-size:15px}}
+#video .pc{justify-self:end;width:100%;max-width:680px;padding:0 6%}
+#video .scr{position:relative;box-sizing:content-box;aspect-ratio:16/10;border:10px solid #121826;border-bottom-width:14px;border-radius:18px 18px 6px 6px;overflow:hidden;background:#07090d;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px rgba(46,230,201,.10);outline:1px solid rgba(46,230,201,.25)}
+#video video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+#video .base{position:relative;height:16px;margin:0 -6.4%;background:linear-gradient(180deg,#232b3b,#10151f);border-radius:2px 2px 16px 16px;box-shadow:0 18px 30px rgba(0,0,0,.5)}
+#video .base:before{content:"";position:absolute;left:50%;top:0;width:16%;height:6px;transform:translateX(-50%);background:#0b0f17;border-radius:0 0 8px 8px}
+@media (max-width:760px){#video .vd{grid-template-columns:1fr;gap:28px}#video .pc{justify-self:stretch;max-width:none;padding:0 5%}#video .base{margin:0 -5.3%}#video li{font-size:15px}}
 @media (max-width:700px){.gr-c.gr-c2{height:380px!important}.gr-leg{font-size:12px}.ae{width:22px;height:22px;font-size:11px}}
 /* ===== strumenti: 5 tessere (2 larghe + 3) ===== */
 .st{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:40px}
@@ -565,7 +568,7 @@ document.querySelectorAll(".gra").forEach(function(g){
  document.addEventListener("pointerdown",function(ev){if(!ev.target.closest(".aec,.ae"))apri(null);},true);
  if(g.dataset.ap!==""&&innerWidth>700)apri(g.dataset.ap);});   // sul telefono la schedina coprirebbe il grafico: si apre col tocco
 /* v9.436 VIDEO (muto): parte quando e' sullo schermo, si ferma quando esce */
-document.querySelectorAll("#video .tel").forEach(function(t){var v=t.querySelector("video");
+document.querySelectorAll("#video .scr").forEach(function(t){var v=t.querySelector("video");
  if(RIDUCI)return;if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.4}).observe(v);});
 
 /* FOTO DEL FONDATORE: niente menu "salva immagine" (tasto destro / pressione lunga) e niente trascinamento */

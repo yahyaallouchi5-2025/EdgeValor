@@ -563,9 +563,11 @@ def _azione(lang):
 # v9.433 VIDEO DEL TERMINALE (Ya, 16/12/2026: "pubblicare il reel sulla landing, integrato"): il file lo carica Ya da
 #   GitHub in web/media/ (reel-it.mp4, reel-en.mp4: i video non passano dai pacchetti di testo). Senza file niente sezione.
 # v9.436 (Ya, 16/12/2026: "implementa quel reel senza musica, facciamo prima") un solo video muto per le due lingue
-REEL = {"it": "reel.mp4", "en": "reel.mp4"}
+#   (era reel.mp4, verticale)
 # v9.440 (Ya, 17/12/2026: "gestisci") il video sta nello spazio pubblico "media" di Supabase (solo lettura per tutti,
 #   caricabile una sola volta): niente file pesanti nel repository. Se un giorno c'e' web/media/<file>, vince quello.
+# v9.449 (Ya, 17/12/2026: "applica il reel sul portatile") reel orizzontale 16:10 senza audio, scene: cicli, Bitcoin, COT, long
+REEL = {"it": "reel_pc.mp4", "en": "reel_pc.mp4"}
 REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
 
 
@@ -581,23 +583,22 @@ def video_html(lang="it"):
     src = video_src(f)
     print("[vetrina] video del terminale:", src)
     if lang == "en":
-        t = ("In 30 seconds", "See the terminal in action.", "What you find inside, straight to the point.",
-             [("E", "Company earnings on the chart", ": estimate, reported EPS and price reaction."),
+        t = ("In 30 seconds", "See the terminal in action.", "Everything you need to read the markets, in one terminal.",
+             [("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the market you are watching."),
               ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
-              ("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the market you are watching."),
-              ("!", "Alerts and news on the chart", ", with the notification on your phone.")], "Turn on sound", "Terminal video", "Mute")
+              ("C", "COT report on the chart", ": speculators and commercials, every week."),
+              ("L", "Long and short on the chart", ": stop, target and how many lots to open.")], "Turn on sound", "Terminal video", "Mute")
     else:
-        t = ("In 30 secondi", "Guarda il terminale in azione.", "Quello che trovi dentro, senza giri di parole.",
-             [("E", "Conti delle aziende sul grafico", ": stima, utile effettivo e reazione del prezzo."),
-              ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e righello per misurare ogni drawdown."),
-              ("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, provati sul mercato che guardi."),
-              ("!", "Alert e notizie sul grafico", ", con l'avviso sul telefono.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
+        t = ("In 30 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per leggere i mercati, in un solo terminale.",
+             [("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, provati sul mercato che stai guardando."),
+              ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e un righello per misurare ogni drawdown."),
+              ("C", "Report COT sul grafico", ": speculatori e commerciali, ogni settimana."),
+              ("L", "Long e short sul grafico", ": stop, obiettivo e quanti lotti aprire.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
     return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
 <section id="video"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
   <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
- <div class="tel rv"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=0.5"></video>
-  <span class="dur">0:28</span></div></div></section>
+ <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=0.5"></video></div><div class="base"></div></div></div></section>
 """
 
 

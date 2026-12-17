@@ -228,7 +228,7 @@ ISTANTANEA = """
 <div class="xtit"><div><h1 id="xnome">Grafico condiviso</h1><p id="xsub">Carico l'immagine…</p></div>
  <button type="button" class="btn sec" id="xcp">Copia link</button></div>
 <button type="button" class="xfr" id="xfr" aria-label="Guarda a schermo intero"><img id="ximg" alt="Grafico condiviso"><span>Schermo intero</span></button>
-<div class="xcta"><div><h2>Vuoi vederlo dal vivo?</h2><p>Disegna, cambia timeframe e aggiungi indicatori su questo mercato. 7 giorni di prova.</p></div>
+<div class="xcta"><div><h2>Analizza con il terminale</h2><p>Disegna, cambia timeframe e aggiungi indicatori su questo mercato. 7 giorni di prova.</p></div>
  <a class="btn pri" id="xapri" href="/terminale/">Apri il grafico</a></div>
 <div class="xvel" id="xvel" hidden><img id="xbig" alt=""><button type="button" class="xchiudi" aria-label="Chiudi">&times;</button></div>
 """
