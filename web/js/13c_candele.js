@@ -1626,8 +1626,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      tiene la galleria "Le mie immagini". Il link https://edgevalor.com/x/?i=<id> apre la pagina pubblica con l'immagine e
      "Apri il grafico" (accesso, poi quel mercato su quel timeframe). id = 10 lettere/cifre casuali (non si indovina).
      DEBUG: console "[EdgeValor] link immagine: ..." */
-  function toast(t){let el=W0.querySelector(".vfc-toast");if(!el){el=document.createElement("div");el.className="vfc-toast";el.setAttribute("role","status");W0.appendChild(el);}
-   el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),3200);}
+  function toast(t,bt){let el=W0.querySelector(".vfc-toast");if(!el){el=document.createElement("div");el.className="vfc-toast";el.setAttribute("role","status");W0.appendChild(el);}
+   el.textContent=t;el.classList.toggle("bt",!!bt);
+   if(bt){const b=document.createElement("button");b.type="button";b.textContent=bt.txt;b.onclick=bt.fn;el.appendChild(b);}
+   el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),bt?15000:3200);}
   function linkImmagine(){const EN=EB_LANG=="en",A=window.ebAccount;
    if(!A||!A.file||!A.stato().sessione){toast(EN?"Sign in to create the link":"Accedi per creare il link");return;}
    const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
@@ -1639,7 +1641,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      .then(()=>A.db("istantanee",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({id,simbolo:spec,nome:meta.nome,tf:S.tf,prezzo})}).catch(e=>console.warn("[EdgeValor] link immagine: galleria non aggiornata",e)))
      .then(()=>{const url="https://edgevalor.com/x/?i="+id;console.log("[EdgeValor] link immagine:",url);
       const fatto=()=>toast(EN?"Link copied":"Link copiato");
-      try{navigator.clipboard.writeText(url).then(fatto,()=>{prompt(EN?"Image link":"Link dell'immagine",url);});}catch(_){prompt(EN?"Image link":"Link dell'immagine",url);}})
+      const manuale=()=>toast(EN?"Link ready":"Link pronto",{txt:EN?"Copy":"Copia",fn:()=>{const ap=()=>window.open(url,"_blank","noopener");try{navigator.clipboard.writeText(url).then(fatto,ap);}catch(_){ap();}}});
+      try{navigator.clipboard.writeText(url).then(fatto,manuale);}catch(_){manuale();}})
      .catch(e=>{console.warn("[EdgeValor] link immagine: non riuscito",e);toast(EN?"Link not created, try again":"Link non creato, riprova");});});}
   // galleria "Le mie immagini": ultime 60, clic = apre la pagina condivisa, pulsante = copia il link, cestino = toglie dalla galleria
   function galleria(){const EN=EB_LANG=="en",A=window.ebAccount;if(!A||!A.db||!A.stato().sessione){toast(EN?"Sign in to see your images":"Accedi per vedere le tue immagini");return;}
