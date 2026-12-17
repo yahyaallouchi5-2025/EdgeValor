@@ -1666,6 +1666,32 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(a=="pn")salvaPNG();
     else if(a=="nt"){const sp=window.TV&&TV.spec;if(sp)window.open(location.pathname+"#g="+encodeURIComponent(sp)+"&tf="+S.tf,"_blank","noopener");}};
    return true;}
+  // v9.445 MENU DEL TASTO DESTRO SUL PANNELLO "LETTURA DI OGGI" (Ya, 17/12/2026: "non devo dare all'utente la sensazione
+  //   di trovarsi in un browser"). Lo chiama 12_grafico.js (disegnaCOT) col tipo di scheda sotto il mouse:
+  //   "spec" (Speculatori o Flussi 26 settimane), "stag" (Stagionalita'), "dxy" (Dollaro), "" (resto del pannello).
+  //   Voci: indicatori collegati alla scheda (con la spunta se gia' accesi sul grafico), dettaglio della stagionalita',
+  //   copia della lettura in testo, immagine del grafico. Maiusc + tasto destro = menu del browser (come sul grafico).
+  //   DEBUG: la console scrive "[EdgeValor] menu pannello: <voce>".
+  window.ebCandele.menuPannello=(e,o)=>{if(!SK||!W0.isConnected)return false;const EN=EB_LANG=="en",T2=(it,en)=>EN?en:it,tipo=(o&&o.tipo)||"";
+   tecMenuChiudi();const m=document.createElement("div");m.className="vfc-tm vfc-ctx";m.setAttribute("role","menu");
+   const v=(a,ic,t,on)=>`<button type="button" data-c="${a}" role="menuitem">${ic}<span>${t}</span>${on?`<kbd class="vfc-ok">✓</kbd>`:""}</button>`;
+   const ha=k=>{const b=W0.querySelector('.vfc-fin [data-i="'+k+'"]');return b&&!b.hidden;},ind=(k,t)=>ha(k)?v("i:"+k,ico("ind"),t,!!S.ind[k]):"";
+   let h="";
+   if(tipo=="spec")h+=ind("coti",T2("COT: speculatori e commerciali","COT: speculators and commercials"))+ind("cotx",T2("COT Index sul grafico","COT Index on the chart"))+ind("cot",T2("Speculatori sul prezzo","Speculators on the price"));
+   if(tipo=="dxy")h+=ind("dxy",T2("Dollaro (DXY) sul grafico","Dollar (DXY) on the chart"));
+   if(tipo=="stag"&&o.stag)h+=v("stag",ico("lente"),T2("Apri il dettaglio della stagionalità","Open the seasonality detail"));
+   if(!h&&!tipo)h+=ind("coti",T2("COT: speculatori e commerciali","COT: speculators and commercials"));
+   m.innerHTML=`<b>${T2("Lettura di oggi","Today's reading")}</b>`+h+(h?`<hr>`:"")+v("cp",icx("copia"),T2("Copia la lettura","Copy the reading"))+v("pn",icx("png"),T2("Salva immagine del grafico (PNG)","Save chart image (PNG)"));
+   W0.appendChild(m);const rr=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(e.clientX+2,innerWidth-rr.width-6))+"px";m.style.top=Math.max(6,Math.min(e.clientY+2,innerHeight-rr.height-6))+"px";S.TM=m;
+   m.addEventListener("contextmenu",ev=>ev.preventDefault());
+   const fuori=ev=>{if(ev.type=="keydown"){if(ev.key=="Escape"){ev.preventDefault();ev.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(ev.target))tecMenuChiudi();};
+   const ev3=["pointerdown","wheel","keydown"];ev3.forEach(n=>addEventListener(n,fuori,true));m._via=()=>ev3.forEach(n=>removeEventListener(n,fuori,true));
+   m.onclick=ev=>{const b=ev.target.closest("[data-c]");if(!b)return;ev.stopPropagation();tecMenuChiudi();const a=b.dataset.c;console.log("[EdgeValor] menu pannello:",a);
+    if(a.startsWith("i:")){const bi=W0.querySelector('.vfc-fin [data-i="'+a.slice(2)+'"]');if(bi)bi.click();}
+    else if(a=="stag"&&o.stag)o.stag();
+    else if(a=="cp"){const t=o&&o.testo?o.testo():"";try{navigator.clipboard.writeText(t);}catch(_){console.warn("[EdgeValor] menu pannello: copia non riuscita");}}
+    else if(a=="pn")salvaPNG();};
+   return true;};
   if(SK){g.addEventListener("contextmenu",e=>{if(e.shiftKey||!S.v[S.tf]||G.W==null)return;if(menuCtx(e)){e.preventDefault();nascondi();}});
    // scorciatoie col mouse sul grafico: prezzo del mirino
    addEventListener("keydown",e=>{if(!W0.isConnected||!e.altKey||e.ctrlKey||e.metaKey||S.cp==null||S.ci==null||!g.matches(":hover"))return;

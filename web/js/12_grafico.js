@@ -227,8 +227,10 @@ function lettura(spec,f,p,k,inv){
 </div>`);}
  // --- v9.55 LE 4 CARD "Lettura di oggi" (al posto della riga "Riepilogo:" che si apriva da sola)
  const carte=[{t:"Speculatori",v:n3<2?"Direzione mista":`${compra?"Acquisti":"Vendite"} ${n3==3?(compra?"concentrati":"concentrate"):"prevalenti"}`,
-   c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`},
-  cartaComm(gambe,acc)];
+   c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`}];
+ // v9.445 (Ya, 17/12/2026: "Commercials potresti anche toglierla") card Commercials tolta: i commerciali sono nel riquadro
+ //   "COT: speculatori e commerciali" del grafico (v9.441), niente dato doppio. cartaComm() resta per chi la usa ancora.
+ void acc;
  if(g1&&ADMg()&&s1){const m=s1.med,ok=s1.robusto&&m!=null&&m!=0;   // v9.179 Rialzista / Ribassista con la % (fondatore)
   carte.push({t:"Stagionalità",c:ok?(m>0?"su":"giu"):"neutro",html:`<small>Stagionalità</small><b class="sk-big">${ok?(m>0?"Rialzista":"Ribassista"):"Neutra"}${m!=null?`<span>${pc1(m)}</span>`:""}</b>${s1.n?`<em>${T("Prossimi 7 giorni")} · ${s1.su} ${T("anni su")} ${s1.n}</em>`:""}`});}   /* v9.207 (Ya) orizzonte scritto: settimana, non mese */   /* Ya: niente chiacchiere sulle card */
  else if(g1)carte.push({t:"Stagionalità",v:(parolaG||(x=>x[0]))(g1),c:g1[1]==verde?"su":g1[1]==rosso?"giu":"neutro",s:"settimana del COT"});
@@ -291,7 +293,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  // il titolo dentro il testo completo si toglie: e' gia' il titolo della riga (niente doppioni)
  const senzaTitolo=h=>h.replace(/^(<div class="(?:tatt|rnv[^"]*)"><p>|<div class="rnv[^"]*">)?\s*<b>[^<]{2,48}<\/b>\s*(<span class="small">[^<]*<\/span>)?\s*(\([^)]{0,60}\))?\s*:?\s*/,(m,a)=>a||"");
  const carta=c=>c.html?`<div class="sk-c ${c.c||""}">${c.html}</div>`:`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;
- box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: variazione della posizione netta dei grandi speculatori nelle ultime 3 settimane. <b>Commercials</b>: produttori e utilizzatori del sottostante; contano quando il loro COT Index a 3 anni &egrave; sotto 20 o sopra 80. <b>Stagionalit&agrave;</b>: la settimana del COT negli anni passati (mediana e anni in rialzo). <b>Storico</b>: quota dei segnali passati dello stesso verso con il prezzo nella direzione del segnale 4 settimane dopo la pubblicazione.${ADMg()?" <b>Ciambella Commercials</b>: COT Index a 3 anni (0-100), estremi sotto 20 e sopra 80. <b>Ciambella Dollaro</b>: quanti giorni su 100 (ultimi 2 anni) il dollaro era meno lontano dalla sua media a 50 giorni; il numero accanto &egrave; la distanza di oggi.":""}</div></details></h3>
+ box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: variazione della posizione netta dei grandi speculatori nelle ultime 3 settimane. <b>Stagionalit&agrave;</b>: la settimana del COT negli anni passati (mediana e anni in rialzo). <b>Storico</b>: quota dei segnali passati dello stesso verso con il prezzo nella direzione del segnale 4 settimane dopo la pubblicazione.${ADMg()?" <b>Ciambella Commercials</b>: COT Index a 3 anni (0-100), estremi sotto 20 e sopra 80. <b>Ciambella Dollaro</b>: quanti giorni su 100 (ultimi 2 anni) il dollaro era meno lontano dalla sua media a 50 giorni; il numero accanto &egrave; la distanza di oggi.":""}</div></details></h3>
    <div class="sk-carte">${(()=>{const pic=L.carte.filter(c=>!/sk-don/.test(c.c||""));   // v9.179 card sola nella riga: tutta larghezza
      if(ADMg()&&pic.length%2)pic[pic.length-1].c=(pic[pic.length-1].c||"")+" sk-sola";return L.carte.map(carta).join("");})()}</div></div>
   <div class="sk-sez"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
@@ -312,6 +314,16 @@ function disegnaCOT(spec){const box=$("tvcot");try{
    let el=cc.querySelector(".sk-dxy");if(!el){el=document.createElement("div");cc.appendChild(el);}
    el.className="sk-c sk-dxy"+(al||ba?" neutro":"")+(u.p!=null?" sk-don":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
   dollaro();addEventListener("eb-live",dollaro);}
+ // v9.445 TASTO DESTRO SUL PANNELLO: menu nostro (13c_candele.js, ebCandele.menuPannello) al posto di quello del browser.
+ //   Una volta sola per box (box.dataset.ctx); la scheda sotto il mouse decide le voci. Maiusc + destro = menu del browser.
+ if(!box.dataset.ctx){box.dataset.ctx="1";box.addEventListener("contextmenu",e=>{if(e.shiftKey||!window.ebCandele||!ebCandele.menuPannello)return;
+  if(matchMedia("(pointer:coarse)").matches)return;                    // telefono: tocco lungo come prima
+  const c=e.target.closest(".sk-c"),nome=c?(c.querySelector("small")||{}).textContent||"":"",fl=e.target.closest(".sk-fl");
+  const tipo=c&&c.classList.contains("sk-dxy")?"dxy":/Stagional|Seasonal/i.test(nome)?"stag":fl||/Speculat/i.test(nome)?"spec":"";
+  const det=[...box.querySelectorAll("details")].find(d=>/Stagional|Seasonal/i.test((d.querySelector("summary")||{}).textContent||""));
+  const testo=()=>{const r=[...box.querySelectorAll(".sk-carte .sk-c")].map(x=>[...x.querySelectorAll("small,b,em")].map(y=>[...y.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(" ")).filter(Boolean).join(" · "));
+   const sf=box.querySelector(".sk-fl p");return [(window.TV&&tvInfo(TV.spec).nome)||"",T("Lettura di oggi")+":",...r,sf?sf.textContent.trim():""].filter(Boolean).join("\n");};
+  if(ebCandele.menuPannello(e,{tipo,testo,stag:det?()=>{det.open=true;det.scrollIntoView({block:"nearest",behavior:"smooth"});}:null}))e.preventDefault();});}
  // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
  const fp=box.querySelector(".sk-flp"),tip=fp&&fp.querySelector(".sk-tip"),rs=fp?[...fp.querySelectorAll("rect[data-i]")]:[];
  if(fp){const mostra=ev=>{const r=fp.getBoundingClientRect(),i=Math.max(0,Math.min(f.length-1,Math.floor((ev.clientX-r.left)/r.width*f.length))),[d,v]=f[i];

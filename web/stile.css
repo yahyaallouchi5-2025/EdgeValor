@@ -7852,3 +7852,4 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-leg .lg-cnc,.vfc-leg .lg-ccm{display:inline-block;width:14px;height:2px;border:0;border-radius:2px;background:#38bdf8}
 .vfc-leg .lg-ccm{background:#9aa6bd;margin-left:6px}
 .vfc-tnc{color:#38bdf8}.vfc-tcm{color:#9aa6bd}
+.vfc-ctx kbd.vfc-ok{color:var(--b);font-weight:700}   /* v9.445 voce gia accesa nel menu del pannello */
