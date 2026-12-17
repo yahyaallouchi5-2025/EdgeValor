@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T01:00",t:"Dollaro più chiaro",p:1,x:"Dollaro forte o debole, con la freccia: verde in su sopra la media a 50 giorni, rossa in giù sotto."},
   {d:"2026-12-18T00:20",t:"Data giusta del report COT",p:1,x:"Quando la CFTC sposta il calendario per le festività, il report mostra il giorno vero del dato e della pubblicazione."},
   {d:"2026-12-17T23:50",t:"Copia del link più semplice",p:1,x:"Se il browser non copia da solo il link dell'immagine, compare il pulsante «Copia»."},
   {d:"2026-12-17T23:30",t:"Link dell'immagine del grafico",p:1,x:"Tasto destro sul grafico: «Copia link dell'immagine» crea un link che chiunque può aprire, con il grafico a schermo intero e il pulsante per aprirlo dal vivo. Le immagini non scadono e le ritrovi in «Le mie immagini»."},

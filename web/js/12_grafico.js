@@ -314,10 +314,14 @@ function disegnaCOT(spec){const box=$("tvcot");try{
    const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
    const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
    // v9.179 ciambella = percentile di oggi sui 2 anni prima (arancio agli estremi)
-   const h=u.p!=null?`<div class="sk-dt"><small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"}</b><em>${v} sulla media a 50 giorni</em></div><div class="sk-dw">${ciambella(u.p,al||ba?"var(--warn)":"var(--dn-neutro)")}</div>`
-    :`<small>Dollaro</small><b>${al?"Esteso in alto":ba?"Esteso in basso":"Nella norma"} · ${v}</b><em>${al?"più in alto di 9 giorni su 10":ba?"più in basso di 9 giorni su 10":"dalla media a 50 giorni"}</em>`;
+   // v9.452 (Ya, 18/12/2026: "dollaro debole o apprezzato, con una freccia verde su / rossa giu'") sopra la media a 50 giorni =
+   //   dollaro forte (freccia verde inclinata in su), sotto = debole (rossa in giu'); agli estremi dei 2 anni "molto forte/debole"
+   const su=u.e>=0,col=su?"var(--sb)":"var(--ss)",fr=`<svg class="sk-fr" viewBox="0 0 16 16" aria-hidden="true"><path d="${su?"M3 13 13 3M6 3h7v7":"M3 3l10 10M13 6v7H6"}" fill="none" style="stroke:${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+   const st=al?"Molto forte":ba?"Molto debole":su?"Forte":"Debole",dove=su?"sopra la media a 50 giorni":"sotto la media a 50 giorni";
+   const h=u.p!=null?`<div class="sk-dt"><small>Dollaro</small><b style="color:${col}">${fr}${st}</b><em>${v} ${dove}</em></div><div class="sk-dw">${ciambella(u.p,col)}</div>`
+    :`<small>Dollaro</small><b style="color:${col}">${fr}${st} · ${v}</b><em>${dove}</em>`;
    let el=cc.querySelector(".sk-dxy");if(!el){el=document.createElement("div");cc.appendChild(el);}
-   el.className="sk-c sk-dxy"+(al||ba?" neutro":"")+(u.p!=null?" sk-don":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
+   el.className="sk-c sk-dxy"+(u.p!=null?" sk-don":"");if(el.innerHTML!==h)el.innerHTML=h;}).catch(()=>{});};
   dollaro();addEventListener("eb-live",dollaro);}
  // v9.445 TASTO DESTRO SUL PANNELLO: menu nostro (13c_candele.js, ebCandele.menuPannello) al posto di quello del browser.
  //   Una volta sola per box (box.dataset.ctx); la scheda sotto il mouse decide le voci. Maiusc + destro = menu del browser.

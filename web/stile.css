@@ -7869,3 +7869,5 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-galt{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px;color:var(--ink2)}.vfc-galt span{flex:1;min-width:0}.vfc-galt small{display:block;color:var(--mute);font-size:11.5px}
 .vfc-galt button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:grid;place-items:center}.vfc-galt button:hover{color:var(--ink);border-color:var(--acc,#2bb5a0)}
 .vfc-galt button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* v9.452 freccia del dollaro (verde in su = forte, rossa in giu' = debole) */
+.sk-dxy b{display:flex!important;align-items:center;gap:6px}.sk-dxy b .sk-fr{flex:none;width:16px;height:16px;display:block}
