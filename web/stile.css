@@ -7871,3 +7871,29 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-galt button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
 /* v9.452 freccia del dollaro (verde in su = forte, rossa in giu' = debole) */
 .sk-dxy b{display:flex!important;align-items:center;gap:6px}.sk-dxy b .sk-fr{flex:none;width:16px;height:16px;display:block}
+/* v9.453 REPLAY E SIMULATORE: barra in basso sul grafico, velo per scegliere la candela, riepilogo delle operazioni */
+.vfc-rpb.on{background:rgba(46,230,201,.15);color:var(--acc);border-color:rgba(46,230,201,.5)}
+.vfc-rp{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:calc(100% - 16px)}
+.vfc-rp button{height:34px;min-width:34px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:4px;font:700 12px "Inter",system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+.vfc-rp button:hover{background:rgba(46,230,201,.10);border-color:rgba(46,230,201,.45)}
+.vfc-rp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vfc-rp [data-rpp] svg{fill:currentColor}
+.vfc-rp .vfc-rpo em{font-style:normal;color:var(--acc)}
+.vfc-rpd{font:600 12px "Inter",system-ui;color:var(--ink2);padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vfc-rpsel{position:absolute;inset:0;z-index:39;cursor:crosshair;background:rgba(7,9,13,.18)}
+.vfc-rpsel span{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid rgba(46,230,201,.5);color:var(--ink);font:600 13px "Inter",system-ui;white-space:nowrap;pointer-events:none}
+.vfc-sim .vfc-galb{max-width:760px}
+.vfc-sims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px}
+.vfc-sims div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.vfc-sims small{display:block;color:var(--ink2);font-size:12px}.vfc-sims b{font-size:18px;font-variant-numeric:tabular-nums}
+.vfc-sim .su{color:var(--sb)}.vfc-sim .giu{color:var(--ss)}
+.vfc-simc{display:block;width:calc(100% - 28px);height:110px;margin:0 14px}.vfc-simc polyline{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.vfc-simc polyline.su{stroke:var(--sb)}.vfc-simc polyline.giu{stroke:var(--ss)}.vfc-simc .z{stroke:var(--line);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.vfc-simt{overflow:auto;max-height:42vh;margin:10px 14px 0;border:1px solid var(--line);border-radius:12px}
+.vfc-simt table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.vfc-simt th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:600;color:var(--ink2);padding:8px 10px;border-bottom:1px solid var(--line)}
+.vfc-simt td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.vfc-simb{display:flex;gap:8px;padding:12px 14px 14px;flex-wrap:wrap}
+.vfc-simb button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px "Inter",system-ui;cursor:pointer}
+.vfc-simb [data-csv]{background:var(--acc);color:#06201b;border-color:transparent}
+@media (max-width:600px){.vfc-sims{grid-template-columns:repeat(2,1fr)}.vfc-rpd{display:none}.vfc-rp{bottom:34px;gap:4px;padding:5px 6px}.vfc-rp button{min-width:32px;height:32px;padding:0 6px}}

@@ -131,7 +131,7 @@
  // giorno di mercato di un istante (chiusura delle 17 di New York, come le candele giornaliere): sab/dom -> lunedi'
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
- const ICO={profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
+ const ICO={replay:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/>',profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fin:'<rect x="3" y="7" width="12" height="12" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
@@ -262,7 +262,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
-    <div class="vfc-btn"><button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
+    <div class="vfc-btn">${SK?`<button type="button" data-rp class="vfc-rpb" title="Replay e simulatore" aria-label="Replay e simulatore">${ico("replay")}</button>`:""}<button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
@@ -541,6 +541,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
       k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150?k0:pri(I.m200);   // mai meno di 150 candele
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
+    rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
@@ -1610,7 +1611,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    png:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
    tab:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
    fissa:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-   rng:'<path d="M4 12h3M7 12l12-7M7 12l12 7"/>'};
+   rng:'<path d="M4 12h3M7 12l12-7M7 12l12 7"/>',
+   play:'<path d="M7 4l13 8-13 8z"/>',pausa:'<path d="M8 5v14M16 5v14"/>',avanti:'<path d="M6 5l8 7-8 7z"/><path d="M18 5v14"/>',indietro:'<path d="M18 5l-8 7 8 7z"/><path d="M6 5v14"/>',
+   diario:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'};
   const icx=k=>ICX[k]?`<svg viewBox="0 0 24 24" aria-hidden="true">${ICX[k]}</svg>`:ico(k);
   // posizione long/short al prezzo p: stop e obiettivo dal Range 5G (bordi a 5 giorni), altrimenti la regola di nuovaPos (ATR)
   function posQui(k,p){const B=S.B[S.tf];if(!B||!B.length||!(p>0))return;const R=SK&&rangeAlg();const q={t:B[B.length-1].t,y:p};
@@ -1910,6 +1913,135 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(S.vivo&&S.vivo.ws&&Date.now()-(RT.ultimo||0)<45000)return;
      S.vivo={p:j.p,t:j.t||Math.floor(Date.now()/1000),prev:j.prev>0?j.prev:(S.vivo&&S.vivo.prev)||0,ris:1};candelaViva();if(S.B[S.tf])ridisegna();}catch(_){}};
    riserva=setInterval(prendi,30000);setTimeout(prendi,8000);}
+  // v9.453 REPLAY E SIMULATORE (Ya, 18/12/2026: "simulatore backtest ultra leggero, senza bug, senza rompere nulla:
+  //   tornare indietro nello storico, cambiare timeframe, indicatori e disegni, salvare le operazioni per Excel, come MT4").
+  //   Come funziona: le candele di ogni timeframe gia' caricato vengono TAGLIATE all'istante del replay (RP.T): restano solo
+  //   quelle gia' chiuse a quell'ora, cosi' indicatori, disegni, Range, Profilo e conti della posizione vedono solo il passato.
+  //   Gli indicatori gia' calcolati si tagliano allo stesso punto (sono tutti causali). Cambiando timeframe l'istante resta
+  //   lo stesso; la candela non ancora chiusa del timeframe piu' alto non si mostra (niente senno di poi).
+  //   Prezzo in diretta spento durante il replay (S.vivo legge null). Le operazioni sono le posizioni long/short disegnate:
+  //   quando una tocca stop o obiettivo finisce nel diario (localStorage "ebSim", massimo 500), scaricabile in CSV per Excel.
+  //   DEBUG: console ebCandele.replay() -> stato; localStorage.getItem("ebSim") -> diario.
+  const RP={on:false,T:null,full:{},I:{},cut:{},tm:0,vel:1,fatti:{},sel:null,bar:null};
+  if(SK){const v0=S.vivo;delete S.vivo;let VV=v0;
+   Object.defineProperty(S,"vivo",{configurable:true,enumerable:true,get:()=>RP.on?null:VV,set:v=>{VV=v;}});}
+  const rpOff=tf=>GIOR(tf)?432e5:0;
+  // fine della candela j (inizio della successiva; per i timeframe a giorni la mezzanotte, le candele stanno a mezzogiorno)
+  const rpFine=(tf,A,j)=>j+1<A.length?A[j+1].t-rpOff(tf):Infinity;
+  // quante candele del timeframe sono gia' chiuse all'istante T
+  const rpChiuse=(tf,A,T)=>{let a=0,b=A.length;while(a<b){const c=(a+b)>>1;rpFine(tf,A,c)<=T?a=c+1:b=c;}return a;};
+  const rpData=t=>{const x=new Date(t),p=n=>String(n).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+(GIOR(S.tf)?"":" "+p(x.getHours())+":"+p(x.getMinutes()));};
+  function rpTaglia(tf){const cur=S.B[tf];if(!cur||!cur.length)return;
+   if(cur!==RP.cut[tf]){RP.full[tf]=cur;RP.I[tf]=S.I[tf]||null;}
+   const F=RP.full[tf];if(!RP.I[tf]){S.B[tf]=F;S.I[tf]=null;RP.I[tf]=indicatori(tf);}
+   const I0=RP.I[tf],n=Math.max(Math.min(2,F.length),rpChiuse(tf,F,RP.T)),B=F.slice(0,n),J={};
+   for(const k of Object.keys(I0)){const x=I0[k];J[k]=!Array.isArray(x)?x:(k=="sv"||k=="inc")?x.filter(e=>e.i<n):x.slice(0,n);}
+   S.B[tf]=B;RP.cut[tf]=B;S.I[tf]=J;
+   if(tf==S.tf&&S.v[tf]){const v=S.v[tf],w=Math.max(20,v.i1-v.i0);v.i1=n+Math.max(3,Math.round(w*.15));v.i0=v.i1-w;}}
+  // chiamata dopo ogni caricamento di timeframe (mostra): con il replay acceso taglia anche le candele appena arrivate
+  function rpDopoCarica(tf){if(RP.on)rpTaglia(tf);}
+  function rpVai(T){RP.T=T;Object.keys(RP.full).concat(Object.keys(S.B)).filter((k,i,a)=>a.indexOf(k)==i).forEach(rpTaglia);
+   rpEtichetta();rpOperazioni();ridisegna();}
+  function rpPasso(d){const A=RP.full[S.tf]||S.B[S.tf];if(!A)return;const n=(S.B[S.tf]||[]).length;
+   if(d>0){if(n>=A.length-1){rpPlay(false);toast(EB_LANG=="en"?"You reached today":"Sei arrivato a oggi");return;}rpVai(rpFine(S.tf,A,n));}
+   else if(n>2)rpVai(rpFine(S.tf,A,n-2));}
+  function rpPlay(on){clearInterval(RP.tm);RP.tm=0;if(on)RP.tm=setInterval(()=>{if(!W0.isConnected||!RP.on){rpPlay(false);return;}rpPasso(1);},900/RP.vel);
+   const b=RP.bar&&RP.bar.querySelector("[data-rpp]");if(b){b.innerHTML=icx(on?"pausa":"play");b.title=on?"Pausa":"Avvia";b.setAttribute("aria-label",b.title);}}
+  function rpEtichetta(){const e=RP.bar&&RP.bar.querySelector(".vfc-rpd"),B=S.B[S.tf];if(e&&B&&B.length)e.textContent=rpData(B[B.length-1].t);
+   const n=RP.bar&&RP.bar.querySelector("[data-rpo] em");if(n)n.textContent=rpDiario().filter(x=>x.sym==s[0]).length||"";}
+  const rpDiario=()=>{try{const v=JSON.parse(localStorage.getItem("ebSim")||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
+  const rpSalva=L=>{try{localStorage.setItem("ebSim",JSON.stringify(L.slice(-500)));}catch(e){console.warn("[EdgeValor] simulatore: diario non salvato",e);}};
+  // posizioni long/short arrivate a stop o obiettivo -> diario (una volta sola per posizione)
+  function rpOperazioni(){if(!RP.on)return;const B=S.B[S.tf];if(!B||!B.length)return;let L=null;
+   for(const D of DIS){if(!POS.has(D.k)||!D.p||D.p.length!=3||D.pane)continue;
+    const key=s[0]+"|"+D.k+"|"+D.p.map(p=>p.t+":"+p.y).join("|");if(RP.fatti[key])continue;
+    const c=contiPos(D);if(!c.esito)continue;
+    const i0=Math.max(0,Math.floor(t2i(D.p[0].t))+1),i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));let iu=i1;
+    for(let i=i0;i<=i1;i++){const x=B[i],st=c.dir>0?x.l<=c.Sp:x.h>=c.Sp,ob=c.dir>0?x.h>=c.Tg:x.l<=c.Tg;if(st||ob){iu=i;break;}}
+    L=L||rpDiario();RP.fatti[key]=1;if(L.some(x=>x.key==key))continue;
+    const vinta=c.esito=="obiettivo",R=vinta?c.rr:-1,eu=vinta?(c.q&&c.q.stato=="ok"?c.utile:c.rischio*c.rr):-c.rischio;
+    L.push({key,sym:s[0],nome:s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,""),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp,Tg:c.Tg,tu:B[iu].t,U:vinta?c.Tg:c.Sp,esito:c.esito,R:+R.toFixed(2),eur:Math.round(eu),reg:Date.now()});
+    console.log("[EdgeValor] simulatore: operazione",c.esito,R.toFixed(2)+"R");
+    toast(vinta?(EB_LANG=="en"?"Target hit: +":"Obiettivo raggiunto: +")+fx(R,2)+"R":(EB_LANG=="en"?"Stop hit: −1R":"Stop toccato: −1R"));}
+   if(L){rpSalva(L);rpEtichetta();}}
+  // scelta del punto di partenza: un clic su una candela (velo sopra il grafico, non tocca gli strumenti di disegno)
+  function rpScegli(){if(RP.sel)RP.sel.remove();const v=document.createElement("div");v.className="vfc-rpsel";
+   v.innerHTML=`<span>${EB_LANG=="en"?"Click the candle to start from":"Clicca la candela da cui partire"}</span>`;g.appendChild(v);RP.sel=v;
+   v.onclick=e=>{e.stopPropagation();const r=g.getBoundingClientRect(),B=S.B[S.tf];v.remove();RP.sel=null;if(!B||!B.length)return;
+    const i=Math.max(1,Math.min(B.length-2,Math.round(px2i(e.clientX-r.left))));rpAvvia(rpFine(S.tf,B,i));};}
+  function rpAvvia(T){if(!RP.on){RP.on=true;RP.full={};RP.I={};RP.cut={};nascondi();}rpBarra();rpVai(T);}
+  function rpEsci(){rpPlay(false);if(RP.sel){RP.sel.remove();RP.sel=null;}
+   if(RP.on){for(const tf of Object.keys(RP.full))if(S.B[tf]===RP.cut[tf]){S.B[tf]=RP.full[tf];S.I[tf]=RP.I[tf];if(tf!=S.tf)delete S.v[tf];}
+    RP.on=false;RP.full={};RP.I={};RP.cut={};RP.fatti={};if(S.B[S.tf])S.v[S.tf]=vistaIniziale(S.tf);candelaViva();}
+   if(RP.bar){RP.bar.remove();RP.bar=null;}const b=W0.querySelector("[data-rp]");if(b)b.classList.remove("on");ridisegna();}
+  function rpBarra(){if(RP.bar)return;const EN=EB_LANG=="en",b=document.createElement("div");b.className="vfc-rp";b.setAttribute("role","toolbar");b.setAttribute("aria-label","Replay");
+   b.innerHTML=`<button type="button" data-rpi title="${EN?"Back one candle":"Indietro di una candela"}" aria-label="${EN?"Back one candle":"Indietro di una candela"}">${icx("indietro")}</button>`+
+    `<button type="button" data-rpp title="${EN?"Play":"Avvia"}" aria-label="${EN?"Play":"Avvia"}">${icx("play")}</button>`+
+    `<button type="button" data-rpa title="${EN?"Forward one candle":"Avanti di una candela"}" aria-label="${EN?"Forward one candle":"Avanti di una candela"}">${icx("avanti")}</button>`+
+    `<button type="button" data-rpv class="vfc-rpv" title="${EN?"Speed":"Velocità"}">1x</button><span class="vfc-rpd"></span>`+
+    `<button type="button" data-rpo class="vfc-rpo" title="${EN?"My trades":"Le mie operazioni"}" aria-label="${EN?"My trades":"Le mie operazioni"}">${icx("diario")}<em></em></button>`+
+    `<button type="button" data-rpx title="${EN?"Exit replay":"Esci dal replay"}" aria-label="${EN?"Exit replay":"Esci dal replay"}">${ico("x")}</button>`;
+   W0.appendChild(b);RP.bar=b;   /* in .vfc-w, non in .vfc-g: il cambio di timeframe ridisegna .vfc-g */const bt=W0.querySelector("[data-rp]");if(bt)bt.classList.add("on");
+   b.addEventListener("pointerdown",e=>e.stopPropagation());
+   b.onclick=e=>{e.stopPropagation();const x=e.target.closest("button");if(!x)return;if(!RP.on&&!x.matches("[data-rpx]")){toast(EB_LANG=="en"?"First click the candle to start from":"Prima clicca la candela da cui partire");return;}
+    if(x.matches("[data-rpi]")){rpPlay(false);rpPasso(-1);}else if(x.matches("[data-rpa]")){rpPlay(false);rpPasso(1);}
+    else if(x.matches("[data-rpp]"))rpPlay(!RP.tm);else if(x.matches("[data-rpv]")){RP.vel=RP.vel==1?2:RP.vel==2?4:1;x.textContent=RP.vel+"x";if(RP.tm)rpPlay(true);}
+    else if(x.matches("[data-rpo]"))rpRiepilogo();else if(x.matches("[data-rpx]"))rpEsci();};}
+  // riepilogo delle operazioni: numeri, curva in R, tabella, CSV per Excel
+  function rpRiepilogo(){const EN=EB_LANG=="en",L=rpDiario();let m=document.querySelector(".vfc-gal.vfc-sim");if(m)m.remove();
+   m=document.createElement("div");m.className="vfc-gal vfc-sim";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My trades":"Le mie operazioni");
+   const n=L.length,v=L.filter(x=>x.esito=="obiettivo").length,Rt=L.reduce((a,x)=>a+x.R,0),Et=L.reduce((a,x)=>a+(x.eur||0),0);
+   let cum=0,pk=0,dd=0;const pts=[0];for(const x of L){cum+=x.R;pts.push(cum);pk=Math.max(pk,cum);dd=Math.max(dd,pk-cum);}
+   const W=600,H=120,lo=Math.min(0,...pts),hi=Math.max(0,...pts),sy=y=>hi>lo?H-6-(y-lo)/(hi-lo)*(H-12):H/2,sx=i=>pts.length>1?i/(pts.length-1)*W:0;
+   const curva=n?`<svg class="vfc-simc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" class="z"/><polyline points="${pts.map((y,i)=>sx(i).toFixed(1)+","+sy(y).toFixed(1)).join(" ")}" class="${cum>=0?"su":"giu"}"/></svg>`:"";
+   const r2=x=>(x>=0?"+":"−")+fx(Math.abs(x),2)+"R",TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"};
+   const dt=t=>{const x=new Date(t),p=k=>String(k).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2);};
+   m.innerHTML=`<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"My trades":"Le mie operazioni"}</b><button type="button" class="vfc-galx" aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div>
+    ${n?`<div class="vfc-sims"><div><small>${EN?"Trades":"Operazioni"}</small><b>${n}</b></div><div><small>${EN?"Target hit":"A obiettivo"}</small><b>${v} ${EN?"of":"su"} ${n}</b></div>
+     <div><small>${EN?"Total":"Totale"}</small><b class="${Rt>=0?"su":"giu"}">${r2(Rt)}</b></div><div><small>${EN?"Average":"Media"}</small><b class="${Rt>=0?"su":"giu"}">${r2(Rt/n)}</b></div>
+     <div><small>${EN?"Result":"Risultato"}</small><b class="${Et>=0?"su":"giu"}">${Et>=0?"+":"−"}${eur(Math.abs(Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b class="giu">${dd?"−"+fx(dd,2)+"R":"0R"}</b></div></div>${curva}
+     <div class="vfc-simt"><table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th></th><th>${EN?"Price":"Prezzo"}</th><th>${EN?"Exit":"Uscita"}</th><th>R</th><th>€</th></tr></thead><tbody>
+     ${L.slice().reverse().map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td class="${x.dir=="long"?"su":"giu"}">${x.dir=="long"?"Long":"Short"}</td><td>${fx(x.E,x.E>=100?2:x.E>=1?4:5)}</td><td>${dt(x.tu)} · ${x.esito=="obiettivo"?(EN?"target":"obiettivo"):"stop"}</td><td class="${x.R>=0?"su":"giu"}">${r2(x.R)}</td><td class="${x.eur>=0?"su":"giu"}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}</tbody></table></div>
+     <div class="vfc-simb"><button type="button" data-csv>${EN?"Download for Excel (CSV)":"Scarica per Excel (CSV)"}</button><button type="button" data-pdf>${EN?"Save as PDF":"Salva in PDF"}</button><button type="button" data-svuota>${EN?"Clear":"Svuota"}</button></div>`
+    :`<p class="vfc-galv">${EN?"No trades yet: start the replay, draw a long or short position and move forward. Every stop or target lands here.":"Ancora nessuna operazione: avvia il replay, disegna una posizione long o short e vai avanti. Ogni stop o obiettivo arriva qui."}</p>`}</div>`;
+   document.body.appendChild(m);const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   addEventListener("keydown",e1,true);
+   m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx")){chiudi();return;}
+    if(e.target.closest("[data-csv]")){const nn=v=>{const a=Math.abs(+v),d=a>=1000?2:a>=10?3:a>=1?5:6;return (+v).toFixed(d).replace(/0+$/,"").replace(/\.$/,"").replace(".",",");},iso=t=>new Date(t).toISOString().slice(0,16).replace("T"," ");
+     const righe=[["ingresso","mercato","simbolo","timeframe","verso","prezzo ingresso","stop","obiettivo","uscita","prezzo uscita","esito","R","euro"].join(";")]
+      .concat(L.map(x=>[iso(x.te),x.nome,x.sym,x.tf,x.dir,nn(x.E),nn(x.Sp),nn(x.Tg),iso(x.tu),nn(x.U),x.esito,nn(x.R),x.eur].map(c=>String(c).replace(/;/g,",")).join(";")));
+     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+righe.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="edgevalor_operazioni.csv";
+     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return;}
+    if(e.target.closest("[data-pdf]")){rpPdf(L,{n,v,Rt,Et,dd,pts});return;}
+    const sv=e.target.closest("[data-svuota]");if(sv){if(!sv.dataset.ok){sv.dataset.ok="1";sv.textContent=EN?"Tap again to clear":"Tocca di nuovo per svuotare";return;}
+     rpSalva([]);RP.fatti={};chiudi();rpEtichetta();toast(EN?"Trades cleared":"Diario svuotato");}});}
+  // v9.454 (Ya, 18/12/2026: "scaricare su Excel o PDF il proprio andamento") RIEPILOGO IN PDF: pagina chiara A4 con numeri,
+  //   curva in R e tabella, aperta in una finestra nuova che chiama la stampa (Salva come PDF). Nessuna libreria.
+  //   Finestra bloccata dal browser -> si stampa da un riquadro nascosto nella pagina.
+  function rpPdf(L,K){const EN=EB_LANG=="en",r2=x=>(x>=0?"+":"\u2212")+fx(Math.abs(x),2)+"R",TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"};
+   const dt=t=>{const x=new Date(t),p=k=>String(k).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear();};
+   const W=700,H=150,lo=Math.min(0,...K.pts),hi=Math.max(0,...K.pts),sy=y=>hi>lo?H-8-(y-lo)/(hi-lo)*(H-16):H/2,sx=i=>K.pts.length>1?i/(K.pts.length-1)*W:0;
+   const col=x=>x>=0?"#0a8f63":"#d93a3a",oggi=dt(Date.now());
+   const html=`<!doctype html><html><head><meta charset="utf-8"><title>EdgeValor - ${EN?"Simulated trades":"Operazioni simulate"} ${oggi}</title><style>
+    *{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#111;margin:28px}h1{font-size:20px;margin:0 0 4px}p.s{color:#555;margin:0 0 18px;font-size:12px}
+    .k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.k div{border:1px solid #ddd;border-radius:8px;padding:8px 10px}.k small{display:block;color:#666;font-size:11px}.k b{font-size:16px}
+    svg{width:100%;height:150px;border:1px solid #eee;border-radius:8px;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #e5e5e5}th{color:#555}
+    @page{size:A4;margin:14mm}</style></head><body><h1>EdgeValor &middot; ${EN?"Simulated trades":"Operazioni simulate"}</h1>
+    <p class="s">${EN?"Replay on the EdgeValor chart":"Replay sul grafico EdgeValor"} &middot; ${oggi} &middot; ${K.n} ${EN?"trades":"operazioni"}</p>
+    <div class="k"><div><small>${EN?"Trades":"Operazioni"}</small><b>${K.n}</b></div><div><small>${EN?"Target hit":"A obiettivo"}</small><b>${K.v} ${EN?"of":"su"} ${K.n}</b></div>
+     <div><small>${EN?"Total":"Totale"}</small><b style="color:${col(K.Rt)}">${r2(K.Rt)}</b></div><div><small>${EN?"Average":"Media"}</small><b style="color:${col(K.Rt)}">${r2(K.n?K.Rt/K.n:0)}</b></div>
+     <div><small>${EN?"Result":"Risultato"}</small><b style="color:${col(K.Et)}">${K.Et>=0?"+":"\u2212"}${eur(Math.abs(K.Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b style="color:#d93a3a">${K.dd?"\u2212"+fx(K.dd,2)+"R":"0R"}</b></div></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="#bbb" stroke-dasharray="4 4"/><polyline fill="none" stroke="${col(K.pts[K.pts.length-1])}" stroke-width="2.5" points="${K.pts.map((y,i)=>sx(i).toFixed(1)+","+sy(y).toFixed(1)).join(" ")}"/></svg>
+    <table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th>${EN?"Side":"Verso"}</th><th>${EN?"Price":"Prezzo"}</th><th>Stop</th><th>${EN?"Target":"Obiettivo"}</th><th>${EN?"Exit":"Uscita"}</th><th>${EN?"Outcome":"Esito"}</th><th>R</th><th>&euro;</th></tr></thead><tbody>
+    ${L.map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} &middot; ${TF[x.tf]||esc(x.tf)}</td><td>${x.dir=="long"?"Long":"Short"}</td><td>${fmt(x.E)}</td><td>${fmt(x.Sp)}</td><td>${fmt(x.Tg)}</td><td>${dt(x.tu)}</td><td>${x.esito=="obiettivo"?(EN?"target":"obiettivo"):"stop"}</td><td style="color:${col(x.R)}">${r2(x.R)}</td><td style="color:${col(x.eur||0)}">${(x.eur||0)>=0?"+":"\u2212"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}
+    </tbody></table><script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>`;
+   let w=null;try{w=window.open("","_blank");}catch(_){}
+   if(w&&w.document){w.document.open();w.document.write(html);w.document.close();console.log("[EdgeValor] simulatore: PDF aperto in una finestra");return;}
+   const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";document.body.appendChild(f);
+   f.contentDocument.open();f.contentDocument.write(html.replace("<script>window.onload","<script>window.onloadX"));f.contentDocument.close();
+   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(er){console.warn("[EdgeValor] simulatore: PDF non riuscito",er);}setTimeout(()=>f.remove(),60000);},500);}
+  if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on||RP.sel)rpEsci();else{rpBarra();rpScegli();}};}
+  window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length});   // DEBUG
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
