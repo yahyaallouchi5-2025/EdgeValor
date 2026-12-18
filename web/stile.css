@@ -7896,10 +7896,39 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-simb{display:flex;gap:8px;padding:12px 14px 14px;flex-wrap:wrap}
 .vfc-simb button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px "Inter",system-ui;cursor:pointer}
 .vfc-simb [data-csv]{background:var(--acc);color:#06201b;border-color:transparent}
-@media (max-width:600px){.vfc-sims{grid-template-columns:repeat(2,1fr)}.vfc-rpd{display:none}.vfc-rp{bottom:34px;gap:4px;padding:5px 6px}.vfc-rp button{min-width:32px;height:32px;padding:0 6px}}
+@media (max-width:600px){.vfc-sims{grid-template-columns:repeat(2,1fr)}.vfc-rpd{display:none}.vfc-rp{bottom:30px;gap:4px;padding:5px 6px;width:calc(100% - 16px)}.vfc-rp button{min-width:30px;height:30px;padding:0 6px}.vfc-rp svg{width:15px;height:15px}}
 /* v9.455 maniglia per spostare la barra del replay (anche la data si puo' trascinare) */
 .vfc-rpg{display:grid;place-items:center;width:22px;height:34px;touch-action:none;cursor:grab;color:var(--mute);border-radius:7px}
 .vfc-rpg:hover{color:var(--ink);background:var(--soft)}
 .vfc-rp .vfc-rpg svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .vfc-rpd{cursor:grab;touch-action:none;user-select:none}
 .vfc-rp.muovi,.vfc-rp.muovi .vfc-rpg,.vfc-rp.muovi .vfc-rpd{cursor:grabbing}.vfc-rp.muovi{box-shadow:0 18px 44px rgba(0,0,0,.65);border-color:rgba(46,230,201,.5)}
+/* v9.457 SIMULATORE: Compra/Vendi, pannello Conto (spostabile), linee tratteggiate delle operazioni chiuse */
+.vfc-rp{flex-wrap:wrap;justify-content:center;width:max-content}
+.vfc-rp .vfc-rpbuy{background:var(--sb);border-color:transparent;color:#06201b;padding:0 12px}.vfc-rp .vfc-rpbuy:hover{background:var(--sb);filter:brightness(1.1)}
+.vfc-rp .vfc-rpsell{background:var(--ss);border-color:transparent;color:#fff;padding:0 12px}.vfc-rp .vfc-rpsell:hover{background:var(--ss);filter:brightness(1.1)}
+.vfc-rp [data-rpc].on{background:rgba(46,230,201,.15);color:var(--acc);border-color:rgba(46,230,201,.5)}
+.vfc-rpc{position:absolute;right:76px;top:96px;z-index:41;width:330px;max-width:calc(100% - 16px);padding:8px 10px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.5);font:500 12px "Inter",system-ui;color:var(--ink)}
+.vfc-rpc.muovi{box-shadow:0 18px 44px rgba(0,0,0,.65);border-color:rgba(46,230,201,.5)}
+.vfc-rpch{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vfc-rpch b{font-size:13px;flex:1}
+.vfc-rpch select{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:600 12px "Inter",system-ui}
+.vfc-rpch select option{background:var(--card)}
+.vfc-rpch button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.vfc-rpch button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.vfc-rpc .vfc-rpg{width:18px;height:26px}
+.vfc-rpcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.vfc-rpcm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vfc-rpcs div,.vfc-rpcm div{border:1px solid var(--line);border-radius:9px;padding:6px 7px;min-width:0}
+.vfc-rpcs small,.vfc-rpcm small{display:block;color:var(--ink2);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vfc-rpcs b,.vfc-rpcm b{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vfc-rpcm [title]{cursor:help}
+.vfc-rpc .su{color:var(--sb)}.vfc-rpc .giu{color:var(--ss)}
+.vfc-rpca{display:grid;gap:4px;margin-bottom:6px}
+.vfc-rpcp{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:4px 6px 4px 8px;font-variant-numeric:tabular-nums}
+.vfc-rpcp span:first-child{font-weight:700}
+.vfc-rpcp button{padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 11.5px "Inter",system-ui;cursor:pointer}
+.vfc-rpcp button:hover{border-color:rgba(46,230,201,.5);background:rgba(46,230,201,.1)}
+.vfc-rph{stroke-width:1.6;stroke-dasharray:5 4;fill:none}.vfc-rph.su{stroke:#2962ff}.vfc-rph.giu{stroke:#f23645}
+.vfc-rpm.lg{fill:#2962ff}.vfc-rpm.sh{fill:#f23645}
+.vfc-rpx{stroke-width:1.5;fill:var(--bg,#0b0e14)}.vfc-rpx.su{stroke:#2962ff}.vfc-rpx.giu{stroke:#f23645}
+@media (max-width:600px){.vfc-rpc{right:8px;top:70px;width:250px;max-height:62%;overflow:auto}.vfc-rpcs,.vfc-rpcm{grid-template-columns:repeat(2,1fr)}.vfc-rp .vfc-rpbuy,.vfc-rp .vfc-rpsell{padding:0 9px}}
