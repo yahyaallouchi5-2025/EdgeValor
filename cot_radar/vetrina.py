@@ -584,14 +584,14 @@ def video_html(lang="it"):
     src = video_src(f)
     print("[vetrina] video del terminale:", src)
     if lang == "en":
-        t = ("In 40 seconds", "See the terminal in action.", "Everything you need to read the markets, in one terminal.",
-             [("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the market you are watching."),
+        t = ("In 40 seconds", "See the terminal in action.", "Everything you need to analyse the markets.",
+             [("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the history of the market you are watching, with the result in front of you."),
               ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
               ("C", "COT report on the chart", ": speculators and commercials, every week."),
               ("L", "Long and short on the chart", ": stop, target and how many lots to open.")], "Turn on sound", "Terminal video", "Mute")
     else:
-        t = ("In 40 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per leggere i mercati, in un solo terminale.",
-             [("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, provati sul mercato che stai guardando."),
+        t = ("In 40 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per analizzare i mercati.",
+             [("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, testati sullo storico del mercato che stai guardando, con il risultato sotto gli occhi."),
               ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e un righello per misurare ogni drawdown."),
               ("C", "Report COT sul grafico", ": speculatori e commerciali, ogni settimana."),
               ("L", "Long e short sul grafico", ": stop, obiettivo e quanti lotti aprire.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
@@ -605,7 +605,7 @@ def video_html(lang="it"):
 
 # v9.469 SIMULATORE SULLA LANDING (Ya, 18/12/2026: "reel del simulatore al posto di Il grafico"): video registrato sul
 #   terminale vero (EUR/USD a schermo intero, replay, pareggio, conto, diario), muto, 16:10, nello spazio "media" di Supabase.
-#   Stesso portatile del video del terminale, ma girato a specchio (video a sinistra) per non ripetere la sezione sopra.
+#   Su un tablet (Ya: "potevi usare un tablet"), a specchio (video a sinistra) per non ripetere il portatile della sezione sopra.
 REEL_SIM = "reel_sim2.mp4"   # v9.469 seconda versione: niente freccia sulla schermata d'apertura
 
 
@@ -613,16 +613,16 @@ def simulatore_html(lang="it"):
     src = video_src(REEL_SIM)
     print("[vetrina] video del simulatore:", src)
     if lang == "en":
-        t = ("The simulator", "Test your strategy on past prices.",
-             "Candle-by-candle replay on every chart: open trades, move stop and target, measure the results.",
+        t = ("The simulator", "Find your strategy by backtesting.",
+             "Analyse and study the markets with EdgeValor. Manage positions and risk on every trade.",
              [("R", "Candle-by-candle replay", ": what comes next stays hidden, as in live trading."),
               ("€", "Capital and risk", ": the simulator sizes the position for you."),
               ("=", "Break-even stop", ": protect the profit with one click."),
               ("%", "Account and journal", ": profit factor, drawdown, streaks, results by month and day. Excel and PDF.")],
              "Simulator video")
     else:
-        t = ("Il simulatore", "Prova la tua strategia sul passato.",
-             "Replay candela per candela su ogni grafico: apri posizioni, sposta stop e obiettivo, misura i risultati.",
+        t = ("Il simulatore", "Trova la tua strategia facendo backtest.",
+             "Analizza e studia i mercati con EdgeValor. Gestisci posizioni e rischio per ogni trade.",
              [("R", "Replay candela per candela", ": quello che viene dopo resta nascosto, come dal vivo."),
               ("€", "Capitale e rischio", ": la dimensione della posizione la calcola il simulatore."),
               ("=", "Stop a pareggio", ": proteggi il guadagno con un clic."),
@@ -631,7 +631,7 @@ def simulatore_html(lang="it"):
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
 <section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
- <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=0.5"></video></div><div class="base"></div></div>
+ <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=0.5"></video></div></div>
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div></div></section>
 """
 

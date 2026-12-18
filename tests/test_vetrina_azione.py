@@ -71,6 +71,6 @@ if __name__ == "__main__":
         self.assertIn("vsez inv", it)
         self.assertIn(vetrina.REEL_SIM, it)
         self.assertIn("muted", it)
-        self.assertIn("Prova la tua strategia sul passato.", it)
-        self.assertIn("Test your strategy on past prices.", en)
+        self.assertIn("Trova la tua strategia facendo backtest.", it)
+        self.assertIn("Find your strategy by backtesting.", en)
         self.assertNotIn("{{", it + en)

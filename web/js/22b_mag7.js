@@ -25,9 +25,16 @@
   :t==-1?'<i class="m7fr down" title="Trend ribassista: prezzo sotto la media a 200 giorni, media in discesa">&#9660;</i>'
   :t==0?'<i class="m7fr flat" title="Trend incerto: prezzo e media a 200 giorni non vanno d\'accordo">&#9658;</i>':"";
 
+ // v9.472 (Ya, 18/12/2026: "non vedo piu' le Magnifiche 7") subito dopo una pubblicazione del sito il file puo' arrivare
+ //   cifrato con la chiave di un'altra pubblicazione o con la sessione che si sta rinnovando: per i Premium si riprova
+ //   2 volte (dopo 4 e 15 secondi, senza cache) e solo se fallisce ancora finisce nel registro anomalie
+ const leggi=(n)=>fetch(URL+(n?(URL.includes("?")?"&":"?")+"r="+Date.now():""),{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
+  .then(d=>{if(!d||!d.indici||!d.titoli)throw new Error("file vuoto");return d;})
+  .catch(e=>{if(n<2&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM){console.log("[EdgeValor] mag7: riprovo ("+(n+1)+")",String(e&&e.message||e));
+   return new Promise(r=>setTimeout(r,n?15000:4000)).then(()=>leggi(n+1));}throw e;});
  function carica(){if(S.prom)return S.prom;
-  return S.prom=fetch(URL,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
-   .then(d=>{if(!d||!d.indici||!d.titoli)throw new Error("file vuoto");S.dati=d;return d;})
+  return S.prom=leggi(0)
+   .then(d=>{S.dati=d;return d;})
    .catch(e=>{console.warn("[EdgeValor] mag7: dati non disponibili",e);S.prom=null;
     // v9.196 nel registro anomalie (anomalia solo se si ripete). v9.201 solo per i Premium: per i Basic il file e' cifrato
     //   (premium.py, Magnifiche 7 tutto Premium) e "file vuoto" e' il comportamento previsto, non un guasto

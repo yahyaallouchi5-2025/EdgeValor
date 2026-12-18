@@ -218,7 +218,11 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
    const c=Object.assign({},o);delete c.__p;return c;}};
  function avvia(toppe){if(fatto)return;fatto=true;window.__ebP=toppe||null;
   const s=document.createElement("script");s.textContent=document.getElementById("ebapp").textContent;document.body.appendChild(s);}
- async function token(S){if(S.s-Date.now()>60000)return S.a;
+ // v9.472 un solo rinnovo della sessione alla volta: con piu' file Premium letti insieme (azioni, Magnifiche 7) due rinnovi
+ //   con lo stesso codice facevano fallire il secondo (chiave non ricevuta -> "file vuoto")
+ let TK=null;
+ function token(S){if(S.s-Date.now()>60000)return Promise.resolve(S.a);if(!TK)TK=rinnova(S).finally(()=>{TK=null;});return TK;}
+ async function rinnova(S){
   const r=await fetch(API+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:CHIAVE,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.r})});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)return null;
   const N={a:j.access_token,r:j.refresh_token,s:Date.now()+(j.expires_in||3600)*1000};try{localStorage.setItem("ebSess",JSON.stringify(N));}catch(e){}return N.a;}
