@@ -326,3 +326,4 @@ EB_RX.unshift([/^Ultime 3 settimane: (\d) in acquisto, (\d) in vendita · posizi
  [/^Notizie a favore di (\w+): pressione al (rialzo|ribasso) su (.+)$/,(m,v,d,x)=>"News in favour of "+v+": "+(d=="rialzo"?"upward":"downward")+" pressure on "+x],
  [/^Notizie in equilibrio tra (\w+) e (\w+)$/,(m,a,b)=>"News balanced between "+a+" and "+b],
  [/^punteggio (.+)$/,(m,v)=>"score "+v]);
+Object.assign(EB_EN,{"Barra laterale più pulita":"Cleaner sidebar","Tolto il riquadro Dall'ultima visita sotto la watchlist.":"Removed the Since your last visit box under the watchlist."});   // v9.468

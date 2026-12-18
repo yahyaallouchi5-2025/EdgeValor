@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T21:30",t:"Barra laterale più pulita",p:1,x:"Tolto il riquadro Dall'ultima visita sotto la watchlist."},
   {d:"2026-12-18T21:00",t:"Pannello a destra più chiaro",p:1,x:"Segnale COT e punteggio passano nel pannello a destra, con una sola risposta. Nuove Notizie per valuta: ogni valuta ha il suo voto dai dati usciti contro le attese. Ogni sezione si apre e si chiude."},
   {d:"2026-12-18T20:30",t:"Simulatore: posizione bloccata, stop libero",p:1,x:"Dopo Compra o Vendi l'ingresso resta fisso: sposti solo stop e obiettivo. Lo stop può passare l'ingresso fino al prezzo (pareggio o profitto, linea turchese). Puoi comprare o vendere di nuovo; il cestino chiude l'operazione."},
   {d:"2026-12-18T20:00",t:"Clima del mercato più chiaro",p:1,x:"Sotto la lancetta ora si legge \"Neutro dal 18/12 · era Paura\": lo stato di prima non si confonde con quello di oggi."},

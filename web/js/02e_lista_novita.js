@@ -56,7 +56,11 @@ try{(function(){
 
  const quando=t=>{const g=Math.floor((Date.now()-t)/864e5);return g<1?"oggi":g==1?"ieri":g+" giorni fa";};
  const ICO={1:'<path d="M12 19V5M5 12l7-7 7 7"/>',"-1":'<path d="M12 5v14M5 12l7 7 7-7"/>',0:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+ // v9.468 (Ya, 18/12/2026: "dall'ultima visita potresti anche toglierlo, complica solo rumore") riquadro e puntino tolti.
+ //   Calcolo spento (nessun confronto, nessuna foto salvata); il codice resta per chi volesse riaccenderlo (SPENTO=false).
+ const SPENTO=true;
  function disegna(){const box=document.getElementById("lbox");if(!box)return;
+  if(SPENTO){const v=document.getElementById("lnov");if(v)v.remove();const q=document.querySelector("#lapri .lnovp");if(q)q.remove();return;}
   let el=document.getElementById("lnov");
   const cambi=leggi(KC,[]),vista=leggi(KV,0),nuovi=cambi.filter(c=>c.t>vista);
   // puntino sulla voce "La mia lista": quanti cambi non ancora visti
@@ -82,7 +86,7 @@ try{(function(){
  const btn=document.getElementById("lapri");
  if(btn)btn.addEventListener("click",()=>{setTimeout(()=>{if(!document.getElementById("lbox").hidden){disegna();scrivi(KV,Date.now());
    const p=btn.querySelector(".lnovp");if(p)p.hidden=true;}},50);});
- function prova(){confronta();disegna();}
+ function prova(){if(!SPENTO)confronta();disegna();}
  // primo giro subito con mercati, forex e paesi; le aziende quando arriva il loro elenco
  prova();
  const L0=lista();
