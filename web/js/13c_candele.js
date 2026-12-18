@@ -136,7 +136,7 @@
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
   vert:'<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',trend:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
-  zona:'<path d="M3 8h18M3 16h18"/><path d="M3 8h18v8H3z" opacity=".35"/>',rett:'<rect x="5" y="7" width="14" height="10" rx="1"/>',
+  zona:'<path d="M3 8h18M3 16h18"/><path d="M3 8h18v8H3z" opacity=".35"/>',rett:'<rect x="5" y="7" width="14" height="10" rx="1"/>',cerchio:'<ellipse cx="12" cy="12" rx="8" ry="7"/>',
   fib:'<path d="M4 5h16M4 9.5h16M4 13h16M4 16.5h16M4 20h16"/>',misura:'<path d="M4 16l12-12 4 4-12 12z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
   magn:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',occhio:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   cestino:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ind:'<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>',
@@ -226,7 +226,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.116 STRUMENTI DI DISEGNO (Ya, 30/11/2026: "come TradingView, linee orizzontali, verticali... per inquadrare una
   //   fascia di prezzo, tutto allineato con l'asse e senza sfarfallii"). [chiave, nome, punti da toccare]
   const DTOOL=[["cur","Cursore",0],["oriz","Linea orizzontale",1],["vert","Linea verticale",1],["trend","Linea di tendenza",2],
-   ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2],
+   ["zona","Fascia di prezzo",2],["rett","Rettangolo",2],["cerchio","Cerchio / ellisse: trascina da un angolo all'altro",2],["fib","Ritracciamento di Fibonacci",2],["misura","Misura: variazione tra due punti",2],
    // v9.396 (Ya: "identico a TradingView") profilo dei volumi da A a B e VWAP ancorato trascinabile
    ["profv","Profilo dei volumi: trascina dal punto A al punto B",2],["avwap","VWAP ancorato: tocca la candela di partenza",1],
    // v9.165 (Ya, 02/12/2026: "il calcolatore in long e in short, comodo e visibile sul grafico come su TradingView")
@@ -2220,7 +2220,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   Se il riquadro e' chiuso il disegno resta salvato ma non si vede; riaprendo un indicatore dello stesso tipo ricompare.
   //   Nei riquadri: linee orizzontali, verticali, di tendenza, fasce e rettangoli; magnete spento (non ci sono candele).
   //   DEBUG: F12 -> ebCandele.disegniRiquadri()
-  const DPANE=new Set(["oriz","vert","trend","zona","rett"]);
+  const DPANE=new Set(["oriz","vert","trend","zona","rett","cerchio"]);   /* v9.458 anche il cerchio */
   function paneDi(D){const L=G.panes||[];if(!D||!D.pane)return null;let P=L.find(q=>q.k==D.pane&&q.Y);
    if(!P&&D.pid)P=L.find(q=>q.tid==D.pid&&q.Y);return P||null;}
   function paneA(py){return (G.panes||[]).find(q=>q.Y&&py>=q.y0&&py<=q.y0+q.h)||null;}
@@ -2403,6 +2403,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(y2-y1>=34)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13+dy}">${tA}</text><text class="vfc-dlt"${SF} x="${tx}" y="${h(y2)-5-dy}">${tB}</text>`;
      else if(y2-y1>=16)o+=`<text class="vfc-dlt"${SF} x="${tx}" y="${h(y1)+13}">${fmD(a.p.y)} → ${fmD(b.p.y)} · ${pc}</text>`;
      lab+=tagP(h(y1),fmD(hi),"z")+tagP(h(y2),fmD(lo),"z");}
+    // v9.458 (Ya: "nella barra dei disegni manca il cerchio") CERCHIO / ELLISSE nel rettangolo tra i due punti, stesse maniglie
+    if(k=="cerchio"){o+=`<ellipse class="${cl} vfc-df"${SAF} cx="${h((x1+x2)/2)}" cy="${h((y1+y2)/2)}" rx="${Math.max(1,(x2-x1)/2).toFixed(1)}" ry="${Math.max(1,(y2-y1)/2).toFixed(1)}"/>`;}
     if(k=="fib"){const xa=h(x1);for(const f of FIB){const pr0=b.p.y+(a.p.y-b.p.y)*f,y=h(p2y(pr0));if(y<pt||y>pt+PH)continue;
       o+=`<line class="${cl} vfc-dfl${f==.5||f==.618?" k":""}"${SA} x1="${xa}" x2="${R}" y1="${y}" y2="${y}"/><text class="vfc-dlt"${SF} x="${xa+4}" y="${y-3}">${fx(f*100,1)}% · ${fmD(pr0)}</text>`;}
      o+=`<line class="${cl} vfc-dgu"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;}
@@ -2413,7 +2415,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      o+=`<rect class="vfc-dmb ${su?"su":"giu"}" x="${bx}" y="${by}" width="${w}" height="20" rx="4"/><text class="vfc-dmt" x="${bx+6}" y="${by+14}">${t}</text>`;}}
    else if(P.length==1)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${P[0].y}" r="4"/>`;
    // v9.378 (Ya, 13/12/2026: "come su TradingView") RETTANGOLO CON 8 MANIGLIE: 4 angoli + il centro dei 4 lati
-   if(sel&&k=="rett"&&P.length>1)for(const h of rettMan(P[0],P[1]))o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${h.x}" cy="${h.y}" r="${h.xi!=null&&h.yi!=null?5:4.2}"/>`;
+   if(sel&&(k=="rett"||k=="cerchio")&&P.length>1)for(const h of rettMan(P[0],P[1]))o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${h.x}" cy="${h.y}" r="${h.xi!=null&&h.yi!=null?5:4.2}"/>`;
    else if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${k=="oriz"?(pl+R)/2:q.x}" cy="${k=="vert"?pt+PH/2:q.y}" r="5"/>`;
    return {o,lab};}
   // v9.378 le 8 maniglie del rettangolo tra i punti a e b (pixel). xi / yi = quale dei due punti cambia in orizzontale
@@ -2461,11 +2463,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
        if(dentroY&&px>=x1&&px<=xi)dd=0;
        else{const bordo=[dentroY?Math.abs(px-x1):1e9,dentroY?Math.abs(px-x2):1e9,dentroX?Math.abs(py-yh):1e9,dentroX?Math.abs(py-yl):1e9];dd=Math.min(...bordo);}}
       else dd=Math.min(Math.abs(px-x1),Math.abs(px-x2));}
+     else if(D.k=="cerchio"){const cx=(x1+x2)/2,cy=(y1+y2)/2,rx=Math.max(1,(x2-x1)/2),ry=Math.max(1,(y2-y1)/2),q=Math.hypot((px-cx)/rx,(py-cy)/ry);dd=q<=1?0:(q-1)*Math.min(rx,ry);}
      else if(D.k=="rett"||D.k=="misura")dd=px>=x1&&px<=x2&&py>=y1&&py<=y2?0:Math.min(seg({x:x1,y:y1},{x:x2,y:y1}),seg({x:x1,y:y2},{x:x2,y:y2}),seg({x:x1,y:y1},{x:x1,y:y2}),seg({x:x2,y:y1},{x:x2,y:y2}));
      else if(D.k=="fib"){dd=seg(a,b);const ys=FIB.map(f=>p2y(D.p[1].y+(D.p[0].y-D.p[1].y)*f));
       if(px>=x1-tol)for(const y of ys)dd=Math.min(dd,Math.abs(py-y));}
-     if(D.k!="rett")P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4)man=j;});}
-    if(D.k=="rett"&&P.length>1){let bd=1e9;      // v9.378 la maniglia piu' vicina tra le 8 (gli angoli vincono sui lati a pari distanza)
+     if(D.k!="rett"&&D.k!="cerchio")P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4)man=j;});}
+    if((D.k=="rett"||D.k=="cerchio")&&P.length>1){let bd=1e9;      // v9.378 la maniglia piu' vicina tra le 8 (gli angoli vincono sui lati a pari distanza)
      rettMan(P[0],P[1]).forEach((h,j)=>{const q=Math.hypot(px-h.x,py-h.y);if(q<=tol+4&&q<bd-0.01){bd=q;man=RETT0+j;dd=0;}});}
     else if(D.k!="oriz"&&D.k!="vert"&&P.length>1)P.forEach((q,j)=>{if(Math.hypot(px-q.x,py-q.y)<=tol+4){man=j;dd=0;}});
     if(dd<=tol&&(!best||dd<best.dd))best={i,dd,man};}
@@ -2630,7 +2633,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function dMuovi(e){if(!SK||G.W==null)return;const p=pos(e);
    // v9.246 col mouse, passando su un disegno il cursore diventa la manina (pallino = presa): si sa prima di cliccare
    if(!DS.drag&&e.pointerType=="mouse"&&DS.tool=="cur"){const h=!DS.nasc&&p.x<=G.W-G.pr&&((p.y>=G.pt&&p.y<=G.pt+G.PH)||paneA(p.y))?colpito(p.x,p.y,10):null,
-     cu=h?(h.man>=RETT0&&DIS[h.i]&&DIS[h.i].k=="rett"?conD(DIS[h.i],()=>rettMan(...DIS[h.i].p.map(q=>({x:t2x(q.t),y:p2y(q.y)})))[h.man-RETT0].cur):h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
+     cu=h?(h.man>=RETT0&&DIS[h.i]&&(DIS[h.i].k=="rett"||DIS[h.i].k=="cerchio")?conD(DIS[h.i],()=>rettMan(...DIS[h.i].p.map(q=>({x:t2x(q.t),y:p2y(q.y)})))[h.man-RETT0].cur):h.man>=0?"grab":"pointer"):"";if(g.style.cursor!==cu)g.style.cursor=cu;}
    if(DS.drag&&e.pointerId===DS.drag.id){const d=DS.drag;e.stopImmediatePropagation();e.preventDefault();
     if(d.boz){if(DS.bozza)conD(DS.bozza,()=>{DS.bozza.p[1]=punto(p.x,p.y);});ridisegna();return;}
     const D=DIS[d.i];if(!D)return;
@@ -2645,7 +2648,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      else if(d.man==1)D.p[1].y=dir>0?Math.min(q.y,E0-eps):Math.max(q.y,E0+eps);
      else if(d.man==2)D.p[2].y=dir>0?Math.max(q.y,E0+eps):Math.min(q.y,E0-eps);
      else if(d.man==3){const t=Math.max(q.t,i2t(t2i(D.p[0].t)+1));D.p[1].t=D.p[2].t=t;}}
-    else if(D.k=="rett"&&d.man!=null&&d.man>=RETT0&&d.orig){            // v9.378 angolo: tempo e prezzo; lato: solo uno dei due
+    else if((D.k=="rett"||D.k=="cerchio")&&d.man!=null&&d.man>=RETT0&&d.orig){            // v9.378 angolo: tempo e prezzo; lato: solo uno dei due
      const q=punto(p.x,p.y),h=rettMan({x:0,y:0},{x:1,y:1})[d.man-RETT0];
      if(h){if(h.xi!=null)D.p[h.xi]={...D.p[h.xi],t:q.t};if(h.yi!=null)D.p[h.yi]={...D.p[h.yi],y:q.y};}}
     else if(d.man!=null&&d.man>=0&&d.orig){D.p[d.man]=punto(p.x,p.y);}
