@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T20:00",t:"Clima del mercato più chiaro",p:1,x:"Sotto la lancetta ora si legge \"Neutro dal 18/12 · era Paura\": lo stato di prima non si confonde con quello di oggi."},
   {d:"2026-12-18T19:30",t:"Ogni replay parte pulito",p:1,x:"Quando chiudi il replay le operazioni del backtest si cancellano: prima ti chiede conferma e puoi scaricarle in Excel o PDF."},
   {d:"2026-12-18T19:00",t:"Simulatore: stop a pareggio e in profitto",p:1,x:"Sposta lo stop o premi Pareggio nel Conto: vale dalle candele successive e la posizione resta aperta. Durante il replay il grafico resta dove lo hai spostato."},
   {d:"2026-12-18T18:30",t:"Azioni scelte: ultimo mese",p:1,x:"Nel portafoglio Aggressivo dicembre è l'ultimo mese delle azioni scelte: da gennaio la quota passa all'ETF S&P 500."},

@@ -120,7 +120,7 @@ try{(function(){
  // v9.67 PROVENIENZA della fase (registro unico dei cambi di stato, cot_radar/stati.py -> D.stati): accanto alla fase
  //   "prima Stagflazione" (al passaggio del mouse: da quando). Solo se la fase confermata del registro e' quella mostrata.
  const prima=x=>{const s=D.stati&&D.stati.stati&&D.stati.stati["ciclo:"+x.id];if(!s||!s.prima||s.stato!=x.regime)return `<small class="qe-da"></small>`;   // v9.69 riga vuota: su telefono tutte le card restano alte uguali
-  const d=s.dal||"";return `<small class="qe-da" title="${T("Fase confermata dal")} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}">${T("prima")} ${esc(T(s.prima))}</small>`;};
+  const d=s.dal||"";return `<small class="qe-da" title="${T("Fase confermata dal")} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}">${T("era")} ${esc(T(s.prima))}</small>`;};   /* v9.464 "era" al posto di "prima": stato precedente, senza equivoci */
  // v9.72 MESE DEL DATO accanto a ogni numero ("ott", "set"): i dati macro escono con ritardo e non tutti insieme;
  //   cosi' si vede che e' l'ultimo pubblicato dalla fonte, non un dato fermo. Nel dettaglio il mese e' con l'anno.
  const MS=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];

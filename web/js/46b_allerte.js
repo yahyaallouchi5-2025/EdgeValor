@@ -182,7 +182,7 @@ try{(function(){
  // ---------- v9.239 ALERT DI MERCATO SUL TELEFONO (funzione edge "allerte-mercato"): quattro interruttori salvati in
  //   notifiche_pref.eventi (fase, vix, cot, rot). Di base accesi i primi tre, spenta la rotazione (anteprima approvata da Ya).
  const MK=[["fase","Cambio di fase dell'economia","Es. Stati Uniti da Espansione a Stagflazione"],
-  ["vix","Paura sui mercati (VIX)","Quando il VIX supera 25 e quando torna sotto 20"],
+  ["vix","Clima del mercato","Quando il Clima del mercato cambia: Paura, Neutro o Fiducia"],   // v9.464 stesso stato del cruscotto
   ["cot","Novità sulla tua watchlist","Segnali COT di valute e mercati; azioni: Forza, insider, grossi investitori"],
   // v9.427 (Ya, 16/12/2026) interruttore suo per i conti: arriva l'esito (utile contro stima) delle azioni in watchlist
   ["conti","Conti usciti","Esito sulle azioni della watchlist: utile sopra o sotto le attese"],

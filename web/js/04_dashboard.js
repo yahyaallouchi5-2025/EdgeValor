@@ -20,7 +20,7 @@ try{
  //   lo stato si conferma dopo 3 giorni di fila: se i due non coincidono la riga lo dice ("Paura da confermare")
  const sc=D.stati&&D.stati.stati&&D.stati.stati.clima,scDal=sc&&sc.dal?` dal ${sc.dal.slice(8,10)}/${sc.dal.slice(5,7)}`:"";
  const climaPrima=!sc||!sc.stato?"":String(sc.stato).toUpperCase()!=rl&&r!=null?`${rl[0]+rl.slice(1).toLowerCase()} da confermare &middot; ${esc(sc.stato)}${scDal}`
-  :sc.prima&&sc.dal?`${esc(sc.stato)}${scDal} &middot; prima ${esc(sc.prima)}`:"";
+  :sc.prima&&sc.dal?`${esc(sc.stato)}${scDal} &middot; era ${esc(sc.prima)}`:"";   // v9.464 (Ya, 18/12/2026) "prima Paura" si leggeva come "c'e' Paura": "era Paura"
  const po=D.port,cot=D.sources[0]||{};
  const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const roma=(ymd,h)=>{const [y,m,d]=ymd.split("-").map(Number),g=Date.UTC(y,m-1,d,h);   // "ymd hh:00" a Roma (ora legale/solare)
