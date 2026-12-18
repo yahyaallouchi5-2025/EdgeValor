@@ -327,3 +327,5 @@ EB_RX.unshift([/^Ultime 3 settimane: (\d) in acquisto, (\d) in vendita · posizi
  [/^Notizie in equilibrio tra (\w+) e (\w+)$/,(m,a,b)=>"News balanced between "+a+" and "+b],
  [/^punteggio (.+)$/,(m,v)=>"score "+v]);
 Object.assign(EB_EN,{"Barra laterale più pulita":"Cleaner sidebar","Tolto il riquadro Dall'ultima visita sotto la watchlist.":"Removed the Since your last visit box under the watchlist."});   // v9.468
+
+Object.assign(EB_EN,{"Simulatore più chiaro":"Clearer simulator","Nel diario un'uscita a zero si legge «pareggio», sopra zero «stop in profitto». Gli zeri del conto non sono più colorati in rosso o in verde.":"In the journal an exit at zero reads «break-even», above zero «stop in profit». Zeros in the account are no longer coloured red or green."});   // v9.469

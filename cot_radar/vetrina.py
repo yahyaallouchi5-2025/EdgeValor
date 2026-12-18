@@ -480,7 +480,8 @@ def html_home(ultimi, cartella=None, lang="it"):
         "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,
         # v9.315 grafico (sezione intera, "" se le candele non si leggono), mercati COT estremi, carburanti
         # v9.433 + scheda "Un'azione" (vetrina_azione.py): candele vere, conti E, ventaglio Range 5G e Sinewave
-        "{{GRAFICO_HTML}}": (grafico_html(cand, _evento(extra.get("agenda"), lang), _azione(lang)) if cand else ""),
+        # v9.469 al posto del grafico disegnato c'e' il video del simulatore (grafico_html resta per le prove)
+        "{{SIM_HTML}}": simulatore_html(lang),
         "{{VIDEO_HTML}}": video_html(lang),
         "{{COT_HTML}}": _cot_righe(dati, lang), "{{CARB_HTML}}": _carb_html(extra.get("cv")), "{{HREFLANG}}": EN.hreflang(),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
@@ -596,9 +597,42 @@ def video_html(lang="it"):
               ("L", "Long e short sul grafico", ": stop, obiettivo e quanti lotti aprire.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
     return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
-<section id="video"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
+<section id="video" class="vsez"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
   <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
  <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=0.5"></video></div><div class="base"></div></div></div></section>
+"""
+
+
+# v9.469 SIMULATORE SULLA LANDING (Ya, 18/12/2026: "reel del simulatore al posto di Il grafico"): video registrato sul
+#   terminale vero (EUR/USD a schermo intero, replay, pareggio, conto, diario), muto, 16:10, nello spazio "media" di Supabase.
+#   Stesso portatile del video del terminale, ma girato a specchio (video a sinistra) per non ripetere la sezione sopra.
+REEL_SIM = "reel_sim2.mp4"   # v9.469 seconda versione: niente freccia sulla schermata d'apertura
+
+
+def simulatore_html(lang="it"):
+    src = video_src(REEL_SIM)
+    print("[vetrina] video del simulatore:", src)
+    if lang == "en":
+        t = ("The simulator", "Test your strategy on past prices.",
+             "Candle-by-candle replay on every chart: open trades, move stop and target, measure the results.",
+             [("R", "Candle-by-candle replay", ": what comes next stays hidden, as in live trading."),
+              ("€", "Capital and risk", ": the simulator sizes the position for you."),
+              ("=", "Break-even stop", ": protect the profit with one click."),
+              ("%", "Account and journal", ": profit factor, drawdown, streaks, results by month and day. Excel and PDF.")],
+             "Simulator video")
+    else:
+        t = ("Il simulatore", "Prova la tua strategia sul passato.",
+             "Replay candela per candela su ogni grafico: apri posizioni, sposta stop e obiettivo, misura i risultati.",
+             [("R", "Replay candela per candela", ": quello che viene dopo resta nascosto, come dal vivo."),
+              ("€", "Capitale e rischio", ": la dimensione della posizione la calcola il simulatore."),
+              ("=", "Stop a pareggio", ": proteggi il guadagno con un clic."),
+              ("%", "Conto e diario", ": profit factor, drawdown, serie, risultati per mese e giorno. Excel e PDF.")],
+             "Video del simulatore")
+    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
+    return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
+<section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
+ <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=0.5"></video></div><div class="base"></div></div>
+ <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div></div></section>
 """
 
 

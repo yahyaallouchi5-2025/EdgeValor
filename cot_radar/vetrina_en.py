@@ -28,7 +28,7 @@ TESTI = [
     ("Portafogli modello EdgeValor dal ", "EdgeValor model portfolios since "),
     ("Yahya Allouchi, fondatore di EdgeValor", "Yahya Allouchi, founder of EdgeValor"),
     # testata e apertura
-    (">Come funziona<", ">How it works<"), (">Il grafico<", ">The chart<"), (">Strumenti<", ">Tools<"),
+    (">Come funziona<", ">How it works<"), (">Il grafico<", ">The chart<"), (">Simulatore<", ">Simulator<"), (">Strumenti<", ">Tools<"),
     (">Prezzi<", ">Pricing<"), (">Domande<", ">FAQ<"), (">Accedi<", ">Log in<"),
     ("Analisi quantitativa dei mercati", "Quantitative market analysis"),
     ("Il portafoglio del mese,", "Your monthly portfolio,"), ("in 10 minuti.", "in 10 minutes."),

@@ -62,3 +62,15 @@ class TestAzione(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_simulatore(self):
+        """v9.469 sezione del simulatore: video muto dallo spazio media, testi IT/EN, portatile a specchio."""
+        it, en = vetrina.simulatore_html("it"), vetrina.simulatore_html("en")
+        self.assertIn('id="simulatore"', it)
+        self.assertIn("vsez inv", it)
+        self.assertIn(vetrina.REEL_SIM, it)
+        self.assertIn("muted", it)
+        self.assertIn("Prova la tua strategia sul passato.", it)
+        self.assertIn("Test your strategy on past prices.", en)
+        self.assertNotIn("{{", it + en)
