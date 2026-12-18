@@ -7991,3 +7991,9 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-rpm.lg{fill:#2962ff}.vfc-rpm.sh{fill:#f23645}
 .vfc-rpx{stroke-width:1.5;fill:var(--bg,#0b0e14)}.vfc-rpx.su{stroke:#2962ff}.vfc-rpx.giu{stroke:#f23645}
 @media (max-width:600px){.vfc-rpc{right:8px;top:70px;width:250px;max-height:62%;overflow:auto}.vfc-rpcs,.vfc-rpcm{grid-template-columns:repeat(2,1fr)}.vfc-rp .vfc-rpbuy,.vfc-rp .vfc-rpsell{padding:0 9px}}
+/* v9.471 pannello senza rumore: sezioni sempre aperte (si riduce solo tutto il pannello); i dettagli di oggi
+   (ultime 3 settimane del COT, conti delle notizie, frase dello strumento) stanno nel fumetto (i) della Lettura di oggi */
+.sk-sez[data-sez]>h3{cursor:default}
+.sk-io{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+.sk-io .sk-iot{display:block;margin-bottom:4px;color:var(--ink)}
+.sk-iol{display:block;margin-top:5px;line-height:1.45}.sk-iol b{color:var(--ink)}
