@@ -2206,7 +2206,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on)rpChiediEsci();else if(RP.sel)rpEsci();else{bt.classList.add("on");rpScegli();}};}   /* la barra compare dopo la scelta: sul telefono non copre la candela da cliccare */
   window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length,vista:S.v[S.tf]?{i0:S.v[S.tf].i0,i1:S.v[S.tf].i1}:null,conto:RP.on?rpMetriche():null});   // DEBUG
   // DEBUG v9.462: posizioni del simulatore aperte e spostamento dello stop come col trascinamento (prove)
-  window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs};});
+  window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs,t0:D.p[0].t,g:geoPos(D)};});
   window.ebCandele.simStop=y=>{const D=DIS.slice().reverse().find(D=>D.sim&&POS.has(D.k));if(!D)return false;D.p[1].y=y;salvaD();ridisegna();rpConto();return true;};
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
@@ -2441,12 +2441,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    if(POS.has(k)&&D.p.length==3){const {x0,x1,yE,yS,yT}=geoPos(D),c=contiPos(D),w=x1-x0,cp=G.W<600;
     o+=`<rect class="vfc-pz ob" x="${x0}" y="${Math.min(yE,yT)}" width="${w}" height="${Math.max(1,Math.abs(yT-yE))}"/>`+
      `<rect class="vfc-pz st${c.dir*(c.Sp-c.E)>=0&&c.Sp!==c.Sp0?" pr":""}" x="${x0}" y="${Math.min(yE,yS)}" width="${w}" height="${Math.max(1,Math.abs(yS-yE))}"/>`+
-     `<line class="vfc-pb ob" x1="${x0}" x2="${x1}" y1="${h(yT)}" y2="${h(yT)}"/><line class="vfc-pb st" x1="${x0}" x2="${x1}" y1="${h(yS)}" y2="${h(yS)}"/>`+
+     `<line class="vfc-pb ob" x1="${x0}" x2="${x1}" y1="${h(yT)}" y2="${h(yT)}"/><line class="vfc-pb st${c.dir*(c.Sp-c.E)>=0&&c.Sp!==c.Sp0?" pr":""}" x1="${x0}" x2="${x1}" y1="${h(yS)}" y2="${h(yS)}"/>`+
      `<line class="vfc-pe" x1="${x0}" x2="${x1}" y1="${h(yE)}" y2="${h(yE)}"/>`;
     if(c.ora!=null){const yo=p2y(c.ora);if(yo>=pt&&yo<=pt+PH&&c.R!=null)o+=`<line class="vfc-po ${c.R>=0?"su":"giu"}" x1="${x0}" x2="${x1}" y1="${h(yo)}" y2="${h(yo)}"/>`;}
     const etq=(y,txt,cl,sopra)=>{const ww=txt.length*6.3+12,bx=Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),by=sopra?y-24:y+4;
      return `<rect class="vfc-dmb ${cl}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="4"/><text class="vfc-dmt" x="${(bx+6).toFixed(1)}" y="${(by+14).toFixed(1)}">${esc(txt)}</text>`;};
-    const sopraT=yT<yE,piu=v=>(v>=0?"+":"−")+eur(Math.abs(v)),q=c.q,qok=q&&q.stato=="ok",ut=qok?c.utile:c.rischio*c.rr;
+    const sopraT=yT<yE,piu=v=>{const r=Math.round(v);return (r>=0?"+":"−")+eur(Math.abs(r));},q=c.q,qok=q&&q.stato=="ok",ut=qok?c.utile:c.rischio*c.rr;
     // v9.407 distanza dello stop in pip sui cambi (al posto della %), risultati in euro con la quantita' vera
     const dSt=q&&q.pips!=null?fx(q.pips,1)+" pip":pcP(c.E,c.Sp);
     o+=etq(yT,cp?`${fmt(c.Tg)} · ${fx(c.rr,1)}R · ${piu(ut)}`:`Obiettivo ${fmt(c.Tg)} · ${pcP(c.E,c.Tg)} · ${fx(c.rr,1)}R · ${piu(ut)}`,"su",sopraT);
@@ -2627,8 +2627,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function strumento(k){DS.tool=k;DS.bozza=null;DS.drag=null;if(k!="cur")DS.sel=null;aggiornaDT();ridisegna();}
   function fineDisegno(D){if(DS.ult&&D.k!="misura")Object.assign(D,DS.ult);if(D.k!="misura"){DIS.push(D);DS.sel=DIS.length-1;salvaD();}else DS.misura=D;DS.bozza=D.k=="misura"?D:null;
    DS.tool="cur";aggiornaDT();ridisegna();}
-  function cancella(){if(DS.sel!=null){DIS.splice(DS.sel,1);DS.sel=null;DS.cest=0;}
-   else if(DS.cest){DIS=[];DS.cest=0;}else{DS.cest=1;clearTimeout(DS.tc);DS.tc=setTimeout(()=>{DS.cest=0;aggiornaDT();},3000);}
+  function cancella(){if(DS.sel!=null){const D=DIS[DS.sel];
+    if(RP.on&&D&&D.sim&&POS.has(D.k)){rpChiudi(DS.sel);DS.sel=null;DS.cest=0;aggiornaDT();return;}   /* v9.465 chiude l'operazione */
+    DIS.splice(DS.sel,1);DS.sel=null;DS.cest=0;}
+   else if(DS.cest){if(RP.on)for(let i=DIS.length-1;i>=0;i--)if(DIS[i].sim&&POS.has(DIS[i].k))rpChiudi(i);DIS=[];DS.cest=0;}else{DS.cest=1;clearTimeout(DS.tc);DS.tc=setTimeout(()=>{DS.cest=0;aggiornaDT();},3000);}
    salvaD();aggiornaDT();ridisegna();}
   if(SK){const tb=W0.querySelector(".vfc-dt");
    // v9.218/v9.222 (Ya: "la barra verticale spostabile come su TradingView") ovunque (PC e telefono) la barra galleggia
@@ -2673,7 +2675,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // copia / incolla / duplica dei disegni. Gli appunti valgono anche su un altro mercato (window.ebDisClip);
   //   la copia incollata scende del 3% dell'altezza visibile, cosi' si vede subito che e' un disegno nuovo
   function copiaD(){if(DS.sel==null||!DIS[DS.sel])return;window.ebDisClip=JSON.parse(JSON.stringify(DIS[DS.sel]));console.log("[EdgeValor] disegno copiato:",window.ebDisClip.k);}
-  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c)),dy=(D.pane?conD(D,()=>(G.hi-G.lo)*.03):G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0)||0;   /* v9.444 disegno di un riquadro: 3% della sua scala */
+  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c));delete D.sim;delete D.hs;delete D.ht;delete D.via;const dy=(D.pane?conD(D,()=>(G.hi-G.lo)*.03):G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0)||0;   /* v9.444 disegno di un riquadro: 3% della sua scala */
    D.p.forEach(q=>{if(typeof q.y=="number")q.y-=dy;});DIS.push(D);DS.sel=DIS.length-1;DS.cest=0;window.ebDisClip=JSON.parse(JSON.stringify(D));salvaD();aggiornaDT();ridisegna();console.log("[EdgeValor] disegno incollato:",D.k);}
   function duplicaD(){copiaD();incollaD();}
   function grigliaSiNo(){const on=!(GS.gh||GS.gv);GS.gh=on;GS.gv=on;salvaGS();applicaGS();if(S.B[S.tf])ridisegna();console.log("[EdgeValor] griglia:",on?"si":"no");}
@@ -2726,6 +2728,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     dTrascina(d,D,p);d.mosso=true;ridisegna();return;}
    if(DS.bozza&&DS.bozza.k!="misura"&&e.pointerType=="mouse"){conD(DS.bozza,()=>{DS.bozza.p[1]=punto(p.x,p.y);});ridisegna();}}   // anteprima col mouse
   function dTrascina(d,D,p){   // v9.444 spostamento di un disegno (punti o tutto il disegno)
+    // v9.465 (Ya, 18/12/2026: "quando si compra o si vende lo strumento si deve bloccare, l'entry resta quella... stop loss
+    //   e take profit flessibili") posizione di Compra/Vendi: si muovono SOLO stop (1) e obiettivo (2). Lo stop puo' passare
+    //   l'ingresso (pareggio, stop in profitto) fino al prezzo di adesso; l'obiettivo resta dal suo lato del prezzo di adesso.
+    if(D.sim&&POS.has(D.k)){if(!(d.man==1||d.man==2)||!d.orig)return;const q=punto(p.x,p.y),dir=D.k=="lungo"?1:-1,E0=D.p[0].y,ora=prezzoOra(),eps=Math.abs(E0)*1e-4;
+     if(d.man==1){const lim=ora!=null?ora:E0;D.p[1].y=dir>0?Math.min(q.y,lim-eps):Math.max(q.y,lim+eps);}
+     else{const lim=ora!=null?(dir>0?Math.max(ora,E0):Math.min(ora,E0)):E0;D.p[2].y=dir>0?Math.max(q.y,lim+eps):Math.min(q.y,lim-eps);}
+     return;}
     if(POS.has(D.k)&&d.man!=null&&d.man>=0&&d.orig){const q=punto(p.x,p.y),dir=D.k=="lungo"?1:-1,E0=D.p[0].y,eps=Math.abs(E0)*1e-4;
      // ingresso: si sposta (anche nel tempo); stop e obiettivo solo in verticale e sempre dal loro lato; bordo destro solo in orizzontale
      if(d.man==0){D.p[0]={t:q.t,y:q.y};const tm=i2t(t2i(q.t)+1);if(D.p[1].t<tm)D.p[1].t=D.p[2].t=tm;

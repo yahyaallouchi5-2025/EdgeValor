@@ -5446,8 +5446,8 @@ section h2+:not(p):not(.sub):not(details){margin-top:14px}
 .vfc-rt.l55.su{fill:var(--b)}.vfc-rt.l55.giu{fill:var(--s)}
 /* v9.165 POSIZIONE LONG / SHORT sul grafico (calcolatore, fondatore): al posto del riquadro "Rischio a leva" */
 html.eb-admin .rsk{display:none}
-.vfc-pz{stroke:none}.vfc-pz.ob{fill:var(--b);fill-opacity:.24}.vfc-pz.st{fill:var(--s);fill-opacity:.24}.vfc-pz.st.pr{fill:var(--b);fill-opacity:.12}   /* v9.462 stop a pareggio o in profitto */
-.vfc-pb{stroke-width:1.2}.vfc-pb.ob{stroke:var(--b)}.vfc-pb.st{stroke:var(--s)}
+.vfc-pz{stroke:none}.vfc-pz.ob{fill:var(--b);fill-opacity:.24}.vfc-pz.st{fill:var(--s);fill-opacity:.24}.vfc-pz.st.pr{fill:var(--acc);fill-opacity:.16}   /* v9.462 stop a pareggio o in profitto */
+.vfc-pb{stroke-width:1.2}.vfc-pb.ob{stroke:var(--b)}.vfc-pb.st{stroke:var(--s)}.vfc-pb.st.pr{stroke:var(--acc);stroke-width:1.6}   /* v9.465 stop a pareggio o in profitto */
 .vfc-pe{stroke:var(--ink2);stroke-width:1.4}
 .vfc-po{stroke-width:1.2;stroke-dasharray:3 3}.vfc-po.su{stroke:var(--b)}.vfc-po.giu{stroke:var(--s)}
 .vfc-pmb{fill:var(--card2,#121418);stroke:var(--line);stroke-width:1}.vfc-pmb.su{stroke:var(--b)}.vfc-pmb.giu{stroke:var(--s)}
