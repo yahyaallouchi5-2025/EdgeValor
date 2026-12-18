@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T19:00",t:"Simulatore: stop a pareggio e in profitto",p:1,x:"Sposta lo stop o premi Pareggio nel Conto: vale dalle candele successive e la posizione resta aperta. Durante il replay il grafico resta dove lo hai spostato."},
   {d:"2026-12-18T18:30",t:"Azioni scelte: ultimo mese",p:1,x:"Nel portafoglio Aggressivo dicembre è l'ultimo mese delle azioni scelte: da gennaio la quota passa all'ETF S&P 500."},
   {d:"2026-12-18T18:00",t:"Simulatore: conto più completo",p:1,x:"Capitale iniziale a tua scelta, guadagni e perdite consecutivi, rischio/rendimento e risultato per mese, giorno e ora. Il pannello Conto si riduce o si espande."},
   {d:"2026-12-18T17:00",t:"Fattori macro di Bitcoin più chiari",p:1,x:"La card Fattori macro dice Sfavorevole, Poco favorevole, Favorevole o Molto favorevole."},

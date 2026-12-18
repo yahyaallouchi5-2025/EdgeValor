@@ -1941,12 +1941,19 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   const rpChiuse=(tf,A,T)=>{let a=0,b=A.length;while(a<b){const c=(a+b)>>1;rpFine(tf,A,c)<=T?a=c+1:b=c;}return a;};
   const rpData=t=>{const x=new Date(t),p=n=>String(n).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+(GIOR(S.tf)?"":" "+p(x.getHours())+":"+p(x.getMinutes()));};
   function rpTaglia(tf){const cur=S.B[tf];if(!cur||!cur.length)return;
-   if(cur!==RP.cut[tf]){RP.full[tf]=cur;RP.I[tf]=S.I[tf]||null;}
+   const nuovo=cur!==RP.cut[tf],n0=cur.length;   /* v9.462 nuovo = primo taglio o dati appena caricati */
+   if(nuovo){RP.full[tf]=cur;RP.I[tf]=S.I[tf]||null;}
    const F=RP.full[tf];if(!RP.I[tf]){S.B[tf]=F;S.I[tf]=null;RP.I[tf]=indicatori(tf);}
    const I0=RP.I[tf],n=Math.max(Math.min(2,F.length),rpChiuse(tf,F,RP.T)),B=F.slice(0,n),J={};
    for(const k of Object.keys(I0)){const x=I0[k];J[k]=!Array.isArray(x)?x:(k=="sv"||k=="inc")?x.filter(e=>e.i<n):x.slice(0,n);}
    S.B[tf]=B;RP.cut[tf]=B;S.I[tf]=J;
-   if(tf==S.tf&&S.v[tf]){const v=S.v[tf],w=Math.max(20,v.i1-v.i0);v.i1=n+Math.max(3,Math.round(w*.15));v.i0=v.i1-w;}}
+   // v9.462 (Ya, 18/12/2026: "il replay continua a resettarsi... non segue il posizionamento dell'utente") la vista scelta
+   //   dall'utente resta: l'ultima candela rimane alla stessa distanza dal bordo destro (prezzo piu' a sinistra = resta a
+   //   sinistra) e lo zoom non cambia. Se l'utente guarda lo storico (ultima candela fuori a destra) la vista sta ferma.
+   //   Vista di partenza (15% di spazio a destra) solo al primo taglio o quando arrivano dati nuovi.
+   if(tf==S.tf&&S.v[tf]){const v=S.v[tf],w=Math.max(20,v.i1-v.i0);
+    if(nuovo)v.i1=n+Math.max(3,Math.round(w*.15));else{const gap=v.i1-n0;if(gap<-1)return;v.i1=n+gap;}
+    v.i0=v.i1-w;}}
   // chiamata dopo ogni caricamento di timeframe (mostra): con il replay acceso taglia anche le candele appena arrivate
   function rpDopoCarica(tf){if(RP.on)rpTaglia(tf);}
   function rpVai(T){RP.T=T;Object.keys(RP.full).concat(Object.keys(S.B)).filter((k,i,a)=>a.indexOf(k)==i).forEach(rpTaglia);
@@ -1965,13 +1972,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    for(const D of DIS){if(!POS.has(D.k)||!D.p||D.p.length!=3||D.pane)continue;
     const key=s[0]+"|"+D.k+"|"+D.p.map(p=>p.t+":"+p.y).join("|");if(RP.fatti[key])continue;
     const c=contiPos(D);if(!c.esito)continue;
-    const i0=Math.max(0,Math.floor(t2i(D.p[0].t))+1),i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));let iu=i1;
-    for(let i=i0;i<=i1;i++){const x=B[i],st=c.dir>0?x.l<=c.Sp:x.h>=c.Sp,ob=c.dir>0?x.h>=c.Tg:x.l<=c.Tg;if(st||ob){iu=i;break;}}
+    const iu=c.iu!=null?c.iu:Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
     L=L||rpDiario();RP.fatti[key]=1;if(L.some(x=>x.key==key))continue;
-    const vinta=c.esito=="obiettivo",R=vinta?c.rr:-1,eu=vinta?(c.q&&c.q.stato=="ok"?c.utile:c.rischio*c.rr):-c.rischio;
-    L.push({key,sym:s[0],nome:s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,""),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp,Tg:c.Tg,tu:B[iu].t,U:vinta?c.Tg:c.Sp,esito:c.esito,R:+R.toFixed(2),eur:Math.round(eu),cap:+OPZR().cap||10000,reg:Date.now()});
-    console.log("[EdgeValor] simulatore: operazione",c.esito,R.toFixed(2)+"R");if(D.sim)D.via=1;
-    toast(vinta?(EB_LANG=="en"?"Target hit: +":"Obiettivo raggiunto: +")+fx(R,2)+"R":(EB_LANG=="en"?"Stop hit: −1R":"Stop toccato: −1R"));}
+    const vinta=c.esito=="obiettivo",EN=EB_LANG=="en";
+    // v9.462 simulatore: R e euro dal prezzo d'uscita vero (stop spostato, pareggio, gap); a mano: -1R / obiettivo come prima
+    const R=D.sim&&c.Rx!=null?c.Rx:vinta?c.rr:-1,eu=D.sim&&c.Rx!=null?c.eDi(c.Rx):vinta?(c.q&&c.q.stato=="ok"?c.utile:c.rischio*c.rr):-c.rischio;
+    L.push({key,sym:s[0],nome:s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,""),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp0,Tg:c.Tg,tu:B[iu].t,U:D.sim&&c.U!=null?c.U:vinta?c.Tg:c.Sp,esito:c.esito,R:+R.toFixed(2),eur:Math.round(eu),cap:+OPZR().cap||10000,reg:Date.now()});
+    console.log("[EdgeValor] simulatore: operazione",c.esito,"uscita",c.U,R.toFixed(2)+"R");if(D.sim)D.via=1;
+    const rT=(R>=0?"+":"−")+fx(Math.abs(R),2)+"R";
+    toast(vinta?(EN?"Target hit: ":"Obiettivo raggiunto: ")+rT:Math.abs(R)<0.005?(EN?"Break-even: 0R":"Pareggio: 0R"):R>0?(EN?"Stop in profit: ":"Stop in profitto: ")+rT:(EN?"Stop hit: ":"Stop toccato: ")+rT);}
    if(DIS.some(D=>D.via)){DIS=DIS.filter(D=>!D.via);DS.sel=null;salvaD();}   /* le posizioni di Compra/Vendi chiuse lasciano solo la linea */
    if(L){rpSalva(L);rpEtichetta();rpConto();}}
   // scelta del punto di partenza: un clic su una candela (velo sopra il grafico, non tocca gli strumenti di disegno)
@@ -2037,7 +2046,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // chiusura a mano al prezzo dell'ultima chiusura del replay
   function rpChiudi(i){const D=DIS[i],B=S.B[S.tf];if(!D||!POS.has(D.k)||!B||!B.length)return;const c=contiPos(D);if(c.R==null)return;
    const L=rpDiario(),U=B[B.length-1].c;
-   L.push({key:s[0]+"|man|"+Date.now(),sym:s[0],nome:s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,""),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp,Tg:c.Tg,tu:B[B.length-1].t,U,esito:"chiusa",R:+c.R.toFixed(2),eur:Math.round(c.eR!=null?c.eR:c.R*c.rischio),cap:+OPZR().cap||10000,reg:Date.now()});
+   L.push({key:s[0]+"|man|"+Date.now(),sym:s[0],nome:s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,""),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp0,Tg:c.Tg,tu:B[B.length-1].t,U,esito:"chiusa",R:+c.R.toFixed(2),eur:Math.round(c.eR!=null?c.eR:c.R*c.rischio),cap:+OPZR().cap||10000,reg:Date.now()});
    rpSalva(L);DIS.splice(i,1);if(DS.sel===i)DS.sel=null;else if(DS.sel>i)DS.sel--;salvaD();
    console.log("[EdgeValor] simulatore: chiusa a mano a",U,c.R.toFixed(2)+"R");
    toast((EB_LANG=="en"?"Closed: ":"Chiusa: ")+(c.R>=0?"+":"−")+fx(Math.abs(c.R),2)+"R");rpEtichetta();rpConto();ridisegna();}
@@ -2071,14 +2080,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     p.addEventListener("change",e=>{if(e.target.matches("[data-cap]")){const o=OPZR(),v=Math.round(+String(e.target.value).replace(/[^\d]/g,""));   /* capitale scritto dall'utente: 1.000 - 10.000.000 */
      o.cap=Math.min(1e7,Math.max(1000,v||10000));salvaR(o);console.log("[EdgeValor] simulatore: capitale",o.cap);e.target.blur();rpConto();ridisegna();}});
     p.addEventListener("keydown",e=>{if(e.target.matches("[data-cap]")){e.stopPropagation();if(e.key=="Enter")e.target.dispatchEvent(new Event("change",{bubbles:true}));}});   /* i tasti del grafico non scattano mentre scrivi */
-    p.addEventListener("click",e=>{e.stopPropagation();const x=e.target.closest("[data-chiudi]"),sp=e.target.closest("[data-sp]");if(x)rpChiudi(+x.dataset.chiudi);
+    p.addEventListener("click",e=>{e.stopPropagation();const x=e.target.closest("[data-chiudi]"),sp=e.target.closest("[data-sp]"),pa=e.target.closest("[data-pari]");if(x)rpChiudi(+x.dataset.chiudi);
+     else if(pa){const D=DIS[+pa.dataset.pari];if(D&&D.p&&D.p.length==3){D.p[1].y=D.p[0].y;salvaD();console.log("[EdgeValor] simulatore: stop a pareggio",D.p[0].y);toast(EB_LANG=="en"?"Stop at break-even":"Stop a pareggio");ridisegna();rpConto();}}
      else if(sp){RP.sp=sp.dataset.sp;rpConto();}
      else if(e.target.closest("[data-rpe]")){try{localStorage.setItem("ebRpEst",rpEsteso()?"0":"1");}catch(_){}console.log("[EdgeValor] simulatore: conto",rpEsteso()?"esteso":"ridotto");rpConto();}
      else if(e.target.closest("[data-cx]")){try{localStorage.setItem("ebRpConto","0");}catch(_){}rpConto();}});}
    if(p.contains(document.activeElement)&&document.activeElement.matches("[data-cap]"))return;   /* non ridisegnare mentre l'utente scrive il capitale */
    const est=rpEsteso();
    const ap=[];DIS.forEach((D,i)=>{if(!POS.has(D.k)||!D.p||D.p.length!=3||D.pane)return;const c=contiPos(D);if(c.esito||c.R==null)return;
-    ap.push(`<div class="vfc-rpcp"><span class="${c.dir>0?"su":"giu"}">${c.dir>0?(EN?"Buy":"Long"):(EN?"Sell":"Short")}</span><span>${fmt(c.E)}</span><b class="${cl(c.eR)}">${sg(c.eR||0)}</b><button type="button" data-chiudi="${i}" title="${EN?"Close at the last price":"Chiudi all'ultimo prezzo"}">${EN?"Close":"Chiudi"}</button></div>`);});
+    ap.push(`<div class="vfc-rpcp"><span class="${c.dir>0?"su":"giu"}">${c.dir>0?(EN?"Buy":"Long"):(EN?"Sell":"Short")}</span><span>${fmt(c.E)}</span><b class="${cl(c.eR)}">${sg(c.eR||0)}</b>${D.sim&&c.R!=null&&c.R>0&&c.dir*(c.Sp-c.E)<0?`<button type="button" data-pari="${i}" title="${EN?"Move the stop to the entry price":"Sposta lo stop al prezzo d'ingresso"}">${EN?"Break-even":"Pareggio"}</button>`:""}<button type="button" data-chiudi="${i}" title="${EN?"Close at the last price":"Chiudi all'ultimo prezzo"}">${EN?"Close":"Chiudi"}</button></div>`);});
    const q=(t,v,c,tt)=>`<div${tt?` title="${tt}"`:""}><small>${t}</small><b class="${c||""}">${v}</b></div>`;
    p.innerHTML=`<div class="vfc-rpch"><span class="vfc-rpg" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span><b>${EN?"Account":"Conto"}</b>
      <label class="vfc-rpcap" title="${EN?"Starting capital, from 1,000 €":"Capitale iniziale, da 1.000 €"}"><input data-cap type="text" inputmode="numeric" autocomplete="off" value="${Math.round(M.cap).toLocaleString(EN?"en-GB":"it-IT")}" aria-label="${EN?"Starting capital":"Capitale iniziale"}"><span>€</span></label>
@@ -2176,7 +2186,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");
    toast(S.paneNasc?(EB_LANG=="en"?"Lower panes hidden: double click to show them":"Riquadri sotto nascosti: doppio clic per rimostrarli"):(EB_LANG=="en"?"Lower panes shown":"Riquadri sotto di nuovo visibili"));});
   if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on||RP.sel)rpEsci();else{bt.classList.add("on");rpScegli();}};}   /* la barra compare dopo la scelta: sul telefono non copre la candela da cliccare */
-  window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length,conto:RP.on?rpMetriche():null});   // DEBUG
+  window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length,vista:S.v[S.tf]?{i0:S.v[S.tf].i0,i1:S.v[S.tf].i1}:null,conto:RP.on?rpMetriche():null});   // DEBUG
+  // DEBUG v9.462: posizioni del simulatore aperte e spostamento dello stop come col trascinamento (prove)
+  window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs};});
+  window.ebCandele.simStop=y=>{const D=DIS.slice().reverse().find(D=>D.sim&&POS.has(D.k));if(!D)return false;D.p[1].y=y;salvaD();ridisegna();rpConto();return true;};
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
   const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
@@ -2298,18 +2311,32 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function prezzoOra(){const B=S.B[S.tf];if(!B||!B.length)return null;const U=B[B.length-1];
    return S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo.p:U.c;}
   // conti della posizione: rischio, obiettivo, controvalore, leva, risultato di adesso, esito sulle candele
-  function contiPos(D){const dir=D.k=="lungo"?1:-1,E=D.p[0].y,Sp=D.p[1].y,Tg=D.p[2].y,o=OPZR(),dS=Math.abs(E-Sp);
+  // v9.462 (Ya, 18/12/2026: "quando la metto a pari... ritorna senza chiudersi") POSIZIONI DEL SIMULATORE (Compra/Vendi):
+  //   - il rischio (R, euro, lotti) resta quello dello stop INIZIALE: a pareggio o in profitto non si azzera;
+  //   - uno stop o un obiettivo spostato vale solo dalle candele DOPO lo spostamento (D.hs / D.ht = storia {t,y}),
+  //     quindi le candele gia' passate non chiudono la posizione;
+  //   - uscita al prezzo vero: se la candela apre oltre lo stop (o l'obiettivo) si esce all'apertura, come un ordine reale.
+  //   Le posizioni disegnate a mano restano come prima.
+  function rpStoria(D,B){const tN=B[B.length-1].t;if(!D.hs)D.hs=[{t:D.p[0].t,y:D.p[1].y}];if(!D.ht)D.ht=[{t:D.p[0].t,y:D.p[2].y}];
+   for(const [h,y] of [[D.hs,D.p[1].y],[D.ht,D.p[2].y]]){const l=h[h.length-1];if(l.y!==y){if(l.t>=tN)l.y=y;else{h.push({t:tN,y});console.log("[EdgeValor] simulatore:",h===D.hs?"stop":"obiettivo","spostato a",y);}}}}
+  const valeA=(h,t,y)=>{if(!h||!h.length)return y;let v=h[0].y;for(const e of h){if(e.t<t)v=e.y;else break;}return v;};
+  function contiPos(D){const dir=D.k=="lungo"?1:-1,E=D.p[0].y,Sp=D.p[1].y,Tg=D.p[2].y,o=OPZR(),B=S.B[S.tf],sim=!!D.sim;
+   if(sim&&RP.on&&B&&B.length)rpStoria(D,B);
+   const S0=sim&&D.hs&&D.hs.length?D.hs[0].y:Sp,dS=Math.abs(E-S0);   /* distanza dello stop iniziale = 1R */
    const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,rischio=o.cap*o.pct/100,ctrv=rp>0?rischio/rp:null,ora=prezzoOra();
    const R=ora!=null&&dS?dir*(ora-E)/dS:null;
    // esito sulle candele dopo quella d'ingresso, fino al bordo destro: tocca prima lo stop o l'obiettivo?
-   let esito="";const B=S.B[S.tf];if(B){const i0=Math.floor(t2i(D.p[0].t))+1,i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
-    for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],st=dir>0?x.l<=Sp:x.h>=Sp,ob=dir>0?x.h>=Tg:x.l<=Tg;
-     if(st){esito="stop";break;}if(ob){esito="obiettivo";break;}}}
-   const c={dir,E,Sp,Tg,rp,rr,rischio,ctrv,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito};
+   let esito="",iu=null,U=null;if(B){const i0=Math.floor(t2i(D.p[0].t))+1,i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
+    for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],sp=sim?valeA(D.hs,x.t,Sp):Sp,tg=sim?valeA(D.ht,x.t,Tg):Tg,st=dir>0?x.l<=sp:x.h>=sp,ob=dir>0?x.h>=tg:x.l<=tg;
+     if(st){esito="stop";iu=i;U=sim&&x.o!=null?(dir>0?Math.min(sp,x.o):Math.max(sp,x.o)):sp;break;}
+     if(ob){esito="obiettivo";iu=i;U=sim&&x.o!=null?(dir>0?Math.max(tg,x.o):Math.min(tg,x.o)):tg;break;}}}
+   const c={dir,E,Sp,Sp0:S0,Tg,dS,rp,rr,rischio,ctrv,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito,iu,U,Rx:U!=null&&dS?dir*(U-E)/dS:null};
    // v9.407 lotti: con la quantita' arrotondata il rischio, il risultato e il valore diventano quelli VERI (spread compreso)
    const q=lotti(c);c.q=q;
    if(q&&q.stato=="ok"){const u=q.n*q.lot*q.k;c.rischio=q.rr;c.ctrv=q.ctrv;c.leva=q.ctrv/o.cap;c.utile=u*Math.max(0,Math.abs(Tg-E)-q.spP);
     c.eR=R!=null?u*(R*dS-q.spP):null;}
+   // v9.462 risultato in euro di un R qualsiasi (uscita a stop spostato, pareggio, obiettivo): stessa regola del risultato di adesso
+   c.eDi=r=>q&&q.stato=="ok"?q.n*q.lot*q.k*(r*dS-q.spP):r*c.rischio;
    return c;}
   // v9.407 CALCOLATORE DEI LOTTI (Ya, 15/12/2026: "se metto la percentuale... mi mostra i lottaggi da usare", "precisione
   //   sul prezzo, bid ask, volumi minimi"; "il Forex rientra nel CFD").
@@ -2349,8 +2376,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    return null;}
   function lotti(c){const sp=specStr();if(!sp||!(c.E>0))return null;const cfg=OPZL()[s[0]]||{};
    const lot=sp.t=="cfd"&&cfg.lot>0?cfg.lot:sp.lot,spU=cfg.sp!=null&&cfg.sp>=0?+cfg.sp:sp.spr?null:sp.sp;   // spU: come lo scrive l'utente (pip sui cambi)
-   const spP=spU==null?c.E*sp.spr:sp.t=="fx"?spU*sp.pip:spU,k=eurPer(sp.q),dU=Math.abs(c.E-c.Sp)+spP;
-   const r={sp,lot,spP,spU:spU==null?+(c.E*sp.spr).toPrecision(2):spU,pips:sp.pip?Math.abs(c.E-c.Sp)/sp.pip:null};
+   const spP=spU==null?c.E*sp.spr:sp.t=="fx"?spU*sp.pip:spU,k=eurPer(sp.q),dU=Math.abs(c.E-(c.Sp0!=null?c.Sp0:c.Sp))+spP;
+   const r={sp,lot,spP,spU:spU==null?+(c.E*sp.spr).toPrecision(2):spU,pips:sp.pip?Math.abs(c.E-(c.Sp0!=null?c.Sp0:c.Sp))/sp.pip:null};
    if(!k)return Object.assign(r,{stato:k===0?"cambio":"attesa"});
    const perLot=dU*lot*k,n=+(Math.floor(c.rischio/perLot/sp.st+1e-9)*sp.st).toFixed(2);
    if(n<sp.min-1e-9)return Object.assign(r,{stato:"piccolo",k,minR:sp.min*perLot});
@@ -2395,7 +2422,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   Etichette fuori dalle zone (come TradingView): obiettivo dal suo lato, stop dall'altro, riepilogo sulla linea d'ingresso.
    if(POS.has(k)&&D.p.length==3){const {x0,x1,yE,yS,yT}=geoPos(D),c=contiPos(D),w=x1-x0,cp=G.W<600;
     o+=`<rect class="vfc-pz ob" x="${x0}" y="${Math.min(yE,yT)}" width="${w}" height="${Math.max(1,Math.abs(yT-yE))}"/>`+
-     `<rect class="vfc-pz st" x="${x0}" y="${Math.min(yE,yS)}" width="${w}" height="${Math.max(1,Math.abs(yS-yE))}"/>`+
+     `<rect class="vfc-pz st${c.dir*(c.Sp-c.E)>=0&&c.Sp!==c.Sp0?" pr":""}" x="${x0}" y="${Math.min(yE,yS)}" width="${w}" height="${Math.max(1,Math.abs(yS-yE))}"/>`+
      `<line class="vfc-pb ob" x1="${x0}" x2="${x1}" y1="${h(yT)}" y2="${h(yT)}"/><line class="vfc-pb st" x1="${x0}" x2="${x1}" y1="${h(yS)}" y2="${h(yS)}"/>`+
      `<line class="vfc-pe" x1="${x0}" x2="${x1}" y1="${h(yE)}" y2="${h(yE)}"/>`;
     if(c.ora!=null){const yo=p2y(c.ora);if(yo>=pt&&yo<=pt+PH&&c.R!=null)o+=`<line class="vfc-po ${c.R>=0?"su":"giu"}" x1="${x0}" x2="${x1}" y1="${h(yo)}" y2="${h(yo)}"/>`;}
@@ -2405,7 +2432,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     // v9.407 distanza dello stop in pip sui cambi (al posto della %), risultati in euro con la quantita' vera
     const dSt=q&&q.pips!=null?fx(q.pips,1)+" pip":pcP(c.E,c.Sp);
     o+=etq(yT,cp?`${fmt(c.Tg)} · ${fx(c.rr,1)}R · ${piu(ut)}`:`Obiettivo ${fmt(c.Tg)} · ${pcP(c.E,c.Tg)} · ${fx(c.rr,1)}R · ${piu(ut)}`,"su",sopraT);
-    o+=etq(yS,cp?`${fmt(c.Sp)} · ${piu(-c.rischio)}`:`Stop ${fmt(c.Sp)} · ${dSt} · ${piu(-c.rischio)}`,"giu",!sopraT);
+    // v9.462 stop spostato (simulatore): l'etichetta dice quanto si chiude allo stop (pareggio = 0, in profitto = verde)
+    const mosso=c.Sp!==c.Sp0,rS=c.dS?c.dir*(c.Sp-c.E)/c.dS:-1,eS=mosso?c.eDi(rS):-c.rischio,clS=mosso&&rS>=-0.005?"su":"giu";
+    o+=etq(yS,cp?`${fmt(c.Sp)} · ${piu(eS)}`:`Stop ${fmt(c.Sp)} · ${mosso?(Math.abs(rS)<0.005?"pareggio":(rS>=0?"+":"−")+fx(Math.abs(rS),2)+"R"):dSt} · ${piu(eS)}`,clS,!sopraT);
     const es=c.esito=="stop"?" · stop toccato":c.esito=="obiettivo"?" · obiettivo raggiunto":"";
     const ora=c.R==null?"":cp?` · ${piu(c.eR)}`:` · ora ${piu(c.eR)} (${c.R>=0?"+":"−"}${fx(Math.abs(c.R),2)}R)`;
     // v9.407 pillola dell'ingresso: QUANTITA' da aprire (lotti o azioni), valore e leva; rischio troppo basso per il minimo
