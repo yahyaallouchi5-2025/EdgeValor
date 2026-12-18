@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T14:00",t:"Barra del replay spostabile",p:1,x:"Trascina la barra del replay dalla maniglia a sinistra e mettila dove non copre il grafico o l'indicatore sotto. Doppio clic sulla maniglia per rimetterla al centro."},
   {d:"2026-12-18T12:00",t:"Replay e simulatore sul grafico",p:1,x:"Pulsante Replay in alto sul grafico: scegli una candela del passato e vai avanti una candela alla volta, anche cambiando timeframe, con indicatori e disegni. Le posizioni long e short che toccano stop o obiettivo finiscono in «Le mie operazioni», con i risultati, il file per Excel e il PDF."},
   {d:"2026-12-18T01:00",t:"Dollaro più chiaro",p:1,x:"Dollaro forte o debole, con la freccia: verde in su sopra la media a 50 giorni, rossa in giù sotto."},
   {d:"2026-12-18T00:20",t:"Data giusta del report COT",p:1,x:"Quando la CFTC sposta il calendario per le festività, il report mostra il giorno vero del dato e della pubblicazione."},

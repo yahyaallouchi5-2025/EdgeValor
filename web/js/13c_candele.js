@@ -1975,18 +1975,33 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     RP.on=false;RP.full={};RP.I={};RP.cut={};RP.fatti={};if(S.B[S.tf])S.v[S.tf]=vistaIniziale(S.tf);candelaViva();}
    if(RP.bar){RP.bar.remove();RP.bar=null;}const b=W0.querySelector("[data-rp]");if(b)b.classList.remove("on");ridisegna();}
   function rpBarra(){if(RP.bar)return;const EN=EB_LANG=="en",b=document.createElement("div");b.className="vfc-rp";b.setAttribute("role","toolbar");b.setAttribute("aria-label","Replay");
-   b.innerHTML=`<button type="button" data-rpi title="${EN?"Back one candle":"Indietro di una candela"}" aria-label="${EN?"Back one candle":"Indietro di una candela"}">${icx("indietro")}</button>`+
+   b.innerHTML=`<span class="vfc-rpg" title="${EN?"Drag to move":"Trascina per spostare"}" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span><button type="button" data-rpi title="${EN?"Back one candle":"Indietro di una candela"}" aria-label="${EN?"Back one candle":"Indietro di una candela"}">${icx("indietro")}</button>`+
     `<button type="button" data-rpp title="${EN?"Play":"Avvia"}" aria-label="${EN?"Play":"Avvia"}">${icx("play")}</button>`+
     `<button type="button" data-rpa title="${EN?"Forward one candle":"Avanti di una candela"}" aria-label="${EN?"Forward one candle":"Avanti di una candela"}">${icx("avanti")}</button>`+
     `<button type="button" data-rpv class="vfc-rpv" title="${EN?"Speed":"Velocità"}">1x</button><span class="vfc-rpd"></span>`+
     `<button type="button" data-rpo class="vfc-rpo" title="${EN?"My trades":"Le mie operazioni"}" aria-label="${EN?"My trades":"Le mie operazioni"}">${icx("diario")}<em></em></button>`+
     `<button type="button" data-rpx title="${EN?"Exit replay":"Esci dal replay"}" aria-label="${EN?"Exit replay":"Esci dal replay"}">${ico("x")}</button>`;
-   W0.appendChild(b);RP.bar=b;   /* in .vfc-w, non in .vfc-g: il cambio di timeframe ridisegna .vfc-g */const bt=W0.querySelector("[data-rp]");if(bt)bt.classList.add("on");
+   W0.appendChild(b);RP.bar=b;   /* in .vfc-w, non in .vfc-g: il cambio di timeframe ridisegna .vfc-g */
+   rpSposta(b);const bt=W0.querySelector("[data-rp]");if(bt)bt.classList.add("on");
    b.addEventListener("pointerdown",e=>e.stopPropagation());
    b.onclick=e=>{e.stopPropagation();const x=e.target.closest("button");if(!x)return;if(!RP.on&&!x.matches("[data-rpx]")){toast(EB_LANG=="en"?"First click the candle to start from":"Prima clicca la candela da cui partire");return;}
     if(x.matches("[data-rpi]")){rpPlay(false);rpPasso(-1);}else if(x.matches("[data-rpa]")){rpPlay(false);rpPasso(1);}
     else if(x.matches("[data-rpp]"))rpPlay(!RP.tm);else if(x.matches("[data-rpv]")){RP.vel=RP.vel==1?2:RP.vel==2?4:1;x.textContent=RP.vel+"x";if(RP.tm)rpPlay(true);}
     else if(x.matches("[data-rpo]"))rpRiepilogo();else if(x.matches("[data-rpx]"))rpEsci();};}
+  // v9.455 (Ya, 18/12/2026: "rendilo spostabile, per analizzare bene un indicatore sottostante") BARRA SPOSTABILE:
+  //   si trascina dalla maniglia a sinistra (o dalla data), resta dentro il grafico; la posizione e' salvata in frazioni
+  //   della larghezza/altezza del grafico (localStorage "ebRpPos"), cosi' resta giusta anche cambiando finestra o telefono.
+  function rpSposta(b){const lim=(x,y)=>{const W=W0.clientWidth,H=W0.clientHeight,w=b.offsetWidth,h=b.offsetHeight;return [Math.max(4,Math.min(W-w-4,x)),Math.max(4,Math.min(H-h-4,y))];};
+   const metti=(x,y)=>{const [a,c]=lim(x,y);b.style.left=a+"px";b.style.top=c+"px";b.style.bottom="auto";b.style.transform="none";};
+   try{const v=JSON.parse(localStorage.getItem("ebRpPos")||"null");if(v&&isFinite(v.x)&&isFinite(v.y))requestAnimationFrame(()=>metti(v.x*W0.clientWidth,v.y*W0.clientHeight));}catch(_){}
+   let D=null;
+   b.addEventListener("pointerdown",e=>{if(!e.target.closest(".vfc-rpg,.vfc-rpd"))return;e.preventDefault();const r=b.getBoundingClientRect(),w=W0.getBoundingClientRect();
+    D={dx:e.clientX-r.left,dy:e.clientY-r.top,wl:w.left,wt:w.top,id:e.pointerId};b.classList.add("muovi");try{b.setPointerCapture(e.pointerId);}catch(_){}});
+   b.addEventListener("pointermove",e=>{if(!D)return;metti(e.clientX-D.wl-D.dx,e.clientY-D.wt-D.dy);});
+   const fine=()=>{if(!D)return;D=null;b.classList.remove("muovi");
+    try{localStorage.setItem("ebRpPos",JSON.stringify({x:b.offsetLeft/W0.clientWidth,y:b.offsetTop/W0.clientHeight}));}catch(_){}};
+   b.addEventListener("pointerup",fine);b.addEventListener("pointercancel",fine);
+   b.addEventListener("dblclick",e=>{if(!e.target.closest(".vfc-rpg"))return;try{localStorage.removeItem("ebRpPos");}catch(_){}b.style.left=b.style.top=b.style.bottom=b.style.transform="";});}
   // riepilogo delle operazioni: numeri, curva in R, tabella, CSV per Excel
   function rpRiepilogo(){const EN=EB_LANG=="en",L=rpDiario();let m=document.querySelector(".vfc-gal.vfc-sim");if(m)m.remove();
    m=document.createElement("div");m.className="vfc-gal vfc-sim";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My trades":"Le mie operazioni");
