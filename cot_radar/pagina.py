@@ -189,7 +189,18 @@ def build(data_source=load_all, demo=False, sito=False):
     try:
         if righe_cot and prezzi:
             from . import comportamento
-            cmp_pag = comportamento.calcola(righe_cot, prezzi)
+            mstor = None
+            try:                      # v9.473 fasce = punteggio finale (COT + Mercato), settimana per settimana
+                import time as _t
+                from datetime import date as _d, timedelta as _td
+                from .mercato import punteggi_storici
+                t_m, dal = _t.time(), (_d.today() - _td(days=comportamento.BANDE_GIORNI + 400)).isoformat()
+                mar = sorted({x["date"] for s_ in cot_series(righe_cot).values() for x in s_ if x["date"] >= dal})
+                mstor = punteggi_storici(fred, ecb, mar)
+                log.info("fasce COT: punteggio Mercato storico su %d settimane in %.1f s", len(mstor), _t.time() - t_m)
+            except Exception:
+                log.warning("punteggio Mercato storico non calcolato, fasce sul solo COT:\n%s", traceback.format_exc())
+            cmp_pag = comportamento.calcola(righe_cot, prezzi, mstor)
     except Exception:
         log.warning("comportamento COT non calcolato:\n%s", traceback.format_exc())
     # v8.72 TEST IN AVANTI contro gli speculatori su 5 mercati (prova_contro.py): solo nel registro admin cifrato,

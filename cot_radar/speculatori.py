@@ -34,7 +34,7 @@ from datetime import date
 
 from . import motore
 from .backtest import FINESTRA, MAJORS
-from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, PAIR_NAMES
+from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, MACRO_WEIGHT, PAIR_NAMES
 from .cot import cot_series, cot_strength, is_divergence, label, zlast
 from .eventi import CHIUSURA_ET, Calendario
 from .registro import SALTA_FX
@@ -63,13 +63,23 @@ def _verso(lab):
     return 1 if lab in ("BUY", "STRONG BUY") else -1 if lab in ("SELL", "STRONG SELL") else 0
 
 
-def direzioni(cot_righe, prezzi):
-    """{strumento: {"pts", "cls", "sett": [(martedi', verso, z flusso, punteggio)]}} come il backtest."""
+def direzioni(cot_righe, prezzi, mercato=None):
+    """{strumento: {"pts", "cls", "sett": [(martedi', verso, z flusso, punteggio)]}} come il backtest.
+    v9.473 mercato = {martedi': {strumento: punteggio Mercato}} (mercato.punteggi_storici): il punteggio di ogni settimana
+    diventa quello FINALE del sito, (1 - MACRO_WEIGHT) x COT + MACRO_WEIGHT x Mercato, come analisi.py e gli avvisi della
+    watchlist. Senza mercato (o senza il dato di quella settimana) resta il solo COT, come prima. Lo studio della Live
+    resta sul solo COT; il punteggio finale serve alle fasce del grafico (comportamento.py)."""
     serie = cot_series(cot_righe)
     per_k = {a[0]: serie[a[1]] for a in ASSETS if a[1] in serie}
     utili = set(MAJORS) | {"DXY"} | {b for b, q in EXTRA_PAIRS} | {q for b, q in EXTRA_PAIRS} | set(FX_ORDER)
     utili |= {k for k in prezzi if k not in SALTA_FX}
     sc = {k: _settimane(s) for k, s in per_k.items() if k in utili}
+    if mercato:
+        for k, sett in sc.items():
+            for d, (p, z) in list(sett.items()):
+                m = (mercato.get(d) or {}).get(k)
+                if m is not None:
+                    sett[d] = (round(max(-100.0, min(100.0, (1 - MACRO_WEIGHT) * p + MACRO_WEIGHT * m)), 1), z)
     # dollaro composito come nel backtest: 50% DXY + 50% inverso della media delle altre valute (per punteggio e flusso)
     if all(c in sc for c in MAJORS):
         usd = {}

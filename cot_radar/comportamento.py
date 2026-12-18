@@ -100,7 +100,7 @@ def costo(k):
     return motore.costo(k, k[:3], k[3:]) if famiglia(k) == "Valute" else motore.costo(k)
 
 
-def episodi_tutti(righe_cot, prezzi, bande=None):
+def episodi_tutti(righe_cot, prezzi, bande=None, mercato=None):
     """Un record per episodio CHIUSO con esito netto e condizioni all'ingresso.
     v8.84 bande = dizionario da riempire (facoltativo): {strumento: [[ingresso, uscita o None se in corso, verso,
     1 se spinta forte, settimane]]} degli episodi degli ultimi 2 anni, ANCHE quello in corso. Servono al grafico
@@ -110,6 +110,15 @@ def episodi_tutti(righe_cot, prezzi, bande=None):
     serie = cot_series(righe_cot)
     oi = {a[0]: {x["date"]: x["oi"] for x in serie[a[1]]} for a in ASSETS if a[1] in serie}
     out = []
+    # v9.473 (Ya, 19/12/2026) con il punteggio Mercato storico le fasce seguono lo stesso segnale del pannello e degli
+    #   avvisi (COT + Mercato); le statistiche degli episodi restano sul solo COT, come lo studio
+    bande_fin = bande is not None and bool(mercato)
+    if bande_fin:
+        for k, st_ in SP.direzioni(righe_cot, prezzi, mercato).items():
+            for e in SP.episodi(st_, None):
+                if e["ing"] >= dal_bande or e["attivo"] or (e.get("usc") or "") >= dal_bande:
+                    bande.setdefault(k, []).append([e["ing"], None if e["attivo"] else e["usc"], e["verso"],
+                                                    1 if e["aggr"] else 0, e["sett"]])
     for k, st_ in SP.direzioni(righe_cot, prezzi).items():
         pts, cls = st_["pts"], st_["cls"]
         date_px = [p[0] for p in pts]
@@ -119,7 +128,7 @@ def episodi_tutti(righe_cot, prezzi, bande=None):
         g, cst = gamba_oi(k), costo(k)
         for e in SP.episodi(st_, None):
             # v9.247 anche l'episodio iniziato prima della finestra ma ancora aperto o chiuso dentro (la fascia si vede dal bordo)
-            if bande is not None and (e["ing"] >= dal_bande or e["attivo"] or (e.get("usc") or "") >= dal_bande):
+            if bande is not None and not bande_fin and (e["ing"] >= dal_bande or e["attivo"] or (e.get("usc") or "") >= dal_bande):
                 bande.setdefault(k, []).append([e["ing"], None if e["attivo"] else e["usc"], e["verso"],
                                                 1 if e["aggr"] else 0, e["sett"]])
             if e["attivo"]:
@@ -149,11 +158,11 @@ def _quota(E):
     return {"n": len(E), "pos": round(100 * sum(1 for e in E if e["ris"] > 0) / len(E))} if E else None
 
 
-def calcola(righe_cot, prezzi):
+def calcola(righe_cot, prezzi, mercato=None):
     if not righe_cot or not prezzi:
         return None
     bande = {}
-    T = episodi_tutti(righe_cot, prezzi, bande)
+    T = episodi_tutti(righe_cot, prezzi, bande, mercato)
     if not T:
         return None
     per = {}

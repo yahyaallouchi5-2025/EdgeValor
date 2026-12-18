@@ -136,6 +136,29 @@ def market_model(fred, ecb):
             "weeks": weeks[-104:]}, out
 
 
+def punteggi_storici(fred, ecb, martedi, giorni_dopo=3):
+    """v9.473 FASCE COT = STESSO SEGNALE DEL PANNELLO (Ya, 19/12/2026: "fasce sul punteggio finale").
+    Punteggio "Mercato" di ogni strumento come sarebbe uscito ogni settimana, con i soli dati FRED/BCE disponibili fino
+    al venerdi' dell'uscita del report (martedi' + 3 giorni): niente sbirciate al futuro.
+    martedi = elenco di date "AAAA-MM-GG" (martedi' del COT). -> {martedi: {strumento: punteggio}} (vuoto se mancano dati)."""
+    from bisect import bisect_right
+    F = {k: sorted(v) for k, v in (fred or {}).items() if v}
+    E = {k: sorted(v) for k, v in (ecb or {}).items() if v}
+    Fd = {k: [x[0] for x in v] for k, v in F.items()}
+    Ed = {k: [x[0] for x in v] for k, v in E.items()}
+    out = {}
+    for m in martedi:
+        fino = (datetime.strptime(m, "%Y-%m-%d").date() + timedelta(days=giorni_dopo)).isoformat()
+        f = {k: v[:bisect_right(Fd[k], fino)] for k, v in F.items()}
+        e = {k: v[:bisect_right(Ed[k], fino)] for k, v in E.items()}
+        try:
+            _, mk = market_model({k: v for k, v in f.items() if v}, {k: v for k, v in e.items() if v})
+        except Exception:
+            mk = {}
+        out[m] = {k: x["score"] for k, x in mk.items()}
+    return out
+
+
 def fed_liquidity(fred):
     """Contesto lento (non entra nel punteggio): bilancio Fed e liquidita' netta.
     Liquidita' netta = bilancio Fed - conto del Tesoro (TGA) - reverse repo (RRP)."""
