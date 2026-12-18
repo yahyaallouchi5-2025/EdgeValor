@@ -70,3 +70,33 @@ class TestSorveglianzaConti(unittest.TestCase):
         chiamate.clear()
         S.ripara(p, {"riparazioni": mem}, ora, "tok", chiama=lambda u, t, c: chiamate.append(u) or True, in_corso=lambda t: [])
         self.assertEqual(chiamate, [])
+
+
+class TestPonte(unittest.TestCase):
+    # v9.467 il ponte Supabase da' tutti i giorni in una chiamata; senza ponte e senza Nasdaq il giro si ferma subito
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.dir, "pubblico", "utili"))
+
+    def test_ponte_prima_strada(self):
+        vecchio_p, vecchio_l = U._ponte_nasdaq, U._leggi_nasdaq
+        chiamate = []
+        U._ponte_nasdaq = lambda dal, al, timeout=120: {"2026-12-17": [{"symbol": "MU", "eps": "$39.65", "epsForecast": "$38.23", "time": "", "fiscalQuarterEnding": "Nov/2026"}]}
+        U._leggi_nasdaq = lambda g: chiamate.append(g) or []
+        try:
+            r = U.nasdaq(self.dir, el=["MU"], oggi=date(2026, 12, 18), pausa=0)
+        finally:
+            U._ponte_nasdaq, U._leggi_nasdaq = vecchio_p, vecchio_l
+        self.assertEqual(r["esiti"], 1)
+        j = json.load(open(os.path.join(self.dir, "pubblico", "utili", "MU.json")))
+        self.assertEqual(j["u"][0]["ef"], 39.65)
+        self.assertEqual(len(chiamate), U.INDIETRO + U.AVANTI)     # gli altri giorni: strada diretta (il ponte ne aveva 1)
+
+    def test_nasdaq_muto_si_ferma(self):
+        n = []
+        def muto(g):
+            n.append(g)
+            raise TimeoutError("prova")
+        r = U.nasdaq(self.dir, el=["MU"], oggi=date(2026, 12, 18), leggi=muto, pausa=0)
+        self.assertEqual(len(n), 5)
+        self.assertEqual(r["file"], 0)

@@ -225,11 +225,39 @@ def _leggi_nasdaq(giorno):
     return ((j or {}).get("data") or {}).get("rows") or []
 
 
+# v9.467 (Ya, 18/12/2026: "conti fermi dal 16, gravissimo") dal 16/12 sera api.nasdaq.com non risponde ai server di
+#   GitHub (timeout su ogni giorno: i giri Azioni duravano un'ora in piu' e non scrivevano nulla). Risponde invece a
+#   Supabase: la funzione "conti-nasdaq" (supabase/functions/conti-nasdaq) legge tutti i giorni in una sola chiamata.
+#   Prima strada = il ponte Supabase; i giorni che il ponte non ha letto si provano direttamente (strada di prima).
+PONTE_NQ = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/conti-nasdaq?dal={}&al={}"
+
+
+def _ponte_nasdaq(dal, al, timeout=120):
+    """{giorno: [righe come le da' il Nasdaq]} dal ponte Supabase ({} se non risponde)."""
+    import json
+    import urllib.request
+    try:
+        req = urllib.request.Request(PONTE_NQ.format(dal, al), headers={"User-Agent": "EdgeValor"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            j = json.load(r)
+    except Exception as e:
+        log.warning("conti Nasdaq: ponte Supabase non risponde (%s): si prova la strada diretta", type(e).__name__)
+        return {}
+    giorni = {g: [{"symbol": x[0], "eps": x[1], "epsForecast": x[2], "time": x[3], "fiscalQuarterEnding": x[4]}
+                  for x in righe if len(x) >= 5] for g, righe in ((j or {}).get("giorni") or {}).items()}
+    log.warning("conti Nasdaq: ponte Supabase %d giorni letti, %s non letti", len(giorni), (j or {}).get("ko"))
+    return giorni
+
+
 def nasdaq(cartella, el=None, oggi=None, leggi=None, pausa=PAUSA_NQ):
     """Aggiorna pubblico/utili/<T>.json delle azioni USA con esiti e prossime date dal Nasdaq. -> {"esiti", "prossimi", "file", "giorni_ko"}."""
     import time
     oggi = oggi or date.today()
-    leggi = leggi or _leggi_nasdaq
+    if leggi is None:                                # v9.467 prima il ponte Supabase, poi la strada diretta giorno per giorno
+        ponte = _ponte_nasdaq((oggi - timedelta(days=INDIETRO)).isoformat(), (oggi + timedelta(days=AVANTI)).isoformat())
+        leggi = lambda g: ponte[g] if g in ponte else _leggi_nasdaq(g)
+        if ponte:
+            pausa = 0                                # niente pause: i giorni sono gia' tutti in memoria
     elenco = el if el is not None else A.elenco()
     usa = {(x["t"] if isinstance(x, dict) else x) for x in elenco}
     usa = {t for t in usa if t and "." not in t and "=" not in t and "^" not in t}
@@ -242,6 +270,10 @@ def nasdaq(cartella, el=None, oggi=None, leggi=None, pausa=PAUSA_NQ):
             ko += 1
             log.warning("conti Nasdaq: %s non letto (%s)", g, type(e).__name__)
             righe = []
+            if ko >= 5 and ko == k + INDIETRO + 1:   # v9.467 i primi 5 giorni tutti falliti: il Nasdaq non risponde, inutile
+                log.error("conti Nasdaq: nessuna risposta dopo 5 giorni, giro dei conti interrotto")   # aspettare 50 min
+                ko = INDIETRO + AVANTI + 1
+                break
         for r in righe:
             t = str(r.get("symbol") or "").replace("/", "-").upper()
             if t not in usa:
