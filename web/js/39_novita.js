@@ -13,6 +13,7 @@
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
+  {d:"2026-12-18T17:00",t:"Fattori macro di Bitcoin più chiari",p:1,x:"La card Fattori macro dice Sfavorevole, Poco favorevole, Favorevole o Molto favorevole."},
   {d:"2026-12-18T16:30",t:"Cerchio nei disegni",p:1,x:"Nuovo strumento Cerchio nella barra dei disegni: trascina da un angolo all'altro, poi allargalo o stringilo dalle 8 maniglie. Funziona anche nei riquadri sotto."},
   {d:"2026-12-18T16:00",t:"Simulatore: Compra, Vendi e Conto",p:1,x:"Nel replay: Compra e Vendi aprono la posizione all'ultima chiusura, Chiudi la chiude a mano. Ogni operazione chiusa resta sul grafico con la linea tratteggiata. Il pannello Conto mostra saldo, equity, profit factor, drawdown e robustezza, con il capitale che scegli."},
   {d:"2026-12-18T15:00",t:"Doppio clic sul grafico e più storico su 1h e 4h",p:1,x:"Doppio clic sul grafico per nascondere i riquadri sotto, di nuovo doppio clic per rimostrarli. Su 1h e 4h il grafico parte più indietro, così si può allontanare di più. «Le mie operazioni» si apre anche a schermo intero."},

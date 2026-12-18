@@ -49,7 +49,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   puell:{n:"Puell Multiple",v:s=>s[5],max:5,lv:[.8,2.5],z:[[-9,.8,C.v,L("Ricavi minatori bassi","Low miner revenue")],[.8,2.5,C.g,L("Normali","Normal")],[2.5,99,C.r,L("Ricavi molto alti","Very high revenue")]]}};
  const zonaDi=(k,v)=>v==null?null:IND[k].z.find(z=>v>=z[0]&&v<z[1])||IND[k].z[IND[k].z.length-1];
  // bussola: punteggio della settimana (dato del venerdi' piu' vicino gia' passato), solo Premium e solo dove c'e'
- const BMS=(EB_PREMIUM&&X&&X.serie)||[],BCOL=[C.r,C.y,C.vc,C.v],BPAR=[L("Vento contrario","Headwind"),L("Vento debole","Weak wind"),L("Vento a favore","Tailwind"),L("Vento forte","Strong tailwind")];
+ const BMS=(EB_PREMIUM&&X&&X.serie)||[],BCOL=[C.r,C.y,C.vc,C.v],BPAR=[L("Sfavorevole","Unfavourable"),L("Poco favorevole","Slightly favourable"),L("Favorevole","Favourable"),L("Molto favorevole","Very favourable")];   /* v9.459 (Ya: "vento contrario non e' professionale") */
  const bmDi=d=>{if(!BMS.length||d<BMS[0][0])return null;let lo=0,hi=BMS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BMS[m][0]<=d)lo=m;else hi=m-1;}return BMS[lo][2];};
  // ---------- scelte di chi guarda (ricordate nel browser, se si puo')
  const CH="ebBtcGraf";let ST={col:"mvrv",sot:"mvrv",per:10,h2:.27};   // h2 = quota d'altezza del pannello sotto

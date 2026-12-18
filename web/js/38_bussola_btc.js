@@ -6,7 +6,7 @@
    LETTURA (studio del 17/11/2026, Bitcoin dal 2011): tre fattori macro anticipano il mese dopo di Bitcoin.
      Condizioni finanziarie in allentamento, dollaro in discesa, credito high yield in salita: ognuno vale un punto.
    DISEGNO (dall'alto):
-     1) indicatore a semicerchio con il punteggio e la parola (Vento contrario / debole / a favore / forte)
+     1) indicatore a semicerchio con il punteggio e la parola (Sfavorevole / Poco favorevole / Favorevole / Molto favorevole)
         + tre riquadri, uno per fattore, con semaforo, variazione a 3 mesi e mini-grafico dell'ultimo anno;
      2) grafico di Bitcoin (3 anni, settimanale, scala logaritmica) con lo sfondo colorato dal punteggio di ogni settimana;
      3) a sinistra: barre "il mese dopo, per punteggio" (storia dal 2011, evidenziato il punteggio di oggi);
@@ -29,7 +29,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  const metti=()=>{if(!el.contains(box))el.prepend(box);};     // la bussola sta sempre sopra al termometro
  const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
- const PAROLA=["Vento contrario","Vento debole","Vento a favore","Vento forte"];
+ const PAROLA=["Sfavorevole","Poco favorevole","Favorevole","Molto favorevole"];   // v9.459 (Ya: "vento contrario suona male")
  const COL=["var(--s)","var(--warn)","color-mix(in srgb,var(--b) 55%,var(--warn))","var(--b)"];     // colore di ogni punteggio
  const P=X.punteggio,S=X.storico||{};
  const valF=f=>f.v3==null?"n/d":f.unita=="pt"?(f.v3>0?"+":"")+fx(f.v3,2)+" pt":pc(f.v3);
