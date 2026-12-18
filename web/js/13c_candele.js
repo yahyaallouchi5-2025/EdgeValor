@@ -2053,7 +2053,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   - Conto: capitale iniziale a scelta (lo stesso del calcolatore dei lotti, "ebRischio"), saldo, equity con il
   //     risultato delle posizioni aperte e le metriche della strategia su tutte le operazioni del diario.
   //   DEBUG: ebCandele.replay().conto -> metriche correnti.
-  function rpApri(k){const B=S.B[S.tf];if(!RP.on||!B||!B.length)return;const n0=DIS.length;posQui(k,B[B.length-1].c);
+  function rpApri(k){const B=S.B[S.tf];if(!RP.on||!B||!B.length)return;const pz=B[B.length-1].c;
+   // v9.470 (Ya, 18/12/2026: "allo stesso prezzo basta che aumenta la posizione") stessa direzione e stesso prezzo di una
+   //   posizione ancora aperta: niente secondo disegno, la quantita' sale (rischio x 2, x 3...) con stop e obiettivo invariati
+   const g=DIS.find(D=>D.sim&&D.k==k&&POS.has(D.k)&&D.p&&D.p.length==3&&Math.abs(D.p[0].y-pz)<=Math.abs(pz)*1e-9&&!contiPos(D).esito);
+   if(g){g.mult=(g.mult>1?g.mult:1)+1;salvaD();ridisegna();const q=contiPos(g).q;
+    console.log("[EdgeValor] simulatore: posizione aumentata x"+g.mult,"a",pz,q&&q.stato=="ok"?q.n:"");
+    toast((EB_LANG=="en"?"Position increased x":"Posizione aumentata x")+g.mult+(q&&q.stato=="ok"?" · "+qtaT(q):""));rpConto();return;}
+   const n0=DIS.length;posQui(k,pz);
    const D=DIS[DIS.length-1];if(DIS.length>n0&&D&&POS.has(D.k)){D.sim=1;rpEstendi();salvaD();ridisegna();
     console.log("[EdgeValor] simulatore:",k=="lungo"?"compra":"vendi","a",B[B.length-1].c);
     toast((k=="lungo"?(EB_LANG=="en"?"Buy at ":"Compra a "):(EB_LANG=="en"?"Sell at ":"Vendi a "))+fmt(B[B.length-1].c));}
@@ -2344,10 +2351,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function contiPos(D){const dir=D.k=="lungo"?1:-1,E=D.p[0].y,Sp=D.p[1].y,Tg=D.p[2].y,o=OPZR(),B=S.B[S.tf],sim=!!D.sim;
    if(sim&&RP.on&&B&&B.length)rpStoria(D,B);
    const S0=sim&&D.hs&&D.hs.length?D.hs[0].y:Sp,dS=Math.abs(E-S0);   /* distanza dello stop iniziale = 1R */
-   const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,rischio=o.cap*o.pct/100,ctrv=rp>0?rischio/rp:null,ora=prezzoOra();
+   const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,rischio=o.cap*o.pct/100*(D.mult>1?D.mult:1),ctrv=rp>0?rischio/rp:null,ora=prezzoOra();
    const R=ora!=null&&dS?dir*(ora-E)/dS:null;
    // esito sulle candele dopo quella d'ingresso, fino al bordo destro: tocca prima lo stop o l'obiettivo?
-   let esito="",iu=null,U=null;if(B){const i0=Math.floor(t2i(D.p[0].t))+1,i1=Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
+   // v9.470 (Ya, 18/12/2026: "il prezzo ha toccato lo stop ma lo ha letto solo quando ho allargato il risk reward") nel
+   //   replay l'esito si cerca fino all'ultima candela uscita, qualunque sia la larghezza del disegno; fuori dal replay resta il bordo destro
+   let esito="",iu=null,U=null;if(B){const i0=Math.floor(t2i(D.p[0].t))+1,i1=RP.on?B.length-1:Math.min(B.length-1,Math.floor(t2i(D.p[1].t)));
     for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],sp=sim?valeA(D.hs,x.t,Sp):Sp,tg=sim?valeA(D.ht,x.t,Tg):Tg,st=dir>0?x.l<=sp:x.h>=sp,ob=dir>0?x.h>=tg:x.l<=tg;
      if(st){esito="stop";iu=i;U=sim&&x.o!=null?(dir>0?Math.min(sp,x.o):Math.max(sp,x.o)):sp;break;}
      if(ob){esito="obiettivo";iu=i;U=sim&&x.o!=null?(dir>0?Math.max(tg,x.o):Math.min(tg,x.o)):tg;break;}}}
@@ -2678,7 +2687,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // copia / incolla / duplica dei disegni. Gli appunti valgono anche su un altro mercato (window.ebDisClip);
   //   la copia incollata scende del 3% dell'altezza visibile, cosi' si vede subito che e' un disegno nuovo
   function copiaD(){if(DS.sel==null||!DIS[DS.sel])return;window.ebDisClip=JSON.parse(JSON.stringify(DIS[DS.sel]));console.log("[EdgeValor] disegno copiato:",window.ebDisClip.k);}
-  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c));delete D.sim;delete D.hs;delete D.ht;delete D.via;const dy=(D.pane?conD(D,()=>(G.hi-G.lo)*.03):G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0)||0;   /* v9.444 disegno di un riquadro: 3% della sua scala */
+  function incollaD(){const c=window.ebDisClip;if(!c||!Array.isArray(c.p))return;const D=JSON.parse(JSON.stringify(c));delete D.sim;delete D.hs;delete D.ht;delete D.via;delete D.mult;const dy=(D.pane?conD(D,()=>(G.hi-G.lo)*.03):G.hi!=null&&G.lo!=null?(G.hi-G.lo)*.03:0)||0;   /* v9.444 disegno di un riquadro: 3% della sua scala */
    D.p.forEach(q=>{if(typeof q.y=="number")q.y-=dy;});DIS.push(D);DS.sel=DIS.length-1;DS.cest=0;window.ebDisClip=JSON.parse(JSON.stringify(D));salvaD();aggiornaDT();ridisegna();console.log("[EdgeValor] disegno incollato:",D.k);}
   function duplicaD(){copiaD();incollaD();}
   function grigliaSiNo(){const on=!(GS.gh||GS.gv);GS.gh=on;GS.gv=on;salvaGS();applicaGS();if(S.B[S.tf])ridisegna();console.log("[EdgeValor] griglia:",on?"si":"no");}

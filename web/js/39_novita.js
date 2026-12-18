@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-18T23:40",t:"Replay: stop e obiettivo sempre letti",p:1,x:"Nel replay lo stop, l'obiettivo e il pareggio scattano appena il prezzo li tocca, anche oltre il bordo del disegno. Compra o Vendi di nuovo allo stesso prezzo aumentano la posizione aperta invece di aprirne un'altra."},
   {d:"2026-12-18T23:10",t:"Simulatore più chiaro",p:1,x:"Nel diario un'uscita a zero si legge «pareggio», sopra zero «stop in profitto». Gli zeri del conto non sono più colorati in rosso o in verde."},
   {d:"2026-12-15T11:49",t:"Menu del tasto destro sul grafico",x:"Tasto destro sul grafico: allerta, linea, long o short al prezzo cliccato (stop e obiettivo dal Range 5G), copia prezzo, Range 5G, ripristina vista, immagine PNG e nuova scheda. Maiusc + tasto destro apre il menu del browser.",s:""},
   {d:"2026-12-18T21:30",t:"Barra laterale più pulita",p:1,x:"Tolto il riquadro Dall'ultima visita sotto la watchlist."},
