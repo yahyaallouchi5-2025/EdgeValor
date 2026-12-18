@@ -7858,7 +7858,7 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:1400;padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px "Inter",system-ui;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .vfc-toast.on{opacity:1;transform:translate(-50%,0)}
 .vfc-toast.bt{pointer-events:auto;display:flex;align-items:center;gap:12px}.vfc-toast.bt button{padding:6px 12px;border-radius:9px;border:0;background:var(--acc,#2ee6c1);color:#06201b;font:700 13px "Inter",system-ui;cursor:pointer}
-.vfc-gal{position:fixed;inset:0;z-index:1350;background:rgba(3,7,15,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.vfc-gal{position:fixed;inset:0;z-index:9700;background:rgba(3,7,15,.7);display:flex;align-items:center;justify-content:center;padding:20px}
 .vfc-galb{width:min(980px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .vfc-galh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.vfc-galh b{font-size:16px}
 .vfc-galx{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:grid;place-items:center}.vfc-galx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}

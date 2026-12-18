@@ -475,7 +475,11 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      for(const x of src||[]){const k=PERIODO(tf,x.g),u=B[B.length-1];
       if(u&&u.k==k){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;if(x.v!=null)u.v=(u.v||0)+x.v;}else B.push({k,t:x.t,g:x.g,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v!=null?x.v:null});}   // v9.388 volume = somma dei giorni
      return S.B[tf]=B;});
-   if(tf=="4h")return carica("h").then(H=>{const B=[];for(const x of H||[]){const t=ini4h(s[0],x.t),u=B[B.length-1];
+   if(tf=="4h")return carica("h").then(H=>{const B=[];
+     // v9.456 (Ya: "Ctrl + rotellina non dezooma su 1h e 4h") le 4 ore si costruiscono da TUTTE le candele orarie (anche
+     //   quelle tolte a sinistra per la MA 200) e, a replay acceso, da quelle intere: prima partivano dalle orarie gia' tagliate
+     let Hh=H;try{if(RP.on&&RP.full.h)Hh=RP.full.h;}catch(_){}const T=S.Bt&&S.Bt.h;const src=T?T.B.slice(0,T.k).concat(Hh||[]):Hh;
+     for(const x of src||[]){const t=ini4h(s[0],x.t),u=B[B.length-1];
      if(u&&u.t==t){u.h=Math.max(u.h,x.h);u.l=Math.min(u.l,x.l);u.c=x.c;}else B.push({t,o:x.o,h:x.h,l:x.l,c:x.c});}return S.B["4h"]=B;});
    if(tf=="h")return Promise.all(mesi(new Date(O.dal?Date.parse(O.dal):SK?Date.now()-ORE_GG*864e5:t0-8*864e5),new Date()).map(me=>leggi(BASE_H+s[0]+"/"+me+".json"))).then(L=>{
      const B=[];for(const d of L){if(!d)continue;for(const r of d.b)B.push({t:(d.t0+r[0]*3600)*1000,o:r[1],h:r[2],l:r[3],c:r[4]});}
@@ -539,7 +543,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     //   TUTTE le serie: MA 200, posizione COT e COT Index (le fasce e il riquadro COT non partono piu' a meta' grafico).
     //   Le serie assenti per lo strumento (es. niente COT) non contano.
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
-      k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150?k0:pri(I.m200);   // mai meno di 150 candele
+      k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150&&(GIOR(tf)||B.length-k0>=B.length*.6)?k0:pri(I.m200);   /* v9.456 su 1h e 4h il COT non taglia piu' di 4 candele su 10 */   // mai meno di 150 candele
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
@@ -1136,6 +1140,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    let att=SK?["cotx","coti","rsi","cor","dxy"].filter(k=>S.ind[k]&&(k!="cotx"||(O.cot&&O.cot.length))&&(k!="coti"||(O.cot&&O.cot.length&&O.cotc&&O.cotc.length))).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto"&&tecSerie(t,S.tf)).map(t=>"t:"+t.u)):[];const lib=G.H-G.pt-G.pb;
    {const lim=W<600?2:4;if(att.length>lim)att=att.filter(k=>(S.ord||[]).slice(-lim).includes(k)).slice(0,lim);}   // telefono: gli ultimi 2 accesi; schermi larghi: 4
    W0.dataset.np=att.length;                                     // il CSS allunga il riquadro del grafico con i riquadri accesi
+   // v9.456 (Ya: "come TradingView, doppio clic per far scomparire gli indicatori in fondo") riquadri nascosti: le candele
+   //   prendono tutta l'altezza (stesso spazio, il grafico non si accorcia); di nuovo doppio clic e tornano
+   if(S.paneNasc)att=[];
    let ph=att.length?Math.round(Math.max(44,Math.min(86,G.H*.17))):0;
    if(att.length&&lib-att.length*(ph+10)<lib*.45)ph=Math.max(34,Math.floor((lib*.55)/att.length-10));
    // v9.422 (Ya: "l'RSI, dai la possibilita' di allargarlo e restringerlo") altezza dei riquadri scelta trascinando la riga
@@ -1651,7 +1658,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function galleria(){const EN=EB_LANG=="en",A=window.ebAccount;if(!A||!A.db||!A.stato().sessione){toast(EN?"Sign in to see your images":"Accedi per vedere le tue immagini");return;}
    let m=document.querySelector(".vfc-gal");if(m)m.remove();m=document.createElement("div");m.className="vfc-gal";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My images":"Le mie immagini");
    m.innerHTML=`<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"My images":"Le mie immagini"}</b><button type="button" class="vfc-galx" aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div><div class="vfc-galg"><p class="vfc-galv">${EN?"Loading…":"Carico…"}</p></div></div>`;
-   document.body.appendChild(m);const chiudi=()=>{m.remove();removeEventListener("keydown",esc1,true);},esc1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(m);   /* v9.456 sopra lo schermo intero */
+   const chiudi=()=>{m.remove();removeEventListener("keydown",esc1,true);},esc1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
    addEventListener("keydown",esc1,true);m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx"))chiudi();});
    const dd=t=>{const x=new Date(t),p=n=>String(n).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()+" "+p(x.getHours())+":"+p(x.getMinutes());};
    const TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"};
@@ -2019,7 +2027,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      ${L.slice().reverse().map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td class="${x.dir=="long"?"su":"giu"}">${x.dir=="long"?"Long":"Short"}</td><td>${fx(x.E,x.E>=100?2:x.E>=1?4:5)}</td><td>${dt(x.tu)} · ${x.esito=="obiettivo"?(EN?"target":"obiettivo"):"stop"}</td><td class="${x.R>=0?"su":"giu"}">${r2(x.R)}</td><td class="${x.eur>=0?"su":"giu"}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}</tbody></table></div>
      <div class="vfc-simb"><button type="button" data-csv>${EN?"Download for Excel (CSV)":"Scarica per Excel (CSV)"}</button><button type="button" data-pdf>${EN?"Save as PDF":"Salva in PDF"}</button><button type="button" data-svuota>${EN?"Clear":"Svuota"}</button></div>`
     :`<p class="vfc-galv">${EN?"No trades yet: start the replay, draw a long or short position and move forward. Every stop or target lands here.":"Ancora nessuna operazione: avvia il replay, disegna una posizione long o short e vai avanti. Ogni stop o obiettivo arriva qui."}</p>`}</div>`;
-   document.body.appendChild(m);const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(m);   /* v9.456 sopra lo schermo intero */
+   const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
    addEventListener("keydown",e1,true);
    m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx")){chiudi();return;}
     if(e.target.closest("[data-csv]")){const nn=v=>{const a=Math.abs(+v),d=a>=1000?2:a>=10?3:a>=1?5:6;return (+v).toFixed(d).replace(/0+$/,"").replace(/\.$/,"").replace(".",",");},iso=t=>new Date(t).toISOString().slice(0,16).replace("T"," ");
@@ -2055,6 +2064,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";document.body.appendChild(f);
    f.contentDocument.open();f.contentDocument.write(html.replace("<script>window.onload","<script>window.onloadX"));f.contentDocument.close();
    setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(er){console.warn("[EdgeValor] simulatore: PDF non riuscito",er);}setTimeout(()=>f.remove(),60000);},500);}
+  // v9.456 DOPPIO CLIC SUL GRAFICO = nasconde / rimostra i riquadri sotto (come TradingView). Non scatta sul doppio clic di
+  //   un indicatore (apre le impostazioni), su un disegno, sui pulsanti o con uno strumento di disegno attivo.
+  if(SK)g.addEventListener("dblclick",e=>{if(e.defaultPrevented||DS.tool!="cur"||(e.target.closest&&e.target.closest("button,input,.vfc-dg,.vfc-rp,.vfc-rpsel")))return;
+   const np=+W0.dataset.np||0;if(!np&&!S.paneNasc)return;S.paneNasc=!S.paneNasc;ridisegna();
+   console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");
+   toast(S.paneNasc?(EB_LANG=="en"?"Lower panes hidden: double click to show them":"Riquadri sotto nascosti: doppio clic per rimostrarli"):(EB_LANG=="en"?"Lower panes shown":"Riquadri sotto di nuovo visibili"));});
   if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on||RP.sel)rpEsci();else{rpBarra();rpScegli();}};}
   window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length});   // DEBUG
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
