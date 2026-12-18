@@ -1988,7 +1988,25 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    v.innerHTML=`<span>${EB_LANG=="en"?"Click the candle to start from":"Clicca la candela da cui partire"}</span>`;g.appendChild(v);RP.sel=v;
    v.onclick=e=>{e.stopPropagation();const r=g.getBoundingClientRect(),B=S.B[S.tf];v.remove();RP.sel=null;if(!B||!B.length)return;
     const i=Math.max(1,Math.min(B.length-2,Math.round(px2i(e.clientX-r.left))));rpAvvia(rpFine(S.tf,B,i));};}
-  function rpAvvia(T){if(!RP.on){RP.on=true;RP.full={};RP.I={};RP.cut={};nascondi();}rpBarra();rpVai(T);}
+  // v9.463 (Ya, 18/12/2026: "una volta che mi faccio il backtest e lo chiudo, si deve resettare tutto") ogni replay parte
+  //   pulito: diario delle operazioni, linee tratteggiate e posizioni di Compra/Vendi cancellati. Si salvano prima con
+  //   Excel (CSV) o PDF da "Le mie operazioni"; all'uscita una conferma lo ricorda.
+  function rpSvuota(){const n=rpDiario().length,k=DIS.filter(D=>D.sim).length;rpSalva([]);RP.fatti={};
+   if(k){DIS=DIS.filter(D=>!D.sim);DS.sel=null;salvaD();}if(n||k)console.log("[EdgeValor] simulatore: backtest azzerato",n,"operazioni",k,"posizioni");}
+  function rpAvvia(T){if(!RP.on){rpSvuota();RP.on=true;RP.full={};RP.I={};RP.cut={};nascondi();}rpBarra();rpVai(T);}
+  // uscita: con operazioni o posizioni aperte chiede conferma (finestra nella pagina, non quella del browser)
+  function rpChiediEsci(){const n=rpDiario().length,k=DIS.filter(D=>D.sim&&POS.has(D.k)).length;if(!RP.on||(!n&&!k)){rpEsci();return;}
+   rpPlay(false);const EN=EB_LANG=="en";let m=document.querySelector(".vfc-gal.vfc-conf");if(m)m.remove();
+   m=document.createElement("div");m.className="vfc-gal vfc-conf";m.setAttribute("role","alertdialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label",EN?"Close the replay?":"Chiudere il replay?");
+   m.innerHTML=`<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"Close the replay?":"Chiudere il replay?"}</b></div>
+    <p class="vfc-confp">${EN?`You will lose ${n} ${n==1?"trade":"trades"} of this backtest${k?" and the open positions":""}. Download them first if you want to keep them.`:`Perderai ${n} ${n==1?"operazione":"operazioni"} di questo backtest${k?" e le posizioni aperte":""}. Se vuoi tenerle, scaricale prima.`}</p>
+    <div class="vfc-simb">${n?`<button type="button" data-csv>${EN?"Download first":"Scarica prima"}</button>`:""}<button type="button" data-no>${EN?"Cancel":"Annulla"}</button><button type="button" data-si class="via">${EN?"Close and clear":"Chiudi e cancella"}</button></div></div>`;
+   (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(m);
+   const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   addEventListener("keydown",e1,true);const si=m.querySelector("[data-si]");setTimeout(()=>{try{(m.querySelector("[data-no]")||si).focus();}catch(_){}},0);
+   m.addEventListener("click",e=>{e.stopPropagation();if(e.target==m||e.target.closest("[data-no]")){chiudi();return;}
+    if(e.target.closest("[data-csv]")){chiudi();rpRiepilogo();return;}
+    if(e.target.closest("[data-si]")){chiudi();rpSvuota();rpEsci();toast(EN?"Replay closed: backtest cleared":"Replay chiuso: backtest cancellato");}});}
   function rpEsci(){rpPlay(false);if(RP.sel){RP.sel.remove();RP.sel=null;}
    if(RP.on){for(const tf of Object.keys(RP.full))if(S.B[tf]===RP.cut[tf]){S.B[tf]=RP.full[tf];S.I[tf]=RP.I[tf];if(tf!=S.tf)delete S.v[tf];}
     RP.on=false;RP.full={};RP.I={};RP.cut={};RP.fatti={};if(S.B[S.tf])S.v[S.tf]=vistaIniziale(S.tf);candelaViva();}
@@ -2010,7 +2028,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     else if(x.matches("[data-rpp]"))rpPlay(!RP.tm);else if(x.matches("[data-rpv]")){RP.vel=RP.vel==1?2:RP.vel==2?4:1;x.textContent=RP.vel+"x";if(RP.tm)rpPlay(true);}
     else if(x.matches("[data-rpbuy]"))rpApri("lungo");else if(x.matches("[data-rpsell]"))rpApri("corto");
     else if(x.matches("[data-rpc]")){try{localStorage.setItem("ebRpConto",RP.conto?"0":"1");}catch(_){}rpConto();}
-    else if(x.matches("[data-rpo]"))rpRiepilogo();else if(x.matches("[data-rpx]"))rpEsci();};}
+    else if(x.matches("[data-rpo]"))rpRiepilogo();else if(x.matches("[data-rpx]"))rpChiediEsci();};}
   // v9.455 (Ya, 18/12/2026: "rendilo spostabile, per analizzare bene un indicatore sottostante") BARRA SPOSTABILE:
   //   si trascina dalla maniglia a sinistra (o dalla data), resta dentro il grafico; la posizione e' salvata in frazioni
   //   della larghezza/altezza del grafico (localStorage "ebRpPos"), cosi' resta giusta anche cambiando finestra o telefono.
@@ -2074,7 +2092,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function rpConto(){if(!RP.on)return;let p=RP.conto;const on=(()=>{try{const v=localStorage.getItem("ebRpConto");return v==null?W0.clientWidth>=600:v!="0";}catch(_){return W0.clientWidth>=600;}})();   /* telefono: chiuso finche' non lo apri */
    const bt=RP.bar&&RP.bar.querySelector("[data-rpc]");if(bt)bt.classList.toggle("on",on);
    if(!on){if(p){p.remove();RP.conto=null;}return;}
-   const EN=EB_LANG=="en",M=rpMetriche(),cl=v=>v>0?"su":v<0?"giu":"",sg=v=>(v>0?"+":v<0?"−":"")+eur(Math.abs(v));
+   const EN=EB_LANG=="en",M=rpMetriche(),cl=v=>v>0?"su":v<0?"giu":"",sg=v=>{const r=Math.round(v);return (r>0?"+":r<0?"−":"")+eur(Math.abs(r));};   /* niente "−0 €" */
    if(!p){p=document.createElement("div");p.className="vfc-rpc";p.setAttribute("role","region");p.setAttribute("aria-label",EN?"Account":"Conto");W0.appendChild(p);RP.conto=p;rpSposta(p,"ebRpPosC");
     p.addEventListener("pointerdown",e=>e.stopPropagation());p.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
     p.addEventListener("change",e=>{if(e.target.matches("[data-cap]")){const o=OPZR(),v=Math.round(+String(e.target.value).replace(/[^\d]/g,""));   /* capitale scritto dall'utente: 1.000 - 10.000.000 */
@@ -2185,7 +2203,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const np=+W0.dataset.np||0;if(!np&&!S.paneNasc)return;S.paneNasc=!S.paneNasc;ridisegna();
    console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");
    toast(S.paneNasc?(EB_LANG=="en"?"Lower panes hidden: double click to show them":"Riquadri sotto nascosti: doppio clic per rimostrarli"):(EB_LANG=="en"?"Lower panes shown":"Riquadri sotto di nuovo visibili"));});
-  if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on||RP.sel)rpEsci();else{bt.classList.add("on");rpScegli();}};}   /* la barra compare dopo la scelta: sul telefono non copre la candela da cliccare */
+  if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on)rpChiediEsci();else if(RP.sel)rpEsci();else{bt.classList.add("on");rpScegli();}};}   /* la barra compare dopo la scelta: sul telefono non copre la candela da cliccare */
   window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length,vista:S.v[S.tf]?{i0:S.v[S.tf].i0,i1:S.v[S.tf].i1}:null,conto:RP.on?rpMetriche():null});   // DEBUG
   // DEBUG v9.462: posizioni del simulatore aperte e spostamento dello stop come col trascinamento (prove)
   window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs};});

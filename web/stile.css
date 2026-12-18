@@ -7896,6 +7896,10 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-simb{display:flex;gap:8px;padding:12px 14px 14px;flex-wrap:wrap}
 .vfc-simb button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px "Inter",system-ui;cursor:pointer}
 .vfc-simb [data-csv]{background:var(--acc);color:#06201b;border-color:transparent}
+/* v9.463 conferma di uscita dal replay */
+.vfc-conf{z-index:9800}.vfc-conf .vfc-galb{max-width:420px}
+.vfc-confp{margin:0;padding:14px 16px 2px;color:var(--ink2);font-size:14px;line-height:1.5}
+.vfc-simb .via{border-color:rgba(255,77,77,.55);color:var(--ss)}.vfc-simb .via:hover{background:rgba(255,77,77,.12)}
 @media (max-width:600px){.vfc-sims{grid-template-columns:repeat(2,1fr)}.vfc-rpd{display:none}.vfc-rp{bottom:30px;gap:4px;padding:5px 6px;width:calc(100% - 16px)}.vfc-rp button{min-width:30px;height:30px;padding:0 6px}.vfc-rp svg{width:15px;height:15px}}
 /* v9.455 maniglia per spostare la barra del replay (anche la data si puo' trascinare) */
 .vfc-rpg{display:grid;place-items:center;width:22px;height:34px;touch-action:none;cursor:grab;color:var(--mute);border-radius:7px}
