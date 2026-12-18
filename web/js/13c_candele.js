@@ -2042,12 +2042,25 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    console.log("[EdgeValor] simulatore: chiusa a mano a",U,c.R.toFixed(2)+"R");
    toast((EB_LANG=="en"?"Closed: ":"Chiusa: ")+(c.R>=0?"+":"−")+fx(Math.abs(c.R),2)+"R");rpEtichetta();rpConto();ridisegna();}
   // metriche del conto su tutte le operazioni del diario (in euro con il rischio scelto, e in R)
-  function rpMetriche(){const o=OPZR(),cap=+o.cap||10000,L=rpDiario(),n=L.length;let eq=cap,pk=cap,dd=0,ddp=0,gp=0,gl=0,serie=0,smax=0;
-   for(const x of L){const e=(x.eur||0)*cap/(x.cap||10000);eq+=e;if(e>0)gp+=e;else gl-=e;if(x.R<0){serie++;smax=Math.max(smax,serie);}else serie=0;
+  // v9.460 (Ya, 18/12/2026): guadagni e perdite consecutivi, guadagno/perdita media, rischio/rendimento, migliore e peggiore
+  function rpMetriche(){const o=OPZR(),cap=+o.cap||10000,L=rpDiario(),n=L.length;let eq=cap,pk=cap,dd=0,ddp=0,gp=0,gl=0,serie=0,smax=0,sv=0,vmax=0,nv=0,np=0,Rv=0,Rp=0,best=null,worst=null;
+   for(const x of L){const e=(x.eur||0)*cap/(x.cap||10000);eq+=e;if(e>0)gp+=e;else gl-=e;
+    if(x.R<0){serie++;smax=Math.max(smax,serie);sv=0;np++;Rp-=x.R;}else if(x.R>0){sv++;vmax=Math.max(vmax,sv);serie=0;nv++;Rv+=x.R;}else{serie=0;sv=0;}   /* R = 0: pareggio, interrompe entrambe le serie */
+    if(best==null||e>best)best=e;if(worst==null||e<worst)worst=e;
     if(eq>pk)pk=eq;if(pk-eq>dd){dd=pk-eq;ddp=pk?(pk-eq)/pk*100:0;}}
    const Rs=L.map(x=>x.R),mR=n?Rs.reduce((a,b)=>a+b,0)/n:0,sd=n>1?Math.sqrt(Rs.reduce((a,b)=>a+(b-mR)*(b-mR),0)/(n-1)):0;
    let aperto=0,nAp=0;const B=S.B[S.tf];if(B&&B.length)for(const D of DIS){if(!POS.has(D.k)||!D.p||D.p.length!=3||D.pane)continue;const c=contiPos(D);if(c.esito||c.eR==null)continue;aperto+=c.eR;nAp++;}
-   return {cap,saldo:eq,equity:eq+aperto,aperto,nAp,n,vinte:L.filter(x=>x.R>0).length,pf:gl>0?gp/gl:null,gp,gl,dd,ddp,asp:n?(eq-cap)/n:0,mR,smax,sqn:n>=10&&sd>0?Math.sqrt(Math.min(n,100))*mR/sd:null,rend:(eq-cap)/cap*100};}
+   return {cap,saldo:eq,equity:eq+aperto,aperto,nAp,n,vinte:L.filter(x=>x.R>0).length,pf:gl>0?gp/gl:null,gp,gl,dd,ddp,asp:n?(eq-cap)/n:0,mR,smax,vmax,mv:nv?gp/nv:null,mp:np?gl/np:null,rr:nv&&np&&Rp>0?(Rv/nv)/(Rp/np):null,best,worst,sqn:n>=10&&sd>0?Math.sqrt(Math.min(n,100))*mR/sd:null,rend:(eq-cap)/cap*100};}
+  // v9.460 RISULTATO PER PERIODO: somma in euro (scalata al capitale attuale) per mese, giorno della settimana o ora di
+  //   ingresso, nel fuso del grafico. Giorni: solo 1h, 4h e giornaliero; ore: solo 1h e 4h (su timeframe piu' lunghi
+  //   l'ora della candela non dice nulla). Restituisce [{t:etichetta,e:euro,n:operazioni}] solo per i periodi con operazioni.
+  function rpPeriodi(k){const cap=+OPZR().cap||10000,L=rpDiario(),tz=fusoScelto(),A={};
+   const ok=k=="o"?x=>x.tf=="h"||x.tf=="4h":k=="g"?x=>x.tf=="h"||x.tf=="4h"||x.tf=="d":()=>true;
+   for(const x of L){if(!ok(x)||!x.te)continue;const d=new Date(x.te+scarto(tz,x.te)*6e4),c=k=="m"?d.getUTCMonth():k=="g"?(d.getUTCDay()+6)%7:d.getUTCHours();
+    const a=A[c]||(A[c]={e:0,n:0});a.e+=(x.eur||0)*cap/(x.cap||10000);a.n++;}
+   const loc=EB_LANG=="en"?"en-GB":"it-IT",nm=c=>k=="m"?new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"}).format(Date.UTC(2020,c,1))
+    :k=="g"?new Intl.DateTimeFormat(loc,{weekday:"short",timeZone:"UTC"}).format(Date.UTC(2020,0,6+c)):String(c).padStart(2,"0")+":00";   /* 6/1/2020 = lunedi' */
+   return Object.keys(A).map(Number).sort((a,b)=>a-b).map(c=>({t:nm(c).replace(".",""),e:A[c].e,n:A[c].n}));}
   // pannello Conto: spostabile come la barra, aperto o chiuso a scelta (ricordato in "ebRpConto")
   function rpConto(){if(!RP.on)return;let p=RP.conto;const on=(()=>{try{const v=localStorage.getItem("ebRpConto");return v==null?W0.clientWidth>=600:v!="0";}catch(_){return W0.clientWidth>=600;}})();   /* telefono: chiuso finche' non lo apri */
    const bt=RP.bar&&RP.bar.querySelector("[data-rpc]");if(bt)bt.classList.toggle("on",on);
@@ -2055,21 +2068,43 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const EN=EB_LANG=="en",M=rpMetriche(),cl=v=>v>0?"su":v<0?"giu":"",sg=v=>(v>0?"+":v<0?"−":"")+eur(Math.abs(v));
    if(!p){p=document.createElement("div");p.className="vfc-rpc";p.setAttribute("role","region");p.setAttribute("aria-label",EN?"Account":"Conto");W0.appendChild(p);RP.conto=p;rpSposta(p,"ebRpPosC");
     p.addEventListener("pointerdown",e=>e.stopPropagation());p.addEventListener("wheel",e=>e.stopPropagation(),{passive:true});
-    p.addEventListener("change",e=>{if(e.target.matches("[data-cap]")){const o=OPZR();o.cap=+e.target.value;salvaR(o);console.log("[EdgeValor] simulatore: capitale",o.cap);rpConto();ridisegna();}});
-    p.addEventListener("click",e=>{e.stopPropagation();const x=e.target.closest("[data-chiudi]");if(x)rpChiudi(+x.dataset.chiudi);else if(e.target.closest("[data-cx]")){try{localStorage.setItem("ebRpConto","0");}catch(_){}rpConto();}});}
-   const CAP=[5000,10000,25000,50000,100000];if(!CAP.includes(M.cap))CAP.push(M.cap);CAP.sort((a,b)=>a-b);
+    p.addEventListener("change",e=>{if(e.target.matches("[data-cap]")){const o=OPZR(),v=Math.round(+String(e.target.value).replace(/[^\d]/g,""));   /* capitale scritto dall'utente: 1.000 - 10.000.000 */
+     o.cap=Math.min(1e7,Math.max(1000,v||10000));salvaR(o);console.log("[EdgeValor] simulatore: capitale",o.cap);e.target.blur();rpConto();ridisegna();}});
+    p.addEventListener("keydown",e=>{if(e.target.matches("[data-cap]")){e.stopPropagation();if(e.key=="Enter")e.target.dispatchEvent(new Event("change",{bubbles:true}));}});   /* i tasti del grafico non scattano mentre scrivi */
+    p.addEventListener("click",e=>{e.stopPropagation();const x=e.target.closest("[data-chiudi]"),sp=e.target.closest("[data-sp]");if(x)rpChiudi(+x.dataset.chiudi);
+     else if(sp){RP.sp=sp.dataset.sp;rpConto();}
+     else if(e.target.closest("[data-rpe]")){try{localStorage.setItem("ebRpEst",rpEsteso()?"0":"1");}catch(_){}console.log("[EdgeValor] simulatore: conto",rpEsteso()?"esteso":"ridotto");rpConto();}
+     else if(e.target.closest("[data-cx]")){try{localStorage.setItem("ebRpConto","0");}catch(_){}rpConto();}});}
+   if(p.contains(document.activeElement)&&document.activeElement.matches("[data-cap]"))return;   /* non ridisegnare mentre l'utente scrive il capitale */
+   const est=rpEsteso();
    const ap=[];DIS.forEach((D,i)=>{if(!POS.has(D.k)||!D.p||D.p.length!=3||D.pane)return;const c=contiPos(D);if(c.esito||c.R==null)return;
     ap.push(`<div class="vfc-rpcp"><span class="${c.dir>0?"su":"giu"}">${c.dir>0?(EN?"Buy":"Long"):(EN?"Sell":"Short")}</span><span>${fmt(c.E)}</span><b class="${cl(c.eR)}">${sg(c.eR||0)}</b><button type="button" data-chiudi="${i}" title="${EN?"Close at the last price":"Chiudi all'ultimo prezzo"}">${EN?"Close":"Chiudi"}</button></div>`);});
    const q=(t,v,c,tt)=>`<div${tt?` title="${tt}"`:""}><small>${t}</small><b class="${c||""}">${v}</b></div>`;
    p.innerHTML=`<div class="vfc-rpch"><span class="vfc-rpg" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span><b>${EN?"Account":"Conto"}</b>
-     <select data-cap aria-label="${EN?"Starting capital":"Capitale iniziale"}">${CAP.map(v=>`<option value="${v}"${v==M.cap?" selected":""}>${eur(v)}</option>`).join("")}</select><button type="button" data-cx aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div>
+     <label class="vfc-rpcap" title="${EN?"Starting capital, from 1,000 €":"Capitale iniziale, da 1.000 €"}"><input data-cap type="text" inputmode="numeric" autocomplete="off" value="${Math.round(M.cap).toLocaleString(EN?"en-GB":"it-IT")}" aria-label="${EN?"Starting capital":"Capitale iniziale"}"><span>€</span></label>
+     <button type="button" data-rpe class="${est?"":"rid"}" aria-expanded="${est}" aria-label="${est?(EN?"Collapse":"Riduci"):(EN?"Expand":"Espandi")}" title="${est?(EN?"Collapse":"Riduci"):(EN?"Expand":"Espandi")}">${ico("su")}</button><button type="button" data-cx aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div>
     <div class="vfc-rpcs">${q(EN?"Balance":"Saldo",eur(M.saldo),cl(M.saldo-M.cap))}${q("Equity",eur(M.equity),cl(M.equity-M.cap))}${q(EN?"Open P&L":"In corso",sg(M.aperto),cl(M.aperto))}</div>
     ${ap.length?`<div class="vfc-rpca">${ap.join("")}</div>`:""}
-    <div class="vfc-rpcm">${q(EN?"Trades":"Operazioni",M.n)}${q(EN?"Winners":"Vincenti",M.n?`${M.vinte} ${EN?"of":"su"} ${M.n}`:"–")}${q(EN?"Return":"Rendimento",(M.rend>=0?"+":"−")+fx(Math.abs(M.rend),1)+"%",cl(M.rend))}
+    ${est?`<div class="vfc-rpcm">${q(EN?"Trades":"Operazioni",M.n)}${q(EN?"Winners":"Vincenti",M.n?`${M.vinte} ${EN?"of":"su"} ${M.n}`:"–")}${q(EN?"Return":"Rendimento",(M.rend>=0?"+":"−")+fx(Math.abs(M.rend),1)+"%",cl(M.rend))}
      ${q("Profit factor",M.pf==null?(M.n?"∞":"–"):fx(M.pf,2),M.pf==null?"":M.pf>=1?"su":"giu",EN?"Gross profit divided by gross loss: above 1 the strategy earns":"Guadagni lordi divisi per le perdite lorde: sopra 1 la strategia guadagna")}
      ${q(EN?"Max drawdown":"Drawdown max",M.dd?"−"+fx(M.ddp,1)+"%":"0%",M.dd?"giu":"",(EN?"Largest drop of the balance from a peak: ":"Discesa piu' ampia del saldo da un massimo: ")+(M.dd?"−"+eur(M.dd):"0 €"))}${q(EN?"Avg per trade":"Media in €",sg(M.asp),cl(M.asp),EN?"Average result per trade, in euro":"Risultato medio per operazione, in euro")}
-     ${q(EN?"Average R":"Media R",(M.mR>=0?"+":"−")+fx(Math.abs(M.mR),2)+"R",cl(M.mR))}${q(EN?"Losing streak":"Perdite di fila",M.smax)}
-     ${q(EN?"Robustness":"Robustezza",M.n<30?(EN?`${M.n} of 30`:`${M.n} su 30`):M.sqn==null?"–":fx(M.sqn,1)+" SQN",M.n<30?"":M.sqn>=2?"su":M.sqn<1.6?"giu":"",EN?"SQN = average R / spread of R x square root of the trades (max 100). Under 1.6 weak, 2 or more good. At least 30 trades are needed to judge.":"SQN = media in R / dispersione delle R x radice del numero di operazioni (massimo 100). Sotto 1,6 debole, da 2 in su buona. Servono almeno 30 operazioni per giudicare.")}</div>`;}
+     ${q(EN?"Risk/reward":"Rischio/rendimento",M.rr==null?"–":"1 : "+fx(M.rr,2),M.rr==null?"":M.rr>=1?"su":"giu",EN?"Average winning trade divided by average losing trade, in R: 1 : 2 means wins are twice the losses":"Guadagno medio diviso perdita media, in R: 1 : 2 vuol dire che i guadagni valgono il doppio delle perdite")}
+     ${q(EN?"Average win":"Guadagno medio",M.mv==null?"–":"+"+eur(M.mv),M.mv==null?"":"su",EN?"Average result of the winning trades":"Risultato medio delle operazioni in guadagno")}${q(EN?"Average loss":"Perdita media",M.mp==null?"–":"−"+eur(M.mp),M.mp==null?"":"giu",EN?"Average result of the losing trades":"Risultato medio delle operazioni in perdita")}
+     ${q(EN?"Best trade":"Migliore",M.best==null?"–":sg(M.best),cl(M.best||0))}${q(EN?"Worst trade":"Peggiore",M.worst==null?"–":sg(M.worst),cl(M.worst||0))}
+     ${q(EN?"Average R":"Media R",(M.mR>=0?"+":"−")+fx(Math.abs(M.mR),2)+"R",cl(M.mR))}${q(EN?"Winning streak":"Guadagni consecutivi",M.vmax,M.vmax?"su":"",EN?"Most winning trades in a row":"Massimo numero di operazioni in guadagno una dopo l'altra")}${q(EN?"Losing streak":"Perdite consecutive",M.smax,M.smax?"giu":"",EN?"Most losing trades in a row":"Massimo numero di operazioni in perdita una dopo l'altra")}
+     ${q(EN?"Robustness":"Robustezza",M.n<30?(EN?`${M.n} of 30`:`${M.n} su 30`):M.sqn==null?"–":fx(M.sqn,1)+" SQN",M.n<30?"":M.sqn>=2?"su":M.sqn<1.6?"giu":"",EN?"SQN = average R / spread of R x square root of the trades (max 100). Under 1.6 weak, 2 or more good. At least 30 trades are needed to judge.":"SQN = media in R / dispersione delle R x radice del numero di operazioni (massimo 100). Sotto 1,6 debole, da 2 in su buona. Servono almeno 30 operazioni per giudicare.")}</div>${rpPeriodiHtml(EN)}`:""}`;
+   rpAltezza();}
+  // v9.460 il pannello Conto finisce sopra la barra del replay (scorre dentro se serve), mai sopra i pulsanti
+  function rpAltezza(){const p=RP.conto;if(!p)return;p.style.maxHeight="";const b=RP.bar;if(!b)return;const a=p.getBoundingClientRect(),c=b.getBoundingClientRect();
+   if(c.top>a.top&&c.left<a.right&&c.right>a.left&&a.bottom>c.top-8)p.style.maxHeight=Math.max(120,c.top-a.top-8)+"px";}
+  // v9.460 pannello esteso (tutte le metriche e i periodi) o ridotto (saldo e posizioni): "ebRpEst", telefono ridotto all'inizio
+  function rpEsteso(){try{const v=localStorage.getItem("ebRpEst");return v==null?W0.clientWidth>=600:v=="1";}catch(_){return W0.clientWidth>=600;}}
+  function rpPeriodiHtml(EN){const k=RP.sp||"m",P=rpPeriodi(k),mx=Math.max(1,...P.map(x=>Math.abs(x.e)));
+   const T=[["m",EN?"Months":"Mesi"],["g",EN?"Days":"Giorni"],["o",EN?"Hours":"Ore"]];
+   const vuoto=k=="o"?(EN?"Hours need trades on 1h or 4h.":"Per le ore servono operazioni su 1h o 4h."):k=="g"?(EN?"Days need trades on 1h, 4h or daily.":"Per i giorni servono operazioni su 1h, 4h o giornaliero."):(EN?"No trades yet.":"Ancora nessuna operazione.");
+   return `<div class="vfc-rpcd"><div class="vfc-rpct"><small title="${EN?"Sum in euro of the trades by month, weekday or hour of entry, in the chart time zone":"Somma in euro delle operazioni per mese, giorno o ora di ingresso, nel fuso del grafico"}">${EN?"Result by period":"Risultato per periodo"}</small>
+    <span role="tablist">${T.map(t=>`<button type="button" role="tab" data-sp="${t[0]}" aria-selected="${t[0]==k}" class="${t[0]==k?"on":""}">${t[1]}</button>`).join("")}</span></div>
+    ${P.length?`<div class="vfc-rpcr">${P.map(x=>`<div><span>${esc(x.t)}</span><i><em class="${x.e>0?"su":x.e<0?"giu":""}" style="width:${Math.max(3,Math.abs(x.e)/mx*100).toFixed(0)}%"></em></i><b class="${x.e>0?"su":x.e<0?"giu":""}">${(x.e>0?"+":x.e<0?"−":"")+eur(Math.abs(x.e))}</b><small>${x.n}</small></div>`).join("")}</div>`:`<p class="vfc-rpcv">${vuoto}</p>`}</div>`;}
   // linee tratteggiate delle operazioni chiuse (ingresso -> uscita) sul grafico, solo a replay acceso
   function rpStorico(){if(!RP.on)return "";const L=rpDiario().filter(x=>x.sym==s[0]);if(!L.length)return "";const R=G.W-G.pr;let o="";
    for(const x of L){const x1=t2x(x.te),x2=t2x(x.tu);if(Math.max(x1,x2)<G.pl-20||Math.min(x1,x2)>R+20)continue;const y1=p2y(x.E),y2=p2y(x.U),c=x.R>=0?"su":"giu",lg=x.dir=="long";
@@ -2082,6 +2117,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    m=document.createElement("div");m.className="vfc-gal vfc-sim";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My trades":"Le mie operazioni");
    const n=L.length,v=L.filter(x=>x.esito=="obiettivo").length,Rt=L.reduce((a,x)=>a+x.R,0),Et=L.reduce((a,x)=>a+(x.eur||0),0);
    let cum=0,pk=0,dd=0;const pts=[0];for(const x of L){cum+=x.R;pts.push(cum);pk=Math.max(pk,cum);dd=Math.max(dd,pk-cum);}
+   const MM=rpMetriche(),rrT=MM.rr==null?"–":"1 : "+fx(MM.rr,2);   /* v9.460 stesse misure del pannello Conto */
    const W=600,H=120,lo=Math.min(0,...pts),hi=Math.max(0,...pts),sy=y=>hi>lo?H-6-(y-lo)/(hi-lo)*(H-12):H/2,sx=i=>pts.length>1?i/(pts.length-1)*W:0;
    const curva=n?`<svg class="vfc-simc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" class="z"/><polyline points="${pts.map((y,i)=>sx(i).toFixed(1)+","+sy(y).toFixed(1)).join(" ")}" class="${cum>=0?"su":"giu"}"/></svg>`:"";
    const r2=x=>(x>=0?"+":"−")+fx(Math.abs(x),2)+"R",TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"};
@@ -2089,7 +2125,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    m.innerHTML=`<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"My trades":"Le mie operazioni"}</b><button type="button" class="vfc-galx" aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div>
     ${n?`<div class="vfc-sims"><div><small>${EN?"Trades":"Operazioni"}</small><b>${n}</b></div><div><small>${EN?"Target hit":"A obiettivo"}</small><b>${v} ${EN?"of":"su"} ${n}</b></div>
      <div><small>${EN?"Total":"Totale"}</small><b class="${Rt>=0?"su":"giu"}">${r2(Rt)}</b></div><div><small>${EN?"Average":"Media"}</small><b class="${Rt>=0?"su":"giu"}">${r2(Rt/n)}</b></div>
-     <div><small>${EN?"Result":"Risultato"}</small><b class="${Et>=0?"su":"giu"}">${Et>=0?"+":"−"}${eur(Math.abs(Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b class="giu">${dd?"−"+fx(dd,2)+"R":"0R"}</b></div></div>${curva}
+     <div><small>${EN?"Result":"Risultato"}</small><b class="${Et>=0?"su":"giu"}">${Et>=0?"+":"−"}${eur(Math.abs(Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b class="giu">${dd?"−"+fx(dd,2)+"R":"0R"}</b></div>
+     <div><small>${EN?"Risk/reward":"Rischio/rendimento"}</small><b class="${MM.rr==null?"":MM.rr>=1?"su":"giu"}">${rrT}</b></div><div><small>${EN?"Winning streak":"Guadagni consecutivi"}</small><b class="su">${MM.vmax}</b></div><div><small>${EN?"Losing streak":"Perdite consecutive"}</small><b class="giu">${MM.smax}</b></div></div>${curva}
      <div class="vfc-simt"><table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th></th><th>${EN?"Price":"Prezzo"}</th><th>${EN?"Exit":"Uscita"}</th><th>R</th><th>€</th></tr></thead><tbody>
      ${L.slice().reverse().map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td class="${x.dir=="long"?"su":"giu"}">${x.dir=="long"?"Long":"Short"}</td><td>${fx(x.E,x.E>=100?2:x.E>=1?4:5)}</td><td>${dt(x.tu)} · ${x.esito=="obiettivo"?(EN?"target":"obiettivo"):x.esito=="chiusa"?(EN?"closed":"chiusa"):"stop"}</td><td class="${x.R>=0?"su":"giu"}">${r2(x.R)}</td><td class="${x.eur>=0?"su":"giu"}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}</tbody></table></div>
      <div class="vfc-simb"><button type="button" data-csv>${EN?"Download for Excel (CSV)":"Scarica per Excel (CSV)"}</button><button type="button" data-pdf>${EN?"Save as PDF":"Salva in PDF"}</button><button type="button" data-svuota>${EN?"Clear":"Svuota"}</button></div>`
@@ -2103,7 +2140,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       .concat(L.map(x=>[iso(x.te),x.nome,x.sym,x.tf,x.dir,nn(x.E),nn(x.Sp),nn(x.Tg),iso(x.tu),nn(x.U),x.esito,nn(x.R),x.eur].map(c=>String(c).replace(/;/g,",")).join(";")));
      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+righe.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="edgevalor_operazioni.csv";
      document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return;}
-    if(e.target.closest("[data-pdf]")){rpPdf(L,{n,v,Rt,Et,dd,pts});return;}
+    if(e.target.closest("[data-pdf]")){rpPdf(L,{n,v,Rt,Et,dd,pts,rr:rrT,vmax:MM.vmax,smax:MM.smax});return;}
     const sv=e.target.closest("[data-svuota]");if(sv){if(!sv.dataset.ok){sv.dataset.ok="1";sv.textContent=EN?"Tap again to clear":"Tocca di nuovo per svuotare";return;}
      rpSalva([]);RP.fatti={};chiudi();rpEtichetta();toast(EN?"Trades cleared":"Diario svuotato");}});}
   // v9.454 (Ya, 18/12/2026: "scaricare su Excel o PDF il proprio andamento") RIEPILOGO IN PDF: pagina chiara A4 con numeri,
@@ -2121,7 +2158,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     <p class="s">${EN?"Replay on the EdgeValor chart":"Replay sul grafico EdgeValor"} &middot; ${oggi} &middot; ${K.n} ${EN?"trades":"operazioni"}</p>
     <div class="k"><div><small>${EN?"Trades":"Operazioni"}</small><b>${K.n}</b></div><div><small>${EN?"Target hit":"A obiettivo"}</small><b>${K.v} ${EN?"of":"su"} ${K.n}</b></div>
      <div><small>${EN?"Total":"Totale"}</small><b style="color:${col(K.Rt)}">${r2(K.Rt)}</b></div><div><small>${EN?"Average":"Media"}</small><b style="color:${col(K.Rt)}">${r2(K.n?K.Rt/K.n:0)}</b></div>
-     <div><small>${EN?"Result":"Risultato"}</small><b style="color:${col(K.Et)}">${K.Et>=0?"+":"\u2212"}${eur(Math.abs(K.Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b style="color:#d93a3a">${K.dd?"\u2212"+fx(K.dd,2)+"R":"0R"}</b></div></div>
+     <div><small>${EN?"Result":"Risultato"}</small><b style="color:${col(K.Et)}">${K.Et>=0?"+":"\u2212"}${eur(Math.abs(K.Et))}</b></div><div><small>${EN?"Max drawdown":"Drawdown massimo"}</small><b style="color:#d93a3a">${K.dd?"\u2212"+fx(K.dd,2)+"R":"0R"}</b></div>
+     <div><small>${EN?"Risk/reward":"Rischio/rendimento"}</small><b>${K.rr||"–"}</b></div><div><small>${EN?"Winning streak":"Guadagni consecutivi"}</small><b style="color:#0a8f63">${K.vmax||0}</b></div><div><small>${EN?"Losing streak":"Perdite consecutive"}</small><b style="color:#d93a3a">${K.smax||0}</b></div></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="#bbb" stroke-dasharray="4 4"/><polyline fill="none" stroke="${col(K.pts[K.pts.length-1])}" stroke-width="2.5" points="${K.pts.map((y,i)=>sx(i).toFixed(1)+","+sy(y).toFixed(1)).join(" ")}"/></svg>
     <table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th>${EN?"Side":"Verso"}</th><th>${EN?"Price":"Prezzo"}</th><th>Stop</th><th>${EN?"Target":"Obiettivo"}</th><th>${EN?"Exit":"Uscita"}</th><th>${EN?"Outcome":"Esito"}</th><th>R</th><th>&euro;</th></tr></thead><tbody>
     ${L.map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} &middot; ${TF[x.tf]||esc(x.tf)}</td><td>${x.dir=="long"?"Long":"Short"}</td><td>${fmt(x.E)}</td><td>${fmt(x.Sp)}</td><td>${fmt(x.Tg)}</td><td>${dt(x.tu)}</td><td>${x.esito=="obiettivo"?(EN?"target":"obiettivo"):x.esito=="chiusa"?(EN?"closed":"chiusa"):"stop"}</td><td style="color:${col(x.R)}">${r2(x.R)}</td><td style="color:${col(x.eur||0)}">${(x.eur||0)>=0?"+":"\u2212"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}
