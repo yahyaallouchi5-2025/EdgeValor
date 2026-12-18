@@ -4554,6 +4554,36 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .sk-sez h3{position:relative}.sk-sez h3 details.info{position:static}
 .sk-sez h3 details.info>div{position:absolute;left:0;right:0;top:calc(100% + 6px);width:auto;max-width:none;z-index:5}
 .sk-carte{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* v9.466 pannello a destra: barra in alto (riduci), sezioni richiudibili, card COT, notizie per valuta */
+.sk-top{display:flex;align-items:center;gap:8px;padding:12px 16px 0;position:relative}
+.sk-top>b{font:800 11.5px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.sk-top details.info{position:static}.sk-top details.info>div{position:absolute;left:12px;right:12px;top:calc(100% + 6px);width:auto;max-width:none;z-index:6;font:400 13px/1.5 system-ui;color:var(--ink2)}
+.sk-rid{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.sk-rid:hover{border-color:rgba(46,196,182,.5);color:var(--ink)}
+.sk-rid svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+.sk-ridotto .sk-rid svg{transform:rotate(180deg)}
+.sk-ridotto>.sk-sez{display:none}
+.sk-chip{display:flex;gap:6px;flex-wrap:wrap}.sk-chip[hidden]{display:none}.sk-chip span{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:700 12px system-ui;color:var(--ink2)}
+.sk-chip .su{color:var(--sb)}.sk-chip .giu{color:var(--ss)}.sk-chip .neutro{color:var(--warn)}
+.sk-sez[data-sez]>h3{cursor:pointer;user-select:none}
+.sk-ch{margin-left:auto;flex:none;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.sk-sez.chiusa>h3 .sk-ch{transform:rotate(-45deg)}
+.sk-sez.chiusa>.sk-sb{display:none}
+.sk-sez[data-sez]>h3 details.info{order:2}.sk-sez[data-sez]>h3 .sk-ch{order:3}
+.sk-cot .sk-big{font-size:15px}
+.sk-cb{position:relative;height:8px;border-radius:5px;margin:11px 0 4px;background:linear-gradient(90deg,var(--ss),#7a3a3a 37.5%,#3a3f49 37.5% 62.5%,#2f6e57 62.5%,var(--sb))}
+.sk-cb i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:#fff;transform:translateX(-2px);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.sk-cs{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-bottom:4px}
+.sk-nv{display:grid;gap:0}
+.sk-nvr{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--soft);margin-bottom:8px}
+.sk-nvr>div:first-child{flex:1;min-width:0}
+.sk-nvn{display:block;font:700 12.5px system-ui;color:var(--ink)}.sk-nvn i{font-style:normal;font-weight:500;color:var(--mute)}
+.sk-nvr b{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:2px;color:var(--mute)}
+.sk-nvr.su b{color:var(--sb)}.sk-nvr.giu b{color:var(--ss)}.sk-nvr.neutro b{color:var(--warn)}
+.sk-nvr em{display:block;margin-top:2px;font-style:normal;font-size:11px;color:var(--mute);line-height:1.35}
+.sk-nvr .sk-fr{width:14px;height:14px}
+.sk-nvf{margin:0 0 8px;font-size:12px;color:var(--ink2);line-height:1.4}
+.sk-carte .sk-c:only-child>small{display:none}
 .sk-c{min-width:0;padding:9px 11px;border-radius:11px;background:var(--soft);border:1px solid var(--line)}
 .sk-c small{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
 .sk-c b{display:block;font-size:13.5px;line-height:1.25;color:var(--ink)}

@@ -231,8 +231,14 @@ function lettura(spec,f,p,k,inv){
    ${at?tab:""}
 </div>`);}
  // --- v9.55 LE 4 CARD "Lettura di oggi" (al posto della riga "Riepilogo:" che si apriva da sola)
- const carte=[{t:"Speculatori",v:n3<2?"Direzione mista":`${compra?"Acquisti":"Vendite"} ${n3==3?(compra?"concentrati":"concentrate"):"prevalenti"}`,
-   c:n3<2?"":compra?"su":"giu",s:n3<2?"ultime 3 settimane":`${n3==3?"3 settimane su 3":"2 su 3"} · ${pc1(t.tot)}`}];
+ // v9.466 (Ya, 18/12/2026: "una sola risposta sugli speculatori", "a parita' di comunicazione con la watchlist") la card
+ //   COT usa la STESSA etichetta del segnale che fa partire gli avvisi della watchlist (allerte-mercato: BUY = "Pressione in
+ //   acquisto", STRONG = "marcata"); i flussi delle ultime 3 settimane sono solo il dettaglio sotto.
+ const carte=[],ET={"STRONG BUY":["Pressione in acquisto marcata","su"],"BUY":["Pressione in acquisto","su"],"NEUTRO":["Nessuna prevalenza","neutro"],
+   "SELL":["Pressione in vendita","giu"],"STRONG SELL":["Pressione in vendita marcata","giu"]}[o.label]||null,su3=t.u.filter(x=>x[1]>0).length,giu3=t.u.filter(x=>x[1]<0).length;
+ void n3;void compra;
+ const cot=ET?{et:ET[0],c:ET[1],sc:o.score,html:`<div class="sk-c sk-cot ${ET[1]}"><b class="sk-big">${ET[0]}</b>${o.score!=null?`<div class="sk-cb" role="img" aria-label="punteggio ${fmt(o.score)}"><i style="left:${Math.max(0,Math.min(100,(o.score+100)/2)).toFixed(1)}%"></i></div>
+   <div class="sk-cs"><span>Vendite</span><span>punteggio ${fmt(o.score)}</span><span>Acquisti</span></div>`:""}<em>Ultime 3 settimane: ${su3} in acquisto, ${giu3} in vendita &middot; posizione netta ${pc1(t.tot)}</em></div>`}:null;
  // v9.445 (Ya, 17/12/2026: "Commercials potresti anche toglierla") card Commercials tolta: i commerciali sono nel riquadro
  //   "COT: speculatori e commerciali" del grafico (v9.441), niente dato doppio. cartaComm() resta per chi la usa ancora.
  void acc;
@@ -243,7 +249,7 @@ function lettura(spec,f,p,k,inv){
  //   conta i segnali e compare solo con almeno 10 anni di storia (es. Bitcoin, COT dal 2018: niente card)
  const anniE=e&&e.dal?(Date.now()-Date.parse(e.dal+"T12:00Z"))/(365.25*864e5):0;
  if(e&&anniE>=10)carte.push({t:"Storico",v:`${e.hit}% riusciti`,c:e.pochi?"":e.hit>=60?"su":e.hit<50?"giu":"",s:`${e.n} segnali dal ${e.dal.slice(0,4)} · resa media ${pc1(e.resa)} in 4 settimane`});
- return {carte,dett};}
+ return {carte,dett,cot};}
 /* SINTESI DEI FLUSSI COT in una riga (al posto delle barre, che si aprono con un clic):
    quante settimane in acquisto/vendita, da quante settimane di fila nello stesso verso,
    e se la spinta sta crescendo o calando (media delle ultime 3 settimane contro le 3 prima). */
@@ -271,6 +277,56 @@ function profiloCripto(k){const m=((D.crypto||{}).monete||[]).find(x=>x.s==k);if
   <div class="tcr-t">${r("Prezzo",`<b>${pr(m.p)}</b>`,gg(m.data))}${r("24 ore",pc(m.v1g))}${r("7 giorni",pc(m.v7g))}${r("30 giorni",pc(m.v30g))}
    ${r("Ultimi 12 mesi",pc(m.v1a))}${r("Da inizio anno",pc(m.vytd))}${r("Massimo storico",pr(m.ath),gg(m.ath_d))}
    ${m.atl!=null?r("Minimo storico",pr(m.atl),gg(m.atl_d)):""}${r("Drawdown dal massimo",pc(m.dd))}</div></div>`;}
+/* v9.466 NOTIZIE PER VALUTA (Ya, 18/12/2026: "ogni volta la notizia prevista, scontata e attualizzata mi deve dare un peso
+   per ciascuna valuta"). Fonte unica: il calendario economico del terminale (calendario/<VALUTA>.json, lo stesso delle linee
+   delle notizie sul grafico), una lettura per valuta, tenuta in memoria 15 minuti (niente chiamate in piu').
+   Ultime 4 settimane, solo i dati con previsto E uscito: sopra le attese = a favore della valuta (inflazione, crescita,
+   lavoro, tassi), tranne la disoccupazione (sopra le attese = contro). Voto = 50 + 50 x (a favore - contro) / dati.
+   Meno di 3 dati = "pochi dati usciti" (niente giudizio). */
+const NV_FILE=["USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD"],NV_NOME={USD:"dollaro",EUR:"euro",GBP:"sterlina",JPY:"yen",AUD:"dollaro australiano",CAD:"dollaro canadese",CHF:"franco svizzero",NZD:"dollaro neozelandese"};
+const NV_CACHE={};
+function valuteNotizie(spec,p,k){if(p)return [p.base,p.quote].filter(v=>NV_FILE.includes(v));
+ if(spec[0]!="a")return [];const o=D.assets[k]||{};if(o.group=="Tassi"||k=="USD"||k=="DXY")return ["USD"];
+ if(NV_FILE.includes(k))return [k,"USD"];if(k=="NIKKEI")return ["JPY"];return ["USD"];}
+function nvLeggi(v){const c=NV_CACHE[v];if(c&&Date.now()-c.t<9e5)return c.p;
+ const pr=fetch("../calendario/"+v+".json").then(r=>r.ok?r.json():null).catch(()=>null);NV_CACHE[v]={t:Date.now(),p:pr};return pr;}
+function nvPeso(ev){const ora=Date.now(),d0=ora-28*864e5;let fav=0,con=0,n=0;const pro=[],contro=[];
+ for(const r of ev||[]){const t=Date.parse(r[0]),e=r[5],a=r[6];if(!(t>=d0&&t<=ora)||e==null||a==null)continue;n++;
+  if(Math.abs(a-e)<1e-9)continue;let su=a>e;if(/^Disoc/.test(r[3]))su=!su;   // disoccupazione piu' alta = contro la valuta
+  if(su){fav++;pro.push(r[3]);}else{con++;contro.push(r[3]);}}
+ const u=x=>[...new Set(x)].slice(0,3).join(", ");return {n,fav,con,voto:n>=3?Math.round(50+50*(fav-con)/n):null,pro:u(pro),contro:u(contro)};}
+function nvStato(w){return w.voto==null?["Pochi dati usciti","",""]:w.voto>=60?["Forte","su","var(--sb)"]:w.voto<=40?["Debole","giu","var(--ss)"]:["In equilibrio","neutro","var(--warn)"];}
+function notizieValute(box,VAL,coppia,o,cot){const el=box.querySelector(".sk-nv");if(!el||!VAL.length){chipPannello(box,cot,[]);return;}
+ Promise.all(VAL.map(nvLeggi)).then(J=>{if(!el.isConnected)return;
+  const W=VAL.map((v,i)=>({v,...nvPeso(J[i]&&J[i].ev)}));
+  console.log("[EdgeValor] notizie per valuta:",W.map(w=>w.v+" "+(w.voto==null?"n/d":w.voto)+" ("+w.fav+"/"+w.n+")").join(" · "));
+  const fr=c=>c=="su"?`<svg class="sk-fr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M6 3h7v7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+   :c=="giu"?`<svg class="sk-fr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 6v7H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:"";
+  let h=W.map(w=>{const [et,c,col]=nvStato(w);
+   const sotto=w.voto==null?`${w.n} ${w.n==1?"dato uscito":"dati usciti"} con la stima nelle ultime 4 settimane`:`${w.fav} a favore, ${w.con} contro${w.n-w.fav-w.con?`, ${w.n-w.fav-w.con} in linea`:""}${(c=="giu"?w.contro:w.pro)?` &middot; ${c=="giu"?"contro":"a favore"}: ${esc(c=="giu"?w.contro:w.pro)}`:""}`;   /* v9.466 conti espliciti */
+   return `<div class="sk-nvr ${c}"><div><span class="sk-nvn">${w.v} <i>(${T(NV_NOME[w.v])})</i></span><b>${fr(c)}${T(et)}</b><em>${sotto}</em></div>${w.voto!=null?`<div class="sk-dw">${ciambella(w.voto,col)}</div>`:""}</div>`;}).join("");
+  // frase per lo strumento: stessa parola degli avvisi ("pressione al rialzo / al ribasso")
+  const ok=W.filter(w=>w.voto!=null);let fr2="";
+  if(W.length==2&&ok.length==2){const d=W[0].voto-W[1].voto,nm=coppia?coppia.join("/"):(o.name||"");
+   fr2=d>=20?`Notizie a favore di ${W[0].v}: pressione al rialzo su ${esc(nm)}`:d<=-20?`Notizie a favore di ${W[1].v}: pressione al ribasso su ${esc(nm)}`:`Notizie in equilibrio tra ${W[0].v} e ${W[1].v}`;}
+  else if(W.length==1&&W[0].v=="USD"&&ok.length&&o.group!="Tassi"&&!["USD","DXY","VIX"].includes(o.key||"")){const [et]=nvStato(W[0]);
+   if(et=="Forte")fr2=`${esc(o.it||o.name||"")} si scambia in dollari: dollaro forte, di solito sfavorevole al prezzo`;
+   else if(et=="Debole")fr2=`${esc(o.it||o.name||"")} si scambia in dollari: dollaro debole, di solito favorevole al prezzo`;}
+  el.innerHTML=h+(fr2?`<p class="sk-nvf">${fr2}</p>`:"");chipPannello(box,cot,W);}).catch(e=>{console.warn("[EdgeValor] notizie per valuta",e);el.innerHTML=`<p class="sk-vuoto">${T("Notizie non disponibili ora.")}</p>`;chipPannello(box,cot,[]);});}
+// pannello ridotto: una riga di simboli (COT e valute), stesso colore delle card
+function chipPannello(box,cot,W){const c=box.querySelector(".sk-chip");if(!c)return;const s=x=>x=="su"?"▲":x=="giu"?"▼":"=";
+ c.innerHTML=(cot?`<span class="${cot.c}">COT ${s(cot.c)}</span>`:"")+W.map(w=>{const [,cl]=nvStato(w);return `<span class="${cl}">${w.v} ${w.voto==null?"–":s(cl)}</span>`;}).join("");}
+// v9.466 sezioni che si aprono e si chiudono (ricordate nel browser, "ebPanSez"); la freccia in alto riduce tutto il pannello
+function apriChiudi(box){let M={};try{M=JSON.parse(localStorage.getItem("ebPanSez")||"{}")||{};}catch(_){}
+ const salva=()=>{try{localStorage.setItem("ebPanSez",JSON.stringify(M));}catch(_){}};
+ const chiusaDi=k=>M[k]!=null?!!M[k]:k=="flussi";   // di base: Flussi chiusi, il resto aperto
+ box.querySelectorAll(".sk-sez[data-sez]").forEach(z=>z.classList.toggle("chiusa",chiusaDi(z.dataset.sez)));
+ const rid=()=>{box.classList.toggle("sk-ridotto",!!M._pan);const b=box.querySelector("[data-pan]");if(b){b.setAttribute("aria-label",M._pan?"Espandi il pannello":"Riduci il pannello");b.title=M._pan?"Espandi":"Riduci";}
+  const ch=box.querySelector(".sk-chip");if(ch)ch.hidden=!M._pan;};rid();
+ if(box.dataset.ac)return;box.dataset.ac="1";
+ box.addEventListener("click",e=>{if(e.target.closest("details,summary,a,.sk-flp"))return;
+  if(e.target.closest("[data-pan]")){M._pan=!M._pan;salva();rid();console.log("[EdgeValor] pannello",M._pan?"ridotto":"aperto");return;}
+  const h=e.target.closest(".sk-sez[data-sez]>h3");if(!h)return;const z=h.parentElement,k=z.dataset.sez;M[k]=!z.classList.contains("chiusa");z.classList.toggle("chiusa",!!M[k]);salva();});}
 function disegnaCOT(spec){const box=$("tvcot");try{
  if(spec[0]=="c"){box.innerHTML=profiloCripto(spec.slice(2));return;}     // v9.202 cripto: profilo al posto del COT
  const f=flussiDi(spec);if(!f.length){box.innerHTML=`<p class="sk-vuoto">Nessun dato COT per questo strumento.</p>`;return;}
@@ -298,18 +354,22 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  // il titolo dentro il testo completo si toglie: e' gia' il titolo della riga (niente doppioni)
  const senzaTitolo=h=>h.replace(/^(<div class="(?:tatt|rnv[^"]*)"><p>|<div class="rnv[^"]*">)?\s*<b>[^<]{2,48}<\/b>\s*(<span class="small">[^<]*<\/span>)?\s*(\([^)]{0,60}\))?\s*:?\s*/,(m,a)=>a||"");
  const carta=c=>c.html?`<div class="sk-c ${c.c||""}">${c.html}</div>`:`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;
- box.innerHTML=`<div class="sk-sez"><h3>Lettura di oggi <details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>Speculatori</b>: variazione della posizione netta dei grandi speculatori nelle ultime 3 settimane. <b>Stagionalit&agrave;</b>: la settimana del COT negli anni passati (mediana e anni in rialzo). <b>Storico</b>: quota dei segnali passati dello stesso verso con il prezzo nella direzione del segnale 4 settimane dopo la pubblicazione.${ADMg()?" <b>Ciambella Commercials</b>: COT Index a 3 anni (0-100), estremi sotto 20 e sopra 80. <b>Ciambella Dollaro</b>: quanti giorni su 100 (ultimi 2 anni) il dollaro era meno lontano dalla sua media a 50 giorni; il numero accanto &egrave; la distanza di oggi.":""}</div></details></h3>
-   <div class="sk-carte">${(()=>{const pic=L.carte.filter(c=>!/sk-don/.test(c.c||""));   // v9.179 card sola nella riga: tutta larghezza
-     if(ADMg()&&pic.length%2)pic[pic.length-1].c=(pic[pic.length-1].c||"")+" sk-sola";return L.carte.map(carta).join("");})()}</div></div>
-  <div class="sk-sez"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
-   <div class="sk-fl"><p>${sintesiFlussi(f)}</p>
+ const VAL=valuteNotizie(spec,p,k);   // v9.466 valute delle notizie: base e quotata (coppie), USD per il resto
+ const titAltre=L.carte.map(c=>c.t).join(" e ");
+ box.innerHTML=`<div class="sk-top"><b>Lettura di oggi</b><details class="info"><summary title="Come leggerla" aria-label="Informazioni">i</summary><div><b>COT (speculatori)</b>: il segnale del report COT (lo stesso degli avvisi della watchlist), con il punteggio da &minus;100 a +100; sotto, le ultime 3 settimane. <b>Notizie per valuta</b>: i dati usciti nelle ultime 4 settimane contro le attese, con il verso giusto per la valuta (inflazione, crescita, lavoro e tassi sopra le attese = a favore; disoccupazione sopra le attese = contro). Voto da 0 a 100: sopra 60 forte, sotto 40 debole. <b>Stagionalit&agrave;</b>: la settimana del COT negli anni passati. <b>Storico</b>: quota dei segnali passati riusciti 4 settimane dopo.</div></details><span class="sk-chip" hidden></span><button type="button" class="sk-rid" data-pan aria-label="Riduci il pannello" title="Riduci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
+  ${L.cot?`<div class="sk-sez" data-sez="cot"><h3>COT (speculatori)<i class="sk-ch"></i></h3><div class="sk-sb">${L.cot.html}</div></div>`:""}
+  ${VAL.length?`<div class="sk-sez" data-sez="notizie"><h3>Notizie per valuta &middot; 4 settimane<i class="sk-ch"></i></h3><div class="sk-sb sk-nv"><p class="sk-vuoto">${T("Lettura delle notizie in corso...")}</p></div></div>`:""}
+  ${L.carte.length?`<div class="sk-sez" data-sez="altre"><h3>${titAltre}<i class="sk-ch"></i></h3><div class="sk-sb"><div class="sk-carte">${L.carte.map(carta).join("")}</div></div></div>`:""}
+  <div class="sk-sez" data-sez="flussi"><h3>Flussi 26 settimane<i class="sk-ch"></i> <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
+   <div class="sk-sb"><div class="sk-fl"><p>${sintesiFlussi(f)}</p>
     <div class="sk-flg"><div class="sk-fly" style="min-width:${(fx(top,decS).length+2.6).toFixed(1)}ch">${[top,sc,0,-sc,-top].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),decS)+"%":"0"}</span>`).join("")}</div>
      <div class="sk-flp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}${griglia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="sk-fl0"/>${barre}</svg>
-      <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div>`;
+      <div class="sk-flm">${mesi}</div><div class="sk-tip" hidden></div></div></div></div></div></div>`;
+ apriChiudi(box);notizieValute(box,VAL,p?[p.base,p.quote]:null,p||D.assets[k]||{},L.cot);   // v9.466
  // v9.169 DOLLARO nella Lettura di oggi (solo fondatore): distanza del DXY dalla media a 50 giorni rispetto ai 2 anni
  //   prima (13c_candele.js, ebCandele.dxy). Contesto per oro, argento e crypto; non e' un segnale (studi/studio_dxy.py).
  //   v9.172 arancio quando e' esteso (sopra o sotto: e' un estremo, non un "bene/male"); si aggiorna a ogni giro live
- if(window.ebCandele&&ebCandele.dxy){                    // v9.183 card Dollaro per tutti
+ if(false&&window.ebCandele&&ebCandele.dxy){             // v9.466 card Dollaro sostituita da "Notizie per valuta" (USD) - codice tenuto per chi la richiede
   const dollaro=()=>{if(!box.isConnected){removeEventListener("eb-live",dollaro);return;}ebCandele.dxy().then(u=>{
    const cc=box.querySelector(".sk-carte");if(!u||u.e==null||!cc||!box.isConnected)return;
    const al=u.hi!=null&&u.e>=u.hi,ba=u.lo!=null&&u.e<=u.lo,v=(u.e>0?"+":u.e<0?"−":"")+fx(Math.abs(u.e),2)+"%";
@@ -328,9 +388,9 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  if(!box.dataset.ctx){box.dataset.ctx="1";box.addEventListener("contextmenu",e=>{if(e.shiftKey||!window.ebCandele||!ebCandele.menuPannello)return;
   if(matchMedia("(pointer:coarse)").matches)return;                    // telefono: tocco lungo come prima
   const c=e.target.closest(".sk-c"),nome=c?(c.querySelector("small")||{}).textContent||"":"",fl=e.target.closest(".sk-fl");
-  const tipo=c&&c.classList.contains("sk-dxy")?"dxy":/Stagional|Seasonal/i.test(nome)?"stag":fl||/Speculat/i.test(nome)?"spec":"";
+  const tipo=c&&c.classList.contains("sk-dxy")?"dxy":c&&c.classList.contains("sk-cot")?"spec":/Stagional|Seasonal/i.test(nome)?"stag":fl||/Speculat/i.test(nome)?"spec":"";
   const det=[...box.querySelectorAll("details")].find(d=>/Stagional|Seasonal/i.test((d.querySelector("summary")||{}).textContent||""));
-  const testo=()=>{const r=[...box.querySelectorAll(".sk-carte .sk-c")].map(x=>[...x.querySelectorAll("small,b,em")].map(y=>[...y.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(" ")).filter(Boolean).join(" · "));
+  const testo=()=>{const r=[...box.querySelectorAll(".sk-cot,.sk-nvr,.sk-carte .sk-c")]   /* v9.466 COT e notizie per valuta compresi */.map(x=>(x.classList.contains("sk-cot")?T("COT (speculatori)")+" · ":"")+[...x.querySelectorAll(".sk-nvn,small,b,.sk-cs span:nth-child(2),em")].map(y=>[...y.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(" ")).filter(Boolean).join(" · "));
    const sf=box.querySelector(".sk-fl p");return [(window.TV&&tvInfo(TV.spec).nome)||"",T("Lettura di oggi")+":",...r,sf?sf.textContent.trim():""].filter(Boolean).join("\n");};
   if(ebCandele.menuPannello(e,{tipo,testo,stag:det?()=>{det.open=true;det.scrollIntoView({block:"nearest",behavior:"smooth"});}:null}))e.preventDefault();});}
  // fumetto: passaggio del mouse o tocco su una barra (la piu' vicina al dito)
@@ -432,7 +492,7 @@ function graficoChiuso(spec){if(document.querySelector(".tvlock"))return;let nom
  box.addEventListener("click",e=>{if(e.target==box||e.target.closest(".tvlock-x")||e.target.closest("[data-premium]"))via();});}
 function apriGrafico(spec){if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM){graficoChiuso(spec);return;}
  TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);document.querySelectorAll(".rsk").forEach(x=>x.remove());   /* v9.223 (Ya, 05/12/2026: "non lo voglio") riquadro "Rischio a leva" tolto dal grafico */   // v9.155 calcolatore del rischio (12d_rischio.js)
- $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${info.label?badge(info.label):""} ${avvisoNotizia(spec)} ${info.score!=null?`<span class="small">punteggio ${fmt(info.score)}</span>`:""}`;
+ $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${avvisoNotizia(spec)}`;   /* v9.466 segnale e punteggio nel pannello (card COT) */
  $("tvsotto").innerHTML=`${esc(info.sotto)}`+   /* simbolo TradingView tolto: si vede gia' nel grafico */(info.inv?` &middot; <b style="color:var(--warn)">grafico quotato al contrario: posizionamento al RIALZO = grafico che SCENDE</b>`:"");
  $("tvlink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(info.sym||"");
  document.querySelectorAll("#tviv button").forEach(b=>b.classList.toggle("on",b.dataset.iv==TV.iv));
