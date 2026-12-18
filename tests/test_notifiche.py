@@ -22,6 +22,19 @@ def apertura(s, quando, lab="BUY", **k):
                  "generato": quando, "cot_data": "2026-10-20"}, **k)
 
 
+
+# v9.454 il canale Telegram automatico e' spento in produzione (config.CANALE_TELEGRAM_AUTO = False): questi test
+#   verificano la logica d'invio, quindi lo riaccendono solo per la durata del modulo.
+def setUpModule():
+    from cot_radar import config as _c
+    globals()["_CANALE_PRIMA"] = getattr(_c, "CANALE_TELEGRAM_AUTO", True)
+    _c.CANALE_TELEGRAM_AUTO = True
+
+
+def tearDownModule():
+    from cot_radar import config as _c
+    _c.CANALE_TELEGRAM_AUTO = globals().get("_CANALE_PRIMA", True)
+
 class Avvisi(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -71,6 +84,21 @@ class Avvisi(unittest.TestCase):
         # stesso giro ripetuto (tentativo 2 della sera): niente doppioni
         r = notifiche.esegui(self.dir, "", ENV, ADESSO, dati_sito={})
         self.assertEqual((r["esito"], len(self.inviati)), ("niente_di_nuovo", 1))
+
+    def test_canale_spento_niente_messaggi_e_nessun_arretrato(self):
+        # v9.454 canale manuale: nessun invio, il cursore avanza; riaccendendo non parte l'arretrato
+        from cot_radar import config
+        config.CANALE_TELEGRAM_AUTO = False
+        try:
+            self.scrivi([apertura("GBPUSD", "2026-10-23T22:59Z")])
+            notifiche.esegui(self.dir, "", ENV, ADESSO, dati_sito={})
+            self.aggiungi([apertura("WTI", "2026-10-24T22:15Z", "STRONG SELL")])
+            r = notifiche.esegui(self.dir, "", ENV, ADESSO, dati_sito={})
+            self.assertEqual((r["esito"], self.inviati), ("non_configurato", []))
+        finally:
+            config.CANALE_TELEGRAM_AUTO = True
+        r = notifiche.esegui(self.dir, "", ENV, ADESSO, dati_sito={})
+        self.assertEqual((r["esito"], self.inviati), ("niente_di_nuovo", []))
 
     def test_telegram_giu_il_cursore_non_avanza(self):
         self.scrivi([apertura("GBPUSD", "2026-10-23T22:59Z")])

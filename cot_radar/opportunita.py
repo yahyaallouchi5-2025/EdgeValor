@@ -35,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .log import log
+from . import config
 
 ROMA = ZoneInfo("Europe/Rome")
 NY = ZoneInfo("America/New_York")
@@ -348,6 +349,17 @@ def esegui(cartella, env=None, adesso=None, invio=True, d1=None):
         return esito, msgs
     token = env.get("TELEGRAM_BOT_TOKEN")
     chat = env.get("TELEGRAM_OPPORTUNITA_CHAT_ID") or env.get("TELEGRAM_CHAT_ID")
+    if not getattr(config, "CANALE_TELEGRAM_AUTO", True) and not env.get("CANALE_TELEGRAM_FORZA"):
+        # v9.454 canale manuale: gli eventi si segnano come visti senza mandarli (riaccendendo, niente arretrato)
+        salvo = nuovo
+        for _testo, chiave in msgs:
+            segna(salvo, chiave)
+        os.makedirs(cartella, exist_ok=True)
+        with open(os.path.join(cartella, CURSORE), "w") as fh:
+            json.dump(salvo, fh, ensure_ascii=False, separators=(",", ":"))
+        log.info("opportunita: canale Telegram automatico spento, %d messaggi non inviati", len(msgs))
+        esito.update(esito="canale_spento", inviati=0)
+        return esito, msgs
     if msgs and not (token and chat):
         esito["esito"] = "telegram_non_configurato"
         return esito, msgs

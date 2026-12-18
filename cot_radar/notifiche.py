@@ -52,6 +52,7 @@ from email.message import EmailMessage
 from html import escape as _escape
 
 from .config import ASSETS, SITO_PUBBLICO
+from . import config
 from .log import log
 from . import avvisi
 from .registro import leggi, verifica
@@ -445,6 +446,10 @@ def esegui(cartella, sito, env=None, adesso=None, invia=True, dati_sito=None):
     if not invia:
         return dict(esito, esito="anteprima")
     token, chat = env.get("TELEGRAM_BOT_TOKEN"), env.get("TELEGRAM_CHAT_ID")
+    if not getattr(config, "CANALE_TELEGRAM_AUTO", True) and not env.get("CANALE_TELEGRAM_FORZA"):
+        # v9.454 canale manuale: si comporta come "Telegram non configurato" (cursore avanti, nessun arretrato)
+        log.info("notifiche: canale Telegram automatico spento (config.CANALE_TELEGRAM_AUTO)")
+        token = chat = None
     configurato = bool(token and chat)
     if testi and configurato:
         for i, t in enumerate(testi):

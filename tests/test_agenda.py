@@ -43,6 +43,19 @@ def dgs2(salto_giorno="2026-10-14", salto=0.12):
     return out
 
 
+
+# v9.454 il canale Telegram automatico e' spento in produzione (config.CANALE_TELEGRAM_AUTO = False): questi test
+#   verificano la logica d'invio, quindi lo riaccendono solo per la durata del modulo.
+def setUpModule():
+    from cot_radar import config as _c
+    globals()["_CANALE_PRIMA"] = getattr(_c, "CANALE_TELEGRAM_AUTO", True)
+    _c.CANALE_TELEGRAM_AUTO = True
+
+
+def tearDownModule():
+    from cot_radar import config as _c
+    _c.CANALE_TELEGRAM_AUTO = globals().get("_CANALE_PRIMA", True)
+
 class Agenda(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()

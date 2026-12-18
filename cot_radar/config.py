@@ -213,6 +213,11 @@ WEB_DIR = os.path.join(ROOT, "web")                                    # templat
 CACHE = os.path.join(ROOT, "dati", "cache.json")                       # ultima copia dei dati scaricati
 # CANALE TELEGRAM pubblico (gratuito): link nella sidebar del terminale e nella landing page (vetrina.py)
 TELEGRAM_CANALE = "https://t.me/edgeboard"
+# v9.454 (Ya, 18/12/2026: "il canale lo lascio al pubblico, mando io a mano materiale didattico; disattiva tutto il giro")
+#   False = nessun messaggio automatico sul CANALE (segnali, briefing, notizie, opportunita'): i cursori avanzano lo stesso,
+#   quindi riaccendendolo non parte nessun arretrato. Restano attivi gli avvisi personali del bot (allerte degli utenti)
+#   e l'annuncio manuale delle campagne (annuncio-telegram.yml, lo lancia Ya).
+CANALE_TELEGRAM_AUTO = False
 # v7.84 INDIRIZZO PUBBLICO: i link nei messaggi Telegram portano sempre al dominio proprio, non a github.io
 #   (i workflow passano ancora l'indirizzo github.io: serve solo per SCARICARE i dati del sito).
 SITO_PUBBLICO = "https://edgevalor.com/"

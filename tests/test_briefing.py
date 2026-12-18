@@ -35,6 +35,19 @@ def dati():
         "eventi": [{"quando": "2026-10-28 19:00", "nome": "Fed (FOMC)", "valuta": "USD", "tipo": "banca"}]}
 
 
+
+# v9.454 il canale Telegram automatico e' spento in produzione (config.CANALE_TELEGRAM_AUTO = False): questi test
+#   verificano la logica d'invio, quindi lo riaccendono solo per la durata del modulo.
+def setUpModule():
+    from cot_radar import config as _c
+    globals()["_CANALE_PRIMA"] = getattr(_c, "CANALE_TELEGRAM_AUTO", True)
+    _c.CANALE_TELEGRAM_AUTO = True
+
+
+def tearDownModule():
+    from cot_radar import config as _c
+    _c.CANALE_TELEGRAM_AUTO = globals().get("_CANALE_PRIMA", True)
+
 class Briefing(unittest.TestCase):
     def test_sezioni_semaforo_escape_e_limite(self):
         t = briefing.testi(dati(), "https://x.github.io/cot-radar/", datetime(2026, 10, 26, 6, 0))
