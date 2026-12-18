@@ -2648,6 +2648,10 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                 n_tit = len(titoli_az) if mese_rot >= "2026-12" else satellite_n
                 c["peso_titolo"] = round(c["peso"] / n_tit, 1) if n_tit else 0
                 c["regola20"] = mese_rot >= "2026-12"             # la pagina: riserve senza limite per settore
+                # v9.461 (Ya, 18/12/2026) ultimo mese delle azioni scelte nei profili AZ_DOPO: la pagina avvisa che dalla
+                #   rotazione di AZ_DOPO_FINO la quota passa all'S&P 500 (decisione v9.419, studio dei costi)
+                if prof["id"] in AZ_DOPO and mese_rot < AZ_DOPO_FINO[:7]:
+                    c["fino"] = AZ_DOPO_FINO[:7]
                 if ante and ante.get("titoli"):
                     c["anteprima"] = ante
         cambi = []
