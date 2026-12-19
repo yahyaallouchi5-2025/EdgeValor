@@ -2242,6 +2242,43 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(er){console.warn("[EdgeValor] simulatore: PDF non riuscito",er);}setTimeout(()=>f.remove(),60000);},500);}
   // v9.456 DOPPIO CLIC SUL GRAFICO = nasconde / rimostra i riquadri sotto (come TradingView). Non scatta sul doppio clic di
   //   un indicatore (apre le impostazioni), su un disegno, sui pulsanti o con uno strumento di disegno attivo.
+  // v9.480 (Ya, 19/12/2026: "al doppio clic sulla linea orizzontale deve uscire il prezzo da scrivere, come su TradingView;
+  //   stessa cosa per la verticale con il giorno") DOPPIO CLIC SU UNA LINEA: orizzontale -> casella col prezzo (o il valore,
+  //   se la linea e' nel riquadro di un indicatore); verticale -> casella con la data (data e ora sotto il giornaliero).
+  //   Invio o OK sposta la linea, Esc o un clic fuori chiude. La data cerca la candela di quel giorno (o la prima dopo).
+  //   DEBUG: nella console compare "[EdgeValor] disegni: linea spostata".
+  let DVAL=null;
+  function chiudiDVal(){if(DVAL){removeEventListener("keydown",DVAL._tasti,true);DVAL.remove();DVAL=null;}}
+  function apriDVal(i,p){chiudiDVal();const D=DIS[i];if(!D)return;const or=D.k=="oriz",gior=GIOR(S.tf),p2=n=>String(n).padStart(2,"0");
+   const loc=t=>{const x=new Date(t);return x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate())+"T"+p2(x.getHours())+":"+p2(x.getMinutes());};
+   const B=S.B[S.tf]||[],bar=B.find(b=>b.t==D.p[0].t),val=or?String(+(+D.p[0].y).toPrecision(7)).replace(".",typeof EB_LANG!="undefined"&&EB_LANG=="en"?".":","):gior?(bar&&bar.g)||new Date(D.p[0].t).toISOString().slice(0,10):loc(D.p[0].t);
+   const d=document.createElement("div");d.className="vfc-dpop vfc-dval";d.setAttribute("role","dialog");d.setAttribute("aria-label",or?"Prezzo della linea":"Data della linea");
+   d.innerHTML=`<label><span>${or?((D.pane||D.pid)?TT("Valore","Value"):TT("Prezzo","Price")):gior?TT("Data","Date"):TT("Data e ora","Date and time")}</span><input ${or?'type="text" inputmode="decimal"':gior?'type="date"':'type="datetime-local"'} value="${esc(val)}"></label><button type="button" class="ok">OK</button><p class="err" hidden></p>`;
+   W0.appendChild(d);const w0=W0.getBoundingClientRect(),g0=g.getBoundingClientRect();
+   d.style.left=Math.round(Math.max(4,Math.min(g0.left-w0.left+p.x-d.offsetWidth/2,w0.width-d.offsetWidth-4)))+"px";
+   d.style.top=Math.round(Math.max(4,Math.min(g0.top-w0.top+p.y+14,w0.height-d.offsetHeight-4)))+"px";DVAL=d;
+   const inp=d.querySelector("input"),er=d.querySelector(".err"),ko=t=>{er.textContent=t;er.hidden=false;};
+   const applica=()=>{const D2=DIS[i];if(!D2){chiudiDVal();return;}
+    if(or){const v=parseFloat(String(inp.value).replace(/\s/g,"").replace(",","."));if(!isFinite(v)||(!(D2.pane||D2.pid)&&v<=0)){ko(TT("Scrivi un numero valido.","Enter a valid number."));return;}D2.p[0].y=v;}
+    else{const Bb=S.B[S.tf]||[];if(!inp.value||!Bb.length){ko(TT("Scegli una data.","Choose a date."));return;}let b=null;
+     if(gior){const k=inp.value;if(S.tf=="d")b=Bb.find(x=>x.g>=k);else{for(const x of Bb){if(x.g<=k)b=x;else break;}}}
+     else{const t=new Date(inp.value).getTime();for(const x of Bb){if(x.t<=t)b=x;else break;}}
+     if(!b||(gior&&S.tf=="d"&&inp.value<Bb[0].g)){ko(TT("Data fuori dal grafico: va dal ","Date outside the chart: it runs from ")+ddata(Bb[0].t)+TT(" al "," to ")+ddata(Bb[Bb.length-1].t)+".");return;}
+     D2.p[0].t=b.t;}
+    DS.sel=i;salvaD();chiudiDVal();ridisegna();console.log("[EdgeValor] disegni: linea spostata",D2.k,or?D2.p[0].y:new Date(D2.p[0].t).toISOString());};
+   d.querySelector(".ok").onclick=applica;
+   // i tasti si ascoltano sulla finestra in cattura (come i menu del grafico): Invio applica, Esc chiude, gli altri
+   //   tasti scritti nella casella non arrivano alle scorciatoie del grafico
+   d._tasti=e=>{if(e.key=="Escape"){e.preventDefault();e.stopImmediatePropagation();chiudiDVal();}
+    else if(d.contains(e.target)){e.stopImmediatePropagation();if(e.key=="Enter"){e.preventDefault();applica();}}};
+   addEventListener("keydown",d._tasti,true);
+   inp.addEventListener("input",()=>{er.hidden=true;});
+   ["pointerdown","mousedown","touchstart","wheel","dblclick","click","contextmenu"].forEach(n=>d.addEventListener(n,e=>e.stopPropagation()));
+   setTimeout(()=>{try{inp.focus();if(or)inp.select();}catch(_){}} ,30);}
+  if(SK){g.addEventListener("dblclick",e=>{if(DS.tool!="cur"||!S.v[S.tf]||G.W==null||(e.target.closest&&e.target.closest("button,input,.vfc-rp,.vfc-rpsel,.vfc-dval")))return;
+    const p=pos(e),h=colpito(p.x,p.y,8),D=h&&DIS[h.i];if(!D||(D.k!="oriz"&&D.k!="vert")||D.sim)return;
+    e.preventDefault();e.stopImmediatePropagation();const r=g.getBoundingClientRect();apriDVal(h.i,{x:e.clientX-r.left,y:e.clientY-r.top});},true);
+   addEventListener("pointerdown",e=>{if(DVAL&&!DVAL.contains(e.target))chiudiDVal();},true);}
   if(SK)g.addEventListener("dblclick",e=>{if(e.defaultPrevented||DS.tool!="cur"||(e.target.closest&&e.target.closest("button,input,.vfc-dg,.vfc-rp,.vfc-rpsel")))return;
    const np=+W0.dataset.np||0;if(!np&&!S.paneNasc)return;S.paneNasc=!S.paneNasc;ridisegna();
    console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");

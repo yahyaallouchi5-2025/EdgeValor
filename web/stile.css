@@ -8120,3 +8120,10 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-oca{opacity:.45;stroke:none}
 .vfc-fsn{margin:8px 0 4px;font-size:12.5px;line-height:1.45;color:var(--mute)}.vfc-fsn b{color:var(--ink)}.vfc-fsn b.up{color:var(--b)}.vfc-fsn b.down{color:var(--s)}
 .vfc-fsl{margin:4px 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}.vfc-fsl li{padding:3px 0}.vfc-fsl b{color:var(--ink)}
+/* ===== v9.480 DOPPIO CLIC SU UNA LINEA (13c_candele.js): casella col prezzo o con la data ===== */
+.vfc-dval{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:10px 12px}
+.vfc-dval label{display:grid;gap:4px;font:600 12px system-ui;color:var(--mute)}
+.vfc-dval input{width:170px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:600 14px system-ui;outline:0;color-scheme:dark;transition:border-color .15s}
+.vfc-dval input:focus{border-color:var(--acc,#2ee6c1)}
+.vfc-dval .ok{padding:8px 14px;border:0;border-radius:9px;background:var(--acc,#2ee6c1);color:#06201b;font:700 13px system-ui;cursor:pointer;transition:filter .15s}.vfc-dval .ok:hover{filter:brightness(1.08)}
+.vfc-dval .err{flex-basis:100%;margin:0;font-size:12.5px;color:var(--s)}
