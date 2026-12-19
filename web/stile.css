@@ -8116,3 +8116,7 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 @media(max-width:640px){.idnt{top:66px;right:10px;left:10px;width:auto}}
 .idbtn.sal svg{fill:none}.idbtn.sal.on{color:var(--acc,#2ee6c1);border-color:color-mix(in srgb,var(--acc,#2ee6c1) 55%,var(--line))}.idbtn.sal.on svg{fill:currentColor}
 .idsalva{display:inline-flex}
+/* ===== v9.478 INDICATORI ON-CHAIN DI BITCOIN sul grafico (13c_candele.js): aree dei giorni consecutivi, lettura nelle impostazioni ===== */
+.vfc-oca{opacity:.45;stroke:none}
+.vfc-fsn{margin:8px 0 4px;font-size:12.5px;line-height:1.45;color:var(--mute)}.vfc-fsn b{color:var(--ink)}.vfc-fsn b.up{color:var(--b)}.vfc-fsn b.down{color:var(--s)}
+.vfc-fsl{margin:4px 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}.vfc-fsl li{padding:3px 0}.vfc-fsl b{color:var(--ink)}

@@ -50,6 +50,7 @@ STAT_ZONE = (0, 2, 3)           # la zona neutra non ha una statistica (non e' u
 PAUSA_EPISODIO = 30             # giorni fuori zona prima di contare un nuovo episodio
 ORIZZONTE = 365                 # 12 mesi
 DIVISIONE = "2019-01-01"        # verifica fuori campione: 2011-2018 contro 2019-oggi
+MD_DAL = "2011-01-01"           # v9.478 MVRV giornaliero per gli indicatori del grafico di Bitcoin
 STORIA_DAL = "2011-01-01"       # v9.399 grafico unico della scheda Crypto: tutta la storia, un punto a settimana
 BLOCCHI_HALVING = 210000
 # date ufficiali degli halving passati (UTC). I conteggi giornalieri possono sbagliare di un blocco a cavallo della
@@ -216,10 +217,28 @@ def calcola(righe):
         storia.append([r["d"], round(p, 2 if p < 100 else 0), round(pr[i], 2 if pr[i] < 100 else 0), round(r["mvrv"], 3),
                        round(p / m200, 3) if m200 else None, None if pu is None else round(pu, 3)])
     storia.reverse()
+    # v9.478 MVRV GIORNALIERO per gli indicatori del grafico di Bitcoin (MVRV Momentum, MVRV Giorni consecutivi):
+    #   un valore per ogni giorno di calendario da MD_DAL all'ultimo giorno, MVRV x 1000 (intero, per pesare poco).
+    #   Un giorno mancante nella fonte ripete il valore del giorno prima (si conta nel log).
+    md, buchi = [], 0
+    per_giorno = {r["d"]: r["mvrv"] for r in v if r["d"] >= MD_DAL}
+    if per_giorno:
+        g, fine, prec = date.fromisoformat(min(per_giorno)), date.fromisoformat(ult["d"]), None
+        md_dal = g.isoformat()
+        while g <= fine:
+            x = per_giorno.get(g.isoformat())
+            if x is None:
+                buchi += 1
+                x = prec
+            md.append(int(round(x * 1000)))
+            prec = x
+            g += timedelta(days=1)
+        log.info("on-chain: MVRV giornaliero per il grafico, %d giorni dal %s (%d giorni mancanti ripetuti)", len(md), md_dal, buchi)
     out = {"al": ult["d"], "prezzo": round(ult["p"]), "mvrv": round(ult["mvrv"], 3), "zona": zo, "gz": gz,
            "pr": round(pr[-1]), "nupl": round(1 - 1 / ult["mvrv"], 3), "z": None if z is None else round(z, 2),
            "mayer": round(mayer, 2), "puell": None if puell is None else round(puell, 2),
-           "stat": st if st and st["robusta"] else None, "storia": storia, "halv": halving(righe)}
+           "stat": st if st and st["robusta"] else None, "storia": storia, "halv": halving(righe),
+           "md": {"dal": md_dal, "v": md} if md else None}
     if out["halv"]:                                                # quota dei 21 milioni gia' emessa
         out["halv"]["emesse"] = round(ult["sply"] / 21e6 * 100, 2)
     log.info("on-chain: %s MVRV %.3f (zona %d da %d giorni), prezzo realizzato %d, Mayer %.2f, Puell %s, statistica %s",

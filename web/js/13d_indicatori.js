@@ -96,6 +96,37 @@ const EB_IND=(function(){
    if(b&&m>0){const sd=Math.sqrt(Math.max(0,q/b-o[i]*o[i]));al[i]=o[i]+m*sd;ba[i]=o[i]-m*sd;}}
   return {vwap:o,alta:al,bassa:ba};}
  const P=(k,nome,def,min,max,passo)=>({k,nome,def,min,max,passo:passo||1});
+ // ===== v9.478 INDICATORI EDGEVALOR SU BITCOIN (on-chain), Ya 19/12/2026: "indicatori fatti in casa, sotto al prezzo come l'RSI" =====
+ // DATI: D.onchain della pagina (cot_radar/onchain.py): md = MVRV di ogni giorno dal 2011 (x 1000), pr = ultimo prezzo realizzato.
+ // REGOLA DEL PREZZO VERO: per i giorni gia' chiusi vale l'MVRV on-chain del giorno; per la candela di oggi (che la fonte
+ //   on-chain non ha ancora) MVRV = chiusura della candela / prezzo realizzato, quindi segue il prezzo in tempo reale.
+ // CANDELA -> GIORNO: una candela giornaliera vale il suo giorno; una settimanale o mensile vale il suo ultimo giorno;
+ //   le candele dentro la giornata prendono il valore del loro giorno (media e conteggi restano sempre in GIORNI).
+ // DEBUG (F12): EB_IND.calcola("mvrvmom",{t:[...],c:[...]},{n:365}); nei test i dati si passano con EB_IND.onchain(dati).
+ let OC=null;const GG=864e5;
+ function ocDati(){if(OC)return OC;try{return (typeof D!="undefined"&&D&&D.onchain)||null;}catch(_){return null;}}
+ // serie giornaliera completa (ufficiale + giorni non ancora chiusi ricavati dalle candele) e giorno di ogni candela
+ function mvrvBase(K){const O=ocDati();if(!O||!O.md||!O.md.v||!O.md.v.length||!K.t)return null;
+  const g0=Math.floor(Date.parse(O.md.dal+"T00:00:00Z")/GG),nU=O.md.v.length,n=K.c.length,rp=+O.pr||(O.prezzo&&O.mvrv?O.prezzo/O.mvrv:0);
+  const gi=new Array(n),passo=n>1?Math.min(31,Math.max(1,Math.floor(K.t[n-1]/GG)-Math.floor(K.t[n-2]/GG))):1;
+  for(let i=0;i<n;i++){const a=Math.floor(K.t[i]/GG)-g0,b=i<n-1?Math.floor(K.t[i+1]/GG)-g0-1:a+passo-1;gi[i]=Math.max(a,b);}
+  const fine=Math.max(nU-1,n?gi[n-1]:0),G=new Array(fine+1);
+  for(let d=0;d<nU;d++)G[d]=O.md.v[d]/1000;
+  if(rp>0)for(let i=0;i<n;i++)if(gi[i]>=nU)G[gi[i]]=K.c[i]/rp;
+  for(let d=nU;d<=fine;d++)if(G[d]==null)G[d]=G[d-1];
+  // valore di ogni candela: ufficiale se il giorno e' chiuso, altrimenti chiusura / prezzo realizzato
+  const mv=N(n);for(let i=0;i<n;i++){const d=gi[i];if(d<0)continue;mv[i]=d<nU?G[d]:(rp>0?K.c[i]/rp:G[d]);}
+  return {G,gi,mv,nU};}
+ // MVRV Momentum: MVRV, la sua media a n giorni e la differenza (istogramma: sopra la media verde, sotto rosso)
+ function mvrvmom(K,p){const b=mvrvBase(K);if(!b)return null;const {G,gi,mv}=b,n=K.c.length,M=N(G.length);let s=0;
+  for(let d=0;d<G.length;d++){s+=G[d];if(d>=p.n)s-=G[d-p.n];if(d>=p.n-1)M[d]=s/p.n;}
+  const media=N(n),isto=N(n);for(let i=0;i<n;i++){const d=gi[i];if(d<0||mv[i]==null||M[d]==null)continue;media[i]=M[d];isto[i]=mv[i]-M[d];}
+  return {mvrv:mv,media,istogramma:isto};}
+ // MVRV Giorni consecutivi: da quanti giorni di fila l'MVRV e' sopra ciascuna delle tre soglie
+ function mvrvgg(K,p){const b=mvrvBase(K);if(!b)return null;const {G,gi,mv,nU}=b,n=K.c.length,o={};
+  [["sopra1",p.a],["sopra2",p.b],["sopra3",p.c]].forEach(([k,t])=>{const C=new Array(G.length);let c=0;for(let d=0;d<G.length;d++){c=G[d]>t?c+1:0;C[d]=c;}
+   const r=N(n);for(let i=0;i<n;i++){const d=gi[i];if(d<0||mv[i]==null)continue;r[i]=d<nU?C[d]:(mv[i]>t?(d>0?C[d-1]:0)+1:0);}o[k]=r;});
+  return o;}
  const catalogo=[
   {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
   {id:"canale",nome:"Canale massimi e minimi",cat:"Tendenza",dove:"prezzo",par:[P("n","Periodo",55,5,300)],linee:["massimo","minimo","centro"],f:canale},
@@ -122,14 +153,18 @@ const EB_IND=(function(){
   {id:"vwaps",nome:"VWAP di sessione",cat:"Volume",dove:"prezzo",vol:true,intraday:true,par:[P("bande","Bande (deviazioni, 0 = nessuna)",1,0,3,0.5)],linee:["vwap","alta","bassa"],f:vwap},
   // v9.396 PROFILO DEI VOLUMI DI SESSIONE (fisso, una seduta per volta): il disegno e' in 13c_candele.js (svpSVG);
   //   qui solo il catalogo e i valori. Senza volume pesa il tempo passato a ogni prezzo, come TradingView.
-  {id:"svp",nome:"Profilo dei volumi di sessione",cat:"Volume",dove:"prezzo",intraday:true,par:[P("righe","Righe",24,6,100),P("va","Area di valore %",70,50,95,5)],linee:["poc"],f:K=>({poc:N(K.c.length)})}];
+  {id:"svp",nome:"Profilo dei volumi di sessione",cat:"Volume",dove:"prezzo",intraday:true,par:[P("righe","Righe",24,6,100),P("va","Area di valore %",70,50,95,5)],linee:["poc"],f:K=>({poc:N(K.c.length)})},
+  // v9.478 indicatori EdgeValor validi solo sul grafico di Bitcoin (btc:true): fuori da Bitcoin non compaiono nell'elenco
+  {id:"mvrvmom",nome:"MVRV Momentum",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("n","Media (giorni)",365,90,730)],linee:["mvrv","media","istogramma"],f:mvrvmom},
+  {id:"mvrvgg",nome:"MVRV Giorni consecutivi",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("a","Prima soglia",1,0.5,2,0.1),P("b","Seconda soglia",2,1,4,0.1),P("c","Terza soglia",2.8,1.5,8,0.1)],linee:["sopra1","sopra2","sopra3"],f:mvrvgg}];
  const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
  function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];
    if(p.scelte)o[p.k]=p.scelte.includes(x)?x:p.def;else{x=typeof x=="number"&&isFinite(x)?x:p.def;o[p.k]=Math.min(p.max,Math.max(p.min,x));}}
   if(v){if(v.da!=null)o.da=v.da;if(v.sess)o.sess=v.sess;}return o;}
- function calcola(id,K,v){const d=per[id];if(!d||!K||!K.c||!K.c.length)return null;if(d.vol&&!(K.v&&K.v.some(x=>x>0)))return null;   // senza volume vero l'indicatore non si calcola
+ function calcola(id,K,v){const d=per[id];if(!d||!K||!K.c||!K.c.length)return null;if(d.vol&&!(K.v&&K.v.some(x=>x>0)))return null;
+  if(d.btc&&!ocDati())return null;   // senza volume vero l'indicatore non si calcola
   try{return d.f(K,valori(id,v));}catch(e){console.error("[EdgeValor] indicatore "+id+":",e);return null;}}
- return {catalogo,per,valori,calcola};
+ return {catalogo,per,valori,calcola,onchain:x=>{OC=x||null;}};
 })();
 if(typeof module!="undefined")module.exports=EB_IND;

@@ -196,13 +196,16 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   MA 50, MA 200 e RSI di prima diventano voci di questo elenco (stessi colori): una sola strada, niente doppioni.
   //   DEBUG (F12): JSON.parse(localStorage.ebTec1) · localStorage.removeItem("ebTec1") riparte pulito
   const TEC_COL=["#b48cff","#5b9bff","#f3c75f","#f472b6","#38bdf8","#fb923c"],TEC_MAX=10,TEC_OK=SK&&typeof EB_IND!="undefined";
+  // v9.478 indicatori on-chain di EdgeValor: solo sul grafico di Bitcoin e solo se la pagina ha l'MVRV giornaliero
+  //   OC_TUTTI=false: per ora li vede solo il fondatore (classe eb-admin); con l'OK di Ya si mette true e si aggiunge la Novita'
+  const OC_TUTTI=false,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
   S.tec=[];S.tecC=null;S.ord=[];S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
-  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
-  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta"};
-  const TEC_D={mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
+  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
+  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni"};
+  const TEC_D={mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
    rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",dpo:"Prezzo senza la tendenza: sopra zero = sopra la sua media, i picchi segnano i cicli",sinewave:"Ciclo dominante: la linea gialla incrocia in su = minimo di ciclo, in giù = massimo; fascia grigia = tendenza, cicli non validi",
    bollinger:"Media con due bande: più larghe quando il prezzo si muove di più",keltner:"Media con due bande a distanza di ATR",atr:"Ampiezza media delle candele",volume:"Quantità scambiata a ogni candela",obv:"Volumi sommati nelle candele in rialzo, tolti in quelle in ribasso",mfi:"Come l'RSI, pesato per i volumi",vwap:"Prezzo medio pesato per i volumi da una candela a scelta",vwaps:"Prezzo medio pesato per i volumi, riparte a ogni seduta"};
-  const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
+  const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||(id=="mvrvgg"?"#4fd6a3":null)||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
   const tecSalva=()=>{try{localStorage.setItem("ebTec1",JSON.stringify({l:S.tec,c:S.tecC}));}catch(_){}};
   if(TEC_OK){try{const v=JSON.parse(localStorage.getItem("ebTec1")||"null");
      if(v&&Array.isArray(v.l))S.tec=v.l.filter(t=>t&&EB_IND.per[t.id]).slice(0,TEC_MAX).map((t,j)=>({u:String(t.u||"t"+j),id:t.id,v:EB_IND.valori(t.id,t.v),col:/^#[0-9a-f]{6}$/i.test(t.col)?t.col:TEC_COL[j%TEC_COL.length],vis:t.vis!==false,zone:t.zone!==false}));
@@ -934,11 +937,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   (sopra le candele o riquadro sotto) -> 4) elenco sul grafico (tecLeg) e finestra (tecFin) leggono lo stesso S.tec.
   // DEBUG (F12): ebCandele.tec() = scelte e ultimo valore di ogni indicatore
   // serie di un indicatore sul timeframe: calcolata su TUTTE le candele (anche quelle tagliate a sinistra), poi allineata a quelle a schermo
-  function tecSerie(t,tf){if(!TEC_OK)return null;const cur=S.B[tf]||[],n=cur.length;if(!n)return null;const bt=S.Bt&&S.Bt[tf],k=bt?bt.k:0;
+  function tecSerie(t,tf){if(!TEC_OK)return null;if(EB_IND.per[t.id].btc&&!BTC_OC())return null;const cur=S.B[tf]||[],n=cur.length;if(!n)return null;const bt=S.Bt&&S.Bt[tf],k=bt?bt.k:0;
    const key=tf+"|"+t.id+"|"+JSON.stringify(t.v)+"|"+n+"|"+cur[n-1].c+"|"+k,M=S.TC||(S.TC={});if(M[t.u]&&M[t.u].key==key)return M[t.u].r;
-   const F=k?bt.B.slice(0,k).concat(cur):cur,K={o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
+   const F=k?bt.B.slice(0,k).concat(cur):cur,K={t:F.map(b=>b.t),o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
    const r0=EB_IND.calcola(t.id,K,Object.assign({},t.v,tecAncora(t,F)));let r=null;if(r0){r={};for(const x in r0)r[x]=Array.isArray(r0[x])?(k?r0[x].slice(k):r0[x]):r0[x];}
    else if(!EB_IND.per[t.id].vol)console.warn("[EdgeValor] indicatore senza valori:",t.id,tf,n);
+   if(r&&EB_IND.per[t.id].btc&&M[t.u+"|log"]!=tf){M[t.u+"|log"]=tf;const a=EB_IND.per[t.id].linee[0],u=r[a]&&r[a][n-1];console.log("[EdgeValor] indicatore on-chain",t.id,tf,"candele",n,"ultimo valore",u);}
    M[t.u]={key,r};return r;}
   function tecVol(){const B=S.B[S.tf]||[];return B.some(b=>b.v>0);}
   // v9.388 VWAP: da dove parte. Ancorato = scelta dell'utente (inizio anno, ultimi conti, massimo o minimo a 52 settimane,
@@ -952,7 +956,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
    if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
-  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave")return fx(v,2);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
+  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="sinewave"){const R=tecSerie(t,S.tf),c=R&&R.ciclo?R.ciclo.filter(x=>x!=null).pop():null;return "Sinewave"+(c?" · "+T("ciclo","cycle")+" "+Math.round(c):"");}   // v9.432 ciclo dominante misurato adesso
@@ -998,7 +1002,17 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    console.debug("[EdgeValor] statistica Sinewave",S.tf,"candele",N,"minimi",su.length,"massimi",giu.length);
    return `<b>Su questo grafico · ${TFN[S.tf]}, ${N} candele</b>${riga("Minimo di ciclo",su,1)}${riga("Massimo di ciclo",giu,-1)}`+
     (tutti.length?`<span class="rif"><i>Una candela qualsiasi</i>: ${esito(tutti,1)}</span>`:"")+`<span class="rif">Leggi le svolte insieme alla tendenza: da sola la Sinewave non dà un vantaggio stabile.</span>`;}
-  function tecStat(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf);if(t.id=="sinewave")return tecStatSw(t);if(!R||!R.rsi)return "";const r=R.rsi,N=B.length,H=20,es=i=>(B[i+H].c/B[i].c-1)*100;
+  // v9.478 lettura degli indicatori on-chain nella finestra delle impostazioni: stato di oggi + cosa ha fatto il prezzo
+  //   sullo storico di QUESTO grafico nei due stati (si ricalcola da solo a ogni candela nuova) + esito del test.
+  function tecStatOc(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf),N=B.length;if(!R||N<50)return "";const f2=v=>fx(v,2),pc=v=>(v>0?"+":"")+fx(v,0)+"%";
+   if(t.id=="mvrvgg"){const u=k=>R[k][N-1],r=(k,so)=>`<li>Sopra ${fx(so,1)}: <b>${u(k)==null?"–":fx(u(k),0)+" giorni"}</b></li>`;
+    return `<p class="vfc-fsn">Conta i giorni di fila con l'MVRV sopra ogni soglia: il conteggio torna a zero il giorno in cui l'MVRV scende sotto.</p><ul class="vfc-fsl">${r("sopra1",t.v.a)+r("sopra2",t.v.b)+r("sopra3",t.v.c)}</ul><p class="vfc-fsn">Le serie lunghe sopra la soglia più alta sono state solo 5 dal 2012: troppo poche per una statistica, vale come contesto del ciclo.</p>`;}
+   const I=R.istogramma,u=I[N-1];if(u==null)return "";let gg=1;for(let i=N-2;i>=0&&I[i]!=null&&(I[i]>=0)==(u>=0);i--)gg++;
+   let a=0,na=0,b=0,nb=0;for(let i=0;i<N-1;i++){if(I[i]==null||!(B[i].c>0))continue;const r=Math.log(B[i+1].c/B[i].c);if(I[i]>=0){a+=r;na++;}else{b+=r;nb++;}}
+   const anno=365.25*864e5/Math.max(36e5,(B[N-1].t-B[0].t)/(N-1)),an=(s,n)=>n>=30?pc((Math.exp(s/n*anno)-1)*100):null,A=an(a,na),Bq=an(b,nb);
+   return `<p class="vfc-fsn">Oggi: MVRV <b>${f2(R.mvrv[N-1])}</b>, <b class="${u>=0?"up":"down"}">${u>=0?"sopra":"sotto"} la media</b> (${f2(R.media[N-1])}) da ${fx(gg,0)} ${gg==1?"candela":"candele"}.</p>`+
+    (A&&Bq?`<ul class="vfc-fsl"><li>Sopra la media: prezzo <b>${A}</b> l'anno (${fx(na,0)} candele)</li><li>Sotto la media: prezzo <b>${Bq}</b> l'anno (${fx(nb,0)} candele)</li></ul><p class="vfc-fsn">Sullo storico di questo grafico. Nel test dal 2012 (studio 2012-2018, verifica 2019-oggi) entrare il primo giorno sopra la media e uscire dopo 3 giorni di fila sotto ha reso circa quanto tenere sempre, con drawdown massimo -56% invece di -77% nella verifica. I 4 anni di forte ribasso su 4 sono passati quasi tutti sotto la media.</p>`:"");}
+  function tecStat(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf);if(t.id=="sinewave")return tecStatSw(t);if(EB_IND.per[t.id].btc)return tecStatOc(t);if(!R||!R.rsi)return "";const r=R.rsi,N=B.length,H=20,es=i=>(B[i+H].c/B[i].c-1)*100;
    const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
    const casi=f=>{const o=[];for(let i=1;i+H<N;i++){if(r[i]==null||r[i-1]==null||!(B[i].c>0))continue;if(f(r[i])&&!f(r[i-1]))o.push(es(i));}return o;};
    const tutti=[];for(let i=0;i+H<N;i++)if(r[i]!=null&&B[i].c>0)tutti.push(es(i));
@@ -1016,22 +1030,23 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function tecImpHTML(t){const d=EB_IND.per[t.id];return `<div class="vfc-fih"><button type="button" class="vfc-fbk" data-ind aria-label="Indietro" title="Indietro">${ico("indietro")}</button><div><b>${d.nome}</b><small>${TEC_D[t.id]||""}</small></div><button type="button" class="vfc-fx vfc-fx2" aria-label="Chiudi" title="Chiudi">${ico("x")}</button></div>
     <div class="vfc-fcm">${d.par.map(p=>`<label class="vfc-fr"><span>${p.nome}</span>${p.scelte?`<select data-p="${p.k}">${p.scelte.map(o=>`<option value="${o}"${t.v[p.k]==o?" selected":""}>${o[0].toUpperCase()+o.slice(1)}</option>`).join("")}</select>`:`<input type="number" inputmode="decimal" data-p="${p.k}" min="${p.min}" max="${p.max}" step="${p.passo}" value="${t.v[p.k]}">`}</label>`).join("")}
      ${t.id=="rsi"?`<div class="vfc-fr"><span>Segna le zone sul grafico</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Segna le zone sul grafico"><i></i></button></div>`:""}
-     ${t.id=="supertrend"?"":`<div class="vfc-fr"><span>Colore</span><span class="vfc-fco">${TEC_COL.map(c=>`<button type="button" data-col="${c}"${c==t.col?' class="on"':""} style="background:${c}" aria-label="Colore"></button>`).join("")}</span></div>`}
-     ${t.id=="rsi"||t.id=="sinewave"?`<div class="vfc-fst"></div>`:""}</div>
+     ${t.id=="supertrend"||t.id=="mvrvgg"?"":`<div class="vfc-fr"><span>Colore</span><span class="vfc-fco">${TEC_COL.map(c=>`<button type="button" data-col="${c}"${c==t.col?' class="on"':""} style="background:${c}" aria-label="Colore"></button>`).join("")}</span></div>`}
+     ${t.id=="mvrvmom"?`<div class="vfc-fr"><span>Colora le candele sul ciclo</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Colora le candele sul ciclo"><i></i></button></div>`:""}
+     ${t.id=="rsi"||t.id=="sinewave"||t.id=="mvrvmom"||t.id=="mvrvgg"?`<div class="vfc-fst"></div>`:""}</div>
     <div class="vfc-fip"><button type="button" data-pred>Predefinite</button><button type="button" class="ok" data-ok>Applica</button></div>`;}
   // FINESTRA: categorie, ricerca, elenco (+ aggiunge, X toglie, ruota = impostazioni), pannello delle impostazioni
   function tecFin(apre){const pop=W0.querySelector(".vfc-fin");if(!pop||pop.hidden||!TEC_OK)return;const F=S.fin;
    if(apre){F.cat="Tutti";F.q="";F.msg="";F.imp=F.poi||null;F.poi=null;const inp=pop.querySelector(".vfc-fc input");if(inp)inp.value="";}
    if(F.imp&&!S.tec.some(t=>t.u==F.imp))F.imp=null;
    const hv=tecVol(),q=F.q.trim().toLowerCase(),ev=[...pop.querySelectorAll("[data-i]")],evD=ev.filter(b=>!b.hidden),haN=!pop.querySelector(".vfc-ptn").hidden;
-   const CAT=["Tutti"].concat(evD.length?["EdgeValor"]:[],["Tendenza","Oscillatori","Volatilità"],hv?["Volume"]:[],haN?["Notizie"]:[]);if(!CAT.includes(F.cat))F.cat="Tutti";
+   const CAT=["Tutti"].concat(evD.length?["EdgeValor"]:[],BTC_OC()?["Bitcoin on-chain"]:[],["Tendenza","Oscillatori","Volatilità"],hv?["Volume"]:[],haN?["Notizie"]:[]);if(!CAT.includes(F.cat))F.cat="Tutti";
    pop.querySelector(".vfc-fcat").innerHTML=CAT.map(c=>`<button type="button" data-cat="${c}"${F.cat==c?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${c}</button>`).join("");
    const okc=c=>F.cat=="Tutti"||F.cat==c;let visti=0;
    ev.forEach(b=>b.classList.toggle("nq",!!q&&!(b.dataset.n||"").toLowerCase().includes(q)));
    const nE=okc("EdgeValor")?evD.filter(b=>!b.classList.contains("nq")).length:0;pop.querySelector('[data-g="EdgeValor"]').hidden=!nE;visti+=nE;
    let h="";
-   for(const c of ["Tendenza","Oscillatori","Volatilità","Volume"]){if(!okc(c))continue;
-    const L=EB_IND.catalogo.filter(d=>d.cat==c&&(!d.vol||hv)&&(!d.intraday||!GIOR(S.tf))&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)));if(!L.length)continue;visti+=L.length;
+   for(const c of ["Bitcoin on-chain","Tendenza","Oscillatori","Volatilità","Volume"]){if(!okc(c))continue;
+    const L=EB_IND.catalogo.filter(d=>d.cat==c&&(!d.btc||BTC_OC())&&(!d.vol||hv)&&(!d.intraday||!GIOR(S.tf))&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)));if(!L.length)continue;visti+=L.length;
     h+=`<div class="vfc-fg"><div class="vfc-pt">${c}</div>`+L.map(d=>{const A=S.tec.filter(t=>t.id==d.id),sg=`<i class="vfc-tb">${TEC_SG[d.id]||""}</i>`;
       const riga=(t,sub)=>`<div class="vfc-tr on${sub?" figlio":""}${F.imp==t.u?" sel":""}" data-imp="${t.u}">${sub?`<i class="vfc-tb"><i class="vfc-dot" style="background:${t.col}"></i></i>`:sg}<span><b>${sub?esc(tecEt(t)):d.nome}</b>${sub?"":`<small>${esc(tecPar(t))}</small>`}</span><button type="button" class="vfc-ti" data-imp="${t.u}" aria-label="Impostazioni" title="Impostazioni">${ico("ruota")}</button><button type="button" class="vfc-pm via" data-via="${t.u}" aria-label="Togli dal grafico" title="Togli dal grafico"></button></div>`;
       return !d.multi&&A[0]?riga(A[0]):`<div class="vfc-tr" data-add="${d.id}">${sg}<span><b>${d.nome}</b><small>${TEC_D[d.id]||""}</small></span><button type="button" class="vfc-pm" data-add="${d.id}" aria-label="Aggiungi al grafico" title="Aggiungi al grafico"></button></div>`+A.map(t=>riga(t,true)).join("");}).join("")+`</div>`;}
@@ -1235,7 +1250,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
    if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");
     svg+=`<text class="vfc-fil" x="${pl+PW/2}" y="${pt+PH/2}" text-anchor="middle" dominant-baseline="middle" style="font-size:${Math.round(Math.min(PW*.8/(nm.length*.62),PH/3.2))}px">${esc(nm)}</text>`;}
-   const tipoG=SK?GS.tipo:"candele",colDi=i=>{const x=B[i],r=SK&&GS.prec&&i>0?x.c>=B[i-1].c:x.c>=x.o;return r?"vfc-su":"vfc-giu";};
+   // v9.478 MVRV Momentum con "Colora le candele sul ciclo": verde = MVRV sopra la sua media, rosso = sotto
+   const cicT=TEC_OK&&BTC_OC()?S.tec.find(t=>t.id=="mvrvmom"&&t.vis&&t.zone!==false):null,cicR=cicT?tecSerie(cicT,S.tf):null,cic=cicR?cicR.istogramma:null;
+   const tipoG=SK?GS.tipo:"candele",colDi=i=>{if(cic&&cic[i]!=null)return cic[i]>=0?"vfc-su":"vfc-giu";const x=B[i],r=SK&&GS.prec&&i>0?x.c>=B[i-1].c:x.c>=x.o;return r?"vfc-su":"vfc-giu";};
    if(tipoG=="linea"||tipoG=="area"){let dd="";for(let i=a0;i<=a1;i++)dd+=(i>a0?"L":"M")+X(i).toFixed(1)+" "+Y(B[i].c).toFixed(1);
     if(tipoG=="area")svg+=`<path class="vfc-gar" d="${dd}L${X(a1).toFixed(1)} ${pt+PH}L${X(a0).toFixed(1)} ${pt+PH}Z"/>`;
     svg+=`<path class="vfc-gli" d="${dd}"/>`;}
@@ -1435,30 +1452,35 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
-      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0]}[id]||[];
+      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
       let lo=Infinity,hi=-Infinity;
       if(fisso){lo=fisso[0];hi=fisso[1];}
       else{for(const n of LN)for(let i=a0;i<=a1;i++){const v=R[n][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}
        if(!isFinite(lo)){svg+=TXT(tecEt(t));continue;}
        if(liv.length==1||id=="volume"||id=="adx"){lo=Math.min(lo,0);hi=Math.max(hi,0);}
        if(!(hi>lo))hi=lo+(Math.abs(lo)||1);}
-      const mg=fisso?0:14,YR=v=>r0+mg+(hi-v)/(hi-lo)*(h-mg-(fisso?0:3));P.Y=YR;P.tid=id;const col2={segnale:"#f3c75f",d:"#f3c75f",media:"#f3c75f",lead:"#f3c75f",piu:"var(--b)",meno:"var(--s)"};
+      const mg=fisso?0:14,YR=v=>r0+mg+(hi-v)/(hi-lo)*(h-mg-(fisso?0:3));P.Y=YR;P.tid=id;const col2={segnale:"#f3c75f",d:"#f3c75f",media:"#f3c75f",lead:"#f3c75f",piu:"var(--b)",meno:"var(--s)",sopra2:"#f3c75f",sopra3:"var(--s)"};
       const dentro=l=>l>lo&&l<hi;
       if(liv.length==2&&fisso)svg+=`<rect class="vfc-tz" style="fill:${c}" x="${pl}" y="${YR(liv[0]).toFixed(1)}" width="${PW}" height="${(YR(liv[1])-YR(liv[0])).toFixed(1)}"/>`;
       // v9.432 Sinewave: fasce grigie dove Ehlers vede una tendenza (lì gli incroci di ciclo non valgono)
       if(id=="sinewave"&&R.tendenza){let i0=-1;const fascia=(a,b)=>{svg+=`<rect class="vfc-swt" x="${(X(a)-cw/2).toFixed(1)}" y="${r0}" width="${(X(b)-X(a)+cw).toFixed(1)}" height="${h}"/>`;};
        for(let i=a0;i<=a1+1;i++){const on=i<=a1&&R.tendenza[i]==1;if(on&&i0<0)i0=i;if(!on&&i0>=0){fascia(i0,i-1);i0=-1;}}}
       for(const l of liv)if(l==0||dentro(l))svg+=`<line class="vfc-r37" x1="${pl}" x2="${W-pr}" y1="${YR(l).toFixed(1)}" y2="${YR(l).toFixed(1)}"/>`;
-      const barre=id=="macd"?R.istogramma:id=="volume"?R.volume:null;
+      // v9.478 MVRV Giorni consecutivi: tre aree piene (verde, gialla, rossa) dallo zero al conteggio
+      if(id=="mvrvgg"){const z=YR(0).toFixed(1);[["sopra1","var(--b)"],["sopra2","#f3c75f"],["sopra3","var(--s)"]].forEach(([k,col])=>{let d="",ap=false;
+        for(let i=a0;i<=a1+1;i++){const v=i<=a1?R[k][i]:null;if(v!=null&&v>0){if(!ap){d+=`M${X(i).toFixed(1)} ${z}`;ap=true;}d+=`L${X(i).toFixed(1)} ${YR(v).toFixed(1)}`;}else if(ap){d+=`L${X(i-1).toFixed(1)} ${z}Z`;ap=false;}}
+        if(d)svg+=`<path class="vfc-oca" style="fill:${col}" d="${d}"/>`;});}
+      const barre=id=="macd"||id=="mvrvmom"?R.istogramma:id=="volume"?R.volume:null;
       if(barre){let su="",giu="";const z=YR(0),bw=Math.max(1,cw*.6);for(let i=a0;i<=a1;i++){const v=barre[i];if(v==null)continue;const y=YR(v),up=id=="volume"?B[i].c>=B[i].o:v>=0;
         const r=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,z).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y-z)).toFixed(1)}"/>`;if(up)su+=r;else giu+=r;}
        svg+=`<g class="vfc-tbr su">${su}</g><g class="vfc-tbr giu">${giu}</g>`;}
       const righe=LN.filter(n=>n!="istogramma"&&!(id=="volume"&&n=="volume"));
-      righe.slice().reverse().forEach(n=>{svg+=`<path class="vfc-te${n==righe[0]?"":" fine"}" style="stroke:${n==righe[0]?c:col2[n]||c}" d="${linea(R[n],YR)}"/>`;});
+      const c1=id=="mvrvgg"?"var(--b)":c;
+      righe.slice().reverse().forEach(n=>{svg+=`<path class="vfc-te${n==righe[0]?"":" fine"}" style="stroke:${n==righe[0]?c1:col2[n]||c}" d="${linea(R[n],YR)}"/>`;});
       svg+=TXT(tecEt(t));
       const pr0=LN[0],u=ult(R[pr0]),ty=u!=null?Math.max(r0+9,Math.min(r0+h-9,YR(u))):null;
       destra+=(h>=50?liv.filter(l=>(l==0||dentro(l))&&(ty==null||Math.abs(YR(l)-ty)>=16)).map(l=>`<text class="vfc-ax" x="${W-pr+6}" y="${(YR(l)+4).toFixed(1)}">${fx(l,0)}</text>`).join(""):"")+
-       (u!=null?`<rect class="vfc-rt" style="fill:${c}" x="${W-pr+1}" y="${(ty-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(ty+4).toFixed(1)}">${tecV(t,u)}</text>`:"");
+       (u!=null?`<rect class="vfc-rt" style="fill:${c1}" x="${W-pr+1}" y="${(ty-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-rtt" x="${W-pr+6}" y="${(ty+4).toFixed(1)}">${tecV(t,u)}</text>`:"");
       svg+=`<rect class="vfc-teq" data-tu="${t.u}" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;   // v9.383 doppio clic e tasto destro sul riquadro
       continue;}
      if(P.k=="cotx"){const YR=v=>r0+(100-v)/100*h,u=ult(I.cotx);P.Y=YR;

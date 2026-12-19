@@ -45,6 +45,19 @@ class TestFormule(unittest.TestCase):
         self.assertEqual(st[-1][5], 1.0)                     # Puell con un anno di dati
         self.assertIsNone(st[0][5])                          # meno di un anno: niente Puell
 
+    def test_mvrv_giornaliero_per_il_grafico(self):
+        # v9.478 un valore per giorno di calendario (x 1000), l'ultimo e' quello di oggi; un giorno mancante ripete il precedente
+        r = giorni_finti(n=1500, mvrv=lambda i: 1.0 + i / 1000.0, dal=date(2012, 1, 1))
+        del r[1000]                                       # un giorno mancante nella fonte
+        d = o.calcola(r)
+        md = d["md"]
+        self.assertEqual(md["dal"], "2012-01-01")
+        self.assertEqual(len(md["v"]), 1500)
+        self.assertEqual(md["v"][0], 1000)
+        self.assertEqual(md["v"][-1], 2499)
+        self.assertEqual(md["v"][1000], md["v"][999])    # giorno mancante = valore del giorno prima
+        self.assertIn("md", o.per_sito(d))
+
     def test_giorni_in_zona(self):
         r = giorni_finti(mvrv=lambda i: 0.9 if i >= 1490 else 1.5)
         self.assertEqual(o.calcola(r)["gz"], 10)
