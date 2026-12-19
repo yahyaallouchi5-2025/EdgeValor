@@ -8,7 +8,7 @@
      3) IDEA APERTA: grafico grande, analisi, mi piace / non mi piace, commenti, Segui, Copia link, Segnala (con motivo),
         "Apri sul grafico dal vivo".
      4) PROFILO: soprannome, descrizione, idee, follower, seguiti, mi piace ricevuti e tutte le sue idee.
-   REGOLE (fatte dal server, funzioni idee_* di Supabase): solo registrati; pubblica chi e' Premium; niente link;
+   REGOLE (fatte dal server, funzioni idee_* di Supabase): solo registrati, Basic compresi (il grafico pero' e' Premium); niente link;
      5 idee e 40 commenti al giorno; alla 3a segnalazione l'idea o il commento si nasconde e parte un'email al fondatore.
    ACCENSIONE: interruttore privato.interruttori 'idee_tutti' (spento = solo il fondatore). idee_stato() dice se e' accesa:
      allora la pagina prende la classe "eb-idee" (pulsante Pubblica visibile) e window.ebIdeeOn = true (03_navigazione.js:
@@ -41,6 +41,8 @@
   attendi:L("Aspetta qualche secondo prima di scrivere ancora.","Wait a few seconds before writing again."),
   tuo:L("Non puoi farlo su un contenuto tuo.","You cannot do this on your own content."),
   assente:L("Contenuto non più disponibile.","Content no longer available."),
+  nick:L("Il nome utente deve avere da 3 a 20 caratteri: lettere, numeri, punto, trattino.","The username must be 3 to 20 characters: letters, numbers, dot, hyphen."),
+  nick_preso:L("Questo nome utente non è disponibile.","This username is not available."),
   immagine:L("Immagine non salvata, riprova.","Image not saved, try again."),doppia:L("Questa idea è già pubblicata.","This idea is already published.")});
  const errore=k=>ERR()[k]||L("Non riuscito, riprova.","It did not work, try again.");
  const ICO={su:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/></svg>',
@@ -49,6 +51,7 @@
   pub:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
   link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
   band:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  salva:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg>',
   x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
  // colore dell'avatar dal soprannome (sempre lo stesso per la stessa persona)
  const COL=["#2ec4b6","#e9b44c","#8fb4ff","#f2a0c0","#9be29b","#ffb27a","#c3a6ff","#7fd6e8"];
@@ -77,7 +80,7 @@
  function leggiStato(){if(!loggato())return Promise.resolve(false);
   return rpc("idee_stato",{}).then(r=>{S.admin=!!(r&&r.admin);S.pubblica=!!(r&&r.pubblica);S.nick=(r&&r.nick)||null;accendi(!!(r&&r.attiva));
    console.log("[EdgeValor] community idee:",S.on?"accesa":"spenta",S.admin?"(fondatore)":"",S.pubblica?"· può pubblicare":"");
-   if(S.on)dopoAccensione();return S.on;}).catch(e=>{console.warn("[EdgeValor] community: stato non letto",e);return false;});}
+   if(S.on){dopoAccensione();notifiche();}return S.on;}).catch(e=>{console.warn("[EdgeValor] community: stato non letto",e);return false;});}
  // dopo l'accensione: se la scheda aperta e' Paesi o Community si ridisegna il selettore; link diretto ?idea=<id>
  function dopoAccensione(){try{const on=document.querySelector("#nav button[data-t].on");
    if(on&&on.dataset.t=="idee")disegna();
@@ -89,6 +92,37 @@
  // l'account si legge dopo l'avvio: si riprova per qualche secondo, poi a ogni ritorno sulla pagina
  {let n=0;const prova=()=>{if(loggato()){leggiStato();return;}if(++n<40)setTimeout(prova,500);else if(S.on)accendi(false);};setTimeout(prova,400);}
 
+ /* ---------- NOTIFICHE IN APP (v9.476): like, dislike, commento, nuovo follower ----------
+    Il server (idee_notifiche) da' gli avvisi non ancora letti di chi e' collegato. Ogni avviso e' un riquadro in alto
+    a destra (su telefono in alto, largo quanto lo schermo): resta finche' non lo si tocca. Un clic sul riquadro apre
+    l'idea (o il profilo di chi ti segue), la X lo chiude soltanto: in tutti e due i casi il server lo segna come letto
+    (idee_notifiche_lette) e non torna piu'. Se ne vedono al massimo 3 insieme, gli altri entrano quando si libera posto.
+    Si rilegge ogni 90 secondi a pagina visibile e a ogni ritorno sulla pagina. DEBUG: ebIdee.notifiche(). */
+ const NT={coda:[],viste:new Set(),max:3};
+ const ntTesto=x=>({su:L("ha messo like alla tua idea","liked your idea"),giu:L("ha messo dislike alla tua idea","disliked your idea"),
+  commento:L("ha commentato la tua idea","commented on your idea"),
+  segui:x.idea?L("ha pubblicato una nuova idea","published a new idea"):L("ha iniziato a seguirti","started following you")}[x.tipo]||"");
+ const ntIco=t=>t=="su"?ICO.su:t=="giu"?ICO.giu:t=="commento"?ICO.com:"";
+ function ntBox(){let b=document.querySelector(".idnt");if(!b){b=document.createElement("div");b.className="idnt";b.setAttribute("role","status");b.setAttribute("aria-live","polite");document.body.appendChild(b);
+   b.addEventListener("click",e=>{const c=e.target.closest(".idnc");if(!c)return;const id=+c.dataset.nt,apriLa=!e.target.closest("[data-nt-x]");
+    rpc("idee_notifiche_lette",{p_ids:[id]}).catch(er=>console.warn("[EdgeValor] community: notifica non segnata",er));
+    c.classList.add("via");setTimeout(()=>{c.remove();ntAvanti();},180);
+    if(apriLa){try{if(+c.dataset.idea)window.ebIdee.apri(+c.dataset.idea);else if(c.dataset.nick)window.ebIdee.profilo(c.dataset.nick);}catch(er){console.warn("[EdgeValor] community:",er);}}});}
+  return b;}
+ function ntAvanti(){const b=ntBox();
+  while(NT.coda.length&&b.querySelectorAll(".idnc:not(.via)").length<NT.max){const x=NT.coda.shift();
+   const c=document.createElement("div");c.className="idnc t-"+x.tipo;c.dataset.nt=x.id;c.dataset.idea=x.idea||"";c.dataset.nick=x.nick||"";c.tabIndex=0;c.setAttribute("role","button");
+   c.innerHTML=`${av(x.nick)}<div class="idnb"><p><b>${ex(x.nick)}</b> ${ex(ntTesto(x))}</p>${x.titolo?`<span>${ex(x.titolo)}</span>`:""}</div><i class="idni">${ntIco(x.tipo)}</i><button type="button" class="idx" data-nt-x aria-label="${L("Chiudi","Close")}">${ICO.x}</button>`;
+   c.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target==c)c.click();});
+   b.appendChild(c);}}
+ function notifiche(){if(!S.on||!loggato()||document.hidden)return Promise.resolve(0);
+  return rpc("idee_notifiche",{}).then(r=>{const R=(r&&r.ok&&r.righe)||[];let n=0;
+   R.forEach(x=>{if(!NT.viste.has(x.id)){NT.viste.add(x.id);NT.coda.push(x);n++;}});
+   if(n)console.log("[EdgeValor] community: notifiche nuove",n,"· da leggere",R.length);
+   ntAvanti();return n;}).catch(e=>{console.warn("[EdgeValor] community: notifiche non lette",e);return 0;});}
+ setInterval(notifiche,90000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)notifiche();});
+
  /* ---------- ELENCO DELLE IDEE ---------- */
  const carta=x=>`<article class="idc" data-idea="${x.id}" tabindex="0" role="link" aria-label="${ex(x.titolo)}">
    <div class="idth"><img loading="lazy" src="${img(x.img)}" alt="">${dirHtml(x.dir)}</div>
@@ -96,7 +130,7 @@
     <div class="idpie"><button type="button" class="idaut" data-nick="${ex(x.nick)}">${av(x.nick)}<b>${ex(x.nick)}</b></button><span>· ${fa(x.creata)}</span><i></i>
      <span class="idn${x.voto>0?" on":""}">${ICO.su}${num(x.su)}</span><span class="idn">${ICO.com}${num(x.commenti)}</span></div></div></article>`;
  const scheletro=()=>`<div class="idgr">${Array(6).fill('<div class="idc idsk"><div class="idth"></div><div class="idbd"><i></i><i></i><i></i></div></div>').join("")}</div>`;
- function testa(){const tabs=[["evidenza",L("In evidenza","Featured")],["recenti",L("Più recenti","Latest")],["seguiti",L("Seguiti","Following")],["mie",L("Le mie idee","My ideas")]];
+ function testa(){const tabs=[["evidenza",L("In evidenza","Featured")],["recenti",L("Più recenti","Latest")],["seguiti",L("Seguiti","Following")],["salvate",L("Salvate","Saved")],["mie",L("Le mie idee","My ideas")]];
   return `<div class="idtop"><h2>Community <details class="info"><summary title="${L("Come funziona","How it works")}" aria-label="${L("Informazioni","Information")}">i</summary><div>${L(
     "Le idee sono analisi personali di chi le pubblica, fatte sul grafico di EdgeValor. Per pubblicare apri un grafico e premi <b>Pubblica</b>. Vota, commenta e segui gli autori. Vendita di segnali, pubblicità e link non sono ammessi: usa <b>Segnala</b>, alla terza segnalazione il contenuto si nasconde.",
     "Ideas are personal analyses by the people who publish them, made on the EdgeValor chart. To publish, open a chart and press <b>Publish</b>. Vote, comment and follow the authors. Selling signals, advertising and links are not allowed: use <b>Report</b>, at the third report the content is hidden.")}</div></details></h2>
@@ -107,6 +141,7 @@
  function vuoto(){const t={evidenza:L("Ancora nessuna idea. Apri un grafico e pubblica la prima.","No ideas yet. Open a chart and publish the first one."),
    recenti:L("Ancora nessuna idea. Apri un grafico e pubblica la prima.","No ideas yet. Open a chart and publish the first one."),
    seguiti:L("Qui trovi le idee degli autori che segui.","Here you find the ideas of the authors you follow."),
+   salvate:L("Qui trovi le idee che hai salvato con il pulsante Salva.","Here you find the ideas you saved with the Save button."),
    mie:L("Non hai ancora pubblicato idee. Apri un grafico e premi Pubblica.","You have not published any ideas yet. Open a chart and press Publish.")}[S.tab];
   return `<p class="idvuoto">${S.mercato||S.dir?L("Nessuna idea con questi filtri.","No ideas with these filters."):t}</p>`;}
  function feed(){const el=sez();if(!el)return;S.vista="feed";
@@ -123,6 +158,7 @@
  const paragrafi=t=>String(t||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${ex(x)}</p>`).join("");
  const votiHtml=x=>`<button type="button" class="idbtn${x.voto>0?" on":""}" data-voto="1" aria-pressed="${x.voto>0}" title="${L("Mi piace","Like")}">${ICO.su}<span>${num(x.su)}</span></button>
    <button type="button" class="idbtn giu${x.voto<0?" on":""}" data-voto="-1" aria-pressed="${x.voto<0}" title="${L("Non mi piace","Dislike")}">${ICO.giu}<span>${num(x.giu)}</span></button>`;
+ const salvaHtml=x=>`<button type="button" class="idbtn sal${x.salvata?" on":""}" data-salva aria-pressed="${!!x.salvata}">${ICO.salva}<span>${x.salvata?L("Salvata","Saved"):L("Salva","Save")}</span></button>`;
  const commento=c=>`<div class="idcm" data-cm="${c.id}">${av(c.nick)}<div><button type="button" class="idaut" data-nick="${ex(c.nick)}"><b>${ex(c.nick)}</b></button><small>${fa(c.creato)}</small><p>${ex(c.testo)}</p></div>
    <button type="button" class="idcmx" data-${c.mio||S.admin?"togli":"segnala"}-cm="${c.id}" title="${c.mio||S.admin?L("Togli il commento","Remove the comment"):L("Segnala","Report")}" aria-label="${c.mio||S.admin?L("Togli il commento","Remove the comment"):L("Segnala","Report")}">${c.mio||S.admin?ICO.x:ICO.band}</button></div>`;
  function apri(id){const el=sez();if(!el||!id)return;S.vista="idea";S.idea=null;
@@ -137,7 +173,7 @@
      <div class="idau">${av(a.nick,"m")}<button type="button" class="idaut g" data-nick="${ex(a.nick)}"><b>${ex(a.nick)}</b><small>${num(a.idee)} ${a.idee==1?L("idea","idea"):L("idee","ideas")} · <span data-fol>${num(a.follower)}</span> follower</small></button>
       ${a.io?"":`<button type="button" class="idbtn s${a.seguo?" on":""}" data-segui="${ex(a.nick)}">${a.seguo?L("Segui già","Following"):"+ "+L("Segui","Follow")}</button>`}<i></i>${dirHtml(x.dir,"in")}</div>
      <h1>${ex(x.titolo)}</h1><div class="idtxt">${paragrafi(x.testo)}</div>
-     <div class="idaz"><span class="idvoti">${votiHtml(x)}</span><button type="button" class="idbtn" data-copia>${ICO.link}${L("Copia link","Copy link")}</button><i></i>
+     <div class="idaz"><span class="idvoti">${votiHtml(x)}</span><span class="idsalva">${salvaHtml(x)}</span><button type="button" class="idbtn" data-copia>${ICO.link}${L("Copia link","Copy link")}</button><i></i>
       ${x.mia||S.admin?`<button type="button" class="idbtn mute" data-togli>${L("Togli l'idea","Remove the idea")}</button>`:""}
       ${x.mia?"":`<button type="button" class="idbtn mute" data-segnala>${ICO.band}${L("Segnala","Report")}</button>`}</div></div>
     <aside class="idcom"><h2>${L("Commenti","Comments")} · <span data-ncm>${cm.length}</span></h2><div class="idcml">${cm.length?cm.map(commento).join(""):`<p class="idvuoto s">${L("Ancora nessun commento.","No comments yet.")}</p>`}</div>
@@ -157,7 +193,7 @@
       <p data-bio>${a.bio?ex(a.bio):(a.io?L("Aggiungi una breve descrizione di come operi.","Add a short description of how you trade."):"")}</p>
       <small>${L("Su EdgeValor da","On EdgeValor since")} ${mesi[dal.getMonth()]} ${dal.getFullYear()}</small></div>
      <div class="idst"><div><b>${num(a.idee)}</b><small>${L("Idee","Ideas")}</small></div><div><b data-fol>${num(a.follower)}</b><small>Follower</small></div><div><b>${num(a.seguiti)}</b><small>${L("Seguiti","Following")}</small></div><div><b>${num(a.piace)}</b><small>${L("Mi piace","Likes")}</small></div></div>
-     ${a.io?`<button type="button" class="idbtn" data-bioedit>${L("Modifica descrizione","Edit description")}</button>`:`<button type="button" class="idbtn p${a.seguo?" on":""}" data-segui="${ex(a.nick)}">${a.seguo?L("Segui già","Following"):"+ "+L("Segui","Follow")}</button>`}
+     ${a.io?`<button type="button" class="idbtn" data-bioedit>${L("Modifica profilo","Edit profile")}</button>`:`<button type="button" class="idbtn p${a.seguo?" on":""}" data-segui="${ex(a.nick)}">${a.seguo?L("Segui già","Following"):"+ "+L("Segui","Follow")}</button>`}
      ${S.admin&&!a.io?`<button type="button" class="idbtn mute" data-blocca="${ex(a.nick)}">${L("Blocca","Block")}</button>`:""}</div>
     ${idee.length?`<div class="idgr">${idee.map(carta).join("")}</div>`:`<p class="idvuoto">${L("Ancora nessuna idea pubblicata.","No ideas published yet.")}</p>`}`;})
   .catch(e=>{console.warn("[EdgeValor] community: profilo non letto",e);const c=el.querySelector(".idcorpo");if(c)c.innerHTML=`<p class="idvuoto">${L("Profilo non disponibile ora.","Profile not available now.")}</p>`;});}
@@ -189,12 +225,21 @@
    .catch(()=>{f.chiudi();avviso(errore());});});}
  function conferma(testo,si,fn){const f=finestra(`<h2>${testo}</h2><div class="idfi"><button type="button" class="idbtn" data-chiudi>${L("Annulla","Cancel")}</button><button type="button" class="idbtn p" data-ok>${si}</button></div>`,"st");
   f.m.querySelector("[data-ok]").onclick=()=>{f.chiudi();fn();};}
- function bioModifica(){const a=S.profilo||{};const f=finestra(`<h2>${L("La tua descrizione","Your description")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
-   <textarea class="idcmp" maxlength="160" rows="3" placeholder="${L("Es. Swing su forex e oro, giornaliero e 4 ore.","E.g. Swing on forex and gold, daily and 4 hours.")}">${ex(a.bio||"")}</textarea>
-   <p class="idnota">${L("Massimo 160 caratteri, senza link né contatti.","160 characters at most, no links or contacts.")}</p><p class="iderr" hidden></p>
+ // "Modifica profilo": nome utente (quello che vedono gli altri, mai l'email) e descrizione. Il nome si salva solo se cambia.
+ function bioModifica(){const a=S.profilo||{};const f=finestra(`<h2>${L("Il tuo profilo","Your profile")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
+   <label for="idnome">${L("Nome utente","Username")}</label>
+   <input id="idnome" class="idcmp" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${ex(a.nick||"")}">
+   <label for="idbio">${L("Descrizione","Description")}</label>
+   <textarea id="idbio" class="idcmp" maxlength="160" rows="3" placeholder="${L("Es. Swing su forex e oro, giornaliero e 4 ore.","E.g. Swing on forex and gold, daily and 4 hours.")}">${ex(a.bio||"")}</textarea>
+   <p class="idnota">${L("Gli altri vedono solo il nome utente e la sua iniziale. Descrizione: massimo 160 caratteri, senza link né contatti.","Others only see the username and its initial. Description: 160 characters at most, no links or contacts.")}</p><p class="iderr" hidden></p>
    <div class="idfi"><button type="button" class="idbtn" data-chiudi>${L("Annulla","Cancel")}</button><button type="button" class="idbtn p" data-ok>${L("Salva","Save")}</button></div>`,"st");
-  f.m.querySelector("[data-ok]").onclick=()=>{const t=f.m.querySelector("textarea").value;
-   rpc("idee_bio_salva",{p_bio:t}).then(r=>{if(r&&r.ok){f.chiudi();profilo(a.nick);}else{const e=f.m.querySelector(".iderr");e.textContent=errore(r&&r.errore);e.hidden=false;}}).catch(()=>avviso(errore()));};}
+  const er=f.m.querySelector(".iderr"),ko=k=>{er.textContent=errore(k);er.hidden=false;};
+  f.m.addEventListener("input",()=>{er.hidden=true;});
+  f.m.querySelector("[data-ok]").onclick=()=>{const n=f.m.querySelector("#idnome").value.trim(),t=f.m.querySelector("#idbio").value;
+   const nome=n&&n!=a.nick?rpc("idee_nome_salva",{p_nick:n}):Promise.resolve({ok:true,nick:a.nick});
+   nome.then(r=>{if(!r||!r.ok){ko(r&&r.errore);return;}
+    if(r.nick&&r.nick!=a.nick){S.nick=r.nick;console.log("[EdgeValor] community: nome utente cambiato");}
+    return rpc("idee_bio_salva",{p_bio:t}).then(b=>{if(b&&b.ok){f.chiudi();profilo(r.nick||a.nick);}else ko(b&&b.errore);});}).catch(()=>avviso(errore()));};}
  // mercato dell'idea dallo strumento del grafico (coppia, cripto, mercato del COT, azione)
  function mercatoDi(spec){const t=String(spec||"")[0],k=String(spec||"").slice(2);
   if(t=="p")return "Forex";if(t=="c")return "Crypto";if(t=="z")return "Azioni";
@@ -206,7 +251,6 @@
     3) idee_pubblica sul server (controlli e limiti). Se un passo fallisce si resta nella finestra con il motivo. */
  function pubblica(o){if(!o||!o.blob)return;
   if(!S.on||!loggato()){avviso(L("Accedi per pubblicare.","Sign in to publish."));return;}
-  if(!S.pubblica){avviso(errore("premium"));return;}
   const spec=o.spec||("z:"+String(o.sym||"")),nome=(o.nome||String(o.sym||"").replace(/\.[A-Z]+$/,""))||"?",url=URL.createObjectURL(o.blob);let dir=0,occupato=false;
   const f=finestra(`<h2>${L("Pubblica un'idea","Publish an idea")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
    <div class="idrg"><div><label>${L("Il tuo grafico, com'è adesso","Your chart, as it is now")}</label><img src="${url}" alt=""><p class="idnota"><b>${ex(nome)}</b> · ${ex(TF()[o.tf]||o.tf)}<br>${L("Disegni, indicatori e posizioni compresi.","Drawings, indicators and positions included.")}</p></div>
@@ -255,7 +299,7 @@
   if((b=q("[data-dir]"))){const d=+b.dataset.dir;S.dir=S.dir==d?null:d;feed();return;}
   if(q("[data-nuova]")){
    // "Pubblica un'idea" dalla Community: si apre un grafico e si illumina il pulsante Pubblica
-   if(!S.pubblica){avviso(errore("premium"));return;}
+   // (per un account Basic apriGrafico mostra il riquadro "Grafico Premium": per analizzare sul grafico serve Premium)
    let sp="p:EURUSD";try{sp=(window.TV&&TV.spec)||sp;}catch(_){}
    try{apriGrafico(sp);}catch(_){}
    setTimeout(()=>{const p=document.querySelector(".vfc-w [data-pub]");if(p){p.classList.add("idluce");setTimeout(()=>p.classList.remove("idluce"),6000);}
@@ -266,6 +310,9 @@
     rpc("idee_vota",{p_id:x.id,p_voto:nuovo}).then(k=>{if(!k||!k.ok){avviso(errore(k&&k.errore));return;}Object.assign(x,k.idea);const w=el.querySelector(".idvoti");if(w)w.innerHTML=votiHtml(x);
      console.log("[EdgeValor] community: voto",x.id,nuovo);}).catch(()=>avviso(errore()));return;}
    if(q("[data-vivo]")){apriVivo(x);return;}
+   if(q("[data-salva]")){rpc("idee_salva_tocca",{p_id:x.id}).then(k=>{if(!k||!k.ok){avviso(errore(k&&k.errore));return;}x.salvata=!!k.salvata;
+     const w=el.querySelector(".idsalva");if(w)w.innerHTML=salvaHtml(x);avviso(x.salvata?L("Idea salvata: la trovi in Salvate","Idea saved: you find it in Saved"):L("Tolta dalle salvate","Removed from saved"));
+     console.log("[EdgeValor] community: idea",x.id,x.salvata?"salvata":"tolta dalle salvate");}).catch(()=>avviso(errore()));return;}
    if(q("[data-copia]")){const u="https://edgevalor.com/terminale/?idea="+x.id+"#idee";try{navigator.clipboard.writeText(u).then(()=>avviso(L("Link copiato","Link copied")),()=>avviso(u));}catch(_){avviso(u);}return;}
    if(q("[data-segnala]")){segnala(x.id,null);return;}
    if(q("[data-togli]")){conferma(L("Togliere questa idea dalla Community?","Remove this idea from the Community?"),L("Togli","Remove"),()=>rpc("idee_nascondi",{p_idea:x.id,p_commento:null,p_rimetti:false}).then(k=>{if(k&&k.ok){avviso(L("Idea tolta","Idea removed"));feed();}else avviso(errore(k&&k.errore));}).catch(()=>avviso(errore())));return;}
@@ -287,5 +334,5 @@
   if(S.vista=="idea"&&S.idea&&S.idea.idea)apri(S.idea.idea.id);else if(S.vista=="profilo"&&S.profilo)profilo(S.profilo.nick);else feed();}
  // la scheda si disegna quando la si apre (clic sul bottone nascosto "idee" del menu: lo fa go("idee"))
  {const b=document.querySelector('#nav button[data-t="idee"]');if(b)b.addEventListener("click",()=>{S.vista="feed";disegna();});}
- window.ebIdee={pubblica,apri:id=>{if(typeof go=="function")go("idee");apri(id);},profilo:n=>{if(typeof go=="function")go("idee");profilo(n);},stato:()=>Object.assign({},S,{lista:(S.lista||[]).length}),aggiorna:leggiStato};
+ window.ebIdee={pubblica,apri:id=>{if(typeof go=="function")go("idee");apri(id);},profilo:n=>{if(typeof go=="function")go("idee");profilo(n);},stato:()=>Object.assign({},S,{lista:(S.lista||[]).length}),aggiorna:leggiStato,notifiche};
 }catch(e){console.error("[EdgeValor] community idee:",e);try{window.ebErrore&&ebErrore("Community idee",e);}catch(_){}}})();

@@ -8097,3 +8097,22 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
  .idpro{padding:16px;gap:14px}.ida.g{width:64px;height:64px;font-size:24px}.idst{width:100%;justify-content:space-between;gap:10px}#idee .iddet h1{font-size:20px}.idgb .idbtn{margin-left:0;width:100%;justify-content:center}
  .idcml{max-height:none}.idfi .idbtn{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.idc,.idbtn{transition:none}.idc:hover{transform:none}.vfc-btn .vfc-pubb.idluce{animation:none}}
+
+/* ===== v9.476 NOTIFICHE DELLA COMMUNITY (44d_idee.js): riquadri in alto a destra, si chiudono con un clic ===== */
+.idnt{position:fixed;top:80px;right:14px;z-index:1600;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+.idnc{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc,#2ee6c1);box-shadow:0 14px 34px rgba(0,0,0,.5);cursor:pointer;animation:idntin .22s ease-out;transition:opacity .18s,transform .18s,border-color .15s}
+.idnc:hover{border-color:var(--acc,#2ee6c1);transform:translateY(-1px)}.idnc:focus-visible{outline:2px solid var(--acc,#2ee6c1);outline-offset:2px}
+.idnc.via{opacity:0;transform:translateX(16px)}
+.idnc .ida{flex:0 0 auto}
+.idnb{min-width:0;flex:1}
+.idnb p{margin:0;font:500 13.5px/1.3 "Inter",system-ui;color:var(--ink)}.idnb p b{font-weight:700}
+.idnb span{display:block;margin-top:2px;font:500 12px/1.3 "Inter",system-ui;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idni{flex:0 0 auto;display:grid;place-items:center}.idni svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.idnc.t-su{border-left-color:#22c98a}.idnc.t-su .idni{color:#22c98a}
+.idnc.t-giu{border-left-color:#ff5c6c}.idnc.t-giu .idni{color:#ff5c6c}
+.idnc.t-commento .idni{color:var(--acc,#2ee6c1)}
+.idnc .idx{margin-left:0}
+@keyframes idntin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.idnt{top:66px;right:10px;left:10px;width:auto}}
+.idbtn.sal svg{fill:none}.idbtn.sal.on{color:var(--acc,#2ee6c1);border-color:color-mix(in srgb,var(--acc,#2ee6c1) 55%,var(--line))}.idbtn.sal.on svg{fill:currentColor}
+.idsalva{display:inline-flex}
