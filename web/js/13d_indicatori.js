@@ -116,7 +116,19 @@ const EB_IND=(function(){
   for(let d=nU;d<=fine;d++)if(G[d]==null)G[d]=G[d-1];
   // valore di ogni candela: ufficiale se il giorno e' chiuso, altrimenti chiusura / prezzo realizzato
   const mv=N(n);for(let i=0;i<n;i++){const d=gi[i];if(d<0)continue;mv[i]=d<nU?G[d]:(rp>0?K.c[i]/rp:G[d]);}
-  return {G,gi,mv,nU};}
+  return {G,gi,mv,nU,O,rp};}
+ // v9.481 PREZZO REALIZZATO E FASCE (sul prezzo): prezzo medio pagato dalla rete (md.r, un valore al giorno) e le due
+ //   fasce di valutazione = prezzo realizzato x soglia dell'MVRV (2,4 "caro" e 3,5 "molto caro", regolabili).
+ //   Il prezzo sotto la linea verde vuol dire MVRV sotto 1. I giorni non ancora chiusi usano l'ultimo valore.
+ function rpbande(K,p){const b=mvrvBase(K);if(!b||!b.O.md.r)return null;const {gi,nU,O}=b,R=O.md.r,n=K.c.length,re=N(n),ca=N(n),mc=N(n);
+  for(let i=0;i<n;i++){const d=gi[i];if(d<0)continue;const v=d<nU?R[d]:(b.rp||R[nU-1]);if(!(v>0))continue;re[i]=v;ca[i]=v*p.a;mc[i]=v*p.b;}
+  return {realizzato:re,caro:ca,moltocaro:mc};}
+ // v9.481 PUELL MULTIPLE (minatori): ricavi del giorno dalle nuove monete / media degli ultimi 365 giorni (md.p x 1000).
+ //   Basso = i minatori incassano molto meno del solito. I giorni non ancora chiusi ripetono l'ultimo valore.
+ function puell(K){const b=mvrvBase(K);if(!b||!b.O.md.p)return null;const {gi,nU,O}=b,P=O.md.p,n=K.c.length,o=N(n);let ult=null;
+  for(let d=nU-1;d>=0&&ult==null;d--)if(P[d]>0)ult=P[d]/1000;
+  for(let i=0;i<n;i++){const d=gi[i];if(d<0)continue;const v=d<nU?(P[d]>0?P[d]/1000:null):ult;if(v!=null)o[i]=v;}
+  return {puell:o};}
  // MVRV Momentum: MVRV, la sua media a n giorni e la differenza (istogramma: sopra la media verde, sotto rosso)
  function mvrvmom(K,p){const b=mvrvBase(K);if(!b)return null;const {G,gi,mv}=b,n=K.c.length,M=N(G.length);let s=0;
   for(let d=0;d<G.length;d++){s+=G[d];if(d>=p.n)s-=G[d-p.n];if(d>=p.n-1)M[d]=s/p.n;}
@@ -156,7 +168,9 @@ const EB_IND=(function(){
   {id:"svp",nome:"Profilo dei volumi di sessione",cat:"Volume",dove:"prezzo",intraday:true,par:[P("righe","Righe",24,6,100),P("va","Area di valore %",70,50,95,5)],linee:["poc"],f:K=>({poc:N(K.c.length)})},
   // v9.478 indicatori EdgeValor validi solo sul grafico di Bitcoin (btc:true): fuori da Bitcoin non compaiono nell'elenco
   {id:"mvrvmom",nome:"MVRV Momentum",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("n","Media (giorni)",365,90,730)],linee:["mvrv","media","istogramma"],f:mvrvmom},
-  {id:"mvrvgg",nome:"MVRV Giorni consecutivi",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("a","Prima soglia",1,0.5,2,0.1),P("b","Seconda soglia",2,1,4,0.1),P("c","Terza soglia",2.8,1.5,8,0.1)],linee:["sopra1","sopra2","sopra3"],f:mvrvgg}];
+  {id:"mvrvgg",nome:"MVRV Giorni consecutivi",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("a","Prima soglia",1,0.5,2,0.1),P("b","Seconda soglia",2,1,4,0.1),P("c","Terza soglia",2.8,1.5,8,0.1)],linee:["sopra1","sopra2","sopra3"],f:mvrvgg},
+  {id:"rpbande",nome:"Prezzo realizzato e fasce",cat:"Bitcoin on-chain",dove:"prezzo",btc:true,par:[P("a","Fascia cara (MVRV)",2.4,1.5,4,0.1),P("b","Fascia molto cara (MVRV)",3.5,2,8,0.1)],linee:["realizzato","caro","moltocaro"],f:rpbande},
+  {id:"puell",nome:"Puell Multiple (minatori)",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("basso","Zona bassa sotto",0.5,0.2,1,0.1),P("alto","Zona alta sopra",4,2,10,0.5)],linee:["puell"],f:puell}];
  const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
  function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];

@@ -434,6 +434,15 @@ try{(function(){const el=$("azioni");if(!el)return;
  // v9.388 sesto valore = volume del giorno (x.vo, dal ramo azioni); null se manca: il grafico accende Volume, OBV, MFI e VWAP
  function d1Di(x){const V=new Map((x.vo||[]).map(r=>[r[0],r[1]])),v=g=>V.has(g)?V.get(g):null;
   const c=candele(x.d,x.cd,false);if(c)return c.map(r=>[r[0],r[2],r[3],r[4],r[1],v(r[0])]);return x.d.map(p=>[p[0],p[1],p[1],p[1],p[1],v(p[0])]);}
+ // v9.481 STORIA LUNGA DEL TITOLO (Ya, 19/12/2026: "allunga lo storico anche sull'azionario"): al grafico dei 2 anni si
+ //   mettono davanti le candele piu' vecchie del file lunghi/<TICKER>.json (ramo "azioni", cot_radar/azioni.py), riportate
+ //   sulla scala dei 2 anni nel primo giorno in comune (un dividendo o un frazionamento recente non crea scalini).
+ //   Senza file, o se la scala non si aggancia, il grafico resta di 2 anni. Le candele vecchie non hanno il volume.
+ function unisciLunga(d1,L,tk){try{if(!d1||!d1.length||!L||!L.d||!L.d.length)return d1;const g0=d1[0][0],M=new Map(L.d.map(r=>[r[0],r]));let k=null;
+   for(const r of d1.slice(0,60)){const v=M.get(r[0]);if(v&&v[4]>0&&r[4]>0){k=r[4]/v[4];break;}}
+   if(k==null||!(k>.02&&k<50)){console.warn("[EdgeValor] azioni: storia lunga di",tk,"non agganciata (nessun giorno in comune)");return d1;}
+   const V=L.d.filter(r=>r[0]<g0&&r[1]>0&&r[4]>0).map(r=>[r[0],r[1]*k,r[2]*k,r[3]*k,r[4]*k,null]);
+   console.log("[EdgeValor] azioni: storia lunga di",tk,"+"+V.length,"candele dal",V.length?V[0][0]:"-","· scala",k.toFixed(4));return V.concat(d1);}catch(e){console.warn("[EdgeValor] azioni: storia lunga",e);return d1;}}
  // reazione del prezzo a un'uscita: dopo la chiusura = giorno dopo sulla chiusura del giorno; prima dell'apertura =
  //   giorno stesso sulla chiusura del giorno prima; orario ignoto = dal giorno prima al giorno dopo
  function reazione(d1,o){const i=d1.findIndex(r=>r[0]>=o.d);if(i<1)return null;const c=k=>d1[k]&&d1[k][4];
@@ -479,7 +488,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return L.filter(e=>!isNaN(e.t));}
  function corpo(ov,t,x){const c=ov.querySelector(".azcorpo");
   // v9.300 grafico dei Mercati (giornaliero, settimanale, mensile) al posto dei periodi Oggi / 5 giorni / 1 anno / 2 anni / Storico
-  const NUOVO=!!(window.ebCandele&&x.d&&x.d.length>=60),d1=NUOVO?d1Di(x):null;
+  const NUOVO=!!(window.ebCandele&&x.d&&x.d.length>=60);let d1=NUOVO?d1Di(x):null;
   const PER=(haIntra(t)?[["oggi","Oggi"],["5g","5 giorni"]]:[]).concat([["1a","1 anno"],["2a","2 anni"],["max","Storico"]]);
   if(!PER.some(p=>p[0]==ST.per))ST.per="1a";
   const intra=ST.per=="oggi"||ST.per=="5g";
@@ -518,7 +527,10 @@ try{(function(){const el=$("azioni");if(!el)return;
      prezzo:()=>{const v=LV.p[t.t];return v&&v[0]&&v[2]?{p:v[0],t:v[2],prev:v[1]>0?v[1]:0}:null;}}});
     if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}};
    // il grafico aspetta il file dei conti al massimo 1,5 secondi (le E arrivano insieme alle candele, un solo disegno)
-   const tm=setTimeout(()=>parti(null),1500);utiliJ(t).then(u=>{clearTimeout(tm);if(!g.dataset.ok)parti(u);else if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}});
+   // v9.481 prima arriva (al massimo 1,2 secondi) la storia lunga, poi i conti nel tempo che resta degli 1,5 secondi
+   const t0=Date.now(),uP=utiliJ(t),lunga=typeof EB_RAW=="undefined"?Promise.resolve(null):fetch(EB_RAW+"azioni/lunghi/"+encodeURIComponent(t.t.replace(/[\^\/]/g,"_"))+".json").then(r=>r.ok?r.json():null).catch(()=>null);
+   Promise.race([lunga,new Promise(r=>setTimeout(()=>r(null),1200))]).then(L=>{d1=unisciLunga(d1,L,t.t);
+    const tm=setTimeout(()=>parti(null),Math.max(100,1500-(Date.now()-t0)));uP.then(u=>{clearTimeout(tm);if(!g.dataset.ok)parti(u);else if(u){cardConti(c.querySelector(".azcnt-b"),t,u,d1);chipConti(ov,t,u);}});});
    return;}
   if(intra)disegnaIntra(c.querySelector(".azgraf"),t,ST.per);
   else if(cand()){const g=c.querySelector(".azgraf"),cs=cand(),sett=ST.per=="2a"&&!cs.linea;tooltipC(g,cs,t.val,null,sett);

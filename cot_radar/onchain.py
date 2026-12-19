@@ -220,8 +220,18 @@ def calcola(righe):
     # v9.478 MVRV GIORNALIERO per gli indicatori del grafico di Bitcoin (MVRV Momentum, MVRV Giorni consecutivi):
     #   un valore per ogni giorno di calendario da MD_DAL all'ultimo giorno, MVRV x 1000 (intero, per pesare poco).
     #   Un giorno mancante nella fonte ripete il valore del giorno prima (si conta nel log).
-    md, buchi = [], 0
+    # v9.481 nello stesso calendario: "r" = prezzo realizzato del giorno (indicatore "Prezzo realizzato e fasce") e
+    #   "p" = Puell Multiple x 1000 (indicatore dei minatori; 0 = non calcolabile, servono 365 giorni di ricavi).
+    md, md_r, md_p, buchi = [], [], [], 0
     per_giorno = {r["d"]: r["mvrv"] for r in v if r["d"] >= MD_DAL}
+    rp_giorno = {r["d"]: x for r, x in zip(v, pr)}
+    puell_giorno, somma = {}, 0.0
+    for j, r in enumerate(righe):                                  # media mobile a 365 giorni dei ricavi, in un passaggio
+        somma += iss_l[j] or 0
+        if j >= 365:
+            somma -= iss_l[j - 365] or 0
+        if j >= 364 and iss_l[j] and somma > 0:
+            puell_giorno[r["d"]] = iss_l[j] / (somma / 365)
     if per_giorno:
         g, fine, prec = date.fromisoformat(min(per_giorno)), date.fromisoformat(ult["d"]), None
         md_dal = g.isoformat()
@@ -232,13 +242,16 @@ def calcola(righe):
                 x = prec
             md.append(int(round(x * 1000)))
             prec = x
+            y = rp_giorno.get(g.isoformat())
+            md_r.append(md_r[-1] if y is None and md_r else round(y or 0, 2 if (y or 0) < 100 else None))
+            md_p.append(int(round((puell_giorno.get(g.isoformat()) or 0) * 1000)))
             g += timedelta(days=1)
         log.info("on-chain: MVRV giornaliero per il grafico, %d giorni dal %s (%d giorni mancanti ripetuti)", len(md), md_dal, buchi)
     out = {"al": ult["d"], "prezzo": round(ult["p"]), "mvrv": round(ult["mvrv"], 3), "zona": zo, "gz": gz,
            "pr": round(pr[-1]), "nupl": round(1 - 1 / ult["mvrv"], 3), "z": None if z is None else round(z, 2),
            "mayer": round(mayer, 2), "puell": None if puell is None else round(puell, 2),
            "stat": st if st and st["robusta"] else None, "storia": storia, "halv": halving(righe),
-           "md": {"dal": md_dal, "v": md} if md else None}
+           "md": {"dal": md_dal, "v": md, "r": md_r, "p": md_p} if md else None}
     if out["halv"]:                                                # quota dei 21 milioni gia' emessa
         out["halv"]["emesse"] = round(ult["sply"] / 21e6 * 100, 2)
     log.info("on-chain: %s MVRV %.3f (zona %d da %d giorni), prezzo realizzato %d, Mayer %.2f, Puell %s, statistica %s",

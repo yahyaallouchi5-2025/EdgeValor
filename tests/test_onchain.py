@@ -57,6 +57,11 @@ class TestFormule(unittest.TestCase):
         self.assertEqual(md["v"][-1], 2499)
         self.assertEqual(md["v"][1000], md["v"][999])    # giorno mancante = valore del giorno prima
         self.assertIn("md", o.per_sito(d))
+        # v9.481 stesso calendario: prezzo realizzato (prezzo / MVRV) e Puell x 1000 (ricavi costanti -> 1000 dal giorno 365)
+        self.assertEqual((len(md["r"]), len(md["p"])), (1500, 1500))
+        self.assertAlmostEqual(md["r"][0], 100.0, places=1)
+        self.assertAlmostEqual(md["r"][-1], 100 / 2.499, places=1)
+        self.assertEqual((md["p"][100], md["p"][364], md["p"][-1]), (0, 1000, 1000))
 
     def test_giorni_in_zona(self):
         r = giorni_finti(mvrv=lambda i: 0.9 if i >= 1490 else 1.5)

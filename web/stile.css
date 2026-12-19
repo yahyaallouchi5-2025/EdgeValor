@@ -8127,3 +8127,8 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-dval input:focus{border-color:var(--acc,#2ee6c1)}
 .vfc-dval .ok{padding:8px 14px;border:0;border-radius:9px;background:var(--acc,#2ee6c1);color:#06201b;font:700 13px system-ui;cursor:pointer;transition:filter .15s}.vfc-dval .ok:hover{filter:brightness(1.08)}
 .vfc-dval .err{flex-basis:100%;margin:0;font-size:12.5px;color:var(--s)}
+/* v9.481 BUG (scheda dei titoli su PC): la barra dei disegni era piu' alta del grafico e copriva la card sotto.
+   Ora non esce mai dal grafico: se lo spazio non basta scorre dentro di se'. */
+.vfc-gw .vfc-dt{max-height:calc(100% - var(--dty,4px) - 4px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.vfc-gw .vfc-dt::-webkit-scrollbar{display:none}
+.vfc-gw .vfc-dt>*{flex:none}

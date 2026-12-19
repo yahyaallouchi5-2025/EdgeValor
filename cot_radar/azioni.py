@@ -383,6 +383,92 @@ def mensile_ok(m):
     return sum(s == 1 for s in salti) >= 0.9 * len(salti)
 
 
+# v9.481 STORIA LUNGA DEI TITOLI (Ya, 19/12/2026: "allunga lo storico anche sull'azionario: chi vuole tornare a un
+#   certo periodo per testare ha piu' annualita'"). Il file del titolo (titoli/<T>.json) tiene 2 anni e NON cambia.
+#   In piu', nel giorno della settimana del titolo (lo stesso dello storico mensile) e al massimo ogni LUNGA_RINNOVO
+#   giorni, si scaricano da Yahoo le candele giornaliere RETTIFICATE da LUNGA_DAL e si scrive
+#   lunghi/<T>.json = {"t", "al", "d": [[giorno, apertura, massimo, minimo, chiusura]]} con le sole sedute piu' vecchie
+#   di LUNGA_FINO giorni (le altre sono gia' nel file dei 2 anni; restano ~3 mesi in comune per agganciare la scala).
+#   La cartella "lunghi" sta nel ramo "azioni" FUORI da pubblico/: non entra nel sito (che resterebbe piu' pesante a
+#   ogni pubblicazione); la scheda la legge dal ramo, come i grafici dei mercati leggono il ramo "orari".
+#   La scheda del titolo (22_azioni.js) mette davanti alle candele dei 2 anni quelle piu' vecchie, riportate sulla
+#   stessa scala nel primo giorno in comune (cosi' un dividendo o un frazionamento recente non crea scalini).
+#   Mai bloccante: se lo scarico fallisce resta il file di prima; se il file non c'e' il grafico resta di 2 anni.
+#   DEBUG: python -c "from cot_radar import azioni as a; r=a.scarica_lunga('AAPL'); print(len(r), r[0], r[-1])"
+LUNGA_DAL = "2010-01-01"
+LUNGA_RINNOVO = 30
+LUNGA_FINO = 650               # giorni di calendario: le sedute piu' recenti di cosi' non si salvano (sono nel file dei 2 anni)
+LUNGA_MIN = 250                # sotto questo numero di sedute vecchie non vale la pena: nessun file
+LUNGA_PER_GIRO = 150           # scarichi al massimo per giro (~6 minuti in piu'): gli altri titoli al giro dopo
+
+
+def scarica_lunga(ticker, timeout=30, tentativi=2, attesa=2, leggi=None):
+    """[[giorno, o, h, l, c]] rettificate da LUNGA_DAL (Yahoo), oppure None. `leggi(url)` = risposta JSON (per i test)."""
+    p1 = int(datetime(*map(int, LUNGA_DAL.split("-")), tzinfo=timezone.utc).timestamp())
+    q = urllib.parse.urlencode({"period1": p1, "period2": int(time.time()), "interval": "1d",
+                                "includeAdjustedClose": "true", "events": "div,split"})
+    for n in range(tentativi):
+        try:
+            url = YAHOO.format(h=HOST[n % len(HOST)], t=urllib.parse.quote(ticker), q=q)
+            if leggi:
+                js = leggi(url)
+            else:
+                req = urllib.request.Request(url, headers={"User-Agent": "cot-radar/azioni"})
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    js = json.load(r)
+            res = js["chart"]["result"][0]
+            m, ind = res["meta"], res["indicators"]
+            qt = (ind.get("quote") or [{}])[0]
+            adj = (ind.get("adjclose") or [{}])[0].get("adjclose") or qt.get("close") or []
+            div = 100.0 if m.get("currency") in ("GBp", "GBX") else 1.0     # Londra quota in pence: sterline
+            righe = {}
+            for j, ts in enumerate(res.get("timestamp") or []):
+                o, h, l, c = (_i(qt.get(k), j) for k in ("open", "high", "low", "close"))
+                a = _i(adj, j)
+                if not (isinstance(c, (int, float)) and c > 0 and isinstance(a, (int, float)) and a > 0):
+                    continue
+                k = a / c / div                               # dal prezzo grezzo a quello rettificato (dividendi e frazionamenti)
+                o = o if isinstance(o, (int, float)) and o > 0 else c
+                h = h if isinstance(h, (int, float)) and h > 0 else max(o, c)
+                l = l if isinstance(l, (int, float)) and l > 0 else min(o, c)
+                righe[data_yahoo(ts, m)] = [float(f"{x * k:.5g}") for x in (o, max(h, o, c), min(l, o, c), c)]
+            out = [[g] + righe[g] for g in sorted(righe)]
+            if len(out) >= 2:
+                # granularita': deve essere giornaliera (Yahoo a volte comprime gli storici lunghi)
+                salti = sorted((date.fromisoformat(b[0]) - date.fromisoformat(a[0])).days for a, b in zip(out, out[1:]))
+                if salti[len(salti) // 2] > 4:
+                    log.warning("storia lunga di %s: Yahoo ha dato barre non giornaliere, scartata", ticker)
+                    return None
+            return out
+        except Exception as e:                                  # noqa: BLE001
+            log.info("storia lunga di %s: %s (tentativo %d/%d)", ticker, getattr(e, "code", type(e).__name__), n + 1, tentativi)
+        if n + 1 < tentativi and attesa:
+            time.sleep(attesa)
+    return None
+
+
+def aggiorna_lunga(t, cartella, oggi, scarica=scarica_lunga):
+    """Scrive lunghi/<T>.json se manca o ha piu' di LUNGA_RINNOVO giorni. -> True se ha chiamato la fonte.
+    Un titolo con poca storia salva la data con l'elenco vuoto, per non richiederlo a ogni giro."""
+    f = os.path.join(cartella, "lunghi", _nome_file(t) + ".json")
+    vecchio = _leggi(f) or {}
+    if str(vecchio.get("al") or "") >= (oggi - timedelta(days=LUNGA_RINNOVO)).isoformat():
+        return False
+    righe = scarica(t)
+    if righe is None:
+        log.info("storia lunga di %s: scarico non riuscito, resta il file di prima", t)
+        return True
+    fino = (oggi - timedelta(days=LUNGA_FINO)).isoformat()
+    righe = [r for r in righe if r[0] < fino]
+    if len(righe) < LUNGA_MIN:
+        righe = []
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    _scrivi(f, {"t": t, "al": oggi.isoformat(), "d": righe})
+    if righe:
+        log.info("storia lunga di %s: %d sedute dal %s", t, len(righe), righe[0][0])
+    return True
+
+
 def _nome_file(t):
     return t.replace("^", "_").replace("/", "_")
 
@@ -557,6 +643,14 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
                     if not mensile_ok(vecchio.get("m")):
                         rec["m"] = mensile_da_giornaliero(d)
                     rec["agg_m"] = oggi.isoformat()
+            # v9.481 storia lunga per il grafico: nel giorno del titolo, solo nel giro vero (pausa > 0), mai bloccante
+            if pausa and stato.setdefault("lunghi", 0) < LUNGA_PER_GIRO and oggi.weekday() == giorno_mensile(t):
+                try:
+                    if aggiorna_lunga(t, cartella, oggi):
+                        stato["lunghi"] += 1
+                        _dormi(pausa)
+                except Exception as e:                      # noqa: BLE001
+                    log.warning("storia lunga di %s non aggiornata (%s)", t, e)
             _scrivi(f, rec)
             stato["ok"] += 1
         else:

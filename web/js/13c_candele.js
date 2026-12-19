@@ -197,15 +197,15 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   DEBUG (F12): JSON.parse(localStorage.ebTec1) · localStorage.removeItem("ebTec1") riparte pulito
   const TEC_COL=["#b48cff","#5b9bff","#f3c75f","#f472b6","#38bdf8","#fb923c"],TEC_MAX=10,TEC_OK=SK&&typeof EB_IND!="undefined";
   // v9.478 indicatori on-chain di EdgeValor: solo sul grafico di Bitcoin e solo se la pagina ha l'MVRV giornaliero
-  //   OC_TUTTI=false: per ora li vede solo il fondatore (classe eb-admin); con l'OK di Ya si mette true e si aggiunge la Novita'
-  const OC_TUTTI=false,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
+  //   OC_TUTTI=true dal 19/12/2026 (OK di Ya): li vedono tutti gli abbonati; false = solo il fondatore (classe eb-admin)
+  const OC_TUTTI=true,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
   S.tec=[];S.tecC=null;S.ord=[];S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
-  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
-  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni"};
-  const TEC_D={mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
+  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
+  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell"};
+  const TEC_D={rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
    rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",dpo:"Prezzo senza la tendenza: sopra zero = sopra la sua media, i picchi segnano i cicli",sinewave:"Ciclo dominante: la linea gialla incrocia in su = minimo di ciclo, in giù = massimo; fascia grigia = tendenza, cicli non validi",
    bollinger:"Media con due bande: più larghe quando il prezzo si muove di più",keltner:"Media con due bande a distanza di ATR",atr:"Ampiezza media delle candele",volume:"Quantità scambiata a ogni candela",obv:"Volumi sommati nelle candele in rialzo, tolti in quelle in ribasso",mfi:"Come l'RSI, pesato per i volumi",vwap:"Prezzo medio pesato per i volumi da una candela a scelta",vwaps:"Prezzo medio pesato per i volumi, riparte a ogni seduta"};
-  const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||(id=="mvrvgg"?"#4fd6a3":null)||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
+  const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||(id=="mvrvgg"||id=="rpbande"?"#4fd6a3":null)||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
   const tecSalva=()=>{try{localStorage.setItem("ebTec1",JSON.stringify({l:S.tec,c:S.tecC}));}catch(_){}};
   if(TEC_OK){try{const v=JSON.parse(localStorage.getItem("ebTec1")||"null");
      if(v&&Array.isArray(v.l))S.tec=v.l.filter(t=>t&&EB_IND.per[t.id]).slice(0,TEC_MAX).map((t,j)=>({u:String(t.u||"t"+j),id:t.id,v:EB_IND.valori(t.id,t.v),col:/^#[0-9a-f]{6}$/i.test(t.col)?t.col:TEC_COL[j%TEC_COL.length],vis:t.vis!==false,zone:t.zone!==false}));
@@ -967,7 +967,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
    if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
-  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
+  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom"||id=="puell")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="sinewave"){const R=tecSerie(t,S.tf),c=R&&R.ciclo?R.ciclo.filter(x=>x!=null).pop():null;return "Sinewave"+(c?" · "+T("ciclo","cycle")+" "+Math.round(c):"");}   // v9.432 ciclo dominante misurato adesso
@@ -1016,6 +1016,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.478 lettura degli indicatori on-chain nella finestra delle impostazioni: stato di oggi + cosa ha fatto il prezzo
   //   sullo storico di QUESTO grafico nei due stati (si ricalcola da solo a ogni candela nuova) + esito del test.
   function tecStatOc(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf),N=B.length;if(!R||N<50)return "";const f2=v=>fx(v,2),pc=v=>(v>0?"+":"")+fx(v,0)+"%";
+   if(t.id=="rpbande"){const re=R.realizzato[N-1],c=B[N-1].c;if(re==null)return "";const sotto=c<re;
+    return `<p class="vfc-fsn">Oggi: prezzo realizzato <b>${fmt(re)}</b>, il prezzo è <b class="${sotto?"down":"up"}">${sotto?"sotto":"sopra"}</b> del ${fx(Math.abs(c/re-1)*100,1)}%. Fasce: ${fmt(R.caro[N-1])} e ${fmt(R.moltocaro[N-1])}.</p><ul class="vfc-fsl"><li>Prezzo sceso sotto il prezzo realizzato, 12 mesi dopo: in rialzo <b>4 volte su 5</b> (2012-2018) e <b>2 volte su 2</b> (2019-oggi)</li></ul><p class="vfc-fsn">È la zona che ha retto la verifica in tutti e due i periodi; dentro quei 12 mesi il drawdown mediano è stato -34% nel primo periodo. Le fasce alte nel periodo recente non hanno retto (sopra 2,4: in rialzo 4 volte su 8): valgono come riferimento del ciclo.</p>`;}
+   if(t.id=="puell"){const u=R.puell[N-1];if(u==null)return "";const z=u<=t.v.basso?"bassa":u>=t.v.alto?"alta":"";
+    return `<p class="vfc-fsn">Oggi: Puell <b>${f2(u)}</b>${z?`, <b class="${z=="bassa"?"up":"down"}">zona ${z}</b>`:", tra le due zone"}. Sotto ${fx(t.v.basso,1)} i minatori incassano meno della metà della loro media a un anno.</p><ul class="vfc-fsl"><li>Puell sceso sotto 0,5, 12 mesi dopo: prezzo in rialzo <b>4 volte su 5</b> (2012-2018) e <b>3 volte su 4</b> (2019-oggi)</li></ul><p class="vfc-fsn">La zona bassa ha retto la verifica nei due periodi. La zona alta no: dopo un Puell sopra 2 o sopra 3 il prezzo a 12 mesi è stato più spesso in rialzo, quindi vale solo come riferimento.</p>`;}
    if(t.id=="mvrvgg"){const u=k=>R[k][N-1],r=(k,so)=>`<li>Sopra ${fx(so,1)}: <b>${u(k)==null?"–":fx(u(k),0)+" giorni"}</b></li>`;
     return `<p class="vfc-fsn">Conta i giorni di fila con l'MVRV sopra ogni soglia: il conteggio torna a zero il giorno in cui l'MVRV scende sotto.</p><ul class="vfc-fsl">${r("sopra1",t.v.a)+r("sopra2",t.v.b)+r("sopra3",t.v.c)}</ul><p class="vfc-fsn">Le serie lunghe sopra la soglia più alta sono state solo 5 dal 2012: troppo poche per una statistica, vale come contesto del ciclo.</p>`;}
    const I=R.istogramma,u=I[N-1];if(u==null)return "";let gg=1;for(let i=N-2;i>=0&&I[i]!=null&&(I[i]>=0)==(u>=0);i--)gg++;
@@ -1040,10 +1044,10 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   function tecStatAgg(){const fi=W0.querySelector(".vfc-fi"),bx=fi&&fi.querySelector(".vfc-fst"),t=fi&&S.tec.find(z=>z.u==fi.dataset.u);if(!bx||!t)return;bx.innerHTML=tecStat({u:"__st",id:t.id,v:tecLeggi(fi,t).v});}
   function tecImpHTML(t){const d=EB_IND.per[t.id];return `<div class="vfc-fih"><button type="button" class="vfc-fbk" data-ind aria-label="Indietro" title="Indietro">${ico("indietro")}</button><div><b>${d.nome}</b><small>${TEC_D[t.id]||""}</small></div><button type="button" class="vfc-fx vfc-fx2" aria-label="Chiudi" title="Chiudi">${ico("x")}</button></div>
     <div class="vfc-fcm">${d.par.map(p=>`<label class="vfc-fr"><span>${p.nome}</span>${p.scelte?`<select data-p="${p.k}">${p.scelte.map(o=>`<option value="${o}"${t.v[p.k]==o?" selected":""}>${o[0].toUpperCase()+o.slice(1)}</option>`).join("")}</select>`:`<input type="number" inputmode="decimal" data-p="${p.k}" min="${p.min}" max="${p.max}" step="${p.passo}" value="${t.v[p.k]}">`}</label>`).join("")}
-     ${t.id=="rsi"?`<div class="vfc-fr"><span>Segna le zone sul grafico</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Segna le zone sul grafico"><i></i></button></div>`:""}
-     ${t.id=="supertrend"||t.id=="mvrvgg"?"":`<div class="vfc-fr"><span>Colore</span><span class="vfc-fco">${TEC_COL.map(c=>`<button type="button" data-col="${c}"${c==t.col?' class="on"':""} style="background:${c}" aria-label="Colore"></button>`).join("")}</span></div>`}
+     ${t.id=="rsi"||t.id=="puell"?`<div class="vfc-fr"><span>Segna le zone sul grafico</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Segna le zone sul grafico"><i></i></button></div>`:""}
+     ${t.id=="supertrend"||t.id=="mvrvgg"||t.id=="rpbande"?"":`<div class="vfc-fr"><span>Colore</span><span class="vfc-fco">${TEC_COL.map(c=>`<button type="button" data-col="${c}"${c==t.col?' class="on"':""} style="background:${c}" aria-label="Colore"></button>`).join("")}</span></div>`}
      ${t.id=="mvrvmom"?`<div class="vfc-fr"><span>Colora le candele sul ciclo</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Colora le candele sul ciclo"><i></i></button></div>`:""}
-     ${t.id=="rsi"||t.id=="sinewave"||t.id=="mvrvmom"||t.id=="mvrvgg"?`<div class="vfc-fst"></div>`:""}</div>
+     ${t.id=="rsi"||t.id=="sinewave"||EB_IND.per[t.id].btc?`<div class="vfc-fst"></div>`:""}</div>
     <div class="vfc-fip"><button type="button" data-pred>Predefinite</button><button type="button" class="ok" data-ok>Applica</button></div>`;}
   // FINESTRA: categorie, ricerca, elenco (+ aggiunge, X toglie, ruota = impostazioni), pannello delle impostazioni
   function tecFin(apre){const pop=W0.querySelector(".vfc-fin");if(!pop||pop.hidden||!TEC_OK)return;const F=S.fin;
@@ -1402,6 +1406,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       if(t.id=="mm")q+=P(R.media,c);
       else if(t.id=="canale")q+=P(R.massimo,c)+P(R.minimo,c)+P(R.centro,c," tr");
       else if(t.id=="bollinger"||t.id=="keltner")q+=fascia(R.alta,R.bassa,c)+P(R.alta,c)+P(R.bassa,c)+P(R.media,c," tr");
+      else if(t.id=="rpbande")q+=P(R.realizzato,"var(--b)")+P(R.caro,"#f3c75f"," tr")+P(R.moltocaro,"var(--s)"," tr");   // v9.481
       else if(t.id=="supertrend")q+=`<path class="vfc-te su" d="${H(linea(R.supertrend.map((v,i)=>R.verso[i]>0?v:null),Y))}"/><path class="vfc-te giu" d="${H(linea(R.supertrend.map((v,i)=>R.verso[i]<0?v:null),Y))}"/>`;
       else if(t.id=="sar"){const r=Math.max(1.2,Math.min(2.4,cw*.22));for(let i=a0;i<=a1;i++)if(R.sar[i]!=null)q+=`<circle class="vfc-ted" style="fill:${c}" cx="${X(i).toFixed(1)}" cy="${Y(R.sar[i]).toFixed(1)}" r="${r.toFixed(1)}"/>`;}
       else if(t.id=="ichimoku"){const av=R.avanti||0,sp=a=>a.map((_,i)=>i>=av?a[i-av]:null),A=sp(R.spanA),Bs=sp(R.spanB);   // le due linee della nuvola sono spostate avanti di `avanti` candele
@@ -1411,7 +1416,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
        for(let i=s0;i<=a1;){const g0=giornoDi(B[i].t);let j=i;while(j+1<B.length&&giornoDi(B[j+1].t)==g0)j++;
         const pv=profiloVol(B,i,j,t.v.righe,t.v.va);if(pv){const x0=X(i)-cw/2,x1=X(j)+cw/2;q+=profiloSVG(pv,x0,(x1-x0)*.7,x1,Y);}i=j+1;}}
       // RSI: candele in ipervenduto (punto verde sotto) e in ipercomprato (punto rosso sopra)
-      if(t.id=="rsi"&&t.zone!==false){const r=Math.max(1.6,Math.min(3,cw*.28));for(let i=a0;i<=a1;i++){const v=R.rsi[i];if(v==null)continue;
+      if((t.id=="rsi"||t.id=="puell")&&t.zone!==false){const r=Math.max(1.6,Math.min(3,cw*.28));for(let i=a0;i<=a1;i++){const v=(R.rsi||R.puell)[i];if(v==null)continue;
         if(v<=t.v.basso)q+=`<circle class="vfc-tez su" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].l)+r+5).toFixed(1)}" r="${r.toFixed(1)}"/>`;
         else if(v>=t.v.alto)q+=`<circle class="vfc-tez giu" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].h)-r-5).toFixed(1)}" r="${r.toFixed(1)}"/>`;}}
       q=q0+(q?`<g class="vfc-teg" data-tu="${t.u}">${q}${hit}</g>`:"");}
@@ -1463,7 +1468,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
-      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
+      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={puell:[t.v.alto,t.v.basso],rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
       let lo=Infinity,hi=-Infinity;
       if(fisso){lo=fisso[0];hi=fisso[1];}
       else{for(const n of LN)for(let i=a0;i<=a1;i++){const v=R[n][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}
