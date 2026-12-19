@@ -103,7 +103,7 @@ const EB_IND=(function(){
  // CANDELA -> GIORNO: una candela giornaliera vale il suo giorno; una settimanale o mensile vale il suo ultimo giorno;
  //   le candele dentro la giornata prendono il valore del loro giorno (media e conteggi restano sempre in GIORNI).
  // DEBUG (F12): EB_IND.calcola("mvrvmom",{t:[...],c:[...]},{n:365}); nei test i dati si passano con EB_IND.onchain(dati).
- let OC=null;const GG=864e5;
+ let OC=null,DL=null;const GG=864e5;
  function ocDati(){if(OC)return OC;try{return (typeof D!="undefined"&&D&&D.onchain)||null;}catch(_){return null;}}
  // serie giornaliera completa (ufficiale + giorni non ancora chiusi ricavati dalle candele) e giorno di ogni candela
  function mvrvBase(K){const O=ocDati();if(!O||!O.md||!O.md.v||!O.md.v.length||!K.t)return null;
@@ -123,6 +123,11 @@ const EB_IND=(function(){
  function rpbande(K,p){const b=mvrvBase(K);if(!b||!b.O.md.r)return null;const {gi,nU,O}=b,R=O.md.r,n=K.c.length,re=N(n),ca=N(n),mc=N(n);
   for(let i=0;i<n;i++){const d=gi[i];if(d<0)continue;const v=d<nU?R[d]:(b.rp||R[nU-1]);if(!(v>0))continue;re[i]=v;ca[i]=v*p.a;mc[i]=v*p.b;}
   return {realizzato:re,caro:ca,moltocaro:mc};}
+ // v9.482 BITCOIN E DOLLARO: variazione % del dollaro (DL = {g: date delle sedute, v: valore}, dato dal grafico con
+ //   EB_IND.dollaro) nelle ultime p.n sedute, per ogni candela: vale l'ultima seduta del dollaro fino al giorno della candela.
+ function btcusd(K,p){if(!DL||!DL.g||!K.t)return null;const n=K.c.length,o=N(n),G=DL.g,V=DL.v;let j=-1;
+  for(let i=0;i<n;i++){const g=new Date(K.t[i]).toISOString().slice(0,10);while(j+1<G.length&&G[j+1]<=g)j++;if(j>=p.n)o[i]=(V[j]/V[j-p.n]-1)*100;}
+  return {dollaro:o};}
  // v9.481 PUELL MULTIPLE (minatori): ricavi del giorno dalle nuove monete / media degli ultimi 365 giorni (md.p x 1000).
  //   Basso = i minatori incassano molto meno del solito. I giorni non ancora chiusi ripetono l'ultimo valore.
  function puell(K){const b=mvrvBase(K);if(!b||!b.O.md.p)return null;const {gi,nU,O}=b,P=O.md.p,n=K.c.length,o=N(n);let ult=null;
@@ -170,7 +175,8 @@ const EB_IND=(function(){
   {id:"mvrvmom",nome:"MVRV Momentum",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("n","Media (giorni)",365,90,730)],linee:["mvrv","media","istogramma"],f:mvrvmom},
   {id:"mvrvgg",nome:"MVRV Giorni consecutivi",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("a","Prima soglia",1,0.5,2,0.1),P("b","Seconda soglia",2,1,4,0.1),P("c","Terza soglia",2.8,1.5,8,0.1)],linee:["sopra1","sopra2","sopra3"],f:mvrvgg},
   {id:"rpbande",nome:"Prezzo realizzato e fasce",cat:"Bitcoin on-chain",dove:"prezzo",btc:true,par:[P("a","Fascia cara (MVRV)",2.4,1.5,4,0.1),P("b","Fascia molto cara (MVRV)",3.5,2,8,0.1)],linee:["realizzato","caro","moltocaro"],f:rpbande},
-  {id:"puell",nome:"Puell Multiple (minatori)",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("basso","Zona bassa sotto",0.5,0.2,1,0.1),P("alto","Zona alta sopra",4,2,10,0.5)],linee:["puell"],f:puell}];
+  {id:"puell",nome:"Puell Multiple (minatori)",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("basso","Zona bassa sotto",0.5,0.2,1,0.1),P("alto","Zona alta sopra",4,2,10,0.5)],linee:["puell"],f:puell},
+  {id:"btcusd",nome:"Bitcoin e dollaro",cat:"Bitcoin on-chain",dove:"sotto",btc:true,par:[P("n","Sedute",60,20,250),P("s","Calo deciso oltre (%)",3,1,8,0.5)],linee:["dollaro"],f:btcusd}];
  const per=Object.fromEntries(catalogo.map(x=>[x.id,x]));
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
  function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];
@@ -179,6 +185,6 @@ const EB_IND=(function(){
  function calcola(id,K,v){const d=per[id];if(!d||!K||!K.c||!K.c.length)return null;if(d.vol&&!(K.v&&K.v.some(x=>x>0)))return null;
   if(d.btc&&!ocDati())return null;   // senza volume vero l'indicatore non si calcola
   try{return d.f(K,valori(id,v));}catch(e){console.error("[EdgeValor] indicatore "+id+":",e);return null;}}
- return {catalogo,per,valori,calcola,onchain:x=>{OC=x||null;}};
+ return {catalogo,per,valori,calcola,onchain:x=>{OC=x||null;},dollaro:x=>{DL=x||null;}};
 })();
 if(typeof module!="undefined")module.exports=EB_IND;

@@ -70,7 +70,9 @@
  const DXYP={EURUSD:-0.576,USDJPY:0.136,GBPUSD:-0.119,USDCAD:0.091,USDCHF:0.036};let DXYm=null;
  function dxyDati(){if(DXYm)return DXYm;
   const K=Object.keys(DXYP),tot=K.reduce((a,k)=>a+Math.abs(DXYP[k]),0);
-  DXYm=Promise.all(K.map(k=>leggi(BASE_D+k+".FOREX.json"))).then(L=>{if(L.some(d=>!d||!d.d))return null;
+  // v9.482 anche la storia lunga dei cambi (d1x, se c'e'): le sedute piu' vecchie della prima di d1 vanno davanti
+  const lungo=k=>leggi(BASE_D.replace("/d1/","/d1x/")+k+".FOREX.json").catch(()=>null);
+  DXYm=Promise.all(K.map(k=>Promise.all([leggi(BASE_D+k+".FOREX.json"),lungo(k)]).then(([d,x])=>{if(!d||!d.d||!d.d.length||!x||!x.d)return d;const g0=d.d[0][0];return {d:x.d.filter(r=>r[0]<g0).concat(d.d)};}))).then(L=>{if(L.some(d=>!d||!d.d))return null;
    const M=L.map(d=>new Map(d.d.map(r=>[r[0],r[4]]))),g=[...M[0].keys()].filter(x=>M.every(m=>m.get(x)>0)).sort();
    const v=g.map(x=>Math.exp(K.reduce((a,k,j)=>a+DXYP[k]/tot*Math.log(M[j].get(x)),0))),e=[],hi=[],lo=[];
    for(let i=0;i<g.length;i++){let s=0;if(i>=50){for(let j=i-50;j<i;j++)s+=v[j];e.push((v[i]/(s/50)-1)*100);}else e.push(null);
@@ -89,6 +91,9 @@
   let i=X.g.length;while(i>0&&X.g[i-1]>=oggi)i--;if(i<50)return null;
   let sm=0;for(let j=i-50;j<i;j++)sm+=X.v[j];const n=Math.min(i,X.g.length-1);
   return {g:oggi,e:(v/(sm/50)-1)*100,hi:X.hi[n],lo:X.lo[n]};}
+ // v9.482 valore del dollaro ricostruito di adesso (giro live) -> {g, v} oppure null
+ function dxyOra(){const G=window.ebLive&&ebLive.graf;if(!G)return null;const K=Object.keys(DXYP),tot=K.reduce((a,k)=>a+Math.abs(DXYP[k]),0),q=K.map(k=>G[k+".FOREX"]);
+  if(q.some(x=>!x||!(x.p>0)))return null;return {g:new Date(Math.max(...q.map(x=>x.t||0))*1000).toISOString().slice(0,10),v:Math.exp(K.reduce((a,k,j)=>a+DXYP[k]/tot*Math.log(q[j].p),0))};}
  const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]
    :/^X(AU|AG)/.test(k||"")&&VAL.includes(k.slice(3))?[k.slice(3)]:["USD"];   // v9.102 oro/argento: notizie della valuta di quotazione
  const cache={};                                     // url -> Promise(dati | null)
@@ -200,9 +205,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   OC_TUTTI=true dal 19/12/2026 (OK di Ya): li vedono tutti gli abbonati; false = solo il fondatore (classe eb-admin)
   const OC_TUTTI=true,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
   S.tec=[];S.tecC=null;S.ord=[];S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
-  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
-  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell"};
-  const TEC_D={rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
+  const TEC_SG={mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",btcusd:"USD",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
+  const TEC_BR={dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell",btcusd:"Dollaro 60 sedute"};
+  const TEC_D={btcusd:"Variazione del dollaro: in verde il calo deciso, la fase buona per Bitcoin",rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
    rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",dpo:"Prezzo senza la tendenza: sopra zero = sopra la sua media, i picchi segnano i cicli",sinewave:"Ciclo dominante: la linea gialla incrocia in su = minimo di ciclo, in giù = massimo; fascia grigia = tendenza, cicli non validi",
    bollinger:"Media con due bande: più larghe quando il prezzo si muove di più",keltner:"Media con due bande a distanza di ATR",atr:"Ampiezza media delle candele",volume:"Quantità scambiata a ogni candela",obv:"Volumi sommati nelle candele in rialzo, tolti in quelle in ribasso",mfi:"Come l'RSI, pesato per i volumi",vwap:"Prezzo medio pesato per i volumi da una candela a scelta",vwaps:"Prezzo medio pesato per i volumi, riparte a ogni seduta"};
   const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||(id=="mvrvgg"||id=="rpbande"?"#4fd6a3":null)||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
@@ -948,7 +953,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   (sopra le candele o riquadro sotto) -> 4) elenco sul grafico (tecLeg) e finestra (tecFin) leggono lo stesso S.tec.
   // DEBUG (F12): ebCandele.tec() = scelte e ultimo valore di ogni indicatore
   // serie di un indicatore sul timeframe: calcolata su TUTTE le candele (anche quelle tagliate a sinistra), poi allineata a quelle a schermo
-  function tecSerie(t,tf){if(!TEC_OK)return null;if(EB_IND.per[t.id].btc&&!BTC_OC())return null;const cur=S.B[tf]||[],n=cur.length;if(!n)return null;const bt=S.Bt&&S.Bt[tf],k=bt?bt.k:0;
+  // v9.482 "Bitcoin e dollaro": la serie del dollaro arriva una volta (dxyDati) e il valore di oggi a ogni giro live
+  function tecDollaro(){if(S.DLc)return;S.DLc=1;
+   const carica=()=>dxyDati().then(X=>{if(!X)return;const g=X.g.slice(),v=X.v.slice(),L=dxyOra();
+     if(L){if(g[g.length-1]==L.g)v[v.length-1]=L.v;else if(L.g>g[g.length-1]){g.push(L.g);v.push(L.v);}}
+     EB_IND.dollaro({g,v});S.TC={};console.log("[EdgeValor] Bitcoin e dollaro: serie del dollaro pronta,",g.length,"sedute dal",g[0]);ridisegna();}).catch(e=>console.warn("[EdgeValor] Bitcoin e dollaro:",e));
+   carica();const r=()=>{if(!box.isConnected){removeEventListener("eb-live",r);return;}carica();};addEventListener("eb-live",r);}
+  function tecSerie(t,tf){if(!TEC_OK)return null;if(EB_IND.per[t.id].btc&&!BTC_OC())return null;if(t.id=="btcusd")tecDollaro();const cur=S.B[tf]||[],n=cur.length;if(!n)return null;const bt=S.Bt&&S.Bt[tf],k=bt?bt.k:0;
    const key=tf+"|"+t.id+"|"+JSON.stringify(t.v)+"|"+n+"|"+cur[n-1].c+"|"+k,M=S.TC||(S.TC={});if(M[t.u]&&M[t.u].key==key)return M[t.u].r;
    const F=k?bt.B.slice(0,k).concat(cur):cur,K={t:F.map(b=>b.t),o:F.map(b=>b.o),h:F.map(b=>b.h),l:F.map(b=>b.l),c:F.map(b=>b.c),v:F.some(b=>b.v>0)?F.map(b=>b.v!=null?b.v:null):null};
    const r0=EB_IND.calcola(t.id,K,Object.assign({},t.v,tecAncora(t,F)));let r=null;if(r0){r={};for(const x in r0)r[x]=Array.isArray(r0[x])?(k?r0[x].slice(k):r0[x]):r0[x];}
@@ -967,7 +978,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
    if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
-  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom"||id=="puell")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
+  function tecV(t,v){const id=t.id;if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="roc"||id=="btcusd")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom"||id=="puell")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="sinewave"){const R=tecSerie(t,S.tf),c=R&&R.ciclo?R.ciclo.filter(x=>x!=null).pop():null;return "Sinewave"+(c?" · "+T("ciclo","cycle")+" "+Math.round(c):"");}   // v9.432 ciclo dominante misurato adesso
@@ -1016,6 +1027,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   // v9.478 lettura degli indicatori on-chain nella finestra delle impostazioni: stato di oggi + cosa ha fatto il prezzo
   //   sullo storico di QUESTO grafico nei due stati (si ricalcola da solo a ogni candela nuova) + esito del test.
   function tecStatOc(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf),N=B.length;if(!R||N<50)return "";const f2=v=>fx(v,2),pc=v=>(v>0?"+":"")+fx(v,0)+"%";
+   if(t.id=="btcusd"){const u=R.dollaro[N-1];if(u==null)return "";const z=u<=-t.v.s;
+    return `<p class="vfc-fsn">Oggi: dollaro <b class="${u<0?"up":"down"}">${u>0?"+":""}${fx(u,1)}%</b> nelle ultime ${fx(t.v.n,0)} sedute${z?", <b class=\"up\">calo deciso</b>":u>=t.v.s?", in salita":""}. Il dollaro è ricostruito dai 5 cambi principali (stesso andamento dell'indice ufficiale) e si aggiorna dal vivo.</p><ul class="vfc-fsl"><li>Dollaro sceso oltre il 3% in 60 sedute, Bitcoin 90 giorni dopo: in rialzo <b>8 volte su 9</b> (2015-2020) e <b>4 volte su 5</b> (2021-oggi)</li></ul><p class="vfc-fsn">Il calo deciso del dollaro è la condizione che ha retto la verifica nei due periodi. Il dollaro in salita invece non ha dato una direzione stabile a Bitcoin: vale come contesto, non come segnale.</p>`;}
    if(t.id=="rpbande"){const re=R.realizzato[N-1],c=B[N-1].c;if(re==null)return "";const sotto=c<re;
     return `<p class="vfc-fsn">Oggi: prezzo realizzato <b>${fmt(re)}</b>, il prezzo è <b class="${sotto?"down":"up"}">${sotto?"sotto":"sopra"}</b> del ${fx(Math.abs(c/re-1)*100,1)}%. Fasce: ${fmt(R.caro[N-1])} e ${fmt(R.moltocaro[N-1])}.</p><ul class="vfc-fsl"><li>Prezzo sceso sotto il prezzo realizzato, 12 mesi dopo: in rialzo <b>4 volte su 5</b> (2012-2018) e <b>2 volte su 2</b> (2019-oggi)</li></ul><p class="vfc-fsn">È la zona che ha retto la verifica in tutti e due i periodi; dentro quei 12 mesi il drawdown mediano è stato -34% nel primo periodo. Le fasce alte nel periodo recente non hanno retto (sopra 2,4: in rialzo 4 volte su 8): valgono come riferimento del ciclo.</p>`;}
    if(t.id=="puell"){const u=R.puell[N-1];if(u==null)return "";const z=u<=t.v.basso?"bassa":u>=t.v.alto?"alta":"";
@@ -1468,7 +1481,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
-      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={puell:[t.v.alto,t.v.basso],rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
+      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={btcusd:[0,-t.v.s],puell:[t.v.alto,t.v.basso],rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
       let lo=Infinity,hi=-Infinity;
       if(fisso){lo=fisso[0];hi=fisso[1];}
       else{for(const n of LN)for(let i=a0;i<=a1;i++){const v=R[n][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}
@@ -1486,6 +1499,9 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
       if(id=="mvrvgg"){const z=YR(0).toFixed(1);[["sopra1","var(--b)"],["sopra2","#f3c75f"],["sopra3","var(--s)"]].forEach(([k,col])=>{let d="",ap=false;
         for(let i=a0;i<=a1+1;i++){const v=i<=a1?R[k][i]:null;if(v!=null&&v>0){if(!ap){d+=`M${X(i).toFixed(1)} ${z}`;ap=true;}d+=`L${X(i).toFixed(1)} ${YR(v).toFixed(1)}`;}else if(ap){d+=`L${X(i-1).toFixed(1)} ${z}Z`;ap=false;}}
         if(d)svg+=`<path class="vfc-oca" style="fill:${col}" d="${d}"/>`;});}
+      // v9.482 Bitcoin e dollaro: sfondo verde dove il dollaro e' sotto la soglia (calo deciso)
+      if(id=="btcusd"){let i0=-1;const s0=-t.v.s,fz=(a,b)=>{svg+=`<rect class="vfc-dlz" x="${(X(a)-cw/2).toFixed(1)}" y="${r0}" width="${(X(b)-X(a)+cw).toFixed(1)}" height="${h}"/>`;};
+       for(let i=a0;i<=a1+1;i++){const on=i<=a1&&R.dollaro[i]!=null&&R.dollaro[i]<=s0;if(on&&i0<0)i0=i;if(!on&&i0>=0){fz(i0,i-1);i0=-1;}}}
       const barre=id=="macd"||id=="mvrvmom"?R.istogramma:id=="volume"?R.volume:null;
       if(barre){let su="",giu="";const z=YR(0),bw=Math.max(1,cw*.6);for(let i=a0;i<=a1;i++){const v=barre[i];if(v==null)continue;const y=YR(v),up=id=="volume"?B[i].c>=B[i].o:v>=0;
         const r=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Math.min(y,z).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.6,Math.abs(y-z)).toFixed(1)}"/>`;if(up)su+=r;else giu+=r;}

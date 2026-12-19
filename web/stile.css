@@ -8132,3 +8132,5 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-gw .vfc-dt{max-height:calc(100% - var(--dty,4px) - 4px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .vfc-gw .vfc-dt::-webkit-scrollbar{display:none}
 .vfc-gw .vfc-dt>*{flex:none}
+/* v9.482 Bitcoin e dollaro: sfondo verde tenue dove il dollaro e' in calo deciso */
+.vfc-dlz{fill:var(--b);opacity:.12}

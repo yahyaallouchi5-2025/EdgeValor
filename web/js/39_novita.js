@@ -12,7 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
-  {d:"2026-12-19T17:00",t:"Bitcoin: indicatori on-chain sul grafico",p:1,x:"Sul grafico di Bitcoin, in Indicatori, la categoria Bitcoin on-chain: MVRV Momentum con le candele colorate sul ciclo, MVRV Giorni consecutivi, Prezzo realizzato con le fasce di valutazione e Puell Multiple dei minatori. Seguono il prezzo dal vivo."},
+  {d:"2026-12-19T17:00",t:"Bitcoin: indicatori on-chain sul grafico",p:1,x:"Sul grafico di Bitcoin, in Indicatori, la categoria Bitcoin on-chain: MVRV Momentum con le candele colorate sul ciclo, MVRV Giorni consecutivi, Prezzo realizzato con le fasce di valutazione, Puell Multiple dei minatori e Bitcoin e dollaro. Seguono il prezzo dal vivo."},
   {d:"2026-12-19T15:30",t:"Linee: doppio clic per scrivere prezzo o data",p:1,x:"Sul grafico un doppio clic su una linea orizzontale apre la casella del prezzo, su una verticale quella della data: la linea si sposta subito lì."},
   {d:"2026-12-19T14:30",t:"Zoom con la rotellina più rapido",p:1,x:"Sul grafico uno scatto di rotellina allarga o stringe le candele quasi il doppio di prima, anche sulla scala dei prezzi."},
   {d:"2026-12-19T13:30",t:"Community: pubblica le tue idee dal grafico",x:"Dal grafico il pulsante Pubblica porta la tua analisi nella scheda Community: like, dislike, commenti, profilo e avviso in app quando qualcuno reagisce a una tua idea."},
