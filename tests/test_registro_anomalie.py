@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """v9.13 registro anomalie (sorveglianza.py): COT in ritardo, riepilogo Telegram, fonti, aperte/chiuse."""
 import unittest
+import unittest.mock
 from datetime import datetime, timezone
 
 from cot_radar import sorveglianza as S
@@ -36,7 +37,9 @@ class Controlli(unittest.TestCase):
         p = S.problemi(sab, stato(creato="2026-11-28 10:00:00"), {"generato": "2026-11-28 10:00"}, None)
         self.assertFalse(any("Report COT" in x for x in p), p)
 
-    def test_riepilogo_telegram_mancante(self):
+    # v9.493 controllo attivo solo con Telegram acceso: qui si prova la logica a Telegram acceso
+    @__import__('unittest').mock.patch('cot_radar.sorveglianza._telegram_spento', return_value=False)
+    def test_riepilogo_telegram_mancante(self, _spento):
         p = S.problemi(MAR, stato(), OK_IND, OK_LIVE, cursore={"riepilogo_cot": "2026-11-10"})
         self.assertTrue(any(x.startswith("Riepilogo COT del 17/11") for x in p), p)
         # cursore non leggibile: nessun falso allarme

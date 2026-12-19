@@ -3,6 +3,7 @@
 import os
 import tempfile
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta, timezone
 
 from cot_radar import opportunita as o
@@ -101,7 +102,9 @@ class Messaggi(unittest.TestCase):
 
 
 class Sorveglianza(unittest.TestCase):
-    def test_giro_fermo(self):
+    # v9.493 controllo attivo solo con Telegram acceso: qui si prova la logica a Telegram acceso
+    @__import__('unittest').mock.patch('cot_radar.sorveglianza._telegram_spento', return_value=False)
+    def test_giro_fermo(self, _spento):
         from cot_radar import sorveglianza as sv
         adesso = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
         p = sv.problemi(adesso, opp={"ultimo_giro": "2026-12-03T07:00Z"})

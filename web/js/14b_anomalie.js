@@ -64,7 +64,7 @@
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
    :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
   // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
-  const tasto=`<button type="button" class="anriavvia"${RV=="via"?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span><b>${T("Riavvia i controlli")}</b><small>${esc(RV&&RV!="via"?RV:T("Controlla tutto e ripara da sola: prezzi live e giri falliti"))}</small></span></button>`;
+  const tasto=`<button type="button" class="anriavvia"${RV=="via"?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span><b>${T("Riavvia i controlli")}</b><small>${esc(RV&&RV!="via"?RV:T("Controlla tutto e ripara da sola: prezzi live, giri falliti, sito e dati fermi"))}</small></span></button>`;
   box.querySelector(".ancorpo").innerHTML=stato+tasto+
    (ap.length+gv.length>1?`<button type="button" class="anvista antutte" data-si="*" data-ore="${ORE_VISTA}">${T("Segna tutte come viste")}</button>`:"")+
    (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+

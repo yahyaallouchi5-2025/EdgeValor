@@ -381,7 +381,8 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
     if conti is not None:
         out += problemi_conti(adesso, conti)
     # 15) v9.173 messaggi Telegram "Opportunita'" (opportunita.py): il cursore registra l'ultimo giro riuscito
-    if isinstance(opp, dict) and opp.get("ultimo_giro"):
+    # v9.493 Telegram spento (config.TELEGRAM_SPENTO, canale gestito da Ya a mano): niente controllo di Opportunita'
+    if isinstance(opp, dict) and opp.get("ultimo_giro") and not _telegram_spento():
         try:
             ultimo = datetime.strptime(opp["ultimo_giro"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
             if (adesso - ultimo).total_seconds() > ORE_OPPORTUNITA * 3600:
@@ -480,7 +481,7 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
             if c["late"]:
                 out.append("Report COT del %s (uscito %s) non ancora nel sito: ultimo dato del %s."
                            % (_gm(c["expected"]), c["last_pub"].strftime("%d/%m %H:%M"), _gm(ultimo)))
-            elif cursore is not None:
+            elif cursore is not None and not _telegram_spento():   # v9.493 riepilogo su Telegram spento
                 from zoneinfo import ZoneInfo
                 ora_it = adesso.astimezone(ZoneInfo("Europe/Rome")).replace(tzinfo=None)
                 inviato = (cursore or {}).get("riepilogo_cot") or ""
@@ -824,9 +825,28 @@ ORE_TRA_RIAVVII = 2      # il ciclo live si riavvia al massimo una volta ogni 2 
 GIORNI_MEMORIA = 3       # dopo 3 giorni si dimenticano le riparazioni fatte
 
 
+def _telegram_spento():
+    """v9.493 True se l'invio a Telegram e' spento (i controlli dei messaggi Telegram non hanno senso)."""
+    try:
+        from . import config
+        return bool(getattr(config, "TELEGRAM_SPENTO", False))
+    except Exception:
+        return False
+
+
+# v9.496 (Ya, 19/12/2026: "devi allacciare i cablaggi al reset anomalia, darmi la possibilita' di resettare") altre
+#   riparazioni automatiche, usate dalla sorveglianza oraria e dal tasto "Riavvia i controlli" del Registro anomalie:
+#   (inizio del testo dell'anomalia, workflow da avviare, input, chiave di memoria, ore minime tra due avvii)
+RIPARAZIONI = (("Ultimo aggiornamento del sito con esito", "sito.yml", None, "sito", 3),
+               ("Calendario economico (fonti pubbliche)", "sito.yml", None, "sito", 3),
+               ("Strategy:", "azioni.yml", {"area": "usa"}, "strategy", 6),
+               ("Archivio COT completo", "dati-cot.yml", None, "datacot", 6))
+
+
 def riparabile(testo):
     """True se la sorveglianza prova a riparare da sola questo problema."""
-    return testo.startswith("Prezzi live fermi") or testo.startswith("Ultimo giro \"") or testo.startswith("Conti delle azioni fermi da")
+    return (testo.startswith("Prezzi live fermi") or testo.startswith("Ultimo giro \"") or testo.startswith("Conti delle azioni fermi da")
+            or any(testo.startswith(r[0]) for r in RIPARAZIONI))
 
 
 def _api(url, token, corpo):
@@ -879,6 +899,17 @@ def ripara(prob, prec, adesso, token, chiama=None, in_corso=None):
             if token and chiama(base + "workflows/azioni.yml/dispatches", token, {"ref": "main", "inputs": {"area": "usa"}}):
                 mem["conti"] = ora
                 azioni.append("Conti delle azioni: giro USA avviato in automatico.")
+            continue
+        # v9.496 riparazioni dalla tabella RIPARAZIONI (una sola volta per chiave nello stesso giro)
+        rip = next((r for r in RIPARAZIONI if p.startswith(r[0])), None)
+        if rip:
+            _, wf, inp, k, ore = rip
+            if k in mem and _eta_ore(adesso, mem[k]) < ore:
+                continue
+            corpo = {"ref": "main", "inputs": inp} if inp else {"ref": "main"}
+            if token and chiama(base + "workflows/%s/dispatches" % wf, token, corpo):
+                mem[k] = ora
+                azioni.append("%s: %s avviato in automatico." % (p.split(":")[0].split(" con ")[0], WORKFLOW.get(wf, wf)))
             continue
         m = re.match(r'Ultimo giro "(.+?)" fallito.*?/runs/(\d+)', p)
         file = next((f for f, n in WORKFLOW.items() if m and n == m.group(1)), None)

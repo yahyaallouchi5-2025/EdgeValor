@@ -30,6 +30,17 @@ def ultimo_buono(percorso):
         return None
 
 
+def _cot_completo(ultimo):
+    """True se il COT salvato e' gia' l'ultimo report pubblicato dalla CFTC (nessun report nuovo atteso). Mai un'eccezione."""
+    if not ultimo:
+        return False
+    try:
+        from . import calendario
+        return not calendario.calendario_cot(str(ultimo)[:10], tolleranza_ore=3)["late"]
+    except Exception:
+        return False
+
+
 def valuta(nuovo, vecchio):
     """Restituisce (pubblica, critici): pubblica=False se il nuovo risultato e' peggiore dell'ultimo buono."""
     critici, pubblica = [], True
@@ -43,6 +54,11 @@ def valuta(nuovo, vecchio):
             continue
         if st == "parziale":
             log.warning("PARACADUTE: fonte %s parziale (qualche serie dai dati salvati): non critico", fonte.upper())
+            continue
+        # v9.496 (Ya, 19/12/2026: "In manutenzione" con la CFTC in errore 503 di sabato sera) COT dai dati salvati ma
+        #   con gia' l'ultimo report uscito (calendario_cot non in ritardo): i dati sono completi, non e' critico
+        if fonte == "cot" and st == "cache" and _cot_completo(nuovo.get("cot_ultimo")):
+            log.warning("PARACADUTE: CFTC non raggiungibile, ma la copia ha gia' l'ultimo report (%s): non critico", nuovo.get("cot_ultimo"))
             continue
         if st != "online":
             critici.append(f"fonte {fonte.upper()} non disponibile ({st}): pubblicati gli ultimi dati validi")
