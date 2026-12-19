@@ -147,12 +147,8 @@ def monitoraggio(dal, al):
             if nome == "BoJ":
                 r.append(1)
             ann.append(r)
-    cot = []
-    ven = dal + timedelta(days=(4 - dal.weekday()) % 7)              # primo venerdi' da `dal`
-    while ven <= al + timedelta(days=4):
-        u = uscita_cot(ven)
-        if dal <= u <= al:
-            cot.append(_aware(et_to_utc(u, 15, 30)).strftime("%Y-%m-%dT%H:%MZ"))
-        ven += timedelta(days=7)
+    from .calendario import uscite_cot                              # v9.483 mercoledi' e venerdi' dal 16/12/2026
+    cot = [_aware(et_to_utc(u, 15, 30)).strftime("%Y-%m-%dT%H:%MZ")
+           for u, _, _ in uscite_cot(dal - timedelta(days=7), al) if dal <= u <= al]
     return {"ann": ann, "cot": cot}
 

@@ -6,6 +6,7 @@ Sono funzioni "pure": stesso input -> stesso output, nessun accesso a internet o
 Per questo sono le piu' facili da testare: vedi tests/test_calcoli.py.
 """
 import math
+from datetime import date
 from bisect import bisect_right
 
 
@@ -145,3 +146,32 @@ def data_yahoo(ts, meta):
         return datetime.fromtimestamp(ts, ZoneInfo(meta["exchangeTimezoneName"])).date().isoformat()
     except Exception:
         return datetime.fromtimestamp(ts + (meta.get("gmtoffset") or 0), tz=timezone.utc).date().isoformat()
+
+
+def una_per_settimana(righe, codice="cftc_contract_market_code", data="report_date_as_yyyy_mm_dd"):
+    """v9.483 dal 16/12/2026 la CFTC pubblica il COT due volte a settimana (dati del lunedi' il mercoledi', dati del
+    mercoledi' il venerdi'). Tutti i nostri calcoli (indici a 3 anni, 26 settimane, settimana scorsa, backtest) contano
+    le righe come SETTIMANE: qui teniamo per ogni mercato UNA riga per settimana (lun-dom), la piu' recente.
+    Prima del 16/12/2026 c'era gia' una riga a settimana (martedi'): nulla cambia. Righe senza data restano.
+    L'ordine delle righe tenute resta quello di partenza."""
+    tieni = {}
+    for i, r in enumerate(righe or []):
+        try:
+            d = str(r[data])[:10]
+            a, s, _ = date.fromisoformat(d).isocalendar()
+        except (KeyError, TypeError, ValueError):
+            continue
+        k = (str(r.get(codice) or "").strip(), a, s)
+        if k not in tieni or d >= tieni[k][0]:
+            tieni[k] = (d, i)
+    scelte = {i for _, i in tieni.values()}
+    out = []
+    for i, r in enumerate(righe or []):
+        try:
+            date.fromisoformat(str(r[data])[:10])
+        except (KeyError, TypeError, ValueError):
+            out.append(r)
+            continue
+        if i in scelte:
+            out.append(r)
+    return out

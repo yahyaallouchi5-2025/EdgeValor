@@ -62,7 +62,8 @@ class Termometro(unittest.TestCase):
     def finto(self, url):
         if "alternative.me" in url:
             return {"data": [{"value": str(10 + i % 80), "value_classification": "Extreme Fear", "timestamp": str(1700000000 + i * 86400)} for i in range(400)]}
-        return [{"report_date_as_yyyy_mm_dd": f"2025-{1 + i // 28:02d}-{1 + i % 28:02d}T00:00:00.000", "open_interest_all": "1000",
+        import datetime as _dt                                      # v9.483 un report a settimana (martedi'), come la CFTC
+        return [{"report_date_as_yyyy_mm_dd": (_dt.date(2025, 1, 7) + _dt.timedelta(weeks=i)).isoformat() + "T00:00:00.000", "open_interest_all": "1000",
                  "nonrept_positions_long_all": str(100 + i), "nonrept_positions_short_all": "100",
                  "noncomm_positions_long_all": "500", "noncomm_positions_short_all": str(500 + i)} for i in range(60)]
 

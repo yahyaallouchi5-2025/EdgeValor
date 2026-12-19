@@ -90,6 +90,55 @@ def uscita_cot(venerdi):
     return d
 
 
+# v9.483 COT DUE VOLTE A SETTIMANA (CFTC, comunicato 9336-26 del 14/12/2026): dal 16/12/2026 i dati del lunedi' escono
+# il mercoledi' e quelli del mercoledi' il venerdi', sempre alle 15:30 di New York. Festa federale nel giorno di
+# uscita -> primo giorno lavorativo dopo (calendario CFTC: ven 1/1/2027 -> lun 4/1/2027). COT_SALTATE = uscite che il
+# calendario ufficiale non prevede (ven 25/12/2026: nessuna uscita). Prima del 16/12/2026 vale uscita_cot (venerdi').
+COT_DOPPIO_DAL = date(2026, 12, 16)
+COT_SALTATE = {date(2026, 12, 25)}
+
+
+def uscite_cot(dal, al):
+    """[(giorno reale di uscita, giorno nominale, giorno dei dati)] in ordine, uscite nominali tra dal e al compresi.
+    Prima di COT_DOPPIO_DAL: venerdi' (dati del martedi', festivita' con uscita_cot); dopo: mercoledi' e venerdi'."""
+    out, d = [], dal
+    while d <= al:
+        if d < COT_DOPPIO_DAL:
+            if d.weekday() == 4:
+                out.append((uscita_cot(d), d, d - timedelta(days=3)))
+        elif d.weekday() in (2, 4) and d not in COT_SALTATE:
+            fest, u = _feste3(d.year), d
+            while u in fest or u.weekday() >= 5:
+                u += timedelta(days=1)
+            out.append((u, d, d - timedelta(days=2)))
+        d += timedelta(days=1)
+    return out
+
+
+def calendario_cot(last_date, tolleranza_ore=3):
+    """Come weekly_schedule ma per il COT con le due uscite a settimana (e quelle vecchie del venerdi' prima del
+    16/12/2026): data attesa dell'ultimo dato, ritardo, ultima e prossima uscita (ora italiana), festa del rinvio."""
+    now = utcnow()
+    oggi = now.date()
+    U = uscite_cot(oggi - timedelta(days=24), oggi + timedelta(days=24))
+    ora = lambda u: et_to_utc(u[0], 15, 30)
+    passate = [i for i, u in enumerate(U) if ora(u) <= now]
+    i = passate[-1] if passate else 0
+    if (last_date or "") < U[i][2].isoformat() and now < ora(U[i]) + timedelta(hours=tolleranza_ore) and i > 0:
+        i -= 1                                                     # dentro la tolleranza: vale ancora l'uscita prima
+    exp = U[i][2].isoformat()
+    nx = U[i + 1] if i + 1 < len(U) else U[-1]
+    fine = ora(nx)
+    ms = int((fine - datetime(1970, 1, 1)).total_seconds() * 1000)
+    nom = et_to_utc(nx[1], 15, 30)
+    fest = _feste3(nx[1].year)
+    festa = next((fest[nx[1] - timedelta(days=k)] for k in range(3) if nx[1] - timedelta(days=k) in fest), "") \
+        if nx[0] != nx[1] else ""
+    return {"expected": exp, "late": (last_date or "") < exp, "last_pub": utc_to_it(ora(U[i])),
+            "next": utc_to_it(fine), "next_ms": ms, "next_nominale": nx[1], "nominale_ms": int((nom - datetime(1970, 1, 1)).total_seconds() * 1000),
+            "nominale": fdt(utc_to_it(nom)), "festa": festa, "uscita_di": {u[2]: u[0] for u in U}}
+
+
 def uscita_fed(giovedi):
     """v7.65 il bilancio della Fed (H.4.1) esce il giovedi'; se e' festa federale (es. Thanksgiving) esce il
     primo giorno lavorativo dopo."""
@@ -152,9 +201,9 @@ def sources_status(cache, status, errors, assets, mort, fred):
     today = date.today()
 
     last_cot = max(a["date"] for a in assets.values() if a.get("date"))
-    c = weekly_schedule(last_cot, 4, 15, 30, 3, tolleranza_ore=3, sposta=uscita_cot)   # venerdi' 15:30 NY (o lunedi' dopo una festivita')
+    c = calendario_cot(last_cot, tolleranza_ore=3)   # v9.483 mercoledi' e venerdi' 15:30 NY (prima: solo venerdi')
     # v7.64 AVVISO IN PAGINA: se la prossima uscita e' spostata da una festivita' USA, la Dashboard lo dice in chiaro
-    festa = festa_cot(c["next_nominale"])
+    festa = c["festa"]
     out.append({"name": "COT (CFTC)", "last": fd(last_cot), "next": fdt(c["next"]), "next_ms": c["next_ms"],
                 "rinvio": festa or "", "nominale": c["nominale"], "nominale_ms": c["nominale_ms"],
                 "st": "late" if c["late"] else ("ok" if status["cot"] == "online" else "cache"),

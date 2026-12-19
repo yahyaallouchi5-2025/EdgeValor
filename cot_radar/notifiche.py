@@ -167,9 +167,10 @@ def etichetta_cot(cot):
     La data del COT e' il martedi' delle posizioni; il report esce il venerdi' (il lunedi' dopo nelle settimane di festa
     USA, calendario.uscita_cot)."""
     try:
-        from .calendario import uscita_cot
+        from .calendario import uscite_cot
         mar = datetime.strptime(cot, "%Y-%m-%d").date()
-        u = uscita_cot(mar + timedelta(days=3))
+        # v9.483 giorno reale di uscita del report con i dati di quel giorno (martedi'+3 prima, lunedi'/mercoledi'+2 ora)
+        u = next((x[0] for x in uscite_cot(mar, mar + timedelta(days=3)) if x[2] == mar), None) or mar + timedelta(days=3)
         return f"report COT di {GIORNI_BREVI[u.weekday()]} {u.day:02d}/{u.month:02d} · posizioni al {mar.day:02d}/{mar.month:02d}"
     except Exception:
         return f"COT del {cot[8:10]}/{cot[5:7]}/{cot[:4]}"

@@ -286,7 +286,8 @@ def sentimento(leggi_json=_json, oggi=None):
     except Exception as e:
         log.warning("termometro BTC: Fear & Greed non letto (%s)", type(e).__name__)
     try:
-        righe = sorted(leggi_json(COT_URL), key=lambda r: r["report_date_as_yyyy_mm_dd"])
+        from .calcoli import una_per_settimana                           # v9.483 COT due volte a settimana
+        righe = sorted(una_per_settimana(leggi_json(COT_URL)), key=lambda r: r["report_date_as_yyyy_mm_dd"])
         if righe:
             n = lambda r, k: float(r.get(k) or 0)
             netto = lambda r, a, b: (n(r, a) - n(r, b)) / n(r, "open_interest_all") * 100 if n(r, "open_interest_all") else None

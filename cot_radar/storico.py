@@ -24,6 +24,7 @@ import os
 from datetime import date, timedelta
 
 from .config import ARCHIVI_COT, ARCHIVIO_EXTRA, ASSETS, PREZZI_YAHOO, PRICES, ROOT
+from .calcoli import una_per_settimana
 from .log import log
 
 CARTELLA = os.path.join(ROOT, "storico")
@@ -357,7 +358,8 @@ def aggiorna_cot(recenti, scarica=None, cartella=CARTELLA, recupera=None):
         vecchie = vecchie + agg
         _scrivi_cot(cartella, sorted(vecchie, key=lambda r: (r[0], r[1])))
         log.info("archivio COT: %d settimane nuove aggiunte", len(agg))
-    return [dict(zip(COT_CAMPI, r)) for r in vecchie], {"stato": "ok", "righe": len(vecchie), "nuove": len(agg)}
+    # v9.483 l'archivio tiene tutte le date; a chi calcola si da' una riga per settimana (COT due volte a settimana)
+    return una_per_settimana([dict(zip(COT_CAMPI, r)) for r in vecchie]), {"stato": "ok", "righe": len(vecchie), "nuove": len(agg)}
 
 
 # --------------------------------------------------------------------------- archivi COT "extra" (per il confronto)
@@ -421,7 +423,7 @@ def aggiorna_extra(nome, scarica, cartella=CARTELLA, oggi=None, recupera=None):
     Restituisce (righe come dizionari, riepilogo). Un problema qui non tocca il sito: al massimo manca il confronto."""
     a, oggi = ARCHIVI_COT[nome], oggi or date.today()
     campi, meta = a["campi"], _meta(cartella)
-    dizionari = lambda rr: [{c: (x if x != "" else None) for c, x in zip(campi, r)} for r in rr]
+    dizionari = lambda rr: una_per_settimana([{c: (x if x != "" else None) for c, x in zip(campi, r)} for r in rr])   # v9.483
     try:
         vecchie = [r for r in (_riga_extra(x, campi) for x in leggi_extra(nome, cartella)) if r]
     except Exception as e:

@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from . import riserva
 from .config import (ARCHIVI_COT, ASSETS, CACHE, CFTC_RISORSA, CFTC_URL, ECB_REQ, ECB_URL, FRED_API_URL, FRED_IDS, FRED_URL, HISTORY_WEEKS,
                      TIMEOUT)
+from .calcoli import una_per_settimana
 from .log import log
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")   # accetta "2026-10-14" (giorno) e "2026-08" (mese)
@@ -55,7 +56,7 @@ def get_cftc():
     rows = json.loads(http(CFTC_URL + "?" + urllib.parse.urlencode(q)))
     if not rows:
         raise RuntimeError("risposta CFTC vuota")
-    return rows
+    return una_per_settimana(rows)            # v9.483 COT due volte a settimana: una riga per settimana
 
 
 def get_cftc_archivio(url, campi, inizio, pagina=50000, codici=None):
@@ -73,7 +74,7 @@ def get_cftc_archivio(url, campi, inizio, pagina=50000, codici=None):
         blocco = json.loads(http(url + "?" + urllib.parse.urlencode(q)))
         righe += blocco
         if len(blocco) < pagina:
-            return righe
+            return una_per_settimana(righe)   # v9.483 vedi calcoli.una_per_settimana
         offset += pagina
 
 

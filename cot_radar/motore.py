@@ -132,7 +132,8 @@ def ora_italia(s):
 
 def pubblicazione_cot(martedi_iso):
     """Il report del martedi' esce il venerdi' alle 15:30 di New York: istante UTC (per il backtest)."""
-    v = date.fromisoformat(martedi_iso) + timedelta(days=3)
+    d = date.fromisoformat(martedi_iso)
+    v = d + timedelta(days=2 if d >= date(2026, 12, 14) else 3)   # v9.483 dal 14/12/2026: lun->mer, mer->ven
     return datetime(v.year, v.month, v.day, 15, 30, tzinfo=timezone.utc) - timedelta(hours=scarto_ny(v))
 
 

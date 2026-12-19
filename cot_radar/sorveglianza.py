@@ -183,7 +183,7 @@ def orari_cot(adesso, ultimo, tolleranza_ore=ORE_COT):
     vero = C.utcnow
     C.utcnow = lambda: adesso.astimezone(timezone.utc).replace(tzinfo=None)
     try:
-        return C.weekly_schedule(ultimo, 4, 15, 30, 3, tolleranza_ore=tolleranza_ore, sposta=C.uscita_cot)
+        return C.calendario_cot(ultimo, tolleranza_ore=tolleranza_ore)   # v9.483 due uscite a settimana
     finally:
         C.utcnow = vero
 

@@ -638,7 +638,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    //   l'ultimo valore e' lo stesso di 1h, 4h e giornaliero (prima la settimanale restava al report precedente).
    const OGGI=new Date().toISOString().slice(0,10),FINE=i=>(tf=="w"||tf=="m")?(i<N-1?addGiorni(B[i+1].g,-1):OGGI):GIOR(tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
    const USC=MON&&MON.cot?MON.cot.map(t=>String(t).slice(0,10)).sort():[];
-   const reale=v=>{if(!USC.length)return v;const mar=addGiorni(v,-3);for(const u of USC)if(u>=mar&&u<=addGiorni(v,7))return u;return v;};
+   const reale=v=>{if(!USC.length)return v;const mar=addGiorni(v,2);for(const u of USC)if(u>=mar&&u<=addGiorni(v,9))return u;return v;};   // v9.483 prima uscita da 2 giorni dopo il dato (lun->mer, mer->ven, mar->ven)
    const cot=new Array(N).fill(null),C=(O.cot||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1);
    if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=FINE(i);
      while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10))cot[i]=C[k][1];}}
