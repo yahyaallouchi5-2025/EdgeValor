@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from . import riserva
 from .config import (ARCHIVI_COT, ASSETS, CACHE, CFTC_RISORSA, CFTC_URL, ECB_REQ, ECB_URL, FRED_API_URL, FRED_IDS, FRED_URL, HISTORY_WEEKS,
                      TIMEOUT)
+from . import cftc_fonte
 from .calcoli import una_per_settimana
 from .log import log
 
@@ -41,19 +42,18 @@ def http(url):
         return r.read().decode("utf-8", "ignore")
 
 
+def _id_cftc(url):
+    """v9.485 "https://publicreporting.cftc.gov/resource/6dca-aqww.json" -> "6dca-aqww"."""
+    return url.rstrip("/").split("/")[-1].split(".")[0]
+
+
 def get_cftc():
     """Report COT: una sola richiesta per tutti i mercati e tutte le settimane dello storico."""
     since = (date.today() - timedelta(weeks=HISTORY_WEEKS)).isoformat()
-    codes = ",".join(f"'{a[1]}'" for a in ASSETS)
-    q = {
-        # chiediamo solo le colonne che ci servono: il download e' molto piu' leggero
-        "$select": "report_date_as_yyyy_mm_dd,cftc_contract_market_code,open_interest_all,"
-                   "noncomm_positions_long_all,noncomm_positions_short_all,comm_positions_long_all,comm_positions_short_all",
-        "$where": f"cftc_contract_market_code in({codes}) AND report_date_as_yyyy_mm_dd >= '{since}'",
-        "$order": "report_date_as_yyyy_mm_dd ASC",
-        "$limit": "50000",
-    }
-    rows = json.loads(http(CFTC_URL + "?" + urllib.parse.urlencode(q)))
+    # v9.485 download "a prova di cambi" (colonne rinominate o dataset spostato): vedi cftc_fonte.py
+    campi = ["report_date_as_yyyy_mm_dd", "cftc_contract_market_code", "open_interest_all", "noncomm_positions_long_all",
+             "noncomm_positions_short_all", "comm_positions_long_all", "comm_positions_short_all"]
+    rows = cftc_fonte.scarica(http, _id_cftc(CFTC_URL), campi, [a[1] for a in ASSETS], since)
     if not rows:
         raise RuntimeError("risposta CFTC vuota")
     return una_per_settimana(rows)            # v9.483 COT due volte a settimana: una riga per settimana
@@ -63,19 +63,9 @@ def get_cftc_archivio(url, campi, inizio, pagina=50000, codici=None):
     """Righe di un report CFTC (qualsiasi: Legacy, Combined, TFF, Disaggregated) per i NOSTRI mercati,
     dalla data 'inizio' in poi, scaricate a pagine da 50.000 (limite dell'API). Solo le colonne 'campi'.
     v9.44 codici = solo questi mercati (recupero dello storico di un mercato appena aggiunto ad ASSETS)."""
-    codes = ",".join(f"'{c}'" for c in (codici or [a[1] for a in ASSETS]))
-    righe, offset = [], 0
-    while True:
-        q = {
-            "$select": ",".join(campi),
-            "$where": f"cftc_contract_market_code in({codes}) AND report_date_as_yyyy_mm_dd >= '{inizio}'",
-            "$order": "cftc_contract_market_code,report_date_as_yyyy_mm_dd", "$limit": str(pagina), "$offset": str(offset),
-        }
-        blocco = json.loads(http(url + "?" + urllib.parse.urlencode(q)))
-        righe += blocco
-        if len(blocco) < pagina:
-            return una_per_settimana(righe)   # v9.483 vedi calcoli.una_per_settimana
-        offset += pagina
+    righe = cftc_fonte.scarica(http, _id_cftc(url), campi, codici or [a[1] for a in ASSETS], inizio,
+                               ordine=("cftc_contract_market_code", "report_date_as_yyyy_mm_dd"), pagina=pagina)   # v9.485
+    return una_per_settimana(righe)   # v9.483 vedi calcoli.una_per_settimana
 
 
 def get_cftc_tutto(inizio="1986-01-01", pagina=50000, codici=None):
