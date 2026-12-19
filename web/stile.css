@@ -8159,3 +8159,30 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .idpriv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .idth .idpriv.t{position:absolute;right:8px;top:8px;background:rgba(11,13,17,.82);padding:4px 9px;font-size:11.5px}
 .idvis button svg{width:13px;height:13px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* RIVEDI inizio — v9.491 riquadro "Com'e' andata" dell'idea (web/js/44e_rivedi.js); copiato anche nella pagina /idea/ */
+.ebrv{position:relative;background:#0b0d11;display:flex;flex-direction:column}
+.ebrv [hidden]{display:none!important}
+.rvbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #252a33}
+.rvseg{display:inline-flex;background:#171a21;border:1px solid #252a33;border-radius:99px;padding:3px;gap:2px}
+.rvseg button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#9aa3b1;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:6px 12px;border-radius:99px;cursor:pointer;transition:background .15s,color .15s}
+.rvseg button:hover{color:#eef1f5}.rvseg button.on{background:#2ec4b6;color:#03141a}
+.rvseg svg{width:12px;height:12px;fill:currentColor}
+.rvfsb{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #252a33;border-radius:10px;background:#171a21;color:#d2d7df;cursor:pointer;transition:border-color .15s,color .15s}
+.rvfsb:hover{border-color:#2ec4b6;color:#2ec4b6}.rvfsb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rvimg img{display:block;width:100%;height:auto;cursor:zoom-in}
+.rvgra{position:relative;aspect-ratio:16/9;min-height:260px;max-height:72vh}
+.rvgra canvas{position:absolute;inset:0;display:block;touch-action:pan-y;cursor:crosshair}
+.rvinfo{position:absolute;left:10px;top:8px;right:120px;display:flex;flex-wrap:wrap;gap:4px 14px;font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#9aa3b1;pointer-events:none}
+.rvinfo b{color:#eef1f5;font-weight:700}.rvinfo b.su{color:#1fc48c}.rvinfo b.giu{color:#f2716b}
+.rvplay{position:absolute;right:10px;top:8px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:6px 14px 6px 10px;background:#2ec4b6;color:#03141a;font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(46,196,182,.25);transition:filter .15s}
+.rvplay:hover{filter:brightness(1.1)}.rvplay svg{width:14px;height:14px;fill:currentColor;stroke:currentColor;stroke-width:0}
+.rvplay svg path[d^="M4 12"]{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rvmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:8px 14px;border-radius:10px;background:rgba(23,26,33,.92);border:1px solid #252a33;color:#d2d7df;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;max-width:86%}
+.ebrv:fullscreen,.ebrv.rvfs{width:100vw;height:100vh;height:100dvh}
+.ebrv.rvfs{position:fixed;inset:0;z-index:2147483000}
+html.rvbloc,html.rvbloc body{overflow:hidden}
+.ebrv:fullscreen .rvimg,.ebrv.rvfs .rvimg{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.ebrv:fullscreen .rvimg img,.ebrv.rvfs .rvimg img{width:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:default}
+.ebrv:fullscreen .rvgra,.ebrv.rvfs .rvgra{flex:1;aspect-ratio:auto;max-height:none}
+@media (max-width:600px){.rvgra{aspect-ratio:4/3}.rvinfo{right:96px;font-size:11.5px;gap:2px 10px}.rvseg button{padding:6px 10px}.rvplay{padding:6px 12px 6px 8px}}
+/* RIVEDI fine */

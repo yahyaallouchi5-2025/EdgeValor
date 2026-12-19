@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-19T22:30",t:"Community: rivedi com'è andata",x:"Apri un'idea e premi Com'è andata: le candele dopo la pubblicazione scorrono dalla linea del giorno in cui è uscita, con variazione, massimo e minimo. Il mirino mostra data e prezzo, e c'è lo schermo intero. Funziona anche nel link condiviso."},
   {d:"2026-12-19T21:00",t:"Community: idee pubbliche o private",x:"Quando pubblichi scegli Pubblica o Privata. Un'idea pubblica ha il pulsante Condividi: il link si apre anche per chi non ha un account. Le idee private le vedi solo tu e puoi renderle pubbliche quando vuoi."},
   {d:"2026-12-19T20:00",t:"Linee: testo sopra, sotto o in mezzo",x:"Doppio clic (sul telefono doppio tocco) su una linea orizzontale: oltre al prezzo scrivi un testo, per esempio «Chiusura FVG», e scegli se metterlo sopra, sotto o in mezzo alla linea."},
   {d:"2026-12-19T19:00",t:"COT due volte a settimana",x:"Dal 16 dicembre la CFTC pubblica il COT il mercoledì e il venerdì alle 21:30. Il terminale legge entrambi i report, mostra la prossima uscita giusta e tiene un dato per settimana, così indici e confronti restano coerenti con lo storico."},

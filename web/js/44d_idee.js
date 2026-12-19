@@ -165,6 +165,16 @@
  const salvaHtml=x=>`<button type="button" class="idbtn sal${x.salvata?" on":""}" data-salva aria-pressed="${!!x.salvata}">${ICO.salva}<span>${x.salvata?L("Salvata","Saved"):L("Salva","Save")}</span></button>`;
  const commento=c=>`<div class="idcm" data-cm="${c.id}">${av(c.nick)}<div><button type="button" class="idaut" data-nick="${ex(c.nick)}"><b>${ex(c.nick)}</b></button><small>${fa(c.creato)}</small><p>${ex(c.testo)}</p></div>
    <button type="button" class="idcmx" data-${c.mio||S.admin?"togli":"segnala"}-cm="${c.id}" title="${c.mio||S.admin?L("Togli il commento","Remove the comment"):L("Segnala","Report")}" aria-label="${c.mio||S.admin?L("Togli il commento","Remove the comment"):L("Segnala","Report")}">${c.mio||S.admin?ICO.x:ICO.band}</button></div>`;
+ /* v9.491 COM'E' ANDATA (web/js/44e_rivedi.js): immagine dell'idea, schermo intero, candele dopo la pubblicazione con
+    Play e mirino data/prezzo. Il simbolo delle candele si ricava dallo strumento (stessa regola del grafico dal vivo);
+    se manca nel database e l'idea e' dell'utente, si registra (idee_serie) per la pagina pubblica /idea/. */
+ function serieDi(x){try{const sp=String(x.simbolo||"");if(sp[0]=="z"||typeof chiaveCandele!="function")return x.serie||null;
+   const c=chiaveCandele(sp);if(!c)return x.serie||null;if(c.sym)return c.sym;const k=window.ebCandele&&ebCandele.simbolo&&ebCandele.simbolo(c.k);return k&&k[0]||x.serie||null;}
+  catch(e){console.warn("[EdgeValor] community: simbolo delle candele non trovato",e);return x.serie||null;}}
+ function rivedi(box,x){if(!box)return;const se=serieDi(x);
+  if(typeof window.ebRivedi!="function"){box.innerHTML=`<img src="${img(x.img)}" alt="${ex(x.titolo)}" style="display:block;width:100%">`;return;}
+  ebRivedi(box,{serie:se,tf:x.tf,t:Date.parse(x.creata),prezzo:+x.prezzo||0,img:img(x.img),titolo:x.titolo,en:typeof EB_LANG!="undefined"&&EB_LANG=="en"});
+  if(se&&x.mia&&x.serie!=se)rpc("idee_serie",{p_id:x.id,p_serie:se}).then(k=>{if(k&&k.ok){x.serie=se;console.log("[EdgeValor] community: simbolo delle candele registrato",x.id,se);}}).catch(()=>{});}
  function apri(id){const el=sez();if(!el||!id)return;S.vista="idea";S.idea=null;
   el.innerHTML=`<div class="idtop"><button type="button" class="idbtn s" data-indietro>← Community</button></div><div class="idcorpo"><p class="idvuoto">${L("Carico…","Loading…")}</p></div>`;
   try{window.scrollTo({top:0});}catch(_){}
@@ -172,7 +182,7 @@
    if(!r||!r.ok){c.innerHTML=`<p class="idvuoto">${errore(r&&r.errore)}</p>`;return;}
    S.idea=r;const x=r.idea,a=r.autore||{},cm=r.commenti||[];console.log("[EdgeValor] community: idea",x.id,x.nome,x.tf);
    c.innerHTML=`<div class="iddet"><div>
-     <div class="idgra"><img src="${img(x.img)}" alt="${ex(x.titolo)}"><div class="idgb"><b>${ex(x.nome)}</b><span>${ex(TF()[x.tf]||x.tf)} · ${L("pubblicata il","published on")} ${dataOra(x.creata)}</span>
+     <div class="idgra"><div class="idrv"></div><div class="idgb"><b>${ex(x.nome)}</b><span>${ex(TF()[x.tf]||x.tf)} · ${L("pubblicata il","published on")} ${dataOra(x.creata)}</span>
       <button type="button" class="idbtn s p" data-vivo>${L("Apri sul grafico dal vivo","Open on the live chart")}</button></div></div>
      <div class="idau">${av(a.nick,"m")}<button type="button" class="idaut g" data-nick="${ex(a.nick)}"><b>${ex(a.nick)}</b><small>${num(a.idee)} ${a.idee==1?L("idea","idea"):L("idee","ideas")} · <span data-fol>${num(a.follower)}</span> follower</small></button>
       ${a.io?"":`<button type="button" class="idbtn s${a.seguo?" on":""}" data-segui="${ex(a.nick)}">${a.seguo?L("Segui già","Following"):"+ "+L("Segui","Follow")}</button>`}<i></i>${dirHtml(x.dir,"in")}</div>
@@ -182,7 +192,8 @@
       ${x.mia||S.admin?`<button type="button" class="idbtn mute" data-togli>${L("Togli l'idea","Remove the idea")}</button>`:""}
       ${x.mia?"":`<button type="button" class="idbtn mute" data-segnala>${ICO.band}${L("Segnala","Report")}</button>`}</div></div>
     <aside class="idcom"><h2>${L("Commenti","Comments")} · <span data-ncm>${cm.length}</span></h2><div class="idcml">${cm.length?cm.map(commento).join(""):`<p class="idvuoto s">${L("Ancora nessun commento.","No comments yet.")}</p>`}</div>
-     <form class="idinp"><input type="text" maxlength="500" placeholder="${L("Scrivi un commento…","Write a comment…")}" aria-label="${L("Scrivi un commento","Write a comment")}" autocomplete="off"><button type="submit" aria-label="${L("Invia","Send")}">➤</button></form><p class="iderr" hidden></p></aside></div>`;})
+     <form class="idinp"><input type="text" maxlength="500" placeholder="${L("Scrivi un commento…","Write a comment…")}" aria-label="${L("Scrivi un commento","Write a comment")}" autocomplete="off"><button type="submit" aria-label="${L("Invia","Send")}">➤</button></form><p class="iderr" hidden></p></aside></div>`;
+   rivedi(c.querySelector(".idrv"),x);})
   .catch(e=>{console.warn("[EdgeValor] community: idea non letta",e);const c=el.querySelector(".idcorpo");if(c)c.innerHTML=`<p class="idvuoto">${L("Idea non disponibile ora.","Idea not available now.")}</p>`;});}
 
  /* ---------- PROFILO ---------- */
@@ -290,7 +301,8 @@
     .then(()=>A().db("istantanee",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({id,simbolo:o.spec||"",nome,tf:o.tf,prezzo:o.prezzo})}))
     .then(()=>rpc("idee_pubblica2",{p_img:id,p_simbolo:spec,p_nome:nome,p_mercato:mercatoDi(spec),p_tf:o.tf,p_dir:dir,p_titolo:ti,p_testo:te,p_pubblica:pub}))
     .then(r=>{if(!r||!r.ok){console.warn("[EdgeValor] community: idea rifiutata",r&&r.errore);ripristina(errore(r&&r.errore));return;}
-     console.log("[EdgeValor] community: idea pubblicata",r.id,nome,o.tf);try{URL.revokeObjectURL(url);}catch(_){}
+     console.log("[EdgeValor] community: idea pubblicata",r.id,nome,o.tf);
+     {const se=serieDi({simbolo:spec});if(se)rpc("idee_serie",{p_id:r.id,p_serie:se}).then(k=>console.log("[EdgeValor] community: simbolo delle candele",r.id,se,k&&k.ok)).catch(()=>{});}try{URL.revokeObjectURL(url);}catch(_){}
      console.log("[EdgeValor] community: visibilita'",pub?"pubblica":"privata");
      m.querySelector(".iddlg").innerHTML=`<h2>${pub?L("Idea pubblicata","Idea published"):L("Idea salvata come privata","Idea saved as private")}</h2><p class="idnota">${pub?L("La trovi nella Community e nel tuo profilo. Condividi il link: si apre anche senza account.","You find it in the Community and on your profile. Share the link: it opens even without an account."):L("La vedi solo tu, nel tuo profilo.","Only you see it, on your profile.")}</p>
       <div class="idfi">${pub?`<button type="button" class="idbtn" data-condividi>${ICO.link}${L("Copia il link","Copy the link")}</button>`:""}<button type="button" class="idbtn" data-chiudi>${L("Resta sul grafico","Stay on the chart")}</button><button type="button" class="idbtn p" data-vedi>${L("Vai alla Community","Go to the Community")}</button></div>`;

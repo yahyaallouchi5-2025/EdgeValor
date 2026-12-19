@@ -297,7 +297,7 @@ CSS_IDEA = """
 .ipaut{color:var(--ink2);font-size:14.5px}.ipaut b{color:var(--ink)}
 .ipdir{display:inline-block;padding:3px 10px;border-radius:99px;font:700 12.5px "Inter",system-ui;border:1px solid var(--line)}
 .ipdir.l{color:#38d39f;border-color:rgba(56,211,159,.45)}.ipdir.s{color:#f2716b;border-color:rgba(242,113,107,.45)}.ipdir.n{color:var(--ink2)}
-.ipimg{display:block;width:100%;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b0f17;cursor:zoom-in}
+.iprv{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ipimg{display:block;width:100%;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b0f17;cursor:zoom-in}
 .ipimg img{display:block;width:100%;height:auto;min-height:180px}
 .iptx{padding:18px 22px;color:var(--ink2);font-size:16px;line-height:1.65}.iptx p{margin:0 0 12px}
 .ipaz{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 20px}
@@ -340,11 +340,13 @@ JS_IDEA = """<script>(function(){var API="__API__",PUB="__PUB__",$=function(x){r
   document.title=x.titolo+" · "+x.nome+" · EdgeValor";
   art.innerHTML='<div class="iphd"><small><b>'+es(x.nome)+'</b> · '+es(TF[x.tf]||x.tf)+' '+dir+'</small><h1>'+es(x.titolo)+'</h1>'+
    '<div class="ipaut">di <b>'+es(x.nick)+'</b> · '+data(x.creata)+'</div></div>'+
-   '<button type="button" class="ipimg" id="ipimg" aria-label="Guarda il grafico a schermo intero"><img src="'+img+'" alt="'+es(x.titolo)+'"></button>'+
+   '<div class="iprv" id="iprv"></div>'+
    '<div class="iptx">'+String(x.testo||"").split(/\\n+/).map(function(p){return "<p>"+es(p)+"</p>";}).join("")+'</div>'+
    '<div class="ipaz"><button type="button" data-inv>'+SU+'<span>'+x.su+'</span></button><button type="button" data-inv>'+GIU+'<span>'+x.giu+'</span></button><button type="button" data-inv>'+COM+'Commenta</button></div>'+
    '<div class="ipcm"><h2>Commenti · '+cm.length+'</h2>'+(cm.length?cm.map(function(c){return '<div class="ipc"><b>'+es(c.nick)+'</b><small>'+data(c.creato)+'</small><p>'+es(c.testo)+'</p></div>';}).join(""):'<p class="ipvuoto" style="padding:8px 0;text-align:left">Ancora nessun commento: scrivi il primo.</p>')+'</div>';
-  $("xbig").src=img;$("ipimg").onclick=function(){$("xvel").hidden=false;};$("xvel").onclick=function(){$("xvel").hidden=true;};
+  /* v9.491 riquadro "Com'e' andata" (web/js/44e_rivedi.js, copiato in questa pagina): Analisi, schermo intero, Play e mirino */
+  if(window.ebRivedi)ebRivedi($("iprv"),{serie:x.serie||null,tf:x.tf,t:Date.parse(x.creata),prezzo:+x.prezzo||0,img:img,titolo:x.titolo,en:false});
+  else $("iprv").innerHTML='<img src="'+img+'" alt="" style="display:block;width:100%">';
   Array.prototype.forEach.call(art.querySelectorAll("[data-inv]"),function(b){b.onclick=invita;});
   var cta=document.createElement("div");cta.className="ipcta";cta.innerHTML='<div><h2>Analizza come '+es(x.nick)+'</h2><p>Grafici, COT, stagionalità e indicatori on-chain. 7 giorni di Premium.</p></div><a class="btn pri" href="'+dest+'">Apri nel terminale</a>';cta.querySelector("a").onclick=ricorda;
   art.parentNode.insertBefore(cta,art.nextSibling);
@@ -427,6 +429,24 @@ def fondatore(home):
     return m.group(0).replace('class="chi appare"', 'class="chi"').replace('<details class="chialtro">', '<details class="chialtro" open>')
 
 
+def _rivedi():
+    """v9.491 JS (web/js/44e_rivedi.js) e CSS (blocco RIVEDI di web/stile.css) del riquadro "Com'e' andata".
+    Se mancano, la pagina /idea/ mostra solo l'immagine (nessun errore)."""
+    web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+    try:
+        with open(os.path.join(web, "js", "44e_rivedi.js"), encoding="utf-8") as fh:
+            js = fh.read().replace("</script", "<\\/script")
+        with open(os.path.join(web, "stile.css"), encoding="utf-8") as fh:
+            css = fh.read()
+        m = re.search(r"/\* RIVEDI inizio.*?\*/(.*?)/\* RIVEDI fine \*/", css, re.S)
+        css = m.group(1).strip() if m else ""
+        log.info(f"pagine pubbliche: riquadro com'e' andata {len(js)} caratteri JS, {len(css)} CSS")
+        return js, css
+    except OSError as e:
+        log.info(f"pagine pubbliche: riquadro com'e' andata non letto ({e})")
+        return "", ""
+
+
 def crea(cartella, home):
     """Scrive le 4 pagine in cartella/<nome>/index.html partendo dall'HTML della home. -> elenco degli indirizzi (sitemap)."""
     c = cornice(home)
@@ -463,7 +483,9 @@ def crea(cartella, home):
            ISTANTANEA, testa, piede, extra=JS_ISTANTANEA.replace("__API__", SUPABASE_URL).replace("__RAW__", RAW_D1), css=CSS_ISTANTANEA,
            head='<meta name="robots" content="noindex">')
     # v9.490 pagina pubblica delle idee della Community: fuori dalla sitemap e da Google
+    # v9.491 stesso riquadro "Com'e' andata" del terminale: JS e CSS copiati dai file del sito (un solo codice)
+    js_rv, css_rv = _rivedi()
     scrivi(cartella, "idea", "Idea della Community · EdgeValor", "Un'analisi pubblicata nella Community di EdgeValor.",
-           IDEA, testa, piede, extra=JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_IDEA,
+           IDEA, testa, piede, extra="<script>" + js_rv + "</script>" + JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_IDEA + css_rv,
            head='<meta name="robots" content="noindex">')
     return fatte
