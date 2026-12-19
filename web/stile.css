@@ -8154,3 +8154,8 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-dval .dv-p button{flex:1;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink2);font:600 12.5px system-ui;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .vfc-dval .dv-p button:hover{border-color:rgba(46,230,201,.45)}
 .vfc-dval .dv-p button.on{background:rgba(46,230,201,.12);border-color:var(--acc,#2ee6c1);color:var(--ink)}
+/* ===== v9.490 COMMUNITY: idee private (lucchetto) e scelta della visibilita' */
+.idpriv{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);font:600 12.5px "Inter",system-ui}
+.idpriv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.idth .idpriv.t{position:absolute;right:8px;top:8px;background:rgba(11,13,17,.82);padding:4px 9px;font-size:11.5px}
+.idvis button svg{width:13px;height:13px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

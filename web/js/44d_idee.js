@@ -52,7 +52,8 @@
   link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
   band:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   salva:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z"/></svg>',
-  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lucc:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};   // v9.490 idea privata
  // colore dell'avatar dal soprannome (sempre lo stesso per la stessa persona)
  const COL=["#2ec4b6","#e9b44c","#8fb4ff","#f2a0c0","#9be29b","#ffb27a","#c3a6ff","#7fd6e8"];
  const av=(nick,cl)=>{const n=String(nick||"?");let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
@@ -85,8 +86,11 @@
  function dopoAccensione(){try{const on=document.querySelector("#nav button[data-t].on");
    if(on&&on.dataset.t=="idee")disegna();
    else if(on&&(on.dataset.t=="paesi"||on.dataset.t=="costo")&&typeof fusione=="function")fusione(on.dataset.t);
-   const id=+new URLSearchParams(location.search).get("idea")||0;
-   if(id&&!S._link){S._link=1;if(typeof go=="function")go("idee");apri(id);}}catch(e){console.warn("[EdgeValor] community:",e);}}
+   // v9.490 l'idea del link resta ricordata (24 ore) anche se prima bisogna registrarsi e confermare l'email
+   let id=+new URLSearchParams(location.search).get("idea")||0;
+   if(!id){try{const k=JSON.parse(localStorage.getItem("ebIdeaLink")||"null");if(k&&k.id&&Date.now()-k.t<864e5)id=+k.id;}catch(_){}}
+   if(id&&!S._link){S._link=1;try{localStorage.removeItem("ebIdeaLink");}catch(_){}console.log("[EdgeValor] community: idea dal link",id);if(typeof go=="function")go("idee");apri(id);}}catch(e){console.warn("[EdgeValor] community:",e);}}
+ try{const q=+new URLSearchParams(location.search).get("idea")||0;if(q)localStorage.setItem("ebIdeaLink",JSON.stringify({id:q,t:Date.now()}));}catch(_){}   // v9.490 prima dell'accesso
  // ultimo stato ricordato: la pagina parte gia' con la Community accesa, poi il server conferma
  try{if(localStorage.getItem("ebIdee")=="1")accendi(true);}catch(_){}
  // l'account si legge dopo l'avvio: si riprova per qualche secondo, poi a ogni ritorno sulla pagina
@@ -125,7 +129,7 @@
 
  /* ---------- ELENCO DELLE IDEE ---------- */
  const carta=x=>`<article class="idc" data-idea="${x.id}" tabindex="0" role="link" aria-label="${ex(x.titolo)}">
-   <div class="idth"><img loading="lazy" src="${img(x.img)}" alt="">${dirHtml(x.dir)}</div>
+   <div class="idth"><img loading="lazy" src="${img(x.img)}" alt="">${dirHtml(x.dir)}${x.pubblica===false?`<span class="idpriv t">${ICO.lucc}${L("Privata","Private")}</span>`:""}</div>
    <div class="idbd"><div class="idsy"><b>${ex(x.nome)}</b>${ex(TF()[x.tf]||x.tf)}</div><h3>${ex(x.titolo)}</h3><p>${ex(x.testo)}</p>
     <div class="idpie"><button type="button" class="idaut" data-nick="${ex(x.nick)}">${av(x.nick)}<b>${ex(x.nick)}</b></button><span>· ${fa(x.creata)}</span><i></i>
      <span class="idn${x.voto>0?" on":""}">${ICO.su}${num(x.su)}</span><span class="idn">${ICO.com}${num(x.commenti)}</span></div></div></article>`;
@@ -173,7 +177,8 @@
      <div class="idau">${av(a.nick,"m")}<button type="button" class="idaut g" data-nick="${ex(a.nick)}"><b>${ex(a.nick)}</b><small>${num(a.idee)} ${a.idee==1?L("idea","idea"):L("idee","ideas")} · <span data-fol>${num(a.follower)}</span> follower</small></button>
       ${a.io?"":`<button type="button" class="idbtn s${a.seguo?" on":""}" data-segui="${ex(a.nick)}">${a.seguo?L("Segui già","Following"):"+ "+L("Segui","Follow")}</button>`}<i></i>${dirHtml(x.dir,"in")}</div>
      <h1>${ex(x.titolo)}</h1><div class="idtxt">${paragrafi(x.testo)}</div>
-     <div class="idaz"><span class="idvoti">${votiHtml(x)}</span><span class="idsalva">${salvaHtml(x)}</span><button type="button" class="idbtn" data-copia>${ICO.link}${L("Copia link","Copy link")}</button><i></i>
+     <div class="idaz"><span class="idvoti">${votiHtml(x)}</span><span class="idsalva">${salvaHtml(x)}</span>${x.pubblica===false?`<span class="idpriv">${ICO.lucc}${L("Privata","Private")}</span>`:`<button type="button" class="idbtn" data-copia>${ICO.link}${L("Condividi","Share")}</button>`}<i></i>
+      ${x.mia?`<button type="button" class="idbtn mute" data-vis="${x.pubblica===false?1:0}">${x.pubblica===false?L("Rendi pubblica","Make public"):L("Rendi privata","Make private")}</button>`:""}
       ${x.mia||S.admin?`<button type="button" class="idbtn mute" data-togli>${L("Togli l'idea","Remove the idea")}</button>`:""}
       ${x.mia?"":`<button type="button" class="idbtn mute" data-segnala>${ICO.band}${L("Segnala","Report")}</button>`}</div></div>
     <aside class="idcom"><h2>${L("Commenti","Comments")} · <span data-ncm>${cm.length}</span></h2><div class="idcml">${cm.length?cm.map(commento).join(""):`<p class="idvuoto s">${L("Ancora nessun commento.","No comments yet.")}</p>`}</div>
@@ -249,6 +254,9 @@
  /* PUBBLICA: o = {blob, nome, spec, sym, tf, prezzo} dal grafico (13c_candele.js). Passi: 1) immagine nello spazio
     "istantanee" con il suo file di dati (come "Copia link dell'immagine"), 2) riga nella galleria istantanee,
     3) idee_pubblica sul server (controlli e limiti). Se un passo fallisce si resta nella finestra con il motivo. */
+ // v9.490 link pubblico dell'idea: pagina leggera edgevalor.com/idea/?id=<n>, si apre anche senza account
+ const linkPubblico=id=>"https://edgevalor.com/idea/?id="+id;
+ function copiaLink(u){try{navigator.clipboard.writeText(u).then(()=>avviso(L("Link copiato","Link copied")),()=>avviso(u));}catch(_){avviso(u);}}
  function pubblica(o){if(!o||!o.blob)return;
   if(!S.on||!loggato()){avviso(L("Accedi per pubblicare.","Sign in to publish."));return;}
   const spec=o.spec||("z:"+String(o.sym||"")),nome=(o.nome||String(o.sym||"").replace(/\.[A-Z]+$/,""))||"?",url=URL.createObjectURL(o.blob);let dir=0,occupato=false;
@@ -257,10 +265,17 @@
     <div><label for="idtit">${L("Titolo","Title")}</label><input id="idtit" class="idcmp" type="text" maxlength="80" autocomplete="off" placeholder="${L("Es. EUR/USD: massimi decrescenti da settembre","E.g. EUR/USD: lower highs since September")}">
      <label>${L("Direzione","Direction")}</label><div class="idseg" role="group"><button type="button" data-d="1">▲ Long</button><button type="button" data-d="-1">▼ Short</button><button type="button" data-d="0" class="on">→ ${L("Neutro","Neutral")}</button></div>
      <label for="idtes">${L("La tua analisi","Your analysis")}</label><textarea id="idtes" class="idcmp" maxlength="2000" rows="5" placeholder="${L("Cosa vedi sul grafico e perché.","What you see on the chart and why.")}"></textarea>
-     <p class="idnota">${L("L'idea compare nella Community e nel tuo profilo. Niente vendita di segnali, pubblicità o link. Puoi toglierla quando vuoi.","The idea appears in the Community and on your profile. No selling of signals, advertising or links. You can remove it whenever you want.")}</p>
+     <label>${L("Chi la vede","Who sees it")}</label><div class="idseg idvis" role="group"><button type="button" data-v="1" class="on">${L("Pubblica","Public")}</button><button type="button" data-v="0">${ICO.lucc}${L("Privata","Private")}</button></div>
+     <p class="idnota idvisn">${L("Pubblica: la vede chiunque abbia il link, anche chi non è iscritto. Privata: solo tu.","Public: anyone with the link can see it, even without an account. Private: only you.")}</p>
+     <p class="idnota idregn">${L("L'idea compare nella Community e nel tuo profilo. Niente vendita di segnali, pubblicità o link. Puoi toglierla quando vuoi.","The idea appears in the Community and on your profile. No selling of signals, advertising or links. You can remove it whenever you want.")}</p>
      <p class="iderr" hidden></p>
      <div class="idfi"><button type="button" class="idbtn" data-chiudi>${L("Annulla","Cancel")}</button><button type="button" class="idbtn p" data-ok>${L("Pubblica","Publish")}</button></div></div></div>`,"pub");
   const m=f.m,er=m.querySelector(".iderr"),ok=m.querySelector("[data-ok]"),mostraErr=t=>{er.textContent=t;er.hidden=!t;};
+  let pub=true;   // v9.490 visibilita' scelta (pubblica di serie)
+  m.querySelector(".idvis").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;pub=b.dataset.v=="1";m.querySelectorAll(".idvis button").forEach(x=>x.classList.toggle("on",x==b));
+   m.querySelector(".idregn").textContent=pub?L("L'idea compare nella Community e nel tuo profilo. Niente vendita di segnali, pubblicità o link. Puoi toglierla quando vuoi.","The idea appears in the Community and on your profile. No selling of signals, advertising or links. You can remove it whenever you want."):L("Niente vendita di segnali, pubblicità o link. Puoi toglierla quando vuoi.","No selling of signals, advertising or links. You can remove it whenever you want.");
+   if(!occupato)ok.textContent=pub?L("Pubblica","Publish"):L("Salva","Save");
+   m.querySelector(".idvisn").textContent=pub?L("Pubblica: la vede chiunque abbia il link, anche chi non è iscritto. Privata: solo tu.","Public: anyone with the link can see it, even without an account. Private: only you."):L("Privata: la vedi solo tu, nel tuo profilo. Puoi renderla pubblica quando vuoi.","Private: only you see it, on your profile. You can make it public whenever you want.");};
   m.querySelector(".idseg").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;dir=+b.dataset.d;m.querySelectorAll(".idseg button").forEach(x=>{x.className=x==b?"on "+(dir>0?"l":dir<0?"s":""):"";});};
   setTimeout(()=>{try{m.querySelector("#idtit").focus();}catch(_){}},60);
   m.addEventListener("input",()=>{if(!er.hidden)mostraErr("");});
@@ -269,15 +284,17 @@
    occupato=true;ok.disabled=true;ok.textContent=L("Pubblico…","Publishing…");mostraErr("");
    const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
    const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};
-   const ripristina=t=>{occupato=false;ok.disabled=false;ok.textContent=L("Pubblica","Publish");mostraErr(t);};
+   const ripristina=t=>{occupato=false;ok.disabled=false;ok.textContent=pub?L("Pubblica","Publish"):L("Salva","Save");mostraErr(t);};
    A().file("istantanee/x/"+id+".png",o.blob,"image/png")
     .then(()=>A().file("istantanee/x/"+id+".json",JSON.stringify(meta),"application/json"))
     .then(()=>A().db("istantanee",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({id,simbolo:o.spec||"",nome,tf:o.tf,prezzo:o.prezzo})}))
-    .then(()=>rpc("idee_pubblica",{p_img:id,p_simbolo:spec,p_nome:nome,p_mercato:mercatoDi(spec),p_tf:o.tf,p_dir:dir,p_titolo:ti,p_testo:te}))
+    .then(()=>rpc("idee_pubblica2",{p_img:id,p_simbolo:spec,p_nome:nome,p_mercato:mercatoDi(spec),p_tf:o.tf,p_dir:dir,p_titolo:ti,p_testo:te,p_pubblica:pub}))
     .then(r=>{if(!r||!r.ok){console.warn("[EdgeValor] community: idea rifiutata",r&&r.errore);ripristina(errore(r&&r.errore));return;}
      console.log("[EdgeValor] community: idea pubblicata",r.id,nome,o.tf);try{URL.revokeObjectURL(url);}catch(_){}
-     m.querySelector(".iddlg").innerHTML=`<h2>${L("Idea pubblicata","Idea published")}</h2><p class="idnota">${L("La trovi nella Community e nel tuo profilo.","You find it in the Community and on your profile.")}</p>
-      <div class="idfi"><button type="button" class="idbtn" data-chiudi>${L("Resta sul grafico","Stay on the chart")}</button><button type="button" class="idbtn p" data-vedi>${L("Vai alla Community","Go to the Community")}</button></div>`;
+     console.log("[EdgeValor] community: visibilita'",pub?"pubblica":"privata");
+     m.querySelector(".iddlg").innerHTML=`<h2>${pub?L("Idea pubblicata","Idea published"):L("Idea salvata come privata","Idea saved as private")}</h2><p class="idnota">${pub?L("La trovi nella Community e nel tuo profilo. Condividi il link: si apre anche senza account.","You find it in the Community and on your profile. Share the link: it opens even without an account."):L("La vedi solo tu, nel tuo profilo.","Only you see it, on your profile.")}</p>
+      <div class="idfi">${pub?`<button type="button" class="idbtn" data-condividi>${ICO.link}${L("Copia il link","Copy the link")}</button>`:""}<button type="button" class="idbtn" data-chiudi>${L("Resta sul grafico","Stay on the chart")}</button><button type="button" class="idbtn p" data-vedi>${L("Vai alla Community","Go to the Community")}</button></div>`;
+     const cd=m.querySelector("[data-condividi]");if(cd)cd.onclick=()=>copiaLink(linkPubblico(r.id));
      m.querySelector("[data-vedi]").onclick=()=>{f.chiudi();try{if(typeof chiudiGrafico=="function"&&!document.getElementById("tvmodal").hidden)chiudiGrafico();}catch(_){}
       S.tab="recenti";if(typeof go=="function")go("idee");apri(r.id);};})
     .catch(e=>{console.warn("[EdgeValor] community: pubblicazione non riuscita",e);ripristina(L("Pubblicazione non riuscita, riprova.","Publishing failed, try again."));});};}
@@ -313,7 +330,9 @@
    if(q("[data-salva]")){rpc("idee_salva_tocca",{p_id:x.id}).then(k=>{if(!k||!k.ok){avviso(errore(k&&k.errore));return;}x.salvata=!!k.salvata;
      const w=el.querySelector(".idsalva");if(w)w.innerHTML=salvaHtml(x);avviso(x.salvata?L("Idea salvata: la trovi in Salvate","Idea saved: you find it in Saved"):L("Tolta dalle salvate","Removed from saved"));
      console.log("[EdgeValor] community: idea",x.id,x.salvata?"salvata":"tolta dalle salvate");}).catch(()=>avviso(errore()));return;}
-   if(q("[data-copia]")){const u="https://edgevalor.com/terminale/?idea="+x.id+"#idee";try{navigator.clipboard.writeText(u).then(()=>avviso(L("Link copiato","Link copied")),()=>avviso(u));}catch(_){avviso(u);}return;}
+   if(q("[data-copia]")){copiaLink(x.pubblica===false?"https://edgevalor.com/terminale/?idea="+x.id+"#idee":linkPubblico(x.id));return;}
+   if((b=q("[data-vis]"))){const v=b.dataset.vis=="1";rpc("idee_visibilita",{p_id:x.id,p_pubblica:v}).then(k=>{if(!k||!k.ok){avviso(errore(k&&k.errore));return;}
+     console.log("[EdgeValor] community: idea",x.id,v?"pubblica":"privata");avviso(v?L("Ora è pubblica","Now public"):L("Ora è privata","Now private"));apri(x.id);}).catch(()=>avviso(errore()));return;}
    if(q("[data-segnala]")){segnala(x.id,null);return;}
    if(q("[data-togli]")){conferma(L("Togliere questa idea dalla Community?","Remove this idea from the Community?"),L("Togli","Remove"),()=>rpc("idee_nascondi",{p_idea:x.id,p_commento:null,p_rimetti:false}).then(k=>{if(k&&k.ok){avviso(L("Idea tolta","Idea removed"));feed();}else avviso(errore(k&&k.errore));}).catch(()=>avviso(errore())));return;}
    if((b=q("[data-segnala-cm]"))){segnala(x.id,+b.dataset.segnalaCm);return;}
