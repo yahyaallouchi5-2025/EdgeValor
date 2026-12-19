@@ -374,6 +374,135 @@ def salva_ultimi_eod(sym, cartella, get=None):
     return len(righe)
 
 
+# v9.479 STORIA LUNGA (Ya, 19/12/2026: "Bitcoin inizia dal 2021, si possono scaricare piu' candele del passato?" e poi
+#   "allunga lo storico su tutti i grafici: chi vuole tornare a un certo periodo per testare ha piu' annualita'").
+#   Il file giornaliero d1 tiene gli ultimi D1_GIORNI giorni e NON cambia. In piu', per ogni mercato:
+#     1) orari.main (il passo con la chiave) -> salva_storia_lunga: <cartella>/_eodx/<SIMBOLO>.json  {"al", "d"}
+#        tutte le candele ufficiali di fine giornata dal 2000 (Bitcoin dal 2010). Si scarica una volta, poi si rinnova
+#        ogni STORIA_LUNGA_RINNOVO giorni (le candele vecchie non cambiano); al massimo STORIA_LUNGA_PER_GIRO mercati per giro;
+#     2) calcola (passo senza chiave) -> candele_lunghe: <uscita>/d1x/<SIMBOLO>.json  {"s", "d": [[giorno, o, h, l, c]]}
+#        solo se sui giorni in comune con d1 le chiusure coincidono (STORIA_LUNGA_SCARTO): cosi' una scala diversa
+#        (frazionamento non visto, quotazione diversa) non arriva mai sul grafico;
+#     3) il grafico (13c_candele.js) mette davanti alle candele di d1 quelle di d1x piu' vecchie della prima di d1.
+#   ETF e azioni USA: lo storico prima di ogni frazionamento si riproporziona come nel giornaliero (frazionamenti).
+#   Se il file manca o lo scarico fallisce il grafico resta com'era (parte dal file d1). Mai bloccante.
+#   DEBUG: python -c "from cot_radar import stagionalita_orari as s; print(len(s.storia_lunga('BTC-USD.CC','dati_orari')))"
+STORIA_LUNGA_DAL = "2000-01-01"
+STORIA_LUNGA_DAL_PER = {"BTC-USD.CC": "2010-01-01"}
+STORIA_LUNGA_RINNOVO = 30          # giorni tra uno scarico completo e il successivo
+STORIA_LUNGA_MIN = 1000            # sotto questo numero di giorni lo scarico si considera fallito e non si salva
+STORIA_LUNGA_PER_GIRO = 60         # scarichi completi al massimo in un giro (gli altri al giro dopo)
+STORIA_LUNGA_SCARTO = 0.01         # scarto mediano ammesso tra le chiusure di d1x e d1 sui giorni in comune
+
+
+def _file_lunga(sym, cartella):
+    return os.path.join(cartella, "_eodx", sym + ".json")
+
+
+def _lunga_salvata(sym, cartella):
+    try:
+        with open(_file_lunga(sym, cartella)) as fh:
+            js = json.load(fh)
+        return js if isinstance(js, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def storia_lunga(sym, cartella):
+    """[[giorno, o, h, l, c]] salvati da salva_storia_lunga ([] se non ci sono)."""
+    return _lunga_salvata(sym, cartella).get("d") or []
+
+
+def storia_lunga_da_scaricare(sym, cartella, oggi=None):
+    """True se l'archivio manca, e' corto o ha piu' di STORIA_LUNGA_RINNOVO giorni."""
+    oggi = oggi or datetime.now(timezone.utc).date()
+    v = _lunga_salvata(sym, cartella)
+    try:
+        eta = (oggi - datetime.strptime(str(v.get("al")), "%Y-%m-%d").date()).days
+    except (TypeError, ValueError):
+        return True
+    return not (0 <= eta < STORIA_LUNGA_RINNOVO)
+
+
+def salva_storia_lunga(sym, cartella, get=None, oggi=None):
+    """Scarica tutto lo storico EOD del simbolo se serve (storia_lunga_da_scaricare). -> giorni in archivio.
+    Candele ripulite: prezzi positivi, massimo e minimo che contengono apertura e chiusura, niente sabati e domeniche
+    fuori dalle cripto, storico riproporzionato ai frazionamenti (ETF e azioni USA).
+    Un simbolo senza abbastanza storia salva comunque la data ("al") con l'elenco vuoto, per non richiederlo a ogni giro."""
+    oggi = oggi or datetime.now(timezone.utc).date()
+    righe_v = storia_lunga(sym, cartella)
+    if not storia_lunga_da_scaricare(sym, cartella, oggi):
+        return len(righe_v)
+    if get is None:
+        from . import eodhd
+        get = eodhd.get
+    js = get("eod/" + sym, {"from": STORIA_LUNGA_DAL_PER.get(sym, STORIA_LUNGA_DAL)})
+    if not isinstance(js, list):
+        log.warning("storia lunga di %s: scarico non riuscito, resta l'archivio di prima (%d giorni)", sym, len(righe_v))
+        return len(righe_v)
+    per_giorno, corrette, cripto = {}, 0, sym.endswith(".CC")
+    for r in js:
+        try:
+            g, (o, h, l, c) = str(r["date"])[:10], [float(r[k]) for k in ("open", "high", "low", "close")]
+            giorno = datetime.strptime(g, "%Y-%m-%d")
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not (o > 0 and c > 0 and h > 0 and l > 0) or (not cripto and giorno.weekday() >= 5):
+            continue
+        hh, ll = max(h, o, c), min(l, o, c)
+        corrette += (hh != h) + (ll != l)
+        per_giorno[g] = [g, o, hh, ll, c]
+    righe = [per_giorno[g] for g in sorted(per_giorno)]
+    fr = frazionamenti(righe) if sym.endswith(".US") else []
+    for g, k in fr:
+        for r in righe:
+            if r[0] < g:
+                r[1:5] = [x / k for x in r[1:5]]
+        log.warning("storia lunga di %s: frazionamento %g il %s, storico precedente riproporzionato", sym, k, g)
+    righe = [[r[0]] + [float(f"{x:.6g}") for x in r[1:5]] for r in righe]
+    if len(righe) < STORIA_LUNGA_MIN:
+        log.info("storia lunga di %s: solo %d giorni disponibili, nessun file (si riprova tra %d giorni)", sym, len(righe), STORIA_LUNGA_RINNOVO)
+        righe = []
+    os.makedirs(os.path.dirname(_file_lunga(sym, cartella)), exist_ok=True)
+    with open(_file_lunga(sym, cartella), "w") as fh:
+        json.dump({"al": oggi.isoformat(), "d": righe}, fh, separators=(",", ":"))
+    if righe:
+        log.info("storia lunga di %s: %d giorni dal %s al %s (%d massimi o minimi corretti, %d frazionamenti)", sym, len(righe), righe[0][0], righe[-1][0], corrette, len(fr))
+    return len(righe)
+
+
+def candele_lunghe(sym, uscita, cartella):
+    """Scrive <uscita>/d1x/<SIMBOLO>.json con la storia lunga salvata, se combacia col giornaliero d1 appena scritto.
+    -> giorni scritti (0 = niente file; un file d1x vecchio che non combacia piu' viene tolto)."""
+    righe = storia_lunga(sym, cartella)
+    dest = os.path.join(uscita, "d1x", sym + ".json")
+
+    def togli(motivo, *a):
+        if os.path.exists(dest):
+            os.remove(dest)
+        if righe:
+            log.warning("storia lunga di %s: file d1x non scritto (" + motivo + ")", sym, *a)
+        return 0
+    if len(righe) < STORIA_LUNGA_MIN:
+        return togli("archivio corto, %d giorni", len(righe))
+    try:
+        with open(os.path.join(uscita, "d1", sym + ".json")) as fh:
+            d1 = {r[0]: r[4] for r in (json.load(fh) or {}).get("d") or []}
+    except (OSError, ValueError, IndexError, TypeError):
+        d1 = {}
+    scarti = sorted(abs(r[4] / d1[r[0]] - 1) for r in righe if d1.get(r[0]))
+    if len(scarti) < 100:
+        return togli("solo %d giorni in comune col giornaliero", len(scarti))
+    med = scarti[len(scarti) // 2]
+    if med > STORIA_LUNGA_SCARTO:
+        return togli("chiusure diverse dal giornaliero: scarto mediano %.2f%%", med * 100)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "w") as fh:
+        json.dump({"s": sym, "d": righe}, fh, separators=(",", ":"))
+    log.info("storia lunga di %s: file d1x con %d giorni dal %s (scarto mediano col giornaliero %.3f%%)", sym, len(righe), righe[0][0], med * 100)
+    return len(righe)
+
+
 def ultimi_eod(sym, cartella):
     """[[giorno, o, h, l, c]] salvati da salva_ultimi_eod ([] se non ci sono)."""
     try:
@@ -666,6 +795,7 @@ def calcola(cartella, uscita):
             rettifica_frazionamenti(sym, ore, extra)    # v9.438 storico riproporzionato ai frazionamenti (ETF USA)
             candele_mensili(sym, ore, uscita)
             candele_giornaliere(sym, ore, uscita, extra=extra, cartella=cartella)   # v8.84 grafico giornaliero (+ v9.145 riserva EOD, v9.438 Yahoo)
+            candele_lunghe(sym, uscita, cartella)       # v9.479 storia lunga (dal 2000, Bitcoin dal 2010) in un file a parte
         except (OSError, ValueError) as e:
             log.warning("candele orarie mensili di %s non scritte (%s)", sym, e)
         try:                                            # v8.86 impatto delle notizie macro (mai bloccante)

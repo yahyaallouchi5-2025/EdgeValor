@@ -492,7 +492,18 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    // v9.300 O.d1 = candele giornaliere passate da chi apre il grafico (scheda di un'azione: [[data, o, h, l, c]])
    if(O.d1)return Promise.resolve(S.B.d=O.d1.map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4],v:r[5]!=null?r[5]:null})));   // v9.388 + volume
    const oggiU=new Date().toISOString().slice(0,10),cr=/\.CC$/.test(s[0]);
-   return leggi(BASE_D+s[0]+".json").then(d=>S.B.d=(d&&d.d||[]).map(r=>{const g=cr&&r[0]>oggiU?oggiU:r[0];return {t:Date.parse(g+"T12:00Z"),g,o:r[1],h:r[2],l:r[3],c:r[4]};}).filter((x,i,A)=>!A[i+1]||A[i+1].g!==x.g));}
+   // v9.479 STORIA LUNGA (Ya, 19/12/2026: "Bitcoin inizia dal 2021... allunga lo storico su tutti i grafici"): si legge
+   //   anche il file d1x del mercato (candele ufficiali dal 2000, Bitcoin dal 2010: stagionalita_orari.py) e si mettono
+   //   DAVANTI quelle piu' vecchie della prima di d1. Con la storia lunga il grafico parte dalla prima candela con la
+   //   MA 200 (le fasce COT cominciano dove comincia il loro storico).
+   //   Se d1x manca il grafico resta com'era. S.lunga = quante candele vecchie sono state aggiunte (0 = nessuna).
+   const lunga=SK?leggi(BASE_D.replace("/d1/","/d1x/")+s[0]+".json").catch(()=>null):Promise.resolve(null);
+   return Promise.all([leggi(BASE_D+s[0]+".json"),lunga]).then(([d,x])=>{
+    const B=(d&&d.d||[]).map(r=>{const g=cr&&r[0]>oggiU?oggiU:r[0];return {t:Date.parse(g+"T12:00Z"),g,o:r[1],h:r[2],l:r[3],c:r[4]};}).filter((x,i,A)=>!A[i+1]||A[i+1].g!==x.g);
+    if(x&&x.d&&x.d.length&&B.length){const g0=B[0].g,V=x.d.filter(r=>r[0]<g0&&r[1]>0&&r[4]>0).map(r=>({t:Date.parse(r[0]+"T12:00Z"),g:r[0],o:r[1],h:r[2],l:r[3],c:r[4]}));
+     S.lunga=V.length;console.log("[EdgeValor] grafico: storia lunga di",s[0],"+"+V.length,"candele dal",V.length?V[0].g:"-","(prima partiva dal "+g0+")");
+     return S.B.d=V.concat(B);}
+    return S.B.d=B;});}
   // v9.176 ORE DI OGGI (Ya, 03/12/2026: "candela lunghissima su H1 e H4"): i file orari arrivano una volta per notte;
   //   per fondatore e abbonati le ore mancanti arrivano dall'API intraday di EODHD attraverso il ponte prezzi-ws
   //   (chiave mai nel browser). Si aggiungono solo le ore DOPO l'ultima del file. Se non arrivano, niente candela unica.
@@ -546,7 +557,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
     //   TUTTE le serie: MA 200, posizione COT e COT Index (le fasce e il riquadro COT non partono piu' a meta' grafico).
     //   Le serie assenti per lo strumento (es. niente COT) non contano.
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
-      k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=B.length-k0>=150&&(GIOR(tf)||B.length-k0>=B.length*.6)?k0:pri(I.m200);   /* v9.456 su 1h e 4h il COT non taglia piu' di 4 candele su 10 */   // mai meno di 150 candele
+      k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=S.lunga?pri(I.m200):B.length-k0>=150&&(GIOR(tf)||B.length-k0>=B.length*.6)?k0:pri(I.m200);   /* v9.456 su 1h e 4h il COT non taglia piu' di 4 candele su 10 */   // mai meno di 150 candele
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe

@@ -276,6 +276,19 @@ def main(argv):
                 so.salva_ultimi_eod(sym, cartella)
             except Exception as e:                      # noqa: BLE001
                 log.warning("ultimi giorni EOD di %s non salvati (%s)", sym, e)
+    # v9.479 STORIA LUNGA dei grafici (candele ufficiali dal 2000, Bitcoin dal 2010): scarico completo una volta per
+    #   mercato, poi ogni 30 giorni; al massimo STORIA_LUNGA_PER_GIRO scarichi per giro. Mai bloccante.
+    fatti = 0
+    for sym, _, _ in universo():
+        if fatti >= so.STORIA_LUNGA_PER_GIRO:
+            break
+        try:
+            if so.storia_lunga_da_scaricare(sym, cartella):
+                so.salva_storia_lunga(sym, cartella)
+                fatti += 1
+        except Exception as e:                          # noqa: BLE001
+            log.warning("storia lunga di %s non salvata (%s)", sym, e)
+    log.info("storia lunga: %d mercati scaricati in questo giro", fatti)
     # v9.157 stime degli analisti e sorprese (FMP): solo se c'e' la chiave FMP_API_KEY, altrimenti non fa nulla
     try:
         from . import stime_fmp
