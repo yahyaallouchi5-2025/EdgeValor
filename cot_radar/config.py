@@ -218,6 +218,11 @@ TELEGRAM_CANALE = "https://t.me/edgeboard"
 #   quindi riaccendendolo non parte nessun arretrato. Restano attivi gli avvisi personali del bot (allerte degli utenti)
 #   e l'annuncio manuale delle campagne (annuncio-telegram.yml, lo lancia Ya).
 CANALE_TELEGRAM_AUTO = False
+# v9.493 (Ya, 19/12/2026: "Telegram non deve ricevere piu' nulla, togli o chiudi i cavi. Voglio gestirlo manualmente")
+#   INTERRUTTORE GENERALE: con True nessun programma invia al canale Telegram (avvisi, riepilogo COT, briefing,
+#   opportunita', annunci delle campagne), nemmeno con CANALE_TELEGRAM_FORZA. Il canale lo gestisce Ya a mano.
+#   Per riaccendere: False (e solo su sua richiesta).
+TELEGRAM_SPENTO = True
 # v7.84 INDIRIZZO PUBBLICO: i link nei messaggi Telegram portano sempre al dominio proprio, non a github.io
 #   (i workflow passano ancora l'indirizzo github.io: serve solo per SCARICARE i dati del sito).
 SITO_PUBBLICO = "https://edgevalor.com/"

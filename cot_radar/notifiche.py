@@ -276,6 +276,10 @@ def in_parole(testo):
 def invia_telegram(token, chat, testo, tastiera=None):
     """True se Telegram ha accettato il messaggio. Il token non compare mai nei log.
     tastiera = reply_markup JSON (pulsanti sotto il messaggio, v9.173 opportunita.py)."""
+    # v9.493 interruttore generale: il canale Telegram lo gestisce Ya a mano, da qui non parte nulla
+    if getattr(config, "TELEGRAM_SPENTO", False):
+        log.info("Telegram: invio bloccato (config.TELEGRAM_SPENTO, canale gestito a mano)")
+        return False
     testo = in_parole(testo)
     campi = {"chat_id": chat, "text": testo, "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if tastiera:

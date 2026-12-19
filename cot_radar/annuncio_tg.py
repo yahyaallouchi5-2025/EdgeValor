@@ -50,6 +50,11 @@ def richiesta(k):
 
 def pubblica(k, token, chat):
     """True se Telegram ha accettato il post. Nessuna riprova automatica: un doppione sul canale e' peggio di un ritardo."""
+    # v9.493 interruttore generale (config.TELEGRAM_SPENTO): il canale lo gestisce Ya a mano
+    from . import config
+    if getattr(config, "TELEGRAM_SPENTO", False):
+        print("Telegram: post bloccato (config.TELEGRAM_SPENTO, canale gestito a mano)")
+        return False
     dati = dict(richiesta(k), chat_id=chat)
     req = urllib.request.Request("https://api.telegram.org/bot%s/sendPhoto" % token,
                                  data=urllib.parse.urlencode(dati).encode())
