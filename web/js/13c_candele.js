@@ -136,7 +136,7 @@
  // giorno di mercato di un istante (chiusura delle 17 di New York, come le candele giornaliere): sab/dom -> lunedi'
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
  const fmt=v=>{const a=Math.abs(v),d=a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;return v.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
- const ICO={replay:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/>',profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
+ const ICO={carta:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 3h10"/>',replay:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/>',profv:'<path d="M4 4v16"/><path d="M4 6h7M4 9h11M4 12h15M4 15h9M4 18h5"/>',avwap:'<circle cx="5" cy="17" r="2"/><path d="M7 16c3-1 4-6 7-7s4 1 6-2"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',meno:'<path d="M6 12h12"/>',piu:'<path d="M6 12h12M12 6v12"/>',reset:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fin:'<rect x="3" y="7" width="12" height="12" rx="2"/><path d="M13 3h8v8M21 3l-9 9"/>',esci:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
  // v9.116 icone degli strumenti di disegno (tratto 1.6, stesso stile dei pulsanti del grafico)
  Object.assign(ICO,{cur:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',oriz:'<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>',
@@ -270,7 +270,7 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
-    <div class="vfc-btn">${SK?`<button type="button" data-rp class="vfc-rpb" title="Replay e simulatore" aria-label="Replay e simulatore">${ico("replay")}</button>`:""}<button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}${SK?`<button type="button" data-pub class="vfc-pubb" title="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}" aria-label="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
+    <div class="vfc-btn">${SK?`<button type="button" data-rp class="vfc-rpb" title="Replay e simulatore" aria-label="Replay e simulatore">${ico("replay")}</button>`:""}${SK&&FOND()?`<button type="button" data-carta class="vfc-rpb" title="Paper trading dal vivo" aria-label="Paper trading dal vivo">${ico("carta")}</button>`:""}<button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}${SK?`<button type="button" data-pub class="vfc-pubb" title="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}" aria-label="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
@@ -2056,6 +2056,26 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   //   Excel (CSV) o PDF da "Le mie operazioni"; all'uscita una conferma lo ricorda.
   function rpSvuota(){const n=rpDiario().length,k=DIS.filter(D=>D.sim).length;rpSalva([]);RP.fatti={};
    if(k){DIS=DIS.filter(D=>!D.sim);DS.sel=null;salvaD();}if(n||k)console.log("[EdgeValor] simulatore: backtest azzerato",n,"operazioni",k,"posizioni");}
+  // v9.488 DIARIO DEI BACKTEST (Ya, 19/12/2026, OK): ogni replay riparte pulito, ma alla chiusura resta UNA riga di
+  //   riepilogo della sessione (mercato, timeframe, periodo, operazioni, risultato, drawdown), salvata nel browser
+  //   ("ebSimSess", massimo 200) e nell'account (tabella grafici_disegni, riga "~sessioni-sim"): si ritrova su PC e telefono.
+  //   Le sessioni si aggiungono soltanto, quindi browser e account si UNISCONO per chiave (nessuna si perde).
+  //   Prima solo per il fondatore (classe eb-admin). DEBUG: ebCandele.sessioni() -> elenco.
+  const SSK="ebSimSess",SSA="~sessioni-sim";
+  const rpSess=()=>{try{const v=JSON.parse(localStorage.getItem(SSK)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
+  function rpSessSalva(L,invia){L=L.slice(-200);try{localStorage.setItem(SSK,JSON.stringify(L));}catch(_){}
+   if(invia&&window.ebAccount&&ebAccount.db)ebAccount.db("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:SSA,dati:L,aggiornato:new Date().toISOString()})})
+    .then(()=>console.log("[EdgeValor] diario backtest: nell'account,",L.length,"sessioni")).catch(e=>console.warn("[EdgeValor] diario backtest: per ora solo nel browser",e));}
+  function rpSessLeggi(){if(!(window.ebAccount&&ebAccount.db))return Promise.resolve(rpSess());
+   return ebAccount.db("grafici_disegni?select=dati&simbolo=eq."+encodeURIComponent(SSA)).then(r=>{const srv=Array.isArray(r)&&r[0]&&Array.isArray(r[0].dati)?r[0].dati:[];
+    const m={};for(const x of srv.concat(rpSess()))if(x&&x.k)m[x.k]=x;const U=Object.values(m).sort((a,b)=>a.t-b.t).slice(-200);
+    rpSessSalva(U,U.length!=srv.length);return U;}).catch(()=>rpSess());}
+  // alla chiusura del replay: una riga per la sessione appena fatta (mai due volte la stessa)
+  function rpSessRegistra(){if(!FOND())return;const L=rpDiario();if(!L.length)return;const k=L.length+":"+L[0].key+":"+L[L.length-1].key;
+   const S0=rpSess();if(S0.some(x=>x.k==k))return;const M=rpMetriche(),uno=L.every(x=>x.sym==L[0].sym);
+   S0.push({k,t:Date.now(),sym:uno?L[0].sym:"",nome:uno?L[0].nome:(EB_LANG=="en"?"Several markets":"Più mercati"),tf:L[0].tf,dal:Math.min(...L.map(x=>x.te)),al:Math.max(...L.map(x=>x.tu)),
+    n:L.length,v:L.filter(x=>x.R>0).length,R:+L.reduce((a,x)=>a+x.R,0).toFixed(2),eur:Math.round(M.saldo-M.cap),dd:+M.ddp.toFixed(1),pf:M.pf==null?null:+M.pf.toFixed(2),cap:M.cap});
+   rpSessSalva(S0,true);console.log("[EdgeValor] diario backtest: sessione registrata,",L.length,"operazioni");}
   function rpAvvia(T){if(!RP.on){rpSvuota();RP.on=true;RP.full={};RP.I={};RP.cut={};nascondi();}rpBarra();rpVai(T);}
   // uscita: con operazioni o posizioni aperte chiede conferma (finestra nella pagina, non quella del browser)
   function rpChiediEsci(){const n=rpDiario().length,k=DIS.filter(D=>D.sim&&POS.has(D.k)).length;if(!RP.on||(!n&&!k)){rpEsci();return;}
@@ -2069,8 +2089,8 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    addEventListener("keydown",e1,true);const si=m.querySelector("[data-si]");setTimeout(()=>{try{(m.querySelector("[data-no]")||si).focus();}catch(_){}},0);
    m.addEventListener("click",e=>{e.stopPropagation();if(e.target==m||e.target.closest("[data-no]")){chiudi();return;}
     if(e.target.closest("[data-csv]")){chiudi();rpRiepilogo();return;}
-    if(e.target.closest("[data-si]")){chiudi();rpSvuota();rpEsci();toast(EN?"Replay closed: backtest cleared":"Replay chiuso: backtest cancellato");}});}
-  function rpEsci(){rpPlay(false);if(RP.sel){RP.sel.remove();RP.sel=null;}
+    if(e.target.closest("[data-si]")){chiudi();rpSessRegistra();rpSvuota();rpEsci();toast(EN?"Replay closed: backtest cleared":"Replay chiuso: backtest cancellato");}});}
+  function rpEsci(){rpPlay(false);if(RP.sel){RP.sel.remove();RP.sel=null;}if(RP.on)rpSessRegistra();   /* v9.488 riga nel diario dei backtest */
    if(RP.on){for(const tf of Object.keys(RP.full))if(S.B[tf]===RP.cut[tf]){S.B[tf]=RP.full[tf];S.I[tf]=RP.I[tf];if(tf!=S.tf)delete S.v[tf];}
     RP.on=false;RP.full={};RP.I={};RP.cut={};RP.fatti={};if(S.B[S.tf])S.v[S.tf]=vistaIniziale(S.tf);candelaViva();}
    if(RP.bar){RP.bar.remove();RP.bar=null;}if(RP.conto){RP.conto.remove();RP.conto=null;}const b=W0.querySelector("[data-rp]");if(b)b.classList.remove("on");ridisegna();}
@@ -2231,8 +2251,14 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      <div class="vfc-simt"><table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th></th><th>${EN?"Price":"Prezzo"}</th><th>${EN?"Exit":"Uscita"}</th><th>R</th><th>€</th></tr></thead><tbody>
      ${L.slice().reverse().map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td class="${x.dir=="long"?"su":"giu"}">${x.dir=="long"?"Long":"Short"}</td><td>${fx(x.E,x.E>=100?2:x.E>=1?4:5)}</td><td>${dt(x.tu)} · ${esitoT(x,EN)}</td><td class="${x.R>0?"su":x.R<0?"giu":""}">${r2(x.R)}</td><td class="${x.eur>0?"su":x.eur<0?"giu":""}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}</tbody></table></div>
      <div class="vfc-simb"><button type="button" data-csv>${EN?"Download for Excel (CSV)":"Scarica per Excel (CSV)"}</button><button type="button" data-pdf>${EN?"Save as PDF":"Salva in PDF"}</button><button type="button" data-svuota>${EN?"Clear":"Svuota"}</button></div>`
-    :`<p class="vfc-galv">${EN?"No trades yet: start the replay, draw a long or short position and move forward. Every stop or target lands here.":"Ancora nessuna operazione: avvia il replay, disegna una posizione long o short e vai avanti. Ogni stop o obiettivo arriva qui."}</p>`}</div>`;
+    :`<p class="vfc-galv">${EN?"No trades yet: start the replay, draw a long or short position and move forward. Every stop or target lands here.":"Ancora nessuna operazione: avvia il replay, disegna una posizione long o short e vai avanti. Ogni stop o obiettivo arriva qui."}</p>`}${FOND()?`<div class="vfc-sess" data-sess></div>`:""}</div>`;
    (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(m);   /* v9.456 sopra lo schermo intero */
+   // v9.488 diario dei backtest: le sessioni passate sotto le operazioni (prima dal browser, poi unite all'account)
+   const sb=m.querySelector("[data-sess]"),sDis=L2=>{if(!sb)return;if(!L2.length){sb.innerHTML=`<div class="vfc-sessh">${EN?"Past backtests":"Backtest passati"}</div><p class="vfc-galv">${EN?"When you close a replay with trades, its summary stays here.":"Quando chiudi un replay con operazioni, qui resta il suo riepilogo."}</p>`;return;}
+     const sg=v=>v>0?"su":v<0?"giu":"";
+     sb.innerHTML=`<div class="vfc-sessh">${EN?"Past backtests":"Backtest passati"} <small>${L2.length}</small></div><div class="vfc-simt"><table><thead><tr><th>${EN?"Date":"Data"}</th><th>${EN?"Market":"Mercato"}</th><th>${EN?"Period":"Periodo"}</th><th>${EN?"Won":"Vinte"}</th><th>R</th><th>€</th><th>DD</th></tr></thead><tbody>
+      ${L2.slice().reverse().map(x=>`<tr><td>${dt(x.t)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td>${dt(x.dal)} – ${dt(x.al)}</td><td>${x.v} ${EN?"of":"su"} ${x.n}</td><td class="${sg(x.R)}">${r2(x.R)}</td><td class="${sg(x.eur)}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur))}</td><td class="${x.dd?"giu":""}">${x.dd?"−"+fx(x.dd,1)+"%":"0%"}</td></tr>`).join("")}</tbody></table></div>`;};
+   if(sb){sDis(rpSess());rpSessLeggi().then(L2=>{if(sb.isConnected)sDis(L2);});}
    const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
    addEventListener("keydown",e1,true);
    m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx")){chiudi();return;}
@@ -2314,6 +2340,75 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");
    toast(S.paneNasc?(EB_LANG=="en"?"Lower panes hidden: double click to show them":"Riquadri sotto nascosti: doppio clic per rimostrarli"):(EB_LANG=="en"?"Lower panes shown":"Riquadri sotto di nuovo visibili"));});
   if(SK){const bt=W0.querySelector("[data-rp]");if(bt)bt.onclick=e=>{e.stopPropagation();if(RP.on)rpChiediEsci();else if(RP.sel)rpEsci();else{bt.classList.add("on");rpScegli();}};}   /* la barra compare dopo la scelta: sul telefono non copre la candela da cliccare */
+  window.ebCandele.sessioni=()=>rpSess();   // v9.488 diario dei backtest
+  // v9.488 PAPER TRADING DAL VIVO (Ya, 19/12/2026, OK): fuori dal replay, Compra / Vendi aprono una posizione simulata al
+  //   prezzo di adesso, con stop e obiettivo come "Long da qui" (poi trascinabili). La posizione e' un disegno del grafico
+  //   (segno "carta"), quindi resta nell'account e si ritrova su PC e telefono. Ogni 5 secondi (e all'apertura del
+  //   grafico) si guarda se le candele dall'ingresso hanno toccato prima lo stop o l'obiettivo: anche se il grafico era
+  //   chiuso, all'apertura l'esito si legge dalle candele arrivate nel frattempo. A esito: riga nel diario "dal vivo"
+  //   (browser "ebCarta" + account, riga "~carta-diario", unite per chiave) e la posizione sparisce.
+  //   Prima solo per il fondatore. DEBUG: ebCandele.carta() -> {aperte, diario}.
+  const CK="ebCarta",CA="~carta-diario",CT={bar:null};
+  const caDiario=()=>{try{const v=JSON.parse(localStorage.getItem(CK)||"[]");return Array.isArray(v)?v:[];}catch(_){return [];}};
+  function caSalva(L,invia){L=L.slice(-500);try{localStorage.setItem(CK,JSON.stringify(L));}catch(_){}
+   if(invia&&window.ebAccount&&ebAccount.db)ebAccount.db("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:CA,dati:L,aggiornato:new Date().toISOString()})})
+    .then(()=>console.log("[EdgeValor] paper trading: diario nell'account,",L.length,"operazioni")).catch(e=>console.warn("[EdgeValor] paper trading: diario per ora solo nel browser",e));}
+  function caLeggi(){if(!(window.ebAccount&&ebAccount.db))return Promise.resolve(caDiario());
+   return ebAccount.db("grafici_disegni?select=dati&simbolo=eq."+encodeURIComponent(CA)).then(r=>{const srv=Array.isArray(r)&&r[0]&&Array.isArray(r[0].dati)?r[0].dati:[];
+    const m={};for(const x of srv.concat(caDiario()))if(x&&x.key)m[x.key]=x;const U=Object.values(m).sort((a,b)=>a.tu-b.tu).slice(-500);
+    caSalva(U,U.length!=srv.length);return U;}).catch(()=>caDiario());}
+  const caAperte=()=>DIS.filter(D=>D.carta&&POS.has(D.k)&&D.p&&D.p.length==3);
+  const caNome=()=>s[1]||String(s[0]).replace(/\.(FOREX|CC|US|INDX|COMM|CBOE)$/,"");
+  // il bordo destro delle posizioni aperte resta 5 candele oltre l'ultima: l'esito si cerca su tutte le candele arrivate
+  function caEstendi(){const B=S.B[S.tf];if(!B||!B.length)return;const tE=B[B.length-1].t+5*passoT();
+   for(const D of caAperte())if(D.p[1].t<tE){D.p[1].t=tE;D.p[2].t=tE;}}
+  function caApri(k){const B=S.B[S.tf];if(RP.on||!B||!B.length)return;const pz=prezzoOra()||B[B.length-1].c,n0=DIS.length;posQui(k,pz);
+   const D=DIS[DIS.length-1];if(DIS.length>n0&&D&&POS.has(D.k)){D.carta=1;caEstendi();salvaD();ridisegna();
+    console.log("[EdgeValor] paper trading:",k=="lungo"?"compra":"vendi","a",pz);toast((k=="lungo"?(EB_LANG=="en"?"Paper buy at ":"Compra (simulata) a "):(EB_LANG=="en"?"Paper sell at ":"Vendi (simulata) a "))+fmt(pz));}
+   caEtichetta();}
+  function caRiga(D,c,esito,iu,U,R){return {key:s[0]+"|"+D.k+"|"+D.p[0].t+"|"+D.p[0].y,sym:s[0],nome:caNome(),tf:S.tf,dir:c.dir>0?"long":"short",te:D.p[0].t,E:c.E,Sp:c.Sp,Tg:c.Tg,
+   tu:iu,U,esito,R:+R.toFixed(2),eur:Math.round(c.eDi(R)),cap:+OPZR().cap||10000,reg:Date.now()};}
+  function caControlla(){if(RP.on||!FOND())return;const B=S.B[S.tf];if(!B||!B.length||!caAperte().length)return;caEstendi();let L=null;
+   for(const D of caAperte()){const c=contiPos(D);if(!c.esito||c.U==null)continue;L=L||caDiario();D.via=1;
+    const R=c.Rx!=null?c.Rx:c.esito=="obiettivo"?c.rr:-1,x=caRiga(D,c,c.esito,B[c.iu].t,c.U,R);if(!L.some(y=>y.key==x.key))L.push(x);
+    console.log("[EdgeValor] paper trading:",c.esito,"a",c.U,R.toFixed(2)+"R");
+    toast((c.esito=="obiettivo"?(EB_LANG=="en"?"Paper target hit: ":"Obiettivo raggiunto (simulato): "):(EB_LANG=="en"?"Paper stop hit: ":"Stop toccato (simulato): "))+(R>=0?"+":"−")+fx(Math.abs(R),2)+"R");}
+   if(L){DIS=DIS.filter(D=>!D.via);DS.sel=null;salvaD();caSalva(L,true);ridisegna();}else{salvaD();}caEtichetta();}
+  // chiusura a mano dell'ultima posizione aperta, al prezzo di adesso
+  function caChiudi(){const A=caAperte(),B=S.B[S.tf];if(!A.length||!B||!B.length)return;const D=A[A.length-1],c=contiPos(D);if(c.R==null)return;
+   const L=caDiario(),x=caRiga(D,c,"chiusa",B[B.length-1].t,c.ora,c.R);if(!L.some(y=>y.key==x.key))L.push(x);
+   DIS=DIS.filter(y=>y!==D);DS.sel=null;salvaD();caSalva(L,true);ridisegna();caEtichetta();
+   console.log("[EdgeValor] paper trading: chiusa a mano a",c.ora,c.R.toFixed(2)+"R");toast((EB_LANG=="en"?"Paper trade closed: ":"Chiusa (simulata): ")+(c.R>=0?"+":"−")+fx(Math.abs(c.R),2)+"R");}
+  function caEtichetta(){const e=CT.bar&&CT.bar.querySelector("[data-cad] em");const n=caAperte().length;if(e)e.textContent=n?n+(EB_LANG=="en"?" open":n==1?" aperta":" aperte"):"";}
+  function caBarra(){const bt=W0.querySelector("[data-carta]");if(CT.bar){CT.bar.remove();CT.bar=null;if(bt)bt.classList.remove("on");return;}
+   if(RP.on){toast(EB_LANG=="en"?"Close the replay first":"Chiudi prima il replay");return;}
+   const EN=EB_LANG=="en",b=document.createElement("div");b.className="vfc-rp vfc-ca";b.setAttribute("role","toolbar");b.setAttribute("aria-label",EN?"Live paper trading":"Paper trading dal vivo");
+   b.innerHTML=`<span class="vfc-cat">${EN?"Live":"Dal vivo"}</span><button type="button" data-cab class="vfc-rpbuy">${EN?"Buy":"Compra"}</button><button type="button" data-cas class="vfc-rpsell">${EN?"Sell":"Vendi"}</button>`+
+    `<button type="button" data-cac title="${EN?"Close the last position at the current price":"Chiudi l'ultima posizione al prezzo di adesso"}">${EN?"Close":"Chiudi"}</button>`+
+    `<button type="button" data-cad title="${EN?"My live trades":"Le mie operazioni dal vivo"}" aria-label="${EN?"My live trades":"Le mie operazioni dal vivo"}">${icx("diario")}<em></em></button>`+
+    `<button type="button" data-cax title="${EN?"Hide the bar":"Nascondi la barra"}" aria-label="${EN?"Hide the bar":"Nascondi la barra"}">${icx("x")}</button>`;
+   b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;e.stopPropagation();
+    if(x.matches("[data-cab]"))caApri("lungo");else if(x.matches("[data-cas]"))caApri("corto");else if(x.matches("[data-cac]"))caChiudi();
+    else if(x.matches("[data-cad]"))caRiepilogo();else if(x.matches("[data-cax]"))caBarra();});
+   W0.appendChild(b);CT.bar=b;   /* come la barra del replay: in .vfc-w, il cambio di timeframe non la cancella */if(bt)bt.classList.add("on");caEtichetta();console.log("[EdgeValor] paper trading: barra aperta");}
+  function caRiepilogo(){const EN=EB_LANG=="en";let m=document.querySelector(".vfc-gal.vfc-sim");if(m)m.remove();
+   m=document.createElement("div");m.className="vfc-gal vfc-sim";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My live trades":"Le mie operazioni dal vivo");
+   const r2=x=>(x>=0?"+":"−")+fx(Math.abs(x),2)+"R",TF={h:"1h","4h":"4h",d:"D",w:EN?"W":"S",m:"M"},sg=v=>v>0?"su":v<0?"giu":"";
+   const dt=t=>{const x=new Date(t),p=k=>String(k).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(2)+" "+p(x.getHours())+":"+p(x.getMinutes());};
+   const dis=L=>{const n=L.length,v=L.filter(x=>x.R>0).length,Rt=L.reduce((a,x)=>a+x.R,0),Et=L.reduce((a,x)=>a+(x.eur||0),0);
+    return `<div class="vfc-galb"><div class="vfc-galh"><b>${EN?"My live trades":"Le mie operazioni dal vivo"}</b><button type="button" class="vfc-galx" aria-label="${EN?"Close":"Chiudi"}">${ico("x")}</button></div>
+     ${n?`<div class="vfc-sims"><div><small>${EN?"Trades":"Operazioni"}</small><b>${n}</b></div><div><small>${EN?"Won":"Vinte"}</small><b>${v} ${EN?"of":"su"} ${n}</b></div><div><small>${EN?"Total":"Totale"}</small><b class="${sg(Rt)}">${r2(Rt)}</b></div>
+      <div><small>${EN?"Result":"Risultato"}</small><b class="${sg(Et)}">${Et>=0?"+":"−"}${eur(Math.abs(Et))}</b></div><div><small>${EN?"Open now":"Aperte ora"}</small><b>${caAperte().length}</b></div><div><small>${EN?"Average":"Media"}</small><b class="${sg(Rt)}">${r2(Rt/n)}</b></div></div>
+      <div class="vfc-simt"><table><thead><tr><th>${EN?"Entry":"Ingresso"}</th><th>${EN?"Market":"Mercato"}</th><th></th><th>${EN?"Exit":"Uscita"}</th><th>R</th><th>€</th></tr></thead><tbody>
+      ${L.slice().reverse().map(x=>`<tr><td>${dt(x.te)}</td><td>${esc(x.nome)} · ${TF[x.tf]||esc(x.tf)}</td><td class="${x.dir=="long"?"su":"giu"}">${x.dir=="long"?"Long":"Short"}</td><td>${dt(x.tu)} · ${esitoT(x,EN)}</td><td class="${sg(x.R)}">${r2(x.R)}</td><td class="${sg(x.eur)}">${x.eur>=0?"+":"−"}${eur(Math.abs(x.eur||0))}</td></tr>`).join("")}</tbody></table></div>`
+     :`<p class="vfc-galv">${EN?"No live trades yet: press Buy or Sell on the live chart. Every stop, target or manual close lands here.":"Ancora nessuna operazione dal vivo: premi Compra o Vendi sul grafico. Ogni stop, obiettivo o chiusura a mano arriva qui."}</p>`}</div>`;};
+   m.innerHTML=dis(caDiario());(document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(m);
+   caLeggi().then(L=>{if(m.isConnected)m.innerHTML=dis(L);});
+   const chiudi=()=>{m.remove();removeEventListener("keydown",e1,true);},e1=e=>{if(e.key=="Escape"){e.stopImmediatePropagation();chiudi();}};
+   addEventListener("keydown",e1,true);m.addEventListener("click",e=>{if(e.target==m||e.target.closest(".vfc-galx"))chiudi();});}
+  if(SK&&FOND()){const bt=W0.querySelector("[data-carta]");if(bt)bt.onclick=e=>{e.stopPropagation();caBarra();};
+   setTimeout(caControlla,1500);const caGiro=setInterval(()=>{if(!W0.isConnected){clearInterval(caGiro);return;}caControlla();},5000);}
+  window.ebCandele.carta=()=>({aperte:caAperte().length,diario:caDiario()});
   window.ebCandele.replay=()=>({attivo:RP.on,istante:RP.T?new Date(RP.T).toISOString():null,tf:S.tf,candele:(S.B[S.tf]||[]).length,piene:Object.fromEntries(Object.keys(RP.full).map(k=>[k,RP.full[k].length])),diario:rpDiario().length,vista:S.v[S.tf]?{i0:S.v[S.tf].i0,i1:S.v[S.tf].i1}:null,conto:RP.on?rpMetriche():null});   // DEBUG
   // DEBUG v9.462: posizioni del simulatore aperte e spostamento dello stop come col trascinamento (prove)
   window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs,t0:D.p[0].t,g:geoPos(D)};});

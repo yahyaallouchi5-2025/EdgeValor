@@ -8134,3 +8134,15 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-gw .vfc-dt>*{flex:none}
 /* v9.482 Bitcoin e dollaro: sfondo verde tenue dove il dollaro e' in calo deciso */
 .vfc-dlz{fill:var(--b);opacity:.12}
+
+/* ===== v9.488 DIARIO DEI BACKTEST (pannello "Le mie operazioni") */
+.vfc-sess{padding:4px 0 14px}
+.vfc-sessh{padding:14px 14px 0;font:600 14px "Inter",system-ui;color:var(--ink)}
+.vfc-sessh small{color:var(--ink2);font-weight:500;margin-left:4px}
+.vfc-sess .vfc-simt{max-height:30vh}
+.vfc-sim .vfc-galv{padding:0 14px}   /* v9.488 testo vuoto del pannello allineato alle tabelle (prima toccava il bordo) */
+@media (max-width:600px){.vfc-sess th:nth-child(3),.vfc-sess td:nth-child(3),.vfc-sess th:nth-child(7),.vfc-sess td:nth-child(7){display:none}.vfc-sess .vfc-simt td,.vfc-sess .vfc-simt th{padding:8px 6px;font-size:12px}}   /* v9.488 telefono: periodo e drawdown nascosti, R ed euro sempre visibili */
+/* ===== v9.488 PAPER TRADING DAL VIVO (barra in basso, come quella del replay) */
+.vfc-ca .vfc-cat{font:700 11px "Inter",system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);padding:0 6px 0 4px}
+.vfc-ca [data-cad] em{font-style:normal;font-weight:600;color:var(--ink2);white-space:nowrap}
+@media (max-width:600px){.vfc-ca .vfc-cat{display:none}.vfc-ca{flex-wrap:nowrap;width:auto;max-width:calc(100% - 16px)}}   /* telefono: barra dal vivo su una riga */
