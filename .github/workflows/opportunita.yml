@@ -3,12 +3,9 @@
 # Piu' giri di riserva (GitHub a volte ritarda o salta i giri): il cursore nel ramo "storico" evita i doppioni;
 # se le candele di ieri non sono ancora nel ramo "orari" il giro non manda nulla e ci riprova il giro dopo.
 name: Opportunita
+# v9.493 (Ya, 19/12/2026: "Telegram non deve ricevere piu' nulla... non serve nemmeno che partano"): giri automatici
+#   tolti. Resta solo l'avvio manuale (che comunque non invia: config.TELEGRAM_SPENTO).
 on:
-  schedule:
-    - cron: "53 6 * * *"     # 07:53 ora solare (il codice manda dalle 07:45)
-    - cron: "23 9 * * *"     # riserva
-    - cron: "23 14 * * *"    # riserva dopo il giro "orari" delle 13:43
-    - cron: "41 18 * * *"    # ultima riserva (dopo il giro "orari" delle 18:11)
   workflow_dispatch:
 permissions:
   contents: write            # per salvare il cursore nel ramo "storico"
