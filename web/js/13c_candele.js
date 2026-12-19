@@ -2309,19 +2309,23 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
    const loc=t=>{const x=new Date(t);return x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate())+"T"+p2(x.getHours())+":"+p2(x.getMinutes());};
    const B=S.B[S.tf]||[],bar=B.find(b=>b.t==D.p[0].t),val=or?String(+(+D.p[0].y).toPrecision(7)).replace(".",typeof EB_LANG!="undefined"&&EB_LANG=="en"?".":","):gior?(bar&&bar.g)||new Date(D.p[0].t).toISOString().slice(0,10):loc(D.p[0].t);
    const d=document.createElement("div");d.className="vfc-dpop vfc-dval";d.setAttribute("role","dialog");d.setAttribute("aria-label",or?"Prezzo della linea":"Data della linea");
-   d.innerHTML=`<label><span>${or?((D.pane||D.pid)?TT("Valore","Value"):TT("Prezzo","Price")):gior?TT("Data","Date"):TT("Data e ora","Date and time")}</span><input ${or?'type="text" inputmode="decimal"':gior?'type="date"':'type="datetime-local"'} value="${esc(val)}"></label><button type="button" class="ok">OK</button><p class="err" hidden></p>`;
+   const tP=D.txp||"sopra",bP=(k,t)=>`<button type="button" data-txp="${k}"${tP==k?' class="on"':""}>${t}</button>`;
+   d.innerHTML=`<label><span>${or?((D.pane||D.pid)?TT("Valore","Value"):TT("Prezzo","Price")):gior?TT("Data","Date"):TT("Data e ora","Date and time")}</span><input class="dv-v" ${or?'type="text" inputmode="decimal"':gior?'type="date"':'type="datetime-local"'} value="${esc(val)}"></label><button type="button" class="ok">OK</button>`+
+    (or?`<label class="dv-tl"><span>${TT("Testo","Text")}</span><input class="dv-t" type="text" maxlength="60" placeholder="${TT("es. Chiusura FVG","e.g. FVG close")}" value="${esc(D.tx||"")}"></label><div class="dv-p" role="group" aria-label="${TT("Posizione del testo","Text position")}">${bP("sopra",TT("Sopra","Above"))+bP("mezzo",TT("In mezzo","Middle"))+bP("sotto",TT("Sotto","Below"))}</div>`:"")+`<p class="err" hidden></p>`;
    W0.appendChild(d);const w0=W0.getBoundingClientRect(),g0=g.getBoundingClientRect();
    d.style.left=Math.round(Math.max(4,Math.min(g0.left-w0.left+p.x-d.offsetWidth/2,w0.width-d.offsetWidth-4)))+"px";
    d.style.top=Math.round(Math.max(4,Math.min(g0.top-w0.top+p.y+14,w0.height-d.offsetHeight-4)))+"px";DVAL=d;
-   const inp=d.querySelector("input"),er=d.querySelector(".err"),ko=t=>{er.textContent=t;er.hidden=false;};
+   const inp=d.querySelector(".dv-v"),itx=d.querySelector(".dv-t"),er=d.querySelector(".err"),ko=t=>{er.textContent=t;er.hidden=false;};
+   d.querySelectorAll("[data-txp]").forEach(b=>b.onclick=()=>{d.querySelectorAll("[data-txp]").forEach(x=>x.classList.toggle("on",x==b));});
    const applica=()=>{const D2=DIS[i];if(!D2){chiudiDVal();return;}
-    if(or){const v=parseFloat(String(inp.value).replace(/\s/g,"").replace(",","."));if(!isFinite(v)||(!(D2.pane||D2.pid)&&v<=0)){ko(TT("Scrivi un numero valido.","Enter a valid number."));return;}D2.p[0].y=v;}
+    if(or){const v=parseFloat(String(inp.value).replace(/\s/g,"").replace(",","."));if(!isFinite(v)||(!(D2.pane||D2.pid)&&v<=0)){ko(TT("Scrivi un numero valido.","Enter a valid number."));return;}D2.p[0].y=v;
+     const tx=itx?itx.value.trim().slice(0,60):"",pb=d.querySelector("[data-txp].on");if(tx){D2.tx=tx;D2.txp=pb?pb.dataset.txp:"sopra";}else{delete D2.tx;delete D2.txp;}}
     else{const Bb=S.B[S.tf]||[];if(!inp.value||!Bb.length){ko(TT("Scegli una data.","Choose a date."));return;}let b=null;
      if(gior){const k=inp.value;if(S.tf=="d")b=Bb.find(x=>x.g>=k);else{for(const x of Bb){if(x.g<=k)b=x;else break;}}}
      else{const t=new Date(inp.value).getTime();for(const x of Bb){if(x.t<=t)b=x;else break;}}
      if(!b||(gior&&S.tf=="d"&&inp.value<Bb[0].g)){ko(TT("Data fuori dal grafico: va dal ","Date outside the chart: it runs from ")+ddata(Bb[0].t)+TT(" al "," to ")+ddata(Bb[Bb.length-1].t)+".");return;}
      D2.p[0].t=b.t;}
-    DS.sel=i;salvaD();chiudiDVal();ridisegna();console.log("[EdgeValor] disegni: linea spostata",D2.k,or?D2.p[0].y:new Date(D2.p[0].t).toISOString());};
+    DS.sel=i;salvaD();chiudiDVal();ridisegna();console.log("[EdgeValor] disegni: linea spostata",D2.k,or?D2.p[0].y:new Date(D2.p[0].t).toISOString(),D2.tx?"testo: "+D2.tx+" ("+D2.txp+")":"");};
    d.querySelector(".ok").onclick=applica;
    // i tasti si ascoltano sulla finestra in cattura (come i menu del grafico): Invio applica, Esc chiude, gli altri
    //   tasti scritti nella casella non arrivano alle scorciatoie del grafico
@@ -2334,7 +2338,12 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   if(SK){g.addEventListener("dblclick",e=>{if(DS.tool!="cur"||!S.v[S.tf]||G.W==null||(e.target.closest&&e.target.closest("button,input,.vfc-rp,.vfc-rpsel,.vfc-dval")))return;
     const p=pos(e),h=colpito(p.x,p.y,8),D=h&&DIS[h.i];if(!D||(D.k!="oriz"&&D.k!="vert")||D.sim)return;
     e.preventDefault();e.stopImmediatePropagation();const r=g.getBoundingClientRect();apriDVal(h.i,{x:e.clientX-r.left,y:e.clientY-r.top});},true);
-   addEventListener("pointerdown",e=>{if(DVAL&&!DVAL.contains(e.target))chiudiDVal();},true);}
+   addEventListener("pointerdown",e=>{if(DVAL&&!DVAL.contains(e.target))chiudiDVal();},true);
+   // v9.489 DOPPIO TOCCO sul telefono: due tocchi entro 350 ms nello stesso punto (24 px) su una linea = stessa casella
+   let tap0=null;g.addEventListener("pointerup",e=>{if(e.pointerType!="touch"||DS.tool!="cur"||!S.v[S.tf]||G.W==null)return;const now=Date.now(),q=pos(e);
+    if(tap0&&now-tap0.t<350&&Math.hypot(q.x-tap0.x,q.y-tap0.y)<24){tap0=null;const h=colpito(q.x,q.y,14),D=h&&DIS[h.i];
+     if(D&&(D.k=="oriz"||D.k=="vert")&&!D.sim){const r=g.getBoundingClientRect();setTimeout(()=>apriDVal(h.i,{x:e.clientX-r.left,y:e.clientY-r.top}),0);}return;}
+    tap0={t:now,x:q.x,y:q.y};},true);}
   if(SK)g.addEventListener("dblclick",e=>{if(e.defaultPrevented||DS.tool!="cur"||(e.target.closest&&e.target.closest("button,input,.vfc-dg,.vfc-rp,.vfc-rpsel")))return;
    const np=+W0.dataset.np||0;if(!np&&!S.paneNasc)return;S.paneNasc=!S.paneNasc;ridisegna();
    console.log("[EdgeValor] grafico: riquadri sotto",S.paneNasc?"nascosti":"visibili");
@@ -2683,7 +2692,13 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
      if(pv){const yh=p2y(pv.hi),yl=p2y(pv.lo);o+=`<rect class="vfc-vpb${sel?" sel":""}" x="${xa.toFixed(1)}" y="${yh.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${Math.max(1,yl-yh).toFixed(1)}"/>`+profiloSVG(pv,xa,(xb-xa)*.3,xb,p2y);
       lab+=tagP(p2y(pv.lo+(pv.poc+.5)*pv.bh),fmt(pv.lo+(pv.poc+.5)*pv.bh),"z");}
      if(sel)for(const q of P)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${q.x}" cy="${q.y}" r="5"/>`;return {o,lab};}
-   if(k=="oriz"){const y=h(P[0].y);o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;lab+=tagP(y,fmD(P[0].p.y),sel?"on":"");}
+   // v9.489 TESTO SULLA LINEA (Ya, 19/12/2026: "doppio clic per scrivere sulla linea, sopra, sotto o in mezzo tagliando la
+   //   linea, come TradingView"): D.tx = testo, D.txp = "sopra" | "mezzo" | "sotto". Allineato a destra, colore della linea.
+   if(k=="oriz"){const y=h(P[0].y),tx=D.tx&&String(D.tx).trim(),tp=D.txp||"sopra",tw=tx?Math.min(R-pl-60,tx.length*7+6):0,tR=R-40;   /* a destra, con 40 px di linea dopo la scritta (come TradingView) */
+    if(tx&&tp=="mezzo")o+=`<line class="${cl}"${SA} x1="${pl}" x2="${Math.max(pl,tR-tw-6).toFixed(1)}" y1="${y}" y2="${y}"/><line class="${cl}"${SA} x1="${Math.min(R,tR+4).toFixed(1)}" x2="${R}" y1="${y}" y2="${y}"/>`;
+    else o+=`<line class="${cl}"${SA} x1="${pl}" x2="${R}" y1="${y}" y2="${y}"/>`;
+    if(tx)o+=`<text class="vfc-dtx" x="${tR}" y="${(tp=="mezzo"?y+4.5:tp=="sotto"?y+16:y-7).toFixed(1)}" text-anchor="end" style="fill:${col}">${esc(tx)}</text>`;
+    lab+=tagP(y,fmD(P[0].p.y),sel?"on":"");}
    else if(k=="vert"){const x=h(P[0].x);o+=`<line class="${cl}"${SA} x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}"/>`;lab+=tagT(x,ddata(P[0].p.t));}
    else if(P.length>1){const [a,b]=P,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
     if(k=="trend")o+=`<line class="${cl}"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;

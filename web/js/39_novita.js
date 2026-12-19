@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-19T20:00",t:"Linee: testo sopra, sotto o in mezzo",x:"Doppio clic (sul telefono doppio tocco) su una linea orizzontale: oltre al prezzo scrivi un testo, per esempio «Chiusura FVG», e scegli se metterlo sopra, sotto o in mezzo alla linea."},
   {d:"2026-12-19T19:00",t:"COT due volte a settimana",x:"Dal 16 dicembre la CFTC pubblica il COT il mercoledì e il venerdì alle 21:30. Il terminale legge entrambi i report, mostra la prossima uscita giusta e tiene un dato per settimana, così indici e confronti restano coerenti con lo storico."},
   {d:"2026-12-19T17:00",t:"Bitcoin: indicatori on-chain sul grafico",p:1,x:"Sul grafico di Bitcoin, in Indicatori, la categoria Bitcoin on-chain: MVRV Momentum con le candele colorate sul ciclo, MVRV Giorni consecutivi, Prezzo realizzato con le fasce di valutazione, Puell Multiple dei minatori, Bitcoin e dollaro, Prezzo medio e acquisti di Strategy. Seguono il prezzo dal vivo."},
   {d:"2026-12-19T15:30",t:"Linee: doppio clic per scrivere prezzo o data",p:1,x:"Sul grafico un doppio clic su una linea orizzontale apre la casella del prezzo, su una verticale quella della data: la linea si sposta subito lì."},

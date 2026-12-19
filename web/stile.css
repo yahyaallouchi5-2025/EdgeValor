@@ -8146,3 +8146,11 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-ca .vfc-cat{font:700 11px "Inter",system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);padding:0 6px 0 4px}
 .vfc-ca [data-cad] em{font-style:normal;font-weight:600;color:var(--ink2);white-space:nowrap}
 @media (max-width:600px){.vfc-ca .vfc-cat{display:none}.vfc-ca{flex-wrap:nowrap;width:auto;max-width:calc(100% - 16px)}}   /* telefono: barra dal vivo su una riga */
+/* ===== v9.489 TESTO SULLA LINEA ORIZZONTALE (casella del doppio clic + scritta sul grafico) */
+.vfc-dtx{font:600 12px "Inter",system-ui;paint-order:stroke;stroke:var(--bg,#0b0d12);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.vfc-dval .dv-tl{flex-basis:100%}
+.vfc-dval .dv-tl input{width:100%}
+.vfc-dval .dv-p{display:flex;gap:6px;flex-basis:100%}
+.vfc-dval .dv-p button{flex:1;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink2);font:600 12.5px system-ui;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.vfc-dval .dv-p button:hover{border-color:rgba(46,230,201,.45)}
+.vfc-dval .dv-p button.on{background:rgba(46,230,201,.12);border-color:var(--acc,#2ee6c1);color:var(--ink)}
