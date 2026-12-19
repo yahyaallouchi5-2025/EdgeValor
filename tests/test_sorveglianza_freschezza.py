@@ -25,7 +25,8 @@ class TestFreschezza(unittest.TestCase):
     def test_tabella_vera(self):
         # le righe vere leggono i file con la forma attuale (manifest COT e Strategy)
         letti = {s.FRESCHEZZA[0][1]: {"report": {"legacy_futures": {"al": "2026-12-16"}}},
-                 s.FRESCHEZZA[1][1]: {"agg": "2026-12-19", "p": [["2026-12-13", 853500, 75392]]}}
+                 s.FRESCHEZZA[1][1]: {"agg": "2026-12-19", "p": [["2026-12-13", 853500, 75392]]},
+                 s.FRESCHEZZA[3][1]: {"pub": "2026-12-19T06:00+00:00"}}
         self.assertEqual(s.problemi_freschezza(ADESSO, letti), [])
 
 

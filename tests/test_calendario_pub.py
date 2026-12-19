@@ -146,3 +146,37 @@ class TestCompleta(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFontiAltreValute(unittest.TestCase):
+    """v9.486 lettori delle fonti ufficiali di GBP, CAD, AUD, CHF (testi finti nel formato vero)."""
+
+    def test_boe(self):
+        from cot_radar import calendario_pub as P
+        self.assertEqual(P._boe("IUDBEDR", "DATE,IUDBEDR\n01 Oct 2026,3.75\n18 Dec 2026,3.5\n"),
+                         {"2026-10-01": 3.75, "2026-12-18": 3.5})
+
+    def test_rba(self):
+        from cot_radar import calendario_pub as P
+        t = "Title,Cash Rate Target\nSeries ID,FIRMMCRTD,FIRMMCCRT\n17-Dec-2026,4.85,\n18-Dec-2026,,\n"
+        self.assertEqual(P._rba("FIRMMCRTD", t), {"2026-12-17": 4.85})
+
+    def test_snb(self):
+        from cot_radar import calendario_pub as P
+        t = '"Date";"D0";"Value"\n"2026-12-11";"LZ";"0"\n"2026-12-11";"SARON";"-0.05"\n'
+        self.assertEqual(P._snb("LZ", t), {"2026-12-11": 0.0})
+
+    def test_ons_e_statcan(self):
+        from cot_radar import calendario_pub as P
+        t = '{"months":[{"date":"2026 OCT","value":"3.6"}],"quarters":[{"date":"2026 Q3","value":"0.1"}]}'
+        self.assertEqual(P._ons("/x", t), {"2026-10-01": 3.6, "2026-07-01": 0.1})
+        s = '[{"object":{"vectorDataPoint":[{"refPer":"2026-11-01","value":6.4}]}}]'
+        self.assertEqual(P._statcan("1", s), {"2026-11-01": 6.4})
+
+    def test_tasso_bce_in_vigore_dopo_una_settimana(self):
+        from datetime import datetime, timezone
+        from cot_radar import calendario_pub as P
+        serie = {"2026-06-10": 2.15, "2026-06-17": 2.4, "2026-06-24": 2.4}
+        t = datetime(2026, 6, 11, 12, tzinfo=timezone.utc)
+        self.assertEqual(P._calcola(serie, "g7", None, t), 2.4)    # in vigore dal mercoledi' dopo
+        self.assertEqual(P._calcola(serie, "g", None, t), 2.15)    # 2 giorni dopo valeva ancora il vecchio

@@ -655,6 +655,9 @@ FRESCHEZZA = [
      "/azioni/pubblico/strategy_btc.json", lambda j: j["agg"], 4),
     ("Strategy: ultimo acquisto letto", "https://raw.githubusercontent.com/" + REPO +
      "/azioni/pubblico/strategy_btc.json", lambda j: j["p"][-1][0], 75),   # fermo oltre 75 giorni = lettura da rivedere
+    # v9.486 calendario economico: "pub" = ultimo giro riuscito delle fonti pubbliche (settimana + valori usciti)
+    ("Calendario economico (fonti pubbliche)", "https://raw.githubusercontent.com/" + REPO + "/storico/calendario_eco.json",
+     lambda j: j["pub"], 4),        # "pub" avanza solo quando arriva qualcosa di nuovo: 4 giorni coprono il fine settimana
 ]
 
 
