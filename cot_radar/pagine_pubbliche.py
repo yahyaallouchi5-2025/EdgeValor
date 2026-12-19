@@ -316,7 +316,7 @@ CSS_IDEA = """
 @media (max-width:640px){.iphd,.iptx,.ipcm{padding-left:16px;padding-right:16px}.ipaz{padding:0 16px 18px}.ipcta{padding:18px}.ipcta .btn,.ipovf .btn{width:100%;justify-content:center}}
 """
 JS_IDEA = """<script>(function(){var API="__API__",PUB="__PUB__",$=function(x){return document.getElementById(x);};
- var id=(location.search.match(/[?&]id=([0-9]{1,12})(?:&|$)/)||[])[1],art=$("ipart");
+ var id=(location.search.match(/[?&]id=([0-9]{1,12})(?:&|$)/)||location.pathname.match(/\/idea\/([0-9]{1,12})\/?$/)||[])[1],art=$("ipart");
  function es(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  function fine(t){art.innerHTML='<p class="ipvuoto">'+t+'</p>';}
  var TF={h:"1 ora","4h":"4 ore",d:"Giornaliero",w:"Settimanale",m:"Mensile"};
@@ -403,15 +403,24 @@ def cornice(home):
     return testa, piede
 
 
-def scrivi(cartella, percorso, titolo, desc, corpo, testa, piede, qui="", extra="", css="", head=""):
+def scrivi(cartella, percorso, titolo, desc, corpo, testa, piede, qui="", extra="", css="", head="", og=None):
     """Scrive cartella/<percorso>/index.html con la cornice della home. percorso senza slash ("cot/2026-11-10").
-    css = regole in piu' per questa pagina, head = blocchi in piu' nella <head> (es. dati strutturati)."""
+    css = regole in piu' per questa pagina, head = blocchi in piu' nella <head> (es. dati strutturati).
+    og = {"titolo", "desc", "img"} (v9.495): anteprima del link su Telegram/WhatsApp/X con la SUA immagine e il SUO testo
+    al posto di quelli della home (titolo e desc gia' sicuri per l'HTML)."""
     t = re.sub(r"<title>.*?</title>", lambda m: f"<title>{titolo}</title>", testa, count=1, flags=re.S)
     t = re.sub(r'<meta name="description" content="[^"]*">', lambda m: f'<meta name="description" content="{desc}">', t, count=1)
     t = re.sub(r'<link rel="canonical" href="[^"]*">', lambda m: f'<link rel="canonical" href="{SITO_PUBBLICO}{percorso}/">', t, count=1)
     t = re.sub(r'<script type="application/ld\+json">.*?</script>', "", t, flags=re.S)       # i dati strutturati sono della home
     t = re.sub(r'<meta property="og:(title|description|url)" content="[^"]*">', "", t)
     t = t.replace("</style>", CSS + css + "</style>", 1) + head
+    if og:
+        t = re.sub(r'<meta (?:property="og:(?:image[^"]*|type)"|name="twitter:(?:image|title|description)")[^>]*>\n?', "", t)
+        t += (f'<meta property="og:title" content="{og["titolo"]}">\n<meta property="og:description" content="{og["desc"]}">\n'
+              f'<meta property="og:url" content="{SITO_PUBBLICO}{percorso}/">\n<meta property="og:type" content="article">\n'
+              f'<meta property="og:image" content="{og["img"]}">\n<meta property="og:image:alt" content="{og["titolo"]}">\n'
+              f'<meta name="twitter:title" content="{og["titolo"]}">\n<meta name="twitter:description" content="{og["desc"]}">\n'
+              f'<meta name="twitter:image" content="{og["img"]}">\n')
     html = (t + '</head>\n<body><div class="cielo"></div><div class="aurora a1"></div><div class="aurora a2"></div>\n' + testata(qui) +
             f'\n<main><div class="box pag">{corpo}</div></main>\n' + piede + "\n" + extra + "</body></html>")
     os.makedirs(os.path.join(cartella, percorso), exist_ok=True)
@@ -427,6 +436,65 @@ def fondatore(home):
         log.warning("chi siamo: riquadro del fondatore non trovato nella home")
         return ""
     return m.group(0).replace('class="chi appare"', 'class="chi"').replace('<details class="chialtro">', '<details class="chialtro" open>')
+
+
+def _idee_pubbliche():
+    """v9.495 elenco delle idee pubbliche della Community (rpc idee_pubbliche_elenco, chiave pubblica): [] se non risponde.
+    Serve per le pagine /idea/<id>/ con l'anteprima del link come TradingView (grafico, titolo, inizio dell'analisi)."""
+    import json
+    import urllib.request
+    try:
+        req = urllib.request.Request(SUPABASE_URL + "/rest/v1/rpc/idee_pubbliche_elenco", data=b"{}", method="POST",
+                                     headers={"apikey": SUPABASE_PUBBLICA, "Authorization": "Bearer " + SUPABASE_PUBBLICA,
+                                              "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            v = json.load(r)
+        return v if isinstance(v, list) else []
+    except Exception as e:                                   # mai bloccante: resta la pagina /idea/?id=
+        log.warning(f"pagine pubbliche: elenco delle idee non letto ({type(e).__name__})")
+        return []
+
+
+def pagine_idee(cartella, testa, piede, extra, css, idee=None):
+    """v9.495 (Ya, 19/12/2026: "il link condiviso come TradingView") una pagina per idea pubblica, /idea/<id>/, uguale a
+    /idea/ ma con l'anteprima del link: immagine del grafico, "<titolo> su <mercato> di <autore>" e l'inizio dell'analisi.
+    Scrive anche idea/elenco.json (id con la pagina pronta: il terminale usa il link bello solo per quelle).
+    -> numero di pagine scritte."""
+    import html as _h
+    import json
+    idee = _idee_pubbliche() if idee is None else idee
+    fatte = []
+    for x in idee:
+        try:
+            i = int(x["id"])
+            titolo = _h.escape(f'{x.get("titolo") or ""} su {x.get("nome") or ""} di {x.get("nick") or "?"}'.strip(), quote=True)
+            testo = " ".join(str(x.get("testo") or "").split())
+            desc = _h.escape(testo[:197] + ("…" if len(testo) > 197 else ""), quote=True)
+            img = SUPABASE_URL + "/storage/v1/object/public/istantanee/x/" + quote(str(x.get("img") or "")) + ".png"
+            scrivi(cartella, f"idea/{i}", titolo + " · EdgeValor", desc, IDEA, testa, piede, extra=extra, css=css,
+                   head='<meta name="robots" content="noindex">', og={"titolo": titolo, "desc": desc, "img": img})
+            fatte.append(i)
+        except Exception as e:
+            log.warning(f"pagine pubbliche: pagina dell'idea {x.get('id')} non scritta ({type(e).__name__}: {e})")
+    os.makedirs(os.path.join(cartella, "idea"), exist_ok=True)
+    with open(os.path.join(cartella, "idea", "elenco.json"), "w", encoding="utf-8") as fh:
+        json.dump({"id": fatte}, fh)
+    log.info(f"pagine pubbliche: {len(fatte)} pagine di idee con anteprima del link")
+    return len(fatte)
+
+
+def pagina_404(cartella, testa, piede):
+    """v9.495 pagina 404 del sito (prima c'era quella di GitHub): /idea/<id>/ non ancora generata -> /idea/?id=<id>
+    (la pagina dell'idea si apre comunque), il resto -> messaggio con i collegamenti al terminale e alla home."""
+    js = ('<script>(function(){var m=location.pathname.match(/^\\/idea\\/([0-9]{1,12})\\/?$/);'
+          'if(m)location.replace("/idea/?id="+m[1]);})();</script>')
+    corpo = ('<div class="intro"><h1>Pagina non trovata</h1><p>Il collegamento non esiste più o è scritto male.</p>'
+             '<p><a class="btn pri" href="/terminale/">Apri il terminale</a> <a class="btn" href="/">Torna alla home</a></p></div>')
+    scrivi(cartella, "_404", "Pagina non trovata · EdgeValor", "Pagina non trovata.", corpo, testa, piede,
+           head='<meta name="robots" content="noindex">' + js)
+    sorg = os.path.join(cartella, "_404", "index.html")
+    os.replace(sorg, os.path.join(cartella, "404.html"))
+    os.rmdir(os.path.join(cartella, "_404"))
 
 
 def _rivedi():
@@ -488,4 +556,7 @@ def crea(cartella, home):
     scrivi(cartella, "idea", "Idea della Community · EdgeValor", "Un'analisi pubblicata nella Community di EdgeValor.",
            IDEA, testa, piede, extra="<script>" + js_rv + "</script>" + JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_IDEA + css_rv,
            head='<meta name="robots" content="noindex">')
+    # v9.495 una pagina per idea pubblica con l'anteprima del link (fuori dalla sitemap) e la pagina 404 del sito
+    pagine_idee(cartella, testa, piede, "<script>" + js_rv + "</script>" + JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), CSS_IDEA + css_rv)
+    pagina_404(cartella, testa, piede)
     return fatte

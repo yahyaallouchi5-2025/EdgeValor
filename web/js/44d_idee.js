@@ -284,7 +284,13 @@
     "istantanee" con il suo file di dati (come "Copia link dell'immagine"), 2) riga nella galleria istantanee,
     3) idee_pubblica sul server (controlli e limiti). Se un passo fallisce si resta nella finestra con il motivo. */
  // v9.490 link pubblico dell'idea: pagina leggera edgevalor.com/idea/?id=<n>, si apre anche senza account
- const linkPubblico=id=>"https://edgevalor.com/idea/?id="+id;
+ // v9.495 (Ya: "il link condiviso come TradingView") /idea/<id>/ ha l'anteprima con grafico, titolo e testo: si usa solo per
+ //   le idee che hanno gia' la pagina (idea/elenco.json, rigenerato a ogni aggiornamento del sito); le altre usano
+ //   /idea/?id= (si apre uguale, anteprima generica) finche' la pagina non c'e'.
+ const BELLE=new Set();
+ try{fetch("/idea/elenco.json?t="+Math.floor(Date.now()/6e5),{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.id))j.id.forEach(i=>BELLE.add(+i));
+  console.log("[EdgeValor] community: idee con anteprima del link",BELLE.size);}).catch(()=>{});}catch(_){}
+ const linkPubblico=id=>BELLE.has(+id)?"https://edgevalor.com/idea/"+id+"/":"https://edgevalor.com/idea/?id="+id;
  function copiaLink(u){try{navigator.clipboard.writeText(u).then(()=>avviso(L("Link copiato","Link copied")),()=>avviso(u));}catch(_){avviso(u);}}
  function pubblica(o){if(!o||!o.blob)return;
   if(!S.on||!loggato()){avviso(L("Accedi per pubblicare.","Sign in to publish."));return;}
