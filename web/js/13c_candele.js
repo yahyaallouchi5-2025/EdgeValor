@@ -2854,12 +2854,16 @@ const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
   g.addEventListener("wheel",e=>{if(!S.v[S.tf]||G.W==null)return;e.preventDefault();const p=pos(e);
    // v9.383 (Ya, 13/12/2026: "come su TradingView") rotellina sulla scala dei prezzi: allunga o accorcia le candele in verticale
    //   (stessa regola del trascinamento sulla scala; doppio clic sulla scala = di nuovo automatica). Dal telefono resta il trascinamento.
-   if(p.x>G.W-G.pr&&p.y<G.pt+G.PH&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){const f=Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0015);
+   // v9.477 (Ya, 19/12/2026: "su TradingView la rotellina e' molto piu' veloce e sensibile") passo della rotellina quasi doppio:
+   //   uno scatto (deltaY 100) = circa 30% (prima 16%), sia in orizzontale sia sulla scala dei prezzi. Il limite a 240 per
+   //   evento evita i salti con le rotelline a scorrimento libero. RZ e' l'unico numero da toccare per regolarla.
+   const RZ=.0026,dz=Math.max(-240,Math.min(240,e.deltaY));
+   if(p.x>G.W-G.pr&&p.y<G.pt+G.PH&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){const f=Math.exp(dz*RZ);
     if(ADM()){const c=(G.lo+G.hi)/2,h=(G.hi-G.lo)/2*f;if(h>0&&isFinite(h)){S.man={lo:c-h,hi:c+h};autoBtn();}}
     else S.yz=Math.max(.1,Math.min(20,S.yz*f));
     ridisegna();return;}
    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const v=S.v[S.tf],sh=e.deltaX/G.cw*.6;v.i0+=sh;v.i1+=sh;ridisegna();}
-   else zoom(Math.exp(e.deltaY*.0015),p.x);},{passive:false});
+   else zoom(Math.exp(dz*RZ),p.x);},{passive:false});
   W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();zoom(b.dataset.z>0?.7:1/.7);});
   W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.man=null;autoBtn();S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
 

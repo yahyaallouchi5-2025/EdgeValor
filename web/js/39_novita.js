@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-19T14:30",t:"Zoom con la rotellina più rapido",p:1,x:"Sul grafico uno scatto di rotellina allarga o stringe le candele quasi il doppio di prima, anche sulla scala dei prezzi."},
   {d:"2026-12-19T13:30",t:"Community: pubblica le tue idee dal grafico",x:"Dal grafico il pulsante Pubblica porta la tua analisi nella scheda Community: like, dislike, commenti, profilo e avviso in app quando qualcuno reagisce a una tua idea."},
   {d:"2026-12-19T13:00",t:"Timeframe a tendina sul grafico",p:1,x:"Anche da PC il timeframe si sceglie da un solo pulsante, come gli indicatori: più spazio per il grafico."},
   {d:"2026-12-19T12:00",t:"Fasce del grafico come la Lettura di oggi",p:1,x:"Le fasce verdi e rosse del grafico seguono lo stesso segnale della Lettura di oggi e degli avvisi della watchlist (COT più mercato), settimana per settimana. Senza fascia: nessuna prevalenza."},
