@@ -78,8 +78,10 @@ UFFICIALI = {
     # v9.486 altre valute (Ya: dati usciti anche per GBP, CAD, AUD, CHF): fonti ufficiali senza chiave.
     # Ogni serie passa lo stesso controllo delle altre (accordo >= 80% con i valori usciti gia' in archivio):
     # se la serie non e' quella giusta viene scartata da sola e finisce nel log, non arriva mai sul sito.
-    ("GB", "Tassi"): ("boe", "IUDBEDR", "g"), ("CA", "Tassi"): ("boc", "V39079", "g"),
-    ("AU", "Tassi"): ("rba", "FIRMMCRTD", "g"), ("CH", "Tassi"): ("snb", "LZ", "g"),
+    # v9.498 tasso letto il giorno stesso (BoE, in vigore dalla decisione) o il giorno dopo (BNS, BoC, RBA): con "g"
+    #   (2 giorni) il dato restava vuoto fino al lunedi'. Controllo sugli ultimi 15 casi: accordo 100% per tutti e quattro.
+    ("GB", "Tassi"): ("boe", "IUDBEDR", "g0"), ("CA", "Tassi"): ("boc", "V39079", "g1"),
+    ("AU", "Tassi"): ("rba", "FIRMMCRTD", "g1"), ("CH", "Tassi"): ("snb", "LZ", "g1"),
     ("GB", "CPI"): ("ons", "/economy/inflationandpriceindices/timeseries/d7g7/mm23", "v"),
     ("GB", "CPI core"): ("ons", "/economy/inflationandpriceindices/timeseries/dko8/mm23", "v"),
     ("GB", "Disoc."): ("ons", "/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms", "v"),
