@@ -435,12 +435,19 @@ def build(data_source=load_all, demo=False, sito=False):
         try:                                                     # v9.85 calendario economico EODHD (linee sui grafici)
             from . import calendario_eco
             calendario_eco.aggiorna()
-            if agenda_out is not None:                           # v9.94 dati della settimana con la stima (nastro Dashboard)
-                agenda_out["settimana"] = calendario_eco.settimana()
             controlli += [{"livello": "WARNING", "fonte": "Calendario economico", "messaggio": m}
                           for m in calendario_eco.anomalie()]
         except Exception:
             log.warning("calendario economico non aggiornato:\n%s", traceback.format_exc())
+    # v9.487 dati della settimana con stima e precedente (Agenda della Dashboard): letti dall'archivio, che dal 02/12/2026
+    #   riempiono le fonti pubbliche (calendario_pub.py). Prima stavano dentro il blocco EODHD e dal 02/12 l'elenco era vuoto.
+    if sito and not demo and agenda_out is not None:
+        try:
+            from . import calendario_eco
+            agenda_out["settimana"] = calendario_eco.settimana()
+            log.info("agenda: %d dati macro della settimana con stima e precedente", len(agenda_out["settimana"]))
+        except Exception:
+            log.warning("dati della settimana non letti:\n%s", traceback.format_exc())
     log.info("Calcolo fatto: %d strumenti, %d coppie, mercato %s", len(assets), len(pairs), "si" if market else "no")
 
     n_err = raccoglitore.conta("ERROR") + raccoglitore.conta("CRITICAL")
