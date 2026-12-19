@@ -53,7 +53,17 @@ jobs:
             "40 * * * *")
               F=$(leggi "d['fonti']['fred']"); echo "FRED: $F"
               P=$(curl -s -m 20 "https://api.stlouisfed.org/fred/series/observations?series_id=DGS2&file_type=json" || echo "nessuna")
+              # v9.495 idee della Community pubblicate senza pagina con anteprima (/idea/<id>/): il sito si aggiorna in quest'ora
+              N=$(python3 -c "import json,urllib.request as u
+          k='sb_publishable_dACPf8QgDBCygllXsPKOHw_phFdDH-X'
+          try:
+           r=u.Request('https://cwwmqujccwzmqougtedh.supabase.co/rest/v1/rpc/idee_pubbliche_elenco',data=b'{}',headers={'apikey':k,'Authorization':'Bearer '+k,'Content-Type':'application/json'})
+           tutte={x['id'] for x in json.load(u.urlopen(r,timeout=20))}
+           fatte=set(json.load(u.urlopen('https://edgevalor.com/idea/elenco.json',timeout=20)).get('id',[]))
+           print(len(tutte-fatte))
+          except Exception: print(0)" 2>/dev/null || echo 0); echo "idee senza pagina: $N"
               if [ "$F" = "manutenzione" ] && ! echo "$P" | grep -qi "maintenance\|nessuna"; then echo "vai=true" >> "$GITHUB_OUTPUT"
+              elif [ "${N:-0}" -gt 0 ] 2>/dev/null; then echo "vai=true" >> "$GITHUB_OUTPUT"
               else echo "vai=false" >> "$GITHUB_OUTPUT"; fi ;;
             *) echo "vai=true" >> "$GITHUB_OUTPUT" ;;
           esac
