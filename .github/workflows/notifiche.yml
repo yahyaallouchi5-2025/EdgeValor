@@ -2,10 +2,10 @@
 # Parte da solo al termine di ogni giro del workflow "Sito" riuscito: si avvisa solo di cio' che e' gia' online.
 # Il cursore nel ramo "storico" evita doppioni: i giri senza novita' finiscono in pochi secondi senza inviare nulla.
 name: Notifiche
+# v9.493 (Ya, 19/12/2026: "Telegram non deve ricevere piu' nulla... non serve nemmeno che partano"): niente partenza
+#   automatica dopo il Sito. Il canale lo gestisce Ya a mano; resta solo l'avvio manuale (che comunque non invia:
+#   config.TELEGRAM_SPENTO).
 on:
-  workflow_run:
-    workflows: [Sito]
-    types: [completed]
   workflow_dispatch:
 permissions:
   contents: write            # per salvare il cursore degli avvisi nel ramo "storico"
