@@ -206,7 +206,9 @@ def sources_status(cache, status, errors, assets, mort, fred):
     festa = c["festa"]
     out.append({"name": "COT (CFTC)", "last": fd(last_cot), "next": fdt(c["next"]), "next_ms": c["next_ms"],
                 "rinvio": festa or "", "nominale": c["nominale"], "nominale_ms": c["nominale_ms"],
-                "st": "late" if c["late"] else ("ok" if status["cot"] == "online" else "cache"),
+                # v9.496 (Ya, 19/12/2026: "In manutenzione" sabato sera con la CFTC in errore 503) se la copia salvata ha gia'
+                #   l'ultimo report uscito (c["late"] falso) i dati sono completi: verde, come online
+                "st": "late" if c["late"] else ("ok" if status["cot"] in ("online", "cache") else "cache"),
                 "msg": (f"Il report con i dati al {fd(c['expected'])} doveva uscire {fdt(c['last_pub'])} ma la CFTC "
                         f"non l'ha ancora pubblicato (festivita' USA, shutdown o ritardo)." if c["late"] else "")})
 
@@ -251,6 +253,7 @@ def sources_status(cache, status, errors, assets, mort, fred):
                                   if status.get("fred_riserva") else "In uso gli ultimi dati disponibili.")
                                + " Aggiornamento automatico al ripristino."})
             continue
+        cot_completo = grp == "cot" and status.get(grp) == "cache" and not c["late"]   # v9.496 copia = ultimo report uscito
         if status.get(grp) in ("cache", "assente", "parziale") and errors.get(grp):
             e = errors[grp]
             lst = [e] if isinstance(e, str) else e
@@ -263,6 +266,6 @@ def sources_status(cache, status, errors, assets, mort, fred):
             cod = re.search(r"\b([45]\d\d)\b", why)
             out.append({"name": f"Download {nm}", "last": "", "next": "", "st": "err",
                         "msg": f"non riuscito{n} ({saved}). Motivo: {why}",
-                        "grave": status[grp] in ("cache", "assente"),
+                        "grave": status[grp] in ("cache", "assente") and not cot_completo,
                         "codice": cod.group(1) if cod else "503"})
     return out
