@@ -644,6 +644,40 @@ def problemi_conti(adesso, conti):
     return []
 
 
+# v9.483 (Ya: "trova un modo per questo labirinto... anche se la fonte si chiamera' pinco pallino") sentinella generica
+# dei dati fermi: non guarda la fonte (indirizzo, formato, nome) ma solo l'ultima data scritta nel file che il sito
+# legge. Se una fonte cambia nome o indirizzo, il file smette di avanzare e arriva l'email al fondatore, qualunque
+# sia la causa. Riga = (nome, indirizzo del file, come leggere la data, giorni massimi di calendario).
+FRESCHEZZA = [
+    ("Archivio COT completo (ramo dati-cot)", "https://raw.githubusercontent.com/" + REPO + "/dati-cot/manifest.json",
+     lambda j: j["report"]["legacy_futures"]["al"], 14),        # report settimanale: 14 giorni coprono le feste
+    ("Strategy: lettura delle dichiarazioni SEC", "https://raw.githubusercontent.com/" + REPO +
+     "/azioni/pubblico/strategy_btc.json", lambda j: j["agg"], 4),
+    ("Strategy: ultimo acquisto letto", "https://raw.githubusercontent.com/" + REPO +
+     "/azioni/pubblico/strategy_btc.json", lambda j: j["p"][-1][0], 75),   # fermo oltre 75 giorni = lettura da rivedere
+]
+
+
+def problemi_freschezza(adesso, letti, tabella=None):
+    """letti = {indirizzo: json o None}. Frase per ogni file illeggibile, senza data o con la data piu' vecchia del
+    massimo consentito. Mai un'eccezione: un file strano diventa una frase, non un errore della sorveglianza."""
+    out = []
+    oggi = adesso.date() if hasattr(adesso, "date") else adesso
+    for nome, url, data_di, giorni in (tabella or FRESCHEZZA):
+        j = letti.get(url)
+        if j is None:
+            out.append("%s: file non leggibile." % nome)
+            continue
+        try:
+            d = date.fromisoformat(str(data_di(j))[:10])
+        except Exception:                                   # formato cambiato: lo si dice, non si cade
+            out.append("%s: data non trovata nel file (formato cambiato?)." % nome)
+            continue
+        if (oggi - d).days > giorni:
+            out.append("%s: dati fermi al %s (%d giorni, massimo %d)." % (nome, d.isoformat(), (oggi - d).days, giorni))
+    return out
+
+
 def problemi_mag7(adesso, m7):
     """v9.196 (Ya: "le Magnifiche 7 non devono mai andare in anomalia") frasi su pubblico/mag7.json del ramo azioni:
     file non leggibile, dati fermi (piu' di 1 giorno di borsa perso: oggi la chiusura arriva a sera), titoli mancanti
@@ -1053,6 +1087,9 @@ def main(argv):
                     m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {},
                     conti={t: x for t in CONTI_CAMPIONE for x in [_prova(lambda t=t: _json(CONTI_AZ % t + "?t=%d" % adesso.timestamp()))] if x})
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
+    # v9.483 sentinella dei dati fermi (ogni file letto una volta sola anche se compare in piu' righe)
+    letti = {u: _prova(lambda u=u: _json(u + "?t=%d" % adesso.timestamp())) for u in {r[1] for r in FRESCHEZZA}}
+    prob += problemi_freschezza(adesso, letti)
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))
     print("\n".join(prob) if prob else "Tutto regolare.")
