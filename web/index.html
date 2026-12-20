@@ -213,9 +213,20 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
   const chiaro=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(x.iv)},kk,b64(x.c));
   const flusso=new Blob([chiaro]).stream().pipeThrough(new DecompressionStream("deflate"));
   return JSON.parse(await new Response(flusso).text());}
+ // v9.523 CHIAVE ARRIVATA TARDI (registro anomalie: "Magnifiche 7 ... file vuoto" il 4, 10, 18 e 19/12/2026): se
+ //   all'avvio la chiave non arriva entro i 6 secondi (rete lenta, sessione in rinnovo) il terminale parte senza dati
+ //   Premium e ci restava fino al ricaricamento. Ora, alla prima lettura di un file Premium, la chiave si richiede di
+ //   nuovo (al massimo 3 volte, a distanza di un minuto): chi e' Premium riapre i file senza ricaricare la pagina.
+ //   Per chi non e' Premium il database risponde null come sempre: nessun dato in piu'.
+ let RT=0,RN=0;
+ async function riattiva(){if(RN>=3||Date.now()-RT<60000)return false;RT=Date.now();RN++;
+  try{const k=await chiave();if(!k)return false;
+   K=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]);window.ebPrem.attivo=true;
+   console.log("[EdgeValor] premium: chiave arrivata dopo l'avvio, file Premium riaperti");return true;}
+  catch(e){console.warn("[EdgeValor] premium: nuova richiesta della chiave non riuscita",e);return false;}}
  window.ebPrem={attivo:false,
   // file JSON del sito con parte Premium: completo se la chiave c'e', altrimenti la parte Basic (senza "__p")
-  async apri(o){if(!o||!o.__p)return o;if(this.attivo){try{const t=await apriBlocco(o.__p);if(t)return t;}catch(e){console.warn("[EdgeValor] premium: file non aperto",e);}}
+  async apri(o){if(!o||!o.__p)return o;if(!this.attivo&&B&&B.id)await riattiva();if(this.attivo){try{const t=await apriBlocco(o.__p);if(t)return t;}catch(e){console.warn("[EdgeValor] premium: file non aperto",e);}}
    const c=Object.assign({},o);delete c.__p;return c;}};
  function avvia(toppe){if(fatto)return;fatto=true;window.__ebP=toppe||null;
   const s=document.createElement("script");s.textContent=document.getElementById("ebapp").textContent;document.body.appendChild(s);}

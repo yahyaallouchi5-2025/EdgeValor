@@ -28,7 +28,10 @@ def test_titolo_senza_peso_e_peso_assurdo():
 
 def test_prossimo_controllo_si_sveglia_dopo_i_giri():
     # v9.200 alle 10:00 UTC di un venerdi' il giro Asia (10:35) arriva prima dell'ora piena: sveglia alle 10:52
-    assert S.prossimo_controllo(datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)) == 52 * 60
+    # v9.523 l'orologio avvia i giri all'orario: alle 10:00 il primo orario e' il Pattern delle 10:08 (+3+2 minuti)
+    assert S.prossimo_controllo(datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)) == 13 * 60
+    # alle 10:20 il prossimo e' il giro Asia delle 10:35: sveglia alle 10:40
+    assert S.prossimo_controllo(datetime(2026, 12, 4, 10, 20, tzinfo=timezone.utc)) == 20 * 60
     # alle 12:00 nessun giro entro un'ora: un'ora intera
     assert S.prossimo_controllo(datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)) == 3600
     # mai meno di 5 minuti: alle 10:50 la sveglia delle 10:52 e' troppo vicina, resta l'ora

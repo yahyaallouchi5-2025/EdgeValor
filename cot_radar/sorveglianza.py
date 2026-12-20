@@ -110,7 +110,10 @@ PIANO = (("Azioni Asia", "azioni.yml", "10:35", (0, 1, 2, 3, 4), "asia", "asia",
          ("Azioni Europa", "azioni.yml", "17:15", (0, 1, 2, 3, 4), "europa", "europa", 40),
          ("Azioni USA", "azioni.yml", "21:35", (0, 1, 2, 3, 4), "usa", "usa", 30),
          ("Orari", "orari.yml", "02:17", (0, 1, 2, 3, 4, 5, 6), None, "orari", 720))
-ATTESA_GIRO = 15         # minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui
+ATTESA_GIRO = 3          # v9.523 (era 15) minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui.
+#                          Storia dei giri 10-20/12/2026: GitHub avvia i giri programmati con 2-7 ore di ritardo OGNI
+#                          giorno, quindi il vero orologio e' questo ciclo: non ha senso aspettare un quarto d'ora.
+#                          (commento storico) minuti dopo l'orario: se il giro non ha scritto i dati si avvia da qui
 #                          v9.200 (era 60): GitHub avvia i giri programmati con 1-4 ore di ritardo o li salta (registro
 #                          03-04/12: Asia, Europa e USA riavviati 2-3 ore dopo). Ora il ciclo si sveglia apposta 15 minuti
 #                          dopo ogni orario (prossimo_controllo) e, se il giro non e' partito, lo avvia subito.
@@ -265,12 +268,75 @@ def giri_mancati(adesso, az_stato=None, orari=None):
     return out
 
 
+# v9.523 OROLOGIO DEI GIRI (Ya, 20/12/2026: "tutto deve girare come un orologio svizzero"; "l'anomalia deve essere
+#   una rarita'"). Storia vera dei giri (API di GitHub, 10-20/12): il Pattern doveva girare 12 volte al giorno ed e'
+#   partito 4-5 volte a orari casuali; gli Orari 2 volte su 3; i prezzi live del lunedi' 14/12 sono ripartiti solo alle
+#   10:34 UTC perche' GitHub non ha avviato le partenze della domenica sera e del mattino. Questo ciclo invece si
+#   sveglia puntuale: ora avvia LUI i giri all'orario, e gli orari di GitHub restano come riserva.
+#   (nome, workflow, ora UTC, giorni 0=lunedi'). Un giro si avvia solo se dopo l'orario non ne e' gia' partito uno e
+#   se quel workflow non ha un giro in coda o in corso (per i prezzi live: il ciclo e' gia' acceso).
+PIANO_AVVII = tuple(("Pattern", "pattern.yml", "%02d:08" % h, (0, 1, 2, 3, 4, 5, 6))
+                    for h in (1, 2, 5, 6, 9, 10, 13, 14, 17, 18, 21, 22)) + (
+    ("Prezzi live", "prezzi-live-continuo.yml", "22:41", (6, 0, 1, 2, 3)),
+    ("Prezzi live", "prezzi-live-continuo.yml", "06:41", (0, 1, 2, 3, 4)),
+    ("Controllo visivo", "controllo-visivo.yml", "05:41", (0, 1, 2, 3, 4, 5, 6)),
+    ("Controllo visivo", "controllo-visivo.yml", "17:41", (0, 1, 2, 3, 4, 5, 6)),
+    ("Sito", "sito.yml", "05:30", (0, 1, 2, 3, 4)),
+    ("Sito", "sito.yml", "22:15", (0, 1, 2, 3, 4)))
+MINUTI_AVVIO = 90        # un orario vale per 90 minuti: oltre non si avvia piu' (ci pensa l'orario dopo)
+RILANCI_GIORNO = 2       # v9.523 rilanci automatici di un giro fallito, per workflow, nelle 24 ore (vedi ripara)
+
+
+def ultimo_giro_creato(wf, token):
+    """v9.523 istante (UTC) in cui e' stato creato l'ultimo giro del workflow, qualunque sia il suo stato; None se
+    non si legge."""
+    js = _prova(lambda: _json("https://api.github.com/repos/%s/actions/workflows/%s/runs?per_page=1" % (REPO, wf), token))
+    try:
+        return datetime.strptime(js["workflow_runs"][0]["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, KeyError, IndexError, ValueError):
+        return None
+
+
+def avvii_all_orario(adesso, mem, token, chiama=None, in_corso=None, ultimo=None, piano=None):
+    """v9.523 avvia i giri di PIANO_AVVII il cui orario e' passato da ATTESA_GIRO..MINUTI_AVVIO minuti e che GitHub
+    non ha ancora avviato. mem = memoria (chiave "avvio_<nome>_<data>_<ora>": un orario si guarda una volta sola).
+    -> elenco di frasi "<nome>: avviato all'orario (hh:mm UTC)." (funzionamento normale, NON riparazioni).
+    DEBUG: registro del workflow Sorveglianza, righe "orologio: ..."."""
+    chiama, in_corso, ultimo = chiama or _api, in_corso or attivi, ultimo or ultimo_giro_creato
+    fatte, ora, usati = [], adesso.strftime("%Y-%m-%dT%H:%M:%SZ"), set()
+    for nome, wf, hhmm, giorni in (piano if piano is not None else PIANO_AVVII):
+        t = ultimo_orario(adesso, hhmm, giorni)
+        if t is None or not token:
+            continue
+        minuti = (adesso - t).total_seconds() / 60
+        k = "avvio_%s_%s" % (nome.replace(" ", "_"), t.strftime("%Y-%m-%d_%H%M"))
+        if minuti < ATTESA_GIRO or minuti > MINUTI_AVVIO or k in mem or wf in usati:
+            continue
+        usati.add(wf)                                   # al massimo un avvio per workflow a controllo
+        creato = ultimo(wf, token)
+        if creato is not None and creato >= t - timedelta(minutes=2):
+            print("orologio: %s delle %s gia' partito (GitHub o un altro avvio)" % (nome, hhmm))
+            mem[k] = ora
+            continue
+        if in_corso(wf, token):
+            print("orologio: %s delle %s non serve, un giro e' gia' in coda o in corso" % (nome, hhmm))
+            mem[k] = ora
+            continue
+        if chiama("https://api.github.com/repos/%s/actions/workflows/%s/dispatches" % (REPO, wf), token, {"ref": "main"}):
+            mem[k] = ora
+            print("orologio: %s delle %s avviato" % (nome, hhmm))
+            fatte.append("%s: avviato all'orario (%s UTC)." % (nome, hhmm))
+        else:
+            print("orologio: %s delle %s NON avviato (GitHub ha rifiutato la richiesta)" % (nome, hhmm))
+    return fatte
+
+
 def prossimo_controllo(adesso, passo=3600):
     """v9.200 secondi da aspettare prima del prossimo controllo: di norma un'ora, ma se prima arriva un orario del PIANO
     ci si sveglia ATTESA_GIRO + 2 minuti dopo quell'orario (cosi' un giro non partito si avvia entro un quarto d'ora).
     Mai meno di 5 minuti. Il ciclo di sorveglianza.yml legge il numero dal file PROSSIMO_FILE."""
     meglio = passo
-    for _nome, _wf, hhmm, giorni, _a, _d, _p in PIANO:
+    for _nome, _wf, hhmm, giorni in [x[:4] for x in PIANO] + list(PIANO_AVVII):   # v9.523 anche gli orari dell'orologio
         h, m = (int(x) for x in hhmm.split(":"))
         for d in range(2):
             t = (adesso + timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0) + timedelta(minutes=ATTESA_GIRO + 2)
@@ -922,8 +988,16 @@ def ripara(prob, prec, adesso, token, chiama=None, in_corso=None):
         m = re.match(r'Ultimo giro "(.+?)" fallito.*?/runs/(\d+)', p)
         file = next((f for f, n in WORKFLOW.items() if m and n == m.group(1)), None)
         if m and file and "run_" + m.group(2) not in mem:
+            # v9.523 TETTO AI RILANCI (16-17/12/2026: il Controllo visivo aveva trovato un difetto VERO e veniva
+            #   rilanciato ogni ora, 30 volte, fallendo sempre; il 19/12 lo stesso con i Dati COT). Un giro che fallisce
+            #   ancora dopo RILANCI_GIORNO rilanci nelle 24 ore non e' un guasto passeggero: resta anomalia aperta.
+            fatti = [k for k, v in mem.items() if k.startswith("rl_%s_" % file) and _eta_ore(adesso, v) < 24]
+            if len(fatti) >= RILANCI_GIORNO:
+                print("rilanci: %s gia' rilanciato %d volte nelle 24 ore, non si insiste" % (file, len(fatti)))
+                continue
             if token and chiama(base + "workflows/%s/dispatches" % file, token, {"ref": "main"}):
                 mem["run_" + m.group(2)] = ora
+                mem["rl_%s_%s" % (file, m.group(2))] = ora
                 azioni.append("%s: nuovo giro avviato in automatico." % m.group(1))
     return mem, azioni
 
@@ -957,7 +1031,9 @@ def avvia_mancati(mancati, mem, adesso, token, chiama=None, in_corso=None):
         corpo = {"ref": "main", "inputs": {"area": area_g}} if area_g else {"ref": "main"}
         if chiama("https://api.github.com/repos/%s/actions/workflows/%s/dispatches" % (REPO, wf), token, corpo):
             mem[k] = ora
-            fatte.append("%s: giro delle %s UTC non partito, avviato in automatico." % (nome, t.strftime("%H:%M")))
+            # v9.523 entro 45 minuti dall'orario e' il funzionamento normale dell'orologio, non una riparazione
+            fatte.append(("%s: avviato all'orario (%s UTC)." if minuti < 45 else
+                          "%s: giro delle %s UTC non partito, avviato in automatico.") % (nome, t.strftime("%H:%M")))
     return fatte
 
 
@@ -1146,11 +1222,14 @@ def main(argv):
         mem, azioni = ripara(prob, prec, adesso, token)
         # v9.166 giri programmati non partiti: si avviano da qui (una volta per giro)
         azioni += avvia_mancati(giri_mancati(adesso, az_stato, orari), mem, adesso, token)
+        # v9.523 orologio: giri avviati all'orario (Pattern, prezzi live, Controllo visivo, Sito)
+        azioni += avvii_all_orario(adesso, mem, token)
         # v9.39 titoli tolti dalla borsa: una riga sola per titolo tra le "Riparate da sole" (mai ripetuta)
         gia = {x.get("testo") for x in prec.get("azioni") or [] if isinstance(x, dict)}
         azioni = azioni + [a for a in eventi_automatici(eventi) if a not in gia]
         # v9.20 email privata; la issue GitHub solo se l'email non e' configurata o non parte
-        esito, avvisate = avvisa_email(prec, prob, adesso, env, azioni=azioni)
+        esito, avvisate = avvisa_email(prec, prob, adesso, env,
+                                       azioni=[a for a in azioni if "avviato all'orario" not in a])
         configurata = (env.get("SMTP_USER") and env.get("SMTP_PASSWORD") and env.get("ADMIN_EMAIL")) or \
             env.get("ACTIONS_ID_TOKEN_REQUEST_URL")
         if token and (not configurata or esito is False):
@@ -1158,7 +1237,11 @@ def main(argv):
     # v9.13 registro anomalie: il workflow mette il file precedente in ANOMALIE_PREC e pubblica ANOMALIE_OUT
     from zoneinfo import ZoneInfo
     quando = adesso.astimezone(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d %H:%M")
+    # v9.523 gli avvii all'orario sono il funzionamento normale: vanno in "avvii", fuori dalle riparazioni ("azioni")
+    puntuali = [a for a in azioni if "avviato all'orario" in a]
+    azioni = [a for a in azioni if a not in puntuali]
     reg.update(riparazioni=mem, avvisate=avvisate,
+               avvii=([{"t": quando, "testo": a} for a in puntuali] + [x for x in prec.get("avvii") or [] if isinstance(x, dict)])[:40],
                azioni=([{"t": quando, "testo": a} for a in azioni] + [x for x in prec.get("azioni") or [] if isinstance(x, dict)])[:30])
     # v9.54 il registro va SOLO nel posto privato; sul ramo pubblico "anomalie" resta un segnaposto senza contenuto
     if "--prova" not in argv:
