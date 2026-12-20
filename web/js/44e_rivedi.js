@@ -87,7 +87,13 @@
    '<button type="button" class="rvfsb" data-rvfs title="'+L("Schermo intero","Full screen")+'" aria-label="'+L("Schermo intero","Full screen")+'">'+ICO.pieno+'</button>';
   var cv=box.querySelector("canvas"),gra=box.querySelector(".rvgra"),info=box.querySelector(".rvinfo"),msg=box.querySelector(".rvmsg"),pb=box.querySelector("[data-rvplay]"),big=box.querySelector(".rvbig");
   function messaggio(t){msg.hidden=!t;msg.textContent=t||"";}
-  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");
+  /* v9.505 (Ya, 20/12/2026: immagine verticale piccola in un riquadro nero enorme) immagine verticale (fatta dal telefono
+     prima del formato 16:9): sul PC il riquadro si stringe attorno all'immagine (classe rvvimg); con Play torna largo */
+  var imV=false;function vert(){box.classList.toggle("rvvimg",imV&&S.vista=="img");}
+  (function(){var im=box.querySelector(".rvimg img");function f(){imV=im.naturalWidth>0&&im.naturalWidth<im.naturalHeight*1.2;vert();
+    if(imV)console.log("[EdgeValor] com'e' andata: immagine verticale",im.naturalWidth+"x"+im.naturalHeight);}
+   if(im.complete)f();else im.addEventListener("load",f);})();
+  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");vert();
    if(v=="gra"){var h=box.querySelector(".rvimg").getBoundingClientRect().height;gra.style.height=pieno()?"":Math.max(300,Math.round(h))+"px";}
    box.querySelector(".rvimg").hidden=v!="img";gra.hidden=v!="gra";big.hidden=v=="gra"||!vedi;
    if(v=="gra"){if(!S.R)carica();else{S.v=null;disegna();play(true);}}else{play(false);S.mir=null;}

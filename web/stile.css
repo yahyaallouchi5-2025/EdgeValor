@@ -8241,4 +8241,6 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .ebrv:fullscreen .rvimg img,.ebrv.rvfs .rvimg img{max-height:100%;cursor:default}
 .ebrv:fullscreen .rvgra,.ebrv.rvfs .rvgra{flex:1;height:auto!important}
 @media (max-width:700px){.rvinfo{right:12px;top:52px;font-size:11.5px;gap:2px 12px}.rvctl{left:12px;right:auto}.rvbig{width:48px;height:48px;right:12px}.rvimg img{max-height:70vh}}
+/* v9.505 immagine verticale (vecchie idee dal telefono): sul PC il riquadro si stringe attorno all'immagine */
+@media (min-width:701px){.ebrv.rvvimg,.idgra:has(.ebrv.rvvimg){width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}}
 /* RIVEDI fine */
