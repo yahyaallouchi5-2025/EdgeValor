@@ -84,6 +84,8 @@ TESTI = [
     ('<button class="on">G</button><button>S</button><button>M</button>', '<button class="on">D</button><button>W</button><button>M</button>'),
     # strumenti
     ("Oltre il portafoglio", "Beyond the portfolio"), ("I dati che ti servono. Niente di più.", "The data you need. Nothing more."),
+    ("FTMO Challenge superata", "FTMO Challenge passed"), ("6 gennaio 2021", "6 January 2021"),
+    ("Instant Funding Challenge superata", "Instant Funding Challenge passed"), ("5 ottobre 2023", "5 October 2023"),
     ("Alert sugli earnings", "Earnings alerts"),
     ("Le aziende della tua watchlist: ti avvisiamo appena escono i conti.", "Companies on your watchlist: we alert you as soon as results are out."),
     ("Conti usciti · utile sopra le stime", "Results out · earnings above estimates"),

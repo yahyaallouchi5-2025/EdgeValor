@@ -167,6 +167,15 @@ h1 em{font-style:normal}
 .fond .chi{margin-top:16px;color:var(--mute);font-size:14.5px}.fond .chi b{color:var(--ink)}
 .princ{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .princ span{font-size:13px;font-weight:600;color:var(--ink2);padding:7px 12px;border-radius:99px;border:1px solid var(--line2)}
+/* v9.514 certificati del fondatore: miniature appena scurite (niente bianco acceso), piene al passaggio; un tocco le apre grandi */
+.fcerts{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px;margin-top:26px}
+.fcert{width:236px;border:0;padding:0;background:none;cursor:zoom-in;text-align:left;font:inherit;color:inherit}
+.fcert .fci{display:block;width:100%;height:148px;background:center/cover no-repeat;border-radius:12px;border:1px solid var(--line2);filter:brightness(.84) saturate(.95);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:filter .2s,transform .2s}
+.fcert:hover .fci,.fcert:focus-visible .fci{filter:none;transform:translateY(-2px)}
+.fcert small{display:block;margin-top:10px;color:var(--mute);font-size:12.5px;line-height:1.45}.fcert small b{display:block;color:var(--ink);font-weight:700}
+.fcbig{position:fixed;inset:0;z-index:99;background:rgba(3,6,14,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.fcbig img{max-width:min(92vw,1000px);max-height:88vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media (max-width:760px){.fcerts{gap:14px}.fcert{width:calc(50% - 7px)}.fcert .fci{height:auto;aspect-ratio:3/2}}
 
 /* ===== prezzi ===== */
 .per{display:inline-flex;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-top:26px}
@@ -497,6 +506,11 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
    <q>Ho costruito EdgeValor per investire con regole chiare, senza rumore né previsioni. Ogni numero che vedi qui è lo stesso che uso per gestire il mio portafoglio personale.</q>
    <div class="chi"><b>Yahya Allouchi</b> · Fondatore di EdgeValor · Analisi quantitativa dal 2019</div>
    <div class="princ"><span>Non siamo un broker</span><span>Non chiediamo denaro da investire</span><span>Ti scriviamo solo se sei registrato</span></div>
+   <!-- v9.514 (Ya, 20/12/2026) certificati del fondatore: due miniature, un tocco le apre grandi -->
+   <div class="fcerts">
+    <button type="button" class="fcert" data-cert="https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/cert_ftmo.webp"><span class="fci" role="img" aria-label="Certificato FTMO Challenge di Yahya Allouchi" style="background-image:url(https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/cert_ftmo.webp)"></span><small><b>FTMO Challenge superata</b>6 gennaio 2021</small></button>
+    <button type="button" class="fcert" data-cert="https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/cert_if.webp"><span class="fci" role="img" aria-label="Certificato Instant Funding Challenge di Yahya Allouchi" style="background-image:url(https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/cert_if.webp)"></span><small><b>Instant Funding Challenge superata</b>5 ottobre 2023</small></button>
+   </div>
   </div>
  </div>
 </div></section>
@@ -580,6 +594,12 @@ disegna("moderato");
  document.addEventListener("visibilitychange",arma);
  if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;arma();},{threshold:.5}).observe(pf);else{vis=true;arma();}
 })();
+
+/* v9.514 certificati del fondatore: un tocco li apre grandi, un altro tocco (o Esc) li chiude */
+document.querySelectorAll(".fcert").forEach(function(b){b.onclick=function(){var d=document.createElement("div");d.className="fcbig";
+ var i=document.createElement("img");i.src=b.dataset.cert;i.alt=b.querySelector(".fci").getAttribute("aria-label");d.appendChild(i);
+ function via(){d.remove();document.removeEventListener("keydown",tasto);}function tasto(e){if(e.key=="Escape")via();}
+ d.onclick=via;document.addEventListener("keydown",tasto);document.body.appendChild(d);};});
 
 /* PREZZI: annuale / mensile */
 document.querySelectorAll(".per button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".per button").forEach(function(x){x.classList.toggle("on",x==b);});
