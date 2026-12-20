@@ -156,7 +156,7 @@
   try{if(sessionStorage.getItem("ebDispOk")!=="1"){
     const chiusa=await db("rpc/registra_dispositivo",{method:"POST",body:JSON.stringify({p_id:dispositivo()})});
     sessionStorage.setItem("ebDispOk","1");
-    if(chiusa===true&&P){P.prova_fino=new Date().toISOString();aggiorna();}}}   /* nessun avviso: il piano resta Basic in silenzio (Ya) */
+    if(chiusa===true&&P){P.prova_fino=new Date().toISOString();P._dispositivo=true;aggiorna();}}}   /* v9.527 _dispositivo: lo legge 36d_bentornato.js */   /* nessun avviso: il piano resta Basic in silenzio (Ya) */
   catch(e){console.warn("[EdgeValor] account: dispositivo non registrato",e);}
   // v7.95 voce Admin: si chiede al database "sono admin?" (l'email dell'admin non e' mai nel codice del sito)
   let certo=true;                        // false se la domanda al database non e' riuscita (allora non si tocca la lingua)

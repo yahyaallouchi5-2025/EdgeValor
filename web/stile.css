@@ -6110,6 +6110,14 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .ugcta{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe08a,#f3c75f);color:#1b1505;font:800 15px "Inter",system-ui;cursor:pointer}
 .ugcta:hover{filter:brightness(1.05)}
 .ugdopo{display:block;width:100%;margin-top:6px;padding:9px;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer}
+/* v9.527 bentornato dopo la prova (36d_bentornato.js): stessa finestra dell'ultimo giorno, bordo e chip nel colore del marchio */
+.btw .ugbox{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+/* Ya: il chip colorato 'sembra scritto da un bambino' -> etichetta sobria, grigia, maiuscoletto */
+.btet{display:block;font:600 11.5px/1 "Inter",system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.btw .ugbox h3{margin-top:10px}
+.btsu{display:block;margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.btw .ugbox p.btfr{margin:0 0 16px;color:var(--ink);font-weight:600;font-size:14px}
+.btpr{display:block;text-align:center;margin-top:8px;font-size:12px;color:var(--mute)}
 .ugdopo:hover{color:var(--ink)}
 /* v9.239 TUTORIAL "INSTALLA L'APP" (46c_app.js) */
 .apw{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:rgba(3,6,12,.66);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
