@@ -2674,7 +2674,9 @@ const SIMT=()=>true||FOND();
      `<line class="vfc-pb ob" x1="${x0}" x2="${x1}" y1="${h(yT)}" y2="${h(yT)}"/><line class="vfc-pb st${c.dir*(c.Sp-c.E)>=0&&c.Sp!==c.Sp0?" pr":""}" x1="${x0}" x2="${x1}" y1="${h(yS)}" y2="${h(yS)}"/>`+
      `<line class="vfc-pe" x1="${x0}" x2="${x1}" y1="${h(yE)}" y2="${h(yE)}"/>`;
     if(c.ora!=null){const yo=p2y(c.ora);if(yo>=pt&&yo<=pt+PH&&c.R!=null)o+=`<line class="vfc-po ${c.R>=0?"su":"giu"}" x1="${x0}" x2="${x1}" y1="${h(yo)}" y2="${h(yo)}"/>`;}
-    const etq=(y,txt,cl,sopra)=>{const ww=txt.length*6.3+12,bx=Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),by=sopra?y-24:y+4;
+    // v9.500 (reel in inglese: "Obiettivo", "valore", "ora" restavano in italiano sul grafico) etichette della posizione in inglese
+    const enP=t=>EB_LANG!="en"?t:[["Obiettivo ","Target "],[" · stop toccato"," · stop hit"],[" · obiettivo raggiunto"," · target hit"],[" · ora "," · now "],["apri ","open "],[" · valore "," · value "],["sotto il minimo · serve ","below minimum · needs "],["rischio sotto il minimo: ","risk below minimum: "],["lotti in calcolo…","lots being calculated…"],[" non disponibile"," not available"],["cambio ","rate "],[" · leva "," · leverage "],["pareggio","break-even"],["1 lotto","1 lot"],[" lotti"," lots"],["1 azione","1 share"],[" azioni"," shares"]].reduce((x,[i,e])=>x.split(i).join(e),t);
+    const etq=(y,txt,cl,sopra)=>{txt=enP(txt);const ww=txt.length*6.3+12,bx=Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),by=sopra?y-24:y+4;
      return `<rect class="vfc-dmb ${cl}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="4"/><text class="vfc-dmt" x="${(bx+6).toFixed(1)}" y="${(by+14).toFixed(1)}">${esc(txt)}</text>`;};
     const sopraT=yT<yE,piu=v=>{const r=Math.round(v);return (r>=0?"+":"−")+eur(Math.abs(r));},q=c.q,qok=q&&q.stato=="ok",ut=qok?c.utile:c.rischio*c.rr;
     // v9.407 distanza dello stop in pip sui cambi (al posto della %), risultati in euro con la quantita' vera
@@ -2688,7 +2690,7 @@ const SIMT=()=>true||FOND();
     // v9.407 pillola dell'ingresso: QUANTITA' da aprire (lotti o azioni), valore e leva; rischio troppo basso per il minimo
     const qt=!q?`apri ${eur(c.ctrv)}`:q.stato=="ok"?qtaT(q)+(cp?"":` · valore ${eur(c.ctrv)}`):q.stato=="piccolo"?(cp?`sotto il minimo · serve ${eur(q.minR)}`:`rischio sotto il minimo: ${q.sp.t=="az"?"1 azione":fx(q.sp.min,q.sp.min<.1?2:1)+" lotti"} = ${eur(q.minR)}`)
      :q.stato=="attesa"?"lotti in calcolo…":`cambio ${q.sp.q} non disponibile`;
-    const tp=`${c.dir>0?"Long":"Short"} · ${qt}${!cp&&c.leva>1&&(!q||q.stato=="ok")?" · leva "+fx(c.leva,1)+"×":""}${q&&q.stato=="piccolo"?"":es||ora}`,ww=tp.length*6.3+12;
+    const tp=enP(`${c.dir>0?"Long":"Short"} · ${qt}${!cp&&c.leva>1&&(!q||q.stato=="ok")?" · leva "+fx(c.leva,1)+"×":""}${q&&q.stato=="piccolo"?"":es||ora}`),ww=tp.length*6.3+12;
     const bx=x1+8+ww<=R-2?x1+8:x0-8-ww>=pl+2?x0-8-ww:Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),cl=q&&q.stato=="piccolo"?"giu":es?(c.esito=="stop"?"giu":"su"):c.R==null?"":c.R>=0?"su":"giu";
     o+=`<rect class="vfc-pmb ${cl}" x="${bx.toFixed(1)}" y="${(yE-10).toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="10"/><text class="vfc-pmt" x="${(bx+6).toFixed(1)}" y="${(yE+4).toFixed(1)}">${esc(tp)}</text>`;
     const tg=(y,txt,c2)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-ptag ${c2}" x="${R+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-ptt" x="${R+6}" y="${(y+4).toFixed(1)}">${txt}</text>`);
@@ -2731,7 +2733,7 @@ const SIMT=()=>true||FOND();
      o+=`<line class="${cl} vfc-dgu"${SA} x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;}
     if(k=="misura"){const su=b.p.y>=a.p.y,nc=Math.round(Math.abs(t2i(b.p.t)-t2i(a.p.t)));
      o+=`<rect class="vfc-dm ${su?"su":"giu"}" x="${x1}" y="${y1}" width="${Math.max(1,x2-x1)}" height="${Math.max(1,y2-y1)}"/><line class="vfc-dmg ${su?"su":"giu"}" x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}"/>`;
-     const t=`${pcD(a.p.y,b.p.y)} · ${(b.p.y-a.p.y>0?"+":"")+fmD(b.p.y-a.p.y)} · ${nc} ${nc==1?"candela":"candele"}`,w=t.length*6.3+12;
+     const t=`${pcD(a.p.y,b.p.y)} · ${(b.p.y-a.p.y>0?"+":"")+fmD(b.p.y-a.p.y)} · ${nc} ${EB_LANG=="en"?(nc==1?"candle":"candles"):(nc==1?"candela":"candele")}`,w=t.length*6.3+12;   // v9.500 in inglese "candles" (prima restava in italiano)
      const bx=Math.max(pl+2,Math.min(R-w-2,(x1+x2)/2-w/2)),by=su?Math.max(pt+2,y1-24):Math.min(pt+PH-22,y2+4);
      o+=`<rect class="vfc-dmb ${su?"su":"giu"}" x="${bx}" y="${by}" width="${w}" height="20" rx="4"/><text class="vfc-dmt" x="${bx+6}" y="${by+14}">${t}</text>`;}}
    else if(P.length==1)o+=`<circle class="vfc-dh" style="stroke:${col}" cx="${P[0].x}" cy="${P[0].y}" r="4"/>`;
