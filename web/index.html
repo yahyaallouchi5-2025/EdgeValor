@@ -259,7 +259,16 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
  setTimeout(()=>avvia(null),6000);
  (async()=>{try{const k=await chiave();if(!k)return avvia(null);
    K=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]);
-   const toppe=await apriBlocco(B);window.ebPrem.attivo=!!toppe;avvia(toppe);}
+   const toppe=await apriBlocco(B);window.ebPrem.attivo=!!toppe;
+   // v9.525 CHIAVE ARRIVATA DOPO I 6 SECONDI (provato dal vivo il 20/12/2026 con l'account del fondatore: il terminale
+   //   era gia' partito senza dati Premium e mostrava i lucchetti a un Premium, fino al ricaricamento a mano). La chiave
+   //   ora e' ricordata nel browser (ebPK): si ricarica UNA volta sola per pubblicazione e la pagina riparte subito
+   //   con i dati Premium. Il segno in sessionStorage evita qualsiasi ricaricamento a ripetizione.
+   if(fatto&&toppe&&!window.__ebP){let gia=null;try{gia=sessionStorage.getItem("ebRicPrem");}catch(e){}
+    let segnato=false;if(gia!==B.id)try{sessionStorage.setItem("ebRicPrem",B.id);segnato=sessionStorage.getItem("ebRicPrem")===B.id;}catch(e){}
+    if(segnato){   // senza il segno salvato (navigazione privata che blocca la memoria) non si ricarica: mai a ripetizione
+     console.log("[EdgeValor] premium: chiave arrivata dopo l'avvio, ricarico una volta con i dati Premium");location.reload();return;}}
+   avvia(toppe);}
   catch(e){console.warn("[EdgeValor] premium: dati non aperti",e);try{localStorage.removeItem("ebPK");}catch(_){}avvia(null);}})();
 })();
 </script>
