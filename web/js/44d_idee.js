@@ -200,6 +200,7 @@
         <div class="idpiu"><button type="button" class="idbtn ico" data-piu aria-haspopup="menu" aria-expanded="false" title="${L("Altre azioni","More actions")}" aria-label="${L("Altre azioni","More actions")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
          <div class="idmenu" role="menu" hidden>
           ${x.mia?`<button type="button" role="menuitem" data-vis="${x.pubblica===false?1:0}">${ICO.lucc}${x.pubblica===false?L("Rendi pubblica","Make public"):L("Rendi privata","Make private")}</button>`:""}
+          ${x.mia?`<button type="button" role="menuitem" data-nuovaimg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>${L("Aggiorna immagine","Update image")}</button>`:""}
           ${x.mia||S.admin?`<button type="button" role="menuitem" class="rosso" data-togli>${ICO.x}${L("Togli l'idea","Remove the idea")}</button>`:""}
           ${x.mia?"":`<button type="button" role="menuitem" data-segnala>${ICO.band}${L("Segnala","Report")}</button>`}</div></div></div>
        <div class="idtxt">${paragrafi(x.testo)}</div>
@@ -292,9 +293,30 @@
   console.log("[EdgeValor] community: idee con anteprima del link",BELLE.size);}).catch(()=>{});}catch(_){}
  const linkPubblico=id=>BELLE.has(+id)?"https://edgevalor.com/idea/"+id+"/":"https://edgevalor.com/idea/?id="+id;
  function copiaLink(u){try{navigator.clipboard.writeText(u).then(()=>avviso(L("Link copiato","Link copied")),()=>avviso(u));}catch(_){avviso(u);}}
+ /* v9.508 sostituzione dell'immagine di un'idea propria: stessa strada di una pubblicazione (file png + dati nello spazio
+    "istantanee", riga nella galleria), poi idee_immagine sul server (solo l'autore, solo una sua istantanea).
+    DEBUG: console "[EdgeValor] community: immagine dell'idea ..." */
+ function sostituisci(o,spec,nome,url){const q=S.sost,te=ex(q.titolo||"");
+  conferma(L("Aggiornare l'immagine dell'idea?","Update the idea's image?"),L("Aggiorna","Update"),()=>{S.sost=null;
+    const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
+    const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};
+    avviso(L("Aggiorno l'immagine…","Updating the image…"));
+    A().file("istantanee/x/"+id+".png",o.blob,"image/png")
+     .then(()=>A().file("istantanee/x/"+id+".json",JSON.stringify(meta),"application/json"))
+     .then(()=>A().db("istantanee",{method:"POST",h:{Prefer:"return=minimal"},body:JSON.stringify({id,simbolo:o.spec||"",nome,tf:o.tf,prezzo:o.prezzo})}))
+     .then(()=>rpc("idee_immagine",{p_id:q.id,p_img:id}))
+     .then(r=>{try{URL.revokeObjectURL(url);}catch(_){}
+      if(!r||!r.ok){console.warn("[EdgeValor] community: immagine dell'idea non aggiornata",r&&r.errore);avviso(errore(r&&r.errore));return;}
+      console.log("[EdgeValor] community: immagine dell'idea aggiornata",q.id,id);avviso(L("Immagine aggiornata","Image updated"));
+      try{if(typeof chiudiGrafico=="function"&&!document.getElementById("tvmodal").hidden)chiudiGrafico();}catch(_){}
+      if(typeof go=="function")go("idee");apri(q.id);})
+     .catch(e=>{console.warn("[EdgeValor] community: immagine dell'idea non aggiornata",e);avviso(L("Aggiornamento non riuscito, riprova.","Update failed, try again."));});},
+   `<img src="${url}" alt="" style="display:block;width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.08);margin:0 0 10px">${L("Questa immagine prende il posto di quella attuale in","This image replaces the current one in")} <b>${te}</b>. ${L("Titolo, analisi, voti e commenti restano.","Title, analysis, votes and comments stay.")}`);}
  function pubblica(o){if(!o||!o.blob)return;
   if(!S.on||!loggato()){avviso(L("Accedi per pubblicare.","Sign in to publish."));return;}
   const spec=o.spec||("z:"+String(o.sym||"")),nome=(o.nome||String(o.sym||"").replace(/\.[A-Z]+$/,""))||"?",url=URL.createObjectURL(o.blob);let dir=0,occupato=false;
+  if(S.sost&&Date.now()-S.sost.t<12e5&&S.sost.simbolo==spec){sostituisci(o,spec,nome,url);return;}
+  S.sost=null;
   const f=finestra(`<h2>${L("Pubblica un'idea","Publish an idea")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
    <div class="idrg"><div><label>${L("Il tuo grafico, com'è adesso","Your chart, as it is now")}</label><img src="${url}" alt=""><p class="idnota"><b>${ex(nome)}</b> · ${ex(TF()[o.tf]||o.tf)}<br>${L("Disegni, indicatori e posizioni compresi.","Drawings, indicators and positions included.")}</p></div>
     <div><label for="idtit">${L("Titolo","Title")}</label><input id="idtit" class="idcmp" type="text" maxlength="80" autocomplete="off" placeholder="${L("Es. EUR/USD: massimi decrescenti da settembre","E.g. EUR/USD: lower highs since September")}">
@@ -381,6 +403,12 @@
      v?L("La vedrà chiunque abbia il link, e comparirà nella Community e nel tuo profilo.","Anyone with the link will see it, and it will appear in the Community and on your profile.")
       :L("La vedrai solo tu. Sparisce dalla Community, dal tuo profilo e dal link condiviso.","Only you will see it. It disappears from the Community, your profile and the shared link."));return;}
    if(q("[data-segnala]")){chiudiMenu();segnala(x.id,null);return;}
+   /* v9.508 (Ya, 20/12/2026: immagine verticale "schiacciata" nel riquadro largo) AGGIORNA IMMAGINE: l'autore riapre il
+      grafico dal vivo, lo sistema e preme Pubblica; la nuova istantanea (sempre 16:9) prende il posto della vecchia.
+      Titolo, analisi, voti, commenti e link restano. La richiesta vale 20 minuti (S.sost). */
+   if(q("[data-nuovaimg]")){chiudiMenu();S.sost={id:x.id,simbolo:String(x.simbolo||""),titolo:x.titolo,t:Date.now()};
+    console.log("[EdgeValor] community: aggiorna immagine, idea",x.id,x.simbolo);apriVivo(x);
+    setTimeout(()=>avviso(L("Sistema il grafico e premi Pubblica: aggiorna l'immagine dell'idea.","Set up the chart and press Publish: it updates the idea's image.")),700);return;}
    if(q("[data-togli]")){chiudiMenu();conferma(L("Togliere questa idea dalla Community?","Remove this idea from the Community?"),L("Togli","Remove"),()=>rpc("idee_nascondi",{p_idea:x.id,p_commento:null,p_rimetti:false}).then(k=>{if(k&&k.ok){avviso(L("Idea tolta","Idea removed"));feed();}else avviso(errore(k&&k.errore));}).catch(()=>avviso(errore())),
      L("Sparisce per tutti: Community, profilo e link condiviso.","It disappears for everyone: Community, profile and shared link."));return;}
    if((b=q("[data-segnala-cm]"))){segnala(x.id,+b.dataset.segnalaCm);return;}
