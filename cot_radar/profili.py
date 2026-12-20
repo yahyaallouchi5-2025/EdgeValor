@@ -34,7 +34,7 @@ RIASSUNTO = "https://{lingua}.wikipedia.org/api/rest_v1/page/summary/{titolo}"
 GIORNI_VALIDITA = 30            # un profilo si riscarica dopo 30 giorni
 VERSIONE = 2                    # v6.73: profili con ISIN e abbinamento migliorato (i vecchi si rifanno una volta)
 RIPROVA_VUOTI = 7               # titolo non trovato su Wikidata: si riprova dopo 7 giorni
-RICERCA = 3                     # v7.13: anche la descrizione cercata su Wikipedia quando l'elemento non ha la voce; v7.7: ricerca anche su Wikipedia; i titoli senza descrizione si riprovano subito
+RICERCA = 4                     # v7.13: anche la descrizione cercata su Wikipedia quando l'elemento non ha la voce; v7.7: ricerca anche su Wikipedia; i titoli senza descrizione si riprovano subito
 RIPROVA_DESC = 3                # trovato ma riassunto Wikipedia non scaricato: si riprova dopo 3 giorni
 MAX_PER_GIRO = 2000             # titoli aggiornati al massimo in un giro (v6.54: prima 300, troppo lento)
 TEMPO_MAX = 2700                # secondi massimi per giro: oltre si riprende al giro dopo
@@ -209,7 +209,7 @@ def pertinente(testo, nome, t):
         return bool(testo)
     from .notizie_az import VUOTE
     txt = _norm(testo)
-    parole = set(re.findall(r"[a-z0-9][a-z0-9&'-]+", txt))
+    parole = set(re.findall(r"[a-z0-9][a-z0-9&']*", txt.replace("-", " ")))     # v9.521 "coca-cola" -> coca, cola
     # v9.520 (20/12/2026: Unity "U" mostrava US Airways, Linde "LIN" mostrava LIN Media, JD Sports mostrava JD.com,
     #   Wise mostrava HSBC) regola piu' severa: le parole generiche del nome (group, energy, resources, bank...) non
     #   bastano piu', e il ticker vale solo se ha almeno 4 lettere e compare in MAIUSCOLO nel testo.
@@ -224,6 +224,8 @@ def pertinente(testo, nome, t):
     return (any(w in parole or (len(w) >= 5 and w in txt) for w in sign) or (not sign and len(gen) >= 2
                                                                            and sum(w in parole for w in gen) >= 2)
             or (len(corto) >= 4 and corto in re.sub(r"[^a-z0-9]", "", txt))
+            # v9.521 nomi cortissimi (BP, A2A, ICG, E.ON, 3M): il nome intero come parola, o in testa al testo
+            or (len(corto) >= 2 and corto in parole) or (len(corto) >= 3 and corto in re.sub(r"[^a-z0-9]", "", txt[:80]))
             or (len(compatto) >= 4 and compatto in re.sub(r"[^a-z0-9]", "", txt))
             or (len(base) >= 4 and base.isalpha() and re.search(r"(?<![A-Za-z])" + re.escape(base.upper()) + r"(?![A-Za-z])",
                                                                   str(testo)) is not None))
@@ -600,7 +602,9 @@ def unisci_manuale(p, m, t, oggi):
     # v9.304 la descrizione a mano sostituisce anche quella automatica troppo vaga ("e' una holding giapponese...")
     p["desc"] = {"testo": m["testo"], "lingua": "it", "manuale": 1}
     for k in ("fondata", "sede", "paese", "sito"):
-        if not p.get(k) and m.get(k):
+        # v9.521 "vince": 1 nella scheda a mano (ETF: Wikidata riporta l'anno dell'indice, non del fondo) -> il dato
+        #   scritto a mano prende il posto di quello automatico
+        if m.get(k) and (not p.get(k) or m.get("vince")):
             p[k] = m[k]
     if not p.get("ceo") and m.get("ceo"):
         p["ceo"] = list(m["ceo"])[:2]

@@ -202,5 +202,10 @@ class TestStessaAzienda(unittest.TestCase):
                                ("MTD", "Mettler-Toledo International Inc.", "Mettler Toledo è una multinazionale che produce strumenti."),
                                ("URW.PA", "Unibail Rodamco WE Stapled Units", "Unibail-Rodamco-Westfield (URW) è un gruppo francese."),
                                ("PLUS.L", "Plus500 Ltd.", "Plus500 è una società globale di tecnologia finanziaria."),
+                               ("BP.L", "BP p.l.c.", "BP plc (in precedenza British Petroleum) è una società britannica."),
+                               ("KO", "The Coca-Cola Company", "The Coca-Cola Company è un'azienda multinazionale."),
+                               ("EOAN.DE", "E.ON SE", "E.ON SE è un'azienda energetica tedesca."),
+                               ("A2A.MI", "A2A S.p.A.", "A2A S.p.A. è una multiutility italiana."),
+                               ("MMM", "3M Company", "3M Company è un'azienda multinazionale."),
                                ("AAPL", "Apple Inc.", "Apple Inc. è un'azienda multinazionale statunitense.")]:
             self.assertTrue(P.pertinente(testo, nome, t), t)
