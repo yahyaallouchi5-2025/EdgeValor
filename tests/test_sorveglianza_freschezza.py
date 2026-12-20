@@ -26,7 +26,8 @@ class TestFreschezza(unittest.TestCase):
         # le righe vere leggono i file con la forma attuale (manifest COT e Strategy)
         letti = {s.FRESCHEZZA[0][1]: {"report": {"legacy_futures": {"al": "2026-12-16"}}},
                  s.FRESCHEZZA[1][1]: {"agg": "2026-12-19", "p": [["2026-12-13", 853500, 75392]]},
-                 s.FRESCHEZZA[3][1]: {"pub": "2026-12-19T06:00+00:00"}}
+                 s.FRESCHEZZA[3][1]: {"pub": "2026-12-19T06:00+00:00"},
+                 s.FRESCHEZZA[4][1]: {"agg": "2026-12-19", "d": [["2026-12-18", -1.17, -1.55, -0.87]]}}
         self.assertEqual(s.problemi_freschezza(ADESSO, letti), [])
 
 

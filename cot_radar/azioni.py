@@ -1270,6 +1270,13 @@ def main(argv):
     except Exception:
         import traceback
         log.error("Strategy non aggiornata:\n%s", traceback.format_exc())
+    # v9.503 Sharpe, Sortino e Calmar di Bitcoin a 1 anno (grafico di Bitcoin, azioni/btc_rischio.json): mai bloccante
+    try:
+        from . import btc_rischio
+        btc_rischio.aggiorna(cartella)
+    except Exception:
+        import traceback
+        log.error("Sharpe/Sortino/Calmar non aggiornati:\n%s", traceback.format_exc())
     # v9.367 i portafogli 13F (miliardari.py) si aggiornano all'inizio del giro, prima dell'elenco aggiuntivo (vedi main)
     # v9.90 utili rispetto alle attese e sentiment delle notizie (EODHD): mai bloccante
     try:

@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-20T13:00",t:"Bitcoin: Sharpe, Sortino e Calmar",x:"Sul grafico di Bitcoin, in Indicatori, il rendimento per il rischio corso nell'ultimo anno rispetto al Treasury a 10 anni: tre aree sopra lo zero quando Bitcoin rende di più, sotto quando rende di meno. Storia dal 2011, aggiornato ogni sera."},
   {d:"2026-12-20T09:30",t:"Accesso più semplice",x:"Una sola schermata: Continua con Google oppure con l'email. Con l'email ricevi un codice di accesso, niente password da ricordare. Chi preferisce la password la trova ancora."},
   {d:"2026-12-20T09:00",t:"Community: link pubblico come nel terminale",x:"Chi apre il link di un'idea vede subito il grafico largo, poi mi piace, analisi, autore con Segui e la casella dei commenti. Le immagini delle idee nascono sempre orizzontali, anche se pubblichi dal telefono."},
   {d:"2026-12-20T08:30",t:"Sito: fondo pagina e stato dei servizi",x:"In fondo a ogni pagina del sito i collegamenti sono divisi per gruppi. Nuova pagina Stato dei servizi: sito, prezzi, report COT, portafogli e accesso, con un pallino verde quando tutto funziona."},

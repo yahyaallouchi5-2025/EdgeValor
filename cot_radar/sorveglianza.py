@@ -664,6 +664,9 @@ FRESCHEZZA = [
     # v9.486 calendario economico: "pub" = ultimo giro riuscito delle fonti pubbliche (settimana + valori usciti)
     ("Calendario economico (fonti pubbliche)", "https://raw.githubusercontent.com/" + REPO + "/storico/calendario_eco.json",
      lambda j: j["pub"], 4),        # "pub" avanza solo quando arriva qualcosa di nuovo: 4 giorni coprono il fine settimana
+    # v9.503 (in fondo: gli indici delle righe precedenti restano uguali) Sharpe, Sortino e Calmar di Bitcoin: il calcolo gira ogni sera con l'area USA delle azioni
+    ("Bitcoin: Sharpe, Sortino e Calmar", "https://raw.githubusercontent.com/" + REPO +
+     "/azioni/pubblico/btc_rischio.json", lambda j: j["d"][-1][0], 4),
 ]
 
 
