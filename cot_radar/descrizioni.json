@@ -2973,5 +2973,19 @@
   "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
   "sede": "Shenzhen",
   "paese": "Cina"
+ },
+ "ICG.L": {
+  "testo": "ICG (Intermediate Capital Group) gestisce fondi che investono fuori dai mercati quotati: prestiti diretti alle aziende, private equity, immobili e infrastrutture, per conto di fondi pensione e assicurazioni di tutto il mondo.",
+  "fondata": "1989",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "IPO.L": {
+  "testo": "IP Group investe in aziende giovani nate dalla ricerca delle università, soprattutto britanniche: scienze della vita, tecnologie pulite e tecnologie avanzate. Guadagna quando queste aziende crescono e vengono vendute o quotate.",
+  "fondata": "2001",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
  }
 }
