@@ -83,7 +83,7 @@ TESTI = [
     ("Profili salvati", "Saved layouts"), (" giornaliero con un alert", " daily with an alert"), ("Grafico ", "Chart "),
     ('<button class="on">G</button><button>S</button><button>M</button>', '<button class="on">D</button><button>W</button><button>M</button>'),
     # strumenti
-    ("Oltre il portafoglio", "Beyond the portfolio"), ("Quello che serve. Niente di più.", "What you need. Nothing more."),
+    ("Oltre il portafoglio", "Beyond the portfolio"), ("I dati che ti servono. Niente di più.", "The data you need. Nothing more."),
     ("Alert sugli earnings", "Earnings alerts"),
     ("Le aziende della tua watchlist: ti avvisiamo appena escono i conti.", "Companies on your watchlist: we alert you as soon as results are out."),
     ("Conti usciti · utile sopra le stime", "Results out · earnings above estimates"),

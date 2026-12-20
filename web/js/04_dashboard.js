@@ -20,7 +20,7 @@ try{
  //   lo stato si conferma dopo 3 giorni di fila: se i due non coincidono la riga lo dice ("Paura da confermare")
  const sc=D.stati&&D.stati.stati&&D.stati.stati.clima,scDal=sc&&sc.dal?` dal ${sc.dal.slice(8,10)}/${sc.dal.slice(5,7)}`:"";
  const climaPrima=!sc||!sc.stato?"":String(sc.stato).toUpperCase()!=rl&&r!=null?`${rl[0]+rl.slice(1).toLowerCase()} da confermare &middot; ${esc(sc.stato)}${scDal}`
-  :sc.prima&&sc.dal?`${esc(sc.stato)}${scDal} &middot; era ${esc(sc.prima)}`:"";   // v9.464 (Ya, 18/12/2026) "prima Paura" si leggeva come "c'e' Paura": "era Paura"
+  :sc.dal?`${esc(sc.stato)}${scDal}`:"";   // v9.511 (Ya, 20/12/2026: cerchiato "era Neutro") resta solo lo stato di oggi con la data   // v9.464 (Ya, 18/12/2026) "prima Paura" si leggeva come "c'e' Paura": "era Paura"
  const po=D.port,cot=D.sources[0]||{};
  const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const roma=(ymd,h)=>{const [y,m,d]=ymd.split("-").map(Number),g=Date.UTC(y,m-1,d,h);   // "ymd hh:00" a Roma (ora legale/solare)
@@ -82,7 +82,7 @@ try{
   const g=st(t,og)?"Oggi":st(t,dm)?"Domani":t.toLocaleDateString("it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"Europe/Rome"});
   return g.charAt(0).toUpperCase()+g.slice(1)+" "+t.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"});};
  $("kpis").innerHTML=`<a class="kz kz1" href="#assets" data-vai="assets" title="Vai al report COT">${testa("conc","Concentrazione delle posizioni","")}
-   <div class="kzb kzbaff"><div class="kznum"><div class="kzbig">${AX.length}</div><small>${AX.length==1?"mercato con posizioni estreme":"mercati con posizioni estreme"}</small></div></div>
+   ${""/* v9.511 (Ya, 20/12/2026: cerchiato il numero grande) tolto il conteggio: sul telefono finiva sopra la scritta e i mercati sono gia' elencati sotto */}${AX.length?`<div class="kzb kzbaff"><div class="kznum"><small>${AX.length==1?"Mercato con posizioni estreme":"Mercati con posizioni estreme"}</small></div></div>`:""}
    ${AX.length?`<div class="kzal${AX.length>1?" kzal2":""}">${AX.slice(0,6).map(rAX).join("")}</div>${AX.length>6?`<div class="kzn kzpiu">${T("Vedi tutti")} (${AX.length}) &rsaquo;</div>`:""}`:`<div class="kzn">Nessun mercato agli estremi questa settimana</div>`}</a>
   <a class="kz kz2" href="#mkt" data-vai="mkt" title="Vai al clima di mercato" style="--clima:${rc}">${testa("clima","Clima del mercato","")}
    <div class="kzb kzbc"><div class="kzgauge" aria-hidden="true"><svg viewBox="0 0 132 74"><defs><linearGradient id="kzarco" x1="0" x2="1"><stop offset="0" stop-color="#f2716b"/><stop offset=".5" stop-color="#e9b44c"/><stop offset="1" stop-color="#4fd6a3"/></linearGradient></defs>

@@ -521,7 +521,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         # v9.315 grafico (sezione intera, "" se le candele non si leggono), mercati COT estremi, carburanti
         # v9.433 + scheda "Un'azione" (vetrina_azione.py): candele vere, conti E, ventaglio Range 5G e Sinewave
         # v9.469 al posto del grafico disegnato c'e' il video del simulatore (grafico_html resta per le prove)
-        "{{SIM_HTML}}": simulatore_html(lang),
+        "{{SIM_HTML}}": simulatore_html(lang) + disegno_html(lang),      # v9.511 sotto il simulatore, la sezione del grafico
         "{{VIDEO_HTML}}": video_html(lang),
         "{{COT_HTML}}": _cot_righe(dati, lang), "{{CARB_HTML}}": _carb_html(extra.get("cv")), "{{HREFLANG}}": EN.hreflang(),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
@@ -675,6 +675,36 @@ def simulatore_html(lang="it"):
 <section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
  <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=0.5"></video></div></div>
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div></div></section>
+"""
+
+
+# v9.511 IL GRAFICO SULLA LANDING (Ya, 20/12/2026: "non sostituirlo a Guarda il terminale in azione"; testi suoi: tono
+#   umano, righe brevi, niente doppioni). Sezione nuova sotto il simulatore: testo a sinistra, portatile col video a
+#   destra (stessa struttura di video_html). Reel registrato sul terminale vero, senza scritte, uno per lingua.
+#   Gli indicatori citati esistono nel terminale e non ripetono quelli di "Guarda il terminale in azione".
+REEL_DIS = {"it": "reel_dis_it.mp4", "en": "reel_dis_en.mp4"}
+
+
+def disegno_html(lang="it"):
+    src = video_src(REEL_DIS["en" if lang == "en" else "it"])
+    print("[vetrina] video del grafico:", src)
+    if lang == "en":
+        t = ("The chart", "Analyse and study on the EdgeValor chart.",
+             [("/", "Drawing tools", " always within reach."),
+              ("~", "Indicators", ": Supertrend, VWAP, volume profile, MVRV and many more."),
+              ("✓", "Your analyses", " always saved on your profile.")],
+             "Video of drawing on the chart")
+    else:
+        t = ("Il grafico", "Analizza e studia sul grafico EdgeValor.",
+             [("/", "Strumenti di disegno", " sempre a portata di mano."),
+              ("~", "Indicatori", ": Supertrend, VWAP, profilo dei volumi, MVRV e tanti altri."),
+              ("✓", "Le tue analisi", " sempre salvate nel tuo profilo.")],
+             "Video del disegno sul grafico")
+    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[2])
+    return f"""<!-- v9.511 IL GRAFICO: disegni, indicatori e analisi salvate; video muto come le altre sezioni -->
+<section id="disegno" class="vsez" data-ev-vista="disegno"><div class="box vd">
+ <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><ul>{voci}</ul></div>
+ <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=0.5"></video></div><div class="base"></div></div></div></section>
 """
 
 
