@@ -1244,7 +1244,11 @@ def main(argv):
     # profilo delle aziende da Wikidata/Wikipedia (profili.py): ognuno al massimo una volta al mese, mai bloccante
     try:
         from . import profili
-        profili.aggiorna(cartella, el=titoli)
+        # v9.513 (Ya, 20/12/2026: 710 titoli senza scheda dell'azienda) l'elenco si passa in modo esplicito: profili.py
+        #   importa "cot_radar.azioni", che e' una copia diversa da questo programma avviato con "python -m" e non vede i
+        #   titoli aggiunti da carica_extra (grandi investitori, listini completi di Londra, Toronto, Australia...).
+        #   Prima il passo vedeva solo i titoli del CSV e scriveva "0 da aggiornare".
+        profili.aggiorna(cartella, el=titoli if titoli is not None else elenco())
         profili.applica_manuali(cartella)          # v9.304 descrizioni scritte a mano dove Wikipedia non arriva
     except Exception:
         import traceback
