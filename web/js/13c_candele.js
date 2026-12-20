@@ -132,6 +132,7 @@
  const DATA=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
  const MESE=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",month:"short",year:"2-digit"});
  const GNUM=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",day:"numeric",month:"short"});
+ const MESE1=new Intl.DateTimeFormat(EB_LOC,{timeZone:"UTC",month:"short"});   // v9.505 asse del tempo: solo il mese (gennaio = anno)
  const DNY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"});
  // giorno di mercato di un istante (chiusura delle 17 di New York, come le candele giornaliere): sab/dom -> lunedi'
  const giornoDi=t=>{let d=new Date(DNY.format(t+7*36e5)+"T12:00Z");while(d.getUTCDay()%6==0)d=new Date(d.getTime()+864e5);return d.toISOString().slice(0,10);};
@@ -1217,7 +1218,10 @@ const SIMT=()=>true||FOND();
    if(v.i1-v.i0!=n){const c=(v.i0+v.i1)/2;v.i0=c-n/2;v.i1=c+n/2;}
    // v9.390 (Ya: "come TradingView, l'asse si stende nel futuro") a destra si puo' scorrere fino a lasciare 1/8 di candele:
    //   lo spazio vuoto mostra le date future e le notizie in arrivo (prima al massimo il 30% della vista)
-   const fut=n*.875;if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+fut){v.i0-=v.i1-(N+fut);v.i1=N+fut;}}
+   const fut=n*.875;if(v.i0<-2){v.i1+=-2-v.i0;v.i0=-2;}if(v.i1>N+fut){v.i0-=v.i1-(N+fut);v.i1=N+fut;}
+   // v9.505 (Ya, 20/12/2026: grafico ridotto al massimo con mezzo riquadro vuoto fino al 2029) vista che contiene tutta la
+   //   storia: si parte dalla prima candela, a destra resta solo il piccolo margine (al massimo 14 candele)
+   if(n>=N){v.i0=-2;v.i1=n-2;}}
   // v9.390 tempo di una candela "virtuale" nello spazio vuoto a destra (indice i oltre l'ultima candela N-1):
   //   giornaliero = giorni feriali (come le linee delle notizie future), settimanale +7 giorni, mensile +1 mese,
   //   orario = durata della candela. Serve all'asse del tempo per scrivere le date anche dove non ci sono candele.
@@ -1287,12 +1291,20 @@ const SIMT=()=>true||FOND();
    const mesi=d&&(n>45||S.tf!="d");                               // v9.170 settimanale e mensile: sempre i mesi
    const fmtT=d?(mesi?x=>MESE.format(x.t):x=>GNUM.format(x.t)):x=>GIORNO.format(x.t),chiave=d?(mesi?x=>x.g.slice(0,7):x=>x.g):x=>DGIORNO.format(x.t);
    let prima=a0>0?chiave(B[a0-1]):"",ultEt=-99,ultSep=-99;
+   // v9.505 (Ya, 20/12/2026: "ott 17, ott 19, set 21": date che scivolano) come TradingView: con i mesi si sceglie un passo
+   //   fisso (1, 2, 3, 6 mesi, 1, 2, 5, 10 anni) in base allo spazio, le etichette cadono sempre sugli stessi mesi e
+   //   gennaio diventa l'anno ("2024"); gli altri mesi solo col nome ("apr")
+   let passoM=1;if(mesi&&B[a0]&&B[a1]){const m0=+B[a0].g.slice(0,4)*12+ +B[a0].g.slice(5,7),m1=+B[a1].g.slice(0,4)*12+ +B[a1].g.slice(5,7),
+     ppm=(X(a1)-X(a0))/Math.max(1,m1-m0);passoM=[1,2,3,6,12,24,60,120].find(q=>q*ppm>=58)||120;}
+   const mInd=k=>+k.slice(0,4)*12+ +k.slice(5,7)-1,
+    etM=x=>{const k=chiave(x);return k.slice(5,7)=="01"?k.slice(0,4):MESE1.format(x.t).replace(".","");};
    const aT=Math.max(a1,Math.min(N-1+800,Math.ceil(v.i1))),domSera=!d&&!sabDomH(B);        // v9.390 anche lo spazio vuoto a destra (date future)
    for(let i=a0;i<=aT;i++){const x=i<N?B[i]:tempoFuturo(B,i),k=chiave(x);if(k==prima)continue;prima=k;const xx=X(i)-cw/2;
+    if(mesi&&mInd(k)%passoM)continue;                                  // v9.505 solo i mesi del passo
     if(xx-ultSep>=(d&&n<=45?28:6)){ultSep=xx;svg+=`<line class="vfc-gd" x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}"/>`;}
     // v9.390 orario: la domenica sera (apertura del forex, 1-2 candele) non ruba il posto all'etichetta del lunedi'
     if(!d&&domSera&&new Date(k+"T12:00Z").getUTCDay()==0)continue;
-    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(xx+3+fmtT(x).length*6.4<W-(G.clkW||(SK?124:0))-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${fmtT(x)}</text>`;}}
+    if(xx-ultEt>=52&&xx>pl-2&&xx<W-pr-34&&(xx+3+(mesi?etM(x):fmtT(x)).length*6.4<W-(G.clkW||(SK?124:0))-10)){ultEt=xx;svg+=`<text class="vfc-ax" x="${xx+3}" y="${d?H-pb+13:H-6}">${mesi?etM(x):fmtT(x)}</text>`;}}
    const corpo=Math.max(1,Math.min(ADM()?64:11,cw*(ADM()?.72:.64)));   // v9.178 fondatore: le candele crescono con lo zoom (come TradingView)
    // v9.125 filigrana: nome dello strumento grande e tenue al centro, dietro alle candele
    if(SK&&GS.fil){const nm=String(z.strumento||s[0]).replace(/\.(US|INDX|FOREX|CC)$/,"");
@@ -1613,7 +1625,7 @@ const SIMT=()=>true||FOND();
    const conta=q=>Math.floor(hi/q)-Math.ceil(lo/q)+1;
    for(let k=0;k<4&&conta(passo)<4;k++){const m=passo/Math.pow(10,Math.floor(Math.log10(passo)+1e-9));passo=passo*(m>4.9?.4:.5);}
    const dec=Math.max(0,-Math.floor(Math.log10(passo)+1e-9)+(String(+(passo/Math.pow(10,Math.floor(Math.log10(passo)+1e-9))).toFixed(1)).includes(".5")?1:0));G.dec=dec;
-   const fmtA=v=>v.toLocaleString(EB_LOC,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+   const fmtA=v=>(Math.abs(v)<1e-9?0:v).toLocaleString(EB_LOC,{minimumFractionDigits:dec,maximumFractionDigits:dec});   // v9.505 niente "-0" sull'asse
    // ultimo prezzo: linea tratteggiata ed etichetta colorata sulla scala (verde se l'ultima candela sale, rossa se scende)
    // v9.162 con il prezzo live (fondatore) l'ultimo prezzo e' quello del giro, non la chiusura dell'ultima candela
    const U=B[N-1],LV=S.vivo&&S.vivo.t*1000>=U.t-864e5?S.vivo:null,PU=LV?LV.p:U.c,yu=Y(PU);
@@ -3102,7 +3114,10 @@ const SIMT=()=>true||FOND();
     ridisegna();return;}
    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const v=S.v[S.tf],sh=e.deltaX/G.cw*.6;v.i0+=sh;v.i1+=sh;ridisegna();}
    else zoom(Math.exp(dz*RZ),p.x);},{passive:false});
-  W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();zoom(b.dataset.z>0?.7:1/.7);});
+  // v9.505 come TradingView: con l'ultima candela in vista i pulsanti + e - tengono fermo il bordo destro (l'ultima candela
+  //   resta al suo posto e lo spazio vuoto non cresce); senza l'ultima candela in vista lo zoom resta sul centro
+  W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();const v=S.v[S.tf],N=(S.B[S.tf]||[]).length;
+   let px=null;if(v&&G.cw!=null&&N&&N-1>=v.i0&&N-1<=v.i1)px=G.pl+(N-.5-v.i0)*G.cw;zoom(b.dataset.z>0?.7:1/.7,px);});
   W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.man=null;autoBtn();S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
 
   // ---------- schermo intero (Esc, tasto indietro o lo stesso pulsante per uscire)

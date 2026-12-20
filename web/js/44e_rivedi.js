@@ -104,11 +104,13 @@
    var fine=S.n>=W.B.length;pb.innerHTML=(on?ICO.pausa:fine?ICO.rivedi:ICO.play)+"<span>"+(on?L("Pausa","Pause"):fine?L("Rivedi","Replay"):"Play")+"</span>";
    pb.setAttribute("aria-label",on?L("Pausa","Pause"):fine?L("Rivedi","Replay"):"Play");}
   /* finestra visibile in indici di candela [a, b): null = tutte */
-  function vis(){var N=S.W.B.length;return S.v||{a:-.5,b:N+Math.max(2,N*.04)};}
+  function vis0(){var N=S.W.B.length;return {a:-.5,b:N+Math.max(2,N*.04)};}
+  function vis(){return S.v||vis0();}
   function disegna(){var W=S.W;if(!W||gra.hidden)return;var r=gra.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(200,r.width),h=Math.max(160,r.height);
    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+"px";cv.style.height=h+"px";
    var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-   numeri();var top=Math.max(48,info.offsetTop+info.offsetHeight+16),bot=26,dx=64,pw=w-dx-8,ph=h-top-bot,B=W.B,V=vis(),cw=pw/(V.b-V.a);
+   numeri();var ctl=box.querySelector(".rvctl"),cb=ctl?ctl.getBoundingClientRect().bottom-r.top:0;   /* v9.505 la prima riga dei prezzi sotto i pulsanti Rivedi/Analisi */
+   var top=Math.max(48,info.offsetTop+info.offsetHeight+16,cb+14),bot=26,dx=64,pw=w-dx-8,ph=h-top-bot,B=W.B,V=vis(),cw=pw/(V.b-V.a);
    var X=function(i){return 8+(i-V.a)*cw;},i0=Math.max(0,Math.floor(V.a)),i1=Math.min(B.length,Math.ceil(V.b));
    /* scala dei prezzi sulle candele nella finestra (anche quelle non ancora mostrate: durante il play non salta) */
    var lo=Infinity,hi=-Infinity;for(var q=i0;q<i1;q++){lo=Math.min(lo,B[q].l);hi=Math.max(hi,B[q].h);}
@@ -131,7 +133,9 @@
    g.lineWidth=1.5;g.beginPath();g.moveTo(xp,top);g.lineTo(xp,top+ph);g.stroke();g.setLineDash([]);
    g.fillStyle=ACC;g.beginPath();g.moveTo(xp-6,top-1);g.lineTo(xp+6,top-1);g.lineTo(xp,top+7);g.closePath();g.fill();
    g.restore();
-   etichetta(g,fmtP(S.ref),w-dx+2,Math.min(top+ph,Math.max(top,Y(S.ref))),ACC,"#03141a");
+   /* v9.505 prezzo di allora fuori dalla scala visibile: etichetta sul bordo con la freccia che dice dove sta */
+   var yr=Y(S.ref),fuori=yr<top?"▲ ":yr>top+ph?"▼ ":"";
+   etichetta(g,fuori+fmtP(S.ref),w-dx+2,Math.min(top+ph,Math.max(top,yr)),fuori?"rgba(46,196,182,.35)":ACC,fuori?"#e8fbf8":"#03141a");
    /* date in basso: prima e ultima candela visibili */
    var ora=W.lv=="h"||W.lv=="4h",fu=Math.max(i0,Math.min(fino,i1)-1);
    g.font="11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";g.fillStyle=TXT;g.textAlign="left";if(B[i0])g.fillText(fmtD(B[i0].t,ora,en),8,h-bot/2);
@@ -139,6 +143,7 @@
    if(S.mir)mirino(g);}
   function tondo(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
   function etichetta(g,t,x,y,bg,fg){g.font="600 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";var tw=g.measureText(t).width+10;
+   x=Math.min(x,(parseFloat(cv.style.width)||cv.width)-tw-2);   /* v9.505 un'etichetta lunga resta dentro il riquadro */
    g.fillStyle=bg;tondo(g,x,y-9,tw,18,4);g.fill();g.fillStyle=fg;g.textAlign="left";g.fillText(t,x+5,y);}
   function numeri(){var W=S.W,A=W.B.slice(W.ip+1,S.n);if(!A.length){info.innerHTML='<span>'+L("Prezzo alla pubblicazione","Price at publication")+' <b>'+fmtP(S.ref)+'</b></span>';return;}
    var u=A[A.length-1].c,mx=-Infinity,mn=Infinity;A.forEach(function(x){mx=Math.max(mx,x.h);mn=Math.min(mn,x.l);});
@@ -154,7 +159,11 @@
    g.fillStyle="#eef1f5";tondo(g,tx,G.h-G.bot+4,tw,18,4);g.fill();g.fillStyle="#0b0d11";g.textAlign="left";g.fillText(t,tx+5,G.h-G.bot+13);}
   /* SPOSTA E ZOOM: trascina (mouse o dito in orizzontale), rotellina = zoom sul punto, doppio clic = vista intera */
   function xy(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-  function limita(V){var N=S.W.B.length,w=Math.max(8,Math.min(N*1.3,V.b-V.a)),a=Math.max(-w*.6,Math.min(N-w*.3,V.a));return {a:a,b:a+w};}
+  /* v9.505 (Ya, 20/12/2026: grafico mezzo vuoto, ultime candele sparite) limiti dello zoom e dello spostamento:
+     - piu' largo della vista intera = vista intera (null);
+     - a sinistra al massimo il 10% vuoto, a destra al massimo il 25% vuoto: le candele riempiono sempre il riquadro */
+  function limita(V){var N=S.W.B.length,P=vis0(),w=Math.max(8,V.b-V.a);if(w>=P.b-P.a)return null;
+   var a=Math.max(-.5-w*.1,Math.min(N-.5+w*.25-w,V.a));return {a:a,b:a+w};}
   cv.addEventListener("pointerdown",function(e){if(!S.W||S.vista!="gra")return;if(S.tm)play(false);var p=xy(e);S.dr={x:p.x,y:p.y,v:vis(),mosso:false,id:e.pointerId,tipo:e.pointerType};});
   cv.addEventListener("pointermove",function(e){if(!S.W)return;var p=xy(e),d=S.dr;
    if(d&&d.id==e.pointerId){if(!d.mosso&&Math.abs(p.x-d.x)>5){d.mosso=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}}
@@ -163,7 +172,9 @@
   function fine(e){var d=S.dr;S.dr=null;if(d&&!d.mosso&&d.tipo=="touch"){S.mir=xy(e);disegna();}}
   cv.addEventListener("pointerup",fine);cv.addEventListener("pointercancel",function(){S.dr=null;});
   cv.addEventListener("pointerleave",function(e){if(e.pointerType=="touch")return;S.mir=null;disegna();});
-  cv.addEventListener("wheel",function(e){if(!S.W||S.vista!="gra")return;e.preventDefault();if(S.tm)play(false);
+  /* v9.505 la rotellina sulla pagina scorre la pagina (prima faceva zoom e il grafico si svuotava mentre si scorreva):
+     zoom con la rotellina solo a schermo intero o tenendo premuto Ctrl; restano trascinamento e doppio clic */
+  cv.addEventListener("wheel",function(e){if(!S.W||S.vista!="gra"||!(pieno()||e.ctrlKey||e.metaKey))return;e.preventDefault();if(S.tm)play(false);
    var V=vis(),p=xy(e),c=V.a+(p.x-8)/S.geo.cw,f=e.deltaY>0?1.15:1/1.15,w=(V.b-V.a)*f;S.v=limita({a:c-(c-V.a)*f,b:c-(c-V.a)*f+w});disegna();},{passive:false});
   cv.addEventListener("dblclick",function(){S.v=null;disegna();});
   /* sul telefono il mirino resta dopo il tocco; si toglie toccando fuori dal grafico */

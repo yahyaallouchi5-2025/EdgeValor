@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-20T15:00",t:"Grafici più chiari",x:"Sul grafico, riducendo al massimo si vede tutta la storia senza spazio vuoto e le date in basso diventano gli anni (2019, 2020…). Nella pagina di un'idea la rotellina del mouse scorre la pagina; lo zoom si fa a schermo intero o con Ctrl."},
   {d:"2026-12-20T13:00",t:"Bitcoin: Sharpe, Sortino e Calmar",x:"Sul grafico di Bitcoin, in Indicatori, il rendimento per il rischio corso nell'ultimo anno rispetto al Treasury a 10 anni: tre aree sopra lo zero quando Bitcoin rende di più, sotto quando rende di meno. Storia dal 2011, aggiornato ogni sera."},
   {d:"2026-12-20T09:30",t:"Accesso più semplice",x:"Una sola schermata: Continua con Google oppure con l'email. Con l'email ricevi un codice di accesso, niente password da ricordare. Chi preferisce la password la trova ancora."},
   {d:"2026-12-20T09:00",t:"Community: link pubblico come nel terminale",x:"Chi apre il link di un'idea vede subito il grafico largo, poi mi piace, analisi, autore con Segui e la casella dei commenti. Le immagini delle idee nascono sempre orizzontali, anche se pubblichi dal telefono."},
