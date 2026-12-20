@@ -685,23 +685,8 @@ html[data-off="cm"]{--o1:#3ee0cf;--o2:#5b9bff;--o3:#b07cff}
 
 
 <!-- v8.28 offerta Black Friday RIMOSSA: anche nascosta, Google leggeva i prezzi vecchi (9,90 / 89 euro) e li mostrava come attuali. -->
-<footer><div class="box">
- <div class="piede">
-  <div><a class="blogo" href="#" aria-label="EdgeValor"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evg1" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evg1)" stroke-width="2"/><g fill="none" stroke="url(#evg1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span class="g">Valor</span></b></a>
-   <p>Analisi quantitativa dei mercati: COT, stagionalità, correlazioni, macro, azionario e portafogli. Dati, non opinioni.</p>
-   <!-- contatto diretto: discreto, in fondo alla pagina -->
-   <!-- v9.495 (Ya, 19/12/2026: "duplicati? al max togli quello sopra") tolto "Vuoi scrivermi direttamente? Telegram": c'e' gia' il pulsante Telegram in Seguici --></div>
-  <div><h4>Terminale</h4><a href="terminale/" data-ev="footer_terminale">Apri il terminale</a><a href="#logica">La logica dei portafogli</a><a href="#pilastri">Dentro il terminale</a><a href="metodo/">Il metodo</a><a href="cot/">Report COT settimanali</a><a href="prezzi/">Prezzi</a><a href="accedi/">Accedi o registrati</a></div>
-  <div><h4>Aiuto</h4><a href="chi-siamo/">Chi siamo</a><a href="faq/">Domande frequenti</a><a href="legale/#contatti">Contatti</a><a href="legale/#fonti">Fonti dei dati</a><a href="https://www.trustpilot.com/review/edgevalor.com" target="_blank" rel="noopener" data-ev="footer_trustpilot">Recensioni su Trustpilot</a></div>
-  <div><h4>Note legali</h4><a href="legale/#termini">Termini di utilizzo</a><a href="legale/#rischi">Avvertenze sui rischi</a><a href="legale/#privacy">Privacy e statistiche</a><a href="legale/#diritti">Diritto d'autore</a></div>
- </div>
- <!-- v9.443 (Ya, 17/12/2026: "manca il canale Instagram") stessa riga "Seguici" della pagina principale (web/home.html) -->
- <div class="soc"><span>Seguici</span>
-  <a class="ig" href="https://www.instagram.com/edgevalor/" target="_blank" rel="noopener" aria-label="EdgeValor su Instagram" data-ev="footer_instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" class="pt"/></svg>Instagram <b>@edgevalor</b></a>
-  <a class="tg" href="{{TELEGRAM}}" target="_blank" rel="noopener" aria-label="Canale Telegram di EdgeValor" data-ev="footer_telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.2l5.6 2.1L18 7l-7.2 7.6.1 5.4 3.1-3.6 4.6 3.4z"/></svg>Telegram</a></div>
- <div class="firma"><span>© {{ANNO}} EdgeValor · Tutti i diritti riservati.</span></div>
- <div class="avviso"><b>AVVERTENZA E RISCHIO DI INVESTIMENTO</b><br>EdgeValor è una piattaforma a finalità esclusivamente educativa e informativa, dedicata allo studio e all’analisi dei mercati finanziari. Non è un intermediario finanziario né un prestatore di servizi di investimento. Le informazioni, le analisi, gli indicatori, i segnali, i punteggi e le elaborazioni statistiche presenti sulla piattaforma non costituiscono consulenza finanziaria, raccomandazioni personalizzate o sollecitazioni all’investimento. I modelli e le elaborazioni hanno natura statistica e non garantiscono risultati futuri. Le performance passate non sono indicative di quelle future. Investire comporta il rischio di perdere parte o tutto il capitale. Nel caso di strumenti a leva, futures, forex e CFD, le perdite possono anche superare il capitale inizialmente investito. Ogni decisione di investimento deve essere valutata autonomamente dall’utente, che ne assume la piena responsabilità. <a href="legale/#rischi" style="display:inline;margin:0">Avvertenze sui rischi</a></div>
-</div></footer>
+<!-- v9.499 fondo pagina unico stile TradingView (anche nelle pagine interne): cot_radar/vetrina.py PIEDE -->
+{{PIEDE}}
 
 <!-- statistiche anonime senza cookie: prima degli script della pagina (vedi web/statistiche.js) -->
 <script>

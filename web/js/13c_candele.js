@@ -1720,7 +1720,7 @@ const SIMT=()=>true||FOND();
       const fatto=()=>toast(EN?"Link copied":"Link copiato");
       const manuale=()=>toast(EN?"Link ready":"Link pronto",{txt:EN?"Copy":"Copia",fn:()=>{const ap=()=>window.open(url,"_blank","noopener");try{navigator.clipboard.writeText(url).then(fatto,ap);}catch(_){ap();}}});
       try{navigator.clipboard.writeText(url).then(fatto,manuale);}catch(_){manuale();}})
-     .catch(e=>{console.warn("[EdgeValor] link immagine: non riuscito",e);toast(EN?"Link not created, try again":"Link non creato, riprova");});});}
+     .catch(e=>{console.warn("[EdgeValor] link immagine: non riuscito",e);toast(EN?"Link not created, try again":"Link non creato, riprova");});},{oriz:1});}
   // galleria "Le mie immagini": ultime 60, clic = apre la pagina condivisa, pulsante = copia il link, cestino = toglie dalla galleria
   function galleria(){const EN=EB_LANG=="en",A=window.ebAccount;if(!A||!A.db||!A.stato().sessione){toast(EN?"Sign in to see your images":"Accedi per vedere le tue immagini");return;}
    let m=document.querySelector(".vfc-gal");if(m)m.remove();m=document.createElement("div");m.className="vfc-gal";m.setAttribute("role","dialog");m.setAttribute("aria-label",EN?"My images":"Le mie immagini");
@@ -1739,7 +1739,18 @@ const SIMT=()=>true||FOND();
      if(e.target.closest("[data-cp]")){try{navigator.clipboard.writeText("https://edgevalor.com/x/?i="+id);}catch(_){}toast(EN?"Link copied":"Link copiato");}
      else if(e.target.closest("[data-via]")){A.db("istantanee?id=eq."+encodeURIComponent(id),{method:"DELETE",h:{Prefer:"return=minimal"}}).then(()=>{it.remove();console.log("[EdgeValor] galleria: tolta",id);}).catch(er=>console.warn("[EdgeValor] galleria:",er));}};})
    .catch(e=>{console.warn("[EdgeValor] galleria:",e);m.querySelector(".vfc-galg").innerHTML=`<p class="vfc-galv">${EN?"Gallery not available right now.":"Galleria non disponibile in questo momento."}</p>`;});}
-  function salvaPNG(cb){try{nascondi();   /* v9.447 cb(blob, nome): l'immagine va al chiamante (link condiviso) invece che nei download */const r=g.getBoundingClientRect(),sc=2,cv=document.createElement("canvas");cv.width=Math.round(r.width*sc);cv.height=Math.round(r.height*sc);
+  /* v9.499 IMMAGINE SEMPRE ORIZZONTALE (Ya, 20/12/2026: "su TradingView il grafico e' sempre largo, il nostro e' una foto
+     verticale del telefono"). Per le idee e i link condivisi: se il grafico non e' gia' largo (almeno 900 px e 1,5 volte
+     piu' largo che alto) lo ridisegno per un istante a 1000x562 (16:9), copio i livelli SVG e lo rimetto com'era, tutto
+     nello stesso passaggio (lo schermo non cambia). Uscita 1600x900. Le candele visibili restano quelle che vede l'utente.
+     DEBUG: console "[EdgeValor] immagine orizzontale ..." */
+  function salvaPNG(cb,opz){opz=opz||{};const r0=g.getBoundingClientRect(),largo=r0.width>=900&&r0.width>=r0.height*1.5;
+   if(!opz.oriz||largo){salvaPNG0(cb,opz,0);return;}
+   const st=g.getAttribute("style");
+   g.style.cssText=(st||"")+";position:fixed;left:0;top:0;width:1000px;height:562px;min-width:0;max-width:none;max-height:none;flex:none";
+   try{disegna();console.log("[EdgeValor] immagine orizzontale: ridisegno a 1000x562 (era "+Math.round(r0.width)+"x"+Math.round(r0.height)+")");salvaPNG0(cb,opz,1.6);}
+   finally{if(st==null)g.removeAttribute("style");else g.setAttribute("style",st);disegna();}}
+  function salvaPNG0(cb,opz,scF){try{nascondi();   /* v9.447 cb(blob, nome): l'immagine va al chiamante (link condiviso) invece che nei download */const r=g.getBoundingClientRect(),sc=scF||2,cv=document.createElement("canvas");cv.width=Math.round(r.width*sc);cv.height=Math.round(r.height*sc);
     const cx=cv.getContext("2d");cx.fillStyle=getComputedStyle(W0).backgroundColor&&getComputedStyle(W0).backgroundColor!="rgba(0, 0, 0, 0)"?getComputedStyle(W0).backgroundColor:getComputedStyle(document.body).backgroundColor||"#0f1115";cx.fillRect(0,0,cv.width,cv.height);
     const P=["fill","stroke","stroke-width","stroke-dasharray","opacity","fill-opacity","stroke-opacity","font-size","font-weight","font-family","text-anchor","visibility","display"];
     const svgs=[...g.querySelectorAll("svg")].filter(v=>v.getBoundingClientRect().width>50);let fatti=0;
@@ -1747,7 +1758,7 @@ const SIMT=()=>true||FOND();
     const fine=()=>{if(++fatti<svgs.length)return;
       // firma in basso a sinistra: EdgeValor · strumento · timeframe · data
       cx.font=`600 ${12*sc}px system-ui,-apple-system,Segoe UI,sans-serif`;cx.fillStyle="rgba(226,232,240,.55)";
-      cx.fillText(`EdgeValor · ${nome} · ${TTL(S.tf)} · ${new Date().toLocaleDateString(EB_LOC)}`,10*sc,cv.height-8*sc);
+      cx.fillText(opz.idea?`EdgeValor · ${nome} · ${TTL(S.tf)}`:`EdgeValor · ${nome} · ${TTL(S.tf)} · ${new Date().toLocaleDateString(EB_LOC)}`,10*sc,cv.height-8*sc);   // v9.499 idea: la data e' gia' nella pagina
       cv.toBlob(b=>{if(cb){cb(b,nome);return;}const a=document.createElement("a");a.href=URL.createObjectURL(b);
       a.download=`EdgeValor ${nome.replace(/[^\w .-]+/g,"").trim()} ${S.tf} ${new Date().toISOString().slice(0,10)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
       console.log("[EdgeValor] menu: immagine del grafico salvata",cv.width+"x"+cv.height);},"image/png");};
@@ -3111,7 +3122,7 @@ const SIMT=()=>true||FOND();
   //   titolo, direzione e analisi. Il pulsante si vede solo con la Community accesa (classe eb-idee sulla pagina).
   {const bq=W0.querySelector("[data-pub]");if(bq)bq.onclick=e=>{e.stopPropagation();if(!window.ebIdee||!ebIdee.pubblica)return;
    salvaPNG((blob,nome)=>{const B=S.B[S.tf]||[],u=B[B.length-1];console.log("[EdgeValor] community: pubblica dal grafico",s[0],S.tf);
-    ebIdee.pubblica({blob,nome:String(nome||"").trim(),spec:(window.TV&&TV.spec)||"",sym:s[0],tf:S.tf,prezzo:u?u.c:null});});};}
+    ebIdee.pubblica({blob,nome:String(nome||"").trim(),spec:(window.TV&&TV.spec)||"",sym:s[0],tf:S.tf,prezzo:u?u.c:null});},{oriz:1,idea:1});};}
   {const bp=W0.querySelector("[data-pop]");if(bp)bp.onclick=e=>{e.stopPropagation();
    const u=location.pathname+"?finestra="+encodeURIComponent(O.pop)+"&tf="+encodeURIComponent(S.tf)+(EB_LANG=="en"?"&lang=en":"");
    const pc=!matchMedia("(max-width:760px),(pointer:coarse)").matches,w=window.open(u,"ebfin_"+String(O.pop).replace(/\W/g,"_"),pc?"popup,width="+Math.min(1600,screen.availWidth-40)+",height="+Math.min(950,screen.availHeight-60):"");

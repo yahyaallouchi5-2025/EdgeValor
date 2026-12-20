@@ -30,7 +30,9 @@ class Statistiche(unittest.TestCase):
         self.assertNotIn("{{", html)                       # nessun segnaposto rimasto
         self.assertIn('data-ev-vista="pilastri"', html)
         self.assertIn('id="metodo"', html)
-        self.assertIn('href="legale/#termini"', html)
+        self.assertIn('href="/legale/#termini"', html)     # v9.499 fondo pagina unico: collegamenti assoluti
+        self.assertIn('href="/stato/"', html)              # v9.499 pagina di stato dei servizi
+        self.assertNotIn("Vuoi scrivermi", html)            # niente doppione del contatto Telegram
 
     def test_pagina_legale(self):
         html = vetrina.legale()

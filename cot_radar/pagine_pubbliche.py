@@ -85,8 +85,10 @@ CSS = """
 
 
 def testata(qui):
-    v = [("/#pilastri", "Il terminale", ""), ("/metodo/", "Il metodo", "metodo"), ("/cot/", "Report COT", "cot"), ("/prezzi/", "Prezzi", "prezzi"), ("/faq/", "Domande", "faq")]
-    return ('<header id="testata" class="su"><div class="box"><a class="blogo" href="/" aria-label="EdgeValor"><i></i><b>EDGE<br><span class="g">VALOR</span></b></a>'
+    # v9.499 stesso logo della home (icona EV + EdgeValor) al posto del vecchio "EDGE / VALOR" su due righe; "Il terminale"
+    #   portava a /#pilastri, sezione che la home nuova non ha piu': ora a "Come funziona" (/#come)
+    v = [("/#come", "Il terminale", ""), ("/metodo/", "Il metodo", "metodo"), ("/cot/", "Report COT", "cot"), ("/prezzi/", "Prezzi", "prezzi"), ("/faq/", "Domande", "faq")]
+    return ('<header id="testata" class="su"><div class="box"><a class="blogo" href="/" aria-label="EdgeValor"><svg class="evm" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evgt" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evgt)" stroke-width="2"/><g fill="none" stroke="url(#evgt)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span class="g">Valor</span></b></a>'
             '<nav class="voci">' + "".join(f'<a href="{u}"{" class=qui" if k == qui else ""}>{t}</a>' for u, t, k in v) +
             f'<a href="{TG}" target="_blank" rel="noopener">Telegram</a></nav><a class="btn pri pic" href="/accedi/">Accedi</a></div></header>')
 
@@ -278,79 +280,163 @@ JS_ISTANTANEA = """<script>(function(){var API="__API__",RAW="__RAW__";
 #   idee_vedi (solo idee pubbliche e non nascoste, solo il nome utente, mai l'email) e mostra grafico, analisi, voti e
 #   commenti. Mi piace / Non mi piace / Commenta -> finestra "accedi o registrati" (7 giorni di Premium) che porta al
 #   terminale sull'idea (?idea=<n>, dopo l'accesso si apre li'). Fuori da Google (noindex) e dalla sitemap.
+# v9.499 (Ya, 20/12/2026: "non assomiglia a TradingView... pulizia, semplicita', senza rumore") stesso schema della pagina
+#   dell'idea nel terminale (v9.494) e dell'idea pubblica di TradingView: riga con mercato, direzione e data, titolo grande,
+#   subito il grafico (immagine orizzontale), barra delle azioni con i numeri, analisi, scheda dell'autore con Segui,
+#   "N commenti" con la casella gia' aperta e Pubblica. Tolti "Community EdgeValor", "Copia link", "Giornaliero", "di ..."
+#   e il riquadro finale. Ogni azione (mi piace, commento, Segui) apre l'invito ad accedere o registrarsi.
+#   Su PC due colonne (autore e mercato a destra), su telefono una colonna: azioni, analisi, autore, commenti.
 IDEA = """
-<div class="iptop"><a class="ipcom" href="/terminale/#idee">Community EdgeValor</a><button type="button" class="btn sec" id="ipcp">Copia link</button></div>
-<article class="ipart" id="ipart"><p class="ipvuoto" id="ipst">Carico l'idea…</p></article>
-<div class="xvel" id="xvel" hidden><img id="xbig" alt=""><button type="button" class="xchiudi" aria-label="Chiudi">&times;</button></div>
+<article class="ipv" id="ipart"><p class="ipvuoto" id="ipst">Carico l'idea…</p></article>
 <div class="ipov" id="ipov" hidden role="dialog" aria-modal="true" aria-labelledby="ipovt"><div class="ipovb">
  <h2 id="ipovt">Partecipa alla Community</h2>
  <p>Per mettere mi piace, commentare e seguire gli autori serve un account EdgeValor. Registrati: hai <b>7 giorni di Premium</b> con tutto il terminale.</p>
  <div class="ipovf"><button type="button" class="btn sec" id="ipno">Non ora</button><a class="btn pri" id="ipsi" href="/terminale/">Accedi o registrati</a></div></div></div>
 """
 CSS_IDEA = """
-.iptop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.ipcom{color:var(--acc);font-weight:700;text-decoration:none}.ipcom:hover{text-decoration:underline}
-.ipart{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(11,29,66,.25)}
+.ipv{max-width:1400px;margin:0 auto}
 .ipvuoto{margin:0;padding:40px 20px;text-align:center;color:var(--mute)}
-.iphd{padding:20px 22px 6px}.iphd small{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:14px}
-.iphd h1{margin:10px 0 6px;font:800 clamp(24px,3.2vw,34px)/1.15 "Inter Display","Inter",system-ui;letter-spacing:-.6px}
-.ipaut{color:var(--ink2);font-size:14.5px}.ipaut b{color:var(--ink)}
-.ipdir{display:inline-block;padding:3px 10px;border-radius:99px;font:700 12.5px "Inter",system-ui;border:1px solid var(--line)}
-.ipdir.l{color:#38d39f;border-color:rgba(56,211,159,.45)}.ipdir.s{color:#f2716b;border-color:rgba(242,113,107,.45)}.ipdir.n{color:var(--ink2)}
-.iprv{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ipimg{display:block;width:100%;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0b0f17;cursor:zoom-in}
-.ipimg img{display:block;width:100%;height:auto;min-height:180px}
-.iptx{padding:18px 22px;color:var(--ink2);font-size:16px;line-height:1.65}.iptx p{margin:0 0 12px}
-.ipaz{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 20px}
-.ipaz button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(4,12,30,.6);color:var(--ink);font:600 14px "Inter",system-ui;cursor:pointer;transition:border-color .15s,transform .15s}
-.ipaz button:hover{border-color:var(--acc);transform:translateY(-1px)}.ipaz svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ipcm{border-top:1px solid var(--line);padding:18px 22px 22px}.ipcm h2{margin:0 0 12px;font-size:17px}
-.ipc{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}.ipc:last-child{border-bottom:0}.ipc b{font-size:14px}.ipc small{color:var(--mute);margin-left:8px;font-size:12.5px}.ipc p{margin:4px 0 0;color:var(--ink2)}
-.ipcta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:20px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:rgba(11,29,66,.45)}
-.ipcta h2{margin:0 0 4px;font-size:20px}.ipcta p{margin:0;color:var(--ink2)}
+.iphm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.ipsym{display:inline-flex;align-items:center;gap:8px;font:700 15px "Inter",system-ui;color:var(--ink)}
+.ipsi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px "Inter",system-ui;font-style:normal;color:#03141a;background:var(--acc);flex:none}
+.ipsi.g{width:42px;height:42px;font-size:17px}
+.ipd{font:700 11.5px "Inter",system-ui;padding:4px 9px;border-radius:7px;display:inline-flex;gap:5px;align-items:center;letter-spacing:.02em;white-space:nowrap}
+.ipd.l{background:rgba(31,196,140,.16);color:#3fe0a6;border:1px solid rgba(31,196,140,.45)}
+.ipd.s{background:rgba(255,77,77,.14);color:#ff7a7a;border:1px solid rgba(255,77,77,.45)}
+.ipd.n{background:rgba(154,163,177,.14);color:var(--ink2);border:1px solid rgba(154,163,177,.4)}
+.ipv h1{margin:10px 0 16px;font:800 clamp(24px,2.4vw,34px)/1.18 "Inter Display","Inter",system-ui;letter-spacing:-.5px;overflow-wrap:anywhere}
+.iprv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0d11}
+.ipcols{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"main side" "com side";column-gap:28px;margin-top:16px;align-items:start}
+.ipmain{grid-area:main;min-width:0}.ipside{grid-area:side;display:flex;flex-direction:column;gap:12px;position:sticky;top:90px}.ipcom{grid-area:com;min-width:0}
+.ipaz{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px}.ipaz>i{flex:1}
+.ipb{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(13,21,38,.8);color:var(--ink);font:600 13.5px "Inter",system-ui;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,transform .1s}
+.ipb:hover,.ipb:focus-visible{border-color:var(--acc);background:rgba(46,196,182,.08)}.ipb:active{transform:scale(.97)}
+.ipb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iptx{color:var(--ink2);font-size:16px;line-height:1.65;max-width:82ch;overflow-wrap:anywhere}.iptx p{margin:0 0 12px}
+.ipau,.ipmerc{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(13,21,38,.8)}
+.ipa{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 17px "Inter",system-ui;color:#0b1220;flex:none}
+.ipa.p{width:32px;height:32px;font-size:13px}
+.ipau>div{flex:1;min-width:0}.ipau b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ipau small{color:var(--mute);font-size:12.5px}
+.ipseg{height:34px;padding:0 16px;border-radius:9px;border:0;background:var(--acc);color:#04201d;font:700 13px "Inter",system-ui;cursor:pointer;flex:none}.ipseg:hover{filter:brightness(1.08)}
+.ipmerc{text-decoration:none;color:inherit;transition:border-color .15s,background .15s}.ipmerc:hover{border-color:var(--acc);background:rgba(46,196,182,.08)}
+.ipmerc>span{flex:1;min-width:0}.ipmerc b{display:block;font:800 16px "Inter",system-ui;color:var(--ink)}.ipmerc em{font-style:normal;color:var(--mute);margin-left:6px}.ipmerc small{color:var(--mute);font-size:12.5px}
+.ipmerc>svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ipcom{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}.ipcom h2{margin:0 0 12px;font-size:20px}
+.ipinp{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(4,12,30,.6);transition:border-color .15s}
+.ipinp:focus-within{border-color:var(--acc)}
+.ipinp textarea{all:unset;box-sizing:border-box;width:100%;min-height:46px;font:15px/1.5 "Inter",system-ui;color:var(--ink);white-space:pre-wrap}
+.ipinp textarea::placeholder{color:var(--mute)}.ipinp .ipseg{align-self:flex-end}
+.ipc{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}.ipc:last-child{border-bottom:0}.ipc>div{min-width:0}
+.ipc b{font-size:14px}.ipc small{color:var(--mute);margin-left:8px;font-size:12.5px}.ipc p{margin:3px 0 0;color:var(--ink2);overflow-wrap:anywhere}
+.ipcl{margin-top:6px}
 .ipov{position:fixed;inset:0;z-index:120;background:rgba(3,7,15,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .ipov[hidden]{display:none}.ipovb{max-width:440px;width:100%;padding:24px;border-radius:18px;border:1px solid var(--line);background:#0d1526;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .ipovb h2{margin:0 0 8px;font-size:21px}.ipovb p{margin:0 0 18px;color:var(--ink2);line-height:1.55}.ipovf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.xvel{position:fixed;inset:0;z-index:100;background:rgba(3,7,15,.94);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
-.xvel[hidden]{display:none}.xvel img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-.xchiudi{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(11,23,48,.9);color:var(--ink);font-size:24px;cursor:pointer}
-@media (max-width:640px){.iphd,.iptx,.ipcm{padding-left:16px;padding-right:16px}.ipaz{padding:0 16px 18px}.ipcta{padding:18px}.ipcta .btn,.ipovf .btn{width:100%;justify-content:center}}
+@media (max-width:1000px){.ipcols{grid-template-columns:1fr;grid-template-areas:"main" "side" "com"}.ipside{position:static;margin-top:4px}}
+@media (max-width:600px){.ipv h1{font-size:23px;margin-bottom:12px}.iprv{border-radius:10px}.ipaz{gap:6px}.ipb{padding:0 11px}.iplab{display:none}.iptx{font-size:15.5px}.ipovf .btn{width:100%;justify-content:center}}
 """
 JS_IDEA = """<script>(function(){var API="__API__",PUB="__PUB__",$=function(x){return document.getElementById(x);};
- var id=(location.search.match(/[?&]id=([0-9]{1,12})(?:&|$)/)||location.pathname.match(/\/idea\/([0-9]{1,12})\/?$/)||[])[1],art=$("ipart");
+ var id=(location.search.match(/[?&]id=([0-9]{1,12})(?:&|$)/)||location.pathname.match(/\\/idea\\/([0-9]{1,12})\\/?$/)||[])[1],art=$("ipart");
  function es(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  function fine(t){art.innerHTML='<p class="ipvuoto">'+t+'</p>';}
- var TF={h:"1 ora","4h":"4 ore",d:"Giornaliero",w:"Settimanale",m:"Mensile"};
- function data(s){var d=new Date(s),p=function(n){return String(n).padStart(2,"0");};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes());}
+ var TFC={h:"1H","4h":"4H",d:"1D",w:"1W",m:"1M"};
+ function lunga(s){var d=new Date(s);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}
+ function corta(s){var d=new Date(s),m=(Date.now()-d)/6e4;if(m<60)return Math.max(1,Math.round(m))+" min fa";if(m<1440)return Math.round(m/60)+" h fa";return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});}
+ var COL=["#2ec4b6","#e9b44c","#8fb4ff","#f2a0c0","#9be29b","#ffb27a","#c3a6ff","#7fd6e8"];
+ function av(n,cl){n=String(n||"?");var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return '<span class="ipa '+(cl||"")+'" style="background:'+COL[h%COL.length]+'" aria-hidden="true">'+es(n[0].toUpperCase())+'</span>';}
+ function num(n){return Number(n||0).toLocaleString("it-IT");}
  var SU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/></svg>',
   GIU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13V4h3v9zM17 13l-4 8a2 2 0 0 1-3-2l1-5H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-1h10"/></svg>',
-  COM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
- $("ipcp").onclick=function(){try{navigator.clipboard.writeText(location.href);$("ipcp").textContent="Link copiato";}catch(e){}};
+  COM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  LNK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+  FR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  if(!id){fine("Il link non è completo.");return;}
  var dest="/terminale/?idea="+id+"#idee";$("ipsi").href=dest;
  function ricorda(){try{localStorage.setItem("ebIdeaLink",JSON.stringify({id:+id,t:Date.now()}));}catch(e){}}   // l'idea si apre anche dopo la registrazione
  $("ipsi").onclick=ricorda;
  function invita(){$("ipov").hidden=false;try{$("ipsi").focus();}catch(e){}}
  $("ipno").onclick=function(){$("ipov").hidden=true;};$("ipov").onclick=function(e){if(e.target==$("ipov"))$("ipov").hidden=true;};
- addEventListener("keydown",function(e){if(e.key=="Escape"){$("ipov").hidden=true;$("xvel").hidden=true;}});
+ addEventListener("keydown",function(e){if(e.key=="Escape")$("ipov").hidden=true;});
  fetch(API+"/rest/v1/rpc/idee_vedi",{method:"POST",headers:{"Content-Type":"application/json",apikey:PUB,Authorization:"Bearer "+PUB},body:JSON.stringify({p_id:+id})})
  .then(function(r){return r.json();}).then(function(j){
   if(!j||!j.ok){fine("Questa idea non c'è più oppure non è pubblica.");return;}
-  var x=j.idea,cm=j.commenti||[],img=API+"/storage/v1/object/public/istantanee/x/"+encodeURIComponent(x.img)+".png";
-  var dir=x.dir>0?'<span class="ipdir l">▲ Long</span>':x.dir<0?'<span class="ipdir s">▼ Short</span>':'<span class="ipdir n">→ Neutro</span>';
-  document.title=x.titolo+" · "+x.nome+" · EdgeValor";
-  art.innerHTML='<div class="iphd"><small><b>'+es(x.nome)+'</b> · '+es(TF[x.tf]||x.tf)+' '+dir+'</small><h1>'+es(x.titolo)+'</h1>'+
-   '<div class="ipaut">di <b>'+es(x.nick)+'</b> · '+data(x.creata)+'</div></div>'+
+  var x=j.idea,cm=j.commenti||[],a=j.autore||{},img=API+"/storage/v1/object/public/istantanee/x/"+encodeURIComponent(x.img)+".png";
+  var dir=x.dir>0?'<span class="ipd l">▲ Long</span>':x.dir<0?'<span class="ipd s">▼ Short</span>':'<span class="ipd n">→ Neutro</span>';
+  var ini=es(String(x.nome||"?").slice(0,1)),tf=es(TFC[x.tf]||x.tf);
+  document.title=x.titolo+" · "+x.nick+" · EdgeValor";
+  console.log("[EdgeValor] idea pubblica",id,x.nome,x.tf,cm.length+" commenti");
+  art.innerHTML='<header><div class="iphm"><span class="ipsym"><i class="ipsi">'+ini+'</i>'+es(x.nome)+'</span>'+dir+'<span>'+lunga(x.creata)+'</span></div><h1>'+es(x.titolo)+'</h1></header>'+
    '<div class="iprv" id="iprv"></div>'+
-   '<div class="iptx">'+String(x.testo||"").split(/\\n+/).map(function(p){return "<p>"+es(p)+"</p>";}).join("")+'</div>'+
-   '<div class="ipaz"><button type="button" data-inv>'+SU+'<span>'+x.su+'</span></button><button type="button" data-inv>'+GIU+'<span>'+x.giu+'</span></button><button type="button" data-inv>'+COM+'Commenta</button></div>'+
-   '<div class="ipcm"><h2>Commenti · '+cm.length+'</h2>'+(cm.length?cm.map(function(c){return '<div class="ipc"><b>'+es(c.nick)+'</b><small>'+data(c.creato)+'</small><p>'+es(c.testo)+'</p></div>';}).join(""):'<p class="ipvuoto" style="padding:8px 0;text-align:left">Ancora nessun commento: scrivi il primo.</p>')+'</div>';
+   '<div class="ipcols"><div class="ipmain">'+
+    '<div class="ipaz"><button type="button" class="ipb" data-inv title="Mi piace">'+SU+'<span>'+num(x.su)+'</span></button><button type="button" class="ipb" data-inv title="Non mi piace">'+GIU+'<span>'+num(x.giu)+'</span></button>'+
+     '<button type="button" class="ipb" id="ipvaicm" title="Commenti">'+COM+'<span>'+num(cm.length)+'</span></button><i></i><button type="button" class="ipb" id="ipcp">'+LNK+'<span class="iplab">Condividi</span></button></div>'+
+    '<div class="iptx">'+String(x.testo||"").split(/\\n+/).map(function(p){return "<p>"+es(p)+"</p>";}).join("")+'</div></div>'+
+   '<aside class="ipside"><div class="ipau">'+av(x.nick)+'<div><b>'+es(x.nick)+'</b><small>'+num(a.idee)+' '+(a.idee==1?"idea":"idee")+' · '+num(a.follower)+' follower</small></div><button type="button" class="ipseg" data-inv>Segui</button></div>'+
+    '<a class="ipmerc" href="'+dest+'"><i class="ipsi g">'+ini+'</i><span><b>'+es(String(x.nome||"").toUpperCase())+' <em>'+tf+'</em></b><small>Apri sul grafico dal vivo</small></span>'+FR+'</a></aside>'+
+   '<div class="ipcom" id="ipcom"><h2>'+num(cm.length)+' '+(cm.length==1?"commento":"commenti")+'</h2>'+
+    '<form class="ipinp" id="ipform"><textarea id="iptxt" rows="2" maxlength="1000" placeholder="Scrivi un commento" aria-label="Scrivi un commento"></textarea><button type="submit" class="ipseg">Pubblica</button></form>'+
+    '<div class="ipcl">'+cm.map(function(c){return '<div class="ipc">'+av(c.nick,"p")+'<div><b>'+es(c.nick)+'</b><small>'+corta(c.creato)+'</small><p>'+es(c.testo)+'</p></div></div>';}).join("")+'</div></div></div>';
   /* v9.491 riquadro "Com'e' andata" (web/js/44e_rivedi.js, copiato in questa pagina): Analisi, schermo intero, Play e mirino */
   if(window.ebRivedi)ebRivedi($("iprv"),{serie:x.serie||null,tf:x.tf,t:Date.parse(x.creata),prezzo:+x.prezzo||0,img:img,titolo:x.titolo,en:false});
   else $("iprv").innerHTML='<img src="'+img+'" alt="" style="display:block;width:100%">';
   Array.prototype.forEach.call(art.querySelectorAll("[data-inv]"),function(b){b.onclick=invita;});
-  var cta=document.createElement("div");cta.className="ipcta";cta.innerHTML='<div><h2>Analizza come '+es(x.nick)+'</h2><p>Grafici, COT, stagionalità e indicatori on-chain. 7 giorni di Premium.</p></div><a class="btn pri" href="'+dest+'">Apri nel terminale</a>';cta.querySelector("a").onclick=ricorda;
-  art.parentNode.insertBefore(cta,art.nextSibling);
+  art.querySelector(".ipmerc").onclick=ricorda;
+  $("ipform").onsubmit=function(e){e.preventDefault();invita();};          // il commento si scrive dopo l'accesso
+  $("ipvaicm").onclick=function(){$("ipcom").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){try{$("iptxt").focus({preventScroll:true});}catch(e){}},400);};
+  $("ipcp").onclick=function(){var b=$("ipcp"),l=b.querySelector(".iplab"),u=location.origin+"/idea/"+id+"/";
+   function ok(){l.textContent="Link copiato";b.title="Link copiato";setTimeout(function(){l.textContent="Condividi";},2200);}
+   if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:x.titolo,url:u}).catch(function(){});return;}
+   try{navigator.clipboard.writeText(u).then(ok,function(){});}catch(e){}};
  }).catch(function(){fine("Idea non disponibile ora. Riprova tra poco.");});
+})();</script>"""
+# v9.499 PAGINA DI STATO (Ya, 20/12/2026: fondo pagina come TradingView, "Pagina di stato"). edgevalor.com/stato/ legge
+#   /stato.json (gia' pubblico, solo date e si/no: admin.CAMPI_PUBBLICI) e prova l'accesso (auth/v1/health di Supabase).
+#   Una riga per servizio con pallino verde (operativo), giallo (in ritardo) o rosso (non raggiungibile). Niente dettagli
+#   interni. Soglie: sito 30 h, report COT 12 giorni (esce il venerdi', festivita' comprese), portafogli 5 giorni.
+#   DEBUG: console "[EdgeValor] stato dei servizi ..."
+STATO = """
+<div class="titsez"><small>Stato dei servizi</small><h1 id="sttit">Controllo in corso…</h1><p class="stsub" id="stsub"></p></div>
+<div class="stl" id="stl" aria-live="polite"></div>
+"""
+CSS_STATO = """
+.stsub{color:var(--mute);margin:8px 0 0}
+.stl{max-width:860px;margin:26px 0 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(11,29,66,.25)}
+.str{display:flex;align-items:center;gap:14px;padding:16px 20px;border-top:1px solid var(--line)}.str:first-child{border-top:0}
+.str>div{flex:1;min-width:0}.str b{display:block;color:var(--ink);font-size:15.5px}.str small{color:var(--mute);font-size:13px}
+.stp{display:inline-flex;align-items:center;gap:8px;font:600 13.5px "Inter",system-ui;white-space:nowrap}
+.stp i{width:10px;height:10px;border-radius:50%;flex:none}
+.stp.v{color:#3fe0a6}.stp.v i{background:#3fe0a6;box-shadow:0 0 0 4px rgba(63,224,166,.15)}
+.stp.g{color:#f5c451}.stp.g i{background:#f5c451;box-shadow:0 0 0 4px rgba(245,196,81,.15)}
+.stp.r{color:#ff7a7a}.stp.r i{background:#ff7a7a;box-shadow:0 0 0 4px rgba(255,122,122,.15)}
+#sttit.v{color:#3fe0a6}#sttit.g{color:#f5c451}#sttit.r{color:#ff7a7a}
+@media (max-width:600px){.str{padding:14px 16px;gap:10px}.stp span{display:none}}
+"""
+JS_STATO = """<script>(function(){var API="__API__",PUB="__PUB__",$=function(x){return document.getElementById(x);};
+ function giorni(s){if(!s)return 999;var t=Date.parse(String(s).length<=10?s+"T12:00:00+01:00":String(s).replace(" ","T")+"+01:00");return isNaN(t)?999:(Date.now()-t)/864e5;}
+ function dd(s){var t=Date.parse(String(s).length<=10?s+"T12:00:00+01:00":String(s).replace(" ","T")+"+01:00");if(isNaN(t))return "—";var d=new Date(t);
+  return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+(String(s).length>10?", "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}):"");}
+ var L={v:"Operativo",g:"In ritardo",r:"Non raggiungibile"};
+ function riga(nome,det,st){return '<div class="str"><div><b>'+nome+'</b><small>'+det+'</small></div><span class="stp '+st+'"><i></i><span>'+L[st]+'</span></span></div>';}
+ function mostra(r){var peg=r.some(function(x){return x[2]=="r";})?"r":r.some(function(x){return x[2]=="g";})?"g":"v";
+  $("sttit").textContent={v:"Tutti i servizi funzionano",g:"Alcuni dati sono in ritardo",r:"Un servizio non risponde"}[peg];$("sttit").className=peg;
+  $("stl").innerHTML=r.map(function(x){return riga(x[0],x[1],x[2]);}).join("");
+  $("stsub").textContent="Controllato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+". La pagina si aggiorna da sola ogni 5 minuti.";
+  console.log("[EdgeValor] stato dei servizi",peg,JSON.stringify(r.map(function(x){return x[0]+":"+x[2];})));}
+ function prova(){
+  var acc=fetch(API+"/auth/v1/health",{headers:{apikey:PUB}}).then(function(r){return r.ok;}).catch(function(){return false;});
+  var st=fetch("/stato.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  Promise.all([st,acc]).then(function(v){var s=v[0],a=v[1],r=[];
+   if(!s){r.push(["Terminale e sito","Stato non disponibile in questo momento","r"]);}
+   else{var f=s.fonti||{};
+    r.push(["Terminale e sito","Ultimo aggiornamento: "+dd(s.creato),s.esito=="fallito"?"r":giorni(s.creato)>1.25?"g":"v"]);
+    r.push(["Prezzi e grafici",s.mercato?"Prezzi dei mercati aggiornati":"Prezzi in aggiornamento",s.mercato?"v":"g"]);
+    r.push(["Report COT","Ultimo report: "+dd(s.cot_ultimo),giorni(s.cot_ultimo)>12?"g":"v"]);
+    r.push(["Portafogli modello","Dati al "+dd(s.port_al),(s.port_riserva||giorni(s.port_al)>5)?"g":"v"]);
+    r.push(["Dati macro (Fed e BCE)",f.fred=="online"&&f.ecb=="online"?"Fonti ufficiali collegate":"Una fonte usa la copia più recente",f.fred=="online"&&f.ecb=="online"?"v":"g"]);
+    if(s.oc)r.push(["Indicatori on-chain","Dati al "+dd(s.oc.al),s.oc.vecchio?"g":"v"]);}
+   r.push(["Accesso e account",a?"Accesso e registrazione attivi":"Il servizio di accesso non risponde",a?"v":"r"]);
+   mostra(r);});}
+ prova();setInterval(prova,300000);
 })();</script>"""
 # v9.33 MOTIVO (facoltativo) dopo la disiscrizione: scelte a pillola + nota + Invia -> funzione motivo-uscita (email a Ya)
 CSS_OFFERTE = """
@@ -392,7 +478,7 @@ def cornice(home):
     None se la home non ha la forma attesa."""
     try:
         testa = home[:home.index("</head>")]
-        piede = home[home.index("<footer>"):home.index("</footer>") + 9]
+        piede = home[home.index("<footer"):home.index("</footer>") + 9]     # v9.499 anche <footer class="pd">
     except ValueError:
         return None
     piede = piede.replace('href="#', 'href="/#')
@@ -559,4 +645,8 @@ def crea(cartella, home):
     # v9.495 una pagina per idea pubblica con l'anteprima del link (fuori dalla sitemap) e la pagina 404 del sito
     pagine_idee(cartella, testa, piede, "<script>" + js_rv + "</script>" + JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), CSS_IDEA + css_rv)
     pagina_404(cartella, testa, piede)
+    # v9.499 pagina di stato dei servizi (collegata dal fondo pagina), fuori dalla sitemap e da Google
+    scrivi(cartella, "stato", "Stato dei servizi · EdgeValor", "Stato dei servizi di EdgeValor: sito, prezzi, report COT, portafogli e accesso.",
+           STATO, testa, piede, extra=JS_STATO.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_STATO,
+           head='<meta name="robots" content="noindex">')
     return fatte

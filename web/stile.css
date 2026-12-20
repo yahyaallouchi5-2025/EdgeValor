@@ -2996,6 +2996,24 @@ html.senzaccesso body>*:not(#porta){visibility:hidden}
 .ptko{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(242,113,107,.12);border:1px solid rgba(242,113,107,.35);color:#ffb4ae;font-size:13px;line-height:1.45}
 .ptnota{margin:14px 0 0;color:#8ea3c4;font-size:12px;text-align:center;line-height:1.5}.ptnota a{color:#c3d1e6}
 .ptsito{display:block;text-align:center;margin-top:18px;color:#8ea3c4;font-size:13px;text-decoration:none}.ptsito:hover{color:#f1f5fb}
+/* v9.499 ACCESSO SEMPLICE (37_porta.js): titolo grande, Google scuro, "o", Continua con l'email, Registrati in fondo */
+.ptcard h1{font-size:26px;margin-bottom:18px}.ptcard .ptprova{margin-top:-8px}
+.ptcard .ptsub{margin-top:-10px}
+.ptgoo{background:#131519;color:#f1f5fb;border-color:#3a3d42}.ptgoo:hover{border-color:#5b5f66}
+.ptcard .gis{display:flex;justify-content:center;min-height:44px}.ptcard .gis iframe{color-scheme:light}   /* senza: riquadro bianco intorno al pulsante di Google sul tema scuro */
+.ptalt{display:flex;gap:10px;margin-top:12px}
+.ptsoc{flex:1;display:grid;place-items:center;height:46px;border-radius:12px;border:1px solid #303236;background:#131519;cursor:pointer;transition:border-color .2s,transform .2s}
+.ptsoc:hover{border-color:#5b5f66;transform:translateY(-1px)}.ptsoc svg{width:22px;height:22px}
+.ptcard .pto{margin:18px 0}
+.ptmail{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;border:1px solid #3a3d42;background:#131519;color:#f1f5fb;font:600 15px "Inter",system-ui;cursor:pointer;transition:border-color .2s,transform .2s}
+.ptmail:hover{border-color:#2ec4b6;transform:translateY(-1px)}
+.ptmail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ptpiede{margin:20px -24px -22px;padding:16px 24px;border-top:1px solid #303236;text-align:center;font-size:14px;color:#c3d1e6}
+.ptpiede .ptlink{font-size:14px}
+.ptback{display:inline-flex;align-items:center;gap:4px;margin:-6px 0 10px -6px;padding:4px 8px 4px 4px;border:0;border-radius:8px;background:none;color:#8ea3c4;font:600 13px "Inter",system-ui;cursor:pointer}
+.ptback:hover{color:#f1f5fb;background:rgba(255,255,255,.05)}.ptback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptc input.ptcod{text-align:center;font:700 24px "Inter",system-ui;letter-spacing:10px;padding:12px 14px}
+.ptdue{justify-content:space-between}
 /* v9.10 selettore della lingua sotto la scheda di accesso */
 .ptbox .ptlang{display:flex;justify-content:center;gap:4px;margin:12px auto 0;width:max-content;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 .ptbox .ptlang button{min-width:44px;min-height:32px;color:#8ea3c4}.ptbox .ptlang button.on{color:#f1f5fb;background:rgba(255,255,255,.1)}

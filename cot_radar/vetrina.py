@@ -254,6 +254,44 @@ def nastro(dati):
     return "".join(f"<span>{escape(n)}</span>" for n in nomi)
 
 
+
+# --------------------------------------------------------------------------- v9.499 FONDO PAGINA UNICO
+# Ya, 20/12/2026: "guarda il fondo pagina di TradingView... pian pianino dobbiamo arrivare a fare uguale". Una sola fonte
+# per la home (web/home.html), la cornice delle pagine interne (web/landing.html -> prezzi, faq, metodo, idee...) e la
+# home inglese (vetrina_en traduce i testi). Gruppi con titolo grigio piccolo in maiuscolo e collegamenti uno per riga,
+# SOLO verso pagine che esistono (un link a una pagina vuota fa piu' danno che non averlo). Telegram resta (lo gestisce
+# Ya a mano). Le regole CSS stanno qui dentro (classe .pd) e vincono su quelle vecchie dei due modelli.
+# Si mette con il segnaposto {{PIEDE}}: va sostituito PRIMA di {{TELEGRAM}} e {{ANNO}} (che ci sono dentro).
+PIEDE = """<footer class="pd"><style>
+footer.pd .box>.pdg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:36px;align-items:start}
+footer.pd .pdb p{margin:14px 0 0;max-width:330px;line-height:1.6;color:var(--mute);font-size:14px}
+footer.pd .pdlogo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:800 19px "Inter",system-ui;letter-spacing:-.3px}
+footer.pd .pdlogo svg{width:32px;height:32px;flex:none}footer.pd .pdlogo b{font:inherit}footer.pd .pdlogo b span{color:var(--acc,#2ec4b6)}
+footer.pd nav{display:flex;flex-direction:column;gap:0}
+footer.pd h4{margin:0 0 14px;font:700 12px "Inter",system-ui;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute)}
+footer.pd nav a{display:block;padding:5px 0;color:var(--ink2,#c9d4e8);text-decoration:none;font-size:15px;line-height:1.35;transition:color .15s}
+footer.pd nav a:hover,footer.pd nav a:focus-visible{color:var(--acc,#2ec4b6)}
+footer.pd .soc{margin:36px 0 0}
+footer.pd .pdf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line,rgba(27,50,96,.7));font-size:13px;color:var(--mute)}
+footer.pd .pdf a{color:var(--ink2,#c9d4e8);text-decoration:none}footer.pd .pdf a:hover{color:var(--acc,#2ec4b6)}
+footer.pd .pdv{margin:18px 0 0;font-size:12px;line-height:1.6;color:#6d7d99;max-width:1000px}
+footer.pd .pdv b{color:var(--mute);letter-spacing:.4px}
+@media (max-width:900px){footer.pd .box>.pdg{grid-template-columns:1fr 1fr;gap:28px 20px}footer.pd .pdb{grid-column:1/-1}}
+</style><div class="box">
+ <div class="pdg">
+  <div class="pdb"><a class="pdlogo" href="/" aria-label="EdgeValor"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="evgpd" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0b1426" stroke="url(#evgpd)" stroke-width="2"/><g fill="none" stroke="url(#evgpd)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8.5H7.5V23.5H13"/><path d="M7.5 16H11.5"/><path d="M14 8.5L19 23.5L24.5 8.5"/></g></svg><b>Edge<span>Valor</span></b></a>
+   <p>Analisi quantitativa dei mercati: portafogli modello, azionario, macro, paesi e report COT. Dati, non opinioni.</p></div>
+  <nav aria-label="Prodotto"><h4>Prodotto</h4><a href="/terminale/" data-ev="footer_terminale">Il terminale</a><a href="/prezzi/">Prezzi</a><a href="/metodo/">Il metodo</a><a href="/cot/">Report COT settimanali</a></nav>
+  <nav aria-label="Società"><h4>Società</h4><a href="/chi-siamo/">Chi siamo</a><a href="/faq/">Domande frequenti</a><a href="/legale/#contatti">Contatti</a><a href="/legale/#fonti">Fonti dei dati</a><a href="https://www.trustpilot.com/review/edgevalor.com" target="_blank" rel="noopener" data-ev="footer_trustpilot">Recensioni su Trustpilot</a></nav>
+  <nav aria-label="Politiche e sicurezza"><h4>Politiche e sicurezza</h4><a href="/legale/#termini">Termini di utilizzo</a><a href="/legale/#rischi">Avvertenze sui rischi</a><a href="/legale/#privacy">Privacy e statistiche</a><a href="/legale/#diritti">Diritto d'autore</a><a href="/stato/" data-ev="footer_stato">Stato dei servizi</a></nav>
+ </div>
+ <div class="soc"><span>Seguici</span>
+  <a class="ig" href="https://www.instagram.com/edgevalor/" target="_blank" rel="noopener" aria-label="EdgeValor su Instagram" data-ev="footer_instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" class="pt"/></svg>Instagram <b>@edgevalor</b></a>
+  <a class="tg" href="{{TELEGRAM}}" target="_blank" rel="noopener" aria-label="Canale Telegram di EdgeValor" data-ev="footer_telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.2l5.6 2.1L18 7l-7.2 7.6.1 5.4 3.1-3.6 4.6 3.4z"/></svg>Telegram</a></div>
+ <div class="pdf"><span>© {{ANNO}} EdgeValor · Tutti i diritti riservati</span><a href="/en/" hreflang="en" lang="en">English</a></div>
+ <p class="pdv"><b>AVVERTENZA E RISCHIO DI INVESTIMENTO</b><br>EdgeValor è una piattaforma a finalità esclusivamente educativa e informativa, dedicata allo studio e all’analisi dei mercati finanziari. Non è un intermediario finanziario né un prestatore di servizi di investimento. Le informazioni, le analisi, gli indicatori, i segnali, i punteggi e le elaborazioni statistiche presenti sulla piattaforma non costituiscono consulenza finanziaria, raccomandazioni personalizzate o sollecitazioni all’investimento. I modelli e le elaborazioni hanno natura statistica e non garantiscono risultati futuri. Le performance passate non sono indicative di quelle future. Investire comporta il rischio di perdere parte o tutto il capitale. Nel caso di strumenti a leva, futures, forex e CFD, le perdite possono anche superare il capitale inizialmente investito. Ogni decisione di investimento deve essere valutata autonomamente dall’utente, che ne assume la piena responsabilità.</p>
+</div></footer>"""
+
 def html(ultimi, cartella=None):
     """Pagina completa a partire dai dati dell'ultima dashboard (pagina.ULTIMI). cartella = cartella del sito
     (serve solo all'anteprima delle azioni, che legge azioni/top.json)."""
@@ -262,6 +300,7 @@ def html(ultimi, cartella=None):
     mercati = [k for k, a in (dati.get("assets") or {}).items() if k != "USD"]   # USD composito: non e' un future
     dal = (ultimi.get("bt_dal") or "")[:4]
     valori = {
+        "{{PIEDE}}": PIEDE,                          # v9.499 prima di TELEGRAM e ANNO (sono dentro)
         "{{TELEGRAM}}": TELEGRAM_CANALE,
         # offerta di lancio (email): stessa "Access Key" pubblica di Web3Forms del modulo Feedback (Secret WEB3FORMS_KEY)
         "{{MODULO_KEY}}": "".join(c for c in (os.environ.get("WEB3FORMS_KEY") or FEEDBACK_CHIAVE)
@@ -475,6 +514,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                                              for q, a in dom]}]}
     valori = {
+        "{{PIEDE}}": PIEDE,                          # v9.499 fondo pagina unico (prima di TELEGRAM e ANNO)
         "{{LD}}": json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PF_JSON}}": json.dumps(v["PF"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "{{PROFILI_HTML}}": carte, "{{REG_HTML}}": reg, "{{FAQ_HTML}}": faq, "{{ASSE}}": asse,

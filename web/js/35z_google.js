@@ -86,7 +86,8 @@
   const vecchio=box.querySelector(o.sel||"button");
   prepara().then(()=>{if(!box.isConnected)return;
    // larghezza = quella del riquadro (il massimo che Google accetta e' 400 px)
-   const w=Math.max(240,Math.min(400,box.clientWidth||320));
+   // v9.499 larghezza del contenuto (senza i margini interni del riquadro): prima il pulsante usciva dai bordi
+   const cs=getComputedStyle(box),w=Math.max(240,Math.min(400,(box.clientWidth||320)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)));
    const d=document.createElement("div");d.className="gis";
    google.accounts.id.renderButton(d,{type:"standard",theme:o.tema||"outline",size:"large",text:"continue_with",
     shape:o.forma||"rectangular",logo_alignment:"center",width:w,locale:(typeof EB_LANG!="undefined"&&EB_LANG=="en")?"en":"it"});

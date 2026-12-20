@@ -131,10 +131,38 @@ TESTI = [
      "The analyses are not personalised recommendations. Investing involves the risk of losing part or all of your capital; "
      "past results do not guarantee future results."),
     ('<a href="en/" hreflang="en" lang="en">English</a>', '<a href="/" hreflang="it" lang="it">Italiano</a>'),
+    # v9.499 fondo pagina unico (vetrina.PIEDE)
+    ('<a href="/en/" hreflang="en" lang="en">English</a>', '<a href="/" hreflang="it" lang="it">Italiano</a>'),
+    ("Analisi quantitativa dei mercati: portafogli modello, azionario, macro, paesi e report COT. Dati, non opinioni.",
+     "Quantitative market analysis: model portfolios, equities, macro, countries and COT reports. Data, not opinions."),
+    ('aria-label="Prodotto"><h4>Prodotto<', 'aria-label="Product"><h4>Product<'),
+    ('aria-label="Società"><h4>Società<', 'aria-label="Company"><h4>Company<'),
+    ('aria-label="Politiche e sicurezza"><h4>Politiche e sicurezza<', 'aria-label="Policies and security"><h4>Policies and security<'),
+    (">Il terminale<", ">The terminal<"), (">Report COT settimanali<", ">Weekly COT reports<"),
+    (">Domande frequenti<", ">FAQ<"), (">Contatti<", ">Contact<"), (">Fonti dei dati<", ">Data sources<"),
+    (">Recensioni su Trustpilot<", ">Reviews on Trustpilot<"), (">Termini di utilizzo<", ">Terms of use<"),
+    (">Avvertenze sui rischi<", ">Risk notice<"), (">Privacy e statistiche<", ">Privacy and analytics<"),
+    (">Diritto d'autore<", ">Copyright<"), (">Stato dei servizi<", ">Service status<"),
+    ("EdgeValor · Tutti i diritti riservati", "EdgeValor · All rights reserved"),
+    ("<b>AVVERTENZA E RISCHIO DI INVESTIMENTO</b>", "<b>INVESTMENT RISK WARNING</b>"),
+    ("EdgeValor è una piattaforma a finalità esclusivamente educativa e informativa, dedicata allo studio e all’analisi dei mercati finanziari. "
+     "Non è un intermediario finanziario né un prestatore di servizi di investimento. Le informazioni, le analisi, gli indicatori, i segnali, "
+     "i punteggi e le elaborazioni statistiche presenti sulla piattaforma non costituiscono consulenza finanziaria, raccomandazioni "
+     "personalizzate o sollecitazioni all’investimento. I modelli e le elaborazioni hanno natura statistica e non garantiscono risultati "
+     "futuri. Le performance passate non sono indicative di quelle future. Investire comporta il rischio di perdere parte o tutto il "
+     "capitale. Nel caso di strumenti a leva, futures, forex e CFD, le perdite possono anche superare il capitale inizialmente investito. "
+     "Ogni decisione di investimento deve essere valutata autonomamente dall’utente, che ne assume la piena responsabilità.",
+     "EdgeValor is a platform for educational and informational purposes only, dedicated to the study and analysis of financial markets. "
+     "It is not a financial intermediary or an investment services provider. The information, analyses, indicators, signals, scores and "
+     "statistical outputs on the platform do not constitute financial advice, personalised recommendations or solicitations to invest. "
+     "Models and outputs are statistical in nature and do not guarantee future results. Past performance is not indicative of future "
+     "results. Investing involves the risk of losing part or all of your capital. With leveraged instruments, futures, forex and CFDs, "
+     "losses can exceed the capital initially invested. Every investment decision must be assessed independently by the user, who "
+     "takes full responsibility for it."),
 ]
 
 # frasi italiane che NON devono restare nella pagina inglese (controllo finale: se ne resta una, niente pagina EN)
-RESTI = ["Prova Premium", "Come funziona", "Drawdown massimo", "Rendimento annuo", "Prossima rotazione", "Disdici",
+RESTI = ["Seguici", "Tutti i diritti", "Avvertenze sui rischi", "Stato dei servizi", "AVVERTENZA", "Prova Premium", "Come funziona", "Drawdown massimo", "Rendimento annuo", "Prossima rotazione", "Disdici",
          "Ribilanciamento", "Registro dal vivo", "Inizia con", "per sempre", "Domande", "costi inclusi", "Esempio di rotazione",
          "Il portafoglio del mese", "Non siamo un broker", "Potere d'acquisto", "Mantieni", "Liquida", "gennaio", "novembre", " nel ", "Dal ", "entra"]
 
