@@ -7679,7 +7679,8 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .ocseg{box-sizing:border-box;max-width:100%;display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--soft)}
 .ocseg button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--mute);font:700 12px system-ui,sans-serif;padding:6px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s}
 .ocseg button:hover{color:var(--ink)}.ocseg button.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
-.ocseg button.lk{opacity:.6}.ocseg button svg{width:11px;height:11px}
+/* v9.509 (Ya: "sembra rotta") voce Premium: non piu' sbiadita, con l'etichetta PREMIUM; il clic apre Passa a Premium */
+.ocseg button.lk{opacity:1}.ocseg button svg{width:11px;height:11px}
 .ocleg{display:flex;flex-wrap:wrap;gap:5px 14px;font:600 12px system-ui,sans-serif;color:var(--mute);margin:4px 0 6px}
 .ocleg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.ocleg i.ocrpi{height:0;border-top:2px dashed #f3c75f;border-radius:0}
 .ocgw{position:relative}.ocsvg{width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}.ocsvg svg{display:block}
@@ -8227,7 +8228,8 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .rvctl button{display:inline-flex;align-items:center;gap:6px;height:34px;border-radius:99px;padding:0 14px;font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:filter .15s,border-color .15s,color .15s}
 .rvplay{border:0;background:#2ec4b6;color:#03141a;box-shadow:0 4px 14px rgba(46,196,182,.25)}.rvplay:hover{filter:brightness(1.1)}
 .rvplay svg{width:14px;height:14px;fill:currentColor}.rvplay svg path[d^="M4 12"]{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.rvana{border:1px solid #333a46;background:rgba(23,26,33,.92);color:#d2d7df}.rvana:hover{border-color:#2ec4b6;color:#2ec4b6}
+.rvana{display:inline-flex;align-items:center;height:34px;border-radius:99px;padding:0 14px;font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid #2a303a;background:rgba(23,26,33,.92);color:#9aa3b1;cursor:default;-webkit-user-select:none;user-select:none}
+.rvctl .rvz{width:34px;padding:0;justify-content:center;border:1px solid #333a46;background:rgba(23,26,33,.92);color:#d2d7df;font-size:17px;line-height:1}.rvctl .rvz:hover{border-color:#2ec4b6;color:#2ec4b6}
 .rvbig{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(23,26,33,.9);color:#2ec4b6;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s,background .15s,color .15s}
 .rvbig:hover{transform:translateY(-50%) scale(1.07);background:#2ec4b6;color:#03141a}
 .rvbig svg{width:22px;height:22px;fill:currentColor;margin-left:3px}

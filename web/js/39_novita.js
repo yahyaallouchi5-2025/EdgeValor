@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-20T18:00",t:"Community: l'idea si apre sul grafico",x:"Ogni idea si apre subito sul grafico con le candele fino a oggi e la linea tratteggiata sul giorno di pubblicazione. Pulsanti + e − per lo zoom, date lungo l'asse e schermo intero."},
   {d:"2026-12-20T17:00",t:"Community: aggiorna l'immagine dell'idea",x:"Nella tua idea, dal menu ···, Aggiorna immagine riapre il grafico: premi Pubblica e la nuova immagine larga prende il posto della vecchia. Titolo, analisi, voti e commenti restano."},
   {d:"2026-12-20T15:00",t:"Grafici più chiari",x:"Sul grafico, riducendo al massimo si vede tutta la storia senza spazio vuoto e le date in basso diventano gli anni (2019, 2020…). Nella pagina di un'idea la rotellina del mouse scorre la pagina; lo zoom si fa a schermo intero o con Ctrl."},
   {d:"2026-12-20T13:00",t:"Bitcoin: Sharpe, Sortino e Calmar",x:"Sul grafico di Bitcoin, in Indicatori, il rendimento per il rischio corso nell'ultimo anno rispetto al Treasury a 10 anni: tre aree sopra lo zero quando Bitcoin rende di più, sotto quando rende di meno. Storia dal 2011, aggiornato ogni sera."},
