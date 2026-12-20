@@ -188,7 +188,7 @@ __CHI__
 """
 CSS_CHI = ".pag .chialtro summary{display:none}.sez2 p a{color:var(--acc)}.pag .chi{margin-top:8px}.pag .sez2 .per{margin-top:28px}"
 
-PAGINE = {"prezzi": ("Prezzi · EdgeValor", f"Prova Premium gratis per {PROVA} giorni, senza carta. Poi Basic oppure Premium a {eu(MENSILE)} € al mese o {eu(ANNUALE)} € al mese con il piano annuale.", PREZZI),
+PAGINE = {"prezzi": ("Prezzi · EdgeValor", f"Prova Premium per {PROVA} giorni, senza carta. Poi Basic oppure Premium a {eu(MENSILE)} € al mese o {eu(ANNUALE)} € al mese con il piano annuale.", PREZZI),
           "accedi": ("Accedi o registrati · EdgeValor", f"Entra nel terminale EdgeValor con la tua email: nessuna password, {PROVA} giorni di Premium in prova.", ACCEDI),
           "metodo": ("Il metodo · EdgeValor", "Come nascono i portafogli modello di EdgeValor: dati pubblici, filtro di trend, prova su vent'anni di storico e rotazione mensile.", METODO),
           "chi-siamo": ("Chi siamo · EdgeValor", "Chi c'è dietro EdgeValor: il fondatore Yahya Allouchi, cosa fa il terminale, da dove arrivano i dati e come contattarci. Uno strumento di dati, non un servizio di segnali.", CHI),

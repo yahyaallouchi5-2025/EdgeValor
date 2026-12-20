@@ -47,7 +47,7 @@
  const termini=`<p class="ptnota">Continuando accetti <a href="../legale/" target="_blank" rel="noopener">condizioni e privacy</a>.</p>`;
  function html(msg){
   const err=msg?`<p class="ptko" role="alert">${msg}</p>`:"";
-  const prova=`<p class="ptprova">Premium gratis per ${EB_PREZZI.prova()} giorni <b>·</b> senza carta</p>`;
+  const prova=`<p class="ptprova">Premium per ${EB_PREZZI.prova()} giorni <b>·</b> senza carta</p>`;
   const torna=dove=>`<button type="button" class="ptback" data-va="${dove}">${INDIETRO}<span>Indietro</span></button>`;
   if(modo=="posta")return `<h1>Controlla la posta</h1><p class="ptsub">Abbiamo scritto a <b>${esc(inviatoA)}</b>. Apri il link dall'email per continuare. Se non la vedi, guarda nello spam.</p>${err}<button type="button" class="ptvai" data-va="acc">Torna all'accesso</button>`;
   // prima schermata: Accedi oppure Crea il tuo account

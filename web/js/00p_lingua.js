@@ -297,7 +297,7 @@ Object.assign(EB_EN,{
 "Salva e entra":"Save and sign in",
 "Ti mandiamo un'email per confermare l'indirizzo.":"We will send you an email to confirm your address.",
 "Registrandoti accetti":"By signing up you accept the",
-"Premium gratis per # giorni":"Premium free for # days",
+"Premium per # giorni":"Premium for # days",
 // v9.499 accesso semplice con il codice via email
 "Continua con l'email":"Continue with email",
 "Accedi con l'email":"Sign in with email",

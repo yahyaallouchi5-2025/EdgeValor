@@ -66,7 +66,7 @@ DOMANDE = [
      "Sì, il canale Telegram di EdgeValor è aperto a tutti: il venerdì sera il riepilogo del report COT, il lunedì il "
      "quadro della settimana, e durante la settimana gli avvisi sui dati macro e quando un mercato cambia direzione."),
     ("Quanto costa?",
-     f"La registrazione a EdgeValor comprende {PROVA} giorni di Premium gratis, senza carta. Poi resti nel piano Basic. "
+     f"La registrazione a EdgeValor comprende {PROVA} giorni di Premium, senza carta. Poi resti nel piano Basic. "
      f"Premium costa {eu(MENSILE)} € al mese, oppure {eu(ANNUALE)} € al mese con il piano annuale ({eu(ANNO_TOT)} € "
      "all'anno); si disdice quando vuoi. Vedi <a href=\"/prezzi/\">piani e prezzi</a>."),
     # v9.28 (domanda di un collega di Ya): il "ritorno" dell'abbonamento detto con onesta'. Nessuna promessa di
