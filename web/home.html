@@ -85,6 +85,10 @@ h1 em{font-style:normal}
 .pf-tab{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .pf-tab button{height:38px;border:0;border-radius:10px;background:none;color:var(--mute);font:700 14px "Inter";cursor:pointer;transition:background .2s,color .2s}
 .pf-tab button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
+/* v9.504 profili in giro da soli: sottile barra di avanzamento sotto il profilo acceso, sparisce al primo tocco */
+.pf-tab.auto button.on{background-image:linear-gradient(#2ee6c9,#2ee6c9);background-repeat:no-repeat;background-size:0 2px;background-position:14px calc(100% - 5px);animation:pfbarra 4.5s linear forwards}
+@keyframes pfbarra{to{background-size:calc(100% - 28px) 2px}}
+@media (prefers-reduced-motion:reduce){.pf-tab.auto button.on{animation:none;background-image:none}}
 .pf-cap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 2px}
 .pf-cap b{font:800 34px/1 "Inter";letter-spacing:-.03em}
 .pf-cap span{color:var(--mute);font-size:14px}
@@ -562,6 +566,20 @@ function disegna(n){var v=PF[n];if(!v)return;var c=v.c,lo=Math.min.apply(null,c)
  $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfDb").textContent="vs "+v.bdd;$("pfMp").textContent=v.mp;}
 document.querySelectorAll(".pf-tab button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".pf-tab button").forEach(function(x){x.classList.toggle("on",x==b);});disegna(b.dataset.p);};});
 disegna("moderato");
+/* v9.504 (Ya: "uno switch autonomo... si annulla lo switch quando l'utente clicca") i profili girano da soli ogni 4,5 s
+   solo mentre il riquadro e' visibile e il mouse non ci sta sopra; il primo tocco del visitatore ferma il giro per sempre */
+(function(){var bt=[].slice.call(document.querySelectorAll(".pf-tab button")),box=document.querySelector(".pf-tab"),pf=document.querySelector(".pf");
+ if(RIDUCI||bt.length<2||!box||!pf)return;
+ var ord=["moderato","aggressivo","conservativo"],i=0,tm=null,vis=false,sopra=false,fermo=false;
+ function accendi(n){bt.forEach(function(x){x.classList.toggle("on",x.dataset.p==n);});disegna(n);}
+ function passo(){tm=null;if(fermo)return;i=(i+1)%ord.length;accendi(ord[i]);arma();}
+ function arma(){clearTimeout(tm);tm=null;var va=!fermo&&vis&&!sopra&&!document.hidden;box.classList.toggle("auto",va);if(va)tm=setTimeout(passo,4500);}
+ function ferma(){fermo=true;clearTimeout(tm);tm=null;box.classList.remove("auto");}
+ box.addEventListener("pointerdown",ferma);box.addEventListener("keydown",ferma);
+ pf.addEventListener("mouseenter",function(){sopra=true;arma();});pf.addEventListener("mouseleave",function(){sopra=false;arma();});
+ document.addEventListener("visibilitychange",arma);
+ if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;arma();},{threshold:.5}).observe(pf);else{vis=true;arma();}
+})();
 
 /* PREZZI: annuale / mensile */
 document.querySelectorAll(".per button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".per button").forEach(function(x){x.classList.toggle("on",x==b);});
