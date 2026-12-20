@@ -92,7 +92,7 @@ TESTI = [
     ("Opportunità su indici ed ETF", "Index and ETF setups"),
     ("Fuori dal portafoglio: quando entrare, tenere e uscire, con l'ISIN da copiare.",
      "Outside the portfolio: entry and exit thresholds, with the ISIN to copy."),
-    ("▲ Rimbalzo rialzista", "▲ Bullish rebound"), ("Mantieni la posizione", "Position open"), ("Liquida la posizione", "Exit threshold reached"),
+    (">1 · Entrata<", ">1 · Entry<"), (">2 · Mantieni<", ">2 · Hold<"), (">3 · Liquida<", ">3 · Sell<"),
     ("Dove si posizionano i grandi", "Where the big players are positioned"),
     ("Speculatori e grandi investitori, ogni settimana.", "Speculators and large investors, every week."),
     ("Tutti i mercati, un posto", "All markets, one place"), ("Ogni scheda con la sua analisi.", "Every tab with its own analysis."),
