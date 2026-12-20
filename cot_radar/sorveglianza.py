@@ -410,6 +410,11 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
         #   resta davvero ferma lo segnala il controllo 6 (archivio: serie ferme), con il nome della serie.
         #   Restano anomalia "cache" / "assente" / "manutenzione" (fonte giu' del tutto).
         if k != "fred_riserva" and v not in ("online", "parziale"):
+            # v9.500 COT in copia ma gia' l'ultimo report uscito (la CFTC era giu' solo per un giro): non e' un'anomalia
+            if k == "cot" and v == "cache":
+                from . import paracadute
+                if paracadute._cot_completo((stato or {}).get("cot_ultimo")):
+                    continue
             out.append("Fonte %s non raggiunta nell'ultimo aggiornamento: in uso i dati salvati (%s)." % (k.upper(), v))
     # 11) v9.159 PORTAFOGLI (Ya, 02/12/2026: "ci tengo al portafoglio, tutto collegato alla spia"): prezzi fermi o scheda
     #   di riserva. Il sito puo' ricostruirsi "ok" con i prezzi dei portafogli fermi: qui si guarda la data vera.

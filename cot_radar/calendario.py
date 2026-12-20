@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .calcoli import add_month
 from .config import K_Y10
+from .log import log
 
 GG = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
 MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
@@ -254,6 +255,11 @@ def sources_status(cache, status, errors, assets, mort, fred):
                                + " Aggiornamento automatico al ripristino."})
             continue
         cot_completo = grp == "cot" and status.get(grp) == "cache" and not c["late"]   # v9.496 copia = ultimo report uscito
+        # v9.500 (Ya, 20/12/2026: "anomalie a gogo") se la copia salvata e' gia' l'ultimo report della CFTC, il 503 del sito
+        #   CFTC non toglie nulla agli utenti: niente riga di errore (prima restava "err" -> anomalia aperta ogni ora).
+        if cot_completo:
+            log.info("calendario: CFTC non raggiunta ma il COT salvato e' gia' l'ultimo report: nessun errore")
+            continue
         if status.get(grp) in ("cache", "assente", "parziale") and errors.get(grp):
             e = errors[grp]
             lst = [e] if isinstance(e, str) else e
