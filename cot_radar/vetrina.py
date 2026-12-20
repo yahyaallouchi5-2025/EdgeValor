@@ -694,19 +694,24 @@ def disegno_html(lang="it"):
         t = ("The chart", "Analyse and study on the EdgeValor chart.",
              [("/", "Drawing tools", " always within reach."),
               ("~", "Indicators", ": Supertrend, VWAP, volume profile, MVRV and many more."),
+              ("!", "Price alerts", ": pick the level, the terminal sends you a notification in the app or by email."),
+              ("↓", "Save the image", " of the chart with your analyses, ready to share."),
               ("✓", "Your analyses", " always saved on your profile.")],
              "Video of drawing on the chart")
     else:
         t = ("Il grafico", "Analizza e studia sul grafico EdgeValor.",
              [("/", "Strumenti di disegno", " sempre a portata di mano."),
               ("~", "Indicatori", ": Supertrend, VWAP, profilo dei volumi, MVRV e tanti altri."),
+              ("!", "Alert sul prezzo", ": scegli il livello, il terminale ti invia una notifica in app o per email."),
+              ("↓", "Salva l'immagine", " del grafico con le tue analisi, pronta da condividere."),
               ("✓", "Le tue analisi", " sempre salvate nel tuo profilo.")],
              "Video del disegno sul grafico")
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[2])
+    # v9.529 (Ya: "portatile e tablet gia' usati, manca il telefono") stesso reel dentro un telefono orizzontale (.pc.tel)
     return f"""<!-- v9.511 IL GRAFICO: disegni, indicatori e analisi salvate; video muto come le altre sezioni -->
 <section id="disegno" class="vsez" data-ev-vista="disegno"><div class="box vd">
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><ul>{voci}</ul></div>
- <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=4"></video></div><div class="base"></div></div></div></section>
+ <div class="pc tel rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=4"></video></div></div></div></section>
 """
 
 

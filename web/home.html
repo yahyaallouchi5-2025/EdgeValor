@@ -357,6 +357,13 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 .vsez .pc.tab .scr:before{content:"";position:absolute;left:-9px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#2b3447;z-index:3}
 @media (prefers-reduced-motion:reduce){.vsez .pc.tab .scr{transform:none}}
 @media (max-width:760px){.vsez .pc.tab{padding:0 2%}.vsez .pc.tab .scr,.vsez .pc.tab.in .scr{transform:none;border-width:10px;border-radius:20px}}
+/* v9.529 telefono orizzontale (sezione "Il grafico"): stesso reel, schermo 2:1 tagliato solo in basso, si raddrizza quando entra */
+.vsez .pc.tel{padding:0 3%;max-width:660px;perspective:1600px}
+.vsez .pc.tel .scr{border:9px solid #0f1420;border-radius:36px;transform-origin:50% 50%;transform:rotateY(-24deg) rotateX(6deg) scale(.94)}
+.vsez .pc.tel.in .scr{transform:rotateY(-7deg) rotateX(2deg)}
+.vsez .pc.tel video{aspect-ratio:2/1;object-fit:cover;object-position:50% 0}
+@media (prefers-reduced-motion:reduce){.vsez .pc.tel .scr{transform:none}}
+@media (max-width:760px){.vsez .pc.tel{padding:0 1%}.vsez .pc.tel .scr,.vsez .pc.tel.in .scr{transform:none;border-width:7px;border-radius:26px}}
 @media (max-width:700px){.gr-c.gr-c2{height:380px!important}.gr-leg{font-size:12px}.ae{width:22px;height:22px;font-size:11px}}
 /* ===== strumenti: 5 tessere (2 larghe + 3) ===== */
 .st{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:40px}
@@ -437,8 +444,12 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <div class="gz rv"><i><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></i><div><b>Tutto registrato</b><span>Anche i mesi negativi</span></div></div>
 </div></div>
 
+<!-- v9.529 ORDINE FISSO DELLA PAGINA (Ya: "strutturalmente chiaro, non confusionario"), dal punto di vista di chi arriva:
+     1 promessa (hero: il portafoglio) -> 2 garanzie -> 3 COME FUNZIONA (3 passi, ribilanciamento, registro dal vivo: la risposta
+     alla promessa) -> 4 IL TERMINALE in sequenza, un dispositivo per sezione: video (portatile), simulatore (tablet), grafico
+     (telefono) -> 5 oltre il portafoglio -> 6 chi c'e' dietro -> 7 prezzi -> 8 domande -> 9 chiusura.
+     tests/test_home.py controlla quest'ordine: per cambiarlo, cambiare anche il test. -->
 <!-- COME FUNZIONA: 3 passi + il ribilanciamento (cambia solo cio' che serve) -->
-{{VIDEO_HTML}}
 <section id="come" data-ev-vista="come"><div class="box">
  <span class="eti">Come funziona</span>
  <h2>Tre passi. Una volta al mese.</h2>
@@ -449,14 +460,14 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
   <div class="pa rv"><h3>Segui la rotazione</h3><p>A inizio mese ti indica cosa cambia. Il resto del mese non devi fare nulla.</p><small>Avviso e conto alla rovescia</small></div>
  </div>
  <div class="rib rv">
-  <div><h3>Niente da stravolgere.</h3><p>A ogni rotazione quasi tutto resta com'è: compri o vendi solo ciò che entra o esce dal modello.</p></div>
+  <div><h3>Ribilanciamento del portafoglio.</h3><p>Rotazione mensile: mantieni ciò che resta, compri ciò che entra, vendi ciò che esce.</p></div>
   <div>
    <div class="rib-l" aria-label="Esempio di rotazione">
     <div class="rib-r"><span>Azioni USA</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
     <div class="rib-r"><span>Treasury 10 anni</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
     <div class="rib-r"><span>Oro</span><em class="re"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Resta</em></div>
     <div class="rib-r"><span>Azioni emergenti</span><em class="es"><svg viewBox="0 0 10 10"><path d="M1 2h8L5 9z"/></svg>Esce</em></div>
-    <div class="rib-r"><span>Liquidità</span><em class="en"><svg viewBox="0 0 10 10"><path d="M1 8h8L5 1z"/></svg>Entra</em></div>
+    <div class="rib-r"><span>Azioni europee</span><em class="en"><svg viewBox="0 0 10 10"><path d="M1 8h8L5 1z"/></svg>Entra</em></div>
    </div>
    <div class="rib-s"><span>Esempio di rotazione</span><span><b>3</b> restano · <b>1</b> esce · <b>1</b> entra</span></div>
   </div>
@@ -469,6 +480,8 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <p class="nota">Storico simulato dal {{BT_DAL}} con commissioni, spread e costi degli ETF. I risultati passati non garantiscono quelli futuri.</p>
 </div></section>
 
+<!-- IL TERMINALE: video, simulatore e grafico uno dopo l'altro -->
+{{VIDEO_HTML}}
 {{SIM_HTML}}
 <!-- OLTRE IL PORTAFOGLIO: 5 tessere snelle -->
 <section id="strumenti" style="padding-top:0" data-ev-vista="strumenti"><div class="box">

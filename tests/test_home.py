@@ -51,6 +51,19 @@ class TestHome(unittest.TestCase):
         fond = h[h.index('class="fond'):h.index("</section>", h.index('class="fond'))]
         self.assertNotIn("<img", fond)                   # foto come sfondo: non si apre e non si salva
 
+    def test_ordine_delle_sezioni(self):
+        # v9.529 (Ya: "struttura pulita, permanente"): promessa -> come funziona -> il terminale in sequenza
+        # (video, simulatore, grafico) -> oltre il portafoglio -> fondatore -> prezzi -> domande
+        for lang in ("it", "en"):
+            h = vetrina.html_home(dati(), self.cart, lang)
+            self.assertIsNotNone(h, lang)
+            ordine = ['class="hero', 'id="come"', 'id="video"', 'id="simulatore"', 'id="disegno"', 'id="strumenti"',
+                      'data-ev-vista="fondatore"', 'id="prezzi"', 'id="domande"', 'data-ev-vista="finale"']
+            pos = [h.find(x) for x in ordine]
+            self.assertNotIn(-1, pos, (lang, dict(zip(ordine, pos))))
+            self.assertEqual(pos, sorted(pos), lang)
+            self.assertEqual(h.count('class="pc tel rv"'), 1)    # il grafico dentro il telefono
+
     def test_dato_mancante_home_precedente(self):
         self.assertIsNone(vetrina.html_home(dati(senza="reale_g"), self.cart))
 
