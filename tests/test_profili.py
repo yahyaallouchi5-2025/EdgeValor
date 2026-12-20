@@ -139,3 +139,44 @@ class TestRiservaSenzaSparql(unittest.TestCase):
         from cot_radar import profili as P
         with mock.patch.object(P, "_get", self._finto(quotata=False)):
             self.assertIsNone(P.profilo_riserva("BBD-B.TO", "Bombardier Class B", date(2026, 12, 20)))
+
+
+class TestVoceDiUnAltraAzienda(unittest.TestCase):
+    """v9.517 il ticker porta a un'altra societa' (Keyera KEY.TO -> KeyCorp): i suoi dati NON si pubblicano."""
+
+    def _giro(self, etichetta, riass):
+        import json
+        import os
+        import tempfile
+        from datetime import date
+        from unittest import mock
+        from cot_radar import profili as P
+        cart = tempfile.mkdtemp()
+        el = [{"t": "KEY.TO", "nome": "Keyera"}]
+        f = {"fond": "1825", "sede": "Cleveland", "paese": "Stati Uniti d'America", "web": "https://www.key.com/",
+             "it": None, "en": "https://en.wikipedia.org/wiki/X", "nome": etichetta,
+             "ceo": [], "borse": [], "acq": [], "da": [], "dip": [], "isin": []}
+        with mock.patch.object(P, "trova_item", lambda lotto: {"KEY.TO": "Q1"}), \
+                mock.patch.object(P, "fatti", lambda q: {"Q1": f}), \
+                mock.patch.object(P, "riassunto", lambda u: riass if u else None), \
+                mock.patch.object(P, "desc_da_wikipedia", lambda *a, **k: None), \
+                mock.patch.object(P, "traduci", lambda d: d):
+            P.aggiorna(cart, oggi=date(2026, 12, 20), el=el, pausa=0)
+        with open(os.path.join(cart, "pubblico", "profili", "KEY.TO.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_altra_societa_scartata(self):
+        p = self._giro("KeyCorp", {"testo": "KeyCorp is an American bank based in Cleveland.", "lingua": "en", "url": "u"})
+        self.assertEqual(p.get("vuoto"), 1)
+        self.assertNotIn("sede", p)
+
+    def test_stessa_societa_senza_descrizione_resta(self):
+        p = self._giro("Keyera Corp.", None)
+        self.assertEqual(p.get("sede"), "Cleveland")          # dati tenuti: il nome dell'elemento corrisponde
+        self.assertEqual(p.get("cv"), 1)
+
+    def test_scheda_mai_verificata_si_rifa(self):
+        from cot_radar import profili as P
+        self.assertFalse(P.voce_giusta(None, "TMX Group", "Element Fleet Management", "EFN.TO"))
+        self.assertTrue(P.voce_giusta({"testo": "x"}, None, "Element Fleet Management", "EFN.TO"))
+        self.assertTrue(P.voce_giusta(None, "Element Fleet Management Corp", "Element Fleet Management", "EFN.TO"))

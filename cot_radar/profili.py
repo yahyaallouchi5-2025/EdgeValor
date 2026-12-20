@@ -206,6 +206,14 @@ def pertinente(testo, nome, t):
             or (len(base) >= 2 and base.isalpha() and base in parole))
 
 
+def voce_giusta(desc, etichetta, nome, t):
+    """v9.517 L'elemento trovato su Wikidata e' davvero questa azienda? Si': se c'e' una descrizione (gia' passata da
+    pertinente) oppure se il nome dell'elemento cita il nome dell'azienda. Senza il nostro nome non si giudica (True)."""
+    if desc or not nome:
+        return True
+    return bool(etichetta) and pertinente(etichetta, nome, t)
+
+
 def desc_da_wikipedia(t, nome, qid=None):
     """v7.13 Descrizione quando l'elemento Wikidata trovato non ha la voce italiana/inglese collegata (es. la
     "holding" invece dell'azienda): si cerca il nome su Wikipedia inglese e si prende la prima voce il cui elemento
@@ -287,8 +295,10 @@ def fatti(qids):
     val = " ".join("wd:" + q for q in qids)
     out = {q: {"ceo": [], "borse": [], "acq": [], "da": [], "dip": [], "isin": []} for q in qids}
     for b in _sparql(f"""SELECT ?item (MIN(?inc) AS ?fond) (SAMPLE(?hqL) AS ?sede) (SAMPLE(?paL) AS ?paese)
-      (SAMPLE(?itA) AS ?it) (SAMPLE(?enA) AS ?en) (SAMPLE(?sito) AS ?web) WHERE {{ VALUES ?item {{ {val} }}
+      (SAMPLE(?itA) AS ?it) (SAMPLE(?enA) AS ?en) (SAMPLE(?sito) AS ?web) (SAMPLE(?lab) AS ?nome)
+      WHERE {{ VALUES ?item {{ {val} }}
       OPTIONAL{{?item wdt:P571 ?inc}}
+      OPTIONAL{{?item rdfs:label ?lab FILTER(lang(?lab)="en")}}
       OPTIONAL{{?item wdt:P159 ?h. ?h rdfs:label ?hqL FILTER(lang(?hqL)="it")}}
       OPTIONAL{{?item wdt:P17 ?p. ?p rdfs:label ?paL FILTER(lang(?paL)="it")}}
       OPTIONAL{{?itA schema:about ?item; schema:isPartOf <https://it.wikipedia.org/>}}
@@ -296,7 +306,7 @@ def fatti(qids):
       OPTIONAL{{?item wdt:P856 ?sito}} }} GROUP BY ?item"""):
         q = _qid(_v(b, "item"))
         out[q].update({"fond": (_v(b, "fond") or "")[:4] or None, "sede": _v(b, "sede"), "paese": _v(b, "paese"),
-                       "it": _v(b, "it"), "en": _v(b, "en"), "web": _v(b, "web")})
+                       "it": _v(b, "it"), "en": _v(b, "en"), "web": _v(b, "web"), "nome": _v(b, "nome")})
     for b in _sparql(f"""SELECT ?item ?l WHERE {{ VALUES ?item {{ {val} }} ?item wdt:P169 ?c.
       ?c rdfs:label ?l FILTER(lang(?l)="en") }}"""):
         out[_qid(_v(b, "item"))]["ceo"].append(_v(b, "l"))
@@ -462,6 +472,7 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
         if p.get("vuoto"):                       # v6.73: i titoli non trovati si riprovano ogni settimana
             return agg < lim_vuoti or p.get("rv") != RICERCA            # v7.7: e subito con la ricerca nuova
         return (agg < limite or p.get("v") != VERSIONE or (not d and (agg < lim_desc or p.get("rv") != RICERCA))
+                or (not d and p.get("cv") != 1)        # v9.517 scheda senza descrizione mai verificata: si rifa' una volta
                 or (d.get("lingua") not in (None, "it") and not d.get("trad"))
                 or (d and not pertinente(d.get("testo"), nomi.get(t), t)))     # v7.22: descrizione di un'altra azienda
     da_fare = [t for t in titoli if scaduto(t)]
@@ -518,10 +529,21 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
             if desc and not pertinente(desc.get("testo"), nomi.get(t), t):   # v7.22: voce di un'altra azienda
                 log.warning("profili: descrizione scartata per %s (parla di un'altra azienda)", t)
                 desc = None
+            # v9.517 VOCE DI UN'ALTRA AZIENDA (trovato il 20/12/2026: Keyera KEY.TO con sede a Cleveland e il sito di
+            #   KeyCorp; 21 titoli di Toronto tutti "fondata 2002, Toronto"). Il ticker su Wikidata puo' portare a
+            #   un'altra societa' (stesso ticker in un'altra borsa, o un elemento sbagliato). Se non c'e' una descrizione
+            #   che parla di questa azienda E nemmeno il nome dell'elemento le corrisponde, i dati non si pubblicano:
+            #   meglio nessuna scheda che anno, sede e sito di un'altra societa'. DEBUG: riga "profili: voce scartata".
+            if not voce_giusta(desc, f.get("nome"), nomi.get(t), t):
+                log.warning("profili: voce scartata per %s (elemento Wikidata %r non corrisponde a %r)", t, f.get("nome"),
+                            nomi.get(t))
+                mancanti.append(t)
+                A._scrivi(file_di(t), {"t": t, "agg": oggi.isoformat(), "vuoto": 1, "rv": RICERCA})
+                continue
             desc = traduci(desc)
             if pausa:
                 time.sleep(pausa)
-            A._scrivi(file_di(t), componi(t, f, desc, oggi))
+            A._scrivi(file_di(t), dict(componi(t, f, desc, oggi), cv=1))
             fatti_ok += 1
     # riepilogo sempre visibile nel registro del workflow (livello warning: le info non vengono stampate)
     log.warning("profili aziende: %d da aggiornare, %d aggiornati, %d senza voce su Wikidata%s", len(da_fare), fatti_ok,
