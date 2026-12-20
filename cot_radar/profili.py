@@ -21,6 +21,7 @@ import re
 import logging
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
@@ -36,7 +37,7 @@ RIPROVA_VUOTI = 7               # titolo non trovato su Wikidata: si riprova dop
 RICERCA = 3                     # v7.13: anche la descrizione cercata su Wikipedia quando l'elemento non ha la voce; v7.7: ricerca anche su Wikipedia; i titoli senza descrizione si riprovano subito
 RIPROVA_DESC = 3                # trovato ma riassunto Wikipedia non scaricato: si riprova dopo 3 giorni
 MAX_PER_GIRO = 2000             # titoli aggiornati al massimo in un giro (v6.54: prima 300, troppo lento)
-TEMPO_MAX = 1500                # secondi massimi per giro: oltre si riprende al giro dopo
+TEMPO_MAX = 2700                # secondi massimi per giro: oltre si riprende al giro dopo
 LOTTO = 60                      # ticker per interrogazione SPARQL
 PAUSA = 0.2                     # secondi tra le richieste a Wikipedia
 
@@ -59,8 +60,29 @@ def _get(url, timeout=40):
         return json.load(r)
 
 
-def _sparql(q):
-    return _get(SPARQL + "?format=json&query=" + urllib.parse.quote(q))["results"]["bindings"]
+# v9.512 (Ya, 20/12/2026: 710 titoli senza scheda) Wikidata a volte limita le interrogazioni a 1 al minuto (errore 429,
+#   "rate-limiting to 1 req / min"): prima il lotto veniva saltato e i profili non arrivavano mai. Ora si aspetta e si
+#   riprova (fino a 3 volte) e, dopo il primo 429, tutte le interrogazioni del giro rispettano la pausa di un minuto.
+ATTESA_429 = 62
+_stato_sparql = {"lento": False, "ultima": 0.0}
+
+
+def _sparql(q, dormi=time.sleep):
+    url = SPARQL + "?format=json&query=" + urllib.parse.quote(q)
+    for giro in range(4):
+        if _stato_sparql["lento"]:
+            manca = ATTESA_429 - (time.time() - _stato_sparql["ultima"])
+            if manca > 0:
+                dormi(manca)
+        try:
+            _stato_sparql["ultima"] = time.time()
+            return _get(url)["results"]["bindings"]
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or giro == 3:
+                raise
+            if not _stato_sparql["lento"]:
+                log.warning("profili: Wikidata limita le richieste (429): da ora una interrogazione al minuto")
+            _stato_sparql["lento"] = True
 
 
 def ticker_borsa(t):
@@ -351,6 +373,75 @@ def componi(t, f, desc, oggi):
             "fonte": "Wikidata e Wikipedia"}
 
 
+# v9.512 STRADA DI RISERVA SENZA SPARQL (Ya, 20/12/2026: "Bombardier... non spiega nulla"; 710 titoli senza scheda).
+#   Quando le interrogazioni a Wikidata (SPARQL) non rispondono, il profilo si costruisce lo stesso con le API normali
+#   di Wikipedia e Wikidata, che hanno limiti molto piu' larghi:
+#     1) ricerca del nome su Wikipedia inglese (prime 3 voci);
+#     2) dell'elemento Wikidata collegato si leggono i dati (wbgetentities): deve essere un'azienda quotata
+#        (borsa, ticker o ISIN presenti), cosi' un omonimo non passa;
+#     3) descrizione: voce italiana se esiste, altrimenti inglese (poi tradotta); deve parlare di questa azienda;
+#     4) anno di fondazione, sede, paese e sito dai dati dell'elemento.
+#   DEBUG: registro del workflow Azioni, righe "profili: riserva ...".
+ENTITA_WD = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims%7Csitelinks%7Clabels&languages=it%7Cen&ids="
+
+
+def _valore(claims, prop):
+    """Primo valore di una proprieta' Wikidata (id dell'elemento, testo o anno), None se manca."""
+    for c in claims.get(prop) or []:
+        v = ((c.get("mainsnak") or {}).get("datavalue") or {}).get("value")
+        if isinstance(v, dict):
+            if v.get("id"):
+                return v["id"]
+            if v.get("time"):
+                return v["time"][1:5]
+            if v.get("text"):
+                return v["text"]
+        elif v:
+            return v
+    return None
+
+
+def _etichette(ids):
+    ids = [i for i in ids if i]
+    if not ids:
+        return {}
+    e = (_get(ENTITA_WD + "%7C".join(ids), timeout=20) or {}).get("entities") or {}
+    return {i: ((x.get("labels") or {}).get("it") or (x.get("labels") or {}).get("en") or {}).get("value") for i, x in e.items()}
+
+
+def profilo_riserva(t, nome, oggi):
+    """Profilo costruito senza SPARQL (vedi sopra). None se nessuna voce affidabile."""
+    q = pulisci_nome(nome or "")
+    if len(q) < 3:
+        return None
+    r = _get(CERCA_WP + urllib.parse.quote(q), timeout=20) or {}
+    titoli = [x["title"] for x in (r.get("query") or {}).get("search", [])]
+    if not titoli:
+        return None
+    pp = (_get(PROPS_WP + urllib.parse.quote("|".join(titoli)), timeout=20) or {}).get("query") or {}
+    per_titolo = {x.get("title"): (x.get("pageprops") or {}).get("wikibase_item") for x in (pp.get("pages") or {}).values()}
+    for ti in titoli:
+        qid = per_titolo.get(ti)
+        if not qid:
+            continue
+        ent = ((_get(ENTITA_WD + qid, timeout=20) or {}).get("entities") or {}).get(qid) or {}
+        cl = ent.get("claims") or {}
+        if not (cl.get("P414") or cl.get("P249") or cl.get("P946")):      # borsa, ticker o ISIN: azienda quotata
+            continue
+        it = ((ent.get("sitelinks") or {}).get("itwiki") or {}).get("title")
+        desc = (riassunto("https://it.wikipedia.org/wiki/" + urllib.parse.quote(it.replace(" ", "_"))) if it else None) \
+            or riassunto("https://en.wikipedia.org/wiki/" + urllib.parse.quote(ti.replace(" ", "_")))
+        if not desc or not pertinente(desc.get("testo"), nome, t):
+            continue
+        sede, paese = _valore(cl, "P159"), _valore(cl, "P17")
+        nomi_id = _etichette([sede, paese])
+        f = {"fond": _valore(cl, "P571"), "sede": nomi_id.get(sede), "paese": nomi_id.get(paese), "web": _valore(cl, "P856"),
+             "isin": [v for v in [_valore(cl, "P946")] if v]}
+        log.warning("profili: riserva senza SPARQL per %s -> %s (%s)", t, ti, qid)
+        return componi(t, f, traduci(desc), oggi)
+    return None
+
+
 def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
     """Aggiorna i profili scaduti (piu' vecchi di 30 giorni o mancanti), al massimo MAX_PER_GIRO per giro."""
     oggi = oggi or date.today()
@@ -396,6 +487,21 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
             dati = fatti(sorted(set(qid.values()))) if qid else {}
         except Exception as e:                      # Wikidata lento o giu': riprova al prossimo giro, niente blocchi
             log.warning("profili: lotto %d non scaricato (%s: %s)", i // LOTTO + 1, type(e).__name__, e)
+            # v9.512 SPARQL non risponde: i titoli SENZA nessun profilo si fanno con la strada di riserva (uno per uno);
+            #   quelli che hanno gia' una scheda restano com'e' e si riprovano al prossimo giro
+            for t in lotto:
+                if t not in senza or time.time() - inizio > TEMPO_MAX:
+                    continue
+                try:
+                    p = profilo_riserva(t, nomi.get(t), oggi)
+                except Exception as e2:
+                    log.warning("profili: riserva non riuscita per %s (%s)", t, type(e2).__name__)
+                    continue
+                if p:
+                    A._scrivi(file_di(t), p)
+                    fatti_ok += 1
+                if pausa:
+                    time.sleep(pausa)
             continue
         for t in lotto:
             if t not in qid:

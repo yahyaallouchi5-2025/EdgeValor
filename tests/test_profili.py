@@ -73,3 +73,69 @@ class DescrizioneWikipedia(unittest.TestCase):
             d = PR.desc_da_wikipedia("PYPL", "PayPal Holdings, Inc.", "Q483959")
         self.assertEqual(d["lingua"], "en")
         self.assertIn("PayPal", d["testo"])
+
+
+class TestSparqlLimitato(unittest.TestCase):
+    """v9.512 Wikidata risponde 429 (una richiesta al minuto): si aspetta e si riprova, senza perdere il lotto."""
+
+    def test_riprova_dopo_429(self):
+        import urllib.error
+        from unittest import mock
+        from cot_radar import profili as P
+        P._stato_sparql.update(lento=False, ultima=0.0)
+        risposte = [urllib.error.HTTPError("u", 429, "limite", {}, None), {"results": {"bindings": [1, 2]}}]
+        attese = []
+
+        def finto(url, timeout=40):
+            r = risposte.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with mock.patch.object(P, "_get", finto):
+            self.assertEqual(P._sparql("SELECT 1", dormi=attese.append), [1, 2])
+        self.assertTrue(P._stato_sparql["lento"])
+        self.assertEqual(len(attese), 1)
+        self.assertGreater(attese[0], 50)
+        P._stato_sparql.update(lento=False, ultima=0.0)
+
+
+class TestRiservaSenzaSparql(unittest.TestCase):
+    """v9.512 profilo costruito con le API normali di Wikipedia/Wikidata quando SPARQL non risponde."""
+
+    def _finto(self, quotata=True):
+        def finto(url, timeout=40):
+            if "list=search" in url:
+                return {"query": {"search": [{"title": "Bombardier Inc."}]}}
+            if "prop=pageprops" in url:
+                return {"query": {"pages": {"1": {"title": "Bombardier Inc.", "pageprops": {"wikibase_item": "Q1"}}}}}
+            if "wbgetentities" in url and "ids=Q1" in url:
+                cl = {"P571": [{"mainsnak": {"datavalue": {"value": {"time": "+1942-00-00T00:00:00Z"}}}}],
+                      "P159": [{"mainsnak": {"datavalue": {"value": {"id": "Q340"}}}}],
+                      "P17": [{"mainsnak": {"datavalue": {"value": {"id": "Q16"}}}}],
+                      "P856": [{"mainsnak": {"datavalue": {"value": "https://bombardier.com"}}}]}
+                if quotata:
+                    cl["P414"] = [{"mainsnak": {"datavalue": {"value": {"id": "Q16"}}}}]
+                return {"entities": {"Q1": {"claims": cl, "sitelinks": {"itwiki": {"title": "Bombardier (azienda)"}}}}}
+            if "wbgetentities" in url:
+                return {"entities": {"Q340": {"labels": {"it": {"value": "Montréal"}}}, "Q16": {"labels": {"it": {"value": "Canada"}}}}}
+            if "it.wikipedia.org/api/rest_v1" in url:
+                return {"extract": "Bombardier è un'azienda canadese che costruisce aerei d'affari. Fondata nel 1942."}
+            raise AssertionError(url)
+        return finto
+
+    def test_profilo_completo(self):
+        from datetime import date
+        from unittest import mock
+        from cot_radar import profili as P
+        with mock.patch.object(P, "_get", self._finto()):
+            p = P.profilo_riserva("BBD-B.TO", "Bombardier Class B", date(2026, 12, 20))
+        self.assertEqual((p["fondata"], p["sede"], p["paese"], p["sito"]), ("1942", "Montréal", "Canada", "https://bombardier.com"))
+        self.assertEqual(p["desc"]["lingua"], "it")
+        self.assertIn("aerei", p["desc"]["testo"])
+
+    def test_omonimo_non_quotato_scartato(self):
+        from datetime import date
+        from unittest import mock
+        from cot_radar import profili as P
+        with mock.patch.object(P, "_get", self._finto(quotata=False)):
+            self.assertIsNone(P.profilo_riserva("BBD-B.TO", "Bombardier Class B", date(2026, 12, 20)))
