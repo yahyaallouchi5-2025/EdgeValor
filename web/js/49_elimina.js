@@ -31,7 +31,7 @@
    corpo.innerHTML=testa(ICO.cestino,"ko",T("Sei sicuro di voler eliminare il tuo account?"))+
     `<p class="eltxt">${T("Ci dispiace che tu te ne vada. Cliccando Sì, confermi l'eliminazione definitiva del tuo account e dei tuoi dati.")}</p>
     ${attivo?`<div class="abperdi"><b>${T("Il tuo abbonamento Premium verrà disdetto e perderai tutti i vantaggi:")}</b>
-     <ul><li>${T("Portafogli completi e acquisto guidato")}</li><li>${T("Selezione di oggi e schede delle aziende")}</li>
+     <ul><li>${T("Portafogli completi e acquisto guidato")}</li><li>${T("Azionario globale e schede delle aziende")}</li>
      <li>${T("COT completo, Forex e Crypto")}</li><li>${T("Macro, Live e statistiche avanzate")}</li></ul></div>
      <p class="small abnota">${T("Non ci saranno altri addebiti.")}</p>`:""}
     <div class="cmodal-btn"><button type="button" class="cno elno">${T("Annulla")}</button><button type="button" class="csi elsi">${T("Sì, confermo")}</button></div>`;

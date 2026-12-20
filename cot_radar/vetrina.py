@@ -434,6 +434,7 @@ def dati_home(ultimi, cartella=None):
     out["p_mese"] = f"{MENSILE:.2f}".replace(".", ",")
     out["p_anno_mese"] = f"{ANNUALE:.2f}".replace(".", ",")
     out["p_anno"] = f"{round(ANNUALE * 12)}"
+    out["p_giorno"] = f"{ANNUALE * 12 / 365:.2f}".replace(".", ",")   # v9.528 (Ya) prezzo al giorno del piano annuale
     out["risp"] = str(RISP)
     if not out["foto"]:                                       # v9.315 i conteggi non sono piu' in pagina
         return None
@@ -484,11 +485,12 @@ def html_home(ultimi, cartella=None, lang="it"):
         pr = datetime.strptime(pt["prossima"][:10], "%Y-%m-%d")
         v["rot_breve"] = f"{EN.GIORNI_EN[pr.weekday()]} {pr.day} {EN.MESI_EN[pr.month - 1][:3]} · 09:00"
         v["rot_giorno"] = f"{pr.day} {EN.MESI_EN[pr.month - 1]}"
-        for k in ("p_mese", "p_anno_mese"):
+        for k in ("p_mese", "p_anno_mese", "p_giorno"):
             v[k] = v[k].replace(",", ".")
         v["PF"] = {p: {k: (EN._numeri(x) if isinstance(x, str) else x) for k, x in d.items()} for p, d in v["PF"].items()}
         modello = (modello.replace("{{P_ANNO_MESE}} €", "€{{P_ANNO_MESE}}").replace("{{P_MESE}} €", "€{{P_MESE}}")
-                   .replace("{{P_ANNO}} € all'anno", "€{{P_ANNO}} all'anno"))
+                   .replace("{{P_ANNO}} € all'anno", "€{{P_ANNO}} all'anno")
+                   .replace("{{P_GIORNO}} € al giorno", "€{{P_GIORNO}} a day"))
     dom_v = {"dal": v["dal"], "oos": v["oos"], "reg_dal": v["reg_dal"], "p_mese": v["p_mese"], "p_anno": v["p_anno"], "prova": PROVA}
     dom = EN.domande(dom_v) if en else _domande_home(dom_v)
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in dom)
@@ -528,7 +530,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
         "{{ROT_BREVE}}": v["rot_breve"], "{{ROT_GIORNO}}": v["rot_giorno"],
         "{{N_AZIENDE}}": f"{v['n_az']:,}".replace(",", "."), "{{N_PAESI}}": str(v["n_paesi"]), "{{N_MERCATI}}": str(v["n_mercati"]),
-        "{{P_MESE}}": v["p_mese"], "{{P_ANNO_MESE}}": v["p_anno_mese"], "{{P_ANNO}}": v["p_anno"], "{{RISP}}": v["risp"],
+        "{{P_MESE}}": v["p_mese"], "{{P_ANNO_MESE}}": v["p_anno_mese"], "{{P_ANNO}}": v["p_anno"], "{{P_GIORNO}}": v["p_giorno"], "{{RISP}}": v["risp"],
         "{{PROVA}}": str(PROVA), "{{FOTO}}": v["foto"], "{{TELEGRAM}}": TELEGRAM_CANALE, "{{ICONE}}": ICONE_HEAD,
         "{{STATISTICHE}}": pagina.statistiche(), "{{ANNO}}": str(datetime.now().year),
         "{{CAMPAGNA}}": "" if en else campagne.striscia(campagne.in_vista()) + campagne.finestra(campagne.in_vista()),
@@ -639,7 +641,7 @@ def video_html(lang="it"):
     return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
 <section id="video" class="vsez"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
   <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
- <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=0.5"></video></div><div class="base"></div></div></div></section>
+ <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=4"></video></div><div class="base"></div></div></div></section>
 """
 
 
@@ -673,7 +675,7 @@ def simulatore_html(lang="it"):
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
 <section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
- <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=0.5"></video></div></div>
+ <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=4"></video></div></div>
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div></div></section>
 """
 
@@ -704,7 +706,7 @@ def disegno_html(lang="it"):
     return f"""<!-- v9.511 IL GRAFICO: disegni, indicatori e analisi salvate; video muto come le altre sezioni -->
 <section id="disegno" class="vsez" data-ev-vista="disegno"><div class="box vd">
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><ul>{voci}</ul></div>
- <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=0.5"></video></div><div class="base"></div></div></div></section>
+ <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=4"></video></div><div class="base"></div></div></div></section>
 """
 
 

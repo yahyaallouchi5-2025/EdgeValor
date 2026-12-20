@@ -412,7 +412,7 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
   <h1>Il portafoglio del mese, <em class="g">in 10 minuti.</em></h1>
   <p class="sub">Un portafoglio modello pronto da replicare sul tuo broker, con regole provate dal {{BT_DAL}} e risultati registrati dal vivo. Con i numeri, non con le opinioni.</p>
   <div class="cta" data-pos="apertura"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn btn-g" href="#video">Guarda il terminale</a></div>
-  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Disdici quando vuoi</span></div>
+  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Nessun rinnovo automatico</span></div>
  </div>
  <div class="pf rv" aria-label="Portafogli modello EdgeValor dal {{BT_DAL}}">
   <div class="pf-tab" role="tablist"><button data-p="conservativo" data-ev="landing_profilo">Conservativo</button><button data-p="moderato" class="on" data-ev="landing_profilo">Moderato</button><button data-p="aggressivo" data-ev="landing_profilo">Aggressivo</button></div>
@@ -511,8 +511,8 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
   <div class="pn rv" data-pos="basic"><h3>Basic</h3><div class="prz">0 €</div><div class="prz-s">per sempre</div>
    <ul><li>Quadro economico e clima di mercato</li><li>Paesi e report COT</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
    <button class="btn btn-g" data-entra="reg">Inizia con Basic</button></div>
-  <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno, in un solo pagamento</div>
-   <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b> e selezione di oggi</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Tutto il Basic</li></ul>
+  <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno · {{P_GIORNO}} € al giorno</div>
+   <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b>, aziende ed ETF</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Analisi sul grafico EdgeValor e backtest</li><li>Community e notifiche in app</li><li>Tutto il Basic</li></ul>
    <button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni</button></div>
  </div>
 </div></section>
@@ -529,7 +529,7 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
   <h2>Il prossimo portafoglio parte il <span class="g" style="white-space:nowrap">{{ROT_GIORNO}}</span>.</h2>
   <p class="sub">Entra adesso e arriva alla rotazione con il tuo profilo già scelto.</p>
   <div class="cta"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Disdici quando vuoi</span></div>
+  <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Nessun rinnovo automatico</span></div>
  </div>
 </div></section>
 </main>
@@ -583,7 +583,7 @@ disegna("moderato");
 
 /* PREZZI: annuale / mensile */
 document.querySelectorAll(".per button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".per button").forEach(function(x){x.classList.toggle("on",x==b);});
- var a=b.dataset.m=="a";$("prz").innerHTML=(a?"{{P_ANNO_MESE}} €":"{{P_MESE}} €")+" <small>/ mese</small>";$("przS").textContent=a?"{{P_ANNO}} € all'anno, in un solo pagamento":"Paghi mese per mese, disdici quando vuoi";};});
+ var a=b.dataset.m=="a";$("prz").innerHTML=(a?"{{P_ANNO_MESE}} €":"{{P_MESE}} €")+" <small>/ mese</small>";$("przS").textContent=a?"{{P_ANNO}} € all'anno · {{P_GIORNO}} € al giorno":"Paghi mese per mese, disdici quando vuoi";};});
 
 /* v9.433 GRAFICO: schede "Un'azione" / EUR/USD e schedina dei conti a ogni E (si apre quella piu' recente) */
 document.querySelectorAll(".gr-tabs button").forEach(function(b){b.onclick=function(){
@@ -595,8 +595,10 @@ document.querySelectorAll(".gra").forEach(function(g){
  g.querySelectorAll(".aex").forEach(function(x){x.onclick=function(){apri(null);};});
  document.addEventListener("pointerdown",function(ev){if(!ev.target.closest(".aec,.ae"))apri(null);},true);
  if(g.dataset.ap!==""&&innerWidth>700)apri(g.dataset.ap);});   // sul telefono la schedina coprirebbe il grafico: si apre col tocco
-/* v9.436 VIDEO (muto): parte quando e' sullo schermo, si ferma quando esce */
+/* v9.436 VIDEO (muto): parte quando e' sullo schermo, si ferma quando esce
+   v9.528 (Ya) i primi 4 s sono il cartello del titolo, gia' scritto accanto: il video parte e riparte da 4 s (vetrina.py #t=4) */
 document.querySelectorAll(".vsez .scr").forEach(function(t){var v=t.querySelector("video");
+ if(v)v.addEventListener("timeupdate",function(){if(v.currentTime<3.9)v.currentTime=4;});
  if(RIDUCI)return;if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.4}).observe(v);});
 
 /* FOTO DEL FONDATORE: niente menu "salva immagine" (tasto destro / pressione lunga) e niente trascinamento */

@@ -55,7 +55,7 @@ class TestAzione(unittest.TestCase):
         # v9.440 il video c'e' sempre (Supabase se manca la copia locale), una volta sola nella sezione
         h = vetrina.video_html("it")
         self.assertEqual(h.count("<video"), 1)
-        self.assertIn("reel_pc2.mp4#t=0.5", h)          # v9.449 reel orizzontale sul portatile
+        self.assertIn("reel_pc2.mp4#t=4", h)            # v9.449 reel orizzontale; v9.528 parte dopo il cartello del titolo
         self.assertIn('class="scr"', h)
         self.assertIn('class="base"', h)
 

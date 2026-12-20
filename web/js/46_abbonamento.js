@@ -82,7 +82,7 @@
   // --- vista 1b: conferma della disdetta (cosa si perdera'). Il pulsante in evidenza e' "Mantieni Premium".
   function vistaConferma(a){const fine=a.premium_fino||a.prossimo;sott.textContent="Vuoi davvero disdire?";
    corpo.innerHTML=`<div class="abperdi"><b>${fine?"Dal "+data(fine)+" perderai":"Alla scadenza perderai"} l'accesso a:</b>
-     <ul><li>Portafogli completi e acquisto guidato</li><li>Selezione di oggi e schede delle aziende</li>
+     <ul><li>Portafogli completi e acquisto guidato</li><li>Azionario globale e schede delle aziende</li>
      <li>COT completo, Forex e Crypto</li><li>Macro, Live e statistiche avanzate</li></ul></div>
     <p class="small abnota">Non ci saranno altri addebiti. Fino a quella data Premium resta attivo, poi passi al piano Basic. Ti mandiamo la conferma via email.</p>
     <div class="abesito" role="status" aria-live="polite"></div>

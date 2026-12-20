@@ -53,7 +53,7 @@ Object.assign(EB_EN,{
 "Il modulo è in attivazione: tra poco potrai inviare la tua richiesta.":"The form is being activated: you will soon be able to send your request.",
 // --- abbonamento (46_abbonamento.js)
 "Sto leggendo il tuo abbonamento…":"Reading your subscription…",
-"Selezione di oggi e schede delle aziende":"Today's selection and company pages",
+"Azionario globale e schede delle aziende":"Global equities and company pages",
 "Non ci saranno altri addebiti. Fino a quella data Premium resta attivo, poi passi al piano Basic. Ti mandiamo la conferma via email.":"There will be no further charges. Premium stays active until that date, then you move to the Basic plan. We will send you a confirmation by email.",
 "Sì, disdici":"Yes, cancel",
 "Più conveniente":"Best value",
