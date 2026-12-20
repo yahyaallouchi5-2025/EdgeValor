@@ -2523,5 +2523,445 @@
   "sede": "Calgary",
   "paese": "Canada",
   "fonte": "Sito ufficiale dell'azienda e mining.com.au, novembre 2026"
+ },
+ "6525.T": {
+  "testo": "Kokusai Electric produce macchine per fabbricare semiconduttori: forni che depositano strati sottilissimi su molti wafer alla volta, usati per memorie e chip avanzati. Era una divisione di Hitachi; è quotata a Tokyo dal 2023.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Tokyo",
+  "paese": "Giappone"
+ },
+ "TA.TO": {
+  "testo": "TransAlta produce e vende elettricità: centrali idroelettriche, parchi eolici e solari e centrali a gas in Canada, Stati Uniti e Australia.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1911",
+  "sede": "Calgary",
+  "paese": "Canada"
+ },
+ "ARE.TO": {
+  "testo": "Aecon Group è una delle maggiori imprese di costruzioni del Canada: strade, ponti, ferrovie urbane, centrali nucleari e reti per le utility, più concessioni di infrastrutture.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1877",
+  "sede": "Toronto",
+  "paese": "Canada"
+ },
+ "U": {
+  "testo": "Unity Software sviluppa Unity, il motore con cui si creano gran parte dei videogiochi per smartphone, e vende agli sviluppatori strumenti per guadagnare con la pubblicità dentro i giochi.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2004",
+  "sede": "San Francisco",
+  "paese": "Stati Uniti"
+ },
+ "OSB.L": {
+  "testo": "OSB Group è una banca britannica specializzata: mutui a chi compra case da affittare e prestiti immobiliari, con i marchi Kent Reliance, Precise e Charter Savings Bank.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2011",
+  "sede": "Chatham",
+  "paese": "Regno Unito"
+ },
+ "JD.L": {
+  "testo": "JD Sports Fashion è una catena di negozi di scarpe e abbigliamento sportivo (Nike, Adidas e marchi propri) nel Regno Unito, in Europa e negli Stati Uniti, dove possiede Finish Line e Hibbett.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1981",
+  "sede": "Bury",
+  "paese": "Regno Unito"
+ },
+ "UTG.L": {
+  "testo": "Unite Group costruisce e gestisce residenze per studenti universitari nelle principali città del Regno Unito, affittate in accordo con gli atenei.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1991",
+  "sede": "Bristol",
+  "paese": "Regno Unito"
+ },
+ "WISE.L": {
+  "testo": "Wise permette di inviare denaro all'estero e tenere conti in molte valute a costi bassi, con il cambio reale di mercato; offre lo stesso servizio alle banche e alle imprese.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2011",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "HCC": {
+  "testo": "Warrior Met Coal estrae in Alabama carbone metallurgico di alta qualità, usato dalle acciaierie di Europa, Sud America e Asia.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2015",
+  "sede": "Brookwood",
+  "paese": "Stati Uniti"
+ },
+ "GGP.AX": {
+  "testo": "Greatland Resources estrae oro e rame dalla miniera Telfer, in Western Australia, e sviluppa lì vicino il giacimento Havieron.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "LIN": {
+  "testo": "Linde è il maggiore produttore mondiale di gas industriali: ossigeno, azoto, argon, idrogeno e gas speciali per acciaierie, chimica, sanità ed elettronica, più l'ingegneria degli impianti.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1879",
+  "sede": "Woking",
+  "paese": "Regno Unito"
+ },
+ "PURR": {
+  "testo": "Hyperliquid Strategies è una società che tiene in bilancio HYPE, la criptovaluta della piattaforma di scambio Hyperliquid: il valore delle sue azioni segue in gran parte il prezzo di quel token.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2025",
+  "paese": "Stati Uniti"
+ },
+ "SGI": {
+  "testo": "Somnigroup International (fino al 2025 Tempur Sealy) produce e vende materassi e cuscini con i marchi Tempur-Pedic, Sealy e Stearns & Foster e possiede la catena di negozi Mattress Firm.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "paese": "Stati Uniti"
+ },
+ "MTLN.L": {
+  "testo": "Metlen Energy & Metals (già Mytilineos) è un gruppo greco: produce alluminio, genera e vende elettricità e gas e costruisce impianti solari e centrali nel mondo. È quotata a Londra dal 2025.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1990",
+  "sede": "Atene",
+  "paese": "Grecia"
+ },
+ "EWG.L": {
+  "testo": "Eurowag offre servizi alle aziende di autotrasporto europee: carte carburante, pagamento dei pedaggi, rimborso di IVA e accise, localizzazione dei mezzi.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1995",
+  "sede": "Praga",
+  "paese": "Repubblica Ceca"
+ },
+ "SFR.AX": {
+  "testo": "Sandfire Resources estrae rame, con zinco e argento, dal complesso MATSA in Spagna e dalla miniera Motheo in Botswana.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "PAG.L": {
+  "testo": "Paragon Banking Group è una banca britannica specializzata nei mutui a chi compra case da affittare, più prestiti a piccole imprese e costruttori.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1985",
+  "sede": "Solihull",
+  "paese": "Regno Unito"
+ },
+ "TRST.L": {
+  "testo": "Trustpilot gestisce un sito su cui i clienti recensiscono aziende e negozi online; guadagna dagli abbonamenti delle aziende che usano le recensioni per promuoversi.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2007",
+  "sede": "Copenaghen",
+  "paese": "Danimarca"
+ },
+ "SEG": {
+  "testo": "Seaport Entertainment Group possiede il quartiere Seaport di New York (ristoranti, eventi, negozi) e la squadra di baseball Las Vegas Aviators con il suo stadio. È stata scorporata da Howard Hughes nel 2024.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2024",
+  "sede": "New York",
+  "paese": "Stati Uniti"
+ },
+ "BIR.TO": {
+  "testo": "Birchcliff Energy produce gas naturale e liquidi nella formazione Montney, nella zona di Peace River in Alberta, con un proprio impianto di lavorazione.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2004",
+  "sede": "Calgary",
+  "paese": "Canada"
+ },
+ "BWP.AX": {
+  "testo": "BWP è un fondo immobiliare australiano: possiede soprattutto i grandi magazzini di bricolage affittati a Bunnings, catena del gruppo Wesfarmers.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1998",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "DSV.TO": {
+  "testo": "Discovery estrae oro nella zona di Timmins, in Ontario (complesso Porcupine, comprato da Newmont nel 2025), e sviluppa Cordero, un grande progetto di argento in Messico.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Toronto",
+  "paese": "Canada"
+ },
+ "SHAW.L": {
+  "testo": "Shawbrook è una banca britannica specializzata: prestiti a piccole e medie imprese, mutui immobiliari e prestiti personali, raccolti con conti di risparmio online. È quotata a Londra dal 2025.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2011",
+  "sede": "Brentwood",
+  "paese": "Regno Unito"
+ },
+ "IIF": {
+  "testo": "Morgan Stanley India Investment Fund è un fondo chiuso quotato a New York: investe in azioni di società indiane, scelte dai gestori di Morgan Stanley. Non è un'azienda operativa: comprandolo si compra una quota del fondo.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1994",
+  "sede": "New York",
+  "paese": "Stati Uniti"
+ },
+ "POLR.L": {
+  "testo": "Polar Capital Holdings gestisce fondi d'investimento specializzati per settore: tecnologia, salute, assicurazioni, mercati emergenti.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2001",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "DIM.PA": {
+  "testo": "Sartorius Stedim Biotech produce attrezzature per fabbricare farmaci biologici e vaccini: sacche e contenitori monouso, filtri, bioreattori. È controllata dalla tedesca Sartorius.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Aubagne",
+  "paese": "Francia"
+ },
+ "SRT3.DE": {
+  "testo": "Sartorius produce attrezzature per laboratori e per l'industria farmaceutica: bilance di precisione, filtri, e, con Sartorius Stedim Biotech, impianti monouso per produrre farmaci biologici.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1870",
+  "sede": "Gottinga",
+  "paese": "Germania"
+ },
+ "ENX.PA": {
+  "testo": "Euronext gestisce le borse di Parigi, Amsterdam, Bruxelles, Dublino, Lisbona, Milano e Oslo: negoziazione di azioni e derivati, compensazione, custodia dei titoli e vendita di dati di mercato.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2000",
+  "sede": "Parigi",
+  "paese": "Francia"
+ },
+ "CABK.MC": {
+  "testo": "CaixaBank è la prima banca in Spagna per numero di clienti: conti, mutui, assicurazioni e risparmio gestito, con una grande rete di filiali; in Portogallo possiede Banco BPI.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Valencia",
+  "paese": "Spagna"
+ },
+ "BKT.MC": {
+  "testo": "Bankinter è una banca spagnola rivolta a famiglie e imprese con redditi medio-alti: mutui, gestione del patrimonio e credito alle aziende, anche in Portogallo e Irlanda.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1965",
+  "sede": "Madrid",
+  "paese": "Spagna"
+ },
+ "WHC.AX": {
+  "testo": "Whitehaven Coal estrae carbone in Australia: carbone per acciaierie nel Queensland (miniere Blackwater e Daunia) e carbone per centrali elettriche nel Nuovo Galles del Sud (Maules Creek, Narrabri).",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1999",
+  "sede": "Sydney",
+  "paese": "Australia"
+ },
+ "TEF.MC": {
+  "testo": "Telefónica è il maggiore operatore telefonico spagnolo: rete fissa, mobile e fibra in Spagna (Movistar), Germania (O2), Brasile (Vivo) e, con una società paritetica, nel Regno Unito.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1924",
+  "sede": "Madrid",
+  "paese": "Spagna"
+ },
+ "DRX.L": {
+  "testo": "Drax Group produce elettricità nel Regno Unito: la grande centrale dello Yorkshire, convertita dal carbone ai pellet di legno, più centrali idroelettriche in Scozia; produce anche i pellet in Nord America.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Selby",
+  "paese": "Regno Unito"
+ },
+ "KESKOB.HE": {
+  "testo": "Kesko è il secondo gruppo finlandese della grande distribuzione: supermercati (K-Citymarket, K-Supermarket, K-Market), negozi per l'edilizia nei paesi nordici e concessionarie di auto.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1940",
+  "sede": "Helsinki",
+  "paese": "Finlandia"
+ },
+ "PDN.AX": {
+  "testo": "Paladin Energy estrae uranio dalla miniera Langer Heinrich, in Namibia, e sviluppa in Canada il progetto Patterson Lake South.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "FBU.AX": {
+  "testo": "Fletcher Building produce e distribuisce materiali da costruzione in Nuova Zelanda e Australia: cartongesso, cemento, isolanti, tubi, laminati, e gestisce i negozi PlaceMakers.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Auckland",
+  "paese": "Nuova Zelanda"
+ },
+ "4DX.AX": {
+  "testo": "4DMedical sviluppa software che, da normali radiografie e TAC, misura come l'aria e il sangue si muovono nei polmoni, per diagnosticare malattie respiratorie senza esami invasivi.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Melbourne",
+  "paese": "Australia"
+ },
+ "AMS.MC": {
+  "testo": "Amadeus IT Group fornisce i sistemi informatici del turismo: la rete con cui agenzie e siti prenotano voli e hotel, e il software con cui compagnie aeree, aeroporti e alberghi gestiscono prenotazioni e check-in.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1987",
+  "sede": "Madrid",
+  "paese": "Spagna"
+ },
+ "NWH.AX": {
+  "testo": "NRW Holdings lavora per miniere e infrastrutture in Australia: movimento terra, estrazione per conto dei proprietari, costruzione di strade e impianti di lavorazione dei minerali.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1994",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "HOT.DE": {
+  "testo": "Hochtief costruisce grandi opere nel mondo: possiede Turner, primo costruttore edile negli Stati Uniti (data center, ospedali), l'australiana CIMIC e una quota delle autostrade Abertis. È controllata dalla spagnola ACS.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1873",
+  "sede": "Essen",
+  "paese": "Germania"
+ },
+ "ALLY": {
+  "testo": "Ally Financial è una banca americana senza filiali: è tra i maggiori finanziatori di auto degli Stati Uniti (prestiti a clienti e concessionari) e raccoglie depositi con conti di risparmio online. È nata come finanziaria di General Motors.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1919",
+  "sede": "Detroit",
+  "paese": "Stati Uniti"
+ },
+ "NXT": {
+  "testo": "Nextpower (già Nextracker) produce inseguitori solari: strutture motorizzate che ruotano i pannelli dei grandi impianti fotovoltaici per seguire il sole, con il software che li comanda.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2013",
+  "sede": "Fremont",
+  "paese": "Stati Uniti"
+ },
+ "JMT.LS": {
+  "testo": "Jerónimo Martins gestisce supermercati: Biedronka, la maggiore catena della Polonia, Pingo Doce in Portogallo e Ara in Colombia.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1792",
+  "sede": "Lisbona",
+  "paese": "Portogallo"
+ },
+ "PHIA.AS": {
+  "testo": "Philips produce apparecchi per la salute: risonanze magnetiche, TAC, ecografi e monitor per ospedali, e prodotti per la cura personale come rasoi e spazzolini elettrici.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1891",
+  "sede": "Amsterdam",
+  "paese": "Paesi Bassi"
+ },
+ "CAN.L": {
+  "testo": "Canal+ è un gruppo francese di televisione a pagamento: canali e piattaforma streaming in Francia, in Africa (dove ha comprato MultiChoice) e in altri paesi, più la casa di produzione Studiocanal. È stato scorporato da Vivendi nel 2024.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Parigi",
+  "paese": "Francia"
+ },
+ "ERF.PA": {
+  "testo": "Eurofins Scientific gestisce una rete mondiale di laboratori di analisi: controlli su alimenti, acqua e ambiente, test per l'industria farmaceutica e analisi cliniche.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1987",
+  "sede": "Lussemburgo",
+  "paese": "Lussemburgo"
+ },
+ "RMBS": {
+  "testo": "Rambus progetta chip e tecnologie per le memorie dei computer e dei data center: componenti che fanno dialogare memoria e processore, più brevetti e circuiti dati in licenza ad altri produttori.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1990",
+  "sede": "San Jose",
+  "paese": "Stati Uniti"
+ },
+ "600050.SS": {
+  "testo": "China United Network Communications è la società quotata a Shanghai di China Unicom, uno dei tre grandi operatori telefonici statali cinesi: telefonia mobile, banda larga fissa, cloud e servizi digitali per le imprese.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "6618.HK": {
+  "testo": "JD Health è la farmacia e il servizio sanitario online del gruppo JD.com: vende farmaci e prodotti per la salute con consegna rapida e offre visite mediche a distanza in Cina.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Pechino",
+  "paese": "Cina"
+ },
+ "CRT-UN.TO": {
+  "testo": "CT REIT è un fondo immobiliare canadese: possiede soprattutto i negozi e i centri di distribuzione affittati a Canadian Tire, che ne è anche il socio di controllo.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2013",
+  "sede": "Toronto",
+  "paese": "Canada"
+ },
+ "DHL.DE": {
+  "testo": "DHL Group (già Deutsche Post) è il maggiore gruppo logistico al mondo: corriere espresso internazionale, trasporto merci via aerea, mare e strada, gestione di magazzini per le aziende, consegna dei pacchi dell'e-commerce e servizio postale in Germania.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1995",
+  "sede": "Bonn",
+  "paese": "Germania"
+ },
+ "FFIV": {
+  "testo": "F5 fornisce tecnologie che fanno funzionare in modo veloce e sicuro le applicazioni aziendali: bilanciamento del traffico tra i server, protezione dagli attacchi informatici e gestione delle app nel cloud.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1996",
+  "sede": "Seattle",
+  "paese": "Stati Uniti"
+ },
+ "GEHC": {
+  "testo": "GE HealthCare produce apparecchi per la diagnostica medica: risonanze magnetiche, TAC, ecografi, monitor per i pazienti e i mezzi di contrasto usati negli esami. È stata scorporata da General Electric nel 2023.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2023",
+  "sede": "Chicago",
+  "paese": "Stati Uniti"
+ },
+ "III.L": {
+  "testo": "3i Group è una società d'investimento britannica: compra quote di aziende non quotate e infrastrutture. Gran parte del suo valore è nella catena olandese di negozi a prezzi bassi Action.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1945",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "INDIGO.NS": {
+  "testo": "InterGlobe Aviation gestisce IndiGo, la maggiore compagnia aerea dell'India: voli a basso costo nazionali e internazionali con una grande flotta di Airbus.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2006",
+  "sede": "Gurugram",
+  "paese": "India"
+ },
+ "ITX.MC": {
+  "testo": "Inditex è il maggiore gruppo mondiale di abbigliamento: disegna, produce e vende moda con i marchi Zara, Massimo Dutti, Bershka, Pull&Bear, Stradivarius e Oysho, in negozi propri e online.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1985",
+  "sede": "Arteixo",
+  "paese": "Spagna"
+ },
+ "MUV2.DE": {
+  "testo": "Munich Re è una delle maggiori compagnie di riassicurazione al mondo: assicura le altre assicurazioni contro catastrofi e grandi rischi; con ERGO vende anche polizze a famiglie e imprese.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1880",
+  "sede": "Monaco di Baviera",
+  "paese": "Germania"
+ },
+ "RBA.TO": {
+  "testo": "RB Global (già Ritchie Bros.) organizza aste e mercati online di macchinari usati per cantieri, agricoltura e trasporti e, con IAA, di auto incidentate vendute dalle assicurazioni.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1958",
+  "paese": "Stati Uniti"
+ },
+ "RED.MC": {
+  "testo": "Redeia (già Red Eléctrica) gestisce la rete elettrica ad alta tensione della Spagna e ne coordina il funzionamento; possiede anche reti in America Latina e i satelliti Hispasat.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Madrid",
+  "paese": "Spagna"
+ },
+ "WAF.AX": {
+  "testo": "West African Resources estrae oro in Burkina Faso: le miniere Sanbrado e Kiaka.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "ZEG.L": {
+  "testo": "Zegona Communications è una società d'investimento che compra e rilancia operatori telefonici europei: nel 2024 ha comprato Vodafone Spagna, oggi la sua attività principale.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2015",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "CU.TO": {
+  "testo": "Canadian Utilities gestisce reti di elettricità e gas naturale in Alberta e in Australia, con depositi di gas e impianti di energia rinnovabile. È controllata dalla holding ATCO.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "1927",
+  "sede": "Calgary",
+  "paese": "Canada"
+ },
+ "GDS": {
+  "testo": "GDS Holdings costruisce e gestisce grandi data center in Cina, affittati a società di cloud, internet e banche; ha una quota di DayOne, che opera data center nel Sud-est asiatico.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "fondata": "2001",
+  "sede": "Shanghai",
+  "paese": "Cina"
+ },
+ "MX.TO": {
+  "testo": "Methanex è il maggiore produttore e venditore mondiale di metanolo, una sostanza chimica ricavata dal gas naturale e usata per plastiche, vernici e carburanti; ha impianti in Nord America, Cile, Trinidad, Egitto e Nuova Zelanda.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Vancouver",
+  "paese": "Canada"
+ },
+ "KSPI": {
+  "testo": "Kaspi.kz gestisce la super app più usata del Kazakistan: pagamenti, banca, prestiti al consumo e un mercato online su cui si comprano prodotti, spesa e viaggi; in Turchia controlla il sito di e-commerce Hepsiburada.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Almaty",
+  "paese": "Kazakistan"
+ },
+ "0285.HK": {
+  "testo": "BYD Electronic assembla smartphone e altri dispositivi per i grandi marchi dell'elettronica e produce scocche, componenti e parti elettroniche per le auto. È controllata dal costruttore cinese BYD.",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
+  "sede": "Shenzhen",
+  "paese": "Cina"
  }
 }

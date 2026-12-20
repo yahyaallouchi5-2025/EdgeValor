@@ -180,3 +180,27 @@ class TestVoceDiUnAltraAzienda(unittest.TestCase):
         self.assertFalse(P.voce_giusta(None, "TMX Group", "Element Fleet Management", "EFN.TO"))
         self.assertTrue(P.voce_giusta({"testo": "x"}, None, "Element Fleet Management", "EFN.TO"))
         self.assertTrue(P.voce_giusta(None, "Element Fleet Management Corp", "Element Fleet Management", "EFN.TO"))
+
+
+class TestStessaAzienda(unittest.TestCase):
+    """v9.520 la descrizione di un'altra societa' con lo stesso ticker o con una parola comune nel nome si scarta."""
+
+    def test_altre_societa_scartate(self):
+        from cot_radar import profili as P
+        for t, nome, testo in [("U", "Unity Software Inc.", "US Airways Group Inc. era una holding di compagnie aeree."),
+                               ("LIN", "Linde plc", "LIN Media era una holding americana fondata nel 1994."),
+                               ("JD.L", "JD Sports Fashion Plc", "JD.com è una società cinese di commercio elettronico."),
+                               ("WISE.L", "Wise Group plc", "HSBC Holdings plc è uno dei più grandi gruppi bancari."),
+                               ("SFR.AX", "Sandfire Resources", "Iluka Resources è una società di risorse australiana."),
+                               ("PAG.L", "Paragon Banking Group PLC", "Penske Automotive Group, Inc. (PAG) è una società americana.")]:
+            self.assertFalse(P.pertinente(testo, nome, t), t)
+
+    def test_stesse_societa_tenute(self):
+        from cot_radar import profili as P
+        for t, nome, testo in [("3988.HK", "Bank of China Limited", "Bank of China è una banca cinese controllata dallo Stato."),
+                               ("GM", "General Motors Company", "La General Motors Corporation, nota anche come GM, produce auto."),
+                               ("MTD", "Mettler-Toledo International Inc.", "Mettler Toledo è una multinazionale che produce strumenti."),
+                               ("URW.PA", "Unibail Rodamco WE Stapled Units", "Unibail-Rodamco-Westfield (URW) è un gruppo francese."),
+                               ("PLUS.L", "Plus500 Ltd.", "Plus500 è una società globale di tecnologia finanziaria."),
+                               ("AAPL", "Apple Inc.", "Apple Inc. è un'azienda multinazionale statunitense.")]:
+            self.assertTrue(P.pertinente(testo, nome, t), t)

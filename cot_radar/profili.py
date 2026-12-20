@@ -190,6 +190,17 @@ def _norm(x):
     return "".join(c for c in unicodedata.normalize("NFKD", str(x or "")) if not unicodedata.combining(c)).lower()
 
 
+GENERICHE = {"group", "groupe", "gruppo", "holdings", "holding", "plc", "inc", "corp", "corporation", "company", "limited",
+             "ltd", "energy", "resources", "real", "estate", "bank", "banking", "banco", "financial", "finance", "capital",
+             "international", "global", "industries", "mining", "gold", "silver", "metals", "minerals", "oil", "gas",
+             "power", "electric", "motor", "motors", "technologies", "technology", "systems", "services", "trust", "reit",
+             "units", "stapled", "class", "pharmaceutical", "pharmaceuticals", "investment", "investments", "entertainment",
+             "communications", "software", "medical", "health", "healthcare", "insurance", "properties", "property",
+             "national", "american", "china", "japan", "united", "royal", "first", "new", "general", "europe", "european",
+             "solutions", "partners", "ventures", "exploration", "petroleum", "sports", "fashion", "retail", "value",
+             "strategies", "airlines", "logistics", "infrastructure", "utilities", "foods", "brands", "enterprises"}
+
+
 def pertinente(testo, nome, t):
     """v7.22 La descrizione parla davvero di QUESTA azienda? Deve citare una parola significativa del nome, il nome
     intero o il ticker. Evita le voci sbagliate trovate per nome (es. Baycurrent -> Toyota, Mediobanca -> Mindbody,
@@ -199,11 +210,23 @@ def pertinente(testo, nome, t):
     from .notizie_az import VUOTE
     txt = _norm(testo)
     parole = set(re.findall(r"[a-z0-9][a-z0-9&'-]+", txt))
-    sign = [w for w in re.findall(r"[a-z][a-z&'-]+", _norm(nome)) if len(w) >= 3 and w not in VUOTE]
-    base = t.split(".")[0].lower()
+    # v9.520 (20/12/2026: Unity "U" mostrava US Airways, Linde "LIN" mostrava LIN Media, JD Sports mostrava JD.com,
+    #   Wise mostrava HSBC) regola piu' severa: le parole generiche del nome (group, energy, resources, bank...) non
+    #   bastano piu', e il ticker vale solo se ha almeno 4 lettere e compare in MAIUSCOLO nel testo.
+    nomi_p = re.findall(r"[a-z][a-z&']+", _norm(nome))                 # "mettler-toledo" -> mettler, toledo
+    sign = [w for w in nomi_p if len(w) >= 3 and w not in VUOTE and w not in GENERICHE]
+    base = t.split(".")[0]
     compatto = re.sub(r"[^a-z0-9]", "", _norm(nome))
-    return (any(w in parole for w in sign) or (len(compatto) >= 2 and compatto in re.sub(r"[^a-z0-9]", "", txt))
-            or (len(base) >= 2 and base.isalpha() and base in parole))
+    gen = [w for w in nomi_p if len(w) >= 3 and (w in GENERICHE or w in VUOTE)]
+    corto = re.sub(r"[^a-z0-9]", "", _norm(pulisci_nome(nome)))        # "Plus500 Ltd." -> plus500
+    # parola propria del nome nel testo (anche dentro un nome composto: "unibail" in "unibail-rodamco"), oppure, per i
+    # nomi fatti solo di parole comuni ("Bank of China", "General Motors"), almeno due di quelle parole
+    return (any(w in parole or (len(w) >= 5 and w in txt) for w in sign) or (not sign and len(gen) >= 2
+                                                                           and sum(w in parole for w in gen) >= 2)
+            or (len(corto) >= 4 and corto in re.sub(r"[^a-z0-9]", "", txt))
+            or (len(compatto) >= 4 and compatto in re.sub(r"[^a-z0-9]", "", txt))
+            or (len(base) >= 4 and base.isalpha() and re.search(r"(?<![A-Za-z])" + re.escape(base.upper()) + r"(?![A-Za-z])",
+                                                                  str(testo)) is not None))
 
 
 def voce_giusta(desc, etichetta, nome, t):
