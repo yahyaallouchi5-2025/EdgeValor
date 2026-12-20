@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-20T19:00",t:"Azionario: la scheda dell'azienda",x:"La descrizione dell'azienda si apre già in italiano. Sotto il grafico non c'è più la riga della forza, già indicata nel Quadro a 3 mesi."},
   {d:"2026-12-20T18:00",t:"Community: l'idea si apre sul grafico",x:"Ogni idea si apre subito sul grafico con le candele fino a oggi e la linea tratteggiata sul giorno di pubblicazione. Pulsanti + e − per lo zoom, date lungo l'asse e schermo intero."},
   {d:"2026-12-20T17:00",t:"Community: aggiorna l'immagine dell'idea",x:"Nella tua idea, dal menu ···, Aggiorna immagine riapre il grafico: premi Pubblica e la nuova immagine larga prende il posto della vecchia. Titolo, analisi, voti e commenti restano."},
   {d:"2026-12-20T15:00",t:"Grafici più chiari",x:"Sul grafico, riducendo al massimo si vede tutta la storia senza spazio vuoto e le date in basso diventano gli anni (2019, 2020…). Nella pagina di un'idea la rotellina del mouse scorre la pagina; lo zoom si fa a schermo intero o con Ctrl."},

@@ -36,7 +36,7 @@ RIPROVA_VUOTI = 7               # titolo non trovato su Wikidata: si riprova dop
 RICERCA = 3                     # v7.13: anche la descrizione cercata su Wikipedia quando l'elemento non ha la voce; v7.7: ricerca anche su Wikipedia; i titoli senza descrizione si riprovano subito
 RIPROVA_DESC = 3                # trovato ma riassunto Wikipedia non scaricato: si riprova dopo 3 giorni
 MAX_PER_GIRO = 2000             # titoli aggiornati al massimo in un giro (v6.54: prima 300, troppo lento)
-TEMPO_MAX = 600                 # secondi massimi per giro: oltre si riprende al giro dopo
+TEMPO_MAX = 1500                # secondi massimi per giro: oltre si riprende al giro dopo
 LOTTO = 60                      # ticker per interrogazione SPARQL
 PAUSA = 0.2                     # secondi tra le richieste a Wikipedia
 
@@ -374,7 +374,12 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
                 or (d.get("lingua") not in (None, "it") and not d.get("trad"))
                 or (d and not pertinente(d.get("testo"), nomi.get(t), t)))     # v7.22: descrizione di un'altra azienda
     da_fare = [t for t in titoli if scaduto(t)]
-    da_fare = sorted(da_fare, key=lambda t: "." in t)[:MAX_PER_GIRO]
+    # v9.510 (Ya, 20/12/2026: "Bombardier... non spiega nulla") PRIMA i titoli che non hanno ancora nessun profilo: prima
+    #   venivano sempre rifatti per primi i titoli USA scaduti e il tempo del giro finiva prima di arrivare ai listini
+    #   aggiunti dopo (Londra, Toronto, Australia: circa 700 titoli senza scheda). Poi USA, poi gli altri.
+    senza = {t for t in da_fare if not os.path.exists(file_di(t))}
+    log.warning("profili: %d titoli da aggiornare, di cui %d senza nessun profilo (passano per primi)", len(da_fare), len(senza))
+    da_fare = sorted(da_fare, key=lambda t: (t not in senza, "." in t))[:MAX_PER_GIRO]
     fatti_ok, mancanti, inizio = 0, [], time.time()
     for i in range(0, len(da_fare), LOTTO):
         if time.time() - inizio > TEMPO_MAX:

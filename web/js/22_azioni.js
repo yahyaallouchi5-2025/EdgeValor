@@ -406,7 +406,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     <span class="azbt${EB_PREMIUM?" azbt-sel":""}"${EB_PREMIUM?` role="button" tabindex="0" title="${T("Cambia mercato")}"`:""}><b>${esc(t.n)}</b><small>${esc(t.t)}</small></span></div>
    <div class="azwrap">
    ${NUOVA?`<div class="aztesta azt2"><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3>${dqBtn(t)}${evAvviso(t)}
-    <div class="azhr"><span class="azccs"></span><span class="azisin"></span>${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div></div>`:`<div class="aztesta"><span class="small azsez">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).join(", ")} &middot; ${esc(borsa(t.t))}<span class="azisin"></span></span><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3><div class="azfzr">${forzaTesta(t)}${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div>${(()=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);   // v7.24 seconda quotazione: rimando alla principale
+    <div class="azhr"><span class="azccs"></span><span class="azisin"></span>${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div></div>`:`<div class="aztesta"><span class="small azsez">${esc(nomeSet(t.s))} &middot; ${t.l.map(nomeList).join(", ")} &middot; ${esc(borsa(t.t))}<span class="azisin"></span></span><h3>${esc(t.n)} <small>${esc(t.t)}</small>${ebLista.stella("az",t.t)}</h3><div class="azfzr">${EB_PREMIUM&&window.ebPdf?ebPdf.bottone("azpdf"):""}</div>${(()=>{const p=t.dq&&ST.dati.titoli.find(x=>x.t==t.dq);   // v7.24 seconda quotazione: rimando alla principale
      return p?`<button type="button" class="azdqv" data-t="${esc(p.t)}">Seconda quotazione: la principale &egrave; <b>${esc(p.n)} &middot; ${esc(p.t)}</b><span aria-hidden="true">&rarr;</span></button>`:"";})()}${evAvviso(t)}
     <div class="azprz" data-lv="${esc(t.t)}" data-k="h">${testaPrezzo(t)}</div></div>`}
    <div class="azcorpo">${sk("100%",230,"border-radius:14px")}<div class="azmini">${Array(6).fill(`<div>${sk("60%",11)}${sk("70%",18)}</div>`).join("")}</div>${sk("100%",150,"border-radius:14px;margin-top:18px")}</div></div></div>`;
@@ -507,7 +507,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    const s=serie();if(s.length<20)return null;const l=s.map(p=>[p[0],p[1],p[1],p[1],p[1]]);l.linea=true;return l;};
   c.innerHTML=`<div class="azgrid"><div class="azsx">${NUOVO?`<div class="azgc"></div><div class="azcnt-b" hidden></div>`:`<div class="vfswitch azper">${PER.map(p=>`<button data-p="${p[0]}" class="${ST.per==p[0]?"on":""}">${p[1]}</button>`).join("")}</div>
    <div class="azgraf">${intra?`<div class="azgsk">${sk("100%",230,"border-radius:14px")}</div>`:cand()?graficoC(cand(),t.val,null,ST.per=="2a"&&!cand().linea):grafico(serie(),ST.per=="max",t.val)}</div>`}
-   ${ov.querySelector(".azt2")?`<div class="azfzr azfz2">${forzaTesta(t)}</div>`:""}<div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
+   ${""/* v9.510 (Ya, 20/12/2026: "dammi un motivo per non cancellare FORTE") tolta la riga "FORTE 91/100" sotto il grafico: ripeteva "Forza a 12 mesi alta" del Quadro a 3 mesi; la forza resta nella tabella dei titoli, dove serve per ordinare */}<div class="azmini azrend"><div><span>1 mese</span>${pc(t.v1m)}</div><div><span>3 mesi</span>${pc(t.v3m)}</div><div><span>Da inizio anno</span>${pc(t.vytd)}</div>
     <div><span>1 anno</span>${pc(t.v1a)}</div><div title="Distanza dal prezzo pi&ugrave; alto dell'ultimo anno (chiusure giornaliere)"><span>Dal massimo</span>${pc(t.dmax)}</div><div title="Distanza dalla media dei prezzi degli ultimi 200 giorni: sopra = trend al rialzo"><span>Su media 200g</span>${pc(t.t200)}</div></div>
    ${tecBlocco(x,t)}
    <div class="azbil">${sk("40%",16)}${sk("100%",140,"border-radius:14px;margin-top:10px")}</div>
@@ -952,10 +952,13 @@ try{(function(){const el=$("azioni");if(!el)return;
    if(!box.isConnected)return;
    if(!p||p.vuoto){box.innerHTML=`<h4 class="aztit">L'azienda</h4>${descBase(t)}<div class="azmini azfatti"><div><span>Settore</span><b>${esc(nomeSet(t.s))}</b></div><div><span>Quotata su</span><b>${esc(t.l.map(nomeList).join(", "))}</b></div></div>`;return;}   // v7.7: mai vuota
    const f=(et,v)=>v?`<div><span>${et}</span><b>${v}</b></div>`:"";
+   /* v9.510 (Ya: "non so cosa fa questa azienda") descrizione da Wikipedia in inglese: in italiano si apre gia' tradotta
+      (campo "trad" preparato dal server); il pulsante mostra l'originale */
+   const IT0=!!(p.desc&&p.desc.lingua!="it"&&p.desc.trad&&!(typeof EB_LANG!="undefined"&&EB_LANG=="en"));
    const dip=p.dipendenti?Number(p.dipendenti.n).toLocaleString(EB_LOC)+(p.dipendenti.anno?` <em>(${p.dipendenti.anno})</em>`:""):"";
    const acq=(p.acquisita_da||[])[0];
    box.innerHTML=`<h4 class="aztit">L'azienda</h4>
-    ${!p.desc?descBase(t):""}${p.desc?`<p class="azdesc"><span class="dtesto">${esc(p.desc.testo)}</span>${p.desc.lingua!="it"?` <button type="button" class="trad" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3.4 2.6 6 6 7.5M11 5c-.8 3.6-3.3 6.6-7 8M13 21l4.5-10L22 21M14.5 18h6"/></svg>Traduci</button>`:""}</p>`:""}
+    ${!p.desc?descBase(t):""}${p.desc?`<p class="azdesc"><span class="dtesto">${esc(IT0?p.desc.trad:p.desc.testo)}</span>${p.desc.lingua!="it"?` <button type="button" class="trad" aria-pressed="${IT0?"true":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3.4 2.6 6 6 7.5M11 5c-.8 3.6-3.3 6.6-7 8M13 21l4.5-10L22 21M14.5 18h6"/></svg>${IT0?"Originale in inglese":"Traduci"}</button>`:""}</p>`:""}
     <div class="azmini azfatti">${f("Settore",esc(nomeSet(t.s)))}${f("Fondata",esc(p.fondata||""))}${f("Sede",esc([p.sede,p.paese].filter(Boolean).join(", ")))}
      ${f((p.ceo||[]).length>1?"Amministratori delegati":"Amministratore delegato",esc((p.ceo||[]).join(", ")))}${f("Dipendenti",dip)}
      ${f("Quotata su",esc((p.borse||[]).join(", ")||t.l.map(nomeList).join(", ")))}${acq?f("Acquisita da",esc(acq.nome)+` <em>(${acq.anno})</em>`):""}
