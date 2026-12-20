@@ -67,3 +67,38 @@ def test_tetto_ai_rilanci():
     mem, az = S.ripara(['Ultimo giro "Controllo visivo" fallito al passo "Controllo": ' + url % 105], prec, domani, "tok",
                        chiama=chiama, in_corso=lambda tk: [])
     assert len(az) == 1
+
+
+def test_copertura_dell_azionario():
+    adesso = datetime(2026, 12, 21, 11, 0, tzinfo=UTC)
+    buona = {"agg": "2026-12-21 10:50", "titoli": 1942, "descrizioni": 1942, "altra_societa": [], "dividendi": 1118,
+             "utili": 1418, "notizie": 1241, "intraday": 1523}
+    assert S.problemi_copertura(adesso, buona) == []
+    assert S.problemi_copertura(adesso, None) == ["Azionario: copertura dei dati non leggibile (copertura.json)."]
+    # i 700 titoli dei listini completi di nuovo senza dividendi e utili (situazione di prima della v9.515)
+    p = S.problemi_copertura(adesso, dict(buona, dividendi=689, utili=772, descrizioni=1234))
+    assert len(p) == 3 and all(x.startswith("Azionario: solo") for x in p)
+    p = S.problemi_copertura(adesso, dict(buona, altra_societa=["U", "LIN"]))
+    assert p == ["Azionario: descrizione di un'altra società per U, LIN."]
+    p = S.problemi_copertura(datetime(2026, 12, 29, tzinfo=UTC), buona)
+    assert p == ["Azionario: copertura dei dati non ricalcolata da 8 giorni."]
+    assert all(S.area(x) == "Azionario" and S.riparabile(x) for x in S.problemi_copertura(adesso, dict(buona, dividendi=10)))
+
+
+def test_copertura_scritta_dal_giro_azioni(tmp_path):
+    import json
+    import os
+    from cot_radar import azioni as A
+    pub = tmp_path / "pubblico"
+    for d in ("profili", "dividendi", "utili", "notizie", "intraday"):
+        os.makedirs(pub / d)
+    el = A.elenco()[:3]
+    (pub / "profili" / (A._nome_file(el[0]["t"]) + ".json")).write_text(json.dumps(
+        {"desc": {"testo": "Testo che parla di tutt'altro: una banca di Cleveland."}}))
+    (pub / "profili" / (A._nome_file(el[1]["t"]) + ".json")).write_text(json.dumps(
+        {"desc": {"testo": "x", "manuale": 1}}))
+    (pub / "dividendi" / (A._nome_file(el[0]["t"]) + ".json")).write_text("{}")
+    c = A.scrivi_copertura(str(tmp_path))
+    assert c["titoli"] == len(A.elenco()) and c["descrizioni"] == 2 and c["dividendi"] == 1 and c["utili"] == 0
+    assert c["altra_societa"] == [el[0]["t"]]
+    assert json.loads((pub / "copertura.json").read_text())["descrizioni"] == 2

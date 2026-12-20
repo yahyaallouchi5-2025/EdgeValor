@@ -1289,8 +1289,44 @@ def main(argv):
     except Exception:
         import traceback
         log.error("utili e sentiment dei titoli non aggiornati:\n%s", traceback.format_exc())
+    # v9.524 COPERTURA DELL'AZIONARIO (Ya, 20/12/2026: schede senza descrizione, 700 titoli senza dividendi e utili
+    #   scoperti solo guardando a mano): un file piccolo dice quanti titoli hanno scheda, dividendi, utili, notizie e
+    #   intraday; la sorveglianza lo legge ogni ora (sorveglianza.problemi_copertura) e avvisa se qualcosa cala.
+    try:
+        scrivi_copertura(cartella)
+    except Exception:
+        import traceback
+        log.error("copertura dell'Azionario non scritta:\n%s", traceback.format_exc())
     print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in stato.items()}, ensure_ascii=False))
     return 1 if errore_giro else 0
+
+
+def copertura(cartella):
+    """v9.524 {agg, titoli, descrizioni, altra_societa: [ticker], dividendi, utili, notizie, intraday}: quanti titoli
+    dell'elenco hanno ogni tipo di dato in <cartella>/pubblico/. "altra_societa" = schede automatiche la cui descrizione
+    non parla dell'azienda (profili.pertinente). Mai un'eccezione per un file strano."""
+    from . import profili
+    pub = os.path.join(cartella, "pubblico")
+    nomi = {x["t"]: x.get("nome") for x in elenco()}
+    conta = lambda sotto: sum(1 for t in nomi if os.path.exists(os.path.join(pub, sotto, _nome_file(t) + ".json")))
+    desc, altra = 0, []
+    for t, nome in nomi.items():
+        p = _leggi(os.path.join(pub, "profili", _nome_file(t) + ".json")) or {}
+        d = p.get("desc") or {}
+        if d.get("testo"):
+            desc += 1
+            if not d.get("manuale") and not profili.pertinente(d.get("testo"), nome, t):
+                altra.append(t)
+    return {"agg": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "titoli": len(nomi), "descrizioni": desc,
+            "altra_societa": sorted(altra)[:30], "dividendi": conta("dividendi"), "utili": conta("utili"),
+            "notizie": conta("notizie"), "intraday": conta("intraday")}
+
+
+def scrivi_copertura(cartella):
+    c = copertura(cartella)
+    _scrivi(os.path.join(cartella, "pubblico", "copertura.json"), c)
+    log.warning("copertura: %s", json.dumps(c, ensure_ascii=False))
+    return c
 
 
 if __name__ == "__main__":

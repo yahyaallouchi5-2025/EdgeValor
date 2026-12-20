@@ -756,6 +756,37 @@ def problemi_freschezza(adesso, letti, tabella=None):
     return out
 
 
+# v9.524 COPERTURA DELL'AZIONARIO (azioni.copertura -> azioni/pubblico/copertura.json, riscritto a ogni giro Azioni).
+#   Quote minime sul numero dei titoli, prese dai valori del 20/12/2026 con un margine (descrizioni 100%, intraday 78%,
+#   utili 73%, notizie 64%, dividendi 58%): sotto la quota = un modulo ha smesso di coprire una parte dell'elenco.
+COPERTURA = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/copertura.json"
+QUOTE_COPERTURA = (("descrizioni", "con la descrizione dell'azienda", 0.98), ("intraday", "con i prezzi intraday", 0.62),
+                   ("utili", "con utili e prossime date", 0.58), ("notizie", "con le notizie", 0.50),
+                   ("dividendi", "con i dividendi", 0.46))
+GIORNI_COPERTURA = 5      # venerdi' sera -> lunedi' mattina con margine
+
+
+def problemi_copertura(adesso, c):
+    """v9.524 frasi sulla copertura dell'Azionario; c = copertura.json (None = non letto)."""
+    if not isinstance(c, dict) or not c.get("titoli"):
+        return ["Azionario: copertura dei dati non leggibile (copertura.json)."]
+    out, n = [], int(c["titoli"])
+    try:
+        g = (adesso.date() - date.fromisoformat(str(c.get("agg"))[:10])).days
+        if g > GIORNI_COPERTURA:
+            out.append("Azionario: copertura dei dati non ricalcolata da %d giorni." % g)
+    except ValueError:
+        out.append("Azionario: data della copertura non leggibile.")
+    for k, cosa, quota in QUOTE_COPERTURA:
+        v = int(c.get(k) or 0)
+        if v < quota * n:
+            out.append("Azionario: solo %d titoli su %d %s (attesi almeno %d)." % (v, n, cosa, int(quota * n) + 1))
+    altra = c.get("altra_societa") or []
+    if altra:
+        out.append("Azionario: descrizione di un'altra società per %s." % ", ".join(altra[:12]))
+    return out
+
+
 def problemi_mag7(adesso, m7):
     """v9.196 (Ya: "le Magnifiche 7 non devono mai andare in anomalia") frasi su pubblico/mag7.json del ramo azioni:
     file non leggibile, dati fermi (piu' di 1 giorno di borsa perso: oggi la chiusura arriva a sera), titoli mancanti
@@ -914,7 +945,10 @@ def _telegram_spento():
 RIPARAZIONI = (("Ultimo aggiornamento del sito con esito", "sito.yml", None, "sito", 3),
                ("Calendario economico (fonti pubbliche)", "sito.yml", None, "sito", 3),
                ("Strategy:", "azioni.yml", {"area": "usa"}, "strategy", 6),
-               ("Archivio COT completo", "dati-cot.yml", None, "datacot", 6))
+               ("Archivio COT completo", "dati-cot.yml", None, "datacot", 6),
+               # v9.524 copertura dell'Azionario calata o non ricalcolata: un giro USA la riscrive (e riprende i moduli)
+               ("Azionario: solo", "azioni.yml", {"area": "usa"}, "copertura", 12),
+               ("Azionario: copertura dei dati", "azioni.yml", {"area": "usa"}, "copertura", 12))
 
 
 def riparabile(testo):
@@ -1208,6 +1242,7 @@ def main(argv):
     # v9.483 sentinella dei dati fermi (ogni file letto una volta sola anche se compare in piu' righe)
     letti = {u: _prova(lambda u=u: _json(u + "?t=%d" % adesso.timestamp())) for u in {r[1] for r in FRESCHEZZA}}
     prob += problemi_freschezza(adesso, letti)
+    prob += problemi_copertura(adesso, _prova(lambda: _json(COPERTURA + "?t=%d" % adesso.timestamp())))   # v9.524
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))
     print("\n".join(prob) if prob else "Tutto regolare.")
