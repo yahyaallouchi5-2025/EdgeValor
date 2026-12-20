@@ -110,7 +110,7 @@ TESTI = [
     # prezzi
     ("Inizia con ", "Start with "), (" giorni di Premium.", " days of Premium."), ("Poi scegli tu. Nessun rinnovo nascosto.", "Then you decide. No hidden renewals."),
     (">Annuale<", ">Yearly<"), (">Mensile<", ">Monthly<"), ("per sempre", "forever"),
-    ("Quadro economico e clima di mercato", "Economic overview and market sentiment"), ("Paesi e report COT", "Countries and COT reports"),
+    ("Quadro economico e clima di mercato", "Economic overview and market sentiment"), ("Paesi del mondo", "Countries of the world"), ("Anche nel Basic", "Also in Basic"),
     ("Andamento dei portafogli", "Portfolio performance"), ("Inizia con Basic", "Start with Basic"),
     (" GIORNI DI PROVA", "-DAY TRIAL"), ("/ mese", "/ month"), (" all'anno · €", " a year · €"),
     ("Paghi mese per mese, disdici quando vuoi", "Pay monthly, cancel anytime"),

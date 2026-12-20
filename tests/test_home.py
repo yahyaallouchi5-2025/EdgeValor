@@ -79,7 +79,9 @@ class TestHome(unittest.TestCase):
         self.assertTrue(vetrina._evento(ag).startswith("Fed · "))
         a = {"assets": {"CL": {"it": "Petrolio WTI", "idx": 3}, "ZB": {"it": "Treasury 30 anni", "idx": 96}, "GC": {"it": "Oro", "idx": 55}}}
         r = vetrina._cot_righe(a)
-        self.assertLess(r.index("Petrolio WTI"), r.index("Oro"))
+        # v9.530 dal piu' alto al piu' basso: lato Long sopra, lato Short sotto
+        self.assertLess(r.index("Treasury 30 anni"), r.index("Oro"))
+        self.assertLess(r.index("Oro"), r.index("Petrolio WTI"))
         self.assertIn("&#9650; Long", r)
         self.assertIn("1,895 €", vetrina._carb_html({"carb": {"b": {"p": 1.895}, "g": {"p": 2.171}}}))
         self.assertEqual(vetrina._carb_html({}), "")

@@ -365,8 +365,6 @@ def _foto():
 
 
 def _n_aziende(cartella):
-    if not cartella:
-        return None
     try:
         with open(os.path.join(cartella, "azioni", "top.json"), encoding="utf-8") as f:
             return ((json.load(f).get("ampiezza") or {}).get("tot") or {}).get("n")
@@ -627,15 +625,13 @@ def video_html(lang="it"):
     print("[vetrina] video del terminale:", src)
     if lang == "en":
         t = ("In 40 seconds", "See the terminal in action.", "Everything you need to analyse the markets.",
-             [("~", "Indicators and cycles", ": Sinewave, Detrend, RSI and more, tested on the history of the market you are watching, with the result in front of you."),
+             [("~", "Market cycles", ": Sinewave and Detrend tested on the history of the market you are watching, with the result in front of you."),
               ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
-              ("C", "COT report on the chart", ": speculators and commercials, every week."),
               ("L", "Long and short on the chart", ": stop, target and how many lots to open.")], "Turn on sound", "Terminal video", "Mute")
     else:
         t = ("In 40 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per analizzare i mercati.",
-             [("~", "Indicatori e cicli", ": Sinewave, Detrend, RSI e altri, testati sullo storico del mercato che stai guardando, con il risultato sotto gli occhi."),
+             [("~", "Cicli di mercato", ": Sinewave e Detrend testati sullo storico del mercato che stai guardando, con il risultato sotto gli occhi."),
               ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e un righello per misurare ogni drawdown."),
-              ("C", "Report COT sul grafico", ": speculatori e commerciali, ogni settimana."),
               ("L", "Long e short sul grafico", ": stop, obiettivo e quanti lotti aprire.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
     voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
     return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
@@ -773,9 +769,19 @@ def _cot_righe(dati, lang="it"):
     a = [x for k, x in (dati.get("assets") or {}).items() if k != "USD" and x.get("idx") is not None]
     a.sort(key=lambda x: -abs(x["idx"] - 50))
     nome = (lambda x: x.get("name") or x.get("it") or "") if lang == "en" else (lambda x: x.get("it") or x.get("name") or "")
-    return "".join(f'<div><span>{escape(nome(x))}</span>'
-                   + ('<em class="lo">&#9650; Long</em>' if x["idx"] >= 50 else '<em class="sh">&#9660; Short</em>') + "</div>"
-                   for x in a[:3] if x.get("it") or x.get("name"))
+    # v9.530 (Ya: "la card dei grandi e' praticamente vuota") 5 mercati: i 2 piu' estremi sul lato Long e i 3 sul lato
+    #   Short (o il contrario se mancano), dal piu' alto al piu' basso; il pallino sulla scala 0-100 mostra dove stanno
+    ok = [y for y in a if y.get("it") or y.get("name")]
+    lo = [y for y in ok if y["idx"] >= 50][:2]
+    sh = [y for y in ok if y["idx"] < 50][:5 - len(lo)]
+    lo = [y for y in ok if y["idx"] >= 50][:5 - len(sh)]
+    scelti = sorted(lo + sh, key=lambda y: -y["idx"])
+    righe = "".join(f'<div><span>{escape(nome(x))}</span><i class="gp-i"><b style="left:{max(0, min(100, round(x["idx"])))}%"></b></i>'
+                    + f'<small>{round(x["idx"])}</small>'
+                    + ('<em class="lo">&#9650; Long</em>' if x["idx"] >= 50 else '<em class="sh">&#9660; Short</em>') + "</div>"
+                    for x in scelti)
+    nota = "COT index from 0 to 100, the most extreme markets this week" if lang == "en" else "Indice COT da 0 a 100, i mercati più estremi della settimana"
+    return righe + (f'<p class="gp-n">{nota}</p>' if righe else "")
 
 
 def _carb_html(cv):

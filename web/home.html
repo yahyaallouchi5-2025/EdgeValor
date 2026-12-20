@@ -386,7 +386,16 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 .gp div{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
 .gp em{font-style:normal;font:800 12px "Inter";padding:3px 9px;border-radius:99px}
 .gp .sh{color:var(--giu);background:rgba(242,113,107,.12)}.gp .lo{color:var(--su);background:rgba(56,211,159,.12)}
+/* v9.530 barra dell'indice COT (0-100) tra nome e Long/Short */
+.gp div{display:grid;grid-template-columns:minmax(0,1fr) 34% 26px 74px;gap:10px}.gp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-i{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,rgba(242,113,107,.55),rgba(255,255,255,.08) 50%,rgba(56,211,159,.55))}
+.gp-i b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 10px rgba(255,255,255,.35)}
+.gp small{font:700 12px "Inter";color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.gp em{text-align:center}
+.gp-n{margin:6px 0 0;font-size:12px;color:var(--mute)}
+@media (max-width:700px){.gp div{grid-template-columns:minmax(0,1fr) 26px 74px;row-gap:7px}.gp span{grid-column:1/3;white-space:normal}.gp em{grid-column:3;grid-row:1/3;align-self:center}.gp-i{grid-column:1;grid-row:2;align-self:center}.gp small{grid-column:2;grid-row:2}}
 .hub{display:flex;flex-wrap:wrap;gap:7px}
+/* v9.530 etichetta piccola accanto al titolo di una tessera (es. "Anche nel Basic") */
+.sc-tag{display:inline-block;margin-left:6px;vertical-align:2px;font:700 10.5px/1 "Inter",system-ui;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);border:1px solid var(--line2);border-radius:99px;padding:4px 7px}
 .hub span{font-size:12.5px;font-weight:700;color:var(--ink2);padding:6px 10px;border-radius:99px;border:1px solid var(--line2)}
 .pa2-n{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pa2-n div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
@@ -483,22 +492,17 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 <!-- IL TERMINALE: video, simulatore e grafico uno dopo l'altro -->
 {{VIDEO_HTML}}
 {{SIM_HTML}}
-<!-- OLTRE IL PORTAFOGLIO: 5 tessere snelle -->
+<!-- OLTRE IL PORTAFOGLIO (v9.530, Ya: "la chiave e' no duplicati"): solo cio' che NON e' gia' scritto nelle card dei piani,
+     con dati veri. Azionario, alert, community, stagionalita'... sono nelle voci di Basic e Premium (sezione prezzi): qui non si
+     ripetono. Il report COT e' nella card qui sotto (con i mercati veri della settimana), non nelle voci del Basic. -->
 <section id="strumenti" style="padding-top:0" data-ev-vista="strumenti"><div class="box">
  <span class="eti">Oltre il portafoglio</span>
  <h2>I dati che ti servono. Niente di più.</h2>
  <div class="st">
-  <div class="sc rv w2" style="--c:#f0b94d"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><h3>Alert sugli earnings</h3><p>Le aziende della tua watchlist: ti avvisiamo appena escono i conti.</p></div></div>
-   <div class="sc-v"><div class="nt"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><b>Conti usciti · utile sopra le stime</b><span>La tua watchlist · adesso</span></div></div><div class="nt sm"><i><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><b>Acquisti di un insider</b><span>La tua watchlist · ieri</span></div></div></div></div>
+  <div class="sc rv w2" style="--c:#5b9bff"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-6"/></svg></i><div><h3>Dove si posizionano i grandi <em class="sc-tag">Anche nel Basic</em></h3><p>Speculatori e grandi investitori, ogni settimana.</p></div></div>
+   <div class="sc-v gp">{{COT_HTML}}</div></div>
   <div class="sc rv w2" style="--c:#2ee6c9"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></i><div><h3>Opportunità su indici ed ETF</h3><p>Fuori dal portafoglio: quando entrare, tenere e uscire, con l'ISIN da copiare.</p></div></div>
    <div class="sc-v op"><span class="o1">▲ Rimbalzo rialzista</span><span class="o2">Mantieni la posizione</span><span class="o3">Liquida la posizione</span></div></div>
-  <div class="sc rv" style="--c:#5b9bff"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-6"/></svg></i><div><h3>Dove si posizionano i grandi</h3><p>Speculatori e grandi investitori, ogni settimana.</p></div></div>
-   <div class="sc-v gp">{{COT_HTML}}</div></div>
-  <div class="sc rv" style="--c:#b46cff"><div class="sc-h"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i><div><h3>Tutti i mercati, un posto</h3><p>Ogni scheda con la sua analisi.</p></div></div>
-   <div class="sc-v hub"><span>Macro</span><span>COT</span><span>Stagionalità</span><span>Volatilità</span><span>Correlazioni</span><span>Forex</span><span>Crypto</span><span>Paesi</span></div></div>
-  <div class="sc rv" style="--c:#ff7a8a"><div class="sc-h"><i><svg viewBox="0 0 24 24"><path d="M4 7h16l-2 12H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></i><div><h3>Community</h3><p>Inflazione, carburanti, bollette e mutuo. Con la community.</p></div></div>
-   <div class="sc-v pa2">{{CARB_HTML}}
-    <div class="pa2-c"><span>Commenta cosa vedi nel tuo paese</span><em>&#128077;</em><em>&#128078;</em></div></div></div>
  </div>
 </div></section>
 
@@ -522,7 +526,7 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
  <div class="per" role="tablist"><button data-m="a" class="on">Annuale<em>−{{RISP}}%</em></button><button data-m="m">Mensile</button></div>
  <div class="piani">
   <div class="pn rv" data-pos="basic"><h3>Basic</h3><div class="prz">0 €</div><div class="prz-s">per sempre</div>
-   <ul><li>Quadro economico e clima di mercato</li><li>Paesi e report COT</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
+   <ul><li>Quadro economico e clima di mercato</li><li>Paesi del mondo</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
    <button class="btn btn-g" data-entra="reg">Inizia con Basic</button></div>
   <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno · {{P_GIORNO}} € al giorno</div>
    <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b>, aziende ed ETF</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Analisi sul grafico EdgeValor e backtest</li><li>Community e notifiche in app</li><li>Tutto il Basic</li></ul>
