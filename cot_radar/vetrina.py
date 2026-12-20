@@ -646,11 +646,13 @@ def video_html(lang="it"):
 # v9.469 SIMULATORE SULLA LANDING (Ya, 18/12/2026: "reel del simulatore al posto di Il grafico"): video registrato sul
 #   terminale vero (EUR/USD a schermo intero, replay, pareggio, conto, diario), muto, 16:10, nello spazio "media" di Supabase.
 #   Su un tablet (Ya: "potevi usare un tablet"), a specchio (video a sinistra) per non ripetere il portatile della sezione sopra.
-REEL_SIM = "reel_sim2.mp4"   # v9.469 seconda versione: niente freccia sulla schermata d'apertura
+# v9.502 (Ya, 20/12/2026: "togli il testo, lascia solo dove clicchi"; "reel simulatore confermo, sostituiscilo") terza
+#   versione senza didascalie, solo cursore e clic (zoom compreso), una per lingua: il terminale si vede nella lingua della pagina
+REEL_SIM = {"it": "reel_sim3_it.mp4", "en": "reel_sim3_en.mp4"}
 
 
 def simulatore_html(lang="it"):
-    src = video_src(REEL_SIM)
+    src = video_src(REEL_SIM["en" if lang == "en" else "it"])
     print("[vetrina] video del simulatore:", src)
     if lang == "en":
         t = ("The simulator", "Find your strategy by backtesting.",

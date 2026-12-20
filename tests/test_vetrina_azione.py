@@ -69,7 +69,8 @@ if __name__ == "__main__":
         it, en = vetrina.simulatore_html("it"), vetrina.simulatore_html("en")
         self.assertIn('id="simulatore"', it)
         self.assertIn("vsez inv", it)
-        self.assertIn(vetrina.REEL_SIM, it)
+        self.assertIn(vetrina.REEL_SIM["it"], it)                  # v9.502 un video per lingua
+        self.assertIn(vetrina.REEL_SIM["en"], en)
         self.assertIn("muted", it)
         self.assertIn("Trova la tua strategia facendo backtest.", it)
         self.assertIn("Find your strategy by backtesting.", en)
