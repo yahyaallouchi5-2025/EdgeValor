@@ -313,8 +313,9 @@ const SIMT=()=>true||FOND();
     //   · A / Max / Min / C e variazione della candela sotto il mirino (senza mirino: l'ultima). La legenda resta sotto.
     const tt=document.createElement("div");tt.className="vfc-tt";rg.parentNode.insertBefore(tt,rg);
     if(nome){const nm=document.createElement("b");nm.className="vfc-nome";   /* v9.363 anche sulle azioni il nome apre il selettore dei mercati (prima: vfc-nfix, nome fisso) */nm.textContent=nome;tt.append(nm);}
-    const tf_=document.createElement("span");tf_.className="vfc-ttf";tf_.textContent=TTL(S.tf);
-    const oh=document.createElement("span");oh.className="vfc-ohlc";tt.append(tf_,LB,oh);}}
+    // v9.502 (Ya, 20/12/2026: "non fare duplicati: Daily e poi di nuovo 1 giorno") tolto il timeframe accanto al nome:
+    //   lo dice gia' il selettore in alto. L'aggiornamento al cambio di timeframe (riga "vfc-ttf") resta innocuo: non trova nulla.
+    const oh=document.createElement("span");oh.className="vfc-ohlc";tt.append(LB,oh);}}
   // valori della candela i nella testata (i null = ultima candela). Colori: candela in salita verde, in discesa rossa;
   //   variazione sulla chiusura della candela prima, come TradingView. Log solo se manca la serie.
   // variazione con gli stessi decimali del prezzo (fmt da solo darebbe 5 decimali a una differenza piccola)
