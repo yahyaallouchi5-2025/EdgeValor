@@ -1294,4 +1294,12 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # v9.515 UN SOLO MODULO. Con "python -m cot_radar.azioni" questo file gira come "__main__"; gli altri moduli
+    # (dividendi, utili, notizie, intraday, eventi, profili...) fanno "from . import azioni" e senza questa riga
+    # ricevevano una SECONDA copia, con EXTRA vuoto: per loro l'elenco era solo quello del CSV e i ~710 titoli dei
+    # listini completi (Londra, Canada, Australia, Eurozona) restavano senza dividendi, utili, notizie e intraday.
+    # Qui la copia in esecuzione diventa anche "cot_radar.azioni": elenco() e' lo stesso per tutti.
+    sys.modules["cot_radar.azioni"] = sys.modules["__main__"]
+    setattr(sys.modules["cot_radar"], "azioni", sys.modules["__main__"])
+    log.info("azioni: modulo unico registrato (elenco condiviso con gli altri moduli)")
     sys.exit(main(sys.argv))
