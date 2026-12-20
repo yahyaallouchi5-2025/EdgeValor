@@ -122,7 +122,7 @@ Object.assign(EB_EN,{
 "Forza 0-100":"Strength 0-100","Forza ↓":"Strength ↓","Forza ↑":"Strength ↑","Forza":"Strength",
 "Importo target":"Target amount",
 "In dollari":"In dollars",
-"L'azienda":"The company",
+"L'azienda":"The company","Il fondo":"The fund","Quotato dal":"Listed since",
 "Leva #×":"Leverage #×","Leva.":"Leverage.","Senza leva":"No leverage",
 "Mensile":"Monthly","Settimanale":"Weekly",
 "Metalli preziosi":"Precious metals",

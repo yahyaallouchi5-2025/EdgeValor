@@ -37,3 +37,35 @@ class TestManuali(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFattiAMano(unittest.TestCase):
+    """v9.519 anno e sede scritti a mano: riempiono solo i campi vuoti, mai una scheda vuota."""
+
+    def test_riempie_solo_i_vuoti(self):
+        import json
+        import os
+        import tempfile
+        from cot_radar import profili as P
+        cart = tempfile.mkdtemp()
+        os.makedirs(os.path.join(cart, "pubblico", "profili"))
+        fl = lambda t: os.path.join(cart, "pubblico", "profili", t + ".json")
+        json.dump({"t": "AAA", "desc": {"testo": "x"}, "fondata": "1900", "sede": None}, open(fl("AAA"), "w"))
+        json.dump({"t": "BBB", "vuoto": 1}, open(fl("BBB"), "w"))
+        ff = os.path.join(cart, "f.json")
+        json.dump({"AAA": {"fondata": "1999", "sede": "Roma", "paese": "Italia"}, "BBB": {"fondata": "1950"}}, open(ff, "w"))
+        self.assertEqual(P.completa_fatti(cart, ff), 1)
+        a = json.load(open(fl("AAA")))
+        self.assertEqual((a["fondata"], a["sede"], a["paese"]), ("1900", "Roma", "Italia"))
+        self.assertNotIn("fondata", json.load(open(fl("BBB"))))
+
+    def test_file_vero(self):
+        import json
+        from cot_radar import profili as P
+        with open(P.FILE_FATTI, encoding="utf-8") as fh:
+            F = json.load(fh)
+        self.assertGreater(len(F), 50)
+        for t, m in F.items():
+            self.assertTrue(set(m) <= {"fondata", "sede", "paese"}, t)
+            if m.get("fondata"):
+                self.assertRegex(m["fondata"], r"^(1[6-9]|20)\d\d$", t)

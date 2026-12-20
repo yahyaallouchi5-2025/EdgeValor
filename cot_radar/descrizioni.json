@@ -963,9 +963,11 @@
   "paese": "Australia"
  },
  "ARGT": {
-  "testo": "Global X MSCI Argentina è un ETF: replica un indice MSCI di società argentine o con attività prevalente in Argentina (banche, energia, MercadoLibre). Non è un'azienda: comprandolo si compra un paniere di azioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "Global X MSCI Argentina è un ETF, non un'azienda: un paniere di circa 25 società argentine o che lavorano soprattutto in Argentina. Pesi per settore a novembre 2026: consumi non essenziali 31% (quasi tutto MercadoLibre, 22% da sola), energia 20% (YPF, Vista), finanza 13%, materie prime 11%, servizi pubblici 9%, beni di prima necessità 7%. Gestore Global X, quotato al NYSE Arca.",
+  "fondata": "2011",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "ARIS.TO": {
   "testo": "Aris Mining estrae oro in Colombia (miniere Segovia e Marmato) e sviluppa nuovi progetti in Colombia e in Guyana (Toroparu).",
@@ -1464,14 +1466,18 @@
   "paese": "Canada"
  },
  "EWY": {
-  "testo": "iShares MSCI South Korea è un ETF: replica un indice delle maggiori società quotate in Corea del Sud (Samsung Electronics, SK Hynix e altre). Non è un'azienda: comprandolo si compra un paniere di azioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "iShares MSCI South Korea è un ETF, non un'azienda: un paniere di circa 80 società quotate in Corea del Sud. È molto concentrato sui semiconduttori: SK hynix pesa circa il 22% e Samsung Electronics circa il 22%, quindi quasi metà del fondo dipende da due aziende di chip. Gestore BlackRock, quotato al NYSE Arca.",
+  "fondata": "2000",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "EWZ": {
-  "testo": "iShares MSCI Brazil è un ETF: replica un indice delle maggiori società quotate in Brasile (Vale, Petrobras, banche). Non è un'azienda: comprandolo si compra un paniere di azioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "iShares MSCI Brazil è un ETF, non un'azienda: un paniere di circa 50 grandi società brasiliane. Pesi per settore a ottobre 2026: finanza 38%, energia 18%, servizi pubblici 13%, materie prime 11%, industria 8%, beni di prima necessità 5%. Primi titoli Petrobras (circa 16% con le due classi di azioni), Nu Holdings e Itaú Unibanco. Gestore BlackRock, quotato al NYSE Arca.",
+  "fondata": "2000",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "EXE.TO": {
   "testo": "Extendicare gestisce residenze per anziani non autosufficienti in Canada e offre assistenza domiciliare con il marchio ParaMed.",
@@ -1668,9 +1674,11 @@
   "paese": "Stati Uniti"
  },
  "IEMG": {
-  "testo": "iShares Core MSCI Emerging Markets è un ETF: replica un indice di migliaia di società dei paesi emergenti (Cina, India, Taiwan, Corea, Brasile). Non è un'azienda: comprandolo si compra un paniere di azioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "iShares Core MSCI Emerging Markets è un ETF, non un'azienda: un paniere di circa 2.800 società dei paesi emergenti, Corea del Sud compresa (Cina, Taiwan, India, Corea, Brasile e altri). Primi titoli a dicembre 2026: TSMC 13%, Samsung Electronics 5%, SK hynix 4%. Gestore BlackRock, quotato al NYSE Arca.",
+  "fondata": "2012",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "IGM.TO": {
   "testo": "IGM Financial gestisce risparmio in Canada: la rete di consulenti IG Wealth Management e i fondi Mackenzie Investments. Fa parte del gruppo Power Corporation.",
@@ -1813,9 +1821,11 @@
   "paese": "Canada"
  },
  "MBB": {
-  "testo": "iShares MBS è un ETF obbligazionario: investe in titoli garantiti da mutui casa americani emessi da agenzie pubbliche (Fannie Mae, Freddie Mac, Ginnie Mae). Non è un'azienda: comprandolo si compra un paniere di obbligazioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "iShares MBS è un ETF obbligazionario, non un'azienda: un paniere di oltre 10.000 titoli garantiti da mutui casa americani, emessi o garantiti dalle agenzie pubbliche Ginnie Mae, Fannie Mae e Freddie Mac. Rende con gli interessi dei mutui e soffre quando i tassi salgono. Gestore BlackRock, quotato al Nasdaq.",
+  "fondata": "2007",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "MGNS.L": {
   "testo": "Morgan Sindall Group costruisce e ristruttura nel Regno Unito: edifici pubblici, infrastrutture, allestimento di uffici (Overbury), case a prezzi accessibili e rigenerazione urbana.",
@@ -2411,9 +2421,11 @@
   "paese": "Regno Unito"
  },
  "VWO": {
-  "testo": "Vanguard FTSE Emerging Markets è un ETF: replica un indice di migliaia di società dei paesi emergenti (Cina, India, Taiwan, Brasile). Non è un'azienda: comprandolo si compra un paniere di azioni.",
-  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda",
-  "paese": "Stati Uniti"
+  "testo": "Vanguard FTSE Emerging Markets è un ETF, non un'azienda: un paniere di oltre 5.000 società dei paesi emergenti (Cina, Taiwan, India, Brasile, Arabia Saudita, Sudafrica e altri), Corea del Sud esclusa. Il primo titolo è TSMC con circa il 16%, poi Tencent con il 3%: nessun altro supera il 3%. Gestore Vanguard, quotato al NYSE Arca.",
+  "fondata": "2005",
+  "sede": "Valley Forge",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
  },
  "VZLA.TO": {
   "testo": "Vizsla Silver sviluppa Panuco, un progetto di argento e oro ad alto tenore nello stato di Sinaloa, in Messico. Non è ancora in produzione.",
@@ -2440,5 +2452,76 @@
   "fondata": "1994",
   "sede": "Sydney",
   "paese": "Australia"
+ },
+ "BJY.AX": {
+  "testo": "Barrenjoey Group è il nome assunto nel 2026 da Magellan Financial Group dopo la fusione con la banca d'investimento australiana Barrenjoey. Unisce la gestione di fondi azionari globali e infrastrutturali (Magellan), l'operatività sui mercati finanziari e la consulenza su fusioni, acquisizioni e quotazioni.",
+  "sede": "Sydney",
+  "paese": "Australia",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "MOD": {
+  "testo": "Modexus Solutions (fino al 2026 Modine Manufacturing) progetta e produce sistemi di gestione del calore: raffreddamento per data center, impianti di climatizzazione e refrigerazione commerciale. Nel 2026 ha scorporato le attività per veicoli e si è fusa con Gentherm.",
+  "sede": "Racine",
+  "paese": "Stati Uniti",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "MSGK": {
+  "testo": "MSG Knickerbockers possiede i New York Knicks, la squadra di basket NBA che gioca al Madison Square Garden, e la squadra affiliata Westchester Knicks. È nata a ottobre 2026 quando MSG Sports ha separato i New York Rangers (hockey) in una società a parte.",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "PS": {
+  "testo": "Pershing Square Inc. è la società che controlla Pershing Square Capital Management, il gestore di fondi di Bill Ackman: investe in poche grandi aziende quotate e guadagna con le commissioni di gestione. È quotata a New York da aprile 2026.",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "PSUS": {
+  "testo": "Pershing Square USA è un fondo chiuso quotato a New York da aprile 2026: investe in un portafoglio concentrato di grandi aziende scelte da Bill Ackman e da Pershing Square Capital Management. Non è un'azienda operativa: comprandolo si compra una quota del fondo.",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "TKO.TO": {
+  "testo": "Trekor Metals (fino a giugno 2026 Taseko Mines) estrae rame e molibdeno dalla miniera Gibraltar, in Columbia Britannica, e produce rame negli Stati Uniti con il progetto Florence, in Arizona.",
+  "sede": "Vancouver",
+  "paese": "Canada",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "SPY": {
+  "testo": "SPDR S&P 500 è un ETF, non un'azienda: comprandolo si compra un paniere delle circa 500 maggiori società americane dell'indice S&P 500. È il primo ETF quotato negli Stati Uniti. Pesi per settore a dicembre 2026: tecnologia 36%, finanza 12%, salute 10%, consumi non essenziali 10%, comunicazioni 9%, industria 8%. Gestore State Street, quotato al NYSE Arca.",
+  "fondata": "1993",
+  "sede": "Boston",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
+ },
+ "IVV": {
+  "testo": "iShares Core S&P 500 è un ETF, non un'azienda: replica l'indice S&P 500, cioè le circa 500 maggiori società americane, come SPY ma con costi più bassi. Pesi per settore a dicembre 2026: tecnologia 36%, finanza 12%, salute 10%, consumi non essenziali 10%, comunicazioni 9%, industria 8%. Primi titoli Apple, Microsoft e NVIDIA. Gestore BlackRock, quotato al NYSE Arca.",
+  "fondata": "2000",
+  "sede": "New York",
+  "paese": "Stati Uniti",
+  "fonte": "Pagine ufficiali dei gestori (State Street, iShares, Vanguard, Global X) e stockanalysis.com, dicembre 2026"
+ },
+ "NU": {
+  "testo": "Nu Holdings possiede Nubank, la maggiore banca digitale dell'America Latina: conto, carta di credito, prestiti, investimenti e assicurazioni, tutto da app e senza filiali, per oltre 100 milioni di clienti in Brasile, Messico e Colombia.",
+  "fondata": "2013",
+  "sede": "San Paolo",
+  "paese": "Brasile",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "ORNBV.HE": {
+  "testo": "Orion è il maggiore gruppo farmaceutico finlandese: sviluppa e produce farmaci da prescrizione (tra cui il darolutamide contro il tumore alla prostata, venduto con Bayer come Nubeqa), inalatori Easyhaler, farmaci generici, prodotti da banco e medicinali veterinari.",
+  "fondata": "1917",
+  "sede": "Espoo",
+  "paese": "Finlandia",
+  "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "TBX.TO": {
+  "testo": "Tributary Exploration cerca petrolio e gas in Canada: diritti minerari da esplorare in Alberta, un progetto di petrolio pesante a Handel (Saskatchewan) e il giacimento di gas McCully nel New Brunswick. È nata a novembre 2026, quando Tamarack Valley Energy ha comprato Headwater Exploration e ha scorporato questi beni in una società nuova.",
+  "fondata": "2026",
+  "sede": "Calgary",
+  "paese": "Canada",
+  "fonte": "Sito ufficiale dell'azienda e mining.com.au, novembre 2026"
  }
 }

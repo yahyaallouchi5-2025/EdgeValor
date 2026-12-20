@@ -599,4 +599,37 @@ def applica_manuali(cartella, oggi=None):
             A._scrivi(f, nuovo)
             fatti += 1
     log.warning("profili: %d descrizioni scritte a mano applicate (%d nel file)", fatti, len(M))
+    completa_fatti(cartella)
     return fatti
+
+
+# ---------- v9.519 DATI DI BASE A MANO (Ya, 20/12/2026: "completalo una volta per sempre") ----------
+# cot_radar/fatti_aziende.json = {"TICKER": {"fondata": "1917", "sede": "Espoo", "paese": "Finlandia"}} per le schede
+# che hanno la descrizione ma non l'anno di fondazione o la sede (Wikidata non li riporta). Si riempie SOLO il campo
+# vuoto: un dato gia' presente non si tocca. DEBUG: registro del workflow Azioni, riga "profili: dati di base".
+FILE_FATTI = os.path.join(os.path.dirname(__file__), "fatti_aziende.json")
+
+
+def completa_fatti(cartella, percorso=None):
+    """Riempie fondata/sede/paese mancanti dai dati scritti a mano. Restituisce quante schede sono state completate."""
+    try:
+        with open(percorso or FILE_FATTI, encoding="utf-8") as fh:
+            F = json.load(fh)
+    except (OSError, ValueError) as e:
+        log.warning("profili: dati di base a mano non letti (%s)", type(e).__name__)
+        return 0
+    n = 0
+    for t, m in F.items():
+        f = os.path.join(cartella, "pubblico", "profili", A._nome_file(t) + ".json")
+        p = A._leggi(f)
+        if not p or p.get("vuoto"):
+            continue
+        nuovo = dict(p)
+        for k in ("fondata", "sede", "paese"):
+            if not nuovo.get(k) and m.get(k):
+                nuovo[k] = m[k]
+        if nuovo != p:
+            A._scrivi(f, nuovo)
+            n += 1
+    log.warning("profili: dati di base completati a mano in %d schede (%d nel file)", n, len(F))
+    return n

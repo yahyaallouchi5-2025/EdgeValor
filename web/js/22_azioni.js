@@ -957,9 +957,12 @@ try{(function(){const el=$("azioni");if(!el)return;
    const IT0=!!(p.desc&&p.desc.lingua!="it"&&p.desc.trad&&!(typeof EB_LANG!="undefined"&&EB_LANG=="en"));
    const dip=p.dipendenti?Number(p.dipendenti.n).toLocaleString(EB_LOC)+(p.dipendenti.anno?` <em>(${p.dipendenti.anno})</em>`:""):"";
    const acq=(p.acquisita_da||[])[0];
-   box.innerHTML=`<h4 class="aztit">L'azienda</h4>
+   /* v9.518 (Ya, 20/12/2026: "un ETF e' un paniere") per gli ETF la scheda parla del fondo: titolo, anno di quotazione
+      e gestore al posto di "Fondata" e "Sede" */
+   const FONDO=t.s=="ETF";
+   box.innerHTML=`<h4 class="aztit">${FONDO?"Il fondo":"L'azienda"}</h4>
     ${!p.desc?descBase(t):""}${p.desc?`<p class="azdesc"><span class="dtesto">${esc(IT0?p.desc.trad:p.desc.testo)}</span>${p.desc.lingua!="it"?` <button type="button" class="trad" aria-pressed="${IT0?"true":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3.4 2.6 6 6 7.5M11 5c-.8 3.6-3.3 6.6-7 8M13 21l4.5-10L22 21M14.5 18h6"/></svg>${IT0?"Originale in inglese":"Traduci"}</button>`:""}</p>`:""}
-    <div class="azmini azfatti">${f("Settore",esc(nomeSet(t.s)))}${f("Fondata",esc(p.fondata||""))}${f("Sede",esc([p.sede,p.paese].filter(Boolean).join(", ")))}
+    <div class="azmini azfatti">${f("Settore",esc(nomeSet(t.s)))}${f(FONDO?"Quotato dal":"Fondata",esc(p.fondata||""))}${FONDO?"":f("Sede",esc([p.sede,p.paese].filter(Boolean).join(", ")))}
      ${f((p.ceo||[]).length>1?"Amministratori delegati":"Amministratore delegato",esc((p.ceo||[]).join(", ")))}${f("Dipendenti",dip)}
      ${f("Quotata su",esc((p.borse||[]).join(", ")||t.l.map(nomeList).join(", ")))}${acq?f("Acquisita da",esc(acq.nome)+` <em>(${acq.anno})</em>`):""}
 </div>

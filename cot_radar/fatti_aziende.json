@@ -1,0 +1,310 @@
+{
+ "0300.HK": {
+  "fondata": "1968",
+  "sede": "Foshan",
+  "paese": "Cina"
+ },
+ "0762.HK": {
+  "paese": "Cina"
+ },
+ "1876.HK": {
+  "sede": "Hong Kong",
+  "paese": "Cina"
+ },
+ "1997.HK": {
+  "fondata": "2017"
+ },
+ "2388.HK": {
+  "fondata": "2001"
+ },
+ "2688.HK": {
+  "sede": "Langfang",
+  "paese": "Cina"
+ },
+ "3692.HK": {
+  "fondata": "1995"
+ },
+ "4DX.AX": {
+  "sede": "Melbourne",
+  "paese": "Australia"
+ },
+ "5101.T": {
+  "fondata": "1917"
+ },
+ "5301.T": {
+  "fondata": "1918"
+ },
+ "600406.SS": {
+  "fondata": "2001"
+ },
+ "688041.SS": {
+  "fondata": "2014",
+  "paese": "Cina"
+ },
+ "6920.T": {
+  "fondata": "1960"
+ },
+ "AGI.TO": {
+  "fondata": "2003"
+ },
+ "AKZA.AS": {
+  "fondata": "1994"
+ },
+ "ALX.AX": {
+  "sede": "Melbourne",
+  "paese": "Australia"
+ },
+ "APA.AX": {
+  "fondata": "2000"
+ },
+ "APE.AX": {
+  "fondata": "1913",
+  "sede": "Brisbane",
+  "paese": "Australia"
+ },
+ "ASX.AX": {
+  "fondata": "1987"
+ },
+ "BAJFINANCE.NS": {
+  "fondata": "1987"
+ },
+ "BPT.AX": {
+  "fondata": "1961"
+ },
+ "BWP.AX": {
+  "fondata": "1998"
+ },
+ "CAR-UN.TO": {
+  "fondata": "1997"
+ },
+ "CGF.AX": {
+  "fondata": "1985",
+  "sede": "Sydney",
+  "paese": "Australia"
+ },
+ "COLD": {
+  "fondata": "1903"
+ },
+ "CS.TO": {
+  "fondata": "2022",
+  "sede": "Vancouver",
+  "paese": "Canada"
+ },
+ "CSC.AX": {
+  "fondata": "2022",
+  "sede": "Vancouver",
+  "paese": "Canada"
+ },
+ "CSU.TO": {
+  "fondata": "1995"
+ },
+ "CU.TO": {
+  "fondata": "1927"
+ },
+ "CVNA": {
+  "fondata": "2012"
+ },
+ "CVX": {
+  "fondata": "1879"
+ },
+ "CWR.L": {
+  "fondata": "2001",
+  "sede": "Horsham",
+  "paese": "Regno Unito"
+ },
+ "DMP.AX": {
+  "sede": "Brisbane",
+  "paese": "Australia"
+ },
+ "DPLM.L": {
+  "fondata": "1931"
+ },
+ "DRO.AX": {
+  "fondata": "2014"
+ },
+ "EDV.AX": {
+  "fondata": "2021"
+ },
+ "EFR.TO": {
+  "sede": "Lakewood",
+  "paese": "Stati Uniti"
+ },
+ "ENT.L": {
+  "paese": "Regno Unito"
+ },
+ "EVN.AX": {
+  "fondata": "2011",
+  "sede": "Sydney",
+  "paese": "Australia"
+ },
+ "FSV.TO": {
+  "sede": "Toronto",
+  "paese": "Canada"
+ },
+ "FVI.TO": {
+  "sede": "Vancouver",
+  "paese": "Canada"
+ },
+ "GAMA.L": {
+  "fondata": "2001"
+ },
+ "HFG.L": {
+  "sede": "Huntingdon",
+  "paese": "Regno Unito"
+ },
+ "HLN.L": {
+  "fondata": "2022"
+ },
+ "HTWS.L": {
+  "fondata": "2009",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "ICG.L": {
+  "fondata": "1989"
+ },
+ "IEP": {
+  "fondata": "1987"
+ },
+ "IHP.L": {
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "INVH": {
+  "fondata": "2012"
+ },
+ "JIOFIN.NS": {
+  "fondata": "2023"
+ },
+ "KVUE": {
+  "fondata": "2022"
+ },
+ "KXS.TO": {
+  "fondata": "1984"
+ },
+ "LHA.DE": {
+  "fondata": "1953"
+ },
+ "LOV.AX": {
+  "fondata": "2010"
+ },
+ "MICC.AS": {
+  "fondata": "2025"
+ },
+ "MSB.AX": {
+  "fondata": "2004"
+ },
+ "NST.AX": {
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "NTGY.MC": {
+  "fondata": "1843"
+ },
+ "NWH.AX": {
+  "fondata": "1994",
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "NXT": {
+  "fondata": "2013",
+  "sede": "Fremont",
+  "paese": "Stati Uniti"
+ },
+ "ONT.L": {
+  "fondata": "2005"
+ },
+ "OR.TO": {
+  "fondata": "2014",
+  "sede": "Montréal",
+  "paese": "Canada"
+ },
+ "OSB.L": {
+  "fondata": "2011"
+ },
+ "PHP.L": {
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "PLS.AX": {
+  "fondata": "2005"
+ },
+ "PNI.AX": {
+  "fondata": "2006",
+  "paese": "Australia"
+ },
+ "POLR.L": {
+  "fondata": "2001"
+ },
+ "POW.TO": {
+  "sede": "Montréal",
+  "paese": "Canada"
+ },
+ "PRX.AS": {
+  "fondata": "2019"
+ },
+ "Q": {
+  "fondata": "2025"
+ },
+ "RED.MC": {
+  "fondata": "1985"
+ },
+ "REH.AX": {
+  "fondata": "1919"
+ },
+ "RIO.L": {
+  "fondata": "1873"
+ },
+ "RVTY": {
+  "fondata": "1937"
+ },
+ "SPGI": {
+  "fondata": "1917"
+ },
+ "SRG.MI": {
+  "fondata": "1941"
+ },
+ "SUL.AX": {
+  "sede": "Brisbane",
+  "paese": "Australia"
+ },
+ "SUPR.L": {
+  "fondata": "2017",
+  "sede": "Londra",
+  "paese": "Regno Unito"
+ },
+ "TLX.DE": {
+  "fondata": "1996",
+  "sede": "Hannover",
+  "paese": "Germania"
+ },
+ "TNE.AX": {
+  "fondata": "1987"
+ },
+ "TPL": {
+  "fondata": "1888"
+ },
+ "TRGP": {
+  "fondata": "2005"
+ },
+ "TRN.L": {
+  "fondata": "1997"
+ },
+ "WAF.AX": {
+  "sede": "Perth",
+  "paese": "Australia"
+ },
+ "WBT.AX": {
+  "fondata": "2015",
+  "paese": "Israele"
+ },
+ "WHC.AX": {
+  "fondata": "1999"
+ },
+ "YAL.AX": {
+  "fondata": "2004"
+ },
+ "ZIP.AX": {
+  "fondata": "2013"
+ }
+}
