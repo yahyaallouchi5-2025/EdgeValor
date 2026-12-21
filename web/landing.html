@@ -51,9 +51,11 @@ a{color:inherit}
 @keyframes vaga1{to{transform:translate(120px,160px) scale(1.15)}}@keyframes vaga2{to{transform:translate(-140px,120px) scale(.9)}}
 
 /* --- barra in alto --- */
-header{position:sticky;top:0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-header.su{background:rgba(4,11,26,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(27,50,96,.7)}
-header .box{display:flex;align-items:center;gap:22px;height:72px}
+/* v9.532 (Ya, 21/12/2026: "si sovrappongono, errore di struttura") regole della testata solo su #testata: prima valevano per
+   OGNI <header>, anche quello dell'idea nella pagina /idea/, che restava incollato in alto sopra la testata del sito */
+#testata{position:sticky;top:0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+#testata.su{background:rgba(4,11,26,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(27,50,96,.7)}
+#testata .box{display:flex;align-items:center;gap:22px;height:72px}
 .blogo{display:flex;align-items:stretch;gap:10px;text-decoration:none}
 .blogo i{width:5px;border-radius:3px;background:linear-gradient(180deg,#3ee0cf,#5b9bff);box-shadow:0 0 14px rgba(46,196,182,.6)}
 .blogo b{font:900 19px/.9 "Inter Display","Inter",system-ui,sans-serif;letter-spacing:-.7px}
@@ -69,7 +71,7 @@ header .box{display:flex;align-items:center;gap:22px;height:72px}
 .btn.sec{color:var(--ink);background:rgba(11,29,66,.55);border-color:var(--line)}
 .btn.sec:hover{border-color:var(--acc);transform:translateY(-2px)}
 .btn.pic{padding:10px 18px;font-size:14px}
-@media (max-width:860px){.voci{display:none}header .btn.pic{margin-left:auto}}
+@media (max-width:860px){.voci{display:none}#testata .btn.pic{margin-left:auto}}
 
 /* --- hero --- */
 .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:60px;align-items:center;min-height:calc(100vh - 72px);padding:40px clamp(18px,4vw,40px) 70px}

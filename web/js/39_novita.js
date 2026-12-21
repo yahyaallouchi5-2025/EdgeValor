@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-21T08:00",t:"Community: nell'idea c'è l'analisi dell'autore",x:"Aprendo un'idea vedi il grafico dell'autore con i suoi disegni e indicatori, le candele arrivate dopo e la linea tratteggiata sul momento della pubblicazione, con lo zoom. Per le idee pubblicate prima vedi l'immagine dell'analisi e sotto com'è andata."},
   {d:"2026-12-20T21:00",t:"Azionario: ogni titolo ha la sua scheda",x:"Tutte le aziende dell'Azionario hanno ora una descrizione in italiano: cosa fanno, dove hanno sede, quando sono nate. Per gli ETF leggi cosa contiene il paniere e i pesi per settore."},
   {d:"2026-12-20T20:00",t:"Dashboard più pulita",x:"Nella card delle posizioni estreme restano solo i mercati, senza il numero. Il clima del mercato mostra solo lo stato di oggi con la data."},
   {d:"2026-12-20T19:00",t:"Azionario: la scheda dell'azienda",x:"La descrizione dell'azienda si apre già in italiano. Sotto il grafico non c'è più la riga della forza, già indicata nel Quadro a 3 mesi."},

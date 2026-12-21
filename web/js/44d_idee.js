@@ -175,9 +175,35 @@
  function serieDi(x){try{const sp=String(x.simbolo||"");if(sp[0]=="z"||typeof chiaveCandele!="function")return x.serie||null;
    const c=chiaveCandele(sp);if(!c)return x.serie||null;if(c.sym)return c.sym;const k=window.ebCandele&&ebCandele.simbolo&&ebCandele.simbolo(c.k);return k&&k[0]||x.serie||null;}
   catch(e){console.warn("[EdgeValor] community: simbolo delle candele non trovato",e);return x.serie||null;}}
- function rivedi(box,x){if(!box)return;const se=serieDi(x);
+ /* v9.532 (Ya, 20/12/2026: "quando ci clicco non vedo piu' la mia analisi: deve far vedere tutto insieme, la mia analisi
+    piu' il dopo, con la linea tratteggiata verticale e lo zoom") VISTA DELL'IDEA:
+    - idee pubblicate da questa versione (il file istantanee/x/<img>.json ha "st", lo stato del grafico dell'autore):
+      il grafico vero del terminale in sola lettura (ebCandele con opz.idea) con disegni e indicatori dell'autore, le
+      candele fino a oggi e la linea verticale tratteggiata sulla pubblicazione; sopra la riga dei numeri dal momento
+      della pubblicazione (ebRivedi.numeri);
+    - idee senza stato (pubblicate prima) o grafico non disponibile: 44e_rivedi.js mostra l'immagine dell'analisi e, sotto,
+      le candele dopo la pubblicazione (prima l'immagine restava nascosta). L'autore puo' dare lo stato a una sua idea
+      vecchia con "Aggiorna immagine" dal menu ···.
+    DEBUG: console "[EdgeValor] idea: ..." */
+ function graficoIdea(box,x,st){try{const sp=String(x.simbolo||"");if(sp[0]=="z"||typeof chiaveCandele!="function")return false;
+   const ck=chiaveCandele(sp);if(!ck||!window.ebCandele)return false;
+   const t=Date.parse(x.creata),se=serieDi(x),en=typeof EB_LANG!="undefined"&&EB_LANG=="en";
+   box.innerHTML=`<div class="idnum" aria-live="polite"></div><div class="idgv"></div>`;
+   const g=box.querySelector(".idgv");
+   ebCandele(g,{id:"idea",strumento:ck.k,generato:new Date().toISOString(),
+    opz:{scheda:true,pop:sp,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:typeof livelliCOT=="function"?livelliCOT(sp):null,cotc:typeof storicoComm=="function"?storicoComm(sp):null,
+     idea:{st,t,tf:x.tf},manca:()=>{console.warn("[EdgeValor] idea: candele non disponibili, torno all'immagine",sp);box.innerHTML="";rivediImmagine(box,x);}}});
+   if(se&&window.ebRivedi&&ebRivedi.numeri)ebRivedi.numeri({serie:se,tf:x.tf,t,prezzo:+x.prezzo||0,en}).then(h=>{const n=box.querySelector(".idnum");if(n&&h)n.innerHTML=h;});
+   console.log("[EdgeValor] idea: grafico dell'autore",x.id,sp,x.tf);return true;}
+  catch(e){console.warn("[EdgeValor] idea: grafico dell'autore non aperto",e);return false;}}
+ function rivediImmagine(box,x){const se=serieDi(x);
   if(typeof window.ebRivedi!="function"){box.innerHTML=`<img src="${img(x.img)}" alt="${ex(x.titolo)}" style="display:block;width:100%">`;return;}
-  ebRivedi(box,{serie:se,tf:x.tf,t:Date.parse(x.creata),prezzo:+x.prezzo||0,img:img(x.img),titolo:x.titolo,en:typeof EB_LANG!="undefined"&&EB_LANG=="en"});
+  ebRivedi(box,{serie:se,tf:x.tf,t:Date.parse(x.creata),prezzo:+x.prezzo||0,img:img(x.img),titolo:x.titolo,en:typeof EB_LANG!="undefined"&&EB_LANG=="en"});}
+ const datiImg=id=>A()&&A().pubblico?fetch(A().pubblico("istantanee/x/"+encodeURIComponent(id)+".json"),{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+ function rivedi(box,x){if(!box)return;const se=serieDi(x);
+  datiImg(x.img).then(m=>{if(!box.isConnected)return;
+   if(m&&m.st&&graficoIdea(box,x,m.st))return;
+   rivediImmagine(box,x);});
   if(se&&x.mia&&x.serie!=se)rpc("idee_serie",{p_id:x.id,p_serie:se}).then(k=>{if(k&&k.ok){x.serie=se;console.log("[EdgeValor] community: simbolo delle candele registrato",x.id,se);}}).catch(()=>{});}
  function apri(id){const el=sez();if(!el||!id)return;S.vista="idea";S.idea=null;
   el.innerHTML=`<div class="idtop"><button type="button" class="idbtn s" data-indietro>← Community</button></div><div class="idcorpo"><p class="idvuoto">${L("Carico…","Loading…")}</p></div>`;
@@ -299,7 +325,7 @@
  function sostituisci(o,spec,nome,url){const q=S.sost,te=ex(q.titolo||"");
   conferma(L("Aggiornare l'immagine dell'idea?","Update the idea's image?"),L("Aggiorna","Update"),()=>{S.sost=null;
     const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
-    const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};
+    const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};if(o.st)meta.st=o.st;   /* v9.532 stato del grafico per la vista dell'idea */
     avviso(L("Aggiorno l'immagine…","Updating the image…"));
     A().file("istantanee/x/"+id+".png",o.blob,"image/png")
      .then(()=>A().file("istantanee/x/"+id+".json",JSON.stringify(meta),"application/json"))
@@ -340,7 +366,7 @@
    if(ti.length<8){mostraErr(errore("titolo"));return;}if(te.length<30){mostraErr(errore("testo"));return;}
    occupato=true;ok.disabled=true;ok.textContent=L("Pubblico…","Publishing…");mostraErr("");
    const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>AB[x%AB.length]).join("");
-   const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};
+   const meta={v:1,s:o.spec||"",sym:o.sym,nome,tf:o.tf,p:o.prezzo,t:new Date().toISOString(),lang:EN()?"en":"it"};if(o.st)meta.st=o.st;   /* v9.532 stato del grafico per la vista dell'idea */
    const ripristina=t=>{occupato=false;ok.disabled=false;ok.textContent=pub?L("Pubblica","Publish"):L("Salva","Save");mostraErr(t);};
    A().file("istantanee/x/"+id+".png",o.blob,"image/png")
     .then(()=>A().file("istantanee/x/"+id+".json",JSON.stringify(meta),"application/json"))

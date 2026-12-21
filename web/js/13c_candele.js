@@ -179,6 +179,19 @@ const SIMT=()=>true||FOND();
  const GIOR=tf=>tf=="d"||tf=="w"||tf=="m";
  const PERIODO=(tf,g)=>{if(tf=="m")return g.slice(0,7);const x=new Date(g+"T12:00Z");x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10);};
 
+ /* v9.532 VISTA DELL'IDEA (Ya, 20/12/2026: "nella pagina dell'idea si deve vedere la mia analisi piu' il dopo, con lo
+    zoom e lo stesso indicatore"). memIdea(I, sym) = memoria al posto del localStorage di chi guarda, gia' riempita con lo
+    stato del grafico dell'autore salvato alla pubblicazione (indicatori, disegni, fasce, impostazioni, fuso) + la linea
+    verticale tratteggiata sul momento della pubblicazione. Le scritture restano in questa memoria: il browser e l'account
+    di chi guarda non cambiano. */
+ function memIdea(I,sym){const st=I.st||{},M=new Map(),put=(k,v)=>{if(v!=null)M.set(k,JSON.stringify(v));};
+  put("ebInd2",st.ind);put("ebTec1",{l:Array.isArray(st.tec)?st.tec:[]});put("ebNot2",st.nf);put("ebFasce2",st.fasce);put("ebGraf",st.gs);
+  if(typeof st.fuso=="string"&&st.fuso)M.set("ebFuso",st.fuso);
+  const dis=st.dis&&Array.isArray(st.dis.d)?st.dis.d.filter(x=>x&&x.k&&Array.isArray(x.p)):[];
+  if(I.t>0)dis.push({k:"vert",p:[{t:I.t,y:0}],c:"#00bcd4",w:2,s:true,idea:1});
+  M.set("ebDis:"+sym,JSON.stringify(dis));M.set("ebDisOpz",JSON.stringify({magn:true,nasc:false}));
+  console.log("[EdgeValor] idea: stato dell'autore caricato",sym,(st.tec||[]).length,"indicatori",dis.length-(I.t>0?1:0),"disegni");
+  return {getItem:k=>M.has(k)?M.get(k):null,setItem:(k,v)=>{M.set(k,String(v));},removeItem:k=>{M.delete(k);}};}
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
  window.ebCandele=function(box,z){try{
   // v8.86 z.opz = modalita' "notizie macro" (44b_notizie.js): {sym, nota, ann:[[ora UTC, driver, r1, r4, r24, x, dopo]], dal}
@@ -186,6 +199,9 @@ const SIMT=()=>true||FOND();
   // v9.55 z.opz.scheda = SCHEDA DELLO STRUMENTO (12_grafico.js, al posto di TradingView): niente segnale, parte dal
   //   giornaliero, indicatori MA 50 / MA 200 / RSI 14 attivabili; O.manca() se le candele non ci sono (si torna a TradingView)
   const O=z.opz||{},NM=!!O.ann,SK=!!O.scheda,s=O.sym?[O.sym,O.nota]:simbolo(z.strumento),t0=ts(z.generato);
+  // v9.532 O.idea = {st, t, tf}: grafico dell'idea della Community, in sola lettura (vedi memIdea sopra)
+  const IDEA=O.idea&&O.idea.st&&s?O.idea:null;
+  const localStorage=IDEA?memIdea(IDEA,s[0]):window.localStorage;
   if(!s||isNaN(t0)){box.innerHTML=`<p class="small vfc-v">Grafico non disponibile per questo strumento.</p>`;return;}
   const m=z.m||{},ing=ts((m.ingresso||{}).utc),fine=(m.A||{}).fine||{},aperto=!z.chiuso||(m.fine||{}).in_corso;
   const usc=aperto?NaN:ts(fine.utc);
@@ -196,7 +212,7 @@ const SIMT=()=>true||FOND();
   const COT=NM||O.d1?[]:MON?MON.cot.map(ts):SK?[]:[t0];   // v9.300 azioni (O.d1): niente report COT
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
   const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
-  const S={tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,coti:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
+  const S={tf:IDEA&&/^(h|4h|d|w|m)$/.test(IDEA.tf||"")?IDEA.tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,coti:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
   S.ind.svolta=false;
@@ -279,6 +295,7 @@ const SIMT=()=>true||FOND();
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
+  if(IDEA){W0.classList.add("vfc-idea");console.log("[EdgeValor] idea: grafico in sola lettura",s[0],S.tf);}
   // v9.164 riga della legenda + stato del prezzo a destra (sotto i pulsanti zoom / schermo intero)
   const LB=document.createElement("span");LB.className="vfc-lb";LB.hidden=true;
   // v9.301 O.aperto = stato della borsa passato da chi apre il grafico (azioni: orari della borsa del titolo)
@@ -541,6 +558,9 @@ const SIMT=()=>true||FOND();
   //   storico per far partire gli indicatori dalla prima candela a schermo (si tolgono le candele di avvio, come nel D).
   const ORE_GG=365;
   function vistaIniziale(tf){const B=S.B[tf],N=B.length;
+   // v9.532 vista dell'idea: parte dalla prima candela che l'autore vedeva e arriva a oggi (la sua analisi + il dopo)
+   {const VI=IDEA&&IDEA.st&&IDEA.st.vista;if(VI&&VI.tf==tf&&VI.t0>0){const a=B.findIndex(x=>x.t>=VI.t0);
+    if(a>=0&&N-a>=10){console.log("[EdgeValor] idea: vista dell'autore dal",new Date(VI.t0).toISOString().slice(0,10),"a oggi,",N-a,"candele");return {i0:a,i1:N+Math.max(2,Math.round((N-a)*.06))};}}}
    if(tf=="h"){let a=B.findIndex(x=>x.t>=t0-(NM?2:1)*864e5),b=B.findIndex(x=>x.t>=t0+(NM?3:6)*864e5);if(a<0)a=Math.max(0,N-120);if(b<0)b=N;
     if(b-a<20){a=Math.max(0,N-120);b=N;}
     {const kg=SK&&S.ind&&S.ind.rng?candeleGiorno(tf):0;if(kg&&b+1<N+5*kg+3)return {i0:Math.max(0,N-5*kg-3),i1:N+5*kg+3};}   // v9.403 orario col Range: 5 giorni prima, 5 giorni dopo
@@ -794,7 +814,7 @@ const SIMT=()=>true||FOND();
   //   nel proprio account (tabella grafici_profili, al massimo 20): lo stesso profilo si ritrova su telefono e PC.
   //   v9.229 con i disegni dello strumento aperto (vedi pfDati). Applicare un profilo riapre il grafico con quelle scelte.
   const PF=window.__ebPF||(window.__ebPF={lista:null,msg:""});
-  const pfDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
+  const pfDb=(p,o)=>!IDEA&&window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error(IDEA?"vista dell'idea":"senza account"));
   const escA=x=>esc(x).replace(/"/g,"&quot;");   // per gli attributi HTML
   // v9.254 CAUSA del profilo che "spariva" o diventava "aggressivo": grafico e Portafogli usavano la stessa chiave
   //   "ebProfilo" (scegliere un portafoglio cancellava il nome del profilo del grafico). Ora il grafico ha la sua chiave;
@@ -807,7 +827,7 @@ const SIMT=()=>true||FOND();
   //   dopo l'ultima. Solo aggiornamento (PATCH): un profilo eliminato su un altro dispositivo non rinasce.
   // v9.231 (Ya: "se si spegne il computer o arriva una chiamata non devo perdere nulla") pfAuto(true) salva subito: si usa
   //   quando la pagina si nasconde o si chiude. Un salvataggio non riuscito resta "da fare" e si riprova ogni minuto.
-  function pfAuto(subito){const nome=pfAttivo();if(!nome||!window.ebAccount||!ebAccount.db)return;
+  function pfAuto(subito){const nome=pfAttivo();if(IDEA||!nome||!window.ebAccount||!ebAccount.db)return;
    if(subito&&!PF.daFare)return;clearTimeout(PF.auto);PF.daFare=true;
    const via=()=>{PF.daFare=false;pfDb("grafici_profili?nome=eq."+encodeURIComponent(nome),{method:"PATCH",h:{Prefer:"return=minimal"},body:JSON.stringify({dati:pfDati(),aggiornato:new Date().toISOString()})}).then(()=>pfSalvato()).catch(()=>{PF.daFare=true;});};
    if(subito)via();else{PF.auto=setTimeout(via,2500);pfInCorso();}}
@@ -2493,9 +2513,9 @@ const SIMT=()=>true||FOND();
   //   DEBUG: F12 -> Console -> ebCandele.disegniAccount()
   const DTK="ebDisT:"+s[0],DPK="ebDisP:"+s[0];
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(_){}return null;};
-  const dDb=(p,o)=>window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error("senza account"));
+  const dDb=(p,o)=>!IDEA&&window.ebAccount&&ebAccount.db?ebAccount.db(p,o):Promise.reject(new Error(IDEA?"vista dell'idea":"senza account"));
   const DSY={inviato:JSON.stringify(DIS),tm:0,stato:"locale"};
-  function dInvia(subito){clearTimeout(DSY.tm);if(ls(DPK)!=="1")return;
+  function dInvia(subito){clearTimeout(DSY.tm);if(IDEA||ls(DPK)!=="1")return;
    const via=()=>{const corpo=JSON.stringify(DIS);if(corpo.length>190000){DSY.stato="troppi disegni per l'account";return;}
     const t=new Date(+ls(DTK)||Date.now()).toISOString();DSY.stato="invio";
     dDb("grafici_disegni?on_conflict=utente,simbolo",{method:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({simbolo:s[0],dati:DIS,aggiornato:t})})
@@ -2503,7 +2523,7 @@ const SIMT=()=>true||FOND();
      .catch(e=>{DSY.stato="in attesa ("+String(e&&e.message||e).slice(0,40)+")";});};
    if(subito)via();else DSY.tm=setTimeout(via,1200);}
   // all'apertura: si confronta con l'account (se nel browser c'e' una modifica non inviata, si manda quella)
-  function dLeggi(){if(ls(DPK)==="1"){dInvia(true);return;}
+  function dLeggi(){if(IDEA)return;if(ls(DPK)==="1"){dInvia(true);return;}
    dDb("grafici_disegni?select=dati,aggiornato&simbolo=eq."+encodeURIComponent(s[0])).then(r=>{const x=Array.isArray(r)&&r[0];
     if(!x){if(DIS.length){ls(DPK,"1");dInvia(true);}else DSY.stato="nell'account";return;}
     const tS=Date.parse(x.aggiornato)||0,tL=+ls(DTK)||0;
@@ -3151,7 +3171,12 @@ const SIMT=()=>true||FOND();
   //   titolo, direzione e analisi. Il pulsante si vede solo con la Community accesa (classe eb-idee sulla pagina).
   {const bq=W0.querySelector("[data-pub]");if(bq)bq.onclick=e=>{e.stopPropagation();if(!window.ebIdee||!ebIdee.pubblica)return;
    salvaPNG((blob,nome)=>{const B=S.B[S.tf]||[],u=B[B.length-1];console.log("[EdgeValor] community: pubblica dal grafico",s[0],S.tf);
-    ebIdee.pubblica({blob,nome:String(nome||"").trim(),spec:(window.TV&&TV.spec)||"",sym:s[0],tf:S.tf,prezzo:u?u.c:null});},{oriz:1,idea:1});};}
+    // v9.532 st = stato del grafico (indicatori, disegni, fasce, impostazioni): la pagina dell'idea ridisegna l'analisi
+    let st=null;try{st=pfDati();st.tf=S.tf;const v=S.v[S.tf];
+     {const dd=DIS.filter(x=>!x.sim&&!x.idea);if(JSON.stringify(dd).length<150000)st.dis={s:s[0],d:dd};}   /* disegni dell'idea: limite piu' largo del profilo */
+     if(v&&B.length)st.vista={tf:S.tf,t0:B[Math.max(0,Math.min(B.length-1,Math.floor(v.i0)))].t,t1:B[Math.max(0,Math.min(B.length-1,Math.ceil(v.i1)-1))].t};}
+    catch(e){console.warn("[EdgeValor] community: stato del grafico non letto",e);}
+    ebIdee.pubblica({blob,nome:String(nome||"").trim(),spec:(window.TV&&TV.spec)||"",sym:s[0],tf:S.tf,prezzo:u?u.c:null,st});},{oriz:1,idea:1});};}
   {const bp=W0.querySelector("[data-pop]");if(bp)bp.onclick=e=>{e.stopPropagation();
    const u=location.pathname+"?finestra="+encodeURIComponent(O.pop)+"&tf="+encodeURIComponent(S.tf)+(EB_LANG=="en"?"&lang=en":"");
    const pc=!matchMedia("(max-width:760px),(pointer:coarse)").matches,w=window.open(u,"ebfin_"+String(O.pop).replace(/\W/g,"_"),pc?"popup,width="+Math.min(1600,screen.availWidth-40)+",height="+Math.min(950,screen.availHeight-60):"");

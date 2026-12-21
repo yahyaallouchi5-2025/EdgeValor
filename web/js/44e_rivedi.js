@@ -88,7 +88,7 @@
       quando le candele non ci sono (mercato senza dati). */
    '<div class="rvctl"><button type="button" class="rvz" data-rvz="-1" title="'+L("Riduci","Zoom out")+'" aria-label="'+L("Riduci","Zoom out")+'">−</button>'+
    '<button type="button" class="rvz" data-rvz="1" title="'+L("Ingrandisci","Zoom in")+'" aria-label="'+L("Ingrandisci","Zoom in")+'">+</button>'+
-   '<span class="rvana">'+L("Analisi","Analysis")+'</span></div></div>'+
+   '<span class="rvana">'+L("Dopo la pubblicazione","After publication")+'</span></div></div>'+
    '<button type="button" class="rvbig" data-rvv="gra"'+(vedi?"":" hidden")+' title="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'" aria-label="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'">'+ICO.play+'</button>'+
    '<button type="button" class="rvfsb" data-rvfs title="'+L("Schermo intero","Full screen")+'" aria-label="'+L("Schermo intero","Full screen")+'">'+ICO.pieno+'</button>';
   var cv=box.querySelector("canvas"),gra=box.querySelector(".rvgra"),info=box.querySelector(".rvinfo"),msg=box.querySelector(".rvmsg"),big=box.querySelector(".rvbig");
@@ -101,9 +101,11 @@
    if(im.complete)f();else im.addEventListener("load",f);})();
   /* altezza del grafico nella pagina: larga sul PC (al massimo il 72% dello schermo), almeno 420 px sul telefono */
   function alt(){var w=box.getBoundingClientRect().width||innerWidth;return Math.round(Math.max(320,Math.min(innerHeight*.72,900,Math.max(w*.6,420))));}
-  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");vert();
+  /* v9.532 (Ya, 20/12/2026: "quando ci clicco non vedo piu' la mia analisi") l'immagine dell'analisi resta SEMPRE
+     visibile, le candele dopo la pubblicazione stanno sotto (prima con le candele l'immagine spariva) */
+  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");box.classList.toggle("rvdue",v=="gra");vert();
    if(v=="gra")gra.style.height=pieno()?"":alt()+"px";
-   box.querySelector(".rvimg").hidden=v!="img";gra.hidden=v!="gra";big.hidden=true;
+   box.querySelector(".rvimg").hidden=false;gra.hidden=v!="gra";big.hidden=true;
    if(v=="gra"){if(!S.R)carica();else{S.v=null;disegna();}}else S.mir=null;
    console.log("[EdgeValor] com'e' andata: vista",v);}
   function carica(){messaggio(L("Carico le candele…","Loading candles…"));
@@ -233,5 +235,14 @@
   S.apri=function(){if(vedi)vista("gra");};
   if(vedi)vista("gra");
   return S;}
+ /* v9.532 riga dei numeri dalla pubblicazione (variazione, massimo, minimo) per la vista dell'idea con il grafico
+    dell'autore: stesse candele e stesse regole del riquadro. -> Promise di HTML ("" se le candele non ci sono) */
+ ebRivedi.numeri=function(o){var en=!!o.en,L=function(a,b){return en?b:a;};
+  return candele(o).then(function(R){var W=R&&finestra(R,o.t);if(!W)return "";var ref=o.prezzo>0?o.prezzo:W.B[W.ip].c,A=W.B.slice(W.ip+1);
+   if(!A.length)return '<span>'+L("Prezzo alla pubblicazione","Price at publication")+' <b>'+fmtP(ref)+'</b></span>';
+   var u=A[A.length-1].c,mx=-Infinity,mn=Infinity;A.forEach(function(x){mx=Math.max(mx,x.h);mn=Math.min(mn,x.l);});
+   var p=(u/ref-1)*100,pM=(mx/ref-1)*100,pm=(mn/ref-1)*100,cl=function(v){return v>0?"su":v<0?"giu":"";};
+   console.log("[EdgeValor] com'e' andata: numeri per la vista dell'idea",o.serie,p.toFixed(2));
+   return '<span>'+L("Dalla pubblicazione","Since publication")+' <b class="'+cl(p)+'">'+fmtPc(p)+'</b></span><span>'+L("Massimo","High")+' <b class="'+cl(pM)+'">'+fmtPc(pM)+'</b></span><span>'+L("Minimo","Low")+' <b class="'+cl(pm)+'">'+fmtPc(pm)+'</b></span>';});};
  window.ebRivedi=ebRivedi;
 })();
