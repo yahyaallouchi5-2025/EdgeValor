@@ -416,7 +416,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
     <span class="ptermo-e giu" style="left:${pos(m.dd_max)}%">${pc(m.dd_max)}</span>
     ${/* v7.67 tolto il cursore "ora" da qui: era un doppione di quello sotto la griglia, che segue l'interruttore
          (Risultato del mese -> risultato di adesso; Scenario peggiore -> drawdown di adesso). Un solo "ora" alla volta. */""}</div>
-   <div class="phmtesta"><span>${m.mese[0].toUpperCase()+m.mese.slice(1)} anno per anno</span>
+   <div class="phmtesta"><span>${m.mese[0].toUpperCase()+m.mese.slice(1)} anno per anno</span>${/* v9.550 perche' parte prima del 2006: sono i pesi di oggi, non la storia del modello */""}<em class="phmda">con i pesi di oggi, dal ${m.anni[0].a}</em>
     ${/* v9.268 (Ya) tolto l'interruttore Risultato / Scenario peggiore: la griglia mostra il risultato del mese e il
          drawdown di ogni anno resta nel fumetto della casella (tocco o passaggio del mouse), insieme al risultato */""}</div>
    <div class="phmbox"><div class="phm">${hmCelle(m,hmModo)}</div><div class="phmtip" hidden></div></div>

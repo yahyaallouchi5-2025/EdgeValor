@@ -8378,4 +8378,7 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 #kpis.kzg.kzben{grid-template-columns:repeat(auto-fit,minmax(max(220px,min(37.5%,calc((952px - 100%)*9999))),1fr))}
 @media (max-width:600px){#kpis.kzg.kzben{grid-template-columns:1fr}}
 @media (min-width:901px) and (max-width:1320px){.kzbv .kzb-due b{font-size:17px;white-space:nowrap}}
+/* v9.550 "Dicembre anno per anno": da quando e con quali pesi, accanto al titolo */
+.phmtesta .phmda{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap}
+@media (max-width:600px){.phmtesta .phmda{margin-left:0;flex-basis:100%;margin-top:-6px}}
 

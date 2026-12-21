@@ -11,6 +11,14 @@
 // v7.61 nomi corti dei settori nelle card (il nome lungo andava a capo e disallineava la riga di card)
 const NOME_CARD={cstap:"Prima necessità"};
 try{(function(){const el=$("azioni");if(!el)return;
+ // v9.550 ANNO DI FONDAZIONE coerente con il testo: se la descrizione dichiara una fondazione precedente a quella dei
+ //   dati strutturati (holding: anno della capogruppo, es. Ferrari N.V. 2013 ma "fondata da Enzo Ferrari nel 1947"), vale
+ //   quella. Solo frasi esplicite ("fondata ... nel AAAA", "founded ... in AAAA") e solo se l'anno e' piu' vecchio.
+ const annoFond=p=>{if(!p)return "";const w=+p.fondata||null,d=p.desc||{},tx=(d.trad||"")+" "+(d.testo||"");
+  const an=[...tx.matchAll(/(?:fondat[ao]|founded|established|costituita)\b[^.;]{0,40}?\b(?:nel|in)\s+(1[6-9]\d\d|20[0-2]\d)\b/gi)].map(x=>+x[1]);
+  const m=an.length?Math.min(...an):null;
+  if(m&&(!w||m<w)){if(w)console.log("[EdgeValor] azioni: fondazione dal testo",m,"al posto di",w,p.t||"");return String(m);}
+  return p.fondata||"";};
  const BASE="../azioni/",PAG=50;                       // titoli per pagina della tabella
  const ST={dati:null,list:"tutti",set:"tutti",ord:"pt",dir:-1,cerca:"",pag:1,per:"1a",tit:null};
  // v9.132 SCREENER (Ya, 01/12/2026): un pulsante "Filtri" con i criteri calcolati ogni sera da cot_radar/azioni.py
@@ -617,7 +625,7 @@ try{(function(){const el=$("azioni");if(!el)return;
      d.testo(x0+cw/2,y+37,m?m.pos+"% anni":"",{s:6.6,c:C.mute,a:"c"});});y+=44;}
    // --- l'azienda
    {const desc=pr&&pr.desc&&pr.desc.testo?String(pr.desc.testo):"",fatti=[];
-    if(pr&&!pr.vuoto){if(pr.fondata)fatti.push("Fondata: "+pr.fondata);const sede=[pr.sede,pr.paese].filter(Boolean).join(", ");if(sede)fatti.push("Sede: "+sede);
+    if(pr&&!pr.vuoto){if(annoFond(pr))fatti.push("Fondata: "+annoFond(pr));const sede=[pr.sede,pr.paese].filter(Boolean).join(", ");if(sede)fatti.push("Sede: "+sede);
      if((pr.ceo||[]).length)fatti.push("Amministratore delegato: "+pr.ceo.join(", "));if(pr.dipendenti)fatti.push("Dipendenti: "+Number(pr.dipendenti.n).toLocaleString(EB_LOC)+(pr.dipendenti.anno?` (${pr.dipendenti.anno})`:""));}
     if(desc||fatti.length){const testo=desc.length>700?desc.slice(0,700).replace(/\s+\S*$/,"")+"…":desc,rg=testo?d.righe(testo,LW,8.6).length:0;
      y=d.serve(y,40+rg*11.9+(fatti.length?14:0),T);y=E.sezione(d,y+24,"L'azienda","");
@@ -962,7 +970,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    const FONDO=t.s=="ETF";
    box.innerHTML=`<h4 class="aztit">${FONDO?"Il fondo":"L'azienda"}</h4>
     ${!p.desc?descBase(t):""}${p.desc?`<p class="azdesc"><span class="dtesto">${esc(IT0?p.desc.trad:p.desc.testo)}</span>${p.desc.lingua!="it"?` <button type="button" class="trad" aria-pressed="${IT0?"true":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3.4 2.6 6 6 7.5M11 5c-.8 3.6-3.3 6.6-7 8M13 21l4.5-10L22 21M14.5 18h6"/></svg>${IT0?"Originale in inglese":"Traduci"}</button>`:""}</p>`:""}
-    <div class="azmini azfatti">${f("Settore",esc(nomeSet(t.s)))}${f(FONDO?"Quotato dal":"Fondata",esc(p.fondata||""))}${FONDO?"":f("Sede",esc([p.sede,p.paese].filter(Boolean).join(", ")))}
+    <div class="azmini azfatti">${f("Settore",esc(nomeSet(t.s)))}${f(FONDO?"Quotato dal":"Fondata",esc(FONDO?(p.fondata||""):annoFond(p)))}${FONDO?"":f("Sede",esc([p.sede,p.paese].filter(Boolean).join(", ")))}
      ${f((p.ceo||[]).length>1?"Amministratori delegati":"Amministratore delegato",esc((p.ceo||[]).join(", ")))}${f("Dipendenti",dip)}
      ${f("Quotata su",esc((p.borse||[]).join(", ")||t.l.map(nomeList).join(", ")))}${acq?f("Acquisita da",esc(acq.nome)+` <em>(${acq.anno})</em>`):""}
 </div>
