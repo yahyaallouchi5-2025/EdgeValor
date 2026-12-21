@@ -225,7 +225,7 @@ const SIMT=()=>true||FOND();
   //   OC_TUTTI=true dal 19/12/2026 (OK di Ya): li vedono tutti gli abbonati; false = solo il fondatore (classe eb-admin)
   const RKCOL=[["sortino","#2f80ed"],["sharpe","#f2557a"],["calmar","#e0932b"]];   // v9.503 aree Sortino, Sharpe, Calmar
   const OC_TUTTI=true,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
-  S.tec=[];S.tecC=null;S.ord=[];S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
+  S.tec=[];S.tecC=null;S.ord=[];S.nasc=new Set();try{const z=JSON.parse(localStorage.getItem("ebIndNasc")||"[]");if(Array.isArray(z))z.forEach(k=>S.nasc.add(k));}catch(_){}S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
   const TEC_SG={darvas:"DB",mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",btcusd:"USD",strcosto:"MSTR",stracq:"MSTR",rischio:"SSC",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
   const TEC_BR={darvas:"Darvas",dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell",btcusd:"Dollaro 60 sedute",strcosto:"Prezzo medio di Strategy",stracq:"Acquisti di Strategy",rischio:"Sharpe · Sortino · Calmar"};
   const TEC_D={darvas:"Box dove il prezzo si ferma dopo un nuovo massimo: acquisto sulla rottura, stop sul fondo",strcosto:"Prezzo medio a cui Strategy ha comprato i suoi Bitcoin",stracq:"Bitcoin comprati da Strategy in ogni candela",rischio:"Rendimento di Bitcoin per il rischio corso nell'ultimo anno, rispetto al Treasury a 10 anni",btcusd:"Variazione del dollaro: in verde il calo deciso, la fase buona per Bitcoin",rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
@@ -1045,7 +1045,8 @@ const SIMT=()=>true||FOND();
    // v9.408 Range 5G: occhio (mostra/nascondi) e lucchetto (Fissa/Sblocca) come gli altri indicatori
    const rgB=()=>{const vi=rngVis(),F=rngFix();return B1("rgv",vi?"Nascondi":"Mostra",vi?"occhio":"occhiono")+
      `<button type="button" data-a="rgfx" class="${F?"on":""}" title="${F?"Sblocca il ventaglio":"Fissa il ventaglio a questo prezzo per 5 giorni di borsa"}" aria-label="${F?"Sblocca il ventaglio":"Fissa il ventaglio"}" aria-pressed="${!!F}">${ico(F?"lucchetto":"lucchettoap")}</button>`;};
-   TL.innerHTML=vecchi.map(v=>`<div class="vfc-tlr${v.i=="rng"&&!rngVis()?" off":""}" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${v.i=="rng"?rgB():""}${B1("via","Togli dal grafico","x")}</div>`).join("")+
+   S.nasc.forEach(k=>{if(!S.ind[k])S.nasc.delete(k);});   // tolto dal grafico: la prossima volta riparte visibile
+   TL.innerHTML=vecchi.map(v=>{const na=S.nasc.has(v.i);return `<div class="vfc-tlr${(v.i=="rng"&&!rngVis())||na?" off":""}" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${v.i=="rng"?rgB():B1("vio",na?"Mostra":"Nascondi",na?"occhiono":"occhio")}${B1("via","Togli dal grafico","x")}</div>`;}).join("")+
     S.tec.map(t=>`<div class="vfc-tlr${t.vis?"":" off"}" data-u="${t.u}"><i class="vfc-dot" style="background:${t.id=="supertrend"?"var(--b)":t.col}"></i><b>${esc(tecEt(t))}</b>${B1("occhio",t.vis?"Nascondi":"Mostra",t.vis?"occhio":"occhiono")}${B1("imp","Impostazioni","ruota")}${B1("via","Togli dal grafico","x")}</div>`).join("")+
     `<div class="vfc-tlp"><button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="true" title="Comprimi l'elenco" aria-label="Comprimi l'elenco">${ico("su")}</button><button type="button" class="vfc-tla" data-a="agg" title="Aggiungi un indicatore" aria-label="Aggiungi un indicatore">${ico("piu")}</button></div>`;}
   // STATISTICA DELL'RSI sulle candele a schermo: ogni ingresso nella zona e' un caso; esito = variazione dopo 20 candele.
@@ -1164,12 +1165,13 @@ const SIMT=()=>true||FOND();
   function tecMenu(x,cx,cy){tecMenuChiudi();const t=x.t,m=document.createElement("div");m.className="vfc-tm";m.setAttribute("role","menu");
    const V=(a,k,n)=>`<button type="button" role="menuitem" data-m="${a}">${ico(k)}<span>${n}</span></button>`;
    m.innerHTML=`<b>${esc(t?tecEt(t):x.n)}</b>`+(t?V("imp","ruota","Impostazioni")+V("occhio",t.vis?"occhio":"occhiono",t.vis?"Nascondi":"Mostra"):"")+
-    (!t&&x.vi=="rng"?V("rgv",rngVis()?"occhio":"occhiono",rngVis()?"Nascondi":"Mostra")+V("rgfx",rngFix()?"lucchetto":"lucchettoap",rngFix()?"Sblocca":"Fissa"):"")+V("via","x","Togli dal grafico");
+    (!t&&x.vi=="rng"?V("rgv",rngVis()?"occhio":"occhiono",rngVis()?"Nascondi":"Mostra")+V("rgfx",rngFix()?"lucchetto":"lucchettoap",rngFix()?"Sblocca":"Fissa"):"")+(!t&&x.vi&&x.vi!="rng"?V("vio",S.nasc.has(x.vi)?"occhiono":"occhio",S.nasc.has(x.vi)?"Mostra":"Nascondi"):"")+V("via","x","Togli dal grafico");
    W0.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(cx,innerWidth-r.width-6))+"px";m.style.top=Math.max(6,Math.min(cy,innerHeight-r.height-6))+"px";S.TM=m;
    m.addEventListener("contextmenu",e=>e.preventDefault());
    m.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;e.stopPropagation();const a=b.dataset.m;tecMenuChiudi();
     if(t){if(!S.tec.includes(t))return;if(a=="imp")tecApri(t.u);else if(a=="occhio")tecOcchio(t);else if(a=="via")tecTogli(t.u);}
     else if(a=="rgv"||a=="rgfx")rngAz(a);
+    else if(a=="vio")nascCambia(x.vi);
     else if(a=="via"){const bb=W0.querySelector('.vfc-fin [data-i="'+x.vi+'"]');if(bb&&S.ind[x.vi])bb.click();}});
    // Esc chiude solo il menu (l'evento si ferma qui: il grafico resta aperto)
    const fuori=e=>{if(e.type=="keydown"){if(e.key=="Escape"){e.preventDefault();e.stopImmediatePropagation();tecMenuChiudi();}}else if(!m.contains(e.target))tecMenuChiudi();};
@@ -1186,6 +1188,7 @@ const SIMT=()=>true||FOND();
     else if(a=="imp"&&t)tecApri(t.u);
     else if(a=="occhio"&&t)tecOcchio(t);
     else if(a=="rgv"||a=="rgfx")rngAz(a);
+    else if(a=="vio"&&r&&r.dataset.vi)nascCambia(r.dataset.vi);
     else if(a=="via"){if(t)tecTogli(t.u);else if(r&&r.dataset.vi){const bb=pop.querySelector('[data-i="'+r.dataset.vi+'"]');if(bb)bb.click();}}});
    ["pointerdown","mousedown","touchstart","wheel","dblclick","contextmenu"].forEach(n=>TL.addEventListener(n,e=>e.stopPropagation(),{passive:true}));
    // v9.383 (Ya, 13/12/2026: "doppio clic sull'indicatore porta alle impostazioni; tasto destro per toglierlo o tararlo")
@@ -1296,7 +1299,13 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   // indice (anche frazionario oltre l'ultima candela) dell'istante futuro t nell'orario
   function idxFuturoH(B,t){const l=oreFuture(B);let a=0,b=l.length-1;if(t<=l[0])return B.length;while(b-a>1){const c=(a+b)>>1;l[c]<=t?a=c:b=c;}return B.length+(l[b]<=t?b:a);}
 
-  function disegna(){const B=S.B[S.tf];if(!B||!B.length)return;if(SK)ohlcT(S.ci);const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
+  // v9.534 (Ya: "diversi indicatori non hanno l'occhio per nasconderli") Livelli, Profilo, medie, svolte, riquadri COT...:
+  //   un indicatore nascosto resta nell'elenco e nelle impostazioni ma non si disegna. Per non toccare i 29 punti che leggono
+  //   S.ind, il disegno vede una copia con i nascosti spenti; la scelta resta nel browser (ebIndNasc).
+  function disegna(){const NS=S.nasc;if(!NS||!NS.size)return disegna0();const I0=S.ind;S.ind=Object.assign({},I0);NS.forEach(k=>{S.ind[k]=false;});try{disegna0();}finally{S.ind=I0;}}
+  function nascSalva(){try{localStorage.setItem("ebIndNasc",JSON.stringify([...S.nasc]));}catch(_){}}
+  function nascCambia(k){if(S.nasc.has(k))S.nasc.delete(k);else S.nasc.add(k);nascSalva();console.log("[EdgeValor] indicatore",k,S.nasc.has(k)?"nascosto":"mostrato");tecLeg();ridisegna();}
+  function disegna0(){const B=S.B[S.tf];if(!B||!B.length)return;if(SK)ohlcT(S.ci);const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);
    misure();limita(v,N);const {W,H,pl,pr,pt,pb,PW,PH}=G,n=v.i1-v.i0,cw=PW/n;
    const X=i=>pl+(i-v.i0+.5)*cw,a0=Math.max(0,Math.floor(v.i0)),a1=Math.min(N-1,Math.ceil(v.i1));
    const vis=B.slice(a0,a1+1);if(!vis.length)return;
