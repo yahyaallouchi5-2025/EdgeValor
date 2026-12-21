@@ -38,3 +38,12 @@ class TestStochRsi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_testi_v9540():
+    # v9.540: la (i) del Piano swing ha un testo per cripto e indici; la nota metalli non promette troppo
+    s = open(os.path.join(os.path.dirname(__file__), "..", "web", "js", "13c_candele.js"), encoding="utf-8").read()
+    assert "Sulle cripto lo storico è troppo breve" in s
+    assert "Sugli indici il piano non è stato misurato" in s
+    assert "qualche decimo di punto in più" not in s
+    assert "non si vede su ogni grafico" in s
