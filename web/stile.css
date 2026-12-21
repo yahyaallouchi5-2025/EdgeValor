@@ -8355,4 +8355,6 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 @media (min-width:901px){#kpis.kzg>.kzb[data-stato="scelto"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;column-gap:22px;row-gap:6px}
  .kzb[data-stato="scelto"] .kzb-k{grid-column:1/-1}.kzb[data-stato="scelto"] .kzb-go{width:auto;margin:0;padding:13px 22px}.kzb[data-stato="scelto"] .kzb-f{grid-column:1/-1}}
 @media (max-width:600px){#kpis.kzg>.kzb{padding:16px 16px 15px}.kzb-t{font-size:20px}.kzb-pr{grid-template-columns:1fr;gap:8px}.kzb-go{font-size:14.5px;padding:13px 12px}}
+/* ===== v9.547 avvertenza legale solo in Dashboard: nelle altre schede il pie' di pagina non c'e' ===== */
+.wrap:not(:has(>#sig.on))>#foot{display:none}
 
