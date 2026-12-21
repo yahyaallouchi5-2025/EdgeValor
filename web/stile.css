@@ -7545,6 +7545,8 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-fin .vfc-fz.on{background:var(--acc)}.vfc-fz.on i{transform:translateX(18px);background:#04211e}
 .vfc-fst{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:500 12.5px/1.5 system-ui;color:var(--ink2,#b9c2cf);display:grid;gap:4px}
 .vfc-fst:empty{display:none}
+/* v9.537 Stochastic RSI (Basso): segnali sulle candele */
+.vfc-srs{stroke:#0b0f14;stroke-width:1}.vfc-srs.su{fill:var(--b)}.vfc-srs.giu{fill:var(--s)}
 /* v9.533 Box di Darvas sul grafico */
 .vfc-dvb{fill-opacity:.05;stroke-opacity:.55;stroke-width:1;stroke-dasharray:3 3}.vfc-dvb.ok{fill-opacity:.13;stroke-opacity:.95;stroke-width:1.5;stroke-dasharray:none}
 .vfc-fst b{color:var(--ink);font-weight:700}.vfc-fst .up{color:var(--b)}.vfc-fst .down{color:var(--s)}.vfc-fst .rif{color:var(--mute)}.vfc-fst .rif b{color:var(--ink2,#b9c2cf)}.vfc-fst .rif .up{color:var(--b)}.vfc-fst .rif .down{color:var(--s)}
@@ -7789,6 +7791,8 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .vfc-dcp .vfc-dsp,.vfc-dcp .vfc-dlt,.vfc-dcp .vfc-dci{display:none}
 .vfc-dc.lq .vfc-dcp .vfc-dsp,.vfc-dc.lq.lcfd .vfc-dcp .vfc-dlt{display:inline-flex}
 /* v9.536 interruttore "3 limiti" del calcolo dei lotti */
+.vfc-dc .vfc-dsw{color:var(--ink)}
+@media (max-width:640px){.vfc-dc .vfc-dswp{display:none}.vfc-dc .vfc-dsw{text-transform:capitalize}}
 .vfc-dc .vfc-d3l{width:auto;display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);font:700 11.5px system-ui;white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .vfc-dc .vfc-d3l:hover{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.vfc-dc .vfc-d3l.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 60%,var(--line));background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 @media (max-width:640px){.vfc-dc .vfc-d3l{width:auto;padding:0 6px;font-size:10.5px}.vfc-dc,.vfc-dc .vfc-dcp{flex-wrap:nowrap}.vfc-dc.pos .vfc-dcp label{padding:0 5px}.vfc-dc.pos .vfc-dcp input[data-pk="cap"]{width:46px}.vfc-dc.pos .vfc-dcp input[data-pk="pct"]{width:26px}.vfc-dc.pos .vfc-dcp .vfc-dsp>span{display:none}.vfc-dc.pos{max-width:calc(100% - 8px)}}

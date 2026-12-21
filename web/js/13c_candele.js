@@ -245,9 +245,9 @@ const SIMT=()=>true||FOND();
   const RKCOL=[["sortino","#2f80ed"],["sharpe","#f2557a"],["calmar","#e0932b"]];   // v9.503 aree Sortino, Sharpe, Calmar
   const OC_TUTTI=true,BTC_OC=()=>s[0]=="BTC-USD.CC"&&(OC_TUTTI||document.documentElement.classList.contains("eb-admin"))&&typeof D!="undefined"&&!!(D.onchain&&D.onchain.md&&D.onchain.md.v);
   S.tec=[];S.tecC=null;S.ord=[];S.nasc=new Set();try{const z=JSON.parse(localStorage.getItem("ebIndNasc")||"[]");if(Array.isArray(z))z.forEach(k=>S.nasc.add(k));}catch(_){}S.fin={cat:"Tutti",q:"",imp:null,poi:null,msg:""};let tecAgg=()=>{};
-  const TEC_SG={darvas:"DB",mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",btcusd:"USD",strcosto:"MSTR",stracq:"MSTR",rischio:"SSC",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
-  const TEC_BR={darvas:"Darvas",dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell",btcusd:"Dollaro 60 sedute",strcosto:"Prezzo medio di Strategy",stracq:"Acquisti di Strategy",rischio:"Sharpe · Sortino · Calmar"};
-  const TEC_D={darvas:"Box dove il prezzo si ferma dopo un nuovo massimo: acquisto sulla rottura, stop sul fondo",strcosto:"Prezzo medio a cui Strategy ha comprato i suoi Bitcoin",stracq:"Bitcoin comprati da Strategy in ogni candela",rischio:"Rendimento di Bitcoin per il rischio corso nell'ultimo anno, rispetto al Treasury a 10 anni",btcusd:"Variazione del dollaro: in verde il calo deciso, la fase buona per Bitcoin",rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
+  const TEC_SG={stochrsi:"SRSI",darvas:"DB",mm:"MA",canale:"CH",macd:"MACD",adx:"ADX",supertrend:"ST",sar:"SAR",ichimoku:"ICH",rsi:"RSI",mvrvmom:"MVRV",mvrvgg:"MVRV",rpbande:"RP",puell:"PUELL",btcusd:"USD",strcosto:"MSTR",stracq:"MSTR",rischio:"SSC",stocastico:"STO",cci:"CCI",williams:"%R",roc:"ROC",momentum:"MOM",dpo:"DPO",sinewave:"SW",bollinger:"BB",keltner:"KC",atr:"ATR",volume:"VOL",obv:"OBV",mfi:"MFI",vwap:"VW",vwaps:"VW"};
+  const TEC_BR={stochrsi:"Stoch RSI",darvas:"Darvas",dpo:"DPO",sinewave:"Sinewave",canale:"Canale",bollinger:"Bollinger",keltner:"Keltner",roc:"ROC",mfi:"MFI",sar:"SAR",vwap:"VWAP",vwaps:"VWAP seduta",mvrvmom:"MVRV Momentum",mvrvgg:"MVRV giorni",rpbande:"Prezzo realizzato",puell:"Puell",btcusd:"Dollaro 60 sedute",strcosto:"Prezzo medio di Strategy",stracq:"Acquisti di Strategy",rischio:"Sharpe · Sortino · Calmar"};
+  const TEC_D={stochrsi:"Posizione dell'RSI tra minimo e massimo recenti; segnali solo nella fascia di rumore",darvas:"Box dove il prezzo si ferma dopo un nuovo massimo: acquisto sulla rottura, stop sul fondo",strcosto:"Prezzo medio a cui Strategy ha comprato i suoi Bitcoin",stracq:"Bitcoin comprati da Strategy in ogni candela",rischio:"Rendimento di Bitcoin per il rischio corso nell'ultimo anno, rispetto al Treasury a 10 anni",btcusd:"Variazione del dollaro: in verde il calo deciso, la fase buona per Bitcoin",rpbande:"Prezzo medio pagato dalla rete, con le fasce di valutazione",puell:"Ricavi dei minatori rispetto alla loro media a un anno",mvrvmom:"MVRV contro la sua media: sopra la media verde, sotto rosso",mvrvgg:"Da quanti giorni di fila l'MVRV è sopra ogni soglia",mm:"Semplice, esponenziale o ponderata, periodo a scelta",canale:"Massimo e minimo delle ultime candele",macd:"Differenza tra due medie, con la linea di segnale",adx:"Forza della tendenza, da 0 a 100",supertrend:"Linea che segue la tendenza: verde sotto il prezzo, rossa sopra",sar:"Punti che seguono il prezzo e cambiano lato con la tendenza",ichimoku:"Due medie e la nuvola, spostata in avanti",
    rsi:"Forza delle ultime candele, da 0 a 100",stocastico:"Chiusura rispetto a massimi e minimi recenti, da 0 a 100",cci:"Distanza del prezzo dalla sua media",williams:"Chiusura rispetto al massimo recente, da -100 a 0",roc:"Variazione % rispetto a qualche candela fa",momentum:"Differenza di prezzo rispetto a qualche candela fa",dpo:"Prezzo senza la tendenza: sopra zero = sopra la sua media, i picchi segnano i cicli",sinewave:"Ciclo dominante: la linea gialla incrocia in su = minimo di ciclo, in giù = massimo; fascia grigia = tendenza, cicli non validi",
    bollinger:"Media con due bande: più larghe quando il prezzo si muove di più",keltner:"Media con due bande a distanza di ATR",atr:"Ampiezza media delle candele",volume:"Quantità scambiata a ogni candela",obv:"Volumi sommati nelle candele in rialzo, tolti in quelle in ribasso",mfi:"Come l'RSI, pesato per i volumi",vwap:"Prezzo medio pesato per i volumi da una candela a scelta",vwaps:"Prezzo medio pesato per i volumi, riparte a ogni seduta"};
   // v9.533 Box di Darvas sulle cripto: valori misurati su Bitcoin dal 2014 (box fino al 15%, 5 sedute, perdita massima 15%):
@@ -1036,12 +1036,13 @@ const SIMT=()=>true||FOND();
     for(let i=z;i<n;i++)if(mx?F[i].h>F[j].h:F[i].l<F[j].l)j=i;da=j;}
    if(!(da>=0))da=0;console.debug("[EdgeValor] VWAP ancorato:",a,"candela",da,"di",n);return {da};}
   // valore scritto: 0-100 senza decimali, variazioni in %, volumi abbreviati, il resto come i prezzi
-  function tecV(t,v){const id=t.id;if(id=="rischio")return fx(v,2);if(["rsi","stocastico","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="stracq")return (v>0?"+":"")+fx(v,0)+" BTC";if(id=="roc"||id=="btcusd")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom"||id=="puell")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
+  function tecV(t,v){const id=t.id;if(id=="rischio")return fx(v,2);if(["rsi","stocastico","stochrsi","mfi","williams","cci","adx"].includes(id))return fx(v,0);if(id=="stracq")return (v>0?"+":"")+fx(v,0)+" BTC";if(id=="roc"||id=="btcusd")return (v>0?"+":"")+fx(v,1)+"%";if(id=="sinewave"||id=="mvrvmom"||id=="puell")return fx(v,2);if(id=="mvrvgg")return fx(v,0);if(id=="dpo"){const a=Math.abs(v);return (v>0?"+":"")+fx(v,a>=1?2:a>=.01?4:5);}   // v9.430 distanza dalla media, col segno
    if(id=="volume"||id=="obv"){const a=Math.abs(v);return a>=1e9?fx(v/1e9,1)+" Mld":a>=1e6?fx(v/1e6,1)+" Mln":a>=1e3?fx(v/1e3,0)+" K":fx(v,0);}return fmt(v);}
   // etichetta corta: "MA 50", "EMA 20", "RSI 14", "MACD 12 · 26 · 9"
   function tecEt(t){const d=EB_IND.per[t.id],v=t.v||{};if(t.id=="sinewave"){const R=tecSerie(t,S.tf),c=R&&R.ciclo?R.ciclo.filter(x=>x!=null).pop():null;return "Sinewave"+(c?" · "+T("ciclo","cycle")+" "+Math.round(c):"");}   // v9.432 ciclo dominante misurato adesso
    if(t.id=="mm")return ({semplice:"MA",esponenziale:"EMA",ponderata:"WMA"}[v.tipo]||"MA")+" "+v.n;
    if(t.id=="vwap")return "VWAP "+(v.ancora||"inizio anno");
+   if(t.id=="stochrsi")return "Stoch RSI "+v.n;   // v9.537 soglie e fascia restano nel pannello
    if(t.id=="darvas")return "Darvas "+(+v.alt).toLocaleString(EB_LOC,{maximumFractionDigits:1})+"%";   // v9.533 l'altezza massima del box e' il valore che conta   // v9.388 l'ancora nel nome: "VWAP inizio anno"
    const nn=d.par.filter(p=>!p.scelte&&!(t.id=="rsi"&&p.k!="n")).map(p=>(+v[p.k]).toLocaleString(EB_LOC,{maximumFractionDigits:3}));return (TEC_BR[t.id]||d.nome)+(nn.length?" "+nn.join(" · "):"");}
   // valori scelti in una riga: "14 · ipervenduto 30 · ipercomprato 70", "20 · 2"; senza valori resta la descrizione
@@ -1130,7 +1131,31 @@ const SIMT=()=>true||FOND();
    else st=`<span class="rif">Su questo grafico nessuna operazione chiusa con questi valori.</span>`;
    const nota=ORA_CC.has(s[0])?"Su Bitcoin dal 2014, con box fino al 15% e 5 sedute: 3 su 4 operazioni in guadagno nel 2014-2019 e 5 su 10 dal 2020. Pochi casi: vale come metodo per decidere entrata e stop.":"Nel nostro test su 934 azioni dal 2005 il box da solo non batte un ingresso a caso: il valore sta nello stop sul fondo e nel tagliare presto le perdite.";
    return `<span>${oggi}</span>${st}<span class="rif">${nota}</span>`;}
-  function tecStat(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf);if(t.id=="sinewave")return tecStatSw(t);if(t.id=="darvas")return tecStatDv(t);if(EB_IND.per[t.id].btc)return tecStatOc(t);if(!R||!R.rsi)return "";const r=R.rsi,N=B.length,H=20,es=i=>(B[i+H].c/B[i].c-1)*100;
+  // v9.537 STOCHASTIC RSI (Basso) nella finestra delle impostazioni: stato di oggi, segnali su QUESTO grafico con l'uscita del
+  //   libro (stop sull'estremo della candela d'ingresso, poi trascinato sul minimo/massimo della candela prima) e confronto
+  //   con una candela qualsiasi; in fondo cosa ha detto lo studio per quel tipo di mercato (2 periodi separati).
+  function tecStatSr(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf),N=B.length,v=t.v||{};if(!R||!R.k||N<60)return "";
+   const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;},pc=x=>(x>0?"+":"")+fx(x,1)+"%";
+   const k=R.k[N-1],stato=k==null?"":k<v.basso?`, <b class="up">ipervenduto</b>`:k>v.alto?`, <b class="down">ipercomprato</b>`:"";
+   let ul=-1;for(let i=N-1;i>=0&&ul<0;i--)if(R.sig[i])ul=i;
+   const oggi=k==null?"":`Oggi: Stoch RSI <b>${fx(k,0)}</b>${stato}.`+(ul>=0?` Ultimo segnale: ${R.sig[ul]>0?"acquisto":"vendita"} del ${new Date(B[ul].t).toLocaleDateString(EB_LOC,{day:"numeric",month:"short",year:"numeric"})}.`:"");
+   const op=[];for(let i=0;i<N;i++){const d=R.sig[i];if(!d)continue;const px=R.px[i];let st=d>0?B[i].l:B[i].h,u=null,pu=null;
+    for(let j=i+1;j<N;j++){const x=B[j];if(d>0?x.l<=st:x.h>=st){u=j;pu=d>0?Math.min(x.o,st):Math.max(x.o,st);break;}st=d>0?Math.max(st,x.l):Math.min(st,x.h);}
+    if(u!=null)op.push({d,r:d*(pu/px-1)*100,g:u-i});}
+   console.debug("[EdgeValor] Stoch RSI",S.tf,"candele",N,"segnali chiusi",op.length);
+   const riga=(nome,a)=>{if(!a.length)return `<span><b>${nome}</b> · <i>nessun caso</i></span>`;const vi=a.filter(o=>o.r>0).length,m=a.reduce((x,o)=>x+o.r,0)/a.length;   // media (come nello studio): molte piccole perdite e pochi guadagni piu' larghi
+    return `<span><b>${nome}</b> · <b>${vi} su ${a.length}</b> in guadagno, media <b class="${m>=0?"up":"down"}">${(m>0?"+":"")+fx(m,2)}%</b> a operazione, durata mediana ${fx(med(a.map(o=>o.g)),0)} candele</span>`;};
+   const D=op.length?Math.max(1,Math.round(med(op.map(o=>o.g)))):2,tu=[];for(let i=0;i+D<N;i++)if(B[i].c>0)tu.push((B[i+D].c/B[i].c-1)*100);
+   const s0=String(s[0]||""),gr=/^(XAU|XAG|XPT|XPD)|^(GLD|SLV|CPER)\./.test(s0)?"met":/\.FOREX$/.test(s0)?"fx":/\.CC$/.test(s0)?"cc":/^(USO|BNO|UNG|UGA)\./.test(s0)?"en":O.d1||/\.(US|INDX)$/.test(s0)?"az":"";
+   const nota={met:"Nello studio su oro, argento e rame i segnali hanno reso in media qualche decimo di punto in più di un ingresso a caso, in tutti e due i periodi. Vantaggio piccolo: conta solo con costi bassi.",
+    fx:"Nello studio su 28 cambi i segnali non hanno fatto meglio di un ingresso a caso: usalo come contesto, non come segnale.",
+    az:"Nello studio su 915 azioni i segnali non hanno fatto meglio di un ingresso a caso: usalo come contesto, non come segnale.",
+    en:"Su petrolio e gas il risultato è cambiato da un periodo all'altro: nessun vantaggio stabile.",
+    cc:"Sulle cripto non è stato verificabile (mancavano massimi e minimi veri nello storico): vale come contesto."}[gr]||"";
+   return `<span>${oggi}</span><b>Su questo grafico · ${TFN[S.tf]}, ${N} candele</b>${riga("Acquisti",op.filter(o=>o.d>0))}${riga("Vendite",op.filter(o=>o.d<0))}`+
+    (tu.length&&op.length?(m=>`<span class="rif"><i>Una candela qualsiasi</i>, tenuta ${fx(D,0)} candele: <b>${tu.filter(x=>x>0).length} su ${tu.length}</b> in rialzo, media <b class="${m>=0?"up":"down"}">${(m>0?"+":"")+fx(m,2)}%</b></span>`)(tu.reduce((x,y)=>x+y,0)/tu.length):"")+
+    (op.length&&op.length<10?`<span class="rif">Con pochi casi il dato conta poco.</span>`:"")+(nota?`<span class="rif">${nota}</span>`:"");}
+  function tecStat(t){const B=S.B[S.tf]||[],R=tecSerie(t,S.tf);if(t.id=="sinewave")return tecStatSw(t);if(t.id=="darvas")return tecStatDv(t);if(t.id=="stochrsi")return tecStatSr(t);if(EB_IND.per[t.id].btc)return tecStatOc(t);if(!R||!R.rsi)return "";const r=R.rsi,N=B.length,H=20,es=i=>(B[i+H].c/B[i].c-1)*100;
    const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
    const casi=f=>{const o=[];for(let i=1;i+H<N;i++){if(r[i]==null||r[i-1]==null||!(B[i].c>0))continue;if(f(r[i])&&!f(r[i-1]))o.push(es(i));}return o;};
    const tutti=[];for(let i=0;i+H<N;i++)if(r[i]!=null&&B[i].c>0)tutti.push(es(i));
@@ -1150,7 +1175,7 @@ const SIMT=()=>true||FOND();
      ${t.id=="rsi"||t.id=="puell"?`<div class="vfc-fr"><span>Segna le zone sul grafico</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Segna le zone sul grafico"><i></i></button></div>`:""}
      ${t.id=="supertrend"||t.id=="mvrvgg"||t.id=="rpbande"?"":`<div class="vfc-fr"><span>Colore</span><span class="vfc-fco">${TEC_COL.map(c=>`<button type="button" data-col="${c}"${c==t.col?' class="on"':""} style="background:${c}" aria-label="Colore"></button>`).join("")}</span></div>`}
      ${t.id=="mvrvmom"?`<div class="vfc-fr"><span>Colora le candele sul ciclo</span><button type="button" class="vfc-fz${t.zone!==false?" on":""}" data-zone role="switch" aria-checked="${t.zone!==false}" aria-label="Colora le candele sul ciclo"><i></i></button></div>`:""}
-     ${t.id=="rsi"||t.id=="sinewave"||t.id=="darvas"||EB_IND.per[t.id].btc?`<div class="vfc-fst"></div>`:""}</div>
+     ${t.id=="rsi"||t.id=="sinewave"||t.id=="darvas"||t.id=="stochrsi"||EB_IND.per[t.id].btc?`<div class="vfc-fst"></div>`:""}</div>
     <div class="vfc-fip"><button type="button" data-pred>Predefinite</button><button type="button" class="ok" data-ok>Applica</button></div>`;}
   // FINESTRA: categorie, ricerca, elenco (+ aggiunge, X toglie, ruota = impostazioni), pannello delle impostazioni
   function tecFin(apre){const pop=W0.querySelector(".vfc-fin");if(!pop||pop.hidden||!TEC_OK)return;const F=S.fin;
@@ -1552,6 +1577,10 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
        for(let i=s0;i<=a1;){const g0=giornoDi(B[i].t);let j=i;while(j+1<B.length&&giornoDi(B[j+1].t)==g0)j++;
         const pv=profiloVol(B,i,j,t.v.righe,t.v.va);if(pv){const x0=X(i)-cw/2,x1=X(j)+cw/2;q+=profiloSVG(pv,x0,(x1-x0)*.7,x1,Y);}i=j+1;}}
       // RSI: candele in ipervenduto (punto verde sotto) e in ipercomprato (punto rosso sopra)
+      // v9.537 Stochastic RSI (Basso): segnali del libro sulle candele (solo dentro la fascia di rumore)
+      if(t.id=="stochrsi"&&t.zone!==false&&R.sig){const r=Math.max(4,Math.min(6.5,cw*.45));for(let i=a0;i<=a1;i++){const v=R.sig[i];if(!v)continue;const x=X(i);
+        if(v>0){const y=Y(B[i].l)+5;q+=`<path class="vfc-srs su" d="M${(x-r).toFixed(1)} ${(y+r*1.3).toFixed(1)}L${(x+r).toFixed(1)} ${(y+r*1.3).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}Z"/>`;}
+        else{const y=Y(B[i].h)-5;q+=`<path class="vfc-srs giu" d="M${(x-r).toFixed(1)} ${(y-r*1.3).toFixed(1)}L${(x+r).toFixed(1)} ${(y-r*1.3).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}Z"/>`;}}}
       if((t.id=="rsi"||t.id=="puell")&&t.zone!==false){const r=Math.max(1.6,Math.min(3,cw*.28));for(let i=a0;i<=a1;i++){const v=(R.rsi||R.puell)[i];if(v==null)continue;
         if(v<=t.v.basso)q+=`<circle class="vfc-tez su" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].l)+r+5).toFixed(1)}" r="${r.toFixed(1)}"/>`;
         else if(v>=t.v.alto)q+=`<circle class="vfc-tez giu" cx="${X(i).toFixed(1)}" cy="${(Y(B[i].h)-r-5).toFixed(1)}" r="${r.toFixed(1)}"/>`;}}
@@ -1604,7 +1633,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
      svg+=`<rect class="vfc-rb" x="${pl}" y="${r0}" width="${PW}" height="${h}"/>`;
      // v9.382 riquadro di un indicatore tecnico: scala fissa (RSI, Stocastico, MFI, Williams) o sui valori a schermo
      if(P.k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==P.k),R=t&&tecSerie(t,S.tf);if(!R)continue;const c=t.col,id=t.id,LN=EB_IND.per[id].linee;
-      const fisso={rsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={btcusd:[0,-t.v.s],puell:[t.v.alto,t.v.basso],rsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],stracq:[0],rischio:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
+      const fisso={rsi:[0,100],stochrsi:[0,100],stocastico:[0,100],mfi:[0,100],williams:[-100,0],sinewave:[-1.15,1.15]}[id],liv={btcusd:[0,-t.v.s],puell:[t.v.alto,t.v.basso],rsi:[t.v.alto,t.v.basso],stochrsi:[t.v.alto,t.v.basso],stocastico:[80,20],mfi:[80,20],williams:[-20,-80],cci:[100,-100],macd:[0],stracq:[0],rischio:[0],dpo:[0],sinewave:[0],roc:[0],momentum:[0],mvrvmom:[0],mvrvgg:[0]}[id]||[];
       let lo=Infinity,hi=-Infinity;
       if(fisso){lo=fisso[0];hi=fisso[1];}
       else{for(const n of LN)for(let i=a0;i<=a1;i++){const v=R[n][i];if(v!=null){if(v<lo)lo=v;if(v>hi)hi=v;}}
@@ -2931,6 +2960,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    `<span class="vfc-dcp"><label><span>Capitale</span><input type="number" inputmode="decimal" min="100" step="100" data-pk="cap" aria-label="Capitale in euro"><em>€</em></label>`+
    `<label><span>Rischio</span><input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" data-pk="pct" aria-label="Rischio in percentuale"><em>%</em></label>`+
    // v9.407 calcolatore dei lotti: spread (pip sui cambi) e unita' per lotto dei CFD, salvati per strumento; (i) col dettaglio
+   `<button type="button" class="vfc-d3l vfc-dsw" data-swing title="Piano swing: ingresso al 50% dell'ultima candela, stop a 2 volte il movimento di un giorno normale, obiettivo a 3 volte il rischio"><span class="vfc-dswp">Piano&nbsp;</span>swing</button>`+
    `<button type="button" class="vfc-d3l" data-lim aria-pressed="false" title="Tre limiti: la quantità è la più piccola tra rischio, volatilità e peso">3 limiti</button>`+
    `<label class="vfc-dsp"><span>Spread</span><input type="number" inputmode="decimal" min="0" step="0.1" data-lk="sp" aria-label="Spread"><em data-lu></em></label>`+
    `<label class="vfc-dlt"><span>1 lotto</span><input type="number" inputmode="decimal" min="0.0001" step="1" data-lk="lot" aria-label="Unità per lotto"></label>`+
@@ -2959,6 +2989,15 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    if(!(isFinite(v)&&(v>0||(i.dataset.lk=="sp"&&v==0)))){delete c[i.dataset.lk];L[s[0]]=c;salvaL(L);}   // vuoto o sbagliato = valore di base
    stileDC();ridisegna();});
   dc.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button"),D=DIS[DS.sel];if(!b||!D)return;
+   // v9.539 PIANO SWING (studio "edge di ogni indicatore", 21/12/2026: 915 azioni + 34 mercati, 2005-2026, due periodi):
+   //   il segnale si legge alla chiusura; il giorno dopo ordine limite al 50% della candela del segnale (l'ultima
+   //   chiusa), stop a 2 ATR 14 giornalieri, obiettivo a 3R, durata 30 candele. Sono le regole che hanno retto in tutti e
+   //   due i periodi (vedi la (i)); la posizione resta modificabile a mano come sempre.
+   if(b.dataset.swing!=null){const Bd=S.B[S.tf];if(!Bd||!Bd.length)return;const u=Bd.length-1,x=Bd[u],dir=D.k=="lungo"?1:-1,a=atrG(),m=(x.h+x.l)/2;
+    if(!a){console.warn("[EdgeValor] piano swing: ATR giornaliero non disponibile");return;}
+    const dist=m*a*2,t0=i2t(u+1),t1=i2t(u+1+(S.tf=="d"?30:S.tf=="w"?6:30));
+    D.p=[{t:t0,y:m},{t:t1,y:m-dir*dist},{t:t1,y:m+dir*3*dist}];delete D.hs;delete D.ht;D.piano=1;
+    console.log("[EdgeValor] piano swing",D.k,"ingresso",m,"stop",m-dir*dist,"obiettivo",m+dir*3*dist);salvaD();aggiornaDT();stileDC();ridisegna();return;}
    if(b.dataset.lim!=null){const o=OPZR();o.lim=!o.lim;salvaR(o);console.log("[EdgeValor] lotti: tre limiti",o.lim?"accesi":"spenti");stileDC();ridisegna();return;}
    if(b.dataset.c)D.c=b.dataset.c;else if(b.dataset.w)D.w=[0,1.2,2,3][+b.dataset.w];else if(b.dataset.ds!=null)D.s=!D.s;else if(b.dataset.dd!=null){cancella();return;}
    DS.ult={c:D.c,w:D.w,s:D.s};salvaD();aggiornaDT();ridisegna();});
@@ -2982,6 +3021,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
         `<br>${L.chi=="r"?"<b>":""}Rischio ${fx(o.pct,1)}%: fino a ${esc(eur(L.r))}${L.chi=="r"?"</b>":""}`+
         (L.v!=null?`<br>${L.chi=="v"?"<b>":""}Volatilità ${fx(o.pct/2,2)}% (un giorno normale ${fx(L.a21*100,1)}%): fino a ${esc(eur(L.v))}${L.chi=="v"?"</b>":""}`:"")+
         (L.p!=null?`<br>${L.chi=="p"?"<b>":""}Peso massimo 10%: fino a ${esc(eur(L.p))}${L.chi=="p"?"</b>":""}`:""))(c.lim):"")+
+      (D.piano?`<br><b>Piano swing</b>: ordine limite al 50% dell'ultima candela, stop 2 ATR, obiettivo 3R, 30 candele. `+(q.sp.t=="az"?`Studio su 915 azioni (2005-2026, due periodi): in media +0,13/+0,19R a operazione, 4 su 10 vinte, durata media 3 settimane; 8 su 100 escono con un salto oltre lo stop (conti, notizie). Il vantaggio viene dalla gestione, non dal segnale.`:`Su cambi, metalli ed energia lo studio non ha trovato un risultato stabile tra i due periodi: il piano dà stop e obiettivo coerenti con il movimento del mercato, senza un vantaggio misurato.`):"")+
       `<br>Il grafico mostra l'ultimo prezzo: scrivi lo spread del tuo broker${q.sp.t=="cfd"?" e il suo lotto":""}.`;}}
    dc.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",(D.c||COLD[0])==b.dataset.c));
    dc.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",(D.w||2)==[0,1.2,2,3][+b.dataset.w]));

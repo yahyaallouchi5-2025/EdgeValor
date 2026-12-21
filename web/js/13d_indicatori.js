@@ -205,6 +205,20 @@ const EB_IND=(function(){
    if(cur)cur.b=i;}
   box.forEach(b=>{b.ok=valido(b,b.e=="su"?b.b:Math.min(n-1,b.b));delete b.ok_i;});
   return {alto,fondo,stop,box,op};}
+ /* v9.537 STOCHASTIC RSI di Tom Basso ("The All-Weather Trader", cap. "Noise in the markets"; Ya, 20/12/2026).
+    k = posizione dell'RSI(n) tra minimo e massimo dell'RSI nelle ultime n candele, da 0 a 100.
+    Segnali del libro, SOLO quando il prezzo e' dentro la fascia di rumore (media esponenziale fn +- 2 ATR fn):
+    k sotto "basso" e la candela dopo supera il massimo -> acquisto (sig = 1 sulla candela d'ingresso, px = max(apertura,
+    massimo di ieri)); k sopra "alto" e la candela dopo rompe il minimo -> vendita (sig = -1). Stessa regola dello studio
+    (cartella libri, basso2.py) da cui escono i numeri della (i). */
+ function srsi(K,p){const n=Math.max(2,Math.round(p.n||21)),fn=Math.max(5,Math.round(p.fascia||50)),r=rsi(K,{n}).rsi,len=K.c.length,k=N(len),sig=N(len),px=N(len);
+  for(let i=n;i<len;i++){let lo=Infinity,hi=-Infinity,ok=true;for(let j=i-n+1;j<=i;j++){if(r[j]==null){ok=false;break;}lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j]);}
+   if(ok)k[i]=hi>lo?(r[i]-lo)/(hi-lo)*100:50;}
+  const f=kelt(K,{n:fn,mult:2}),O=K.o||K.c;
+  for(let i=0;i+1<len;i++){if(k[i]==null||f.alta[i]==null)continue;const dentro=K.c[i]>=f.bassa[i]&&K.c[i]<=f.alta[i];if(!dentro)continue;
+   if(k[i]<p.basso&&K.h[i+1]>K.h[i]){sig[i+1]=1;px[i+1]=Math.max(O[i+1],K.h[i]);}
+   else if(k[i]>p.alto&&K.l[i+1]<K.l[i]){sig[i+1]=-1;px[i+1]=Math.min(O[i+1],K.l[i]);}}
+  return {k,sig,px};}
  const catalogo=[
   {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
   {id:"canale",nome:"Canale massimi e minimi",cat:"Tendenza",dove:"prezzo",par:[P("n","Periodo",55,5,300)],linee:["massimo","minimo","centro"],f:canale},
@@ -214,6 +228,7 @@ const EB_IND=(function(){
   {id:"sar",nome:"Parabolic SAR",cat:"Tendenza",dove:"prezzo",par:[P("passo","Passo",0.02,0.005,0.1,0.005),P("max","Massimo",0.2,0.05,0.5,0.05)],linee:["sar"],f:sar},
   {id:"ichimoku",nome:"Ichimoku",cat:"Tendenza",dove:"prezzo",par:[P("tenkan","Tenkan",9,3,60),P("kijun","Kijun",26,5,120),P("senkou","Senkou B",52,10,240)],linee:["tenkan","kijun","spanA","spanB"],f:ichi},
   {id:"rsi",nome:"RSI",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,2,100),P("basso","Ipervenduto sotto",30,5,45),P("alto","Ipercomprato sopra",70,55,95)],linee:["rsi"],f:rsi},
+  {id:"stochrsi",nome:"Stochastic RSI (Basso)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",21,5,60),P("basso","Ipervenduto sotto",20,5,45),P("alto","Ipercomprato sopra",80,55,95),P("fascia","Fascia di rumore (candele)",50,10,200)],linee:["k"],f:srsi},
   {id:"stocastico",nome:"Stocastico",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100),P("k","Media %K",3,1,20),P("d","Media %D",3,1,20)],linee:["k","d"],f:stoc},
   {id:"cci",nome:"CCI",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",20,5,100)],linee:["cci"],f:cci},
   {id:"williams",nome:"Williams %R",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",14,3,100)],linee:["r"],f:will},
