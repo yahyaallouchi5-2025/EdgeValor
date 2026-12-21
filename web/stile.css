@@ -8098,6 +8098,20 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .idcm>div{flex:1;min-width:0}.idcm small{color:var(--mute);margin-left:7px;font-size:12px}.idcm p{margin:2px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}.idcm .idaut b{font-size:13px;color:var(--ink)}
 .idcmx{all:unset;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--mute);cursor:pointer;opacity:.55;flex:none}.idcmx:hover{opacity:1;background:var(--soft);color:var(--warn)}
 .idcmx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* v9.541 menu "⋮" dei commenti, modifica, conferma della segnalazione, commento dal link dell'email */
+.idcm>.idcmw{position:relative;flex:none}.idcmx svg circle{fill:currentColor;stroke:none}.idcmx[aria-expanded="true"]{opacity:1;background:var(--soft);color:var(--ink)}
+.idcmm{position:absolute;right:0;top:30px;z-index:30;min-width:200px;background:var(--card);border:1px solid #333a46;border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column}
+.idcmm[hidden]{display:none}.idcmm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.idcmm button{all:unset;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font:600 13.5px system-ui;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.idcmm button:hover,.idcmm button:focus-visible{background:var(--soft);color:var(--ink)}.idcmm button.rosso{color:var(--s)}.idcmm button.giallo{color:var(--warn)}
+.idcmm button[disabled]{opacity:.5;cursor:default}.idcmm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.idcmed textarea{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg2,#11141a);border:1px solid var(--b);border-radius:9px;color:var(--ink);font:inherit;font-size:13.5px;padding:8px 10px;resize:vertical}
+.idcmed .idfi{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.idgrz{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 11px;border-radius:10px;font-size:13px;color:var(--ink2);background:color-mix(in srgb,var(--b) 10%,transparent);border:1px solid color-mix(in srgb,var(--b) 35%,transparent)}
+.idgrz svg{width:15px;height:15px;flex:none;margin-top:2px;fill:none;stroke:var(--b);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.idsg{color:var(--warn)}.idblocc{color:var(--warn)}
+.idcm.luce{background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:10px;padding-left:8px;padding-right:8px;transition:background 1.5s}
+.idbtn.p.rosso{background:var(--s);border-color:var(--s);color:#fff}
 .idinp{display:flex;gap:8px;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 11px;background:var(--card2);transition:border-color .15s}
 .idinp:focus-within{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .idinp input{all:unset;flex:1;min-width:0;font:14px system-ui;color:var(--ink);padding:6px 0}.idinp input::placeholder{color:var(--mute)}
