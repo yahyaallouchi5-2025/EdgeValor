@@ -8327,3 +8327,32 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .vfc-idea .vfc-indb,.vfc-idea .vfc-setb,.vfc-idea .vfc-tla,.vfc-idea .vfc-tlr button,.vfc-idea .vfc-dsb,.vfc-idea .vfc-dmen{display:none!important}
 .vfc-idea .vfc-tfb,.vfc-idea .vfc-nome{pointer-events:none}.vfc-idea .vfc-tfb svg,.vfc-idea .vfc-nome svg{display:none}
 .vfc-idea .vfc-clk,.vfc-idea [data-pub],.vfc-idea [data-rp],.vfc-idea [data-carta],.vfc-idea [data-pop],.vfc-idea .vfc-pfw,.vfc-idea .vfc-dt,.vfc-idea .vfc-dtw{display:none!important}
+/* ===== v9.546 DASHBOARD DI BENVENUTO: prima card = il portafoglio (04i_benvenuto.js) ===== */
+#kpis.kzg>.kzb{grid-column:1/-1;order:-1;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:20px 22px 18px;border-color:color-mix(in srgb,var(--acc) 38%,var(--line));
+ background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 13%,var(--card)),var(--card) 55%)}
+#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz5{order:3}#kpis.kzben>.kz1{order:4}
+.kzb-k{display:flex;align-items:center;gap:7px;font:700 11.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.kzb-k i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.kzb-t{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.2px;text-transform:none;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kzb-tag{padding:3px 10px;border-radius:99px;font:700 12px system-ui;letter-spacing:0;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.kzb-s{margin:-4px 0 4px;color:var(--ink2);font-size:14.5px}
+.kzb-pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kzb-pr button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2,#0c1016);cursor:pointer;transition:border-color .15s,transform .15s}
+.kzb-pr button:hover,.kzb-pr button:focus-visible{border-color:var(--c);transform:translateY(-1px)}
+.kzb-pr i{flex:none;width:9px;height:38px;border-radius:5px;background:var(--c)}
+.kzb-pr b{display:block;font-size:15px;color:var(--ink)}.kzb-pr small{color:var(--ink2);font-size:12.5px}.kzb-pr em{margin-left:auto;font-style:normal;font-size:19px;color:var(--mute)}
+.kzb-go{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:13px 16px;border-radius:12px;font:800 15px system-ui;text-align:center;
+ background:linear-gradient(90deg,var(--acc),var(--c1,#5fb2ff));color:#04201d;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.kzb-go:hover,.kzb-go:focus-visible{transform:translateY(-1px);box-shadow:0 8px 22px rgba(46,196,182,.3)}
+.kzb-go svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kzb-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kzb-due div{padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2,#0c1016)}
+.kzb-due small{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.kzb-due b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}.kzb-due b.su{color:var(--b)}.kzb-due b.giu{color:var(--s)}
+.kzb-f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2)}
+.kzb-f button{all:unset;cursor:pointer;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}.kzb-f button:hover{color:var(--ink)}
+.kzlista .kzlr.kzlch b{font-weight:600;color:var(--ink2)}
+@media (min-width:901px){#kpis.kzg>.kzb[data-stato="scelto"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;column-gap:22px;row-gap:6px}
+ .kzb[data-stato="scelto"] .kzb-k{grid-column:1/-1}.kzb[data-stato="scelto"] .kzb-go{width:auto;margin:0;padding:13px 22px}.kzb[data-stato="scelto"] .kzb-f{grid-column:1/-1}}
+@media (max-width:600px){#kpis.kzg>.kzb{padding:16px 16px 15px}.kzb-t{font-size:20px}.kzb-pr{grid-template-columns:1fr;gap:8px}.kzb-go{font-size:14.5px;padding:13px 12px}}
+
