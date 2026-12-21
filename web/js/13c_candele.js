@@ -2661,8 +2661,8 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   const eur=v=>v==null||!isFinite(v)?"–":Math.round(v).toLocaleString(EB_LOC,{useGrouping:"always"})+" €";   // 1.287 € (in italiano 4 cifre non avrebbero il punto)
   const pcP=(a,b)=>{const v=(b/a-1)*100;return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),2)+"%";};
   // ATR 14 giornaliero in % dell'ultima chiusura (dalle candele giornaliere, se ci sono)
-  function atrG(){const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d;if(!B||B.length<16)return null;let a=null;
-   for(let i=1;i<B.length;i++){const x=B[i],pc=B[i-1].c,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));a=a==null?tr:i<=14?(a*(i-1)+tr)/i:(a*13+tr)/14;}
+  function atrG(n){n=n||14;const T=S.Bt&&S.Bt.d,B=T?T.B:S.B.d;if(!B||B.length<n+2)return null;let a=null;
+   for(let i=1;i<B.length;i++){const x=B[i],pc=B[i-1].c,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));a=a==null?tr:i<=n?(a*(i-1)+tr)/i:(a*(n-1)+tr)/n;}
    const c=B[B.length-1].c;return c>0?a/c:null;}
   function nuovaPos(k,q){const dir=k=="lungo"?1:-1,a=atrG(),dist=a?q.y*a*1.5:(G.hi-G.lo)*.08,t1=i2t(t2i(q.t)+(G.W<600?12:20));
    return {k,p:[{t:q.t,y:q.y},{t:t1,y:q.y-dir*dist},{t:t1,y:q.y+dir*2*dist}]};}
@@ -2684,7 +2684,15 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   function contiPos(D){const dir=D.k=="lungo"?1:-1,E=D.p[0].y,Sp=D.p[1].y,Tg=D.p[2].y,o=OPZR(),B=S.B[S.tf],sim=!!D.sim;
    if(sim&&RP.on&&B&&B.length)rpStoria(D,B);
    const S0=sim&&D.hs&&D.hs.length?D.hs[0].y:Sp,dS=Math.abs(E-S0);   /* distanza dello stop iniziale = 1R */
-   const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,rischio=o.cap*o.pct/100*(D.mult>1?D.mult:1),ctrv=rp>0?rischio/rp:null,ora=prezzoOra();
+   const rp=dS/E,rr=dS?Math.abs(Tg-E)/dS:0,ora=prezzoOra();let rischio=o.cap*o.pct/100*(D.mult>1?D.mult:1),lim=null;
+   // v9.536 TRE LIMITI (Tom Basso, "The All-Weather Trader"; Ya, 20/12/2026): con l'interruttore "3 limiti" acceso la
+   //   posizione e' la PIU' PICCOLA tra: 1) rischio = rischio % del capitale / distanza dello stop; 2) volatilita' = meta'
+   //   del rischio % / movimento di un giorno normale (ATR 21 giornaliero); 3) peso = al massimo il 10% del capitale, solo
+   //   per azioni ed ETF (su cambi e CFD si lavora a margine: il peso non si applica). lim = {r,v,p: controvalore
+   //   permesso da ogni limite, chi: quello che decide}. Spento = calcolo di prima (solo rischio).
+   if(o.lim&&rp>0){const a21=atrG(21),sp0=specStr(),r0=rischio/rp,v0=a21?o.cap*o.pct/200*(D.mult>1?D.mult:1)/a21:null,p0=sp0&&sp0.t=="az"?o.cap*.1:null;
+    lim={r:r0,v:v0,p:p0,a21,chi:"r"};let m=r0;if(v0!=null&&v0<m){m=v0;lim.chi="v";}if(p0!=null&&p0<m){m=p0;lim.chi="p";}rischio=m*rp;}
+   const ctrv=rp>0?rischio/rp:null;
    const R=ora!=null&&dS?dir*(ora-E)/dS:null;
    // esito sulle candele dopo quella d'ingresso, fino al bordo destro: tocca prima lo stop o l'obiettivo?
    // v9.470 (Ya, 18/12/2026: "il prezzo ha toccato lo stop ma lo ha letto solo quando ho allargato il risk reward") nel
@@ -2693,7 +2701,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     for(let i=Math.max(0,i0);i<=i1;i++){const x=B[i],sp=sim?valeA(D.hs,x.t,Sp):Sp,tg=sim?valeA(D.ht,x.t,Tg):Tg,st=dir>0?x.l<=sp:x.h>=sp,ob=dir>0?x.h>=tg:x.l<=tg;
      if(st){esito="stop";iu=i;U=sim&&x.o!=null?(dir>0?Math.min(sp,x.o):Math.max(sp,x.o)):sp;break;}
      if(ob){esito="obiettivo";iu=i;U=sim&&x.o!=null?(dir>0?Math.max(tg,x.o):Math.min(tg,x.o)):tg;break;}}}
-   const c={dir,E,Sp,Sp0:S0,Tg,dS,rp,rr,rischio,ctrv,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito,iu,U,Rx:U!=null&&dS?dir*(U-E)/dS:null};
+   const c={dir,E,Sp,Sp0:S0,Tg,dS,rp,rr,rischio,ctrv,lim,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito,iu,U,Rx:U!=null&&dS?dir*(U-E)/dS:null};
    // v9.407 lotti: con la quantita' arrotondata il rischio, il risultato e il valore diventano quelli VERI (spread compreso)
    const q=lotti(c);c.q=q;
    if(q&&q.stato=="ok"){const u=q.n*q.lot*q.k;c.rischio=q.rr;c.ctrv=q.ctrv;c.leva=q.ctrv/o.cap;c.utile=u*Math.max(0,Math.abs(Tg-E)-q.spP);
@@ -2790,7 +2798,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
      `<line class="vfc-pe" x1="${x0}" x2="${x1}" y1="${h(yE)}" y2="${h(yE)}"/>`;
     if(c.ora!=null){const yo=p2y(c.ora);if(yo>=pt&&yo<=pt+PH&&c.R!=null)o+=`<line class="vfc-po ${c.R>=0?"su":"giu"}" x1="${x0}" x2="${x1}" y1="${h(yo)}" y2="${h(yo)}"/>`;}
     // v9.500 (reel in inglese: "Obiettivo", "valore", "ora" restavano in italiano sul grafico) etichette della posizione in inglese
-    const enP=t=>EB_LANG!="en"?t:[["Obiettivo ","Target "],[" · stop toccato"," · stop hit"],[" · obiettivo raggiunto"," · target hit"],[" · ora "," · now "],["apri ","open "],[" · valore "," · value "],["sotto il minimo · serve ","below minimum · needs "],["rischio sotto il minimo: ","risk below minimum: "],["lotti in calcolo…","lots being calculated…"],[" non disponibile"," not available"],["cambio ","rate "],[" · leva "," · leverage "],["pareggio","break-even"],["1 lotto","1 lot"],[" lotti"," lots"],["1 azione","1 share"],[" azioni"," shares"]].reduce((x,[i,e])=>x.split(i).join(e),t);
+    const enP=t=>EB_LANG!="en"?t:[["Obiettivo ","Target "],[" · stop toccato"," · stop hit"],[" · obiettivo raggiunto"," · target hit"],[" · ora "," · now "],["apri ","open "],[" · valore "," · value "],[" · limite volatilità"," · volatility limit"],[" · limite peso 10%"," · 10% weight limit"],["sotto il minimo · serve ","below minimum · needs "],["rischio sotto il minimo: ","risk below minimum: "],["lotti in calcolo…","lots being calculated…"],[" non disponibile"," not available"],["cambio ","rate "],[" · leva "," · leverage "],["pareggio","break-even"],["1 lotto","1 lot"],[" lotti"," lots"],["1 azione","1 share"],[" azioni"," shares"]].reduce((x,[i,e])=>x.split(i).join(e),t);
     const etq=(y,txt,cl,sopra)=>{txt=enP(txt);const ww=txt.length*6.3+12,bx=Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),by=sopra?y-24:y+4;
      return `<rect class="vfc-dmb ${cl}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="4"/><text class="vfc-dmt" x="${(bx+6).toFixed(1)}" y="${(by+14).toFixed(1)}">${esc(txt)}</text>`;};
     const sopraT=yT<yE,piu=v=>{const r=Math.round(v);return (r>=0?"+":"−")+eur(Math.abs(r));},q=c.q,qok=q&&q.stato=="ok",ut=qok?c.utile:c.rischio*c.rr;
@@ -2805,7 +2813,8 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     // v9.407 pillola dell'ingresso: QUANTITA' da aprire (lotti o azioni), valore e leva; rischio troppo basso per il minimo
     const qt=!q?`apri ${eur(c.ctrv)}`:q.stato=="ok"?qtaT(q)+(cp?"":` · valore ${eur(c.ctrv)}`):q.stato=="piccolo"?(cp?`sotto il minimo · serve ${eur(q.minR)}`:`rischio sotto il minimo: ${q.sp.t=="az"?"1 azione":fx(q.sp.min,q.sp.min<.1?2:1)+" lotti"} = ${eur(q.minR)}`)
      :q.stato=="attesa"?"lotti in calcolo…":`cambio ${q.sp.q} non disponibile`;
-    const tp=enP(`${c.dir>0?"Long":"Short"} · ${qt}${!cp&&c.leva>1&&(!q||q.stato=="ok")?" · leva "+fx(c.leva,1)+"×":""}${q&&q.stato=="piccolo"?"":es||ora}`),ww=tp.length*6.3+12;
+    const lm=!cp&&c.lim&&c.lim.chi!="r"&&(!q||q.stato=="ok")?(c.lim.chi=="v"?" · limite volatilità":" · limite peso 10%"):"";
+    const tp=enP(`${c.dir>0?"Long":"Short"} · ${qt}${lm}${!cp&&c.leva>1&&(!q||q.stato=="ok")?" · leva "+fx(c.leva,1)+"×":""}${q&&q.stato=="piccolo"?"":es||ora}`),ww=tp.length*6.3+12;
     const bx=x1+8+ww<=R-2?x1+8:x0-8-ww>=pl+2?x0-8-ww:Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),cl=q&&q.stato=="piccolo"?"giu":es?(c.esito=="stop"?"giu":"su"):c.R==null?"":c.R>=0?"su":"giu";
     o+=`<rect class="vfc-pmb ${cl}" x="${bx.toFixed(1)}" y="${(yE-10).toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="10"/><text class="vfc-pmt" x="${(bx+6).toFixed(1)}" y="${(yE+4).toFixed(1)}">${esc(tp)}</text>`;
     const tg=(y,txt,c2)=>y<pt||y>pt+PH?"":(DY.push(y),`<rect class="vfc-ptag ${c2}" x="${R+1}" y="${(y-9).toFixed(1)}" width="${pr-2}" height="18" rx="3"/><text class="vfc-ptt" x="${R+6}" y="${(y+4).toFixed(1)}">${txt}</text>`);
@@ -2920,6 +2929,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    `<span class="vfc-dcp"><label><span>Capitale</span><input type="number" inputmode="decimal" min="100" step="100" data-pk="cap" aria-label="Capitale in euro"><em>€</em></label>`+
    `<label><span>Rischio</span><input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" data-pk="pct" aria-label="Rischio in percentuale"><em>%</em></label>`+
    // v9.407 calcolatore dei lotti: spread (pip sui cambi) e unita' per lotto dei CFD, salvati per strumento; (i) col dettaglio
+   `<button type="button" class="vfc-d3l" data-lim aria-pressed="false" title="Tre limiti: la quantità è la più piccola tra rischio, volatilità e peso">3 limiti</button>`+
    `<label class="vfc-dsp"><span>Spread</span><input type="number" inputmode="decimal" min="0" step="0.1" data-lk="sp" aria-label="Spread"><em data-lu></em></label>`+
    `<label class="vfc-dlt"><span>1 lotto</span><input type="number" inputmode="decimal" min="0.0001" step="1" data-lk="lot" aria-label="Unità per lotto"></label>`+
    `<details class="info vfc-dci"><summary title="Come si calcola" aria-label="Come si calcola">i</summary><div data-li></div></details></span>`+
@@ -2947,12 +2957,14 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    if(!(isFinite(v)&&(v>0||(i.dataset.lk=="sp"&&v==0)))){delete c[i.dataset.lk];L[s[0]]=c;salvaL(L);}   // vuoto o sbagliato = valore di base
    stileDC();ridisegna();});
   dc.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button"),D=DIS[DS.sel];if(!b||!D)return;
+   if(b.dataset.lim!=null){const o=OPZR();o.lim=!o.lim;salvaR(o);console.log("[EdgeValor] lotti: tre limiti",o.lim?"accesi":"spenti");stileDC();ridisegna();return;}
    if(b.dataset.c)D.c=b.dataset.c;else if(b.dataset.w)D.w=[0,1.2,2,3][+b.dataset.w];else if(b.dataset.ds!=null)D.s=!D.s;else if(b.dataset.dd!=null){cancella();return;}
    DS.ult={c:D.c,w:D.w,s:D.s};salvaD();aggiornaDT();ridisegna();});
   function stileDC(){const D=DS.sel!=null&&!DS.nasc?DIS[DS.sel]:null;dc.hidden=!D;if(!D)return;
    dc.classList.toggle("pos",POS.has(D.k));dc.classList.toggle("pv",D.k=="profv");dc.classList.toggle("av",D.k=="avwap");
    dc.querySelectorAll("[data-vk]").forEach(i=>{if(document.activeElement!==i){const L=VLIM[i.dataset.vk];i.value=D.o&&D.o[i.dataset.vk]!=null?D.o[i.dataset.vk]:L[2];}});
    if(POS.has(D.k)){const o=OPZR();dc.querySelectorAll("[data-pk]").forEach(i=>{if(document.activeElement!==i)i.value=o[i.dataset.pk];});
+    const b3=dc.querySelector("[data-lim]");b3.classList.toggle("on",!!o.lim);b3.setAttribute("aria-pressed",String(!!o.lim));
     // v9.407 spread, lotto e (i) dello strumento aperto
     const c=D.p.length==3?contiPos(D):null,q=c&&c.q;dc.classList.toggle("lq",!!q);dc.classList.toggle("lcfd",!!q&&q.sp.t=="cfd");
     if(q){const sp=dc.querySelector('[data-lk="sp"]'),lt=dc.querySelector('[data-lk="lot"]');
@@ -2964,6 +2976,10 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
       (ok&&q.pip1?`<br>1 pip = ${fx(q.pip1,2)} €`:"")+
       `<br>Arrotondato per difetto: minimo ${q.sp.t=="az"?"1 azione":fx(q.sp.min,q.sp.min<.1?2:1)+" lotti"}, passo ${q.sp.t=="az"?"1":fx(q.sp.st,q.sp.st<.1?2:1)}`+
       (V!="EUR"&&K?`<br>Cambio EUR/${esc(V)} ${fx(K,K>20?2:4)}`:"")+
+      (c.lim?(L=>`<br><b>Tre limiti</b>: vale il più piccolo`+
+        `<br>${L.chi=="r"?"<b>":""}Rischio ${fx(o.pct,1)}%: fino a ${esc(eur(L.r))}${L.chi=="r"?"</b>":""}`+
+        (L.v!=null?`<br>${L.chi=="v"?"<b>":""}Volatilità ${fx(o.pct/2,2)}% (un giorno normale ${fx(L.a21*100,1)}%): fino a ${esc(eur(L.v))}${L.chi=="v"?"</b>":""}`:"")+
+        (L.p!=null?`<br>${L.chi=="p"?"<b>":""}Peso massimo 10%: fino a ${esc(eur(L.p))}${L.chi=="p"?"</b>":""}`:""))(c.lim):"")+
       `<br>Il grafico mostra l'ultimo prezzo: scrivi lo spread del tuo broker${q.sp.t=="cfd"?" e il suo lotto":""}.`;}}
    dc.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",(D.c||COLD[0])==b.dataset.c));
    dc.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",(D.w||2)==[0,1.2,2,3][+b.dataset.w]));

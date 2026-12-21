@@ -7788,6 +7788,10 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 /* v9.407 calcolatore dei lotti nella barretta della posizione: spread, lotto dei CFD, (i) */
 .vfc-dcp .vfc-dsp,.vfc-dcp .vfc-dlt,.vfc-dcp .vfc-dci{display:none}
 .vfc-dc.lq .vfc-dcp .vfc-dsp,.vfc-dc.lq.lcfd .vfc-dcp .vfc-dlt{display:inline-flex}
+/* v9.536 interruttore "3 limiti" del calcolo dei lotti */
+.vfc-dc .vfc-d3l{width:auto;display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);font:700 11.5px system-ui;white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.vfc-dc .vfc-d3l:hover{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.vfc-dc .vfc-d3l.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 60%,var(--line));background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+@media (max-width:640px){.vfc-dc .vfc-d3l{width:auto;padding:0 6px;font-size:10.5px}.vfc-dc,.vfc-dc .vfc-dcp{flex-wrap:nowrap}.vfc-dc.pos .vfc-dcp label{padding:0 5px}.vfc-dc.pos .vfc-dcp input[data-pk="cap"]{width:46px}.vfc-dc.pos .vfc-dcp input[data-pk="pct"]{width:26px}.vfc-dc.pos .vfc-dcp .vfc-dsp>span{display:none}.vfc-dc.pos{max-width:calc(100% - 8px)}}
 .vfc-dc.lq .vfc-dcp .vfc-dci{display:inline-flex;position:relative;margin-left:2px}
 .vfc-dcp input[data-lk="sp"]{width:44px}.vfc-dcp input[data-lk="lot"]{width:52px}
 .vfc-dci>div{position:absolute;top:32px;right:0;z-index:30;width:max-content;max-width:min(300px,86vw);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 12px/1.5 system-ui;box-shadow:0 8px 24px rgba(0,0,0,.35)}
