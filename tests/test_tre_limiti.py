@@ -12,6 +12,7 @@ class TestTreLimiti(unittest.TestCase):
         self.assertIn('sp0.t=="az"?o.cap*.1', s)                   # peso 10% solo su azioni ed ETF
         self.assertIn("rischio=m*rp", s)                           # vale il piu' piccolo
         self.assertIn("data-lim", s)                               # interruttore nella barra
+        self.assertIn("lim.uguale", s)                             # v9.538 etichetta solo se il limite cambia la quantita'
 
     def test_css_telefono(self):
         c = open(os.path.join(WEB, "stile.css"), encoding="utf-8").read()

@@ -2704,6 +2704,8 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    const c={dir,E,Sp,Sp0:S0,Tg,dS,rp,rr,rischio,ctrv,lim,leva:ctrv/o.cap,ora,R,eR:R!=null?R*rischio:null,esito,iu,U,Rx:U!=null&&dS?dir*(U-E)/dS:null};
    // v9.407 lotti: con la quantita' arrotondata il rischio, il risultato e il valore diventano quelli VERI (spread compreso)
    const q=lotti(c);c.q=q;
+   // v9.538 il limite vince sulla carta ma, arrotondata, la quantita' e' la stessa del solo rischio: niente etichetta
+   if(lim&&lim.chi!="r"&&q&&q.stato=="ok"){const qR=lotti(Object.assign({},c,{rischio:lim.r*rp}));lim.uguale=!!(qR&&qR.stato=="ok"&&qR.n==q.n);}
    if(q&&q.stato=="ok"){const u=q.n*q.lot*q.k;c.rischio=q.rr;c.ctrv=q.ctrv;c.leva=q.ctrv/o.cap;c.utile=u*Math.max(0,Math.abs(Tg-E)-q.spP);
     c.eR=R!=null?u*(R*dS-q.spP):null;}
    // v9.462 risultato in euro di un R qualsiasi (uscita a stop spostato, pareggio, obiettivo): stessa regola del risultato di adesso
@@ -2813,7 +2815,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     // v9.407 pillola dell'ingresso: QUANTITA' da aprire (lotti o azioni), valore e leva; rischio troppo basso per il minimo
     const qt=!q?`apri ${eur(c.ctrv)}`:q.stato=="ok"?qtaT(q)+(cp?"":` · valore ${eur(c.ctrv)}`):q.stato=="piccolo"?(cp?`sotto il minimo · serve ${eur(q.minR)}`:`rischio sotto il minimo: ${q.sp.t=="az"?"1 azione":fx(q.sp.min,q.sp.min<.1?2:1)+" lotti"} = ${eur(q.minR)}`)
      :q.stato=="attesa"?"lotti in calcolo…":`cambio ${q.sp.q} non disponibile`;
-    const lm=!cp&&c.lim&&c.lim.chi!="r"&&(!q||q.stato=="ok")?(c.lim.chi=="v"?" · limite volatilità":" · limite peso 10%"):"";
+    const lm=!cp&&c.lim&&c.lim.chi!="r"&&!c.lim.uguale&&(!q||q.stato=="ok")?(c.lim.chi=="v"?" · limite volatilità":" · limite peso 10%"):"";
     const tp=enP(`${c.dir>0?"Long":"Short"} · ${qt}${lm}${!cp&&c.leva>1&&(!q||q.stato=="ok")?" · leva "+fx(c.leva,1)+"×":""}${q&&q.stato=="piccolo"?"":es||ora}`),ww=tp.length*6.3+12;
     const bx=x1+8+ww<=R-2?x1+8:x0-8-ww>=pl+2?x0-8-ww:Math.max(pl+2,Math.min(R-ww-2,(x0+x1)/2-ww/2)),cl=q&&q.stato=="piccolo"?"giu":es?(c.esito=="stop"?"giu":"su"):c.R==null?"":c.R>=0?"su":"giu";
     o+=`<rect class="vfc-pmb ${cl}" x="${bx.toFixed(1)}" y="${(yE-10).toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="10"/><text class="vfc-pmt" x="${(bx+6).toFixed(1)}" y="${(yE+4).toFixed(1)}">${esc(tp)}</text>`;
