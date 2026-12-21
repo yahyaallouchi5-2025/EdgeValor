@@ -202,6 +202,25 @@ const SIMT=()=>true||FOND();
   // v9.532 O.idea = {st, t, tf}: grafico dell'idea della Community, in sola lettura (vedi memIdea sopra)
   const IDEA=O.idea&&O.idea.st&&s?O.idea:null;
   const localStorage=IDEA?memIdea(IDEA,s[0]):window.localStorage;
+  // v9.535 PLAY DELL'IDEA (Ya, 21/12/2026: "un'unica anteprima con un play: cliccando mi mostra il dopo della mia analisi,
+  //   come TradingView"). Con opz.idea.play il grafico dell'autore si apre FERMO alla candela della pubblicazione (quello
+  //   che l'autore vedeva); Play fa comparire le candele arrivate dopo, una alla volta (circa 3 secondi), sugli stessi
+  //   disegni e indicatori. IDF.n = quante candele si disegnano (null = tutte), ip = candela della pubblicazione.
+  //   Le candele non si toccano: e' il disegno che ne vede solo le prime n (vedi disegna). DEBUG: "[EdgeValor] idea: play".
+  const IDF={n:null,tf:null,ip:0,i0:0,i1:0,tm:0,fatto:false};
+  function ideaVista(n){const v=S.v[IDF.tf];if(v)v.i1=Math.max(v.i0+10,Math.min(IDF.i1,n+Math.max(2,Math.round((n-v.i0)*.06))));}
+  function ideaPrima(){clearInterval(IDF.tm);IDF.tm=0;if(IDF.tf==null)return;IDF.n=IDF.ip+1;const v0=S.v[IDF.tf];if(v0){v0.i0=IDF.i0;v0.i1=0;}S.yz=1;S.yo=0;ideaVista(IDF.n);S.ci=null;ridisegna();console.log("[EdgeValor] idea: play, torno alla pubblicazione");}
+  function ideaPlay(fine){if(IDF.tf==null||IDF.tm)return;const N=(S.B[IDF.tf]||[]).length,da=IDF.n==null?N:IDF.n;if(da>=N){IDF.n=null;if(fine)fine();return;}
+   const passi=Math.min(N-da,70);let k=0;console.log("[EdgeValor] idea: play,",N-da,"candele dopo la pubblicazione");
+   // il "dopo" deve vedersi: se la vista dell'autore e' molto piu' lunga delle candele arrivate dopo, ci si avvicina
+   //   alla pubblicazione (almeno 60 candele prima, 4 volte quelle dopo); "Analisi" riporta alla vista dell'autore
+   {const v=S.v[IDF.tf],pr=Math.max(60,4*(N-1-IDF.ip));if(v&&S.tf==IDF.tf&&IDF.ip-v.i0>pr){v.i0=IDF.ip-pr;v.i1=0;S.yz=1;S.yo=0;ideaVista(da);}}
+   IDF.tm=setInterval(()=>{k++;const n=k>=passi?N:Math.round(da+(N-da)*k/passi);IDF.n=n>=N?null:n;if(S.tf==IDF.tf)ideaVista(n);ridisegna();
+    if(k>=passi){clearInterval(IDF.tm);IDF.tm=0;if(fine)fine();}},45);}
+  function ideaAvvia(tf){if(!IDEA||typeof IDEA.play!="function"||IDF.fatto||tf!=S.tf)return;IDF.fatto=true;const B=S.B[tf];let ip=-1;for(let i=0;i<B.length;i++)if(B[i].t<=IDEA.t)ip=i;
+   const dopo=ip<0?0:B.length-1-ip;if(ip>=10&&dopo>=1){IDF.tf=tf;IDF.ip=ip;IDF.i0=S.v[tf].i0;IDF.i1=S.v[tf].i1;IDF.n=ip+1;ideaVista(IDF.n);}
+   console.log("[EdgeValor] idea: play pronto, candele dopo la pubblicazione:",dopo);
+   try{IDEA.play({dopo:IDF.tf?dopo:0,avvia:ideaPlay,prima:ideaPrima});}catch(e){console.warn("[EdgeValor] idea: play non collegato",e);}}
   if(!s||isNaN(t0)){box.innerHTML=`<p class="small vfc-v">Grafico non disponibile per questo strumento.</p>`;return;}
   const m=z.m||{},ing=ts((m.ingresso||{}).utc),fine=(m.A||{}).fine||{},aperto=!z.chiuso||(m.fine||{}).in_corso;
   const usc=aperto?NaN:ts(fine.utc);
@@ -595,7 +614,7 @@ const SIMT=()=>true||FOND();
      if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
-    if(!S.v[tf])S.v[tf]=vistaIniziale(tf);disegna();});}
+    if(!S.v[tf])S.v[tf]=vistaIniziale(tf);ideaAvvia(tf);disegna();});}
   W0.querySelectorAll("[data-tf]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.tf!=S.tf)mostra(b.dataset.tf);});
   if(SOLO_D.has(s[0])||O.d1)W0.querySelectorAll('[data-tf="h"],[data-tf="4h"]').forEach(b=>b.hidden=true);
   // v9.165 TIMEFRAME A TENDINA (Ya, 02/12/2026: "Daily, H4, H1: prima clicchi e spunta quale scegliere, meno rumore"):
@@ -1302,7 +1321,10 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   // v9.534 (Ya: "diversi indicatori non hanno l'occhio per nasconderli") Livelli, Profilo, medie, svolte, riquadri COT...:
   //   un indicatore nascosto resta nell'elenco e nelle impostazioni ma non si disegna. Per non toccare i 29 punti che leggono
   //   S.ind, il disegno vede una copia con i nascosti spenti; la scelta resta nel browser (ebIndNasc).
-  function disegna(){const NS=S.nasc;if(!NS||!NS.size)return disegna0();const I0=S.ind;S.ind=Object.assign({},I0);NS.forEach(k=>{S.ind[k]=false;});try{disegna0();}finally{S.ind=I0;}}
+  function disegna(){const NS=S.nasc,tf=S.tf,B0=S.B[tf],taglia=IDF.n!=null&&IDF.tf==tf&&B0&&B0.length>IDF.n;if(!taglia&&(!NS||!NS.size))return disegna0();
+   const I0=S.ind;if(NS&&NS.size){S.ind=Object.assign({},I0);NS.forEach(k=>{S.ind[k]=false;});}
+   const V0=S.vivo;if(taglia){S.B[tf]=B0.slice(0,IDF.n);S.vivo=null;}   // v9.535 play dell'idea: il disegno vede solo le candele fino a IDF.n (senza il prezzo di adesso)
+   try{disegna0();}finally{S.ind=I0;if(taglia){S.B[tf]=B0;S.vivo=V0;}}}
   function nascSalva(){try{localStorage.setItem("ebIndNasc",JSON.stringify([...S.nasc]));}catch(_){}}
   function nascCambia(k){if(S.nasc.has(k))S.nasc.delete(k);else S.nasc.add(k);nascSalva();console.log("[EdgeValor] indicatore",k,S.nasc.has(k)?"nascosto":"mostrato");tecLeg();ridisegna();}
   function disegna0(){const B=S.B[S.tf];if(!B||!B.length)return;if(SK)ohlcT(S.ci);const v=S.v[S.tf],N=B.length,d=GIOR(S.tf);

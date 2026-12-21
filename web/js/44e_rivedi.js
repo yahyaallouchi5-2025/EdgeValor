@@ -48,10 +48,14 @@
    if(tf=="4h")H=gruppo(H,"4h").map(function(x){return {t:x.k,f:x.k+144e5,o:x.o,h:x.h,l:x.l,c:x.c};});
    return {B:H,lv:tf};});}
  /* finestra: N candele prima della pubblicazione + tutte quelle dopo (raggruppate se sono troppe) */
- function finestra(R,t){var B=R.B,lv=R.lv,prima={h:72,"4h":90,d:120,w:60,m:36};
+ function finestra(R,t,t0){var B=R.B,lv=R.lv,prima={h:72,"4h":90,d:120,w:60,m:36},mx=t0>0?MAXC*1.6:MAXC;
   for(var giro=0;giro<4;giro++){var ip=-1;for(var i=0;i<B.length;i++)if(B[i].t<=t)ip=i;
    if(ip<0)return null;var dopo=B.length-1-ip,np=Math.min(ip,prima[lv]||90);
-   if(np+1+dopo<=MAXC||!SALE[lv])return {B:B.slice(ip-np),ip:np,lv:lv};
+   /* v9.535 vista dell'autore: dalla prima candela che vedeva (t0) alla pubblicazione */
+   /*   (solo se ci sta senza raggruppare le candele: con una vista di anni le candele dopo la pubblicazione finirebbero
+        dentro una sola candela settimanale e il "dopo" non si vedrebbe; in quel caso restano le candele vicine) */
+   if(t0>0&&giro==0){var a0=0;while(a0<ip&&B[a0].f<=t0)a0++;if(ip-a0>=10&&ip-a0+1+dopo<=mx)np=ip-a0;}
+   if(np+1+dopo<=mx||!SALE[lv])return {B:B.slice(ip-np),ip:np,lv:lv};
    var nl=SALE[lv];B=gruppo(B,nl).map(function(x){return {t:x.k,f:x.f,o:x.o,h:x.h,l:x.l,c:x.c};});lv=nl;}
   return null;}
  function fmtP(v){var a=Math.abs(v),d=a>=1000?1:a>=10?2:a>=1?4:5;
@@ -88,7 +92,7 @@
       quando le candele non ci sono (mercato senza dati). */
    '<div class="rvctl"><button type="button" class="rvz" data-rvz="-1" title="'+L("Riduci","Zoom out")+'" aria-label="'+L("Riduci","Zoom out")+'">−</button>'+
    '<button type="button" class="rvz" data-rvz="1" title="'+L("Ingrandisci","Zoom in")+'" aria-label="'+L("Ingrandisci","Zoom in")+'">+</button>'+
-   '<span class="rvana">'+L("Dopo la pubblicazione","After publication")+'</span></div></div>'+
+   '<button type="button" class="rvana" data-rvv="img">'+L("Analisi","Analysis")+'</button></div></div>'+
    '<button type="button" class="rvbig" data-rvv="gra"'+(vedi?"":" hidden")+' title="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'" aria-label="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'">'+ICO.play+'</button>'+
    '<button type="button" class="rvfsb" data-rvfs title="'+L("Schermo intero","Full screen")+'" aria-label="'+L("Schermo intero","Full screen")+'">'+ICO.pieno+'</button>';
   var cv=box.querySelector("canvas"),gra=box.querySelector(".rvgra"),info=box.querySelector(".rvinfo"),msg=box.querySelector(".rvmsg"),big=box.querySelector(".rvbig");
@@ -103,17 +107,28 @@
   function alt(){var w=box.getBoundingClientRect().width||innerWidth;return Math.round(Math.max(320,Math.min(innerHeight*.72,900,Math.max(w*.6,420))));}
   /* v9.532 (Ya, 20/12/2026: "quando ci clicco non vedo piu' la mia analisi") l'immagine dell'analisi resta SEMPRE
      visibile, le candele dopo la pubblicazione stanno sotto (prima con le candele l'immagine spariva) */
-  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");box.classList.toggle("rvdue",v=="gra");vert();
-   if(v=="gra")gra.style.height=pieno()?"":alt()+"px";
-   box.querySelector(".rvimg").hidden=false;gra.hidden=v!="gra";big.hidden=true;
-   if(v=="gra"){if(!S.R)carica();else{S.v=null;disegna();}}else S.mir=null;
+  /* v9.535 (Ya, 21/12/2026: "un'unica anteprima con un play: cliccando mi mostra il dopo della mia analisi, come
+     TradingView") UN SOLO RIQUADRO: si apre sull'immagine dell'analisi con il pulsante Play; Play mostra le candele vere
+     con i disegni dell'autore (se l'idea ha lo stato del grafico) e fa comparire quelle arrivate dopo la pubblicazione
+     una alla volta; "Analisi" riporta all'immagine. */
+  function vista(v){S.vista=v;box.classList.toggle("rvg",v=="gra");vert();clearInterval(S.tm);S.tm=0;
+   if(v=="gra")gra.style.height=pieno()?"":Math.max(alt(),Math.round(box.querySelector(".rvimg").getBoundingClientRect().height||0))+"px";
+   box.querySelector(".rvimg").hidden=v=="gra";gra.hidden=v!="gra";big.hidden=v=="gra"||!vedi;
+   if(v=="gra"){if(!S.R)carica();else{S.v=null;anima();}}else S.mir=null;
    console.log("[EdgeValor] com'e' andata: vista",v);}
+  /* stato del grafico dell'autore: passato da chi chiama (o.st), dal file accanto all'immagine (<id>.json) o, per le
+     idee pubblicate prima della v9.532, da ebRivedi.vecchie */
+  function statoAutore(){if(o.st!==undefined)return Promise.resolve(o.st||null);var m=/\/x\/([A-Za-z0-9_-]+)\.png/.exec(o.img||"");if(!m)return Promise.resolve(null);
+   return fetch(String(o.img).replace(/\.png(\?.*)?$/,".json"),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+    .then(function(j){return (j&&j.st)||ebRivedi.vecchie[m[1]]||null;});}
+  function anima(){var W=S.W;if(!W)return;clearInterval(S.tm);var N=W.B.length,da=W.ip+1,passi=Math.min(N-da,70),k=0;S.n=da;disegna();if(passi<1){S.n=N;return;}
+   S.tm=setInterval(function(){k++;S.n=k>=passi?N:Math.round(da+(N-da)*k/passi);disegna();if(k>=passi){clearInterval(S.tm);S.tm=0;}},45);}
   function carica(){messaggio(L("Carico le candele…","Loading candles…"));
-   candele(o).then(function(R){if(!R){messaggio("");vedi=false;vista("img");return;}
-    var W=finestra(R,o.t);if(!W){messaggio("");vedi=false;vista("img");return;}
+   Promise.all([candele(o),statoAutore()]).then(function(Q){var R=Q[0],st=Q[1];if(!R){messaggio("");vedi=false;vista("img");return;}
+    var W=finestra(R,o.t,st&&st.vista&&st.vista.t0);if(!W){messaggio("");vedi=false;vista("img");return;}S.st=st;
     S.R=R;S.W=W;S.n=W.B.length;S.ref=o.prezzo>0?o.prezzo:W.B[W.ip].c;messaggio("");
-    console.log("[EdgeValor] com'e' andata:",o.serie,"livello",W.lv,"candele",W.B.length,"prima",W.ip,"dopo",W.B.length-1-W.ip,"prezzo di allora",S.ref);
-    disegna();});}
+    console.log("[EdgeValor] com'e' andata:",o.serie,"livello",W.lv,"candele",W.B.length,"prima",W.ip,"dopo",W.B.length-1-W.ip,"prezzo di allora",S.ref,"disegni dell'autore",st&&st.dis&&st.dis.d?st.dis.d.length:0);
+    anima();});}
   function play(){clearInterval(S.tm);S.tm=0;}   /* v9.509 niente piu' Play: le candele si vedono subito tutte */
   /* finestra visibile in indici di candela [a, b): null = tutte */
   function vis0(){var N=S.W.B.length;return {a:-.5,b:N+Math.max(2,N*.04)};}
@@ -140,6 +155,7 @@
    for(var i=i0;i<fino;i++){var x=B[i],c=x.c>=x.o?SU:GIU,xx=X(i);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1;
     g.beginPath();g.moveTo(Math.round(xx)+.5,Y(x.h));g.lineTo(Math.round(xx)+.5,Y(x.l));g.stroke();
     var y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));g.fillRect(xx-bw/2,y1,bw,Math.max(1,y2-y1));}
+   if(S.st&&S.st.dis&&S.st.dis.d)forme(g,X,Y,B,top,ph,pw);
    /* prezzo di allora (orizzontale) e pubblicazione (verticale, con un piccolo triangolo in alto) */
    g.setLineDash([4,4]);g.strokeStyle=ACC;g.lineWidth=1;g.beginPath();g.moveTo(8,Y(S.ref));g.lineTo(8+pw,Y(S.ref));g.stroke();
    g.lineWidth=1.5;g.beginPath();g.moveTo(xp,top);g.lineTo(xp,top+ph);g.stroke();g.setLineDash([]);
@@ -170,6 +186,21 @@
    for(var q=0;q<T.length;q+=passo){var x=T[q][0],tw=g.measureText(T[q][1]).width;if(x<8+tw/2||x>8+pw-tw/2||x-ult<tw+18)continue;ult=x;
     g.strokeStyle="rgba(255,255,255,.035)";g.lineWidth=1;g.beginPath();g.moveTo(Math.round(x)+.5,top);g.lineTo(Math.round(x)+.5,top+ph);g.stroke();
     g.fillStyle=TXT;g.fillText(T[q][1],x,h-bot/2);}}
+  /* v9.535 DISEGNI DELL'AUTORE (stato salvato alla pubblicazione): linea orizzontale e verticale, linea di tendenza,
+     fascia di prezzo, rettangolo, cerchio. I punti sono {t: istante della candela, y: prezzo}; t -> posizione tra le
+     candele (anche se qui sono raggruppate per settimana o mese). Gli altri strumenti (Fibonacci, profili) restano
+     nell'immagine dell'analisi. */
+  function forme(g,X,Y,B,top,ph,pw){var N=B.length,XT=function(t){if(t<=B[0].t)return X(-(B[0].t-t)/(B[0].f-B[0].t));
+    for(var i=N-1;i>=0;i--)if(B[i].t<=t)return X(i+Math.min(1.5,(t-B[i].t)/((B[i].f-B[i].t)||1)));return X(0);};
+   S.st.dis.d.forEach(function(D){if(!D||!D.p||!D.p.length)return;var p=D.p,c=D.c||"#d1d4dc";g.save();g.strokeStyle=c;g.fillStyle=c;g.lineWidth=D.w||1.5;g.setLineDash(D.s?[5,4]:[]);
+    try{if(D.k=="oriz"){var y=Y(p[0].y);g.beginPath();g.moveTo(8,y);g.lineTo(8+pw,y);g.stroke();}
+     else if(D.k=="vert"){var x=XT(p[0].t);g.beginPath();g.moveTo(x,top);g.lineTo(x,top+ph);g.stroke();}
+     else if(p.length>=2){var x0=XT(p[0].t),x1=XT(p[1].t),y0=Y(p[0].y),y1=Y(p[1].y);
+      if(D.k=="trend"){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}
+      else if(D.k=="zona"){g.globalAlpha=.14;g.fillRect(8,Math.min(y0,y1),pw,Math.abs(y1-y0));g.globalAlpha=1;g.beginPath();g.moveTo(8,y0);g.lineTo(8+pw,y0);g.moveTo(8,y1);g.lineTo(8+pw,y1);g.stroke();}
+      else if(D.k=="rett"){g.globalAlpha=.14;g.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));g.globalAlpha=1;g.strokeRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));}
+      else if(D.k=="cerchio"){g.beginPath();g.ellipse((x0+x1)/2,(y0+y1)/2,Math.max(1,Math.abs(x1-x0)/2),Math.max(1,Math.abs(y1-y0)/2),0,0,Math.PI*2);g.globalAlpha=.14;g.fill();g.globalAlpha=1;g.stroke();}}}
+    catch(e){}g.restore();});}
   function tondo(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
   function etichetta(g,t,x,y,bg,fg){g.font="600 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";var tw=g.measureText(t).width+10;
    x=Math.min(x,(parseFloat(cv.style.width)||cv.width)-tw-2);   /* v9.505 un'etichetta lunga resta dentro il riquadro */
@@ -233,8 +264,14 @@
   if(window.ResizeObserver)new ResizeObserver(function(){if(box.isConnected)disegna();}).observe(gra);
   else addEventListener("resize",function(){if(box.isConnected)disegna();});
   S.apri=function(){if(vedi)vista("gra");};
-  if(vedi)vista("gra");
+  vedi=vedi&&dopoPossibile(o);big.hidden=!vedi;   /* v9.535 Play solo se dopo la pubblicazione e' gia' passata una candela */
   return S;}
+ /* v9.535 idee pubblicate PRIMA della v9.532 (senza stato del grafico nel file accanto all'immagine): stato ricostruito
+    dall'immagine pubblicata, per mostrare disegni e indicatori anche a loro. Chiave = nome dell'immagine. */
+ ebRivedi.vecchie={"6GEKETBq4b":{v:2,tf:"d",vista:{tf:"d",t0:Date.UTC(2016,9,1)},tec:[{u:"idea7rp",id:"rpbande",v:{a:2.4,b:3.5},col:"#4fd6a3",vis:true,zone:true}],
+  ind:{cor:false,cot:false,dxy:false,liv:false,m50:false,rng:false,rsi:false,coti:false,cotx:false,m200:false,prof:false,svolta:false},
+  dis:{s:"BTC-USD.CC",d:[{c:"#d1d4dc",k:"cerchio",p:[{t:1659787200000,y:10788.5},{t:1679918400000,y:21960.5}],w:1.2},{c:"#d1d4dc",k:"cerchio",p:[{t:1786968000000,y:39908.9},{t:1806667200000,y:48645.1}],w:1.2},
+   {c:"#d1d4dc",k:"oriz",p:[{t:1476576000000,y:107855.5}],w:1.2}]}}};
  /* v9.532 riga dei numeri dalla pubblicazione (variazione, massimo, minimo) per la vista dell'idea con il grafico
     dell'autore: stesse candele e stesse regole del riquadro. -> Promise di HTML ("" se le candele non ci sono) */
  ebRivedi.numeri=function(o){var en=!!o.en,L=function(a,b){return en?b:a;};

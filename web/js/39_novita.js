@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-21T12:00",t:"Community: Play sull'idea",x:"L'idea si apre sull'analisi dell'autore com'era alla pubblicazione. Con Play compaiono le candele arrivate dopo, sugli stessi disegni e indicatori; Analisi ti riporta al punto di partenza."},
   {d:"2026-12-21T09:30",t:"Grafico: occhio su ogni indicatore",x:"Livelli 55 giorni, Profilo, Correlazione e gli altri indicatori del grafico hanno ora l'occhio: li nascondi senza toglierli e ritrovi le tue impostazioni."},
   {d:"2026-12-21T09:00",t:"Grafico: il Box di Darvas",x:"Tra gli indicatori di tendenza c'è il Box di Darvas: disegna i box dove il prezzo si ferma dopo un nuovo massimo, segna l'acquisto sulla rottura e lo stop tratteggiato che sale con il prezzo. Nelle impostazioni vedi il box di oggi e come sono andate le operazioni su quel grafico."},
   {d:"2026-12-21T08:00",t:"Community: nell'idea c'è l'analisi dell'autore",x:"Aprendo un'idea vedi il grafico dell'autore con i suoi disegni e indicatori, le candele arrivate dopo e la linea tratteggiata sul momento della pubblicazione, con lo zoom. Per le idee pubblicate prima vedi l'immagine dell'analisi e sotto com'è andata."},

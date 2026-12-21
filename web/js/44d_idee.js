@@ -185,15 +185,26 @@
       le candele dopo la pubblicazione (prima l'immagine restava nascosta). L'autore puo' dare lo stato a una sua idea
       vecchia con "Aggiorna immagine" dal menu ···.
     DEBUG: console "[EdgeValor] idea: ..." */
+ const ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',ICO_RIV='<svg viewBox="0 0 24 24" aria-hidden="true" class="riv"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>';
  function graficoIdea(box,x,st){try{const sp=String(x.simbolo||"");if(sp[0]=="z"||typeof chiaveCandele!="function")return false;
    const ck=chiaveCandele(sp);if(!ck||!window.ebCandele)return false;
    const t=Date.parse(x.creata),se=serieDi(x),en=typeof EB_LANG!="undefined"&&EB_LANG=="en";
-   box.innerHTML=`<div class="idnum" aria-live="polite"></div><div class="idgv"></div>`;
-   const g=box.querySelector(".idgv");
+   /* v9.535 (Ya, 21/12/2026: "un'unica anteprima con un play: cliccando mi mostra il dopo della mia analisi") UN SOLO
+      GRAFICO: si apre fermo alla pubblicazione, come lo vedeva l'autore; il pulsante Play fa comparire le candele
+      arrivate dopo e i numeri dalla pubblicazione; lo stesso pulsante riporta all'analisi. Senza candele dopo la
+      pubblicazione il pulsante non compare. */
+   box.innerHTML=`<div class="idgw"><div class="idgv"></div><button type="button" class="idplay" hidden>${ICO_PLAY}<span></span></button></div><div class="idnum" aria-live="polite" hidden></div>`;
+   const g=box.querySelector(".idgv"),bp=box.querySelector(".idplay"),nu=box.querySelector(".idnum");let API=null,stato="prima";
+   const etic=()=>{const t=stato=="prima"?L("Com'è andata","How it went"):stato=="gira"?"":L("Analisi","Analysis");bp.querySelector("span").textContent=t;bp.dataset.s=stato;
+    bp.setAttribute("aria-label",stato=="prima"?L("Mostra le candele dopo la pubblicazione","Show the candles after publication"):L("Torna all'analisi","Back to the analysis"));
+    bp.firstElementChild.outerHTML=stato=="dopo"?ICO_RIV:ICO_PLAY;nu.hidden=stato!="dopo"||!nu.innerHTML;};
+   bp.onclick=e=>{e.stopPropagation();if(!API||stato=="gira")return;
+    if(stato=="prima"){stato="gira";etic();API.avvia(()=>{stato="dopo";etic();console.log("[EdgeValor] idea: play finito",x.id);});}
+    else{API.prima();stato="prima";etic();}};
    ebCandele(g,{id:"idea",strumento:ck.k,generato:new Date().toISOString(),
     opz:{scheda:true,pop:sp,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:typeof livelliCOT=="function"?livelliCOT(sp):null,cotc:typeof storicoComm=="function"?storicoComm(sp):null,
-     idea:{st,t,tf:x.tf},manca:()=>{console.warn("[EdgeValor] idea: candele non disponibili, torno all'immagine",sp);box.innerHTML="";rivediImmagine(box,x);}}});
-   if(se&&window.ebRivedi&&ebRivedi.numeri)ebRivedi.numeri({serie:se,tf:x.tf,t,prezzo:+x.prezzo||0,en}).then(h=>{const n=box.querySelector(".idnum");if(n&&h)n.innerHTML=h;});
+     idea:{st,t,tf:x.tf,play:api=>{API=api;if(api.dopo>0){bp.hidden=false;etic();}}},manca:()=>{console.warn("[EdgeValor] idea: candele non disponibili, torno all'immagine",sp);box.innerHTML="";rivediImmagine(box,x);}}});
+   if(se&&window.ebRivedi&&ebRivedi.numeri)ebRivedi.numeri({serie:se,tf:x.tf,t,prezzo:+x.prezzo||0,en}).then(h=>{if(nu.isConnected&&h){nu.innerHTML=h;nu.hidden=stato!="dopo";}});
    console.log("[EdgeValor] idea: grafico dell'autore",x.id,sp,x.tf);return true;}
   catch(e){console.warn("[EdgeValor] idea: grafico dell'autore non aperto",e);return false;}}
  function rivediImmagine(box,x){const se=serieDi(x);
@@ -202,7 +213,8 @@
  const datiImg=id=>A()&&A().pubblico?fetch(A().pubblico("istantanee/x/"+encodeURIComponent(id)+".json"),{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
  function rivedi(box,x){if(!box)return;const se=serieDi(x);
   datiImg(x.img).then(m=>{if(!box.isConnected)return;
-   if(m&&m.st&&graficoIdea(box,x,m.st))return;
+   const st=(m&&m.st)||(window.ebRivedi&&ebRivedi.vecchie&&ebRivedi.vecchie[x.img])||null;
+   if(st&&graficoIdea(box,x,st))return;
    rivediImmagine(box,x);});
   if(se&&x.mia&&x.serie!=se)rpc("idee_serie",{p_id:x.id,p_serie:se}).then(k=>{if(k&&k.ok){x.serie=se;console.log("[EdgeValor] community: simbolo delle candele registrato",x.id,se);}}).catch(()=>{});}
  function apri(id){const el=sez();if(!el||!id)return;S.vista="idea";S.idea=null;
