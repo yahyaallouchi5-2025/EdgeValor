@@ -8357,4 +8357,20 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 @media (max-width:600px){#kpis.kzg>.kzb{padding:16px 16px 15px}.kzb-t{font-size:20px}.kzb-pr{grid-template-columns:1fr;gap:8px}.kzb-go{font-size:14.5px;padding:13px 12px}}
 /* ===== v9.547 avvertenza legale solo in Dashboard: nelle altre schede il pie' di pagina non c'e' ===== */
 .wrap:not(:has(>#sig.on))>#foot{display:none}
+/* ===== v9.548 PORTAFOGLI: prima cosa comprare, poi lo storico, poi il registro dal vivo ===== */
+.phk{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 12px;font-size:13.5px;color:var(--ink2)}
+.phk b{color:var(--ink);font-weight:700}
+.pdx-n{margin:-6px 0 14px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+#portc>#pdash:not(:empty){margin-top:28px}
+@media (max-width:1000px){
+ #portc[data-vista="oggi"]{display:flex;flex-direction:column}
+ #portc[data-vista="oggi"]>*{min-width:0}
+ #portc[data-vista="oggi"]>.pgrid3{display:contents}
+ #portc[data-vista="oggi"]>.pgrid3>*{order:1;margin-bottom:24px}
+ #portc[data-vista="oggi"]>.ptop{order:2}
+ #portc[data-vista="oggi"]>.phero{order:3}
+ #portc[data-vista="oggi"]>#pdash{order:4}
+ #portc[data-vista="oggi"]>.pgrid3>.pcontro{order:5}
+ #portc[data-vista="oggi"]>.pgrid3>.pmc{order:6}
+}
 

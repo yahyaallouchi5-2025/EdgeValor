@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-21T22:30",t:"Portafogli: prima cosa comprare",x:"La scheda Portafogli ora apre con «Cosa comprare e quanto» del tuo profilo; sotto lo storico dal 2006 e il registro dal vivo. In Dashboard la prima card è il tuo portafoglio, con la prossima rotazione.",s:"port"},
   {d:"2026-12-21T17:00",t:"Costo della vita: menu ⋮ sui commenti",x:"Anche nella Community di Costo della vita ogni commento ha il menu ⋮: Modifica ed Elimina sui tuoi, Segnala con il motivo su quelli degli altri.",s:"costo"},
   {d:"2026-12-21T16:00",t:"Community: menu ⋮ sui commenti",x:"Ogni commento ha il menu ⋮: sui tuoi Modifica ed Elimina, su quelli degli altri Segnala con il motivo. Le segnalazioni si analizzano entro 48 ore. Le regole sono nelle Note legali, alla voce Community e moderazione.",s:"idee"},
   {d:"2026-12-21T14:30",t:"Grafico: Piano swing nella posizione",x:"Nella posizione long o short c'è il pulsante Piano swing: ingresso al 50% dell'ultima candela, stop a 2 volte il movimento di un giorno normale, obiettivo a 3 volte il rischio, 30 candele. Nella (i) trovi cosa ha misurato lo studio per quel mercato."},

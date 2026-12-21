@@ -134,9 +134,12 @@ try{(function(){
    return `<div class="pxm-t"><h5>${T(m.n)}</h5>${vis.map(s=>`<div class="pxm-b${s.sp?" sp":""}" style="--c:${s.col}" title="${esc(s.nl||s.nome)}${m.x?": "+m.x(s):""}">
     <span class="pxm-tr"><i style="width:${(Math.abs(s.m[m.k])/mx*100).toFixed(0)}%"></i></span><b class="${m.c?(s.m[m.k]<0?"giu":"su"):""}">${m.f(s.m[m.k])}</b></div>`).join("")}</div>`;}).join("");}
 
+ // v9.548 da quante settimane esiste il registro: scritto accanto al titolo, e finche' sono poche lo diciamo
+ const SETT=Math.max(1,Math.floor((Date.now()-new Date(G.dal))/6048e5));
  function disegna(){
   const sel=S.find(s=>s.id==foco&&!s.sp);
-  box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("I portafogli")}</h3><span class="pdx-l"><i></i>${T("Registro dal")} ${dalTxt}${EN?",":""} ${G.dal.slice(0,4)}</span></div>
+  box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("Registro dal vivo")}</h3><span class="pdx-l"><i></i>${T("dal")} ${dalTxt}${EN?",":""} ${G.dal.slice(0,4)} · ${SETT} ${T(SETT==1?"settimana":"settimane")}</span></div>
+   <p class="pdx-n">${T("Ogni mese registrato, anche quelli negativi.")}${SETT<26?" "+SETT+" "+T(SETT==1?"settimana è poca per un giudizio.":"settimane sono poche per un giudizio."):""}</p>
    <div class="pxc-card"><div class="pxc-h"><b>${T("Andamento portafogli")}</b>${info(T("In euro, costi inclusi. In alto il rendimento dal primo giorno del registro; sotto il drawdown, cioè quanto ogni portafoglio è sotto il suo punto più alto, e a destra il peggiore. Tocca un profilo per vedere solo quello, toccalo di nuovo per vederli tutti."))}
     ${sel?`<button type="button" class="pxc-apri" data-apri="${sel.id}">${T("Apri il portafoglio")} →</button>`:""}
     <div class="pxc-l">${S.map(s=>`<button type="button" class="pxc${s.sp?" sp":""}${foco==s.id?" on":foco?" off":""}" data-p="${s.id}" style="--c:${s.col}" aria-pressed="${foco==s.id}" title="${s.sp?T("S&P 500 in euro, stesso periodo"):T("Mostra solo")+" "+esc(s.nome)}"><i></i><span>${esc(s.nome)}</span><b class="${ult(s)<0?"giu":"su"}">${sg(ult(s))}%</b></button>`).join("")}</div></div>

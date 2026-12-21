@@ -219,7 +219,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   const USD=["SP500","NASDAQ","DOW","RUSSELL","US10Y","USBOND","GOLD","SILVER","PLATINUM","BTC","ETH"];
   let usd=p.composizione.filter(c=>USD.includes(c.k)).reduce((a,c)=>a+c.peso,0);
   const az=p.composizione.find(c=>c.k=="AZ");if(az){const l=(az.titoli&&az.titoli.length?az.titoli:(az.anteprima||{}).titoli)||[];if(l.length)usd+=az.peso*l.filter(x=>borsa(x.t)[0]=="USA").length/l.length;}
-  return `<div class="card pcomp"><div class="ptesta"><div><h3>Portafoglio di ${mesi} <span class="pbprof">${esc(p.nome)}</span></h3>
+  return `<div class="card pcomp"><div class="ptesta"><div><h3>Cosa comprare e quanto <span class="pbprof">${mesi} &middot; ${esc(p.nome)}</span></h3>
     <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
     </div>${ciambella(p.composizione)}</div>
    ${/* v9.273 (Ya, 06/12/2026: "sistema questo scarabocchio") freno e difesa su una riga a tutta larghezza SOTTO la
@@ -1122,6 +1122,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     <details class="info"><summary title="Come leggere" aria-label="Come leggere">i</summary><div>Le azioni sono il ${azP}% del capitale e il ${azR}% del rischio (ultimi ${RQ.giorni} giorni).${RQ.mese95!=null?`<br><b>Mese difficile</b>: 1 mese su 20 chiude peggio di ${pc(RQ.mese95)} (${mEur}), calcolo sugli ultimi 3 anni.${RQ.es95!=null?` <b>Peggiori</b>: media dei mesi oltre la soglia, ${pc(RQ.es95)}.`:""}`:""}${RQ.cambio!=null?`<br><b>Rischio dal cambio</b>: quota delle oscillazioni dovuta al dollaro (ultimi ${RQ.giorni} giorni); sotto zero = il dollaro le riduce. Gli ETF quotati in euro seguono comunque il dollaro: lo toglie solo una classe «EUR Hedged».`:""}</div></details></div>`:"";
   const te=p.stat_eur&&p.stat_eur.totale,finale=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null   /* v6.57: 10.000 EURO -> si usa la curva in euro */,anno=(t.dal||"").slice(0,4);
   return `<div class="card phero"><div class="phtesta"><h3>${esc(p.nome)}${infoProfilo(p,t)}</h3><div class="phazioni"><span class="prisk ${rk[1]}">Rischio ${rk[0].toLowerCase()}</span>${PREM&&window.ebPdf?ebPdf.bottone():""}</div></div>
+   <div class="phk"><b>Dal ${anno}, con le stesse regole</b><span>costi inclusi</span></div>
    ${hTesta(p,t,finale,anno)}
    ${PREM?`<div class="phcomp"><h4>Composizione del mese <details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div><b>Rotazione</b>: il primo giorno di borsa del mese, un mercato sotto la media a 200 giorni passa in liquidit&agrave;.${RQ?`<br><b>Rischio</b>: quota delle oscillazioni del portafoglio dovuta a ogni strumento (ultimi ${RQ.giorni} giorni); la somma fa 100.`:""}</div></details>${RQ?`<span class="phleg"><i class="lp"></i>peso<i class="lr"></i>rischio</span>`:""}</h4>${CLN.filter(x=>cl[x[0]]).map(x=>`<div class="phbar${RQ?" rk":""}"><span>${x[1]}</span>${rkTag(x[0])}<b>${fx(cl[x[0]],1)}%</b><i><s style="width:${Math.min(100,cl[x[0]])}%;--cb:${CL[x[0]]}"></s></i>${rkBar(x[0])}</div>`).join("")}${rkNota}</div>`:ebBlocco("Composizione e rischio del mese","Pesi di ogni mercato, volatilità e mese difficile.",{cls:"phlk"})}
    ${/* v7.35 tolto il riquadro "Le 5 azioni del mese": doppione (i titoli sono gia' nelle righe del portafoglio e in
@@ -1430,6 +1431,10 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // nome del giorno della settimana ("lunedi'") di una data AAAA-MM-GG
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
  function disegna(){const p=P.profili.find(x=>x.id==sel);
+  // v9.548 il registro dal vivo (#pdash) sta DENTRO la vista "Oggi", dopo lo storico: lo stacco prima di riscrivere
+  //   la pagina (altrimenti innerHTML lo cancellerebbe) e lo rimetto al segnaposto .pdash-qui; nelle altre viste resta sopra.
+  const pd=$("pdash");if(pd&&el.contains(pd)&&el.parentNode)el.parentNode.insertBefore(pd,el);
+  el.dataset.vista=vista;
   el.innerHTML=`<h2>Portafogli modello</h2><p class="sub">Tre profili di rischio, solo acquisti, controllo ogni mese. Numeri in euro, costi inclusi. Come funziona: Guida, sezione 9.</p>
    <div class="pseg-lab" id="pseg-lab">Seleziona un portafoglio</div>
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
@@ -1437,12 +1442,14 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
    ${/* v9.253 il capitale si scrive nella testata del profilo (primo numero di "X € → Y €"): niente doppione qui */""}</div>
    ${vista=="oggi"?`
-   ${hero(p)}
-   ${/* v9.249 rotazione e questionario dopo la testata; l'andamento del mese in corso dopo cosa comprare */""}<div class="ptop">${testa()}</div>
+   ${/* v9.249 rotazione e questionario dopo la testata; l'andamento del mese in corso dopo cosa comprare */""}
    ${PREM?`
    <div class="pgrid pgrid3">${composizione(p)}${contro(p)}${corso(p)}</div>`:`${/* v9.424 (Ya: "quel vuoto sembra rotto") Basic con la STESSA griglia del Premium: al posto della lista il riquadro
      velato con il lucchetto (colonna sinistra, tutta l'altezza), a destra rischio del mese e andamento: nessun buco */""}
-   <div class="pgrid pgrid3 plkgrid3">${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:14,cls:"pcomp"})}${contro(p)}${corso(p)}</div>`}`:""}
+   <div class="pgrid pgrid3 plkgrid3">${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:14,cls:"pcomp"})}${contro(p)}${corso(p)}</div>`}
+   ${/* v9.548 dopo "cosa comprare": rotazione e questionario, lo storico, poi il registro dal vivo */""}<div class="ptop">${testa()}</div>
+   ${hero(p)}
+   <div class="pdash-qui"></div>`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
    ${vista=="storico"?`<h3 class="vft">Andamento del capitale <details class="info"><summary title="Come leggerlo" aria-label="Come leggerlo">i</summary><div><b>Backtest</b>: regole provate sugli anni usati per sceglierle. <b>Verifica</b>: stesse regole sugli anni dopo, con costi e cambi. <b>Live</b> (ambra): rotazioni registrate in tempo reale. Zona rossa: drawdown peggiore di ogni fase.</div></details></h3>
    <div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].concat(p.live_dal||(p.corrente&&p.corrente.live)?[["live","Live"]]:[]).map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
@@ -1452,6 +1459,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese, da gennaio</span></summary>${confronto()}</details>`:""}
    ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni <span class="pbprof">${esc(p.nome)}</span><details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
+  {const q=el.querySelector(".pdash-qui");if(q&&pd){q.replaceWith(pd);console.log("[EdgeValor] portafogli: registro dal vivo dopo lo storico");}}
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});
   el.querySelectorAll(".pseg button").forEach(b=>b.onclick=()=>{sel=b.dataset.p;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");});
