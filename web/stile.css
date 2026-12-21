@@ -8096,10 +8096,10 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .idcml{max-height:52vh;overflow-y:auto}
 .idcm{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}.idcm:first-child{border-top:0}
 .idcm>div{flex:1;min-width:0}.idcm small{color:var(--mute);margin-left:7px;font-size:12px}.idcm p{margin:2px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}.idcm .idaut b{font-size:13px;color:var(--ink)}
-.idcmx{all:unset;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--mute);cursor:pointer;opacity:.55;flex:none}.idcmx:hover{opacity:1;background:var(--soft);color:var(--warn)}
-.idcmx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.idcmx{all:unset;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--ink2);cursor:pointer;opacity:.9;flex:none}.idcmx:hover{opacity:1;background:var(--soft);color:var(--ink)}
+.idcmx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* v9.541 menu "⋮" dei commenti, modifica, conferma della segnalazione, commento dal link dell'email */
-.idcm>.idcmw{position:relative;flex:none}.idcmx svg circle{fill:currentColor;stroke:none}.idcmx[aria-expanded="true"]{opacity:1;background:var(--soft);color:var(--ink)}
+.idcm>.idcmw{position:relative;flex:none}#costo .cvcom .cvmsg>.idcmw{position:relative;flex:none;min-width:0}#costo .cvmodf textarea{-webkit-user-select:text;user-select:text;border:1px solid var(--b);background:var(--bg2,#11141a)}.idcmx svg circle{fill:currentColor;stroke:none}.idcmx[aria-expanded="true"]{opacity:1;background:var(--soft);color:var(--ink)}
 .idcmm{position:absolute;right:0;top:30px;z-index:30;min-width:200px;background:var(--card);border:1px solid #333a46;border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column}
 .idcmm[hidden]{display:none}.idcmm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .idcmm button{all:unset;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font:600 13.5px system-ui;color:var(--ink2);cursor:pointer;white-space:nowrap}
@@ -8298,4 +8298,7 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .idplay[data-s="dopo"]{background:rgba(23,26,33,.92);color:#d2d7df;border:1px solid #333a46;box-shadow:none;height:36px;font-size:12.5px}.idplay[data-s="dopo"]:hover{border-color:#2ec4b6;color:#2ec4b6}
 @media (max-width:700px){.idplay{left:10px;bottom:40px;height:40px;padding:0 14px 0 11px}}
 @media (max-width:700px){.idgv{height:clamp(380px,62vh,560px);padding:4px 2px 6px}}
+/* v9.542 analisi congelata: niente Indicatori, Impostazioni, azioni dell'elenco; Timeframe e simbolo visibili ma fermi */
+.vfc-idea .vfc-indb,.vfc-idea .vfc-setb,.vfc-idea .vfc-tla,.vfc-idea .vfc-tlr button,.vfc-idea .vfc-dsb,.vfc-idea .vfc-dmen{display:none!important}
+.vfc-idea .vfc-tfb,.vfc-idea .vfc-nome{pointer-events:none}.vfc-idea .vfc-tfb svg,.vfc-idea .vfc-nome svg{display:none}
 .vfc-idea .vfc-clk,.vfc-idea [data-pub],.vfc-idea [data-rp],.vfc-idea [data-carta],.vfc-idea [data-pop],.vfc-idea .vfc-pfw,.vfc-idea .vfc-dt,.vfc-idea .vfc-dtw{display:none!important}

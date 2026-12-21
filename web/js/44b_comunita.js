@@ -21,6 +21,8 @@
  // v9.310 (Ya, 09/12/2026) segnalazione VISIBILE accanto ai pollici (bandierina gialla) e ringraziamento a chi segnala;
  //   GRAZIE = commenti segnalati in questa visita (il messaggio resta finche' non si ricarica la pagina)
  const GRAZIE=new Set();
+ // v9.542 commento in modifica (id) e menu "⋮" aperto (id)
+ let MODIF=0,APERTO=0;
  // v9.310 link dall'email al fondatore: ?cv=<id commento> apre tutti i commenti e illumina quello segnalato
  let CV_LINK=0;try{CV_LINK=+new URLSearchParams(location.search).get("cv")||0;}catch(_){}
  const q=(s,r)=>(r||document).querySelector(s);
@@ -80,21 +82,33 @@
   if(cima){const dopo=cima.nextElementSibling&&cima.nextElementSibling.classList.contains("infotesto")?cima.nextElementSibling:cima;if(dopo.nextElementSibling!==b)dopo.after(b);}
   else if(!b.isConnected){if(slot)slot.appendChild(b);else sp.insertAdjacentElement("afterend",b);}
   const titolo=tema(),s=ST||{},L=s.commenti||[],vis=aperti?L:L.slice(0,4),n=(s.anche&&s.anche[SPIA])||0,on=(s.mie_anche||[]).includes(SPIA);
-  const blocc=s.profilo&&s.profilo.bloccato;
+  const blocc=s.profilo&&(s.profilo.bloccato||s.profilo.scrittura);
+  const W=window.ebIdee||{},IC=W.ico||{},adm=admin();
+  // v9.542 menu "⋮" del commento: le stesse voci della Community delle idee
+  const voci=c=>{const v=[];
+   if(c.mio&&!blocc)v.push(`<button type="button" role="menuitem" data-cvmod>${IC.mat||""}${T("Modifica")}</button>`);
+   if(c.mio||adm)v.push(`<button type="button" role="menuitem" class="rosso" data-cvdel>${IC.cest||""}${T("Elimina")}</button>`);
+   if(!c.mio&&!adm)v.push(c.segnalato?`<button type="button" role="menuitem" disabled>${IC.band||""}${T("Segnalato")}</button>`:`<button type="button" role="menuitem" class="giallo" data-cvseg>${IC.band||""}${T("Segnala")}</button>`);
+   if(adm&&!c.mio)v.push(`<hr><button type="button" role="menuitem" class="giallo" data-cvcong="7">${IC.gel||""}${T("Congela utente 7 giorni")}</button>`,
+    `<button type="button" role="menuitem" class="giallo" data-cvcong="30">${IC.gel||""}${T("Congela utente 30 giorni")}</button>`,
+    `<button type="button" role="menuitem" class="rosso" data-cvblocca>${IC.stop||""}${T("Blocca utente")}</button>`,
+    `<button type="button" role="menuitem" data-cvcong="0">${T("Sblocca utente")}</button>`);
+   return v.join("");};
   const msg=c=>`<div class="cvmsg" data-id="${c.id}"><span class="cvav">${ex((c.nick||"?")[0].toUpperCase())}</span><div>
-    <p><b>${ex(c.nick)}</b>${ex(c.testo)}</p>
-    <div class="cvazioni"><small>${fa(c.creato)}</small>
+    ${MODIF==c.id?`<p><b>${ex(c.nick)}</b></p><form class="cvmodf idcmed"><textarea maxlength="500" rows="3" aria-label="${T("Modifica il commento")}">${ex(c.testo)}</textarea><p class="cverr2" hidden></p><div class="idfi"><button type="button" class="idbtn s" data-cvann>${T("Annulla")}</button><button type="submit" class="idbtn p s">${T("Applica")}</button></div></form>`:`<p><b>${ex(c.nick)}</b>${ex(c.testo)}</p>`}
+    <div class="cvazioni"><small>${fa(c.creato)}${c.modificato?" · "+T("modificato"):""}</small>
      <button type="button" class="su${c.mio_voto==1?" on":""}" data-voto="1" aria-label="${T("D'accordo")}" title="${T("D'accordo")}">${ICO.su}<span>${c.su||0}</span></button>
      <button type="button" class="giu${c.mio_voto==-1?" on":""}" data-voto="-1" aria-label="${T("Non d'accordo")}" title="${T("Non d'accordo")}">${ICO.giu}<span>${c.giu||0}</span></button>
-     ${c.mio?"":`<button type="button" class="cvflag${c.segnalato?" on":""}" data-flag ${c.segnalato?"disabled":""} aria-label="${T(c.segnalato?"Segnalato":"Segnala")}" title="${T(c.segnalato?"Segnalato":"Segnala")}">${ICO.flag}</button>`}</div>
-    ${menu==c.id&&!c.mio&&!c.segnalato?`<div class="cvconf">${T("Segnalare questo commento?")} <button type="button" data-segnala>${T("Segnala")}</button><button type="button" data-annulla>${T("Annulla")}</button></div>`:""}
-    ${GRAZIE.has(c.id)?`<div class="cvgrazie">${T("Grazie per aver segnalato questo commento: il nostro team farà una revisione entro 24 ore.")}</div>`:""}</div></div>`;
+     </div>
+    ${GRAZIE.has(c.id)?`<div class="idgrz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${T("Grazie. Analizzeremo la segnalazione entro 48 ore.")}</div>`:""}</div>
+    <div class="idcmw"><button type="button" class="idcmx" data-cvpiu aria-haspopup="menu" aria-expanded="${APERTO==c.id}" aria-label="${T("Altre azioni")}" title="${T("Altre azioni")}">${IC.pt||"⋮"}</button>
+     <div class="idcmm" role="menu"${APERTO==c.id?"":" hidden"}>${voci(c)}</div></div></div>`;
   b.innerHTML=`<div class="cvct">${/* v9.423 "Community" e' gia' nel selettore della scheda */""}<span>${window.ebCosto&&ebCosto.nome?ebCosto.nome(PAESE)+" · ":""}${T("Settimana")} ${settN(s.settimana)}</span>
     <button type="button" class="info" data-apri="cvi9" data-k="cvi9" aria-expanded="false" aria-label="${T("Come si legge")}">i</button></div>
-   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare un commento tocca la bandierina gialla. Oppure tienilo premuto (sul PC tasto destro).")}</p>
+   <p id="cvi9" class="sub infotesto">${T("Una discussione a settimana per paese, sul tema scelto dai dati della scheda: si chiude la domenica alle 23:59. Il nome mostrato è l'inizio della tua email, l'email non compare mai. Massimo 500 caratteri, niente link, un commento al minuto. 👍 D'accordo, 👎 Non d'accordo: i commenti con più 👍 salgono in cima. Per segnalare, modificare o eliminare un commento usa il menu ⋮.")}</p>
    <h4 class="cvtit">${ex(titolo)}</h4>
    <div class="cvbar"><button type="button" class="cvanche1${on?" on":""}" aria-pressed="${on}">${on?"✓ ":""}${T("Anche per me")}</button><small>${n} ${n==1?T("persona"):T("persone")}</small></div>
-   ${blocc?`<p class="cvnota">${T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
+   ${blocc?`<p class="cvnota">${s.profilo.scrittura=="congelato"&&s.profilo.fino?T("Non puoi scrivere nella Community fino al ")+(W.giorno?W.giorno(s.profilo.fino):"")+".":T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
    ${L.length?vis.map(msg).join(""):`<p class="cvnota">${T("Ancora nessun commento: scrivi tu il primo.")}</p>`}
    ${!aperti&&L.length>4?`<button type="button" class="cvaltri">${T("Vedi tutti i")} ${L.length} ${T("commenti")}</button>`:""}
    ${admin()&&MOD.length?`<button type="button" class="cvmodl">${T("Moderazione")}: ${MOD.length} ${MOD.length==1?T("commento segnalato"):T("commenti segnalati")}</button><div class="cvmodbox" hidden></div>`:""}`;}
@@ -128,21 +142,41 @@
   if(e.target.closest(".cvanche1")){esegui(rpc("cv_anche_tocca",{p_paese:PAESE,p_spia:SPIA}));return;}
   const v=e.target.closest(".cvazioni [data-voto]");
   if(v&&!v.disabled){const id=+v.closest(".cvmsg").dataset.id;esegui(rpc("cv_vota",{p_commento:id,p_voto:v.classList.contains("on")?0:+v.dataset.voto}));return;}
-  const fl=e.target.closest(".cvazioni [data-flag]");
-  if(fl&&!fl.disabled){menu=+fl.closest(".cvmsg").dataset.id;box();return;}
-  if(e.target.closest("[data-segnala]")){const id=+e.target.closest(".cvmsg").dataset.id;menu=null;GRAZIE.add(id);esegui(rpc("cv_segnala",{p_commento:id}));return;}
-  if(e.target.closest("[data-annulla]")){menu=null;box();return;}
+  // v9.542 menu "⋮"
+  const cm=e.target.closest(".cvmsg"),id=cm?+cm.dataset.id:0,c=id?((ST&&ST.commenti)||[]).find(k=>k.id==id)||{}:{},W=window.ebIdee||{};
+  if(e.target.closest("[data-cvpiu]")){APERTO=APERTO==id?0:id;box();return;}
+  if(e.target.closest("[data-cvmod]")){APERTO=0;MODIF=id;box();const a=q(`#costo .cvmsg[data-id="${id}"] textarea`);if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length);}return;}
+  if(e.target.closest("[data-cvann]")){MODIF=0;box();return;}
+  if(e.target.closest("[data-cvdel]")){APERTO=0;box();const fai=()=>esegui(rpc("cv_commento_togli",{p_commento:id}).then(r=>{console.log("[EdgeValor] community costo: commento eliminato",id,r);return r;}));
+   if(W.conferma)W.conferma(T("Eliminare il commento?"),T("Elimina"),fai,c.mio?T("Sei sicuro di voler eliminare il tuo commento? Non si può recuperare."):T("Il commento sparisce per tutti."),"rosso");else fai();return;}
+  if(e.target.closest("[data-cvseg]")){APERTO=0;box();const fai=m=>{GRAZIE.add(id);esegui(rpc("cv_segnala_motivo",{p_commento:id,p_motivo:m}).then(r=>{console.log("[EdgeValor] community costo: segnalazione",id,m,r);return r;}));};
+   if(W.motivo)W.motivo(fai);else fai("altro");return;}
+  if(e.target.closest("[data-cvblocca]")){APERTO=0;box();const nk=c.nick;if(W.conferma)W.conferma(T("Bloccare questo utente? Non potrà più pubblicare né commentare."),T("Blocca"),()=>esegui(rpc("idee_admin_blocca",{p_nick:nk,p_blocca:true})),"","rosso");return;}
+  const cg=e.target.closest("[data-cvcong]");
+  if(cg){APERTO=0;box();const g=+cg.dataset.cvcong,nk=c.nick;
+   if(!g){esegui(rpc("idee_admin_congela",{p_nick:nk,p_giorni:0}).then(()=>rpc("idee_admin_blocca",{p_nick:nk,p_blocca:false})));return;}
+   const fino=W.giorno?W.giorno(Date.now()+g*864e5):"";
+   if(W.conferma)W.conferma(T("Congelare")+" "+nk+" "+T("per")+" "+g+" "+T("giorni")+"?",T("Congela"),()=>esegui(rpc("idee_admin_congela",{p_nick:nk,p_giorni:g}).then(r=>{console.log("[EdgeValor] community costo: congelato",nk,g,r);return r;})),
+    T("Fino al")+" "+fino+" "+T("non potrà pubblicare idee né commentare in tutta la Community. Poi si sblocca da solo."));return;}
   if(e.target.closest(".cvaltri")){aperti=true;box();return;}
   if(e.target.closest(".cvmodl")){mostraMod();return;}
   const m=e.target.closest(".cvmodb [data-az]");
   if(m){esegui(rpc("cv_admin_azione",{p_commento:+m.closest(".cvmodr").dataset.id,p_azione:m.dataset.az}));}});
- function chiediSegnala(el){const c=el&&el.closest&&el.closest("#costo .cvmsg");if(!c)return false;menu=+c.dataset.id;box();return true;}
+ function chiediSegnala(el){const c=el&&el.closest&&el.closest("#costo .cvmsg");if(!c||MODIF)return false;APERTO=+c.dataset.id;box();return true;}
+ // v9.542 il menu "⋮" si chiude con un clic fuori o con Esc
+ document.addEventListener("pointerdown",e=>{if(APERTO&&!(e.target.closest&&e.target.closest("#costo .idcmw"))){APERTO=0;box();}},true);
+ addEventListener("keydown",e=>{if(e.key=="Escape"&&APERTO){APERTO=0;box();}});
  document.addEventListener("contextmenu",e=>{if(chiediSegnala(e.target))e.preventDefault();});
  let tim=0;
  document.addEventListener("touchstart",e=>{const c=e.target.closest&&e.target.closest("#costo .cvmsg");if(!c||e.target.closest("button"))return;
   clearTimeout(tim);tim=setTimeout(()=>chiediSegnala(c),600);},{passive:true});
  ["touchend","touchmove","touchcancel"].forEach(t=>document.addEventListener(t,()=>clearTimeout(tim),{passive:true}));
  document.addEventListener("submit",async e=>{const f=e.target;if(!f.closest||!f.closest("#costo .cvcom"))return;e.preventDefault();if(occupato)return;
+  if(f.classList.contains("cvmodf")){const id=+f.closest(".cvmsg").dataset.id,a=f.querySelector("textarea"),er=f.querySelector(".cverr2"),t=a.value.trim();
+   const no=k=>{er.textContent=T(ERR[k]||(k=="congelato"?"Non puoi scrivere nella Community in questo periodo.":"Operazione non riuscita: riprova tra poco."));er.hidden=false;};
+   if(t.length<2){no("lunghezza");return;}occupato=true;
+   try{const r=await rpc("cv_commento_modifica",{p_commento:id,p_testo:t});console.log("[EdgeValor] community costo: commento modificato",id,r);
+    if(r&&r.ok){MODIF=0;await leggi();}else no(r&&r.errore);}catch(_){no();}finally{occupato=false;}return;}
   const t=f.t.value.trim();if(t.length<2){errore("lunghezza");return;}
   occupato=true;const bt=q(".cvinv",f);bt&&(bt.disabled=true);
   try{if(!await assicuraProfilo()){errore();return;}

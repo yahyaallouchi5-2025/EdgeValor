@@ -1226,7 +1226,7 @@ const SIMT=()=>true||FOND();
   function tecAvvia(){if(!TEC_OK)return;const gw=W0.querySelector(".vfc-gw"),pop=W0.querySelector(".vfc-fin");if(!gw||!pop)return;
    const TL=document.createElement("div");TL.className="vfc-tl";TL.hidden=true;gw.appendChild(TL);S.TL=TL;
    if(S.tecC==null)S.tecC=(box.clientWidth||innerWidth)<600;   // telefono: l'elenco parte compresso (le candele restano libere)
-   TL.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const a=b.dataset.a,r=b.closest(".vfc-tlr"),t=r&&r.dataset.u&&S.tec.find(z=>z.u==r.dataset.u);
+   TL.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if(IDEA&&b.dataset.a!="cmp")return;const a=b.dataset.a,r=b.closest(".vfc-tlr"),t=r&&r.dataset.u&&S.tec.find(z=>z.u==r.dataset.u);
     if(a=="cmp"){S.tecC=!S.tecC;tecSalva();tecLeg();}
     else if(a=="agg")tecApri();
     else if(a=="imp"&&t)tecApri(t.u);
@@ -1241,8 +1241,8 @@ const SIMT=()=>true||FOND();
     if(!el&&document.elementsFromPoint)for(const x of document.elementsFromPoint(e.clientX,e.clientY)){if(!g.contains(x))break;el=x.closest("[data-tu]");if(el)break;}   // sopra la linea puo' esserci il mirino o una riga della griglia: si guarda anche sotto
     if(!el)return null;const u=el.dataset.tu||el.dataset.u;
     return u?{t:S.tec.find(z=>z.u==u)}:el.dataset.vi?{vi:el.dataset.vi,n:(el.querySelector("b")||{}).textContent||""}:null;};
-   const dop=e=>{const x=tecDa(e);if(!x||!x.t)return;e.preventDefault();e.stopPropagation();tecMenuChiudi();tecApri(x.t.u);};
-   const des=e=>{if(e.pointerType=="touch")return;const x=tecDa(e);if(!x||(!x.t&&!x.vi))return;e.preventDefault();e.stopPropagation();tecMenu(x,e.clientX,e.clientY);};
+   const dop=e=>{if(IDEA)return;const x=tecDa(e);if(!x||!x.t)return;e.preventDefault();e.stopPropagation();tecMenuChiudi();tecApri(x.t.u);};
+   const des=e=>{if(e.pointerType=="touch"||IDEA)return;const x=tecDa(e);if(!x||(!x.t&&!x.vi))return;e.preventDefault();e.stopPropagation();tecMenu(x,e.clientX,e.clientY);};
    [g,TL].forEach(el=>{el.addEventListener("dblclick",dop);el.addEventListener("contextmenu",des);});
    pop.addEventListener("click",e=>{const el=e.target.closest("[data-cat],[data-add],[data-via],[data-imp],[data-ind],[data-col],[data-zone],[data-pred],[data-ok],.vfc-fx");if(!el)return;const D=el.dataset,F=S.fin,fi=pop.querySelector(".vfc-fi");
     if(el.classList.contains("vfc-fx"))tecChiudi();
@@ -2493,7 +2493,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    inp.addEventListener("input",()=>{er.hidden=true;});
    ["pointerdown","mousedown","touchstart","wheel","dblclick","click","contextmenu"].forEach(n=>d.addEventListener(n,e=>e.stopPropagation()));
    setTimeout(()=>{try{inp.focus();if(or)inp.select();}catch(_){}} ,30);}
-  if(SK){g.addEventListener("dblclick",e=>{if(DS.tool!="cur"||!S.v[S.tf]||G.W==null||(e.target.closest&&e.target.closest("button,input,.vfc-rp,.vfc-rpsel,.vfc-dval")))return;
+  if(SK){g.addEventListener("dblclick",e=>{if(IDEA||DS.tool!="cur"||!S.v[S.tf]||G.W==null||(e.target.closest&&e.target.closest("button,input,.vfc-rp,.vfc-rpsel,.vfc-dval")))return;
     const p=pos(e),h=colpito(p.x,p.y,8),D=h&&DIS[h.i];if(!D||(D.k!="oriz"&&D.k!="vert")||D.sim)return;
     e.preventDefault();e.stopImmediatePropagation();const r=g.getBoundingClientRect();apriDVal(h.i,{x:e.clientX-r.left,y:e.clientY-r.top});},true);
    addEventListener("pointerdown",e=>{if(DVAL&&!DVAL.contains(e.target))chiudiDVal();},true);
@@ -3067,7 +3067,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     const x=b.dataset.dx;if(x=="magn"){DS.magn=!DS.magn;salvaD();aggiornaDT();}
     else if(x=="occhio"){DS.nasc=!DS.nasc;DS.sel=null;salvaD();aggiornaDT();ridisegna();}
     else if(x=="cestino")cancella();});
-   const tastoD=e=>{if(!g.isConnected){removeEventListener("keydown",tastoD);return;}
+   const tastoD=e=>{if(!g.isConnected){removeEventListener("keydown",tastoD);return;}if(IDEA)return;
     if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;
     if((e.key=="Delete"||e.key=="Backspace")&&DS.sel!=null){e.preventDefault();cancella();}
     else if(e.key=="Escape"&&(DS.bozza||DS.tool!="cur"||DS.sel!=null)){DS.sel=null;strumento("cur");e.stopPropagation();}
@@ -3081,7 +3081,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
      else if(k=="d"&&DS.sel!=null){e.preventDefault();duplicaD();}}};
    addEventListener("keydown",tastoD,true);
    // tasto destro su un disegno: menu Duplica / Copia / Elimina (prima del menu degli indicatori, fase di cattura)
-   g.addEventListener("contextmenu",e=>{if(e.pointerType=="touch"||DS.nasc||G.W==null)return;const p=pos(e);if(p.x>G.W-G.pr||((p.y<G.pt||p.y>G.pt+G.PH)&&!paneA(p.y)))return;   /* v9.444 anche sui disegni dei riquadri */
+   g.addEventListener("contextmenu",e=>{if(IDEA){e.preventDefault();return;}if(e.pointerType=="touch"||DS.nasc||G.W==null)return;const p=pos(e);if(p.x>G.W-G.pr||((p.y<G.pt||p.y>G.pt+G.PH)&&!paneA(p.y)))return;   /* v9.444 anche sui disegni dei riquadri */
     const c=colpito(p.x,p.y,10);if(!c)return;e.preventDefault();e.stopPropagation();DS.sel=c.i;DS.cest=0;aggiornaDT();ridisegna();menuD(e.clientX,e.clientY);},true);}
   // copia / incolla / duplica dei disegni. Gli appunti valgono anche su un altro mercato (window.ebDisClip);
   //   la copia incollata scende del 3% dell'altezza visibile, cosi' si vede subito che e' un disegno nuovo
@@ -3110,6 +3110,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    if(Pa&&DS.tool!="cur")return conPane(Pa,()=>dGiu1(e,p,Pa));   // col cursore la presa (colpito) usa la scala di ogni disegno
    dGiu1(e,p,null);}
   function dGiu1(e,p,Pa){
+   if(IDEA)return;                                                // v9.542 analisi pubblicata: disegni congelati, il tocco fa scorrere
    if(e.isPrimary===false)return;
    // v9.246 (Ya, 05/12/2026: "se clicco a qualche millimetro da un disegno deve prenderlo, non due clic") area di presa
    //   piu' larga: 10 px col mouse (prima 6), 22 px col dito (prima 14); il disegno piu' vicino vince

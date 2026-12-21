@@ -106,6 +106,7 @@
   if(testo||!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{inp.focus();const l=inp.value.length;inp.setSelectionRange(l,l);},40);}
  // aperture: tocco sul nome dello strumento (scheda o schermo intero)
  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#tvtitolo .pair,.vfc-nome,.azbt-sel");if(!t)return;
+  if(t.closest(".vfc-idea"))return;                                  // v9.542 vista dell'idea: il simbolo dell'autore non si cambia
   if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM)return;e.preventDefault();e.stopPropagation();apri("");},true);
  document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target&&e.target.classList&&e.target.classList.contains("azbt-sel")){e.preventDefault();apri("");}});
  // con il grafico aperto, una lettera o un numero scritto (fuori dai campi) apre il selettore con quel testo

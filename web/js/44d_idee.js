@@ -516,5 +516,10 @@
   if(S.vista=="idea"&&S.idea&&S.idea.idea)apri(S.idea.idea.id);else if(S.vista=="profilo"&&S.profilo)profilo(S.profilo.nick);else feed();}
  // la scheda si disegna quando la si apre (clic sul bottone nascosto "idee" del menu: lo fa go("idee"))
  {const b=document.querySelector('#nav button[data-t="idee"]');if(b)b.addEventListener("click",()=>{S.vista="feed";disegna();});}
- window.ebIdee={pubblica,apri:id=>{if(typeof go=="function")go("idee");apri(id);},profilo:n=>{if(typeof go=="function")go("idee");profilo(n);},stato:()=>Object.assign({},S,{lista:(S.lista||[]).length}),aggiorna:leggiStato,notifiche};
+ // v9.542 finestre condivise con 44b_comunita.js: motivo della segnalazione e conferma
+ function motivo(fn){const f=finestra(`<h2>${L("Segnala","Report")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
+   <p class="idnota">${L("Perché segnali questo commento?","Why are you reporting this comment?")}</p>
+   <div class="idmot">${[["segnali",L("Consiglia investimenti o vende segnali","Gives investment advice or sells signals")],["spam",L("Spam o pubblicità","Spam or advertising")],["offese",L("Offensivo o irrispettoso","Offensive or disrespectful")],["altro",L("Altro","Other")]].map(([k,t])=>`<button type="button" data-mot="${k}">${t}</button>`).join("")}</div>`,"st");
+  f.m.addEventListener("click",e=>{const b=e.target.closest("[data-mot]");if(!b)return;f.chiudi();fn(b.dataset.mot);});}
+ window.ebIdee={pubblica,motivo,conferma,ico:ICO,giorno:t=>giorno(t),apri:id=>{if(typeof go=="function")go("idee");apri(id);},profilo:n=>{if(typeof go=="function")go("idee");profilo(n);},stato:()=>Object.assign({},S,{lista:(S.lista||[]).length}),aggiorna:leggiStato,notifiche};
 }catch(e){console.error("[EdgeValor] community idee:",e);try{window.ebErrore&&ebErrore("Community idee",e);}catch(_){}}})();
