@@ -8299,6 +8299,9 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 @media (max-width:700px){.idplay{left:10px;bottom:40px;height:40px;padding:0 14px 0 11px}}
 @media (max-width:700px){.idgv{height:clamp(380px,62vh,560px);padding:4px 2px 6px}}
 /* v9.542 analisi congelata: niente Indicatori, Impostazioni, azioni dell'elenco; Timeframe e simbolo visibili ma fermi */
+/* v9.544 solo prima e dopo: niente legenda COT, Notizie, elenco indicatori, lente/freccia del simbolo, stato "R" */
+.vfc-idea .vfc-leg,.vfc-idea .vfc-nfb,.vfc-idea .vfc-nfw,.vfc-idea .vfc-tl,.vfc-idea .vfc-lb{display:none!important}
+.vfc-idea .vfc-nome:before,.vfc-idea .vfc-nome:after{display:none!important;content:none!important}
 .vfc-idea .vfc-indb,.vfc-idea .vfc-setb,.vfc-idea .vfc-tla,.vfc-idea .vfc-tlr button,.vfc-idea .vfc-dsb,.vfc-idea .vfc-dmen{display:none!important}
 .vfc-idea .vfc-tfb,.vfc-idea .vfc-nome{pointer-events:none}.vfc-idea .vfc-tfb svg,.vfc-idea .vfc-nome svg{display:none}
 .vfc-idea .vfc-clk,.vfc-idea [data-pub],.vfc-idea [data-rp],.vfc-idea [data-carta],.vfc-idea [data-pop],.vfc-idea .vfc-pfw,.vfc-idea .vfc-dt,.vfc-idea .vfc-dtw{display:none!important}
