@@ -141,7 +141,7 @@ try{(function(){
   box.innerHTML=`<div class="pdx"><div class="pdx-h"><h3>${T("Registro dal vivo")}</h3><span class="pdx-l"><i></i>${T("dal")} ${dalTxt}${EN?",":""} ${G.dal.slice(0,4)} · ${SETT} ${T(SETT==1?"settimana":"settimane")}</span></div>
    <p class="pdx-n">${T("Ogni mese registrato, anche quelli negativi.")}${SETT<26?" "+SETT+" "+T(SETT==1?"settimana è poca per un giudizio.":"settimane sono poche per un giudizio."):""}</p>
    <div class="pxc-card"><div class="pxc-h"><b>${T("Andamento portafogli")}</b>${info(T("In euro, costi inclusi. In alto il rendimento dal primo giorno del registro; sotto il drawdown, cioè quanto ogni portafoglio è sotto il suo punto più alto, e a destra il peggiore. Tocca un profilo per vedere solo quello, toccalo di nuovo per vederli tutti."))}
-    ${sel?`<button type="button" class="pxc-apri" data-apri="${sel.id}">${T("Apri il portafoglio")} →</button>`:""}
+    ${/* v9.551 tolto "Apri il portafoglio": il registro e' gia' dentro la scheda Portafogli, il pulsante portava dove si era gia' */""}
     <div class="pxc-l">${S.map(s=>`<button type="button" class="pxc${s.sp?" sp":""}${foco==s.id?" on":foco?" off":""}" data-p="${s.id}" style="--c:${s.col}" aria-pressed="${foco==s.id}" title="${s.sp?T("S&P 500 in euro, stesso periodo"):T("Mostra solo")+" "+esc(s.nome)}"><i></i><span>${esc(s.nome)}</span><b class="${ult(s)<0?"giu":"su"}">${sg(ult(s))}%</b></button>`).join("")}</div></div>
     <div class="pxc-g"></div></div>
    ${EB_PREMIUM?"":`<div class="pdx-inv" hidden><span class="plk-ico">${LUCCHETTO}</span><span class="pdx-invt"><b></b><small>${T("È un investimento, non un abbonamento.")}</small></span><button type="button" class="plk-b" data-premium>${T("Passa a Premium")}</button></div>`}

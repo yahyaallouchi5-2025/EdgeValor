@@ -13,8 +13,8 @@ function drawTable(){const rows=D.pairs.filter(p=>F=="Tutti"||(F=="Divergenze"?p
  return `<tr class="clic" data-tv="p:${p.pair}"><td><b>${p.pair}</b>${p.new?' <span class="tag new">nuovo</span>':''}</td><td>${badge(p.label)}</td><td class="num"><b>${fmt(s)}</b></td>
  <td><div class="bar"><i style="left:${s<0?50-w:50}%;width:${w}%;background:${s<0?'var(--s)':'var(--b)'}"></i></div></td>
  <td class="num">${fmt(p.cot)}</td><td class="num">${p.macro==null?'n/d':fmt(p.macro)}</td>${crCella(p)}
- <td class="${vb[1]}">${vb[2]} ${p.base}</td><td class="${vq[1]}">${vq[2]} ${p.quote}</td><td>${p.div?'<span class="tag div">si\'</span>':'<span class="small">no</span>'}</td>
- <td class="num">${p.corr==null?'n/d':c2(p.corr)}</td></tr>`}).join("");}
+ <td class="${vb[1]}">${vb[2]} ${p.base}</td><td class="${vq[1]}">${vq[2]} ${p.quote}</td><td>${p.div?'<span class="tag div">sì</span>':'<span class="small">no</span>'}</td>
+ <td class="num">${p.corr==null?'n/d':c2(p.corr).replace(".",typeof EB_LANG!="undefined"&&EB_LANG=="en"?".":",")}</td></tr>`}).join("");}
 $("filters").innerHTML=["Tutti","STRONG","BUY","SELL","NEUTRO","Divergenze"].concat(D.carry?["Carry con COT"]:[]).map(x=>`<button class="${x==F?'on':''}" data-f="${x}">${({STRONG:"Forti",BUY:"Rialzo",SELL:"Ribasso",NEUTRO:"Neutro"})[x]||x}</button>`).join("");
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x==b));drawTable();});
 drawTable();

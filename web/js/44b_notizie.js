@@ -22,7 +22,9 @@
  const HH=new Intl.DateTimeFormat(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
  const GRUPPI=[["Cambi",s=>s.endsWith(".FOREX")&&!/^X(AU|AG)/.test(s)],["Metalli",s=>/^X(AU|AG)/.test(s)],["Indici",s=>s.endsWith(".INDX")],
   ["ETF USA",s=>s.endsWith(".US")],["Crypto",s=>s.endsWith(".CC")]];
- const etichetta=s=>{const b=s.split(".")[0];return s.endsWith(".FOREX")&&b.length==6?b.slice(0,3)+"/"+b.slice(3):b.replace("-USD","");};
+ // v9.551 nomi leggibili nella tendina "Altri mercati": prima comparivano le sigle grezze (GSPC, GDAXI, XLK...)
+ const NOMI_MK={"GSPC":"S&P 500","NDX":"Nasdaq 100","DJI":"Dow Jones","GDAXI":"DAX","FCHI":"CAC 40","STOXX50E":"Euro Stoxx 50","FTSE":"FTSE 100","FTSEMIB":"FTSE MIB","VIX":"VIX","XAU/USD":"Oro (XAU/USD)","XAG/USD":"Argento (XAG/USD)","DIA":"Dow Jones (DIA)","IWM":"Russell 2000 (IWM)","EFA":"Sviluppati ex USA (EFA)","EEM":"Emergenti (EEM)","FXI":"Cina (FXI)","EWJ":"Giappone (EWJ)","EWG":"Germania (EWG)","XLK":"Tecnologia (XLK)","XLF":"Finanza (XLF)","XLE":"Energia (XLE)","XLV":"Salute (XLV)","XLI":"Industria (XLI)","XLY":"Consumi discrezionali (XLY)","XLP":"Prima necessità (XLP)","XLU":"Utility (XLU)","XLB":"Materiali (XLB)","XLRE":"Immobiliare (XLRE)","XLC":"Comunicazioni (XLC)","IEF":"Treasury 7-10 anni (IEF)","SHY":"Treasury 1-3 anni (SHY)","HYG":"Obbligazioni ad alto rendimento (HYG)","LQD":"Obbligazioni societarie (LQD)","SLV":"Argento (SLV)","UNG":"Gas naturale (UNG)","DBA":"Materie prime agricole (DBA)","CPER":"Rame (CPER)","UUP":"Dollaro (UUP)","BNO":"Petrolio Brent (BNO)","CORN":"Mais (CORN)","SOYB":"Soia (SOYB)","WEAT":"Grano (WEAT)","CANE":"Zucchero (CANE)","UGA":"Benzina (UGA)"};
+ const etichetta=s=>{const b=s.split(".")[0],e=s.endsWith(".FOREX")&&b.length==6?b.slice(0,3)+"/"+b.slice(3):b.replace("-USD","");return NOMI_MK[e]||e;};
  // strumento con lo storico orario fermo da oltre 4 mesi (es. oro e argento a pronti): si dice nel menu
  const vecchio=x=>x.al&&Date.now()-Date.parse(x.al)>120*864e5;
  // nome chiaro e una riga di spiegazione per ogni notizia
