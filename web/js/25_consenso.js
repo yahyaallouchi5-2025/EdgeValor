@@ -1,7 +1,7 @@
 
 /* ---------- CONSENSO LEGALE prima di usare la dashboard ----------
    Al primo accesso (e a ogni nuova versione del testo) un popup a tutto schermo mostra le condizioni d'uso.
-   - Il pulsante "Accetto" si attiva solo dopo aver fatto scorrere il testo FINO IN FONDO (barra di avanzamento).
+   - v9.545: una schermata con 4 punti e la casella "Ho letto e accetto"; il testo completo si apre dal link.
    - "Accetto": si salva nel browser (localStorage "eb_consenso" + cookie tecnico di 1 anno + sessione) e il popup
      non torna piu' a ogni accesso,
      finche' non cambia CONSENSO_VERSIONE (cambiando il testo, alzare la versione: tutti devono riaccettare).
@@ -9,6 +9,9 @@
    - Se il browser non permette di salvare (navigazione privata) il consenso vale per la sessione aperta.
    Il testo completo sta nelle Note legali (/legale/), qui c'e' la sintesi che l'utente deve accettare.
    Nelle statistiche anonime conta come evento "consenso" (accettato / rifiutato). */
+// v9.545 VISITE: una per sessione del browser (localStorage "ebVisite"). Le guide partono dalla terza visita.
+window.ebVisite=(function(){try{let n=+localStorage.getItem("ebVisite")||0;if(!sessionStorage.getItem("ebVisita")){n++;localStorage.setItem("ebVisite",String(n));sessionStorage.setItem("ebVisita","1");}
+ console.log("[EdgeValor] visita numero",n);return n;}catch(e){return 99;}})();
 (function(){try{
  const CONSENSO_VERSIONE="2026-11-25";            // v9.28: privacy "Email con le offerte" (tutti riaccettano). v8.57: punto 8 "Posizioni personali"
  const DATA_TESTO="21 novembre 2026";                // data mostrata nel testo (separata dalla versione tecnica)
@@ -71,31 +74,30 @@
   <h4>10. Privacy e trattamento dei dati</h4>
   <p>EdgeValor raccoglie il minimo indispensabile di dati personali. Non usa cookie pubblicitari o di profilazione. Le statistiche di utilizzo sono raccolte con Umami Analytics in forma aggregata e senza cookie. Il browser conserva nell'archiviazione locale preferenze tecniche, stato di accesso e presa visione delle condizioni d'uso; la presa visione è ricordata anche da un <b>cookie tecnico</b> di durata annuale, necessario al funzionamento e privo di finalità di tracciamento. I messaggi inviati con «Feedback» arrivano ai responsabili del progetto via email e non vengono pubblicati. L'iscrizione al canale Telegram è regolata dall'informativa di Telegram. Titolare, finalità, basi giuridiche, tempi di conservazione e diritti degli interessati sono descritti nella sezione <a href="../legale/#privacy" target="_blank" rel="noopener">Privacy delle Note legali</a>.</p>
   <h4>11. Accettazione delle condizioni</h4>
-  <p>Premendo «Accetto» dichiari di essere <b>maggiorenne</b>, di aver letto e compreso le presenti condizioni d'uso e le avvertenze sui rischi, e di riconoscere la natura educativa, informativa e sperimentale della piattaforma: i contenuti non sostituiscono una valutazione professionale indipendente. Le condizioni possono essere aggiornate per adeguamenti normativi, modifiche tecniche o nuove funzionalità; a ogni aggiornamento la nuova versione ti verrà mostrata e <b>dovrà essere accettata di nuovo</b>.</p>
+  <p>Spuntando «Ho letto e accetto» ed entrando dichiari di essere <b>maggiorenne</b>, di aver letto e compreso le presenti condizioni d'uso e le avvertenze sui rischi, e di riconoscere la natura educativa, informativa e sperimentale della piattaforma: i contenuti non sostituiscono una valutazione professionale indipendente. Le condizioni possono essere aggiornate per adeguamenti normativi, modifiche tecniche o nuove funzionalità; a ogni aggiornamento la nuova versione ti verrà mostrata e <b>dovrà essere accettata di nuovo</b>.</p>
   <p class="small">EdgeValor — strumento indipendente di studio e ricerca quantitativa sui mercati finanziari. Testo completo: <a href="../legale/" target="_blank" rel="noopener">Note legali</a>. Versione del ${DATA_TESTO}.</p>`;
+ /* v9.545 FINESTRA IN UNA SCHERMATA: vista 1 = quattro punti + casella + "Entra nel terminale";
+    vista 2 = testo completo delle condizioni (si apre dal link "condizioni d'uso", si torna con la freccia). */
  const box=document.createElement("div");box.className="cmodal";
- box.innerHTML=`<div class="cmodal-box" role="dialog" aria-modal="true" aria-labelledby="cmt">
-   <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true">&sect;</span><div><h3 id="cmt">Prima di entrare</h3><p>Leggi le condizioni d'uso fino in fondo per continuare.</p></div></div>
-   <div class="cmodal-avanz" aria-hidden="true"><i></i></div>
-   <div class="cmodal-testo" tabindex="0">${TESTO}</div>
-   <div class="cmodal-piede"><span class="cmodal-hint">Scorri fino in fondo per attivare &laquo;Accetto&raquo;</span>
-    <div class="cmodal-btn"><button class="cno">Non accetto</button><button class="csi" disabled>Accetto</button></div></div></div>`;
- const blocco=document.createElement("div");blocco.className="cmodal cblocco";blocco.hidden=true;
- blocco.innerHTML=`<div class="cmodal-box cmodal-picc" role="alertdialog" aria-modal="true"><span class="cmodal-ico" aria-hidden="true">&sect;</span>
-   <h3>Accesso non disponibile</h3><p>Per usare la dashboard &egrave; necessario accettare le condizioni d'uso.</p>
-   <div class="cmodal-btn"><a class="cno" href="../">Torna alla home</a><button class="csi crileggi">Rileggi le condizioni</button></div></div>`;
+ box.innerHTML=`<div class="cmodal-box cnuovo" role="dialog" aria-modal="true" aria-labelledby="cmt">
+   <div class="cv1"><h3 id="cmt">Prima di entrare</h3><p class="csub">Quattro cose da sapere. Le leggi in 20 secondi.</p>
+    <div class="cpt"><span class="cpi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></span><div><b>È uno strumento di studio</b><span>Dati, statistiche e modelli sui mercati. Le decisioni restano tue.</span></div></div><div class="cpt"><span class="cpi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div><b>Non gestiamo denaro</b><span>Non siamo un broker né un consulente. Non ti chiederemo mai soldi da investire.</span></div></div><div class="cpt"><span class="cpi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 6-8M15 7h4v4"/></svg></span><div><b>Il passato non garantisce il futuro</b><span>Modelli e risultati storici non assicurano quelli di domani.</span></div></div><div class="cpt"><span class="cpi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg></span><div><b>Investire comporta rischi</b><span>Puoi perdere parte o tutto il capitale. Con la leva, anche di più.</span></div></div>
+    <label class="cchk"><input type="checkbox" class="cok"><i class="cbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i><span>Ho letto e accetto le <button type="button" class="clink" data-ctesto>condizioni d'uso</button> e la <a class="clink" href="../legale/#privacy" target="_blank" rel="noopener">privacy</a>.</span></label>
+    <button type="button" class="cgo" disabled>Entra nel terminale</button>
+    <button type="button" class="cvia">Non accetto, torna alla home</button></div>
+   <div class="cv2" hidden><div class="cmodal-testa"><button type="button" class="cback" data-cindietro aria-label="Indietro">&larr;</button><div><h3>Condizioni d'uso</h3></div></div>
+    <div class="cmodal-testo" tabindex="0">${TESTO}</div>
+    <div class="cmodal-btn"><button type="button" class="csi" data-cindietro>Torna indietro</button></div></div></div>`;
  document.documentElement.classList.add("cbloccato");                    // niente scorrimento della pagina sotto
- document.body.appendChild(box);document.body.appendChild(blocco);
+ document.body.appendChild(box);
  requestAnimationFrame(()=>box.classList.add("on"));
- const testo=box.querySelector(".cmodal-testo"),si=box.querySelector(".csi"),barra=box.querySelector(".cmodal-avanz i"),hint=box.querySelector(".cmodal-hint");
- // avanzamento della lettura: "Accetto" si attiva arrivati in fondo (con 8px di tolleranza)
- function controlla(){const max=testo.scrollHeight-testo.clientHeight,p=max<=0?1:Math.min(1,testo.scrollTop/max);
-  barra.style.width=(p*100).toFixed(1)+"%";
-  if(p>=0.995||max-testo.scrollTop<=8){si.disabled=false;hint.textContent="Grazie per aver letto. Puoi accettare.";hint.classList.add("ok");}}
- testo.addEventListener("scroll",controlla,{passive:true});setTimeout(controlla,50);
+ const v1=box.querySelector(".cv1"),v2=box.querySelector(".cv2"),ok=box.querySelector(".cok"),go=box.querySelector(".cgo");
  const stat=(esito)=>{try{window.ebStat&&ebStat.ev("consenso",{esito});}catch(e){}};
- si.onclick=()=>{ricorda();
-  stat("accettato");box.classList.remove("on");setTimeout(()=>box.remove(),220);blocco.remove();document.documentElement.classList.remove("cbloccato");};
- box.querySelector(".cno").onclick=()=>{stat("rifiutato");box.classList.remove("on");setTimeout(()=>{box.hidden=true;blocco.hidden=false;requestAnimationFrame(()=>blocco.classList.add("on"));},200);};
- blocco.querySelector(".crileggi").onclick=()=>{blocco.classList.remove("on");blocco.hidden=true;box.hidden=false;requestAnimationFrame(()=>box.classList.add("on"));testo.focus({preventScroll:true});};
+ ok.addEventListener("change",()=>{go.disabled=!ok.checked;});
+ box.addEventListener("click",e=>{
+  if(e.target.closest("[data-ctesto]")){e.preventDefault();v1.hidden=true;v2.hidden=false;const t=v2.querySelector(".cmodal-testo");t.scrollTop=0;t.focus({preventScroll:true});console.log("[EdgeValor] consenso: testo completo aperto");return;}
+  if(e.target.closest("[data-cindietro]")){v2.hidden=true;v1.hidden=false;return;}});
+ go.onclick=()=>{if(!ok.checked)return;ricorda();console.log("[EdgeValor] consenso: accettato, versione",CONSENSO_VERSIONE);
+  stat("accettato");box.classList.remove("on");setTimeout(()=>box.remove(),220);document.documentElement.classList.remove("cbloccato");};
+ box.querySelector(".cvia").onclick=()=>{stat("rifiutato");console.log("[EdgeValor] consenso: rifiutato, ritorno alla home");location.href="../";};
 }catch(e){console.error("[EdgeValor] consenso:",e);}})();

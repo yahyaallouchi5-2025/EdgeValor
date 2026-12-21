@@ -201,7 +201,8 @@
  //   l'hanno mai letta. Si rivede una volta, anche da chi ha gia' un ordine suo.
  const KG="ebGuidaHub2";
  const vista=()=>{try{return localStorage.getItem(KG)=="1";}catch(e){return true;}};
- function guida(forza){if((!forza&&vista())||inModifica||el.querySelector(".hbguida"))return;
+ function guida(forza){if(!forza&&(window.ebVisite||0)<3)return;   // v9.545 non al primo accesso: dalla terza visita
+  if((!forza&&vista())||inModifica||el.querySelector(".hbguida"))return;
   const g=griglia(),c=g&&g.querySelector(".hbcard");if(!c||!el.classList.contains("on")&&!forza)return;
   c.classList.add("hbdemo");
   const dito=document.createElement("span");dito.className="hbdito";dito.setAttribute("aria-hidden","true");

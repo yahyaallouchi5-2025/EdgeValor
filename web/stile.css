@@ -886,6 +886,28 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
  transform:translateY(10px) scale(.98);transition:transform .22s}
 .cmodal.on .cmodal-box{transform:none}
 .bfmodal.on .bfbox{transform:translateZ(0)}
+/* v9.545 ingresso in una schermata */
+.cmodal-box.cnuovo{width:min(440px,100%);gap:0;padding:22px 22px 18px;overflow-y:auto;overscroll-behavior:contain}
+.cnuovo .cv1{display:flex;flex-direction:column}.cnuovo .cv1[hidden],.cnuovo .cv2[hidden]{display:none}
+.cnuovo .cv2{display:flex;flex-direction:column;gap:12px;min-height:0}.cnuovo .cv2 .cmodal-testa{align-items:center}.cnuovo .cv2 h3{margin:0}
+.cnuovo .cv1>h3{margin:0 0 4px;font-size:22px;text-transform:none;letter-spacing:-.3px;color:var(--ink)}
+.cnuovo .csub{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cnuovo .cpt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.cnuovo .cpi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 28%,transparent)}
+.cnuovo .cpi svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnuovo .cpt b{display:block;font-size:14.5px;color:var(--ink)}.cnuovo .cpt div span{color:var(--ink2);font-size:13.5px;line-height:1.45}
+.cnuovo .cchk{display:flex;gap:11px;align-items:flex-start;margin:12px 0;padding:13px;border-radius:12px;background:var(--card2,#0c1016);border:1px solid var(--line);font-size:14px;color:var(--ink);cursor:pointer}
+.cnuovo .cchk input{position:absolute;opacity:0;width:1px;height:1px}
+.cnuovo .cbox{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--acc);display:grid;place-items:center;transition:background .15s}
+.cnuovo .cbox svg{width:14px;height:14px;fill:none;stroke:#06221f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cnuovo .cchk input:checked+.cbox{background:var(--acc)}.cnuovo .cchk input:checked+.cbox svg{opacity:1}
+.cnuovo .cchk input:focus-visible+.cbox{outline:2px solid var(--acc);outline-offset:2px}
+.cnuovo .clink{all:unset;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cnuovo .cgo{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;border-radius:12px;padding:14px;font:800 15.5px system-ui;background:linear-gradient(90deg,var(--acc),var(--c1,#5fb2ff));color:#04201d;cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .15s}
+.cnuovo .cgo:disabled{opacity:.4;cursor:not-allowed}.cnuovo .cgo:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 22px rgba(46,196,182,.3)}
+.cnuovo .cvia{all:unset;display:block;text-align:center;margin-top:12px;color:var(--mute);font-size:13px;cursor:pointer}.cnuovo .cvia:hover{color:var(--ink2)}
+.cnuovo .cback{all:unset;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink2);cursor:pointer;font-size:17px}
+@media (max-height:700px){.cmodal-box.cnuovo{padding:16px 16px 14px;max-height:96vh}.cnuovo .cpt{padding:6px 0;gap:10px}.cnuovo .cpi{width:30px;height:30px}.cnuovo .csub{margin-bottom:6px;font-size:13.5px}.cnuovo .cv1>h3{font-size:19px}.cnuovo .cpt b{font-size:14px}.cnuovo .cpt div span{font-size:12.5px;line-height:1.35}.cnuovo .cchk{margin:8px 0;padding:10px;font-size:13.5px}.cnuovo .cgo{padding:12px}.cnuovo .cvia{margin-top:8px}}
 .cmodal-picc{width:min(420px,100%);text-align:center;align-items:center}.cmodal-picc p{margin:0;color:var(--ink2)}
 .cmodal-testa{display:flex;align-items:flex-start;gap:14px}.cmodal-testa h3{margin:0 0 4px;font-size:20px;text-transform:none;letter-spacing:-.3px;color:var(--ink)}
 .cmodal-testa p{margin:0;color:var(--ink2);font-size:14px;line-height:1.5}
@@ -3415,7 +3437,7 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .nvfab.nvdrag::before{animation:none;opacity:0}
 /* v9.42 guida "si puo' spostare": pagina scura, solo la stellina accesa, una mano che la sposta e la rimette */
 .nvguida{position:fixed;inset:0;z-index:875;opacity:0;transition:opacity .3s;cursor:pointer;
- background:radial-gradient(circle 46px at var(--cx) var(--cy),transparent 0 40px,rgba(6,8,12,.78) 46px)}
+ background:radial-gradient(circle 46px at var(--cx) var(--cy),transparent 0 40px,rgba(6,8,12,.3) 46px)}   /* v9.545 velo leggero: la pagina resta leggibile */
 .nvguida.on{opacity:1}
 .nvfab.nvdemo{z-index:885;animation:nvgfab 2.8s ease-in-out .5s 2;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent),0 18px 40px rgba(0,0,0,.6)}
 @keyframes nvgfab{0%,18%{transform:none}48%,62%{transform:translate(var(--gx),var(--gy)) scale(1.08)}90%,100%{transform:none}}

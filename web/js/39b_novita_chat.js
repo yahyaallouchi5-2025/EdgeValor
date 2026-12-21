@@ -108,6 +108,7 @@
  //   DEBUG: localStorage.removeItem("ebNovitaGuida") e ricarica la pagina; oppure ebNovitaGuida() la mostra subito.
  const MANO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v4.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4.4 14.7a1.6 1.6 0 0 1 2.4-2.1L9 14.5"/></svg>';
  function guida(forza){
+  if(!forza&&(window.ebVisite||0)<3)return;                       // v9.545 non al primo accesso: dalla terza visita
   if(document.querySelector(".nvguida"))return;
   const r=fab.getBoundingClientRect();if(!r.width)return;
   try{localStorage.setItem("ebNovitaGuida","1");}catch(e){}
