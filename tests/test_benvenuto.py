@@ -9,6 +9,7 @@ def test_card_benvenuto():
         assert a in s                                                # i quattro gesti della card
     assert 'localStorage.getItem("ebProfilo")' in s and "window.ebPortScegli" in s and 'go("port")' in s
     assert "window.ebBenvenuto=" in s and "[EdgeValor] benvenuto:" in s
+    assert 'kp.before(c)' in s and 'kp.prepend' not in s             # v9.549 la card sta sopra la griglia, non dentro
     assert 'classList.add("kzben")' in s                             # l'ordine delle card dipende da questa classe
     for vietata in ("gratis", "gratuit", "caduta", "non è un consiglio"):
         assert vietata not in s.lower()
@@ -20,6 +21,7 @@ def test_borse_chiuse_fuori_dall_avviso():
 
 def test_css_ordine_e_inglese():
     c = L("stile.css")
-    assert "#kpis.kzg>.kzb{grid-column:1/-1;order:-1;" in c
+    assert "#sig>.kzbv{margin-bottom:24px;display:flex;" in c and "#kpis.kzg>.kzb{" not in c   # v9.549 fuori dalla griglia
+    assert "#kpis.kzg.kzben{grid-template-columns:repeat(auto-fit,minmax(max(220px,min(37.5%," in c                # mai 3 colonne
     assert "#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz5{order:3}#kpis.kzben>.kz1{order:4}" in c
     assert '"Borse chiuse": "Markets closed"' in L("js/00t_lingua.js")

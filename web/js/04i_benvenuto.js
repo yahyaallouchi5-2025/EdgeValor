@@ -1,6 +1,6 @@
 /* ---------- 04i_benvenuto.js - v9.546 DASHBOARD DI BENVENUTO (Ya, 21/12/2026, OK all'anteprima "step 2") ----------
    Dalla prova "da utente nuovo": la landing promette "il portafoglio del mese" e la Dashboard apriva con il COT del
-   succo d'arancia. Ora la PRIMA card della Dashboard (#kpis) e' il portafoglio:
+   succo d'arancia. Ora la PRIMA card della Dashboard (subito sopra #kpis, v9.549) e' il portafoglio:
      - nessun profilo scelto (localStorage "ebProfilo" vuoto): "Parte lunedi' 4. Scegli il tuo profilo." con le tre
        scelte e "Non sai quale? Te lo diciamo in 1 minuto" (apre il questionario che c'e' gia' nella scheda Portafogli);
      - profilo scelto: "Il tuo portafoglio: Moderato", risultato del mese, tra quanti giorni c'e' la rotazione,
@@ -49,20 +49,23 @@
    <div class="kzb-pr">${P.profili.map(x=>`<button type="button" data-ben="scegli" data-p="${esc(x.id)}" style="--c:${COL[x.id]||"var(--acc)"}"><i></i><span><b>${esc(L(x.nome,({conservativo:"Conservative",moderato:"Moderate",aggressivo:"Aggressive"}[x.id]||x.nome)))}</b><small>${esc(rischio(x))}</small></span><em aria-hidden="true">&rsaquo;</em></button>`).join("")}</div>
    <button type="button" class="kzb-go" data-ben="test">${L("Non sai quale? Te lo diciamo in 1 minuto","Not sure? We tell you in 1 minute")}${FRECCIA}</button>`;}
 
- function disegna(){let c=kp.querySelector(".kzb");
-  if(!c){c=document.createElement("div");c.className="kz kzb";kp.prepend(c);}
-  else if(kp.firstElementChild!==c)kp.prepend(c);                 // la riga in alto e' stata ridisegnata: la card torna prima
+ // v9.549 la card sta PRIMA della griglia #kpis (non dentro): dentro, a tutta larghezza, teneva vive le colonne vuote
+ //   dell'auto-fit e sugli schermi larghi le altre card restavano strette con il vuoto a destra.
+ let c=null;
+ function disegna(){
+  if(!c){c=document.createElement("div");c.className="kz kzb kzbv";c.addEventListener("click",clic);}
+  if(!c.isConnected||c.nextElementSibling!==kp)kp.before(c);     // sempre subito sopra la riga delle card
   kp.classList.add("kzben");                                       // la classe puo' essere tolta da chi ridisegna la riga: si rimette
   const p=scelto();chiave=(p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it");c.innerHTML=html();c.dataset.stato=p?"scelto":"nuovo";chiuse();}
  // apre la scheda Portafogli sul profilo scelto (ebPortScegli nasce quando la scheda Portafogli e' disegnata)
  function vaiPort(id,poi){try{if(id)localStorage.setItem("ebProfilo",id);}catch(e){}
   try{if(typeof go=="function")go("port");}catch(e){console.warn("[EdgeValor] benvenuto: scheda Portafogli non aperta",e);}
   let k=0;const t=setInterval(()=>{k++;try{if(id&&window.ebPortScegli){ebPortScegli(id);id=null;}if(!id&&(!poi||poi())||k>20)clearInterval(t);}catch(e){clearInterval(t);}},250);}
- kp.addEventListener("click",e=>{const b=e.target.closest("[data-ben]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ben;
+ const clic=e=>{const b=e.target.closest("[data-ben]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ben;
   if(a=="scegli"){console.log("[EdgeValor] benvenuto: profilo scelto",b.dataset.p);vaiPort(b.dataset.p);disegna();}
   else if(a=="vedi"){const p=scelto();console.log("[EdgeValor] benvenuto: apre il portafoglio",p&&p.id);vaiPort(p&&p.id);}
   else if(a=="cambia"){try{localStorage.removeItem("ebProfilo");}catch(_){}console.log("[EdgeValor] benvenuto: cambia profilo");disegna();}
-  else if(a=="test"){console.log("[EdgeValor] benvenuto: apre il questionario");vaiPort(null,()=>{const q=document.querySelector("#port .ptest-apri");if(q&&q.offsetParent){q.click();return true;}return false;});}});
+  else if(a=="test"){console.log("[EdgeValor] benvenuto: apre il questionario");vaiPort(null,()=>{const q=document.querySelector("#port .ptest-apri");if(q&&q.offsetParent){q.click();return true;}return false;});}};
 
  // BORSE CHIUSE: una riga in fondo a "Prossimi dati ad alto impatto" (window.ebChiuse arriva da 04a_avvisi.js)
  function chiuse(){const l=kp.querySelector(".kz4 .kzl");if(!l)return;l.querySelectorAll(".kzlch").forEach(x=>x.remove());
@@ -72,7 +75,7 @@
 
  disegna();
  // il profilo puo' cambiare altrove (questionario, scheda Portafogli) e la riga in alto puo' essere ridisegnata: si ricontrolla
- setInterval(()=>{const p=scelto(),k=(p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it"),c=kp.querySelector(".kzb");if(!c||k!==chiave||kp.firstElementChild!==c||!kp.classList.contains("kzben"))disegna();},3000);
+ setInterval(()=>{const p=scelto(),k=(p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it");if(!c||k!==chiave||!c.isConnected||c.nextElementSibling!==kp||!kp.classList.contains("kzben"))disegna();},3000);
  window.ebBenvenuto={disegna,stato:()=>({profilo:(scelto()||{}).id||null,giorni:mancano(),rotazione:P.prossima,chiuse:window.ebChiuse||[]})};
  console.log("[EdgeValor] benvenuto: card pronta,",scelto()?"profilo "+scelto().id:"nessun profilo scelto","· rotazione",P.prossima,"tra",mancano(),"giorni");
 }catch(e){console.error("[EdgeValor] benvenuto:",e);}})();

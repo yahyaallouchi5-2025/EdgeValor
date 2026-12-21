@@ -8328,7 +8328,7 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .vfc-idea .vfc-tfb,.vfc-idea .vfc-nome{pointer-events:none}.vfc-idea .vfc-tfb svg,.vfc-idea .vfc-nome svg{display:none}
 .vfc-idea .vfc-clk,.vfc-idea [data-pub],.vfc-idea [data-rp],.vfc-idea [data-carta],.vfc-idea [data-pop],.vfc-idea .vfc-pfw,.vfc-idea .vfc-dt,.vfc-idea .vfc-dtw{display:none!important}
 /* ===== v9.546 DASHBOARD DI BENVENUTO: prima card = il portafoglio (04i_benvenuto.js) ===== */
-#kpis.kzg>.kzb{grid-column:1/-1;order:-1;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:20px 22px 18px;border-color:color-mix(in srgb,var(--acc) 38%,var(--line));
+#sig>.kzbv{margin-bottom:24px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:20px 22px 18px;border-color:color-mix(in srgb,var(--acc) 38%,var(--line));
  background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 13%,var(--card)),var(--card) 55%)}
 #kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz5{order:3}#kpis.kzben>.kz1{order:4}
 .kzb-k{display:flex;align-items:center;gap:7px;font:700 11.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
@@ -8352,9 +8352,9 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .kzb-f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2)}
 .kzb-f button{all:unset;cursor:pointer;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}.kzb-f button:hover{color:var(--ink)}
 .kzlista .kzlr.kzlch b{font-weight:600;color:var(--ink2)}
-@media (min-width:901px){#kpis.kzg>.kzb[data-stato="scelto"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;column-gap:22px;row-gap:6px}
+@media (min-width:901px){#sig>.kzbv[data-stato="scelto"]{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) auto;align-items:center;column-gap:22px;row-gap:6px}
  .kzb[data-stato="scelto"] .kzb-k{grid-column:1/-1}.kzb[data-stato="scelto"] .kzb-go{width:auto;margin:0;padding:13px 22px}.kzb[data-stato="scelto"] .kzb-f{grid-column:1/-1}}
-@media (max-width:600px){#kpis.kzg>.kzb{padding:16px 16px 15px}.kzb-t{font-size:20px}.kzb-pr{grid-template-columns:1fr;gap:8px}.kzb-go{font-size:14.5px;padding:13px 12px}}
+@media (max-width:600px){#sig>.kzbv{padding:16px 16px 15px;margin-bottom:16px}.kzb-t{font-size:20px}.kzb-pr{grid-template-columns:1fr;gap:8px}.kzb-go{font-size:14.5px;padding:13px 12px}}
 /* ===== v9.547 avvertenza legale solo in Dashboard: nelle altre schede il pie' di pagina non c'e' ===== */
 .wrap:not(:has(>#sig.on))>#foot{display:none}
 /* ===== v9.548 PORTAFOGLI: prima cosa comprare, poi lo storico, poi il registro dal vivo ===== */
@@ -8373,4 +8373,9 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
  #portc[data-vista="oggi"]>.pgrid3>.pcontro{order:5}
  #portc[data-vista="oggi"]>.pgrid3>.pmc{order:6}
 }
+/* ===== v9.549 Dashboard: righe di card sempre piene. Colonne 4, 2 o 1, mai 3 (la quarta card restava sola).
+   Sotto 952px di griglia la colonna minima vale il 37,5% (= 2 colonne); da 952px in su 220px (= 4 colonne). ===== */
+#kpis.kzg.kzben{grid-template-columns:repeat(auto-fit,minmax(max(220px,min(37.5%,calc((952px - 100%)*9999))),1fr))}
+@media (max-width:600px){#kpis.kzg.kzben{grid-template-columns:1fr}}
+@media (min-width:901px) and (max-width:1320px){.kzbv .kzb-due b{font-size:17px;white-space:nowrap}}
 
