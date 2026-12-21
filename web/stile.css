@@ -7545,6 +7545,8 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-fin .vfc-fz.on{background:var(--acc)}.vfc-fz.on i{transform:translateX(18px);background:#04211e}
 .vfc-fst{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:500 12.5px/1.5 system-ui;color:var(--ink2,#b9c2cf);display:grid;gap:4px}
 .vfc-fst:empty{display:none}
+/* v9.533 Box di Darvas sul grafico */
+.vfc-dvb{fill-opacity:.05;stroke-opacity:.55;stroke-width:1;stroke-dasharray:3 3}.vfc-dvb.ok{fill-opacity:.13;stroke-opacity:.95;stroke-width:1.5;stroke-dasharray:none}
 .vfc-fst b{color:var(--ink);font-weight:700}.vfc-fst .up{color:var(--b)}.vfc-fst .down{color:var(--s)}.vfc-fst .rif{color:var(--mute)}.vfc-fst .rif b{color:var(--ink2,#b9c2cf)}.vfc-fst .rif .up{color:var(--b)}.vfc-fst .rif .down{color:var(--s)}
 .vfc-fip{flex:none;display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
 .vfc-fin .vfc-fip button{all:unset;box-sizing:border-box;flex:1;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font:700 14px system-ui;text-align:center;cursor:pointer}

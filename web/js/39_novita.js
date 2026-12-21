@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-21T09:00",t:"Grafico: il Box di Darvas",x:"Tra gli indicatori di tendenza c'è il Box di Darvas: disegna i box dove il prezzo si ferma dopo un nuovo massimo, segna l'acquisto sulla rottura e lo stop tratteggiato che sale con il prezzo. Nelle impostazioni vedi il box di oggi e come sono andate le operazioni su quel grafico."},
   {d:"2026-12-21T08:00",t:"Community: nell'idea c'è l'analisi dell'autore",x:"Aprendo un'idea vedi il grafico dell'autore con i suoi disegni e indicatori, le candele arrivate dopo e la linea tratteggiata sul momento della pubblicazione, con lo zoom. Per le idee pubblicate prima vedi l'immagine dell'analisi e sotto com'è andata."},
   {d:"2026-12-20T21:00",t:"Azionario: ogni titolo ha la sua scheda",x:"Tutte le aziende dell'Azionario hanno ora una descrizione in italiano: cosa fanno, dove hanno sede, quando sono nate. Per gli ETF leggi cosa contiene il paniere e i pesi per settore."},
   {d:"2026-12-20T20:00",t:"Dashboard più pulita",x:"Nella card delle posizioni estreme restano solo i mercati, senza il numero. Il clima del mercato mostra solo lo stato di oggi con la data."},

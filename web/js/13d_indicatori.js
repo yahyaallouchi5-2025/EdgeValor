@@ -164,6 +164,47 @@ const EB_IND=(function(){
   [["sopra1",p.a],["sopra2",p.b],["sopra3",p.c]].forEach(([k,t])=>{const C=new Array(G.length);let c=0;for(let d=0;d<G.length;d++){c=G[d]>t?c+1:0;C[d]=c;}
    const r=N(n);for(let i=0;i<n;i++){const d=gi[i];if(d<0||mv[i]==null)continue;r[i]=d<nU?C[d]:(mv[i]>t?(d>0?C[d-1]:0)+1:0);}o[k]=r;});
   return o;}
+ /* v9.533 BOX DI DARVAS (Ya, 21/12/2026: "ricostruiscilo attentamente, formule precise e su misura"). Regole del libro
+    "How I Made Money Using the Nicolas Darvas System", tradotte una per una:
+    - ALTO del box: un massimo che non viene superato nelle `conf` sedute successive (libro: 3);
+    - FONDO del box: dopo l'alto, il minimo piu' basso che non viene rotto nelle `conf` sedute successive (3);
+      il box e' CONFERMATO quando anche il fondo e' confermato; se prima il prezzo supera l'alto, si ricomincia;
+    - il box vive finche' il prezzo non ne esce: sopra l'alto = ROTTURA (esito "su"), sotto il fondo = esito "giu";
+      solo dopo si cerca il box successivo (niente box dentro il box);
+    - ACQUISTO (ordine stop appena sopra l'alto): solo se il box e' alto al massimo `alt` % (libro: 10%), si e' formato
+      in almeno `dur` sedute ("almeno tre settimane": 15) e, con "solo ai massimi" = si', se l'alto e' il massimo delle
+      ultime 252 candele ("compra ai massimi, mai un titolo che scende"). Prezzo: apertura se gia' sopra, se no l'alto;
+    - STOP: subito sotto il fondo del box di acquisto; sale sul fondo di ogni NUOVO box piu' alto confermato durante la
+      posizione; mai piu' di `perd` % di perdita dall'acquisto (terzo libro: 10%) e mai piu' di `picco` % sotto la
+      chiusura piu' alta raggiunta (terzo libro: 20%). Uscita al tocco dello stop (apertura se il prezzo apre gia' sotto).
+    Restituisce: alto/fondo (livelli del box in corso candela per candela), stop (stop della posizione aperta),
+    box = [{a: candela dell'alto, k: conferma, b: fine (o ultima), t: alto, f: fondo, e: "su"|"giu"|"", ok: valido
+    per l'acquisto, m: alto = massimo a 52 settimane}], op = [{i: candela d'acquisto, px, u: candela d'uscita (null = aperta), pu, r: risultato %}]. */
+ function darvas(K,p){const n=K.c.length,H=K.h,Lo=K.l,C=K.c,O=K.o||K.c,cf=Math.max(2,Math.round(p.conf||3)),alt=(p.alt||10)/100,dur=Math.max(1,Math.round(p.dur||15)),
+   soloMax=p.mass!="no",perd=(p.perd||10)/100,pic=(p.picco||20)/100,alto=N(n),fondo=N(n),stop=N(n),box=[],op=[],mx=mass(H,252);
+  let st=0,top=null,ti=-1,bot=null,bi=-1,cur=null,pos=null;
+  const valido=(bx,i)=>bx.t/bx.f-1<=alt&&(i-bx.a)>=dur&&(!soloMax||(i>=252&&mx[i-1]!=null&&bx.t>=mx[i-1]*0.999));
+  for(let i=0;i<n;i++){
+   // 1) posizione aperta: stop toccato? (prima di tutto: lo stop vale dall'apertura)
+   if(pos&&Lo[i]<=pos.s){const pu=Math.min(O[i],pos.s);pos.op.u=i;pos.op.pu=pu;pos.op.r=(pu/pos.op.px-1)*100;pos=null;}
+   // 2) box in corso: esce sopra (rottura) o sotto
+   if(cur){if(H[i]>cur.t){cur.e="su";cur.b=i;
+     if(!pos&&cur.ok_i(i)){const px=Math.max(O[i],cur.t);const o={i,px,u:null,pu:null,r:null,f:cur.f};op.push(o);
+      pos={op:o,s:Math.max(cur.f*0.999,px*(1-perd)),t:cur.t,pk:Math.max(px,C[i])};if(Lo[i]<=pos.s&&C[i]<pos.s){o.u=i;o.pu=pos.s;o.r=(pos.s/px-1)*100;pos=null;}}
+     cur=null;st=0;top=H[i];ti=i;}
+    else if(Lo[i]<cur.f){cur.e="giu";cur.b=i;cur=null;st=0;top=H[i];ti=i;}
+    else{alto[i]=cur.t;fondo[i]=cur.f;}}
+   // 3) ricerca del box successivo (solo quando non ce n'e' uno in corso)
+   else if(st==0){if(top==null||H[i]>top){top=H[i];ti=i;}else if(i-ti>=cf){let m=Infinity,mi=-1;for(let j=ti+1;j<=i;j++)if(Lo[j]<m){m=Lo[j];mi=j;}st=1;bot=m;bi=mi;}}
+   else{if(H[i]>top){st=0;top=H[i];ti=i;}else if(Lo[i]<bot){bot=Lo[i];bi=i;}
+    else if(i-bi>=cf){const bx={a:ti,k:i,b:i,t:top,f:bot,e:"",ok:false,m:ti>=251&&mx[ti]!=null&&top>=mx[ti]*0.999};bx.ok_i=j=>valido(bx,j);box.push(bx);cur=bx;alto[i]=top;fondo[i]=bot;
+     // nuovo box piu' alto durante la posizione: lo stop sale sul suo fondo
+     if(pos&&bx.t>pos.t&&bot*0.999>pos.s){pos.s=bot*0.999;pos.t=bx.t;}
+     top=null;}}
+   if(pos){pos.pk=Math.max(pos.pk,C[i]);pos.s=Math.max(pos.s,pos.pk*(1-pic));stop[i]=pos.s;}
+   if(cur)cur.b=i;}
+  box.forEach(b=>{b.ok=valido(b,b.e=="su"?b.b:Math.min(n-1,b.b));delete b.ok_i;});
+  return {alto,fondo,stop,box,op};}
  const catalogo=[
   {id:"mm",nome:"Media mobile",cat:"Tendenza",dove:"prezzo",multi:true,par:[P("n","Periodo",50,2,400),{k:"tipo",nome:"Tipo",def:"semplice",scelte:["semplice","esponenziale","ponderata"]}],linee:["media"],f:(K,p)=>({media:(MED[p.tipo]||sma)(K.c,p.n)})},
   {id:"canale",nome:"Canale massimi e minimi",cat:"Tendenza",dove:"prezzo",par:[P("n","Periodo",55,5,300)],linee:["massimo","minimo","centro"],f:canale},
@@ -181,6 +222,7 @@ const EB_IND=(function(){
   {id:"sinewave",nome:"Sinewave di Ehlers (cicli)",cat:"Oscillatori",dove:"sotto",par:[P("min","Ciclo minimo (candele)",6,4,20),P("max","Ciclo massimo (candele)",50,20,100)],linee:["sine","lead"],f:sinewave},
   {id:"dpo",nome:"Detrend (DPO)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",21,4,200),{k:"centrato",nome:"Centrato",def:"no",scelte:["no","sì"]}],linee:["dpo"],f:dpo},
   {id:"bollinger",nome:"Bande di Bollinger",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("dev","Deviazioni",2,0.5,4,0.5)],linee:["media","alta","bassa"],f:boll},
+  {id:"darvas",nome:"Box di Darvas",cat:"Tendenza",dove:"prezzo",par:[P("conf","Conferma (sedute)",3,2,6),P("alt","Altezza massima del box %",10,2,40,0.5),P("dur","Durata minima (sedute)",15,3,60),{k:"mass",nome:"Solo ai massimi a 52 settimane",def:"sì",scelte:["sì","no"]},P("perd","Perdita massima %",10,2,30,0.5),P("picco","Massimo dal picco %",20,5,50,1)],linee:["alto","fondo","stop"],f:darvas},
   {id:"keltner",nome:"Canale di Keltner",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("mult","Moltiplicatore ATR",2,0.5,5,0.5)],linee:["media","alta","bassa"],f:kelt},
   {id:"atr",nome:"ATR",cat:"Volatilità",dove:"sotto",par:[P("n","Periodo",14,2,100)],linee:["atr"],f:atr},
   {id:"volume",nome:"Volume",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Media",20,2,200)],linee:["volume","media"],f:volm},
