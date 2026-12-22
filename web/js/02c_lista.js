@@ -71,7 +71,7 @@ try{(function(){
  const corpo=pan.querySelector("#lcorpo"),cerca=pan.querySelector("#lq"),ris=pan.querySelector("#lris");
  let titoli=null,attesa=null;                                   // elenco delle aziende (azioni/indice.json), letto una volta
  function caricaTitoli(){if(titoli||attesa)return attesa||Promise.resolve();
-  return attesa=fetch("../azioni/indice.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(premJ)
+  return attesa=ebElencoAz().then(premJ)
    .then(d=>{titoli=d.titoli||[];}).catch(e=>{console.warn("[EdgeValor] lista: elenco aziende non letto",e);titoli=[];}).finally(()=>{attesa=null;});}
  const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",cl=v=>v>0?"up":v<0?"down":"flat";
  function avviso(t){const a=document.createElement("div");a.className="lavv";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),3200);}

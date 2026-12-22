@@ -2990,7 +2990,7 @@
  },
  "EDV.L": {
   "testo": "Endeavour Mining estrae oro in Africa occidentale: le sue miniere sono in Senegal (Sabodala-Massawa), in Costa d'Avorio (Ity e Lafigué) e in Burkina Faso (Houndé e Mana). È quotata a Londra e a Toronto.",
-  "fonte": "Sito ufficiale dell'azienda",
+  "fonte": "Sito ufficiale dell'azienda e Wikipedia",
   "fondata": "1988",
   "sede": "Londra",
   "paese": "Regno Unito",
@@ -2999,11 +2999,16 @@
  },
  "ALFA.L": {
   "testo": "Alfa Financial Software sviluppa Alfa Systems, il software con cui banche e società di leasing gestiscono i finanziamenti di auto e beni strumentali, dalla richiesta del cliente alla fine del contratto. Ha sede a Londra.",
-  "fonte": "Sito ufficiale dell'azienda",
+  "fonte": "Sito ufficiale dell'azienda e Wikipedia",
   "fondata": "1990",
   "sede": "Londra",
   "paese": "Regno Unito",
   "sito": "https://www.alfasystems.com",
   "vince": 1
+ },
+ "PYC.AX": {
+  "testo": "PYC Therapeutics è una società biotecnologica in fase clinica: sviluppa terapie a RNA per malattie genetiche rare di rene, sistema nervoso e occhi. I suoi quattro programmi sono ancora in sviluppo.",
+  "fonte": "Sito ufficiale dell'azienda",
+  "sito": "https://pyctx.com"
  }
 }

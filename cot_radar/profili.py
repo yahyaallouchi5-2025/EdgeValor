@@ -198,7 +198,7 @@ GENERICHE = {"group", "groupe", "gruppo", "holdings", "holding", "plc", "inc", "
              "communications", "software", "medical", "health", "healthcare", "insurance", "properties", "property",
              "national", "american", "china", "japan", "united", "royal", "first", "new", "general", "europe", "european",
              "solutions", "partners", "ventures", "exploration", "petroleum", "sports", "fashion", "retail", "value",
-             "strategies", "airlines", "logistics", "infrastructure", "utilities", "foods", "brands", "enterprises"}
+             "strategies", "securities", "airlines", "logistics", "infrastructure", "utilities", "foods", "brands", "enterprises"}
 
 
 def pertinente(testo, nome, t):
@@ -311,6 +311,10 @@ def scegli_isin(lista, t):
         for x in lista:
             if x.startswith(p):
                 return x
+    # v9.568 titolo quotato fuori dagli USA con il solo ISIN americano = certificato di deposito (ADR/GDR), un altro
+    #   strumento: chi lo copia nel broker compra una cosa diversa. Meglio nessun ISIN.
+    if pref and "US" not in pref:
+        lista = [x for x in lista if not x.startswith("US")]
     return lista[0] if lista else None
 
 
@@ -477,6 +481,12 @@ def profilo_riserva(t, nome, oggi):
     return None
 
 
+# v9.568 schede da rifare una volta con il controllo nuovo: avevano sede, sito o paese di un'altra societa'
+RIFARE = {"5101.T", "9633.HK", "600030.SS", "MB.MI", "5201.T", "5214.T", "5301.T", "SRG.MI", "POW.TO", "SGH.AX", "TT",
+          "SU.TO", "EQR.AX", "PYC.AX", "WEB.AX"}
+RIFARE_DAL = "2026-12-23"
+
+
 def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
     """Aggiorna i profili scaduti (piu' vecchi di 30 giorni o mancanti), al massimo MAX_PER_GIRO per giro."""
     oggi = oggi or date.today()
@@ -496,6 +506,8 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
         agg = p.get("agg") or ""
         if p.get("vuoto"):                       # v6.73: i titoli non trovati si riprovano ogni settimana
             return agg < lim_vuoti or p.get("rv") != RICERCA            # v7.7: e subito con la ricerca nuova
+        if t in RIFARE and agg < RIFARE_DAL:
+            return True
         return (agg < limite or p.get("v") != VERSIONE or (not d and (agg < lim_desc or p.get("rv") != RICERCA))
                 or (not d and p.get("cv") != 1)        # v9.517 scheda senza descrizione mai verificata: si rifa' una volta
                 or (d.get("lingua") not in (None, "it") and not d.get("trad"))
@@ -546,6 +558,22 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
                 continue
             f = dati.get(qid[t], {})
             desc = riassunto(f.get("it")) or riassunto(f.get("en"))
+            # v9.568 ELEMENTO DI UN'ALTRA SOCIETA' (trovato il 22/12/2026: Mediobanca con sede e sito di Mindbody, Snam con
+            #   quelli di Seritage). Il ticker su Wikidata puo' portare a un'azienda di un'altra borsa; prima la descrizione
+            #   giusta, trovata per nome, faceva passare anche i dati sbagliati. Se ne' il nome dell'elemento ne' la SUA voce
+            #   parlano di questa azienda, l'elemento si butta e si cerca per nome. DEBUG: "profili: elemento sbagliato".
+            if nomi.get(t) and f.get("nome") and not pertinente(f["nome"], nomi[t], t) \
+                    and not (desc and pertinente(desc.get("testo"), nomi[t], t)):
+                log.warning("profili: elemento sbagliato per %s (%r invece di %r), cerco per nome", t, f["nome"], nomi[t])
+                f, desc = {}, None
+                try:
+                    q2 = per_nome([(t, nomi[t])]).get(t)
+                    f2 = fatti([q2]).get(q2, {}) if q2 and q2 != qid[t] else {}
+                    if f2.get("nome") and pertinente(f2["nome"], nomi[t], t):
+                        f = f2
+                        desc = riassunto(f.get("it")) or riassunto(f.get("en"))
+                except Exception as e:
+                    log.warning("profili: ricerca per nome non riuscita per %s (%s)", t, type(e).__name__)
             if not desc and nomi.get(t):                # v7.13: voce non collegata all'elemento -> ricerca per nome
                 try:
                     desc = desc_da_wikipedia(t, nomi[t], qid[t])

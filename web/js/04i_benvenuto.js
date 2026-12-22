@@ -31,9 +31,12 @@
  const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace(".",EN()?".":",")+"%";
  const FRECCIA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  let chiave=null;
+ // v9.568 risultato del mese dal calcolo unico (ebMeseOra, 01_base.js): identico a Portafogli, giornata di oggi compresa
+ const meseV=p=>{const x=p&&window.ebMeseOra?ebMeseOra(p):null;return x?(Math.abs(x.v)<.05?0:x.v):null;};
+ const firma=()=>{const p=scelto(),v=meseV(p);return (p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it")+"|"+(v==null?"":v.toFixed(1));};
 
  function html(){const p=scelto(),n=mancano();
-  if(p){const r=p.corrente&&typeof p.corrente.r=="number"?p.corrente.r:null,m=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Rome"}).slice(5,7)-1;
+  if(p){const r=meseV(p),m=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Rome"}).slice(5,7)-1;
    return `<div class="kzb-k"><i></i>${L("Il tuo portafoglio","Your portfolio")}</div>
     <h3 class="kzb-t">${esc(L(p.nome,({conservativo:"Conservative",moderato:"Moderate",aggressivo:"Aggressive"}[p.id]||p.nome)))}${p.rischio?`<span class="kzb-tag">${esc(rischio(p))}</span>`:""}</h3>
     <div class="kzb-due">${r==null?"":`<div><small>${esc(maiusc(L(MESI[m],MONTHS[m])))}</small><b class="${r>0?"su":r<0?"giu":""}">${sg(r)}</b></div>`}
@@ -56,7 +59,7 @@
   if(!c){c=document.createElement("div");c.className="kz kzb kzbv";c.addEventListener("click",clic);}
   if(!c.isConnected||c.nextElementSibling!==kp)kp.before(c);     // sempre subito sopra la riga delle card
   kp.classList.add("kzben");                                       // la classe puo' essere tolta da chi ridisegna la riga: si rimette
-  const p=scelto();chiave=(p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it");c.innerHTML=html();c.dataset.stato=p?"scelto":"nuovo";chiuse();}
+  const p=scelto();chiave=firma();c.innerHTML=html();c.dataset.stato=p?"scelto":"nuovo";chiuse();}
  // apre la scheda Portafogli sul profilo scelto (ebPortScegli nasce quando la scheda Portafogli e' disegnata)
  function vaiPort(id,poi){try{if(id)localStorage.setItem("ebProfilo",id);}catch(e){}
   try{if(typeof go=="function")go("port");}catch(e){console.warn("[EdgeValor] benvenuto: scheda Portafogli non aperta",e);}
@@ -72,10 +75,11 @@
   (window.ebChiuse||[]).forEach(f=>{const d=new Date(f.ymd+"T12:00:00Z"),g=maiusc(d.toLocaleDateString(EN()?"en-GB":"it-IT",{weekday:"short",timeZone:"UTC"}).replace(".",""));
    l.insertAdjacentHTML("beforeend",`<div class="kzlr kzlch" title="${esc(f.t)}"><span class="kzld">${esc(g)}<small>${f.ymd.slice(8,10)}/${f.ymd.slice(5,7)}</small></span><span class="kzlh"></span><b>${esc(f.t)}</b></div>`);});}
  window.addEventListener("eb-chiuse",chiuse);
+ window.addEventListener("eb-live",()=>{if(c&&firma()!==chiave)disegna();});
 
  disegna();
  // il profilo puo' cambiare altrove (questionario, scheda Portafogli) e la riga in alto puo' essere ridisegnata: si ricontrolla
- setInterval(()=>{const p=scelto(),k=(p?p.id:"-")+"|"+mancano()+"|"+(EN()?"en":"it");if(!c||k!==chiave||!c.isConnected||c.nextElementSibling!==kp||!kp.classList.contains("kzben"))disegna();},3000);
+ setInterval(()=>{if(document.hidden)return;const k=firma();if(!c||k!==chiave||!c.isConnected||c.nextElementSibling!==kp||!kp.classList.contains("kzben"))disegna();},3000);
  window.ebBenvenuto={disegna,stato:()=>({profilo:(scelto()||{}).id||null,giorni:mancano(),rotazione:P.prossima,chiuse:window.ebChiuse||[]})};
  console.log("[EdgeValor] benvenuto: card pronta,",scelto()?"profilo "+scelto().id:"nessun profilo scelto","· rotazione",P.prossima,"tra",mancano(),"giorni");
 }catch(e){console.error("[EdgeValor] benvenuto:",e);}})();

@@ -3,10 +3,9 @@
    EODHD degli strumenti dei Portafogli. Qui lo si rilegge ogni minuto (solo con la pagina visibile) e si avvisano le
    schede interessate con l'evento "eb-live" (window.ebLive = dati). Le decisioni del modello restano sulle chiusure. */
 try{(function(){
- const RAW=EB_RAW+"live/live.json";
  let ultimo=0;
  async function leggi(){if(document.hidden)return;
-  try{const r=await fetch(RAW+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();
+  try{const d=await ebVivo();                             // v9.568 lettore unico (01_base.js)
    if(!d||!d.quando||d.quando===ultimo)return;
    // v9.320 decisioni Fed/BCE (banche_live.py): valgono anche se il file e' di ore fa (la decisione non invecchia)
    if(d.banche&&JSON.stringify(d.banche)!==JSON.stringify(window.ebBanche||null)){window.ebBanche=d.banche;window.dispatchEvent(new CustomEvent("eb-banche"));}

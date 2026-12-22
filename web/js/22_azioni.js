@@ -71,7 +71,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  // --- caricamento (una sola volta, quando la scheda diventa visibile)
  let caricato=null;
  function carica(){if(caricato)return caricato;scheletro();
-  return caricato=fetch(BASE+"indice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(premJ)
+  return caricato=ebElencoAz().then(premJ)
    // v9.300 UNA SOLA "DISTANZA DAL MASSIMO": tabella, filtri, ordinamento e PDF usano la stessa del riquadro "Dal massimo"
    //   della scheda (dmax, chiusure giornaliere dell'ultimo anno). Prima la tabella usava sdo (chiusure mensili): due numeri diversi.
    .then(d=>{(d.titoli||[]).forEach(t=>{if(t.dmax!=null)t.sdo=t.dmax;});ST.dati=d;window.__azioni=d;disegna();leggiLive();

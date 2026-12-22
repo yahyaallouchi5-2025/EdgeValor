@@ -23,6 +23,34 @@
 const EB_GH=(()=>{try{return location.hostname.endsWith("github.io");}catch(e){return false;}})();
 const EB_REPO=(()=>{try{return EB_GH&&location.pathname.split("/")[1]||"EdgeValor";}catch(e){return "EdgeValor";}})();
 const EB_RAW="https://raw.githubusercontent.com/yahyaallouchi5-2025/"+EB_REPO+"/";   // file dei rami live e pattern
+/* v9.568 LETTORE UNICO DEI FILE CONDIVISI. Prima lo stesso file era chiesto da piu' punti, ognuno col suo orologio
+   (live.json da 4 punti, elenco aziende da 4, top.json da 2). Ora: una richiesta sola per volta e una copia tenuta per
+   il tempo giusto del dato. TEMPI in un posto solo:
+     vivo   55 s   prezzi del giro live (il giro di lettura e' ogni 60 s, quindi ogni giro prende il file nuovo)
+     elenco 10 min elenco aziende e vetrina (cambiano una volta al giorno)
+   Ogni lettore riceve una copia sua (JSON.parse dal testo): nessuno puo' sporcare i dati dell'altro.
+   DEBUG (F12): ebLeggi.stato() = richieste fatte e risparmiate per file. */
+const EB_TEMPI={vivo:55e3,elenco:6e5};
+const ebLeggi=(()=>{const M={},C={};
+ const f=(url,ttl)=>{const m=M[url],c=C[url]||(C[url]={chieste:0,risparmiate:0});
+  if(m&&Date.now()-m.t<ttl){c.risparmiate++;return m.p.then(JSON.parse);}
+  c.chieste++;const vivo=ttl<=EB_TEMPI.vivo;
+  const p=fetch(vivo?url+"?t="+Date.now():url,{cache:vivo?"no-store":"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();});
+  M[url]={t:Date.now(),p};p.catch(()=>{if(M[url]&&M[url].p===p)delete M[url];});            // errore: la prossima richiesta riprova
+  return p.then(JSON.parse);};
+ f.stato=()=>JSON.parse(JSON.stringify(C));return f;})();
+const ebVivo=()=>ebLeggi(EB_RAW+"live/live.json",EB_TEMPI.vivo),ebElencoAz=()=>ebLeggi("../azioni/indice.json",EB_TEMPI.elenco);
+/* v9.568 RISULTATO DEL MESE: UN SOLO CALCOLO. La Dashboard mostrava l'ultima chiusura (+0,9%), Portafogli ci sommava la
+   giornata di oggi (+0,7%). Ora entrambe chiamano questa funzione. p = profilo di D.port; rende null se il mese non e'
+   partito, altrimenti {v: risultato del mese in %, oggi: variazione di oggi o null, t: ora dell'ultimo prezzo}.
+   Oggi = somma di peso x variazione dalla chiusura di ieri (prezzi Xetra in euro, liquidita' = 0); si aggiunge solo se la
+   seduta non e' gia' nella chiusura e se i prezzi coprono almeno meta' del portafoglio. */
+window.ebMeseOra=p=>{const c=p&&p.corrente,L=window.ebLive;if(!c||c.attesa||typeof c.r!="number")return null;
+ const base={v:c.r,oggi:null,t:0};if(!L||!L.ue||!Array.isArray(p.composizione))return base;
+ let r=0,w=0,t=0;p.composizione.forEach(x=>{const v=L.ue[x.k]||(x.k=="AZ"&&L.ue.SP500);if(x.k=="CASH")w+=x.peso;
+  else if(v&&v.p&&v.prev){r+=x.peso/100*(v.p/v.prev-1)*100;w+=x.peso;t=Math.max(t,v.t||0);}});
+ const g=t?new Date(t*1000).toISOString().slice(0,10):null;if(!g||g<=c.al||w<50)return base;
+ return {v:((1+c.r/100)*(1+r/100)-1)*100,oggi:r,t};};
 const EB_SITO=EB_GH?"https://yahyaallouchi5-2025.github.io/"+EB_REPO+"/":"https://edgevalor.com/";   // pagina di presentazione
 const EB_TRUSTPILOT="https://www.trustpilot.com/evaluate/edgevalor.com";   // v8.29 pagina per scrivere una recensione
 // v7.63 ORA DI ROMA per tutto il sito: data, mese, giorno della settimana e ora di Roma, qualunque sia il fuso del

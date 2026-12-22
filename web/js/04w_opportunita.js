@@ -66,8 +66,7 @@ try{(function(){
   if(dNY<=O.al)return null;                                            // prezzo di ieri: niente lancetta
   return {v:(l.p/x.c-1)*100,t:l.t};}
  function leggiLive(){if(!tempo().aperta&&lvT)return Promise.resolve();
-  const url=(typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/")+"live/live.json?t="+Date.now();
-  return fetch(url,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.graf){LV=j.graf;lvT=Date.now();}}).catch(()=>{});}
+  return ebVivo().then(j=>{if(j&&j.graf){LV=j.graf;lvT=Date.now();}}).catch(()=>{});}
 
  // ---------- LANCETTA: 0 = lontano dal livello, 1 = livello raggiunto
  function lancetta(v,c){v=Math.max(0,Math.min(1,v||0));const a=Math.PI*(1-v),cx=40,cy=36,x=cx+30*Math.cos(a),y=cy-30*Math.sin(a);

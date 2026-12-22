@@ -16,7 +16,6 @@ try{(function(){
  const PER_TUTTI=true;                                           // v9.206 aperto a tutti i Premium (ok di Ya, 04/12/2026)
  const ok=()=>PER_TUTTI?!!(window.ebAccount&&ebAccount.premium()):document.documentElement.classList.contains("eb-admin");
  const T_=x=>typeof T=="function"?T(x):x;
- const LIVE=(typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/")+"live/live.json";
  const ST={notifiche:[],allerte:[],tab:"al",caricato:0,live:null,liveT:0};
  const num=(v,d)=>v.toLocaleString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
  const cifre=v=>{const a=Math.abs(v);return a>=10000?0:a>=1000?1:a>=100?2:a>=10?3:a>=1?4:6;};
@@ -46,7 +45,7 @@ try{(function(){
  //   prezzo di adesso al server (funzione registra-ore ?prezzo=, EODHD). Se nemmeno quello arriva: nessun prezzo
  //   (la finestra lo dice), mai un prezzo vecchio spacciato per attuale.
  const FRESCO=20*60;const PXM={},PREV={};   // PREV = chiusura di ieri per simbolo (linee della variazione del giorno)
- async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await (await fetch(LIVE+"?t="+Date.now())).json()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
+ async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await ebVivo()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
   const x=ST.live[sym];if(x&&x.p>0&&x.t&&Date.now()/1000-x.t<=FRESCO){if(x.prev>0)PREV[sym]=x.prev;return {p:x.p,prev:x.prev||null};}
   const m=PXM[sym];if(m&&Date.now()-m.t<20000)return m.v;          // stesso prezzo per 20 secondi: niente richieste a raffica
   try{const tk=await ebAccount.token();

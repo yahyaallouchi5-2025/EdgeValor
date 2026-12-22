@@ -23,7 +23,7 @@
   const fatto=d=>{AZ=((d&&d.titoli)||[]).filter(t=>t&&t.t&&t.n).map(t=>({spec:"z:"+t.t,nome:t.n,sotto:t.t+(t.s?" · "+t.s:""),gruppo:"Azioni",nostro:true,
     cerca:(t.n+" "+t.t+" "+(t.s||"")).toLowerCase()}));console.log("[EdgeValor] selettore: "+AZ.length+" azioni nell'elenco");U=null;return AZ;};
   if(window.__azioni)return Promise.resolve(fatto(window.__azioni));
-  if(!azChiesto)azChiesto=fetch("../azioni/indice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  if(!azChiesto)azChiesto=ebElencoAz()
    .then(j=>window.ebPrem&&ebPrem.apri?ebPrem.apri(j):j).then(fatto).catch(e=>{console.warn("[EdgeValor] selettore: elenco azioni non letto",e);azChiesto=null;return [];});
   return azChiesto;}
  const azAperta=()=>{const o=document.querySelector(".azdett.on");return o&&o.dataset.tit?"z:"+o.dataset.tit:null;};

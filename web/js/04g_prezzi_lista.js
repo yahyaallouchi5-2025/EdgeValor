@@ -89,7 +89,7 @@ try{(function(){
  //   prezzo in diretta (o quello del giro) con la variazione rispetto alla chiusura di ieri presa dalle candele giornaliere.
  let VECCHIO=null,letto=0;
  function giroVecchio(){if(window.ebLive&&ebLive.graf)return;if(typeof EB_RAW=="undefined"||Date.now()-letto<300000)return;letto=Date.now();
-  fetch(EB_RAW+"live/live.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+  ebVivo().then(d=>{
    if(!d||!d.graf||!d.quando||Date.now()/1000-d.quando>4*86400||(window.ebLive&&ebLive.graf))return;VECCHIO=d;
    for(const s in d.graf){const x=d.graf[s];if(!x||!(x.p>0))continue;const q=P[s]||(P[s]={});
     if(!/\.CC$/.test(s)&&!(q.prev>0))q.prev=x.prev>0?x.prev:q.prev;               // cripto: chiusura di ieri dalle candele

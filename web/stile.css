@@ -8421,4 +8421,15 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .fb2 .fbx,#gchiudi{box-sizing:border-box;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);
  display:grid;place-items:center;padding:0;font-size:18px;line-height:1;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .fb2 .fbx:hover,#gchiudi:hover,.fb2 .fbx:focus-visible,#gchiudi:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink);background:color-mix(in srgb,var(--acc) 8%,transparent);outline:none}
-
+/* v9.568 (i) UNICA: il cerchio lo disegna il contenitore, la lettera non ha un secondo bordo. Prima 11 misure diverse e due
+   cerchi uno dentro l'altro (e la "I" maiuscola nei titoli in maiuscolo). Vale per ogni (i) del terminale. */
+html details.info{box-sizing:border-box!important;width:21px!important;height:21px!important;border:1.5px solid var(--acc)!important;border-radius:50%!important;padding:0!important}
+html details.info>summary{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;background:none!important;color:inherit;
+ font:italic 700 12.5px/1 Georgia,"Times New Roman",serif!important;letter-spacing:0!important;text-transform:none!important}
+html details.info[open]{background:var(--acc)}html details.info[open]>summary{color:#04211e}
+/* v9.568 Andamento portafoglio: due riquadri (o uno prima della partenza), senza colonne vuote */
+#port .pmc-k.pkm{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}#port .pmc-k.pkm>.pk{grid-column:auto!important}
+#port .phmsint{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}#port .phmsint b{font-variant-numeric:tabular-nums;margin-left:4px}
+#pdash[hidden]{display:none!important}
+/* v9.568 pallino delle novita' nella barra del telefono: nell'angolo, senza anello, mai sopra le lettere; spento nella scheda aperta */
+#nav .nvdot{top:4px;right:4px;width:6px;height:6px;box-shadow:none}#nav button.on .nvdot{display:none}

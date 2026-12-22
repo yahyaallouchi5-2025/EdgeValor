@@ -90,7 +90,7 @@ try{(function(){
  // primo giro subito con mercati, forex e paesi; le aziende quando arriva il loro elenco
  prova();
  const L0=lista();
- if((L0.az||[]).length)fetch("../azioni/indice.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>typeof premJ=="function"&&j?premJ(j):j)
+ if((L0.az||[]).length)ebElencoAz().then(j=>typeof premJ=="function"&&j?premJ(j):j)
   .then(j=>{if(j&&Array.isArray(j.titoli)){titoli=j.titoli;prova();}}).catch(()=>{});
  // lista cambiata (stellina): la voce nuova entra nella foto senza avvisi
  document.addEventListener("eblista",()=>setTimeout(prova,30));

@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-22T22:20",t:"Meno ripetizioni in Dashboard e Portafogli",x:"La prossima rotazione si legge in Dashboard; in Portafogli il conto alla rovescia compare solo quando ci sono ordini da eseguire. Il risultato del mese è lo stesso nelle due schede, con la giornata di oggi compresa.",s:"port"},
   {d:"2026-12-22T13:00",t:"Navigazione più semplice",x:"Il tasto indietro torna alla scheda di prima. Sul telefono, dentro i Mercati, una riga in alto fa passare da una sezione all'altra con un tocco; su PC «Mercati» apre subito l'ultima sezione usata. Il questionario del profilo si apre dalla Dashboard, con «Cambia profilo».",s:"sig"},
   {d:"2026-12-21T22:30",t:"Portafogli: prima cosa comprare",x:"La scheda Portafogli ora apre con «Cosa comprare e quanto» del tuo profilo; sotto lo storico dal 2006 e il registro dal vivo. In Dashboard la prima card è il tuo portafoglio, con la prossima rotazione.",s:"port"},
   {d:"2026-12-21T17:00",t:"Costo della vita: menu ⋮ sui commenti",x:"Anche nella Community di Costo della vita ogni commento ha il menu ⋮: Modifica ed Elimina sui tuoi, Segnala con il motivo su quelli degli altri.",s:"costo"},

@@ -222,7 +222,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   // v9.558 quota di rischio del gruppo (p.rischio_quote.quote, somma 100): prima stava nelle barre della card dello storico
   const RQg=p.rischio_quote&&p.rischio_quote.quote,rkGr=g=>{if(!RQg)return "";const v=Math.round(g.r.reduce((a,c)=>a+(RQg[c.k]||0),0));
    return g.r.every(c=>c.k=="CASH")?"":`<em class="pgrk" title="Quota delle oscillazioni del portafoglio dovuta a questo gruppo (ultimi ${p.rischio_quote.giorni} giorni)">rischio ${v}%</em>`;};
-  return `<div class="card pcomp"><div class="ptesta"><div><h3>Cosa comprare e quanto <span class="pbprof">${mesi} &middot; ${esc(p.nome)}</span></h3>
+  return `<div class="card pcomp"><div class="ptesta"><div><h3>Cosa comprare e quanto <span class="pbprof">${mesi}</span></h3>
     <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati</span>
     </div>${ciambella(p.composizione)}</div>
    ${/* v9.273 (Ya, 06/12/2026: "sistema questo scarabocchio") freno e difesa su una riga a tutta larghezza SOTTO la
@@ -424,6 +424,8 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
          drawdown di ogni anno resta nel fumetto della casella (tocco o passaggio del mouse), insieme al risultato */""}</div>
    <div class="phmbox"><div class="phm">${hmCelle(m,hmModo)}</div><div class="phmtip" hidden></div></div>
    <div class="phmleg">${hmLeg(hmModo,c)}</div>
+   ${/* v9.568 media e anni positivi stanno qui, sotto gli anni da cui nascono: prima erano ripetuti in "Andamento portafoglio" */""}
+   <div class="phmsint"><span>Media <b class="${m.media>=0?"up":"down"}">${pc(m.media)}</b></span><span>Positivi <b>${m.positivi} su ${m.n}</b></span></div>
    ${/* v9.74 (Ya, 28/11/2026: "niente doppioni") tolti i 4 riquadri in fondo: peggiore e media del mese sono sulla barra
         di "Andamento portafoglio", gli anni positivi nel suo terzo riquadro, il max drawdown tra i numeri in alto. */""}
    ${m.mercati.length?`<div class="pstag"><div class="pstag-t">${m.mese[0].toUpperCase()+m.mese.slice(1)} per mercato</div>${m.mercati.map(x=>`<div class="pstag-r"><span>${esc(nomeK(x.k))}</span><i><s class="${x.media>=0?"su":"giu"}" style="width:${Math.min(100,Math.abs(x.media)*8)}%"></s></i><b class="${x.media>=0?"up":"down"}">${pc(x.media)}</b><em><span>${x.pos}% positivi</span><span>${x.n} anni</span></em></div>`).join("")}</div>`:""}</div>`;}
@@ -440,25 +442,17 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   const z=v=>v==null?v:(Math.abs(v)<0.05?0:v);                       // niente "-0,0%": sotto 0,05 punti e' zero
   const r=z(c.r),rr=z(c.rr),m=p.mese,cl=r>0?"up":r<0?"down":"flat",MES=x=>x[0].toUpperCase()+x.slice(1);
   const chiusi=(P.chiusure||[]).filter(x=>x.profili&&x.profili[p.id]).slice(-6).reverse();
-  let termo="";
-  if(m&&m.anni&&m.anni.length){const rs=m.anni.map(x=>x.r),lo=Math.min(...rs,c.r),hi=Math.max(...rs,c.r),sp=(hi-lo)||1,pos=v=>Math.max(3,Math.min(97,(v-lo)/sp*100)).toFixed(1);
-   termo=`<div class="pmc-f" data-lo="${lo}" data-sp="${sp}"><span class="pmc-pt" style="left:${pos(c.r)}%" title="Il mese in corso"></span><span class="pmc-e" style="left:3%;transform:none">peggiore ${pc(lo)}</span><span class="pmc-e" style="left:50%">media ${pc(m.media)}</span><span class="pmc-e" style="left:97%;transform:translateX(-100%)">migliore ${pc(hi)}</span></div>
-`;}
-  const wr=m&&m.n?Math.round(100*m.positivi/m.n):null;
-  const k=(t,v,cls="")=>`<div><small>${t}</small><b class="${cls}">${v}</b></div>`;
   // v7.38 riquadro con 3 righe fisse: intestazione (etichetta a sinistra, etichetta di contesto a destra) | valore | piede
   //   stesse altezze e stessa dimensione del valore in tutti e tre, cosi' i testi sono allineati in orizzontale
   const tk=(lab,tag,val,cls,piede)=>`<div class="pk"><div class="pk-h"><span>${lab}</span>${tag?`<em>${tag}</em>`:""}</div><b class="pk-v ${cls||""}">${val}</b><div class="pk-f">${piede||""}</div></div>`;
-  const NM=MES(m&&m.mese||c.mese),pos=m&&m.n?`${m.positivi} anni su ${m.n}`:"storico non disponibile";
-  if(c.attesa)return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio <span class="pbprof">${esc(p.nome)}</span></h3>
+  if(c.attesa)return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio</h3>
 </div>
    <div class="pmc-k pk3 pkm">
     ${/* v7.66 mese chiuso, il nuovo non e' ancora partito: stessi tre riquadri, al centro "In apertura" (lampeggia in bianco) */""}
-    ${tk("Media storica","",m&&m.media!=null?pc(m.media):"n/d",m&&m.media>=0?"up":"down","negli anni passati")}
     <div class="pk pk-m${partita(c.dal)?"":" pk-ap"}"><div class="pk-h"><span>${MES(c.mese)}</span><em>${partita(c.dal)?"In corso":"In apertura"}</em></div><b class="pk-v">${gg(c.dal)}</b><div class="pk-f">giorno di ingresso</div></div>
-    ${tk("Anni positivi","",wr==null?"n/d":wr+"%",wr!=null&&wr>=50?"up":"",m&&m.n?`${m.positivi} ${(m.mese||c.mese)} su ${m.n}`:pos)}</div>
+   </div>
    ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=mcE(x,p.id);return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}</div>`;
-  return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio <span class="pbprof">${esc(p.nome)}</span><details class="info pmci"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Risultato del mese</b>: dalla chiusura del ${gg(c.dal)} all'ultima chiusura (${gg(c.al)}); a borsa aperta include la variazione di oggi.<br><b>Barra</b>: confronto con lo stesso mese degli anni passati (minimo, media, massimo).</div></details></h3>
+  return `<div class="card pmc"><div class="pmc-t"><h3>Andamento portafoglio<details class="info pmci"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Risultato del mese</b>: dalla chiusura del ${gg(c.dal)} all'ultima chiusura (${gg(c.al)}); a borsa aperta include la variazione di oggi.</div></details></h3>
     ${c.live?"":`<span class="pmc-b sim">Simulazione &middot; il live parte il ${gg(P.prossima)}</span>`}</div>
    <div class="pmc-oggi" hidden></div>
    <div class="pmc-k pk3 pkm">
@@ -466,8 +460,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
          "In corso" e' l'etichetta del riquadro, non piu' un bollino a parte. data-chiusura: lo aggiorna liveOggi */""}
     ${tk("Drawdown","",pc(c.dd),"down","dal punto pi&ugrave; alto")}
     <div class="pk pk-m"><div class="pk-h"><span>${MES(c.mese)}</span>${/* v9.421 (Ya: "In corso lampeggiante e' un duplicato": il mese in corso e' gia' scritto nella testata e nella barra del mese) */""}</div><b class="pk-v ${cl}" data-chiusura="${c.r}">${pc(r)}</b><div class="pk-f">${fermi(c.al)?`<em class="pmc-al fermo" title="Prezzi non aggiornati: il risultato non include le ultime sedute">prezzi al ${gg(c.al)}</em>`:"da inizio mese"}</div></div>
-    ${tk("Anni positivi","",wr==null?"n/d":wr+"%",wr!=null&&wr>=50?"up":"",m&&m.n?`${m.positivi} ${(m.mese||c.mese)} su ${m.n}`:pos)}</div>
-   ${termo?`<div class="pmc-fw"><span class="pmc-ft">${MES(m&&m.mese||c.mese)} negli anni passati</span>${termo}</div>`:""}
+   </div>
    ${chiusi.length?`<div class="pmc-h"><div class="pmc-ht">Mesi chiusi (live)</div>${chiusi.map(x=>{const r=mcE(x,p.id);return `<div class="pmc-hr"><span>${MES(MESI[+x.mese.slice(5)-1])} ${x.mese.slice(0,4)}</span><b class="${r.r>=0?"up":"down"}">${pc(r.r)}</b><em>drawdown ${pc(r.dd)}</em></div>`;}).join("")}</div>`:""}
 </div>`;}
 
@@ -843,7 +836,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const fv=box.querySelector(".prr-fv");if(fv)fv.onkeydown=e=>{if(e.key=="Enter")ok.click();};}
 
  function contoHTML(p){const vuoto=!mioConto.righe.length&&!mioConto.altri.length&&!(+mioConto.liq);
-  const testa=`<div class="pconto-t"><h3>Il mio conto <span class="pbprof">${esc(p.nome)}</span></h3>
+  const testa=`<div class="pconto-t"><h3>Il mio conto</h3>
    <details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>Inserisci le quote del tuo conto (restano <b>solo in questo browser</b>). <b>Distanza dal modello</b>: parte del conto diversa dal modello (0% = identico). Il riallineamento compra i mercati sotto peso; un titolo fuori dal modello si vende solo se in perdita.</div></details>
    ${!vuoto&&!contoEdit?`<button type="button" class="pconto-mod">Modifica</button>`:""}</div>`;
   if(contoEdit)return testa+contoForm();
@@ -1421,25 +1414,24 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // v9.127 (Ya) data della rotazione accanto all'etichetta del conto alla rovescia: "lun 04/01 · 09:00"
  const dataRot=ymd=>{if(!ymd)return "";const [y,m,d]=ymd.split("-");return `<em class="pcd">${giorno(ymd).slice(0,3)} ${d}/${m} &middot; 09:00</em>`;};
  function testa(){
-  const prof=test.esito?(P.profili.find(x=>x.id==test.esito)||{}).nome||"":"";
-  // v7.64 RESET sempre disponibile se il test e' stato iniziato o concluso, anche quando l'esito e' "liquidita'"
-  //  (prima il bottone compariva solo con un profilo scelto: chi aveva avuto "liquidita'" non poteva azzerare)
-  const liq=!prof&&test.passo>3&&test.tol<0;
-  return `<div class="pcell"><span class="pdl">${P.attesa&&!P.partita?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
+  // v9.568 (Ya, 22/12/2026: la prossima rotazione si leggeva in Dashboard E qui, "tra 13 giorni" contro "12 giorni 10 ore")
+  //   La data sta in Dashboard. Qui il conto alla rovescia compare solo quando serve: portafoglio nuovo gia' deciso e
+  //   ordini da eseguire alle 09:00 (di solito l'ultima sera del mese). Negli altri giorni il riquadro non c'e'.
+  if(!(P.attesa&&!P.partita&&P.prossima&&oraRoma(P.prossima,9)>Date.now()))return "";
+  return `<div class="ptop"><div class="pcell"><span class="pdl">Si esegue tra${dataRot(P.prossima)}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
-    <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
-   ${/* v9.557 tolto il riquadro "Questionario": doppione della card in Dashboard (Cambia profilo -> questionario) */""}`;}
+    <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div></div>`;}
  // nome del giorno della settimana ("lunedi'") di una data AAAA-MM-GG
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
  function disegna(){const p=P.profili.find(x=>x.id==sel);
   // v9.548 il registro dal vivo (#pdash) sta DENTRO la vista "Oggi", dopo lo storico: lo stacco prima di riscrivere
-  //   la pagina (altrimenti innerHTML lo cancellerebbe) e lo rimetto al segnaposto .pdash-qui; nelle altre viste resta sopra.
+  //   la pagina (altrimenti innerHTML lo cancellerebbe) e lo rimetto al segnaposto .pdash-qui; nelle altre viste e' nascosto (v9.568: stava sopra il titolo della pagina).
   const pd=$("pdash");if(pd&&el.contains(pd)&&el.parentNode)el.parentNode.insertBefore(pd,el);
   el.dataset.vista=vista;
   el.innerHTML=`<h2>Portafogli modello</h2><p class="sub">Tre profili di rischio, solo acquisti, controllo ogni mese. Numeri in euro, costi inclusi. Come funziona: Guida, sezione 9.</p>
    <div class="pseg-lab" id="pseg-lab">Seleziona un portafoglio</div>
    <div class="pseg" role="tablist" aria-labelledby="pseg-lab">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div>
-   ${vista=="oggi"?"":`<div class="ptop">${testa()}</div>`}
+   ${vista=="oggi"?"":testa()}
    <div class="ptool"><div class="pvista" role="tablist" aria-label="Sezione della scheda">${VISTE.map(v=>`<button role="tab" aria-selected="${vista==v[0]}" class="${vista==v[0]?"on":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</div>
    ${/* v9.253 il capitale si scrive nella testata del profilo (primo numero di "X € → Y €"): niente doppione qui */""}</div>
    ${vista=="oggi"?`
@@ -1448,7 +1440,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="pgrid pgrid3">${composizione(p)}${contro(p)}${corso(p)}</div>`:`${/* v9.424 (Ya: "quel vuoto sembra rotto") Basic con la STESSA griglia del Premium: al posto della lista il riquadro
      velato con il lucchetto (colonna sinistra, tutta l'altezza), a destra rischio del mese e andamento: nessun buco */""}
    <div class="pgrid pgrid3 plkgrid3">${ebBlocco("Cosa comprare e quanto","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:14,cls:"pcomp"})}${contro(p)}${corso(p)}</div>`}
-   ${/* v9.548 dopo "cosa comprare": rotazione e questionario, lo storico, poi il registro dal vivo */""}<div class="ptop">${testa()}</div>
+   ${/* v9.548 dopo "cosa comprare": rotazione e questionario, lo storico, poi il registro dal vivo */""}${testa()}
    ${hero(p)}
    <div class="pdash-qui"></div>`:""}
    ${vista=="conto"?(PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5})):""}
@@ -1459,8 +1451,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ${crisiHTML(p)}
    ${/* v9.134 (Ya, 01/12/2026) tolta la sezione "Rischio e costi a confronto" */""}
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese, da gennaio</span></summary>${confronto()}</details>`:""}
-   ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni <span class="pbprof">${esc(p.nome)}</span><details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
-  {const q=el.querySelector(".pdash-qui");if(q&&pd){q.replaceWith(pd);console.log("[EdgeValor] portafogli: registro dal vivo dopo lo storico");}}
+   ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni<details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
+  {const q=el.querySelector(".pdash-qui");if(q&&pd){q.replaceWith(pd);console.log("[EdgeValor] portafogli: registro dal vivo dopo lo storico");}if(pd)pd.hidden=vista!="oggi";}
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});
   el.querySelectorAll(".pseg button").forEach(b=>b.onclick=()=>{sel=b.dataset.p;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");});
@@ -1536,24 +1528,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const [y,m,d]=ymd.split("-").map(Number),g=Date.UTC(y,m-1,d,h);
   const parti=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(g));
   const hr=+parti.find(x=>x.type=="hour").value;return new Date(g-((hr-h+24)%24)*3600e3);}
- // primo giorno feriale del mese successivo a 'ymd' (salta sabato, domenica e il 1 gennaio): come primo_feriale in portafogli.py
- function dopo(ymd){try{const [y,m]=ymd.split("-").map(Number);const d=new Date(Date.UTC(y,m,1));
-  while(d.getUTCDay()==0||d.getUTCDay()==6||(d.getUTCMonth()==0&&d.getUTCDate()==1))d.setUTCDate(d.getUTCDate()+1);
-  return d.toISOString().slice(0,10);}catch(e){return null;}}
  function conto(){clearInterval(timer);const box=el.querySelector(".pcount");if(!box||!box.dataset.t)return;
   let fine;try{fine=oraRoma(box.dataset.t,9);}catch(e){return;}
   const q=[...box.querySelectorAll(".pcn")],z=n=>String(n).padStart(2,"0");
   const tick=()=>{if(!document.body.contains(box)){clearInterval(timer);return;}
    const ms=fine-Date.now();
-   // v9.121 (Ya) il conto alla rovescia non sparisce mai: arrivata l'ora (09:00 di Roma del giorno di rotazione)
-   //   riparte subito verso la rotazione successiva (primo giorno feriale del mese dopo, stessa regola del backend
-   //   primo_feriale). Prima qui compariva la pastiglia "IN CORSO" fino all'aggiornamento serale dei dati.
-   if(ms<=0){const nx=dopo(box.dataset.t);if(!nx){clearInterval(timer);return;}
-    box.dataset.t=nx;fine=oraRoma(nx,9);
-    const cel=box.parentElement,lab=cel&&cel.querySelector(".pdl");if(lab)lab.innerHTML="Prossima rotazione"+dataRot(nx);
-    box.title=gg(nx)+" all'apertura delle borse europee (09:00 ora italiana)";
-    const pt=el.querySelector(".pcpiede-t");if(pt&&/^Si applica all'apertura/.test(pt.textContent))pt.textContent="Applicata all'apertura del "+gg(P.prossima);
-    return tick();}
+   if(ms<=0){clearInterval(timer);const q=box.closest(".ptop");if(q)q.remove();return;}   // v9.568 borse aperte: niente piu' da aspettare
    const t=Math.floor(ms/1000),v=[Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60];
    v.forEach((n,i)=>{if(q[i])q[i].textContent=z(n);});};
   tick();timer=setInterval(()=>{if(!document.hidden)tick();},1000);}
@@ -1562,17 +1542,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  //     dall'ultima chiusura di ogni ETF; liquidita' = 0. Si mostra solo se la seduta di oggi non e' gia' nella chiusura.
  function liveOggi(p){const box=el.querySelector(".pmc-oggi"),L=window.ebLive,c=p.corrente;if(!box||!L||!L.ue||!c||c.attesa)return;
   if(box.querySelector("details[open]"))return;                    // v7.30 fumetto aperto: non si ridisegna
-  let r=0,w=0,t=0;p.composizione.forEach(x=>{const v=L.ue[x.k]||(x.k=="AZ"&&L.ue.SP500);if(x.k=="CASH")w+=x.peso;
-   else if(v&&v.p&&v.prev){r+=x.peso/100*(v.p/v.prev-1)*100;w+=x.peso;t=Math.max(t,v.t||0);}});
-  const giorno=t?new Date(t*1000).toISOString().slice(0,10):null;if(!giorno||giorno<=c.al||w<50){box.hidden=true;return;}
-  const ora=new Date(t*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}),mese=((1+c.r/100)*(1+r/100)-1)*100;
+  const M=ebMeseOra(p);if(!M||M.oggi==null){box.hidden=true;return;}   // v9.568 calcolo unico con la Dashboard (01_base.js)
+  const r=M.oggi,mese=M.v,ora=new Date(M.t*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});
   box.hidden=false;box.innerHTML=`<span class="plive on"><i></i>Oggi alle ${ora}</span><b class="${r>=0?"up":"down"}">${pc(r,2)}</b>`;
   // v7.64 il numero grande del mese include oggi (prima: due numeri del mese diversi, "-2,0%" e "mese stimato -3,2%")
   const g=el.querySelector(".pmc-k [data-chiusura]");if(g){g.textContent=pc(Math.abs(mese)<0.05?0:mese);g.className="pk-v "+(mese>0.05?"up":mese<-0.05?"down":"flat");}
-  // v9.249 stessa cifra nella riga del mese della testata (mai due numeri del mese diversi)
-  const hm=el.querySelector(".phmese b");if(hm){hm.textContent=pc(Math.abs(mese)<0.05?0:mese);hm.className=mese>0.05?"up":mese<-0.05?"down":"flat";}
   // i cursori del mese in corso seguono il numero di oggi
-  const f=el.querySelector(".pmc-f[data-lo]");if(f){const pt=f.querySelector(".pmc-pt");if(pt)pt.style.left=Math.max(3,Math.min(97,(mese-(+f.dataset.lo))/(+f.dataset.sp)*100)).toFixed(1)+"%";}
   const hc=el.querySelector('.phmleg .pnow[data-modo="r"]');if(hc){hc.style.left=hmPos("r",mese).toFixed(1)+"%";hc.querySelector("em").textContent="ora "+pc(mese);}}
  window.addEventListener("eb-live",()=>{const p=P.profili.find(x=>x.id==sel);if(!p)return;aggiornaEuro(p);liveOggi(p);
   // v7.30 se l'utente sta leggendo un fumetto (i) del conto non si ridisegna (prima si chiudeva da solo all'arrivo dei prezzi)

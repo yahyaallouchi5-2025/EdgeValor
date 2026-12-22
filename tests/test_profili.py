@@ -160,6 +160,7 @@ class TestVoceDiUnAltraAzienda(unittest.TestCase):
                 mock.patch.object(P, "fatti", lambda q: {"Q1": f}), \
                 mock.patch.object(P, "riassunto", lambda u: riass if u else None), \
                 mock.patch.object(P, "desc_da_wikipedia", lambda *a, **k: None), \
+                mock.patch.object(P, "per_nome", lambda l: {}), \
                 mock.patch.object(P, "traduci", lambda d: d):
             P.aggiorna(cart, oggi=date(2026, 12, 20), el=el, pausa=0)
         with open(os.path.join(cart, "pubblico", "profili", "KEY.TO.json"), encoding="utf-8") as fh:

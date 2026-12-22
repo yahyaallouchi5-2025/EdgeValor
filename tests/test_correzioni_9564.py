@@ -20,7 +20,7 @@ class Correzioni(unittest.TestCase):
         self.assertGreater(len(C), 20)
         for t, m in C.items():
             self.assertTrue(set(m) <= set(P.CAMPI_CORREZIONE), t)
-        self.assertIsNone(C["TRN.MI"]["isin"])
+        self.assertEqual(C["TRN.MI"]["isin"], "IT0003242622")   # v9.568 confermato su OpenFIGI (Borsa Italiana)
 
     def test_anni_verificati(self):
         F = json.load(open(P.FILE_FATTI, encoding="utf-8"))
