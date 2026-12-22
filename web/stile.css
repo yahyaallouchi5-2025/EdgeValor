@@ -8417,4 +8417,8 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .mkcambia:hover,.mkcambia:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
 @media (min-width:761px){.mkcambia{display:none}}
 .vfsc .vfsc-r{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}.vfsc .vfsc-r .vfetich{flex:0 1 auto;width:auto;margin:0}
+/* v9.561 chiusura unica: anche Assistenza (.fb2 .fbx) e Guida (#gchiudi) hanno la stessa X 34x34 con bordo */
+.fb2 .fbx,#gchiudi{box-sizing:border-box;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);
+ display:grid;place-items:center;padding:0;font-size:18px;line-height:1;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.fb2 .fbx:hover,#gchiudi:hover,.fb2 .fbx:focus-visible,#gchiudi:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink);background:color-mix(in srgb,var(--acc) 8%,transparent);outline:none}
 
