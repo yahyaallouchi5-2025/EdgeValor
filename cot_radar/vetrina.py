@@ -676,18 +676,16 @@ def simulatore_html(lang="it"):
     if lang == "en":
         t = ("The simulator", "Find your strategy by backtesting.",
              "Analyse and study the markets with EdgeValor. Manage positions and risk on every trade.",
-             [("R", "Candle-by-candle replay", ": what comes next stays hidden, as in live trading."),
-              ("€", "Capital and risk", ": the simulator sizes the position for you."),
-              ("=", "Break-even stop", ": protect the profit with one click."),
-              ("%", "Metrics to validate the strategy", ": profit factor, drawdown, streaks, results by month and day. Excel and PDF.")],
+             [("R", "Replay", ": simulate the market in the past to test your strategy."),
+              ("L", "Lots per position", ": manage the size of every market position with the built-in lot calculator."),
+              ("E", "Edge analysis and statistics", ": the metrics to validate how robust your strategy is.")],
              "Simulator video")
     else:
         t = ("Il simulatore", "Trova la tua strategia facendo backtest.",
              "Analizza e studia i mercati con EdgeValor. Gestisci posizioni e rischio per ogni trade.",
-             [("R", "Replay candela per candela", ": quello che viene dopo resta nascosto, come dal vivo."),
-              ("€", "Capitale e rischio", ": la dimensione della posizione la calcola il simulatore."),
-              ("=", "Stop a pareggio", ": proteggi il guadagno con un clic."),
-              ("%", "Metriche per validare la strategia", ": profit factor, drawdown, serie, risultati per mese e giorno. Excel e PDF.")],
+             [("R", "Replay", ": simula il mercato nel passato per testare la tua strategia."),
+              ("L", "Lotto per posizione", ": gestisci il lotto di ogni posizione a mercato con il calcolatore integrato."),
+              ("E", "Analisi dell'edge e statistica", ": le metriche per validare la robustezza della strategia.")],
              "Video del simulatore")
     voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
