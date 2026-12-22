@@ -6,7 +6,7 @@ try{(function(){const S=D.stag||{},el=$("stag"),M12=["Gen","Feb","Mar","Apr","Ma
  const tutte=[...D.pairs.map(p=>p.pair),...D.order.filter(k=>D.assets[k])].filter((k,i,a)=>S[k]&&a.indexOf(k)==i);
  if(!tutte.length){el.innerHTML=`<h2>Stagionalit&agrave;</h2><p class="sub">L'archivio storico non e' ancora disponibile: si crea da solo al primo aggiornamento con FRED raggiungibile.</p>`;return;}
  const pc=(v,d=2)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
- const nome=k=>D.assets[k]?`${D.assets[k].name} (${k})`:k;
+ const nome=k=>D.assets[k]?nm(k):k;   // v9.563 stesso nome delle altre schede ("Oro"), nella lingua del terminale (nm in 01_base.js)
  const attive=tutte.filter(k=>S[k].finestra&&S[k].finestra.robusto).sort((a,b)=>Math.abs(S[b].finestra.score)-Math.abs(S[a].finestra.score));
  let sel=attive[0]||tutte[0];
  // colore di una cella della mappa: verde = mese in rialzo, rosso = in ribasso, piu' intenso = movimento piu' grande
@@ -56,7 +56,7 @@ try{(function(){const S=D.stag||{},el=$("stag"),M12=["Gen","Feb","Mar","Apr","Ma
    <div class="note">${f?(f.robusto?`<span class="tag ok">effetto affidabile</span> punteggio stagionale ${fmt(f.score)}`:`<span class="tag">neutro: ${esc(f.perche||"")}</span>`):""}</div></div>
    ${f?percorso(f.percorso):""}<div class="small">Percorso mediano degli anni passati dal venerd&igrave; di uscita del COT alle 8 settimane successive.</div></div>`;
   const gcard=`<div class="card"><h3>Giorni della settimana</h3>${gg?`<div class="tablewrap" style="box-shadow:none;margin-top:10px"><table class="compatta"><tr><th>Giorno</th><th class="num">In rialzo</th><th class="num">Media</th><th class="num" title="Variazione assoluta media del giorno">Mov. medio</th><th class="num">Ultimi 10a</th><th>Effetto</th></tr>
-   ${gg.map(g=>{const vmax=Math.max(...gg.map(x=>x.vol));return `<tr><td><b>${esc(g.giorno)}</b></td><td class="num">${g.su}%</td><td class="num ${g.media>0?"up":g.media<0?"down":""}">${pc(g.media,3)}</td>
+   ${gg.map(g=>{const vmax=Math.max(...gg.map(x=>x.vol));return `<tr><td><b>${esc(String(g.giorno).replace(/i'$/,"ì"))}</b></td><td class="num">${g.su}%</td><td class="num ${g.media>0?"up":g.media<0?"down":""}">${pc(g.media,3)}</td>
    <td class="num">${fx(g.vol,2)}%${g.vol==vmax?' <b title="giorno piu\' mosso" style="color:var(--acc)">&#9679;</b>':""}</td><td class="num">${pc(g.rec,3)}</td><td>${g.robusto?`<span class="tag ${g.t>0?"ok":"ko"}">${g.t>0?"rialzo":"ribasso"} (t ${fx(g.t,1)})</span>`:'<span class="small">non significativo</span>'}</td></tr>`}).join("")}</table></div>
    <div class="small" style="margin-top:8px">&#9679; = giorno che si muove di piu'. ${gg[0].n+gg[1].n+gg[2].n+gg[3].n+gg[4].n} giorni dal ${X.da}. ${giornata(sel)}</div>`:'<p class="small">Storico giornaliero insufficiente.</p>'}</div>`;
   const vmax=Math.max(0.01,...mm.map(m=>Math.abs(m.med||0)));
@@ -72,7 +72,7 @@ try{(function(){const S=D.stag||{},el=$("stag"),M12=["Gen","Feb","Mar","Apr","Ma
    :`${ebBlocco("Dettaglio dello strumento","Prossime 4 settimane, giorni della settimana e mesi con gli effetti affidabili.",{velo:true,righe:5})}<div class="stagblk">${hcard}</div>`;}
  el.innerHTML=`<h2>Stagionalit&agrave;</h2><p class="sub">Come si &egrave; mosso ogni strumento negli anni passati. <b>% rialzo</b>: quante volte ha chiuso sopra l'apertura; <b>bordo oro</b> = effetto affidabile. Orari di Roma.</p>
   <div class="vfsez"><div class="vfsez-t"><span class="vfsez-n">1</span><div><h2>Adesso</h2><p class="small">Gli strumenti con un effetto stagionale affidabile nelle prossime 4 settimane: toccane uno per aprirlo qui sotto.</p></div></div>
-  ${EB_PREMIUM?`<div class="card"><h3>Effetti affidabili adesso (prossime 4 settimane)</h3><div class="evlist">${attive.length?attive.map(k=>{const f=S[k].finestra;return `<button class="ev stagbtn" data-k="${esc(k)}"><b>${esc(k)}</b> ${f.score>0?"&uarr;":"&darr;"} ${f.score>0?f.su:f.n-f.su}/${f.n} anni &middot; ${pc(f.med,1)}</button>`}).join(""):'<span class="small">Nessun effetto affidabile in questo periodo dell\'anno.</span>'}</div></div>`:ebBlocco("Effetti affidabili adesso","Gli strumenti con un effetto stagionale forte nelle prossime 4 settimane.",{velo:true,righe:4})}</div>
+  ${EB_PREMIUM?`<div class="card"><h3>Effetti affidabili adesso (prossime 4 settimane)</h3><div class="evlist">${attive.length?attive.map(k=>{const f=S[k].finestra;return `<button class="ev stagbtn" data-k="${esc(k)}"><b>${esc(nome(k))}</b> ${f.score>0?"&uarr;":"&darr;"} ${f.score>0?f.su:f.n-f.su}/${f.n} anni &middot; ${pc(f.med,1)}</button>`}).join(""):'<span class="small">Nessun effetto affidabile in questo periodo dell\'anno.</span>'}</div></div>`:ebBlocco("Effetti affidabili adesso","Gli strumenti con un effetto stagionale forte nelle prossime 4 settimane.",{velo:true,righe:4})}</div>
   <div class="vfsez"><div class="vfsez-t"><span class="vfsez-n">2</span><div><h2>Uno strumento in dettaglio</h2><p class="small">Prossime 4 settimane, giorni della settimana, mesi e mappa anno per anno dello strumento scelto.</p></div></div>
   <div class="card vfcomandi stagcmd"><div class="vfriga"><span class="vfetich">Strumento</span><select id="stagsel" class="vfsel">${tutte.map(k=>`<option value="${esc(k)}">${esc(nome(k))}</option>`).join("")}</select></div></div><div id="stagdett"></div></div>`;
  const scegli=k=>{sel=k;$("stagsel").value=k;disegna();};
