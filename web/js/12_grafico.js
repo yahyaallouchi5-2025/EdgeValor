@@ -28,7 +28,7 @@ function tvInfo(spec){const t=spec.slice(0,1),k=spec.slice(2);
  // v9.202 MONETE CRIPTO (spec "c:<sigla>", dalla ricerca e dal profilo della scheda Crypto): niente COT, grafico nostro
  if(t=="c"){const m=((D.crypto||{}).monete||[]).find(x=>x.s==k)||{};return {sym:"CRYPTO:"+k+"USD",nome:m.n||k,label:null,score:null,inv:false,sotto:`${m.cat?T(m.cat)+" · ":""}${k}`};}
  if(t=="p"){const p=D.pairs.find(x=>x.pair==k)||{};return {sym:(D.tvp&&D.tvp[k])||("FX:"+k),nome:k,label:p.label,score:p.score,inv:false,sotto:p.base&&p.quote?`${nm(p.base)} / ${nm(p.quote)}`:""};}
- const a=D.assets[k]||{},tv=(D.tv&&D.tv[k])||{};return {sym:tv.s,nome:a.name||k,label:a.label,score:a.score,inv:invDi(k),sotto:`${a.it?a.it+" · ":""}${a.group||""} · ${k}`};}
+ const a=D.assets[k]||{},tv=(D.tv&&D.tv[k])||{};return {sym:tv.s,nome:nm(k),label:a.label,score:a.score,inv:invDi(k),sotto:`${a.group||""} · ${k}`};}   /* v9.562 titolo nella lingua del terminale ("Oro"), non ripetuto nella riga sotto */
 function caricaTV(){if(TV.caricato)return TV.caricato;
  TV.caricato=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://s3.tradingview.com/tv.js";s.async=true;
   s.onload=()=>window.TradingView?ok():ko(new Error("TradingView non disponibile"));s.onerror=()=>{TV.caricato=null;ko(new Error("impossibile caricare TradingView (sei offline?)"));};document.head.appendChild(s);});

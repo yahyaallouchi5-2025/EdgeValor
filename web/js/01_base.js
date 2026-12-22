@@ -68,7 +68,12 @@ const recordCOT=idx=>idx!=null&&idx<50?"Vendite record (3 anni)":"Acquisti recor
 const RECORD_NOTA="COT Index a 95 o più (acquisti) o a 5 o meno (vendite): posizione più estrema degli ultimi 3 anni. Rischio di inversione più alto.";
 const badge=l=>`<span class="badge" style="--bc:${COL[l]}" title="${ETI_NOTA}">${eti(l)}</span>`;   // pillola: bordo e testo nel colore del segnale
 const pos=s=>Math.max(0,Math.min(100,(s+100)/2));
-const nm=k=>(D.assets[k]||{}).name||k;
+// v9.562 nomi italiani con gli accenti veri: i dati li portano con l'apostrofo ("Caffe'" -> "Caffè"). Si corregge qui una
+//   volta sola, cosi' ogni scheda che legge a.it mostra il nome giusto. DEBUG: D.assets.COFFEE.it -> "Caffè"
+try{let n=0;Object.values(D.assets||{}).forEach(a=>{if(!a.it)return;const v=String(a.it).replace(/([aeiou])'(?=\)|$)/g,(m,c)=>({a:"à",e:"è",i:"ì",o:"ò",u:"ù"}[c]));if(v!=a.it){a.it=v;n++;}});
+ if(n)console.log("[EdgeValor] nomi dei mercati: accenti corretti su "+n+" nomi");}catch(e){console.warn("[EdgeValor] nomi dei mercati: accenti non corretti",e);}
+// nome di un mercato dalla sigla, nella lingua del terminale. DEBUG: nm("GOLD") -> "Oro" (in inglese "Gold")
+const nm=k=>{const a=D.assets[k]||{};return (typeof EB_LANG!="undefined"&&EB_LANG=="en")?(a.name||k):(a.it||a.name||k);};
 const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const lab=s=>Math.abs(s)>=M.strong?(s>0?"STRONG BUY":"STRONG SELL"):Math.abs(s)>=M.normal?(s>0?"BUY":"SELL"):"NEUTRO";
 const $=id=>document.getElementById(id);
