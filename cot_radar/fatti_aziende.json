@@ -9,7 +9,8 @@
  },
  "1876.HK": {
   "sede": "Hong Kong",
-  "paese": "Cina"
+  "paese": "Cina",
+  "fondata": "2019"
  },
  "1997.HK": {
   "fondata": "2017"
@@ -201,7 +202,8 @@
  },
  "NST.AX": {
   "sede": "Perth",
-  "paese": "Australia"
+  "paese": "Australia",
+  "fondata": "2003"
  },
  "NTGY.MC": {
   "fondata": "1843"
@@ -311,5 +313,44 @@
  },
  "ZIP.AX": {
   "fondata": "2013"
+ },
+ "RRL.AX": {
+  "fondata": "1986"
+ },
+ "PRU.AX": {
+  "fondata": "2003"
+ },
+ "RSG.AX": {
+  "fondata": "2001"
+ },
+ "VUL.AX": {
+  "fondata": "2018"
+ },
+ "GIS": {
+  "fondata": "1928"
+ },
+ "2618.HK": {
+  "fondata": "2007"
+ },
+ "BGEO.L": {
+  "fondata": "1994"
+ },
+ "BAM.TO": {
+  "fondata": "2022"
+ },
+ "ET": {
+  "fondata": "1996"
+ },
+ "GROW.L": {
+  "fondata": "2006"
+ },
+ "WOSG.L": {
+  "fondata": "1924"
+ },
+ "BEP-UN.TO": {
+  "fondata": "2011"
+ },
+ "PBH.TO": {
+  "fondata": "1917"
  }
 }

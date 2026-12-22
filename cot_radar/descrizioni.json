@@ -2987,5 +2987,23 @@
   "sede": "Londra",
   "paese": "Regno Unito",
   "fonte": "Scheda scritta da EdgeValor su informazioni pubbliche dell'azienda"
+ },
+ "EDV.L": {
+  "testo": "Endeavour Mining estrae oro in Africa occidentale: le sue miniere sono in Senegal (Sabodala-Massawa), in Costa d'Avorio (Ity e Lafigué) e in Burkina Faso (Houndé e Mana). È quotata a Londra e a Toronto.",
+  "fonte": "Sito ufficiale dell'azienda",
+  "fondata": "1988",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": "https://www.endeavourmining.com",
+  "vince": 1
+ },
+ "ALFA.L": {
+  "testo": "Alfa Financial Software sviluppa Alfa Systems, il software con cui banche e società di leasing gestiscono i finanziamenti di auto e beni strumentali, dalla richiesta del cliente alla fine del contratto. Ha sede a Londra.",
+  "fonte": "Sito ufficiale dell'azienda",
+  "fondata": "1990",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": "https://www.alfasystems.com",
+  "vince": 1
  }
 }

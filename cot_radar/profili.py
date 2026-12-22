@@ -627,6 +627,7 @@ def applica_manuali(cartella, oggi=None):
             fatti += 1
     log.warning("profili: %d descrizioni scritte a mano applicate (%d nel file)", fatti, len(M))
     completa_fatti(cartella)
+    correggi_profili(cartella)                         # v9.564 per ultime: tolgono i dati di un'altra societa'
     return fatti
 
 
@@ -659,4 +660,38 @@ def completa_fatti(cartella, percorso=None):
             A._scrivi(f, nuovo)
             n += 1
     log.warning("profili: dati di base completati a mano in %d schede (%d nel file)", n, len(F))
+    return n
+
+
+# ---------- v9.564 CORREZIONI A MANO (22/12/2026: ISIN e paese di un'altra societa' su una ventina di schede) ----------
+# cot_radar/correzioni_profili.json = {"TICKER": {"isin": null, "paese": "Italia"}}. A differenza di fatti_aziende.json
+# (che riempie solo i campi vuoti) qui il valore scritto SOSTITUISCE quello automatico; null = il campo non si mostra.
+# Serve quando Wikidata collega il ticker a un'altra azienda (Terna -> ISIN e paese USA): l'ISIN si usa per cercare il
+# titolo dal broker, sbagliato e' peggio che assente. DEBUG: registro del workflow Azioni, riga "profili: correzioni".
+FILE_CORREZIONI = os.path.join(os.path.dirname(__file__), "correzioni_profili.json")
+CAMPI_CORREZIONE = ("isin", "paese", "sede", "fondata", "sito", "borse", "ceo", "dipendenti")
+
+
+def correggi_profili(cartella, percorso=None):
+    """Sostituisce nei profili i campi elencati nelle correzioni a mano. Restituisce quante schede sono cambiate."""
+    try:
+        with open(percorso or FILE_CORREZIONI, encoding="utf-8") as fh:
+            C = json.load(fh)
+    except (OSError, ValueError) as e:
+        log.warning("profili: correzioni a mano non lette (%s)", type(e).__name__)
+        return 0
+    n = 0
+    for t, m in C.items():
+        f = os.path.join(cartella, "pubblico", "profili", A._nome_file(t) + ".json")
+        p = A._leggi(f)
+        if not p or p.get("vuoto"):
+            continue
+        nuovo = dict(p)
+        for k in CAMPI_CORREZIONE:
+            if k in m:
+                nuovo[k] = m[k]
+        if nuovo != p:
+            A._scrivi(f, nuovo)
+            n += 1
+    log.warning("profili: correzioni a mano applicate a %d schede (%d nel file)", n, len(C))
     return n

@@ -1,0 +1,181 @@
+{
+ "SPM.MI": {
+  "isin": null,
+  "fondata": "1957",
+  "sede": "Milano",
+  "paese": "Italia",
+  "sito": "https://www.saipem.com",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "BPE.MI": {
+  "isin": null,
+  "fondata": "1867",
+  "sede": "Modena",
+  "paese": "Italia",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "TRN.MI": {
+  "isin": null,
+  "fondata": "1999",
+  "sede": "Roma",
+  "paese": "Italia",
+  "sito": "https://www.terna.it",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "4061.T": {
+  "isin": null,
+  "fondata": "1915",
+  "sede": "Tokyo",
+  "paese": "Giappone",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "RKT.L": {
+  "isin": null,
+  "fondata": "1999",
+  "sede": "Slough",
+  "paese": "Regno Unito",
+  "sito": "https://www.reckitt.com",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "BN.TO": {
+  "isin": null,
+  "fondata": "1899",
+  "sede": "Toronto",
+  "paese": "Canada",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "GDS": {
+  "isin": null,
+  "fondata": "2001",
+  "sede": "Shanghai",
+  "paese": "Cina",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "SKY": {
+  "isin": null,
+  "fondata": null,
+  "sede": "Troy (Michigan)",
+  "paese": "Stati Uniti d'America",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "ANA.MC": {
+  "isin": null,
+  "fondata": null,
+  "sede": "Alcobendas",
+  "paese": "Spagna",
+  "sito": "https://www.acciona.com",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "DIM.PA": {
+  "isin": null,
+  "fondata": "2007",
+  "sede": "Aubagne",
+  "paese": "Francia",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "PAF.L": {
+  "isin": null,
+  "fondata": null,
+  "sede": "Johannesburg",
+  "paese": null,
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "TCAP.L": {
+  "isin": null,
+  "fondata": null,
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": null,
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "ATS.TO": {
+  "isin": null,
+  "paese": "Canada",
+  "borse": []
+ },
+ "TLX.DE": {
+  "isin": null,
+  "sito": "https://www.talanx.com",
+  "borse": []
+ },
+ "1721.T": {
+  "isin": null,
+  "sito": null
+ },
+ "WSP.TO": {
+  "isin": null
+ },
+ "600031.SS": {
+  "isin": null
+ },
+ "BG": {
+  "isin": null
+ },
+ "AMCR": {
+  "isin": null
+ },
+ "FER": {
+  "isin": null
+ },
+ "CCL": {
+  "isin": null,
+  "ceo": []
+ },
+ "ENX.PA": {
+  "paese": "Paesi Bassi"
+ },
+ "MT.AS": {
+  "paese": "Lussemburgo"
+ },
+ "ALFA.L": {
+  "isin": null,
+  "fondata": "1990",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": "https://www.alfasystems.com",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ },
+ "EDV.L": {
+  "isin": null,
+  "fondata": "1988",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": "https://www.endeavourmining.com",
+  "borse": [],
+  "ceo": [],
+  "dipendenti": null
+ }
+}
