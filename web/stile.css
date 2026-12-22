@@ -1230,9 +1230,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .pmc-bl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
 .pmc-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pmc-k div{background:var(--soft);border:1px solid #2a2c30;border-radius:14px;padding:12px 14px}.pmc-k small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}.pmc-k b{font-size:20px}
-.pmc-f{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,#4a2328,#3a3a24 50%,#1c3a33);margin:30px 0 26px}
-.pmc-pt{position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid var(--acc);transform:translateX(-50%);box-sizing:border-box}
-.pmc-e{position:absolute;top:20px;transform:translateX(-50%);font-size:11.5px;color:var(--mute);white-space:nowrap}
 .pmc-fr{margin:0;font-size:14px;color:var(--ink2)}
 .pmc-h{border-top:1px solid #222428;padding-top:12px}.pmc-ht{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .pmc-hr{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:6px 0;border-bottom:1px solid #1c1e22;font-size:14px}.pmc-hr em{font-style:normal;color:var(--mute);font-size:12.5px;min-width:110px;text-align:right}
@@ -2335,9 +2332,6 @@ html.ptmod-on{overflow:hidden}
 /* la barra sta dentro un riquadro .pmc-k div: annulla padding/bordo/sfondo del riquadro, altrimenti resta una pastiglia vuota */
 .pmc-k .pmc-bar,.pmc-k div.pmc-bar{height:6px;margin-top:10px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent)}
 .pmc-k .pmc-bar i{box-shadow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
-.pmc-fw{display:flex;flex-direction:column;gap:2px}
-.pmc-ft{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.pmc-fw .pmc-f{margin:16px 0 24px}
 #port .pmc{margin:0 0 var(--pgap);gap:18px}
 @media (max-width:520px){.pmc-k{grid-template-columns:repeat(2,minmax(0,1fr))}.pmc-k>div:first-child{grid-column:1/-1}}
 /* v7.61 telefono: la card "Media storica" del mese sbordava di 6-12px (min-content con testo nowrap): le colonne possono
@@ -2558,7 +2552,6 @@ html.ptmod-on{overflow:hidden}
 .pvista button{white-space:nowrap}
 @media (max-width:600px){.pvista button{flex:1 1 auto;padding:9px 4px;font-size:12.5px}}
 /* v7.64 Reset del test a destra nella card "Il tuo profilo" */
-.pcell-prof .ptest-reset{margin-left:auto}
 /* v7.64 fine test: Reset accanto a Chiudi / Usa questo profilo */
 .ptest-dx{display:inline-flex;align-items:center;gap:14px;margin-left:auto}
 /* v7.64 CURSORE "ORA" del mese in corso sulle barre (legenda della heat map, termometro del drawdown, mese negli anni
@@ -2570,7 +2563,6 @@ html.ptmod-on{overflow:hidden}
  font-size:11.5px;font-weight:800;color:var(--acc);letter-spacing:.2px}
 .pnow-t{top:50%}
 @keyframes pnowPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 65%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.pmc-pt{animation:pnowPulse 1.8s ease-out infinite;transition:left .6s ease}
 @media (prefers-reduced-motion:reduce){.pnow,.pmc-pt{animation:none}}
 /* v7.64 Rischio del mese: meno compresso (piu' spazio tra le parti, caselle e righe piu' ariose) */
 .pcontro{gap:24px}
@@ -2590,7 +2582,6 @@ html.ptmod-on{overflow:hidden}
 .ptop .pcq small{font-size:11px;margin-top:4px}
 .ptop .pcpiede-t{font-size:15px;font-weight:600}.ptop .pcpiede-t b{font-size:17px}
 .ptop .pcpiede-bar{height:10px}
-.ptop .pcell-prof .ptest-apri{width:100%;height:46px;justify-content:center;font-size:15px}
 @media (max-width:600px){.ptop .pcq b{font-size:22px}.ptop .pcell{--rf:44px}.ptop .pcell-prof .ptest-apri{height:44px}}
 /* v7.64 barra "Giorno di borsa": un cursore che pulsa sulla punta (dove siamo oggi nel mese) */
 .ptop .pcpiede-bar{overflow:visible;position:relative}
@@ -6348,11 +6339,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .phg-leg i.lp{background:var(--acc)}.phg-leg i.lb{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
 .ph12{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px 18px;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--b) 30%,transparent);background:color-mix(in srgb,var(--b) 6%,transparent);font-size:13.5px}
 .ph12t{font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.phmese{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:13px;color:var(--ink2)}
-.phmese>i{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
-.phmese-m{color:var(--mute)}.phmese-v{margin-left:auto;color:var(--mute);font-size:18px;line-height:1}
-@media(hover:hover){.phmese:hover{border-color:var(--acc)}}
-.phmese:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media (max-width:760px){.phbig b{font-size:28px}.ph12{grid-template-columns:1fr 1fr}.ph12t{grid-column:1/-1}.phper-r{flex-basis:100%;margin-left:4px}}
 /* v9.250 ROTAZIONI: grafico del mese dentro la riga (a destra su schermi larghi, sotto su telefono e tablet in verticale) */
 .pmcr-cg{display:flex;flex-direction:column;gap:12px}

@@ -398,3 +398,5 @@ Object.assign(EB_EN,{"Navigazione più semplice": "Simpler navigation", "Il tast
 Object.assign(EB_EN,{"Nel mese: acquisti in aumento": "This month: buying rising", "Nel mese: vendite in aumento": "This month: selling rising", "Posizione": "Position", "Mostra": "Show", "Nascondi": "Hide", "Scegli uno strumento": "Choose an instrument", "Cambia strumento": "Change instrument"});
 // v9.568 meno ripetizioni
 Object.assign(EB_EN,{"Meno ripetizioni in Dashboard e Portafogli": "Less repetition in Dashboard and Portfolios", "La prossima rotazione si legge in Dashboard; in Portafogli il conto alla rovescia compare solo quando ci sono ordini da eseguire. Il risultato del mese è lo stesso nelle due schede, con la giornata di oggi compresa.": "The next rotation is shown in the Dashboard; in Portfolios the countdown appears only when there are orders to execute. The monthly result is the same in both tabs, today included.", "Media": "Average", "Positivi": "Positive", "# su #": "# out of #"});
+// v9.569 stagionalita del Nasdaq
+Object.assign(EB_EN,{": calcolata sul Nasdaq Composite, con storia dal 1971.":": calculated on the Nasdaq Composite, with history since 1971."});

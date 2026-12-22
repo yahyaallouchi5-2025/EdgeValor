@@ -421,7 +421,6 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
 .vsez ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
 .vsez li{display:flex;gap:12px;align-items:flex-start;color:var(--ink2);font-size:16px;line-height:1.45}
 .vsez li b{color:var(--ink)}
-.vsez li i{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(46,230,201,.12);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
 /* v9.451 portatile in prospettiva con la tastiera (Ya: "inclinare il PC in modo che si veda la tastiera") */
 /* lo schermo si apre quando la sezione entra in vista (classe "in") e resta appena inclinato; il video prende la propria altezza 16:10 e non viene mai ritagliato (su Safari object-fit:cover tagliava l'indicatore) */
 .vsez .pc{justify-self:end;width:100%;max-width:700px;padding:0 8.4%;perspective:1600px;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
@@ -499,6 +498,36 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
 
 /* v9.326 LOGO DEFINITIVO (Ya, 10/12/2026: "logo definitivo il 3"): icona EV a tratto unico + EdgeValor su una riga */
 .logo{align-items:center;gap:9px}.logo svg.evm{width:30px;height:30px;flex:none;display:block}.logo b{font:700 18px/1 "Inter",system-ui,sans-serif;letter-spacing:-.4px}
+/* v9.569 SIMULATORE, GRAFICO e PREZZI con la luce dell'apertura: arco luminoso dietro il dispositivo, elenchi con
+   una riga sottile al posto delle icone, dispositivi piu' grandi. Testi invariati. */
+.vsez{position:relative;padding:0;overflow-x:clip}#prezzi{overflow-x:clip}
+.vsez .vd{position:relative;grid-template-columns:minmax(0,.86fr) minmax(0,1.3fr);gap:56px;padding-top:92px;padding-bottom:92px}
+.vsez.inv .vd{grid-template-columns:minmax(0,1.3fr) minmax(0,.86fr)}
+.vsez .pc,.pn.prem{position:relative}
+/* alba dietro il dispositivo: bordo di un pianeta che sfuma ai lati e in basso */
+.vsez .pc:before,.piani:before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:-54px;width:min(1180px,170%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:2px solid #7af5e4;
+ background:radial-gradient(closest-side,transparent 74%,rgba(46,230,201,.07) 88%,rgba(46,230,201,.24) 100%);box-shadow:0 0 22px rgba(46,230,201,.75),0 0 90px 8px rgba(46,150,230,.3),inset 0 0 70px rgba(46,230,201,.3);
+ -webkit-mask-image:radial-gradient(var(--al,40%) 34% at 50% 0%,#000 25%,transparent 100%);mask-image:radial-gradient(var(--al,40%) 34% at 50% 0%,#000 25%,transparent 100%)}
+.vsez .pc,.piani{isolation:isolate}
+@media (min-width:1260px){.vsez.inv .pc{margin-left:-90px;width:calc(100% + 90px)}.vsez:not(.inv) .pc{margin-right:-90px;width:calc(100% + 90px)}}
+.vsez h2{font-size:clamp(30px,3.5vw,50px);line-height:1.06;letter-spacing:-.045em}
+.vsez ul{gap:0;margin-top:26px}
+.vsez li{display:block;padding:15px 0;border-top:1px solid rgba(120,190,220,.16);font-size:15.5px;line-height:1.5;color:#9fb2cc}
+.vsez li b{color:#fff;font-weight:700}
+.vsez .pc.tab,.vsez .pc.tel{max-width:none;padding:0;filter:none}
+.vsez .scr{outline:0;box-shadow:0 0 0 1.5px rgba(46,230,201,.55),0 0 90px rgba(46,230,201,.22);backface-visibility:hidden}
+/* prezzi */
+#prezzi .piani{position:relative;margin-top:70px}.piani:before{left:62%;top:-58px;width:min(1300px,118%);--al:46%}
+.piani{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:stretch}
+.pn{padding:34px;background:rgba(6,14,30,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(120,190,220,.18)}
+.pn.prem{background:linear-gradient(160deg,rgba(14,52,66,.86),rgba(6,16,34,.92) 55%);border-color:rgba(46,230,201,.6);box-shadow:0 0 70px rgba(46,230,201,.18),inset 0 1px 0 rgba(160,255,240,.35)}
+.pn .prz{letter-spacing:-.045em}.pn.prem .prz{font-size:clamp(46px,5vw,68px);line-height:1.05}
+.pn.prem ul{grid-template-columns:1fr 1fr;gap:12px 26px}
+@media (max-width:760px){
+ .vsez .vd,.vsez.inv .vd{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:54px;padding-bottom:54px}
+ .vsez .pc:before{top:-30px;width:150%;--al:50%}.piani:before{left:50%;top:-34px;width:150%}#prezzi .piani{margin-top:52px}
+ .vsez .pc,.vsez.inv .pc{order:-1}.vsez li{font-size:15px;padding:13px 0}
+ .piani{grid-template-columns:minmax(0,1fr)}.pn{padding:26px 22px}.pn.prem{order:-1}.pn.prem ul{grid-template-columns:1fr}}
 </style></head>
 <body>
 {{CAMPAGNA}}
@@ -601,7 +630,7 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
   <div>
    <q>Ho costruito EdgeValor per investire con regole chiare, senza rumore né previsioni. Ogni numero che vedi qui è lo stesso che uso per gestire il mio portafoglio personale.</q>
    <div class="chi"><b>Yahya Allouchi</b> · Fondatore di EdgeValor · Analisi quantitativa dal 2019</div>
-   <div class="princ"><span>Non siamo un broker</span><span>Non chiediamo denaro da investire</span><span>Ti scriviamo solo se sei registrato</span></div>
+   <div class="princ"><span>Ti scriviamo solo se sei registrato</span></div>
   </div>
  </div>
 </div></section>
@@ -614,10 +643,10 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
  <div class="per" role="tablist"><button data-m="a" class="on">Annuale<em>−{{RISP}}%</em></button><button data-m="m">Mensile</button></div>
  <div class="piani">
   <div class="pn rv" data-pos="basic"><h3>Basic</h3><div class="prz">0 €</div><div class="prz-s">per sempre</div>
-   <ul><li>Quadro economico e clima di mercato</li><li>Paesi del mondo</li><li>Andamento dei portafogli</li><li>Potere d'acquisto</li></ul>
+   <ul><li>Quadro economico e clima di mercato</li><li>Andamento dei portafogli</li><li><span><b>Community</b>: analisi, commenti e replay dell'esito</span></li></ul>
    <button class="btn btn-g" data-entra="reg">Inizia con Basic</button></div>
   <div class="pn prem rv" data-pos="premium"><h3>Premium <span>{{PROVA}} GIORNI DI PROVA</span></h3><div class="prz num" id="prz">{{P_ANNO_MESE}} € <small>/ mese</small></div><div class="prz-s" id="przS">{{P_ANNO}} € all'anno · {{P_GIORNO}} € al giorno</div>
-   <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b>, aziende ed ETF</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Analisi sul grafico EdgeValor e backtest</li><li>Community e notifiche in app</li><li>Tutto il Basic</li></ul>
+   <ul><li><span><b>Portafogli completi</b>: pesi, ISIN e quote</span></li><li><span><b>Azionario globale</b>, aziende ed ETF</span></li><li>Stagionalità, volatilità e correlazioni</li><li>Alert su watchlist, earnings e insider</li><li>Analisi sul grafico EdgeValor e backtest</li><li><span><b>Community</b>: analisi, commenti e replay dell'esito</span></li><li>Tutto il Basic</li></ul>
    <button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni</button></div>
  </div>
 </div></section>

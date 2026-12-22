@@ -1372,15 +1372,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   modale.addEventListener("mousedown",e=>{if(e.target===modale)chiudiTest();});
   testEventi();const f=modale.querySelector(".ptest-o button,.ptest-usa");if(f)f.focus({preventScroll:true});}
  function chiudiTest(){if(!modale)return;const m=modale;modale=null;m.classList.remove("on");
-  document.documentElement.classList.remove("ptmod-on");setTimeout(()=>m.remove(),220);aggiornaProfilo();}
+  document.documentElement.classList.remove("ptmod-on");setTimeout(()=>m.remove(),220);}
  // v7.64 RESET e aggiornamento immediato della card "Il tuo profilo" (senza ricaricare la pagina)
  function resetTest(){test={passo:0};try{localStorage.removeItem("ebTest");}catch(e){}}
  function legaProfilo(){
   {const b=el.querySelector(".ptest-apri");if(b)b.onclick=()=>apriTest(!!test.esito||test.passo>3);}   // concluso: si riparte da capo
-  {const b=el.querySelector(".ptest-reset");if(b)b.onclick=()=>{resetTest();aggiornaProfilo();};}}
- function aggiornaProfilo(){const v=el.querySelector(".pcell-prof");if(!v)return;
-  const t=document.createElement("div");t.innerHTML=testa();const n=t.querySelector(".pcell-prof");
-  if(n){v.innerHTML=n.innerHTML;legaProfilo();}}
+  {const b=el.querySelector(".ptest-reset");if(b)b.onclick=resetTest;}}
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&modale)chiudiTest();});
  function testEventi(){const box=modale&&modale.querySelector("#ptestbox");if(!box)return;
   const vai=n=>{test.passo=n;salvaTest();box.innerHTML=testHTML();testEventi();box.scrollTop=0;

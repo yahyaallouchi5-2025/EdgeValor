@@ -689,7 +689,7 @@ def simulatore_html(lang="it"):
               ("=", "Stop a pareggio", ": proteggi il guadagno con un clic."),
               ("%", "Conto e diario", ": profit factor, drawdown, serie, risultati per mese e giorno. Excel e PDF.")],
              "Video del simulatore")
-    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
+    voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
 <section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
  <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=4"></video></div></div>
@@ -723,7 +723,7 @@ def disegno_html(lang="it"):
               ("↓", "Salva l'immagine", " del grafico con le tue analisi, pronta da condividere."),
               ("✓", "Le tue analisi", " sempre salvate nel tuo profilo.")],
              "Video del disegno sul grafico")
-    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[2])
+    voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[2])
     # v9.529 (Ya: "portatile e tablet gia' usati, manca il telefono") stesso reel dentro un telefono orizzontale (.pc.tel)
     return f"""<!-- v9.511 IL GRAFICO: disegni, indicatori e analisi salvate; video muto come le altre sezioni -->
 <section id="disegno" class="vsez" data-ev-vista="disegno"><div class="box vd">

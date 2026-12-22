@@ -80,7 +80,7 @@ function schedeMercati(t){let r=$("msub");const m=MADRE[t]||t,dentro=MERC.some(x
   $("nav").after(r);
   r.addEventListener("click",e=>{const x=e.target.closest("[data-ms]");if(x&&!x.classList.contains("on"))go(x.dataset.ms);});}
  r.innerHTML=MERC.filter(x=>{const b=document.querySelector(`#nav button[data-t="${x[0]}"]`);return b&&b.style.display!="none";})
-  .map(x=>`<button type="button" role="tab" data-ms="${x[0]}" class="${x[0]==m?"on":""}" aria-selected="${x[0]==m}">${typeof T=="function"?T(x[1]):x[1]}</button>`).join("");
+  .map(x=>`<button type="button" role="tab" data-ms="${x[0]}" class="${x[0]==m?"on":""}" aria-selected="${x[0]==m}">${(n=>typeof T=="function"?T(n):n)(x[0]=="paesi"&&window.ebIdeeOn?"Community":x[1])}</button>`).join("");   // v9.569 stesso nome della barra del PC
  r.hidden=false;r.style.top=($("nav").offsetHeight||56)+"px";       // si ferma subito sotto le schede in alto
  const on=r.querySelector(".on");if(on)r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2);   // la voce accesa al centro (senza muovere la pagina)
  console.log("[EdgeValor] riga Mercati:",m);}
