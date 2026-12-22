@@ -679,7 +679,7 @@ def simulatore_html(lang="it"):
              [("R", "Candle-by-candle replay", ": what comes next stays hidden, as in live trading."),
               ("€", "Capital and risk", ": the simulator sizes the position for you."),
               ("=", "Break-even stop", ": protect the profit with one click."),
-              ("%", "Account and journal", ": profit factor, drawdown, streaks, results by month and day. Excel and PDF.")],
+              ("%", "Metrics to validate the strategy", ": profit factor, drawdown, streaks, results by month and day. Excel and PDF.")],
              "Simulator video")
     else:
         t = ("Il simulatore", "Trova la tua strategia facendo backtest.",
@@ -687,7 +687,7 @@ def simulatore_html(lang="it"):
              [("R", "Replay candela per candela", ": quello che viene dopo resta nascosto, come dal vivo."),
               ("€", "Capitale e rischio", ": la dimensione della posizione la calcola il simulatore."),
               ("=", "Stop a pareggio", ": proteggi il guadagno con un clic."),
-              ("%", "Conto e diario", ": profit factor, drawdown, serie, risultati per mese e giorno. Excel e PDF.")],
+              ("%", "Metriche per validare la strategia", ": profit factor, drawdown, serie, risultati per mese e giorno. Excel e PDF.")],
              "Video del simulatore")
     voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
