@@ -5,8 +5,8 @@ from cot_radar import vetrina as V
 
 def test_ponte_testi_e_collegamenti():
     it, en = V.video_html("it"), V.video_html("en")
-    assert "Il portafoglio è solo <em>il punto di partenza.</em>" in it
-    assert "The portfolio is only <em>the starting point.</em>" in en
+    assert "Guarda il terminale <em>in azione.</em>" in it
+    assert "See the terminal <em>in action.</em>" in en
     for h in (it, en):
         assert 'href="#disegno"' in h and 'href="#simulatore"' in h and h.count("<video") == 1 and h.count("<h2>") == 1
     assert "ponte_sim_it.avif" in it and "ponte_sim_en.avif" in en and "Scopri" not in en

@@ -628,15 +628,15 @@ def video_html(lang="it"):
     src = video_src(REEL["en" if en else "it"])
     print("[vetrina] video del terminale:", src)
     if en:
-        t = {"eti": "Beyond the portfolio", "h": ("The portfolio is only", "the starting point."),
-             "sub": "The whole terminal is in the same subscription.", "video": "Terminal video", "vai": "Discover",
+        t = {"eti": "In 40 seconds", "h": ("See the terminal", "in action."),
+             "sub": "Everything you need to analyse the markets.", "video": "Terminal video", "vai": "Discover",
              "voci": (("Market cycles", "Tested on the history of every market"),
                       ("Bitcoin on-chain", "Halvings, cycles and drawdowns since 2011"),
                       ("Long and short", "Stop, target and lots on the chart")),
              "g": ("The chart", "Draw, measure, get the alert."), "s": ("The simulator", "Test your strategy, candle by candle.")}
     else:
-        t = {"eti": "Oltre il portafoglio", "h": ("Il portafoglio è solo", "il punto di partenza."),
-             "sub": "Nello stesso abbonamento c'è tutto il terminale.", "video": "Video del terminale", "vai": "Scopri",
+        t = {"eti": "In 40 secondi", "h": ("Guarda il terminale", "in azione."),   # v9.566 titolo gia' approvato: quello del punto di partenza e' nell'apertura
+             "sub": "Tutto quello che ti serve per analizzare i mercati.", "video": "Video del terminale", "vai": "Scopri",
              "voci": (("Cicli di mercato", "Testati sullo storico di ogni mercato"),
                       ("Bitcoin on-chain", "Halving, cicli e drawdown dal 2011"),
                       ("Long e short", "Stop, obiettivo e lotti sul grafico")),
@@ -661,6 +661,7 @@ def video_html(lang="it"):
 
 # v9.565 immagini della sezione "ponte" (cartella web/media): crea() le copia in edgevalor.com/media/
 IMG_PONTE = ("ponte_sfondo.avif", "ponte_grafico.avif", "ponte_sim_it.avif", "ponte_sim_en.avif")
+IMG_APERTURA = ("apertura_globo.avif",)      # v9.566 globo dietro la card dell'apertura (Natural Earth, disegnato da noi)
 
 
 # v9.469 SIMULATORE SULLA LANDING (Ya, 18/12/2026: "reel del simulatore al posto di Il grafico"): video registrato sul
@@ -887,7 +888,7 @@ def crea(cartella):
     # v9.433 video del terminale (web/media/reel-it.mp4, reel-en.mp4, caricati da Ya su GitHub) -> edgevalor.com/media/
     try:
         import shutil
-        for f in sorted(set(REEL.values()) | set(IMG_PONTE)):
+        for f in sorted(set(REEL.values()) | set(IMG_PONTE) | set(IMG_APERTURA)):
             src = os.path.join(WEB_DIR, "media", f)
             if os.path.exists(src):
                 os.makedirs(os.path.join(cartella, "media"), exist_ok=True)

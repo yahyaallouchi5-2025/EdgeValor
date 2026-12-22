@@ -386,6 +386,42 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
  .vpo-1 .vpo-th{margin:8px -14px -30px}.vpo-2 .vpo-th{margin:8px -9px -30px}.vpo-2 .vpo-th img{object-position:50% 12%}}
 @media (max-width:359px){.vpo-c>b{font-size:17px}.vpo-c>p{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.vpo-lu{animation:none}.vpo-c,.vpo-th img,.vpo-va,.vpo-st{transition:none}}
+/* v9.566 APERTURA (Ya, 22/12/2026: "semplicita'"): globo a puntini dietro la card, titolo su tre righe, card di vetro con
+   sole linee sottili. Queste regole vengono dopo quelle generali di .hero e .pf e le sostituiscono. */
+.hero{padding:76px 0 104px;isolation:isolate}
+.hero::before,.hero::after{display:none}
+.hl{position:absolute;z-index:-1;top:0;left:calc(50% - 323px);width:1238px;height:760px;opacity:.9;pointer-events:none;background:url(/media/apertura_globo.avif) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.hero .box{gap:64px;grid-template-columns:1fr 1fr}
+.hero h1{font-size:clamp(46px,5.5vw,78px);line-height:1;letter-spacing:-.055em}
+.hero h1 span,.hero h1 em{display:block;white-space:nowrap;width:max-content}
+.hero h1 em.g{padding:0 .06em .12em 0;margin-bottom:-.12em;background:linear-gradient(92deg,#2ee6c9,#7fd8ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{color:#c9d5e8;max-width:470px;font-size:20px;line-height:1.5}
+.hero .cta{align-items:center;gap:26px}
+.hero .btn-p{box-shadow:0 0 0 1px rgba(46,230,201,.35),0 18px 50px -12px rgba(46,230,201,.6)}
+.hero .btn-g{border:0;background:none;padding:0;height:auto;min-height:44px;gap:0;color:#dbe6f5;font-weight:650}
+.hero .btn-g:after{content:"\2192";margin-left:9px;color:var(--acc);transition:transform .2s}.hero .btn-g:hover{color:#fff}.hero .btn-g:hover:after{transform:translateX(4px)}
+.pf{position:relative;padding:20px 26px 22px;border-radius:26px;border-color:rgba(130,210,225,.24);background:linear-gradient(180deg,rgba(6,16,36,.80),rgba(4,11,26,.93));-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 0 60px -10px rgba(46,230,201,.24),0 50px 90px -40px rgba(0,0,0,.9)}
+.pf-tab{background:none;border:0;padding:0}.pf-tab button{border-radius:99px}
+.pf-tab button.on{background-color:rgba(46,230,201,.12);color:#eafffb;box-shadow:0 0 0 1px rgba(46,230,201,.45) inset}
+.pf-tab.auto button.on{background-position:22px calc(100% - 4px);animation-name:pfbarra2}
+@keyframes pfbarra2{to{background-size:calc(100% - 44px) 2px}}
+.pf-cap{margin:24px 0 4px}.pf-cap b{font-size:54px;letter-spacing:-.045em;color:#fff}
+.pf-g{position:relative;height:206px;margin:16px 0 8px}
+.pf-dot{position:absolute;left:99.8%;top:5%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#dffff9;box-shadow:0 0 0 4px rgba(46,230,201,.28),0 0 22px 4px rgba(46,230,201,.8);transition:top .5s}
+.pf-dot:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid rgba(46,230,201,.8);animation:pfd 2.4s ease-out infinite}
+@keyframes pfd{from{transform:scale(.7);opacity:1}to{transform:scale(2.6);opacity:0}}
+.pf-k{gap:0;border-top:1px solid rgba(130,190,220,.16);padding-top:15px}
+.pf-k div{background:none;border:0;border-radius:0;padding:0 0 0 18px}.pf-k div:first-child{padding-left:0}.pf-k div+div{border-left:1px solid rgba(130,190,220,.16)}
+.pf-k{grid-template-columns:1fr 1.05fr .9fr}.pf-k small{white-space:nowrap}.pf-k b{font-size:26px;letter-spacing:-.03em;margin-top:2px}
+.pf-rot{justify-content:flex-start;margin-top:16px;padding:15px 0 0;border:0;border-top:1px solid rgba(130,190,220,.16);border-radius:0;background:none;color:var(--mute)}
+.pf-rot b{color:#e8f1fb;font-weight:700}
+.garanzie{background:none;border-color:rgba(120,190,220,.10)}.gz+.gz,.gz:nth-child(n){border-left:0;border-top:0}.gz i{background:none;width:26px;height:26px}
+@media (max-width:1020px){.hero .box{grid-template-columns:1fr;gap:92px}.hl{left:calc(50% - 648px);top:auto;bottom:-24px}.hero h1{font-size:clamp(44px,12.6vw,86px)}}
+@media (max-width:700px){.hero{padding:36px 0 60px}.hero .box{gap:78px}.hero h1{font-size:min(12.6vw,62px);margin:18px 0 20px}.hero .sub{font-size:17.5px}
+ .hero .cta{gap:12px}.hero .cta .btn-g{justify-content:center}.hl{left:calc(50% - 510px);width:974px;height:598px;bottom:22px}
+ .pf{padding:16px 18px 18px}.pf-tab button{font-size:13px;padding:0 4px}.pf-cap{gap:9px;flex-wrap:nowrap}.pf-cap b{font-size:min(10vw,39px);white-space:nowrap}.pf-cap span{font-size:13px;white-space:nowrap}
+ .pf-g{height:160px;margin:12px 0 6px}.pf-k{grid-template-columns:.96fr 1.13fr .91fr}.pf-k small{min-height:0;font-size:min(2.55vw,10px);letter-spacing:0;white-space:nowrap}.pf-k div{padding:0 0 0 10px}.pf-k b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.pf-dot:after{animation:none}.pf-dot{transition:none}}
 /* v9.449 video su un portatile (16:10), bordo destro allineato alla scheda dell'apertura */
 .vsez .vd{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center}
 .vsez ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
@@ -480,11 +516,11 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
 
 <main>
 <!-- APERTURA: la promessa in una riga e, accanto, il portafoglio vero (si cambia profilo con un tocco) -->
-<section class="hero" data-ev-vista="apertura"><div class="box">
+<section class="hero" data-ev-vista="apertura"><div class="hl" aria-hidden="true"></div><div class="box">
  <div>
   <span class="eti">Analisi quantitativa dei mercati</span>
-  <h1>Il portafoglio del mese, <em class="g">in 10 minuti.</em></h1>
-  <p class="sub">Un portafoglio modello pronto da replicare sul tuo broker, con regole provate dal {{BT_DAL}} e risultati registrati dal vivo. Con i numeri, non con le opinioni.</p>
+  <h1><span>Il portafoglio </span><span>è solo il punto </span><em class="g">di partenza.</em></h1>
+  <p class="sub">Un portafoglio modello da replicare sul tuo broker. Regole provate dal {{BT_DAL}}, risultati registrati dal vivo.</p>
   <div class="cta" data-pos="apertura"><button class="btn btn-p" data-entra="reg">Prova Premium per {{PROVA}} giorni <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn btn-g" href="#video">Guarda il terminale</a></div>
   <div class="micro"><span>Solo email</span><span>Senza carta</span><span>Nessun rinnovo automatico</span></div>
  </div>
@@ -492,14 +528,14 @@ a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
   <div class="pf-tab" role="tablist"><button data-p="conservativo" data-ev="landing_profilo">Conservativo</button><button data-p="moderato" class="on" data-ev="landing_profilo">Moderato</button><button data-p="aggressivo" data-ev="landing_profilo">Aggressivo</button></div>
   <div class="pf-cap"><b class="num" id="pfFin">{{M_FIN}}</b><span>da 10.000 € nel {{BT_DAL}}</span></div>
   <div class="pf-ri num" id="pfRi">{{M_TOT}} · costi inclusi</div>
-  <div class="pf-g"><svg viewBox="0 0 940 210" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2ee6c9" stop-opacity=".28"/><stop offset="1" stop-color="#2ee6c9" stop-opacity="0"/></linearGradient></defs><path id="pfA" fill="url(#ar)"/><path id="pfL" class="l"/></svg></div>
+  <div class="pf-g"><svg viewBox="0 0 940 210" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2ee6c9" stop-opacity=".28"/><stop offset="1" stop-color="#2ee6c9" stop-opacity="0"/></linearGradient></defs><path id="pfA" fill="url(#ar)"/><path id="pfL" class="l"/></svg><i class="pf-dot" id="pfP" aria-hidden="true"></i></div>
   <div class="pf-asse">{{ASSE}}</div>
   <div class="pf-k">
-   <div><small>Rendimento annuo</small><b class="up num" id="pfAn">{{M_CAGR}}</b><em>media dal {{BT_DAL}}</em></div>
-   <div><small>Drawdown massimo</small><b class="down num" id="pfDd">{{M_DD}}</b><em id="pfDb" class="vs">vs {{M_BDD}}</em></div>
-   <div><small>Mesi positivi</small><b class="num" id="pfMp">{{M_MP}}</b><em>su tutti i mesi</em></div>
+   <div><small>Rendimento annuo</small><b class="up num" id="pfAn">{{M_CAGR}}</b></div>
+   <div><small>Drawdown massimo</small><b class="down num" id="pfDd">{{M_DD}}</b></div>
+   <div><small>Mesi positivi</small><b class="num" id="pfMp">{{M_MP}}</b></div>
   </div>
-  <div class="pf-rot"><span>Prossima rotazione <b>{{ROT_BREVE}}</b></span><em class="pf-tag">Ribilanciamento mensile</em></div>
+  <div class="pf-rot"><span>Prossima rotazione <b>{{ROT_BREVE}}</b></span></div>
  </div>
 </div></section>
 
@@ -636,9 +672,10 @@ function disegna(n){var v=PF[n];if(!v)return;var c=v.c,lo=Math.min.apply(null,c)
  // scala logaritmica: la crescita composta si legge dritta; la curva riempie il riquadro
  var L0=Math.log(lo),L1=Math.log(hi),d="";
  for(var i=0;i<c.length;i++){var x=2+936*i/(c.length-1),y=202-(Math.log(c[i])-L0)/(L1-L0||1)*192;d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}
+ $("pfP").style.top=(y/210*100)+"%";   // v9.566 punto luminoso su "oggi": ultimo valore della curva
  var L=$("pfL");L.setAttribute("d",d);$("pfA").setAttribute("d",d+"L938 210L2 210Z");
  if(!RIDUCI&&L.getTotalLength){var t=L.getTotalLength();L.style.transition="none";L.style.strokeDasharray=t;L.style.strokeDashoffset=t;L.getBoundingClientRect();L.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)";L.style.strokeDashoffset=0;}
- $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfDb").textContent="vs "+v.bdd;$("pfMp").textContent=v.mp;}
+ $("pfFin").textContent=v.fin;$("pfRi").textContent=v.tot+" · costi inclusi";$("pfAn").textContent=v.cagr;$("pfDd").textContent=v.dd;$("pfMp").textContent=v.mp;}
 document.querySelectorAll(".pf-tab button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".pf-tab button").forEach(function(x){x.classList.toggle("on",x==b);});disegna(b.dataset.p);};});
 disegna("moderato");
 /* v9.504 (Ya: "uno switch autonomo... si annulla lo switch quando l'utente clicca") i profili girano da soli ogni 4,5 s
@@ -656,6 +693,40 @@ disegna("moderato");
  if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;arma();},{threshold:.5}).observe(pf);else{vis=true;arma();}
 })();
 
+/* v9.566 IL MONDO SI MUOVE (Ya, 22/12/2026: "luccicano sul mondo... scie sottili di luce, aspetto transazioni"). Un canvas sopra
+   l'immagine del globo: punti di terra che luccicano e scie lungo il cerchio massimo tra piazze finanziarie. Leggero: 30
+   fotogrammi al secondo, al massimo 4 scie insieme, fermo se la sezione non si vede, a scheda nascosta o con "riduci movimento".
+   Misure del globo nell'immagine 1720x1056: centro 900,520 - raggio 505 - vista da 34 N, 4 E (le stesse di chi l'ha disegnata). */
+(function(){var h=document.querySelector(".hl");if(!h||RIDUCI||!("IntersectionObserver" in window))return;
+ var cv=document.createElement("canvas"),x=cv.getContext("2d");if(!x)return;cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";h.appendChild(cv);
+ var S=[22,59,67,-112,25,101,51,-109,55,121,55,112,77,-82,40,-78,8,47,11,-86,69,-89,33,-103,32,91,47,88,-19,-62,65,117,58,118,21,-89,-6,-44,71,87,29,105,33,110,12,-72,52,128,11,50,72,93,-6,-73,48,123,1,-54,33,64,76,113,-7,-60,-14,-45,60,-116,34,84,27,90,71,-78,0,-73,31,-82,59,124,40,70,35,-98,-17,-52,-2,-77,45,-98,37,98,62,132,51,117,15,-89,35,94,36,-91,28,58],
+ // rotte scelte perche' si vedono accanto alla card: a sinistra le Americhe, a destra l'Asia, in alto quelle sopra il polo.
+ //   0 New York, 1 Miami, 2 Citta' del Messico, 3 Bogota', 4 Lima, 5 San Paolo, 6 Vancouver, 7 Houston, 8 Dubai, 9 Mumbai, 10 Delhi, 11 Pechino, 12 Nairobi
+ C=[[41,-74],[26,-80],[19,-99],[5,-74],[-12,-77],[-23,-46],[49,-123],[30,-95],[25,55],[19,73],[29,77],[40,116],[-1,37]],
+ // telefono e tablet: sopra la card si vede solo la calotta, quindi solo rotte polari
+ R=innerWidth<=1020?[[6,11],[0,11],[10,6],[7,11],[10,0],[11,6],[2,11],[11,0]]:[[8,11],[4,7],[6,11],[9,8],[7,3],[11,9],[2,5],[0,11],[12,9],[1,4],[10,6],[3,0],[8,10],[7,11],[11,8],[5,1]],G=Math.PI/180,s0=Math.sin(34*G),c0=Math.cos(34*G);
+ function v3(p){var a=p[0]*G,b=(p[1]-4)*G;return [Math.cos(a)*Math.sin(b),c0*Math.sin(a)-s0*Math.cos(a)*Math.cos(b),s0*Math.sin(a)+c0*Math.cos(a)*Math.cos(b)];}   // x destra, y alto, z verso chi guarda
+ var stelle=[],i;for(i=0;i<S.length;i+=2){var q=v3([S[i],S[i+1]]);stelle.push({x:900+505*q[0],y:520-505*q[1],f:i*1.7,v:.7+(i%7)*.16});}
+ var vie=R.map(function(r){var a=v3(C[r[0]]),b=v3(C[r[1]]),w=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),o=[],n=72;
+  for(var k=0;k<=n;k++){var t=k/n,m=Math.sin((1-t)*w)/Math.sin(w),j=Math.sin(t*w)/Math.sin(w),z=1+.026*Math.sin(Math.PI*t),p=[0,1,2].map(function(c){return (a[c]*m+b[c]*j)*z;});
+   o.push([900+505*p[0],520-505*p[1],p[2]>0||p[0]*p[0]+p[1]*p[1]>1]);}   // il terzo dice se il punto e' davanti (non coperto dal globo)
+  return o;});
+ var K=1,scie=[],prox=0,giro=0,vis=false,raf=0,ult=0,al=document.createElement("canvas");al.width=al.height=64;
+ (function(){var g=al.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(235,255,251,1)");r.addColorStop(.18,"rgba(120,245,225,.85)");r.addColorStop(.5,"rgba(46,230,201,.22)");r.addColorStop(1,"rgba(46,230,201,0)");g.fillStyle=r;g.fillRect(0,0,64,64);})();
+ function misura(){var d=Math.min(2,window.devicePixelRatio||1),w=h.clientWidth;cv.width=Math.round(w*d);cv.height=Math.round(h.clientHeight*d);K=cv.width/1720;}
+ function luce(px,py,r,a){x.globalAlpha=a;x.drawImage(al,px-r,py-r,2*r,2*r);}
+ function passo(t){raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(passo);if(t-ult<32)return;ult=t;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.setTransform(K,0,0,cv.height/1056,0,0);x.globalCompositeOperation="lighter";
+  stelle.forEach(function(s){var a=Math.pow(Math.max(0,Math.sin(t/1000*s.v+s.f)),6);if(a>.03)luce(s.x,s.y,7+7*a,a*.95);});
+  if(t>prox&&scie.length<4){scie.push({v:vie[giro++%vie.length],t0:t,d:3400+giro%3*700});prox=t+800;}
+  scie=scie.filter(function(s){var u=(t-s.t0)/s.d;if(u>1.45)return false;var v=s.v,n=v.length-1,e=u<1?u*u*(3-2*u):1,te=e*n,co=Math.max(0,u<1?te-n*.42:n*(.58+(u-1)*.94));
+   x.lineCap="round";for(var k=Math.floor(co);k<Math.min(te,n);k++){var a=v[k],b=v[k+1];if(!a[2]||!b[2])continue;var f=(k-co)/(n*.42);x.globalAlpha=Math.max(0,Math.min(1,f))*.95;x.strokeStyle=f>.75?"#d9fffa":"#4fe6d6";x.lineWidth=f>.75?2.8:2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}
+   var p=v[Math.min(n,Math.round(te))];if(u<1&&p[2])luce(p[0],p[1],15,.95);
+   if(u>=1&&p[2]){var z=(u-1)/.45;x.globalAlpha=(1-z)*.8;x.strokeStyle="#7ff5e6";x.lineWidth=1.6;x.beginPath();x.arc(v[n][0],v[n][1],4+24*z,0,6.3);x.stroke();}   // arrivo: un cerchietto che si allarga
+   return true;});x.globalAlpha=1;}
+ function via(){if(!raf&&vis&&!document.hidden)raf=requestAnimationFrame(passo);}
+ misura();addEventListener("resize",misura);document.addEventListener("visibilitychange",via);
+ new IntersectionObserver(function(e){vis=e[0].isIntersecting;via();}).observe(h);})();
 /* PREZZI: annuale / mensile */
 document.querySelectorAll(".per button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".per button").forEach(function(x){x.classList.toggle("on",x==b);});
  var a=b.dataset.m=="a";$("prz").innerHTML=(a?"{{P_ANNO_MESE}} €":"{{P_MESE}} €")+" <small>/ mese</small>";$("przS").textContent=a?"{{P_ANNO}} € all'anno · {{P_GIORNO}} € al giorno":"Paghi mese per mese, disdici quando vuoi";};});

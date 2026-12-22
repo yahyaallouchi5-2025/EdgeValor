@@ -31,10 +31,11 @@ TESTI = [
     (">Come funziona<", ">How it works<"), (">Il grafico<", ">The chart<"), (">Simulatore<", ">Simulator<"), (">Strumenti<", ">Tools<"),
     (">Prezzi<", ">Pricing<"), (">Domande<", ">FAQ<"), (">Accedi<", ">Log in<"),
     ("Analisi quantitativa dei mercati", "Quantitative market analysis"),
-    ("Il portafoglio del mese,", "Your monthly portfolio,"), ("in 10 minuti.", "in 10 minutes."),
-    ("Un portafoglio modello pronto da replicare sul tuo broker, con regole provate dal ",
-     "A model portfolio ready to replicate at your broker, with rules tested since "),
-    (" e risultati registrati dal vivo. Con i numeri, non con le opinioni.", " and results recorded live. Numbers, not opinions."),
+    # v9.566 titolo dell'apertura su tre righe: si traduce tutto insieme (le righe si spezzano in punti diversi)
+    ('<span>Il portafoglio </span><span>è solo il punto </span><em class="g">di partenza.</em>',
+     '<span>The portfolio </span><span>is only the </span><em class="g">starting point.</em>'),
+    ("Un portafoglio modello da replicare sul tuo broker. Regole provate dal ", "A model portfolio to replicate at your broker. Rules tested since "),
+    (", risultati registrati dal vivo.", ", results recorded live."),
     ("Prova Premium per ", "Try Premium for "), (" giorni", " days"), ("Prova Premium", "Try Premium"),
     ("Guarda il terminale", "See the terminal"),
     ("Solo email", "Email only"), ("Senza carta", "No card"), ("Nessun rinnovo automatico", "No automatic renewal"),
@@ -165,7 +166,7 @@ TESTI = [
 # frasi italiane che NON devono restare nella pagina inglese (controllo finale: se ne resta una, niente pagina EN)
 RESTI = ["Seguici", "Tutti i diritti", "Avvertenze sui rischi", "Stato dei servizi", "AVVERTENZA", "Prova Premium", "Come funziona", "Drawdown massimo", "Rendimento annuo", "Prossima rotazione", "Disdici",
          "Ribilanciamento", "Registro dal vivo", "Inizia con", "per sempre", "Domande", "costi inclusi", "Esempio di rotazione",
-         "Il portafoglio del mese", "Non siamo un broker", "Potere d'acquisto", "Mantieni", "Liquida", "gennaio", "novembre", " nel ", "Dal ", "entra"]
+         "Il portafoglio del mese", "punto di partenza", "Un portafoglio modello", "Non siamo un broker", "Potere d'acquisto", "Mantieni", "Liquida", "gennaio", "novembre", " nel ", "Dal ", "entra"]
 
 MESI_EN = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
            "November", "December")
