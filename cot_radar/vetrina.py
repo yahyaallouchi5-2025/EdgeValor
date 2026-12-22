@@ -712,16 +712,14 @@ def disegno_html(lang="it"):
              [("/", "Drawing tools", " always within reach."),
               ("~", "Indicators", ": Supertrend, VWAP, volume profile, MVRV and many more."),
               ("!", "Price alerts", ": pick the level, the terminal sends you a notification in the app or by email."),
-              ("↓", "Save the image", " of the chart with your analyses, ready to share."),
-              ("✓", "Your analyses", " always saved on your profile.")],
+              ("↓", "The chart image", ": save or share your analyses.")],
              "Video of drawing on the chart")
     else:
         t = ("Il grafico", "Analizza e studia sul grafico EdgeValor.",
              [("/", "Strumenti di disegno", " sempre a portata di mano."),
               ("~", "Indicatori", ": Supertrend, VWAP, profilo dei volumi, MVRV e tanti altri."),
               ("!", "Alert sul prezzo", ": scegli il livello, il terminale ti invia una notifica in app o per email."),
-              ("↓", "Salva l'immagine", " del grafico con le tue analisi, pronta da condividere."),
-              ("✓", "Le tue analisi", " sempre salvate nel tuo profilo.")],
+              ("↓", "L'immagine del grafico", ": le tue analisi puoi salvarle o condividerle.")],
              "Video del disegno sul grafico")
     voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[2])
     # v9.529 (Ya: "portatile e tablet gia' usati, manca il telefono") stesso reel dentro un telefono orizzontale (.pc.tel)
