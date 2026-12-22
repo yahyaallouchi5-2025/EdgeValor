@@ -8381,4 +8381,40 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 /* v9.550 "Dicembre anno per anno": da quando e con quali pesi, accanto al titolo */
 .phmtesta .phmda{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap}
 @media (max-width:600px){.phmtesta .phmda{margin-left:0;flex-basis:100%;margin-top:-6px}}
+/* v9.500 riga dei Mercati sotto le schede (03_navigazione.js schedeMercati): fissa in alto, scorre di lato; sul PC c'e' la barra laterale */
+.msub{position:sticky;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-20px 0 22px;padding:8px 0;background:rgba(20,22,26,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.msub::-webkit-scrollbar{display:none}.msub[hidden]{display:none}
+.msub button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:7px 14px;font:600 13.5px system-ui;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.msub button:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
+.msub button.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc);color:var(--ink)}
+@media (min-width:901px){html.sidev2 .msub{display:none}}
+/* v9.554 su PC con la barra aperta "Tutti i mercati" non serve: le sezioni sono gia' qui sopra (03c_sidebar.js) */
+@media (min-width:901px){html.sidev2:not(.ridotta) .ssub2 .stutti{display:none}}
+/* ===== v9.556 CHIUSURA UNICA: una sola X per tutte le finestre (26_feedback, 39_novita, 46_abbonamento, 21_portafogli, 44d_idee, 36c/36d, 13c galleria) ===== */
+.fbx,.idx,.ugx,.ptest-x,.nvx,.vfc-galx{box-sizing:border-box;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);
+ display:grid;place-items:center;padding:0;font-size:18px;line-height:1;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.fbx:hover,.idx:hover,.ugx:hover,.ptest-x:hover,.nvx:hover,.vfc-galx:hover,.fbx:focus-visible,.idx:focus-visible,.ugx:focus-visible,.ptest-x:focus-visible,.nvx:focus-visible,.vfc-galx:focus-visible{
+ border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink);background:color-mix(in srgb,var(--acc) 8%,transparent);outline:none}
+.fbx svg,.idx svg,.ugx svg,.ptest-x svg,.nvx svg,.vfc-galx svg{width:16px;height:16px}
+/* v9.557 Portafogli: tolto il riquadro del questionario, il conto alla rovescia occupa tutta la riga */
+#port .ptop{grid-template-columns:minmax(0,1fr)}
+@media (min-width:901px){#port .ptop .pcount,#port .ptop .pcunit{width:100%;max-width:560px;margin-inline:auto}}
+/* ===== v9.558 doppioni tolti: quota di rischio accanto al gruppo, data della rotazione nel riquadro, periodo sulla card ===== */
+.pgrp-t .pgrk{margin-left:auto;margin-right:12px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.pgrp-t .pgrk+b{margin-left:0}
+.phcomp.phsolo{border-top:0;padding-top:0;margin-top:6px}
+.kzb-due em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.kz5 .kzper{display:block;margin-top:2px;font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink2)}
+/* ===== v9.560 doppioni, seconda passata ===== */
+.scrh .scapri{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px system-ui;color:var(--ink2);transition:border-color .15s,color .15s}
+.scrh .scapri:hover,.scrh .scapri:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
+.scrh.scrchiuso{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.scrh.scrchiuso h2{margin:0}
+.scrh .scrn{font-size:13px;color:var(--ink2)}.scrh.scrchiuso .scapri{margin-left:auto}
+.fc-stato .fc-et{display:block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+.vfsc .vfchip-s button{white-space:nowrap}
+/* sul telefono, scelto lo strumento, i pulsanti si chiudono: "Cambia strumento" li riapre (prima serviva la tendina) */
+.mkcambia{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px system-ui;color:var(--ink2)}
+.mkcambia:hover,.mkcambia:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
+@media (min-width:761px){.mkcambia{display:none}}
+.vfsc .vfsc-r{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}.vfsc .vfsc-r .vfetich{flex:0 1 auto;width:auto;margin:0}
 

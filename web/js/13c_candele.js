@@ -480,7 +480,8 @@ const SIMT=()=>true||FOND();
   //   DEBUG (F12): ebCandele.reazioni() = elenco delle reazioni calcolate
   const VALP={US:"USD",EU:"EUR",GB:"GBP",JP:"JPY",CA:"CAD",AU:"AUD",NZ:"NZD",CH:"CHF"},CP=/^([A-Z]{3})([A-Z]{3})\.FOREX$/.exec(s[0]||"");
   let oreRz=null;   // promessa delle candele orarie per le reazioni (una volta sola)
-  function reazione(e){if(e.t>Date.now()||e.f=="conti")return null;   // v9.388 anche senza il valore uscito: si misura il prezzoif(e.rz0!==undefined)return e.rz0;
+  function reazione(e){if(e.t>Date.now()||e.f=="conti")return null;   // v9.388 anche senza il valore uscito: si misura il prezzo
+   if(e.rz0!==undefined)return e.rz0;   // v9.555 a capo: era finito nel commento
    const H=S.B.h,D=S.B.d;let p=null,dove="";
    if(!H&&!oreRz&&SK&&!O.d1&&e.t>Date.now()-95*864e5){oreRz=carica("h").then(()=>{for(const x of CAL||[])delete x.rz0;console.info("[EdgeValor] reazioni: candele orarie pronte",(S.B.h||[]).length);ridisegna();}).catch(er=>{console.warn("[EdgeValor] reazioni: candele orarie non lette",er);return null;});}
    if(H&&H.length&&e.t>=H[0].t){let k=-1;for(let i=H.length-1;i>=0;i--)if(H[i].t<=e.t){k=i;break;}

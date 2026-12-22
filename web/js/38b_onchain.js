@@ -52,7 +52,8 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  const BMS=(EB_PREMIUM&&X&&X.serie)||[],BCOL=[C.r,C.y,C.vc,C.v],BPAR=[L("Sfavorevole","Unfavourable"),L("Poco favorevole","Slightly favourable"),L("Favorevole","Favourable"),L("Molto favorevole","Very favourable")];   /* v9.459 (Ya: "vento contrario non e' professionale") */
  const bmDi=d=>{if(!BMS.length||d<BMS[0][0])return null;let lo=0,hi=BMS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BMS[m][0]<=d)lo=m;else hi=m-1;}return BMS[lo][2];};
  // ---------- scelte di chi guarda (ricordate nel browser, se si puo')
- const CH="ebBtcGraf";let ST={col:"mvrv",sot:"mvrv",per:10,h2:.27};   // h2 = quota d'altezza del pannello sotto
+ const CH="ebBtcGraf";let ST={col:"mvrv",sot:"nupl",per:10,h2:.27};   // v9.560 sotto parte il NUPL: l'MVRV e' gia' il colore del prezzo
+ //   // h2 = quota d'altezza del pannello sotto
  let Z={a:0,b:1};                                                          // finestra di zoom (0-1 del periodo scelto)
  try{Object.assign(ST,JSON.parse(localStorage.getItem(CH)||"{}"));}catch(e){}
  if(ST.col=="bm"&&!BMS.length)ST.col="mvrv";

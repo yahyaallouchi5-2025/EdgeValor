@@ -398,8 +398,15 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
  const barra=v=>{const w=Math.min(50,Math.abs(v)/2);return `<span class="scb"><i class="${v>=0?"su":"giu"}" style="${v>=0?"left:50%":"right:50%"};width:${w}%"></i></span>`;};
  const spec=v=>v==null?`<span class="scs">&ndash;</span>`:`<span class="scs ${v>0?"up":"down"}">${v>0?"&#9650; comprano":"&#9660; vendono"}</span>`;
  const info=`<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div><b>Punteggio</b>: da &minus;100 a +100${typeof M!="undefined"&&M.mw!=null?`: ${Math.round((1-M.mw)*100)}% COT (COT Index a 3 anni e flussi di 1 e 4 settimane dei grandi speculatori), ${Math.round(M.mw*100)}% Mercato (scarto tra la mossa indicata da tassi, VIX e spread nelle ultime 4 settimane e quella reale)`:""}. <b>Pallino</b> = segnale nuovo.<br><b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</div></details>`;
+ // v9.560 parte CHIUSO: gli stessi mercati e punteggi sono gia' nell'elenco in alto e nelle card del Report COT.
+ //   Una riga con quanti sono e "Mostra"; la scelta resta nel browser. ebScreener.apri() lo apre da codice.
+ try{S.aperto=localStorage.getItem("ebSegnaliAperti")=="1";}catch(e){S.aperto=false;}
+ const apriChiudi=si=>{S.aperto=si;try{localStorage.setItem("ebSegnaliAperti",si?"1":"0");}catch(e){}console.log("[EdgeValor] segnali attivi:",si?"aperti":"chiusi");disegna();};
+ window.ebScreener.apri=()=>{if(!S.aperto)apriChiudi(true);};
  function disegna(){const v=S.f=="tutti"?righe:righe.filter(r=>r.fam==S.f),vv=S.tutti?v:v.slice(0,PRIMI);
-  box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
+  if(!S.aperto){box.innerHTML=`<div class="scrh scrchiuso"><h2>Segnali attivi ${info}</h2><span class="scrn">${righe.length} ${righe.length==1?"mercato":"mercati"}</span><button type="button" class="scapri" aria-expanded="false">Mostra</button></div>`;
+   box.querySelector(".scapri").onclick=()=>apriChiudi(true);return;}
+  box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><button type="button" class="scapri" aria-expanded="true">Nascondi</button><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
    <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>
    ${vv.map(r=>`<div class="scrr clic" role="row" data-tv="${r.tv}" tabindex="0" title="Apri il grafico">
      <span class="scn"><b>${esc(r.nome)}${r.nuovo?`<i class="scnew" title="Segnale nuovo questa settimana"></i>`:""}<span class="scpx" data-px="${r.tv}" hidden></span></b><small><em class="scsig ${r.score>=0?"up":"down"}">${eti(r.label)}</em>${esc(r.sotto)}${r.aff?` &middot; <em class="scaff" title="${RECORD_NOTA}">${recordCOT(r.idx)}</em>`:""}</small></span>
@@ -408,6 +415,7 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
      <span class="scsx">${spec(r.cot)}</span><span class="scv" aria-hidden="true">&#8250;</span></div>`).join("")}</div>
    ${v.length>PRIMI?`<button type="button" class="scpiu">${S.tutti?"Mostra meno":"Mostra tutti"}</button>`:""}`;
   box.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{S.f=b.dataset.sf;S.tutti=false;disegna();});
+  {const ch=box.querySelector(".scapri");if(ch)ch.onclick=()=>apriChiudi(false);}
   if(window.ebPrezziLista)ebPrezziLista();                   // v9.165 prezzo accanto al nome (04g_prezzi_lista.js)
   const pb=box.querySelector(".scpiu");if(pb)pb.onclick=()=>{S.tutti=!S.tutti;disegna();if(!S.tutti)box.scrollIntoView({block:"start",behavior:"smooth"});};}
  // tastiera: Invio su una riga = clic (apre il grafico)

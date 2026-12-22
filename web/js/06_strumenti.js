@@ -75,9 +75,9 @@ function carta(a){const s=a.score,[c,t,ic]=livello(s),n=nomeS(a);
   ["Segnali giusti",a.affid?`${a.affid.hit}% su ${a.affid.n}`:null]].filter(x=>x[1]!=null);
  return `<div class="fc c${c}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(n)}: ${t}. Tocca per i numeri"><div class="fc-in">
   <div class="fc-fr"><div class="fc-top"><div><b>${esc(n)}</b>${"" /* v9.397 categoria tolta: e' gia' nel titolo del gruppo */}</div><span class="fc-gira" title="Tocca per i numeri">${fcIco("gira")}</span></div>
-   ${a.d_net4?`<span class="fc-tend"><i class="qe-fr ${a.d_net4>0?"up":"down"}">${a.d_net4>0?"&#9650;":"&#9660;"}</i>${a.d_net4>0?"più acquisti":"più vendite"} nel mese</span>`:""}
+   ${a.d_net4?`<span class="fc-tend"><i class="qe-fr ${a.d_net4>0?"up":"down"}">${a.d_net4>0?"&#9650;":"&#9660;"}</i>${a.d_net4>0?"Nel mese: acquisti in aumento":"Nel mese: vendite in aumento"}</span>`:""}
    ${a.crowded?`<span class="fc-pill" title="${RECORD_NOTA}">${recordCOT(a.idx)}</span>`:""}
-   <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><strong>${t}</strong>${significato(a,c)?`<span>${significato(a,c)}</span>`:""}</div></div>
+   <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><em class="fc-et">Posizione</em><strong>${t}</strong>${significato(a,c)?`<span>${significato(a,c)}</span>`:""}</div></div>
    <div class="fc-metro" title="${EN_S?"from selling to buying":"da vendono a comprano"}"><i class="m${c}" style="left:${posMetro(s,c)}%"></i></div></div>
   <div class="fc-bk"><div class="fc-top"><div><b>${esc(n)}</b><small>I numeri</small></div><span class="fc-azioni"><span class="fc-graf" role="button" tabindex="0" data-tv="a:${a.key}" title="Grafico a candele">${fcIco("graf")}Grafico</span><span class="fc-gira">${fcIco("gira")}</span></span></div>
    <dl class="fc-kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></div>`;}

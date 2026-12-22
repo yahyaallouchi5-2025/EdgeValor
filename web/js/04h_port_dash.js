@@ -49,7 +49,7 @@ try{(function(){
    const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/></svg>';
    const v=x=>`<b class="${x<0?"giu":x>0?"su":""}">${sg(x)}%</b>`;
    kp.insertAdjacentHTML("beforeend",`<a class="kz kz5" href="#port" data-vai="port" title="${T("Vai ai portafogli")}">
-    <div class="kzt"><span class="kzico">${ico}</span><h3>${T("I portafogli")}</h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div>
+    <div class="kzt"><span class="kzico">${ico}</span><h3>${T("I portafogli")}<small class="kzper">${T("dal")} ${dalTxt}</small></h3><span class="kzvai" aria-hidden="true">&rsaquo;</span></div>
     <div class="kzpf">${S.filter(x=>!x.sp).map(x=>`<span style="--c:${x.col}"><i>${esc(x.nome)}</i>${v(ult(x))}</span>`).join("")}</div>
     ${S.find(x=>x.sp)?`<div class="kzn" title="${T("Dal")} ${dalTxt}">S&amp;P 500 ${T("in euro")} ${sg(ult(S.find(x=>x.sp)))}%</div>`:""}</a>`);}}
  let foco=null,primo=true;   // foco: la sola linea mostrata (null = tutte)
@@ -120,7 +120,8 @@ try{(function(){
    tp.hidden=false;const w=tp.offsetWidth;tp.style.left=(x+14+w>r.width?Math.max(4,x-w-14):x+14)+"px";};
   const via=()=>{tp.hidden=true;mir.style.display="none";svg.querySelectorAll(".xd").forEach(t=>t.style.opacity=1);ripristina();};
   svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);svg.addEventListener("touchmove",mv,{passive:true});
-  svg.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});   // col dito il mirino resta 1,5 s dopo il toccosvg.addEventListener("touchend",()=>setTimeout(via,1500));
+  svg.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});   // col dito il mirino resta 1,5 s dopo il tocco
+  svg.addEventListener("touchend",()=>setTimeout(via,1500));
  }
 
  /* ---------- Metriche: 5 tessere con barre (stessa scelta del pulsante in alto) ---------- */

@@ -402,7 +402,9 @@ try{(function(){const el=$("azioni");if(!el)return;
   const chiudi=daCronologia=>{if(!ov.classList.contains("on"))return;
    if(!daCronologia){try{if(history.state&&history.state.azTitolo){history.back();return;}}catch(e){}}   // il popstate richiama chiudi(true)
    ov.classList.remove("on");document.documentElement.classList.remove("azaperto");document.removeEventListener("keydown",tasto);setTimeout(()=>{if(!ov.classList.contains("on"))ov.innerHTML="";},250);};
-  const tasto=e=>{if(e.key=="Escape"&&!document.documentElement.classList.contains("vfcaperto"))chiudi();};   // v9.301 Esc a schermo intero chiude solo lo schermo interodocument.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
+  const tasto=e=>{if(e.key=="Escape"&&!document.documentElement.classList.contains("vfcaperto"))chiudi();};   // v9.301 Esc a schermo intero chiude solo lo schermo intero
+  // v9.555 a capo: queste istruzioni erano finite dentro il commento qui sopra e Esc non chiudeva la pagina
+  document.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
   document.documentElement.classList.add("azaperto");                                  // blocca lo scorrimento della pagina sotto
   ov.dataset.tit=tk;                                    // v9.363 il selettore dei mercati (13e_selettore.js) sa quale azione e' aperta
   // v9.300 (Ya, 08/12/2026: "piu' spazio, piu' pulizia") testata Premium: nome, ticker e stellina; sotto i prossimi conti

@@ -37,9 +37,9 @@
    return `<div class="kzb-k"><i></i>${L("Il tuo portafoglio","Your portfolio")}</div>
     <h3 class="kzb-t">${esc(L(p.nome,({conservativo:"Conservative",moderato:"Moderate",aggressivo:"Aggressive"}[p.id]||p.nome)))}${p.rischio?`<span class="kzb-tag">${esc(rischio(p))}</span>`:""}</h3>
     <div class="kzb-due">${r==null?"":`<div><small>${esc(maiusc(L(MESI[m],MONTHS[m])))}</small><b class="${r>0?"su":r<0?"giu":""}">${sg(r)}</b></div>`}
-     ${n==null?"":`<div><small>${L("Prossima rotazione","Next rotation")}</small><b>${esc(traTxt(n))}</b></div>`}</div>
+     ${n==null?"":`<div><small>${L("Prossima rotazione","Next rotation")}</small><b>${esc(traTxt(n))}</b><em>${esc(dataRot())}</em></div>`}</div>
     <button type="button" class="kzb-go" data-ben="vedi">${L("Vedi cosa comprare e quanto","See what to buy and how much")}${FRECCIA}</button>
-    <div class="kzb-f"><span>${esc(dataRot())}</span><button type="button" data-ben="cambia">${L("Cambia profilo","Change profile")}</button></div>`;}
+    <div class="kzb-f"><span></span><button type="button" data-ben="cambia">${L("Cambia profilo","Change profile")}</button></div>`;}
   // primo accesso: nessun profilo scelto
   const d=P.prossima?new Date(P.prossima+"T12:00:00Z"):null,vicina=n!=null&&n>=0&&n<=14;
   const gs=d?d.toLocaleDateString(EN()?"en-GB":"it-IT",{weekday:"long",timeZone:"UTC"}):"",mese=d?L(MESI[d.getUTCMonth()],MONTHS[d.getUTCMonth()]):"";
@@ -65,7 +65,7 @@
   if(a=="scegli"){console.log("[EdgeValor] benvenuto: profilo scelto",b.dataset.p);vaiPort(b.dataset.p);disegna();}
   else if(a=="vedi"){const p=scelto();console.log("[EdgeValor] benvenuto: apre il portafoglio",p&&p.id);vaiPort(p&&p.id);}
   else if(a=="cambia"){try{localStorage.removeItem("ebProfilo");}catch(_){}console.log("[EdgeValor] benvenuto: cambia profilo");disegna();}
-  else if(a=="test"){console.log("[EdgeValor] benvenuto: apre il questionario");vaiPort(null,()=>{const q=document.querySelector("#port .ptest-apri");if(q&&q.offsetParent){q.click();return true;}return false;});}};
+  else if(a=="test"){console.log("[EdgeValor] benvenuto: apre il questionario");vaiPort(null,()=>window.ebPortTest?ebPortTest():false);}};
 
  // BORSE CHIUSE: una riga in fondo a "Prossimi dati ad alto impatto" (window.ebChiuse arriva da 04a_avvisi.js)
  function chiuse(){const l=kp.querySelector(".kz4 .kzl");if(!l)return;l.querySelectorAll(".kzlch").forEach(x=>x.remove());

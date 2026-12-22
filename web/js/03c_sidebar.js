@@ -107,8 +107,19 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  function apriMercati(si){merc.setAttribute("aria-expanded",si);sub.hidden=!si;
   // una sola sezione aperta: se si apre Mercati si richiude la watchlist
   if(si&&lista&&lista.getAttribute("aria-expanded")=="true")lista.click();}
+ // v9.554 ultima sezione dei Mercati usata (localStorage "ebUltimoMercato"); la prima volta COT, se c'e'
+ const ultimoM=()=>{let u="";try{u=localStorage.getItem("ebUltimoMercato")||"";}catch(e){}return SUB.includes(u)?u:(SUB.includes("assets")?"assets":SUB[0]);};
+ // la pagina a riquadri resta solo dove fa da menu: telefono e barra ridotta a icone
+ const senzaHub=()=>!mob()&&!h.classList.contains("ridotta")&&SUB.length>0;
  term.addEventListener("click",e=>{const b=e.target.closest("[data-vai]");if(!b)return;const t=b.dataset.vai;
-  if(b===merc&&!h.classList.contains("ridotta")){apriMercati(sub.hidden);return;}
+  if(b===merc&&!h.classList.contains("ridotta")){const on=nav.querySelector("button[data-t].on"),qui=on?on.dataset.t:"";
+   // v9.554 su PC, da fuori (Dashboard, Portafogli...) "Mercati" porta subito dentro l'ultima sezione usata e apre
+   //   l'elenco: niente pagina di passaggio. Gia' dentro un mercato, il clic apre o chiude soltanto l'elenco.
+   //   stopPropagation: il gestore generale dei [data-vai] (01_base.js) aprirebbe comunque la pagina a riquadri.
+   if(senzaHub()){e.stopPropagation();
+    if(!mercatiT.includes(qui)||qui=="mercati"){apriMercati(true);console.log("[EdgeValor] barra: Mercati apre",ultimoM());go(ultimoM());segna();return;}
+    apriMercati(sub.hidden);return;}
+   apriMercati(sub.hidden);return;}
   go(t);segna();chiudiCassetto();});
  if(lista)lista.addEventListener("click",()=>setTimeout(()=>{if(lista.getAttribute("aria-expanded")=="true"&&!sub.hidden){merc.setAttribute("aria-expanded",false);sub.hidden=true;}},0));
  // voce attiva = scheda attiva in #nav (anche quando si cambia scheda da un link o da una card)
@@ -117,7 +128,11 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
   // arrivando su un mercato (link diretto, card della pagina Mercati) il sottomenu si apre e mostra dove si e'
   if(t!=ultimo){ultimo=t;if(inM&&t!="mercati"&&sub.hidden&&!mob()&&!h.classList.contains("ridotta"))apriMercati(true);}
   term.querySelectorAll(".snav").forEach(b=>{const s=b.dataset.vai=="mercati"?inM:b.dataset.vai==t;b.classList.toggle("on",s);if(s)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
-  const tm=({notizie:"mkt",verifica:"assets",costo:"paesi",corr:"volat"})[t]||t;   // v9.423 la scheda unita accende la sua madre
+  const tm=({notizie:"mkt",verifica:"assets",costo:"paesi",corr:"volat",idee:"paesi"})[t]||t;   // v9.423 la scheda unita accende la sua madre
+  // v9.554 ricordo l'ultima sezione dei Mercati; su PC chi arriva sulla pagina a riquadri (link, segnalibro) va alla sezione,
+  //   sostituendo la voce della cronologia (ebStoriaSost) cosi' "indietro" non resta intrappolato
+  if(SUB.includes(tm)){try{localStorage.setItem("ebUltimoMercato",tm);}catch(e){}}
+  if(t=="mercati"&&senzaHub()){window.ebStoriaSost=true;console.log("[EdgeValor] barra: pagina Mercati saltata, apro",ultimoM());if(sub.hidden)apriMercati(true);go(ultimoM());return;}
   sub.querySelectorAll(".ssv").forEach(b=>b.classList.toggle("on",b.dataset.vai==tm&&!b.classList.contains("stutti")||b.classList.contains("stutti")&&t=="mercati"));
   // pallino "nuovo" delle schede (stesso segnale delle schede in alto)
   term.querySelectorAll(".snav[data-vai]").forEach(b=>{const n=nav.querySelector(`button[data-t="${b.dataset.vai}"]`),i=b.querySelector(".snuovo");

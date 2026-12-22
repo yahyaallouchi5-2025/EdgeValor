@@ -110,7 +110,10 @@ try{(function(){
    SP500:"spx spy es sp500 s&p500",NASDAQ:"ndx qqq nq",DOW:"dji dia ym",RUSSELL:"rut iwm",VIX:"volatilità",EUR:"eurusd",GBP:"gbpusd pound",
    JPY:"usdjpy",DXY:"dollar index dx",NATGAS:"ng metano",COPPER:"hg",NIKKEI:"nky"};
   Object.entries(D.assets||{}).forEach(([k,a])=>u.push(["me",k,a.it||a.name||k,a.group||"Mercato",(k+" "+(a.it||"")+" "+(a.name||"")+" "+(a.group||"")+" "+(SIG[k]||"")).toLowerCase()]));
-  (titoli||[]).forEach(t=>u.push(["az",t.t,t.n,t.t,(t.n+" "+t.t).toLowerCase()]));
+  // v9.552 sotto il nome: sigla, borsa e valuta. Due quotazioni della stessa azienda (RACE.MI e RACE) non sono piu' uguali.
+  const BRS={MI:"Milano",DE:"Xetra",PA:"Parigi",AS:"Amsterdam",MC:"Madrid",BR:"Bruxelles",HE:"Helsinki",T:"Tokyo",HK:"Hong Kong",SS:"Shanghai",SZ:"Shenzhen",NS:"India",L:"Londra",TO:"Toronto",AX:"Sydney"};
+  const dove=t=>{const m=/\.([A-Z]+)$/.exec(t.t);return t.t+" · "+(m?(BRS[m[1]]||"Borsa estera"):"USA")+(t.val?" · "+t.val:"");};
+  (titoli||[]).forEach(t=>u.push(["az",t.t,t.n,dove(t),(t.n+" "+t.t).toLowerCase()]));
   // v9.202 (Ya: "ho cercato Near Protocol e non esce") MONETE CRIPTO della scheda Crypto: si aprono nel grafico a candele.
   //   Bitcoin ed Ether ci sono gia' come mercati del COT (D.assets): niente doppioni.
   ((D.crypto||{}).monete||[]).filter(m=>!(D.assets||{})[m.s]).forEach(m=>u.push(["cr",m.s,m.n,(m.cat||"Cripto")+" · "+m.s,(m.n+" "+m.s+" crypto cripto "+(m.cat||"")).toLowerCase()]));

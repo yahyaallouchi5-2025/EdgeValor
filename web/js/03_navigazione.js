@@ -31,7 +31,7 @@ $("nav").addEventListener("scroll",posiziona,{passive:true});      // la barra c
 document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button[data-t],section").forEach(x=>x.classList.remove("on"));
  b.classList.add("on");const sez=$(b.dataset.t);if(sez)sez.classList.add("on");
  if(b.dataset.t=="volat"){const c=$("corr");if(c)c.classList.add("on");}       // v9.397 sotto la volatilita' le correlazioni
- fusione(b.dataset.t);
+ fusione(b.dataset.t);storia(b.dataset.t);schedeMercati(b.dataset.t);
  chiudiMenu();segnaGruppi();window.scrollTo({top:0});
  // v9.475 Community delle idee accesa: "Paesi" dal menu porta alla Community (dal selettore in alto resta sui Paesi)
  if(b.dataset.t=="paesi"&&window.ebIdeeOn&&!window.__fsDir){const q=document.querySelector('#nav button[data-t="idee"]');if(q)q.click();}});
@@ -53,6 +53,37 @@ function fusione(t){const G=[[["mkt","Macro"],["notizie","Notizie"]],[["assets",
  const DUP=["notizie","verifica","paesi","costo"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
  f.innerHTML=g.map(c=>`<button type="button" role="tab" data-fs="${c[0]}" class="${c[0]==t?"on":""}" aria-selected="${c[0]==t}">${typeof T=="function"?T(c[1]):c[1]}</button>`).join("");
  sez.before(f);f.hidden=false;console.log("[EdgeValor] scheda unita:",g.map(c=>c[0]).join(" + "),"| aperta",t);}
+// v9.500 INDIETRO DEL TELEFONO E DEL BROWSER (Ya, 20/12/2026: "entrare in una scheda, uscire, spostarsi senza difficolta'").
+//   Prima cambiare scheda non lasciava traccia nella cronologia: il gesto "indietro" del telefono usciva dal terminale.
+//   Ora ogni cambio di scheda aggiunge una voce (#scheda nell'indirizzo, cosi' anche ricaricando si resta li') e
+//   "indietro" riporta alla scheda di prima. Le finestre che usano gia' la cronologia (grafico a schermo intero, pagina
+//   azienda, pattern) hanno stati loro: qui si guarda solo lo stato {ebT}. DEBUG: console "[EdgeValor] cronologia ..."
+let daStoria=false;
+// v9.554 stato di partenza: senza, la PRIMA scheda aperta sostituiva la voce iniziale e "indietro" usciva dal terminale
+try{if(!history.state||!history.state.ebT){const on0=document.querySelector("#nav button[data-t].on");history.replaceState(Object.assign({},history.state||{},{ebT:on0?on0.dataset.t:"sig"}),"");}}catch(e){}
+function storia(t){if(daStoria||!t)return;try{const st=history.state;
+  // v9.554 scheda aperta al posto di un'altra (pagina Mercati saltata su PC): sostituisce la voce, non ne aggiunge
+  if(window.ebStoriaSost){window.ebStoriaSost=false;history.replaceState({ebT:t},"",location.pathname+location.search+"#"+t);return;}
+  if(!st||!st.ebT){history.replaceState(Object.assign({},st||{},{ebT:t}),"",location.pathname+location.search+"#"+t);return;}   // prima scheda: nessuna voce in piu'
+  if(st.ebT==t)return;history.pushState({ebT:t},"",location.pathname+location.search+"#"+t);}catch(e){console.warn("[EdgeValor] cronologia:",e);}}
+addEventListener("popstate",e=>{const t=e.state&&e.state.ebT;if(!t)return;const on=document.querySelector("#nav button[data-t].on");
+ if(on&&on.dataset.t==t)return;                                     // chiusura di una finestra (grafico, azienda): la scheda resta
+ daStoria=true;try{go(t);console.log("[EdgeValor] cronologia: indietro a",t);}finally{daStoria=false;}});
+// v9.500 MERCATI A PORTATA DI POLLICE (solo telefono e tablet, dove non c'e' la barra laterale): dentro una scheda dei
+//   Mercati una riga fissa con tutti i mercati (Macro, COT, Stagionalita', Volatilita', Crypto, Paesi) per passare
+//   dall'uno all'altro senza tornare alla pagina a card. La scheda unita (es. COT e Live) accende la sua madre.
+const MERC=[["mkt","Macro"],["assets","COT"],["stag","Stagionalità"],["volat","Volatilità"],["btc","Crypto"],["paesi","Paesi"]];
+const MADRE={notizie:"mkt",verifica:"assets",corr:"volat",costo:"paesi",idee:"paesi"};
+function schedeMercati(t){let r=$("msub");const m=MADRE[t]||t,dentro=MERC.some(x=>x[0]==m);
+ if(!dentro){if(r)r.hidden=true;return;}
+ if(!r){r=document.createElement("div");r.id="msub";r.className="msub";r.setAttribute("role","tablist");r.setAttribute("aria-label","Mercati");
+  $("nav").after(r);
+  r.addEventListener("click",e=>{const x=e.target.closest("[data-ms]");if(x&&!x.classList.contains("on"))go(x.dataset.ms);});}
+ r.innerHTML=MERC.filter(x=>{const b=document.querySelector(`#nav button[data-t="${x[0]}"]`);return b&&b.style.display!="none";})
+  .map(x=>`<button type="button" role="tab" data-ms="${x[0]}" class="${x[0]==m?"on":""}" aria-selected="${x[0]==m}">${typeof T=="function"?T(x[1]):x[1]}</button>`).join("");
+ r.hidden=false;r.style.top=($("nav").offsetHeight||56)+"px";       // si ferma subito sotto le schede in alto
+ const on=r.querySelector(".on");if(on)r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2);   // la voce accesa al centro (senza muovere la pagina)
+ console.log("[EdgeValor] riga Mercati:",m);}
 // v9.397 (Ya: "unisci Volatilita' e Correlazioni") una sola scheda: #corr sta subito dopo #volat e si apre con lei.
 //   I vecchi link a #corr (ricerca, novita', Telegram) aprono la scheda unita e scendono alle correlazioni.
 {const sv=$("volat"),sc=$("corr");if(sv&&sc&&sv.nextElementSibling!==sc)sv.after(sc);}

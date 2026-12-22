@@ -219,13 +219,16 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   const USD=["SP500","NASDAQ","DOW","RUSSELL","US10Y","USBOND","GOLD","SILVER","PLATINUM","BTC","ETH"];
   let usd=p.composizione.filter(c=>USD.includes(c.k)).reduce((a,c)=>a+c.peso,0);
   const az=p.composizione.find(c=>c.k=="AZ");if(az){const l=(az.titoli&&az.titoli.length?az.titoli:(az.anteprima||{}).titoli)||[];if(l.length)usd+=az.peso*l.filter(x=>borsa(x.t)[0]=="USA").length/l.length;}
+  // v9.558 quota di rischio del gruppo (p.rischio_quote.quote, somma 100): prima stava nelle barre della card dello storico
+  const RQg=p.rischio_quote&&p.rischio_quote.quote,rkGr=g=>{if(!RQg)return "";const v=Math.round(g.r.reduce((a,c)=>a+(RQg[c.k]||0),0));
+   return g.r.every(c=>c.k=="CASH")?"":`<em class="pgrk" title="Quota delle oscillazioni del portafoglio dovuta a questo gruppo (ultimi ${p.rischio_quote.giorni} giorni)">rischio ${v}%</em>`;};
   return `<div class="card pcomp"><div class="ptesta"><div><h3>Cosa comprare e quanto <span class="pbprof">${mesi} &middot; ${esc(p.nome)}</span></h3>
-    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati &middot; prossimo controllo ${gg(P.prossima)}</span>
+    <span class="small">${p.composizione.filter(c=>c.k!="CASH").length} mercati</span>
     </div>${ciambella(p.composizione)}</div>
    ${/* v9.273 (Ya, 06/12/2026: "sistema questo scarabocchio") freno e difesa su una riga a tutta larghezza SOTTO la
         testata: prima stavano nella colonna del titolo e, con la ciambella accanto, finivano sopra di lei o accanto al
         sottotitolo */""}${difesaRiga(p)}
-   ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span><b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
+   ${gruppi.map(g=>`<div class="pgrp"><div class="pgrp-t"><span>${g.n}</span>${rkGr(g)}<b>${fx(g.r.reduce((a,c)=>a+c.peso,0),1)}%</b></div>${g.r.map(c=>riga(c,p)).join("")}</div>`).join("")}
    ${PREM?`<div class="pesec-in"><div class="pesec-t">Esecuzione del mese</div><div id="pacqt">${acquistoTesta(p)}</div></div>`:""}</div>
    ${/* v9.254 (Ya, 05/12/2026: "vuoto sotto Liquidita'"): da comprare / resta sul conto / stato della borsa in fondo alla
         lista; qui sotto restano come comprare, costi del broker ed esposizione al dollaro (riquadro largo in fondo). */""}
@@ -1088,7 +1091,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="phg">${g.svg}</div>
    <div class="phg-leg"><span><i class="lp"></i>${esc(p.nome)}</span>${(rifP(p).curva||[]).length?`<span><i class="lb"></i>${esc(rifP(p).corto||rifP(p).nome||"Riferimento")}${rifP(p).nome&&rifP(p).corto?` (${esc(rifP(p).nome)})`:""}</span>`:""}</div>
    ${hNum(p,t,anno)}
-   ${co&&!co.attesa&&co.r!=null?`<button type="button" class="phmese" data-vai-mese><i aria-hidden="true"></i><span>${MES(co.mese)} in corso <b class="${zz(co.r)>0?"up":zz(co.r)<0?"down":"flat"}">${pc(zz(co.r))}</b></span>${m&&m.media!=null?`<span class="phmese-m">media di ${esc(m.mese||co.mese)}: ${pc(m.media)}</span>`:""}<span class="phmese-v" aria-hidden="true">&rsaquo;</span></button>`:""}`;}
+   ${/* v9.558 tolta la riga "mese in corso": doppione della card "Andamento portafoglio" */""}`;}
  function hLega(p){el.querySelectorAll(".phper [data-hp]").forEach(b=>b.onclick=()=>{hPer=b.dataset.hp;
    el.querySelectorAll(".phper [data-hp]").forEach(x=>{const on=x.dataset.hp==hPer;x.classList.toggle("on",on);x.setAttribute("aria-selected",on);});
    const g=hGraf(p),box=el.querySelector(".phg");if(box)box.innerHTML=g.svg;
@@ -1124,7 +1127,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   return `<div class="card phero"><div class="phtesta"><h3>${esc(p.nome)}${infoProfilo(p,t)}</h3><div class="phazioni"><span class="prisk ${rk[1]}">Rischio ${rk[0].toLowerCase()}</span>${PREM&&window.ebPdf?ebPdf.bottone():""}</div></div>
    <div class="phk"><b>Dal ${anno}, con le stesse regole</b><span>costi inclusi</span></div>
    ${hTesta(p,t,finale,anno)}
-   ${PREM?`<div class="phcomp"><h4>Composizione del mese <details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div><b>Rotazione</b>: il primo giorno di borsa del mese, un mercato sotto la media a 200 giorni passa in liquidit&agrave;.${RQ?`<br><b>Rischio</b>: quota delle oscillazioni del portafoglio dovuta a ogni strumento (ultimi ${RQ.giorni} giorni); la somma fa 100.`:""}</div></details>${RQ?`<span class="phleg"><i class="lp"></i>peso<i class="lr"></i>rischio</span>`:""}</h4>${CLN.filter(x=>cl[x[0]]).map(x=>`<div class="phbar${RQ?" rk":""}"><span>${x[1]}</span>${rkTag(x[0])}<b>${fx(cl[x[0]],1)}%</b><i><s style="width:${Math.min(100,cl[x[0]])}%;--cb:${CL[x[0]]}"></s></i>${rkBar(x[0])}</div>`).join("")}${rkNota}</div>`:ebBlocco("Composizione e rischio del mese","Pesi di ogni mercato, volatilità e mese difficile.",{cls:"phlk"})}
+   ${/* v9.558 tolte le barre "Composizione del mese": gli stessi pesi sono in "Cosa comprare e quanto", dove ora sta anche la quota di rischio */""}${PREM?`<div class="phcomp phsolo">${rkNota}</div>`:ebBlocco("Composizione e rischio del mese","Pesi di ogni mercato, volatilità e mese difficile.",{cls:"phlk"})}
    ${/* v7.35 tolto il riquadro "Le 5 azioni del mese": doppione (i titoli sono gia' nelle righe del portafoglio e in
        Acquisto diretto, con quote e importi) e rumore nella card principale */""}
 </div>`;}
@@ -1425,9 +1428,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   return `<div class="pcell"><span class="pdl">${P.attesa&&!P.partita?"Si esegue tra":"Prossima rotazione"}${dataRot(P.prossima)}</span>
     <div class="pcv pcount pcnum" data-t="${P.prossima||""}" title="${gg(P.prossima)} all'apertura delle borse europee (09:00 ora italiana)">${'<b class="pcn">--</b>'.repeat(4)}</div>
     <div class="pcpiede pcunit" aria-hidden="true"><span>giorni</span><span>ore</span><span>min</span><span>sec</span></div></div>
-   <div class="pcell pcell-prof"><span class="pdl">Questionario</span>
-    <div class="pcv">${prof?`<b class="pcb acc">${esc(prof)}</b><small>scelto con il test, su ${eur(test.cap||capitale)}</small>`:liq?`<b class="pcb">Liquidit&agrave;</b>`:`<b class="pcb">Non sai quale scegliere?</b>`}</div>
-    <div class="pcpiede"><button type="button" class="ptest-apri${prof||liq?"":" nuovo"}">${prof||liq?"Rifai il test":"Trova il tuo profilo"}<span aria-hidden="true">&rarr;</span></button></div></div>`;}
+   ${/* v9.557 tolto il riquadro "Questionario": doppione della card in Dashboard (Cambia profilo -> questionario) */""}`;}
  // nome del giorno della settimana ("lunedi'") di una data AAAA-MM-GG
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
  function disegna(){const p=P.profili.find(x=>x.id==sel);
@@ -1464,6 +1465,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});
   el.querySelectorAll(".pseg button").forEach(b=>b.onclick=()=>{sel=b.dataset.p;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");});
   // v9.191 la Dashboard (04h_port_dash.js) apre il profilo toccato
+  // v9.557 la Dashboard apre il questionario da qui (prima cliccava il pulsante del riquadro, ora tolto)
+  window.ebPortTest=()=>{console.log("[EdgeValor] portafogli: questionario aperto dalla Dashboard");apriTest(!!test.esito||test.passo>3);return true;};
   window.ebPortScegli=id=>{if(!P.profili.some(p=>p.id==id))return;sel=id;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");};
   // clic su un titolo delle azioni scelte: apre la sua scheda nell'Azionario (azioni.js)
   el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});

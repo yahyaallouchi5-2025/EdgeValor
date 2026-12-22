@@ -105,17 +105,16 @@ try{
   tab.before(det);det.querySelector(".vfx-c").appendChild(tab);
   const lett=m=>m.r2<.05?["poco legato al macro",""]:Math.abs(m.gz)<.5?["gi&agrave; scontato",""]:m.gz>0?["spazio al rialzo","ok"]:["spazio al ribasso","ko"];
   const disegnaSel=()=>{const a=rows.find(x=>x.key==sel);
-   const chip=`<div class="card vfsc"><div class="vfsc-r"><div class="vfsc-s"><span class="vfetich">Strumento</span><select class="vfsel mksel"><option value="">Scegli uno strumento&hellip;</option>${fam.map(([f,l])=>`<optgroup label="${f}">${l.map(x=>`<option value="${x.key}"${x.key==sel?" selected":""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select></div></div>
-    <div class="vfsc-g">${fam.map(([f,l])=>`<div><small>${f}</small><div class="vfchip vfchip-s">${l.map(x=>`<button data-mks="${x.key}" class="${x.key==sel?"on":""}">${x.key}</button>`).join("")}</div></div>`).join("")}</div></div>`;
+   const chip=`<div class="card vfsc"><div class="vfsc-r"><span class="vfetich">${a?"Strumento":"Scegli uno strumento"}</span>${a?`<button type="button" class="mkcambia" data-mks="${a.key}">Cambia strumento</button>`:""}</div>
+    <div class="vfsc-g">${fam.map(([f,l])=>`<div><small>${f}</small><div class="vfchip vfchip-s">${l.map(x=>`<button data-mks="${x.key}" class="${x.key==sel?"on":""}">${esc(x.it||x.name)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
    let corpo;
    if(!a)corpo=`<div class="card vfvuoto2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Scegli uno strumento</b><p>Vedrai quanto i driver macro hanno gi&agrave; spinto il suo prezzo.</p></div>`;
    else{const m=a.mkt,t=m.top||[],l=lett(m);
-    corpo=`<div class="vfsl-t"><span class="vfsl-n">${esc(a.name)}</span></div>
+    corpo=`<div class="vfsl-t"><span class="vfsl-n">${esc(a.it||a.name)}</span></div>
     ${scontoHTML(a.name,m)}
     <div class="card"><h3>Driver che pesano di pi&ugrave;</h3><div class="kv">${t.map(x=>`<span>${esc(x.name)}</span><b class="${x.c>0?"up":"down"}">${sg(x.c)}%</b>`).join("")||"<span>n/d</span>"}</div></div>`;}
    scr.innerHTML=chip+corpo;
    const scegli=k=>{sel=k;try{localStorage.setItem("ebMacroSel",sel);}catch(e){}disegnaSel();};
-   scr.querySelector(".mksel").onchange=e=>scegli(e.target.value);
    scr.querySelectorAll("[data-mks]").forEach(b=>b.onclick=()=>scegli(b.dataset.mks==sel?"":b.dataset.mks));   // v9.21 data-mks: [data-mk] e' del badge delle borse (22_azioni.js) che ne riscriveva il testo
    scr.querySelector(".vfsc").classList.toggle("scelto",!!sel);};
   disegnaSel();};
