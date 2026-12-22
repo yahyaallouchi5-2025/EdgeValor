@@ -56,8 +56,7 @@ class TestAzione(unittest.TestCase):
         h = vetrina.video_html("it")
         self.assertEqual(h.count("<video"), 1)
         self.assertIn("reel_pc2.mp4#t=4", h)            # v9.449 reel orizzontale; v9.528 parte dopo il cartello del titolo
-        self.assertIn('class="scr"', h)
-        self.assertIn('class="base"', h)
+        self.assertIn('class="vpo-st"', h)              # v9.565 il video sta sullo schermo del portatile dell'immagine
 
 
 if __name__ == "__main__":

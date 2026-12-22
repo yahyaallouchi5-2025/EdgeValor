@@ -328,6 +328,64 @@ footer .avv{margin-top:26px;font-size:12px;line-height:1.6;color:#6d7d99;max-wid
 .aer{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;color:var(--ink2)}.aer b{color:var(--ink)}
 .aer b.up{color:#38d39f}.aer b.down{color:#f2716b}
 .gr-spi{margin:12px 4px 0;color:var(--mute);font-size:13.5px;line-height:1.5}.gr-spi b{color:var(--acc)}
+/* v9.565 PONTE "Il portafoglio e' solo il punto di partenza" (Ya, 22/12/2026). Lo sfondo e' un'immagine 1672x941 con i tre
+   riquadri gia' disegnati: i testi si posano sopra in percentuale e tutte le misure sono in cqw (centesimi della larghezza),
+   cosi' immagine e testi crescono insieme. Il video sta sullo schermo del portatile (matrix3d calcolata sui 4 angoli). */
+#video.vpo{padding:0;overflow:hidden;background:var(--bg,#050b18)}
+.vpo-w{max-width:1920px;margin:0 auto;container-type:inline-size}
+.vpo-s{position:relative;aspect-ratio:1672/941;overflow:hidden}
+.vpo-vi{position:absolute;inset:0;overflow:hidden}
+.vpo-vi img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+.vpo-vi:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#050b18,transparent 9%,transparent 91%,#050b18)}
+.vpo-st{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;opacity:0;transition:opacity .6s}
+.vpo-st.ok{opacity:1}
+.vpo-st video{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;object-fit:cover;background:#05080f;border-radius:14px;transform:matrix3d(0.144507682,-0.03050509,0,-0.000066808,-0.060230004,0.232426591,0,-0.000019111,0,0,1,0,1266,466,0,1)}
+.vpo-lu{position:absolute;left:70%;top:32%;width:31%;height:32%;border-radius:50%;background:radial-gradient(closest-side,rgba(46,230,201,.3),transparent);mix-blend-mode:screen;animation:vpolu 6s ease-in-out infinite}
+@keyframes vpolu{50%{opacity:.25}}
+.vpo-c{position:absolute;top:18.6%;height:63.3%;display:flex;flex-direction:column;padding:1.75cqw 1.6cqw 1.5cqw;border-radius:1.3cqw;color:inherit;text-decoration:none;transition:box-shadow .25s}
+.vpo-1{left:1.8%;width:18.2%}.vpo-2{left:21.05%;width:16.5%}
+.vpo-3{left:38.45%;width:46.8%;padding:2.3cqw 2.5cqw}
+a.vpo-c:hover,a.vpo-c:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px rgba(46,230,201,.9),0 0 46px rgba(46,230,201,.28),inset 0 -90px 90px -70px rgba(46,230,201,.35)}
+.vpo-c>b{font:800 clamp(18px,1.85cqw,34px)/1.15 "Inter";letter-spacing:-.02em;color:#fff}
+.vpo-c>p{margin:.55cqw 0 0;color:var(--ink2);font-size:clamp(13px,1.03cqw,19px);line-height:1.45}
+/* i grafici sono fusi nella card: "lighten" fa sparire il nero dello sfondo, restano le candele */
+.vpo-th{flex:1;min-height:0;display:block;margin:1.2cqw -1.2cqw -2.4cqw;mix-blend-mode:lighten}
+.vpo-th img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.15);transition:transform .5s}
+.vpo-1 .vpo-th{-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 16%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent);mask-composite:intersect}
+.vpo-2 .vpo-th{margin-left:-.9cqw;margin-right:-.9cqw}.vpo-2 .vpo-th img{object-fit:contain;object-position:50% 42%}
+a.vpo-c:hover .vpo-th img{transform:scale(1.05)}
+.vpo-va{position:relative;flex:none;margin:0 0 0 auto;width:clamp(38px,3.1cqw,56px);height:clamp(38px,3.1cqw,56px);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(46,230,201,.55);background:rgba(4,14,26,.75);color:#2ee6c9;transition:background .25s,color .25s,box-shadow .25s}
+.vpo-va svg{flex:none;width:max(20px,1.45cqw);height:max(20px,1.45cqw);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vpo-1 .vpo-va,a.vpo-c:hover .vpo-va{background:#2ee6c9;color:#03141a;box-shadow:0 0 28px rgba(46,230,201,.5)}
+.vpo .eti{font-size:clamp(10.5px,.86cqw,15px)}
+.vpo-3 h2{font:800 clamp(30px,3.65cqw,70px)/1.04 "Inter";letter-spacing:-.045em;margin:1.3cqw 0 0;max-width:none;color:#fff}
+.vpo-3 h2 em{display:block;font-style:normal;width:max-content;max-width:100%;padding:0 .06em .08em 0;background:linear-gradient(92deg,#2ee6c9,#7fd8ff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vpo-3 .sub{margin:1.1cqw 0 0;font-size:clamp(14.5px,1.24cqw,23px);line-height:1.45;max-width:none;color:#c3d0e4}
+.vpo-3 ul{list-style:none;padding:0;margin:auto 0 0;width:50%}
+.vpo-3 li{padding:1.02cqw 0;border-top:1px solid rgba(120,190,220,.16)}
+.vpo-3 li b{display:block;font:700 clamp(13.5px,1.16cqw,21px)/1.25 "Inter";color:#fff;letter-spacing:-.01em}
+.vpo-3 li span{display:block;margin-top:.22cqw;color:#9fb2cc;font-size:clamp(12px,.97cqw,18px);line-height:1.45}
+@media (min-width:1001px) and (max-width:1280px){.vpo-3{padding-top:1.9cqw}.vpo-3 .sub{margin-top:.7cqw}.vpo-3 ul{width:56%}.vpo-3 li{padding:.72cqw 0}.vpo-3 li span{margin-top:0}.vpo-c>p{font-size:12.5px}}
+@media (min-width:1921px){.vpo-s:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#050b18,transparent 1.6%,transparent 91%,#050b18)}}
+/* telefono e tablet: dell'immagine si vede la parte destra (da 960 px, larga 712), il titolo sta nel riquadro luminoso */
+@media (max-width:1000px){
+ .vpo-s{aspect-ratio:auto;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:0 18px 64px}
+ .vpo-vi{position:relative;inset:auto;grid-column:1/-1;margin:0 -18px;aspect-ratio:712/790}
+ .vpo-vi img{width:234.83%;max-width:none;left:-134.83%;top:-13.48cqw}
+ .vpo-vi:after{background:linear-gradient(transparent 87%,#050b18)}
+ .vpo-lu{left:32%;top:26%;width:72%;height:38%}
+ .vpo-3{display:contents}
+ .vpo-t{position:absolute;left:18px;top:17.2cqw;width:62cqw}
+ .vpo .eti{font-size:clamp(10px,2.6cqw,15px);letter-spacing:.1em}
+ .vpo-3 h2{font-size:clamp(20px,6.5cqw,62px);line-height:1.08;margin:9px 0 0}
+ .vpo-3 .sub{grid-column:1/-1;padding:6px 0 18px;margin:0;font-size:17px}
+ .vpo-3 ul{grid-column:1/-1;width:auto;margin:0;padding:0 0 26px}.vpo-3 li{padding:13px 0}.vpo-3 li b{font-size:16px}.vpo-3 li span{font-size:14px;margin-top:2px}
+ .vpo-1,.vpo-2{order:2;position:relative;left:auto;top:auto;width:auto;height:clamp(300px,58cqw,460px);padding:18px 15px 15px;border-radius:18px;overflow:hidden;border:1px solid rgba(70,140,180,.35);background:linear-gradient(180deg,#030b1c,#020713)}
+ .vpo-1{border-color:rgba(46,230,201,.75);box-shadow:0 0 26px rgba(46,230,201,.18),inset 0 -60px 60px -50px rgba(46,230,201,.4)}
+ .vpo-c>b{font-size:19px}.vpo-c>p{margin-top:6px;font-size:13.5px}
+ .vpo-1 .vpo-th{margin:8px -14px -30px}.vpo-2 .vpo-th{margin:8px -9px -30px}.vpo-2 .vpo-th img{object-position:50% 12%}}
+@media (max-width:359px){.vpo-c>b{font-size:17px}.vpo-c>p{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.vpo-lu{animation:none}.vpo-c,.vpo-th img,.vpo-va,.vpo-st{transition:none}}
 /* v9.449 video su un portatile (16:10), bordo destro allineato alla scheda dell'apertura */
 .vsez .vd{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center}
 .vsez ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
@@ -612,9 +670,14 @@ document.querySelectorAll(".gra").forEach(function(g){
  g.querySelectorAll(".aex").forEach(function(x){x.onclick=function(){apri(null);};});
  document.addEventListener("pointerdown",function(ev){if(!ev.target.closest(".aec,.ae"))apri(null);},true);
  if(g.dataset.ap!==""&&innerWidth>700)apri(g.dataset.ap);});   // sul telefono la schedina coprirebbe il grafico: si apre col tocco
+/* v9.565 PONTE: il video sullo schermo del portatile segue la larghezza della sezione (stesse misure del CSS .vpo-vi img) */
+document.querySelectorAll(".vpo-st").forEach(function(t){var w=t.closest(".vpo-w");
+ function adatta(){var L=w.clientWidth,tel=matchMedia("(max-width:1000px)").matches;
+  t.style.transform=tel?"scale("+L/712+") translate(-960px,-96px)":"scale("+L/1672+")";t.classList.add("ok");}
+ adatta();addEventListener("resize",adatta);});
 /* v9.436 VIDEO (muto): parte quando e' sullo schermo, si ferma quando esce
    v9.528 (Ya) i primi 4 s sono il cartello del titolo, gia' scritto accanto: il video parte e riparte da 4 s (vetrina.py #t=4) */
-document.querySelectorAll(".vsez .scr").forEach(function(t){var v=t.querySelector("video");
+document.querySelectorAll(".vsez .scr,.vpo-st").forEach(function(t){var v=t.querySelector("video");
  if(v)v.addEventListener("timeupdate",function(){if(v.currentTime<3.9)v.currentTime=4;});
  if(RIDUCI)return;if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)v.play().catch(function(){});else v.pause();});},{threshold:.4}).observe(v);});
 

@@ -622,25 +622,45 @@ def video_src(f):
 
 
 def video_html(lang="it"):
-    f = REEL["en" if lang == "en" else "it"]
-    src = video_src(f)
+    """v9.565 sezione "ponte" (Ya, 22/12/2026): titolo, tre cose del terminale e i collegamenti a grafico e simulatore.
+    Lo sfondo (web/media/ponte_sfondo.avif) contiene gia' i riquadri; il video del terminale gira sul portatile."""
+    en = lang == "en"
+    src = video_src(REEL["en" if en else "it"])
     print("[vetrina] video del terminale:", src)
-    if lang == "en":
-        t = ("In 40 seconds", "See the terminal in action.", "Everything you need to analyse the markets.",
-             [("~", "Market cycles", ": Sinewave and Detrend tested on the history of the market you are watching, with the result in front of you."),
-              ("₿", "Bitcoin on-chain since 2011", ": halvings, cycles and a ruler to measure every drawdown."),
-              ("L", "Long and short on the chart", ": stop, target and how many lots to open.")], "Turn on sound", "Terminal video", "Mute")
+    if en:
+        t = {"eti": "Beyond the portfolio", "h": ("The portfolio is only", "the starting point."),
+             "sub": "The whole terminal is in the same subscription.", "video": "Terminal video", "vai": "Discover",
+             "voci": (("Market cycles", "Tested on the history of every market"),
+                      ("Bitcoin on-chain", "Halvings, cycles and drawdowns since 2011"),
+                      ("Long and short", "Stop, target and lots on the chart")),
+             "g": ("The chart", "Draw, measure, get the alert."), "s": ("The simulator", "Test your strategy, candle by candle.")}
     else:
-        t = ("In 40 secondi", "Guarda il terminale in azione.", "Tutto quello che ti serve per analizzare i mercati.",
-             [("~", "Cicli di mercato", ": Sinewave e Detrend testati sullo storico del mercato che stai guardando, con il risultato sotto gli occhi."),
-              ("₿", "Bitcoin on-chain dal 2011", ": halving, cicli e un righello per misurare ogni drawdown."),
-              ("L", "Long e short sul grafico", ": stop, obiettivo e quanti lotti aprire.")], "Attiva l'audio", "Video del terminale", "Togli l'audio")
-    voci = "".join(f"<li><i>{i}</i><span><b>{escape(b)}</b>{escape(r)}</span></li>" for i, b, r in t[3])
-    return f"""<!-- v9.433 VIDEO DEL TERMINALE: parte muto quando si vede, si ferma quando esce dallo schermo -->
-<section id="video" class="vsez"><div class="box vd"><div><span class="eti">{t[0]}</span><h2>{t[1]}</h2>
-  <p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div>
- <div class="pc rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[5]}" src="{src}#t=4"></video></div><div class="base"></div></div></div></section>
+        t = {"eti": "Oltre il portafoglio", "h": ("Il portafoglio è solo", "il punto di partenza."),
+             "sub": "Nello stesso abbonamento c'è tutto il terminale.", "video": "Video del terminale", "vai": "Scopri",
+             "voci": (("Cicli di mercato", "Testati sullo storico di ogni mercato"),
+                      ("Bitcoin on-chain", "Halving, cicli e drawdown dal 2011"),
+                      ("Long e short", "Stop, obiettivo e lotti sul grafico")),
+             "g": ("Il grafico", "Disegna, misura, ricevi l'alert."), "s": ("Il simulatore", "Prova la strategia, candela per candela.")}
+    voci = "".join(f"<li><b>{escape(b)}</b><span>{escape(r)}</span></li>" for b, r in t["voci"])
+
+    def card(n, ancora, testi, img):
+        return (f'<a class="vpo-c vpo-{n}" href="#{ancora}"><b>{escape(testi[0])}</b><p>{escape(testi[1])}</p>'
+                f'<span class="vpo-th"><img src="/media/{img}" alt="" loading="lazy" decoding="async"></span>'
+                f'<span class="vpo-va"><svg viewBox="0 0 24 24" role="img" aria-label="{t["vai"]}"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>')
+    return f"""<!-- v9.565 PONTE: dal portafoglio al resto del terminale; il video parte muto quando si vede e si ferma quando esce -->
+<section id="video" class="vpo" data-ev-vista="ponte"><div class="vpo-w"><div class="vpo-s">
+ <div class="vpo-vi"><img src="/media/ponte_sfondo.avif" width="1672" height="941" alt="" loading="lazy" decoding="async"><div class="vpo-lu"></div>
+  <div class="vpo-st"><video muted loop playsinline preload="metadata" aria-label="{t['video']}" src="{src}#t=4"></video></div></div>
+ <div class="vpo-c vpo-3"><div class="vpo-t"><span class="eti">{t['eti']}</span><h2>{t['h'][0]} <em>{t['h'][1]}</em></h2></div>
+  <p class="sub">{escape(t['sub'])}</p><ul>{voci}</ul></div>
+ {card(1, "disegno", t["g"], "ponte_grafico.avif")}
+ {card(2, "simulatore", t["s"], "ponte_sim_en.avif" if en else "ponte_sim_it.avif")}
+</div></div></section>
 """
+
+
+# v9.565 immagini della sezione "ponte" (cartella web/media): crea() le copia in edgevalor.com/media/
+IMG_PONTE = ("ponte_sfondo.avif", "ponte_grafico.avif", "ponte_sim_it.avif", "ponte_sim_en.avif")
 
 
 # v9.469 SIMULATORE SULLA LANDING (Ya, 18/12/2026: "reel del simulatore al posto di Il grafico"): video registrato sul
@@ -867,7 +887,7 @@ def crea(cartella):
     # v9.433 video del terminale (web/media/reel-it.mp4, reel-en.mp4, caricati da Ya su GitHub) -> edgevalor.com/media/
     try:
         import shutil
-        for f in set(REEL.values()):
+        for f in sorted(set(REEL.values()) | set(IMG_PONTE)):
             src = os.path.join(WEB_DIR, "media", f)
             if os.path.exists(src):
                 os.makedirs(os.path.join(cartella, "media"), exist_ok=True)
