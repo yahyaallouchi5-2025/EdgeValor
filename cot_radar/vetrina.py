@@ -424,7 +424,6 @@ def dati_home(ultimi, cartella=None):
     out["reg"].append(("S&P 500", g["sp"]["r"][-1]))
     out["reg_dal"] = _data_it(g["dal"])
     pr = datetime.strptime(port["prossima"][:10], "%Y-%m-%d")
-    out["rot_breve"] = f"{GIORNI_IT[pr.weekday()]} {pr.day:02d}/{pr.month:02d} · 09:00"
     out["rot_giorno"] = f"{pr.day} {MESI_IT[pr.month - 1]}"
     out["dal"], out["oos"] = port["dal"][:4], port["oos_dal"][:4]
     out["n_az"] = _n_aziende(cartella)
@@ -483,7 +482,6 @@ def html_home(ultimi, cartella=None, lang="it"):
         pt = (ultimi.get("extra") or {}).get("port") or {}
         v["reg_dal"] = EN.data_en(datetime.strptime(pt["reale_g"]["dal"][:10], "%Y-%m-%d"))
         pr = datetime.strptime(pt["prossima"][:10], "%Y-%m-%d")
-        v["rot_breve"] = f"{EN.GIORNI_EN[pr.weekday()]} {pr.day} {EN.MESI_EN[pr.month - 1][:3]} · 09:00"
         v["rot_giorno"] = f"{pr.day} {EN.MESI_EN[pr.month - 1]}"
         for k in ("p_mese", "p_anno_mese", "p_giorno"):
             v[k] = v[k].replace(",", ".")
@@ -528,7 +526,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         "{{COT_HTML}}": _cot_righe(dati, lang), "{{CARB_HTML}}": _carb_html(extra.get("cv")), "{{HREFLANG}}": EN.hreflang(),
         "{{M_FIN}}": m["fin"], "{{M_TOT}}": m["tot"], "{{M_CAGR}}": m["cagr"], "{{M_DD}}": m["dd"], "{{M_BDD}}": m["bdd"],
         "{{M_MP}}": m["mp"], "{{BT_DAL}}": v["dal"], "{{OOS_DAL}}": v["oos"], "{{REG_DAL}}": v["reg_dal"],
-        "{{ROT_BREVE}}": v["rot_breve"], "{{ROT_GIORNO}}": v["rot_giorno"],
+        "{{ROT_GIORNO}}": v["rot_giorno"],
         "{{N_AZIENDE}}": f"{v['n_az']:,}".replace(",", "."), "{{N_PAESI}}": str(v["n_paesi"]), "{{N_MERCATI}}": str(v["n_mercati"]),
         "{{P_MESE}}": v["p_mese"], "{{P_ANNO_MESE}}": v["p_anno_mese"], "{{P_ANNO}}": v["p_anno"], "{{P_GIORNO}}": v["p_giorno"], "{{RISP}}": v["risp"],
         "{{PROVA}}": str(PROVA), "{{FOTO}}": v["foto"], "{{TELEGRAM}}": TELEGRAM_CANALE, "{{ICONE}}": ICONE_HEAD,

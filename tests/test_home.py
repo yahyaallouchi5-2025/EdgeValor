@@ -45,7 +45,7 @@ class TestHome(unittest.TestCase):
         self.assertNotIn("n.d.", h)
         self.assertIn("36.240 €", h)                     # 10.000 euro * (1 + 262,4%)
         self.assertIn("−10,6%", h)                  # segno meno tipografico
-        self.assertIn("lun 04/01 · 09:00", h)
+        self.assertNotIn("lun 04/01 · 09:00", h)            # v9.567: la data sta solo in chiusura
         self.assertIn('id="strumenti"', h)             # v9.315 le 5 tessere (al posto dei conteggi)
         self.assertIn('"@type":"FAQPage"', h)
         fond = h[h.index('class="fond'):h.index("</section>", h.index('class="fond'))]
@@ -110,7 +110,7 @@ class TestHomeInglese(unittest.TestCase):
         self.assertIn('href="https://edgevalor.com/en/"', h)
         self.assertIn("€36,240", h)
         self.assertIn("from €10,000 in 2006", h)
-        self.assertIn("Mon 4 Jan · 09:00", h)
+        self.assertNotIn("Mon 4 Jan · 09:00", h)
         self.assertIn('href="/chi-siamo/"', h)
         self.assertIn('localStorage.setItem("ebLang","en")', h)
         self.assertIn('"name":"What is EdgeValor?"', h)

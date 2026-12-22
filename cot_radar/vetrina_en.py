@@ -43,7 +43,7 @@ TESTI = [
     (" · costi inclusi", " · costs included"), (">oggi<", ">today<"),
     ("Rendimento annuo", "Annual return"), ("media dal ", "average since "), ("Drawdown massimo", "Maximum drawdown"),
     ("Mesi positivi", "Positive months"), ("su tutti i mesi", "of all months"),
-    ("Prossima rotazione", "Next rotation"), ("Ribilanciamento mensile", "Monthly rebalancing"),
+    ("Ribilanciamento mensile", "Monthly rebalancing"),
     ("Non gestiamo denaro", "We don't manage money"), ("Compri tu, dal tuo broker", "You buy, at your broker"),
     ("Senza leva", "No leverage"), ("Solo ETF e azioni", "ETFs and stocks only"),
     ("Dati dal ", "Data since "), ("Fuori campione dal ", "Out of sample since "),
