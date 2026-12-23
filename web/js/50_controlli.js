@@ -13,6 +13,7 @@
  const q=s=>document.querySelector(s),tx=s=>{const e=q(s);return e?e.textContent.replace(/\s+/g," ").trim():null;};
  const nd=()=>document.documentElement.classList.contains("nd");          // nuova Dashboard accesa (35_dashboard.js)
  const num=(v,d=1)=>{const r=Math.abs(v)<.5/10**d?0:v;return (r>0?"+":r<0?"−":"")+fx(Math.abs(r),d)+"%";};
+ const np=()=>{const s=window.ebPortNuovo&&ebPortNuovo.stato();return s&&s.nuova?s:null;},pcN=v=>{const r=Math.abs(v)<.05?0:v;return (r>0?"+":r<0?"−":"")+fx(Math.abs(r),1)+"%";};   // nuova pagina Portafogli
  const eco=()=>(D.economie&&D.economie.economie)||[];
  const estremi=()=>Object.values(D.assets||{}).filter(a=>a.idx!=null&&a.key!="USD"&&a.crowded);
  const METRICHE=[
@@ -36,6 +37,14 @@
   ["Quadro economico, economie",()=>eco().length?String(eco().length):null,()=>String(document.querySelectorAll("#quadro .qe-card").length)],
   // --- altre schede: quante voci arrivano e quante se ne vedono
   ["Report COT, mercati",()=>Object.keys(D.assets||{}).length?"presenti":null,()=>q("#assets .fc,#assets .cgr,#ctesta *")?"presenti":"assenti"],
+  // --- Portafogli, pagina nuova (21_portafogli.js): numeri mostrati contro quelli del modello
+  ["Portafogli, mese in corso",()=>{const s=np();return s&&!s.attesa&&s.mese!=null?pcN(s.mese):null;},()=>tx('.np-col[data-np="mese"]>b')],
+  ["Portafogli, drawdown",()=>{const s=np();return s&&!s.attesa&&s.dd!=null?pcN(s.dd):null;},()=>tx('.np-col[data-np="dd"]>b')],
+  ["Portafogli, rendimento annuo",()=>{const s=np();return s&&s.cagr!=null?pcN(s.cagr):null;},()=>tx('.np-col[data-np="anno"]>b')],
+  ["Portafogli, righe dell'allocazione",()=>{const s=np();return s&&s.righe!=null?String(s.righe):null;},()=>String(document.querySelectorAll(".np-r").length)],
+  ["Portafogli, pesi che sommano 100",()=>{const s=np();return s&&s.righe!=null?"100":null;},()=>{const t=[...document.querySelectorAll("[data-npp]")].reduce((a,e)=>a+ +e.dataset.npp,0);return Math.abs(t-100)<=.5?"100":fx(t,1);}],
+  ["Portafogli, importi più avanzo = capitale",()=>{const s=np();return s&&s.righe!=null?String(s.capitale):null;},()=>{const s=np();return Math.abs(s.soldi-s.capitale)<=2?String(s.capitale):fx(s.soldi,0);}],
+  ["Portafogli, dal vivo",()=>{const s=np();return s&&s.vivo?s.vivo.map(pcN).join(" "):null;},()=>q(".np-g i:not([hidden])")?np().vivo.map(pcN).join(" "):[...document.querySelectorAll("[data-npv]")].map(e=>e.textContent).join(" ")],
   ["Portafogli, profili",()=>D.port&&(D.port.profili||[]).length?"presenti":null,()=>{const s=q("#port");return s&&s.children.length?"presenti":"assenti";}],
   ["Bitcoin, dati on-chain freschi",()=>D.onchain&&D.onchain.al?"entro 5 giorni":null,()=>{const g=(Date.now()-Date.parse(D.onchain.al+"T12:00:00Z"))/864e5;return g<=5?"entro 5 giorni":Math.round(g)+" giorni";}]
  ];

@@ -399,7 +399,9 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  //  delle caselle (risultato: -5%..+5%, centro = 0; scenario peggiore: drawdown 0..-6%). Si aggiorna con il profilo,
  //  con il mese e con i prezzi di oggi (liveOggi). "Ora" = valore del mese in corso.
  const hmPos=(modo,v)=>modo=="r"?50+Math.max(-1,Math.min(1,v/5))*47:3+Math.min(1,Math.abs(v)/6)*94;
- function hmCur(modo,c){if(!c||c.attesa||c.r==null)return "";const v=modo=="r"?c.r:c.dd;if(v==null)return "";
+ // v9.592 il mese in corso con i prezzi di adesso: stesso numero della testata anche nei pannelli aperti dopo l'arrivo dei prezzi
+ const corOra=c=>{const q=P.profili.find(x=>x.corrente===c),M=q&&window.ebMeseOra?ebMeseOra(q):null;return M?Object.assign({},c,{r:M.v}):c;};
+ function hmCur(modo,c){if(!c||c.attesa||c.r==null)return "";c=corOra(c);const v=modo=="r"?c.r:c.dd;if(v==null)return "";
   return `<span class="pnow" style="left:${hmPos(modo,v).toFixed(1)}%" data-modo="${modo}" title="${modo=="r"?"Risultato del mese in corso":"Drawdown del mese in corso"}"><em>ora ${pc(v)}</em></span>`;}
  function hmLeg(modo,c){return modo=="r"
   ?`<span>perdita</span><i style="background:linear-gradient(90deg,rgba(242,113,107,.9),rgba(242,113,107,.12) 48%,rgba(79,214,163,.12) 52%,rgba(79,214,163,.9))">${hmCur(modo,c)}</i><span>guadagno</span>`
@@ -634,7 +636,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  const CATK={};CATM.forEach(([n,ks])=>ks.forEach(k=>CATK[k]=n));
  function dettMese(m,cor,live,k){if(m&&live)m=Object.assign({},m,{r:live.r!=null?live.r:m.r,dd:live.dd!=null?live.dd:m.dd});
   if(!m){if(!cor||cor.attesa||cor.r==null)return `<div class="prisul small">mese in corso</div>`;
-   return risultato(`<span class="pmc-b">In corso</span>`,cor,cor.gg&&cor.tot?`<span>giorno di borsa <b>${cor.gg}</b> di ${cor.tot}</span>`:"",k);}
+   return risultato(`<span class="pmc-b">In corso</span>`,corOra(cor),cor.gg&&cor.tot?`<span>giorno di borsa <b>${cor.gg}</b> di ${cor.tot}</span>`:"",k);}
   const riga=a=>`<tr><td>${esc(a.nome)}${a.titoli&&a.titoli.length?`<div class="ptit">${a.titoli.map(t=>`<span>${esc(t.n)} <em class="${t.r==null?"":t.r>=0?"up":"down"}">${t.r==null?"in corso":pc(t.r)}</em></span>`).join("")}</div>`:""}</td>
    <td class="num">${fx(a.w,0)}%</td>${a.attesa?`<td class="num small" colspan="3" title="I rendimenti delle azioni scelte di questo mese arrivano con il prossimo aggiornamento dell'Azionario">dati in arrivo</td>`:`<td class="num ${a.r>=0?"up":"down"}">${pc(a.r)}</td><td class="num ${a.c>=0?"up":"down"}">${a.c>0?"+":""}${fx(a.c,2)}</td><td class="num down">${pc(a.dd)}</td>`}</tr>`;
   // v9.256 (Ya, 06/12/2026: "deve dire solo, per categoria, cosa c'era e cosa hanno reso. Basta. Piccola") niente tabella
@@ -1092,6 +1094,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     rg=el.querySelector(".phbs-r"),nu=el.querySelector(".phnum");
    if(fin){fin.dataset.f=F.f??"";fin.textContent=F.f!=null?eur(capitale*F.f):"—";}
    if(pe&&F.r!=null){pe.className="phpct "+(F.r>=0?"up":"down");pe.innerHTML=`${pc(F.r,F.r>=100?0:1)} <small>${F.per}</small>`;}
+   const dm=el.querySelector(".np-ddm"),St=hStat(p,hPer);if(dm)dm.textContent=npPc(hPer=="tutto"||!St?t.maxdd:St.dd);   // v9.592 drawdown del periodo scelto
    if(rg)rg.textContent=F.riga;if(nu)nu.outerHTML=hNum(p,t,anno);});
   const m=el.querySelector("[data-vai-mese]");if(m)m.onclick=()=>{const c=el.querySelector(".pmc");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});};
   // il grafico si ridisegna alla larghezza vera del riquadro: primo disegno, scheda aperta dopo (prima era nascosta e
@@ -1421,6 +1424,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // nome del giorno della settimana ("lunedi'") di una data AAAA-MM-GG
  function giorno(ymd){try{const [y,m,d]=ymd.split("-").map(Number);return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];}catch(e){return "";}}
  function disegna(){const p=P.profili.find(x=>x.id==sel);
+  // v9.592 nuova pagina; se si rompe torna questa da sola, e l'errore va nel Registro anomalie
+  if(npOn())try{return disegnaN(p);}catch(e){npRotta=true;npPan=null;document.documentElement.classList.remove("np-aperto");console.error("[EdgeValor] portafogli: nuova pagina non disegnata, torna quella di prima",e);try{ebErrore("Portafogli: nuova pagina",e);}catch(_){}}
   // v9.548 il registro dal vivo (#pdash) sta DENTRO la vista "Oggi", dopo lo storico: lo stacco prima di riscrivere
   //   la pagina (altrimenti innerHTML lo cancellerebbe) e lo rimetto al segnaposto .pdash-qui; nelle altre viste e' nascosto (v9.568: stava sopra il titolo della pagina).
   const pd=$("pdash");if(pd&&el.contains(pd)&&el.parentNode)el.parentNode.insertBefore(pd,el);
@@ -1450,6 +1455,22 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <details class="psez" data-sez="confronto"${SEZ.confronto?" open":""}><summary><h3 class="vft">Confronto dei 3 profili</h3><span class="small">mese per mese, da gennaio</span></summary>${confronto()}</details>`:""}
    ${vista=="rotazioni"?`<div class="pbasso"><h3 class="vft">Ultime rotazioni<details class="info"><summary title="Come leggerle" aria-label="Come leggerle">i</summary><div><b>Entrati</b>: comprati nella rotazione. <b>Usciti</b>: venduti. <b>Restano</b>: tenuti dal mese prima. <b>Live</b>: mese seguito dal vivo; <b>Simulato</b>: calcolato con le stesse regole. <b>S&amp;P 500</b>: l'indice nello stesso periodo.</div></details></h3>${PREM?rotazioni(p):ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5})}</div>`:""}`;
   {const q=el.querySelector(".pdash-qui");if(q&&pd){q.replaceWith(pd);console.log("[EdgeValor] portafogli: registro dal vivo dopo lo storico");}if(pd)pd.hidden=vista!="oggi";}
+  lega(p);}
+ // v9.592 comandi di una riga dell'elenco (azioni scelte, ISIN): anche per le righe aperte nella nuova pagina
+ function legaRighe(el){
+  el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});   // apre la scheda nell'Azionario
+  // v9.302 (Ya, 09/12/2026: "un modello piu' snello") frecce < 1–5 di 20 > al posto dei 4 pulsanti 1-5 | 6-10 | 11-15 | 16-20
+  el.querySelectorAll(".paz-nav [data-azv]").forEach(b=>b.onclick=e=>{e.stopPropagation();const nv=b.closest(".paz-nav"),w=b.closest(".paz"),n=+nv.dataset.n,tot=+nv.dataset.tot,V=+nv.dataset.vis;
+   azPag=Math.max(0,Math.min(n-1,azPag+ +b.dataset.azv));
+   nv.querySelector(".paz-nt b").textContent=`${azPag*V+1}–${Math.min(tot,(azPag+1)*V)}`;
+   nv.querySelector('[data-azv="-1"]').disabled=azPag==0;nv.querySelector('[data-azv="1"]').disabled=azPag>=n-1;
+   w.querySelectorAll(".paz-pg").forEach(x=>x.classList.toggle("on",+x.dataset.pg==azPag));});
+  // copia dell'ISIN: feedback "Copiato" per 1,5 secondi
+  el.querySelectorAll(".pisin").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.isin);}catch(e){}
+   b.classList.add("ok");b.querySelector("code").textContent="Copiato";setTimeout(()=>{b.classList.remove("ok");b.querySelector("code").textContent=b.dataset.isin;},1500);});
+  isinAzioni(el);}
+ // v9.592 comandi della scheda, uguali per la pagina di prima e per quella nuova (disegnaN)
+ function lega(p){
   legaProfilo();   // v7.37 azzera il profilo   // v7.36 test nel popup
   el.querySelectorAll(".pvista button").forEach(b=>b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem("ebPortVista",vista);}catch(e){}ridisegna(".pvista");});
   el.querySelectorAll(".pseg button").forEach(b=>b.onclick=()=>{sel=b.dataset.p;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");});
@@ -1457,25 +1478,14 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   // v9.557 la Dashboard apre il questionario da qui (prima cliccava il pulsante del riquadro, ora tolto)
   window.ebPortTest=()=>{console.log("[EdgeValor] portafogli: questionario aperto dalla Dashboard");apriTest(!!test.esito||test.passo>3);return true;};
   window.ebPortScegli=id=>{if(!P.profili.some(p=>p.id==id))return;sel=id;try{localStorage.setItem("ebProfilo",sel);}catch(e){}ridisegna(".pseg");};
-  // clic su un titolo delle azioni scelte: apre la sua scheda nell'Azionario (azioni.js)
-  el.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{if(window.ebApriTitolo)window.ebApriTitolo(b.dataset.az);});
   el.querySelectorAll(".pper button").forEach(b=>b.onclick=()=>{per=b.dataset.per;ridisegna(".pper");});
   {const g=el.querySelector(".plr-g");if(g&&p)cursoreCfr(g,serieLive(p),+g.dataset.w);}   // v9.122 cursore del grafico Live
   legaCfr();legaSez();miniCfr();
-  // v9.302 (Ya, 09/12/2026: "un modello piu' snello") frecce < 1–5 di 20 > al posto dei 4 pulsanti 1-5 | 6-10 | 11-15 | 16-20
-  el.querySelectorAll(".paz-nav [data-azv]").forEach(b=>b.onclick=e=>{e.stopPropagation();const nv=b.closest(".paz-nav"),w=b.closest(".paz"),n=+nv.dataset.n,tot=+nv.dataset.tot,V=+nv.dataset.vis;
-   azPag=Math.max(0,Math.min(n-1,azPag+ +b.dataset.azv));
-   nv.querySelector(".paz-nt b").textContent=`${azPag*V+1}–${Math.min(tot,(azPag+1)*V)}`;
-   nv.querySelector('[data-azv="-1"]').disabled=azPag==0;nv.querySelector('[data-azv="1"]').disabled=azPag>=n-1;
-   w.querySelectorAll(".paz-pg").forEach(x=>x.classList.toggle("on",+x.dataset.pg==azPag));});
+  legaRighe(el);
   const bt=el.querySelector(".ptutte");if(bt)bt.onclick=()=>{tutteRot=!tutteRot;ridisegna(".ptutte");};
   el.querySelectorAll(".pcf-apri").forEach(b=>b.onclick=()=>apriCfr(cfrDati[b.dataset.k]));   // v8.54 grafico del confronto
-  isinAzioni(el);
   // v6.78 pulsante "Scarica PDF" del profilo scelto (01b_pdf.js)
   const pb=el.querySelector(".phero .pdfbtn");if(pb)pb.onclick=()=>ebPdf.avvia(pb,pdfPort);
-  // copia dell'ISIN: feedback "Copiato" per 1,5 secondi
-  el.querySelectorAll(".pisin").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.isin);}catch(e){}
-   b.classList.add("ok");b.querySelector("code").textContent="Copiato";setTimeout(()=>{b.classList.remove("ok");b.querySelector("code").textContent=b.dataset.isin;},1500);});
   // capitale: ricalcola gli importi in euro mentre si scrive (solo cifre), salvato nel browser
   const ci=el.querySelector(".phcap input")||el.querySelector(".pcap input");if(ci){const mm=el.querySelector(".pcap-min");
    // larghezza del campo = larghezza vera del testo scritto (misurata col font del campo), niente spazio vuoto prima di "€"
@@ -1546,7 +1556,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const g=el.querySelector(".pmc-k [data-chiusura]");if(g){g.textContent=pc(Math.abs(mese)<0.05?0:mese);g.className="pk-v "+(mese>0.05?"up":mese<-0.05?"down":"flat");}
   // i cursori del mese in corso seguono il numero di oggi
   const hc=el.querySelector('.phmleg .pnow[data-modo="r"]');if(hc){hc.style.left=hmPos("r",mese).toFixed(1)+"%";hc.querySelector("em").textContent="ora "+pc(mese);}}
- window.addEventListener("eb-live",()=>{const p=P.profili.find(x=>x.id==sel);if(!p)return;aggiornaEuro(p);liveOggi(p);
+ window.addEventListener("eb-live",()=>{const p=P.profili.find(x=>x.id==sel);if(!p)return;if(npOn()){try{npVivi(p);}catch(e){console.warn("[EdgeValor] portafogli: prezzi del giorno",e);}}aggiornaEuro(p);liveOggi(p);
   // v7.30 se l'utente sta leggendo un fumetto (i) del conto non si ridisegna (prima si chiudeva da solo all'arrivo dei prezzi)
   const b=el.querySelector("#pconto");if(b&&!contoEdit&&!b.querySelector("details[open]")){b.innerHTML=contoHTML(p);contoEventi(p);}});
  function aggiornaEuro(p){const pesi=[];
@@ -1592,5 +1602,126 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    tip.hidden=false;tip.innerHTML=`<b>${gg(s[i][0])}</b> ${fx(s[i][1]/b0*100,1)} <span>(${pc(s[i][1]/b0*100-100)})</span>`;
    tip.style.left=Math.min(r.width-170,Math.max(0,e.clientX-r.left+12))+"px";});
   svg.addEventListener("mouseleave",()=>{lin.style.display="none";pt.style.display="none";tip.hidden=true;});}
+ /* ---------- v9.592 NUOVA PAGINA PORTAFOGLI (Ya, 24/12/2026, anteprima approvata: "solo l'essenziale") ----------
+    Dall'alto: 1) PROFILO e tre numeri (mese in corso, drawdown contro il limite, rendimento annuo); 2) ASSET ALLOCATION sul
+    capitale dell'utente, ogni riga si apre su ETF, quote e ISIN; 3) DAL VIVO (registro) e SIMULATO (curva del modello);
+    4) sei pulsanti. Tutto il resto della scheda NON e' tolto: si apre in un pannello, con le stesse funzioni di prima
+    (contro, rotazioni, crisiHTML, confronto, contoHTML, curva...). NESSUN CALCOLO NUOVO: stessi dati e stesse funzioni.
+    INTERRUTTORE: NP_TUTTI=false -> solo il fondatore. Se il disegno si rompe torna la pagina di prima da sola e l'errore
+    va nel Registro anomalie. Le metriche sono controllate una per una in 50_controlli.js.
+    DEBUG (F12 -> Console): ebPortNuovo.stato(), ebPortNuovo.usa(false) = pagina di prima fino alla ricarica. */
+ const NP_TUTTI=false;let npRotta=false,npPan=null,npAp=null,npScorri=0;
+ const npOn=()=>!npRotta&&(NP_TUTTI||document.documentElement.classList.contains("eb-admin"));
+ const npPc=(v,d=1)=>v==null||isNaN(v)?"—":pc(Math.abs(v)<.5/10**d?0:v,d).replace("-","−"),npCl=v=>v>=.05?"up":v<=-.05?"down":"";
+ const npMai=t=>t?t[0].toUpperCase()+t.slice(1):"";
+ // serie giornaliere del registro (P.reale_g, in euro, costi inclusi: le vedono tutti i piani), da una data in poi, base zero
+ function npSerie(id,dal){const R=P.reale_g||{},a=((R.profili||{})[id]||{}).r,s=(R.sp||{}).r,d=R.date||[];if(!a||!s||d.length<2)return null;
+  let i=0;if(dal)for(let k=0;k<d.length;k++)if(d[k]<dal)i=k;                  // base = ultima chiusura prima della rotazione
+  if(!i)return {d,p:a,sp:s};                                                 // dall'inizio: i valori del registro, senza ricalcoli
+  const b=v=>v.slice(i).map(x=>((1+x/100)/(1+v[i]/100)-1)*100);return {d:d.slice(i),p:b(a),sp:b(s)};}
+ // linee senza assi: [valori, classe, area]; si adatta alla larghezza da solo (niente ridisegni)
+ function npLinee(L,H,zero){const t=L.flatMap(x=>x[0]).concat(zero?[0]:[]),lo=Math.min(...t),hi=Math.max(...t),Y=v=>(H-4-(v-lo)/((hi-lo)||1)*(H-8)).toFixed(1);
+  return `<svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" aria-hidden="true">${zero?`<line class="z" x1="0" x2="400" y1="${Y(0)}" y2="${Y(0)}"/>`:""}${L.map(([v,c,a])=>{const d=v.map((y,i)=>(i?"L":"M")+(i/(v.length-1)*400).toFixed(1)+" "+Y(y)).join("");return (a?`<path class="${c} a" d="${d}L400 ${H}L0 ${H}Z"/>`:"")+`<path class="${c}" d="${d}"/>`;}).join("")}</svg>`;}
+ // --- 1) profilo e tre numeri
+ function npTre(p){const c=p.corrente||{},t=p.stat.totale||{},M=window.ebMeseOra?ebMeseOra(p):null,m=M?M.v:c.r,anno=(t.dal||"").slice(0,4);
+  const col=(k,q,fig,v,cl,s)=>`<div class="np-col" data-np="${k}"><span class="np-q">${q}</span><span class="np-fig">${fig}</span><b class="${cl}">${v}</b><small>${s}</small></div>`;
+  const S=npSerie(p.id,c.dal),spm=c.sp&&c.sp.r!=null?c.sp.r:S?S.sp[S.sp.length-1]:null;
+  const cu=(p.curva||[]).filter((_,i,a)=>i%8==0||i==a.length-1).map(x=>Math.log(x[1])),lim=p.dd_rif||20,pos=c.dd==null?100:Math.max(0,Math.min(100,(1-Math.abs(c.dd)/lim)*100));
+  const mese=c.attesa?col("mese",npMai(c.mese),"",gg(c.dal),"",partita(c.dal)?"in corso":"giorno di ingresso")
+   :col("mese",npMai(c.mese),S&&S.p.length>2?`<span class="np-l">${npLinee([[S.sp,"b"],[S.p,"p"]],62)}</span>`:"",npPc(m),npCl(m),fermi(c.al)?`prezzi al ${gg(c.al)}`:spm!=null?`S&amp;P 500 ${npPc(spm)}`:"da inizio mese");
+  return mese+col("dd","Drawdown",`<span class="np-dd"><i style="left:${pos.toFixed(1)}%"></i><u>−${lim}%</u><u>0%</u></span>`,c.attesa||c.dd==null?"—":npPc(c.dd),"",`limite −${lim}%`)
+   +col("anno",`Dal ${anno}`,cu.length>2?`<span class="np-l">${npLinee([[cu,"p",1]],62)}</span>`:"",npPc(t.cagr),npCl(t.cagr),"l'anno, costi inclusi");}
+ // --- 2) asset allocation. Con un capitale piccolo la quota delle azioni scelte si compra con l'ETF S&P 500 (piano.azSp):
+ //   allora e' UNA riga sola, S&P 500, con il peso delle due. Importo = quote intere x prezzo; il resto va nella riga in fondo.
+ function npRighe(p){const pi=PIANO=piano(p),R=[];
+  MACRO.forEach(g=>p.composizione.filter(c=>g[1].includes(c.classe)&&c.peso>0).forEach(c=>{
+   if(c.k=="AZ"&&pi.azSp)return;const az=p.composizione.find(x=>x.k=="AZ"),peso=c.peso+(c.k=="SP500"&&pi.azSp&&az?az.peso:0);
+   if(c.k=="AZ"){const r=pi.righe.filter(x=>x.az);R.push({c,peso,eur:r.reduce((a,x)=>a+(x.q||0)*(x.prezzo||0),0)||capitale*peso/100});return;}
+   const r=pi.righe.find(x=>x.k==c.k);R.push({c,peso,r,con:c.k=="SP500"&&!!pi.azSp,eur:r?r.cash?r.obi:r.q!=null&&r.prezzo?r.q*r.prezzo:r.obi:capitale*peso/100});}));
+  return {R,resto:pi.resto,totale:R.reduce((a,x)=>a+x.eur,0)};}
+ const NP_COL={azioni:"#5b9bff","azioni singole":"var(--acc)",obbligazioni:"#4fd6a3",metalli:"#e9b44c","materie prime":"#f08a3c",crypto:"#a876ff",liquidita:"#566072"};
+ function npDett(x,p){const c=x.c;
+  if(c.k=="AZ"){const d=document.createElement("div");d.innerHTML=riga(c,p);const z=d.querySelector(".paz,.paz-vuoto");return z?`<div class="np-d pcomp">${z.outerHTML}</div>`:"";}
+  const r=x.r||{},u=c.ue,q=r.cash?"resta sul conto del broker":r.q!=null?`${r.q} ${r.q==1?"quota":"quote"}${r.prezzo?` da ${fx(r.prezzo,2)} €`:""}`:"";
+  const perche=c.k=="CASH"?(P.tasso_bce>0?`rende circa il tasso BCE, oggi ${fx(P.tasso_bce,2)}%`:""):c.trend!=null?`${pc(c.trend).replace("-","−")} dalla media a 200 giorni`:"";
+  return `<div class="np-d"><p><b>${esc(r.nome||(u&&u.nome)||c.strumento||"")}</b><small>${[q,x.con?"compresa la quota delle azioni scelte":"",perche].filter(Boolean).join(" · ")}</small>${u&&u.nota&&c.k!="CASH"?`<small>${esc(u.nota)}</small>`:""}</p>${(r.isin||(u&&u.isin))&&!r.cash?`<button type="button" class="pisin" data-isin="${esc(r.isin||u.isin)}"><code>${esc(r.isin||u.isin)}</code><u>Copia</u></button>`:""}</div>`;}
+ function npBorsa(){const e=window.ebMercati?ebMercati.stato("Europa"):null;if(!e)return "";
+  return e.aperto?"Borsa aperta.":`${e.festivo?"Borsa chiusa per festività":"Borsa chiusa"}${e.prossima?`, riapre ${ebMercati.oraIt(e.prossima)}`:""}.`;}
+ function npAlloc(p){const A=npRighe(p);
+  return `<div class="np-bar" aria-hidden="true">${A.R.map(x=>`<i style="flex:${x.peso};background:${NP_COL[x.c.classe]||"#566072"}"></i>`).join("")}</div>
+   <div class="np-righe">${A.R.map(x=>{const on=npAp==x.c.k;return `<div class="np-r${on?" on":""}"><button type="button" data-npr="${x.c.k}" aria-expanded="${on}"><i style="background:${NP_COL[x.c.classe]||"#566072"}"></i><b>${esc(x.c.nome)}</b><em data-npp="${x.peso}">${fx(x.peso,1)}%</em><strong>${eur(x.eur)}</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${on?npDett(x,p):""}</div>`;}).join("")}</div>
+   <p class="np-no" data-npresto="${Math.round(A.resto)}">${A.resto>=1?`Restano sul conto ${eur(A.resto)}, avanzo delle quote intere. `:""}${npBorsa()}</p>`;}
+ const npTesta=(t,dx,ap)=>`<header><h3>${t}</h3>${dx||""}${ap?`<button type="button" class="np-ap" data-npan="${ap}" aria-label="Apri il dettaglio: ${t}">›</button>`:""}</header>`;
+ // --- 3) dal vivo e simulato
+ function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
+  return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
+   <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b">${npPc(u(S.sp))}</b></span></div>
+   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
+ function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
+  return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
+   <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm">${npPc(dd)}</b></span></div>
+   <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><i></i>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
+ // --- 4) pulsanti e pannelli: le sezioni di prima, con le stesse funzioni
+ const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
+ const NP_VOCI=[["rotazioni","Rotazioni"],["rischio","Rischio del mese"],["crisi","Crisi storiche"],["confronto","Confronto profili"],["conto","Il mio conto"],["pdf","Scarica PDF"]];
+ const NP_TIT={rotazioni:"Rotazioni",rischio:"Rischio del mese",crisi:"Crisi storiche",confronto:"Confronto profili",conto:"Il mio conto",registro:"Dal vivo",storico:"Simulato"};
+ function npCorpo(p,k){
+  if(k=="rotazioni")return PREM?`<div class="pbasso">${rotazioni(p)}</div>`:ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5});
+  if(k=="rischio"){const q=p.rischio_quote;return contro(p)+(PREM?`<div class="card np-risk">${difesaRiga(p)}${npNota(p)}${q&&q.quote?`<div class="np-quote"><small>Da dove viene il rischio</small>${p.composizione.filter(c=>c.k!="CASH"&&q.quote[c.k]!=null).sort((a,b)=>q.quote[b.k]-q.quote[a.k]).map(c=>`<div><span>${esc(c.nome)}</span><i><s style="width:${Math.max(0,Math.min(100,q.quote[c.k]))}%"></s></i><b>${Math.round(q.quote[c.k])}%</b></div>`).join("")}</div>`:""}</div>`:"");}
+  if(k=="crisi"){SEZ.crisi=true;return crisiHTML(p)+profiloRischio(p);}
+  if(k=="confronto")return confronto();
+  if(k=="conto")return PREM?`<div class="card pconto" id="pconto">${contoHTML(p)}</div><div class="card pesec np-come"><h3 class="pesec-t">Come eseguire</h3><div class="pacq-f" id="pacq">${acquistoPiede(p)}</div></div>`:ebBlocco("Il mio conto","Confronta i tuoi investimenti con il portafoglio modello.",{velo:true,righe:5});
+  if(k=="storico"){const t=p.stat.totale||{};return `<div class="card">${hNum(p,t,(t.dal||"").slice(0,4))}</div><div class="vfswitch pper">${[["tutto","Tutto"],["oos","Dal 2016"]].map(x=>`<button data-per="${x[0]}" class="${per==x[0]?"on":""}">${x[1]}</button>`).join("")}</div><div class="card pgraf">${curva(p)}</div>`;}
+  if(k=="registro")return `<div class="pdash-qui"></div>`;
+  return "";}
+ // mese difficile e rischio dal cambio (prima stavano nella card dello storico)
+ function npNota(p){const Q=p.rischio_quote;if(!Q)return "";
+  return `<div class="phrk3">${Q.mese95!=null?`<div><em>Mese difficile</em><b class="${Q.mese95<0?"down":""}">${pc(Q.mese95)}</b><span>${eur(Math.round(capitale*Q.mese95/100))} &middot; 1 mese su 20</span></div>`:""}${Q.cambio!=null?`<div><em>Rischio dal cambio</em><b>${Q.cambio}%</b><span>euro / dollaro</span></div>`:""}</div>`;}
+ function disegnaN(p){const pd=$("pdash");if(pd&&el.contains(pd)&&el.parentNode)el.parentNode.insertBefore(pd,el);if(pd)pd.hidden=true;
+  if(npPan=="storico"&&per=="live")per="tutto";
+  const vp=el.querySelector(".np-pan"),sy=vp&&vp.dataset.k==npPan?vp.scrollTop:0;el.dataset.vista="nuova";
+  el.innerHTML=`<div class="np">
+   <div class="np-c np-hero"><div class="np-top"><h2>Portafogli <details class="info"><summary title="Come funziona" aria-label="Come funziona">i</summary><div>${esc(p.descr||"")}<br>Una rotazione al mese, solo acquisti. Numeri in euro.<br><b>Costi inclusi</b>: 0,10% su ogni acquisto e vendita, già tolto dai risultati. Le commissioni del tuo broker si aggiungono in «Il mio conto».<br><b>Limite</b>: il drawdown massimo previsto per il profilo.</div></details></h2>
+     <div class="pseg np-seg" role="tablist" aria-label="Profilo">${P.profili.map(x=>`<button role="tab" aria-selected="${x.id==sel}" class="${x.id==sel?"on":""}" data-p="${x.id}">${x.nome}</button>`).join("")}</div></div>
+    <div class="np-tre">${npTre(p)}</div></div>${testa()}
+   ${PREM?`<div class="np-c np-all">${npTesta("Asset allocation",`<label class="np-cap" title="Il tuo capitale"><input type="text" inputmode="numeric" value="${mil(capitale)}" aria-label="Il tuo capitale in euro"><span>€</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></label>`)}<p class="np-min" hidden>Minimo ${eur(CAP_MIN)}</p><div class="np-allq">${npAlloc(p)}</div></div>`
+    :ebBlocco("Asset allocation","Ogni mercato del portafoglio con peso, ISIN e importo sul tuo capitale.",{velo:true,righe:8})}
+   <div class="np-due">${npVivo(p)}${npSim(p)}</div>
+   <div class="np-al">${NP_VOCI.filter(v=>v[0]!="pdf"||PREM&&window.ebPdf).map(([k,t])=>`<button type="button" data-npan="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${NP_ICO[k]}"/></svg><b>${t}</b><span aria-hidden="true">›</span></button>`).join("")}</div></div>
+   ${npPan?`<div class="np-velo"></div><div class="np-pan" data-k="${npPan}" role="dialog" aria-modal="true" aria-label="${NP_TIT[npPan]}"><div class="np-pt"><h3>${NP_TIT[npPan]}</h3><button type="button" class="np-x-ch" aria-label="Chiudi">✕</button></div>${npCorpo(p,npPan)}</div>`:""}`;
+  document.documentElement.classList.toggle("np-aperto",!!npPan);
+  const q=el.querySelector(".pdash-qui");if(q&&pd){q.replaceWith(pd);pd.hidden=false;window.dispatchEvent(new Event("resize"));}
+  lega(p);npLega(p);const pan=el.querySelector(".np-pan");if(pan)pan.scrollTop=sy;}
+ function npApri(k){if(k=="pdf")return;npScorri=scrollY;npPan=k;console.info("[EdgeValor] portafogli: aperto",k);ridisegna();}
+ function npChiudi(){if(!npPan)return;npPan=null;ridisegna();scrollTo({top:npScorri,behavior:"instant"});}
+ function npLega(p){
+  el.querySelectorAll("[data-npan]").forEach(b=>b.onclick=()=>{if(b.dataset.npan=="pdf"){const l=b.querySelector("b");if(window.ebPdf&&!b.disabled){b.disabled=true;l.textContent="Preparo il PDF…";Promise.resolve().then(pdfPort).catch(e=>{console.warn("[EdgeValor] portafogli: PDF",e);try{ebErrore("Portafogli: PDF",e);}catch(_){}}).finally(()=>{b.disabled=false;l.textContent="Scarica PDF";});}return;}npApri(b.dataset.npan);});
+  const v=el.querySelector(".np-velo"),x=el.querySelector(".np-x-ch");if(v)v.onclick=npChiudi;if(x)x.onclick=npChiudi;
+  npLegaR(p);
+  // capitale: le righe e il grafico si ricalcolano mentre si scrive; sotto il minimo restano sull'ultimo valore valido
+  const ci=el.querySelector(".np-cap input"),mi=el.querySelector(".np-min");
+  if(ci){const larga=()=>{ci.style.width=Math.max(5,ci.value.length)+"ch";};larga();
+   ci.oninput=()=>{const n=+ci.value.replace(/\D/g,""),ko=n<CAP_MIN;larga();ci.classList.toggle("err",ko);mi.hidden=!ko;if(!ko){capitale=n;npSoldi(p);}};
+   ci.onblur=()=>{ci.classList.remove("err");mi.hidden=true;ci.value=mil(capitale);larga();try{localStorage.setItem("ebCapitale",capitale);}catch(e){}};
+   ci.onkeydown=e=>{if(e.key=="Enter")ci.blur();};}
+  // lettura sul grafico "Dal vivo": giorno e valori al posto dei totali
+  const g=el.querySelector(".np-g"),S=g&&npSerie(p.id);
+  if(g&&S){const c=g.querySelector("i"),D=el.querySelector(".np-gi"),V=k=>el.querySelector(`[data-npv="${k}"]`),n=S.d.length-1;
+   const metti=i=>{V("p").textContent=npPc(S.p[i]);V("b").textContent=npPc(S.sp[i]);};
+   const mv=e=>{const r=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));c.hidden=false;c.style.left=i/n*100+"%";metti(i);D.textContent=gg(S.d[i]);};
+   const via=()=>{c.hidden=true;D.textContent="";metti(n);};
+   g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",via);g.addEventListener("pointercancel",via);}}
+ function npLegaR(p){el.querySelectorAll("[data-npr]").forEach(b=>b.onclick=()=>{npAp=npAp==b.dataset.npr?null:b.dataset.npr;npSoldi(p,true);});}
+ // righe dell'allocazione: ridisegnate da sole quando cambiano capitale, prezzi del giorno o riga aperta
+ function npSoldi(p,riga_){const a=el.querySelector(".np-allq");if(a&&PREM){a.innerHTML=npAlloc(p);npLegaR(p);legaRighe(a);}
+  if(riga_)return;const f=el.querySelector(".np-sim .phfin"),s=el.querySelector(".np-sim .phcap-s"),g=el.querySelector(".np-sim .phg");
+  if(f&&f.dataset.f)f.textContent=eur(capitale*(+f.dataset.f));if(s)s.textContent=eur(capitale);if(g)g.innerHTML=hGraf(p).svg;}
+ // prezzi del giorno arrivati: si aggiornano mese e importi, senza toccare il pannello aperto
+ function npVivi(p){const t=el.querySelector(".np-tre");if(t)t.innerHTML=npTre(p);const c=el.querySelector(".np-cap input");if(c!==document.activeElement)npSoldi(p);}
+ addEventListener("keydown",e=>{if(e.key=="Escape"&&npPan&&!document.querySelector(".cmodal"))npChiudi();});
+ {const sz=el.closest("section");if(sz)new MutationObserver(()=>{if(npPan&&!sz.classList.contains("on"))npChiudi();}).observe(sz,{attributes:true,attributeFilter:["class"]});}
+ {let era=npOn();new MutationObserver(()=>{const o=npOn();if(o!==era){era=o;disegna();}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
+ window.ebPortNuovo={usa:v=>{npRotta=!v;npPan=null;document.documentElement.classList.remove("np-aperto");disegna();},apri:k=>npOn()&&(npApri(k),true),stato:()=>{const p=P.profili.find(x=>x.id==sel),A=PREM?npRighe(p):null;
+  return {nuova:npOn(),profilo:sel,mese:(M=>M?M.v:null)(window.ebMeseOra&&ebMeseOra(p)),dd:(p.corrente||{}).dd,attesa:!!(p.corrente||{}).attesa,cagr:(p.stat.totale||{}).cagr,righe:A&&A.R.length,pesi:A&&A.R.reduce((a,x)=>a+x.peso,0),soldi:A&&A.totale+A.resto,capitale,vivo:(S=>S?[S.p[S.p.length-1],S.sp[S.sp.length-1]]:null)(npSerie(sel))};}};
  disegna();
 })();}catch(e){fail('Portafogli','port',e);}
