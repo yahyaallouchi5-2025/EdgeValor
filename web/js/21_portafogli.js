@@ -1350,7 +1350,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    :r.limite=="perdita"?`Deciso dalla <b>perdita che accetti</b>: i profili pi&ugrave; rischiosi hanno avuto drawdown pi&ugrave; ampi.`:`Compatibile sia con il tuo orizzonte sia con la perdita che accetti.`;
   return `<div class="ptest esito">${testa(`Profilo compatibile con le tue risposte: <span class="ptest-pr">${esc(p.nome)}</span>`)}
    <div class="ptest-r">
-    <div><small>Drawdown peggiore</small><b class="down">&minus;${fx(Math.abs(st.maxdd),1)}%</b><span>&minus;${eur(Math.abs(st.maxdd)/100*cap)} su ${eur(cap)}${st.recupero_mesi?` &middot; recuperato in ${st.recupero_mesi} mesi`:""}</span></div>
+    <div><small>Drawdown peggiore</small><b class="down">&minus;${fx(Math.abs(st.maxdd),1)}%</b><span>&minus;${eur(Math.abs(st.maxdd)/100*cap)} su ${eur(cap)}${st.recupero_mesi?` &middot; recuperato in ${fx(st.recupero_mesi,st.recupero_mesi%1?1:0)} mesi`:""}</span></div>
     ${sm?`<div><small>Dopo ${test.anni==1?"1 anno":test.anni+" anni"}</small><b>${eur(sm.p5*cap)}</b><span>nel 5% dei casi peggiori &middot; in perdita nel ${fx(sm.perdita,0)}% dei periodi</span></div>`:""}
     <div><small>Rendimento medio annuo</small><b class="up">${pc(st.cagr)}</b><span>dal ${String(st.dal||"").slice(0,4)}, costi inclusi</span></div></div>
    <p class="ptest-p">${motivo}${compatto(cap)?` Con ${eur(cap)} si usa la <b>versione compatta</b>.`:""}</p>${avvisoCap(p,cap)}

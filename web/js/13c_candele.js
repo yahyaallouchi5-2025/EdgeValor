@@ -254,9 +254,12 @@ const SIMT=()=>true||FOND();
   //   positivi in tutti e due i periodi; con i valori delle azioni (10%, 15 sedute) su Bitcoin non nasce nessuna operazione
   const DV_CC={conf:3,alt:15,dur:5,mass:"sì",perd:15,picco:30};
   const tecNuovo=(id,v,col)=>({u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),id,v:EB_IND.valori(id,v),col:col||(id=="mvrvgg"||id=="rpbande"?"#4fd6a3":id=="rischio"?"#f2557a":null)||TEC_COL.find(c=>!S.tec.some(t=>t.col==c))||TEC_COL[S.tec.length%TEC_COL.length],vis:true,zone:true});
+  // v9.581 indicatori che valgono sul mercato aperto: quelli on-chain di Bitcoin restano salvati ma sugli altri grafici
+  //   non compaiono in elenco ne' nel numero (Ya, 23/12/2026: "Prezzo realizzato" si vedeva sul grafico di Apple)
+  const tecQui=()=>S.tec.filter(t=>!EB_IND.per[t.id].btc||BTC_OC());
   const tecSalva=()=>{try{localStorage.setItem("ebTec1",JSON.stringify({l:S.tec,c:S.tecC}));}catch(_){}};
   if(TEC_OK){try{const v=JSON.parse(localStorage.getItem("ebTec1")||"null");
-     if(v&&Array.isArray(v.l))S.tec=v.l.filter(t=>t&&EB_IND.per[t.id]).slice(0,TEC_MAX).map((t,j)=>({u:String(t.u||"t"+j),id:t.id,v:EB_IND.valori(t.id,t.v),col:/^#[0-9a-f]{6}$/i.test(t.col)?t.col:TEC_COL[j%TEC_COL.length],vis:t.vis!==false,zone:t.zone!==false}));
+     if(v&&Array.isArray(v.l))S.tec=v.l.filter(t=>t&&EB_IND.per[t.id]).slice(0,TEC_MAX*2).map((t,j)=>({u:String(t.u||"t"+j),id:t.id,v:EB_IND.valori(t.id,t.v),col:/^#[0-9a-f]{6}$/i.test(t.col)?t.col:TEC_COL[j%TEC_COL.length],vis:t.vis!==false,zone:t.zone!==false}));
      if(v&&typeof v.c=="boolean")S.tecC=v.c;}catch(e){console.warn("[EdgeValor] indicatori salvati non leggibili:",e);}
    const era=[["m200","mm",{n:200,tipo:"semplice"},"#f3c75f"],["m50","mm",{n:50,tipo:"semplice"},"#5b9bff"],["rsi","rsi",{},"#b48cff"]].filter(([k])=>S.ind[k]);
    if(era.length){for(const [k,id,v,col] of era){S.ind[k]=false;if(S.tec.length<TEC_MAX&&!S.tec.some(t=>t.id==id&&(id!="mm"||t.v.n==v.n)))S.tec.push(tecNuovo(id,v,col));}
@@ -976,7 +979,7 @@ const SIMT=()=>true||FOND();
    applicaGS();}
   if(SK&&!ADM()){W0.querySelectorAll('[data-i="liv"],[data-i="dxy"]').forEach(b=>b.hidden=true);S.ind.liv=false;S.ind.dxy=false;}   // v9.165 livelli: per ora solo il fondatore
   if(SK){const aggiorna=()=>{W0.querySelectorAll("[data-i]").forEach(b=>{b.classList.toggle("on",!!S.ind[b.dataset.i]);b.setAttribute("aria-pressed",!!S.ind[b.dataset.i]);});
-    const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length+S.tec.length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};tecAgg=aggiorna;
+    const n=[...W0.querySelectorAll("[data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).length+tecQui().length,em=W0.querySelector(".vfc-indn");if(em)em.textContent=n||"";};tecAgg=aggiorna;
    aggiorna();
    // v9.57 TELEFONO: al massimo 2 riquadri sotto le candele; accendendone un terzo si spegne quello acceso da piu' tempo
    S.ord=["cotx","coti","rsi","cor","dxy"].filter(k=>S.ind[k]).concat(S.tec.filter(t=>t.vis&&EB_IND.per[t.id].dove=="sotto").map(t=>"t:"+t.u));
@@ -1052,7 +1055,7 @@ const SIMT=()=>true||FOND();
   // riquadri sotto le candele: al massimo 2 da telefono e 4 su schermi larghi; oltre, quello acceso da piu' tempo si nasconde
   function tecLim(w){const lim=w<600?2:4;while(S.ord.length>lim){const k=S.ord.shift();if(k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==k);if(t)t.vis=false;}else S.ind[k]=false;}}
   function tecCambia(){tecSalva();tecAgg();tecLeg();tecFin();try{pfAuto();}catch(_){}ridisegna();}
-  function tecAggiungi(id){const d=EB_IND.per[id];if(!d)return;if(S.tec.length>=TEC_MAX){S.fin.msg="Massimo "+TEC_MAX+" indicatori sul grafico: togline uno per aggiungerne un altro.";tecFin();return;}
+  function tecAggiungi(id){const d=EB_IND.per[id];if(!d)return;if(tecQui().length>=TEC_MAX){S.fin.msg="Massimo "+TEC_MAX+" indicatori sul grafico: togline uno per aggiungerne un altro.";tecFin();return;}
    if(!d.multi&&S.tec.some(t=>t.id==id))return;const t=tecNuovo(id,id=="darvas"&&ORA_CC.has(s[0])?DV_CC:undefined);S.tec.push(t);if(d.dove=="sotto"){S.ord.push("t:"+t.u);tecLim(g.clientWidth||innerWidth);}S.fin.msg="";
    console.info("[EdgeValor] indicatore aggiunto:",id,JSON.stringify(t.v));tecCambia();}
   function tecTogli(u){S.tec=S.tec.filter(t=>t.u!=u);S.ord=S.ord.filter(k=>k!="t:"+u);if(S.TC)delete S.TC[u];if(S.fin.imp==u)S.fin.imp=null;S.fin.msg="";tecCambia();}
@@ -1060,7 +1063,7 @@ const SIMT=()=>true||FOND();
   function tecChiudi(){const pop=W0.querySelector(".vfc-fin"),bI=W0.querySelector(".vfc-indb");if(pop&&bI&&!pop.hidden)bI.click();}
   // ELENCO SUL GRAFICO: una riga per indicatore acceso (occhio = nascondi, ruota = impostazioni, X = togli), "Comprimi" e "+ Indicatore"
   function tecLeg(){const TL=S.TL;if(!TL)return;const vecchi=[...W0.querySelectorAll(".vfc-fin [data-i]")].filter(b=>!b.hidden&&S.ind[b.dataset.i]).map(b=>({i:b.dataset.i,n:b.dataset.n}));
-   const n=vecchi.length+S.tec.length;if(!n){TL.innerHTML="";TL.hidden=true;return;}TL.hidden=false;
+   const n=vecchi.length+tecQui().length;if(!n){TL.innerHTML="";TL.hidden=true;return;}TL.hidden=false;
    if(S.tecC){TL.innerHTML=`<button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="false" title="Mostra gli indicatori" aria-label="Mostra gli indicatori">${ico("giu")}<span>${n}</span></button>`;return;}   // v9.383 (Ya: "meno rumore, bastano i segni") solo freccia e numero
    const B1=(a,t,k)=>`<button type="button" data-a="${a}" title="${t}" aria-label="${t}">${ico(k)}</button>`;
    // v9.408 Range 5G: occhio (mostra/nascondi) e lucchetto (Fissa/Sblocca) come gli altri indicatori
@@ -1068,7 +1071,7 @@ const SIMT=()=>true||FOND();
      `<button type="button" data-a="rgfx" class="${F?"on":""}" title="${F?"Sblocca il ventaglio":"Fissa il ventaglio a questo prezzo per 5 giorni di borsa"}" aria-label="${F?"Sblocca il ventaglio":"Fissa il ventaglio"}" aria-pressed="${!!F}">${ico(F?"lucchetto":"lucchettoap")}</button>`;};
    S.nasc.forEach(k=>{if(!S.ind[k])S.nasc.delete(k);});   // tolto dal grafico: la prossima volta riparte visibile
    TL.innerHTML=vecchi.map(v=>{const na=S.nasc.has(v.i);return `<div class="vfc-tlr${(v.i=="rng"&&!rngVis())||na?" off":""}" data-vi="${v.i}"><i class="vfc-dot"></i><b>${v.n}</b>${v.i=="rng"?rgB():B1("vio",na?"Mostra":"Nascondi",na?"occhiono":"occhio")}${B1("via","Togli dal grafico","x")}</div>`;}).join("")+
-    S.tec.map(t=>`<div class="vfc-tlr${t.vis?"":" off"}" data-u="${t.u}"><i class="vfc-dot" style="background:${t.id=="supertrend"?"var(--b)":t.col}"></i><b>${esc(tecEt(t))}</b>${B1("occhio",t.vis?"Nascondi":"Mostra",t.vis?"occhio":"occhiono")}${B1("imp","Impostazioni","ruota")}${B1("via","Togli dal grafico","x")}</div>`).join("")+
+    tecQui().map(t=>`<div class="vfc-tlr${t.vis?"":" off"}" data-u="${t.u}"><i class="vfc-dot" style="background:${t.id=="supertrend"?"var(--b)":t.col}"></i><b>${esc(tecEt(t))}</b>${B1("occhio",t.vis?"Nascondi":"Mostra",t.vis?"occhio":"occhiono")}${B1("imp","Impostazioni","ruota")}${B1("via","Togli dal grafico","x")}</div>`).join("")+
     `<div class="vfc-tlp"><button type="button" class="vfc-tlc" data-a="cmp" aria-expanded="true" title="Comprimi l'elenco" aria-label="Comprimi l'elenco">${ico("su")}</button><button type="button" class="vfc-tla" data-a="agg" title="Aggiungi un indicatore" aria-label="Aggiungi un indicatore">${ico("piu")}</button></div>`;}
   // STATISTICA DELL'RSI sulle candele a schermo: ogni ingresso nella zona e' un caso; esito = variazione dopo 20 candele.
   //   Accanto il riferimento (una candela qualsiasi): senza quello il numero non dice se la zona conta davvero.
