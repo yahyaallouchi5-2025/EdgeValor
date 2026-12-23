@@ -39,6 +39,10 @@ jobs:
           if git ls-remote --exit-code --heads origin azioni >/dev/null; then
             git fetch -q --depth 1 origin azioni && git archive FETCH_HEAD | tar -x -C dati_azioni
           fi
+      - name: Apre i file Premium cifrati (v9.578)
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
+        run: pip install -q cryptography && python -m cot_radar.chiusi apri dati_azioni azioni
       - name: Download da Yahoo e file per il sito
         id: az
         env:
@@ -99,7 +103,10 @@ jobs:
           echo "codice=$?" >> "$GITHUB_OUTPUT"
       - name: Salva nel ramo "azioni" (un solo commit, sovrascritto)
         if: steps.az.outputs.salta != '1'
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
         run: |
+          python -m cot_radar.chiusi chiudi dati_azioni azioni || exit 1   # v9.578 mai salvare se la cifratura non riesce
           cd dati_azioni
           git init -q -b azioni
           git config user.name "github-actions[bot]"
