@@ -9,7 +9,8 @@ const URL_DB = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const GH = Deno.env.get("GH_RIAVVIO") || "";
 const REPO = "yahyaallouchi5-2025/EdgeValor";
-const CONSENTITI = ["sorveglianza.yml", "prezzi-live-continuo.yml"];
+// v9.589 sito.yml = ricostruisce e ripubblica; ripristino.yml = torna alla versione pubblicata prima
+const CONSENTITI = ["sorveglianza.yml", "prezzi-live-continuo.yml", "sito.yml", "ripristino.yml"];
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const r = (j: unknown, s = 200) => Response.json(j, { status: s, headers: CORS });

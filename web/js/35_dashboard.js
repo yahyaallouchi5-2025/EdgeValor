@@ -17,7 +17,8 @@ try{(function(){
  const roma=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(d);
  const ore=d=>d.toLocaleTimeString("it-IT",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
  // ogni parte e' protetta da sola: se una non si disegna le altre restano
- const parte=(n,f)=>{try{return f()||"";}catch(e){console.warn("[EdgeValor] dashboard:",n,"non disegnata",e);return "";}};
+ //   e l'errore va nel Registro anomalie (ebErrore)
+ const parte=(n,f)=>{try{return f()||"";}catch(e){console.warn("[EdgeValor] dashboard:",n,"non disegnata",e);try{ebErrore("Dashboard: "+n,e);}catch(_){}return "";}};
 
  // ---------- 1) REGIME DI MERCATO ----------
  const colonna=(k,t,c,fig,st,sotto)=>`<button type="button" class="nd-col" data-nd="${k}" style="--c:${c}"><span class="nd-q">${T(t)}</span><span class="nd-fig">${fig}</span><b>${T(st)}</b><small>${sotto?T(sotto).replace("S&P 500","S&amp;P&nbsp;500"):""}</small></button>`;

@@ -15,6 +15,15 @@
  const ORE_ROSSE=2;
  const RIAVVIA="https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/riavvia";
  const GH_SORV="https://github.com/yahyaallouchi5-2025/EdgeValor/actions/workflows/sorveglianza.yml";
+ // v9.589 (Ya, 23/12/2026: "non aver bisogno di te per far ripartire il terminale") TRE TASTI, dal piu' leggero:
+ //   pagina = si butta la copia salvata nel browser e si ricarica; sito.yml = si ricostruisce tutto dai dati e si ripubblica
+ //   (5-12 minuti); ripristino.yml = si torna alla versione pubblicata prima dell'ultimo aggiornamento (premuto di nuovo
+ //   rimette quella nuova). Gli ultimi due li avvia la funzione edge "riavvia" (solo admin), con ripiego su GitHub.
+ const GH_WF="https://github.com/yahyaallouchi5-2025/EdgeValor/actions/workflows/";
+ const PASSI=[["pagina","Ricarica pulita","Se il problema lo vedi solo tu: butta la copia salvata nel browser"],
+  ["sito.yml","Ricostruisci il terminale","Se un dato è vecchio o una card è vuota: pronto in 10 minuti"],
+  ["ripristino.yml","Torna alla versione precedente","Se si è rotto dopo un aggiornamento: pronto in 10 minuti"]];
+ let CF="";                                                     // tasto in attesa di conferma
  let RV="";                                                    // stato del tasto Riavvia (testo sotto il tasto)
  const admin=()=>document.documentElement.classList.contains("eb-admin");
  const btn=$("sanom"),tit=$("santit"),sot=$("ansub");if(!btn)return;
@@ -30,6 +39,8 @@
  // controlli fatti dalla pagina aperta adesso (non aspettano il giro orario)
  function locali(){const out=[];
   (D.sources||[]).forEach(s=>{if(s.st=="late"||s.st=="err")out.push({area:"Terminale",testo:`${s.name}: ${s.st=="late"?T("in ritardo"):T("errore")}${s.msg?" · "+s.msg:""}`});});
+  // v9.589 metriche rotte in questa pagina (50_controlli.js): dato arrivato ma mostrato male
+  try{(window.ebControlli?ebControlli.rotte():[]).forEach(r=>out.push({area:"Metrica",testo:`${r.nome}: ${T("atteso")} ${r.atteso}, ${T("mostrato")} ${r.mostrato}`}));}catch(e){}
   if(errore)out.push({area:"Registro",testo:T("Registro anomalie non raggiungibile.")});
   else if(R&&R.agg&&ore(R.agg)>ORE_FERMA)out.push({area:"Sorveglianza",testo:T("Sorveglianza ferma: ultimo controllo")+" "+gm(R.agg)+"."});
   return out;}
@@ -65,7 +76,10 @@
    :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
   // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
   const tasto=`<button type="button" class="anriavvia"${RV=="via"?" disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span><b>${T("Riavvia i controlli")}</b><small>${esc(RV&&RV!="via"?RV:T("Controlla tutto e ripara da sola: prezzi live, giri falliti, sito e dati fermi"))}</small></span></button>`;
-  box.querySelector(".ancorpo").innerHTML=stato+tasto+
+  const MC=window.ebControlli?ebControlli.stato():null;
+  const passi=`<h4>${T("Rimetti in moto")}</h4><div class="anpassi">${PASSI.map(([k,t,x])=>`<button type="button" class="anpasso${CF==k?" conf":""}" data-passo="${k}"${RV=="via"?" disabled":""}><b>${T(CF==k?"Tocca di nuovo per confermare":t)}</b><small>${T(x)}</small></button>`).join("")}</div>
+   ${MC?`<p class="anmet">${T("Metriche controllate in questa pagina")}: <b>${MC.n-MC.rotte} ${T("su")} ${MC.n}</b></p>`:""}`;
+  box.querySelector(".ancorpo").innerHTML=stato+tasto+passi+
    (ap.length+gv.length>1?`<button type="button" class="anvista antutte" data-si="*" data-ore="${ORE_VISTA}">${T("Segna tutte come viste")}</button>`:"")+
    (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
    (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
@@ -79,16 +93,27 @@
   box.querySelector(".ansott").textContent=R?T("Ultimo controllo")+" "+gm(R.agg)+" · "+T("ogni ora"):T("Controllo ogni ora");}
  // v9.336 tasto Riavvia: funzione riavvia (solo admin) -> GitHub avvia sorveglianza.yml. Senza chiave GitHub nei
  //   Secrets di Supabase si apre la pagina del workflow (li' "Run workflow")
- async function riavvia(){if(RV=="via")return;RV="via";riga();
+ async function riavvia(wf){if(RV=="via")return;RV="via";riga();
   try{const tk=window.ebAccount&&ebAccount.token?await ebAccount.token():null;
-   const j=await fetch(RIAVVIA,{method:"POST",headers:{Authorization:"Bearer "+(tk||""),"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).catch(()=>({ok:false}));
-   console.info("[EdgeValor] anomalie: riavvio",j);
-   if(j.ok){RV=T("Riavvio avviato: l'esito compare qui entro 5 minuti");setTimeout(carica,4*60e3);setTimeout(()=>{RV="";carica();},8*60e3);}
-   else if(j.manca){RV=T("Chiave GitHub da collegare: si apre GitHub, premi Run workflow");window.open(GH_SORV,"_blank","noopener");}
+   const j=await fetch(RIAVVIA,{method:"POST",headers:{Authorization:"Bearer "+(tk||""),"Content-Type":"application/json"},body:JSON.stringify(wf?{wf}:{})}).then(r=>r.json()).catch(()=>({ok:false}));
+   console.info("[EdgeValor] anomalie: riavvio",wf||"sorveglianza",j);
+   // la funzione di prima della v9.589 non conosce i giri nuovi e avvierebbe la sorveglianza: si apre GitHub
+   if(wf&&j.ok&&j.wf!=wf){j.ok=false;j.manca=true;}
+   if(j.ok){RV=T(wf?"Avviato: il terminale nuovo è online entro 10 minuti, poi ricarica":"Riavvio avviato: l'esito compare qui entro 5 minuti");setTimeout(carica,4*60e3);setTimeout(()=>{RV="";carica();},8*60e3);}
+   else if(j.manca){RV=T("Chiave GitHub da collegare: si apre GitHub, premi Run workflow");window.open(wf?GH_WF+wf:GH_SORV,"_blank","noopener");}
    else RV=T("Riavvio non riuscito: riprova tra un minuto");}
   catch(e){console.warn("[EdgeValor] anomalie: riavvio",e);RV=T("Riavvio non riuscito: riprova tra un minuto");}
   riga();}
  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".anmodal .anriavvia"))riavvia();});
+ // v9.589 ricarica pulita: solo le copie di pagina e file (Cache Storage); lista, profilo e impostazioni restano
+ async function pulita(){console.info("[EdgeValor] anomalie: ricarica pulita");
+  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);}catch(e){console.warn("[EdgeValor] copie non tolte",e);}
+  const u=new URL(location.href);u.searchParams.set("r",Date.now().toString(36));location.replace(u);}
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anpasso");if(!b||b.disabled)return;const k=b.dataset.passo;
+  if(k=="pagina"){pulita();return;}
+  if(CF!=k){CF=k;riga();setTimeout(()=>{if(CF==k){CF="";riga();}},6000);return;}   // due tocchi: niente avvii per sbaglio
+  CF="";riavvia(k);});
+ window.addEventListener("eb-controlli",()=>{if(admin())riga();});
  // v9.420 "Segna come vista" / "Segna tutte come viste" / "Riattiva": un clic, poi il registro si ricarica
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;
   const k=b.dataset.si=="*"?"*":SK[+b.dataset.si],h=+b.dataset.ore;if(!k||!window.ebAccount)return;
