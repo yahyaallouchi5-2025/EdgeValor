@@ -6820,12 +6820,7 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #kpis.kzg>.kz4{grid-column:auto}
 @media (max-width:1280px){#kpis.kzg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){#kpis.kzg{grid-template-columns:1fr}}
-.kz5{--c:#4f8fff}
 /* una riga per profilo: nome a sinistra, rendimento a destra (sta in un riquadro stretto su PC e sul telefono) */
-.kzpf{display:flex;flex-direction:column;gap:7px;margin-top:2px}
-.kzpf span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 12px;border-radius:10px;background:var(--soft);border-left:3px solid var(--c)}
-.kzpf i{font-style:normal;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kzpf b{font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}.kzpf b.su{color:var(--b)}.kzpf b.giu{color:var(--s)}
 #posiz{margin-top:44px}
 #paesi #peblocco>h2:first-child{margin-top:0}
 #port #pdash:not(:empty){margin-bottom:28px}
@@ -8316,7 +8311,7 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 /* ===== v9.546 DASHBOARD DI BENVENUTO: prima card = il portafoglio (04i_benvenuto.js) ===== */
 #sig>.kzbv{margin-bottom:24px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:20px 22px 18px;border-color:color-mix(in srgb,var(--acc) 38%,var(--line));
  background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 13%,var(--card)),var(--card) 55%)}
-#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz5{order:3}#kpis.kzben>.kz1{order:4}
+#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz1{order:3}
 .kzb-k{display:flex;align-items:center;gap:7px;font:700 11.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
 .kzb-k i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .kzb-t{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.2px;text-transform:none;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -8361,8 +8356,9 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 }
 /* ===== v9.549 Dashboard: righe di card sempre piene. Colonne 4, 2 o 1, mai 3 (la quarta card restava sola).
    Sotto 952px di griglia la colonna minima vale il 37,5% (= 2 colonne); da 952px in su 220px (= 4 colonne). ===== */
-#kpis.kzg.kzben{grid-template-columns:repeat(auto-fit,minmax(max(220px,min(37.5%,calc((952px - 100%)*9999))),1fr))}
-@media (max-width:600px){#kpis.kzg.kzben{grid-template-columns:1fr}}
+#kpis.kzg.kzben{grid-template-columns:repeat(3,minmax(0,1fr))}   /* v9.579 tre card */
+@media (max-width:1100px){#kpis.kzg.kzben{grid-template-columns:repeat(2,minmax(0,1fr))}#kpis.kzg.kzben>.kz1{grid-column:1/-1}}
+@media (max-width:600px){#kpis.kzg.kzben{grid-template-columns:1fr}#kpis.kzg.kzben>.kz1{grid-column:auto}}
 @media (min-width:901px) and (max-width:1320px){.kzbv .kzb-due b{font-size:17px;white-space:nowrap}}
 /* v9.550 "Dicembre anno per anno": da quando e con quali pesi, accanto al titolo */
 .phmtesta .phmda{margin-left:auto;font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap}
@@ -8390,7 +8386,6 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .pgrp-t .pgrk+b{margin-left:0}
 .phcomp.phsolo{border-top:0;padding-top:0;margin-top:6px}
 .kzb-due em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
-.kz5 .kzper{display:block;margin-top:2px;font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink2)}
 /* ===== v9.560 doppioni, seconda passata ===== */
 .scrh .scapri{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px system-ui;color:var(--ink2);transition:border-color .15s,color .15s}
 .scrh .scapri:hover,.scrh .scapri:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
@@ -8419,3 +8414,10 @@ html details.info[open]{background:var(--acc)}html details.info[open]>summary{co
 #pdash[hidden]{display:none!important}
 /* v9.568 pallino delle novita' nella barra del telefono: nell'angolo, senza anello, mai sopra le lettere; spento nella scheda aperta */
 #nav .nvdot{top:4px;right:4px;width:6px;height:6px;box-shadow:none}#nav button.on .nvdot{display:none}
+/* ===== v9.579 alert: quante volte il prezzo arriva al livello; posizione: conti prima della fine ===== */
+.alw-pr{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.alw-pr[hidden]{display:none}
+.alw-pr>div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--ink2)}.alw-pr>div>span{display:inline-flex;align-items:center;gap:6px}.alw-pr b{color:var(--ink);font-size:14.5px;white-space:nowrap}
+.alw-pr>i{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.alw-pr u,.alw-pr s{height:5px;border-radius:3px;background:linear-gradient(90deg,#3ee0cf,#5b9bff);text-decoration:none}.alw-pr s{background:var(--line)}
+.vfc-dc.cnt{flex-wrap:wrap}.vfc-dcn{width:0;min-width:100%;display:flex;align-items:center;gap:9px;margin-top:4px;padding:7px 10px;border-radius:9px;background:rgba(245,178,62,.1);border:1px solid rgba(245,178,62,.32);font:500 12px/1.35 system-ui}.vfc-dcn[hidden]{display:none}
+.vfc-dcn>i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#f5b23e;color:#1a1204;font:800 11px system-ui}.vfc-dcn>span{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.vfc-dcn b{color:#ffd48a;font-weight:650}.vfc-dcn small{font-size:12px;color:var(--ink2)}
+html[data-tema="chiaro"] .vfc-dcn b{color:#8a5a00}

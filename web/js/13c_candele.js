@@ -2970,7 +2970,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    `<span class="vfc-dcp vfc-dcv pv"><label><span>${EB_LANG=="en"?"Rows":"Righe"}</span><input type="number" inputmode="numeric" min="6" max="100" step="1" data-vk="righe" aria-label="Righe"></label>`+
    `<label><span>${EB_LANG=="en"?"Value area":"Area di valore"}</span><input type="number" inputmode="numeric" min="50" max="95" step="5" data-vk="va" aria-label="Area di valore"><em>%</em></label></span>`+
    `<span class="vfc-dcp vfc-dcv av"><label><span>${EB_LANG=="en"?"Bands":"Bande"}</span><input type="number" inputmode="decimal" min="0" max="3" step="0.5" data-vk="bande" aria-label="Bande in deviazioni"><em>σ</em></label></span>`+
-   `<button type="button" data-dd title="Cancella il disegno" aria-label="Cancella il disegno">${ico("cestino")}</button>`;
+   `<button type="button" data-dd title="Cancella il disegno" aria-label="Cancella il disegno">${ico("cestino")}</button><div class="vfc-dcn" hidden></div>`;
   if(SK)W0.appendChild(dc);
   dc.addEventListener("pointerdown",e=>e.stopPropagation());
   // capitale e rischio della posizione: salvati nel browser, la posizione si ricalcola subito
@@ -3009,6 +3009,12 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     const b3=dc.querySelector("[data-lim]");b3.classList.toggle("on",!!o.lim);b3.setAttribute("aria-pressed",String(!!o.lim));
     // v9.407 spread, lotto e (i) dello strumento aperto
     const c=D.p.length==3?contiPos(D):null,q=c&&c.q;dc.classList.toggle("lq",!!q);dc.classList.toggle("lcfd",!!q&&q.sp.t=="cfd");
+    // v9.579 CONTI DENTRO LA POSIZIONE (azioni): data della prossima uscita se cade prima della fine, mossa tipica del titolo
+    //   (mediana delle reazioni passate) e quante volte e' salito. Non nel simulatore, dove il futuro non si conosce.
+    {const T2=(it,en)=>EB_LANG=="en"?en:it,nc=dc.querySelector(".vfc-dcn"),pos=D.k=="lungo"||D.k=="corto",fine=pos&&D.p.length==3?Math.max(D.p[1].t,D.p[2].t):0,
+      e=pos&&!D.sim&&!RP.on&&O.cal?(CAL||[]).find(x=>x.f=="conti"&&x.a==null&&x.t>Date.now()-432e5&&x.t<=fine+432e5):null;nc.hidden=!e;dc.classList.toggle("cnt",!!e);
+     if(e){const rz=(CAL||[]).map(x=>x.rz).filter(x=>x!=null),as=rz.map(Math.abs).sort((a,b)=>a-b),g=new Date(e.t).toLocaleDateString(EB_LOC,{day:"2-digit",month:"2-digit"});
+      nc.innerHTML=`<i>E</i><span><b>${T2("Conti il #, prima della fine","Earnings on #, before the end").replace("#",g)}</b>${rz.length?`<small>${T2("Mossa tipica","Typical move")} ±${fx(as[Math.floor(as.length/2)],1)}% · ${T2("in rialzo # su #","up # of #").replace("#",rz.filter(x=>x>0).length).replace("#",rz.length)}</small>`:""}</span>`;}}
     if(q){const sp=dc.querySelector('[data-lk="sp"]'),lt=dc.querySelector('[data-lk="lot"]');
      if(document.activeElement!==sp)sp.value=q.spU;if(document.activeElement!==lt)lt.value=q.lot;dc.querySelector("[data-lu]").textContent=q.sp.t=="fx"?"pip":"";
      const ok=q.stato=="ok",K=q.k?1/q.k:null,V=q.sp.q,un=q.sp.t=="fx"?" "+String(s[0]).slice(0,3):" "+(q.sp.u||"unità"),

@@ -64,6 +64,17 @@ const M=D.meta;            // impostazioni (pesi, soglie, ora di aggiornamento)
 
 const COL={"STRONG BUY":"var(--sb)","BUY":"var(--b)","NEUTRO":"var(--n)","SELL":"var(--s)","STRONG SELL":"var(--ss)"};
 const fmt=n=>{if(n==null||isNaN(n))return"n/d";const r=Math.round(n);return(r>0?"+":"")+(r==0?0:r).toLocaleString(EB_LOC);};
+// v9.579 numero scritto da una persona -> valore, in tutte e due le lingue ("1,1286" "1.1286" "4.550" "4,550.5" "12.345,6").
+//   Con due separatori decide l'ultimo; con uno solo seguito da 3 cifre puo' essere migliaia o decimali: "rif" (il prezzo di
+//   adesso) sceglie il valore piu' vicino, senza rif vale l'uso della lingua. Prima in inglese 1.1286 diventava 11286.
+//   DEBUG: F12 -> Console -> ebNumero("1.128",1.12)
+function ebNumero(t,rif){let s=String(t==null?"":t).replace(/[\s\u00a0'’]/g,"");if(!/^[+-]?[\d.,]+$/.test(s))return null;
+ const p=s.lastIndexOf("."),c=s.lastIndexOf(","),n=x=>{const v=parseFloat(x);return isFinite(v)?v:null;};
+ if(p>=0&&c>=0){const mig=p>c?/,/g:/\./g;return n(s.replace(mig,"").replace(",","."));}
+ if(p<0&&c<0)return n(s);const k=p>=0?".":",",pz=s.split(k);
+ if(pz.length>2)return n(pz.join(""));const dec=n(pz.join(".")),mig=n(pz.join(""));if(pz[1].length!=3||/^[+-]?0?$/.test(pz[0]))return dec;
+ if(rif>0&&dec>0&&mig>0)return Math.abs(Math.log(dec/rif))<=Math.abs(Math.log(mig/rif))?dec:mig;
+ return k==(EB_LOC=="en-US"?",":".")?mig:dec;}
 const fx=(n,d=2)=>n==null||isNaN(n)?"n/d":n.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
 const sg=(n,d=2)=>n==null||isNaN(n)?"n/d":(n>0?"+":"")+fx(n,d);
 /* v9.82 MAI "n/d" IN PAGINA (Ya, 28/11/2026: "non voglio piu' vederlo in nessun dato, nessuna scheda: al massimo mi

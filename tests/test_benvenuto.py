@@ -22,6 +22,6 @@ def test_borse_chiuse_fuori_dall_avviso():
 def test_css_ordine_e_inglese():
     c = L("stile.css")
     assert "#sig>.kzbv{margin-bottom:24px;display:flex;" in c and "#kpis.kzg>.kzb{" not in c   # v9.549 fuori dalla griglia
-    assert "#kpis.kzg.kzben{grid-template-columns:repeat(auto-fit,minmax(max(220px,min(37.5%," in c                # mai 3 colonne
-    assert "#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz5{order:3}#kpis.kzben>.kz1{order:4}" in c
+    assert "#kpis.kzg.kzben{grid-template-columns:repeat(3,minmax(0,1fr))}" in c      # v9.579 tre card
+    assert "#kpis.kzben>.kz2{order:1}#kpis.kzben>.kz4{order:2}#kpis.kzben>.kz1{order:3}" in c
     assert '"Borse chiuse": "Markets closed"' in L("js/00t_lingua.js")

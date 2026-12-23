@@ -726,7 +726,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  const salvaConto=()=>{try{localStorage.setItem("ebConto",JSON.stringify(mioConto));}catch(e){}};
  const EQUIV={SP500C:"SP500",US10Y_H:"US10Y"};       // strumento -> mercato del modello (v9.175 Treasury coperti = stesso mercato)
  const strum=k=>(P.strumenti||{})[k]||null;
- const num=v=>{const x=parseFloat(String(v||"").replace(/\./g,"").replace(",","."));return isFinite(x)&&x>0?x:0;};
+ const num=v=>{const x=ebNumero(v);return x>0?x:0;};   // v9.579 anche in inglese
  const SOGLIA_ORD=0.02;                               // ordini sotto il 2% del conto: scarto tollerato (niente micro-scambi)
  function contoCalc(p){
   const pos=mioConto.righe.filter(r=>r.k&&r.q>0).map(r=>{const s=strum(r.k)||{},pr=prezzoLive(r.k,s.prezzo);

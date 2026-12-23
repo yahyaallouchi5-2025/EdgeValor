@@ -12,6 +12,8 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-23T14:00",t:"Alert: quanto è vicino il livello",x:"Quando crei un alert vedi quante volte su 10 il prezzo raggiunge quel livello in 20 giorni di borsa, con il movimento recente di quel mercato.",s:"pairs",p:true},
+  {d:"2026-12-23T13:30",t:"Azioni: i conti dentro la tua posizione",x:"Se disegni una posizione long o short su un'azione e i conti escono prima della fine, il grafico mostra la data e la mossa tipica del titolo.",s:"azioni",p:true},
   {d:"2026-12-22T22:20",t:"Meno ripetizioni in Dashboard e Portafogli",x:"La prossima rotazione si legge in Dashboard; in Portafogli il conto alla rovescia compare solo quando ci sono ordini da eseguire. Il risultato del mese è lo stesso nelle due schede, con la giornata di oggi compresa.",s:"port"},
   {d:"2026-12-22T13:00",t:"Navigazione più semplice",x:"Il tasto indietro torna alla scheda di prima. Sul telefono, dentro i Mercati, una riga in alto fa passare da una sezione all'altra con un tocco; su PC «Mercati» apre subito l'ultima sezione usata. Il questionario del profilo si apre dalla Dashboard, con «Cambia profilo».",s:"sig"},
   {d:"2026-12-21T22:30",t:"Portafogli: prima cosa comprare",x:"La scheda Portafogli ora apre con «Cosa comprare e quanto» del tuo profilo; sotto lo storico dal 2006 e il registro dal vivo. In Dashboard la prima card è il tuo portafoglio, con la prossima rotazione.",s:"port"},

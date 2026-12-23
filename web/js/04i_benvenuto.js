@@ -5,7 +5,7 @@
        scelte e "Non sai quale? Te lo diciamo in 1 minuto" (apre il questionario che c'e' gia' nella scheda Portafogli);
      - profilo scelto: "Il tuo portafoglio: Moderato", risultato del mese, tra quanti giorni c'e' la rotazione,
        "Vedi cosa comprare e quanto" e, piccolo, "Cambia profilo".
-   Ordine delle altre card (solo CSS, classe .kzben su #kpis): Clima, Prossimi dati, I portafogli, Concentrazione.
+   Ordine delle altre card (solo CSS, classe .kzben su #kpis): Clima, Prossimi dati, Concentrazione.
    Le borse chiuse per festivita' non stanno piu' nell'avviso giallo in cima: 04a_avvisi.js le lascia in
    window.ebChiuse e qui diventano una riga nella card "Prossimi dati ad alto impatto".
    DATI: D.port (profili, corrente.r = risultato del mese, prossima = data della rotazione). Nessuna chiamata al server.

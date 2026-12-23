@@ -97,6 +97,7 @@ try{(function(){
    <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
    <span class="alw-l">${T_("Avvisami quando il prezzo incrocia")}</span>
    <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
+   <div class="alw-pr" hidden></div>
    <span class="alw-l">${T_("Dove ricevere l'avviso")}</span>
    <div class="alw-can"><div><b>${T_("Campanella del terminale")}</b><span>${T_("sempre attiva")}</span></div><i class="alw-sw on fisso"></i></div>
    <div class="alw-can"><div><b>Email</b><span>${T_("all'indirizzo del tuo account")}</span></div><button type="button" class="alw-sw" data-c="email" aria-label="Email"></button></div>
@@ -107,9 +108,20 @@ try{(function(){
   const pref=await ebAccount.db("notifiche_pref?select=email,push").then(r=>(r||[])[0]||{email:true,push:true}).catch(()=>({email:true,push:true}));
   FIN.querySelector('[data-c="email"]').classList.toggle("on",pref.email!==false);
   FIN.querySelector('[data-c="push"]').classList.toggle("on",pref.push!==false&&pushAttivo());
-  const val=()=>{const v=parseFloat(String(inp.value).replace(/\./g,"").replace(",","."));return isFinite(v)&&v>0?v:null;};
+  const val=()=>{const v=ebNumero(inp.value,tipo=="var"?0:px&&px.p);return v>0?v:null;};   // v9.579 vale anche in inglese (1.1286 era letto 11286)
   const imposta=()=>{if(tipo=="var"){inp.value=num(3,1);}else if(liv>0){inp.value=num(liv,d);}else if(px){inp.value=num(px.p*1.01,d);}aggiorna();};
-  function aggiorna(){const v=val();
+  // v9.579 QUANTE VOLTE IL PREZZO CI ARRIVA (studio del 22/12/2026, probabilita' di tocco): 2*(1-N(distanza/(vol*radice 20)))
+  //   con la volatilita' degli ultimi 60 giorni del mercato aperto. Verificata su cambi e materie prime in due periodi. Senza
+  //   candele giornaliere la riga non compare.
+  const pr=FIN.querySelector(".alw-pr");let vol=null;const FQ=FIN;
+  function tocco(v){const q=vol&&px&&v&&tipo!="var"?Math.abs(Math.log(v/px.p))/(vol*Math.sqrt(20)):null;if(q==null||q<.02){pr.hidden=true;return;}
+   const t=1/(1+.2316419*q),p=2*Math.exp(-q*q/2)/2.5066283*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429)))),n=Math.min(10,Math.round(p*10));
+   const era=pr.querySelector("details[open]");pr.hidden=false;if(pr.dataset.n!=String(n)||!pr.firstChild){pr.dataset.n=n;
+    pr.innerHTML=`<div><span>${T_("Raggiunto entro 20 sedute")} <details class="info"${era?" open":""}><summary title="${T_("Come si legge")}" aria-label="${T_("Informazioni")}">i</summary><div>${T_("Quante volte, con il movimento degli ultimi 60 giorni, il prezzo tocca questo livello in 20 giorni di borsa. Un numero basso indica un livello lontano per questo mercato.")}</div></details></span><b>${n?T_("# su #").replace("#",n).replace("#",10):T_("meno di 1 su 10")}</b></div><i>${"<u></u>".repeat(n)}${"<s></s>".repeat(10-n)}</i>`;}}
+  fetch(EB_RAW+"orari/pubblico/d1/"+S.simbolo+".json").then(r=>r.ok?r.json():null).then(j=>{const c=((j&&j.d)||[]).slice(-61).map(x=>x[4]).filter(x=>x>0);
+   if(c.length<40||FIN!==FQ)return;const r=c.slice(1).map((x,i)=>Math.log(x/c[i])),m=r.reduce((a,x)=>a+x,0)/r.length;vol=Math.sqrt(r.reduce((a,x)=>a+(x-m)**2,0)/(r.length-1))||null;
+   console.info("[EdgeValor] alert: volatilità 60 giorni",S.simbolo,vol);tocco(val());}).catch(e=>console.warn("[EdgeValor] alert: probabilità non calcolata",S.simbolo,e));
+  function aggiorna(){const v=val();tocco(v);
    if(tipo=="var"){sm.textContent=v?"± "+num(v,1)+"% "+T_("dalla chiusura di ieri"):"%";return;}
    sm.textContent=v&&px?(v>=px.p?"+":"−")+num(Math.abs(v/px.p-1)*100,2)+"% "+T_("dal prezzo attuale"):"";}
   FIN.querySelectorAll(".alw-tipi button").forEach(b=>b.onclick=()=>{FIN.querySelectorAll(".alw-tipi button").forEach(x=>x.classList.toggle("on",x==b));tipo=b.dataset.t;imposta();});

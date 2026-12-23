@@ -10,4 +10,4 @@ def test_storico_senza_ripetizioni():
 def test_dashboard_data_e_periodo_una_volta():
     b = L("js/04i_benvenuto.js")
     assert b.count("dataRot()") == 1 and "<em>${esc(dataRot())}</em>" in b     # la data compare una volta sola, nel riquadro
-    assert 'class="kzper">${T("dal")} ${dalTxt}</small>' in L("js/04h_port_dash.js")
+    assert "kz5" not in L("js/04h_port_dash.js")                               # v9.579 riquadro "I portafogli" tolto: era un doppione
