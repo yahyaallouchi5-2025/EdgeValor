@@ -1064,6 +1064,21 @@ def _premium(dest):
                 pass
 
 
+def _schede_a_mano(dest):
+    """v9.575 (Ya, 23/12/2026: "e' molto grave" una scheda con i dati di un'altra societa') Le correzioni delle schede azienda
+    (descrizioni.json, correzioni_profili.json) si applicano anche a OGNI pubblicazione del sito, prima della cifratura: vanno
+    online in pochi minuti invece che col giro USA delle 22:35. Mai bloccante. DEBUG: riga "profili: correzioni a mano"."""
+    import tempfile
+    try:
+        from . import profili
+        with tempfile.TemporaryDirectory() as d:
+            os.symlink(os.path.abspath(dest), os.path.join(d, "pubblico"))      # profili.py lavora su <cartella>/pubblico
+            return profili.applica_manuali(d)
+    except Exception as e:
+        log.error("profili: correzioni non applicate al sito (%s: %s)", type(e).__name__, e)
+        return None
+
+
 def copia_nel_sito(out, ramo="azioni", cartella_locale=None):
     """Copia pubblico/ del ramo git "azioni" dentro <out>/azioni/ (lo fa il workflow del sito).
     Se il ramo non c'e' (primo giorno, PC senza git) non fa niente: la scheda mostra il suo stato vuoto."""
@@ -1077,6 +1092,7 @@ def copia_nel_sito(out, ramo="azioni", cartella_locale=None):
         if os.path.isdir(src):
             shutil.rmtree(dest, ignore_errors=True)
             shutil.copytree(src, dest)
+            _schede_a_mano(dest)
             _premium(dest)
             return True
         return False
@@ -1094,6 +1110,7 @@ def copia_nel_sito(out, ramo="azioni", cartella_locale=None):
                     with open(p, "wb") as fh:
                         fh.write(tf.extractfile(m).read())
         log.info("azioni: dati copiati nel sito (%s)", dest)
+        _schede_a_mano(dest)
         _premium(dest)
         return True
     except Exception as e:
