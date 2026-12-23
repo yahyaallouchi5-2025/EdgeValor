@@ -96,8 +96,13 @@ jobs:
       - run: pip install -q cryptography pillow   # v9.25 pillow: immagini delle email delle campagne (email_campagne_img.py)
       - run: (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter) >/dev/null 2>&1 || echo "font Inter non installato"   # v9.25
       - run: python -m unittest discover -s tests
+      - name: Apre i file Premium cifrati (v9.578)
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
+        run: python -m cot_radar.chiusi apri storico storico
       - id: crea
         env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
           EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}   # v6.97: prezzi ETF ed ETF in euro da EODHD (Yahoo di riserva)
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}       # v9.373 istituto di statistica giapponese (inflazione del Quadro economico)
@@ -106,7 +111,10 @@ jobs:
         run: python main.py --out public
       - name: Salva l'archivio storico (solo dati controllati, mai riscritti)
         if: always()
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
         run: |
+          python -m cot_radar.chiusi chiudi storico storico || exit 1      # v9.578 mai salvare se la cifratura non riesce
           cd storico 2>/dev/null || exit 0
           git add -A -- . ':!*.tmp'
           if git diff --cached --quiet; then echo "archivio invariato"; exit 0; fi
