@@ -1109,6 +1109,13 @@ def copia_nel_sito(out, ramo="azioni", cartella_locale=None):
                     os.makedirs(os.path.dirname(p), exist_ok=True)
                     with open(p, "wb") as fh:
                         fh.write(tf.extractfile(m).read())
+        from . import chiusi                              # v9.578 file Premium: nel ramo sono cifrati
+        for n, b in chiusi.dal_ramo().items():
+            if n.startswith("pubblico/"):
+                p = os.path.join(dest, n[len("pubblico/"):])
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "wb") as fh:
+                    fh.write(b)
         log.info("azioni: dati copiati nel sito (%s)", dest)
         _schede_a_mano(dest)
         _premium(dest)

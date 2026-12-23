@@ -469,6 +469,10 @@ def leggi(cartella_locale=None, ramo="azioni"):
     try:
         subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", ramo], check=True, timeout=120,
                        capture_output=True)
+        from . import chiusi                              # v9.578 nel ramo e' cifrato
+        b = chiusi.dal_ramo().get("pubblico/satellite.json")
+        if b:
+            return json.loads(b)
         txt = subprocess.run(["git", "show", "FETCH_HEAD:pubblico/satellite.json"], check=True, timeout=60,
                              capture_output=True).stdout
         return json.loads(txt)

@@ -50,6 +50,13 @@ def _leggi(cartella, timeout=20):
         repo = os.environ.get("GITHUB_REPOSITORY")
         if not repo:
             return None
+        if cartella.startswith("titoli/"):                # v9.578 le schede nel ramo sono cifrate
+            import subprocess
+            from . import chiusi
+            subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "azioni"], check=True, timeout=120, capture_output=True)
+            b = chiusi.dal_ramo().get("pubblico/" + cartella)
+            if b:
+                return json.loads(b)
         url = f"https://raw.githubusercontent.com/{repo}/azioni/pubblico/{cartella}"
         req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/vetrina"})
         with urllib.request.urlopen(req, timeout=timeout) as r:

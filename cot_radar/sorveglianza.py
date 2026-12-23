@@ -671,6 +671,13 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
 SOGLIA_ERRORI = 3          # volte nelle ultime 2 ore, per sezione
 
 
+def _stato_o_file(url, adesso):
+    """v9.578 i file Premium del ramo azioni sono cifrati: la sorveglianza legge <nome>_stato.json (solo date e controlli);
+    se manca (ramo non ancora riscritto) legge il file intero come prima."""
+    t = "?t=%d" % adesso.timestamp()
+    return _prova(lambda: _json(url.replace(".json", "_stato.json") + t)) or _prova(lambda: _json(url + t)) or {}
+
+
 def problemi_13f(adesso, gi):
     """v9.189 frasi sui portafogli 13F: file non scritto da ORE_13F ore (SEC non letta) e investitori senza il 13F
     dell'ultimo trimestre chiuso quando la scadenza di legge e' passata. gi = pubblico/miliardari.json del ramo azioni."""
@@ -1235,8 +1242,8 @@ def main(argv):
                     accesso=accesso_google(), az_stato=az_stato,
                     ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso)] + candele_d1(adesso) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
-                    gi=_prova(lambda: _json(MILIARDARI + "?t=%d" % adesso.timestamp())) or {},
-                    m7=_prova(lambda: _json(MAG7 + "?t=%d" % adesso.timestamp())) or {},
+                    gi=_stato_o_file(MILIARDARI, adesso),   # v9.578 prima il riassunto pubblico, poi il file intero
+                    m7=_stato_o_file(MAG7, adesso),
                     conti={t: x for t in CONTI_CAMPIONE for x in [_prova(lambda t=t: _json(CONTI_AZ % t + "?t=%d" % adesso.timestamp()))] if x})
     # v9.54/v9.56 registro privato: registro del giro prima ed errori del terminale delle ultime 2 ore
     # v9.483 sentinella dei dati fermi (ogni file letto una volta sola anche se compare in piu' righe)
