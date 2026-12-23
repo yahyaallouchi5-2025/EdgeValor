@@ -609,6 +609,14 @@ def _azione(lang):
 #   caricabile una sola volta): niente file pesanti nel repository. Se un giorno c'e' web/media/<file>, vince quello.
 # v9.449 (Ya, 17/12/2026: "applica il reel sul portatile") reel orizzontale 16:10 senza audio, scene: cicli, Bitcoin, COT, long
 REEL = {"it": "reel_pc2.mp4", "en": "reel_pc2.mp4"}   # v9.451 scene piu' lunghe (41 s)
+# v9.577 video nella lingua della pagina: vale appena il file c'e' in web/media/, altrimenti resta quello di prima
+REEL_NUOVO = {"it": "reel_pc3_it.mp4", "en": "reel_pc3_en.mp4"}
+
+
+def reel_file(lang="it"):
+    """Nome del video del terminale: quello nuovo nella lingua giusta se il file esiste, se no quello precedente."""
+    k = "en" if lang == "en" else "it"
+    return REEL_NUOVO[k] if os.path.exists(os.path.join(WEB_DIR, "media", REEL_NUOVO[k])) else REEL[k]
 REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
 
 
@@ -623,7 +631,7 @@ def video_html(lang="it"):
     """v9.565 sezione "ponte" (Ya, 22/12/2026): titolo, tre cose del terminale e i collegamenti a grafico e simulatore.
     Lo sfondo (web/media/ponte_sfondo.avif) contiene gia' i riquadri; il video del terminale gira sul portatile."""
     en = lang == "en"
-    src = video_src(REEL["en" if en else "it"])
+    src = video_src(reel_file(lang))
     print("[vetrina] video del terminale:", src)
     if en:
         t = {"eti": "In 40 seconds", "h": ("See the terminal", "in action."),
@@ -882,7 +890,7 @@ def crea(cartella):
     # v9.433 video del terminale (web/media/reel-it.mp4, reel-en.mp4, caricati da Ya su GitHub) -> edgevalor.com/media/
     try:
         import shutil
-        for f in sorted(set(REEL.values()) | set(IMG_PONTE) | set(IMG_APERTURA)):
+        for f in sorted(set(REEL.values()) | set(REEL_NUOVO.values()) | set(IMG_PONTE) | set(IMG_APERTURA)):
             src = os.path.join(WEB_DIR, "media", f)
             if os.path.exists(src):
                 os.makedirs(os.path.join(cartella, "media"), exist_ok=True)
