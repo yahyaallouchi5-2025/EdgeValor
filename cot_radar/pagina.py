@@ -379,16 +379,16 @@ def build(data_source=load_all, demo=False, sito=False):
                 quadro_pag["curve"] = cu
         except Exception:
             log.warning("curva dei titoli di Stato non calcolata:\n%s", traceback.format_exc())
-    # v7.60 MODALITA' DI MERCATO dell'S&P 500 (modalita.py): nel dettaglio USA del quadro, solo contesto. Isolata.
+    # v9.586 AMBIENTE DI MERCATO USA (ambiente.py, al posto di modalita.py): nel dettaglio USA, solo contesto. Isolato.
     try:
         if quadro_pag:
-            from . import modalita
-            mo = modalita.calcola(px, storico.CARTELLA if os.path.isdir(storico.CARTELLA) else None)
-            if mo:
-                quadro_pag["modalita"] = mo
+            from . import ambiente
+            am = ambiente.calcola(storico.CARTELLA if os.path.isdir(storico.CARTELLA) else None, scarica=not demo)
+            if am:
+                quadro_pag["ambiente"] = am
     except Exception:
-        log.warning("modalita' di mercato non calcolata:\n%s", traceback.format_exc())
-    # v9.67 REGISTRO UNICO DEI CAMBI DI STATO (stati.py): ciclo economico, allarme recessione, modalita', debito, clima,
+        log.warning("ambiente di mercato non calcolato:\n%s", traceback.format_exc())
+    # v9.67 REGISTRO UNICO DEI CAMBI DI STATO (stati.py): ciclo economico, allarme recessione, ambiente, debito, clima,
     # politica dei tassi. Per ognuno: stato, da quando, stato di prima. Isolato: se fallisce mancano solo "prima -> dopo".
     stati_pag = stati_prem = None
     try:

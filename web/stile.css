@@ -2378,11 +2378,27 @@ html.ptmod-on{overflow:hidden}
 /* v7.40 CICLO DEL DEBITO (dettaglio USA del Quadro economico): 5 fasi in fila, riquadri dei dati, striscia di 15 anni.
    Colori dalle variabili gia' in uso: verde, ambra, ambra+rosso, rosso, accento. */
 .cd-e{--cd:var(--b)}.cd-b{--cd:var(--warn)}.cd-p{--cd:color-mix(in srgb,var(--warn) 50%,var(--s))}.cd-c{--cd:var(--s)}.cd-r{--cd:var(--acc)}
-.cd-fasi.mm-fasi{grid-template-columns:repeat(3,minmax(0,1fr))}
-/* v7.60 telefono: i fumetti delle sezioni del quadro (modalita', ciclo del debito) si aprono a tutta larghezza
+.cd-fasi.am-fasi{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* v7.60 telefono: i fumetti delle sezioni del quadro (ambiente, ciclo del debito) si aprono a tutta larghezza
    sotto il titolo, invece di uscire dallo schermo a sinistra */
 @media (max-width:600px){.qe-st .info{position:static}.qe-st .info div{left:0;right:auto;top:calc(100% + 6px);width:100%;box-sizing:border-box}
- .qe-st .info .qe-tab th,.qe-st .info .qe-tab td{padding:4px 3px;font-size:11.5px}}.mm-p{--cd:var(--s)}.mm-n{--cd:var(--b)}.mm-e{--cd:var(--warn)}   /* v7.60 modalita' di mercato */
+ .qe-st .info .qe-tab th,.qe-st .info .qe-tab td{padding:4px 3px;font-size:11.5px}} 
+/* v9.586 AMBIENTE DI MERCATO (34_quadro.js): tre stati con la percentuale, S&P 500 colorato per stato, sette misure */
+.am-s{--cd:var(--s)}.am-n{--cd:var(--warn)}.am-f{--cd:var(--b)}
+.am .cd-f strong{font-size:18px;font-weight:800;line-height:1.15;color:var(--cd);font-variant-numeric:tabular-nums}
+.am-l{margin:10px 0 0;font-size:12px;color:var(--mute)}
+.am-g{margin:16px 0 6px}.am-gt{display:flex;justify-content:space-between;gap:10px;min-height:18px;margin-bottom:6px;font-size:12px;color:var(--mute)}
+.am-let{color:var(--cd);font-weight:700;font-variant-numeric:tabular-nums}
+.am-gb{position:relative;height:180px;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:pan-y}
+.am-gb svg{display:block;width:100%;height:100%}.am-gb rect{fill:var(--cd);opacity:.1}
+.am-gb polyline{fill:none;stroke:var(--cd);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.am-cur{position:absolute;top:0;bottom:0;width:1px;background:var(--ink2);opacity:.6;pointer-events:none}.am-cur[hidden]{display:none}
+.am-a{position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}.am-a span{position:absolute}
+.am-r{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-size:13px;border-radius:6px;transition:background .15s}
+.am-r:first-child{border-top:0}.am-r:hover{background:color-mix(in srgb,var(--cd) 7%,transparent)}
+.am-r i{width:9px;height:9px;border-radius:50%;background:var(--cd);box-shadow:0 0 8px color-mix(in srgb,var(--cd) 70%,transparent)}
+.am-r b{font-weight:700;color:var(--ink)}.am-r span{color:var(--ink2);text-align:right}
+@media (max-width:600px){.am-gb{height:150px}.am-r{grid-template-columns:10px minmax(0,1fr);row-gap:2px}.am-r span{grid-column:2;text-align:left;font-size:12px}.am .cd-f strong{font-size:16px}}
 .cd-da{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}
 .cd-fasi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .cd-f{display:grid;grid-template-rows:auto 14px;gap:3px;place-content:center;text-align:center;min-height:58px;padding:8px 6px;border-radius:10px;
@@ -2605,7 +2621,7 @@ html.ptmod-on{overflow:hidden}
 /* v7.64 card del mese: 2 riquadri (Drawdown del mese, Positivo) */
 .pmc-k.pk2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:520px){.pmc-k.pk2>div:first-child{grid-column:auto}}
-/* v7.64 FASE DI OGGI (ciclo del debito, modalita' di mercato): niente scritta "oggi"; bordo al neon che gira intorno
+/* v7.64 FASE DI OGGI (ciclo del debito, ambiente di mercato): niente scritta "oggi"; bordo al neon che gira intorno
    alla card e freccina sopra, nel colore della fase. Si sposta da sola: la fase "on" viene dai dati del server. */
 @property --cdang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .cd-fasi{padding-top:20px}

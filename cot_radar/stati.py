@@ -4,7 +4,7 @@ stati.py - v9.67 REGISTRO UNICO DEI CAMBI DI STATO (idea di Ya, 28/11/2026: "e' 
 
 A COSA SERVE
   Il terminale calcola tanti "stati" che cambiano di rado: la fase del ciclo economico di un paese, l'allarme
-  recessione, la modalita' di mercato, il clima (paura / neutro / fiducia), la politica dei tassi di una valuta...
+  recessione, l'ambiente di mercato, il clima (paura / neutro / fiducia), la politica dei tassi di una valuta...
   Prima ogni scheda si calcolava il suo "prima" per conto proprio (e le Novita' lo ricalcolavano nel browser).
   Qui c'e' UN SOLO registro: per ogni indicatore lo stato di oggi, DA QUANDO, e lo stato di PRIMA.
   Da qui leggono: le Novita' (elenco "Mercati": "prima -> dopo"), le card ("favorevoli dal 12/11, prima sfavorevoli")
@@ -13,7 +13,7 @@ A COSA SERVE
 REGOLE (uguali per tutti, in un posto solo)
   1) Uno stato nuovo NON vale subito: deve essere osservato per `conferma` giorni DIVERSI di fila (un giorno = una
      data; piu' giri nello stesso giorno contano una volta). Se nel frattempo torna quello di prima, il conto riparte.
-     conferma = 1 per le fonti che si confermano gia' da sole (ciclo economico: 2 mesi; modalita': 7 giorni di borsa;
+     conferma = 1 per le fonti che si confermano gia' da sole (ciclo economico: 2 mesi; ambiente: 7 giorni di borsa;
      ciclo del debito: 2 trimestri) e per i dati mensili; 3 per i dati che cambiano ogni giorno (clima).
   2) La DATA del cambio e' il giorno in cui il terminale lo ha CONFERMATO (non il mese del dato): cosi' nelle Novita'
      compare in cima il giorno in cui succede. Nel registro resta anche "visto_dal" (primo giorno osservato).
@@ -44,7 +44,8 @@ MAX_CAMBI = 120            # cambi tenuti nel registro (i piu' vecchi escono)
 GIORNI_PAGINA = 60         # la pagina riceve i cambi degli ultimi 60 giorni (elenco "Mercati" delle Novita')
 CLIMA_SOGLIA = 30          # clima >= +30 FIDUCIA, <= -30 PAURA, in mezzo NEUTRO (stessa soglia di 04_dashboard.js)
 CLIMA_CONFERMA = 3         # il clima si muove ogni giorno: 3 giorni di fila prima di dire che e' cambiato
-NOMI_MODALITA = {"PESSIMISMO": "Pessimismo", "NORMALE": "Normale", "ECCESSO": "Eccesso"}
+NOMI_AMBIENTE = {"SFAVOREVOLE": "Sfavorevole", "NEUTRO": "Neutro", "FAVOREVOLE": "Favorevole"}
+RITIRATI = ("modalita",)     # v9.586 indicatori tolti dal terminale: escono anche dal registro (niente avvisi su schede sparite)
 FASI_DEBITO = ["Espansione", "Bolla", "Picco", "Crisi", "Riduzione del debito"]
 NOMI_POLITICA = {"rialzo": "Tassi in rialzo", "taglio": "Tassi in calo", "ferma": "Tassi fermi"}
 
@@ -80,6 +81,8 @@ RINOMINATI = {"ciclo": {"Recessione": "Rallentamento"}}
 
 
 def _rinomina(reg):
+    reg["stati"] = {k: v for k, v in reg["stati"].items() if v.get("gruppo") not in RITIRATI}
+    reg["cambi"] = [c for c in reg["cambi"] if c.get("gruppo") not in RITIRATI]
     for x in list(reg["stati"].values()) + reg["cambi"]:
         m = RINOMINATI.get(x.get("gruppo")) or {}
         for campo in ("stato", "prima", "dopo"):
@@ -203,7 +206,7 @@ def rotazione(port):
 
 def osserva(quadro=None, market=None, carry=None, port=None):
     """Legge gli stati di oggi dai blocchi gia' calcolati della pagina. Ogni blocco e' facoltativo (None = saltato).
-    quadro = economie.calcola() (+ "modalita" e "debito"), market = {"risk": ...}, carry = pagina del carry ("politica")."""
+    quadro = economie.calcola() (+ "ambiente" e "debito"), market = {"risk": ...}, carry = pagina del carry ("politica")."""
     out = []
     for x in (quadro or {}).get("economie") or []:
         if not x.get("id"):
@@ -216,11 +219,11 @@ def osserva(quadro=None, market=None, carry=None, port=None):
         if x.get("allarme") is not None:
             out.append({"k": "allarme:" + x["id"], "nome": "Allarme recessione " + x["nome"], "gruppo": "allarme",
                         "stato": "Acceso" if x["allarme"] else "Spento"})
-    m = (quadro or {}).get("modalita") or {}
-    if m.get("modo"):
-        out.append({"k": "modalita", "nome": "Modalità di mercato", "gruppo": "modalita",
-                    "stato": NOMI_MODALITA.get(m["modo"], m["modo"]),
-                    "seme": {"prima": NOMI_MODALITA.get(m.get("prima"), m.get("prima")), "dal": m.get("conf")}
+    m = (quadro or {}).get("ambiente") or {}
+    if m.get("stato"):
+        out.append({"k": "ambiente", "nome": "Ambiente di mercato", "gruppo": "ambiente",
+                    "stato": NOMI_AMBIENTE.get(m["stato"], m["stato"]),
+                    "seme": {"prima": NOMI_AMBIENTE.get(m.get("prima"), m.get("prima")), "dal": m.get("conf")}
                     if m.get("prima") and m.get("conf") else None})
     d = (quadro or {}).get("debito") or {}
     storia = d.get("storia") or []
@@ -251,7 +254,7 @@ def osserva(quadro=None, market=None, carry=None, port=None):
 
 
 # --------------------------------------------------------------------------- per la pagina
-PUBBLICI = ("ciclo", "allarme", "modalita", "debito", "clima", "rotazione")     # gia' visibili a tutti nella Dashboard
+PUBBLICI = ("ciclo", "allarme", "ambiente", "debito", "clima", "rotazione")     # gia' visibili a tutti nella Dashboard
 
 
 def vista(reg, oggi, premium=False):

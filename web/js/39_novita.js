@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-23T19:00",t:"Ambiente di mercato USA",x:"Nel Quadro economico, dettaglio USA: sette misure in un solo stato e la probabilità di un drawdown oltre il 10% nei 3 mesi dopo. Prende il posto della Modalità di mercato.",s:"sig",q:".am-fasi",apri:'#quadro .qe-card[data-id="usa"]:not(.on)'},
   {d:"2026-12-23T16:00",t:"Bitcoin: un solo selettore",x:"Scegli l'indicatore e il grafico fa il resto: colora il prezzo e lo mostra sotto. Nuovo l'indicatore Trend: quanto il prezzo è lontano dalla tendenza di lungo periodo.",s:"btc"},
   {d:"2026-12-23T14:00",t:"Alert: quanto è vicino il livello",x:"Quando crei un alert vedi quante volte su 10 il prezzo raggiunge quel livello in 20 giorni di borsa, con il movimento recente di quel mercato.",s:"pairs",p:true},
   {d:"2026-12-23T13:30",t:"Azioni: i conti dentro la tua posizione",x:"Se disegni una posizione long o short su un'azione e i conti escono prima della fine, il grafico mostra la data e la mossa tipica del titolo.",s:"azioni",p:true},
@@ -408,8 +409,8 @@
  try{const QE=id=>`#quadro .qe-card[data-id="${id}"]:not(.on)`;
   const COME={ciclo:c=>({x:"Fase confermata per 2 mesi di fila.",q:".qe-mappa",apri:QE(c.k.split(":")[1])}),
    allarme:c=>({x:"Regola di Sahm: disoccupazione salita di 0,5 punti dal minimo dell'ultimo anno.",q:".qe-det",apri:QE(c.k.split(":")[1])}),
-   modalita:()=>({x:"Confermata dopo 7 giorni di borsa di fila.",q:".mm-fasi",apri:QE("usa")}),
-   debito:()=>({x:"Fase confermata per 2 trimestri di fila.",q:".cd-fasi:not(.mm-fasi)",apri:QE("usa")}),
+   ambiente:()=>({x:"Confermato dopo 7 giorni di borsa di fila.",q:".am-fasi",apri:QE("usa")}),
+   debito:()=>({x:"Fase confermata per 2 trimestri di fila.",q:".cd-fasi:not(.am-fasi)",apri:QE("usa")}),
    clima:()=>({x:"Confermato dopo 3 giorni di fila.",q:".kz2"}),
    // v9.73 rotazione mensile dei portafogli: quanti mercati entrano ed escono per profilo (i nomi sono nella scheda)
    rotazione:c=>({t:`Rotazione di ${c.dopo.toLowerCase()}`,x:c.nota||"Composizione del mese aggiornata.",s:"port"})};

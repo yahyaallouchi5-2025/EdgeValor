@@ -94,7 +94,7 @@ class TestOsserva(unittest.TestCase):
          "cambio": {"prima": "Stagflazione", "dopo": "Rallentamento", "mese": "2026-08"}},
         {"id": "usa", "nome": "USA", "regime": "Ripresa", "allarme": False},
         {"id": "jpn", "nome": "Giappone", "regime": "Stagflazione"}],          # senza dato sulla disoccupazione
-        "modalita": {"modo": "NORMALE", "prima": "PESSIMISMO", "conf": "2026-11-10", "da": "2026-11-02"},
+        "ambiente": {"stato": "NEUTRO", "prima": "FAVOREVOLE", "conf": "2026-11-10", "da": "2026-11-02"},
         "debito": {"storia": [["2025-T1", 3], ["2025-T2", 3], ["2025-T3", 4], ["2025-T4", 4], ["2026-T1", 4]]}}
 
     def test_tutti_gli_indicatori(self):
@@ -106,7 +106,7 @@ class TestOsserva(unittest.TestCase):
         self.assertEqual(o["allarme:aus"]["stato"], "Acceso")
         self.assertEqual(o["allarme:usa"]["stato"], "Spento")
         self.assertNotIn("allarme:jpn", o)
-        self.assertEqual((o["modalita"]["stato"], o["modalita"]["seme"]), ("Normale", {"prima": "Pessimismo", "dal": "2026-11-10"}))
+        self.assertEqual((o["ambiente"]["stato"], o["ambiente"]["seme"]), ("Neutro", {"prima": "Favorevole", "dal": "2026-11-10"}))
         self.assertEqual((o["debito"]["stato"], o["debito"]["seme"]), ("Riduzione del debito", {"prima": "Crisi", "dal": "2025-10-01"}))
         self.assertEqual((o["clima"]["stato"], o["clima"]["conferma"]), ("Paura", stati.CLIMA_CONFERMA))
         self.assertEqual(o["tassi:EUR"]["stato"], "Tassi in calo")
@@ -125,6 +125,12 @@ class TestOsserva(unittest.TestCase):
 
 
 class TestVistaESalvataggio(unittest.TestCase):
+    def test_indicatore_ritirato_esce_dal_registro(self):
+        # v9.586 la "Modalita' di mercato" non esiste piu': ne' stato ne' cambi, altrimenti le Novita' aprirebbero il vuoto
+        r = stati._rinomina({"stati": {"modalita": {"gruppo": "modalita", "stato": "Normale"}, "clima": {"gruppo": "clima", "stato": "Neutro"}},
+                             "cambi": [{"k": "modalita", "gruppo": "modalita", "d": "2026-12-01"}, {"k": "clima", "gruppo": "clima", "d": "2026-12-02"}]})
+        self.assertEqual((list(r["stati"]), [c["k"] for c in r["cambi"]]), (["clima"], ["clima"]))
+
     def test_vista_pubblica_e_premium_separate(self):
         reg = stati._vuoto()
         stati.applica(reg, stati.osserva(TestOsserva.QUADRO, {"risk": 0}, {"politica": {"EUR": {"stato": "taglio"}}}), "2026-11-20")
@@ -136,8 +142,8 @@ class TestVistaESalvataggio(unittest.TestCase):
         self.assertEqual(prem["stati"]["tassi:EUR"], {"nome": "Politica dei tassi EUR", "gruppo": "tassi",
                                                       "stato": "Tassi fermi", "dal": "2026-11-28", "prima": "Tassi in calo"})
         self.assertEqual([c["k"] for c in prem["cambi"]], ["tassi:EUR"])
-        # pubblica: solo i cambi degli ultimi 60 giorni (modalita' del 10/11 si', Australia del 1/9 e debito 2025 no)
-        self.assertEqual([c["k"] for c in pub["cambi"]], ["modalita"])
+        # pubblica: solo i cambi degli ultimi 60 giorni (ambiente del 10/11 si', Australia del 1/9 e debito 2025 no)
+        self.assertEqual([c["k"] for c in pub["cambi"]], ["ambiente"])
         self.assertEqual(pub["stati"]["ciclo:aus"]["prima"], "Stagflazione")          # ma la provenienza resta sulla card
 
     def test_si_scrive_solo_con_salva(self):

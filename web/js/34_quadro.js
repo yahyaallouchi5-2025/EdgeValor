@@ -91,29 +91,49 @@ try{(function(){
    <div class="cd-fasi" role="img" aria-label="Fase del ciclo del debito: ${d.fase}">${CD.map((f,i)=>`<div class="cd-f ${CDC[i]}${i==k?" on":""}"><b>${f}</b>${i==k?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}</div>
    <p class="cd-frase"><b class="${CDC[k]}">${d.fase}</b>: ${CDF[k]}.</p>
    <div class="qe-ind cd-ind">${tiles}</div>${striscia}</div>`;}
- // v7.60 MODALITA' DI MERCATO (solo USA): E.modalita da cot_radar/modalita.py = {modo, dist, soglia, data, dal,
- //   storico:{modo:[eccesso 3 mesi %, positivi %, drawdown medio %, casi]}}. Tre fasi in fila (oggi accesa),
- //   una frase e lo storico nella (i). Solo contesto: lo studio del 12/11/2026 non ha trovato un vantaggio operativo.
- const MM=["PESSIMISMO","NORMALE","ECCESSO"],MMN=["Pessimismo","Normale","Eccesso"],MMC=["mm-p","mm-n","mm-e"];
- const MMF=["S&amp;P 500 sotto la media a 200 giorni","S&amp;P 500 sopra la media a 200 giorni, sotto la soglia di eccesso","S&amp;P 500 sopra la media oltre l'80&deg; percentile degli ultimi 5 anni"];
- function modalitaHTML(){const m=E.modalita;if(!m||!m.modo)return "";
-  const k=MM.indexOf(m.modo),s=m.storico;
-  // v8.40 cambio CONFERMATO di recente: etichetta "Nuovo" (14 giorni) con lo stato di prima; stato del giorno non
-  // ancora confermato: una riga discreta sotto (la modalita' cambia solo dopo m.n giorni di borsa di fila)
-  const gg=d=>d.slice(8,10)+"/"+d.slice(5,7),fresco=m.conf&&(Date.now()-new Date(m.conf+"T12:00:00"))/864e5<=14;
-  const nuovo=fresco&&m.prima?`<span class="stnuovo" title="Prima: ${MMN[MM.indexOf(m.prima)]}"><i></i>Nuovo dal ${gg(m.da)}</span>`:"";
-  const attesa=m.attesa?`<p class="stattesa">Oggi ${MMN[MM.indexOf(m.attesa.modo)].toLowerCase()} da ${m.attesa.giorni} ${m.attesa.giorni==1?"giorno":"giorni"} di borsa: la modalit&agrave; cambia dopo ${m.n||7} di fila.</p>`:"";
-  const tabM=s?`<table class="qe-tab"><tr><th>Modalit&agrave;</th><th class="num">3 mesi</th><th class="num">Positivi</th><th class="num">Drawdown</th><th class="num">Casi</th></tr>${MM.filter(x=>s[x]).map((x,i)=>`<tr><td>${MMN[MM.indexOf(x)]}</td><td class="num ${s[x][0]>=0?"up":"down"}">${pc(s[x][0])}</td><td class="num">${s[x][1]}%</td><td class="num down">${pc(s[x][2])}</td><td class="num">${s[x][3]}</td></tr>`).join("")}</table>`:"";
-  return `<div class="qe-sez"><div class="qe-st"><h4>Modalit&agrave; di mercato</h4>${info(`Lo stato d'animo del mercato USA, dal prezzo dell'S&amp;P 500. Regole fisse:<br>
-    <b>Pessimismo</b>: prezzo sotto la media dei 200 giorni.<br>
-    <b>Eccesso</b>: prezzo sopra la media pi&ugrave; dell'80% delle volte negli ultimi 5 anni (oggi la soglia &egrave; ${pc(m.soglia)}).<br>
-    <b>Normale</b>: tutti gli altri casi.<br>
-    Un cambio vale solo dopo ${m.n||7} giorni di borsa di fila nello stesso stato: cos&igrave; la modalit&agrave; non va avanti e indietro quando il prezzo &egrave; vicino alla soglia.${m.prima&&m.da?` Prima di ${MMN[k].toLowerCase()} (dal ${gg(m.da)}): ${MMN[MM.indexOf(m.prima)].toLowerCase()}.`:""}<br><br>
-    ${tabM?`<b>Com'&egrave; andata dal ${(m.dal||"").slice(0,4)}</b>: a ogni fine mese, S&amp;P 500 con dividendi nei 3 mesi dopo${m.liquidita?" oltre la liquidit&agrave;":""}, quota di casi positivi e drawdown medio nei 3 mesi.${tabM}`:""}
-    <b>Non entra nei portafogli</b>: nelle nostre prove ridurre in eccesso non ha aiutato e il pessimismo si &egrave; capovolto (fino al 2010 conveniva stare fuori, dal 2011 sono stati i mesi migliori, con drawdown pi&ugrave; ampi).`)}
-    ${nuovo}<span class="cd-da">S&amp;P 500 ${pc(m.dist)} dalla media</span></div>
-   <div class="cd-fasi mm-fasi" role="img" aria-label="Modalit&agrave; di mercato: ${MMN[k]}">${MM.map((x,i)=>`<div class="cd-f ${MMC[i]}${i==k?" on":""}"><b>${MMN[i]}</b>${i==k?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}</div>
-   <p class="cd-frase"><b class="${MMC[k]}">${MMN[k]}</b>: ${MMF[k]}.</p>${attesa}</div>`;}
+ // v9.586 AMBIENTE DI MERCATO (solo USA, al posto della "Modalita' di mercato": leggevano entrambe il trend dell'S&P 500).
+ //   E.ambiente da cot_radar/ambiente.py = {stato, punti, da, conf, prima, attesa, n, voci:{misura:+1/0/-1}, val, freq:[%,%,%],
+ //   g:{dal, p:[prezzo di ogni settimana], s:"0..2" (stato di ogni settimana)}}. Dall'alto: i 3 stati con la loro
+ //   percentuale (oggi acceso), il grafico dell'S&P 500 colorato per stato, le 7 misure. Nessun numero gia' presente altrove.
+ const AM=["SFAVOREVOLE","NEUTRO","FAVOREVOLE"],AMN=["Sfavorevole","Neutro","Favorevole"],AMC=["am-s","am-n","am-f"];
+ const ggm=d=>`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`;
+ function ambienteHTML(){const m=E.ambiente;if(!m||!m.stato)return "";
+  const k=AM.indexOf(m.stato),v=m.voci||{},z=m.val||{},tre=(x,a,b,c)=>x>0?a:x<0?c:b,sg=x=>(x>0?"+":"")+fx(x,1)+"%";
+  // testo di ogni misura: cosa si vede oggi, in poche parole
+  const R=[["trend","Trend dell'S&amp;P 500",tre(v.trend,"media a 50 giorni sopra quella a 200","","media a 50 giorni sotto quella a 200")],
+   ["prezzo_tassi","Prezzo e tassi a 3 mesi",`${z.sopra12?"prezzo sopra la media a 12 mesi":"prezzo sotto la media a 12 mesi"}, ${tre(z.tassi,"tassi in aumento","tassi stabili","tassi in calo")}`],
+   ["credito","Rendimento delle obbligazioni aziendali",z.credito==null?"":`${sg(z.credito)} in 6 mesi`],
+   ["tasso10","Treasury 10 anni",tre(v.tasso10,"sotto la sua tendenza","in linea con la sua tendenza","sopra la sua tendenza")],
+   ["materie","Materie prime",z.materie==null?"":`${sg(z.materie)} in un anno`],
+   ["finanziari","Titoli finanziari",tre(v.finanziari,"sopra la media a 200 giorni","vicini alla media a 200 giorni","sotto la media a 200 giorni")],
+   ["vix","Volatilit&agrave; attesa (VIX)",tre(v.vix,"alta rispetto all'ultimo anno","nella norma dell'ultimo anno","bassa rispetto all'ultimo anno")]]
+   .filter(r=>v[r[0]]!=null);
+  const righe=R.map(r=>{const c=v[r[0]]+1;return `<div class="am-r ${AMC[c]}"><i title="${AMN[c]}"></i><b>${r[1]}</b><span>${r[2]}</span></div>`;}).join("");
+  const nuovo=m.prima&&(Date.now()-new Date(m.conf+"T12:00:00"))/864e5<=14?`<span class="stnuovo" title="Prima: ${AMN[AM.indexOf(m.prima)]}"><i></i>Nuovo dal ${ggm(m.da).slice(0,5)}</span>`:"";
+  const attesa=m.attesa?`<p class="stattesa">Oggi ${AMN[AM.indexOf(m.attesa.stato)].toLowerCase()} da ${m.attesa.giorni} ${m.attesa.giorni==1?"giorno":"giorni"} di borsa: l'ambiente cambia dopo ${m.n||7} di fila.</p>`:"";
+  return `<div class="qe-sez am"><div class="qe-st"><h4>Ambiente di mercato</h4>${info(`<b>Cos'&egrave;</b>: sette misure su prezzo, tassi, credito, materie prime e volatilit&agrave;, sommate in un solo stato. Il trend vale doppio.<br>
+    <b>A cosa serve</b>: dice quanto &egrave; probabile un drawdown ampio dell'S&amp;P 500, non dove andr&agrave; il prezzo.<br>
+    <b>Percentuali</b>: quante volte, dal 1973, l'S&amp;P 500 ha perso oltre il 10% nei 3 mesi dopo.<br>
+    <b>Limite</b>: gli shock improvvisi, come marzo 2020, non si vedono in anticipo.<br>
+    Uno stato nuovo vale dopo ${m.n||7} giorni di borsa di fila.`)}
+    ${nuovo}<span class="cd-da">${AMN[k]} dal ${ggm(m.da)}</span></div>
+   <div class="cd-fasi am-fasi" role="img" aria-label="Ambiente di mercato: ${AMN[k]}">${AMN.map((n,i)=>`<div class="cd-f ${AMC[i]}${i==k?" on":""}"><b>${n}</b><strong>${m.freq[i]}%</strong>${i==k?'<i class="cd-fr" aria-hidden="true">&#9660;</i>':""}</div>`).join("")}</div>
+   <p class="am-l">Probabilit&agrave; di un drawdown oltre il 10% nei 3 mesi dopo</p>${attesa}${amGraf(m.g)}<div class="am-v">${righe}</div></div>`;}
+ // grafico: una linea per ogni tratto con lo stesso stato, sfondo tenue dello stesso colore; si adatta alla larghezza
+ function amGraf(g){if(!g||!g.p||g.p.length<20)return "";
+  const n=g.p.length-1,H=100,l=g.p.map(Math.log),mn=Math.min(...l),mx=Math.max(...l),Y=v=>(H-5-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(2);
+  let h="";for(let i=0;i<n;){const c=g.s[i+1];let j=i+1;while(j<n&&g.s[j+1]==c)j++;   // tratto i..j nel colore della settimana di arrivo
+   h+=`<g class="${AMC[+c]}"><rect x="${i}" y="0" width="${j-i}" height="${H}"/><polyline points="${l.slice(i,j+1).map((v,q)=>`${i+q},${Y(v)}`).join(" ")}"/></g>`;i=j;}
+  const t0=new Date(g.dal+"T12:00:00Z"),a0=+g.dal.slice(0,4),anni=[];
+  for(let a=a0+(g.dal.slice(5)>"01-10"?1:0);;a+=2){const x=(Date.UTC(a,0,4)-t0)/6048e5/n*100;if(x>97)break;anni.push(`<span style="${x>88?"right:0":`left:${Math.max(0,x).toFixed(1)}%`}">${a}</span>`);}
+  return `<div class="am-g"><div class="am-gt"><span>S&amp;P 500</span><b class="am-let" aria-live="polite"></b></div><div class="am-gb"><svg viewBox="0 0 ${n} ${H}" preserveAspectRatio="none" aria-hidden="true">${h}</svg><i class="am-cur" hidden></i></div><div class="am-a">${anni.join("")}</div></div>`;}
+ // lettura sul grafico: passando il mouse o il dito compaiono settimana, prezzo e stato (un solo ascoltatore per tutta la sezione)
+ function amLeggi(e){const b=e.target.closest&&e.target.closest(".am-gb"),g=E.ambiente&&E.ambiente.g;if(!b||!g)return;
+  const r=b.getBoundingClientRect(),n=g.p.length-1,i=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n))),d=new Date(Date.parse(g.dal+"T12:00:00Z")+i*6048e5).toISOString().slice(0,10);
+  const c=b.querySelector(".am-cur"),t=b.parentElement.querySelector(".am-let");c.hidden=false;c.style.left=i/n*100+"%";
+  t.className="am-let "+AMC[+g.s[i]];t.textContent=`${ggm(d)} · ${g.p[i].toLocaleString(EB_LOC,{useGrouping:"always"})} · ${T(AMN[+g.s[i]])}`;}
+ el.addEventListener("pointermove",amLeggi);el.addEventListener("pointerdown",amLeggi);
+ el.addEventListener("pointerout",e=>{const b=e.target.closest&&e.target.closest(".am-gb");if(b&&!b.contains(e.relatedTarget)){b.querySelector(".am-cur").hidden=true;b.parentElement.querySelector(".am-let").textContent="";}});
  // v7.22d: il dettaglio (mappa, indicatori, ciambelle) si apre SOLO al click su una card; un secondo click lo chiude
  let sel=null;
  let borsa=null;                                           // top.json "economie": arriva dopo, se c'e'
@@ -182,7 +202,7 @@ try{(function(){
   //  L'avviso in pagina compare SOLO se c'e' un allarme recessione (informazione che serve vedere subito).
   return `<div class="qe-dh">${bandiera(x.id)}<b class="${f[1]}">${x.regime}</b>${x.allarme?`<span class="qe-al on">${ALL(x)}</span>`:""}
     <span class="qe-dhi">${info(`<b>${esc(x.nome)}</b>: ${f[3].toLowerCase()}. Dati di ${meseIt(x.mese)}.${x.allarme?` <b>${ALL(x)}</b> attivo.`:""}${x.voti?` <b>Crescita</b>: ${x.voti.su} su ${x.voti.tot} indicatori in aumento.`:""}<br><b>Anticipatore OCSE</b>: sopra 100 la crescita &egrave; sopra la media. <b>Inflazione</b>: prezzi al consumo in 12 mesi. <b>Disoccupazione</b>: quota della forza lavoro senza impiego.`)}</span></div>
-   <div class="qe-main">${mappa}<div class="qe-ind qe-n${tiles.filter(Boolean).length}">${tiles.join("")}</div></div>${x.id=="usa"?modalitaHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
+   <div class="qe-main">${mappa}<div class="qe-ind qe-n${tiles.filter(Boolean).length}">${tiles.join("")}</div></div>${x.id=="usa"?ambienteHTML()+debitoHTML():""}${curvaHTML(x.id)}${settHTML}${idx}${cot}`;}
  /* v9.96 CURVA DEI TITOLI DI STATO (titoli_stato.py -> E.curve[id] = {paese, oggi:{3M,2Y,5Y,10Y,30Y}, anno:{...}, data, it?}).
     Grafico: rendimento per scadenza, oggi (linea piena) e un anno fa (tratteggio); per l'Eurozona Germania e Italia.
     Accanto: pendenza 10-2 anni (non per gli USA: c'e' gia' la scheda "Curva 10-2 anni" da FRED) e spread BTP-Bund.

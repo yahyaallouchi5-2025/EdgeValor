@@ -1,0 +1,12 @@
+STUDI DEL 23/12/2026
+1) AMBIENTE DI MERCATO (Ned Davis, Being Right or Making Money, 2014) - 7 misure, S&P 500 dal 1973, stato confermato 7 giorni.
+   Quante volte l'S&P 500 perde oltre il 10% nei 3 mesi dopo:          sfavorevole  neutro  favorevole
+     tutto il periodo                                                     28,1%      13,8%     7,1%
+     fino a settembre 2014                                                27,3%      14,3%     5,6%
+     da ottobre 2014 (dopo il libro)                                      32,7%      11,8%    11,4%
+   Dopo il 2014 distingue lo sfavorevole dal resto, non il neutro dal favorevole; episodi sfavorevoli pochi (5), pesa il 2022.
+   Come segnale di rendimento e' debole (P = 0,09 dopo il libro; cambia segno togliendo una misura). Marzo 2020 non visto.
+   USO: solo contesto, misura di rischio. Nessun effetto su portafogli e punteggi.
+2) VIX breve/lungo, beni voluttuari/prima necessita', azioni/obbligazioni: segno opposto nei due periodi. Scartati.
+3) ESPONENTE DI HURST (DFA, 110 mercati): medio 0,49; Bitcoin 0,56, S&P 500 0,45, Nasdaq 100 0,44. Come filtro del trend: differenza
+   +0,08 (t 1,3) fino al 2015, 0,00 (t 0,1) dal 2016; H di oggi contro H dopo 2 anni: correlazione 0,13. Scartato come segnale.
