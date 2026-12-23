@@ -1,0 +1,35 @@
+# ripristino.yml - v9.589 TORNA ALLA VERSIONE PRECEDENTE (Ya, 23/12/2026: "non aver bisogno di te per far ripartire il terminale")
+# Annulla l'ultimo aggiornamento pubblicato e ricostruisce il sito. Avviato una seconda volta rimette l'aggiornamento
+# (annulla il ripristino): nessuna versione si perde, resta tutto nella storia. I dati non si toccano, solo il codice.
+# Da dove: Registro anomalie -> "Torna alla versione precedente" (funzione riavvia), oppure Actions -> Ripristino -> Run workflow.
+name: Ripristino
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: aggiornamento        # mai insieme a un aggiornamento in corso
+jobs:
+  ripristina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 60
+      - name: Annulla l'ultimo aggiornamento
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          C=$(git log --format=%H --grep='^aggiornamento automatico' --grep='^ripristino automatico' -1)
+          [ -n "$C" ] || { echo "::error::nessun aggiornamento da annullare"; exit 1; }
+          echo "annullo: $(git log -1 --format='%h %cd %s' "$C")"
+          git revert --no-commit "$C"
+          # il pacchetto dell'aggiornamento non deve tornare nella cartella, o verrebbe applicato di nuovo
+          git rm -qf --ignore-unmatch aggiornamento/*.b64 aggiornamento/*.patch 2>/dev/null || true
+          git commit -m "ripristino automatico: annullato $(git log -1 --format=%h "$C")"
+          git push
+      - name: Ricostruisci il sito
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sito.yml --ref main
