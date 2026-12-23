@@ -168,10 +168,9 @@
  // niente menu del tasto destro / fumetto del telefono sulla pressione lunga
  el.addEventListener("contextmenu",e=>{if(e.target.closest(".hbcard"))e.preventDefault();});
  // in modifica (e subito dopo la pressione lunga) il tocco non apre la scheda: si ferma prima dell'ascoltatore globale
- // v9.593 il grafico si apre da qui; "Paesi" apre i Paesi (dal menu la stessa voce porta alla Community)
- el.addEventListener("click",e=>{const g=e.target.closest("[data-grafico]"),p=e.target.closest('.hx-c[data-vai="paesi"]');if(inModifica||ignoraClick)return;
-  if(g){try{apriGrafico(spec());}catch(er){fail("Grafico",null,er);}return;}
-  if(p){e.preventDefault();e.stopPropagation();window.__fsDir=1;try{go("paesi");}finally{window.__fsDir=0;}}});
+ // v9.593 il grafico si apre da qui
+ el.addEventListener("click",e=>{const g=e.target.closest("[data-grafico]");if(inModifica||ignoraClick)return;
+  if(g){try{apriGrafico(spec());}catch(er){fail("Grafico",null,er);}return;}});
  el.addEventListener("click",e=>{if(e.target.closest(".hbfine")){modifica(false);return;}
   if(e.target.closest(".hbrip")){sposta(()=>{const g=griglia();BASE.forEach(t=>{const c=g.querySelector(`.hbcard[data-vai="${t}"]`);if(c)g.appendChild(c);});});
    salva(ordineDom());aspetta();return;}

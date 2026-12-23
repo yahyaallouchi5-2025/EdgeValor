@@ -4469,7 +4469,7 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .side.v2 .ssv{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 10px;border:0;border-radius:9px;background:none;
  color:var(--mute);font:500 13px system-ui;text-align:left;cursor:pointer}
 .side.v2 .ssv:hover{background:rgba(255,255,255,.04);color:var(--ink)}.side.v2 .ssv.on{color:#fff;background:rgba(255,255,255,.06)}
-.side.v2 .ssv svg{width:14px;height:14px}.side.v2 .stutti{color:var(--acc);font-weight:600}
+.side.v2 .ssv[hidden]{display:none}.side.v2 .ssv svg{width:14px;height:14px}.side.v2 .stutti{color:var(--acc);font-weight:600}
 /* watchlist e invito */
 .side.v2 #lapri .sdett{display:none}
 .side.v2 .snum{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font:750 11px system-ui;font-style:normal;

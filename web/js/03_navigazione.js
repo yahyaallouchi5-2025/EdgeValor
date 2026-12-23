@@ -32,22 +32,21 @@ document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>{docum
  b.classList.add("on");const sez=$(b.dataset.t);if(sez)sez.classList.add("on");
  if(b.dataset.t=="volat"){const c=$("corr");if(c)c.classList.add("on");}       // v9.397 sotto la volatilita' le correlazioni
  fusione(b.dataset.t);storia(b.dataset.t);schedeMercati(b.dataset.t);
- chiudiMenu();segnaGruppi();window.scrollTo({top:0});
- // v9.475 Community delle idee accesa: "Paesi" dal menu porta alla Community (dal selettore in alto resta sui Paesi)
- if(b.dataset.t=="paesi"&&window.ebIdeeOn&&!window.__fsDir){const q=document.querySelector('#nav button[data-t="idee"]');if(q)q.click();}});
+ chiudiMenu();segnaGruppi();window.scrollTo({top:0});});
 // v9.423 SCHEDE UNITE (Ya, 16/12/2026: "Macro con Notizie, Paesi con Potere d'acquisto, COT con Live"): ogni coppia e'
 //   una sola card nella pagina Mercati, col nome corto della scheda madre (Macro, COT, Paesi: Ya, "si sottintende"); in cima alle due schede c'e' un selettore a due voci che passa dall'una all'altra.
 //   Le sezioni restano quelle di prima (dati, lucchetti Premium e link diretti invariati): il selettore sta FUORI dalle
 //   sezioni, cosi' quando una scheda si ridisegna non lo cancella. DEBUG: document.getElementById("fsub")
 // v9.475 (Ya, 19/12/2026: "la scheda Paesi e Community si trasformano nella Community delle idee") con la Community delle
-//   idee accesa (window.ebIdeeOn, 44d_idee.js) il terzo gruppo ha tre voci: Community (idee), Paesi, Potere d'acquisto.
-//   Chi arriva su "paesi" dal menu, dalle card o dalla barra laterale atterra sulla Community; dal selettore si va dove si clicca.
+//   idee accesa (window.ebIdeeOn, 44d_idee.js) il terzo gruppo e' Community (idee) + Potere d'acquisto.
+// v9.595 (Ya, 24/12/2026: "togli questa scheda duplicata") Paesi ha la sua voce e la sua card in Mercati: esce dal gruppo.
 function fusione(t){const G=[[["mkt","Macro"],["notizie","Notizie"]],[["assets","COT"],["verifica","Live"]],
-  window.ebIdeeOn?[["idee","Community"],["paesi","Paesi"],["costo","Potere d'acquisto"]]:[["paesi","Paesi"],["costo","Community"]]],C=G.flat();
+  window.ebIdeeOn?[["idee","Community"],["costo","Potere d'acquisto"]]:[["paesi","Paesi"],["costo","Community"]]],C=G.flat();
+ {const p=$("paesi");if(p&&!C.some(c=>c[0]=="paesi"))p.classList.remove("fs-h2");}      // da sola: il suo titolo si rivede
  let f=$("fsub");const g=G.find(x=>x.some(c=>c[0]==t)),sez=$(t);
  if(!g||!sez){if(f)f.hidden=true;return;}
  if(!f){f=document.createElement("div");f.id="fsub";f.className="fsub";f.setAttribute("role","tablist");
-  f.addEventListener("click",e=>{const x=e.target.closest("[data-fs]");if(x&&!x.classList.contains("on")){window.__fsDir=1;try{go(x.dataset.fs);}finally{window.__fsDir=0;}}});}
+  f.addEventListener("click",e=>{const x=e.target.closest("[data-fs]");if(x&&!x.classList.contains("on"))go(x.dataset.fs);});}
  // il titolo della scheda che ripete la voce del selettore (Notizie, Live, Paesi) si nasconde (classe sulla sezione: resta
  //   anche quando la scheda si ridisegna); la sua (i) passa accanto al selettore e apre lo stesso fumetto
  const DUP=["notizie","verifica","paesi","costo"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
@@ -70,15 +69,17 @@ addEventListener("popstate",e=>{const t=e.state&&e.state.ebT;if(!t)return;const 
 // v9.500 MERCATI A PORTATA DI POLLICE (solo telefono e tablet, dove non c'e' la barra laterale): dentro una scheda dei
 //   Mercati una riga fissa con tutti i mercati (Macro, COT, Stagionalita', Volatilita', Crypto, Paesi) per passare
 //   dall'uno all'altro senza tornare alla pagina a card. La scheda unita (es. COT e Live) accende la sua madre.
-const MERC=[["mkt","Macro"],["assets","COT"],["stag","Stagionalità"],["volat","Volatilità"],["btc","Crypto"],["paesi","Paesi"]];
-const MADRE={notizie:"mkt",verifica:"assets",corr:"volat",costo:"paesi",idee:"paesi"};
-function schedeMercati(t){let r=$("msub");const m=MADRE[t]||t,dentro=MERC.some(x=>x[0]==m);
+const MERC=[["mkt","Macro"],["assets","COT"],["stag","Stagionalità"],["volat","Volatilità"],["btc","Crypto"],["paesi","Paesi"],["idee","Community"]];   // Community solo se accesa per l'account
+const MADRE={notizie:"mkt",verifica:"assets",corr:"volat",costo:"paesi"};
+// la scheda madre: con la Community accesa "Potere d'acquisto" sta con lei, altrimenti con i Paesi (usata anche da 03c_sidebar.js)
+var ebMadre=t=>t=="costo"&&window.ebIdeeOn?"idee":MADRE[t]||t;
+function schedeMercati(t){let r=$("msub");const m=ebMadre(t),dentro=MERC.some(x=>x[0]==m);
  if(!dentro){if(r)r.hidden=true;return;}
  if(!r){r=document.createElement("div");r.id="msub";r.className="msub";r.setAttribute("role","tablist");r.setAttribute("aria-label","Mercati");
   $("nav").after(r);
   r.addEventListener("click",e=>{const x=e.target.closest("[data-ms]");if(x&&!x.classList.contains("on"))go(x.dataset.ms);});}
- r.innerHTML=MERC.filter(x=>{const b=document.querySelector(`#nav button[data-t="${x[0]}"]`);return b&&b.style.display!="none";})
-  .map(x=>`<button type="button" role="tab" data-ms="${x[0]}" class="${x[0]==m?"on":""}" aria-selected="${x[0]==m}">${(n=>typeof T=="function"?T(n):n)(x[0]=="paesi"&&window.ebIdeeOn?"Community":x[1])}</button>`).join("");   // v9.569 stesso nome della barra del PC
+ r.innerHTML=MERC.filter(x=>{if(x[0]=="idee")return !!window.ebIdeeOn;const b=document.querySelector(`#nav button[data-t="${x[0]}"]`);return b&&b.style.display!="none";})
+  .map(x=>`<button type="button" role="tab" data-ms="${x[0]}" class="${x[0]==m?"on":""}" aria-selected="${x[0]==m}">${(n=>typeof T=="function"?T(n):n)(x[1])}</button>`).join("");   // v9.569 stesso nome della barra del PC
  r.hidden=false;r.style.top=($("nav").offsetHeight||56)+"px";       // si ferma subito sotto le schede in alto
  const on=r.querySelector(".on");if(on)r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2);   // la voce accesa al centro (senza muovere la pagina)
  console.log("[EdgeValor] riga Mercati:",m);}

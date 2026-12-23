@@ -54,6 +54,7 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
   ["sig","port","azioni"].map(t=>`<button type="button" class="sitem snav" data-vai="${t}">${svg(t)}<span>${voce(t,t)}</span><i class="snuovo" hidden></i></button>`).join("")+
   `<button type="button" class="sitem snav smerc" data-vai="mercati" aria-expanded="false">${svg("mercati")}<span>${T("Mercati")}</span><svg class="sfr" viewBox="0 0 24 24" aria-hidden="true">${ICO.giu}</svg></button>
    <div class="ssub2" hidden>${SUB.map(t=>`<button type="button" class="ssv" data-vai="${t}">${voce(t,t)}</button>`).join("")}
+    <button type="button" class="ssv" data-vai="idee"${window.ebIdeeOn?"":" hidden"}>Community</button>${/* v9.595 voce sua, accesa da 44d_idee.js */""}
     <button type="button" class="ssv stutti" data-vai="mercati">${T("Tutti i mercati")}<svg viewBox="0 0 24 24" aria-hidden="true">${ICO.dx}</svg></button></div>`;
  // v9.64 (Ya, 27/11/2026) due gruppi distinti: PRINCIPALE (le schede) e IL MIO SPAZIO (watchlist, invita amici)
  const spazio=document.createElement("div");spazio.className="sgruppo spaziog";spazio.innerHTML=`<small class="stit2">${T("Il mio spazio")}</small>`;
@@ -121,7 +122,7 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
   // arrivando su un mercato (link diretto, card della pagina Mercati) il sottomenu si apre e mostra dove si e'
   if(t!=ultimo){ultimo=t;if(inM&&t!="mercati"&&sub.hidden&&!mob()&&!h.classList.contains("ridotta"))apriMercati(true);}
   term.querySelectorAll(".snav").forEach(b=>{const s=b.dataset.vai=="mercati"?inM:b.dataset.vai==t;b.classList.toggle("on",s);if(s)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
-  const tm=({notizie:"mkt",verifica:"assets",costo:"paesi",corr:"volat",idee:"paesi"})[t]||t;   // v9.423 la scheda unita accende la sua madre
+  const tm=ebMadre(t);   // v9.423 la scheda unita accende la sua madre
   sub.querySelectorAll(".ssv").forEach(b=>b.classList.toggle("on",b.dataset.vai==tm&&!b.classList.contains("stutti")||b.classList.contains("stutti")&&t=="mercati"));
   // pallino "nuovo" delle schede (stesso segnale delle schede in alto)
   term.querySelectorAll(".snav[data-vai]").forEach(b=>{const n=nav.querySelector(`button[data-t="${b.dataset.vai}"]`),i=b.querySelector(".snuovo");

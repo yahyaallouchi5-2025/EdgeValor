@@ -86,11 +86,9 @@
  /* ---------- ACCENSIONE: il server dice se la Community delle idee e' attiva per questo account ---------- */
  function accendi(si){S.on=!!si;window.ebIdeeOn=S.on;H.classList.toggle("eb-idee",S.on);
   try{localStorage.setItem("ebIdee",S.on?"1":"0");}catch(_){}
-  // la voce "Paesi" (menu, barra laterale, card dei Mercati) prende il nome Community: porta alla scheda delle idee
-  // (da spenta torna il nome di prima, salvato sull'elemento: per chi non ha la Community non cambia niente)
-  document.querySelectorAll('#nav button[data-t="paesi"],.ssv[data-vai="paesi"]').forEach(x=>{
-   if(S.on){if(x.dataset.idNome==null)x.dataset.idNome=x.textContent;x.textContent="Community";}
-   else if(x.dataset.idNome!=null){x.textContent=x.dataset.idNome;delete x.dataset.idNome;}});
+  // v9.595 Community ha la sua voce nella barra laterale e nella riga dei Mercati (prima prendeva il posto di "Paesi")
+  document.querySelectorAll('.ssv[data-vai="idee"]').forEach(x=>{x.hidden=!S.on;});
+  try{const on=document.querySelector("#nav button[data-t].on");if(on)schedeMercati(on.dataset.t);if(window.ebSidebar)ebSidebar.segna();}catch(_){}
   try{if(window.ebHub&&$("mercati").classList.contains("on"))ebHub.disegna();}catch(_){}}   // v9.593 la card Community compare o sparisce
  function leggiStato(){if(!loggato())return Promise.resolve(false);
   return rpc("idee_stato",{}).then(r=>{S.admin=!!(r&&r.admin);S.pubblica=!!(r&&r.pubblica);S.nick=(r&&r.nick)||null;S.scrittura=(r&&r.scrittura)||null;S.fino=(r&&r.fino)||null;accendi(!!(r&&r.attiva));
