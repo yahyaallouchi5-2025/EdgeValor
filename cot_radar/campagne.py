@@ -4,7 +4,7 @@ campagne.py - v9.18 CAMPAGNE STAGIONALI SULLE PAGINE PUBBLICHE (home e /prezzi/)
 
 Stessa agenda del terminale (web/js/47_blackfriday.js), calcolata ogni anno in ORA ITALIANA (zoneinfo: ora legale
 e solare comprese):
-  inverno   Saldi d'inverno     2-10 gennaio
+  inverno   Saldi d'inverno     1-7 febbraio
   pasqua    Offerta di Pasqua   dal lunedi' della Settimana Santa a Pasquetta
   estate    Saldi d'estate      dal primo sabato di luglio, 9 giorni
   black     Black Friday        dal lunedi' prima del Black Friday al Cyber Monday (Cyber Monday = ultimo giorno)
@@ -32,7 +32,7 @@ ROMA = ZoneInfo("Europe/Rome")
 COLORI = {"black": ("#ff8a00", "#ff2e7e", "#8b5cf6"), "cyber": ("#00e5ff", "#3d7bff", "#b14bff"),
           "inverno": ("#7dd3fc", "#818cf8", "#e0f2fe"), "pasqua": ("#34d399", "#f472b6", "#fde047"),
           "estate": ("#fde047", "#fb923c", "#f43f5e")}
-PROMO_PRONTA = True    # v9.358 piano PayPal saldi creato l'11/12/2026 (P-3UK37919TG5993614NMOD3EY: 71,64 il primo anno, poi 99,00). Prima False (v9.182)
+PROMO_PRONTA = False   # v9.594 spenti: listino nuovo dal 24/12/2026, percentuale da approvare (Ya). Prima: v9.358 piano PayPal saldi creato l'11/12/2026 (P-3UK37919TG5993614NMOD3EY: 71,64 il primo anno, poi 99,00). Prima False (v9.182)
 
 
 def pasqua(y):
@@ -67,7 +67,7 @@ def agenda(y):
              "a": datetime(ultimo.year, ultimo.month, ultimo.day, tzinfo=ROMA) + timedelta(days=1)}
         c.update(extra)
         out.append(c)
-    metti("inverno", "Saldi d'inverno", date(y, 1, 2), date(y, 1, 10))
+    metti("inverno", "Saldi d'inverno", date(y, 2, 1), date(y, 2, 7))    # v9.594 (Ya) da febbraio: a gennaio il listino nuovo ha meno di 30 giorni
     p = pasqua(y)
     metti("pasqua", "Offerta di Pasqua", p - timedelta(days=6), p + timedelta(days=1))
     est = _primo(date(y, 7, 1), 5)

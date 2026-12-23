@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-24T01:00",t:"Nuovo listino Premium",x:"Premium a 19,99 € al mese, oppure 155,88 € l'anno in un solo pagamento: 12,99 € al mese. Si rinnova da solo, disdici quando vuoi.",s:""},
   {d:"2026-12-23T23:50",t:"Mercati: un dato per ogni card",x:"Fed, grandi investitori, stagionalità, oscillazione, Bitcoin e Paesi a colpo d'occhio. In fondo la Community e il tuo ultimo grafico, a un tocco.",s:"mercati",q:".hx"},
   {d:"2026-12-23T23:30",t:"Nuova pagina Portafogli",x:"Il mese, il drawdown e il rendimento in alto, poi l'asset allocation sul tuo capitale. Tutto il resto è in sei pulsanti.",s:"port",q:".np-tre"},
   {d:"2026-12-23T22:00",t:"Nuova Dashboard",x:"Tutto in una schermata: il regime di mercato, il tuo portafoglio, gli indici USA, le posizioni estreme e il calendario con gli esiti. Tocca una card per aprire il dettaglio.",s:"sig",q:".nd-regime"},

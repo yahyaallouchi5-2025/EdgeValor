@@ -36,7 +36,9 @@ LISTINO_VECCHIO, LISTINO_NUOVO = (27.00, 19.99), (39.99, 29.99)
 #   Decisione: prezzo vicino ai terminali generici finche' non c'e' uno storico live lungo; chi era gia' abbonato
 #   resta sul suo piano PayPal.
 LISTINO_B = (12.90, 99.00 / 12)
-MENSILE, ANNUALE = LISTINO_B   # euro al mese: mensile, e annuale (pagato in un'unica rata)
+# v9.594 (Ya, 24/12/2026) 19,99 EUR al mese oppure 155,88 all'anno in un solo pagamento (12,99 al mese). Come 01c_prezzi.js.
+LISTINO_C = (19.99, 155.88 / 12)
+MENSILE, ANNUALE = LISTINO_C   # euro al mese: mensile, e annuale (pagato in un'unica rata)
 PROVA = 7 if datetime.now(ZoneInfo("Europe/Rome")) >= datetime(2026, 11, 24, 20, 40, tzinfo=ZoneInfo("Europe/Rome")) else 14   # v9.20 (Ya) 7 giorni da oggi
 #                                  # giorni di prova Premium per chi si registra (privato.nuovo_utente)
 RISP = round((1 - ANNUALE / MENSILE) * 100)                  # sconto dell'annuale in %
@@ -119,7 +121,7 @@ PREZZI = f"""
 </div>
 <p class="nota"><span class="vivo"></span>Registro live dal 1° novembre 2026 &middot; disdici quando vuoi</p>
 <script>(function(){{
- // v9.182 listino unico: 12,90 al mese oppure 99 all'anno (8,25 al mese); il pulsante Mensile/Annuale cambia i numeri
+ // v9.594 listino unico: 19,99 al mese oppure 155,88 all'anno (12,99 al mese); il pulsante Mensile/Annuale cambia i numeri
  var e=function(v){{return v.toFixed(2).replace(".",",")+" \\u20ac"}},M=e({MENSILE}),A=e({ANNUALE}),TOT=e({ANNO_TOT});
  var S=document.querySelector("[data-sotto]"),TA=TOT+" all'anno, in un solo pagamento &middot; <b>mensile "+M+"</b>";
  document.querySelectorAll(".cambio button").forEach(function(b){{b.onclick=function(){{var a=b.dataset.d=="a";

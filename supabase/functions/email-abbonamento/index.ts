@@ -41,7 +41,10 @@ const CAMBIO = Date.parse("2026-12-01T00:00:00+01:00");
 // 39,99 / 359,88 quando PayPal non restituiva l'importo pagato. Stesse date di 01c_prezzi.js (CAMBIO2).
 const IMPORTO_B: Record<string, string> = { mensile: "€12,90", annuale: "€99,00" };
 const CAMBIO2 = Date.parse("2026-12-03T00:00:00+01:00");
-const listinoDi = (d?: string | null) => { const t = d ? Date.parse(d) : Date.now(); return t >= CAMBIO2 ? IMPORTO_B : t >= CAMBIO ? IMPORTO_NUOVO : IMPORTO; };
+// v9.594 listino C dal 24/12/2026 (19,99 al mese, 155,88 l'anno): stesse date di 01c_prezzi.js (CAMBIO3)
+const IMPORTO_C: Record<string, string> = { mensile: "€19,99", annuale: "€155,88" };
+const CAMBIO3 = Date.parse("2026-12-24T00:00:00+01:00");
+const listinoDi = (d?: string | null) => { const t = d ? Date.parse(d) : Date.now(); return t >= CAMBIO3 ? IMPORTO_C : t >= CAMBIO2 ? IMPORTO_B : t >= CAMBIO ? IMPORTO_NUOVO : IMPORTO; };
 const NOME_PIANO: Record<string, string> = { mensile: "Premium Mensile", annuale: "Premium Annuale" };
 
 type Riga = { utente: string; email: string; numero: number | null; tipo: string; scadenza: string;

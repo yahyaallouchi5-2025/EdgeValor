@@ -25,13 +25,28 @@ class Listino(unittest.TestCase):
     def tearDown(self):
         importlib.reload(P)
 
-    def test_listino_b(self):
-        # v9.182 (Ya, 04/12/2026) listino unico: 12,90 al mese, 99 all'anno (8,25 al mese, -36%), prova 7 giorni
-        m = carica(datetime(2026, 12, 4, 12, 0, tzinfo=ZoneInfo("Europe/Rome")))
-        self.assertEqual((m.MENSILE, round(m.ANNUALE, 2), m.PROVA, m.RISP), (12.90, 8.25, 7, 36))
-        self.assertEqual(m.eu(m.ANNO_TOT), "99,00")
+    def test_listino_c(self):
+        # v9.594 (Ya, 24/12/2026) 19,99 al mese, 155,88 all'anno (12,99 al mese, -35%), prova 7 giorni
+        m = carica(datetime(2026, 12, 24, 12, 0, tzinfo=ZoneInfo("Europe/Rome")))
+        self.assertEqual((m.MENSILE, round(m.ANNUALE, 2), m.PROVA, m.RISP), (19.99, 12.99, 7, 35))
+        self.assertEqual(m.eu(m.ANNO_TOT), "155,88")
         self.assertIn("per <span data-prova>7</span> giorni", m.PREZZI)
         self.assertNotIn("Scalable", m.PREZZI)
+
+    def test_stessi_prezzi_ovunque(self):
+        # terminale, email e pagina prezzi: stessi importi, stesso giorno
+        from pathlib import Path
+        r = Path(__file__).resolve().parents[1]
+        js = (r / "web/js/01c_prezzi.js").read_text(encoding="utf-8")
+        ts = (r / "supabase/functions/email-abbonamento/index.ts").read_text(encoding="utf-8")
+        for x in ("19,99", "155,88", "2026-12-24T00:00:00+01:00"):
+            self.assertIn(x, js)
+            self.assertIn(x, ts)
+
+    def test_saldi_da_febbraio(self):
+        from cot_radar import campagne as c
+        inv = next(x for x in c.agenda(2027) if x["k"] == "inverno")
+        self.assertEqual((inv["da"].month, inv["da"].day, inv["ultimo"].day), (2, 1, 7))
 
     def test_prova_14_prima_del_24(self):
         m = carica(datetime(2026, 11, 24, 20, 39, tzinfo=ZoneInfo("Europe/Rome")))

@@ -1,7 +1,7 @@
 /* ---------- v9.16 CAMPAGNE STAGIONALI (Black Friday, Pasqua, saldi d'estate e d'inverno) ----------
    Un solo motore per tutte le offerte dell'anno: striscia in cima al terminale + finestra con conto alla rovescia.
    AGENDA (calcolata da sola ogni anno, ORA ITALIANA con ora legale/solare: vedi romaMs):
-     inverno   Saldi d'inverno   dal 2 al 10 gennaio (come i saldi dei negozi)
+     inverno   Saldi d'inverno   dal 1 al 7 febbraio (v9.594, Ya: a gennaio troppo presto)
      pasqua    Offerta di Pasqua dal lunedi' della Settimana Santa a Pasquetta (2027: 22-29 marzo, a cavallo del cambio d'ora del 28)
      estate    Saldi d'estate    dal primo sabato di luglio, 9 giorni (2027: 3-11 luglio)
      black     Black Friday      dal lunedi' prima del Black Friday al Cyber Monday (2026: 23-30 novembre)
@@ -46,7 +46,7 @@
  // ---------- agenda di un anno ----------
  function agenda(y){const L=[];
   const metti=(k,tema,nome,da,a,extra)=>L.push(Object.assign({k,tema,nome,anno:y,da:romaMs(...ymd(da)),a:romaMs(...ymd(piu(a,1))),giornoFine:a},extra||{}));
-  const inv=gg(y,1,2);metti("inverno","inverno","Saldi d'inverno",inv,piu(inv,8));
+  const inv=gg(y,2,1);metti("inverno","inverno","Saldi d'inverno",inv,piu(inv,6));
   const p=pasqua(y);metti("pasqua","pasqua","Offerta di Pasqua",piu(p,-6),piu(p,1));
   const est=primo(gg(y,7,1),6);metti("estate","estate","Saldi d'estate",est,piu(est,8));
   const bf=blackFriday(y);metti("black","black","Black Friday",piu(bf,-4),piu(bf,3),{bf});
