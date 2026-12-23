@@ -55,7 +55,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  // ---------- scelte di chi guarda (ricordate nel browser, se si puo')
  const CH="ebBtcGraf";let ST={col:"mvrv",per:10,h2:.27};   // v9.583 (Ya, 23/12/2026) una scelta sola: l'indicatore colora il prezzo e si legge nel riquadro sotto
  //   // h2 = quota d'altezza del pannello sotto
- let Z={a:0,b:1};                                                          // finestra di zoom (0-1 del periodo scelto)
+ let Z={a:0,b:1},YS={k:1,o:0},YA=null,legK="";                             // finestra di zoom (0-1 del periodo), scala del prezzo, scala automatica disegnata
  try{Object.assign(ST,JSON.parse(localStorage.getItem(CH)||"{}"));}catch(e){}
  delete ST.sot;
  // fattori macro nel riquadro sotto: punteggio 0-3 della settimana, stessi colori del prezzo
@@ -118,7 +118,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  // v9.400 strato trasparente sopra il grafico che riceve mouse e dita: il disegno si rifà a ogni zoom e un dito
  //   rimasto su un elemento cancellato non manderebbe piu' i movimenti (zoom a due dita e riga trascinata si fermavano)
  const card=box.querySelector(".occard"),sv=box.querySelector(".ocsvg"),hit=box.querySelector(".ochit"),tip=box.querySelector(".octip"),leg=box.querySelector(".ocleg");let G=null;
- function colore(s){const z=zonaDi(ST.col,IND[ST.col].v(s));return z?z[2]:C.g;}
+ function colore(s){const z=zonaDi(ST.col,IND[ST.col].v(s));return z?z[2]:"#4d5563";}   // v9.587 indicatore non ancora calcolabile: grigio spento, non "Neutro"
  function disegna(){const W=Math.max(240,sv.clientWidth||600),mob=W<600,FULL=card.classList.contains("ocfull"),GAP=14,B=22,Lm=4,R=46,T=8;
   // a schermo intero il grafico prende tutta l'altezza libera sotto i comandi (il pannello sotto cresce un po')
   //   v9.400 l'altezza totale si divide tra prezzo e pannello sotto secondo ST.h2 (si cambia trascinando la riga tra i due)
@@ -127,32 +127,40 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   const fine=S[S.length-1][0],da=ST.per==99?"0000":String(+fine.slice(0,4)-ST.per)+fine.slice(4);
   const Dall=S.filter(s=>s[0]>=da),NA=Dall.length;if(NA<5)return;
   // finestra di zoom: almeno 12 settimane
-  const i0=Math.max(0,Math.floor(Z.a*(NA-1))),i1=Math.min(NA-1,Math.max(i0+11,Math.ceil(Z.b*(NA-1))));
-  const Dd=Dall.slice(i0,i1+1),N=Dd.length;zr.hidden=Z.a<=0&&Z.b>=1;
-  const lg=Math.log10,pv=Dd.flatMap(s=>[s[1],s[2]]).filter(v=>v>0),lo=lg(Math.min(...pv))-.05,hi=lg(Math.max(...pv))+.05;
-  const Xx=i=>Lm+i/(N-1)*(W-Lm-R),Y=p=>T+(hi-lg(p))/(hi-lo)*(H1-T);let g="";
+  //   v9.587 la finestra puo' iniziare a meta' settimana (fa..fb): si disegna una settimana in piu' per lato e si taglia
+  const fa=Z.a*(NA-1),fb=Math.max(fa+1,Z.b*(NA-1)),i0=Math.max(0,Math.floor(fa)),i1=Math.min(NA-1,Math.ceil(fb));
+  const Dd=Dall.slice(i0,i1+1),N=Dd.length;zr.hidden=!ingrandito();
+  const lg=Math.log10,pv=Dd.flatMap(s=>[s[1],s[2]]).filter(v=>v>0),lo0=lg(Math.min(...pv))-.05,hi0=lg(Math.max(...pv))+.05;
+  // scala automatica del prezzo: durante un gesto raggiunge il nuovo minimo e massimo un po' per fotogramma, senza scatti
+  const muove=!!(pz||un||anim||tr);if(!YA||!muove&&!YA.va){YA={lo:lo0,hi:hi0};}
+  else{const e=.22;YA.lo+=(lo0-YA.lo)*e;YA.hi+=(hi0-YA.hi)*e;YA.va=Math.abs(lo0-YA.lo)+Math.abs(hi0-YA.hi)>.004;if(YA.va)chiedi();else{YA.lo=lo0;YA.hi=hi0;}}
+  const cm=(YA.lo+YA.hi)/2+YS.o,sm=(YA.hi-YA.lo)/2/YS.k,lo=cm-sm,hi=cm+sm;
+  const Xx=i=>Lm+(i+i0-fa)/(fb-fa)*(W-Lm-R),Y=p=>T+(hi-lg(p))/(hi-lo)*(H1-T);let g="";
   // griglia logaritmica: 1, 2, 5 per ogni potenza di 10 (sul telefono solo 1 e 5 se le righe sono troppe)
-  const molte=hi-lo>3;
-  for(let e=Math.floor(lo);e<=Math.ceil(hi);e++)for(const m of (molte?[1]:mob?[1,5]:[1,2,5])){const p=m*10**e;if(lg(p)<lo||lg(p)>hi)continue;
-   const lab=p>=1000?fx(p/1000,0)+"k":fx(p,p<1?1:0);
+  const molte=hi-lo>3,fitte=hi-lo<.45,dentro=x=>x>=Lm-1&&x<=W-R+1;
+  for(let e=Math.floor(lo);e<=Math.ceil(hi);e++)for(const m of (molte?[1]:fitte?[1,1.2,1.5,2,2.5,3,4,5,6,7,8,9]:hi-lo<.9?[1,1.5,2,3,5,7]:mob?[1,2,5]:[1,2,3,5])){const p=m*10**e;if(lg(p)<lo||lg(p)>hi)continue;
+   const lab=p>=1000?fx(p/1000,Math.round(p/100)%10?1:0)+"k":fx(p,p<1||m%1&&p<10?1:0);
    g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(p).toFixed(1)}" y2="${Y(p).toFixed(1)}" class="ocgl"/><text x="${W-R+5}" y="${(Y(p)+4).toFixed(1)}" class="octx">${lab}</text>`;}
   // halving
-  for(const h of (H&&H.storia)||[]){const i=Dd.findIndex(s=>s[0]>=h);if(i>0)g+=`<line x1="${Xx(i).toFixed(1)}" x2="${Xx(i).toFixed(1)}" y1="${T}" y2="${H1+GAP+H2}" class="ochl"/><text x="${(Xx(i)+4).toFixed(1)}" y="${T+10}" class="ochx">halving</text>`;}
+  for(const h of (H&&H.storia)||[]){const i=Dd.findIndex(s=>s[0]>=h);if(i>0&&dentro(Xx(i)))g+=`<line x1="${Xx(i).toFixed(1)}" x2="${Xx(i).toFixed(1)}" y1="${T}" y2="${H1+GAP+H2}" class="ochl"/><text x="${(Xx(i)+4).toFixed(1)}" y="${H1-6}" class="ochx">halving</text>`;}   // v9.587 scritta in basso: in alto finiva sotto i pulsanti
+  g+=`<g clip-path="url(#occlP)">`;
   // prezzo realizzato
   g+=`<path d="${Dd.map((s,i)=>(i?"L":"M")+Xx(i).toFixed(1)+" "+Y(s[2]).toFixed(1)).join("")}" class="ocrp"/>`;
   // prezzo colorato: un tratto per ogni gruppo di settimane con lo stesso colore
   let pts=[],c0=colore(Dd[0]);for(let i=0;i<N;i++){const c=colore(Dd[i]);pts.push(Xx(i).toFixed(1)+" "+Y(Dd[i][1]).toFixed(1));
    if(c!=c0||i==N-1){g+=`<path d="M${pts.join("L")}" fill="none" stroke="${c0}" stroke-width="2" stroke-linejoin="round"/>`;pts=[pts[pts.length-1]];c0=c;}}
+  g+="</g>";
   // pannello sotto: indicatore con le zone (come l'RSI)
   const I=IND[ST.col],mn=I.min||0,y0=H1+GAP,Y2=v=>y0+(1-(Math.max(mn,Math.min(v,I.max))-mn)/(I.max-mn))*H2;
   g+=`<rect x="${Lm}" y="${y0}" width="${W-Lm-R}" height="${H2}" class="ocpan"/>`;
   for(const [a,b,c] of I.z)if(c!=C.g)g+=`<rect x="${Lm}" y="${Y2(Math.min(b,I.max)).toFixed(1)}" width="${W-Lm-R}" height="${Math.max(0,Y2(Math.max(a,mn))-Y2(Math.min(b,I.max))).toFixed(1)}" fill="${c}" opacity=".10"/>`;
   for(const v of I.lv)g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y2(v).toFixed(1)}" y2="${Y2(v).toFixed(1)}" class="oclv"/><text x="${W-R+5}" y="${(Y2(v)+4).toFixed(1)}" class="octx">${(v<0?"−":"")+fx(Math.abs(v),v%1?(v*10%1?2:1):0)}</text>`;
   const pi=Dd.map((s,i)=>{const v=I.v(s);return v==null?null:Xx(i).toFixed(1)+" "+Y2(v).toFixed(1);}).filter(Boolean);
-  g+=`<path d="M${pi.join("L")}" class="ocil"/><rect x="${Lm+4}" y="${y0+4}" width="${I.n.length*6.6+10}" height="17" rx="5" class="ocpan"/><text x="${Lm+9}" y="${y0+16}" class="ocin">${I.n}</text>`;
+  g+=`<path d="M${pi.join("L")}" class="ocil" clip-path="url(#occlI)"/><rect x="${Lm+4}" y="${y0+4}" width="${I.n.length*6.6+10}" height="17" rx="5" class="ocpan"/><text x="${Lm+9}" y="${y0+16}" class="ocin">${I.n}</text>`;
   // asse del tempo: anni; con lo zoom sotto i 2 anni (circa 104 settimane) anche i mesi (trimestri sul telefono)
-  if(N>104){let ua="";const passo=N>420?(mob?3:2):N>200&&mob?2:1;Dd.forEach((s,i)=>{const a=s[0].slice(0,4);if(a!=ua&&i>3&&+a%passo==0)g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${a}</text>`;ua=a;});}
-  else{let um="";const pm=N>52||mob?3:1;Dd.forEach((s,i)=>{const m=s[0].slice(0,7);if(m!=um&&i>1&&(+m.slice(5)-1)%pm==0){const t=new Date(s[0]+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short"})+(m.slice(5)=="01"||i<6?" "+m.slice(2,4):"");
+  const orlo=x=>x>=Lm+12&&x<=W-R-4;
+  if(N>104){let ua="";const passo=N>420?(mob?3:2):N>200&&mob?2:1;Dd.forEach((s,i)=>{const a=s[0].slice(0,4);if(a!=ua&&i>0&&orlo(Xx(i))&&+a%passo==0)g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${a}</text>`;ua=a;});}
+  else{let um="";const pm=N>52||mob?3:1;Dd.forEach((s,i)=>{const m=s[0].slice(0,7);if(m!=um&&i>0&&orlo(Xx(i))&&(+m.slice(5)-1)%pm==0){const t=new Date(s[0]+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short"})+(m.slice(5)=="01"||i<6?" "+m.slice(2,4):"");
     g+=`<text x="${Xx(i).toFixed(1)}" y="${HT-6}" class="octx" text-anchor="middle">${t}</text>`;}um=m;});}
   // v9.421 RIGHELLO: fascia da A a B, linee verticali e punti sul prezzo (i numeri nel riquadro .ocmis)
   if(MR.a&&MR.b&&MR.a!=MR.b){const [da_,db_]=MR.a<MR.b?[MR.a,MR.b]:[MR.b,MR.a],ia=Dd.findIndex(s=>s[0]>=da_),ibx=Dd.findIndex(s=>s[0]>db_),ib=ibx<0?N-1:ibx-1;
@@ -166,15 +174,16 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   // riga tra prezzo e pannello sotto: si trascina per cambiare le altezze
   g+=`<rect class="ocspl" x="${Lm}" y="${H1+1}" width="${W-Lm-R}" height="${GAP-2}"/><line class="ocspg" x1="${(W-R)/2-14}" x2="${(W-R)/2+14}" y1="${H1+GAP/2}" y2="${H1+GAP/2}"/>`;
   g+=`<line class="ocmir" x1="0" x2="0" y1="${T}" y2="${H1+GAP+H2}" style="display:none"/>`;
-  sv.innerHTML=`<svg width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="${L("Bitcoin settimanale con gli indicatori on-chain","Weekly Bitcoin with on-chain indicators")}">${g}</svg>`;
-  G={Dd,N,Xx,W,Lm,R,H1,GAP,TA,NA,T};mostraMisura();
+  sv.innerHTML=`<svg width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="${L("Bitcoin settimanale con gli indicatori on-chain","Weekly Bitcoin with on-chain indicators")}"><defs><clipPath id="occlP"><rect x="${Lm}" y="${T}" width="${W-Lm-R}" height="${H1-T}"/></clipPath><clipPath id="occlI"><rect x="${Lm}" y="${y0}" width="${W-Lm-R}" height="${H2}"/></clipPath></defs>${g}</svg>`;
+  G={Dd,N,Xx,W,Lm,R,H1,GAP,TA,NA,T,dy:hi-lo,ix:x=>Math.max(0,Math.min(N-1,Math.round(fa+(x-Lm)/(W-Lm-R)*(fb-fa)-i0)))};mostraMisura();
+  const lk=ST.col+ST.per+W;if(lk==legK)return;legK=lk;                       // legenda e riga di controllo: solo quando cambia la scelta
   // legenda dei colori sul prezzo
   const zl=ST.col=="bm"?[0,1,2,3].map(k=>[BCOL[k],`${k} ${L("su","of")} 3`]):IND[ST.col].z.map(z=>[z[2],z[3]]);
   leg.innerHTML=zl.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")+`<span><i class="ocrpi"></i>${L("Prezzo realizzato","Realized price")}</span>`;
   console.log("[crypto cima] grafico:",N,"settimane | colori",ST.col,"| periodo",ST.per);}
  // ---------- mirino: data, prezzo e valori della settimana sotto il mouse o il dito
  function mirino(e){if(!G||mtr||MR.on)return;const r=sv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
-  const i=Math.max(0,Math.min(G.N-1,Math.round((x-G.Lm)/(G.W-G.Lm-G.R)*(G.N-1)))),s=G.Dd[i],m=sv.querySelector(".ocmir");if(!m)return;
+  const i=G.ix(x),s=G.Dd[i],m=sv.querySelector(".ocmir");if(!m)return;
   m.setAttribute("x1",G.Xx(i));m.setAttribute("x2",G.Xx(i));m.style.display="";
   const z=ST.col=="bm"?null:zonaDi(ST.col,IND[ST.col].v(s)),b=bmDi(s[0]);
   tip.hidden=false;tip.innerHTML=`<b>${dl(s[0])}</b><span>${L("Prezzo","Price")} ${usd(s[1])} &middot; ${L("realizzato","realized")} ${usd(s[2])}</span>
@@ -182,9 +191,8 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   const tw=tip.offsetWidth;tip.style.left=Math.max(0,G.Xx(i)+12+tw>G.W?G.Xx(i)-tw-12:G.Xx(i)+12)+"px";}
  const via=()=>{tip.hidden=true;const m=sv.querySelector(".ocmir");if(m)m.style.display="none";};
  // dopo un tocco il browser simula anche il mouse: il mouseleave finto non deve chiudere il mirino
- let tocco=0;hit.addEventListener("mousemove",e=>{if(G){const y=e.clientY-sv.getBoundingClientRect().top;hit.style.cursor=y>=G.H1-3&&y<=G.H1+G.GAP+3?"row-resize":tr&&tr.mosso?"grabbing":"grab";}
+ let tocco=0;hit.addEventListener("mousemove",e=>{if(G){const r=sv.getBoundingClientRect(),z=zona(e.clientX-r.left,e.clientY-r.top);hit.style.cursor=z=="riga"?"row-resize":z=="prezzo"?"ns-resize":z=="tempo"?"ew-resize":tr&&tr.mosso?"grabbing":"grab";}
   if(!tr||!tr.mosso)mirino(e);});
- hit.addEventListener("touchstart",e=>{tocco=Date.now();if(e.touches.length==1)mirino(e);},{passive:true});hit.addEventListener("touchmove",e=>{if(e.touches.length==1&&!th)mirino(e);},{passive:true});
  hit.addEventListener("mouseleave",()=>{if(Date.now()-tocco>1000)via();});
  hit.addEventListener("touchend",()=>{tocco=Date.now();setTimeout(()=>{if(Date.now()-tocco>=1500)via();},1600);});
  // ---------- v9.421 RIGHELLO (Ya, 16/12/2026: "trascino da A a B e vedo il tempo impiegato e il drawdown sofferto")
@@ -223,7 +231,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  mis.addEventListener("click",e=>{if(e.target.closest(".ocmx")){MR.a=MR.b=null;disegna();}});
  function righello(si){MR.on=si;const b=box.querySelector(".ocrul");b.classList.toggle("on",si);b.setAttribute("aria-pressed",si);
   card.classList.toggle("ocmode",si);if(!si){MR.a=MR.b=null;}via();disegna();console.log("[crypto cima] righello",si?"acceso":"spento");}
- const dataX=cx=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(G.N-1,Math.round((cx-r.left-G.Lm)/(G.W-G.Lm-G.R)*(G.N-1))));return G.Dd[i][0];};
+ const dataX=cx=>{const r=sv.getBoundingClientRect(),i=G.ix(cx-r.left);return G.Dd[i][0];};
  let mtr=false;
  hit.addEventListener("mousedown",e=>{if(!MR.on||!G||e.button)return;e.preventDefault();e.stopImmediatePropagation();MR.a=MR.b=dataX(e.clientX);mtr=true;disegna();},true);
  addEventListener("mousemove",e=>{if(!mtr)return;const d=dataX(e.clientX);if(d!=MR.b){MR.b=d;disegna();}});
@@ -232,34 +240,88 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  hit.addEventListener("touchmove",e=>{if(!mtr||e.touches.length!=1)return;e.preventDefault();e.stopImmediatePropagation();const d=dataX(e.touches[0].clientX);if(d!=MR.b){MR.b=d;disegna();}},{capture:true,passive:false});
  hit.addEventListener("touchend",()=>{mtr=false;},true);
  addEventListener("keydown",e=>{if(e.key=="Escape"&&MR.on)righello(false);});
- // ---------- v9.400 ZOOM E SPOSTAMENTO (Ya: "zoom tattico, soprattutto a schermo intero")
+ // ---------- v9.587 ZOOM E SPOSTAMENTO FLUIDI (Ya, 23/12/2026: "piu' fluido con due dita: zona e asse")
+ //   Z = finestra del tempo (0-1 del periodo, anche a meta' di una settimana); YS = scala del prezzo (k = quanto e' stretta,
+ //   o = spostamento in unita' log; k 1 e o 0 = automatica). Regola: a ogni gesto si parte dalla posizione delle dita
+ //   all'inizio, cosi' il punto toccato resta sotto le dita. Un solo disegno per fotogramma (chiedi), qualunque sia
+ //   il numero di movimenti ricevuti.
+ //   TELEFONO: due dita in orizzontale = tempo; in verticale = prezzo; in diagonale = tutti e due; insieme si sposta.
+ //     Un dito: sulla scala dei prezzi o sulle date = allarga quell'asse; sul grafico ingrandito = sposta (dito fermo = mirino);
+ //     sul grafico intero = mirino. Doppio tocco = grafico intero.
+ let quadro=0,anim=0;
+ const chiedi=()=>{if(!quadro)quadro=requestAnimationFrame(()=>{quadro=0;disegna();});};
+ const largo=()=>G.W-G.Lm-G.R,ingrandito=()=>Z.b-Z.a<.999||YS.k!=1||YS.o!=0;
+ const minW=()=>Math.min(1,12/Math.max(G?G.NA:100,13));                  // finestra minima: 12 settimane
+ function metti(a,w){w=Math.max(minW(),Math.min(1,w));a=Math.max(0,Math.min(1-w,a));Z={a,b:w>=1?1:a+w};}
+ const ferma=()=>{if(anim){cancelAnimationFrame(anim);anim=0;}};
+ // passaggio morbido (pulsanti, doppio tocco): 200 ms fino alla finestra scelta
+ function verso(a,w,k,o){ferma();const z0={...Z},y0={...YS},t0=performance.now();w=Math.max(minW(),Math.min(1,w));a=Math.max(0,Math.min(1-w,a));
+  const giro=t=>{const q=Math.min(1,(t-t0)/200),e=1-(1-q)**3;metti(z0.a+(a-z0.a)*e,(z0.b-z0.a)+(w-z0.b+z0.a)*e);YS.k=y0.k+(k-y0.k)*e;YS.o=y0.o+(o-y0.o)*e;
+   anim=q<1?requestAnimationFrame(giro):0;chiedi();};via();anim=requestAnimationFrame(giro);}
  //   zooma(f, c): f<1 ingrandisce, f>1 riduce, intorno al punto c (0-1 della finestra visibile)
- function zooma(f,c=.5){const w=Z.b-Z.a,nw=Math.max(12/Math.max(G?G.NA:100,13),Math.min(1,w*f)),cx=Z.a+w*c;
-  let a=cx-nw*c,b=a+nw;if(a<0){b-=a;a=0;}if(b>1){a-=b-1;b=1;}Z={a:Math.max(0,a),b:Math.min(1,b)};via();disegna();}
- function sposta(dx){if(!G)return;const w=Z.b-Z.a;let a=Z.a-dx/(G.W-G.Lm-G.R)*w;a=Math.max(0,Math.min(1-w,a));if(a!=Z.a){Z={a,b:a+w};disegna();}}
+ function zooma(f,c=.5){ferma();const w=Z.b-Z.a,nw=Math.max(minW(),Math.min(1,w*f));metti(Z.a+w*c-nw*c,nw);via();chiedi();}
+ function sposta(dx){if(!G)return;const w=Z.b-Z.a;metti(Z.a-dx/largo()*w,w);chiedi();}
+ const intero=()=>verso(0,1,1,0);
  const zr=box.querySelector(".oczr");
- box.querySelector(".oczm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const z=b.dataset.z;
+ box.querySelector(".oczm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!G)return;const z=b.dataset.z;
   if(z=="r"){righello(!MR.on);return;}
-  if(z=="0"){Z={a:0,b:1};via();disegna();}else zooma(z=="+"?.6:1/.6,1);/* i pulsanti tengono fermo il lato destro (oggi) */console.log("[crypto cima] zoom",z,JSON.stringify(Z));});
+  if(z=="0")intero();else{const w=(Z.b-Z.a)*(z=="+"?.6:1/.6);verso(Z.b-w,w,YS.k,YS.o);}/* i pulsanti tengono fermo il lato destro (oggi) */console.log("[crypto cima] zoom",z,JSON.stringify(Z));});
  // rotellina: a schermo intero sempre, altrimenti con Ctrl (cosi' la pagina continua a scorrere normalmente)
  hit.addEventListener("wheel",e=>{if(!card.classList.contains("ocfull")&&!e.ctrlKey)return;e.preventDefault();if(!G)return;
-  const r=sv.getBoundingClientRect(),c=Math.max(0,Math.min(1,(e.clientX-r.left-G.Lm)/(G.W-G.Lm-G.R)));zooma(e.deltaY>0?1.2:1/1.2,c);},{passive:false});
- // mouse: trascinando il prezzo ci si sposta; trascinando la riga in mezzo si cambiano le altezze
+  const r=sv.getBoundingClientRect(),x=e.clientX-r.left,f=Math.exp(Math.max(-120,Math.min(120,e.deltaY))*(e.ctrlKey?.006:.0018));
+  if(x>G.W-G.R){YS.k=Math.max(.3,Math.min(12,YS.k/f));via();chiedi();return;}                       // sopra la scala dei prezzi
+  zooma(f,Math.max(0,Math.min(1,(x-G.Lm)/largo())));},{passive:false});
+ // mouse: trascinando il prezzo ci si sposta; trascinando la riga in mezzo si cambiano le altezze; sugli assi si allarga l'asse
+ const zona=(x,y)=>y>=G.H1-6&&y<=G.H1+G.GAP+6?"riga":x>G.W-G.R&&y<G.H1?"prezzo":y>G.H1+G.GAP+G.TA-G.H1?"tempo":"grafico";
+ const asse=(g,x,y)=>{if(g.t=="prezzo")YS.k=Math.max(.3,Math.min(12,g.y0.k*Math.exp((g.y-y)*.008)));
+  else{const w=(g.z0.b-g.z0.a)*Math.exp((g.x-x)*.007);metti(g.z0.b-Math.max(minW(),Math.min(1,w)),w);}via();chiedi();};
  let tr=null;
- hit.addEventListener("mousedown",e=>{if(!G||e.button)return;const r=sv.getBoundingClientRect(),y=e.clientY-r.top;
-  tr={x:e.clientX,y:e.clientY,h:y>=G.H1-3&&y<=G.H1+G.GAP+3,h2:ST.h2};if(tr.h)e.preventDefault();});
- addEventListener("mousemove",e=>{if(!tr)return;if(tr.h){ST.h2=Math.max(.15,Math.min(.6,tr.h2-(e.clientY-tr.y)/G.TA));disegna();return;}
-  const dx=e.clientX-tr.x;if(Math.abs(dx)>2){via();sposta(dx);tr.x=e.clientX;tr.mosso=1;}});
+ hit.addEventListener("mousedown",e=>{if(!G||e.button)return;ferma();const r=sv.getBoundingClientRect(),z=zona(e.clientX-r.left,e.clientY-r.top);
+  tr={x:e.clientX,y:e.clientY,x1:e.clientX,y1:e.clientY,t:z,h:z=="riga",h2:ST.h2,z0:{...Z},y0:{...YS}};if(z!="grafico")e.preventDefault();});
+ addEventListener("mousemove",e=>{if(!tr)return;if(tr.h){ST.h2=Math.max(.15,Math.min(.6,tr.h2-(e.clientY-tr.y)/G.TA));chiedi();return;}
+  if(tr.t!="grafico"){asse(tr,e.clientX,e.clientY);return;}
+  if(Math.hypot(e.clientX-tr.x,e.clientY-tr.y)>2)tr.mosso=1;if(!tr.mosso)return;via();sposta(e.clientX-tr.x1);
+  if(YS.k!=1||YS.o)YS.o+=(e.clientY-tr.y1)/(G.H1-G.T)*G.dy;tr.x1=e.clientX;tr.y1=e.clientY;});
  addEventListener("mouseup",()=>{if(tr&&tr.h){salva();console.log("[crypto cima] altezza pannello",ST.h2.toFixed(2));}tr=null;});
- // telefono: due dita = zoom e spostamento; un dito sulla riga in mezzo = altezze; un dito sul grafico = mirino
- let pz=null,th=null;
- hit.addEventListener("touchstart",e=>{if(!G)return;const r=sv.getBoundingClientRect();
-  if(e.touches.length==2){const [p,q]=e.touches;pz={d:Math.abs(p.clientX-q.clientX)||1,c:((p.clientX+q.clientX)/2-r.left-G.Lm)/(G.W-G.Lm-G.R),x:(p.clientX+q.clientX)/2};via();}
-  else{const y=e.touches[0].clientY-r.top;th=y>=G.H1-6&&y<=G.H1+G.GAP+6?{y:e.touches[0].clientY,h2:ST.h2}:null;}},{passive:true});
- hit.addEventListener("touchmove",e=>{if(pz&&e.touches.length==2){e.preventDefault();const [p,q]=e.touches,d=Math.abs(p.clientX-q.clientX)||1,x=(p.clientX+q.clientX)/2;
-   if(Math.abs(d/pz.d-1)>.04){zooma(pz.d/d,Math.max(0,Math.min(1,pz.c)));pz.d=d;}if(Math.abs(x-pz.x)>2){sposta(x-pz.x);pz.x=x;}}
-  else if(th){e.preventDefault();ST.h2=Math.max(.15,Math.min(.6,th.h2-(e.touches[0].clientY-th.y)/G.TA));via();disegna();}},{passive:false});
- hit.addEventListener("touchend",e=>{if(e.touches.length<2)pz=null;if(th&&!e.touches.length){th=null;salva();}});
+ hit.addEventListener("dblclick",()=>{if(!MR.on)intero();});
+ // ---------- dita
+ let pz=null,un=null,ultimoTap=0;
+ const due=e=>{const r=sv.getBoundingClientRect(),[p,q]=e.touches,x1=p.clientX-r.left,x2=q.clientX-r.left,y1=p.clientY-r.top,y2=q.clientY-r.top;
+  return {dx:Math.abs(x1-x2),dy:Math.abs(y1-y2),d:Math.hypot(x1-x2,y1-y2)||1,x:(x1+x2)/2,y:(y1+y2)/2};};
+ function iniziaDue(e){ferma();const q=due(e),ang=Math.atan2(q.dy,q.dx)*180/Math.PI;clearTimeout(un&&un.tm);un=null;via();
+  const w=Z.b-Z.a;pz={...q,w,p:Z.a+(q.x-G.Lm)/largo()*w,tempo:ang<=55,prezzo:ang>=35,k0:YS.k,o0:YS.o,dy0:G.dy,lib:YS.k!=1||YS.o!=0};}
+ function iniziaUno(e){ferma();const r=sv.getBoundingClientRect(),c=e.touches[0],x=c.clientX-r.left,y=c.clientY-r.top;
+  un={t:zona(x,y),x:c.clientX,y:c.clientY,x1:c.clientX,y1:c.clientY,h2:ST.h2,z0:{...Z},y0:{...YS},v:0,q:performance.now()};
+  const g=un;if(g.t=="grafico"&&ingrandito())g.tm=setTimeout(()=>{if(un==g&&!g.mosso){g.t="mirino";mirino({clientX:g.x1});}},300);   // dito fermo = mirino
+  else if(g.t=="grafico"){g.t="mirino";mirino({clientX:c.clientX});}}
+ hit.addEventListener("touchstart",e=>{if(!G)return;tocco=Date.now();if(e.touches.length==2){e.preventDefault();iniziaDue(e);}else if(e.touches.length==1)iniziaUno(e);},{passive:false});
+ hit.addEventListener("touchmove",e=>{if(!G)return;
+  if(pz&&e.touches.length>=2){e.preventDefault();const q=due(e),f=q.d/pz.d;
+   const w=pz.tempo?Math.max(minW(),Math.min(1,pz.w/f)):pz.w;metti(pz.p-(q.x-G.Lm)/largo()*w,w);             // il punto toccato resta sotto le dita
+   if(pz.prezzo)YS.k=Math.max(.3,Math.min(12,pz.k0*f));
+   if(pz.prezzo||pz.lib){const u=y=>.5-(y-G.T)/(G.H1-G.T);YS.o=pz.o0+pz.dy0*u(pz.y)-pz.dy0*pz.k0/YS.k*u(q.y);}   // anche il prezzo toccato resta fermo
+   chiedi();return;}
+  if(!un||e.touches.length!=1)return;const c=e.touches[0],dx=c.clientX-un.x,dy=c.clientY-un.y;
+  if(un.t=="riga"){e.preventDefault();ST.h2=Math.max(.15,Math.min(.6,un.h2-dy/G.TA));via();chiedi();return;}
+  if(un.t=="mirino"){if(!un.mosso&&Math.hypot(dx,dy)<6)return;
+   if(!un.mosso&&!card.classList.contains("ocfull")&&!un.tm&&Math.abs(dy)>Math.abs(dx)){un=null;via();return;}   // in verticale scorre la pagina
+   un.mosso=1;e.preventDefault();mirino({clientX:c.clientX});return;}
+  if(!un.mosso){if(Math.hypot(dx,dy)<8)return;clearTimeout(un.tm);
+   if(!card.classList.contains("ocfull")&&un.t!="prezzo"&&Math.abs(dy)>Math.abs(dx)){un=null;return;}un.mosso=1;un.x=un.x1=c.clientX;un.y=un.y1=c.clientY;via();}
+  e.preventDefault();
+  if(un.t!="grafico"){asse(un,c.clientX,c.clientY);return;}
+  const t=performance.now(),px=c.clientX-un.x1;un.v=.7*px/Math.max(1,t-un.q)+.3*un.v;un.q=t;sposta(px);
+  if(YS.k!=1||YS.o)YS.o+=(c.clientY-un.y1)/(G.H1-G.T)*G.dy;un.x1=c.clientX;un.y1=c.clientY;},{passive:false});
+ function lascia(e){tocco=Date.now();const n=e.touches.length;
+  if(pz&&n<2){pz=null;console.log("[crypto cima] zoom a due dita",JSON.stringify(Z),"scala prezzo",YS.k.toFixed(2));if(n==1){iniziaUno(e);if(un){clearTimeout(un.tm);un.t="grafico";un.mosso=1;via();}}return;}
+  if(n||!un)return;const g=un;un=null;clearTimeout(g.tm);
+  if(g.t=="riga"){salva();return;}
+  if(!g.mosso&&e.type!="touchcancel"){const o=Date.now();if(o-ultimoTap<320&&ingrandito()){ultimoTap=0;intero();}else ultimoTap=o;return;}
+  // slancio: lasciando il dito in corsa il grafico prosegue e si ferma da solo
+  if(g.t=="grafico"&&performance.now()-g.q<60&&Math.abs(g.v)>.15){let v=g.v*16;const giro=()=>{sposta(v);v*=.94;anim=Math.abs(v)>.4&&Z.a>0&&Z.b<1?requestAnimationFrame(giro):0;};anim=requestAnimationFrame(giro);}}
+ hit.addEventListener("touchend",lascia);hit.addEventListener("touchcancel",lascia);
+ // Safari: niente ingrandimento della pagina quando le due dita sono sul grafico
+ ["gesturestart","gesturechange"].forEach(n=>hit.addEventListener(n,e=>e.preventDefault(),{passive:false}));
  // ---------- scelte
  // ---------- SCHERMO INTERO (Ya, 14/12/2026): la card del grafico copre lo schermo; si esce col pulsante, con Esc o col
  //   tasto "indietro" del telefono (una voce nella cronologia, come il grafico a candele)
@@ -275,9 +337,9 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  addEventListener("resize",()=>{if(card.classList.contains("ocfull"))disegna();});
  box.querySelectorAll(".ocseg").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("lk")){console.log("[crypto cima] bussola sul prezzo: solo Premium");const p=document.createElement("button");p.setAttribute("data-premium","");p.hidden=true;box.appendChild(p);p.click();p.remove();return;}
-  const k=sg.dataset.k;ST[k]=k=="per"?+b.dataset.v:b.dataset.v;if(k=="per")Z={a:0,b:1};salva();
+  const k=sg.dataset.k;ST[k]=k=="per"?+b.dataset.v:b.dataset.v;if(k=="per"){Z={a:0,b:1};YS={k:1,o:0};}ferma();YA=null;salva();
   sg.querySelectorAll("button").forEach(x=>{const on=x==b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});via();disegna();}));
  disegna();
  let lw=0;new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>30){lw=w;disegna();}}).observe(box);
- window.ebOnchain={disegna,pieno,zooma,righello,misura:(a,b)=>{MR.a=a;MR.b=b;disegna();return misura(a<b?a:b,a<b?b:a);},zoom:()=>({...Z}),stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
+ window.ebOnchain={disegna,pieno,zooma,righello,misura:(a,b)=>{MR.a=a;MR.b=b;disegna();return misura(a<b?a:b,a<b?b:a);},zoom:()=>({...Z,k:YS.k,o:YS.o}),stato:()=>({...ST,settimane:S.length,bussola:BMS.length})};
 })();}catch(e){fail("Cima della scheda Crypto","btc",e);}

@@ -125,7 +125,7 @@ try{(function(){
   let h="";for(let i=0;i<n;){const c=g.s[i+1];let j=i+1;while(j<n&&g.s[j+1]==c)j++;   // tratto i..j nel colore della settimana di arrivo
    h+=`<g class="${AMC[+c]}"><rect x="${i}" y="0" width="${j-i}" height="${H}"/><polyline points="${l.slice(i,j+1).map((v,q)=>`${i+q},${Y(v)}`).join(" ")}"/></g>`;i=j;}
   const t0=new Date(g.dal+"T12:00:00Z"),a0=+g.dal.slice(0,4),anni=[];
-  for(let a=a0+(g.dal.slice(5)>"01-10"?1:0);;a+=2){const x=(Date.UTC(a,0,4)-t0)/6048e5/n*100;if(x>97)break;anni.push(`<span style="${x>88?"right:0":`left:${Math.max(0,x).toFixed(1)}%`}">${a}</span>`);}
+  for(let a=a0+(g.dal.slice(5)>"01-10"?1:0);;a+=2){const x=(Date.UTC(a,0,4)-t0)/6048e5/n*100;if(x>97)break;anni.push(`<span style="${x>88&&innerWidth<600||x>95?"right:0":`left:${Math.max(0,x).toFixed(1)}%`}">${a}</span>`);}
   return `<div class="am-g"><div class="am-gt"><span>S&amp;P 500</span><b class="am-let" aria-live="polite"></b></div><div class="am-gb"><svg viewBox="0 0 ${n} ${H}" preserveAspectRatio="none" aria-hidden="true">${h}</svg><i class="am-cur" hidden></i></div><div class="am-a">${anni.join("")}</div></div>`;}
  // lettura sul grafico: passando il mouse o il dito compaiono settimana, prezzo e stato (un solo ascoltatore per tutta la sezione)
  function amLeggi(e){const b=e.target.closest&&e.target.closest(".am-gb"),g=E.ambiente&&E.ambiente.g;if(!b||!g)return;

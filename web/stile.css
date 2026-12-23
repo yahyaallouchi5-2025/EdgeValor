@@ -7730,7 +7730,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .oczm button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(14,16,21,.85);color:var(--ink2);font:700 15px/1 system-ui,sans-serif;cursor:pointer;transition:color .15s,border-color .15s}
 .oczm button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}.oczm button[hidden]{display:none}
 .ocspl{fill:transparent;cursor:row-resize}.ocspg{stroke:#3a4250;stroke-width:3;stroke-linecap:round;pointer-events:none}
-.ochit{position:absolute;inset:0;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ocfull .ochit{touch-action:none}.ochit{position:absolute;inset:0;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ocfs{position:absolute;top:12px;right:12px;display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mute);cursor:pointer;transition:color .15s,border-color .15s}
 .ocfs:hover,.ocfs[aria-pressed="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
 .ocfs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ocfs .ocfb,.ocfull .ocfs .ocfa{display:none}.ocfull .ocfs .ocfb{display:inline}

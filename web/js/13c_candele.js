@@ -2585,7 +2585,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   window.ebCandele.simPos=()=>DIS.filter(D=>D.sim&&POS.has(D.k)).map(D=>{const c=contiPos(D);return {E:c.E,Sp:c.Sp,Sp0:c.Sp0,Tg:c.Tg,R:c.R,esito:c.esito,storia:D.hs,t0:D.p[0].t,g:geoPos(D)};});
   window.ebCandele.simStop=y=>{const D=DIS.slice().reverse().find(D=>D.sim&&POS.has(D.k));if(!D)return false;D.p[1].y=y;salvaD();ridisegna();rpConto();return true;};
   window.ebCandele.tempoReale=()=>({attivo:!!(RT.ws&&RT.ws.readyState==1),fermo:RT.stop,simbolo:s[0]});   // DEBUG
-  const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.cw;v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
+  const zoom=(f,px)=>{const v=S.v[S.tf];if(!v||G.cw==null)return;if(S.ys)S.ys.anima=true;const a=v.i0+((px??G.pl+G.PW/2)-G.pl)/G.PW*(v.i1-v.i0);v.i0=a-(a-v.i0)*f;v.i1=a+(v.i1-a)*f;ridisegna();};
   const P=new Map();let gesto=null;
   try{const h=+localStorage.getItem("ebPanH");if(h>0)S.phU=h;}catch(_){}
   // v9.422 riga tra le candele e i riquadri degli indicatori (10 px sotto le candele): si trascina per cambiare l'altezza
@@ -3204,7 +3204,9 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    P.set(e.pointerId,p);if(!gesto)return;
    // v9.422 trascinando la riga in su i riquadri si allargano, in giu' si stringono (tutti della stessa altezza)
    if(gesto.tipo=="riquadri"){e.preventDefault();S.phU=Math.max(30,gesto.ph-(p.y-gesto.y)/gesto.n);ridisegna();return;}
-   if(gesto.tipo=="pinch"&&P.size==2){const [a,b]=[...P.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(dd>10){zoom(gesto.d/dd,gesto.cx);gesto.d=dd;}return;}
+   if(gesto.tipo=="pinch"&&P.size==2){const [a,b]=[...P.values()],dd=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,v=S.v[S.tf];
+    // v9.587 due dita: allargano e spostano insieme, il punto toccato resta sotto le dita (prima il centro era fisso)
+    if(v&&dd>10){const sh=(cx-gesto.cx)/G.PW*(v.i1-v.i0);v.i0-=sh;v.i1-=sh;zoom(gesto.d/dd,cx);gesto.d=dd;gesto.cx=cx;}return;}
    let dx=p.x-gesto.x,dy=p.y-gesto.y;
    if(gesto.tipo=="mirino"){leggiCandela(p.x,p.y);return;}
    if(!gesto.mosso){if(Math.hypot(dx,dy)<(gesto.touch?10:5))return;      // dito: 10 px di tolleranza = tocco preciso
