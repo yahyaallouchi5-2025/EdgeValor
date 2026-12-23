@@ -59,5 +59,7 @@
   // si scarica solo quando la scheda e' visibile
   if("IntersectionObserver" in window){const io=new IntersectionObserver(v=>{if(v.some(x=>x.isIntersecting)){io.disconnect();parti();}});io.observe(box.parentElement||box);}else parti();}   // la sezione, non il box (vuoto = nascosto)
  monta();
- window.ebVolRischio={dati:()=>S,monta};
+ // v9.593 solo il VIX (card Volatilita' della pagina Mercati): un file, non i sette della scheda
+ let soloVix=null;const vix=()=>S.vix?Promise.resolve(S.vix):(soloVix=soloVix||leggi("VIX.INDX").then(d=>{const v=serie(d);if(!v.length){soloVix=null;return null;}return {v:v[v.length-1][4],g:v[v.length-1][0]};}));
+ window.ebVolRischio={vix,dati:()=>S,monta};
 }catch(e){console.warn("[EdgeValor] volatilita' e rischio",e);}})();

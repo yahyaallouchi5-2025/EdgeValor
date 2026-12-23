@@ -1,69 +1,60 @@
-
-/* ---------- 41_hub_mercati.js - v7.95 PAGINA "MERCATI" A CARD ----------
-   Il pulsante "Mercati" della barra apre questa pagina (#mercati) invece della tendina: una griglia di card,
-   una per scheda (Forex, Strumenti, Macro, Bitcoin, Volatilita', Stagionalita', Correlazioni, Live).
-   Ogni card ha uno sfondo disegnato a tema (SVG, nessuna immagine esterna), un'icona al centro e il nome:
-   il tocco porta alla scheda di sempre (go). Le schede sono lette dai bottoni nascosti nella barra (index.html),
-   quindi una scheda nascosta (es. "Registro" per chi non e' admin) non compare.
-   Dopo, il pulsante "Mercati" mostra anche il nome della scheda aperta ("Mercati · Forex"): un tocco riporta qui.
-   v8.95 RIORDINO COME LE APP DEL TELEFONO (Ya, 23/11/2026):
-     - tenendo premuta una card (dito o mouse) per 0,5 s le card iniziano a "traballare" (modalita' modifica);
-     - si trascina una card sopra un'altra e le altre scorrono al loro posto (animazione FLIP), anche senza
-       staccare il dito dopo la pressione lunga, come su iPhone e Android;
-     - si esce con "Fine", con un tocco fuori dalle card, con Esc o da soli dopo 8 secondi senza spostamenti;
-     - in modalita' modifica il tocco NON apre la scheda; fuori dalla modalita' tutto resta come prima;
-     - l'ordine si salva subito nel browser (localStorage "ebOrdineHub") e nel profilo (tabella liste, colonna
-       "ordine"): sullo stesso account si ritrova su telefono, tablet e PC. "Ripristina" torna all'ordine di base.
-     - da tastiera: in modalita' modifica le frecce spostano la card selezionata.
-   DEBUG: ebHub.disegna() ridisegna la griglia; ebHub.ordine() ordine attuale; ebHub.modifica(true) entra in modifica. */
+/* ---------- 41_hub_mercati.js - v9.593 PAGINA "MERCATI": OTTO CARD CON IL DATO DI ADESSO ----------
+   Ya, 24/12/2026: anteprima approvata ("Applica subito Mercati"), piu' Community e Grafico EdgeValor a meta' nell'ultima riga.
+   Prima le card avevano solo un disegno: ora ognuna mostra UN numero, UNA riga e UNA figura, presi dagli stessi dati della
+   scheda che apre (nessun calcolo nuovo, cosi' i due numeri non possono divergere):
+     mkt     liquidita' della Fed       D.fed.regime, nl4, spark_nl
+     assets  grandi investitori         ebCot.conta() (06_strumenti.js: stesse soglie +-15 della testata del Report COT)
+     stag    S&P 500 nel mese in corso  D.stag.SP500.mesi[mese].su / n
+     volat   oscillazione S&P 500       VIX / 16 (ebVolRischio.vix(), 13d_vol_rischio.js)
+     btc     Bitcoin                    D.crypto.monete
+     paesi   economie in crescita       D.paesi.paesi[].stato
+     idee    ultima idea pubblicata     rpc idee_lista (44d_idee.js, ebIdee.ultime)
+     grafico ultimo grafico aperto      localStorage "ebUltimoGrafico" (12_grafico.js), candele giornaliere pubbliche
+   Dato assente: la card resta e apre la scheda, con un trattino. Scheda chiusa al Basic: lucchetto e cosa contiene, nessun numero.
+   v8.95 RIORDINO COME LE APP DEL TELEFONO: tenendo premuta una card per 0,5 s le prime sei traballano e si trascinano; si esce
+     con "Fine", un tocco fuori, Esc o dopo 8 secondi. L'ordine resta nel browser ("ebOrdineHub") e nel profilo (liste.ordine).
+   AUTOCONTROLLO: 50_controlli.js confronta i numeri mostrati ([data-hx]) con i dati.
+   DEBUG: ebHub.disegna(); ebHub.stato() dati usati; ebHub.ordine(); ebHub.modifica(true) entra in modifica. */
 (function(){try{
  const el=document.getElementById("mercati");if(!el)return;
- // i disegni stanno tra x=30 e x=270: su PC la card e' piu' stretta del disegno e i lati vengono tagliati
- // icone (tratto, 24x24) e sfondi a tema (viewBox 300x150, colori tenui sul fondo scuro della card)
- const ICO={
-  pairs:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
-  assets:'<path d="M6 4v16M6 8h-2v6h2M12 6v14M12 9h-2v5h2M18 3v16M18 6h-2v8h2" />',
-  mkt:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',
-  btc:'<path d="M8 5h6a3 3 0 0 1 0 6H8zM8 11h7a3 3 0 0 1 0 6H8zM8 5v12M10 3v2M13 3v2M10 17v2M13 17v2"/>',
-  volat:'<path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
-  stag:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/>',
-  corr:'<circle cx="7" cy="16" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="15" cy="13" r="1.6"/><circle cx="17.5" cy="7.5" r="1.6"/><path d="M4 19L20 5"/>',
-  verifica:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
-  notizie:'<path d="M5 4h11a3 3 0 0 1 3 3v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
-  // v9.289 Paesi: globo con i meridiani e un segnaposto
-  paesi:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17"/><path d="M15.5 8.5a2.2 2.2 0 1 1-4.4 0c0 1.8 2.2 4 2.2 4s2.2-2.2 2.2-4z"/>',
-  // v9.286 Costo della vita: pompa di benzina con la goccia
-  costo:'<path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M4 20h12M7.5 8h5"/><path d="M15 9l3 3v5a1.5 1.5 0 0 0 3 0v-7l-2-2"/>',
-  registro:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'};
- const ART={
-  // valute che "scorrono"
-  pairs:`${[["€",46,60],["$",96,100],["¥",150,46],["£",204,102],["₣",250,62]].map(([s,x,y])=>`<text x="${x}" y="${y}" class="hbt">${s}</text>`).join("")}<path d="M0 120 C60 100 120 132 180 112 S260 96 300 104" class="hbl"/>`,
-  // candele
-  assets:[...Array(14)].map((_,i)=>{const x=12+i*21,h=22+((i*37)%46),y=40+((i*53)%50);return `<line x1="${x}" x2="${x}" y1="${y-10}" y2="${y+h+10}" class="hbl"/><rect x="${x-5}" y="${y}" width="10" height="${h}" rx="2" class="${i%3==1?"hbr":"hbg"}"/>`;}).join(""),
-  // globo a puntini
-  mkt:[...Array(9)].map((_,r)=>[...Array(17)].map((_,c)=>{const x=c*19+6,y=r*17+6,dx=(x-150)/150,dy=(y-75)/90;return dx*dx+dy*dy<1?`<circle cx="${x}" cy="${y}" r="1.6" class="hbd"/>`:"";}).join("")).join(""),
-  // simbolo e linea di prezzo
-  btc:`<text x="196" y="118" class="hbt hbbig">₿</text><path d="M0 118 L40 104 L70 110 L105 82 L140 92 L175 60 L210 70 L250 38 L300 46" class="hbl hbacc"/>`,
-  // onde
-  volat:[0,1,2].map(k=>`<path d="M0 ${75+k*18} C40 ${35+k*14} 80 ${115-k*10} 120 ${75+k*18} S200 ${35+k*14} 240 ${75+k*18} S300 ${100} 320 ${75+k*18}" class="hbl" style="opacity:${.5-k*.13}"/>`).join(""),
-  // giorni del mese
-  stag:[...Array(3)].map((_,r)=>[...Array(5)].map((_,c)=>`<text x="${28+c*62}" y="${38+r*46}" class="hbt hbnum">${8+r*7+c}</text>`).join("")).join(""),
-  // nuvola di punti e retta
-  corr:[...Array(26)].map((_,i)=>{const x=14+i*11,y=128-i*4.2+((i*29)%26-13);return `<circle cx="${x}" cy="${y}" r="2.4" class="hbd"/>`;}).join("")+`<path d="M8 134 L292 18" class="hbl hbacc"/>`,
-  // battito
-  verifica:`<path d="M0 82 H80 L95 56 L110 112 L128 30 L146 98 L160 82 H300" class="hbl hbacc"/><circle cx="196" cy="30" r="5" class="hblive"/><text x="207" y="35" class="hbt hblivet">LIVE</text>`,
-  // v9.311 (Ya, 09/12/2026: "Notizie e Paesi sembrano uguali, ogni copertina deve rappresentare il suo mercato")
-  //   PAESI = classifica dei paesi: sigla e barra orizzontale della crescita (verde su, rossa giu')
-  paesi:[["US",150,"hbg"],["IN",210,"hbg"],["DE",80,"hbr"],["IT",110,"hbg"],["BR",60,"hbr"]].map(([c,w,k],i)=>`<text x="40" y="${30+i*24}" class="hbt hbsig">${c}</text><rect x="76" y="${19+i*24}" width="${w}" height="12" rx="6" class="${k}"/>`).join(""),
-  // v9.286 prezzo alla pompa che sale a gradini e cifre del display
-  costo:`${[["€/l",44,62],["kWh",176,104]].map(([t,x,y])=>`<text x="${x}" y="${y}" class="hbt hbnum">${t}</text>`).join("")}<path d="M0 128 H60 V112 H120 V96 H170 V70 H230 V84 H300" class="hbl hbacc"/>`,
-  // v9.311 NOTIZIE = calendario delle uscite (CPI, NFP, FED) e il prezzo fermo che scatta all'ora della notizia
-  notizie:[["CPI",34],["NFP",122],["FED",210]].map(([t,x])=>`<rect x="${x}" y="112" width="56" height="24" rx="12" class="hbpill${t=="FED"?" on":""}"/><text x="${x+28}" y="129" text-anchor="middle" class="hbt hbsig${t=="FED"?" hbon":""}">${t}</text>`).join("")+
-   `<line x1="238" x2="238" y1="8" y2="106" class="hbl hbacc" style="stroke-dasharray:4 4"/><path d="M0 70 L30 66 L60 72 L90 67 L120 71 L150 68 L180 72 L210 67 L238 69 L246 30 L270 38 L300 26" class="hbl hbacc" style="opacity:.85"/><circle cx="246" cy="30" r="4.5" class="hblive"/>`,
-  // righe di registro
-  registro:[...Array(6)].map((_,i)=>`<rect x="24" y="${18+i*21}" width="${150+((i*41)%110)}" height="7" rx="3.5" class="hbd"/>`).join("")};
- // v8.62 ORDINE DI BASE deciso da Ya: Macro, COT, Stagionalita', Volatilita', Correlazioni, Forex, Crypto, Live, poi il resto.
- // v9.423 schede unite: Macro e notizie, COT e Live, Paesi e potere d'acquisto (le seconde non hanno piu' una card)
+ const TIT={mkt:"Macro",assets:"COT",stag:"Stagionalità",volat:"Volatilità",btc:"Crypto",paesi:"Paesi"};
+ // cosa c'e' dentro, per le schede chiuse al Basic (una riga, senza numeri)
+ const DENTRO={mkt:"Driver del mercato e liquidità della Fed",stag:"Come si muove ogni mercato, mese per mese",volat:"Quanto si muove ogni mercato e con chi",grafico:"Candele, indicatori e disegni"};
+ const V="#4fd6a3",R="#f2716b",G="#3a4250",LUC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ const chiusa=k=>typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM&&(k=="grafico"||(window.EB_CHIUSE||[]).includes(k));
+ const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d)+"%",ombra=v=>v>0?"up":v<0?"down":"";
+ // ---- figure (SVG o barre): nessuna libreria
+ const linea=(a,c)=>{if(!a||a.length<3)return "";const lo=Math.min(...a),hi=Math.max(...a),k=(hi-lo)||1;
+  return `<svg viewBox="0 0 120 34" preserveAspectRatio="none"><path d="${a.map((v,i)=>(i?"L":"M")+(i/(a.length-1)*120).toFixed(1)+" "+(31-(v-lo)/k*28).toFixed(1)).join("")}" style="stroke:${c}"/></svg>`;};
+ const barra=P=>`<span class="hx-b">${P.filter(x=>x[0]>0).map(([v,c])=>`<i style="flex:${v};background:${c}"></i>`).join("")}</span>`;
+ const candele=(L,n)=>{const a=L.slice(-n);if(a.length<5)return "";const lo=Math.min(...a.map(r=>r[3])),hi=Math.max(...a.map(r=>r[2])),y=v=>(33-(v-lo)/((hi-lo)||1)*32).toFixed(1),p=240/a.length;
+  return `<svg class="hx-ca" viewBox="0 0 240 34" preserveAspectRatio="none">${a.map((r,i)=>{const x=(i+.5)*p,su=r[4]>=r[1];return `<g class="${su?"up":"down"}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y(r[2])}" y2="${y(r[3])}"/><rect x="${(x-p*.3).toFixed(1)}" width="${(p*.6).toFixed(1)}" y="${y(Math.max(r[1],r[4]))}" height="${Math.max(.8,Math.abs(y(r[1])-y(r[4]))).toFixed(1)}"/></g>`;}).join("")}</svg>`;};
+ // ---- dati che arrivano dopo: si leggono una volta, poi la card si ridisegna
+ const X={vix:null,idee:null,graf:null,spec:null};let ideeAl=0;
+ // ---- ogni card: [riga piccola, valore, riga sotto, figura]; null = dato non disponibile
+ const CARD={
+  mkt(){const F=D.fed;return F&&F.regime?["Liquidità della Fed",esc(F.regime),`${sg(F.nl4)} in 4 settimane`,linea((F.spark_nl||[]).slice(-25),"var(--acc)")]:null;},
+  assets(){const c=window.ebCot&&ebCot.conta();return c&&c.n?["Grandi investitori",`<u class="up">${c.su} ▲</u> <u class="down">${c.giu} ▼</u>`,`${c.neu} mercati neutri`,barra([[c.su,V],[c.neu,G],[c.giu,R]])]:null;},
+  stag(){const m=new Date().getMonth(),S=((D.stag||{}).SP500||{}).mesi,x=S&&S[m];if(!x||!x.n)return null;const mx=Math.max(...S.map(v=>v&&v.n?v.su/v.n:0))||1;
+   return [`S&amp;P 500 a ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][m]}`,`${x.su} su ${x.n}`,"anni in rialzo",`<span class="hx-m">${S.map((v,i)=>`<i${i==m?' class="on"':""} style="height:${Math.max(8,(v&&v.n?v.su/v.n:0)/mx*100).toFixed(0)}%"></i>`).join("")}</span>`];},
+  volat(){const v=X.vix;return v?["S&amp;P 500, oscillazione",`±${fx(v.v/16,1)}%`,"al giorno",`<span class="hx-s"><i style="left:${Math.max(3,Math.min(97,(v.v-10)/25*100)).toFixed(1)}%"></i></span><span class="hx-e"><span>calma</span><span>agitata</span></span>`]:null;},
+  btc(){const m=((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m&&m.p?["Bitcoin",`${fx(m.p,0)} $`,m.v1g==null?"":`<em class="${ombra(m.v1g)}">${sg(m.v1g)}</em> oggi`,linea((m.spark||[]).slice(-60),(m.spark||[]).slice(-60)[0]>m.p?R:V)]:null;},
+  paesi(){const P=(D.paesi||{}).paesi||[],n=P.length,c=P.filter(x=>x.stato=="crescita").length;return n?["Economie in crescita",`${c} su ${n}`,`PIL ${D.paesi.anno}`,barra([[c,V],[n-c,R]])]:null;}};
+ // sagome grigie per le schede chiuse: solo forma, nessun dato (un'onda, barre in fila, una scala, candele inventate)
+ const VELO={mkt:linea([...Array(25)].map((_,i)=>Math.sin(i/2.4)+Math.sin(i/5)),"#6b7482"),stag:`<span class="hx-m">${[...Array(12)].map((_,i)=>`<i style="height:${45+(i*37)%50}%"></i>`).join("")}</span>`,volat:'<span class="hx-s"></span>',
+  grafico:candele([...Array(40)].map((_,i)=>{const a=10+Math.sin(i/4)*2,b=10+Math.sin((i+1)/4)*2;return [0,a,Math.max(a,b)+.4,Math.min(a,b)-.4,b];}),40)};
+ const testa=(t,k)=>`<span class="hx-t"><b>${t}</b>${chiusa(k)?`<span class="hblk hx-lk" title="Premium">${LUC}</span>`:'<span class="hx-fr" aria-hidden="true">›</span>'}</span>`;
+ const dentro=(k,d)=>chiusa(k)?`<span class="hx-dn">${DENTRO[k]||""}</span><span class="hx-f hx-velo" aria-hidden="true">${VELO[k]||""}</span>`:`<small>${d?d[0]:"&nbsp;"}</small><strong data-hx="${k}">${d?d[1]:"—"}</strong><span class="hx-p">${d?d[2]:""}</span><span class="hx-f">${d?d[3]:""}</span>`;
+ const sicura=k=>{try{return CARD[k]?CARD[k]():null;}catch(e){console.error("[EdgeValor] Mercati, card",k,e);try{ebErrore("Mercati: "+k,e);}catch(_){}return null;}};
+ // Community: l'ultima idea pubblicata (titolo, autore, quando). Spenta per l'account = la card non c'e' e il grafico prende la riga
+ function comunita(){if(!window.ebIdeeOn)return "";const L=X.idee,x=L&&L[0];
+  return `<button type="button" class="hx-c hx-l hx-id" data-vai="idee">${testa("Community","idee")}${x?`<small>Ultima idea</small><strong data-noi18n>${esc(x.titolo||"")}</strong><span class="hx-p"><span data-noi18n>${esc(x.nick||"")}</span> · <span>${ebIdee.fa(x.creata)}</span></span><span class="hx-f"><span class="hx-av" data-noi18n>${[...new Set(L.map(y=>y.nick))].slice(0,5).map(n=>ebIdee.avatar(n)).join("")}</span></span>`
+   :`<small>Le idee degli utenti</small><strong>${L?"Pubblica la prima":"&nbsp;"}</strong><span class="hx-p"></span><span class="hx-f"></span>`}</button>`;}
+ // Grafico EdgeValor: riapre l'ultimo grafico guardato (la prima volta l'S&P 500)
+ const spec=()=>{let s="";try{s=localStorage.getItem("ebUltimoGrafico")||"";}catch(e){}return /^[a-z]:[\w.\-^=]{1,24}$/i.test(s)?s:"a:SP500";};
+ function grafico(){const g=X.graf&&X.spec==spec()?X.graf:null,u=g&&g.L[g.L.length-1],p=g&&g.L[g.L.length-2],v=u&&p?(u[4]/p[4]-1)*100:null;let n="";try{n=tvInfo(spec()).nome||"";}catch(e){}if(spec()=="a:SP500")n="S&P 500";
+  return `<button type="button" class="hx-c hx-l hx-gr" data-grafico>${testa(innerWidth>760?"Grafico EdgeValor":"Grafico","grafico")}${dentro("grafico",[esc(n),u?u[4].toLocaleString(EB_LOC,(c=>({useGrouping:"always",minimumFractionDigits:c,maximumFractionDigits:c}))(u[4]>=1000?0:u[4]>=10?2:4)):"Apri",v==null?"":`<em class="${ombra(v)}">${sg(v)}</em> ${u[0]==new Date().toISOString().slice(0,10)?"oggi":"ultima seduta"}`,g?candele(g.L,innerWidth>760?48:26):""])}</button>`;}
+ // v8.62 ordine di base; v9.423 schede unite: le seconde (Notizie, Live, Potere d'acquisto) non hanno una card
  const BASE=["mkt","assets","stag","volat","btc","paesi","corr","pairs","verifica","notizie","costo","registro"],KO="ebOrdineHub";
  // v8.95 ordine dell'utente: le schede nuove (non ancora nel suo ordine) vanno in coda nell'ordine di base
  let ORD=BASE.slice();
@@ -75,16 +66,24 @@
   const pos=t=>{const i=ORD.indexOf(t);return i<0?99:i;};
   const menu=document.querySelector('#nav .nghub .ngm');
   if(menu){const tutti=[...menu.querySelectorAll('button[data-t]')].sort((x,y)=>pos(x.dataset.t)-pos(y.dataset.t));tutti.forEach(x=>x.parentElement.appendChild(x));}
-  const bt=[...document.querySelectorAll('#nav .nghub .ngm button[data-t]')].filter(b=>b.style.display!="none").sort((x,y)=>pos(x.dataset.t)-pos(y.dataset.t));
+  const bt=[...document.querySelectorAll('#nav .nghub .ngm button[data-t]')].map(b=>b.style.display=="none"?null:b.dataset.t).filter(t=>TIT[t]).sort((x,y)=>pos(x)-pos(y));
+  const c=comunita();
   el.innerHTML=`<h2>Mercati</h2>
-   <p class="sub">Tieni premuta una card per riordinarle come le app del telefono: trascinala dove vuoi e tocca <b>Fine</b>. L'ordine resta salvato nel tuo profilo.</p>
+   <p class="sub">Un dato per ogni scheda, aggiornato: tocca la card per aprirla. Tieni premuta una card per spostarla dove vuoi, poi tocca <b>Fine</b>: l'ordine resta salvato nel tuo profilo.</p>
    <div class="hbedit" role="toolbar" aria-label="Riordino delle schede"><span>Trascina le card per riordinarle</span>
     <button type="button" class="hbrip">Ripristina</button><button type="button" class="hbfine">Fine</button></div>
-   <div class="hbgrid">${bt.map(b=>{const t=b.dataset.t;return `<button type="button" class="hbcard" data-vai="${t}">
-    <span class="hbart" aria-hidden="true"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">${ART[t]||""}</svg>
-     <span class="hbico"><svg viewBox="0 0 24 24">${ICO[t]||""}</svg></span></span>
-    <span class="hbnome">${b.innerHTML}</span></button>`;}).join("")}</div>`;
-  modifica(false);}
+   <div class="hbgrid hx">${bt.map(k=>`<button type="button" class="hbcard hx-c" data-vai="${k}">${testa(TIT[k],k)}${dentro(k,sicura(k))}</button>`).join("")}</div>
+   <div class="hx hx-due${c?"":" sola"}">${c}${grafico()}</div>`;
+  modifica(false);leggiDopo();}
+ // il resto dei dati (VIX, ultime idee, candele): solo a pagina aperta, si ridisegna quando arrivano (mai durante il riordino)
+ let inCorso=false;
+ function leggiDopo(){if(inCorso||!el.classList.contains("on"))return;const f=[],s=spec();
+  if(!X.vix&&!chiusa("volat")&&window.ebVolRischio&&ebVolRischio.vix)f.push(ebVolRischio.vix().then(v=>{if(v)X.vix=v;return !!v;}));
+  if(window.ebIdeeOn&&window.ebIdee&&ebIdee.ultime&&Date.now()-ideeAl>12e4)f.push(ebIdee.ultime(12).then(l=>{X.idee=l;ideeAl=Date.now();return true;}));
+  if(X.spec!=s&&!chiusa("grafico")){const ck=typeof chiaveCandele=="function"?chiaveCandele(s):null,sy=ck&&(ck.sym||(ebCandele.simbolo(ck.k)||[])[0]);
+   X.spec=s;X.graf=null;if(sy)f.push(fetch(EB_RAW+"orari/pubblico/d1/"+encodeURIComponent(sy)+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{const L=((d&&d.d)||[]).filter(r=>r&&r[4]>0);if(L.length>5)X.graf={L};return !!X.graf;}));}
+  if(!f.length)return;inCorso=true;
+  Promise.all(f.map(p=>p.catch(e=>{console.warn("[EdgeValor] Mercati: dato non letto",e);return false;}))).then(r=>{inCorso=false;if(r.some(Boolean)&&!inModifica&&!P)disegna();});}
 
  /* ---------- v8.95 modalita' modifica, trascinamento e salvataggio ---------- */
  const PRESSIONE=500,SOGLIA=8,RIPOSO=8000;            // ms per la pressione lunga, px di tolleranza, ms prima dell'uscita da sola
@@ -169,6 +168,10 @@
  // niente menu del tasto destro / fumetto del telefono sulla pressione lunga
  el.addEventListener("contextmenu",e=>{if(e.target.closest(".hbcard"))e.preventDefault();});
  // in modifica (e subito dopo la pressione lunga) il tocco non apre la scheda: si ferma prima dell'ascoltatore globale
+ // v9.593 il grafico si apre da qui; "Paesi" apre i Paesi (dal menu la stessa voce porta alla Community)
+ el.addEventListener("click",e=>{const g=e.target.closest("[data-grafico]"),p=e.target.closest('.hx-c[data-vai="paesi"]');if(inModifica||ignoraClick)return;
+  if(g){try{apriGrafico(spec());}catch(er){fail("Grafico",null,er);}return;}
+  if(p){e.preventDefault();e.stopPropagation();window.__fsDir=1;try{go("paesi");}finally{window.__fsDir=0;}}});
  el.addEventListener("click",e=>{if(e.target.closest(".hbfine")){modifica(false);return;}
   if(e.target.closest(".hbrip")){sposta(()=>{const g=griglia();BASE.forEach(t=>{const c=g.querySelector(`.hbcard[data-vai="${t}"]`);if(c)g.appendChild(c);});});
    salva(ordineDom());aspetta();return;}
@@ -225,5 +228,8 @@
  new MutationObserver(()=>{const on=el.classList.contains("on");if(on&&!eraOn)setTimeout(guida,600);eraOn=on;}).observe(el,{attributes:true,attributeFilter:["class"]});
  // aperta direttamente su Mercati (es. indirizzo con #mercati): la guida parte quando la pagina e' pronta
  setTimeout(()=>{if(el.classList.contains("on"))guida();},1200);
- window.ebHub={disegna,ordine:()=>ORD.slice(),modifica,guida:()=>guida(true)};
+ // a pagina appena aperta si leggono i dati che mancano; chiudendo un grafico la card mostra quello
+ new MutationObserver(()=>{if(el.classList.contains("on"))leggiDopo();}).observe(el,{attributes:true,attributeFilter:["class"]});
+ {const m=document.getElementById("tvmodal");if(m)new MutationObserver(()=>{if(m.hidden&&el.classList.contains("on")&&X.spec!=spec())disegna();}).observe(m,{attributes:true,attributeFilter:["hidden"]});}
+ window.ebHub={disegna,stato:()=>({vix:X.vix,idee:X.idee&&X.idee.length,spec:spec(),candele:X.graf&&X.graf.L.length}),ordine:()=>ORD.slice(),modifica,guida:()=>guida(true)};
 }catch(e){console.error("[EdgeValor] hub mercati:",e);}})();

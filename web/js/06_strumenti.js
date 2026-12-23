@@ -52,8 +52,11 @@ document.querySelectorAll("#sfilters button").forEach(b=>b.onclick=()=>selS(b.te
 //   DUE CARD al posto della frase: Comprano (verde) e Vendono (rosso). Numero grande = mercati con punteggio COT da +15 in su
 //   (da -15 in giu'), stesse soglie delle card qui sotto; poi i 5 piu' forti con barra (lunghezza = punteggio su 100) e
 //   punteggio. Sempre su tutti gli strumenti, non cambiano con il filtro.
-function testata(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&a.score!=null).sort((a,b)=>b.score-a.score);
- const SU=L.filter(a=>a.score>=15),GIU=L.filter(a=>a.score<=-15).reverse(),neu=L.length-SU.length-GIU.length;
+// v9.593 il conteggio sta in una funzione sola: lo usa anche la card COT della pagina Mercati (41_hub_mercati.js)
+function contaCot(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&a.score!=null).sort((a,b)=>b.score-a.score);
+ const SU=L.filter(a=>a.score>=15),GIU=L.filter(a=>a.score<=-15).reverse();return {L,SU,GIU,neu:L.length-SU.length-GIU.length};}
+window.ebCot={conta:()=>{const c=contaCot();return {su:c.SU.length,giu:c.GIU.length,neu:c.neu,n:c.L.length};}};
+function testata(){const {L,SU,GIU,neu}=contaCot();
  const data=L.map(a=>a.date).filter(Boolean).sort().pop();
  const riga=a=>{const v=Math.round(a.score),c=livello(a.score);
   return `<div class="chr"><span class="chrn">${esc(nomeS(a))}</span><span class="chrb"><i style="width:${Math.min(100,Math.abs(v))}%"></i></span><b title="${c[1]}">${v>0?"+":""}${v}</b></div>`;};

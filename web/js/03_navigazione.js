@@ -62,8 +62,6 @@ let daStoria=false;
 // v9.554 stato di partenza: senza, la PRIMA scheda aperta sostituiva la voce iniziale e "indietro" usciva dal terminale
 try{if(!history.state||!history.state.ebT){const on0=document.querySelector("#nav button[data-t].on");history.replaceState(Object.assign({},history.state||{},{ebT:on0?on0.dataset.t:"sig"}),"");}}catch(e){}
 function storia(t){if(daStoria||!t)return;try{const st=history.state;
-  // v9.554 scheda aperta al posto di un'altra (pagina Mercati saltata su PC): sostituisce la voce, non ne aggiunge
-  if(window.ebStoriaSost){window.ebStoriaSost=false;history.replaceState({ebT:t},"",location.pathname+location.search+"#"+t);return;}
   if(!st||!st.ebT){history.replaceState(Object.assign({},st||{},{ebT:t}),"",location.pathname+location.search+"#"+t);return;}   // prima scheda: nessuna voce in piu'
   if(st.ebT==t)return;history.pushState({ebT:t},"",location.pathname+location.search+"#"+t);}catch(e){console.warn("[EdgeValor] cronologia:",e);}}
 addEventListener("popstate",e=>{const t=e.state&&e.state.ebT;if(!t)return;const on=document.querySelector("#nav button[data-t].on");

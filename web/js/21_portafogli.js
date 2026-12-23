@@ -1610,7 +1610,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     INTERRUTTORE: NP_TUTTI=false -> solo il fondatore. Se il disegno si rompe torna la pagina di prima da sola e l'errore
     va nel Registro anomalie. Le metriche sono controllate una per una in 50_controlli.js.
     DEBUG (F12 -> Console): ebPortNuovo.stato(), ebPortNuovo.usa(false) = pagina di prima fino alla ricarica. */
- const NP_TUTTI=false;let npRotta=false,npPan=null,npAp=null,npScorri=0;
+ const NP_TUTTI=true;let npRotta=false,npPan=null,npAp=null,npScorri=0;
  const npOn=()=>!npRotta&&(NP_TUTTI||document.documentElement.classList.contains("eb-admin"));
  const npPc=(v,d=1)=>v==null||isNaN(v)?"—":pc(Math.abs(v)<.5/10**d?0:v,d).replace("-","−"),npCl=v=>v>=.05?"up":v<=-.05?"down":"";
  const npMai=t=>t?t[0].toUpperCase()+t.slice(1):"";

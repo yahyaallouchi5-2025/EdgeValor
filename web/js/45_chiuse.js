@@ -42,6 +42,6 @@
   c.classList.add("kzprem");c.setAttribute("title","Premium");const v=c.querySelector(".kzvai");if(v)v.innerHTML=LUCCHETTO;});
  // 3) pagina Mercati: lucchetto sulle card delle schede chiuse (la card apre la scheda, che mostra solo il lucchetto)
  function hub(){document.querySelectorAll("#mercati [data-t],#mercati [data-vai]").forEach(c=>{const k=c.dataset.t||c.dataset.vai;
-   if(CHIUSE[k]&&!c.querySelector(".hblk")){c.classList.add("hbchiusa");c.insertAdjacentHTML("beforeend",`<span class="hblk" title="Premium">${LUCCHETTO}</span>`);}});}
+   if(CHIUSE[k]&&!c.querySelector(".hblk")){c.insertAdjacentHTML("beforeend",`<span class="hblk" title="Premium">${LUCCHETTO}</span>`);}});}
  hub();const m=$("mercati");if(m)new MutationObserver(hub).observe(m,{childList:true,subtree:true});
 }catch(e){console.error("[EdgeValor] schede chiuse:",e);}})();

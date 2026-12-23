@@ -88,9 +88,10 @@
   try{localStorage.setItem("ebIdee",S.on?"1":"0");}catch(_){}
   // la voce "Paesi" (menu, barra laterale, card dei Mercati) prende il nome Community: porta alla scheda delle idee
   // (da spenta torna il nome di prima, salvato sull'elemento: per chi non ha la Community non cambia niente)
-  document.querySelectorAll('#nav button[data-t="paesi"],.ssv[data-vai="paesi"],.hbcard[data-vai="paesi"] .hbnome').forEach(x=>{
+  document.querySelectorAll('#nav button[data-t="paesi"],.ssv[data-vai="paesi"]').forEach(x=>{
    if(S.on){if(x.dataset.idNome==null)x.dataset.idNome=x.textContent;x.textContent="Community";}
-   else if(x.dataset.idNome!=null){x.textContent=x.dataset.idNome;delete x.dataset.idNome;}});}
+   else if(x.dataset.idNome!=null){x.textContent=x.dataset.idNome;delete x.dataset.idNome;}});
+  try{if(window.ebHub&&$("mercati").classList.contains("on"))ebHub.disegna();}catch(_){}}   // v9.593 la card Community compare o sparisce
  function leggiStato(){if(!loggato())return Promise.resolve(false);
   return rpc("idee_stato",{}).then(r=>{S.admin=!!(r&&r.admin);S.pubblica=!!(r&&r.pubblica);S.nick=(r&&r.nick)||null;S.scrittura=(r&&r.scrittura)||null;S.fino=(r&&r.fino)||null;accendi(!!(r&&r.attiva));
    console.log("[EdgeValor] community idee:",S.on?"accesa":"spenta",S.admin?"(fondatore)":"",S.pubblica?"· può pubblicare":"");
@@ -522,4 +523,6 @@
    <div class="idmot">${[["segnali",L("Consiglia investimenti o vende segnali","Gives investment advice or sells signals")],["spam",L("Spam o pubblicità","Spam or advertising")],["offese",L("Offensivo o irrispettoso","Offensive or disrespectful")],["altro",L("Altro","Other")]].map(([k,t])=>`<button type="button" data-mot="${k}">${t}</button>`).join("")}</div>`,"st");
   f.m.addEventListener("click",e=>{const b=e.target.closest("[data-mot]");if(!b)return;f.chiudi();fn(b.dataset.mot);});}
  window.ebIdee={pubblica,motivo,conferma,ico:ICO,giorno:t=>giorno(t),apri:id=>{if(typeof go=="function")go("idee");apri(id);},profilo:n=>{if(typeof go=="function")go("idee");profilo(n);},stato:()=>Object.assign({},S,{lista:(S.lista||[]).length}),aggiorna:leggiStato,notifiche};
+ Object.assign(window.ebIdee,{fa,avatar:n=>av(n),   // v9.593 ultime idee pubbliche per la card della pagina Mercati
+  ultime:n=>rpc("idee_lista",{p_tab:"recenti",p_mercato:null,p_dir:null,p_nick:null,p_limite:n||12}).then(r=>{if(!r||!r.ok)throw new Error("idee_lista: "+(r&&r.errore));return (r.idee||[]).filter(x=>x.pubblica!==false);})});
 }catch(e){console.error("[EdgeValor] community idee:",e);try{window.ebErrore&&ebErrore("Community idee",e);}catch(_){}}})();

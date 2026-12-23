@@ -493,6 +493,7 @@ function graficoChiuso(spec){if(document.querySelector(".tvlock"))return;let nom
  const tasto=e=>{if(e.key=="Escape")via();};document.addEventListener("keydown",tasto);
  box.addEventListener("click",e=>{if(e.target==box||e.target.closest(".tvlock-x")||e.target.closest("[data-premium]"))via();});}
 function apriGrafico(spec){if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM){graficoChiuso(spec);return;}
+ try{localStorage.setItem("ebUltimoGrafico",spec);}catch(e){}   // v9.593 lo riapre la card "Grafico EdgeValor" della pagina Mercati
  TV.spec=spec;const info=tvInfo(spec),m=$("tvmodal");disegnaCOT(spec);document.querySelectorAll(".rsk").forEach(x=>x.remove());   /* v9.223 (Ya, 05/12/2026: "non lo voglio") riquadro "Rischio a leva" tolto dal grafico */   // v9.155 calcolatore del rischio (12d_rischio.js)
  $("tvtitolo").innerHTML=`<span class="pair">${esc(info.nome)}</span> ${avvisoNotizia(spec)}`;   /* v9.466 segnale e punteggio nel pannello (card COT) */
  $("tvsotto").innerHTML=`${esc(info.sotto)}`+   /* simbolo TradingView tolto: si vede gia' nel grafico */(info.inv?` &middot; <b style="color:var(--warn)">grafico quotato al contrario: posizionamento al RIALZO = grafico che SCENDE</b>`:"");

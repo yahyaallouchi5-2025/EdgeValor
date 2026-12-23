@@ -14,6 +14,8 @@
  const nd=()=>document.documentElement.classList.contains("nd");          // nuova Dashboard accesa (35_dashboard.js)
  const num=(v,d=1)=>{const r=Math.abs(v)<.5/10**d?0:v;return (r>0?"+":r<0?"−":"")+fx(Math.abs(r),d)+"%";};
  const np=()=>{const s=window.ebPortNuovo&&ebPortNuovo.stato();return s&&s.nuova?s:null;},pcN=v=>{const r=Math.abs(v)<.05?0:v;return (r>0?"+":r<0?"−":"")+fx(Math.abs(r),1)+"%";};   // nuova pagina Portafogli
+ const hx=k=>tx(`#mercati [data-hx="${k}"]`),cifre=k=>((hx(k)||"").match(/\d+/g)||[]).join(" ");                                  // numeri delle card di Mercati
+ const hub=k=>{const m=q("#mercati.on .hx");return m&&window.ebHub?(k?!!q(`#mercati [data-hx="${k}"]`):true):false;};
  const eco=()=>(D.economie&&D.economie.economie)||[];
  const estremi=()=>Object.values(D.assets||{}).filter(a=>a.idx!=null&&a.key!="USD"&&a.crowded);
  const METRICHE=[
@@ -45,6 +47,15 @@
   ["Portafogli, pesi che sommano 100",()=>{const s=np();return s&&s.righe!=null?"100":null;},()=>{const t=[...document.querySelectorAll("[data-npp]")].reduce((a,e)=>a+ +e.dataset.npp,0);return Math.abs(t-100)<=.5?"100":fx(t,1);}],
   ["Portafogli, importi più avanzo = capitale",()=>{const s=np();return s&&s.righe!=null?String(s.capitale):null;},()=>{const s=np();return Math.abs(s.soldi-s.capitale)<=2?String(s.capitale):fx(s.soldi,0);}],
   ["Portafogli, dal vivo",()=>{const s=np();return s&&s.vivo?s.vivo.map(pcN).join(" "):null;},()=>q(".np-g i:not([hidden])")?np().vivo.map(pcN).join(" "):[...document.querySelectorAll("[data-npv]")].map(e=>e.textContent).join(" ")],
+  // --- Mercati (41_hub_mercati.js): il numero di ogni card contro il dato. "hx" = numeri della card, null se la pagina non e' aperta
+  ["Mercati, card presenti",()=>hub()?"tutte":null,()=>document.querySelectorAll("#mercati .hx-c").length>=7?"tutte":"poche"],
+  ["Mercati, liquidità della Fed",()=>hub("mkt")&&D.fed?T(D.fed.regime):null,()=>hx("mkt")],
+  ["Mercati, grandi investitori",()=>hub("assets")&&window.ebCot?(c=>c.su+" "+c.giu)(ebCot.conta()):null,()=>cifre("assets")],
+  ["Mercati, stagionalità S&P 500",()=>{const x=hub("stag")&&D.stag&&D.stag.SP500&&(D.stag.SP500.mesi||[])[new Date().getMonth()];return x&&x.n?x.su+" "+x.n:null;},()=>cifre("stag")],
+  ["Mercati, oscillazione S&P 500",()=>{const v=hub("volat")&&ebHub.stato().vix;return v?"±"+fx(v.v/16,1)+"%":null;},()=>hx("volat")],
+  ["Mercati, dato VIX fresco",()=>hub()&&ebHub.stato().vix?"entro 6 giorni":null,()=>{const g=(Date.now()-Date.parse(ebHub.stato().vix.g+"T12:00:00Z"))/864e5;return g<=6?"entro 6 giorni":Math.round(g)+" giorni";}],
+  ["Mercati, Bitcoin",()=>{const m=hub("btc")&&((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m?fx(m.p,0)+" $":null;},()=>hx("btc")],
+  ["Mercati, economie in crescita",()=>{const P=hub("paesi")&&(D.paesi||{}).paesi;return P&&P.length?P.filter(x=>x.stato=="crescita").length+" "+P.length:null;},()=>cifre("paesi")],
   ["Portafogli, profili",()=>D.port&&(D.port.profili||[]).length?"presenti":null,()=>{const s=q("#port");return s&&s.children.length?"presenti":"assenti";}],
   ["Bitcoin, dati on-chain freschi",()=>D.onchain&&D.onchain.al?"entro 5 giorni":null,()=>{const g=(Date.now()-Date.parse(D.onchain.al+"T12:00:00Z"))/864e5;return g<=5?"entro 5 giorni":Math.round(g)+" giorni";}]
  ];
