@@ -7,7 +7,7 @@
 
    DATI (nessun numero scritto a mano):
      D.onchain (onchain.py, pubblico): {al, prezzo, mvrv, zona, gz, pr, nupl, mayer, puell, stat, halv,
-               storia:[[data, prezzo, prezzo realizzato, MVRV, Mayer, Puell] una settimana per punto dal 2011], vecchio}
+               storia:[[data, prezzo, prezzo realizzato, MVRV, Mayer, Puell, prezzo/media 200 settimane] una settimana per punto dal 2011], vecchio}
      D.btcsent (btc_macro.sentimento, pubblico): {fng:{v, cl, d}, cot:{d, retail:{indice}, spec:{indice}}}
      D.btcmacro (btc_macro.py, PREMIUM): {punteggio, fattori, storico, serie:[[venerdi', prezzo, punteggio]], agg, dal}
      D.stag.BTC.mesi (Premium): stagionalita' del mese, solo nella (i) della bussola.
@@ -15,10 +15,10 @@
    DISEGNO:
      1) 4 riquadri con la lettura di oggi: ciclo on-chain (MVRV), bussola macro (Premium), sentiment, prossimo halving;
      2) UN grafico di Bitcoin (scala logaritmica, settimanale):
-        - "Colori sul prezzo" (si sceglie): MVRV | Fasi NUPL | Mayer | Fattori macro (Premium, dal 2011; v9.400: era "Bussola");
+        - un solo selettore (v9.583): MVRV | NUPL | Puell | 200 settimane | Fattori macro (Premium); colora il prezzo e si vede sotto;
         - v9.400 ZOOM: rotellina (a schermo intero; fuori con Ctrl), due dita sul telefono, pulsanti + / - / reimposta;
           trascinando il prezzo ci si sposta nel tempo; la riga tra prezzo e indicatore si trascina per cambiare le altezze;
-        - "Sotto il prezzo" come l'RSI (si sceglie): MVRV | NUPL | Mayer | Puell, con le loro zone;
+        - riquadro sotto come l'RSI: lo stesso indicatore del selettore, con le sue zone;
         - "Periodo": 4 anni | 10 anni | Dal 2011;
         - prezzo realizzato = linea gialla tratteggiata, halving = linee verticali, mirino con tutti i valori della settimana;
         - le scelte restano nel browser di chi guarda (localStorage, se c'e').
@@ -40,23 +40,27 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  /* ---------- INDICATORI: zone [da, a, colore, nome]. Le soglie sono quelle classiche di ogni indicatore.
       MVRV: <1 sottovalutato, 1-2,4 neutro, 2,4-3,5 caro, >3,5 molto caro (le stesse di onchain.py: ZONE).
       NUPL (= 1 - 1/MVRV): <0 capitolazione, 0-0,25 speranza o paura, 0,25-0,5 ottimismo, 0,5-0,75 fiducia, >0,75 euforia.
-      Mayer (prezzo / media 200 giorni): <0,8 sotto la media lunga, 0,8-2,4 normale, >2,4 molto sopra.
+      200 settimane (prezzo / media 1.400 giorni): <1 sotto la media, 1-2 neutro, 2-3 caro, >3 molto caro.
       Puell (ricavi minatori / media 1 anno): <0,8 ricavi bassi, 0,8-2,5 normali, >2,5 ricavi molto alti. */
  const IND={
   mvrv:{n:"MVRV",v:s=>s[3],max:5,lv:[1,2.4,3.5],z:[[-9,1,C.v,L("Sottovalutato","Undervalued")],[1,2.4,C.g,L("Neutro","Neutral")],[2.4,3.5,C.y,L("Caro","Expensive")],[3.5,99,C.r,L("Molto caro","Very expensive")]]},
   nupl:{n:"NUPL",v:s=>s[3]?1-1/s[3]:null,min:-.5,max:1,lv:[0,.25,.5,.75],z:[[-9,0,C.v,L("Capitolazione","Capitulation")],[0,.25,C.vc,L("Speranza o paura","Hope or fear")],[.25,.5,C.g,L("Ottimismo","Optimism")],[.5,.75,C.y,L("Fiducia","Belief")],[.75,9,C.r,L("Euforia","Euphoria")]]},
-  mayer:{n:"Mayer Multiple",v:s=>s[4],max:4,lv:[.8,1,2.4],z:[[-9,.8,C.v,L("Sotto la media lunga","Below long average")],[.8,2.4,C.g,L("Normale","Normal")],[2.4,99,C.r,L("Molto sopra la media","Far above average")]]},
+  // v9.583 al posto del Mayer (200 giorni), che nella verifica sui due periodi non distingue i momenti bassi
+  w200:{n:L("Prezzo / media 200 settimane","Price / 200-week average"),v:s=>s[6],max:5,lv:[1,2,3],z:[[-9,1,C.v,L("Sotto la media","Below average")],[1,2,C.g,L("Neutro","Neutral")],[2,3,C.y,L("Caro","Expensive")],[3,99,C.r,L("Molto caro","Very expensive")]]},
   puell:{n:"Puell Multiple",v:s=>s[5],max:5,lv:[.8,2.5],z:[[-9,.8,C.v,L("Ricavi minatori bassi","Low miner revenue")],[.8,2.5,C.g,L("Normali","Normal")],[2.5,99,C.r,L("Ricavi molto alti","Very high revenue")]]}};
  const zonaDi=(k,v)=>v==null?null:IND[k].z.find(z=>v>=z[0]&&v<z[1])||IND[k].z[IND[k].z.length-1];
  // bussola: punteggio della settimana (dato del venerdi' piu' vicino gia' passato), solo Premium e solo dove c'e'
  const BMS=(EB_PREMIUM&&X&&X.serie)||[],BCOL=[C.r,C.y,C.vc,C.v],BPAR=[L("Sfavorevole","Unfavourable"),L("Poco favorevole","Slightly favourable"),L("Favorevole","Favourable"),L("Molto favorevole","Very favourable")];   /* v9.459 (Ya: "vento contrario non e' professionale") */
  const bmDi=d=>{if(!BMS.length||d<BMS[0][0])return null;let lo=0,hi=BMS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(BMS[m][0]<=d)lo=m;else hi=m-1;}return BMS[lo][2];};
  // ---------- scelte di chi guarda (ricordate nel browser, se si puo')
- const CH="ebBtcGraf";let ST={col:"mvrv",sot:"nupl",per:10,h2:.27};   // v9.560 sotto parte il NUPL: l'MVRV e' gia' il colore del prezzo
+ const CH="ebBtcGraf";let ST={col:"mvrv",per:10,h2:.27};   // v9.583 (Ya, 23/12/2026) una scelta sola: l'indicatore colora il prezzo e si legge nel riquadro sotto
  //   // h2 = quota d'altezza del pannello sotto
  let Z={a:0,b:1};                                                          // finestra di zoom (0-1 del periodo scelto)
  try{Object.assign(ST,JSON.parse(localStorage.getItem(CH)||"{}"));}catch(e){}
- if(ST.col=="bm"&&!BMS.length)ST.col="mvrv";
+ delete ST.sot;
+ // fattori macro nel riquadro sotto: punteggio 0-3 della settimana, stessi colori del prezzo
+ IND.bm={n:L("Fattori macro","Macro factors"),v:s=>bmDi(s[0]),min:-.25,max:3.25,lv:[0,1,2,3],z:[[-9,.5,BCOL[0],"0"],[.5,1.5,BCOL[1],"1"],[1.5,2.5,BCOL[2],"2"],[2.5,9,BCOL[3],"3"]]};
+ if(!IND[ST.col]||(ST.col=="bm"&&!BMS.length))ST.col="mvrv";
  const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(ST));}catch(e){}};
 
  // ================= 1) QUATTRO RIQUADRI =================
@@ -89,13 +93,12 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
 
  // ================= 2) GRAFICO UNICO =================
  const S=(O&&O.storia)||[];
- const seg=(id,lab,opz,v)=>`<div class="ocgrp"><span class="oclab">${lab}</span><div class="ocseg" data-k="${id}" role="group" aria-label="${lab}">${opz.map(([k,t,lock])=>`<button type="button" data-v="${k}" class="${String(k)==String(v)?"on":""}${lock?" lk":""}" aria-pressed="${String(k)==String(v)}"${lock?` title="${L("Solo Premium","Premium only")}"`:""}>${t}${lock?` <i class="oclk">PREMIUM</i>`:""}</button>`).join("")}</div></div>`;
+ const seg=(id,lab,opz,v)=>`<div class="ocgrp"><div class="ocseg" data-k="${id}" role="group" aria-label="${lab}">${opz.map(([k,t,lock])=>`<button type="button" data-v="${k}" class="${String(k)==String(v)?"on":""}${lock?" lk":""}" aria-pressed="${String(k)==String(v)}"${lock?` title="${L("Solo Premium","Premium only")}"`:""}>${t}${lock?` <i class="oclk">PREMIUM</i>`:""}</button>`).join("")}</div></div>`;
  const grafico=S.length>20?`<h2>${L("Analisi on-chain di Bitcoin","Bitcoin on-chain analysis")} ${info(L(
-   "<b>MVRV</b> (Market Value to Realized Value): valore di mercato diviso per il prezzo medio a cui la rete ha comprato. Sotto 1 il prezzo &egrave; sotto il costo medio. <b>NUPL</b> (Net Unrealized Profit/Loss): guadagno o perdita non ancora incassata della rete, da capitolazione (sotto 0) a euforia (sopra 0,75). <b>Mayer Multiple</b>: prezzo diviso per la media degli ultimi 200 giorni. <b>Puell Multiple</b>: ricavi giornalieri dei minatori divisi per la media di un anno. <b>Fattori macro</b>: condizioni finanziarie, dollaro e credito high yield, un punto per ogni fattore favorevole. Linea gialla tratteggiata: prezzo realizzato. Linee verticali: halving. <b>Zoom</b>: rotellina, due dita o + e &minus;; trascina il grafico per spostarti e la riga tra i due grafici per cambiarne l'altezza.",
-   "<b>MVRV</b> (Market Value to Realized Value): market value divided by the average price the network paid. Below 1 the price is under the average cost. <b>NUPL</b> (Net Unrealized Profit/Loss): the network's profit or loss not yet taken, from capitulation (below 0) to euphoria (above 0.75). <b>Mayer Multiple</b>: price divided by its 200-day average. <b>Puell Multiple</b>: miners' daily revenue divided by its one-year average. <b>Macro factors</b>: financial conditions, the dollar and high-yield credit, one point for each favourable factor. Dashed yellow line: realized price. Vertical lines: halvings. <b>Zoom</b>: mouse wheel, two fingers or + and &minus;; drag the chart to move and the line between the two charts to change their height."))}</h2>
+   "<b>MVRV</b> (Market Value to Realized Value): valore di mercato diviso per il prezzo medio a cui la rete ha comprato. Sotto 1 il prezzo &egrave; sotto il costo medio. <b>NUPL</b> (Net Unrealized Profit/Loss): guadagno o perdita non ancora incassata della rete, da capitolazione (sotto 0) a euforia (sopra 0,75). <b>200 settimane</b>: prezzo diviso per la sua media di quasi 4 anni; sotto 1 il prezzo &egrave; pi&ugrave; basso della media. <b>Puell Multiple</b>: ricavi giornalieri dei minatori divisi per la media di un anno. <b>Fattori macro</b>: condizioni finanziarie, dollaro e credito high yield, un punto per ogni fattore favorevole. Linea gialla tratteggiata: prezzo realizzato. Linee verticali: halving. <b>Zoom</b>: rotellina, due dita o + e &minus;; trascina il grafico per spostarti e la riga tra i due grafici per cambiarne l'altezza.",
+   "<b>MVRV</b> (Market Value to Realized Value): market value divided by the average price the network paid. Below 1 the price is under the average cost. <b>NUPL</b> (Net Unrealized Profit/Loss): the network's profit or loss not yet taken, from capitulation (below 0) to euphoria (above 0.75). <b>200 weeks</b>: price divided by its average over nearly 4 years; below 1 the price is under that average. <b>Puell Multiple</b>: miners' daily revenue divided by its one-year average. <b>Macro factors</b>: financial conditions, the dollar and high-yield credit, one point for each favourable factor. Dashed yellow line: realized price. Vertical lines: halvings. <b>Zoom</b>: mouse wheel, two fingers or + and &minus;; drag the chart to move and the line between the two charts to change their height."))}</h2>
   <div class="occard"><div class="ocbar2">
-   ${seg("col",L("Colori sul prezzo","Price colours"),[["mvrv","MVRV"],["nupl",L("Fasi NUPL","NUPL phases")],["mayer","Mayer"],["bm","Macro",!BMS.length]],ST.col)}
-   ${seg("sot",L("Sotto il prezzo","Below the price"),[["mvrv","MVRV"],["nupl","NUPL"],["mayer","Mayer"],["puell","Puell"]],ST.sot)}
+   ${seg("col",L("Indicatore","Indicator"),[["mvrv","MVRV"],["nupl","NUPL"],["puell","Puell"],["w200",L("200 sett.","200 wk")],["bm","Macro",!BMS.length]],ST.col)}
    ${seg("per",L("Periodo","Period"),[[4,L("4 anni","4 years")],[10,L("10 anni","10 years")],[99,L("Dal 2011","Since 2011")]],ST.per)}</div><button type="button" class="ocfs" aria-pressed="false" title="${L("Schermo intero","Full screen")}" aria-label="${L("Schermo intero","Full screen")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ocfa" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="ocfb" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
    <div class="ocleg"></div><div class="ocgw"><div class="ocsvg"></div><div class="ochit"></div><div class="octip" hidden></div><div class="ocmis" hidden></div>
     <div class="oczm" role="group" aria-label="Zoom"><button type="button" data-z="-" title="${L("Riduci","Zoom out")}" aria-label="${L("Riduci","Zoom out")}">&minus;</button><button type="button" data-z="+" title="${L("Ingrandisci","Zoom in")}" aria-label="${L("Ingrandisci","Zoom in")}">+</button><button type="button" data-z="r" class="ocrul" aria-pressed="false" title="${L("Righello: trascina da A a B","Ruler: drag from A to B")}" aria-label="${L("Righello","Ruler")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M10 8.5l2 2M13 5.5l2 2M4.5 14l1.5 1.5"/></svg></button><button type="button" data-z="0" class="oczr" title="${L("Reimposta","Reset")}" aria-label="${L("Reimposta lo zoom","Reset zoom")}" hidden>&#8634;</button></div></div></div>`:"";
@@ -115,7 +118,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  // v9.400 strato trasparente sopra il grafico che riceve mouse e dita: il disegno si rifà a ogni zoom e un dito
  //   rimasto su un elemento cancellato non manderebbe piu' i movimenti (zoom a due dita e riga trascinata si fermavano)
  const card=box.querySelector(".occard"),sv=box.querySelector(".ocsvg"),hit=box.querySelector(".ochit"),tip=box.querySelector(".octip"),leg=box.querySelector(".ocleg");let G=null;
- function colore(s){if(ST.col=="bm")return "#e6e9ee";const z=zonaDi(ST.col,IND[ST.col].v(s));return z?z[2]:C.g;}
+ function colore(s){const z=zonaDi(ST.col,IND[ST.col].v(s));return z?z[2]:C.g;}
  function disegna(){const W=Math.max(240,sv.clientWidth||600),mob=W<600,FULL=card.classList.contains("ocfull"),GAP=14,B=22,Lm=4,R=46,T=8;
   // a schermo intero il grafico prende tutta l'altezza libera sotto i comandi (il pannello sotto cresce un po')
   //   v9.400 l'altezza totale si divide tra prezzo e pannello sotto secondo ST.h2 (si cambia trascinando la riga tra i due)
@@ -133,8 +136,6 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   for(let e=Math.floor(lo);e<=Math.ceil(hi);e++)for(const m of (molte?[1]:mob?[1,5]:[1,2,5])){const p=m*10**e;if(lg(p)<lo||lg(p)>hi)continue;
    const lab=p>=1000?fx(p/1000,0)+"k":fx(p,p<1?1:0);
    g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(p).toFixed(1)}" y2="${Y(p).toFixed(1)}" class="ocgl"/><text x="${W-R+5}" y="${(Y(p)+4).toFixed(1)}" class="octx">${lab}</text>`;}
-  // sfondo della bussola (Premium): una fascia per settimana con il colore del punteggio
-  if(ST.col=="bm"){const bw=(W-Lm-R)/(N-1);Dd.forEach((s,i)=>{const b=bmDi(s[0]);if(b!=null)g+=`<rect x="${(Xx(i)-bw/2).toFixed(1)}" y="${T}" width="${(bw+.5).toFixed(1)}" height="${H1-T}" fill="${BCOL[b]}" opacity=".22"/>`;});}
   // halving
   for(const h of (H&&H.storia)||[]){const i=Dd.findIndex(s=>s[0]>=h);if(i>0)g+=`<line x1="${Xx(i).toFixed(1)}" x2="${Xx(i).toFixed(1)}" y1="${T}" y2="${H1+GAP+H2}" class="ochl"/><text x="${(Xx(i)+4).toFixed(1)}" y="${T+10}" class="ochx">halving</text>`;}
   // prezzo realizzato
@@ -143,7 +144,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   let pts=[],c0=colore(Dd[0]);for(let i=0;i<N;i++){const c=colore(Dd[i]);pts.push(Xx(i).toFixed(1)+" "+Y(Dd[i][1]).toFixed(1));
    if(c!=c0||i==N-1){g+=`<path d="M${pts.join("L")}" fill="none" stroke="${c0}" stroke-width="2" stroke-linejoin="round"/>`;pts=[pts[pts.length-1]];c0=c;}}
   // pannello sotto: indicatore con le zone (come l'RSI)
-  const I=IND[ST.sot],mn=I.min||0,y0=H1+GAP,Y2=v=>y0+(1-(Math.max(mn,Math.min(v,I.max))-mn)/(I.max-mn))*H2;
+  const I=IND[ST.col],mn=I.min||0,y0=H1+GAP,Y2=v=>y0+(1-(Math.max(mn,Math.min(v,I.max))-mn)/(I.max-mn))*H2;
   g+=`<rect x="${Lm}" y="${y0}" width="${W-Lm-R}" height="${H2}" class="ocpan"/>`;
   for(const [a,b,c] of I.z)if(c!=C.g)g+=`<rect x="${Lm}" y="${Y2(Math.min(b,I.max)).toFixed(1)}" width="${W-Lm-R}" height="${Math.max(0,Y2(Math.max(a,mn))-Y2(Math.min(b,I.max))).toFixed(1)}" fill="${c}" opacity=".10"/>`;
   for(const v of I.lv)g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y2(v).toFixed(1)}" y2="${Y2(v).toFixed(1)}" class="oclv"/><text x="${W-R+5}" y="${(Y2(v)+4).toFixed(1)}" class="octx">${(v<0?"−":"")+fx(Math.abs(v),v%1?(v*10%1?2:1):0)}</text>`;
@@ -170,14 +171,14 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
   // legenda dei colori sul prezzo
   const zl=ST.col=="bm"?[0,1,2,3].map(k=>[BCOL[k],`${k} ${L("su","of")} 3`]):IND[ST.col].z.map(z=>[z[2],z[3]]);
   leg.innerHTML=zl.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")+`<span><i class="ocrpi"></i>${L("Prezzo realizzato","Realized price")}</span>`;
-  console.log("[crypto cima] grafico:",N,"settimane | colori",ST.col,"| sotto",ST.sot,"| periodo",ST.per);}
+  console.log("[crypto cima] grafico:",N,"settimane | colori",ST.col,"| periodo",ST.per);}
  // ---------- mirino: data, prezzo e valori della settimana sotto il mouse o il dito
  function mirino(e){if(!G||mtr||MR.on)return;const r=sv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
   const i=Math.max(0,Math.min(G.N-1,Math.round((x-G.Lm)/(G.W-G.Lm-G.R)*(G.N-1)))),s=G.Dd[i],m=sv.querySelector(".ocmir");if(!m)return;
   m.setAttribute("x1",G.Xx(i));m.setAttribute("x2",G.Xx(i));m.style.display="";
   const z=ST.col=="bm"?null:zonaDi(ST.col,IND[ST.col].v(s)),b=bmDi(s[0]);
   tip.hidden=false;tip.innerHTML=`<b>${dl(s[0])}</b><span>${L("Prezzo","Price")} ${usd(s[1])} &middot; ${L("realizzato","realized")} ${usd(s[2])}</span>
-   <span>MVRV ${nn(s[3])} &middot; NUPL ${nn(1-1/s[3])}</span><span>Mayer ${nn(s[4])}${s[5]!=null?" &middot; Puell "+nn(s[5]):""}</span>${z?`<span style="color:${z[2]}">${z[3]}</span>`:""}${b!=null?`<span style="color:${BCOL[b]}">${L("Fattori macro","Macro factors")} ${b} ${L("su","of")} 3</span>`:""}`;
+   <span>MVRV ${nn(s[3])} &middot; NUPL ${nn(1-1/s[3])}</span>${s[5]!=null||s[6]!=null?`<span>${[s[5]!=null?"Puell "+nn(s[5]):"",s[6]!=null?L("200 settimane ","200 weeks ")+nn(s[6]):""].filter(Boolean).join(" &middot; ")}</span>`:""}${z?`<span style="color:${z[2]}">${z[3]}</span>`:""}${b!=null?`<span style="color:${BCOL[b]}">${L("Fattori macro","Macro factors")} ${b} ${L("su","of")} 3</span>`:""}`;
   const tw=tip.offsetWidth;tip.style.left=Math.max(0,G.Xx(i)+12+tw>G.W?G.Xx(i)-tw-12:G.Xx(i)+12)+"px";}
  const via=()=>{tip.hidden=true;const m=sv.querySelector(".ocmir");if(m)m.style.display="none";};
  // dopo un tocco il browser simula anche il mouse: il mouseleave finto non deve chiudere il mirino

@@ -9,6 +9,7 @@ def test_macro_un_solo_selettore():
     s = L("js/07_macro.js")
     assert "mksel" not in s and 'class="mkcambia"' in s and "${esc(x.it||x.name)}</button>" in s
 def test_crypto_e_cot():
-    assert 'sot:"nupl"' in L("js/38b_onchain.js")
+    c = L("js/38b_onchain.js")
+    assert c.count('${seg("') == 2 and "ST.sot]" not in c              # v9.583 un selettore per l'indicatore, uno per il periodo
     s = L("js/06_strumenti.js")
     assert "Nel mese: acquisti in aumento" in s and '<em class="fc-et">Posizione</em>' in s and "nel mese</span>" not in s

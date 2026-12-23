@@ -199,7 +199,9 @@ def calcola(righe):
     st = statistica(giorni, zo) if zo in STAT_ZONE else None
     # v9.399 STORIA per il grafico unico di Bitcoin (Ya: "gli indicatori li voglio vedere sul prezzo, come l'RSI"):
     #   un punto a settimana (stesso giorno della settimana di oggi) dal 2011:
-    #   [data, prezzo, prezzo realizzato, MVRV, Mayer, Puell]. Il NUPL si ricava in pagina: 1 - 1/MVRV.
+    #   [data, prezzo, prezzo realizzato, MVRV, Mayer, Puell, prezzo / media 200 settimane]. NUPL in pagina: 1 - 1/MVRV.
+    #   v9.583 media a 200 settimane (1.400 giorni): unico tra 11 indicatori provati a reggere in tutti e due i periodi
+    #   (studi/studio_onchain_altri.py). A 12 mesi: sotto 1 +159% / +116%, sopra 3 -12% / -59% (fino al 2018 / dal 2019).
     ps = [r["p"] for r in v]
     iss_d = {r["d"]: r["iss"] for r in righe}
     iss_l = [r["iss"] for r in righe]
@@ -215,7 +217,8 @@ def calcola(righe):
         pu = iss_d.get(r["d"]) / m365 if iss_d.get(r["d"]) and m365 and j >= 364 else None
         p = r["p"]
         storia.append([r["d"], round(p, 2 if p < 100 else 0), round(pr[i], 2 if pr[i] < 100 else 0), round(r["mvrv"], 3),
-                       round(p / m200, 3) if m200 else None, None if pu is None else round(pu, 3)])
+                       round(p / m200, 3) if m200 else None, None if pu is None else round(pu, 3),
+                       round(p / _media(ps[i - 1399:i + 1]), 3) if i >= 1399 else None])
     storia.reverse()
     # v9.478 MVRV GIORNALIERO per gli indicatori del grafico di Bitcoin (MVRV Momentum, MVRV Giorni consecutivi):
     #   un valore per ogni giorno di calendario da MD_DAL all'ultimo giorno, MVRV x 1000 (intero, per pesare poco).
