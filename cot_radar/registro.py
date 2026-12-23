@@ -112,7 +112,9 @@ def _yahoo_fx(cur, timeout=15):
     req = urllib.request.Request(YAHOO_FX.format(t=cur), headers={"User-Agent": "cot-radar/registro"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         res = json.load(r)["chart"]["result"][0]
-    chiusure = res["indicators"]["quote"][0]["close"]
+    q = res["indicators"]["quote"][0]
+    from .calcoli import chiusure_cambi                        # v9.574 cambi: chiusura vera = apertura dopo
+    chiusure = chiusure_cambi(q.get("open"), q.get("high"), q.get("low"), q["close"])
     out = {}
     for ts, c in zip(res.get("timestamp") or [], chiusure):
         if c and c > 0:

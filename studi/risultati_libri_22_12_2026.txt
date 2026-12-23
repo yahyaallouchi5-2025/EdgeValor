@@ -1,0 +1,14 @@
+LIBRI STUDIATI IL 22/12/2026 (regole fissate prima; A = fino al 30/06/2015, B = dopo)
+1) Giannino, 25 regole su 923 azioni: nessuna regge in entrambi i periodi.
+   Salti d'apertura >= 2% (306.170), chiusi entro 5/20/60 sedute:
+   al rialzo 2-3% 63/80/87, 3-5% 53/72/81, 5-10% 39/57/69, oltre 10% 22/38/51 | al ribasso 66/84/92, 57/77/88, 44/65/80, 25/45/62.
+2) Hurst: cicli non piu' forti dei dati mescolati; obiettivi raggiunti come da ingressi casuali.
+3) Dalton: rotture, equilibrio, giornate direzionali, regola dell'80%: nessun vantaggio stabile.
+   Prezzo piu' frequentato di ieri ritoccato 64-68% contro 63-66% di un livello qualsiasi alla stessa distanza.
+4) Junghenn: P(tocco entro h) = 2*(1-N(d/(s*radice h))), s a 60 giorni. A una deviazione: attesa 31,7%,
+   forex e materie prime 30-34%, azioni 27-37%. Oltre 2 deviazioni la formula sottostima (4,6% contro 5-10%).
+DATI: trovato e corretto (v9.574) il difetto della chiusura giornaliera dei cambi di Yahoo; vedi calcoli.chiusure_cambi.
+5) Fascia di Keltner di Basso rifatta con le chiusure corrette dei cambi (35 mercati + SPY QQQ IWM GLD TLT BTC; taratura sulla prima
+   meta', verifica sulla seconda). Sharpe medio in verifica, solo lungo: tarata mercato per mercato 0,47 indici/ETF, -0,06 cambi,
+   0,03 materie prime, 0,83 Bitcoin; impostazione unica 100 candele e 2 ATR: 0,55, -0,07, 0,12, 0,93.
+   La taratura mercato per mercato NON migliora: meglio un'impostazione unica. Sui cambi la fascia continua a non funzionare.

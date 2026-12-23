@@ -231,6 +231,26 @@ def pertinente(testo, nome, t):
                                                                   str(testo)) is not None))
 
 
+# v9.574 parole del nome che non dicono CHI e' l'azienda (forme societarie, classi di azioni): non contano nel confronto
+LEGALI = {"incorporated", "aktiengesellschaft", "societe", "sociedad", "societa", "anonyme", "anonima", "europeenne", "koninklijke",
+          "compagnie", "subordinate", "voting", "public", "worldwide", "companies", "enterprise", "information", "engineering", "with", "cayman", "deutsche", "subor", "groep"}
+# nome commerciale diverso da quello di borsa, voce controllata a mano il 23/12/2026
+VOCE_OK = {"FICO", "ZBH", "DSFIR.AS", "600690.SS", "6690.HK", "ERIE", "ROK", "9007.T", "9001.T", "9009.T", "AXON", "BGA.AX", "SGO.PA",
+           "5706.T", "600887.SS", "AD.AS", "EDP.LS"}
+
+
+def altra_azienda(testo, etichetta, nome, t):
+    """v9.574 (23/12/2026: NewAmsterdam Pharma mostrava Kite Pharma, Oxford Biomedica mostrava Oxford Nanopore, Tokyu Fudosan
+    mostrava Mitsui Fudosan) True se la voce parla di una societa' dal nome SIMILE: una parola propria del nome (almeno 5
+    lettere) non compare ne' nel testo ne' nel nome dell'elemento. "pertinente" si accontenta di una parola in comune."""
+    if not testo or not nome or t in VOCE_OK:
+        return False
+    tutto = re.sub(r"[^a-z0-9]", "", _norm(testo) + _norm(etichetta))
+    from .notizie_az import VUOTE
+    parole = [w for w in re.findall(r"[a-z]{5,}", _norm(nome).replace("'", "")) if w not in VUOTE and w not in GENERICHE and w not in LEGALI]
+    return any(w[:6] not in tutto for w in parole)
+
+
 def voce_giusta(desc, etichetta, nome, t):
     """v9.517 L'elemento trovato su Wikidata e' davvero questa azienda? Si': se c'e' una descrizione (gia' passata da
     pertinente) oppure se il nome dell'elemento cita il nome dell'azienda. Senza il nostro nome non si giudica (True)."""
@@ -318,24 +338,55 @@ def scegli_isin(lista, t):
     return lista[0] if lista else None
 
 
+def scegli_sede(sedi, paesi, t=None):
+    """v9.574 (Tesla "Austin, Israele", FedEx "Canada", Canon "Krefeld": trovati il 23/12/2026) SEDE E PAESE GIUSTI.
+    Wikidata elenca anche le sedi passate, le filiali e tutti i paesi dove l'azienda opera; prima se ne prendeva una a caso.
+      sedi  = [{"id", "nome", "paese" (etichetta), "pq" (codice del paese), "pref", "fine", "da"}]
+      paesi = [{"id", "nome", "pref", "fine"}]
+    REGOLA: via le sedi chiuse; se ce n'e' una "preferita" solo quelle; prima quelle nel paese della borsa, poi la piu'
+    recente. Il paese e' SEMPRE quello della sede scelta; senza sede, il paese della borsa se e' tra quelli elencati.
+    DEBUG: scegli_sede([{"id": "Q1", "nome": "Austin", "paese": "Stati Uniti d'America", "pq": "Q30"}], [], "TSLA")"""
+    casa = PAESE.get(ticker_borsa(t)[1], set()) if t else set()
+
+    def attive(l):
+        l = [x for x in l if x.get("nome") and not x.get("fine")]
+        return [x for x in l if x.get("pref")] or l
+    s = sorted(attive(sedi), key=lambda x: x.get("da") or "", reverse=True)
+    s = [x for x in s if x.get("pq") in casa] or s
+    if s and s[0].get("paese"):
+        return s[0]["nome"], s[0]["paese"]
+    pa = attive(paesi)
+    pa = [x for x in pa if x["id"] in casa] or pa
+    return (s[0]["nome"] if s else None), (pa[0]["nome"] if len({x["id"] for x in pa}) == 1 else None)   # piu' paesi possibili = nessuno
+
+
 def fatti(qids):
     """Dati strutturati per una lista di QID: fondazione, CEO, sede, paese, sito, voci Wikipedia, borse,
     dipendenti (ultimo dato), acquisizioni fatte e subite negli ultimi 10 anni."""
     val = " ".join("wd:" + q for q in qids)
-    out = {q: {"ceo": [], "borse": [], "acq": [], "da": [], "dip": [], "isin": []} for q in qids}
-    for b in _sparql(f"""SELECT ?item (MIN(?inc) AS ?fond) (SAMPLE(?hqL) AS ?sede) (SAMPLE(?paL) AS ?paese)
+    out = {q: {"ceo": [], "borse": [], "acq": [], "da": [], "dip": [], "isin": [], "sedi": [], "paesi": []} for q in qids}
+    for b in _sparql(f"""SELECT ?item (MIN(?inc) AS ?fond)
       (SAMPLE(?itA) AS ?it) (SAMPLE(?enA) AS ?en) (SAMPLE(?sito) AS ?web) (SAMPLE(?lab) AS ?nome)
       WHERE {{ VALUES ?item {{ {val} }}
       OPTIONAL{{?item wdt:P571 ?inc}}
       OPTIONAL{{?item rdfs:label ?lab FILTER(lang(?lab)="en")}}
-      OPTIONAL{{?item wdt:P159 ?h. ?h rdfs:label ?hqL FILTER(lang(?hqL)="it")}}
-      OPTIONAL{{?item wdt:P17 ?p. ?p rdfs:label ?paL FILTER(lang(?paL)="it")}}
       OPTIONAL{{?itA schema:about ?item; schema:isPartOf <https://it.wikipedia.org/>}}
       OPTIONAL{{?enA schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>}}
       OPTIONAL{{?item wdt:P856 ?sito}} }} GROUP BY ?item"""):
         q = _qid(_v(b, "item"))
-        out[q].update({"fond": (_v(b, "fond") or "")[:4] or None, "sede": _v(b, "sede"), "paese": _v(b, "paese"),
-                       "it": _v(b, "it"), "en": _v(b, "en"), "web": _v(b, "web"), "nome": _v(b, "nome")})
+        out[q].update({"fond": (_v(b, "fond") or "")[:4] or None, "it": _v(b, "it"), "en": _v(b, "en"), "web": _v(b, "web"), "nome": _v(b, "nome")})
+    # v9.574 sedi e paesi uno per uno, con data di inizio, di fine e il paese della sede: la scelta la fa scegli_sede
+    #   VALUES ripetuto nei due rami: scritto una volta sola fuori, Wikidata non risponde in tempo (errore 500, 23/12/2026)
+    for b in _sparql(f"""SELECT ?item ?k ?h ?hL ?c ?cL ?rk ?fine ?da WHERE {{
+      {{ VALUES ?item {{ {val} }} ?item p:P159 ?s. ?s ps:P159 ?h; wikibase:rank ?rk. ?h rdfs:label ?hL. FILTER(lang(?hL)="it") BIND("s" AS ?k)
+         OPTIONAL{{?h wdt:P17 ?c. ?c rdfs:label ?cL. FILTER(lang(?cL)="it")}} OPTIONAL{{?s pq:P582 ?fine}} OPTIONAL{{?s pq:P580 ?da}} }}
+      UNION {{ VALUES ?item {{ {val} }} ?item p:P17 ?s. ?s ps:P17 ?h; wikibase:rank ?rk. ?h rdfs:label ?hL. FILTER(lang(?hL)="it") BIND("p" AS ?k)
+         OPTIONAL{{?s pq:P582 ?fine}} }} }}"""):
+        if (_v(b, "rk") or "").endswith("DeprecatedRank"):
+            continue
+        x = {"id": _qid(_v(b, "h")), "nome": _v(b, "hL"), "paese": _v(b, "cL"), "pq": _qid(_v(b, "c")),
+             "pref": (_v(b, "rk") or "").endswith("PreferredRank"), "fine": _v(b, "fine"), "da": _v(b, "da")}
+        out[_qid(_v(b, "item"))]["sedi" if _v(b, "k") == "s" else "paesi"].append(x)
     for b in _sparql(f"""SELECT ?item ?l WHERE {{ VALUES ?item {{ {val} }} ?item wdt:P169 ?c.
       ?c rdfs:label ?l FILTER(lang(?l)="en") }}"""):
         out[_qid(_v(b, "item"))]["ceo"].append(_v(b, "l"))
@@ -403,6 +454,9 @@ def traduci(desc):
 def componi(t, f, desc, oggi):
     """Il profilo pubblicato (compatto). Dipendenti: il dato piu' recente."""
     dip = sorted((d, n) for d, n in f.get("dip", []) if n)
+    if f.get("sedi") or f.get("paesi"):                    # v9.574 (la strada di riserva passa gia' sede e paese)
+        sede, paese = scegli_sede(f.get("sedi") or [], f.get("paesi") or [], t)
+        f = dict(f, sede=sede, paese=paese)
     return {"t": t, "agg": oggi.isoformat(), "desc": desc, "fondata": f.get("fond"), "sede": f.get("sede"),
             "paese": f.get("paese"), "ceo": sorted(set(f.get("ceo", [])))[:2],
             "dipendenti": {"n": int(float(dip[-1][1])), "anno": dip[-1][0][:4] or None} if dip else None,
@@ -582,6 +636,11 @@ def aggiorna(cartella, oggi=None, el=None, pausa=PAUSA):
             if desc and not pertinente(desc.get("testo"), nomi.get(t), t):   # v7.22: voce di un'altra azienda
                 log.warning("profili: descrizione scartata per %s (parla di un'altra azienda)", t)
                 desc = None
+            if desc and altra_azienda(desc.get("testo"), f.get("nome"), nomi.get(t), t):     # v9.574 societa' dal nome simile
+                log.warning("profili: nome simile, voce scartata per %s (%r non e' %r)", t, f.get("nome"), nomi.get(t))
+                if not (f.get("nome") and not altra_azienda(f["nome"], "", nomi.get(t), t)):
+                    f = {}                                # anche l'elemento e' di un'altra societa': via sede, sito e ISIN
+                desc = None
             # v9.517 VOCE DI UN'ALTRA AZIENDA (trovato il 20/12/2026: Keyera KEY.TO con sede a Cleveland e il sito di
             #   KeyCorp; 21 titoli di Toronto tutti "fondata 2002, Toronto"). Il ticker su Wikidata puo' portare a
             #   un'altra societa' (stesso ticker in un'altra borsa, o un elemento sbagliato). Se non c'e' una descrizione
@@ -630,9 +689,9 @@ def unisci_manuale(p, m, t, oggi):
     # v9.304 la descrizione a mano sostituisce anche quella automatica troppo vaga ("e' una holding giapponese...")
     p["desc"] = {"testo": m["testo"], "lingua": "it", "manuale": 1}
     for k in ("fondata", "sede", "paese", "sito"):
-        # v9.521 "vince": 1 nella scheda a mano (ETF: Wikidata riporta l'anno dell'indice, non del fondo) -> il dato
-        #   scritto a mano prende il posto di quello automatico
-        if m.get(k) and (not p.get(k) or m.get("vince")):
+        # v9.574 il dato scritto a mano vince SEMPRE su quello automatico (prima solo con "vince": Everpure mostrava la
+        #   sede di Pandora Media e AbraSilver quella di un'azienda israeliana, con la sede giusta gia' scritta qui)
+        if m.get(k):
             p[k] = m[k]
     if not p.get("ceo") and m.get("ceo"):
         p["ceo"] = list(m["ceo"])[:2]

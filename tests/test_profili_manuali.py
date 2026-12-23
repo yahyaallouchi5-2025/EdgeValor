@@ -23,7 +23,7 @@ class TestManuali(unittest.TestCase):
         prima = {"t": "X", "desc": None, "isin": "IT0005119810", "fondata": "1912", "ceo": ["A B"]}
         p = P.unisci_manuale(prima, self.M, "X", date(2026, 12, 9))
         self.assertEqual(p["isin"], "IT0005119810")
-        self.assertEqual(p["fondata"], "1912")           # il dato automatico resta
+        self.assertEqual(p["fondata"], "1908")           # v9.574 il dato scritto a mano vince su quello automatico
         self.assertEqual(p["ceo"], ["A B"])
         self.assertEqual(p["desc"]["testo"], self.M["testo"])
 

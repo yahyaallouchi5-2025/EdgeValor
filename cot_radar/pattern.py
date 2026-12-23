@@ -90,6 +90,9 @@ def scarica(ticker, intervallo, periodo, timeout=20, tentativi=TENTATIVI, attesa
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 res = json.load(r)["chart"]["result"][0]
             qd = res["indicators"]["quote"][0]
+            if ticker.endswith("=X") and intervallo == "1d":   # v9.574 cambi: chiusura vera = apertura dopo
+                from cot_radar.calcoli import chiusure_cambi
+                qd = dict(qd, close=chiusure_cambi(qd["open"], qd["high"], qd["low"], qd["close"]))
             out = [(ts, o, h, l, c) for ts, o, h, l, c in zip(res.get("timestamp") or [], qd["open"], qd["high"],
                                                                   qd["low"], qd["close"])
                    if None not in (o, h, l, c) and min(o, h, l, c) > 0]

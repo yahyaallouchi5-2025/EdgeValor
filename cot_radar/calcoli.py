@@ -148,6 +148,33 @@ def data_yahoo(ts, meta):
         return datetime.fromtimestamp(ts + (meta.get("gmtoffset") or 0), tz=timezone.utc).date().isoformat()
 
 
+def chiusure_cambi(aperture, massimi, minimi, chiusure):
+    """v9.574 CHIUSURA VERA DEI CAMBI NELLE CANDELE GIORNALIERE DI YAHOO (ticker "EURUSD=X").
+    Difetto trovato il 22/12/2026: dal 2010-2011 il campo "close" e' uguale all'APERTURA dello stesso giorno (mezzanotte di
+    Londra), quindi ogni rendimento finiva sul giorno sbagliato. Prova su NZD/USD, ultimi due anni: correlazione con la
+    giornata costruita dalle ore 0,05 prima, 0,92 dopo.
+    RIMEDIO: la chiusura del giorno e' l'apertura della candela successiva (i cambi non si fermano di notte), tenuta tra
+    minimo e massimo del giorno. Vale anche per gli anni vecchi, dove le due cose gia' coincidevano.
+    L'ultima candela non ha ancora un "dopo": torna None e chi chiama la salta. Se mancano le aperture: lista com'era.
+    DEBUG: chiusure_cambi([1, 2, 3], [3, 4, 5], [0, 1, 2], [1, 2, 3]) -> [2, 3, None]"""
+    n = len(chiusure or [])
+    if not aperture or len(aperture) != n:
+        return list(chiusure or [])
+    mx, mn = massimi or [None] * n, minimi or [None] * n
+    out, dopo = [None] * n, None
+    for i in range(n - 1, -1, -1):                           # all'indietro: "dopo" = prima apertura valida che segue
+        c = dopo
+        if c is not None and chiusure[i] is not None:
+            if mx[i] is not None:
+                c = min(c, mx[i])
+            if mn[i] is not None:
+                c = max(c, mn[i])
+            out[i] = c
+        if aperture[i] is not None and aperture[i] > 0:
+            dopo = aperture[i]
+    return out
+
+
 def una_per_settimana(righe, codice="cftc_contract_market_code", data="report_date_as_yyyy_mm_dd"):
     """v9.483 dal 16/12/2026 la CFTC pubblica il COT due volte a settimana (dati del lunedi' il mercoledi', dati del
     mercoledi' il venerdi'). Tutti i nostri calcoli (indici a 3 anni, 26 settimane, settimana scorsa, backtest) contano

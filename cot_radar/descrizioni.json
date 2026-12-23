@@ -3010,5 +3010,230 @@
   "testo": "PYC Therapeutics è una società biotecnologica in fase clinica: sviluppa terapie a RNA per malattie genetiche rare di rene, sistema nervoso e occhi. I suoi quattro programmi sono ancora in sviluppo.",
   "fonte": "Sito ufficiale dell'azienda",
   "sito": "https://pyctx.com"
+ },
+ "JSG.L": {
+  "testo": "Johnson Service Group noleggia e lava tessili nel Regno Unito e in Irlanda: abiti da lavoro, biancheria per hotel, ristoranti e ospedali, prodotti per l'igiene sul posto di lavoro.",
+  "fondata": "1953",
+  "sede": "Preston Brook",
+  "paese": "Regno Unito",
+  "sito": "https://www.jsg.com",
+  "ceo": [
+   "Peter Egan"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "0968.HK": {
+  "testo": "Xinyi Solar produce vetro per pannelli solari e gestisce parchi solari in Cina, da cui vende l'energia.",
+  "fondata": "2006",
+  "sede": "Wuhu",
+  "paese": "Cina",
+  "sito": "https://www.xinyisolar.com",
+  "ceo": [],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "601668.SS": {
+  "testo": "China State Construction Engineering costruisce edifici e infrastrutture in Cina e all'estero e sviluppa immobili; si occupa anche di progettazione.",
+  "fondata": "1982",
+  "sede": "Pechino",
+  "paese": "Cina",
+  "sito": "https://www.cscecos.com",
+  "ceo": [],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "NAMS": {
+  "testo": "NewAmsterdam Pharma sviluppa farmaci per le malattie metaboliche. Il principale è obicetrapib, una compressa per abbassare il colesterolo LDL.",
+  "fondata": "2019",
+  "sede": "Naarden",
+  "paese": "Paesi Bassi",
+  "sito": "https://www.newamsterdampharma.com",
+  "ceo": [
+   "Michael Davidson"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "OXB.L": {
+  "testo": "Oxford Biomedica (OXB) sviluppa e produce per conto di aziende farmaceutiche i vettori virali usati nelle terapie geniche e cellulari.",
+  "fondata": "1996",
+  "sede": "Oxford",
+  "paese": "Regno Unito",
+  "sito": "https://www.oxb.com",
+  "ceo": [
+   "Frank Mathias"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "ONT.L": {
+  "testo": "Oxford Nanopore produce strumenti che leggono il DNA e l'RNA, come MinION, GridION e PromethION, usati nella ricerca e in medicina.",
+  "fondata": "2005",
+  "sede": "Oxford",
+  "paese": "Regno Unito",
+  "sito": "https://nanoporetech.com",
+  "ceo": [
+   "Francis Van Parys"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "GAMA.L": {
+  "testo": "Gamma Communications fornisce alle aziende telefonia, connessioni, centralini nel cloud e servizi per i contact center, nel Regno Unito e in Europa.",
+  "fondata": "2002",
+  "sede": "Londra",
+  "paese": "Regno Unito",
+  "sito": "https://gammagroup.co",
+  "ceo": [
+   "Andrew Belshaw"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "LBTYK": {
+  "testo": "Liberty Global offre internet a banda larga, televisione e telefonia fissa e mobile in Europa, tra cui Belgio, Irlanda e Slovacchia.",
+  "fondata": "2004",
+  "sede": "Hamilton",
+  "paese": "Bermuda",
+  "sito": "https://www.libertyglobal.com",
+  "ceo": [
+   "Michael Fries"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "5713.T": {
+  "testo": "Sumitomo Metal Mining estrae e raffina metalli come rame, nichel, cobalto e oro, e produce materiali per batterie ed elettronica.",
+  "fondata": "1550",
+  "sede": "Tokyo",
+  "paese": "Giappone",
+  "sito": "https://www.smm.co.jp",
+  "ceo": [
+   "Nobuhiro Matsumoto"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "3289.T": {
+  "testo": "Tokyu Fudosan Holdings è un gruppo immobiliare giapponese: sviluppa quartieri, uffici e case, gestisce condomini, hotel e resort e fa intermediazione.",
+  "fondata": "1918",
+  "sede": "Tokyo",
+  "paese": "Giappone",
+  "sito": "https://www.tokyu-fudosan-hd.co.jp",
+  "ceo": [
+   "Hiroaki Hoshino"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "MANH": {
+  "testo": "Manhattan Associates sviluppa software per la logistica: gestione di magazzini, trasporti, scorte e ordini dei negozi fisici e online.",
+  "fondata": "1990",
+  "sede": "Atlanta",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://www.manh.com",
+  "ceo": [
+   "Eric Clark"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "ROK": {
+  "testo": "Rockwell Automation produce sistemi per automatizzare le fabbriche: controllori, azionamenti, sensori, sicurezza delle macchine e software.",
+  "fondata": "1903",
+  "sede": "Milwaukee",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://www.rockwellautomation.com",
+  "ceo": [
+   "Blake Moret"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "LLYVA": {
+  "testo": "Liberty Live Holdings opera nell'intrattenimento dal vivo: concerti, gestione di artisti e locali, vendita di biglietti e pubblicità.",
+  "fondata": "1991",
+  "sede": "Englewood",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://libertyliveholdings.com",
+  "ceo": [
+   "Chad Hollingsworth"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "LLYVK": {
+  "testo": "Liberty Live Holdings opera nell'intrattenimento dal vivo: concerti, gestione di artisti e locali, vendita di biglietti e pubblicità.",
+  "fondata": "1991",
+  "sede": "Englewood",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://libertyliveholdings.com",
+  "ceo": [
+   "Chad Hollingsworth"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "FOXA": {
+  "testo": "Fox Corporation è un gruppo televisivo statunitense di notizie, sport e intrattenimento: canali via cavo, la rete FOX e il servizio di streaming Tubi.",
+  "fondata": "2018",
+  "sede": "New York",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://www.foxcorporation.com",
+  "ceo": [
+   "Lachlan Murdoch"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "FOX": {
+  "testo": "Fox Corporation è un gruppo televisivo statunitense di notizie, sport e intrattenimento: canali via cavo, la rete FOX e il servizio di streaming Tubi.",
+  "fondata": "2018",
+  "sede": "New York",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://www.foxcorporation.com",
+  "ceo": [
+   "Lachlan Murdoch"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "HTZ": {
+  "testo": "Hertz Global Holdings noleggia veicoli con i marchi Hertz, Dollar e Thrifty e rivende le auto usate della propria flotta.",
+  "fondata": "1918",
+  "sede": "Estero (Florida)",
+  "paese": "Stati Uniti d'America",
+  "sito": "https://www.hertz.com",
+  "ceo": [
+   "Wayne West"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "BSE.NS": {
+  "testo": "BSE Limited gestisce la Borsa di Bombay: scambi di azioni, obbligazioni, derivati e fondi, oltre ai servizi di compensazione e di dati.",
+  "fondata": "1875",
+  "sede": "Mumbai",
+  "paese": "India",
+  "sito": "https://www.bseindia.com",
+  "ceo": [
+   "Sundararaman Ramamurthy"
+  ],
+  "fonte": "Profilo societario (stockanalysis.com)"
+ },
+ "IMI.L": {
+  "testo": "IMI progetta e produce valvole, attuatori e sistemi per il controllo di fluidi e movimento, per l'industria, i trasporti, la climatizzazione e i laboratori.",
+  "fondata": "1862",
+  "sede": "Birmingham",
+  "paese": "Regno Unito",
+  "sito": "https://www.imiplc.com",
+  "ceo": [
+   "Roy Twite"
+  ],
+  "fonte": "Sito ufficiale dell'azienda e profilo societario"
+ },
+ "EQR.AX": {
+  "testo": "EQ Resources estrae tungsteno: le miniere sono Mt Carbine, nel Queensland (Australia), e Barruecopardo, in Spagna.",
+  "fondata": "2005",
+  "sede": "Melbourne",
+  "paese": "Australia",
+  "sito": "https://www.eqresources.com.au",
+  "ceo": [],
+  "fonte": "Relazione annuale 2025 e profilo societario"
+ },
+ "WEB.AX": {
+  "testo": "WebBeds Group (ex Webjet e Web Travel Group) gestisce un mercato online all'ingrosso di camere d'albergo: collega oltre 500.000 hotel con agenzie e operatori turistici.",
+  "fondata": "1998",
+  "sede": "Melbourne",
+  "paese": "Australia",
+  "sito": "https://www.webbedsgroup.com",
+  "ceo": [
+   "John Guscic"
+  ],
+  "fonte": "Sito ufficiale e relazione semestrale 2026"
  }
 }

@@ -209,7 +209,11 @@ def yahoo_chiusure(ticker, cartella, tentativi=3):
             fuso = ZoneInfo(res["meta"].get("exchangeTimezoneName") or "America/New_York")
             qq = res["indicators"]["quote"][0]
             out, prima = {}, None
-            for ts, c, v in zip(res.get("timestamp") or [], qq.get("close") or [], qq.get("volume") or []):
+            cc = qq.get("close") or []
+            if ticker.endswith("=X"):                           # v9.574 cambi: chiusura vera = apertura dopo
+                from .calcoli import chiusure_cambi
+                cc = chiusure_cambi(qq.get("open"), qq.get("high"), qq.get("low"), cc)
+            for ts, c, v in zip(res.get("timestamp") or [], cc, qq.get("volume") or []):
                 if c is None or c <= 0:
                     continue
                 if prima is not None and c == prima and not v:      # festivo: riga copiata senza scambi
