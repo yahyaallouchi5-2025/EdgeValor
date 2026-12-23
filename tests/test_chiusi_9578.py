@@ -3,7 +3,11 @@ import json
 import os
 import subprocess
 
-import pytest
+try:
+    import pytest
+except ImportError:                 # sul server del sito i test girano con unittest, senza pytest
+    import unittest
+    raise unittest.SkipTest("serve pytest")
 
 from cot_radar import azioni, chiusi, satellite, sorveglianza
 

@@ -4,7 +4,11 @@ import re
 import shutil
 import subprocess
 
-import pytest
+try:
+    import pytest
+except ImportError:                 # sul server del sito i test girano con unittest, senza pytest
+    import unittest
+    raise unittest.SkipTest("serve pytest")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="serve node")
