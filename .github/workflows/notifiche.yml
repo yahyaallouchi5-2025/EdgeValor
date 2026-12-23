@@ -26,6 +26,10 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin storico && git worktree add -q -B storico storico origin/storico
+      - name: Apre i file Premium cifrati (v9.578)
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
+        run: pip install -q cryptography && python -m cot_radar.chiusi apri storico storico
       - name: Invia gli avvisi nuovi
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
