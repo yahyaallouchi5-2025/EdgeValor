@@ -4,11 +4,11 @@
    Nessun calcolo nuovo: legge gli stessi dati delle card di prima (D.market, D.stati, D.economie, D.opp, D.assets, agenda).
    LE CARD DI PRIMA NON SONO TOLTE: restano nella pagina, nascoste dalla classe html.nd (stile.css), e fanno da dettaglio:
    un tocco apre #quadro, #dopp o #settimana in un pannello sopra la pagina (classe nd-su), senza spostarle nel documento.
-   INTERRUTTORE: PER_TUTTI=false -> solo il fondatore (html.eb-admin). Il fondatore passa da una all'altra con la riga in
-   fondo (localStorage "ebDashPrima"="1" = Dashboard di prima). Se la card principale non si disegna torna quella di prima.
+   INTERRUTTORE: v9.590 aperta a tutti (Ya, 23/12/2026: "applica subito definitivamente"). PER_TUTTI=false -> di nuovo solo il
+   fondatore, con la riga in fondo per passare da una all'altra (localStorage "ebDashPrima"="1" = Dashboard di prima). Se la card principale non si disegna torna quella di prima.
    DEBUG (F12 -> Console): ebDash.stato(), ebDash.disegna(), ebDash.usa(true|false) */
 try{(function(){
- const PER_TUTTI=false,H=document.documentElement,sig=$("sig"),kp=$("kpis");if(!sig||!kp)return;
+ const PER_TUTTI=true,H=document.documentElement,sig=$("sig"),kp=$("kpis");if(!sig||!kp)return;
  const EN=typeof EB_LANG!="undefined"&&EB_LANG=="en",LOC=EN?"en-GB":"it-IT";
  const V="#4fd6a3",R="#f2716b",G="#e9b44c",A="#2ec4b6",GR="#8a93a3";
  const prima=()=>{try{return localStorage.getItem("ebDashPrima")=="1";}catch(e){return false;}};
@@ -36,7 +36,7 @@ try{(function(){
  function ciclo(){const E=(D.economie&&D.economie.economie)||[];if(!E.length)return "";
   const fase=x=>x.regime=="Recessione"?"Rallentamento":x.regime,b=window.ebBandiera||(()=>"");
   return `<div class="nd-col nd-ci"><span class="nd-q">${T("Ciclo economico")}</span><div class="nd-fasi">${FASI.map(([f,c])=>{const L=E.filter(x=>fase(x)==f);
-   return `<div style="--c:${c}"${L.length?"":' class="nd-vuota"'}><b>${T(f)}</b><span>${L.map(x=>`<button type="button" data-nd="paese" data-id="${esc(x.id)}">${b(x.id)}<em>${T(x.nome)}</em>${nuova(x)?`<i>${T("nuovo")}</i>`:""}</button>`).join("")||"<s>—</s>"}</span></div>`;}).join("")}</div></div>`;}
+   return `<div style="--c:${c}"${L.length?"":' class="nd-vuota"'}><b>${T(f)}</b><span>${L.map(x=>`<button type="button" data-nd="paese" data-id="${esc(x.id)}">${b(x.id)}<em>${T(x.nome)}</em>${nuova(x)?`<i title="${T("nuovo")}">${T("nuovo")}</i>`:""}</button>`).join("")||"<s>—</s>"}</span></div>`;}).join("")}</div></div>`;}
  const INFO=()=>`<details class="info"><summary title="${T("Come si legge")}" aria-label="${T("Informazioni")}">i</summary><div><b>${T("Ultime 4 settimane")}</b>: ${T("umore del mercato, da VIX, obbligazioni e tassi.")}<br><b>${T("Prossimi 3 mesi")}</b>: ${T("sette misure su prezzo, tassi, credito, materie prime e volatilità. La percentuale dice quante volte, dal 1973, l'S&P 500 ha perso oltre il 10% nei 3 mesi dopo uno stato come questo.")}<br><b>${T("Ciclo economico")}</b>: ${T("la fase di ogni economia, da crescita e inflazione.")}<br>${T("Tocca un riquadro per il dettaglio.")}</div></details>`;
  function regime(){const c=[parte("clima",clima),parte("rischio",rischio),parte("ciclo",ciclo)];if(!c.some(Boolean))return "";
   return `<div class="nd-c nd-regime"><h2>${T("Regime di mercato")} ${INFO()}</h2><div class="nd-tre${c[0]&&c[1]?"":" nd-manca"}">${c.join("")}</div></div>`;}

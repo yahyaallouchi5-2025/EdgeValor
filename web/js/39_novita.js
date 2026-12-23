@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-23T22:00",t:"Nuova Dashboard",x:"Tutto in una schermata: il regime di mercato, il tuo portafoglio, gli indici USA, le posizioni estreme e il calendario con gli esiti. Tocca una card per aprire il dettaglio.",s:"sig",q:".nd-regime"},
   {d:"2026-12-23T21:00",t:"Zoom più fluido con due dita",x:"Nel grafico di Bitcoin due dita in orizzontale allargano il tempo, in verticale il prezzo. Un dito sposta il grafico ingrandito, il doppio tocco lo riporta intero.",s:"btc",q:".occard"},
   {d:"2026-12-23T19:00",t:"Ambiente di mercato USA",x:"Nel Quadro economico, dettaglio USA: sette misure in un solo stato e la probabilità di un drawdown oltre il 10% nei 3 mesi dopo. Prende il posto della Modalità di mercato.",s:"sig",q:".am-fasi",apri:'#quadro .qe-card[data-id="usa"]:not(.on)'},
   {d:"2026-12-23T16:00",t:"Bitcoin: un solo selettore",x:"Scegli l'indicatore e il grafico fa il resto: colora il prezzo e lo mostra sotto. Nuovo l'indicatore Trend: quanto il prezzo è lontano dalla tendenza di lungo periodo.",s:"btc"},
