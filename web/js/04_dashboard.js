@@ -56,6 +56,8 @@ try{
  AGs.forEach(x=>{if(!x.utc)return;const g=EVall.find(e=>e.codice==x.codice&&gR(e.utc)==gR(x.utc)),ex={stima:x.stima,precE:x.prec,unitaE:x.unita||""};
   if(g)Object.assign(g,ex);else EVall.push(Object.assign({codice:x.codice,nome:x.nome,valuta:x.valuta,tipo:/^(fomc|ecb|boe|boj|boc|rba|rbnz|snb)$/.test(x.codice)?"banca":"dato",utc:x.utc},ex));});
  const EVL=EVall.filter(e=>Date.parse(e.utc)>Date.now()&&Date.parse(e.utc)-Date.now()<7.5*864e5).sort((x,y)=>Date.parse(x.utc)-Date.parse(y.utc)).slice(0,14);
+ // v9.588 stessi eventi per la nuova Dashboard (35_dashboard.js), compresi quelli gia' usciti (l'esito di oggi)
+ window.ebEventi=()=>EVall.concat(((D.agenda&&D.agenda.eventi)||[]).filter(e=>e.uscito&&(e.impatto||"high")=="high"&&e.utc));
  const catEv=e=>e.tipo=="banca"?"Politica monetaria":/cpi|ppi|pce|infl/.test(e.codice)?"Inflazione":/nfp|claims|jolts|unemp|employ|job/.test(e.codice)?"Lavoro":/gdp|ism|retail|durable|pmi/.test(e.codice)?"Crescita":"Macro";
  const valEv=(v,u)=>Number(v).toLocaleString(EB_LOC,{maximumFractionDigits:2})+(u=="K"?(EB_LANG=="en"?"K":" mila"):esc(u||""));
  // v9.308 (Ya, 09/12/2026: "un evento impattante non lo voglio vedere duplicato") la card "Prossimi dati ad alto

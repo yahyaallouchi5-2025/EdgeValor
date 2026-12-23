@@ -291,5 +291,6 @@ try{(function(){
  window.addEventListener("eb-esiti",()=>{if(el.isConnected&&el.querySelector(".ag-conti"))disegna();});
  setTimeout(()=>ebEsitiConti.carica(),1500);setInterval(()=>{if(!document.hidden)ebEsitiConti.carica();},3e5);
  window.addEventListener("eb-banche",()=>{if(el.isConnected&&el.querySelector(".ag-usc"))disegna();});   // v9.320 esito Fed/BCE appena letto
- window.ebSettimana={stato:S,disegna};
+ // v9.588 esito di un dato (previsto, precedente, attuale) per la nuova Dashboard
+ window.ebSettimana={stato:S,disegna,esitoDi:async e=>datoQ(e,((D.agenda||{}).scenari||{})[e.codice],await leggi(CAL))};
 })();}catch(e){console.warn("[EdgeValor] settimana",e);}

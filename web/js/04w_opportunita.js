@@ -258,5 +258,5 @@ try{(function(){
   if(n%2==0&&tempo().aperta)leggiLive().then(()=>{const keep=window.scrollY;disegna();window.scrollTo(0,keep);});},30000);
  let lw=box.clientWidth;
  if(window.ResizeObserver)new ResizeObserver(()=>{const w=box.clientWidth;if(w&&Math.abs(w-lw)>4){lw=w;const g=$("oppg"),x=O.etf.find(y=>y.t==sel);if(g&&x){grafico(g,x);allinea(g,x);}}}).observe(box);
- window.ebOpp={dati:()=>O,disegna,live:()=>LV};
+ window.ebOpp={dati:()=>O,disegna,live:()=>LV,statoDi,tempo};   // v9.588 statoDi e tempo: nuova Dashboard
 })();}catch(e){fail("Opportunità","dopp",e);}

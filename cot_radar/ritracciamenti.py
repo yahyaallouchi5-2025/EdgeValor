@@ -455,7 +455,8 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
     return {"al": al, "oggi_ny": oggi_ny, "etf": [x for x in etf if x["stato"] != "neutro"],
             # v9.289 (Dashboard smart) per gli indici senza segnale: livello di entrata di domani in % (pe) e se sono sopra
             #   la media a 200 giorni; la card mostra "Piu' vicini a un segnale" anche quando non c'e' nessuna opportunita'
-            "neutri": [[x["t"], x["n"], x["en"], x["pe"], bool(x["sopra200"])] for x in etf if x["stato"] == "neutro" and x["t"] in USA],
+            # v9.588 sesto valore: distanza % dalla media a 200 giorni (card "Indici USA" della nuova Dashboard)
+            "neutri": [[x["t"], x["n"], x["en"], x["pe"], bool(x["sopra200"]), round((x["c"] / x["s200"] - 1) * 100, 2) if x["s200"] else None] for x in etf if x["stato"] == "neutro" and x["t"] in USA],
             "n_etf": sum(1 for t in serie if t in USA),
             "studio": {"1": sintesi(st[1])}, "anno": a12, "registro": rie, "stato": stato,
             "min_chiuse": MIN_CHIUSE, "mancanti": mancanti}

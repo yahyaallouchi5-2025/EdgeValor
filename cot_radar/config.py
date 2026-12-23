@@ -92,7 +92,7 @@ ASSETS = [
     ("SUGAR", "080732", "Zucchero", "Soft"), ("COFFEE", "083731", "Caffe'", "Soft"),
     ("COCOA", "073732", "Cacao", "Soft"), ("COTTON", "033661", "Cotone", "Soft"),
     ("OJ", "040701", "Succo d'arancia", "Soft"),
-    ("CATTLE", "057642", "Bovini vivi", "Bestiame"), ("FEEDER", "061641", "Bovini da ingrasso", "Bestiame"),
+    ("CATTLE", "057642", "Bovini", "Bestiame"), ("FEEDER", "061641", "Bovini da ingrasso", "Bestiame"),
     ("HOGS", "054642", "Suini magri", "Bestiame"), ("MILK", "052641", "Latte (Classe III)", "Bestiame"),
     ("BTC", "133741", "Bitcoin", "Crypto"), ("ETH", "146021", "Ether", "Crypto"),
 ]

@@ -59,7 +59,7 @@ try{(function(){const sig=$("sig");if(!sig)return;
   // 2) borse chiuse per festivita' (oggi e i prossimi 3 giorni)
   const chiuse=window.ebMercati&&ebMercati.feste?ebMercati.feste(3):[];
   // v9.546 non piu' nell'avviso in cima: una riga nella card "Prossimi dati ad alto impatto" (04i_benvenuto.js)
-  window.ebChiuse=chiuse.map(f=>({ymd:f.ymd,t:`${f.mercati.length>1?T("Borse chiuse"):T("Borsa chiusa")}: ${f.mercati.join(", ")} (${nomeIt(f.nome)})`}));
+  window.ebChiuse=chiuse.map(f=>({ymd:f.ymd,m:f.mercati,nome:f.nome,t:`${f.mercati.length>1?T("Borse chiuse"):T("Borsa chiusa")}: ${f.mercati.join(", ")} (${nomeIt(f.nome)})`}));
   try{window.dispatchEvent(new Event("eb-chiuse"));}catch(e){}
   // 3) festa federale USA con Wall Street aperta (oggi e i prossimi 3 giorni)
   for(let k=0;k<=3;k++){const ymd=romaYmd(new Date(Date.now()+k*864e5)),y=+ymd.slice(0,4),nome=festeUsa(y)[ymd]||festeUsa(y+1)[ymd];   // y+1: Capodanno di sabato si osserva il 31/12

@@ -33,7 +33,7 @@ try{(function(){
   gbr:`<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/>`,
   aus:`<rect width="30" height="20" fill="#012169"/><path d="M0 0L15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M7.5 0V10M0 5H15" stroke="#fff" stroke-width="3"/><path d="M7.5 0V10M0 5H15" stroke="#c8102e" stroke-width="1.6"/>${[[7.5,15,1.6],[22.5,4,1],[19,9,1],[26,8.5,1],[22.5,16,1],[24,12,.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("")}`,
   can:`<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><path d="M15 4l1.2 2.4 1.6-.6-.4 3 2-1.4.3 1.4 1.6-.3-1 2.2.8.6-3.4 2.4.3 1.2H15.6V16h-1.2v-1.8h-2.4l.3-1.2-3.4-2.4.8-.6-1-2.2 1.6.3.3-1.4 2 1.4-.4-3 1.6.6z" fill="#d52b1e"/>`};
- const bandiera=id=>`<svg class="qe-flag" viewBox="0 0 30 20" aria-hidden="true">${BAND[id]||""}</svg>`;
+ const bandiera=id=>`<svg class="qe-flag" viewBox="0 0 30 20" aria-hidden="true">${BAND[id]||""}</svg>`;window.ebBandiera=bandiera;   // v9.588 anche per la nuova Dashboard (35_dashboard.js)
  // freccia di tendenza. tipo: "bene" = salire e' una buona notizia, "male" = cattiva, "neu" = solo direzione
  // v7.64 freccia SEMPRE coerente con la fase: il verso viene dal calcolo del server ("dir" = cresce/sale) quando c'e';
  //  se la variazione e' minima (sotto 0,05) la freccia resta nel suo verso ma GRIGIA ("lieve"): prima compariva "=",

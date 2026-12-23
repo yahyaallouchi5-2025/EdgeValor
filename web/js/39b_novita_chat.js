@@ -170,8 +170,8 @@ window.ebNovSelettore=nelGrafico("#tvtitolo .pair");   // v9.248 nome dello stru
   if(n.fn){let t=0;const prova=()=>{const f=window[n.fn],el=f&&(n.fn!="ebLiveMostra"||document.getElementById("vfdati"))&&f();
     if(el)faro(n,el);else if((t+=300)<6000)setTimeout(prova,300);else faro(n,document.getElementById(n.s));};
    setTimeout(prova,250);return;}
-  setTimeout(()=>{if(n.apri){const a=document.querySelector(n.apri);if(a)a.click();}   // v8.40 apre prima il dettaglio che contiene l'elemento
-   faro(n,visibile(n.q)||document.getElementById(n.s));},n.pre?500:250);}
+  setTimeout(()=>{if(n.apri&&!(window.ebDash&&ebDash.faro(n.q))){const a=document.querySelector(n.apri);if(a)a.click();}   // v8.40 apre prima il dettaglio che contiene l'elemento
+   faro(n,visibile(n.q)||(window.ebDash&&ebDash.faro(n.q))||document.getElementById(n.s));},n.pre?500:250);}
  // porta l'elemento in vista e lo illumina per qualche secondo
  function faro(n,el){if(!el)return;{
    const y=el.getBoundingClientRect().top+scrollY-Math.max(120,innerHeight*.3);scrollTo({top:y,behavior:"smooth"});

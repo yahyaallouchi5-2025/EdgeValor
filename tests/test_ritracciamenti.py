@@ -149,6 +149,9 @@ class Dati(unittest.TestCase):
             self.assertEqual(d["n_etf"], 4)
             self.assertIn(d["stato"], ("raccolta", "linea", "verifica"))
             self.assertEqual(len(d["etf"]) + len(d["neutri"]), 4)
+            for y in d["neutri"]:                                  # v9.588 distanza % dalla media a 200 giorni
+                self.assertEqual(len(y), 6)
+                self.assertEqual(y[5] > 0, y[4])
             for x in d["etf"]:
                 self.assertTrue(len(x["serie"]) == len(x["s200s"]) == len(x["rsis"]))
                 self.assertFalse(any(isinstance(v, float) and math.isnan(v) for v in (x["entra"], x["esci"])))
