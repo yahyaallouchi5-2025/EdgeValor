@@ -11,21 +11,41 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='6' y1='6' x2='26' y2='26'%3E%3Cstop offset='0' stop-color='%233ee0cf'/%3E%3Cstop offset='1' stop-color='%235b9bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%230b1426' stroke='url(%23g)' stroke-width='2'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8.5H7.5V23.5H13'/%3E%3Cpath d='M7.5 16H11.5'/%3E%3Cpath d='M14 8.5L19 23.5L24.5 8.5'/%3E%3C/g%3E%3C/svg%3E">
 <script>
 /* v8.24 SEMPRE L'ULTIMA VERSIONE: il browser puo' tenere in memoria la pagina fino a 10 minuti (GitHub Pages) o mostrare
-   una scheda rimasta aperta. All'apertura (e quando si torna sulla scheda) si chiede al sito solo l'intestazione del file
-   (richiesta HEAD, pochi byte, senza memoria): se il file online e' piu' nuovo di quello mostrato, la pagina si ricarica
-   una volta dalla rete (?v=... evita la copia in memoria, poi l'indirizzo torna pulito). Mai piu' di un tentativo ogni 30 s.
-   DEBUG (F12 -> Console): righe "[EdgeValor] versione". */
+   una scheda rimasta aperta. Si chiede al sito solo l'intestazione del file (richiesta HEAD, pochi byte, senza memoria):
+   se il file online e' piu' nuovo di quello mostrato, la pagina si ricarica dalla rete (?v=... evita la copia in memoria,
+   poi l'indirizzo torna pulito).
+   v9.591 (Ya, 23/12/2026: "forza tutte le sessioni, chi ha gia' l'app non deve disinstallarla") vale anche per l'app
+   nella schermata Home e per le schede mai chiuse. QUANDO SI CONTROLLA: apertura, ritorno sull'app (visibilitychange,
+   pageshow, focus: su iPhone non arriva sempre lo stesso), ritorno della rete, e ogni 5 minuti a schermo acceso.
+   QUANDO SI RICARICA: subito all'apertura e al ritorno; se si sta usando il terminale si aspetta 1 minuto senza tocchi.
+   Mai mentre si scrive un testo. La scheda aperta resta la stessa (#...).
+   NIENTE GIRI A VUOTO: al massimo 3 ricariche per la stessa versione, una ogni 30 secondi.
+   DEBUG (F12 -> Console): righe "[EdgeValor] versione"; ebVersione() controlla adesso. */
 (function(){
  if(location.protocol!="https:")return;                                  // pagina aperta dal PC: niente controllo
  try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash);}}catch(e){}
  const mia=Date.parse(document.lastModified)||0;                         // data del file che sto mostrando
- function controlla(){let t=0;try{t=+sessionStorage.getItem("ebVer")||0;}catch(e){}
-  if(Date.now()-t<30000)return;
-  fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(r=>{const lm=Date.parse(r.headers.get("last-modified")||"");
-   if(lm&&mia&&lm-mia>2000){try{sessionStorage.setItem("ebVer",String(Date.now()));}catch(e){}
-    console.info("[EdgeValor] versione: ne e' uscita una nuova, ricarico");
-    const u=new URL(location.href);u.searchParams.set("v",String(lm));location.replace(u.toString());}}).catch(()=>{});}
- controlla();document.addEventListener("visibilitychange",()=>{if(!document.hidden)controlla();});
+ const leggi=k=>{try{return sessionStorage.getItem(k);}catch(e){return null;}},scrivi=(k,v)=>{try{sessionStorage.setItem(k,v);}catch(e){}};
+ let tocco=0,nuova=0,chiesto=0;
+ ["pointerdown","keydown","wheel","touchmove","scroll"].forEach(n=>addEventListener(n,()=>{tocco=Date.now();},{passive:true,capture:true}));
+ // un testo iniziato (idea, commento, modulo) non si perde: si riprova al giro dopo
+ const scrive=()=>[...document.querySelectorAll("textarea,[contenteditable=true]")].some(e=>e.offsetParent&&String(e.value||e.textContent||"").trim())
+  ||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+ function ricarica(subito){if(!nuova||(!subito&&Date.now()-tocco<60000)||scrive())return;
+  const p=(leggi("ebVerN")||"").split("|"),n=p[0]==String(nuova)?+p[1]||0:0;
+  if(n>=3||Date.now()-(+leggi("ebVer")||0)<30000)return;
+  scrivi("ebVer",String(Date.now()));scrivi("ebVerN",nuova+"|"+(n+1));
+  console.info("[EdgeValor] versione: ne e' uscita una nuova, ricarico");
+  const u=new URL(location.href);u.searchParams.set("v",String(nuova));location.replace(u.toString());}
+ function controlla(subito){if(document.hidden)return;if(nuova)return ricarica(subito);
+  if(Date.now()-chiesto<5000)return;chiesto=Date.now();                   // visibilitychange, pageshow e focus insieme: una sola richiesta
+  fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(r=>{const lm=r.ok?Date.parse(r.headers.get("last-modified")||""):0;
+   if(lm&&mia&&lm-mia>2000){nuova=lm;ricarica(subito);}}).catch(()=>{});}
+ controlla(true);
+ document.addEventListener("visibilitychange",()=>controlla(true));
+ addEventListener("pageshow",()=>controlla(true));addEventListener("online",()=>controlla(true));addEventListener("focus",()=>controlla(false));
+ setInterval(()=>{if(nuova||Date.now()-chiesto>=300000)controlla(false);},20000);
+ window.ebVersione=()=>{chiesto=0;controlla(true);return {mia:new Date(mia).toISOString(),nuova:nuova?new Date(nuova).toISOString():null};};
 })();
 </script>
 <script>

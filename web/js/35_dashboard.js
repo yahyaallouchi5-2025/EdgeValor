@@ -11,7 +11,12 @@ try{(function(){
  const PER_TUTTI=true,H=document.documentElement,sig=$("sig"),kp=$("kpis");if(!sig||!kp)return;
  const EN=typeof EB_LANG!="undefined"&&EB_LANG=="en",LOC=EN?"en-GB":"it-IT";
  const V="#4fd6a3",R="#f2716b",G="#e9b44c",A="#2ec4b6",GR="#8a93a3";
- const prima=()=>{try{return localStorage.getItem("ebDashPrima")=="1";}catch(e){return false;}};
+ // v9.591 (iPhone di Ya: vedeva ancora la vecchia) la scelta "Dashboard di prima" fatta durante la prova restava salvata e,
+ //   aperta a tutti, non c'era piu' il tasto per tornare indietro. Aperta a tutti: scelta cancellata e ignorata;
+ //   ebDash.usa(false) serve solo per il debug e dura fino alla ricarica.
+ let provaVecchia=false;
+ if(PER_TUTTI)try{localStorage.removeItem("ebDashPrima");}catch(e){}
+ const prima=()=>{if(PER_TUTTI)return provaVecchia;try{return localStorage.getItem("ebDashPrima")=="1";}catch(e){return false;}};
  const puo=()=>PER_TUTTI||H.classList.contains("eb-admin"),attiva=()=>puo()&&!prima();
  const sg=(v,d=1)=>{const r=Math.abs(v)<.5/10**d?0:v;return (r>0?"+":r<0?"−":"")+fx(Math.abs(r),d)+"%";};
  const roma=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(d);
@@ -122,7 +127,7 @@ try{(function(){
   if(k=="clima")go("mkt");else if(k=="cot")go("assets");else if(k=="rischio")paese("usa",".am");else if(k=="paese")paese(b.dataset.id);
   else if(k=="indici")apri("dopp",()=>{if(!document.querySelector("#dopp .oc.chiusa")||!window.ebOpp)return;try{["p","v"].forEach(x=>localStorage.setItem("ebOppChiusa_"+x,"0"));}catch(_){}ebOpp.disegna();});
   else if(k=="calendario")apri("settimana");}
- function usa(nuova){try{nuova?localStorage.removeItem("ebDashPrima"):localStorage.setItem("ebDashPrima","1");}catch(e){}console.log("[EdgeValor] dashboard:",nuova?"nuova":"di prima");disegna();scrollTo(0,0);}
+ function usa(nuova){provaVecchia=!nuova;if(!PER_TUTTI)try{nuova?localStorage.removeItem("ebDashPrima"):localStorage.setItem("ebDashPrima","1");}catch(e){}console.log("[EdgeValor] dashboard:",nuova?"nuova":"di prima");disegna();scrollTo(0,0);}
  // "Mostrami" delle Novita' (39b_novita_chat.js): dove si trova, nella nuova Dashboard, un punto di quella di prima
  function faro(q){if(!H.classList.contains("nd")||!q)return null;const id=(q.match(/data-id="?(\w+)/)||[])[1];
   const s=/am-fasi|\.am\b/.test(q)?'[data-nd="rischio"]':id?`[data-nd="paese"][data-id="${id}"]`:/quadro|qe-|cd-fasi/.test(q)?".nd-ci":/kz2|clima/.test(q)?'[data-nd="clima"]':/kz1/.test(q)?".nd-spec":/dopp|topaz/.test(q)?".nd-idx":/settimana|prossimi|kz4/.test(q)?".nd-cal":/kpis/.test(q)?".nd-regime":null;

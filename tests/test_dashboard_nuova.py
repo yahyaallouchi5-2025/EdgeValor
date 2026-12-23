@@ -10,6 +10,10 @@ def test_interruttore_e_protezioni():
         assert 'parte("%s",%s)' % (p, p) in s                         # ogni card protetta da sola
     assert 'fail("Dashboard"' in s
 
+def test_scelta_vecchia_non_blocca():
+    s = L("js/35_dashboard.js")
+    assert 'if(PER_TUTTI)try{localStorage.removeItem("ebDashPrima")' in s and "if(PER_TUTTI)return provaVecchia" in s
+
 def test_card_di_prima_restano():
     h = L("index.html")
     for i in ("kpis", "dopp", "topaz", "quadro"):
