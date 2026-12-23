@@ -594,7 +594,7 @@ const SIMT=()=>true||FOND();
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;{const b=W0.querySelector("[data-auto]");if(b){b.classList.add("on");b.setAttribute("aria-pressed",true);}}
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];const t2=W0.querySelector(".vfc-ttf");if(t2)t2.textContent=TTL(tf);}            // v9.165 nome sul pulsante del menu
-   leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Mossa della prima ora</span>`)
+   leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Reazione a 60 minuti</span>`)
     :GIOR(tf)?`${FB()}${FBC()}<span><i class="lg-ev"></i>Notizie</span>`
     :`${FB()}${FBC()}<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
@@ -2051,7 +2051,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
      for(const t of S.tec){if(!t.vis)continue;const R=tecSerie(t,S.tf);if(!R)continue;const vv=EB_IND.per[t.id].linee.filter(n=>n!="istogramma"&&n!="centro"&&R[n]&&R[n][i]!=null).map(n=>R[n][i]);if(!vv.length)continue;
       const fuori=t.id=="rsi"&&(vv[0]>=t.v.alto||vv[0]<=t.v.basso);q.push(`<i class="tn">${esc(tecEt(t))}</i> <b${fuori?' class="vfc-rw"':""}>${vv.map(v=>tecV(t,v)).join(" / ")}</b>${fuori?(vv[0]>=t.v.alto?" (ipercomprato)":" (ipervenduto)"):""}`);}
      return q.length?`<span>${q.join(" · ")}</span>`:"";})():"")+
-    (rz?`<span>Prima ora <b class="${rz.r[2]>=0?"up":"down"}">${pcM(rz.r[2])}</b> (${fx(rz.r[5],1)}× la stessa ora) · 4 ore ${pcM(rz.r[3])} · 24 ore ${pcM(rz.r[4])}</span>`:"")+(cc?`<span class="vfc-tc">Report COT</span>`:""),px);}
+    (rz?`<span>60 minuti <b class="${rz.r[2]>=0?"up":"down"}">${pcM(rz.r[2])}</b> (volatilità ${rz.r[5]>=1?"+":"−"}${Math.abs(Math.round((rz.r[5]-1)*100))}% rispetto alla media) · 4 ore ${pcM(rz.r[3])} · 24 ore ${pcM(rz.r[4])}</span>`:"")+(cc?`<span class="vfc-tc">Report COT</span>`:""),px);}
   function nascondi(){S.ci=null;S.cp=null;if(SK)ohlcT(null);g.querySelectorAll(".vfc-x,.vfc-y,.vfc-yt").forEach(x=>x.setAttribute("visibility","hidden"));fl.hidden=true;}
 
   // ---------- gesti: trascina = sposta; due dita / rotella = zoom; scala prezzi = allunga; tocco = lettura

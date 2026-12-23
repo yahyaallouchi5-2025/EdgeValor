@@ -400,3 +400,9 @@ Object.assign(EB_EN,{"Nel mese: acquisti in aumento": "This month: buying rising
 Object.assign(EB_EN,{"Meno ripetizioni in Dashboard e Portafogli": "Less repetition in Dashboard and Portfolios", "La prossima rotazione si legge in Dashboard; in Portafogli il conto alla rovescia compare solo quando ci sono ordini da eseguire. Il risultato del mese è lo stesso nelle due schede, con la giornata di oggi compresa.": "The next rotation is shown in the Dashboard; in Portfolios the countdown appears only when there are orders to execute. The monthly result is the same in both tabs, today included.", "Media": "Average", "Positivi": "Positive", "# su #": "# out of #"});
 // v9.569 stagionalita del Nasdaq
 Object.assign(EB_EN,{": calcolata sul Nasdaq Composite, con storia dal 1971.":": calculated on the Nasdaq Composite, with history since 1971."});
+
+// v9.576 etichette chiare (reazione a 60 minuti, volatilita' rispetto alla media)
+Object.assign(EB_EN,{"Reazione a 60 minuti ±#% · volatilità # rispetto alla media · # uscite in 3 anni":"60-minute reaction ±#% · volatility # vs average · # releases in 3 years",
+"rispetto alla media":"vs average","reazione del dollaro a 60 minuti · differenza dalle attese":"60-minute dollar reaction · gap vs expectations",
+"Correlazione COT":"COT correlation","Reazione a 60 minuti":"60-minute reaction","60 minuti":"60 minutes",
+"Correlazione a 52 settimane tra gli acquisti settimanali degli speculatori sulle due valute: vicino a +1 si muovono insieme, vicino a -1 al contrario":"52-week correlation between speculators' weekly buying in the two currencies: near +1 they move together, near -1 in opposite directions"});

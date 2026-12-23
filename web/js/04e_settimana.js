@@ -119,7 +119,7 @@ try{(function(){
   "inflazione":"Prezzi più alti del previsto possono tenere i tassi alti più a lungo.","occupazione":"Il lavoro sostiene i consumi e orienta le scelte sui tassi.",
   "mercato del lavoro":"Le offerte di lavoro anticipano assunzioni e salari.","consumi":"Misura quanto spendono le famiglie, il motore dell'economia USA.",
   "disoccupazione":"Il lavoro sostiene i consumi e orienta le scelte sui tassi.","dato macro":"Un dato lontano dalle attese può muovere i prezzi."};
- const OSS={Forex:"dollaro nella prima ora · differenza dalle attese",Oro:"dollaro · rendimenti reali",Indici:"rendimenti dei titoli di Stato · costo del denaro",Crypto:"dollaro · propensione al rischio"};
+ const OSS={Forex:"reazione del dollaro a 60 minuti · differenza dalle attese",Oro:"dollaro · rendimenti reali",Indici:"rendimenti dei titoli di Stato · costo del denaro",Crypto:"dollaro · propensione al rischio"};
  // mossa degli ultimi 5 giorni e mossa tipica (mediana in valore assoluto) di 5 giorni nell'ultimo anno
  function prima(d1){const c=((d1&&d1.d)||[]).map(x=>x[4]).filter(x=>x>0);if(c.length<60)return null;
   const n=c.length,ult=(c[n-1]/c[n-6]-1)*100,M=[];for(let i=Math.max(5,n-255);i<n;i++)M.push(Math.abs(c[i]/c[i-5]-1)*100);
@@ -128,11 +128,11 @@ try{(function(){
  function storico(s,g){const o=[["forte",s.forte],["debole",s.debole]].map(x=>x[1]&&prevale(x[1])?[x[0],x[1]]:null).filter(Boolean)[0];
   const v=valN(s.n0).toLowerCase();
   const riga=o?(()=>{const su=prevale(o[1])>0,k=su?o[1].su:o[1].giu;return `${T("Con "+v+" "+o[0])}: ${g[1]} <span class="${su?"up":"down"}">${T(su?"in rialzo # volte su #":"in ribasso # volte su #").replace("#",k).replace("#",o[1].n)}</span>`;})():`${g[1]}: ${T("nessuna direzione prevalente")}`;
-  return box("Dopo l'annuncio",riga,T("Prima ora ±#% · #× il normale · # uscite in 3 anni").replace("#",num(s.r1,2)).replace("#",num(s.x)).replace("#",s.n));}
+  return box("Dopo l'annuncio",riga,T("Reazione a 60 minuti ±#% · volatilità # rispetto alla media · # uscite in 3 anni").replace("#",num(s.r1,2)).replace("#",volPct(s.x)[0]).replace("#",s.n));}
  function giaPrezzi(P,g){if(!P)return box("Già nei prezzi?",T("Dati non disponibili"));
   const amp=Math.round(P.x*10)/10>=1.5,su=P.ult>=0;
   return box("Già nei prezzi?",amp?T("Movimento <b class=\"setw-piu\">ampio</b> prima dell'evento: parte dell'attesa può essere già nel prezzo"):T("Movimento <b>nella norma</b> prima dell'evento"),
-   `${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))} ${T("ultimi 5 giorni")} <span class="${su?"up":"down"}">${su?"+":"−"}${num(Math.abs(P.ult),2)}%</span> · ${T("volatilità")} ${volPct(P.x)[0]} ${T("vs il solito")}`);}   // v9.329 anche qui in %
+   `${(x=>x[0].toUpperCase()+x.slice(1))(T(g[1]))} ${T("ultimi 5 giorni")} <span class="${su?"up":"down"}">${su?"+":"−"}${num(Math.abs(P.ult),2)}%</span> · ${T("volatilità")} ${volPct(P.x)[0]} ${T("rispetto alla media")}`);}   // v9.329 anche qui in %
  function operatori(f){const A=Object.values(D.assets||{}).filter(a=>a.group==GRP[f[0]]&&!["DXY","USD"].includes(a.key)&&a.idx!=null&&a.pct_oi!=null&&(a.idx>=80&&a.pct_oi>0||a.idx<=20&&a.pct_oi<0))
    .sort((x,y)=>Math.abs(y.idx-50)-Math.abs(x.idx-50)).slice(0,2);
   if(!A.length)return box("Grandi operatori",T("Nessuna concentrazione"),T("Report COT della CFTC"));
