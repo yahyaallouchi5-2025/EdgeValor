@@ -432,7 +432,8 @@ def dati_home(ultimi, cartella=None):
     out["foto"] = _foto()
     out["p_mese"] = f"{MENSILE:.2f}".replace(".", ",")
     out["p_anno_mese"] = f"{ANNUALE:.2f}".replace(".", ",")
-    out["p_anno"] = f"{round(ANNUALE * 12)}"
+    # v9.598 importo esatto (155,88): arrotondato a 156 non coincideva con il pagamento e con la pagina Prezzi
+    out["p_anno"] = f"{ANNUALE * 12:.2f}".replace(".", ",")
     out["p_giorno"] = f"{ANNUALE * 12 / 365:.2f}".replace(".", ",")   # v9.528 (Ya) prezzo al giorno del piano annuale
     out["risp"] = str(RISP)
     if not out["foto"]:                                       # v9.315 i conteggi non sono piu' in pagina
@@ -483,7 +484,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         v["reg_dal"] = EN.data_en(datetime.strptime(pt["reale_g"]["dal"][:10], "%Y-%m-%d"))
         pr = datetime.strptime(pt["prossima"][:10], "%Y-%m-%d")
         v["rot_giorno"] = f"{pr.day} {EN.MESI_EN[pr.month - 1]}"
-        for k in ("p_mese", "p_anno_mese", "p_giorno"):
+        for k in ("p_mese", "p_anno_mese", "p_anno", "p_giorno"):
             v[k] = v[k].replace(",", ".")
         v["PF"] = {p: {k: (EN._numeri(x) if isinstance(x, str) else x) for k, x in d.items()} for p, d in v["PF"].items()}
         modello = (modello.replace("{{P_ANNO_MESE}} €", "€{{P_ANNO_MESE}}").replace("{{P_MESE}} €", "€{{P_MESE}}")
@@ -496,7 +497,7 @@ def html_home(ultimi, cartella=None, lang="it"):
         {"@type": "Organization", "@id": "https://edgevalor.com/#org", "name": "EdgeValor", "alternateName": "Edge Valor",
          "url": "https://edgevalor.com/", "logo": "https://edgevalor.com/icona-192.png", "foundingDate": "2026",
          "founder": {"@id": "https://edgevalor.com/#fondatore"},
-         "sameAs": [TELEGRAM_CANALE, "https://www.trustpilot.com/review/edgevalor.com"],
+         "sameAs": [TELEGRAM_CANALE, "https://www.instagram.com/edgevalor/", "https://www.trustpilot.com/review/edgevalor.com"],
          "description": ("Terminale italiano di analisi quantitativa dei mercati finanziari, fondato da Yahya Allouchi, "
                          "a finalità educativa e informativa: portafogli modello con ISIN, azionario globale, macro, paesi "
                          f"e report COT, con regole provate sui dati dal {v['dal']}. Non è un intermediario e non gestisce denaro.")},
@@ -505,12 +506,13 @@ def html_home(ultimi, cartella=None, lang="it"):
          "description": "Fondatore di EdgeValor. Studia i mercati finanziari dal 2019: analisi quantitativa, dati macroeconomici e gestione del rischio.",
          "knowsAbout": ["analisi quantitativa", "mercati finanziari", "portafogli modello", "report COT", "macroeconomia"]},
         {"@type": "WebSite", "@id": "https://edgevalor.com/#sito", "name": "EdgeValor", "url": "https://edgevalor.com/",
-         "inLanguage": "it", "publisher": {"@id": "https://edgevalor.com/#org"}},
+         # v9.598 nome del sito per Google: preferito EdgeValor, poi le forme con cui lo cercano (una o due parole)
+         "alternateName": ["Edge Valor", "edgevalor.com"], "inLanguage": "it", "publisher": {"@id": "https://edgevalor.com/#org"}},
         {"@type": "SoftwareApplication", "name": "EdgeValor", "applicationCategory": "FinanceApplication",
          "operatingSystem": "Web", "inLanguage": ["it", "en"], "publisher": {"@id": "https://edgevalor.com/#org"},
          "offers": [{"@type": "Offer", "name": "Basic", "price": "0", "priceCurrency": "EUR"},
                     {"@type": "Offer", "name": "Premium mensile", "price": f"{float(v['p_mese'].replace(',', '.')):.2f}", "priceCurrency": "EUR"},
-                    {"@type": "Offer", "name": "Premium annuale", "price": f"{float(v['p_anno']):.2f}", "priceCurrency": "EUR"}]},
+                    {"@type": "Offer", "name": "Premium annuale", "price": f"{float(v['p_anno'].replace(',', '.')):.2f}", "priceCurrency": "EUR"}]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                                              for q, a in dom]}]}
     valori = {
