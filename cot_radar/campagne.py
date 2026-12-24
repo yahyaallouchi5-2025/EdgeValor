@@ -32,7 +32,22 @@ ROMA = ZoneInfo("Europe/Rome")
 COLORI = {"black": ("#ff8a00", "#ff2e7e", "#8b5cf6"), "cyber": ("#00e5ff", "#3d7bff", "#b14bff"),
           "inverno": ("#7dd3fc", "#818cf8", "#e0f2fe"), "pasqua": ("#34d399", "#f472b6", "#fde047"),
           "estate": ("#fde047", "#fb923c", "#f43f5e")}
-PROMO_PRONTA = False   # v9.594 spenti: listino nuovo dal 24/12/2026, percentuale da approvare (Ya). Prima: v9.358 piano PayPal saldi creato l'11/12/2026 (P-3UK37919TG5993614NMOD3EY: 71,64 il primo anno, poi 99,00). Prima False (v9.182)
+PROMO_PRONTA = True    # v9.596 piani PayPal dei saldi pronti (EB_PREZZI.PROMO in 01c_prezzi.js). False = tutte le offerte spente
+# v9.596 (Ya, 24/12/2026) offerte sul listino C: (sconto, al mese, primo anno, rispetto al mensile). Stessi numeri di 01c_prezzi.js
+OFFERTE = {"saldi": ("−23%", "9,99 €", "119,88 €", "la metà del mensile"),
+           "black": ("−31%", "8,99 €", "107,88 €", "meno della metà del mensile")}
+PIENO = "155,88 €"
+
+
+def _fino(d):
+    """"Fino al 7 febbraio", "Fino all'11 luglio"."""
+    return ("Fino all'" if d.split()[0] in ("8", "11") else "Fino al ") + d
+
+
+def offerta(k):
+    """Numeri dell'offerta della campagna k (Black Friday e Cyber Monday hanno la loro, le altre usano i saldi)."""
+    return OFFERTE["black" if k in ("black", "cyber") else "saldi"]
+
 
 
 def pasqua(y):
@@ -98,8 +113,8 @@ def _testi(c):
     if c["offerta"] == "blocco":
         return (f"Fino al {data}: Premium annuale a 19,99 € al mese invece di 29,99 € (−33%), "
                 "bloccato finché resti abbonato.", "Blocca la tariffa")
-    return (f"Fino al {data}: Premium annuale −27% il primo anno, 5,97 € al mese invece di 8,25 €.",
-            "Attiva l'offerta")
+    perc, mese, _, meta = offerta(c["k"])
+    return f"{_fino(data)}: Premium annuale {perc}, il primo anno a {mese} al mese, {meta}.", "Attiva l'offerta"
 
 
 def striscia(c, link="/prezzi/"):
@@ -133,7 +148,7 @@ def dati_strutturati(c, mensile, annuale_anno):
     """schema.org Offer per /prezzi/ durante la campagna (Google: prezzo e date di validita')."""
     if not c:
         return ""
-    prezzo = "71.64" if c["offerta"] == "sconto" else f"{annuale_anno:.2f}"
+    prezzo = offerta(c["k"])[2].split()[0].replace(",", ".") if c["offerta"] == "sconto" else f"{annuale_anno:.2f}"
     d = {"@context": "https://schema.org", "@type": "Product", "name": "EdgeValor Premium",
          "description": "Terminale di analisi dei mercati finanziari: abbonamento Premium.",
          "brand": {"@type": "Brand", "name": "EdgeValor"},
@@ -167,10 +182,10 @@ def finestra(c, link="/terminale/?premium=1"):
                                "239,88 € all'anno · dal 1/12", "Blocca la tariffa")
         perc, mese, barrato = "−33%", "19,99 €", "29,99 €"
     else:
-        # v9.354 (Ya, 11/12/2026) saldi rettificati sul listino B: 5,97 al mese il primo anno invece di 8,25
-        tit, sott, poi, cta = ("Premium annuale −27%.", f"Fino al {fino}: il primo anno a 5,97 € al mese invece di 8,25 €.",
-                               "71,64 € il primo anno · invece di", "Attiva l'offerta")
-        perc, mese, barrato = "−27%", "5,97 €", "99,00 €"
+        perc, mese, anno, meta = offerta(c["k"])
+        barrato = PIENO
+        tit, sott, poi, cta = (f"Premium annuale {perc}.", f"{_fino(fino)}: il primo anno a {mese} al mese, {meta}.",
+                               f"{anno} il primo anno · poi", "Attiva l'offerta")
     return f"""<div class="evf" id="evf" hidden data-da="{da}" data-a="{a}" data-bf="{bf}" data-sab="{sab}" data-cy="{cy}" data-k="{c['k']}" data-anno="{c['anno']}" style="--c1:{c1};--c2:{c2};--c3:{c3}">
 <style>.evf{{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);opacity:0;transition:opacity .22s}}
 .evf[hidden]{{display:none}}.evf.on{{opacity:1}}
@@ -202,7 +217,7 @@ def finestra(c, link="/terminale/?premium=1"):
 <div class="eva"><span class="evt">{c["nome"]}</span><span class="evu"></span></div>
 <h2 id="evft">{tit}</h2><p class="evs">{sott}</p>
 <div class="evn" role="timer" aria-label="Tempo rimasto"><span><b>00</b><small>giorni</small></span><span><b>00</b><small>ore</small></span><span><b>00</b><small>min</small></span><span><b>00</b><small>sec</small></span></div>
-<div class="evp"><i>{perc}</i><small>Premium annuale</small><div><strong>{mese}</strong><span>/mese</span></div><small>{poi} <s>{barrato}</s></small></div>
+<div class="evp"><i>{perc}</i><small>Premium annuale</small><div><strong>{mese}</strong><span>/mese</span></div><small>{poi} {barrato if c['offerta'] == 'sconto' else '<s>' + barrato + '</s>'}</small></div>
 <a class="evv" href="{link}">{cta} &rarr;</a><button type="button" class="evd">Più tardi</button></div>
 <script>(function(){{var f=document.getElementById("evf");if(!f)return;var D=f.dataset,da=+D.da,a=+D.a,bf=+D.bf,sab=+D.sab,cy=+D.cy,ORE8=288e5;
 var oggi=function(){{return new Intl.DateTimeFormat("en-CA",{{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}}).format(new Date());}};

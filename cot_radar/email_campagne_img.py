@@ -18,12 +18,12 @@ COLORI = {"black": ("#ff8a00", "#ff2e7e", "#8b5cf6"), "cyber": ("#00e5ff", "#3d7
           "inverno": ("#7dd3fc", "#818cf8", "#e0f2fe"), "pasqua": ("#34d399", "#f472b6", "#fde047"),
           "estate": ("#fde047", "#fb923c", "#f43f5e")}            # stessi colori di campagne.py / stile.css
 TESTI = {   # titolo, riga sotto il titolo, numero grande, riga finale
-    # v9.354 saldi sul listino B (5,97 al mese il primo anno invece di 8,25 = -27%), Black Friday compreso dal 2027
-    "black": ("Black Friday", "SOLO PER POCHI GIORNI", "−27%", "Premium annuale il primo anno"),
-    "cyber": ("Cyber Monday", "ULTIMO GIORNO", "−27%", "Premium annuale il primo anno"),
-    "pasqua": ("Offerta di Pasqua", "SOLO PER POCHI GIORNI", "−27%", "Premium annuale il primo anno"),
-    "estate": ("Saldi d'estate", "SOLO PER POCHI GIORNI", "−27%", "Premium annuale il primo anno"),
-    "inverno": ("Saldi d'inverno", "SOLO PER POCHI GIORNI", "−27%", "Premium annuale il primo anno"),
+    # v9.596 saldi -23%, Black Friday e Cyber Monday -31% (stessi numeri di campagne.OFFERTE)
+    "black": ("Black Friday", "SOLO PER POCHI GIORNI", "−31%", "Premium annuale il primo anno"),
+    "cyber": ("Cyber Monday", "ULTIMO GIORNO", "−31%", "Premium annuale il primo anno"),
+    "pasqua": ("Offerta di Pasqua", "SOLO PER POCHI GIORNI", "−23%", "Premium annuale il primo anno"),
+    "estate": ("Saldi d'estate", "SOLO PER POCHI GIORNI", "−23%", "Premium annuale il primo anno"),
+    "inverno": ("Saldi d'inverno", "SOLO PER POCHI GIORNI", "−23%", "Premium annuale il primo anno"),
 }
 W, H = 1200, 960                       # 2x per gli schermi nitidi (in email si mostra a 600 x 480)
 

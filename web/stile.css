@@ -8521,3 +8521,5 @@ html.np-aperto{overflow:hidden}.np-velo{position:fixed;inset:0;z-index:900;backg
 /* v9.592 il titolo e' gia' nella testata del pannello: dentro resta solo la (i) */
 .np-pan[data-k="crisi"] [data-sez="crisi"]>summary>h3,.np-pan[data-k="conto"] .pconto-t>h3{display:none}
 .np-pan[data-k="conto"] .pconto-t{float:right;margin:0 0 0 12px}
+/* v9.596 finestra delle offerte: stesso carattere anche nelle righe piccole, importo e rinnovo su una riga sola */
+.bfpiano,.bfpiano small,.bfpiano i,.bfpiano em,.bfpoi{font-family:"Inter",system-ui,sans-serif}.bfpiano{align-content:start}.bfpiano em{font-size:12px;line-height:16px;letter-spacing:-.1px}

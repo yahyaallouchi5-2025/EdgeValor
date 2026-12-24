@@ -30,28 +30,29 @@ const CORS = { "Access-Control-Allow-Origin": "https://edgevalor.com", "Access-C
 
 type Testi = { oggetto: string; antep: string; par: string[]; cta: string; fine: string; colore: string };
 // testi brevi, come nelle email di TradingView: cosa, quanto, fino a quando
-// v9.354 (Ya, 11/12/2026) SALDI SUL LISTINO DI OGGI (12,90 al mese, 99,00 l'anno = 8,25 al mese): il primo anno
-// dell'annuale costa 71,64 EUR (5,97 al mese, -27%), dal secondo anno 99,00. Prima i testi dicevano 19,99 invece di
-// 29,99: piu' del listino attuale. Vale per tutte le campagne, Black Friday compreso (dal 2027 e' uno sconto come le altre).
-const OFFERTA = "<b>5,97 € al mese</b> il primo anno invece di 8,25 €: il <b>27% in meno</b>";
-const POI = "Il primo anno paghi 71,64 € invece di 99,00 €. Dal secondo anno si rinnova a 99,00 €. Disdici quando vuoi dal Profilo.";
-const ANTEP = "Il primo anno a 5,97 € al mese invece di 8,25 €.";
+// v9.596 (Ya, 24/12/2026) SALDI SUL LISTINO C (19,99 al mese, 155,88 l'anno): stessi numeri di 01c_prezzi.js (PROMO)
+// saldi -23% (119,88 il primo anno, 9,99 al mese), Black Friday e Cyber Monday -31% (107,88, 8,99 al mese), poi 155,88.
+const N = { saldi: { perc: "23%", mese: "9,99 €", anno: "119,88 €", meta: "la metà del mensile" },
+            black: { perc: "31%", mese: "8,99 €", anno: "107,88 €", meta: "meno della metà del mensile" } };
+const offerta = (n: typeof N.saldi) => `<b>${n.mese} al mese</b> il primo anno invece di 12,99 €: il <b>${n.perc} in meno</b>`;
+const poi = (n: typeof N.saldi) => `Il primo anno paghi ${n.anno} invece di 155,88 €. Dal secondo anno si rinnova a 155,88 €. Disdici quando vuoi dal Profilo.`;
+const antep = (n: typeof N.saldi) => `Il primo anno a ${n.mese} al mese, ${n.meta}.`;
 const CAMPAGNE: Record<string, Testi> = {
-  black: { oggetto: "Black Friday: Premium annuale −27%", antep: ANTEP,
-    par: [`per il Black Friday Premium annuale costa ${OFFERTA}.`, POI],
+  black: { oggetto: "Black Friday: Premium annuale −31%", antep: antep(N.black),
+    par: [`per il Black Friday Premium annuale costa ${offerta(N.black)}.`, poi(N.black)],
     cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì del Cyber Monday alle 23:59 (ora italiana).", colore: "#ff5a3c" },
-  cyber: { oggetto: "Cyber Monday: ultimo giorno per Premium annuale −27%", antep: "Oggi è l'ultimo giorno: 5,97 € al mese invece di 8,25 €.",
-    par: [`oggi è l'ultimo giorno: Premium annuale costa ${OFFERTA}.`, POI],
+  cyber: { oggetto: "Cyber Monday: ultimo giorno per Premium annuale −31%", antep: "Oggi è l'ultimo giorno: 8,99 € al mese invece di 12,99 €.",
+    par: [`oggi è l'ultimo giorno: Premium annuale costa ${offerta(N.black)}.`, poi(N.black)],
     cta: "Attiva l'offerta", fine: "L'offerta termina stasera alle 23:59 (ora italiana).", colore: "#3d7bff" },
-  pasqua: { oggetto: "Offerta di Pasqua: Premium annuale −27%", antep: ANTEP,
-    par: [`per qualche giorno Premium annuale costa ${OFFERTA}.`, POI],
+  pasqua: { oggetto: "Offerta di Pasqua: Premium annuale −23%", antep: antep(N.saldi),
+    par: [`per qualche giorno Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
     cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì di Pasquetta alle 23:59 (ora italiana).", colore: "#34d399" },
-  estate: { oggetto: "Saldi d'estate: Premium annuale −27%", antep: ANTEP,
-    par: [`per i saldi d'estate Premium annuale costa ${OFFERTA}.`, POI],
+  estate: { oggetto: "Saldi d'estate: Premium annuale −23%", antep: antep(N.saldi),
+    par: [`per i saldi d'estate Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
     cta: "Attiva l'offerta", fine: "L'offerta dura 9 giorni, fino alle 23:59 dell'ultimo giorno (ora italiana).", colore: "#fb923c" },
-  inverno: { oggetto: "Saldi d'inverno: Premium annuale −27%", antep: ANTEP,
-    par: [`per i saldi d'inverno Premium annuale costa ${OFFERTA}.`, POI],
-    cta: "Attiva l'offerta", fine: "L'offerta termina il 10 gennaio alle 23:59 (ora italiana).", colore: "#818cf8" },
+  inverno: { oggetto: "Saldi d'inverno: Premium annuale −23%", antep: antep(N.saldi),
+    par: [`per i saldi d'inverno Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
+    cta: "Attiva l'offerta", fine: "L'offerta termina il 7 febbraio alle 23:59 (ora italiana).", colore: "#818cf8" },
 };
 
 async function rpc(nome: string, corpo: Record<string, unknown> = {}) {

@@ -48,6 +48,22 @@ class Listino(unittest.TestCase):
         inv = next(x for x in c.agenda(2027) if x["k"] == "inverno")
         self.assertEqual((inv["da"].month, inv["da"].day, inv["ultimo"].day), (2, 1, 7))
 
+    def test_saldi_stessi_numeri(self):
+        # v9.596 -23% saldi, -31% Black Friday: conti giusti e uguali in terminale, landing ed email
+        from pathlib import Path
+        from cot_radar import campagne as c
+        r = Path(__file__).resolve().parents[1]
+        js = (r / "web/js/01c_prezzi.js").read_text(encoding="utf-8")
+        ts = (r / "supabase/functions/email-campagne/index.ts").read_text(encoding="utf-8")
+        for perc, mese, anno, _ in c.OFFERTE.values():
+            m, a = (float(x.split()[0].replace(",", ".")) for x in (mese, anno))
+            self.assertAlmostEqual(m * 12, a, 2)
+            self.assertEqual(round((1 - a / 155.88) * 100), int(perc.strip("−%")))
+            for x in (mese, anno):
+                self.assertIn(x, js)
+                self.assertIn(x, ts)
+        self.assertIn("Fino all'11 luglio", c._testi(next(x for x in c.agenda(2027) if x["k"] == "estate"))[0])
+
     def test_prova_14_prima_del_24(self):
         m = carica(datetime(2026, 11, 24, 20, 39, tzinfo=ZoneInfo("Europe/Rome")))
         self.assertEqual(m.PROVA, 14)

@@ -7,8 +7,8 @@
      black     Black Friday      dal lunedi' prima del Black Friday al Cyber Monday (2026: 23-30 novembre)
                fasi: Black Friday Week, Black Friday, Black Weekend, Cyber Monday (ultimo giorno)
    OFFERTA: nel 2026 il Black Friday "blocca la tariffa attuale" (il listino sale il 1/12, EB_PREZZI.CAMBIO): annuale a
-   19,99 al mese invece di 29,99 (-33%). Dalle campagne successive: Premium annuale -33% il primo anno (19,99 EUR al
-   mese, poi 29,99) con il piano PayPal promozionale EB_PREZZI.PROMO. Anteprima per l'admin: ?campagna=estate.
+   19,99 al mese invece di 29,99 (-33%). Dalle campagne successive: sconto sul primo anno dell'annuale (saldi -23%, Black Friday -31%),
+   numeri e piani PayPal in EB_PREZZI.promo(k). Anteprima per l'admin: ?campagna=estate.
    CHI LA VEDE: chi non ha un abbonamento pagato (e l'admin sempre, per controllarla).
    QUANDO SI APRE LA FINESTRA (come TradingView, idea di Ya), al massimo una volta al giorno in automatico:
      - all'inizio di ogni fase; - quando l'utente guarda un contenuto Premium bloccato per 6 secondi;
@@ -54,7 +54,7 @@
   // v9.18 tutte pronte: il piano PayPal promozionale esiste (EB_PREZZI.PROMO)
   // v9.182 listino B (12,90 / 99): il piano promozionale 239,88 non ha piu' senso -> campagne "sconto" spente finche'
   //   non si decide una nuova offerta con il suo piano PayPal (resta solo il Black Friday 2026, gia' concluso)
-  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=c.offerta=="blocco"||!!EB_PREZZI.PROMO.id;   /* v9.354 sconto: solo con il piano PayPal nuovo */});
+  L.forEach(c=>{c.offerta=(c.k=="black"&&y==2026)?"blocco":"sconto";c.pronta=c.offerta=="blocco"||!!EB_PREZZI.promo(c.k).id;   /* v9.354 sconto: solo con il piano PayPal nuovo */});
   return L;}
  // campagna in corso adesso (o quella richiesta in anteprima dall'admin)
  let forzata=null;
@@ -84,15 +84,16 @@
    cta:T("Blocca la tariffa"),ctaBreve:T("Blocca"),
    piani:[["annuale",T("Annuale"),V.annuale.mese,N.annuale.mese,`${V.annuale.prezzo} ${T("all'anno")}`,"−33%"],
           ["mensile",T("Mensile"),V.mensile.mese,N.mensile.mese,T("Mese per mese"),""]]};
+  // v9.596 numeri da EB_PREZZI.promo (listino C): nessun prezzo scritto qui
+  const O=EB_PREZZI.promo(c.k),L=EB_PREZZI.LISTINO_C;
   return {
-   // v9.354 saldi sul listino B: 5,97 al mese il primo anno invece di 8,25 (71,64 invece di 99,00), poi 99,00
-   striscia:T("Premium annuale −27% il primo anno."),
-   titolo:T("Premium annuale −27%."),
-   sott:T("Fino al")+" "+fino+": "+T("il primo anno a 5,97 € al mese invece di 8,25 €."),
-   info:T("Lo sconto vale per il primo anno del piano annuale: 71,64 € invece di 99,00 €. Dal secondo anno si rinnova a 99,00 €. Il piano mensile resta a 12,90 €. Paghi con PayPal o carta, disdici quando vuoi dal Profilo."),
+   striscia:`Premium annuale ${O.sconto} il primo anno.`,
+   titolo:`Premium annuale ${O.sconto}.`,
+   sott:`${/^(8|11)\b/.test(fino)?"Fino all'"+fino:T("Fino al")+" "+fino}: ${T(`il primo anno a ${O.mese} al mese, ${O.meta}.`)}`,
+   info:`Lo sconto vale per il primo anno del piano annuale: ${O.prezzo} invece di ${O.poi}. Dal secondo anno si rinnova a ${O.poi}. Il piano mensile resta a ${L.mensile.prezzo}. Paghi con PayPal o carta, disdici quando vuoi dal Profilo.`,
    cta:T("Attiva l'offerta"),ctaBreve:T("Attiva"),
-   piani:[["annuale",T("Annuale"),EB_PREZZI.PROMO.mese,EB_PREZZI.LISTINO_B.annuale.mese,`${EB_PREZZI.PROMO.prezzo} ${T("il primo anno")}`,EB_PREZZI.PROMO.sconto],
-          ["mensile",T("Mensile"),EB_PREZZI.LISTINO_B.mensile.mese,"",T("Mese per mese"),""]]};}
+   piani:[["annuale",T("Annuale"),O.mese,L.annuale.mese,`${O.prezzo} ${T("il primo anno")}, ${T("poi")} ${O.poi}`,""],
+          ["mensile",T("Mensile"),L.mensile.mese,"",T("Disdici quando vuoi"),""]]};}
 
  let mem={};try{mem=JSON.parse(localStorage.getItem("ebBF")||"{}");}catch(e){}
  const salva=()=>{try{localStorage.setItem("ebBF",JSON.stringify(mem));}catch(e){}};
@@ -133,7 +134,7 @@
   const piano=([k,nome,oggiP,poiP,sotto,eti])=>`<button type="button" role="radio" class="bfpiano${k==scelto?" on":""}" data-k="${k}" aria-checked="${k==scelto}">
     ${eti?`<span class="bfpiu">${eti}</span>`:""}<small>${nome}</small>
     <span class="bfprezzo"><b>${oggiP}</b><i>${T("/mese")}</i></span>
-    ${poiP?`<span class="bfpoi">${C.offerta=="blocco"?T("dal 1/12"):T("poi")} <s>${poiP}</s></span>`:`<span class="bfpoi">&nbsp;</span>`}<em>${sotto}</em></button>`;
+    ${poiP?`<span class="bfpoi">${C.offerta=="blocco"?T("dal 1/12"):T("invece di")} <s>${poiP}</s></span>`:`<span class="bfpoi">&nbsp;</span>`}<em>${sotto}</em></button>`;
   box.innerHTML=`<div class="cmodal-box bfbox" role="dialog" aria-modal="true" aria-labelledby="bft">
    <i class="bfaura" aria-hidden="true"></i><i class="bfluci" aria-hidden="true"><b></b><b></b><b></b></i><i class="bfgrana" aria-hidden="true"></i>
    <button type="button" class="fbx" aria-label="${T("Chiudi")}">&#x2715;</button>
