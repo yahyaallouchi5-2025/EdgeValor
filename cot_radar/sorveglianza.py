@@ -43,12 +43,15 @@ COME AVVISA (v9.20 Ya: avvisi RISERVATI al fondatore, niente Telegram, nessun is
 USO: python -m cot_radar.sorveglianza            (giro normale, nel workflow)
      python -m cot_radar.sorveglianza --prova    (stampa i problemi senza aprire issue)
 """
+import http.client
 import json
 import os
 import smtplib
 import ssl
 from email.message import EmailMessage
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -890,6 +893,10 @@ def testo_issue(prob, adesso):
 
 
 # --------------------------------------------------------------------------- rete
+# v9.601 una lettura fallita una volta sola creava falsi allarmi "file non leggibile": si riprova dopo 3 e 10 secondi
+ATTESE_LETTURA = (3, 10)
+
+
 def _json(url, token=None, metodo="GET", corpo=None):
     h = dict(UA)
     if token:
@@ -898,8 +905,27 @@ def _json(url, token=None, metodo="GET", corpo=None):
     if dati:
         h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=dati, headers=h, method=metodo)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    # v9.601 solo le LETTURE riprovano: una scrittura (issue, commento) ripetuta potrebbe uscire doppia
+    attese = ATTESE_LETTURA if metodo == "GET" and dati is None else ()
+    for giro in range(len(attese) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except (OSError, http.client.HTTPException) as e:
+            if giro >= len(attese) or not _passeggero(e, token):
+                raise                                         # errore vero o tentativi finiti: decide chi ha chiamato
+            # nel registro solo l'indirizzo senza parametri, mai il token
+            print("lettura non riuscita (%s), riprovo tra %d secondi: %s"
+                  % (getattr(e, "code", None) or type(e).__name__, attese[giro], url.split("?")[0]))
+            time.sleep(attese[giro])
+
+
+def _passeggero(e, token=None):
+    """v9.601 True se l'errore di lettura puo' sparire da solo in pochi secondi: rete, 403 senza token (limite di
+    richieste anonime), 408, 425, 429 e 5xx. Un 404 e' un file che manca davvero: False, si segnala subito."""
+    if isinstance(e, urllib.error.HTTPError):                 # va controllato prima: e' anche un OSError
+        return e.code in (408, 425, 429) or 500 <= e.code <= 599 or (e.code == 403 and not token)
+    return True                                               # connessione caduta, tempo scaduto, risposta interrotta
 
 
 def _prova(fn):
