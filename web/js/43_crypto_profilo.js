@@ -6,12 +6,12 @@
    Separato da 42_crypto.js solo per tenere piccoli i file. DEBUG: ebCryptoProfilo */
 try{(function(){
  function html(m,A){const {pr,pc,cl,gr,gg,ico}=A;
-  // v9.03 (prima solo per il fondatore): via "Drawdown dal massimo" e "Volatilita' 30 giorni", gia' nella riga della
-  //   tabella (colonne "Dal max" e "Volatilita'"); al loro posto, per Bitcoin, il ciclo dell'halving sotto il grafico
+  // v9.597 drawdown dal massimo, volatilita' e volume di 24 ore tornano qui: la riga della tabella ora ha solo prezzo e
+  //   variazioni. Per Bitcoin, sotto il grafico, il ciclo dell'halving (v9.03)
   const adm=true;                                          // v9.09 aperto a tutti (ok di Ya, 24/11/2026)
-  const fatti=[["Massimo storico",`${pr(m.ath)}`,gg(m.ath_d)],...(m.atl!=null?[["Minimo storico",`${pr(m.atl)}`,gg(m.atl_d)]]:[]),...(adm?[]:[["Drawdown dal massimo",`<span class="${cl(m.dd)}">${pc(m.dd)}</span>`,""]]),
+  const fatti=[["Massimo storico",`${pr(m.ath)}`,gg(m.ath_d)],...(m.atl!=null?[["Minimo storico",`${pr(m.atl)}`,gg(m.atl_d)]]:[]),["Drawdown dal massimo",`<span class="${cl(m.dd)}">${pc(m.dd)}</span>`,""],
    ["Ultimi 12 mesi",`<span class="${cl(m.v1a)}">${pc(m.v1a)}</span>`,""],["Da inizio anno",`<span class="${cl(m.vytd)}">${pc(m.vytd)}</span>`,""],
-   ...(adm?[]:[["Volatilit&agrave; 30 giorni",m.vol30==null?"&ndash;":fx(m.vol30,0)+"%","annua"]]),["Volume medio 30 giorni",gr(m.volm,"&nbsp;$"),"al giorno"],
+   ["Volatilit&agrave; 30 giorni",m.vol30==null?"&ndash;":fx(m.vol30,0)+"%","annua"],["Volume 24 ore",gr(m.volu,"&nbsp;$"),""],["Volume medio 30 giorni",gr(m.volm,"&nbsp;$"),"al giorno"],
    ...(m.mcap?[["Capitalizzazione",gr(m.mcap,"&nbsp;$"),m.quota!=null?fx(m.quota,1)+"% della tabella":""]]:[])];
   const sup=m.circ||m.max?`<div class="cysup"><div><small>In circolazione</small><b>${m.circ?(m.circ_stima?"&asymp;&nbsp;":"")+gr(m.circ):"&ndash;"}</b></div>
     <div><small>Massima</small><b>${m.max?gr(m.max):"Senza tetto"}</b></div>
@@ -46,7 +46,10 @@ try{(function(){
       tabella = gli stessi N giorni nei cicli 2012, 2016, 2020 e in quello attuale: rendimento dal giorno
       dell'halving, distanza dal massimo del ciclo fino a quel giorno, giorni fino al picco dell'intero ciclo.
       Solo confronto descrittivo: i cicli sono pochi, la (i) lo dice. */
- function halving(c,A){const {pc,cl}=A,q=Math.min(100,c.giorno/c.durata*100),mese=new Date(c.prossimo+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short",year:"numeric"});
+ // v9.597 data del prossimo halving: la stessa della card in alto (D.onchain, dai blocchi veri); prima qui c'era una seconda
+ //   stima (aprile invece di maggio 2028) e le due non coincidevano
+ function halving(c,A){const O=(D.onchain||{}).halv;if(O&&O.data&&O.ult)c={...c,prossimo:O.data,durata:Math.round((Date.parse(O.data)-Date.parse(O.ult))/864e5)};
+  const {pc,cl}=A,q=Math.min(100,c.giorno/c.durata*100),mese=new Date(c.prossimo+"T12:00:00").toLocaleDateString(EB_LOC,{month:"short",year:"numeric"});
   const pct=v=>v==null?"&ndash;":`<span class="${cl(v)}">${pc(v,0)}</span>`;
   return `<div class="cyhv"><div class="cyhvt"><b>Ciclo dell'halving</b><details class="info"><summary title="Cos'&egrave;" aria-label="Informazioni">i</summary><div>Ogni 210.000 blocchi (circa 4 anni) il premio dei miner si dimezza. La tabella confronta lo <b>stesso giorno</b> dopo l'halving nei cicli passati: rendimento, distanza dal massimo e giorni al picco. Solo 3 cicli completi.</div></details><span title="Bitcoin nuovi per ogni blocco">${fx(c.premio,3)} BTC/blocco</span></div>
    <div class="cyhvb" role="img" aria-label="Giorno ${c.giorno} di circa ${c.durata}"><i style="width:${q.toFixed(1)}%"></i><em style="left:${q.toFixed(1)}%"></em></div>

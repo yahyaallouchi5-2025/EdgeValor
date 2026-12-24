@@ -1,4 +1,4 @@
-/* ---------- 38b_onchain.js - v9.399 CIMA DELLA SCHEDA CRYPTO: 4 RIQUADRI + UN SOLO GRAFICO DI BITCOIN ----------
+/* ---------- 38b_onchain.js - v9.399 CIMA DELLA SCHEDA CRYPTO: UNA CARD + UN SOLO GRAFICO DI BITCOIN ----------
    PERCHE' (Ya, 14/12/2026): "troppo rumore, due grafici di Bitcoin duplicati: uno fatto bene" e "l'MVRV e gli altri
    indicatori li voglio vedere sul prezzo, come l'RSI o i colori sul prezzo: storicamente vedo ogni volta come si e'
    comportato il prezzo". Anteprima approvata ("spettacolare"), con filtri e indicatori SELEZIONABILI.
@@ -13,7 +13,7 @@
      D.stag.BTC.mesi (Premium): stagionalita' del mese, solo nella (i) della bussola.
 
    DISEGNO:
-     1) 4 riquadri con la lettura di oggi: ciclo on-chain (MVRV), bussola macro (Premium), sentiment, prossimo halving;
+     1) una card con la lettura di oggi (v9.597): ciclo on-chain (MVRV), sentiment, fattori macro (Premium), halving, prezzo di Bitcoin;
      2) UN grafico di Bitcoin (scala logaritmica, settimanale):
         - un solo selettore (v9.583): MVRV | NUPL | Puell | 200 settimane | Fattori macro (Premium); colora il prezzo e si vede sotto;
         - v9.400 ZOOM: rotellina (a schermo intero; fuori con Ctrl), due dita sul telefono, pulsanti + / - / reimposta;
@@ -63,33 +63,35 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  if(!IND[ST.col]||(ST.col=="bm"&&!BMS.length))ST.col="mvrv";
  const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(ST));}catch(e){}};
 
- // ================= 1) QUATTRO RIQUADRI =================
- const tile=(tit,val,col,par,sub,inf,extra="")=>`<div class="octl">${extra}<small><span class="octt">${tit}</span>${inf||""}</small><div class="ocvr"><b style="color:${col}">${val}</b><span style="--c:${col}">${par}</span></div></div>`;
- let T1="",T2="",T3="",T4="";
- if(O&&O.mvrv!=null){const z=zonaDi("mvrv",O.mvrv),nz=zonaDi("nupl",O.nupl);
-  T1=tile(L("Ciclo on-chain (MVRV)","On-chain cycle (MVRV)"),nn(O.mvrv),z[2],z[3],(O.gz>1?L(`da ${O.gz} giorni`,`for ${O.gz} days`)+" &middot; ":"")+"NUPL "+nz[3].toLowerCase(),
-   info(L(`${O.gz>1?`In zona &laquo;${z[3].toLowerCase()}&raquo; da ${O.gz} giorni. `:""}<b>MVRV</b> (Market Value to Realized Value): valore di mercato di Bitcoin diviso per il valore realizzato (ogni moneta contata al prezzo del suo ultimo spostamento). Sotto 1 il prezzo (${usd(O.prezzo)}) &egrave; sotto il costo medio della rete (${usd(O.pr)}). <b>NUPL</b> (Net Unrealized Profit/Loss) ${nn(O.nupl)}: guadagno o perdita non ancora incassata della rete. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Dati del ${gg(O.al)}.`,
-    `${O.gz>1?`In the "${z[3].toLowerCase()}" zone for ${O.gz} days. `:""}<b>MVRV</b> (Market Value to Realized Value): Bitcoin's market value divided by its realized value (each coin counted at the price it last moved). Below 1 the price (${usd(O.prezzo)}) is under the network's average cost (${usd(O.pr)}). <b>NUPL</b> ${nn(O.nupl)}: the network's unrealized profit or loss. Mayer ${nn(O.mayer)}, Puell ${nn(O.puell)}. Data of ${gg(O.al)}.`)));}
- if(EB_PREMIUM&&X&&X.fattori){const P=X.punteggio,sf=X.fattori.filter(f=>!f.fav).length;
-  const fat=X.fattori.map(f=>`${esc(f.nome)} ${f.v3==null?"n/d":f.unita=="pt"?nn(f.v3)+" pt":pc(f.v3)} (${f.fav?L("favorevole","favourable"):L("sfavorevole","unfavourable")})`).join("; ");
-  const St=(D.stag||{}).BTC,M=St&&St.mesi,mi=+new Intl.DateTimeFormat("en",{timeZone:"Europe/Rome",month:"numeric"}).format(new Date())-1,sm=M&&M[mi];
-  const Sx=(X.storico||{})[String(P)];
-  T2=tile(L("Fattori macro","Macro factors"),`${P} ${L("su","of")} 3`,BCOL[P],BPAR[P],L(`${sf} fattori sfavorevoli`,`${sf} unfavourable factors`),
-   info(L(`Tre fattori macro degli ultimi 3 mesi, un punto ciascuno se favorevole: ${fat}.${Sx&&Sx.n?` Dal ${X.dal}, con ${P} su 3, il mese dopo Bitcoin &egrave; salito nel ${Sx.pos}% dei mesi (media ${pc(Sx.media)}).`:""}${sm&&sm.n?` Stagionalit&agrave; del mese: mediana ${pc(sm.med)}, in rialzo ${sm.su} anni su ${sm.n}.`:""} Dati al ${gg(X.agg)}.`,
-    `Three macro factors over the last 3 months, one point each if favourable: ${fat}.${Sx&&Sx.n?` Since ${X.dal}, with ${P} of 3, Bitcoin rose the following month in ${Sx.pos}% of months (average ${pc(Sx.media)}).`:""}${sm&&sm.n?` Seasonality of the month: median ${pc(sm.med)}, up ${sm.su} years of ${sm.n}.`:""} Data as of ${gg(X.agg)}.`)));}
- else T2=`<div class="octl ocpr"><small><span class="octt">${L("Fattori macro","Macro factors")}</span><i class="oclk">PREMIUM</i></small><b>${LUCCHETTO}</b><span>${L("Tre fattori macro e la storia dal 2011","Three macro factors and history since 2011")}</span><button type="button" class="ocpb" data-premium>${L("Passa a Premium","Go Premium")}</button></div>`;
- if(SE&&(SE.fng||SE.cot)){const F=SE.fng,Co=SE.cot,fc=v=>v<25?C.r:v<45?C.y:v<=55?C.g:v<=75?C.vc:C.v;
-  const cot=Co&&Co.spec&&Co.spec.indice!=null?L(`grandi speculatori CME ${Co.spec.indice}/100`,`CME large speculators ${Co.spec.indice}/100`):"";
-  T3=F?tile(L("Sentiment","Sentiment"),F.v,fc(F.v),esc(EN?({"Paura estrema":"Extreme fear","Paura":"Fear","Neutro":"Neutral","Avidità":"Greed","Avidità estrema":"Extreme greed"}[F.cl]||F.cl||""):(F.cl||"")),cot,
-   info(L(`<b>Fear &amp; Greed</b>: umore del mercato crypto da 0 (paura estrema) a 100 (avidit&agrave; estrema), dato del ${gg(F.d)}.${Co?` <b>Futures CME</b>: piccoli trader ${(Co.retail||{}).indice??"n/d"}/100, grandi speculatori ${(Co.spec||{}).indice??"n/d"}/100 (posizione rispetto all'ultimo anno, report del ${gg(Co.d)}).`:""} &Egrave; contesto: da solo non ha anticipato Bitcoin in modo stabile.`,
-    `<b>Fear &amp; Greed</b>: crypto market mood from 0 (extreme fear) to 100 (extreme greed), data of ${gg(F.d)}.${Co?` <b>CME futures</b>: small traders ${(Co.retail||{}).indice??"n/a"}/100, large speculators ${(Co.spec||{}).indice??"n/a"}/100 (position versus the last year, report of ${gg(Co.d)}).`:""} It is context: on its own it has not anticipated Bitcoin consistently.`))):"";}
+ // ================= 1) UNA CARD IN ALTO (v9.597, Ya 24/12/2026: anteprima approvata; prima quattro riquadri) =================
+ //   Colonne: ciclo on-chain | sentiment | fattori macro (Premium) | halving. Ogni colonna c'e' solo se c'e' il dato.
+ //   Le spiegazioni e i numeri di contorno stanno nell'unica (i) del titolo: una riga per colonna.
+ const COLN=[],SPG=[],colonna=(k,t,v,cl,sub)=>COLN.push(`<div data-cy="${k}"><span>${t}</span><b class="${cl}">${v}</b><small>${sub}</small></div>`);
+ const classe=c=>c==C.v||c==C.vc?"up":c==C.r||c==C.y?"dn":"";
+ if(O&&O.mvrv!=null){const z=zonaDi("mvrv",O.mvrv);
+  colonna("ciclo",L("Ciclo","Cycle"),z[3],classe(z[2]),"MVRV "+nn(O.mvrv));
+  SPG.push(L(`<b>Ciclo (MVRV)</b>: valore di mercato di Bitcoin diviso per il prezzo medio pagato da chi lo possiede. Sotto 1 il prezzo (${usd(O.prezzo)}) &egrave; inferiore a quel costo (${usd(O.pr)}).${O.gz>1?` In questa zona da ${O.gz} giorni.`:""}`,
+   `<b>Cycle (MVRV)</b>: Bitcoin's market value divided by the average price paid by its holders. Below 1 the price (${usd(O.prezzo)}) is under that cost (${usd(O.pr)}).${O.gz>1?` In this zone for ${O.gz} days.`:""}`));}
+ if(SE&&SE.fng){const F=SE.fng,Co=SE.cot,EF={"Paura estrema":"Extreme fear","Paura":"Fear","Neutro":"Neutral","Avidità":"Greed","Avidità estrema":"Extreme greed"};
+  // stesso verso del ciclo: basso = paura (rosso), alto = avidita' (verde)
+  colonna("sentiment","Sentiment",esc(EN?(EF[F.cl]||F.cl||""):(F.cl||"")),F.v<45?"dn":F.v>55?"up":"",`${F.v} ${L("su","of")} 100`);
+  SPG.push(L(`<b>Sentiment</b>: umore del mercato crypto (Fear &amp; Greed), da 0 paura estrema a 100 avidit&agrave; estrema.${Co&&Co.spec&&Co.spec.indice!=null?` Grandi speculatori sui future: ${Co.spec.indice} su 100 rispetto all'ultimo anno.`:""}`,
+   `<b>Sentiment</b>: crypto market mood (Fear &amp; Greed), from 0 extreme fear to 100 extreme greed.${Co&&Co.spec&&Co.spec.indice!=null?` Large speculators in futures: ${Co.spec.indice} out of 100 versus the last year.`:""}`));}
+ if(EB_PREMIUM&&X&&X.fattori){const P=X.punteggio,Sx=(X.storico||{})[String(P)];
+  colonna("macro",L("Fattori macro","Macro factors"),[L("Sfavorevoli","Unfavourable"),L("Poco favorevoli","Slightly favourable"),L("Favorevoli","Favourable"),L("Molto favorevoli","Very favourable")][P],P>1?"up":"dn",`${P} ${L("su","of")} 3`);
+  const fat=X.fattori.map(f=>`${esc(f.nome)} ${f.v3==null?"n/d":f.unita=="pt"?nn(f.v3)+" pt":pc(f.v3)} (${f.fav?L("favorevole","favourable"):L("sfavorevole","unfavourable")})`).join(", ");
+  SPG.push(L(`<b>Fattori macro</b>, ultimi 3 mesi: ${fat}.${Sx&&Sx.n?` Con ${P} su 3, dal ${X.dal}, il mese dopo Bitcoin &egrave; salito nel ${Sx.pos}% dei casi.`:""}`,
+   `<b>Macro factors</b>, last 3 months: ${fat}.${Sx&&Sx.n?` With ${P} of 3, since ${X.dal}, Bitcoin rose the following month ${Sx.pos}% of the time.`:""}`));}
+ else if(!EB_PREMIUM)COLN.push(`<div data-cy="macro"><span>${L("Fattori macro","Macro factors")}</span><b class="mz-luc">${LUCCHETTO}</b><button type="button" class="mz-pr" data-premium>${L("Passa a Premium","Go Premium")}</button></div>`);
  const H=O&&O.halv;
  if(H){const dec=v=>{let d=0;while(d<8&&Math.abs(v*10**d-Math.round(v*10**d))>1e-9)d++;return d;};
-  T4=tile(L("Prossimo halving","Next halving"),"~"+dl(H.data),"var(--acc)",L(`ciclo ${H.ciclo}%`,`cycle ${H.ciclo}%`),L(`${fx(H.manca,0)} blocchi mancanti`,`${fx(H.manca,0)} blocks to go`),
-   info(L(`<b>Halving</b>: ogni 210.000 blocchi (circa 4 anni) la ricompensa per ogni blocco si dimezza: da ${fx(H.premio,dec(H.premio))} a ${fx(H.dopo,dec(H.dopo))} BTC, nuove monete al giorno da ~${fx(Math.round(H.bpd*H.premio),0)} a ~${fx(Math.round(H.bpd*H.dopo),0)}. Rallenta l'emissione: il totale non superer&agrave; mai 21 milioni (gi&agrave; emesso il ${fx(H.emesse||0,1)}%). &Egrave; scritto nelle regole della rete e avviene in automatico. Data stimata dalla velocit&agrave; dei blocchi degli ultimi 30 giorni. Ultimo halving: ${gg(H.ult)}.`,
-    `<b>Halving</b>: every 210,000 blocks (about 4 years) the reward per block is cut in half: from ${fx(H.premio,dec(H.premio))} to ${fx(H.dopo,dec(H.dopo))} BTC, new coins per day from ~${fx(Math.round(H.bpd*H.premio),0)} to ~${fx(Math.round(H.bpd*H.dopo),0)}. It slows issuance: the total will never exceed 21 million (${fx(H.emesse||0,1)}% already issued). It is written into the network's rules and happens automatically. Date estimated from the block pace of the last 30 days. Last halving: ${gg(H.ult)}.`)),
-   `<u class="occic" style="--w:${Math.max(2,Math.min(100,H.ciclo))}%"></u>`);}
- const tiles=[T1,T2,T3,T4].filter(Boolean).join("");
+  colonna("halving","Halving",new Date(H.data+"T12:00:00").toLocaleDateString(EB_LOC,{month:"long",year:"numeric"}),"",L(`ciclo al ${fx(H.ciclo,0)}%`,`cycle at ${fx(H.ciclo,0)}%`));
+  SPG.push(L(`<b>Halving</b>: ogni 4 anni circa le nuove monete per blocco si dimezzano, da ${fx(H.premio,dec(H.premio))} a ${fx(H.dopo,dec(H.dopo))} BTC. Mancano ${fx(H.manca,0)} blocchi, data stimata. Gi&agrave; emesso il ${fx(H.emesse||0,1)}% dei 21 milioni.`,
+   `<b>Halving</b>: about every 4 years the new coins per block are cut in half, from ${fx(H.premio,dec(H.premio))} to ${fx(H.dopo,dec(H.dopo))} BTC. ${fx(H.manca,0)} blocks to go, estimated date. ${fx(H.emesse||0,1)}% of the 21 million already issued.`));}
+ // prezzo di Bitcoin: la stessa riga della tabella qui sotto (D.crypto), cosi' i due numeri non possono essere diversi
+ const BT=((D.crypto||{}).monete||[]).find(m=>m.s=="BTC");
+ const tiles=COLN.length?`<div class="mz"><div class="mz-c mz-h"><div class="mz-t"><h2>Crypto ${ebMz.info(SPG.join("<br><br>"))}</h2>${BT?`<span class="mz-p">Bitcoin ${fx(BT.p,0)}&nbsp;$ <b class="${BT.v1g>0?"up":BT.v1g<0?"dn":""}">${pc(BT.v1g)}</b></span>`:""}</div>
+  <div class="mz-col mz-q" style="--n:${COLN.length}">${COLN.join("")}</div></div></div>`:"";
 
  // ================= 2) GRAFICO UNICO =================
  const S=(O&&O.storia)||[];
@@ -109,7 +111,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
    `times since ${St.dal}, with the price in the ${ZN[St.zona]} zone, the price was higher 12 months later. Median ${pc(St.med,0)}, largest decline within the 12 months ${pc(St.dd,0)}.`)}</span></div>`:"";
  if(!tiles&&!grafico){console.log("[crypto cima] nessun dato: niente da disegnare");return;}
  const box=document.createElement("div");box.className="ocsez";
- box.innerHTML=`${tiles?`<div class="octiles">${tiles}</div>`:""}${grafico}${stat}${O&&O.vecchio?`<p class="small ocpie">${L("Dati on-chain: ultimo calcolo valido del","On-chain data: last valid calculation of")} ${gg(O.al)}.</p>`:""}`;
+ box.innerHTML=`${tiles}${grafico}${stat}${O&&O.vecchio?`<p class="small ocpie">${L("Dati on-chain: ultimo calcolo valido del","On-chain data: last valid calculation of")} ${gg(O.al)}.</p>`:""}`;
  // in cima alla scheda: la tabella delle criptovalute (42_crypto.js) si aggiunge dopo, sotto
  el.prepend(box);
  if(!grafico)return;

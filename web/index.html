@@ -130,13 +130,13 @@
  <div id="quadro"></div>
 </section>
 <section id="pairs"><h2>Forex: tutte le coppie di valute</h2><p class="sub">Coppie ordinate per punteggio. <b>Carry</b>: interessi annui per chi compra la coppia; <b>&#10003;</b> = carry e segnale COT dalla stessa parte.</p><div class="filters" id="filters"></div><div class="tablewrap"><table id="ptable"></table></div></section>
-<section id="assets"><h2>Report COT</h2><p class="sub"><b>Comprano</b> = scommettono sul rialzo, <b>vendono</b> = sul ribasso. <b>Acquisti/Vendite record</b>: COT Index a 95 o pi&ugrave;, o a 5 o meno (estremo dei 3 anni).</p><div id="ctesta"></div><div class="filters" id="sfilters"></div><div id="alist"></div>
- <!-- v9.289 (Ya, 07/12/2026: "Dashboard smart") POSIZIONAMENTO spostato dalla Dashboard: screener dei segnali, settori, card per famiglia -->
+<section id="assets"><div id="ctesta"></div><div id="alist"></div>   <!-- v9.597 pagina COT: 06_strumenti.js -->
+ <!-- v9.289 segnali attivi (04_dashboard.js); per il Basic tutto #posiz diventa un lucchetto (45_chiuse.js) -->
  <div id="posiz"><div id="scr"></div>
- <h2>Settori</h2><p class="sub">Media del punteggio dei mercati di ogni settore: barra su = in acquisto, gi&ugrave; = in vendita.</p><div class="sectors" id="sectors"></div>
  <!-- v9.106 (Ya, 30/11/2026) le 5 griglie di card (Forex, Materie prime, Indici, Tassi, Crypto) sono sostituite dallo SCREENER #scr
       (04_dashboard.js). Restano nel codice, nascoste, perche' 04_dashboard.js e i "tornati neutri" le riempiono ancora. -->
  <div id="vecchiecard" hidden>
+ <div class="sectors" id="sectors"></div>   <!-- v9.597 grafico dei settori: la riga di ogni settore e' nella pagina COT -->
  <h2>Forex</h2><p class="sub">Posizionamento sulle coppie di valute: punteggio della valuta base meno quello della quotata. "Forte" solo con divergenza vera (uno comprato, l'altro venduto). <b>Come leggere le schede.</b> Grandi speculatori: freccia su = i grandi fondi comprano, freccia gi&ugrave; = vendono. Mercato: cosa dicono tassi, dollaro e dati macro (compare solo dove il dato esiste). Stagionalit&agrave;: percorso mediano del prezzo nelle 4 settimane successive negli anni passati, trend tolto (grigia se non supera i filtri: almeno 10 anni e il 65% degli anni nello stesso verso). Notizie: &laquo;In attesa&raquo; quando sta per uscire un dato importante (tocca la riga per vedere quale); sulle valute, dopo l'uscita mostra come ha reagito il mercato. Tocca la scheda per il grafico. Il cerchio &egrave; la forza del segnale da 0 a 100.</p>
  <div class="summary" id="summary"></div><div class="grid" id="cards"></div>
  <!-- v6.72: segnali COT divisi per famiglia come il Forex (04_dashboard.js riempie una griglia per gruppo) -->

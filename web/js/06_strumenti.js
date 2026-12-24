@@ -1,16 +1,13 @@
-/* ---------- 06_strumenti.js - v8.91 SCHEDA COT IN VERSIONE SEMPLICE (Ya, 23/11/2026) ----------
-   Prima: una riga per strumento con un paragrafo pieno di numeri. Ora, per chi non e' esperto:
-     1. in alto una FRASE: cosa comprano e cosa vendono soprattutto i grandi investitori questa settimana;
-     2. (v9.106b tolte le due colonne "Comprano/Vendono di piu'": erano un doppione)
-     3. una CARD per strumento: davanti nome in italiano semplice, freccia e UNA parola (Pressione in acquisto, Comprano,
-        Neutri, Vendono, Pressione in vendita), cosa vuol dire (es. sui Treasury "scommettono su tassi in calo"), cursore
-        da "vendono" a "comprano" e il bollino "Acquisti/Vendite record (3 anni)" solo quando serve (v9.107b, prima "Affollato"). Un tocco GIRA la card: dietro i numeri
-        (punteggio, posizione sui 3 anni, netto, 4 settimane, produttori e banche, storico dei segnali) e "Grafico".
-   I filtri per settore restano: selS(settore) e' usato anche dai riquadri dei settori della Dashboard.
-   Le card che si girano (classi fc-*) le usa anche la scheda Notizie (44b_notizie.js); il tocco le gira qui sotto.
-   DEBUG: drawAssets() ridisegna; selS("Metalli") filtra. */
+/* ---------- 06_strumenti.js - v9.597 PAGINA REPORT COT (Ya, 24/12/2026: anteprima approvata, "pulito e ordinato, niente duplicati") ----------
+   Prima: card "Dove scommettono", poi un gruppo di card girevoli per settore e in fondo il grafico dei settori (stessi dati tre volte).
+   Ora, dall'alto in basso:
+     1. #ctesta  quanti mercati i grandi investitori comprano, vendono o lasciano neutri (soglia: punteggio +15 / -15);
+     2. #ctesta  "Piu' acquisti" e "Piu' vendite": i 5 piu' forti per lato, la freccia li mostra tutti; un tocco apre il grafico;
+     3. #alist   "Settori": una riga per settore (media, quanti comprano e vendono); un tocco apre i suoi mercati,
+                 un tocco sul mercato apre i suoi numeri e il pulsante "Grafico";
+     4. #scr     "Segnali attivi" (04_dashboard.js), solo Premium.
+   DEBUG (F12): ebCot.conta() = i conteggi; ebCot.stato() = righe aperte; drawAssets() ridisegna; selS("Metalli") apre un settore. */
 try{
-var SF="Tutti";
 // nomi semplici: chi non conosce le sigle capisce subito (gli altri restano con il nome italiano del terminale)
 const NOMI_S={EAFE:"Azioni Europa e Asia",EM:"Azioni emergenti",VIX:"Volatilità (VIX)",USBOND:"Treasury 30 anni",ULTRA:"Treasury ultra lungo",
  US10Y:"Treasury 10 anni",US5Y:"Treasury 5 anni",US2Y:"Treasury 2 anni",NASDAQ:"Nasdaq",SP500:"S&P 500",DOW:"Dow Jones",RUSSELL:"Russell 2000",NIKKEI:"Nikkei 225",
@@ -44,62 +41,48 @@ if(!window.fcGira){window.fcGira=1;document.addEventListener("click",e=>{if(e.ta
  const f=e.target.closest(".fc");if(f){f.classList.toggle("on");f.setAttribute("aria-pressed",f.classList.contains("on"));}});
  document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList&&e.target.classList.contains("fc")){e.preventDefault();e.target.click();}});}
 
-function selS(g){SF=g;document.querySelectorAll("#sfilters button").forEach(x=>x.classList.toggle("on",x.textContent==g));drawAssets();}
-$("sfilters").innerHTML=["Tutti",...SEC.filter(g=>byS[g])].map(g=>`<button class="${g==SF?'on':''}">${g}</button>`).join("");
-document.querySelectorAll("#sfilters button").forEach(b=>b.onclick=()=>selS(b.textContent));
-
-// v9.246 (Ya, 05/12/2026: "due metriche separate, cosa comprano e cosa vendono, da capire a colpo d'occhio") in alto
-//   DUE CARD al posto della frase: Comprano (verde) e Vendono (rosso). Numero grande = mercati con punteggio COT da +15 in su
-//   (da -15 in giu'), stesse soglie delle card qui sotto; poi i 5 piu' forti con barra (lunghezza = punteggio su 100) e
-//   punteggio. Sempre su tutti gli strumenti, non cambiano con il filtro.
 // v9.593 il conteggio sta in una funzione sola: lo usa anche la card COT della pagina Mercati (41_hub_mercati.js)
 function contaCot(){const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&a.score!=null).sort((a,b)=>b.score-a.score);
  const SU=L.filter(a=>a.score>=15),GIU=L.filter(a=>a.score<=-15).reverse();return {L,SU,GIU,neu:L.length-SU.length-GIU.length};}
-window.ebCot={conta:()=>{const c=contaCot();return {su:c.SU.length,giu:c.GIU.length,neu:c.neu,n:c.L.length};}};
+// cosa e' aperto in questo momento: lato "su"/"giu" per intero, settori, un mercato alla volta
+const COT={tutti:{su:false,giu:false},settori:new Set(),mercato:null};
+window.ebCot={conta:()=>{const c=contaCot();return {su:c.SU.length,giu:c.GIU.length,neu:c.neu,n:c.L.length};},stato:()=>COT,nome:nomeS};
+const coloreCot=s=>s>=15?ebMz.V:s<=-15?ebMz.R:ebMz.G,classeCot=s=>s>=15?"up":s<=-15?"dn":"mu";
+
 function testata(){const {L,SU,GIU,neu}=contaCot();
- const data=L.map(a=>a.date).filter(Boolean).sort().pop();
- const riga=a=>{const v=Math.round(a.score),c=livello(a.score);
-  return `<div class="chr"><span class="chrn">${esc(nomeS(a))}</span><span class="chrb"><i style="width:${Math.min(100,Math.abs(v))}%"></i></span><b title="${c[1]}">${v>0?"+":""}${v}</b></div>`;};
- const card=(cl,ico,tit,l)=>`<div class="chc ${cl}"><div class="chch"><span class="chci">${ico}</span><span>${tit}</span><b>${l.length}</b><small>${l.length==1?(EN_S?"market":"mercato"):(EN_S?"markets":"mercati")}</small></div>
-   ${l.length?`<div class="chl">${l.slice(0,5).map(riga).join("")}</div>${l.length>5?`<div class="chalt">${EN_S?"and":"e altri"} ${l.length-5}</div>`:""}`:`<div class="chalt">${EN_S?"None this week":"Nessuno questa settimana"}</div>`}</div>`;
- $("ctesta").innerHTML=`<div class="chero"><div class="chtop"><div><small>Report COT${data?" · "+new Date(data+"T12:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long"}):""}</small>
-   <h3>Dove scommettono i grandi investitori</h3></div><span class="chneu">${L.length} ${EN_S?"markets":"mercati"} · ${neu} ${EN_S?"neutral":"neutri"}</span></div>
-   <div class="chdue">${card("su",fcIco("su"),EN_S?"Buying":"Comprano",SU)}${card("giu",fcIco("giu"),EN_S?"Selling":"Vendono",GIU)}</div></div>`;}
-// v9.106b (Ya, 30/11/2026: "lascia solo Dove scommettono i grandi investitori, hai un duplicato esagerato") tolte le due
-//   colonne "Comprano di piu'" / "Vendono di piu'": ripetevano la frase qui sopra e le card qui sotto.
+ const data=L.map(a=>a.date).filter(Boolean).sort().pop(),gg=data?new Date(data+"T12:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long"}):"";
+ const pr=(D.sources||[])[0]||{};                          // prossimo report: sta nella (i), prima era un conto alla rovescia accanto al titolo
+ const riga=a=>`<button type="button" class="mz-r mz-r3" data-tv="a:${a.key}" title="Apri il grafico"><b>${esc(nomeS(a))}</b><span class="mz-b" aria-hidden="true"><i style="left:0;width:${Math.min(100,Math.abs(a.score)).toFixed(0)}%;background:${coloreCot(a.score)}"></i></span><em class="${classeCot(a.score)}">${ebMz.segno(a.score)}</em></button>`;
+ const lato=(k,tit,l)=>{const ap=COT.tutti[k];return `<div class="mz-c" data-lato="${k}"><div class="mz-t"><h3>${tit}</h3>${l.length>5?`<button type="button" class="mz-v${ap?" su":""}" data-lt="${k}" aria-expanded="${ap}" title="${ap?"Mostra meno":"Mostra tutti"}" aria-label="${ap?"Mostra meno":"Mostra tutti"}"></button>`:""}</div>
+   ${l.length?(ap?l:l.slice(0,5)).map(riga).join(""):`<p class="mz-vuoto">Nessuno questa settimana</p>`}</div>`;};
+ const col=(k,t,n,cl,ic)=>`<div data-cot="${k}"><span>${t}</span><b class="${cl}">${n}${ic?` <i>${ic}</i>`:""}</b><small>${n==1?"mercato":"mercati"}</small></div>`;
+ $("ctesta").className="mz";
+ $("ctesta").innerHTML=`<div class="mz-c mz-h"><div class="mz-t"><h2>Report COT ${ebMz.info(`${ebMz.L("<b>COT</b>: le posizioni sui future dichiarate ogni settimana dai grandi investitori. <b>Comprano</b> = puntano sul rialzo, <b>vendono</b> = sul ribasso. Il punteggio va da &minus;100 a +100: da +15 comprano, da &minus;15 vendono, in mezzo sono neutri.","<b>COT</b>: the futures positions large investors report every week. <b>Buying</b> = betting on a rise, <b>selling</b> = on a fall. The score runs from &minus;100 to +100: from +15 they are buying, from &minus;15 selling, in between neutral.")}${pr.next?`<br><span>Prossimo report</span>: <b>${esc(pr.next)}</b>`:""}`)}</h2>${gg?`<span class="mz-p">${gg}</span>`:""}</div>
+  <div class="mz-col" style="--n:3">${col("su","Comprano",SU.length,"up","&#9650;")}${col("neu","Neutri",neu,"","")}${col("giu","Vendono",GIU.length,"dn","&#9660;")}</div>
+  <div class="mz-seg" aria-hidden="true">${[[SU.length,ebMz.V],[neu,"#3a4250"],[GIU.length,ebMz.R]].map(([n,c])=>n?`<i style="flex:${n};background:${c}"></i>`:"").join("")}</div></div>
+  <div class="mz-due">${lato("su","Più acquisti",SU)}${lato("giu","Più vendite",GIU)}</div>`;}
 
-// v9.21 (Ya) il pallino sta nella fascia del segnale (5 fasce da 20%: pressione in vendita | vendono | neutri | comprano | pressione in acquisto)
-// e dentro la fascia si sposta col punteggio; colore per segnale (stile.css .fc-metro i.m1..m5). Niente animazioni: niente sfarfallio.
-const FASCE={1:[-100,-40,4,20],2:[-40,-15,22,38],3:[-15,15,42,58],4:[15,40,62,78],5:[40,100,80,96]};
-function posMetro(s,c){const [a,b,x,y]=FASCE[c],t=Math.max(0,Math.min(1,((+s||0)-a)/(b-a)));return (x+t*(y-x)).toFixed(1);}
-function carta(a){const s=a.score,[c,t,ic]=livello(s),n=nomeS(a);
- const kv=[["Punteggio",fmt(s)],["Livello sui 3 anni",a.idx!=null?a.idx+"/100":null],["Netto",a.pct_oi!=null?(a.pct_oi>0?"+":"")+fx(a.pct_oi,1)+"%":null],
-  ["In 4 settimane",a.d_net4!=null?`<i class="qe-fr ${a.d_net4>0?"up":a.d_net4<0?"down":"neu"}">${a.d_net4>0?"&#9650;":a.d_net4<0?"&#9660;":"&#9654;"}</i> ${fmt(a.d_net4)}`:null],["Produttori e banche",a.comm?a.comm.idx+"/100":null],
-  ["Segnali giusti",a.affid?`${a.affid.hit}% su ${a.affid.n}`:null]].filter(x=>x[1]!=null);
- return `<div class="fc c${c}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(n)}: ${t}. Tocca per i numeri"><div class="fc-in">
-  <div class="fc-fr"><div class="fc-top"><div><b>${esc(n)}</b>${"" /* v9.397 categoria tolta: e' gia' nel titolo del gruppo */}</div><span class="fc-gira" title="Tocca per i numeri">${fcIco("gira")}</span></div>
-   ${a.d_net4?`<span class="fc-tend"><i class="qe-fr ${a.d_net4>0?"up":"down"}">${a.d_net4>0?"&#9650;":"&#9660;"}</i>${a.d_net4>0?"Nel mese: acquisti in aumento":"Nel mese: vendite in aumento"}</span>`:""}
-   ${a.crowded?`<span class="fc-pill" title="${RECORD_NOTA}">${recordCOT(a.idx)}</span>`:""}
-   <div class="fc-stato"><div class="fc-ic">${fcIco(ic)}</div><div><em class="fc-et">Posizione</em><strong>${t}</strong>${significato(a,c)?`<span>${significato(a,c)}</span>`:""}</div></div>
-   <div class="fc-metro" title="${EN_S?"from selling to buying":"da vendono a comprano"}"><i class="m${c}" style="left:${posMetro(s,c)}%"></i></div></div>
-  <div class="fc-bk"><div class="fc-top"><div><b>${esc(n)}</b><small>I numeri</small></div><span class="fc-azioni"><span class="fc-graf" role="button" tabindex="0" data-tv="a:${a.key}" title="Grafico a candele">${fcIco("graf")}Grafico</span><span class="fc-gira">${fcIco("gira")}</span></span></div>
-   <dl class="fc-kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div></div>`;}
-
-/* v9.151 GRUPPI PER SETTORE (Ya, 02/12/2026: ottimizzazioni grafiche approvate). Con il filtro "Tutti" le 55 card erano una
-   pagina lunghissima sul telefono: ora ogni settore e' una riga che si apre (nome, quanti comprano e quanti vendono) e
-   dentro ci sono le stesse card di prima. Su PC il primo settore parte aperto, sul telefono tutti chiusi. Con un filtro scelto: tutte le card come prima. */
-function gruppi(L){const per={};L.forEach(a=>{(per[a.group]=per[a.group]||[]).push(a);});
- return SEC.filter(g=>per[g]).map((g,i)=>{const l=per[g],su=l.filter(a=>a.score>=15).length,giu=l.filter(a=>a.score<=-15).length;
-  return `<details class="cgr"${i==0&&innerWidth>600?" open":""}><summary><b>${esc(g)}</b><span class="cgr-n">${l.length}</span>
-   <span class="cgr-c">${su?`<i class="up">&#9650; ${su}</i>`:""}${giu?`<i class="dn">&#9660; ${giu}</i>`:""}${!su&&!giu?`<i class="neu">&#9654; neutri</i>`:""}</span>
-   <span class="cgr-v" aria-hidden="true"></span></summary><div class="fc-grid">${l.map(carta).join("")}</div></details>`;}).join("");}
-function drawAssets(){testata();
- const L=Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&(SF=="Tutti"||a.group==SF)).sort((a,b)=>b.score-a.score);
- // v9.151 i bottoni dei settori in alto ripetevano i gruppi (doppione): restano nascosti; da un settore aperto dalla
- //   Dashboard (selS) si torna a tutti con il bottone qui sotto
- $("sfilters").hidden=true;
- $("alist").innerHTML=(SF=="Tutti"?`<div class="cgrs">${gruppi(L)}</div>`
-  :`<button type="button" class="cgr-tutti" onclick="selS('Tutti')">&larr; Tutti i settori</button><h3 class="cgr-tit">${esc(SF)}</h3><div class="fc-grid">${L.map(carta).join("")}</div>`)
-  +(NOTE[SF]?`<p class="small" style="margin:10px 0 0">${NOTE[SF]}</p>`:"");}
+// i numeri di un mercato: si aprono sotto la sua riga (prima erano sul retro delle card)
+function numeriCot(a){const kv=[["Livello sui 3 anni",a.idx!=null?a.idx+"/100":null],["Netto",a.pct_oi!=null?(a.pct_oi>0?"+":"")+fx(a.pct_oi,1)+"%":null],
+  ["In 4 settimane",a.d_net4!=null?`<span class="${a.d_net4>0?"up":a.d_net4<0?"dn":""}">${fmt(a.d_net4)}</span>`:null],["Produttori e banche",a.comm?a.comm.idx+"/100":null],
+  ["Segnali giusti",a.affid?`${a.affid.hit}% su ${a.affid.n}`:null]].filter(x=>x[1]!=null),c=livello(a.score),sg=significato(a,c[0]);
+ return `<div class="mz-num"><div class="mz-stato"><strong class="${classeCot(a.score)}">${c[1]}</strong>${sg?`<span>${sg}</span>`:""}${a.crowded?`<span class="mz-p" title="${RECORD_NOTA}">${recordCOT(a.idx)}</span>`:""}</div>
+  <dl>${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><button type="button" class="mz-g" data-tv="a:${a.key}">${fcIco("graf")}Grafico</button></div>`;}
+function settoriCot(){const {L}=contaCot(),per={};L.forEach(a=>(per[a.group]=per[a.group]||[]).push(a));
+ return `<div class="mz-c"><div class="mz-t"><h3>Settori ${ebMz.info(ebMz.L("La barra &egrave; la media dei punteggi del settore: a destra comprano, a sinistra vendono. Tocca un settore per vedere i suoi mercati, poi un mercato per i suoi numeri.","The bar is the sector's average score: buying to the right, selling to the left. Tap a sector to see its markets, then a market for its numbers."))}</h3></div>
+  ${SEC.filter(g=>per[g]).map(g=>{const l=per[g],m=l.reduce((x,a)=>x+a.score,0)/l.length,su=l.filter(a=>a.score>=15).length,giu=l.filter(a=>a.score<=-15).length,ap=COT.settori.has(g);
+   return `<button type="button" class="mz-r mz-r4" data-set="${esc(g)}" aria-expanded="${ap}"><b><span>${esc(g)}</span>&nbsp;<small>${l.length}</small></b>${ebMz.barra(m,Math.abs(m)>=15?coloreCot(m):m>0?"#3f8d72":"#94504d",60)}<em>${su?`<span class="up">${su} &#9650;</span>`:""}${giu?`<span class="dn">${giu} &#9660;</span>`:""}${!su&&!giu?`<span class="mu">neutri</span>`:""}</em><span class="mz-v giu${ap?" su":""}"></span></button>
+    ${ap?`<div class="mz-ap">${l.map(a=>{const on=COT.mercato==a.key;return `<button type="button" class="mz-r mz-r4" data-mer="${a.key}" aria-expanded="${on}"><b>${esc(nomeS(a))}</b>${ebMz.barra(a.score,coloreCot(a.score))}<em class="${classeCot(a.score)}">${ebMz.segno(a.score)}</em><span class="mz-v giu${on?" su":""}"></span></button>${on?numeriCot(a):""}`;}).join("")}</div>`:""}`;}).join("")}</div>`;}
+function drawAssets(){testata();$("alist").className="mz";$("alist").innerHTML=settoriCot();}
+// apre un settore (e solo quello) e ci porta sopra
+function selS(g){COT.settori=new Set(byS[g]?[g]:[]);COT.mercato=null;drawAssets();const r=document.querySelector(`#alist [data-set="${g}"]`);if(r)r.scrollIntoView({block:"center",behavior:"smooth"});}
+// un solo ascolto per tutta la pagina: le righe si ridisegnano, i tocchi restano
+$("assets").addEventListener("click",e=>{const x=e.target.closest("[data-lt],[data-set],[data-mer]");if(!x)return;const d=x.dataset;
+ // su PC le due card sono affiancate: si aprono insieme, cosi' non resta un vuoto accanto; sul telefono una alla volta
+ if(d.lt){const ap=!COT.tutti[d.lt];for(const k of innerWidth>760?["su","giu"]:[d.lt])COT.tutti[k]=ap;}
+ else if(d.set){COT.settori.has(d.set)?COT.settori.delete(d.set):COT.settori.add(d.set);COT.mercato=null;}
+ else COT.mercato=COT.mercato==d.mer?null:d.mer;
+ console.log("[COT] aperto:",d.lt||d.set||d.mer);drawAssets();
+ const f=document.querySelector(d.lt?`#ctesta [data-lt="${d.lt}"]`:d.set?`#alist [data-set="${d.set}"]`:`#alist [data-mer="${d.mer}"]`);if(f)f.focus({preventScroll:true});});
 drawAssets();
 }catch(e){fail('Strumenti','assets',e);}

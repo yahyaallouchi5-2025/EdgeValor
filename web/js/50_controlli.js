@@ -38,7 +38,22 @@
   ["Clima, card di prima",()=>!nd()&&D.market&&D.market.risk!=null?"presente":null,()=>q("#kpis .kz2 .kzago")?"presente":"assente"],
   ["Quadro economico, economie",()=>eco().length?String(eco().length):null,()=>String(document.querySelectorAll("#quadro .qe-card").length)],
   // --- altre schede: quante voci arrivano e quante se ne vedono
-  ["Report COT, mercati",()=>Object.keys(D.assets||{}).length?"presenti":null,()=>q("#assets .fc,#assets .cgr,#ctesta *")?"presenti":"assenti"],
+  // --- Report COT (06_strumenti.js): conteggi, primi della lista, settori
+  ["Report COT, comprano neutri vendono",()=>window.ebCot&&ebCot.conta().n?(c=>c.su+" "+c.neu+" "+c.giu)(ebCot.conta()):null,()=>[...document.querySelectorAll("#ctesta [data-cot]>b")].map(b=>b.textContent.replace(/\D/g,"")).join(" ")],
+  ["Report COT, più acquisti e più vendite",()=>{if(!window.ebCot||!ebCot.conta().n)return null;const c=ebCot.conta(),t=ebCot.stato().tutti;return (t.su?c.su:Math.min(5,c.su))+" "+(t.giu?c.giu:Math.min(5,c.giu));},()=>["su","giu"].map(k=>document.querySelectorAll(`#ctesta [data-lato="${k}"] .mz-r`).length).join(" ")],
+  ["Report COT, settori",()=>window.ebCot&&ebCot.conta().n?String(new Set(Object.values(D.assets).filter(a=>a.key!="USD"&&!a.composite&&a.score!=null).map(a=>a.group)).size):null,()=>String(document.querySelectorAll("#alist [data-set]").length)],
+  ["Report COT fresco",()=>window.ebCot&&ebCot.conta().n?"entro 14 giorni":null,()=>{const d=Object.values(D.assets).map(a=>a.date).filter(Boolean).sort().pop(),g=(Date.now()-Date.parse(d+"T12:00:00Z"))/864e5;return g<=14?"entro 14 giorni":Math.round(g)+" giorni";}],
+  ["Segnali attivi, quanti",()=>EB_PREMIUM&&window.ebScreener&&!ebScreener.stato.aperto?String(ebScreener.righe.length):null,()=>tx("#scr .scapri small")],
+  // --- Macro (07_macro.js), solo Premium
+  ["Macro, verdetto",()=>window.ebMacro?ebMacro.stato().verdetto:null,()=>tx("#mtop .mz-verd>b")],
+  ["Macro, valori degli indicatori",()=>window.ebMacro?ebMacro.stato().indicatori.map(x=>x[1]+" "+x[2]).join(" | "):null,()=>[...document.querySelectorAll("#mtop [data-drv]")].map(r=>[...r.querySelectorAll("em")].map(e=>e.textContent).join(" ")).join(" | ")],
+  ["Macro, prezzo e macro a confronto",()=>window.ebMacro?ebMacro.stato().strumenti.map(x=>x[0]+ebMz.segno(x[1])).join(" "):null,()=>[...document.querySelectorAll("#mtop [data-str]")].map(r=>r.dataset.str+r.querySelector("em").textContent).join(" ")],
+  ["Macro, Fed",()=>window.ebMacro&&ebMacro.stato().fed?String(ebMacro.stato().fed.length):null,()=>String([...document.querySelectorAll("#mtop [data-fed] .mz-fed>b")].filter(b=>/\d/.test(b.textContent)).length)],
+  // --- Crypto (38b_onchain.js e 42_crypto.js)
+  ["Crypto, ciclo (MVRV)",()=>D.onchain&&D.onchain.mvrv!=null?"MVRV "+fx(D.onchain.mvrv,2):null,()=>tx('#btc [data-cy="ciclo"]>small')],
+  ["Crypto, sentiment",()=>D.btcsent&&D.btcsent.fng?String(D.btcsent.fng.v):null,()=>(tx('#btc [data-cy="sentiment"]>small')||"").split(" ")[0]],
+  ["Crypto, fattori macro",()=>EB_PREMIUM&&D.btcmacro&&D.btcmacro.fattori?String(D.btcmacro.punteggio):null,()=>(tx('#btc [data-cy="macro"]>small')||"").split(" ")[0]],
+  ["Crypto, monete in rialzo",()=>window.ebCrypto&&ebCrypto.stato?(c=>c.su+" "+c.n)(ebCrypto.stato()):null,()=>(tx("#btc .mz-sotto>b")||"").replace(/\D+/g," ").trim()],
   // --- Portafogli, pagina nuova (21_portafogli.js): numeri mostrati contro quelli del modello
   ["Portafogli, mese in corso",()=>{const s=np();return s&&!s.attesa&&s.mese!=null?pcN(s.mese):null;},()=>tx('.np-col[data-np="mese"]>b')],
   ["Portafogli, drawdown",()=>{const s=np();return s&&!s.attesa&&s.dd!=null?pcN(s.dd):null;},()=>tx('.np-col[data-np="dd"]>b')],

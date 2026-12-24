@@ -107,13 +107,8 @@ try{
 function cd(k,a){const box=$("kpis").querySelector(`[data-cd=${k}]`);if(!box)return false;
   const ms=Math.max(0,a-Date.now()),g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
   box.innerHTML=[[g,"giorni"],[h,"ore"],[m,"min"]].map(([v,l])=>`<div><b>${z(v)}</b><small>${l}</small></div>`).join("");return true;}
- // v9.193 il conto alla rovescia del prossimo report COT passa nella scheda Report COT (accanto al titolo)
- const cotT=document.querySelector("#assets h2");let cotX=null;
- if(cotT&&cotA){cotX=document.createElement("span");cotX.className="cotnx";cotT.append(cotX);}
- function cotNx(){if(!cotX)return;const ms=cotA-Date.now();if(ms<=0){cotX.textContent="Nuovo report in arrivo";return;}
-  const g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
-  cotX.innerHTML=`Prossimo report <b>${esc(cot.next||"")}</b> &middot; tra ${g?g+" g ":""}${h} h ${z(m)} min`;}
- const giro=()=>{cotNx();let vivo=false;EVL.forEach((e,i)=>{if(cd("ev"+i,Date.parse(e.utc)))vivo=true;});if(!vivo&&!cotX)clearInterval(t);};
+ // v9.597 il conto alla rovescia del prossimo report COT non c'e' piu': la data sta nella (i) della pagina COT (06_strumenti.js)
+ const giro=()=>{let vivo=false;EVL.forEach((e,i)=>{if(cd("ev"+i,Date.parse(e.utc)))vivo=true;});if(!vivo)clearInterval(t);};
  const t=setInterval(giro,30000);giro();
  // v9.231 carosello degli eventi: avanza ogni 6 secondi, si ferma col mouse sopra; un pallino porta all'evento scelto
  // v9.245 frecce, scorrimento col dito (sinistra = successivo) e "N di M"; dopo una scelta a mano si ferma 30 secondi
@@ -406,7 +401,8 @@ FAM.forEach(([id,gr])=>{const el=$(id);if(!el)return;const v=oth.filter(a=>gr.in
  const apriChiudi=si=>{S.aperto=si;try{localStorage.setItem("ebSegnaliAperti",si?"1":"0");}catch(e){}console.log("[EdgeValor] segnali attivi:",si?"aperti":"chiusi");disegna();};
  window.ebScreener.apri=()=>{if(!S.aperto)apriChiudi(true);};
  function disegna(){const v=S.f=="tutti"?righe:righe.filter(r=>r.fam==S.f),vv=S.tutti?v:v.slice(0,PRIMI);
-  if(!S.aperto){box.innerHTML=`<div class="scrh scrchiuso"><h2>Segnali attivi ${info}</h2><span class="scrn">${righe.length} ${righe.length==1?"mercato":"mercati"}</span><button type="button" class="scapri" aria-expanded="false">Mostra</button></div>`;
+  // chiuso: una riga sola, tutta da toccare, con quanti sono
+  if(!S.aperto){box.innerHTML=`<button type="button" class="scapri mz-bt" aria-expanded="false"><b>Segnali attivi</b><small>${righe.length}</small><span class="mz-v"></span></button>`;
    box.querySelector(".scapri").onclick=()=>apriChiudi(true);return;}
   box.innerHTML=`<div class="scrh"><h2>Segnali attivi ${info}</h2><button type="button" class="scapri" aria-expanded="true">Nascondi</button><div class="vfswitch scrf" role="tablist">${FAMS.filter(([k])=>k=="tutti"||righe.some(r=>r.fam==k)).map(([k,t])=>`<button data-sf="${k}" class="${S.f==k?"on":""}" role="tab">${t}</button>`).join("")}</div></div>
    <div class="scrt" role="table"><div class="scrr scrtesta" role="row"><span>Mercato</span><span>Segnale</span><span class="num">Punteggio</span><span class="scsx">Speculatori</span><span></span></div>

@@ -20,7 +20,6 @@ body{margin:0;background:radial-gradient(1000px 560px at 8% -10%,rgba(46,196,182
 /* larghezza della pagina: usa lo schermo (fino a 1680px) cosi' le tabelle non devono scorrere di lato */
 .wrap{max-width:1680px;margin:0 auto;padding:36px clamp(16px,3vw,48px) 96px}
 .num,.big,.kv b{font-variant-numeric:tabular-nums}
-
 /* --- intestazione e stato delle fonti --- */
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px}
 h1{margin:0;font-size:30px;letter-spacing:-.6px;line-height:1.15}
@@ -35,7 +34,6 @@ h1{margin:0;font-size:30px;letter-spacing:-.6px;line-height:1.15}
 .alerts:empty{display:none}
 .alert{border-radius:12px;padding:12px 16px;font-size:14px;overflow-wrap:anywhere;background:rgba(233,180,76,.10);color:#f2c46b;border:1px solid rgba(233,180,76,.35)}
 .alert.red{background:rgba(242,113,107,.10);color:#ffb1aa;border-color:rgba(242,113,107,.40)}
-
 /* --- barra delle schede (resta fissa in alto quando scorri: position:sticky) --- */
 nav{position:sticky;top:0;z-index:5;background:rgba(20,22,26,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-bottom:28px;border-bottom:1px solid var(--line)}
 nav button{background:none;border:0;border-radius:10px;padding:9px 14px;font:600 14.5px system-ui;color:var(--mute);cursor:pointer;white-space:nowrap}
@@ -44,7 +42,6 @@ section{display:none}section.on{display:block}
 h2{font-size:21px;letter-spacing:-.3px;margin:44px 0 4px}h2:first-child{margin-top:0}
 .sub{color:var(--mute);margin:0 0 20px;font-size:14.5px;max-width:1000px}
 h3{margin:0;font-size:13px;font-weight:750;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px}
-
 /* --- blocchi: griglie, schede (card), etichette, barre, tabelle --- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
 .grid.k4{grid-template-columns:repeat(4,1fr)}.grid.k3{grid-template-columns:repeat(3,1fr)}.grid.k2{grid-template-columns:repeat(2,1fr)}
@@ -152,12 +149,10 @@ svg.spark{width:100%;height:54px;display:block;margin-top:14px}
 .heat tr:first-child th{writing-mode:vertical-rl;transform:rotate(180deg);height:auto;padding:6px 0;font-size:10.5px}.heat th.r{text-align:right;padding-right:8px}
 .guide{max-width:840px}.guide h3{text-transform:none;letter-spacing:0;font-size:17px;color:var(--ink);margin:30px 0 8px}.guide p,.guide li{color:var(--ink2)}
 .foot{margin-top:96px;font-size:11px;line-height:1.5;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;padding-bottom:8px;opacity:.85}   /* v8.05 piu' piccolo e piu' in basso (Ya) */
-
 /* --- schermi medi e telefoni --- */
 @media (max-width:900px){.grid.k4{grid-template-columns:repeat(2,1fr)}.grid.k3{grid-template-columns:1fr}.summary{grid-template-columns:repeat(3,1fr)}.calc{grid-template-columns:1fr}}
 @media (max-width:600px){.status{grid-template-columns:1fr 1fr;gap:8px}.src{padding:10px 12px}.src .t{font-size:12.5px}.src .nx,.src .x{display:none}
 h1{font-size:26px}.lead{font-size:14px}.top{margin-bottom:16px}.pair{font-size:20px}.card{padding:18px}.grid.k4,.grid.k2{grid-template-columns:1fr}.wrap{padding:24px 16px 72px}.asset{grid-template-columns:minmax(0,1fr) auto;gap:12px 14px}.asset .abar{grid-column:1/-1;order:3}}
-
 /* --- elementi cliccabili e pannello del grafico a candele --- */
 .clic{cursor:pointer;transition:box-shadow .12s,transform .12s}
 /* passando sopra una scheda cliccabile: bordo e alone turchese */
@@ -207,8 +202,6 @@ html.bloccato,html.bloccato body{overflow:hidden;overscroll-behavior:none}
  .tvcomandi .filters button,.tvbtn{padding:6px 9px;font-size:12px}.tvcomandi #tvchiudi{margin-left:auto}
  .lungo{display:none}.corto{display:inline}
  .tvcot{padding:2px 12px 10px}.tvmaniglia{height:16px}.tvcot .riga{font-size:11px;margin-bottom:4px}.tvcot .assi{font-size:10px}}
-
-
 /* schede segnali: piu' larghe, cosi' i tre riquadri stanno affiancati */
 #cards,.agrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 /* anello del punteggio (vedi web/js, anello): cerchio di fondo + arco colorato, numero al centro */
@@ -365,7 +358,6 @@ h1.ghiaccio{color:#eef6ff;text-shadow:0 0 18px rgba(185,225,255,.32),0 0 2px rgb
 .sintesi{display:block;width:100%;text-align:left;margin:6px 0;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink2);font:12px system-ui;cursor:pointer}
 .sintesi:hover{border-color:var(--acc)}.sintesi b{color:var(--ink)}.sintesi .freccia{float:right;color:var(--mute);transition:transform .2s}
 .barrechiuse .barre{display:none}.barrechiuse .sintesi .freccia{transform:rotate(-90deg)}
-
 /* --- VERIFICA DEI SEGNALI (registro live + backtest simulato): vedi web/js, sezione "VERIFICA" --- */
 .vfswitch{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:24px}
 .vfswitch button{border:0;background:none;color:var(--mute);font:650 14px system-ui;padding:8px 16px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px}
@@ -442,7 +434,6 @@ h1.ghiaccio{color:#eef6ff;text-shadow:0 0 18px rgba(185,225,255,.32),0 0 2px rgb
 .infochiuse .cotinfo{display:none}.infochiuse #cotinfo .freccia{transform:rotate(-90deg)}
 .tvcot{max-height:46vh;overflow-y:auto}
 @media (max-width:600px){.tvcot .cotinfo{font-size:11.5px}}
-
 /* --- etichette (i): le spiegazioni lunghe sotto i titoli sono nascoste dietro un pulsante "i" accanto al titolo.
    Si aprono e chiudono con un clic (anche da telefono); la scelta resta finche' non ricarichi la pagina.
    Le crea web/js (sezione "etichette informative") a partire dai paragrafi <p class="sub"> dopo un <h2>. --- */
@@ -487,7 +478,6 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .vfkpi>.kpi .note{line-height:1.4}
 .vfkpi>.kpi p.sub.infotesto.aperta{margin:10px 0 0;padding:10px 12px;font-size:13px}
 @media (max-width:600px){.vfkpi>.kpi .big.vfgd{white-space:normal;font-size:17px!important}}
-
 /* ===================== PORTAFOGLI MODELLO (web/portafogli.js) ===================== */
 .pdate{display:flex;flex-wrap:wrap;gap:10px 22px;margin:-4px 0 22px;font-size:14px;color:var(--mute)}
 .pdate b{color:var(--ink)}.pdate span{display:flex;align-items:center;gap:8px}
@@ -650,7 +640,6 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .prot .pextra{display:none}.prot.aperta .pextra{display:grid}
 .ptutte{align-self:flex-start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 16px;font:600 13px system-ui;cursor:pointer;transition:border-color .2s}
 .ptutte:hover{border-color:var(--acc)}
-
 /* ============ AZIONI PER SETTORE (web/azioni.js) ============ */
 /* scheletro di attesa: blocchi che "respirano" finche' arrivano i dati */
 .sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--soft) 25%,color-mix(in srgb,var(--line) 70%,var(--soft)) 37%,var(--soft) 63%);background-size:400% 100%;animation:skr 1.3s ease-in-out infinite}
@@ -731,7 +720,6 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 @media (max-width:760px){.azidx{grid-template-columns:repeat(2,minmax(0,1fr))}.azpag em{flex-basis:100%;text-align:center;margin:4px 0 0}.azh{display:none}.azcerca{flex:1 1 100%}
  .azpan{padding:20px 16px 32px}.azmini{grid-template-columns:repeat(2,minmax(0,1fr))}.azstag{grid-template-columns:repeat(6,minmax(0,1fr))}.aznome b{max-width:150px}}
 @media (max-width:480px){.azh2{display:none}.azset{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
 /* classifica: posizione, punteggio a barra, stagionalita' del mese, pagine numerate */
 .azrk{color:var(--mute);font-weight:700;width:36px}
 .azpt{display:inline-flex;align-items:center;gap:8px;min-width:96px}
@@ -761,7 +749,6 @@ table td.num,table th.num{font-variant-numeric:tabular-nums}
 .azpag button.on{background:var(--acc);border-color:var(--acc);color:#04211e}
 .azpag button:disabled{opacity:.35;cursor:default}
 .azpag span{color:var(--mute);padding:0 2px}.azpag em{font-style:normal;font-size:12.5px;color:var(--mute);margin-left:10px}
-
 /* ============ VETRINA DASHBOARD: le azioni piu' forti di oggi (web/topaz.js) ============ */
 .tz{position:relative;overflow:hidden;margin-bottom:24px;padding:22px 24px;outline:0;
  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 55%),linear-gradient(180deg,var(--card),var(--card2));
@@ -816,7 +803,6 @@ table td.num,table th.num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.tzs,.tzs.on{transition:none}.tzchip i{animation:none}}
 .aztab th,.aztab td{padding:12px 10px}.aztab .aznome b{max-width:220px}
 @media (max-width:1560px){.aztab .azh3{display:none}}
-
 /* ============ PATTERN DETECTOR (web/pattern.js) ============ */
 .ptb{display:inline-block;padding:3px 9px;border-radius:7px;font:800 11.5px system-ui;letter-spacing:.6px}
 .ptb.buy{background:color-mix(in srgb,var(--b) 18%,transparent);color:var(--b)}.ptb.sell{background:color-mix(in srgb,var(--s) 18%,transparent);color:var(--s)}
@@ -1098,8 +1084,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .evp em{font-style:normal;font-size:12px;color:var(--mute)}.evp.oggi em,.evp.domani em{color:var(--bc);font-weight:800}
 .evnastro.fermo{-webkit-mask-image:none;mask-image:none;cursor:default}.evnastro.fermo .evtrack{transform:none!important;flex-wrap:wrap;gap:10px;width:auto}
 @media (max-width:600px){.evfonte{margin-left:0;flex-basis:100%}.evp{font-size:12.5px;padding:8px 12px}}
-
-
 /* ---------- RIQUADRI IN ALTO della Dashboard (v6.40, web/js/04_dashboard.js) ----------
    4 riquadri cliccabili: ognuno con colore e icona propri (--c), domanda semplice, disegno al posto del solo numero. */
 .kzg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:28px}
@@ -1148,13 +1132,10 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .kz{container-type:inline-size}
 @container (max-width:300px){.kzbc{gap:12px}.kzgauge{width:100px}.kzstato{font-size:20px}.kzestremi{font-size:9.5px;letter-spacing:.4px}
  .kzcd div{min-width:44px;padding:5px 4px 4px}.kzcd b{font-size:19px}.kzbig{font-size:34px}.kzq{margin-left:0;margin-top:-4px}}
-
-
 /* "Rischio del mese" accanto alla composizione (solo PC): la card NON si allunga fino all'altezza della colonna di
    sinistra (niente vuoto dentro la card); se lo schermo e' abbastanza alto resta visibile mentre scorri la composizione. */
 @media (min-width:1001px){.pgrid{align-items:start}}
 @media (min-width:1001px) and (min-height:1040px){.pcontro{position:sticky;top:104px}}
-
 /* ---------- RISCHIO DEL MESE v6.41: termometro + heat map (web/js/21_portafogli.js, contro()) ---------- */
 .pcontro{container-type:inline-size}
 .ptermo-t{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1197,14 +1178,12 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .pmini>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:3px;align-content:start}
 .pmini span{align-self:end}
 .phmtip[hidden]{display:none}
-
 /* eventi: stato "IN CORSO" (dall'ora del dato fino alla scadenza) con punto che pulsa */
 .evp.incorso{--bc:var(--s);opacity:.92}
 .evp.incorso em{color:var(--bc);font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .evlive{width:8px;height:8px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 0 color-mix(in srgb,var(--bc) 60%,transparent);animation:evpulsa 1.6s infinite}
 @keyframes evpulsa{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.evlive{animation:none}}
-
 /* ricerca Azionario: tendina dei suggerimenti sotto il campo */
 .azcw{position:relative;flex:0 1 300px;min-width:240px}.azcw .azcerca{min-width:0;width:100%;box-sizing:border-box}
 .azsg{position:absolute;left:0;right:0;min-width:min(420px,calc(100vw - 32px));top:calc(100% + 8px);z-index:30;background:#15171b;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(8,10,14,.6);overflow:hidden;overflow-y:auto;max-height:min(60vh,430px)}
@@ -1219,7 +1198,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .azsr.azpiu{display:block;min-height:0;text-align:center;font-size:13px;font-weight:600;color:var(--acc)}
 .aznulla{padding:16px;color:var(--mute);font-size:14px}
 @media (max-width:760px){.azcw{flex:1 1 100%}.azsg{max-height:min(46vh,340px);min-width:0}}
-
 /* Portafogli: card "Mese in corso" (rendimento da inizio mese, drawdown, confronto con lo storico, mesi chiusi) */
 .pmc{display:flex;flex-direction:column;gap:16px;margin:0 0 18px}
 .pmc-t{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pmc-t h3{margin:0}
@@ -1235,7 +1213,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .pmc-hr{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:6px 0;border-bottom:1px solid #1c1e22;font-size:14px}.pmc-hr em{font-style:normal;color:var(--mute);font-size:12.5px;min-width:110px;text-align:right}
 .pmc-n{margin:0;font-size:12.5px;color:var(--mute);border-top:1px solid #222428;padding-top:12px}
 @media (max-width:520px){.pmc-k{gap:8px}.pmc-k div{padding:10px}.pmc-k b{font-size:17px}.pmc-g b{font-size:40px}}
-
 /* conto alla rovescia del ribilanciamento (v6.45): ne' ingombrante ne' piccolo; giallo caldo + bianco ben leggibile */
 .pcount{--gi:#ffd166;display:inline-flex;align-items:center;flex-wrap:nowrap;gap:10px;padding:4px 5px 4px 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gi) 65%,transparent);
  background:color-mix(in srgb,var(--gi) 9%,var(--card));font-size:14px;font-weight:600;color:#fff;white-space:nowrap;transition:border-color .2s,box-shadow .2s}
@@ -1244,12 +1221,10 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .pcount .pcd u{color:var(--gi);font-weight:800}
 .pcount.ora{border-color:var(--acc)}.pcount.ora .pcd{background:var(--acc);color:#04211e}
 @media (max-width:520px){.pcount{padding:4px 4px 4px 11px;gap:8px;font-size:12.5px}.pcount .pcd{font-size:14.5px;padding:3px 9px}}
-
 /* card Telegram nella barra laterale (v6.46): il testo non esce piu' dalla card; "ISCRIVITI" in evidenza */
 .stg span{overflow:hidden}.stg b{overflow:hidden;text-overflow:ellipsis}
 .stg small{font-size:12px;font-weight:800;letter-spacing:.8px;color:#7fe3d8;transition:letter-spacing .2s}
 .stg:hover small{letter-spacing:1.4px}
-
 /* invito Telegram (v6.48): foglio in basso non bloccante + card della barra laterale che pulsa su richiesta */
 .tginv{position:fixed;right:20px;bottom:20px;z-index:60;width:min(380px,calc(100vw - 32px));box-sizing:border-box;padding:16px 16px 14px;border-radius:18px;
  background:linear-gradient(180deg,#181a1e,#101216);border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 18px 44px rgba(8,10,14,.6),0 0 30px rgba(46,196,182,.14);
@@ -1269,14 +1244,12 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .stg.tgevid::after{content:"Iscriviti qui";position:absolute;right:10px;top:-11px;padding:2px 10px;border-radius:99px;background:#ffd166;color:#241a00;font:800 11.5px system-ui;letter-spacing:.3px}
 @keyframes tgpulsa{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}60%{box-shadow:0 0 0 12px rgba(255,209,102,0)}}
 @media (prefers-reduced-motion:reduce){.stg.tgevid{animation:none;box-shadow:0 0 0 3px rgba(255,209,102,.6)}.tginv{transition:none}}
-
 /* Mese in corso: titolo e badge del profilo allineati al centro; numero grande ridotto del 20% */
 .pmc-t h3{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;line-height:1.2}
 .pmc-t h3 .pbprof{margin:0}
 .pmc-g b{font-size:37px}
 .pmc-g b.flat{color:var(--ink)}
 @media (max-width:520px){.pmc-g b{font-size:32px}}
-
 /* scheletro del grafico TradingView (v6.49): sagoma che "respira" mentre arriva lo script da internet */
 .tvchart{position:relative}
 .tvsk{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px;box-sizing:border-box}
@@ -1285,7 +1258,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .tvsk-barre{flex:1;display:flex;align-items:flex-end;gap:5px;min-width:0}
 .tvsk-barre i{flex:1;min-width:0;border-radius:3px}
 .tvsk-assi{flex:none;display:flex;flex-direction:column;justify-content:space-between;padding:4px 0}
-
 /* Backtest storico (v6.49): sezioni numerate e piu' aria tra i blocchi, cosi' la scheda lunga si legge a tappe */
 .vfsez{margin:0 0 10px;padding:0 0 26px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .vfsez:last-child{border-bottom:0;padding-bottom:0}
@@ -1298,7 +1270,6 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 .vfsez>.vft:first-of-type{margin-top:4px}
 .vfsez .vft{margin-top:26px}
 @media (max-width:600px){.vfsez-t{gap:10px;margin:26px 0 14px}.vfsez-n{width:26px;height:26px;font-size:13.5px}.vfsez-t h2{font-size:17px}}
-
 /* v6.49: X per chiudere gli avvisi in cima */
 .alert{position:relative;padding-right:46px}
 .alx{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:none;color:inherit;opacity:.7;font-size:20px;line-height:1;cursor:pointer;transition:opacity .15s,background .15s}
@@ -1311,14 +1282,12 @@ html.cbloccato,html.cbloccato body{overflow:hidden}
 /* v6.49: titolo con i colori del marchio (Edge bianco, Valor sfumato turchese/blu come nella barra laterale) */
 h1.tmarchio em{font-style:normal;background:linear-gradient(100deg,#3ee0cf,#5b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35))}
-
 /* v6.51: schede dei segnali della stessa riga tutte alte uguali, note in fondo allineate */
 .vfgrid{align-items:stretch}
 .vfgrid>.vfcard{display:flex;flex-direction:column}
 .vfgrid>.vfcard>.vfrighe{flex:1;display:flex;flex-direction:column}
 .vfgrid>.vfcard .vftab+.vfnota{margin-top:auto;padding-top:10px}
 .vftab.vfattesa td.small{color:var(--mute);opacity:.75}
-
 /* v6.52: barre del bilancio toccabili (fumetto per anno) e profilo dell'azienda */
 .bbox{position:relative}
 .bsvg .bzona{fill:transparent;cursor:pointer}.bsvg .bzona.on{fill:rgba(255,255,255,.05)}
@@ -1328,7 +1297,6 @@ h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35)
 .azfatti{grid-template-columns:repeat(2,minmax(0,1fr))}.azfatti em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}
 .azfonte{margin-top:10px}.azfonte a{color:var(--acc)}
 .azfatti b{font-size:14.5px;line-height:1.35}
-
 /* v6.52: tabella dei risultati con titolo nella prima colonna; rotazioni con risultato e dettaglio del mese */
 .prisul{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--ink2)}
 .pdet{margin-top:8px}.pdet summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px}
@@ -1338,13 +1306,11 @@ h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35)
 .protr>.prisul,.protr>.pdet{grid-column:2/-1}
 @media (max-width:600px){.protr>.prisul,.protr>.pdet{grid-column:1}}
 .protr:has(.pdet[open]){transform:none}
-
 /* v6.53: Stagionalita' a blocchi (come il Backtest), comandi in una card, schede della stessa riga alte uguali */
 .stagcmd{margin-bottom:20px}
 .stag2{align-items:stretch}.stag2>.card{display:flex;flex-direction:column}
 .stagblk{margin-top:24px}
 .stag2 .compatta td:last-child,.stag2 .compatta th:last-child{white-space:normal;min-width:84px}
-
 /* ===== v6.54 · risultati trimestrali nella scheda del titolo ===== */
 .tritit{margin-top:22px}
 .tconti{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
@@ -1364,7 +1330,6 @@ h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35)
 .ttab td em{display:block;font-style:normal;font-size:11.5px;margin-top:2px}
 .ttab sup{color:var(--mute);margin-left:2px}
 @media (max-width:520px){.ttab .tut{display:none}.ttab td,.ttab th{padding:9px 10px}}
-
 /* ===== v6.54 · barra di ricerca titolo piu' visibile ===== */
 .azcerca{height:42px;border:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 9%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 10%,transparent),0 6px 18px rgba(8,10,14,.35)}
 .azcerca:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--card))}
@@ -1372,7 +1337,6 @@ h1.tmarchio em{text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,196,182,.35)
 .azcerca svg{stroke:var(--acc);width:18px;height:18px}
 .azcerca input{font-size:14.5px;font-weight:600}
 .azcerca input::placeholder{color:color-mix(in srgb,var(--ink) 72%,transparent);opacity:1}
-
 /* ===== v6.54c · scheda del titolo a PAGINA INTERA con barra "Indietro" ===== */
 html.azaperto,html.azaperto body{overflow:hidden}                       /* la pagina sotto non scorre */
 .azdett{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1399,7 +1363,6 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 .azdesc .trad[aria-pressed="true"]{color:var(--ink2);border-color:var(--line);background:var(--soft)}
 @media (max-width:760px){.azwrap{padding:18px 16px 0}.azbarra{padding:10px 16px}.azbt small{display:none}.aztesta h3{font-size:21px}}
 .azwrap [class^="az"],.tritit{scroll-margin-top:76px}
-
 /* ===== v6.55 · SMART DISCOUNT: colonna in classifica e riquadro nella scheda del titolo ===== */
 .sdp{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.1}
 .sdp small{font-size:10.5px;font-weight:650;letter-spacing:.2px;opacity:.85;white-space:nowrap}
@@ -1419,7 +1382,6 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 .sdbarre em{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .sdbarre b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (max-width:520px){.sdcorpo{gap:14px}.sdnum{min-width:80px;height:80px}.sdnum b{font-size:26px}.sdbarre>div{grid-template-columns:1fr 30px}.sdbarre>div span{grid-column:1/-1}}
-
 /* ===== v6.56 · confronto dei 3 profili mese per mese ===== */
 .pcfr{padding:16px 18px}
 .pcfsw{margin-bottom:12px}
@@ -1439,19 +1401,16 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 @media (max-width:600px){.pcft .pcl{display:none}.pcft .pcs{display:inline}}
 .pcft td,.pcft th{border-radius:0!important}
 .pcft td.ev.up,.pcft td.ev.up b{color:#4ade80}.pcft td.ev.down,.pcft td.ev.down b{color:#f87171}
-
 /* ===== v6.56b · fumetti (i) nella scheda del titolo: ancorati al TITOLO del blocco, non all'icona.
    Cosi' partono sempre dal bordo sinistro del contenuto e non escono mai dallo schermo (telefono compreso). ===== */
 .azdett .aztit,.azdett .sdtesta{position:relative}
 .azdett .aztit .info,.azdett .sdtesta .info{position:static}
 .azdett .aztit .info div,.azdett .sdtesta .info div{left:0;right:auto;top:calc(100% + 8px);width:auto;max-width:min(440px,100%);box-sizing:border-box;z-index:20}
-
 /* ===== v6.57 · statistiche in euro nella card del profilo ===== */
 .pheur{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0 4px;padding:10px 14px;border-radius:12px;
  background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);font-size:13px;color:var(--ink2)}
 .pheur b{font-variant-numeric:tabular-nums}
 .pheurl{font-weight:800;letter-spacing:.06em;color:var(--acc);text-transform:uppercase;font-size:11.5px}
-
 /* ===== v6.59 · Pattern Detector: studio storico con verdetto ===== */
 .ptstudio{margin:16px 0;border-left:4px solid var(--warn,#f59e0b)}
 .ptstudio.si{border-left-color:#4ade80}.ptstudio.no{border-left-color:#f59e0b}
@@ -1464,14 +1423,12 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 .ptstudio .infotesto,.vfverd .infotesto{margin:8px 0 0}.ptv.no{background:rgba(255,255,255,.06);color:var(--mute)}
 .ptstudio .tablewrap{margin:10px 0}
 @media(max-width:640px){.ptstudio .ptmob{display:none}.ptstudio td,.ptstudio th{padding-left:6px;padding-right:6px}}   /* telefono: solo le colonne del verdetto */
-
 /* ===== v6.59 · Backtest storico: verdetto onesto in cima ===== */
 .vfverd{margin:6px 0 18px;border-left:4px solid #f59e0b}
 .vfverd.si{border-left-color:#4ade80}.vfverd.ko{border-left-color:#f87171}
 .vfverd p{margin:10px 0 0;color:var(--ink2)}
 .vfvb{display:inline-block;font-weight:800;letter-spacing:.06em;font-size:13px;padding:5px 12px;border-radius:99px;background:rgba(245,158,11,.14);color:#fbbf24}
 .vfverd.si .vfvb{background:rgba(74,222,128,.14);color:#4ade80}.vfverd.ko .vfvb{background:rgba(248,113,113,.14);color:#f87171}
-
 /* ===== v6.60 · grafico "Giorno per giorno": sottile, zoom, dettaglio al passaggio ===== */
 .vfgraf .vfgtesta b{display:flex;align-items:center;gap:8px}
 .vfgzoom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
@@ -1488,7 +1445,6 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 .vfgtip i.tratt{background:repeating-linear-gradient(90deg,var(--s) 0 3px,transparent 3px 5px)}.vfgtip em{color:var(--mute);font-style:normal;font-size:11px}
 .vfleg i{height:2px}.vfgnop90{color:var(--mute);font-style:italic}
 .vfax{font-size:11px}
-
 /* ===== v6.61 · CARRY: colonna della tabella Forex e vista "Carry" del Backtest storico ===== */
 .crok,.crno,.crnull{display:inline-block;width:16px;margin-right:6px;font-style:normal;font-weight:800;font-size:12px;text-align:center}
 .crok{color:#4ade80}.crno{color:#f87171}
@@ -1506,12 +1462,10 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
 .crtassi{margin-top:18px}.crbreve{display:none}.crold{color:var(--warn)}
 @media (max-width:600px){.crmob{display:none}.crbreve{display:inline}.crtot{margin-left:0;width:100%}.vfswitch{flex-wrap:wrap}.vfswitch button{flex:1 1 40%}
  .crtab td,.crtab th{padding-left:6px;padding-right:6px}}
-
 /* ===== v6.62 · Portafogli: rotazione decisa in attesa del primo giorno di borsa ===== */
 .pdate .pnew b{color:var(--acc)}
 .pbasso{margin-top:8px}
 .protr .prisul .pmc-b{font-size:12px}
-
 /* ===== v6.65 · FORECASTER: previsioni e sfidanti registrati prima, verificati dopo (web/js/30_forecaster.js) ===== */
 .fckpi{margin-bottom:22px}
 .fck{display:flex;flex-direction:column;gap:2px}
@@ -1565,7 +1519,6 @@ html.azaperto,html.azaperto body{overflow:hidden}                       /* la pa
  .fctab td:first-child,.fctab th:first-child{position:sticky;left:0;z-index:1;background:var(--card2);box-shadow:1px 0 0 var(--line)}
  .fctab td.fcnome{min-width:140px;max-width:160px;white-space:normal}
  .fcmese{grid-template-columns:1fr;gap:2px}}
-
 /* ===== v6.66 · telefono: niente testo "gonfiato" da iPhone e card delle rotazioni sempre dentro lo schermo =====
    - text-size-adjust: Safari su iPhone ingrandisce da solo il testo dei blocchi che crede troppo larghi (si vedeva in
      "Dettaglio del mese"): con 100% le dimensioni restano quelle decise qui, in verticale e in orizzontale;
@@ -1580,7 +1533,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .pdett th,.pdett td{padding:8px 8px;font-size:13px}
  .pdett td:first-child,.pdett th:first-child{position:sticky;left:0;z-index:1;background:var(--card2);box-shadow:1px 0 0 var(--line);white-space:normal;min-width:130px}
  .protr:hover{transform:none}}
-
 /* ===== v6.66 · Dashboard: riquadro "In sconto" sotto la vetrina (web/js/23_vetrina_top5.js) ===== */
 .tzsc{margin-top:16px}
 .tzsc .tztesta h3{display:flex;align-items:center;gap:6px}.tzsc .tztesta h3 .info{margin-left:4px}
@@ -1599,7 +1551,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tzsc-piede .tzsp{flex:1;height:38px;color:var(--warn)}
 .tzsc-piede .tzapri{flex:none}
 @media (max-width:900px){.tzsc-g{grid-template-columns:1fr}}
-
 /* ===== v6.67 · respiro tra i blocchi della Dashboard (multipli di 8) e schede raggruppate in menu ===== */
 #sig>#prossimi:not(:empty){margin-bottom:24px}
 #sig>#prossimi .card{margin:0}
@@ -1624,7 +1575,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes ngin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (max-width:600px){.ngsel{display:none}}
 @media (max-width:600px){nav button{padding:8px 11px;font-size:14px}nav{gap:4px}}
-
 /* ===== v6.70 · Portafogli: intestazione della rotazione ordinata (etichetta, data, sottotitolo | conto alla rovescia)
    PC: due blocchi sulla stessa riga, centrati in verticale. Telefono: uno sotto l'altro, il conto alla rovescia a
    tutta larghezza con l'etichetta a sinistra e il tempo a destra. ===== */
@@ -1641,14 +1591,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .pdate{flex-direction:column;align-items:stretch;padding:14px 16px;gap:14px}
  .pdate .pcount{display:flex;justify-content:space-between;width:100%}
  .pdinfo b{font-size:18px}}
-
 /* ===== v6.71 · data e ora dell'ultimo aggiornamento nel menu laterale, sotto "Stato dati" ===== */
 .sagg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent)}
 .sagg>span{font-size:12px;color:var(--mute)}
 .sagg .dataagg{padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--ink)}
 html.ridotta .sagg{display:none}
 .topdx{display:none}                  /* in alto restano solo marchio e sottotitolo */
-
 /* --- v6.72 PAESI EMERGENTI (31_paesi.js): schede compatte, 2 colonne su telefono --- */
 .filters button small{font-weight:500;opacity:.7;margin-left:3px}
 .pegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
@@ -1662,7 +1610,6 @@ html.ridotta .sagg{display:none}
 .pefonte{margin-top:12px}
 @media (max-width:600px){.pegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pecard{padding:13px 12px}
  .pepil{font-size:23px}.petesta{flex-direction:column;gap:0}.petesta .small{text-align:left}}
-
 /* --- v6.72 PC: niente marchio doppione nella barra laterale (il titolo EdgeValor e' gia' accanto) e pulsante
    riduci/espandi centrato sull'altezza del titolo: centro titolo = 36px + 35/2 ~ 53,5px dall'alto della pagina,
    pulsante alto 32px -> parte a 37,5px; la barra ha 20px di margine sopra, quindi 17,5px in piu'.
@@ -1672,13 +1619,11 @@ html.ridotta .sagg{display:none}
  .sbrand{justify-content:flex-end;margin-top:17.5px}
  html.ridotta .sbrand{align-items:center;justify-content:center}
 }
-
 /* --- v6.72 respiro uniforme nella Dashboard: 48px tra una sezione e l'altra, 22px tra titolo e contenuto.
    #peblocco: il titolo e' il primo figlio del blocco, quindi la regola h2:first-child gli toglieva il margine. */
 #sig>h2,#sig>#peblocco>h2:first-child{margin-top:48px}
 #sig h2+p.sub.infotesto:not(.aperta)+*{margin-top:22px}
 @media (max-width:600px){#sig>h2,#sig>#peblocco>h2:first-child{margin-top:40px}#sig h2+p.sub.infotesto:not(.aperta)+*{margin-top:18px}}
-
 /* --- v6.73 SCENARIO DEGLI EVENTI (04_dashboard.js): fumetto sotto la pillola, stesso stile delle card --- */
 .evp{cursor:pointer}
 .evpop{position:fixed;z-index:60;width:min(340px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;
@@ -1699,7 +1644,6 @@ html.ridotta .sagg{display:none}
 .paz-isin code{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3px;color:var(--ink2)}
 .paz-isin svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .paz-isin:hover{border-color:var(--acc);color:var(--ink)}.paz-isin.ok{border-color:var(--b);color:var(--b)}
-
 /* --- v6.76 barra laterale (PC): piu' respiro sotto Telegram (allineato alle schede da 11_guida.js) e passi regolari.
    Aperta: 34px tra Telegram e Stato dati. Ridotta: 40px dopo Telegram, pallini ogni 40px, 32px tra i gruppi. */
 @media (min-width:901px){
@@ -1719,7 +1663,6 @@ html.ridotta .sagg{display:none}
  .ptstudio td:first-child{white-space:normal;line-height:1.35}}
 .ptsh{display:none}
 @media(max-width:640px){.ptstudio .ptlg{display:none}.ptstudio .ptsh{display:inline}}
-
 /* --- v6.78 PULSANTE "SCARICA PDF" (Portafogli e Azionario, generatore in js/01b_pdf.js) ---
    Pillola come i filtri: icona di download + testo; al passaggio del mouse bordo e testo turchesi; mentre crea il
    file e' disattivato ("Creo il PDF..."). Su telefono resta solo l'icona (tocco ampio 40 px) per non spingere a capo
@@ -1738,7 +1681,6 @@ html.ridotta .sagg{display:none}
 .azclt .vft.azcl{margin:0}
 @media (max-width:600px){.pdfbtn{width:40px;height:40px;padding:0}.pdfbtn span{display:none}.phazioni{gap:8px}
  .azclt{align-items:flex-start;margin-top:24px}}
-
 /* --- v6.80 PATTERN DETECTOR, dettaglio a pagina intera (come l'Azionario): grafico che NON si deforma.
    Il viewBox ha la larghezza reale del riquadro (24_pattern.js), quindi l'altezza segue in proporzione. */
 .ptgraf .ptsvg{width:100%;height:auto;max-width:100%}
@@ -1747,13 +1689,11 @@ html.ridotta .sagg{display:none}
  .ptdett table.compatta th,.ptdett table.compatta td{padding:8px 6px;font-size:12.5px}}
 @media (max-width:600px){.ptdett .ptdata{white-space:nowrap}.ptdett table.compatta th:first-child,.ptdett table.compatta td:first-child{padding-left:10px}}
 @media(max-width:640px){.ptdett .ptlg{display:none}.ptdett .ptsh{display:inline}}
-
 /* v6.81: etichetta IN CORSO sulla pill della rotazione (puntino che pulsa, stesso verde accento) */
 .pcount.ora .pcd{display:inline-flex;align-items:center;gap:7px;letter-spacing:.06em}
 .pcount .pcdot{width:8px;height:8px;border-radius:50%;background:#04211e;flex:none;animation:pcdot 1.6s ease-in-out infinite}
 @keyframes pcdot{0%,100%{opacity:1}50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.pcount .pcdot{animation:none}}
-
 /* v6.85: avviso di manutenzione NON bloccante (striscia sottile in cima alla scheda, al posto del popup) */
 .avman{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 8px 8px 14px;border-radius:12px;font-size:13.5px;
  border:1px solid color-mix(in srgb,var(--warn) 32%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--card,#131519));
@@ -1769,20 +1709,16 @@ html.ridotta .sagg{display:none}
 .avman-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:520px){.avman{font-size:12.5px;gap:8px;padding:7px 6px 7px 12px}.avman-s{display:none}.avman-d{display:block;color:var(--mute)}}
 @media (prefers-reduced-motion:reduce){.avman{animation:none}}
-
 /* v6.87: fumetto (i) nella riga "in euro" della card del portafoglio */
 .pheur .pheuri{margin-left:auto}.pheur .pheuri>div{left:auto;right:0;width:min(380px,calc(100vw - 48px))}
 @media (max-width:520px){.pheur .pheuri{margin-left:0}.pheur .pheuri>div{left:-4px;right:auto}}
-
 /* v6.88: lettura tattica nel riepilogo del grafico (testo + fumetto (i) a destra) */
 .tvcot .cotinfo .tatt{display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-radius:10px;
  background:color-mix(in srgb,var(--soft) 55%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .tvcot .cotinfo .tatt>p{flex:1;margin:0;padding:0;background:none;border:0}
 .cotinfo .tatti{flex:none;margin-top:1px}.cotinfo .tatti>div{left:auto;right:0;width:min(380px,calc(100vw - 48px));font:400 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal;text-transform:none;letter-spacing:0}
-
 /* v6.90: titolo che sostituisce un'azione non acquistabile su Scalable (es. Tokyo) */
 .paz-sost{display:block;margin-top:2px;font-size:11.5px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
 /* v6.91 ACQUISTO DIRETTO a quote intere (card sotto la composizione) */
 .pacq{margin-top:16px;padding:18px 20px}
 .pacq:empty{display:none}
@@ -1888,7 +1824,6 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 #port .pctesta .info{display:inline-block;margin-left:auto}#port .pctesta .info div{left:auto;right:0}
 @media (max-width:600px){#port h3 .info div,#port h4 .info div,#port .ptab0 .info div{position:fixed;left:16px!important;right:16px!important;top:auto;width:auto;margin-top:8px}}
 @media (max-width:600px){#port .psub .info div,#port .psim-t .info div,#port .pfx .info div,#port .pmc-oggi .info div{position:fixed;left:16px!important;right:16px!important;top:auto;width:auto;margin-top:8px}}
-
 /* v7.3 Azionario semplificato: spiegazioni nei fumetti (i) */
 #azioni .azsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #azioni .azsub .info,#azioni h3 .info{display:inline-block;vertical-align:middle}
@@ -1896,7 +1831,6 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 #azioni .azsub .info div,#azioni h3 .info div{font:500 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal;color:var(--ink2);text-transform:none;letter-spacing:0}
 @media (max-width:600px){#azioni .azsub,#azioni h3.vft{position:relative}#azioni .azsub .info,#azioni h3.vft .info{position:static}
  #azioni .azsub .info div,#azioni h3.vft .info div{left:0!important;right:0!important;top:calc(100% + 6px);width:auto;max-width:none}}
-
 /* v7.4 Crisi storiche (Portafogli) */
 .pcr{margin-top:26px}
 .pcr-l{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -1925,7 +1859,6 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 .pcr-ch b{font-variant-numeric:tabular-nums}.pcr-ch.up b{color:var(--b)}.pcr-ch.down b{color:var(--s)}
 @media (max-width:760px){.pcr-d{grid-template-columns:1fr}}
 @media (max-width:600px){.pcr-r{grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px}.pcr-n{grid-column:1/3}.pcr-v b{font-size:16px}}
-
 /* v7.6 versione compatta (acquisto diretto) e "Il mio conto" */
 .pacq-cmp{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}
 .pacq-cb{font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:3px 10px;border-radius:99px;color:var(--acc);
@@ -1969,7 +1902,6 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 .pconto-h{margin-bottom:6px}.pconto-h span{font-size:11.5px;color:var(--mute);font-weight:600}
 @media (max-width:600px){.pconto-h span:first-child{display:none}.pconto-h span:nth-child(2){grid-column:1}}
 @media (max-width:600px){.pconto-g{gap:14px}.pconto-fr:not(.pconto-h){padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}}
-
 /* v7.7 Analisi tecnica (Azionario) */
 .aztr{display:inline-flex;vertical-align:-3px;margin-left:6px;width:16px;height:16px}
 .aztr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -1992,7 +1924,6 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 .aztec-sc2{display:flex;justify-content:space-between;gap:6px}
 @media (max-width:900px){.aztec-g{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.aztec-c{padding:10px 12px}.aztec-c>b{font-size:18px}}
-
 /* v7.8 dopo le tasse */
 /* v7.19 confronto dopo le tasse: tre righe (profilo evidenziato), tre numeri ciascuna, barra del drawdown */
 .ptax{margin-top:10px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);transition:border-color .2s}
@@ -2011,14 +1942,12 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 .ptax-dd i em{display:block;height:100%;border-radius:3px;background:var(--s)}
 @media (max-width:600px){.ptax{padding:12px}.ptax-r{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}.ptax-n{grid-column:1/4}
 }
-
 /* v7.9 Portafogli in 3 sezioni */
 .pvista{display:flex;gap:4px;margin:14px 0 4px;padding:4px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);width:max-content;max-width:100%}
 .pvista button{font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:10px;border:0;background:transparent;color:var(--ink2);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .pvista button:hover{color:var(--ink);background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .pvista button.on{background:var(--acc);color:#0f1115;box-shadow:0 0 16px color-mix(in srgb,var(--acc) 35%,transparent)}
 @media (max-width:600px){.pvista{width:100%}.pvista button{flex:1 1 0;padding:9px 6px}}
-
 /* v7.9 Ampiezza del mercato (Dashboard) */
 .tzamp{padding:16px 20px;margin-bottom:14px}
 .tzamp-t{display:flex;align-items:center;gap:8px}.tzamp-t h3{margin:0;font-size:15px}
@@ -2032,20 +1961,17 @@ a.blhome{text-decoration:none;color:inherit;cursor:pointer}
 .tzamp-aree b{font-variant-numeric:tabular-nums;color:var(--ink)}.tzamp-aree .tzamp-bar{height:6px}
 @media (max-width:700px){.tzamp-aree{grid-template-columns:1fr}.tzamp-aree div{grid-template-columns:64px 1fr 40px}
  .tzamp-t .info div{position:fixed;left:16px!important;right:16px!important;top:auto;width:auto;margin-top:8px}}
-
 /* v7.10 filtro "solo trend rialzista" */
 .aztrf{display:inline-flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;
  border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s,color .2s}
 .aztrf .aztr{margin-left:0}.aztrf:hover{border-color:var(--b);box-shadow:0 0 14px color-mix(in srgb,var(--b) 25%,transparent)}
 .aztrf.on{background:color-mix(in srgb,var(--b) 16%,transparent);border-color:var(--b);color:var(--ink)}
-
 /* v7.14 versamento mensile */
 .pconto-vers{margin-top:10px}
 .pconto-lab .info{display:inline-block;vertical-align:middle;margin-left:4px;text-transform:none;letter-spacing:0}
 .pconto-lab .info summary{width:18px;height:18px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif}
 .pconto-lab .info div{font:500 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);text-transform:none;letter-spacing:0}
 @media (max-width:600px){.pconto-lab .info div{position:fixed;left:16px!important;right:16px!important;top:auto;width:auto;margin-top:8px}}
-
 /* v7.15 Ultime notizie del titolo */
 .aznews{margin-top:18px}
 .aznl{display:grid;gap:6px;margin-top:10px}
@@ -2244,7 +2170,6 @@ b.qe-esp{color:var(--b)}b.qe-rec{color:var(--acc)}b.qe-sta{color:var(--s)}b.qe-s
  .ptest-o.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.ptest-r b{font-size:18px}}
 .ptest-avv{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));
  background:color-mix(in srgb,var(--warn) 9%,transparent);font-size:13px;line-height:1.5;color:var(--ink2)}.ptest-avv b{color:var(--ink)}
-
 /* ===== v7.36 PORTAFOGLI: ORDINE E RESPIRO =====
    Griglia comune: la barra in alto (.ptop: .pbar e' gia' la barretta dei pesi) (rotazione | ribilanciamento | profilo) usa le STESSE 3 colonne e lo stesso spazio
    del selettore dei profili sotto, cosi' i bordi sono allineati in verticale. Spazio fisso tra i blocchi: 24 px
@@ -2455,31 +2380,25 @@ html.ptmod-on{overflow:hidden}
 .avedu a:hover{border-color:var(--warn)}
 .ptest-edu{margin:14px 0 0;font-size:12px;color:var(--mute);line-height:1.5}
 @media (max-width:600px){.avedu{font-size:12px;padding:8px 12px;align-items:flex-start}.avedu svg{margin-top:1px}}
-
 /* v7.46 Azionario: titolo con (i) accanto (riga "1230 titoli..." tolta); la data dei dati vive nella sidebar */
 #azioni .aztesta{display:flex;align-items:center;gap:10px;margin:0 0 14px;position:relative}#azioni .aztesta h2{margin:0}
 #azioni .aztesta .info{display:inline-block}
 @media (max-width:600px){#azioni .aztesta .info{position:static}#azioni .aztesta .info div{left:0!important;right:0!important;top:calc(100% + 6px);width:auto;max-width:none}}
-
 /* v7.47 prezzo a borsa chiusa: niente pallino pulsante, colore neutro */
 .azlvt.azchiuso{color:var(--mute);font-weight:600}
-
 /* v7.48 scheda Volatilita' (menu Mercati): titolo con (i) accanto, come le altre schede */
 #volat .vltesta{display:flex;align-items:center;gap:10px;margin:0 0 6px}#volat .vltesta h2{margin:0}
-
 /* v7.51 Rischio e costi a confronto: valore migliore di ogni riga in verde, (i) accanto al titolo della sezione */
 .prcfr .pcft td.prbest{color:var(--b);font-weight:700}
 .psez>summary .prinfo{align-self:center}
 .prcfr .prper{display:block;font-size:10.5px;color:var(--mute);font-weight:500;margin-top:1px}
 @media (max-width:600px){.psez>summary{flex-wrap:nowrap;align-items:center}.psez>summary>.small{display:none}.psez>summary h3{font-size:13px}}
-
 /* v7.51 copertura del dividendo: etichetta colorata + payout (scheda del titolo, riquadro Dividendi) */
 .azcop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:12.5px;color:var(--ink2)}
 .azcop b{color:var(--ink);font-variant-numeric:tabular-nums}
 .azcopb{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:999px;border:1px solid currentColor}
 .azcopb.ok{color:var(--b)}.azcopb.warn{color:var(--warn)}.azcopb.ko{color:var(--s)}
 .azarist{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:2px 6px;margin-left:6px;vertical-align:middle}
-
 /* v7.54 tipo di azienda secondo Lynch (riquadro Bilancio) */
 .blyn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:12.5px;color:var(--ink2)}
 .blynt{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:3px 8px}
@@ -2489,18 +2408,15 @@ html.ptmod-on{overflow:hidden}
 @media (max-width:600px){.prcfr{padding:10px 8px}.prcfr .pcft{table-layout:fixed;width:100%}.prcfr .pcft th,.prcfr .pcft td{padding:8px 4px;font-size:11.5px}
  .prcfr .pcft th:first-child,.prcfr .pcft td:first-child{width:31%;min-width:0;padding-left:8px;font-size:11.5px;line-height:1.3}
  .prcfr .pcft th{font-size:9.5px;letter-spacing:0}.prcfr .pcft td:last-of-type,.prcfr .pcft th:last-of-type{padding-right:8px}}
-
 /* v7.61 "Altre N azioni": le azioni scelte oltre le prime 5, in un elenco che si apre */
 .paz-piu>summary{list-style:none;cursor:pointer;padding:8px 10px;border-radius:10px;border:1px dashed var(--line);color:var(--acc);font-size:13px;font-weight:700;text-align:center}
 .paz-piu>summary::-webkit-details-marker{display:none}
 .paz-piu[open]>summary{margin-bottom:0;color:var(--mute)}
 .paz-piu>.paz{margin-top:6px}
-
 /* v7.61 card dei settori: nome su UNA riga (puntini se non ci sta) e numero titoli sempre visibile -> card allineate */
 .azsc>span:first-child{display:flex;align-items:baseline;gap:4px;max-width:100%;min-width:0}
 .azsc>span:first-child i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .azsc>span:first-child small{flex:none;margin-left:0}
-
 /* v7.62 STAGIONALITA' IN ORA DI ROMA (10b_stag_roma.js): card "Oggi" a tessere + tabella stile backtester MT5 */
 .sr{margin-bottom:26px}
 .sr .vfsez-n{font-size:15px}
@@ -2718,7 +2634,6 @@ html.ptmod-on{overflow:hidden}
 .avv-x{flex:none;align-self:flex-start;width:30px;height:30px;margin:-4px -6px -4px 0;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:15px;cursor:pointer;display:grid;place-items:center}
 .avv-x:hover{background:rgba(255,255,255,.07);color:var(--ink)}.avv-x:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media (max-width:600px){.avv{align-items:flex-start;padding:10px 12px;font-size:13px;gap:10px}}
-
 /* v7.66 Andamento portafoglio: tre riquadri (drawdown | mese | positivo). Sul telefono il mese va sopra a tutta larghezza. */
 .pmc-k.pkm .pk-v.flat{color:var(--ink)}
 @media (max-width:520px){.pmc-k.pkm{grid-template-columns:repeat(2,minmax(0,1fr))}.pmc-k.pkm>div:first-child{grid-column:auto}.pmc-k.pkm>.pk-m{grid-column:1/-1;order:-1}}
@@ -2732,7 +2647,6 @@ html.ptmod-on{overflow:hidden}
 /* v7.66 "In apertura" (mese nuovo deciso ma non ancora partito): bianco lampeggiante */
 .pmc-k.pkm .pk-ap .pk-h em{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
 .pmc-k.pkm .pk-ap .pk-h em::before{background:#fff;box-shadow:0 0 8px #fff}
-
 /* ---- v7.67 PAESI EMERGENTI: tabella economia + borsa (31_paesi.js). PC = righe a griglia; telefono = schede ---- */
 .peh{display:flex;align-items:center;gap:10px}.peh .info summary{width:20px;height:20px;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif}
 .peh .info div{font:500 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);text-transform:none;letter-spacing:0}
@@ -2777,7 +2691,6 @@ html.ptmod-on{overflow:hidden}
  .pegruppi{flex-wrap:nowrap;gap:5px}.pegruppi button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12.5px;text-align:center}.pegruppi small{display:none}
  .per:not(.peth) .pen b{flex-shrink:0;max-width:75%}.per:not(.peth) .pen span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
-
 /* ===== v7.71 SIDEBAR: stato dati richiudibile, gruppo Assistenza, La mia lista =====
    .sdati = riga unica dello stato | .sfreccia = freccia che gira quando aperto | .ssub = voci dentro Assistenza
    .snum = quanti elementi ci sono nella lista */
@@ -2807,7 +2720,6 @@ html.ridotta #status{display:none}
 @media (prefers-reduced-motion:reduce){.sdati>i{animation:none}}
 /* telefono: il menu aperto era semitrasparente e si leggeva la pagina sotto. Ora il fondo e' pieno. */
 @media (max-width:900px){.side{background:linear-gradient(180deg,#1f2125,#14161a)}}
-
 /* ===== v7.71 LA MIA LISTA (watchlist): stellina nelle righe e pannello laterale =====
    .stl = stellina (vuota = da aggiungere, piena dorata = in lista) | .lrig = riga del pannello | .lv = un numero */
 .stl{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;transition:color .2s,background .2s,transform .2s}
@@ -2985,7 +2897,6 @@ html.ridotta #pfapri .pfsu{display:none}
 #pfconto:empty{display:none}
 #pfapri{position:relative}
 #pfapri.pfrit::after{content:"";position:absolute;left:22px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--s);box-shadow:0 0 0 2px var(--bg)}
-
 /* ===== v7.86 PORTA D'INGRESSO (web/js/37_porta.js): Accedi / Registrati a tutto schermo, sopra ogni altra finestra ===== */
 html.senzaccesso,html.senzaccesso body{overflow:hidden}
 html.senzaccesso body>*:not(#porta){visibility:hidden}
@@ -3209,7 +3120,6 @@ html.senzaccesso body>*:not(#porta){visibility:hidden}
  .adst{flex-direction:row;align-items:center;gap:8px}
  .adn{padding:8px 10px}.adn b{font-size:17px}
  .adazioni{justify-content:stretch}.adazioni .adb{flex:1;height:36px}.adazioni .adb.adcal{flex:0 0 44px}.adazioni .adb.vuoto{display:none}}
-
 /* v7.95 calendario nel riquadro Admin: pulsante con icona; il campo data nativo e' invisibile e apre il selettore */
 .adb.adcal{position:relative;width:34px;padding:0;display:inline-grid;place-items:center}
 .adb.adcal svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -3310,37 +3220,14 @@ html:not(.eb-admin) #pfapri.pfrit::after{display:none}
 .vfstato .info{margin-left:0}
 .vfcopia{border:1px solid var(--line);background:none;color:var(--acc);font:700 12px system-ui;border-radius:8px;padding:2px 9px;cursor:pointer}.vfcopia:hover{border-color:var(--acc)}
 .crnull{display:none}
-
 /* ===== v8.01 SCHEDA CRYPTO (42_crypto.js): sintesi, tabella ordinabile, profilo della moneta =====
    Sul PC una tabella a griglia; sotto 820px ogni riga diventa una scheda con le etichette (data-l). */
 .cysez{margin-top:30px}
-.cykpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 16px}
-.cykpi>div{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--card),var(--card2));padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.cykpi small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
-.cykpi b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cykpi b em{font-style:normal;font-size:15px;font-weight:700;color:var(--mute)}.cykpi b em.up{color:var(--b)}.cykpi b em.down{color:var(--s)}
-.cykpi span{font-size:12px;color:var(--mute)}
 .cybar{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
 .cybar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--b))}
-.cytab{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
-.cyr{display:grid;grid-template-columns:minmax(170px,1.5fr) minmax(0,1.1fr) repeat(3,minmax(0,.85fr)) 104px minmax(0,1fr) repeat(2,minmax(0,.9fr));align-items:center;gap:0 12px;padding:10px 18px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:background .15s}
-.cyfond .cyr{grid-template-columns:minmax(160px,1.4fr) minmax(0,1.05fr) repeat(3,minmax(0,.8fr)) 96px repeat(2,minmax(0,1fr)) repeat(2,minmax(0,.85fr))}
-.cyr:not(.cyth){cursor:pointer}.cyr:not(.cyth):hover,.cyr.on{background:color-mix(in srgb,var(--acc) 7%,transparent)}
-.cyr:not(.cyth):focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.cyn{display:flex;align-items:center;gap:10px;min-width:0}.cyn>span:not(.cyico){display:flex;flex-direction:column;min-width:0}
-.cyn b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cyn small{font-size:11.5px;color:var(--mute);font-weight:600;letter-spacing:.03em}
 .cyico{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 9.5px system-ui;letter-spacing:.02em;color:hsl(var(--h) 80% 82%);background:radial-gradient(circle at 30% 25%,hsl(var(--h) 70% 42%),hsl(var(--h) 65% 22%));box-shadow:inset 0 0 0 1px hsl(var(--h) 70% 55% / .55)}
-.cyc{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}.cyc b{font-weight:700}
-.cyc .up,.cyc b.up{color:var(--b)}.cyc .down,.cyc b.down{color:var(--s)}
 .cyc-spk{display:flex;justify-content:flex-end}
-.cyspk{width:96px;height:28px;display:block}.cyspk polyline{fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.cyspk.up polyline{stroke:var(--b)}.cyspk.down polyline{stroke:var(--s)}
 .cyc-vol30,.cyc-volu,.cyc-mcap{color:var(--ink2)}
-.cyth{border-top:0;padding-top:11px;padding-bottom:11px;background:var(--soft)}
-.cyth .cyn,.cyth span.cyc{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.cyth button.cyc{all:unset;cursor:pointer;text-align:right;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap;transition:color .15s}
-.cyth button.cyc:hover,.cyth button.cyc.on{color:var(--acc)}.cyth button.cyc{position:relative}.cyth button.cyc i{font-style:normal;position:absolute;left:100%;top:0;width:10px;text-align:center}
-.cyth button.cyc:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
 .cypiede{margin-top:10px;color:var(--mute)}
 .cypiede a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .cylk{margin-top:12px}
@@ -3368,35 +3255,15 @@ html:not(.eb-admin) #pfapri.pfrit::after{display:none}
 .cyfatti b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.cyfatti b .up{color:var(--b)}.cyfatti b .down{color:var(--s)}
 .cyfatti>div>span{font-size:11.5px;color:var(--mute)}
 .cysup{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
-.cysup>div{display:flex;flex-direction:column;gap:2px}.cyfatti>div.largo{grid-column:1/-1}
-.cypiu{all:unset;cursor:pointer;text-align:center;padding:12px;font-size:13px;font-weight:700;color:var(--acc);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:background .15s}
-.cypiu:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}.cypiu:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}.cysup .cybar,.cysup>span{grid-column:1/-1}
-@media (max-width:1100px){.cyr{grid-template-columns:minmax(150px,1.4fr) minmax(0,1fr) repeat(3,minmax(0,.8fr)) 84px minmax(0,1fr) repeat(2,minmax(0,.8fr));gap:0 8px;padding:10px 12px}
- .cyfond .cyr{grid-template-columns:minmax(140px,1.3fr) minmax(0,1fr) repeat(3,minmax(0,.75fr)) 80px repeat(2,minmax(0,.95fr)) repeat(2,minmax(0,.8fr))}
- .cyspk{width:80px}.cyc{font-size:13px}.cypcorpo{grid-template-columns:1fr}}
+.cysup>div{display:flex;flex-direction:column;gap:2px}.cyfatti>div.largo{grid-column:1/-1}.cysup .cybar,.cysup>span{grid-column:1/-1}
+@media (max-width:1100px){.cypcorpo{grid-template-columns:1fr}}
 @media (max-width:820px){
- .cykpi{grid-template-columns:1fr 1fr;gap:8px}.cykpi>div{padding:11px 12px}.cykpi>div:nth-child(3){grid-column:1/-1}.cykpi b{font-size:18px}
- .cytab{border:0;background:none;gap:8px;border-radius:0;overflow:visible}
- .cyth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:none;padding:0 2px 2px;border:0}
- .cyth .cyn,.cyth span.cyc{display:none!important}.cyth::before{content:"Ordina:";font-size:11px;color:var(--mute)}.cyth button.cyc{font-size:11px}
- .cyr:not(.cyth),.cyfond .cyr:not(.cyth){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
- .cyr.on:not(.cyth),.cyfond .cyr.on:not(.cyth){border-color:var(--acc);border-bottom-left-radius:0;border-bottom-right-radius:0}
- .cyr:not(.cyth) .cyn{grid-column:1/3;grid-row:1}
- .cyr:not(.cyth) .cyc-p{grid-column:3/5;grid-row:1;align-self:center;font-size:15px}
- .cyr:not(.cyth) .cyc-p::before{display:none}
- .cyr:not(.cyth) .cyc-spk{justify-content:flex-start}.cyr:not(.cyth) .cyspk{width:100%;max-width:120px}
- .cyr:not(.cyth) .cyc{text-align:left;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
- .cyr:not(.cyth) .cyc-p{text-align:right;align-items:flex-end}
- .cyr:not(.cyth) .cyc::before{content:attr(data-l);font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
- .cypiu{border:1px solid var(--line);border-radius:12px}
  .cyprof{margin-top:-8px;border:1px solid var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 13px 16px}
  .cyptesta strong{font-size:17px}.cyfatti b{font-size:14px}
 }
-
 /* v8.02 selettore della lingua nel Profilo (00_lingua.js) */
 .pflingua{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 10px;font-size:14px;color:var(--ink2)}
 .pflingua .vfseg button{padding:4px 12px}
-
 /* ===== v8.04 STATO DEL TITOLO nell'Azionario (22_azioni.js), anteprima solo admin ===== */
 .az-st{display:inline-flex;align-items:center;gap:5px;font:700 10.5px system-ui;font-style:normal;padding:2px 8px 2px 7px;border-radius:99px;border:1px solid;white-space:nowrap;vertical-align:middle;margin-left:4px}
 .az-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -3423,7 +3290,6 @@ html:not(.eb-admin) #pfapri.pfrit::after{display:none}
 .azrb-tr .rif{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--mute)}
 .azrb-n{position:relative;display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);height:14px}
 .azrb-n .rift{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-
 /* ---------- v8.06 NOVITA' IN CHAT (39b_novita_chat.js) - per tutti: la voce nel Profilo non serve piu' ---------- */
 #novapri{display:none}
 #pfapri.connov::after{display:none}
@@ -3500,7 +3366,6 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 @media (max-width:600px){.nvfab{right:14px;bottom:14px;width:44px;height:44px}
  .nvchat{left:8px;right:8px;bottom:8px;width:auto;max-height:72vh;border-radius:18px 18px 14px 14px;transform-origin:bottom center}}
 @media (prefers-reduced-motion:reduce){.nvfab.vivo::before,.nvfaro.on,.nvmsg{animation:none;opacity:1;transform:none}}
-
 /* ---------- v8.07 SCHEDE CHIUSE AL BASIC (45_chiuse.js) ---------- */
 .plk-scheda{min-height:320px;margin-top:6px}
 .kz.kzchiusa{cursor:pointer}
@@ -3514,12 +3379,10 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
  border:1px solid color-mix(in srgb,var(--oro) 45%,var(--line))}
 .hblk svg{width:15px;height:15px;fill:none;stroke:var(--oro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kzchiusa .kzvai{display:none}
-
 /* v8.08 card della Dashboard senza collegamento (scheda Macro chiusa al Basic) */
 .kzferma{cursor:default}
 .kzferma .kzvai{display:none}
 .kzferma:hover{transform:none;box-shadow:none}.kzferma:hover::after{opacity:0}
-
 /* v8.11 AREA ABBONAMENTO (46_abbonamento.js): due piani, casella condizioni, pulsanti PayPal */
 .abbox{width:min(520px,100%);overflow-y:auto}
 .abbox .cmodal-testa{position:relative;padding-right:36px}.abcorpo{display:flex;flex-direction:column;gap:16px}
@@ -3589,7 +3452,6 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .mvbox.mvok{padding:12px 16px}
 .pfmotivo{padding:0 12px 10px}.mvc{padding:10px 12px;gap:8px}.mvc .mvtit{font-size:13px}.mvc .mvchip{gap:6px}.mvc .mvchip button{font-size:12px;padding:5px 10px}
 @media (max-width:520px){.abstato{grid-template-columns:1fr}.abpiano{padding:16px 12px 12px}.abpiano b{font-size:21px}.abtag{right:8px}}
-
 /* v8.30 COMMISSIONI DEL BROKER (Acquisto diretto): campo della commissione + stima sul capitale dell'utente */
 .pcomm{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .pcomm-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
@@ -3606,7 +3468,6 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .cdiv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:middle;box-shadow:0 0 6px rgba(233,180,76,.5)}
 .cheat td.cdivc{position:relative}
 .cheat td.cdivc::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-
 /* v8.37 "Il mio conto" -> RENDIMENTO REALE: versamenti come chip, modulo in linea, tre schede come le altre (.pmc-k) */
 .prr{margin:4px 0 16px;padding-top:14px;border-top:1px solid var(--line)}
 .prr-t{display:flex;align-items:center;gap:8px;margin-bottom:10px}.prr-t h4{margin:0;font-size:14px;color:var(--ink)}
@@ -3623,7 +3484,6 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .prr-ok{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);color:#04211e;font:700 13px system-ui;cursor:pointer}
 .prr-ok:hover{box-shadow:0 6px 18px rgba(46,196,182,.3)}
 .prr-k .prr-s{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-
 /* v8.40 cambi di stato confermati: etichetta "Nuovo" discreta, riga di attesa, etichetta "Mercati" nella chat novita' */
 .stnuovo{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:4px 10px 4px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--ink);background:rgba(46,196,182,.12);border:1px solid rgba(46,196,182,.35);white-space:nowrap}
 .stnuovo i{width:7px;height:7px;border-radius:50%;background:#2ec4b6;box-shadow:0 0 0 0 rgba(46,196,182,.6);animation:stpunto 1.8s ease-out 3}
@@ -3735,10 +3595,7 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
 .guide ul.regm li{position:relative;padding:6px 0 6px 16px;line-height:1.5}
 .guide ul.regm li::before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--acc)}
 .guide ul.regm li b{display:inline-block;min-width:92px;color:var(--ink);font-variant-numeric:tabular-nums}
-
 /* v8.61 direzione dello spread high yield accanto al valore (scheda Macro) */
-.big .hydir{font-size:12.5px;letter-spacing:0;vertical-align:middle;margin-left:8px;white-space:nowrap}
-
 /* ===== v8.62 LIVE A SCREENER: scelta dello strumento, stato vuoto, scheda dello strumento, sezioni chiudibili ===== */
 .vfsc{padding:16px 20px;margin-bottom:18px}
 .vfsc-r{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:18px;align-items:end}
@@ -3772,7 +3629,6 @@ details.vfx>summary:hover b{color:var(--acc)}
 .vfx-c>.vft:first-child{margin-top:4px}
 @media (max-width:760px){.vfsc-r{grid-template-columns:1fr}.vfsc-g>div{grid-template-columns:1fr;gap:6px}.vfsc-g small{padding-top:0}.vfsc.scelto .vfsc-g{display:none}.vfsl-n{font-size:21px}
  details.vfx>summary{padding:14px 16px}.vfx-c{padding:0 14px 14px}.vfslt .vfnt{display:none}}
-
 /* ===== v8.66 TORNATI NEUTRI: riga compatta in fondo a ogni famiglia della Dashboard ===== */
 .neu7{margin:12px 0 4px;border:1px dashed var(--line);border-radius:14px;padding:12px 14px}
 .neu7-t{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
@@ -3785,7 +3641,6 @@ details.vfx>summary:hover b{color:var(--acc)}
 .neu7-d{margin-left:auto;font-size:12px;color:var(--mute)}
 .neu7-i em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.4}
 @media (max-width:600px){.neu7-l{grid-template-columns:1fr}}
-
 /* ---------- v8.71 COMPORTAMENTO COT (12c_comportamento.js): scheda Live, al posto del Backtest simulato ---------- */
 .cm-leg{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mute);margin:2px 0 12px}
 .cm-leg details.info{margin-left:2px}
@@ -3896,10 +3751,8 @@ line.vfc-giu{stroke:var(--s);stroke-width:1}rect.vfc-giu{fill:var(--s)}
 .vfc-tip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:38px;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12.5px}
 .vfc-tip span{color:var(--mute)}
 @media (max-width:640px){.vfc-s{margin-left:0;width:100%}.vfc-tip{flex-direction:column;min-height:48px}}
-
 /* v8.79 riga d'aiuto sopra la tabella "I segnali di X": il tocco apre annunci e candele orarie */
 .vfhint{margin:0 0 8px}
-
 /* v8.84 GRAFICO DI UN SEGNALE: Giornaliero / Orario, spostamento, zoom, scala e schermo intero (13c_candele.js) */
 .vfc-seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin-left:auto}
 .vfc-seg button{background:none;border:0;color:var(--ink2);border-radius:999px;padding:5px 12px;font:600 12.5px system-ui;cursor:pointer;transition:background .15s,color .15s}
@@ -3978,10 +3831,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .nm-tt b{display:block;color:var(--warn);font-size:12px;margin-bottom:3px}
 .nm-desc{margin:-4px 0 12px;color:var(--mute);font-size:12.5px;line-height:1.45}
 /* --- v8.91 VERSIONE SEMPLICE: card che si girano (Report COT e Notizie) --- */
-.chero{background:linear-gradient(135deg,rgba(46,196,182,.14),rgba(91,155,255,.06) 60%,transparent),var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 12px}
-.chero small{color:var(--acc);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
-.chero h3{margin:4px 0 6px;font-size:21px;line-height:1.25;text-transform:none;letter-spacing:-.2px;color:var(--ink)}
-.chero p{margin:0;color:var(--ink2);font-size:15px}.chero b.ch-su{color:var(--b)}.chero b.ch-giu{color:var(--s)}
 .clanes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
 .clane{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .clane h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}.clane h4{text-transform:uppercase}.clane.cl-su h4{color:var(--b)}.clane.cl-giu h4{color:var(--s)}.clane li span{color:var(--ink)}
@@ -3989,7 +3838,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .clane li{display:grid;grid-template-columns:1fr 86px;align-items:center;gap:8px;font-size:14px}
 .clane li>i{height:7px;border-radius:4px;background:var(--soft);overflow:hidden;display:block}.clane li>i>i{display:block;height:100%}
 .clane.cl-su li>i>i{background:var(--b)}.clane.cl-giu li>i>i{background:var(--s);margin-left:auto}
-.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .fc{perspective:1000px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;border-radius:18px}
 .fc:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 .fc-in{display:grid;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
@@ -4020,7 +3868,7 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .fc-azioni{display:flex;align-items:center;gap:6px;flex:none}
 .fc-graf{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.15s}
 .fc-graf:hover{border-color:var(--acc);color:var(--ink)}
-@media (max-width:640px){.clanes{grid-template-columns:1fr}.chero h3{font-size:18px}.fc-grid{grid-template-columns:1fr;gap:9px}.fc-kv{grid-template-columns:repeat(3,1fr)}.fc-fr,.fc-bk{min-height:0}
+@media (max-width:640px){.clanes{grid-template-columns:1fr}.fc-kv{grid-template-columns:repeat(3,1fr)}.fc-fr,.fc-bk{min-height:0}
  .fc-fr,.fc-bk{padding:11px 12px;border-radius:15px}.fc-top b{font-size:14px}.fc-stato strong{font-size:15px}.fc-stato span{font-size:11.5px}
  .fc-ic{width:32px;height:32px;border-radius:10px}.fc-ic svg{width:18px;height:18px}.fc-kv{gap:5px}.fc-kv>div{padding:5px 7px}.fc-kv dd{font-size:13px}.fc-tend{font-size:12px}}
 .fc-tend{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
@@ -4055,7 +3903,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .nm-regd[open]{padding-bottom:12px}
 @media (max-width:640px){.nm-mk button{padding:8px 12px;font-size:13.5px}.nm-tiles{grid-template-columns:1fr 1fr}.nm-mk .nm-sel{max-width:100%;flex:1}}
 .nm-ctl2{margin-top:22px}
-
 /* v8.92 pulsante ufficiale di Google (35z_google.js): centrato, altezza fissa per non far saltare la scheda */
 .gis{display:flex;justify-content:center;min-height:44px;width:100%}
 .gis iframe{margin:0 auto!important}
@@ -4115,7 +3962,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 @media (max-width:820px){.per:not(.peth) .pec{grid-column:span 2;font-size:13px}
  .per:not(.peth) .pec-su,.per:not(.peth) .pec-reg{grid-column:auto}
  .per:not(.peth) .pec-su{grid-column:5}.per:not(.peth) .pec-reg{grid-column:6}}
-
 /* --- v9.01 MAGNIFICHE 7 (22b_mag7.js) nella scheda Azionario: prima solo per il fondatore (classe eb-admin) --- */
 .m7w:empty{display:none}
 .m7{padding:18px 20px}
@@ -4178,7 +4024,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 @media (max-width:600px){.m7{padding:16px 14px}.m7top{justify-content:stretch}.m7seg{width:100%}.m7seg button{flex:1}
  .m7grid{grid-template-columns:repeat(2,minmax(0,1fr))}.m7big>b{font-size:32px}.m7row{grid-template-columns:86px minmax(0,1fr) 58px;font-size:12.5px}
  .m7h4{flex-wrap:wrap}.m7per button{padding:6px 10px}.m7bar i:not(.m7alt){font-size:0;min-width:4px}.m7bar i.m7alt{min-width:0}}
-
 /* --- v9.03 CICLO DELL'HALVING (43_crypto_profilo.js), sotto il grafico di Bitcoin: prima solo per il fondatore --- */
 .cysx{display:flex;flex-direction:column;gap:12px;min-width:0}
 .cyhv{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:12px 14px}
@@ -4197,7 +4042,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .cyhvtab tr.ora td:first-child{border-radius:8px 0 0 8px}.cyhvtab tr.ora td:last-child{border-radius:0 8px 8px 0}
 .cyhvtab small{font-size:10.5px;font-weight:650;color:var(--acc);margin-left:4px}
 @media (max-width:600px){.cyhv{padding:11px 11px}.cyhvtab{font-size:12px}.cyhvtab th,.cyhvtab td{padding:5px 4px}}
-
 /* v9.09 PAESI su telefono (Ya: "Ribasso" e "Agitata" sovrapposti al nome): riga 1 = nome del paese per intero,
    poi due righe da 4 (PIL, Inflazione, 1 mese, 12 mesi / Tendenza, Vol. breve, Vol. lunga, Regime) con l'etichetta sopra */
 @media (max-width:820px){
@@ -4207,7 +4051,6 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
  .per:not(.peth) .pec-su::before,.per:not(.peth) .pec-reg::before{display:block}
  .per:not(.peth) .pec-su{font-size:12.5px}
 }
-
 /* ===== v9.13 REGISTRO ANOMALIE (14b_anomalie.js), solo fondatore =====
    #sanom = riga nel Profilo sotto "Dati aggiornati" | .anstato = esito grande | .anore = 72 quadratini (uno per controllo orario) */
 .sfondo .sanom{margin-bottom:8px}
@@ -4234,7 +4077,6 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .anleg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
 .anvuoto{margin:0;color:var(--mute);font-size:13px}
 @media (max-width:600px){.anv{flex-direction:column;gap:6px}.antag{min-width:0}.anstato b{font-size:24px}}
-
 /* ===== v9.16 CAMPAGNE (47_blackfriday.js): Black Friday, Cyber Monday, Pasqua, saldi d'estate e d'inverno =====
    Stile "campagna" ispirato a TradingView: fondo nero, aurora di colore che si muove piano, titolo grande con sfumatura,
    cifre del conto alla rovescia su vetro, pulsante con riflesso. Ogni campagna ha i suoi tre colori (--c1 --c2 --c3).
@@ -4358,34 +4200,9 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 /* v9.22 (Ya) CLIMA DI MERCATO (07_macro.js climaHTML): barra a 5 fasce, sfavorevole a sinistra e favorevole a destra.
    Colori del pallino come la barra COT (.fc-metro i.m1..m5). Tutto statico: niente transizioni, niente sfarfallio. */
 .clima{padding:20px 24px 22px;margin-bottom:24px}
-.cl-testa{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:16px}
-.cl-testa>b{font:800 15px/1.2 "Inter",system-ui;letter-spacing:.9px}
-.cl-testa>span:not(.cl-pt){color:var(--mute);font-size:14px}
-.cl-pt{padding:3px 9px;border-radius:99px;font:800 12.5px "Inter",system-ui;font-variant-numeric:tabular-nums;background:var(--soft)}
-.cl-testa .info{margin-left:2px}
 .cl-m1{color:#ff4a4a}.cl-m2{color:var(--s)}.cl-m3{color:var(--ink2)}.cl-m4{color:var(--b)}.cl-m5{color:#8dffd0}
-.cl-pt.cl-m1{background:rgba(255,42,42,.14)}.cl-pt.cl-m2{background:rgba(242,113,107,.12)}.cl-pt.cl-m4{background:rgba(79,214,163,.12)}.cl-pt.cl-m5{background:rgba(141,255,208,.12)}
-.cl-metro{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,#ff2a2a,var(--s) 25%,#303236 42%,#292b2f 50%,#203d3c 58%,var(--b) 75%,#8dffd0)}
-.cl-metro::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),var(--card) calc(20% - 2px) 20%)}
-.cl-metro i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);border:4px solid var(--card)}
-.cl-metro i.m1{background:#ff2a2a;box-shadow:0 0 0 1px #ff2a2a,0 0 14px rgba(255,42,42,.75)}
-.cl-metro i.m2{background:var(--s);box-shadow:0 0 0 1px var(--s)}
-.cl-metro i.m3{background:#05070c;border-color:#5b6577;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-.cl-metro i.m4{background:var(--b);box-shadow:0 0 0 1px var(--b)}
-.cl-metro i.m5{background:#8dffd0;box-shadow:0 0 0 1px #8dffd0,0 0 14px rgba(141,255,208,.7)}
 .cl-prima{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px dashed var(--mute);background:rgba(15,17,21,.6)}
-.cl-lab{display:flex;justify-content:space-between;margin-top:10px;font:700 11.5px "Inter",system-ui;letter-spacing:.6px;text-transform:uppercase}
-.cl-lab span:first-child{color:var(--s)}.cl-lab span:nth-child(2){color:var(--n)}.cl-lab span:last-child{color:var(--b)}
-.cl-parti{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-.cl-parti>small{display:block;font:700 11.5px "Inter",system-ui;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
-.cl-riga{display:grid;grid-template-columns:180px 1fr 52px;align-items:center;gap:14px;padding:7px 0}
-.cl-riga>span:first-child b{display:block;font-weight:600;font-size:14px;color:var(--ink)}.cl-riga em{font-style:normal;font-size:12px;color:var(--mute)}
-.cl-div{position:relative;height:8px;border-radius:99px;background:var(--soft)}
-.cl-div::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line)}
-.cl-div i{position:absolute;top:0;bottom:0;border-radius:99px}
-.cl-div i.neg{right:50%;background:linear-gradient(270deg,var(--s),#ff2a2a)}.cl-div i.pos{left:50%;background:linear-gradient(90deg,var(--b),#8dffd0)}
-.cl-v{text-align:right;font:800 14px "Inter",system-ui;font-variant-numeric:tabular-nums}
-@media (max-width:640px){.clima{padding:16px 16px 18px}.cl-riga{grid-template-columns:128px 1fr 40px;gap:10px}.cl-riga>span:first-child b{font-size:13px;white-space:nowrap}.cl-testa>b{font-size:14px}.cl-metro i{width:20px;height:20px}}
+@media (max-width:640px){.clima{padding:16px 16px 18px}}
 /* v9.23 (Ya) "QUANTO E' GIA' SCONTATO" visivo (07_macro.js scontoHTML): anello del punteggio + righello doveva/ha fatto.
    Colori m1..m5 come la barra COT e il clima. Statico: niente animazioni. */
 .sct{display:grid;grid-template-columns:250px 1fr;gap:14px;margin-bottom:12px}
@@ -4432,7 +4249,6 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 /* v9.48 colonne strette (PC piccolo, finestra ridotta): nome e conteggi un po' piu' piccoli, mai tagliati */
 .secv .sec{container-type:inline-size}
 @container (max-width:84px){.secv .sec>b{font-size:11px;letter-spacing:-.1px}.secv .sec>small{font-size:10px}}
-
 /* ==========================================================================
    v9.50 SIDEBAR NUOVA (03c_sidebar.js, modello approvato da Ya il 26/11/2026)
    Tutto qui sotto vale solo con .side.v2 / html.sidev2: le regole vecchie restano per sicurezza ma vengono superate.
@@ -4538,7 +4354,6 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 }
 /* stato dei dati (solo admin) nel piede: l'elenco delle fonti scorre da solo, non spinge fuori il profilo */
 .side.v2 .spiede #status{max-height:32vh;overflow-y:auto;overscroll-behavior:contain}
-
 /* ==========================================================================
    v9.55 SCHEDA DELLO STRUMENTO (12_grafico.js + 13c_candele.js in modalita' "scheda"), modello approvato da Ya il 27/11/2026
    PC (oltre 900px): finestra centrata, grafico a sinistra e colonna di lettura a destra che scorre da sola.
@@ -4745,13 +4560,10 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
  .tvpannello.v2 .tvchart:has(.vfc-w[data-np="2"]),.tvpannello.v2 .tvchart:has(.vfc-w[data-np="3"]),.tvpannello.v2 .tvchart:has(.vfc-w[data-np="4"]){height:clamp(540px,84dvh,780px)}
 }
 .vfc-rl{paint-order:stroke;stroke:var(--card2);stroke-width:3px}
-
 /* v9.58 etichetta del timeframe sul grafico della scheda */
 .vfc-tfl{font-size:11px;fill:var(--mute);font-weight:600;letter-spacing:.2px;pointer-events:none}
-
 /* v9.59 prima card di ogni scheda senza margine in alto: parte alla stessa altezza del logo (03c_sidebar.js fascia()) */
 @media (min-width:901px){html.sidev2 .eb-primo,html.sidev2 .eb-primo>:first-child{margin-top:0!important}}
-
 /* v9.60 PANNELLO INVITA AMICI (32_invita.js): link personale, tre numeri, elenco amici senza nomi */
 .ivbox{width:min(560px,100%);overflow-y:auto;overscroll-behavior:contain}   /* tutto il pannello scorre: niente righe tagliate */.ivbox .cmodal-testa{position:relative;padding-right:34px}
 .ivbox .cmodal-testa h3{display:flex;align-items:center;gap:8px}
@@ -4781,7 +4593,6 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
 .ivvuoto{margin:0;padding:16px;border-radius:12px;border:1px dashed var(--line);text-align:center;font-size:13.5px;color:var(--mute)}
 @media (max-width:600px){.ivlink{flex-wrap:wrap}.ivlink input{flex-basis:100%}.ivlink button{flex:1;justify-content:center}
  .ivn{padding:12px 10px 10px}.ivn b{font-size:21px}.ivn span{font-size:11.5px}}
-
 /* ---------- v9.64 TESTATA GLOBALE + BARRA LATERALE DI SOLA NAVIGAZIONE (03d_testata.js), solo PC ----------
    .hdr = barra fissa in alto (logo, ricerca, Novita', Guida, Assistenza, lingua, account) | --hdh = altezza della testata
    .pfpop = menu dell'account, sotto l'avatar | la barra laterale parte sotto la testata */
@@ -4884,13 +4695,11 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
  html.tst .pfbox2.v3 .pflingua:not(.pfoff),html.tst .pfbox2.v3 #fbapri,html.tst .pfbox2.v3 #gapri{display:none}
  html.tst .pfbox2.v3 .pfoff{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
 }
-
 /* v9.66 (Ya, 28/11/2026) NIENTE DOPPIONI su telefono e tablet: le schede (Dashboard, Portafogli, Azionario, Mercati) stanno
    gia' nel menu orizzontale in alto, sempre visibile; nel cassetto laterale il gruppo "Principale" non si ripete.
    Nel cassetto restano: ricerca, Il mio spazio (watchlist, invita amici), Telegram, stato dei dati, profilo.
    Sul PC e' il contrario: il menu orizzontale non c'e' e le schede stanno solo nella barra laterale. */
 @media (max-width:900px){.side.v2 .snavg{display:none}}
-
 /* v9.67 NOVITA' IN DUE ELENCHI (39b_novita_chat.js): schede "Mercati" e "Piattaforma" sotto la testata del pannello */
 .nvtab{display:flex;gap:6px;padding:10px 12px 0}
 .nvtab button{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink2);font:650 13px system-ui;cursor:pointer;
@@ -4906,7 +4715,6 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
 /* v9.69 (Ya: "si vede cosi' da telefono", testo tagliato "prima Sta..."): sulle card strette la provenienza va a capo,
    sotto la fase, scritta per intero; la riga e' riservata anche quando e' vuota, cosi' le card restano allineate */
 .qe-riga{flex-direction:column;align-items:flex-start;gap:5px}.qe-da{min-height:14px;line-height:14px;white-space:normal;overflow:visible}
-
 /* v9.79 RICERCA DELLA TESTATA: campo vero con i risultati sotto (02c_lista.js cercaQui). Su PC la ricerca della barra
    laterale non si mostra: resta quella della watchlist ("Cerca e aggiungi"), che aggiunge alla lista. */
 html.tst .side.v2 .scerca{display:none!important}
@@ -4955,8 +4763,6 @@ html.tst .side.v2 .scerca{display:none!important}
 .vfc-cpt{font:600 10px system-ui;fill:#c9b8ff;paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .vfc-cdot{stroke:var(--card);stroke-width:1.5}.vfc-cdot.su{fill:var(--b)}.vfc-cdot.giu{fill:var(--s)}
 .vfc-cpv{font:700 10.5px system-ui;paint-order:stroke;stroke:var(--card);stroke-width:3px}.vfc-cpv.su{fill:var(--b)}.vfc-cpv.giu{fill:var(--s)}
-
-
 /* v9.88 LETTURA DELLA CANDELA in un fumetto sopra il grafico (13c_candele.js mostraFl): il riquadro sotto il grafico resta
    fisso (solo il suggerimento dei gesti), cosi' il grafico non cambia misura mentre ci si sposta sopra */
 .vfc-w{position:relative}
@@ -4993,12 +4799,10 @@ html:not(.tst) body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tv
 .vfc-cx{fill:none;stroke:#e0a84f;stroke-width:1.6;stroke-linejoin:round}
 .vfc-rt.cotx{fill:#e0a84f}.vfc-rt.cotx.alto{fill:var(--s)}.vfc-rt.cotx.basso{fill:var(--b)}
 .vfc-ind button[data-i="cotx"].on{border-color:#e0a84f;box-shadow:inset 0 -2px 0 #e0a84f}
-
 /* v9.91 (Ya, 29/11/2026: "il pulsante PDF e' storto") nella testata del titolo il pulsante "Scarica PDF" va a destra,
    alla stessa altezza e sulla stessa linea del riquadro del punteggio (stessa altezza, centrati) */
 .azfzr{align-items:stretch;margin-bottom:10px}.azfzr .azfz{margin-bottom:0}
 .azfzr .pdfbtn{margin-left:auto;height:auto;min-height:0}
-
 /* v9.93 utili rispetto alle attese (barre dello scarto per trimestre) e tono delle notizie (45 barre giornaliere) */
 .azutl,.azsen{margin-top:14px}
 .azutl{container-type:inline-size}
@@ -5018,13 +4822,11 @@ html:not(.tst) body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tv
 .azsent span.vuoto::after{content:"";position:absolute;left:35%;right:35%;top:calc(50% - 1px);height:2px;background:var(--line);border-radius:2px}
 .azsent span:hover i{opacity:.75}
 @media (max-width:600px){.azsent{gap:1px}}
-
 /* v9.95 insider: vendite rispetto al solito e link al modulo SEC */
 .azinx{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}.azinx span{color:var(--mute)}
 .azinn a{color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .azinn a:hover b{text-decoration:underline;text-underline-offset:3px}
 .azinv small{white-space:nowrap}
-
 /* v9.96 curva dei titoli di Stato nel dettaglio del Quadro economico */
 .qe-ycw{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:16px;align-items:stretch}
 .qe-yci{grid-auto-rows:1fr}.qe-yci .qe-i{align-content:center}   /* v9.99 schede alte quanto il grafico: niente spazio vuoto sotto */
@@ -5044,7 +4846,6 @@ html:not(.tst) body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tv
 .qe-ycsp{width:100%;height:26px;margin-top:6px;display:block}.qe-ycsp path{fill:none;stroke:var(--warn);stroke-width:1.6;vector-effect:non-scaling-stroke}
 @media (max-width:700px){.qe-ycw{grid-template-columns:1fr}.qe-yci{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:420px){.qe-yci{grid-template-columns:1fr!important}}
-
 /* v9.99 Quadro economico (Ya, 29/11: "riorganizzare le card, con gli spazi vuoti"): sul PC le schede degli indicatori
    riempiono sempre tutta la larghezza accanto alla mappa, senza buchi. 3 schede = una riga da 3, alta quanto la mappa;
    4 = 2x2 come la mappa; 5 (USA) = 3 sopra e 2 sotto, larghe uguali per riga. Telefono invariato. */
@@ -5059,7 +4860,6 @@ html:not(.tst) body:not(:has(#nav button[data-t="sig"].on)) .nvchat,body:has(#tv
  .qe-main>.qe-ind.qe-n2 .qe-i,.qe-main>.qe-ind.qe-n3 .qe-i{align-content:center;gap:8px}}
 @media (min-width:901px){.qe-yci .qe-i{padding:12px 16px}.qe-yci .qe-i b{font-size:24px}.qe-yci .qe-i small,.qe-yci .qe-i span{font-size:12px}}   /* come le schede in alto */
 .qe-ycw.solo{grid-template-columns:1fr}
-
 /* v9.101 Calendario unico (44c_calendario.js): filtri, giorni, righe con ora | tipo | nome | stima */
 #calend .clh h2{display:flex;align-items:center;gap:10px}
 .clf{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:4px 0 18px}
@@ -5080,7 +4880,6 @@ button.clr{cursor:pointer;transition:background .15s}button.clr:hover{background
 @media (max-width:600px){.clf{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:14px}
  .clf .vfswitch{display:flex!important;width:100%;flex-wrap:nowrap}.clf .vfswitch button{flex:1 1 0;white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0}}
 .clf .vfswitch{margin-bottom:0}
-
 /* v9.105 riquadri in cima alla Dashboard: ora sono 3 (tolta "Prossima rotazione", gia' nei Portafogli).
    PC largo: 3 in fila. Tablet e PC stretto: 2 in fila e il terzo (Nuovi dati COT) a tutta larghezza, senza buchi. Telefono: 1 colonna. */
 .kzg{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -5099,7 +4898,6 @@ button.clr{cursor:pointer;transition:background .15s}button.clr:hover{background
 @media (min-width:901px){html.ridotta .side.v2 .sqwrap input{display:none}}   /* v9.106b solo PC: sul telefono la barra "ridotta" non esiste (prima il campo spariva) */
 html.tst .side.v2 .sqwrap{display:none}
 @media (max-width:600px){.side.v2 .sqwrap input{font-size:16px}}   /* 16px: iPhone non ingrandisce la pagina al tocco */
-
 /* v9.106 SCREENER DEI SEGNALI nella Dashboard (04_dashboard.js): tabella al posto delle griglie di card */
 #scr{margin:0 0 36px}
 .scrh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -5146,12 +4944,10 @@ html.tst .side.v2 .sqwrap{display:none}
  .scn b{white-space:normal;font-size:15px}
 }
 .scrh h2 .info{vertical-align:middle}
-
 /* v9.107 micro-etichetta dentro i riquadri della mappa del Quadro economico */
 .qe-c .qe-cm{display:block;font-size:10.5px;line-height:1.3;font-weight:500;color:var(--mute);max-width:16ch;margin:2px auto 0}
 .qe-c.on .qe-cm{color:var(--ink2)}
 .qe-c{padding:8px 6px}
-
 /* v9.109 registro live dei portafogli (Storico > Live) */
 .plr{display:flex;flex-direction:column;gap:14px;padding:4px 2px}
 .plr-tot{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -5168,7 +4964,6 @@ html.tst .side.v2 .sqwrap{display:none}
 .plr-tl{display:none}
 @media (max-width:600px){.plr-r{padding:10px 12px;gap:6px;font-size:14px}.plr-tot b{font-size:24px}.plr-pc{display:none}.plr-tl{display:inline}.plr-h{letter-spacing:.3px;font-size:10.5px}
  .vfswitch.pper{flex-wrap:nowrap}.vfswitch.pper button{flex:1 1 0;min-width:0;justify-content:center;padding-left:6px;padding-right:6px;white-space:nowrap}}
-
 /* v9.116 STRUMENTI DI DISEGNO: barra verticale a sinistra del grafico (PC sempre, telefono solo a schermo intero) */
 .vfc-gw{display:flex;gap:8px;min-height:0}
 .vfc-w.vfc-sk .vfc-gw{flex:1}
@@ -5210,7 +5005,6 @@ html.tst .side.v2 .sqwrap{display:none}
 .vfc-dc .vfc-dcc.on{background:var(--c);box-shadow:0 0 0 2px var(--bg,#0b0d11),0 0 0 4px var(--c)}
 .vfc-dcs{width:1px;align-self:stretch;margin:2px 3px;background:var(--line)}
 @media (max-width:640px){.vfc-dc{gap:1px;padding:3px 4px;flex-wrap:nowrap}.vfc-dc button{width:26px;height:28px}.vfc-dc button svg{width:16px;height:16px}.vfc-dc .vfc-dcc{width:18px;height:18px;margin:0 1px}.vfc-dcs{margin:2px 1px}}
-
 /* v9.118 MENU INDICATORI (come TradingView): un pulsante con il numero degli accesi, pannello con interruttori */
 .vfc-indw{position:relative;display:inline-flex}
 .vfc-indb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
@@ -5325,7 +5119,6 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .pacq-f .pacq-come+.pacq-come{margin-top:0}
 .pacq-f .pacq-come .pcomm{margin-top:8px}
 @media (max-width:600px){.ppeso .pq{white-space:normal;text-align:right;line-height:1.3}}
-
 /* v9.132 SCREENER DELL'AZIONARIO: pulsante Filtri (stile del menu Indicatori) e pannello a gruppi di scelte */
 .azfw{position:relative;display:inline-flex;margin-left:auto;margin-right:10px}
 .azfb{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink2,var(--ink));
@@ -5350,7 +5143,6 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .azfz0{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;border:0;background:none;color:var(--b);cursor:pointer}
 .azfz0:hover{background:var(--soft)}.azfz0:disabled{color:var(--mute);opacity:.5;cursor:default;background:none}
 @media (max-width:640px){.azfb{height:40px}.azfw{position:static}.azclt{position:relative}.azclt:has(.azfw){align-items:center}.azfp{left:0;right:0;width:auto;top:100%}.azfg{grid-template-columns:80px 1fr}}
-
 /* ---- v9.140 NOTIZIE ESSENZIALE (44b_notizie.js): una riga per notizia = nome | tacche | volte il normale | prossima uscita ---- */
 #notizie .nz-h{display:flex;align-items:center;gap:10px}#notizie .nz-h h2{margin:0}
 #notizie .nz-sub{margin:6px 0 14px}
@@ -5376,7 +5168,6 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
  #notizie .nz-mw .nm-mk{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -16px 8px;padding:0 16px}#notizie .nz-mw .nm-mk::-webkit-scrollbar{display:none}
  #notizie .nz-mw .nm-mk button{flex:0 0 auto}
  #notizie .nz-sw{display:block}#notizie .nz-sw .nm-sel{width:100%;max-width:none;padding:10px 12px}}
-
 /* ==========================================================================
    v9.151 OTTIMIZZAZIONI GRAFICHE (Ya, 02/12/2026: "procedi con le ottimizzazioni grafiche e il dark mode")
    ========================================================================== */
@@ -5384,26 +5175,16 @@ rect.vfc-su.vuota{fill:var(--cs-bg,var(--bg));stroke:var(--cs-su,var(--b));strok
 .kznum{display:flex;flex-direction:column;gap:5px}
 .kznum small{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.2px;line-height:1}
 /* Report COT: gruppi per settore che si aprono */
-.cgrs{display:grid;gap:10px}
 .cgr{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--card),var(--card2));overflow:hidden}
 .cgr>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;user-select:none;transition:background .15s}
 .cgr>summary::-webkit-details-marker{display:none}
 .cgr>summary:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .cgr>summary b{font-size:15px;color:var(--ink)}
-.cgr-n{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.cgr-c{display:flex;gap:10px;margin-left:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.cgr-c i{font-style:normal}.cgr-c .up{color:var(--sb)}.cgr-c .dn{color:var(--s)}.cgr-c .neu{color:var(--n);font-weight:600}
-.cgr-v{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 6px;transition:transform .2s}
-.cgr[open]>summary .cgr-v{transform:rotate(225deg);margin-top:4px}
 .cgr[open]>summary{border-bottom:1px solid var(--line)}
-.cgr>.fc-grid{padding:12px}
 /* telefono: sotto il logo niente sottotitolo (spazio per i contenuti) */
 @media (max-width:600px){.toptit .lead{display:none}}
 /* nastro eventi: tinta della pillola piu' leggera sul nero grafite (resta blu = dato, ambra = banca centrale) */
 .evp{background:color-mix(in srgb,var(--bc) 7%,var(--card))}
-.cgr-tutti{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink2);font:600 13.5px system-ui;cursor:pointer;transition:border-color .15s,color .15s}
-.cgr-tutti:hover{border-color:var(--acc);color:var(--ink)}
-.cgr-tit{margin:14px 2px 12px;font-size:17px}
 /* telefono: Posizionamento e Clima affiancati, Nuovi dati COT sotto a tutta larghezza (prima tre riquadri impilati
    occupavano uno schermo intero prima dei contenuti). Domanda sotto il titolo nascosta: il titolo basta. */
 @media (max-width:600px){
@@ -5551,17 +5332,14 @@ html.eb-admin .rsk{display:none}
 .vfc-dxb{fill:#5b9bff;opacity:.08}.vfc-dxa rect,.vfc-dxz rect{fill:var(--warn);opacity:.14}   /* v9.172 arancio = esteso */
 .vfc-dxl{fill:none;stroke:#5b9bff;stroke-width:1.5;stroke-linejoin:round}
 .vfc-rt.dx{fill:#5b9bff}.vfc-rt.dxa,.vfc-rt.dxz{fill:var(--warn)}
-
 /* v9.177 interruttori delle fasce nella legenda (fondatore) */
 .vfc-leg .vfc-fb{all:unset;cursor:pointer;display:inline-flex;align-items:center;padding:2px 6px;margin:-2px -2px;border-radius:6px;transition:background .15s,opacity .15s}
 @media(hover:hover){.vfc-leg .vfc-fb:hover{background:color-mix(in srgb,currentColor 10%,transparent)}}
 .vfc-leg .vfc-fb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .vfc-leg .vfc-fb.off{opacity:.45;text-decoration:line-through}
-
 /* v9.178 pulsante "A" della scala automatica (fondatore) */
 .vfc-btn .vfc-auto{font:700 12px/1 "Inter",system-ui;min-width:28px;opacity:.55}
 .vfc-btn .vfc-auto.on{opacity:1;color:var(--acc)}
-
 /* v9.179 Lettura di oggi: ciambelle a destra, testi allineati come nelle altre card (fondatore) */
 .sk-carte .sk-c.sk-don,.sk-carte .sk-c.sk-don:last-child:nth-child(odd){grid-column:1/-1;order:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start;padding:9px 11px}
 .sk-carte .sk-c.sk-don:last-child:nth-child(odd) small{margin:0 0 3px}.sk-carte .sk-c.sk-don:last-child:nth-child(odd) em{margin:2px 0 0}
@@ -5681,7 +5459,6 @@ button.gi-tk:hover{color:var(--ink)}
 .kzval{flex:none;font:700 11px system-ui;padding:3px 8px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .kzn b{color:var(--ink)}
 #assets>h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
-.cotnx{font:500 12.5px system-ui;color:var(--mute);padding:5px 11px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.cotnx b{color:var(--ink2);font-weight:700}
 /* v9.194 (Ya: "accendi i colori") card con barra laterale piena e nome con il pallino del colore; linee del grafico piu'
    spesse con un alone leggero; drawdown spiegato con una barra per riga */
 .pdx-c::before{width:4px;box-shadow:0 0 14px var(--pc)}
@@ -5722,7 +5499,6 @@ button.gi-tk:hover{color:var(--ink)}
 .gi-cc.su .gi-dots i.on{background:#2ef29a;box-shadow:0 0 5px rgba(46,242,154,.6)}.gi-cc.giu .gi-dots i.on{background:#ff5470;box-shadow:0 0 5px rgba(255,84,112,.6)}
 .gi-cc.su>b{color:#2ef29a}.gi-cc.giu>b{color:#ff5470}
 /* v9.198 Mercato cripto: due card di sintesi; profilo con "Chi c'e' dietro" */
-.cykpi{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cychi{display:block;margin-top:8px;color:var(--ink2)}.cychi b{color:var(--ink)}
 /* v9.199 BUSSOLA MACRO DI BITCOIN: 4 card (stagionalita' + 3 fattori) e riquadro "Con un quadro come oggi" */
 .bmtesta.bmt4{display:block}
@@ -5906,7 +5682,6 @@ button.gi-tk:hover{color:var(--ink)}
 details.info>div{font:400 13.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal;text-transform:none;letter-spacing:0;text-align:left;white-space:normal;color:var(--ink2);box-sizing:border-box;overscroll-behavior:contain}
 details.info>div b{font-weight:700;color:var(--ink)}
 /* v9.215 card degli indicatori macro: titolo a sinistra, (i) sempre in alto a destra */
-.mdrv h3{display:flex;align-items:center;gap:10px}.mdrv h3>span{min-width:0}.mdrv h3 details.info{margin-left:auto;flex:none}
 /* v9.215 avviso in evidenza quando scatta un alert */
 .alw-toast.forte{display:flex;align-items:flex-start;gap:12px;max-width:min(420px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--warn,#f3c75f);cursor:pointer;text-align:left}
 .alw-toast.forte svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--warn,#f3c75f);stroke-width:2;margin-top:1px}
@@ -5915,7 +5690,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .alp-a.fatto{opacity:.75}.alp-come{margin:14px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.45}
 .alw-tipi button{flex-direction:row;align-items:center;gap:10px}.alw-tipi button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
 .alw-toast{max-width:min(440px,calc(100vw - 24px))}
-
 /* v9.217 (Ya, 05/12/2026: "piu' snella, elegante, meno spazio" - anteprima A approvata) Azionario da telefono: gli indici
    stanno su UNA riga che si scorre col dito (prima 4 righe); pulsanti piu' piccoli, sfumatura a destra = c'e' altro */
 @media (max-width:760px){
@@ -5925,7 +5699,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
  .azbar .azlist button{height:32px;padding:0 13px;font-size:12.5px;flex:none;white-space:nowrap}
  .azbar .azlist button:not(.on):hover{transform:none}
 }
-
 /* v9.218 avviso in primo piano quando scatta un alert: in alto, sopra ogni scheda e sopra il grafico; resta finche' si chiude */
 .alpop{position:fixed;z-index:10001;top:calc(72px + env(safe-area-inset-top,0px));right:18px;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 24px));pointer-events:none}
 .alpop>div{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:start;background:var(--card);color:var(--ink);
@@ -5940,7 +5713,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 @keyframes alpopin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @media (max-width:760px){.alpop{top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto}}
 @media (prefers-reduced-motion:reduce){.alpop>div{animation:none}}
-
 /* v9.218 schermo intero sul telefono: tutta l'altezza */
 @media (max-width:640px){
  .vfc-w.vfc-full{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));height:100dvh;bottom:auto}
@@ -5960,7 +5732,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .vfc-dt.muove .vfc-dtgrip{cursor:grabbing;color:var(--acc)}
 .vfc-dt.chiusa>button:not(.on),.vfc-dt.chiusa>.vfc-dtsep{display:none}
 @media (max-width:640px) and (max-height:700px){.vfc-w.vfc-full .vfc-dt button{width:28px;height:28px}.vfc-w.vfc-full .vfc-dt button svg{width:16px;height:16px}.vfc-w.vfc-full .vfc-dtgrip{height:20px}}
-
 /* v9.220 finestra Assistenza piu' pulita */
 .fb2.fbbox{width:min(440px,100%);gap:14px}
 .fb2h{display:flex;align-items:center;justify-content:space-between}
@@ -5992,21 +5763,17 @@ details.info>div b{font-weight:700;color:var(--ink)}
 @media (max-width:380px){.fb2.fbbox{padding:18px 16px 16px}.fb2seg.fbtipi button{font-size:12px}.fb2f .fbinvia{padding:0 18px}}
 .fb2f .fbinvia{background:var(--acc);color:#04211e;border:0;font:700 14px system-ui;cursor:pointer}.fb2f .fbinvia:hover{filter:brightness(1.08)}.fb2f .fbinvia:disabled{opacity:.55;cursor:default;filter:none}
 @media (max-width:380px){.fb2seg.fbtipi button{font-size:11.5px;letter-spacing:-.1px;padding:0 1px}}
-
 /* v9.223 riquadro "Rischio a leva" tolto dal pannello del grafico (Ya, 05/12/2026) */
 .sk-sez.rsk{display:none!important}
-
 /* v9.223 orologio del grafico (ora del dispositivo con i secondi + fuso) nell'angolo in basso a destra, sotto la scala */
 .vfc-clk{position:absolute;right:2px;bottom:2px;width:58px;text-align:center;pointer-events:none;line-height:1.15;z-index:2}
 .vfc-clk b{display:block;font:600 10.5px system-ui;color:var(--ink2,var(--ink));font-variant-numeric:tabular-nums}
 .vfc-clk span{display:block;font:500 9.5px system-ui;color:var(--mute)}
-
 /* v9.225 grafico chiuso al Basic (finestra con il lucchetto) e riquadri Premium nel confronto dei grandi investitori */
 .tvlock-b{width:min(440px,100%);position:relative;padding:44px 18px 18px}
 .tvlock-b .tvlock-x{position:absolute;right:12px;top:10px}
 .tvlock-b .plk{margin:0}
 .gi-cons .gi-lk{margin:0;min-height:150px}
-
 /* v9.230 PROFILO DEL GRAFICO nella barra in alto (come "Salva" di TradingView): icona + nome del profilo attivo */
 .vfc-pfb{display:inline-flex;align-items:center;gap:6px;max-width:150px;padding:0 10px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card2,var(--card));color:var(--ink);font:600 12.5px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
 .vfc-pfb:hover{border-color:var(--acc)}
@@ -6037,7 +5804,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .vfc-fz em{font-style:normal;font:500 12px system-ui;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.vfc-fz{position:fixed;left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-height:60vh;border-radius:18px;padding:8px}
  .vfc-fz button{padding:13px 12px;font-size:15px}}
-
 /* v9.231 CONCENTRAZIONE: righe con nome intero e lato (long / short estremo), colori verde/rosso */
 .kza{display:flex;justify-content:space-between;align-items:center;gap:10px;grid-template-columns:none}
 .kza .kzan{white-space:normal;overflow:visible;line-height:1.25;min-width:0}
@@ -6058,7 +5824,6 @@ details.info>div b{font-weight:700;color:var(--ink)}
 .kzevp button{all:unset;cursor:pointer;width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
 .kzevp button.on{width:20px;background:var(--c,var(--acc))}
 @media (prefers-reduced-motion:reduce){.kzev{transition:none}}
-
 /* v9.233 ACQUISTI DI GRUPPO DEGLI INSIDER (22d_insider_gruppo.js) */
 .ig{padding:18px 20px}
 .ig-tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}.ig-tit .small{margin-left:auto;font-weight:500}
@@ -6084,7 +5849,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @media(max-width:600px){.ig{padding:15px 14px}.ig-h{padding:0 4px 8px;gap:8px}.ig-r{padding:12px 4px;gap:8px}.ig-t b,.ig-v b,.ig-d b{font-size:14px}.ig small{font-size:11.5px}.ig-tag{font-size:11px;padding:2px 8px}}
 @media(max-width:600px){.ig-v small{white-space:normal;line-height:1.3}.ig-tit .small{margin-left:0;width:100%;text-transform:none}.ig-h,.ig-r{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr)}}
 @media(max-width:380px){.ig-t b,.ig-v b,.ig-d b{font-size:13.5px}}
-
 /* v9.234 (Ya, 05/12/2026: "filtro dei paesi piu' pulito, meno spazio") telefono: come gli indici dell'Azionario (v9.217,
    anteprima A approvata) gruppi e filtri stanno ciascuno su UNA riga piu' bassa che si scorre col dito; la sfumatura a
    destra dice che c'e' altro. Anche "Ordina" su una riga sola che scorre. */
@@ -6096,7 +5860,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
  .pegruppi{margin-bottom:6px!important}#pefiltri{margin-bottom:8px!important}
  .peth button.pec{flex:none;white-space:nowrap}
 }
-
 /* v9.235 VOLATILITA' E RISCHIO (13d_vol_rischio.js) in cima alla scheda Volatilita' */
 #vlrischio:empty{display:none}#vlrischio{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
 .vr{padding:18px 20px}
@@ -6234,7 +5997,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 @keyframes ap-pop{0%,24%{transform:scale(0)}34%{transform:scale(1.3)}42%,100%{transform:scale(1)}}
 @keyframes ap-swc2{0%,22%{transform:none}32%,100%{transform:translateX(12px)}}
 @keyframes ap-linea{0%,10%{stroke-dashoffset:90}50%,100%{stroke-dashoffset:0}}
-
 /* v9.243 (Ya, 05/12/2026) orologio su una riga, allineato alle date dell'asse del tempo (posizione calcolata da 13c_candele.js);
    linee del Report COT in bianco (neutre: verde e rosso restano per comprano / vendono e per l'esito) */
 .vfc-clk{width:auto;display:flex;align-items:baseline;gap:4px;white-space:nowrap;right:4px;padding:1px 2px}
@@ -6270,27 +6032,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .kzar:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .kzevn{min-width:52px;text-align:center;font:600 12.5px system-ui;color:var(--mute);font-variant-numeric:tabular-nums}
 /* v9.246 Report COT: due card in alto, Comprano (verde) e Vendono (rosso), con i 5 mercati piu' forti */
-.chero{padding:18px 20px}
-.chtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.chtop h3{margin:4px 0 0}
-.chneu{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
-.chdue{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.chc{--k:var(--b);padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--k) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--k) 12%,transparent),transparent 70%),var(--card2,var(--card))}
-.chc.giu{--k:var(--s)}
-.chch{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.chch>span:nth-child(2){font:800 13px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
-.chci{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--k) 18%,transparent);color:var(--k)}
-.chci svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.chch b{margin-left:auto;font-size:30px;line-height:1;font-weight:800;color:var(--k);font-variant-numeric:tabular-nums}
-.chch small{font-size:12px;color:var(--mute);align-self:flex-end;padding-bottom:3px}
-.chl{display:flex;flex-direction:column;gap:7px}
-.chr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 38px;align-items:center;gap:10px;font-size:13.5px}
-.chrn{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chrb{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.chrb i{display:block;height:100%;border-radius:99px;background:var(--k)}
-.chr b{text-align:right;color:var(--k);font-variant-numeric:tabular-nums}
-.chr em{font:700 10.5px system-ui;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:var(--k);text-align:right}
-.chalt{margin-top:8px;font-size:12px;color:var(--mute)}
-@media (max-width:760px){.chdue{grid-template-columns:1fr}.chr{grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 36px;gap:10px}}
 /* v9.246 legenda del grafico: simbolo del Report COT tratteggiato davvero; pulsante del profilo con la spunta "Salvato" */
 .vfc-leg .lg-lcot,.vfc-leg .lg-cot{width:2px;height:12px;border:0;border-radius:0;background:repeating-linear-gradient(to bottom,var(--ink) 0 3px,transparent 3px 5px)}
 .vfc-pfb.ok{border-color:var(--b);color:var(--b)}
@@ -6402,7 +6143,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .phcap:hover .phcap-ed,.phcap:focus-within .phcap-ed{stroke:var(--acc)}
 .phfin{white-space:nowrap}
 @media (max-width:430px){.phbig b{font-size:24px}}
-
 /* v9.254 esecuzione del mese in fondo alla lista */
 .pesec-in{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .pesec-in .pesec-t{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
@@ -6427,7 +6167,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
    (colonna sinistra = 1,35/2,35 dello spazio meno 24px di spazio, meno il margine interno di 27px della card) */
 @media (min-width:1001px){#port .phrk3{display:grid;grid-template-columns:calc((100% + 30px)*0.574468 - 15px) minmax(0,1fr)}
  #port .phrk3>details.info{position:absolute;right:0;top:12px;margin:0}#port .phrk3>div:nth-child(2){padding-right:30px}}
-
 /* v9.254 azioni scelte a pagine: selettore + pagine sovrapposte (altezza fissa = la pagina piu' alta) */
 .paz-sw{display:flex;gap:4px;padding:3px;margin:2px 0 8px;border:1px solid var(--line);border-radius:99px;background:var(--soft);width:max-content;max-width:100%;overflow-x:auto}
 .paz-sw button{flex:none;padding:6px 14px;border:0;border-radius:99px;background:none;color:var(--mute);font:700 12.5px system-ui;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -6437,7 +6176,6 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .paz-pg{grid-area:1/1;display:flex;flex-direction:column;gap:6px;visibility:hidden;pointer-events:none}
 .paz-pg.on{visibility:visible;pointer-events:auto}
 @media (max-width:520px){.paz-sw{width:100%}.paz-sw button{flex:1;padding:6px 6px}}
-
 /* v9.254 invito a Premium sotto le card dei portafogli (Basic) */
 .pdx-inv{display:flex;align-items:center;gap:14px;margin:12px 0;padding:12px 16px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
 .pdx-inv[hidden]{display:none}
@@ -6587,7 +6325,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .aze-pros{background:transparent;border-style:dashed;color:var(--ink2)}
 @media (pointer:coarse){.aze{width:22px;height:22px;font-size:11px}}
 .ptip span.up{color:var(--b)}.ptip span.down{color:var(--s)}
-
 /* v9.275 Agenda: previsto e precedente dei dati, conti della settimana */
 .setw-at{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
 .setw-cn{display:block;font-size:13.5px}.setw-mia{color:var(--warn)}
@@ -6654,7 +6391,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .azsg .azsgh{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
 .azsg .azsg-g .p{display:flex;align-items:center;justify-content:flex-end}
 .azsg .azsg-g .le{font-style:normal;min-width:66px;padding:3px 8px}
-
 /* ============ v9.283 OPPORTUNITA' DELLA DASHBOARD (04w_opportunita.js): rialziste, ETF in euro, orari italiani ============
    v9.285 (Ya, 07/12/2026) APERTA A TUTTI I PREMIUM: la card compare solo quando ci sono i dati (D.opp, cifrati Premium)
    e prende il posto della vetrina dell'Azionario (#topaz). Chi e' Basic non ha D.opp: vede la vetrina come prima. */
@@ -6727,12 +6463,10 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
  #dopp .oagg{white-space:normal;border-radius:14px}#dopp .oagg .osep{display:none}#dopp .oagg .ost{display:block}
  #dopp .otm{grid-template-columns:minmax(0,1fr);gap:6px}#dopp .ods{text-align:left}#dopp .obar{margin:4px 0 14px}
  #dopp .otl{grid-template-columns:1fr 1fr}}
-
 /* v9.282 email mascherate nel pannello Admin (40_admin.js): tocco = email intera */
 .admail{all:unset;cursor:pointer;font:inherit;color:inherit;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
 .admail:hover{border-bottom-color:var(--acc)}.admail:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .admail.on{color:var(--acc)}
-
 /* v9.284 GUIDA BROKER nella (i) di Opportunita': una riga per broker, pallino colorato = adatto all'esecuzione serale */
 #dopp .obrk{display:grid;gap:4px;margin:2px 0 8px;width:100%;max-width:100%;box-sizing:border-box}
 #dopp .obr{display:grid;grid-template-columns:10px 104px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px;min-width:0;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px;line-height:1.3}
@@ -6750,8 +6484,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
  #dopp .obr span{grid-column:2/4;grid-row:2}}
 @media (max-width:760px){.adn span{font-size:11px}}
 @media (max-width:420px){.adn{padding:8px}.adn span{font-size:10.5px;white-space:nowrap}.adn.passati span{white-space:normal}}
-
-
 /* ============ v9.286 COSTO DELLA VITA (44_costo_vita.js, pagina Mercati, libera per tutti) ============
    Colori: rosso = costo in aumento, verde = costo in calo. Spie in 4 colonne (2 su tablet, 1 su telefono). */
 #costo{--cvsu:#ff5d73;--cvgiu:#4fd6a3}
@@ -6826,7 +6558,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #dopp .obell{cursor:default;color:#5d6472;border-color:var(--line)}#dopp .obell:hover{color:#5d6472;border-color:var(--line)}
 #dopp .obell.on,#dopp .obell.on:hover{color:#f3c75f;border-color:color-mix(in srgb,#f3c75f 55%,var(--line));background:color-mix(in srgb,#f3c75f 10%,transparent)}
 #dopp .oav{justify-content:flex-start}#dopp .oav svg{flex:none;color:#f3c75f}
-
 /* ============ v9.289 DASHBOARD SMART (Ya, 07/12/2026): riga in alto con 4 riquadri, posizionamento nel Report COT,
    Paesi in una scheda propria, grafico dei portafogli nella pagina Portafogli ============ */
 #kpis.kzg{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -6847,7 +6578,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #dopp .ovb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}#dopp .ovb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4fd6a3,#2ec4b6)}
 @media (max-width:760px){#dopp .ovgr{grid-template-columns:1fr;gap:12px}}
 @media (max-width:480px){#dopp .ovr{grid-template-columns:96px minmax(0,1fr);row-gap:4px}#dopp .ovr em{grid-column:1/3}}
-
 /* v9.292 COMMUNITY "Costo della vita" (44b_comunita.js): "Anche per me" sulle spie + discussione della settimana */
 #costo .cvanche{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
 #costo .cvanche button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:700 12px system-ui;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
@@ -6887,7 +6617,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 #costo .cvmodb{display:flex;gap:6px;flex:none}#costo .cvmodb button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:700 12px system-ui;cursor:pointer}
 @media(max-width:600px){#costo .cvtema{flex-direction:column;gap:8px}#costo .cvscrivi,#costo .cvnick,#costo .cvmsg{grid-template-columns:30px minmax(0,1fr)}#costo .cvav{width:30px;height:30px;font-size:12px}
  #costo .cvnrow{grid-template-columns:1fr 1fr}#costo .cvnrow .cvpub{grid-column:1/-1;margin-left:0}#costo .cvmodr{flex-direction:column}}
-
 /* v9.294 box "Mutuo prima casa" (44_costo_vita.js) */
 #costo .cvmutuo{margin-top:12px}
 #costo .cvmtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -6985,7 +6714,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .kzal2 .kza{flex-direction:column;align-items:flex-start;gap:4px}
 .kzal2 .kza .kzan{font-size:13px}
 .kzal2 .kza b{font-size:11.5px;padding:2px 8px}
-
 /* v9.299 Agenda rinnovata */
 .ag-c{margin-top:14px;display:grid;gap:12px}
 .ag-ev{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card)}
@@ -7098,7 +6826,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .azhr .azisin+.pdfbtn{margin-left:0}
 .azhr .pisin{height:32px}
 @media (max-width:600px){.azhr .azisin .pisin{font-size:12px}}
-
 /* v9.306 Carburanti in Europa (44_costo_vita.js carbUE) */
 #costo .cvue{margin-top:12px}
 #costo .cvue-sw{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);margin-bottom:12px}
@@ -7131,13 +6858,10 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .phero .phper button.on{background:rgba(45,212,191,.16);color:var(--ink)}
 .phbig .phpct small{font:600 13px system-ui;color:var(--mute);margin-left:2px}
 @media (max-width:760px){.phero .phper{display:flex;width:100%;box-sizing:border-box}.phero .phper button{flex:1;text-align:center;padding:7px 4px}}
-
 /* v9.308 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
 .ag-cd{font:700 11.5px system-ui;color:#f5a524;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.35);padding:2px 8px;border-radius:999px;white-space:nowrap}
-
 /* v9.309 Dashboard senza la card "Prossimi dati": le card della prima riga si dividono lo spazio (niente buco) */
 #kpis.kzg{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-
 /* v9.310 card "Prossimi dati ad alto impatto": tutti gli eventi, righe compatte (giorno solo sulla prima riga del giorno) */
 .kzlista .kzl{display:flex;flex-direction:column;min-height:0;max-height:280px;overflow-y:auto;scrollbar-width:thin}
 .kzlista .kzlr{display:grid;grid-template-columns:58px 40px minmax(0,1fr) auto;align-items:center;gap:6px;padding:3px 0;font:600 12.5px system-ui;color:var(--ink)}
@@ -7147,7 +6871,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 .kzlista .kzlr b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kzlista .kzlr em{font-style:normal;font:700 10px system-ui;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 @media (max-width:600px){.kzlista .kzl{max-height:none}.kzlista .kzlr{grid-template-columns:64px 44px minmax(0,1fr) auto;font-size:13.5px;padding:5px 0}}
-
 /* v9.310 Community: pollice su verde, giu' rosso, bandierina gialla per segnalare; ringraziamento; commento dal link */
 #costo .cvazioni .su{color:#4fd6a3}#costo .cvazioni .giu{color:#ff5d73}
 #costo .cvazioni .su.on{background:rgba(79,214,163,.16);border-color:rgba(79,214,163,.45)}
@@ -7163,7 +6886,6 @@ html.ev-taglia,html.ev-taglia body{overflow-x:clip}
 /* v9.310 card stretta (4 card in riga sul PC): senza la valuta il nome dell'evento si legge intero */
 @container (max-width:320px){.kzlista .kzlr{grid-template-columns:54px 38px minmax(0,1fr);gap:6px}.kzlista .kzlr em{display:none}}
 @container (max-width:320px){.kzlista .kzlr{grid-template-columns:50px 38px minmax(0,1fr);align-items:start}.kzlista .kzlr b{white-space:normal;line-height:1.25}}
-
 /* v9.311 copertine di Paesi e Notizie: sigle dei paesi, pillole delle uscite */
 .hbsig{font-size:15px;opacity:.6;letter-spacing:.5px}
 .hbpill{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.4}.hbpill.on{stroke:var(--acc);opacity:.8}
@@ -7249,7 +6971,6 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
 /* v9.324 esito dell'Agenda: solo i riquadri con il dato uscito, la griglia si adatta al loro numero */
 .ag-g.ag-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.ag-g.ag-g1{grid-template-columns:1fr}
 @media (max-width:760px){.ag-g.ag-g2{grid-template-columns:1fr}}
-
 /* v9.326 LOGO DEFINITIVO (Ya, 10/12/2026: "logo definitivo il 3"): icona EV a tratto unico + EdgeValor su una riga */
 .blogo{align-items:center;gap:9px}.blogo svg.evm{width:30px;height:30px;flex:none;display:block}.blogo b{font:700 18px/1 "Inter",system-ui,sans-serif;letter-spacing:-.4px}
 html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;flex:none}
@@ -7289,17 +7010,14 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
    FISSA: "Salvataggio…" / "Salvato" / nome non cambiano piu' la misura della barra, quindi il grafico non si ridisegna */
 .vfc-pfn{width:150px;max-width:150px;justify-content:space-between}
 @media(max-width:600px){.vfc-pfn{width:112px;max-width:112px}}
-
 /* v9.334 esito con 4 riquadri: 2 per riga su PC e tablet, 1 su telefono */
 .ag-g.ag-g4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.ag-g.ag-g4{grid-template-columns:1fr}}
-
 /* v9.336 Registro anomalie: tasto Riavvia (un click) */
 .anriavvia{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid rgba(45,212,191,.45);border-radius:12px;background:rgba(45,212,191,.10);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .anriavvia:hover{background:rgba(45,212,191,.18)}.anriavvia:disabled{opacity:.6;cursor:progress}
 .anriavvia svg{width:22px;height:22px;flex:none;fill:none;stroke:#2dd4bf;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .anriavvia span{display:flex;flex-direction:column;gap:2px;min-width:0}.anriavvia b{font-size:15px}.anriavvia small{color:var(--ink2);font-size:12.5px;line-height:1.35}
-
 /* v9.337 Trimestrali delle azioni: righe nome + simbolo | giorno · ora italiana */
 .ag-conti .tri-h{display:flex;align-items:center;gap:8px}.ag-conti .tri-h .ag-lab{margin:0}
 .ag-conti .tri-sub{margin:4px 0 4px;color:var(--mute);font-size:13px}
@@ -7311,10 +7029,8 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 /* v9.427 esito dei conti usciti al posto dell'orario */
 .tri-es{font-weight:700;color:var(--ink)}.tri-es.su{color:var(--b)}.tri-es.giu{color:var(--s)}
 .tri-vuoto{color:var(--ink2);font-size:14px;margin:6px 0 0}
-
 /* v9.338 Indici ETF: niente fascia di stato; "non verificata" al posto della lancetta */
 #dopp .oga .ono{color:var(--mute);font-weight:700}
-
 /* v9.340 Agenda: esito quantitativo (una card per tutti i mercati) */
 .aq .aq-dato{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.aq .aq-dato.aq-d2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
 .aq-t{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);min-width:0}
@@ -7344,7 +7060,6 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 @media (max-width:520px){.aq .aq-dato,.aq .aq-dato.aq-d2{grid-template-columns:1fr;gap:6px}
  .aq-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px;padding:8px 12px}
  .aq-t span{font-size:11.5px}.aq-t b{margin:0;text-align:right;font-size:17px}.aq-t small{grid-column:1/-1;text-align:right}}
-
 /* v9.345 trimestrali cliccabili: aprono la scheda dell'azione */
 .tri-r[data-tri]{cursor:pointer;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
 .tri-r[data-tri]:hover,.tri-r[data-tri]:focus-visible{background:rgba(255,255,255,.04);outline:none}
@@ -7681,23 +7396,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-dcv input{width:40px}
 /* ---------- v9.399 CIMA DELLA SCHEDA CRYPTO (38b_onchain.js): 4 riquadri + un solo grafico di Bitcoin con gli indicatori ---------- */
 .ocsez{margin:4px 0 26px}.ocsez h2{display:flex;align-items:center;gap:8px;margin:22px 0 12px}
-.octiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.octl{min-width:0;position:relative;border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px;background:linear-gradient(180deg,var(--card),var(--card2));transition:border-color .2s,transform .2s,box-shadow .2s}
-.octl:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:0 10px 24px rgba(0,0,0,.25)}
-.octl>small{display:flex;align-items:center;gap:6px;color:var(--mute);font:700 11.5px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
-.octl small .info summary{width:20px;height:20px;font-size:12px}
-.octt{min-width:0;overflow:hidden;text-overflow:ellipsis}.octl>small .info,.octl>small .oclk{flex:0 0 auto}
-.octl small .info>div{white-space:normal;font:400 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);text-align:left}
-.octl small .info>div b{font-weight:700;color:var(--ink)}
-.ocvr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px}
-.ocvr>b{font:800 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ocvr>span{font:700 11.5px/1 system-ui,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:4px 8px;border-radius:99px;white-space:nowrap}
-
-.occic{position:absolute;left:0;bottom:0;height:3px;width:var(--w);border-radius:0 0 0 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 35%,transparent),var(--acc))}
 .oclk{font:800 9.5px system-ui,sans-serif;font-style:normal;color:#8fb3ff;background:rgba(143,179,255,.12);padding:2px 6px;border-radius:6px}
-.ocpr>b{display:none}.ocpr>span{display:none}.ocpr .ocpb{margin-top:6px;padding:4px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocpb{margin-top:8px;padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink);font:700 12px system-ui,sans-serif;cursor:pointer}
-.ocpb:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}
 .occard{position:relative;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2))}
 .ocbar2{padding-right:44px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .ocgrp{display:flex;align-items:center;gap:8px}.oclab{color:var(--mute);font:700 11.5px system-ui,sans-serif;white-space:nowrap}
@@ -7718,7 +7417,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .ocstat b{font:800 20px system-ui,sans-serif;color:var(--zc);white-space:nowrap}.ocstat span{color:var(--ink2);font-size:13px;line-height:1.45}
 .ocpie{color:var(--mute);margin-top:8px}
 @media (max-width:760px){.ocsez h2{font-size:20px}}
-@media (max-width:380px){.ocvr>b{font-size:14.5px}.ocvr>span{font-size:10.5px;padding:3px 7px}}
+@media (max-width:380px){}
 /* v9.400 zoom del grafico on-chain: pulsanti in basso a sinistra del prezzo; riga trascinabile tra prezzo e pannello */
 .oczm{position:absolute;left:10px;top:8px;display:flex;gap:4px;z-index:2}
 .oczm button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(14,16,21,.85);color:var(--ink2);font:700 15px/1 system-ui,sans-serif;cursor:pointer;transition:color .15s,border-color .15s}
@@ -7732,7 +7431,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 @media (max-width:760px){.ocfull .oclab{display:none}.ocfull .ocbar2{padding-right:44px}.ocfull .ocbar2{gap:6px}.ocfull .ocleg{font-size:11px;margin:2px 0}}
 @media (max-width:900px){.ocbar2{flex-direction:column;align-items:stretch}.ocgrp{justify-content:space-between}}
-@media (max-width:760px){.octiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ocvr>b{font-size:16px}.octl{padding:10px 11px 12px}.ocstat{flex-direction:column;align-items:flex-start;gap:4px}.occard{padding:12px}
+@media (max-width:760px){.ocstat{flex-direction:column;align-items:flex-start;gap:4px}.occard{padding:12px}
  .ocbar2{padding-right:0}.ocgrp{min-width:0;flex-direction:column;align-items:stretch;gap:5px}.ocgrp:first-child .oclab{min-height:34px;display:flex;align-items:center}.ocseg{width:100%;overflow-x:auto;scrollbar-width:none}.ocseg button{flex:1 1 auto;justify-content:center;padding:7px 6px;font-size:11.5px}}
 /* ---------- v9.401 ALGORITMO RANGE 5G sul grafico a candele (13c_candele.js): ventaglio dei prossimi 5 giorni ---------- */
 .vfc-rgf{fill:color-mix(in srgb,var(--acc) 13%,transparent);stroke:none}
@@ -7742,7 +7441,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .lg-rngv .rg-da{color:var(--ink3,#8a94a6);font-size:12px}.lg-rngv.vec .rg-da{color:#f5a524}.lg-rngv.vec .lg-rng{opacity:.45}
 .lg-rng{display:inline-block;width:14px;height:8px;border-radius:2px;background:color-mix(in srgb,var(--acc) 30%,transparent);border:1.5px solid var(--acc)}
 .lg-rngv .info summary{width:18px;height:18px;font-size:11px}.lg-rngv .info>div{font:400 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink2);white-space:normal}
-
 /* v9.402 Range 5G: pulsante Fissa/Sblocca, ventaglio fissato (pieno, ambra) e ventaglio vivo tenue quando ce n'e' uno fissato */
 .rg-fx{font:600 11.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:4px 9px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;margin-left:2px}
 .rg-fx:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
@@ -7759,7 +7457,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
  .tvpannello.v2 .tvchart:has(.lg-rngx),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="1"]){height:clamp(560px,84dvh,780px)}
  .tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="2"]),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="3"]),.tvpannello.v2 .tvchart:has(.lg-rngv):has(.vfc-w[data-np="4"]){height:clamp(620px,92dvh,860px)}
 }
-
 /* v9.402 Range 5G a due colori: verde = fin dove puo' salire, rosso = fin dove puo' scendere */
 .vfc-rgf.su{fill:rgba(31,196,140,.14)}.vfc-rgf.giu{fill:rgba(255,77,77,.13)}
 .vfc-rgl.su{stroke:#1fc48c}.vfc-rgl.giu{stroke:#ff4d4d}.vfc-rgc{stroke:var(--ink3,#8a94a6)}
@@ -7774,7 +7471,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .rg-a{display:none}
 @media (max-width:640px){.rg-w{display:none}.rg-a{display:inline}.lg-rngv,.lg-rngx{gap:4px 6px}}
 .lg-rngv .info b.rg-su{color:#1fc48c}.lg-rngv .info b.rg-giu{color:#ff4d4d}
-
 /* v9.403 (Ya: "colori neutri, biancastro non accecante") il ventaglio non indica la direzione: niente verde/rosso, solo prezzi del range */
 .vfc-rgf.su,.vfc-rgf.giu{fill:rgba(226,232,240,.07)}
 .vfc-rgl.su,.vfc-rgl.giu,.vfc-rgxl.su,.vfc-rgxl.giu{stroke:rgba(226,232,240,.72)}
@@ -7784,7 +7480,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .rg-su,.rg-su b,.rg-su span,.rg-giu,.rg-giu b,.rg-giu span{color:var(--ink2,#c3cad5)}
 .lg-rngv .rg-su b,.lg-rngv .rg-giu b,.lg-rngx .rg-su b,.lg-rngx .rg-giu b{color:var(--ink,#e8edf3)}
 .lg-rngv .info b.rg-su,.lg-rngv .info b.rg-giu{color:var(--ink,#e8edf3)}
-
 /* v9.405 riga "VIX sopra 30" nella card Movimento atteso dal VIX */
 .vr-vp{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);font-size:13.5px;color:var(--ink2,var(--mute))}
 .vr-vp b{color:var(--ink)}.vr-vp b.up{color:var(--b)}
@@ -7792,7 +7487,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .vr-vp.on{border-color:color-mix(in srgb,var(--s) 45%,transparent);background:color-mix(in srgb,var(--s) 8%,transparent)}.vr-vp.on .vr-vpt{background:var(--s);color:#fff}
 .vr-vp .info summary{width:18px;height:18px;font-size:11px}
 .vr-vp b{white-space:nowrap}.vr-vp details.info{display:inline-block;vertical-align:middle;margin-left:4px}
-
 /* v9.406 menu del tasto destro sul grafico: stile del menu dei disegni (.vfc-tm) + separatore e prezzo in grassetto */
 .vfc-ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}.vfc-ctx span b{font-variant-numeric:tabular-nums;color:var(--ink)}
 .vfc-ctx button svg{color:var(--acc,#2bb5a0)}.vfc-ctx button[disabled]{opacity:.4;cursor:default}
@@ -7898,7 +7592,6 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 #costo .cvcom.cvtop .cvtit{font-size:18px}
 /* v9.424 Basic: il lucchetto di "Cosa comprare e quanto" riempie la colonna sinistra della griglia (niente vuoto) */
 .plkgrid3>.plk.pcomp{margin:0;min-height:320px;height:100%;align-content:stretch}
-
 /* v9.435 FINESTRA SEPARATA DEL GRAFICO (47a_finestra.js): barra in alto, grafico a tutta pagina sotto, copertura di pausa */
 html.eb-fin,html.eb-fin body{overflow:hidden}
 .ebfin-bar{position:fixed;z-index:9700;left:0;right:0;top:0;height:30px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;background:#0b0f15;border-bottom:1px solid #1f2836;color:#9fb0c6;font:600 12.5px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden}
@@ -7919,7 +7612,6 @@ html.eb-fin .vfc-w.vfc-full{top:30px;height:calc(100% - 30px);bottom:auto}
 .vfc-popav{position:absolute;z-index:40;top:54px;right:14px;max-width:300px;padding:10px 12px;border-radius:11px;background:#11161f;border:1px solid #f0b94d;color:#eef2f8;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 14px 30px rgba(0,0,0,.5)}
 html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra separata non si esce dalla pagina intera */
 @media (max-width:600px){.ebfin-st{display:none}}
-
 /* v9.441 riquadro "COT: speculatori e commerciali" (13c_candele.js): azzurro = speculatori, grigio = commerciali,
    pallini verdi/rossi agli incroci; etichette a destra coi colori delle linee; voci in legenda con la (i) */
 .vfc-cnc{fill:none;stroke:#38bdf8;stroke-width:1.7;stroke-linejoin:round}
@@ -7933,7 +7625,6 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-leg .lg-ccm{background:#9aa6bd;margin-left:6px}
 .vfc-tnc{color:#38bdf8}.vfc-tcm{color:#9aa6bd}
 .vfc-ctx kbd.vfc-ok{color:var(--b);font-weight:700}   /* v9.445 voce gia accesa nel menu del pannello */
-
 /* v9.447 link dell'immagine del grafico: avviso breve e galleria "Le mie immagini" (13c_candele.js) */
 .vfc-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:1400;padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px "Inter",system-ui;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .vfc-toast.on{opacity:1;transform:translate(-50%,0)}
@@ -8161,7 +7852,6 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
  .idpro{padding:16px;gap:14px}.ida.g{width:64px;height:64px;font-size:24px}.idst{width:100%;justify-content:space-between;gap:10px}#idee .iddet h1{font-size:20px}.idgb .idbtn{margin-left:0;width:100%;justify-content:center}
  .idcml{max-height:none}.idfi .idbtn{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.idc,.idbtn{transition:none}.idc:hover{transform:none}.vfc-btn .vfc-pubb.idluce{animation:none}}
-
 /* ===== v9.476 NOTIFICHE DELLA COMMUNITY (44d_idee.js): riquadri in alto a destra, si chiudono con un clic ===== */
 .idnt{position:fixed;top:80px;right:14px;z-index:1600;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 28px));pointer-events:none}
 .idnc{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc,#2ee6c1);box-shadow:0 14px 34px rgba(0,0,0,.5);cursor:pointer;animation:idntin .22s ease-out;transition:opacity .18s,transform .18s,border-color .15s}
@@ -8198,7 +7888,6 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .vfc-gw .vfc-dt>*{flex:none}
 /* v9.482 Bitcoin e dollaro: sfondo verde tenue dove il dollaro e' in calo deciso */
 .vfc-dlz{fill:var(--b);opacity:.12}
-
 /* ===== v9.488 DIARIO DEI BACKTEST (pannello "Le mie operazioni") */
 .vfc-sess{padding:4px 0 14px}
 .vfc-sessh{padding:14px 14px 0;font:600 14px "Inter",system-ui;color:var(--ink)}
@@ -8399,14 +8088,10 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 /* ===== v9.560 doppioni, seconda passata ===== */
 .scrh .scapri{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px system-ui;color:var(--ink2);transition:border-color .15s,color .15s}
 .scrh .scapri:hover,.scrh .scapri:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
-.scrh.scrchiuso{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.scrh.scrchiuso h2{margin:0}
-.scrh .scrn{font-size:13px;color:var(--ink2)}.scrh.scrchiuso .scapri{margin-left:auto}
 .fc-stato .fc-et{display:block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
 .vfsc .vfchip-s button{white-space:nowrap}
 /* sul telefono, scelto lo strumento, i pulsanti si chiudono: "Cambia strumento" li riapre (prima serviva la tendina) */
-.mkcambia{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px system-ui;color:var(--ink2)}
-.mkcambia:hover,.mkcambia:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));color:var(--ink)}
-@media (min-width:761px){.mkcambia{display:none}}
+@media (min-width:761px){}
 .vfsc .vfsc-r{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}.vfsc .vfsc-r .vfetich{flex:0 1 auto;width:auto;margin:0}
 /* v9.561 chiusura unica: anche Assistenza (.fb2 .fbx) e Guida (#gchiudi) hanno la stessa X 34x34 con bordo */
 .fb2 .fbx,#gchiudi{box-sizing:border-box;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);
@@ -8481,7 +8166,7 @@ html.nd #sig>.nd-su{top:58px;bottom:0;left:0;right:0;border-radius:18px 18px 0 0
 /* v9.589 Registro anomalie: tasti per rimettere in moto il terminale */
 .anpassi{display:grid;gap:8px;margin:0 0 10px}.anpasso{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer}.anpasso b{font-size:14px}.anpasso small{font-size:12.5px;line-height:1.35;color:var(--ink2)}.anpasso:hover{border-color:rgba(45,212,191,.55)}.anpasso.conf{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.anpasso:disabled{opacity:.6}.anmet{margin:0 0 6px;font-size:12.5px;color:var(--ink2)}
 /* v9.589 Crypto su schermi di mezzo: le colonne si toccavano; restano prezzo, variazioni, volume e distanza dal massimo (il resto nel profilo della moneta) */
-@media (min-width:821px) and (max-width:1300px){.cyr .cyc-spk,.cyr .cyc-vol30{display:none!important}.cyth button.cyc,.cyth span.cyc{font-size:11px;letter-spacing:.02em}.cyr{grid-template-columns:minmax(150px,1.5fr) minmax(0,1.15fr) repeat(3,minmax(0,.9fr)) minmax(0,1.15fr) minmax(0,.95fr);gap:0 10px}.cyfond .cyr{grid-template-columns:minmax(140px,1.4fr) minmax(0,1.1fr) repeat(3,minmax(0,.85fr)) repeat(2,minmax(0,1.1fr)) minmax(0,.9fr)}}
+@media (min-width:821px) and (max-width:1300px){}
 /* v9.590 nuova Dashboard, ritocchi: stesso margine interno in tutte le card, nomi mai a capo, "nuovo" = pallino sui telefoni stretti */
 @media (min-width:761px){html.nd #sig>.kzbv{padding:22px 28px 20px}}
 .nd-seg:last-child{margin-bottom:0}.nd-seg b{white-space:nowrap}
@@ -8523,3 +8208,44 @@ html.np-aperto{overflow:hidden}.np-velo{position:fixed;inset:0;z-index:900;backg
 .np-pan[data-k="conto"] .pconto-t{float:right;margin:0 0 0 12px}
 /* v9.596 finestra delle offerte: stesso carattere anche nelle righe piccole, importo e rinnovo su una riga sola */
 .bfpiano,.bfpiano small,.bfpiano i,.bfpiano em,.bfpoi{font-family:"Inter",system-ui,sans-serif}.bfpiano{align-content:start}.bfpiano em{font-size:12px;line-height:16px;letter-spacing:-.1px}
+/* ===== v9.597 PAGINE COT, MACRO E CRYPTO (05b_pagine.js, 06, 07, 38b, 42; Ya 24/12/2026: anteprime approvate) =====
+   mz-c card, mz-h card in alto, mz-t titolo, mz-col colonne, mz-r riga (r3/r4/rd/rc = quante colonne), mz-b barra, mz-v freccia */
+.mz{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}#alist.mz,#posiz{margin-top:20px}
+.mz-c{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));padding:20px 24px;min-width:0;box-sizing:border-box}.mz-c.mz-h{border-color:color-mix(in srgb,var(--acc) 45%,transparent);padding:24px 28px}
+.mz-t{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;margin-bottom:6px}.mz-h>.mz-t{margin:0}.mz .mz-t>*{margin-top:0;margin-bottom:0}.mz .mz-t h2{margin:0;white-space:nowrap;font-size:26px;line-height:34px;display:flex;align-items:center;gap:12px}.mz .mz-t h3{margin:0;font-size:16px;line-height:24px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700;display:flex;align-items:center;gap:10px}
+.mz-t .info{margin:0;flex:none}.mz-t .info>div{font:400 13.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:var(--ink2);text-transform:none}.mz-t small{font-size:12px}
+.mz-p{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12px;line-height:18px;color:var(--ink2);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mz .up{color:#4fd6a3}.mz .dn{color:#f2716b}.mz .mu{color:var(--mute)}.mz button{font-family:inherit}
+.mz-col{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:22px}.mz-col>div{text-align:center;padding:0 14px;border-left:1px solid var(--line);display:grid;gap:4px;justify-items:center;align-content:start;min-width:0}.mz-col>div:first-child{border:0}
+.mz-col b{font-size:28px;line-height:36px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.mz-col b{height:36px}.mz-col b i{font-style:normal;font-size:.8em;line-height:1}.mz-col span{font-size:13px;color:var(--ink2);font-weight:600}.mz-col small{font-size:12.5px;color:var(--mute)}
+.mz-q b{font-size:20px;letter-spacing:-.3px}.mz-luc svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:#8fb3ff;stroke-width:2}.mz-pr{all:unset;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--acc)}
+.mz-seg{display:flex;gap:4px;height:9px;margin-top:22px}.mz-seg i{border-radius:9px;min-width:4px}.mz-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.mz-r{all:unset;box-sizing:border-box;width:100%;display:grid;align-items:center;gap:14px;min-height:46px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink);cursor:pointer;padding:5px 0}.mz-t+.mz-r,.mz-la+.mz-r,.mz-ap>.mz-r:first-child{border-top:0}
+.mz-r>b{font-weight:650;line-height:19px;min-width:0;overflow-wrap:break-word}.mz-r>b small{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}.mz-r em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.mz-r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.mz-r4{grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) 96px 14px}.mz-r4 em{font-size:13.5px}.mz-r4 em span+span{margin-left:8px}
+.mz-rd{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 80px 70px minmax(0,1.1fr) 14px;min-height:52px}.mz-fr{font-size:13px;text-align:right}
+.mz-rc{grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 84px 84px 84px 14px;min-height:54px}.mz-pz{text-align:right}.mz-pz small{display:none}.mz-pcs{text-align:right}.mz-th{cursor:default;min-height:34px;font-size:12px;border:0;color:var(--mute)}.mz-th span:nth-child(n+4){text-align:right}
+@media (hover:hover){.mz-r:not(.mz-th):hover>b,.mz-bt:hover b{color:var(--acc)}}.mz-r:focus-visible,.mz-bt:focus-visible,.mz-piu:focus-visible,.mz-g:focus-visible,.mz-v:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.mz-b{display:block;height:7px;border-radius:9px;background:rgba(255,255,255,.05);position:relative}.mz-b i{position:absolute;top:0;bottom:0;border-radius:9px}.mz-b u{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#667}
+.mz-l{display:block;width:100%;height:30px;overflow:visible}.mz-l path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.mz-l.alta{height:54px}
+.mz-v{all:unset;box-sizing:border-box;width:14px;height:24px;display:grid;place-items:center;justify-self:end;cursor:pointer;flex:none}.mz-v::before{content:"";width:7px;height:7px;border:solid var(--mute);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}.mz-v.giu::before,.mz-v.su::before{transform:translateY(-2px) rotate(135deg)}.mz-v.giu.su::before{transform:translateY(2px) rotate(-45deg)}
+button.mz-v{width:30px;height:30px;margin-right:-8px}
+.mz-ap{background:rgba(255,255,255,.025);border-radius:12px;padding:2px 14px;margin:0 -14px 12px}.mz-ap .mz-r{min-height:42px;font-size:14px}
+.mz-num{padding:12px 0 16px}.mz-num p{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:760px}.mz-num h4{margin:0 0 10px;font-size:13px;color:var(--ink2);font-weight:650}.mz-num dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px}.mz-num dt{font-size:12px;color:var(--mute)}.mz-num dd{margin:2px 0 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.mz-stato{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px;font-size:13.5px;color:var(--ink2)}.mz-stato strong{font-size:14.5px}
+.mz-g{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:650;color:var(--ink)}.mz-g svg{width:15px;height:15px;fill:none;stroke:var(--acc);stroke-width:2}
+.mz-det{padding:6px 0 4px}.mz-det .sct .card{background:rgba(255,255,255,.02)}
+.mz-verd{margin-top:18px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.mz-verd b{font-size:30px;line-height:38px;letter-spacing:-.5px}.mz-verd span{font-size:14px;color:var(--mute)}
+.mz-me{position:relative;height:10px;border-radius:9px;background:linear-gradient(90deg,#f2716b,#e9b44c,#4fd6a3);margin:26px 0 8px}.mz-me i{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #0d1117;box-sizing:border-box}
+.mz-la{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--mute)}.mz-fed{margin:6px 0 14px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}.mz-fed>b{font-size:22px;line-height:30px;font-variant-numeric:tabular-nums}.mz-fed span{font-size:13px;color:var(--mute)}
+.mz-piu{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;border-top:1px solid var(--line);padding-top:14px;color:var(--acc);font-weight:650;font-size:14px;text-align:center}.mz-vuoto,.mz-sotto{margin:4px 0 10px;font-size:13px;color:var(--mute)}
+.mz-sel{position:relative;padding:0;display:block}.mz-sel select{appearance:none;-webkit-appearance:none;background:none;border:0;color:inherit;font:inherit;padding:5px 28px 5px 12px;cursor:pointer;border-radius:99px}.mz-sel select option{background:var(--card);color:var(--ink)}.mz-sel::after{content:"";position:absolute;right:13px;top:10px;width:6px;height:6px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+.mz-bt{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14.5px;background:var(--card)}.mz-bt b{font-weight:650}.mz-bt small{font-size:14px;color:var(--mute)}.mz-bt .mz-v{margin-left:auto}
+#btc .ocsez>.mz{margin-bottom:26px}#btc .cysez{margin-top:26px}
+@media (max-width:760px){.mz{gap:14px}#alist.mz,#posiz{margin-top:14px}.mz-c,.mz-c.mz-h{padding:18px 16px;border-radius:16px}.mz-due{grid-template-columns:minmax(0,1fr);gap:14px}.mz .mz-t h2{font-size:23px}.mz-col b{font-size:21px;line-height:28px;height:28px}.mz-col>div{padding:0 5px}.mz-col span{font-size:12px}.mz-col small{font-size:11.5px;line-height:15px}
+ .mz-r{gap:9px;font-size:14px}.mz-r3{grid-template-columns:minmax(0,1fr) 90px 38px}.mz-r4{grid-template-columns:minmax(0,1fr) 62px 60px 12px;gap:8px}.mz-r4[data-str]{grid-template-columns:minmax(0,1fr) 74px 38px 12px}.mz-r4 em{font-size:13px}.mz-r4 em span+span{margin-left:4px}.mz-ap{padding:2px 10px;margin:0 -10px 10px}
+ .mz-q{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.mz-q b{font-size:17px;line-height:24px;height:24px}.mz-q>div:nth-child(odd){border-left:0}
+ .mz-rd{grid-template-columns:minmax(0,1fr) 54px 54px 48px 12px;min-height:58px}.mz-rd>b{white-space:normal;line-height:19px}.mz-fr{display:none}
+ .mz-rc{grid-template-columns:32px minmax(0,1fr) 54px 92px 12px;min-height:60px}.mz-pcs,.mz-th{display:none}.mz-pz{display:grid;gap:2px}.mz-pz small{display:block;font-size:12.5px}.mz-num dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:761px) and (max-width:1150px){.mz-q b{font-size:17px}.mz-q>div{padding:0 8px}}
+@media (max-width:359px){.mz-h>.mz-t{flex-wrap:wrap;gap:8px 12px}.mz-rd{grid-template-columns:minmax(0,1fr) 50px 44px 12px}.mz-rd .mz-l{display:none}.mz-rc{grid-template-columns:32px minmax(0,1fr) 88px 12px}.mz-rc .mz-l{display:none}.mz-q b{font-size:15px}}
