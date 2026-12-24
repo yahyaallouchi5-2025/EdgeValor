@@ -23,7 +23,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   localStorage.setItem("ebVerifica",JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("ebVerifica")||"{}"),s)));}catch(e){}};
  const pc=(x,d=2)=>x==null||isNaN(x)?"n/d":(x>0?"+":x<0?"−":"")+Math.abs(x).toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d})+"%";
  const col=x=>x==null?"":x>0?"up":x<0?"down":"flat";
- const prezzo=p=>{if(p==null)return"n/d";const d=p>=1000?2:p>=100?3:p>=10?3:4;return p.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});};
+ const prezzo=p=>{if(p==null)return"n/d";const d=p>=1000?2:p>=100?3:p>=10?3:4;return p.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});};
  const oraIt=u=>{if(!u)return"";const t=new Date(u.replace("Z",":00Z"));
   return t.toLocaleDateString(EB_LOC,{timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",year:"numeric"})+" ore "+t.toLocaleTimeString(EB_LOC,{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});};
  const sett=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/864e5/7));

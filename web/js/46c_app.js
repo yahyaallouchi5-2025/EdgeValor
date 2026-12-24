@@ -8,8 +8,8 @@
 (function(){try{
  const T_=x=>typeof T=="function"?T(x):x;
  let invito=null;                                    // evento beforeinstallprompt di Chrome (Android/PC), se arriva
- addEventListener("beforeinstallprompt",e=>{e.preventDefault();invito=e;});
- addEventListener("appinstalled",()=>{invito=null;});
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();invito=e;if(PC)disegnaPc();});
+ addEventListener("appinstalled",()=>{invito=null;segnaPc();chiudiPc();});
  const app=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
  const android=()=>/Android/i.test(navigator.userAgent);
  const S=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -24,7 +24,38 @@
        [ICO.tel,"Apri EdgeValor dalla Home","Poi attiva le notifiche negli alert"],[ICO.ing,"Impostazioni › App › EdgeValor › Notifiche","Attiva le notifiche e consenti i popup"]]};
  const IOS3=["Schermata di blocco","Centro notifiche","Banner"];
  let W=null;
- function apri(quale){if(W)return;const q=quale||(android()?"android":"ios");
+ // ---------- v9.603 APP SUL COMPUTER (Ya, 25/12/2026: "un pop-up che con un clic la rende un'app su Mac, senza farla lunga")
+ //   Riquadro in basso a destra, non copre il terminale. Tre casi:
+ //     1) Chrome ed Edge: pulsante "Installa", un clic (evento beforeinstallprompt);
+ //     2) Safari su Mac: Apple non permette il clic unico, quindi due passi con il disegno (File › Aggiungi al Dock);
+ //     3) altri casi (invito non arrivato): dove trovare la voce nel browser.
+ //   Compare da solo una volta per dispositivo (chiave ebAppPc); si riapre da "Installa l'app". DEBUG (F12): ebApp.pc()
+ const KP="ebAppPc";let PC=null;
+ const UA=navigator.userAgent,mac=()=>/Macintosh/.test(UA)&&!(navigator.maxTouchPoints>1);   // l'iPad si presenta come Mac
+ const computer=()=>mac()||/Windows NT|CrOS|X11; Linux/.test(UA);
+ const safari=()=>mac()&&/Safari\//.test(UA)&&!/Chrome|Chromium|Edg\//.test(UA);
+ const vistoPc=()=>{try{return localStorage.getItem(KP)==="1";}catch(e){return true;}};
+ const segnaPc=()=>{try{localStorage.setItem(KP,"1");}catch(e){}};
+ const DOCK=`<svg class="appc-ill" viewBox="0 0 300 96" aria-hidden="true"><rect class="pc-barra" x="8" y="6" width="284" height="16" rx="5"/>
+  <text x="20" y="17.5" class="pc-t f">Safari</text><g class="pc-file"><rect x="56" y="7.5" width="30" height="13" rx="4"/></g><text x="62" y="17.5" class="pc-t">File</text><text x="96" y="17.5" class="pc-t">${T_("Modifica")}</text>
+  <g class="pc-menu"><rect x="56" y="24" width="118" height="38" rx="6"/><rect class="pc-riga" x="64" y="31" width="60" height="4" rx="2"/><rect class="pc-voce" x="60" y="41" width="110" height="16" rx="4"/><text x="66" y="52.5" class="pc-t">${T_("Aggiungi al Dock")}…</text></g>
+  <rect class="pc-dock" x="90" y="70" width="120" height="22" rx="8"/>${[98,120,142].map(x=>`<rect class="pc-ic" x="${x}" y="74" width="14" height="14" rx="4"/>`).join("")}
+  <g class="pc-ev"><rect x="184" y="73" width="16" height="16" rx="4.5"/><text x="192" y="84.5">EV</text></g></svg>`;
+ function disegnaPc(){if(!PC)return;const n=mac()?T_("EdgeValor sul tuo Mac"):T_("EdgeValor sul tuo computer"),dove=mac()?T_("Si apre dal Dock, in una finestra tutta sua."):T_("Si apre come un programma, in una finestra tutta sua.");
+  const passo=(i,t)=>`<li><i>${i}</i><span>${t}</span></li>`;
+  const corpo=invito?`<button type="button" class="apora appc-si">${T_("Installa")}</button>`
+   :safari()?`${DOCK}<ol class="appc-p">${passo(1,T_("In alto apri il menu <b>File</b>"))}${passo(2,T_("Scegli <b>Aggiungi al Dock</b> e conferma"))}</ol>`
+   :`<ol class="appc-p">${passo(1,T_("Apri il menu <b>⋮</b> del browser, in alto a destra"))}${passo(2,T_("Cerca <b>Installa EdgeValor</b> e conferma"))}</ol>`;
+  PC.innerHTML=`<button type="button" class="apx" aria-label="${T_("Chiudi")}">&#x2715;</button>
+   <div class="appc-t"><img src="/icona-192.png" width="46" height="46" alt=""><div><h3>${n}</h3><p>${dove}</p></div></div>${corpo}`;
+  PC.querySelector(".apx").onclick=()=>{segnaPc();chiudiPc();};
+  const b=PC.querySelector(".appc-si");if(b)b.onclick=async()=>{const x=invito;invito=null;if(!x)return;let ok=false;
+   try{x.prompt();ok=(await x.userChoice).outcome=="accepted";}catch(e){console.warn("[EdgeValor] app sul computer:",e);}
+   console.log("[EdgeValor] app sul computer:",ok?"installata":"rimandata");segnaPc();chiudiPc();};}
+ function apriPc(){if(PC||W||app())return false;PC=document.createElement("div");PC.className="appc";PC.setAttribute("role","dialog");PC.setAttribute("aria-label",T_("Installa l'app"));
+  disegnaPc();document.body.appendChild(PC);requestAnimationFrame(()=>PC&&PC.classList.add("on"));console.log("[EdgeValor] app sul computer: riquadro",invito?"un clic":safari()?"Safari":"menu del browser");return true;}
+ function chiudiPc(){if(!PC)return;const p=PC;PC=null;p.classList.remove("on");setTimeout(()=>p.remove(),220);}
+ function apri(quale){if(!quale&&computer()){apriPc();return;}if(W)return;const q=quale||(android()?"android":"ios");
   W=document.createElement("div");W.className="apw";
   W.innerHTML=`<div class="apbox" role="dialog" aria-modal="true" aria-labelledby="apt">
    <button type="button" class="apx" aria-label="${T_("Chiudi")}">&#x2715;</button>
@@ -123,7 +154,12 @@
   const st=window.ebAccount&&ebAccount.stato&&ebAccount.stato();if(!st||!st.sessione||!st.profilo)return;
   if(document.querySelector(".cmodal,.ugw,.alw,.apw,.cons,#consenso:not([hidden])"))return;
   if(tour())clearInterval(prova);},15e3);
- window.ebApp={apri,app,android,tour};
+ // v9.603 sul computer: una volta, dopo il tutorial e senza altre finestre aperte
+ let giriPc=0;const provaPc=setInterval(()=>{if(!computer()||app()||vistoPc()||++giriPc>40){clearInterval(provaPc);return;}
+  const st=window.ebAccount&&ebAccount.stato&&ebAccount.stato();if(!st||!st.sessione||!st.profilo||!visto())return;
+  if(document.querySelector(".cmodal,.ugw,.alw,.apw,.vfc-full,.cons,#consenso:not([hidden])"))return;
+  if(apriPc())clearInterval(provaPc);},12e3);
+ window.ebApp={apri,app,android,tour,pc:apriPc};
  window.ebNovApp=()=>{if(!tour())apri();return document.querySelector(".apbox");};   // Novita'
  // link diretto: edgevalor.com/terminale/?app=1 apre il tutorial
  if(/[?&]app=1\b/.test(location.search))setTimeout(()=>apri(),1200);

@@ -131,8 +131,7 @@
   if(S.dati){dis();return;}
   if(!box.innerHTML.trim())box.innerHTML=ebSk(5,46);        // v9.82 sagoma mentre arrivano i dati
   // v9.201 Basic: al posto del riquadro vuoto il blocco "Passa a Premium" (come le altre sezioni Premium)
-  carica().then(d=>{if(d)dis();else box.innerHTML=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM&&window.ebBlocco
-   ?ebBlocco("Magnifiche 7","Quanto pesano Apple, Microsoft, Nvidia e le altre sull'S&P 500 e sul Nasdaq-100, e chi muove l'indice.",{velo:true,righe:4}):"";});}
+  carica().then(d=>{if(d)dis();else box.innerHTML=""; /* v9.602 Basic: la voce sta nel riquadro unico in fondo, 22_azioni.js */ });}
 
  window.ebMag7={monta,dati:()=>S.dati};
 }catch(e){console.warn("[EdgeValor] mag7",e);}})();

@@ -8267,3 +8267,35 @@ button.mz-v{width:30px;height:30px;margin-right:-8px}
 .vfc-fp{min-width:66px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:600 12px "Inter",system-ui;cursor:pointer}
 .vfc-fp:hover{border-color:rgba(255,77,77,.5)}.vfc-fp.on{border-color:rgba(255,77,77,.6);background:rgba(255,77,77,.14);color:var(--ss)}
 @media (max-width:600px){.vfc-sim .vfc-sims{grid-template-columns:repeat(3,1fr);gap:6px}.vfc-sim .vfc-sims div{padding:8px 9px;min-width:0}.vfc-sim .vfc-sims small{font-size:11px;line-height:1.2;min-height:2.4em}.vfc-sim .vfc-sims b{font-size:15px;white-space:nowrap}.vfc-sim .vfc-sims em{display:block;margin:1px 0 0;font-size:10.5px}.vfc-err~.vfc-simt{max-height:none}.vfc-err~.vfc-simt td small{display:none}.vfc-err~.vfc-simt th:nth-child(4),.vfc-err~.vfc-simt td:nth-child(4),.vfc-err~.vfc-simt th:nth-child(7),.vfc-err~.vfc-simt th:nth-child(5),.vfc-err~.vfc-simt td:nth-child(5),.vfc-err~.vfc-simt td:nth-child(7){display:none}.vfc-err~.vfc-simt :is(th,td){padding:8px 5px;font-size:12px}.vfc-fp{min-width:54px;padding:5px 7px;font-size:11.5px}}
+
+/* ---------- v9.602 RIFINITURE ---------- */
+/* riquadro Premium senza titolo: la spiegazione diventa il testo principale; con elenco: una riga per voce */
+.plk-t small+span{font-size:14.5px;color:var(--ink);font-weight:500}
+.plk-v{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:13.5px;color:var(--ink2)}
+.plk-v li{position:relative;padding-left:20px;line-height:1.4}
+.plk-v li::before{content:"";position:absolute;left:3px;top:.32em;width:5px;height:9px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.azclt[hidden]{display:none}
+/* insider: una riga sola al posto del secondo lucchetto */
+.ig-piu{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--acc);font:600 13.5px system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+.ig-piu:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+/* Community: niente titolo ripetuto, restano la (i) e Pubblica sulla stessa riga */
+#idee.fs-h2 .idtop h2{font-size:0;gap:0}
+/* riquadro unico dell'Azionario Basic: piu' largo, ogni voce su una riga; staccato dai settori */
+.plk-velo.plk-tutto{margin-top:20px}.plk-velo.plk-tutto .plk-in{max-width:680px}
+/* Basic: "Piu' detenuti" resta da sola, su PC si dispone su due colonne invece di allungarsi */
+@media (min-width:901px){.gi-cons>.gi-cc:only-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.gi-cons>.gi-cc:only-child>b,.gi-cons>.gi-cc:only-child>.gi-cs{grid-column:1/-1}}
+/* ---------- v9.603 APP SUL COMPUTER: riquadro in basso a destra (46c_app.js) ---------- */
+.appc{position:fixed;right:22px;bottom:22px;z-index:9000;width:340px;padding:18px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--line));border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 22px 56px rgba(0,0,0,.55);opacity:0;transform:translateY(14px);transition:opacity .22s,transform .22s}
+.appc.on{opacity:1;transform:none}
+.appc-t{display:flex;align-items:center;gap:13px;padding-right:26px}.appc-t img{border-radius:12px;flex:none}
+.appc h3{margin:0 0 3px;font-size:16px;font-weight:800;text-transform:none;letter-spacing:-.2px;color:var(--ink)}.appc p{margin:0;font-size:13px;line-height:1.4;color:var(--mute)}
+.appc .apora{margin:16px 0 0}
+.appc-ill{display:block;width:100%;margin:14px 0 2px}
+.pc-barra,.pc-dock{fill:var(--soft);stroke:var(--line)}.pc-t{font:600 9px system-ui;fill:var(--ink)}.pc-t.f{font-weight:800}
+.pc-menu>rect:first-child{fill:var(--card2);stroke:var(--line)}.pc-riga{fill:var(--line)}.pc-voce,.pc-file rect{fill:color-mix(in srgb,var(--acc) 32%,transparent)}
+.pc-ic{fill:var(--line)}.pc-ev rect{fill:var(--acc)}.pc-ev text{font:800 8px system-ui;fill:#04211e;text-anchor:middle}
+.appc-p{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}.appc-p li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2)}.appc-p b{color:var(--ink)}
+.appc-p i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:800 12.5px system-ui}
+@media (prefers-reduced-motion:no-preference){.pc-menu{animation:pcm 4s infinite}.pc-ev{transform-box:fill-box;transform-origin:50% 100%;animation:pce 4s infinite}}
+@keyframes pcm{0%,12%{opacity:0;transform:translateY(-4px)}20%,62%{opacity:1;transform:none}70%,100%{opacity:0}}
+@keyframes pce{0%,66%{opacity:0;transform:translateY(8px) scale(.6)}76%,96%{opacity:1;transform:none}100%{opacity:0}}

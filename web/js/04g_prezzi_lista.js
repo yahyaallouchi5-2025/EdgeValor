@@ -51,7 +51,7 @@ try{(function(){
   const x=window.ebCandele&&ebCandele.simbolo?ebCandele.simbolo(k):null;if(!x)return null;
   return {s:x[0],dir:!/^ETF/.test(x[1]||"")};}                  // nota "ETF ..." = prezzo dell'ETF, non del mercato
  const cifre=v=>{const a=Math.abs(v);return a>=10000?0:a>=1000?1:a>=100?2:a>=10?3:a>=1?4:5;};
- const num=(v,d)=>v.toLocaleString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const num=(v,d)=>v.toLocaleString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
  const ora=t=>new Date(t*1000).toLocaleTimeString(typeof EB_LOC!="undefined"?EB_LOC:"it-IT",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"});
  const T_=x=>typeof T=="function"?T(x):x;
  const righe=()=>[...document.querySelectorAll("#scr .scpx[data-px]")];

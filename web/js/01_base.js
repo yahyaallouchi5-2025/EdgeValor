@@ -63,7 +63,7 @@ function oggiRoma(d){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europ
 const M=D.meta;            // impostazioni (pesi, soglie, ora di aggiornamento)
 
 const COL={"STRONG BUY":"var(--sb)","BUY":"var(--b)","NEUTRO":"var(--n)","SELL":"var(--s)","STRONG SELL":"var(--ss)"};
-const fmt=n=>{if(n==null||isNaN(n))return"n/d";const r=Math.round(n);return(r>0?"+":"")+(r==0?0:r).toLocaleString(EB_LOC);};
+const fmt=n=>{if(n==null||isNaN(n))return"n/d";const r=Math.round(n);return(r>0?"+":"")+(r==0?0:r).toLocaleString(EB_LOC,{useGrouping:"always"});};
 // v9.579 numero scritto da una persona -> valore, in tutte e due le lingue ("1,1286" "1.1286" "4.550" "4,550.5" "12.345,6").
 //   Con due separatori decide l'ultimo; con uno solo seguito da 3 cifre puo' essere migliaia o decimali: "rif" (il prezzo di
 //   adesso) sceglie il valore piu' vicino, senza rif vale l'uso della lingua. Prima in inglese 1.1286 diventava 11286.
@@ -75,7 +75,7 @@ function ebNumero(t,rif){let s=String(t==null?"":t).replace(/[\s\u00a0'’]/g,""
  if(pz.length>2)return n(pz.join(""));const dec=n(pz.join(".")),mig=n(pz.join(""));if(pz[1].length!=3||/^[+-]?0?$/.test(pz[0]))return dec;
  if(rif>0&&dec>0&&mig>0)return Math.abs(Math.log(dec/rif))<=Math.abs(Math.log(mig/rif))?dec:mig;
  return k==(EB_LOC=="en-US"?",":".")?mig:dec;}
-const fx=(n,d=2)=>n==null||isNaN(n)?"n/d":n.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
+const fx=(n,d=2)=>n==null||isNaN(n)?"n/d":n.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
 const sg=(n,d=2)=>n==null||isNaN(n)?"n/d":(n>0?"+":"")+fx(n,d);
 /* v9.82 MAI "n/d" IN PAGINA (Ya, 28/11/2026: "non voglio piu' vederlo in nessun dato, nessuna scheda: al massimo mi
    arriva l'anomalia"). Un solo punto per tutto il terminale: ogni "n/d" scritto da qualunque scheda (anche dai dati del
@@ -346,7 +346,7 @@ function ebSk(righe=4,h=44,tit=true){return `<div class="eb-sk" aria-busy="true"
 function ebBlocco(tit,txt,o){o=o||{};
  const fondo=o.velo?`<div class="plk-fondo" aria-hidden="true">${Array(o.righe||5).fill(0).map((_,i)=>`<i style="width:${[92,78,86,70,82,74,88][i%7]}%"></i>`).join("")}</div>`:"";
  return `<div class="card plk${o.velo?" plk-velo":""}${o.cls?" "+o.cls:""}">${fondo}<div class="plk-in"><span class="plk-ico">${LUCCHETTO}</span>
-  <div class="plk-t"><small>Premium</small><b>${tit}</b>${txt?`<span>${txt}</span>`:""}</div>
+  <div class="plk-t"><small>Premium</small>${tit?`<b>${tit}</b>`:""}${txt?`<span>${txt}</span>`:""}${o.voci?`<ul class="plk-v">${o.voci.map(v=>`<li>${v}</li>`).join("")}</ul>`:""}</div>
   <button type="button" class="plk-b" data-premium>Passa a Premium</button></div></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-premium]");if(!b)return;
  e.preventDefault();

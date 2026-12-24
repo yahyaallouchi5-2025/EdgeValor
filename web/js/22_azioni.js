@@ -53,7 +53,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return righe.map(([c,tit,txt,info])=>`<div class="azev ${c}"><i aria-hidden="true"></i><span><b>${tit}</b>: ${txt}</span><details class="info"><summary title="Cosa significa" aria-label="Cosa significa">i</summary><div>${info}</div></details></div>`).join("");}
  const pc=(v,d=1)=>v==null?'<span class="flat">n/d</span>':`<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"+":""}${fx(v,d)}%</span>`;
  const SIMB={USD:"$",EUR:"€",GBP:"£",CHF:"CHF ",JPY:"¥",HKD:"HK$",CNY:"CN¥",INR:"₹",CAD:"C$",AUD:"A$"};
- const prezzo=(v,val)=>v==null?"n/d":(SIMB[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2});
+ const prezzo=(v,val)=>v==null?"n/d":(SIMB[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
  // dove e' quotato il titolo, dal suffisso del ticker di Yahoo (senza suffisso = Stati Uniti)
  const BORSE={MI:"Borsa italiana (Milano)",DE:"Borsa tedesca (Xetra)",PA:"Borsa di Parigi",AS:"Borsa di Amsterdam",MC:"Borsa di Madrid",BR:"Borsa di Bruxelles",HE:"Borsa di Helsinki",T:"Borsa di Tokyo",HK:"Borsa di Hong Kong",SS:"Borsa di Shanghai",SZ:"Borsa di Shenzhen",NS:"Borsa indiana (NSE)",L:"Borsa di Londra",TO:"Borsa di Toronto",AX:"Borsa australiana (Sydney)"};
  const borsa=tk=>{const m=String(tk).match(/\.([A-Z]+)$/);return m?(BORSE[m[1]]||"Borsa estera"):"Borsa USA";};
@@ -172,7 +172,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const d=E.Doc({land:true});d.pagina();const {M,PW}=d,LW=PW-2*M;
   const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
   const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR "};   // simboli che il PDF sa scrivere
-  const prz=(v,val)=>v==null?"n/d":(SP[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const prz=(v,val)=>v==null?"n/d":(SP[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
   let y=E.testata(d,T,`Dati al ${gg(d0.aggiornato)} · ${righe.length} titoli · ${filtri}`);
   // indici (riquadri come in pagina)
   const I=d0.indici||[];if(I.length){const iw=(LW-8*(I.length-1))/I.length;
@@ -242,14 +242,14 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%. <b>Utili sopra stima</b>: quota delle aziende del settore che nell'ultimo trimestre (conti degli ultimi 100 giorni) hanno superato la stima degli analisti sull'utile per azione; con almeno 3 aziende.<br><b>Beni voluttuari</b>: spese che si possono rimandare (auto, viaggi, lusso, ristoranti). <b>Prima necessità</b>: spese di tutti i giorni (cibo, bevande, igiene, supermercati).</div></details></h3>
    ${/* v7.61 nome corto nella card (una riga per tutte, card allineate); il nome intero resta nel title */""}
-   <div class="azset"><button class="azsc${ST.set=="tutti"?" on":""}" data-s="tutti"><span>Tutti i settori</span><b>${base.length}</b><em>titoli</em></button>
+   <div class="azset"><button class="azsc${ST.set=="tutti"?" on":""}" data-s="tutti"><span>Tutti i settori</span><b>${base.length.toLocaleString(EB_LOC,{useGrouping:"always"})}</b><em>titoli</em></button>
     ${d.settori.map(s=>{const t=base.filter(x=>x.s==s.id);if(!t.length)return "";const y=media(t.map(x=>x.vytd)),m=media(t.map(x=>x.v1m)),
      sopra=Math.round(100*t.filter(x=>x.t200!=null&&x.t200>0).length/Math.max(1,t.filter(x=>x.t200!=null).length)),
      // v9.275 EARNINGS PER SETTORE: conti dell'ultimo trimestre (x.us = sorpresa % sulla stima, azioni.sorpresa_recente)
      cu=t.filter(x=>x.us!=null),cs=cu.filter(x=>x.us>0).length,cm=cu.length?media(cu.map(x=>x.us)):null;
      return `<button class="azsc${ST.set==s.id?" on":""}" data-s="${s.id}" title="${esc(s.nome)}"><span><i>${esc(NOME_CARD[s.id]||s.nome)}</i><small>${t.length}</small></span><b class="${y>=0?"up":"down"}">${y==null?"n/d":(y>0?"+":"")+fx(y,1)+"%"}</b>
       <em>1 mese ${m==null?"n/d":(m>0?"+":"")+fx(m,1)+"%"}</em><span class="azbr" title="${sopra}% dei titoli sopra la media a 200 giorni"><i style="width:${sopra}%"></i></span><small class="azbrt">${sopra}% in trend rialzista</small>${cu.length>=3?`<small class="azcu" title="Ultimi conti: ${cs} aziende su ${cu.length} sopra la stima · sorpresa media ${cm>0?"+":""}${fx(cm,1)}%"><b class="${cs>=cu.length/2?"up":"down"}">${Math.round(100*cs/cu.length)}%</b> utili sopra stima</small>`:""}</button>`;}).join("")}</div>
-   <div class="azclt"><h3 class="vft azcl">${ST.set=="tutti"?"Classifica":esc(nomeSet(ST.set))} <span class="small">${righe.length} titoli${ST.cerca?" per &laquo;"+esc(ST.cerca)+"&raquo;":""}</span></h3>
+   <div class="azclt"${EB_PREMIUM?"":" hidden"}><h3 class="vft azcl">${ST.set=="tutti"?"Classifica":esc(nomeSet(ST.set))} <span class="small">${righe.length.toLocaleString(EB_LOC,{useGrouping:"always"})} titoli${ST.cerca?" per &laquo;"+esc(ST.cerca)+"&raquo;":""}</span></h3>
     ${EB_PREMIUM?`<div class="azfw"><button type="button" class="azfb${nFiltri()?" on":""}" aria-expanded="${!!ST.fOpen}" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtri</span><i class="azfn">${nFiltri()||""}</i></button>
      <div class="azfp" ${ST.fOpen?"":"hidden"} role="dialog" aria-label="Filtri">${FILTRI.map(([k,nome,op])=>`<div class="azfg"><span class="azft">${nome}</span><div class="azfc">${op.map(([v,t])=>`<button type="button" data-fk="${k}" data-fv="${v}" class="${ST.f[k]==v?"on":""}" aria-pressed="${ST.f[k]==v}">${t}</button>`).join("")}</div></div>`).join("")}
       <div class="azff"><span><b>${righe.length.toLocaleString(EB_LOC)}</b> titoli</span><button type="button" class="azfz0" ${nFiltri()?"":"disabled"}>Azzera</button></div></div></div>${window.ebPdf?ebPdf.bottone():""}`:""}</div>
@@ -258,7 +258,7 @@ try{(function(){const el=$("azioni");if(!el)return;
      <td>${forza(t.pt)}</td><td class="num">${sdCella(t)}</td><td class="num" data-lv="${esc(t.t)}">${prezzoCella(t)}</td><td class="num" data-lv="${esc(t.t)}" data-k="g">${varCella(t)}</td><td class="num">${pc(t.v1m)}</td><td class="num azh">${pc(t.v3m)}</td><td class="num azh azh4">${pc(t.vytd)}</td>
      <td class="num">${pc(t.v1a)}</td><td class="num azh">${t.dy?`<b class="azdy">${fx(t.dy,1)}%</b>`:'<span class="flat">&ndash;</span>'}</td><td class="num azh azst">${t.st_pos==null?'<span class="flat">n/d</span>':`<b>${t.st_pos}%</b> ${pc(t.st_media)}`}</td><td class="num azh azh3">${pc(t.t200)}</td><td class="azh2">${spark(t.sp,(t.v1a||0)>=0?"su":"giu")}</td></tr>`).join("")}
     ${!righe.length?`<tr><td colspan="14" class="small" style="text-align:center;padding:28px">Nessun titolo con questi filtri.</td></tr>`:""}</table></div>
-   ${pagine(ord.length)}`:ebBlocco("Classifica dei titoli","Forza 0-100, sconto dal massimo, stagionalità del mese e trend di ogni azienda.",{velo:true,righe:8})}`;
+   ${pagine(ord.length)}`:ebBlocco("Azionario completo","",{velo:true,righe:8,cls:"plk-tutto",voci:[`Classifica di ${righe.length.toLocaleString(EB_LOC,{useGrouping:"always"})} titoli con forza e trend`,"Magnifiche 7: chi muove l'indice","Grandi investitori: titoli più comprati e più venduti","Insider: tutti gli acquisti di gruppo"]})}`;
   // eventi
   /* SUGGERIMENTI MENTRE SCRIVI: da 1 lettera, per nome o ticker (senza maiuscole/accenti), massimo 6 righe.
      Ordine: ticker esatto > ticker che inizia > nome che inizia > una parola del nome che inizia > contiene.
@@ -559,7 +559,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   return Promise.all([js(BASE+"bilanci/"+nf),js(BASE+"dividendi/"+nf),js(BASE+"profili/"+nf)]).then(([bil,dv,pr])=>{
    const C=E.C,d=E.Doc();d.pagina();const {M,PW}=d,LW=PW-2*M,T=`${t.n} (${t.t})`;
    const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR ",CAD:"C$",AUD:"A$"};   // simboli che il PDF sa scrivere
-   const prz=v=>v==null?"n/d":(SP[t.val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2});
+   const prz=v=>v==null?"n/d":(SP[t.val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
    const pct=(v,n)=>v==null?"n/d":(v>0?"+":"")+fx(v,n==null?1:n)+"%",colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
    const dl=v=>{if(v==null)return "n/d";const a=Math.abs(v),g=v<0?"-":"";return a>=1e9?g+fx(a/1e9,a>=1e11?0:1)+" mld $":a>=1e6?g+fx(a/1e6,0)+" mln $":g+fx(a,0)+" $";};
    // riquadro "etichetta sopra, valore sotto" (come le caselle della pagina)

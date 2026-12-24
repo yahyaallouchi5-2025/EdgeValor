@@ -35,7 +35,7 @@
    <div class="ig-body"><div class="ig-inf"><span>Almeno ${d.min_chi||2} dirigenti hanno comprato con soldi propri</span>${`<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>Almeno ${d.min_chi||2} dirigenti o consiglieri hanno comprato azioni sul mercato con soldi propri negli ultimi ${d.giorni||90} giorni (moduli Form 4 della SEC). Esclusi grandi azionisti, opzioni, regali e acquisti programmati. <b>Da allora</b>: prezzo di oggi rispetto al primo acquisto.</div></details>`}</div>
    <div class="ig-h" aria-hidden="true"><span>Titolo</span><span>Valore</span><span>Da allora</span></div>
    <div class="ig-l">${L.map(riga).join("")}</div>
-   ${chiuso&&tot>L.length?ebBlocco(`Altri ${tot-L.length} titoli con acquisti di gruppo`,"Elenco completo aggiornato ogni sera.",{cls:"ig-lk"}):""}</div></details>`;
+   ${chiuso&&tot>L.length?`<button type="button" class="ig-piu" data-premium>Altri ${tot-L.length} titoli con Premium</button>`:""}</div></details>`;
   box.querySelector(".ig-acc").addEventListener("toggle",e=>{S.aperta=e.target.open;});
   box.querySelectorAll(".ig-r[data-az]").forEach(b=>b.onclick=e=>{e.stopPropagation();window.ebApriTitolo&&ebApriTitolo(b.dataset.az);});}
  function monta(box){if(!box)return;if(S.dati){disegna(box,S.dati);return;}

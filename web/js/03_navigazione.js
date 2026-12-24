@@ -49,7 +49,7 @@ function fusione(t){const G=[[["mkt","Macro"],["notizie","Notizie"]],[["assets",
   f.addEventListener("click",e=>{const x=e.target.closest("[data-fs]");if(x&&!x.classList.contains("on"))go(x.dataset.fs);});}
  // il titolo della scheda che ripete la voce del selettore (Notizie, Live, Paesi) si nasconde (classe sulla sezione: resta
  //   anche quando la scheda si ridisegna); la sua (i) passa accanto al selettore e apre lo stesso fumetto
- const DUP=["notizie","verifica","paesi","costo"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
+ const DUP=["notizie","verifica","paesi","costo","idee"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
  f.innerHTML=g.map(c=>`<button type="button" role="tab" data-fs="${c[0]}" class="${c[0]==t?"on":""}" aria-selected="${c[0]==t}">${typeof T=="function"?T(c[1]):c[1]}</button>`).join("");
  sez.before(f);f.hidden=false;console.log("[EdgeValor] scheda unita:",g.map(c=>c[0]).join(" + "),"| aperta",t);}
 // v9.500 INDIETRO DEL TELEFONO E DEL BROWSER (Ya, 20/12/2026: "entrare in una scheda, uscire, spostarsi senza difficolta'").

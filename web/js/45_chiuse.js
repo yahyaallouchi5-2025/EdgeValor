@@ -24,7 +24,7 @@
  window.EB_CHIUSE=Object.keys(CHIUSE);
  // 1) schede chiuse
  for(const k in CHIUSE){const s=$(k);if(!s)continue;const [t,x]=CHIUSE[k];
-  s.innerHTML=`<h2>${t}</h2>${ebBlocco(t,x,{velo:true,righe:7,cls:"plk-scheda"})}`;}
+  s.innerHTML=`<h2>${t}</h2>${ebBlocco("",x,{velo:true,righe:7,cls:"plk-scheda"})}`;}
  // v9.397 le correlazioni si aprono sotto la volatilita': un solo lucchetto (niente doppione)
  {const sc=$("corr");if(sc&&CHIUSE.corr&&CHIUSE.volat)sc.innerHTML="";}
  // 2) Dashboard. v8.65 (Ya, 22/11/2026): "Nuovi dati COT" e' aperta al Basic (conto alla rovescia e data del report:
