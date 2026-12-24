@@ -13,3 +13,9 @@ class Google(unittest.TestCase):
     def test_prezzo_annuale_non_arrotondato(self):
         self.assertNotIn("round(ANNUALE * 12)", S)
         self.assertIn('ANNUALE * 12:.2f', S)
+
+
+class Correzioni9598(unittest.TestCase):
+    def test_chiave_mancante_si_richiede(self):
+        h = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "index.html"), encoding="utf-8").read()
+        self.assertIn("if(!k)setTimeout(()=>{delete ALTRE[id];},3000)", h)

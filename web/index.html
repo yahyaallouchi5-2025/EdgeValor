@@ -220,7 +220,9 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
  //   prima. Invece di fallire, si chiede al database la chiave della pubblicazione del file (stesso controllo dei
  //   diritti: prova, abbonamento, riservati) e la si tiene in memoria. Nessun ricaricamento della pagina.
  const ALTRE={};                                       // id pubblicazione -> promessa della chiave (null se il database non la da'); una sola richiesta per id
- function chiaveDi(id){return id in ALTRE?ALTRE[id]:(ALTRE[id]=chiediChiave(id).catch(e=>{console.warn("[EdgeValor] premium: chiave non letta",e);delete ALTRE[id];return null;}));}
+  // v9.598 "nessuna chiave" non si ricorda per sempre: se la sessione si stava rinnovando la risposta vuota restava valida
+ //   fino al ricaricamento e i tentativi dopo fallivano tutti ("Magnifiche 7: file vuoto" nel registro). Dopo 3 secondi si richiede.
+ function chiaveDi(id){return id in ALTRE?ALTRE[id]:(ALTRE[id]=chiediChiave(id).then(k=>{if(!k)setTimeout(()=>{delete ALTRE[id];},3000);return k;}).catch(e=>{console.warn("[EdgeValor] premium: chiave non letta",e);delete ALTRE[id];return null;}));}
  async function chiediChiave(id){
   let S=null;try{S=JSON.parse(localStorage.getItem("ebSess")||"null");}catch(e){}if(!S||!S.r)return null;
   const t=await token(S);if(!t)return null;

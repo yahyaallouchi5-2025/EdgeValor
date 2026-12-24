@@ -32,7 +32,7 @@ try{
  // pb = punti base: 0,14 punti percentuali = 14 pb. Sulla riga si legge nella stessa unita' del valore
  const val=d=>d.unit=="pb"?fx(d.value)+"%":fx(d.value,1),var4=(v,d)=>v==null?"n/d":d.unit=="pb"?segno(v/100,2):segno(v,1);
  function rigaDrv(d){const ap=ST.drv==d.key,c=colDrv(d),cc=c==G?"mu":c==V?"up":"dn";
-  return `<button type="button" class="mz-r mz-rd" data-drv="${d.key}" aria-expanded="${ap}"><b>${d.key=="diff"?"Differenziale USA-Europa":esc(d.name)}</b>${linea(d.spark,c)}<em class="mz-val">${val(d)}</em><em class="${cc}">${var4(d.d4,d)}</em><span class="mz-fr mu">${frase(d)}</span><span class="mz-v giu${ap?" su":""}"></span></button>
+  return `<button type="button" class="mz-r mz-rd" data-drv="${d.key}" aria-expanded="${ap}"><b>${({diff:"Differenziale USA-Europa",vix:"VIX",be:"Inflazione attesa USA"})[d.key]||esc(d.name)}</b>${linea(d.spark,c)}<em class="mz-val">${val(d)}</em><em class="${cc}">${var4(d.d4,d)}</em><span class="mz-fr mu">${frase(d)}</span><span class="mz-v giu${ap?" su":""}"></span></button>
    ${ap?`<div class="mz-num"><p>${SPIEGA[d.key]||""}</p><dl><div><dt>1 settimana</dt><dd>${var4(d.d1,d)}</dd></div><div><dt>4 settimane</dt><dd>${var4(d.d4,d)}</dd></div><div><dt>Forza del movimento</dt><dd>${forza(d)}</dd></div></dl></div>`:""}`;}
  // ---------- 3. prezzo e macro: il punteggio e' lo scarto tra la mossa stimata dai driver e quella vera (mercato.py)
  const TUTTI=Object.values(D.assets).filter(a=>a.mkt&&a.mkt.score!=null&&a.key!="USD"),PRIMI=10;

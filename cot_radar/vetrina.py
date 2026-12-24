@@ -610,7 +610,7 @@ def _azione(lang):
 # v9.440 (Ya, 17/12/2026: "gestisci") il video sta nello spazio pubblico "media" di Supabase (solo lettura per tutti,
 #   caricabile una sola volta): niente file pesanti nel repository. Se un giorno c'e' web/media/<file>, vince quello.
 # v9.449 (Ya, 17/12/2026: "applica il reel sul portatile") reel orizzontale 16:10 senza audio, scene: cicli, Bitcoin, COT, long
-REEL = {"it": "reel_pc3_it.mp4", "en": "reel_pc3_en.mp4"}   # v9.582 un video per lingua (41 s), dal terminale vero
+REEL = {"it": "reel_pc4_it.mp4", "en": "reel_pc4_en.mp4"}   # v9.598 scena di Bitcoin con la nuova scheda Crypto (v9.582 un video per lingua, 41 s)
 REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
 
 

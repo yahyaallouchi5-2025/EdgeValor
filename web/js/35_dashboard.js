@@ -139,5 +139,9 @@ try{(function(){
  ["eb-chiuse","eb-banche"].forEach(n=>addEventListener(n,()=>{disegna();if(n=="eb-banche"&&attiva())leggiEsiti();}));
  setTimeout(()=>{if(attiva())leggiEsiti();},1500);
  setInterval(()=>{if(!document.hidden&&attiva()&&sig.classList.contains("on"))disegna();},60000);
- window.ebDash={disegna,usa,faro,chiudi,stato:()=>({nuova:H.classList.contains("nd"),puo:puo(),esiti:ESITI,eventi:eventi().length})};
+ // v9.598 a mezzanotte (ora di Roma) il calendario cambia giorno: si ridisegna anche se la pagina era ferma o nascosta,
+ //   cosi' l'autocontrollo non trova i dati di ieri accanto al conteggio di oggi
+ let giorno=roma(new Date());const cambiaGiorno=()=>{const g=roma(new Date());if(g===giorno)return;giorno=g;if(attiva()){console.info("[EdgeValor] dashboard: nuovo giorno",g);disegna();}};
+ setInterval(cambiaGiorno,5000);document.addEventListener("visibilitychange",cambiaGiorno);
+ window.ebDash={disegna,usa,faro,chiudi,stato:()=>({nuova:H.classList.contains("nd"),puo:puo(),esiti:ESITI,eventi:(cambiaGiorno(),eventi().length)})};
 })();}catch(e){fail("Dashboard","ndsu",e);}
