@@ -1361,7 +1361,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    const X=i=>pl+(i-v.i0+.5)*cw,a0=Math.max(0,Math.floor(v.i0)),a1=Math.min(N-1,Math.ceil(v.i1));
    const vis=B.slice(a0,a1+1);if(!vis.length)return;
    // scala verticale: automatica sulle candele visibili, poi allungata (yz) e spostata (yo) dall'utente
-   let lo=Math.min(...vis.map(x=>x.l)),hi=Math.max(...vis.map(x=>x.h));
+   let lo=Math.min(...vis.map(x=>x.l)),hi=Math.max(...vis.map(x=>x.h));const POS=lo>0;
    // v9.87 come TradingView: la scala automatica comprende anche le medie mobili accese (prima uscivano dal grafico
    //   e finivano sopra le scritte in alto quando il prezzo si era allontanato molto dalla MA 200)
    const L55=SK&&S.ind.liv&&ADM()?livelli():null;let LY=[],L55T=[];   // v9.165 livelli 55 giorni (LY = altezze delle etichette, L55T = etichette da mettere sulla scala)
@@ -1376,6 +1376,9 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    lo=mid-half;hi=mid+half;
    // v9.387 striscia libera in fondo (26 px) per i tondi "E" dei conti e le palline delle notizie: non coprono le candele
    if(SK&&S.yz==1&&!S.yo&&CAL&&(O.cal||filtrate().length)&&PH>120){lo-=(hi-lo)*26/(PH-26);}}
+   // v9.604 prezzi tutti positivi: la scala non scende mai sotto zero (allargandola comparivano prezzi negativi); si
+   //   sposta in su tutta la finestra, cosi' le proporzioni scelte dall'utente restano
+   if(POS&&lo<0){if(!MAN&&(S.yz!=1||S.yo))S.yo-=lo;hi-=lo;lo=0;}
    // v8.88 SCALA MORBIDA (telefono, Ya 23/11/2026: "sfarfalla"): mentre si trascina o si fa lo zoom la scala non salta
    // alla nuova misura in un colpo, ci va per gradi (35% a ogni fotogramma) e si ferma quando e' arrivata.
    if(!MAN&&S.ys&&(gesto||S.ys.anima)){const k=.35,dl=lo-S.ys.lo,dh=hi-S.ys.hi;

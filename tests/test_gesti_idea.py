@@ -25,6 +25,15 @@ class GestiIdea(unittest.TestCase):
         self.assertIn(".ebrv.rvfs .rvgra canvas", leggi("stile.css"))
 
 
+class ScalaSensata(unittest.TestCase):
+    def test_mai_prezzi_negativi(self):
+        # v9.604 il limite sta in un punto solo, applicato prima di ogni disegno
+        s = leggi("js", "44e_rivedi.js")
+        for t in ("function tieni(Q)", "S.ys=tieni(S.ys)", "if(A.pos&&lo<0)lo=0", "ALTMAX=2.5"):
+            self.assertIn(t, s)
+        self.assertIn("if(POS&&lo<0)", leggi("js", "13c_candele.js"))
+
+
 class CostoErrori(unittest.TestCase):
     def test_pillola_e_riga(self):
         s = leggi("js", "13c_candele.js")

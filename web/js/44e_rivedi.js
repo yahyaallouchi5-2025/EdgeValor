@@ -59,7 +59,7 @@
    var nl=SALE[lv];B=gruppo(B,nl).map(function(x){return {t:x.k,f:x.f,o:x.o,h:x.h,l:x.l,c:x.c};});lv=nl;}
   return null;}
  function fmtP(v){var a=Math.abs(v),d=a>=1000?1:a>=10?2:a>=1?4:5;
-  return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});}
+  return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});}
  function fmtPc(v){return (v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";}
  function fmtD(t,ora,en){var o={timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",year:"numeric"};if(ora){o.hour="2-digit";o.minute="2-digit";}
   return new Date(t).toLocaleString(en?"en-GB":"it-IT",o).replace(",","");}
@@ -147,8 +147,8 @@
    var lo=Infinity,hi=-Infinity;for(var q=i0;q<i1;q++){lo=Math.min(lo,B[q].l);hi=Math.max(hi,B[q].h);}
    if(!isFinite(lo)){lo=S.ref*.95;hi=S.ref*1.05;}
    if(S.ref>=lo-(hi-lo)*.3&&S.ref<=hi+(hi-lo)*.3){lo=Math.min(lo,S.ref);hi=Math.max(hi,S.ref);}
-   var pad=(hi-lo)*.06||hi*.01;lo-=pad;hi+=pad;S.auto={lo:lo,hi:hi};
-   if(S.ys){lo=S.ys.lo;hi=S.ys.hi;}   /* v9.600 scala dei prezzi scelta dall'utente (asse trascinato o due dita in verticale) */
+   var pad=(hi-lo)*.06||hi*.01;var pos=lo>0;lo-=pad;hi+=pad;if(pos&&lo<0)lo=0;S.auto={lo:lo,hi:hi,pos:pos};
+   if(S.ys){S.ys=tieni(S.ys);lo=S.ys.lo;hi=S.ys.hi;}   /* v9.600 scala dei prezzi scelta dall'utente (asse trascinato o due dita in verticale) */
    var Y=function(v){return top+(hi-v)/(hi-lo)*ph;};S.geo={top:top,bot:bot,dx:dx,pw:pw,ph:ph,w:w,h:h,lo:lo,hi:hi,cw:cw,a:V.a};
    g.font="11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";g.textBaseline="middle";
    /* v9.600 prezzi tondi sull'asse (prima 77.160,1 e 64.135,0): passo 1, 2, 2,5 o 5 per una potenza di 10 */
@@ -156,7 +156,7 @@
     dec=Math.max(0,Math.min(6,-Math.floor(Math.log(ps)/Math.LN10+1e-9)+(ps/po==2.5?1:0)));
    for(var k=Math.ceil(lo/ps);k*ps<=hi;k++){var v=k*ps,y=Y(v);if(y<top+5||y>top+ph-3||(k<=0&&S.auto.lo>=0))continue;g.strokeStyle=RIGA;g.lineWidth=1;g.beginPath();g.moveTo(8,y);g.lineTo(8+pw,y);g.stroke();
     if(Math.abs(y-Math.min(top+ph,Math.max(top,Y(S.ref))))<16||(S.mir&&Math.abs(y-S.mir.y)<15))continue;   /* non sotto l'etichetta del prezzo di allora */
-    g.fillStyle=TXT;g.textAlign="left";g.fillText(v.toLocaleString(en?"en-GB":"it-IT",{minimumFractionDigits:dec,maximumFractionDigits:dec}),w-dx+6,y);}
+    g.fillStyle=TXT;g.textAlign="left";g.fillText(v.toLocaleString(en?"en-GB":"it-IT",{minimumFractionDigits:dec,maximumFractionDigits:dec,useGrouping:"always"}),w-dx+6,y);}
    g.save();g.beginPath();g.rect(8,top-2,pw,ph+4);g.clip();
    /* zona del "dopo" leggermente illuminata */
    var xp=X(W.ip);g.fillStyle="rgba(46,196,182,.05)";g.fillRect(Math.max(8,xp),top,8+pw-Math.max(8,xp),ph);
@@ -249,7 +249,13 @@
   function ferma(){if(mv){cancelAnimationFrame(mv);mv=0;}}
   function limita(V){var N=S.W.B.length,mx=N*1.25+2,w=Math.max(8,Math.min(mx,V.b-V.a)),a=Math.max(-.5-w*.1,Math.min(N-.5-Math.min(w*.4,8),V.a));
    if(a+w>N+w*.45)a=N+w*.45-w;return {a:a,b:a+w};}
-  function limY(lo,hi){var A=S.auto||{lo:lo,hi:hi},b=A.hi-A.lo,c=(lo+hi)/2,h=Math.max(b*.04,Math.min(b*6,hi-lo))/2;return {lo:c-h,hi:c+h};}
+  /* v9.604 (Ya, 25/12/2026: sul mirino compariva Bitcoin a -102.155,8) la scala scelta con le dita resta sensata:
+     altezza al massimo ALTMAX volte quella automatica (candele mai schiacciate), mai sotto zero quando i prezzi sono
+     positivi, e almeno un quarto delle candele sempre in vista. Vale per tutti i gesti: si applica prima di disegnare. */
+  var ALTMAX=2.5;
+  function tieni(Q){var A=S.auto,b=A.hi-A.lo,h=Math.max(b*.04,Math.min(b*ALTMAX,Q.hi-Q.lo)),c=(Q.lo+Q.hi)/2,m=Math.min(h,b)*.25,lo=c-h/2;
+   lo=Math.max(A.lo+m-h,Math.min(A.hi-m,lo));if(A.pos&&lo<0)lo=0;return {lo:lo,hi:lo+h};}
+  function limY(lo,hi){var A=S.auto||{lo:lo,hi:hi},b=A.hi-A.lo,c=(lo+hi)/2,h=Math.max(b*.04,Math.min(b*ALTMAX,hi-lo))/2;return {lo:c-h,hi:c+h};}
   function cambiata(){return !!(S.v||S.ys);}
   function aggZero(){var z=box.querySelector('[data-rvz="0"]');if(z)z.hidden=!cambiata();var t=box.querySelector(".rvtip");if(t&&cambiata())t.classList.add("via");}
   /* passaggio morbido di 200 ms (pulsanti e ritorno alla vista iniziale) */
@@ -288,7 +294,7 @@
    if(e.touches.length==2){e.preventDefault();iniziaDue(e);}else if(e.touches.length==1){iniziaUno(e);if(un.z=="prezzo")e.preventDefault();}},{passive:false});
   cv.addEventListener("touchmove",function(e){if(!S.W||!S.geo)return;tocco=Date.now();
    if(pz&&e.touches.length>=2){e.preventDefault();var q=due(e),f=q.d/pz.d,G=S.geo,w=pz.tempo?Math.max(8,Math.min(S.W.B.length*1.25,pz.w/f)):pz.w,a=pz.c-(q.x-8)/G.pw*w;S.v=limita({a:a,b:a+w});
-    if(pz.prezzo){var A=S.auto,h=pz.sc?Math.max((A.hi-A.lo)*.04,Math.min((A.hi-A.lo)*6,pz.alt/f)):pz.alt,hi=pz.pr+(q.y-G.top)/G.ph*h;S.ys={lo:hi-h,hi:hi};}
+    if(pz.prezzo){var A=S.auto,h=pz.sc?Math.max((A.hi-A.lo)*.04,Math.min((A.hi-A.lo)*ALTMAX,pz.alt/f)):pz.alt,hi=pz.pr+(q.y-G.top)/G.ph*h;S.ys={lo:hi-h,hi:hi};}
     aggZero();chiedi();return;}
    if(!un||e.touches.length!=1)return;var p=xy(e.touches[0]),dx=p.x-un.x,dy=p.y-un.y;
    if(un.z=="mirino"){e.preventDefault();un.mosso=true;S.mir=p;chiedi();return;}
