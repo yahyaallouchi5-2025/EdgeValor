@@ -12,6 +12,8 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-24T19:30",t:"Simulatore: costo degli errori",x:"In Le mie operazioni segna quelle fatte fuori piano: vedi quanto ti sono costate e quale sarebbe il risultato senza.",s:""},
+  {d:"2026-12-24T19:20",t:"Grafico delle idee più fluido",x:"Sposta il grafico con un dito, allarga prezzi e date dagli assi o con due dita. Doppio tocco per tornare all'inizio.",s:""},
   {d:"2026-12-24T13:00",t:"Report COT, Macro e Crypto più semplici",x:"In alto la risposta, sotto poche righe chiare. Tocca un settore, un indicatore o una moneta per aprire i suoi numeri.",s:"assets",q:"#ctesta"},
   {d:"2026-12-24T01:00",t:"Nuovo listino Premium",x:"Premium a 19,99 € al mese, oppure 155,88 € l'anno in un solo pagamento: 12,99 € al mese. Si rinnova da solo, disdici quando vuoi.",s:""},
   {d:"2026-12-23T23:50",t:"Mercati: un dato per ogni card",x:"Fed, grandi investitori, stagionalità, oscillazione, Bitcoin e Paesi a colpo d'occhio. In fondo la Community e il tuo ultimo grafico, a un tocco.",s:"mercati",q:".hx"},
