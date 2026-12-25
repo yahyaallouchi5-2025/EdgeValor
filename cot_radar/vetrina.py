@@ -614,6 +614,19 @@ REEL = {"it": "reel_pc4_it.mp4", "en": "reel_pc4_en.mp4"}   # v9.598 scena di Bi
 REEL_URL = "https://cwwmqujccwzmqougtedh.supabase.co/storage/v1/object/public/media/"
 
 
+def copertina(f):
+    """v9.619 COPERTINA del video (Ya, 25/12/2026, prova dal vivo: "lo schermo del portatile resta nero"): il fotogramma
+    al secondo 4, lo stesso da cui parte il video, salvato in web/media/<nome>.avif (circa 16 KB). Si vede subito, anche
+    se il video non si carica o il browser non lo fa partire. -> attributo poster pronto, o stringa vuota se manca."""
+    img = f.rsplit(".", 1)[0] + ".avif"
+    return f' poster="/media/{img}"' if os.path.exists(os.path.join(WEB_DIR, "media", img)) else ""
+
+
+def copertine():
+    """Nomi dei file di copertina di tutti i video della pagina iniziale (per copiarli nel sito)."""
+    return sorted(f.rsplit(".", 1)[0] + ".avif" for d in (REEL, REEL_SIM, REEL_DIS) for f in d.values())
+
+
 def video_src(f):
     """Indirizzo del video: copia locale del sito se presente, altrimenti Supabase."""
     if os.path.exists(os.path.join(WEB_DIR, "media", f)):
@@ -626,6 +639,7 @@ def video_html(lang="it"):
     Lo sfondo (web/media/ponte_sfondo.avif) contiene gia' i riquadri; il video del terminale gira sul portatile."""
     en = lang == "en"
     src = video_src(REEL["en" if en else "it"])
+    cop = copertina(REEL["en" if en else "it"])
     print("[vetrina] video del terminale:", src)
     if en:
         t = {"eti": "In 40 seconds", "h": ("See the terminal", "in action."),
@@ -650,7 +664,7 @@ def video_html(lang="it"):
     return f"""<!-- v9.565 PONTE: dal portafoglio al resto del terminale; il video parte muto quando si vede e si ferma quando esce -->
 <section id="video" class="vpo" data-ev-vista="ponte"><div class="vpo-w"><div class="vpo-s">
  <div class="vpo-vi"><img src="/media/ponte_sfondo.avif" width="1672" height="941" alt="" loading="lazy" decoding="async"><div class="vpo-lu"></div>
-  <div class="vpo-st"><video muted loop playsinline preload="metadata" aria-label="{t['video']}" src="{src}#t=4"></video></div></div>
+  <div class="vpo-st"><video muted loop playsinline preload="metadata"{cop} aria-label="{t['video']}" src="{src}#t=4"></video></div></div>
  <div class="vpo-c vpo-3"><div class="vpo-t"><span class="eti">{t['eti']}</span><h2>{t['h'][0]} <em>{t['h'][1]}</em></h2></div>
   <p class="sub">{escape(t['sub'])}</p><ul>{voci}</ul></div>
  {card(1, "disegno", t["g"], "ponte_grafico.avif")}
@@ -674,6 +688,7 @@ REEL_SIM = {"it": "reel_sim3_it.mp4", "en": "reel_sim3_en.mp4"}
 
 def simulatore_html(lang="it"):
     src = video_src(REEL_SIM["en" if lang == "en" else "it"])
+    cop = copertina(REEL_SIM["en" if lang == "en" else "it"])
     print("[vetrina] video del simulatore:", src)
     if lang == "en":
         t = ("The simulator", "Find your strategy by backtesting.",
@@ -692,7 +707,7 @@ def simulatore_html(lang="it"):
     voci = "".join(f"<li><b>{escape(b)}</b>{escape(r)}</li>" for _, b, r in t[3])
     return f"""<!-- v9.469 IL SIMULATORE: video muto, parte quando si vede, si ferma quando esce dallo schermo -->
 <section id="simulatore" class="vsez inv" data-ev-vista="simulatore"><div class="box vd">
- <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[4]}" src="{src}#t=4"></video></div></div>
+ <div class="pc tab rv"><div class="scr"><video muted loop playsinline preload="metadata"{cop} aria-label="{t[4]}" src="{src}#t=4"></video></div></div>
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><p class="sub">{escape(t[2])}</p><ul>{voci}</ul></div></div></section>
 """
 
@@ -706,6 +721,7 @@ REEL_DIS = {"it": "reel_dis_it.mp4", "en": "reel_dis_en.mp4"}
 
 def disegno_html(lang="it"):
     src = video_src(REEL_DIS["en" if lang == "en" else "it"])
+    cop = copertina(REEL_DIS["en" if lang == "en" else "it"])
     print("[vetrina] video del grafico:", src)
     if lang == "en":
         t = ("The chart", "Analyse and study on the EdgeValor chart.",
@@ -726,7 +742,7 @@ def disegno_html(lang="it"):
     return f"""<!-- v9.511 IL GRAFICO: disegni, indicatori e analisi salvate; video muto come le altre sezioni -->
 <section id="disegno" class="vsez" data-ev-vista="disegno"><div class="box vd">
  <div><span class="eti">{t[0]}</span><h2>{t[1]}</h2><ul>{voci}</ul></div>
- <div class="pc tel rv"><div class="scr"><video muted loop playsinline preload="metadata" aria-label="{t[3]}" src="{src}#t=4"></video></div></div></div></section>
+ <div class="pc tel rv"><div class="scr"><video muted loop playsinline preload="metadata"{cop} aria-label="{t[3]}" src="{src}#t=4"></video></div></div></div></section>
 """
 
 
@@ -884,7 +900,7 @@ def crea(cartella):
     # v9.433 video del terminale (web/media/reel-it.mp4, reel-en.mp4, caricati da Ya su GitHub) -> edgevalor.com/media/
     try:
         import shutil
-        for f in sorted(set(REEL.values()) | set(IMG_PONTE) | set(IMG_APERTURA)):
+        for f in sorted(set(REEL.values()) | set(IMG_PONTE) | set(IMG_APERTURA) | set(copertine())):
             src = os.path.join(WEB_DIR, "media", f)
             if os.path.exists(src):
                 os.makedirs(os.path.join(cartella, "media"), exist_ok=True)

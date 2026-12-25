@@ -36,7 +36,7 @@ from statistics import mean, median, pstdev
 
 from .log import log
 
-VERSIONE = 1                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
+VERSIONE = 2                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
 ANNI = (10, 15, 20)            # periodi offerti nella pagina
 ANNI_MIN = 10
 GIORNI_AVANTI = 30             # l'entrata si cerca da oggi a 30 giorni
@@ -226,8 +226,8 @@ def analizza(pts, oggi=None):
     for n in ANNI:
         ultimo = oggi.year - 1
         anni = [a for a in range(ultimo - n + 1, ultimo + 1) if pts and pts[0][0] <= f"{a}-01-10"]
-        if len(anni) < ANNI_MIN:
-            continue
+        if len(anni) < n:                                 # v9.618 il periodo si offre solo con TUTTI i suoi anni: prima uno
+            continue                                      #   strumento nato nel 2012 mostrava "15 anni" e "20 anni" uguali
         out[str(n)] = {"dal": anni[0], "al": anni[-1], "n": len(anni),
                        "curva": [v for _, _, v in curva_anno(pts, set(anni))],
                        "finestra": prossima_finestra(pts, oggi, n)}

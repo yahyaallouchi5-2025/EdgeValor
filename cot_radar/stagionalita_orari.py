@@ -412,9 +412,50 @@ def _lunga_salvata(sym, cartella):
         return {}
 
 
+PUNTA_SALTO, PUNTA_VICINI = 0.25, 0.08     # punta isolata: oltre il 25% dai due giorni vicini, che tra loro stanno entro l'8%
+LIVELLO_SALTO, LIVELLO_TENUTA = 1.4, 0.15  # cambio di livello: rapporto oltre 1,4 che nei 5 giorni dopo resta entro il 15%
+
+
+def ripulisci_lunga(sym, righe):
+    """v9.618 ERRORI DELLA FONTE nella storia lunga di ETF e azioni USA (trovati il 25/12/2026 dalla Stagionalita'
+    semplice: EWG prima del 07/05/2014 valeva 60 volte tanto, CPER aveva due giorni con un prezzo sbagliato).
+      1) PUNTA ISOLATA: un giorno lontano oltre il 25% sia dal giorno prima sia dal giorno dopo, mentre quei due giorni
+         stanno entro l'8% tra loro -> prezzo sbagliato di un solo giorno: la candela si toglie.
+      2) CAMBIO DI LIVELLO: da un giorno all'altro il prezzo cambia di oltre 1,4 volte e nei 5 giorni dopo resta sul
+         livello nuovo (entro il 15%) -> non e' un movimento di mercato (un ETF non fa -98% in un giorno e ci resta) ma
+         un cambio di unita' o un frazionamento con un rapporto fuori dall'elenco: lo storico PRECEDENTE si riporta al
+         livello nuovo con il rapporto esatto tra le due chiusure.
+    Solo simboli .US: indici di volatilita' e cripto fanno davvero questi movimenti. Ogni correzione va nel log.
+    -> righe nuove (l'elenco ricevuto non viene toccato)."""
+    if not sym.endswith(".US") or len(righe) < 10:
+        return righe
+    out, tolte = [], []
+    for i, r in enumerate(righe):                       # 1) punte isolate
+        if 0 < i < len(righe) - 1:
+            a, b, c = righe[i - 1][4], r[4], righe[i + 1][4]
+            if abs(b / a - 1) > PUNTA_SALTO and abs(b / c - 1) > PUNTA_SALTO and abs(c / a - 1) < PUNTA_VICINI:
+                tolte.append(r[0])
+                continue
+        out.append(list(r))
+    if tolte:
+        log.warning("storia lunga di %s: %d giorni con un prezzo isolato sbagliato tolti (%s)", sym, len(tolte), ", ".join(tolte[:8]))
+    for i in range(len(out) - 6, 0, -1):                # 2) cambi di livello, dal piu' recente al piu' vecchio
+        k = out[i][4] / out[i - 1][4]
+        if k > LIVELLO_SALTO or k < 1 / LIVELLO_SALTO:
+            dopo = sorted(x[4] for x in out[i:i + 5])[2]
+            if abs(dopo / out[i][4] - 1) < LIVELLO_TENUTA:
+                for r in out[:i]:
+                    r[1:5] = [float(f"{x * k:.6g}") for x in r[1:5]]
+                log.warning("storia lunga di %s: cambio di livello %.4g il %s (da %.6g a %.6g), storico precedente riportato al livello nuovo",
+                            sym, k, out[i][0], out[i - 1][4] / k, out[i][4])
+    return out
+
+
 def storia_lunga(sym, cartella):
-    """[[giorno, o, h, l, c]] salvati da salva_storia_lunga ([] se non ci sono)."""
-    return _lunga_salvata(sym, cartella).get("d") or []
+    """[[giorno, o, h, l, c]] salvati da salva_storia_lunga ([] se non ci sono), ripuliti dagli errori della fonte
+    (ripulisci_lunga): la correzione vale subito per il grafico a storia lunga e per la Stagionalita' semplice,
+    senza aspettare il prossimo scarico completo (ogni 30 giorni)."""
+    return ripulisci_lunga(sym, _lunga_salvata(sym, cartella).get("d") or [])
 
 
 def storia_lunga_da_scaricare(sym, cartella, oggi=None):
