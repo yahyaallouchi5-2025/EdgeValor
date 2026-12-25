@@ -1,0 +1,4390 @@
+{
+"listini": {
+"asx50": {
+"agg": "2026-12-19",
+"titoli": {
+"360.AX": {
+"nome": "Life360 Inc. CDI",
+"s": "tech",
+"t": "360.AX"
+},
+"4DX.AX": {
+"nome": "4dmedical",
+"s": "salute",
+"t": "4DX.AX"
+},
+"A2M.AX": {
+"nome": "The A2 Milk Company",
+"s": "cstap",
+"t": "A2M.AX"
+},
+"AAI.AX": {
+"nome": "Alcoa Corporation CDI Corp",
+"s": "mat",
+"t": "AAI.AX"
+},
+"ABB.AX": {
+"nome": "Aussie Broadband",
+"s": "tlc",
+"t": "ABB.AX"
+},
+"AGL.AX": {
+"nome": "AGL Energy LTD",
+"s": "util",
+"t": "AGL.AX"
+},
+"AIA.AX": {
+"nome": "Auckland International Airport",
+"s": "ind",
+"t": "AIA.AX"
+},
+"ALD.AX": {
+"nome": "Ampol",
+"s": "ener",
+"t": "ALD.AX"
+},
+"ALK.AX": {
+"nome": "Alkane Resources LTD",
+"s": "mat",
+"t": "ALK.AX"
+},
+"ALL.AX": {
+"nome": "Aristocrat Leisure",
+"s": "cdis",
+"t": "ALL.AX"
+},
+"ALQ.AX": {
+"nome": "ALS",
+"s": "ind",
+"t": "ALQ.AX"
+},
+"ALX.AX": {
+"nome": "Atlas Arteria Stapled Units",
+"s": "ind",
+"t": "ALX.AX"
+},
+"AMC.AX": {
+"nome": "Amcor CDI PLC",
+"s": "mat",
+"t": "AMC.AX"
+},
+"AMP.AX": {
+"nome": "AMP LTD",
+"s": "fin",
+"t": "AMP.AX"
+},
+"ANN.AX": {
+"nome": "Ansell",
+"s": "salute",
+"t": "ANN.AX"
+},
+"ANZ.AX": {
+"nome": "ANZ Group Holdings",
+"s": "fin",
+"t": "ANZ.AX"
+},
+"APA.AX": {
+"nome": "APA Group Units",
+"s": "util",
+"t": "APA.AX"
+},
+"APE.AX": {
+"nome": "Eagers Automotive",
+"s": "cdis",
+"t": "APE.AX"
+},
+"ARB.AX": {
+"nome": "ARB Corporation",
+"s": "cdis",
+"t": "ARB.AX"
+},
+"ARF.AX": {
+"nome": "Arena Reit Stapled Units",
+"s": "imm",
+"t": "ARF.AX"
+},
+"ASB.AX": {
+"nome": "Austal LTD",
+"s": "ind",
+"t": "ASB.AX"
+},
+"ASX.AX": {
+"nome": "ASX LTD",
+"s": "fin",
+"t": "ASX.AX"
+},
+"AUB.AX": {
+"nome": "AUB Group LTD",
+"s": "fin",
+"t": "AUB.AX"
+},
+"AZJ.AX": {
+"nome": "Aurizon Holdings",
+"s": "ind",
+"t": "AZJ.AX"
+},
+"BEN.AX": {
+"nome": "Bendigo and Adelaide Bank",
+"s": "fin",
+"t": "BEN.AX"
+},
+"BGA.AX": {
+"nome": "Bega Cheese",
+"s": "cstap",
+"t": "BGA.AX"
+},
+"BGL.AX": {
+"nome": "Bellevue Gold",
+"s": "mat",
+"t": "BGL.AX"
+},
+"BHP.AX": {
+"nome": "BHP Group LTD",
+"s": "mat",
+"t": "BHP.AX"
+},
+"BJY.AX": {
+"nome": "Barrenjoey Group",
+"s": "fin",
+"t": "BJY.AX"
+},
+"BOQ.AX": {
+"nome": "Bank of Queensland",
+"s": "fin",
+"t": "BOQ.AX"
+},
+"BPT.AX": {
+"nome": "Beach Energy",
+"s": "ener",
+"t": "BPT.AX"
+},
+"BRG.AX": {
+"nome": "Breville Group",
+"s": "cdis",
+"t": "BRG.AX"
+},
+"BSL.AX": {
+"nome": "Bluescope Steel",
+"s": "mat",
+"t": "BSL.AX"
+},
+"BWP.AX": {
+"nome": "BWP Group Stapled Units Trust",
+"s": "imm",
+"t": "BWP.AX"
+},
+"BXB.AX": {
+"nome": "Brambles",
+"s": "ind",
+"t": "BXB.AX"
+},
+"CAR.AX": {
+"nome": "CAR Group",
+"s": "tlc",
+"t": "CAR.AX"
+},
+"CBA.AX": {
+"nome": "Commonwealth Bank of Australia",
+"s": "fin",
+"t": "CBA.AX"
+},
+"CDA.AX": {
+"nome": "Codan",
+"s": "tech",
+"t": "CDA.AX"
+},
+"CGF.AX": {
+"nome": "Challenger",
+"s": "fin",
+"t": "CGF.AX"
+},
+"CHC.AX": {
+"nome": "Charter Hall Group Stapled Units",
+"s": "imm",
+"t": "CHC.AX"
+},
+"CIA.AX": {
+"nome": "Champion Iron LTD",
+"s": "mat",
+"t": "CIA.AX"
+},
+"CIP.AX": {
+"nome": "Centuria Industr Units",
+"s": "imm",
+"t": "CIP.AX"
+},
+"CLW.AX": {
+"nome": "Charter Hall Long Wale Reit Staple",
+"s": "imm",
+"t": "CLW.AX"
+},
+"CMM.AX": {
+"nome": "Capricorn Metals LTD DEF",
+"s": "mat",
+"t": "CMM.AX"
+},
+"CNI.AX": {
+"nome": "Centuria Capital Stapled Units",
+"s": "imm",
+"t": "CNI.AX"
+},
+"CNU.AX": {
+"nome": "Chorus",
+"s": "tlc",
+"t": "CNU.AX"
+},
+"COH.AX": {
+"nome": "Cochlear",
+"s": "salute",
+"t": "COH.AX"
+},
+"COL.AX": {
+"nome": "Coles Group LTD",
+"s": "cstap",
+"t": "COL.AX"
+},
+"CPU.AX": {
+"nome": "Computershare LTD",
+"s": "ind",
+"t": "CPU.AX"
+},
+"CQR.AX": {
+"nome": "Charter Hall Retail Units",
+"s": "imm",
+"t": "CQR.AX"
+},
+"CSC.AX": {
+"nome": "Capstone Copper Corp CDI",
+"s": "mat",
+"t": "CSC.AX"
+},
+"CSL.AX": {
+"nome": "CSL",
+"s": "salute",
+"t": "CSL.AX"
+},
+"CWY.AX": {
+"nome": "Cleanaway Waste Management",
+"s": "ind",
+"t": "CWY.AX"
+},
+"CYL.AX": {
+"nome": "Catalyst Metals LTD",
+"s": "mat",
+"t": "CYL.AX"
+},
+"DBI.AX": {
+"nome": "Dalrymple BAY Infrastructure Stapl",
+"s": "ind",
+"t": "DBI.AX"
+},
+"DDR.AX": {
+"nome": "Dicker Data LTD",
+"s": "tech",
+"t": "DDR.AX"
+},
+"DMP.AX": {
+"nome": "Dominos Pizza Enterprises",
+"s": "cdis",
+"t": "DMP.AX"
+},
+"DNL.AX": {
+"nome": "Dyno Nobel",
+"s": "mat",
+"t": "DNL.AX"
+},
+"DOW.AX": {
+"nome": "Downer EDI",
+"s": "ind",
+"t": "DOW.AX"
+},
+"DRO.AX": {
+"nome": "Droneshield",
+"s": "ind",
+"t": "DRO.AX"
+},
+"DRR.AX": {
+"nome": "Deterra Royalties",
+"s": "mat",
+"t": "DRR.AX"
+},
+"DTL.AX": {
+"nome": "Data#3 LTD",
+"s": "tech",
+"t": "DTL.AX"
+},
+"DVP.AX": {
+"nome": "Develop Global",
+"s": "mat",
+"t": "DVP.AX"
+},
+"DXS.AX": {
+"nome": "Dexus Stapled Units",
+"s": "imm",
+"t": "DXS.AX"
+},
+"DYL.AX": {
+"nome": "Deep Yellow",
+"s": "ener",
+"t": "DYL.AX"
+},
+"EDV.AX": {
+"nome": "Endeavour Group LTD",
+"s": "cstap",
+"t": "EDV.AX"
+},
+"ELD.AX": {
+"nome": "Elders",
+"s": "cstap",
+"t": "ELD.AX"
+},
+"ELS.AX": {
+"nome": "Elsight LTD",
+"s": "tech",
+"t": "ELS.AX"
+},
+"ELV.AX": {
+"nome": "Elevra Lithium LTD",
+"s": "mat",
+"t": "ELV.AX"
+},
+"EMR.AX": {
+"nome": "Emerald Resources",
+"s": "mat",
+"t": "EMR.AX"
+},
+"EOS.AX": {
+"nome": "Electro Optic Systems Holdings",
+"s": "ind",
+"t": "EOS.AX"
+},
+"EQR.AX": {
+"nome": "EQ Resources LTD",
+"s": "mat",
+"t": "EQR.AX"
+},
+"EVN.AX": {
+"nome": "Evolution Mining",
+"s": "mat",
+"t": "EVN.AX"
+},
+"FBU.AX": {
+"nome": "Fletcher Building",
+"s": "ind",
+"t": "FBU.AX"
+},
+"FFM.AX": {
+"nome": "Firefly Metals LTD",
+"s": "mat",
+"t": "FFM.AX"
+},
+"FLT.AX": {
+"nome": "Flight Centre Travel Group LTD",
+"s": "cdis",
+"t": "FLT.AX"
+},
+"FMG.AX": {
+"nome": "Fortescue LTD",
+"s": "mat",
+"t": "FMG.AX"
+},
+"FPH.AX": {
+"nome": "Fisher and Paykel Healthcare Corpo",
+"s": "salute",
+"t": "FPH.AX"
+},
+"GDG.AX": {
+"nome": "Generation Development Group LTD",
+"s": "fin",
+"t": "GDG.AX"
+},
+"GGP.AX": {
+"nome": "Greatland Resources LTD",
+"s": "mat",
+"t": "GGP.AX"
+},
+"GMD.AX": {
+"nome": "Genesis Minerals",
+"s": "mat",
+"t": "GMD.AX"
+},
+"GMG.AX": {
+"nome": "Goodman Group Units",
+"s": "imm",
+"t": "GMG.AX"
+},
+"GNC.AX": {
+"nome": "Graincorp Class A",
+"s": "cstap",
+"t": "GNC.AX"
+},
+"GPT.AX": {
+"nome": "GPT Group Stapled Units",
+"s": "imm",
+"t": "GPT.AX"
+},
+"GYG.AX": {
+"nome": "Guzman Y Gomez",
+"s": "cdis",
+"t": "GYG.AX"
+},
+"HDN.AX": {
+"nome": "Homeco Daily Needs Units",
+"s": "imm",
+"t": "HDN.AX"
+},
+"HLI.AX": {
+"nome": "Helia Group LTD",
+"s": "fin",
+"t": "HLI.AX"
+},
+"HUB.AX": {
+"nome": "Hub24",
+"s": "fin",
+"t": "HUB.AX"
+},
+"HVN.AX": {
+"nome": "Harvey Norman Holdings LTD",
+"s": "cdis",
+"t": "HVN.AX"
+},
+"IAG.AX": {
+"nome": "Insurance Australia Group",
+"s": "fin",
+"t": "IAG.AX"
+},
+"IFT.AX": {
+"nome": "Infratil LTD",
+"s": "fin",
+"t": "IFT.AX"
+},
+"IGO.AX": {
+"nome": "IGO",
+"s": "mat",
+"t": "IGO.AX"
+},
+"ILU.AX": {
+"nome": "Iluka Resources",
+"s": "mat",
+"t": "ILU.AX"
+},
+"IMD.AX": {
+"nome": "Imdex LTD",
+"s": "mat",
+"t": "IMD.AX"
+},
+"INA.AX": {
+"nome": "Ingenia Communities Group Stapled",
+"s": "imm",
+"t": "INA.AX"
+},
+"IPX.AX": {
+"nome": "Iperionx",
+"s": "mat",
+"t": "IPX.AX"
+},
+"IRE.AX": {
+"nome": "Iress",
+"s": "tech",
+"t": "IRE.AX"
+},
+"JBH.AX": {
+"nome": "JB Hi-fi LTD",
+"s": "cdis",
+"t": "JBH.AX"
+},
+"JDO.AX": {
+"nome": "Judo Capital Holdings LTD",
+"s": "fin",
+"t": "JDO.AX"
+},
+"JHX.AX": {
+"nome": "James Hardie Industries CDI PLC",
+"s": "mat",
+"t": "JHX.AX"
+},
+"KAR.AX": {
+"nome": "Karoon Energy LTD",
+"s": "ener",
+"t": "KAR.AX"
+},
+"KCN.AX": {
+"nome": "Kingsgate Consolidated",
+"s": "mat",
+"t": "KCN.AX"
+},
+"LLC.AX": {
+"nome": "Lendlease Group Stapled Units",
+"s": "imm",
+"t": "LLC.AX"
+},
+"LNW.AX": {
+"nome": "Light & Wonder Inc. CDI",
+"s": "cdis",
+"t": "LNW.AX"
+},
+"LOV.AX": {
+"nome": "Lovisa Holdings",
+"s": "cdis",
+"t": "LOV.AX"
+},
+"LTR.AX": {
+"nome": "Liontown LTD",
+"s": "mat",
+"t": "LTR.AX"
+},
+"LYC.AX": {
+"nome": "Lynas Rare Earths",
+"s": "mat",
+"t": "LYC.AX"
+},
+"MGR.AX": {
+"nome": "Mirvac Group Stapled Units",
+"s": "imm",
+"t": "MGR.AX"
+},
+"MI6.AX": {
+"nome": "Minerals 260 LTD",
+"s": "mat",
+"t": "MI6.AX"
+},
+"MIN.AX": {
+"nome": "Mineral Resources",
+"s": "mat",
+"t": "MIN.AX"
+},
+"MND.AX": {
+"nome": "Monadelphous Group",
+"s": "ind",
+"t": "MND.AX"
+},
+"MP1.AX": {
+"nome": "Megaport",
+"s": "tech",
+"t": "MP1.AX"
+},
+"MPL.AX": {
+"nome": "Medibank Private",
+"s": "fin",
+"t": "MPL.AX"
+},
+"MQG.AX": {
+"nome": "Macquarie Group LTD DEF",
+"s": "fin",
+"t": "MQG.AX"
+},
+"MSB.AX": {
+"nome": "Mesoblast",
+"s": "salute",
+"t": "MSB.AX"
+},
+"MTS.AX": {
+"nome": "Metcash",
+"s": "cstap",
+"t": "MTS.AX"
+},
+"NAB.AX": {
+"nome": "National Australia Bank",
+"s": "fin",
+"t": "NAB.AX"
+},
+"NCK.AX": {
+"nome": "Nick Scali",
+"s": "cdis",
+"t": "NCK.AX"
+},
+"NEC.AX": {
+"nome": "Nine Entertainment CO Holdings",
+"s": "tlc",
+"t": "NEC.AX"
+},
+"NEM.AX": {
+"nome": "Newmont Corporation CDI",
+"s": "mat",
+"t": "NEM.AX"
+},
+"NEU.AX": {
+"nome": "Neuren Pharmaceuticals",
+"s": "salute",
+"t": "NEU.AX"
+},
+"NHC.AX": {
+"nome": "NEW Hope Corporation LTD",
+"s": "ener",
+"t": "NHC.AX"
+},
+"NHF.AX": {
+"nome": "NIB Holdings LTD",
+"s": "fin",
+"t": "NHF.AX"
+},
+"NIC.AX": {
+"nome": "Nickel Industries",
+"s": "mat",
+"t": "NIC.AX"
+},
+"NST.AX": {
+"nome": "Northern Star Resources LTD",
+"s": "mat",
+"t": "NST.AX"
+},
+"NWH.AX": {
+"nome": "NRW Holdings",
+"s": "ind",
+"t": "NWH.AX"
+},
+"NWL.AX": {
+"nome": "Netwealth Group LTD",
+"s": "fin",
+"t": "NWL.AX"
+},
+"NWS.AX": {
+"nome": "News Corporation Class B Voting CD",
+"s": "tlc",
+"t": "NWS.AX"
+},
+"NXG.AX": {
+"nome": "Nexgen Energy (canada) CDI",
+"s": "ener",
+"t": "NXG.AX"
+},
+"NXT.AX": {
+"nome": "Nextdc",
+"s": "tech",
+"t": "NXT.AX"
+},
+"OBM.AX": {
+"nome": "ORA Banda Mining LTD",
+"s": "mat",
+"t": "OBM.AX"
+},
+"ORA.AX": {
+"nome": "Orora",
+"s": "mat",
+"t": "ORA.AX"
+},
+"ORG.AX": {
+"nome": "Origin Energy",
+"s": "util",
+"t": "ORG.AX"
+},
+"ORI.AX": {
+"nome": "Orica",
+"s": "mat",
+"t": "ORI.AX"
+},
+"PDI.AX": {
+"nome": "PDI Gold Limited LTD",
+"s": "mat",
+"t": "PDI.AX"
+},
+"PDN.AX": {
+"nome": "Paladin Energy LTD",
+"s": "ener",
+"t": "PDN.AX"
+},
+"PLS.AX": {
+"nome": "PLS Group LTD",
+"s": "mat",
+"t": "PLS.AX"
+},
+"PME.AX": {
+"nome": "PRO Medicus",
+"s": "salute",
+"t": "PME.AX"
+},
+"PMV.AX": {
+"nome": "Premier Investments",
+"s": "cdis",
+"t": "PMV.AX"
+},
+"PNI.AX": {
+"nome": "Pinnacle Investment Management GRO",
+"s": "fin",
+"t": "PNI.AX"
+},
+"PPT.AX": {
+"nome": "Perpetual",
+"s": "fin",
+"t": "PPT.AX"
+},
+"PRN.AX": {
+"nome": "Perenti LTD",
+"s": "mat",
+"t": "PRN.AX"
+},
+"PRU.AX": {
+"nome": "Perseus Mining LTD",
+"s": "mat",
+"t": "PRU.AX"
+},
+"PXA.AX": {
+"nome": "Pexa Group LTD",
+"s": "imm",
+"t": "PXA.AX"
+},
+"PYC.AX": {
+"nome": "PYC Therapeutics",
+"s": "salute",
+"t": "PYC.AX"
+},
+"QAN.AX": {
+"nome": "Qantas Airways",
+"s": "ind",
+"t": "QAN.AX"
+},
+"QBE.AX": {
+"nome": "QBE Insurance Group",
+"s": "fin",
+"t": "QBE.AX"
+},
+"REA.AX": {
+"nome": "REA Group LTD",
+"s": "tlc",
+"t": "REA.AX"
+},
+"REH.AX": {
+"nome": "Reece",
+"s": "ind",
+"t": "REH.AX"
+},
+"RGN.AX": {
+"nome": "Region Group Stapled Units LTD",
+"s": "imm",
+"t": "RGN.AX"
+},
+"RHC.AX": {
+"nome": "Ramsay Health Care",
+"s": "salute",
+"t": "RHC.AX"
+},
+"RIO.AX": {
+"nome": "RIO Tinto",
+"s": "mat",
+"t": "RIO.AX"
+},
+"RMD.AX": {
+"nome": "Resmed CDI",
+"s": "salute",
+"t": "RMD.AX"
+},
+"RMS.AX": {
+"nome": "Ramelius Resources",
+"s": "mat",
+"t": "RMS.AX"
+},
+"RRL.AX": {
+"nome": "Regis Resources",
+"s": "mat",
+"t": "RRL.AX"
+},
+"RSG.AX": {
+"nome": "Resolute Mining",
+"s": "mat",
+"t": "RSG.AX"
+},
+"S32.AX": {
+"nome": "South32",
+"s": "mat",
+"t": "S32.AX"
+},
+"SCG.AX": {
+"nome": "Scentre Group",
+"s": "imm",
+"t": "SCG.AX"
+},
+"SDF.AX": {
+"nome": "Steadfast Group LTD",
+"s": "fin",
+"t": "SDF.AX"
+},
+"SEK.AX": {
+"nome": "Seek",
+"s": "tlc",
+"t": "SEK.AX"
+},
+"SFR.AX": {
+"nome": "Sandfire Resources",
+"s": "mat",
+"t": "SFR.AX"
+},
+"SGH.AX": {
+"nome": "SGH",
+"s": "ind",
+"t": "SGH.AX"
+},
+"SGM.AX": {
+"nome": "Sims",
+"s": "mat",
+"t": "SGM.AX"
+},
+"SGP.AX": {
+"nome": "Stockland Stapled Units LTD",
+"s": "imm",
+"t": "SGP.AX"
+},
+"SHL.AX": {
+"nome": "Sonic Healthcare",
+"s": "salute",
+"t": "SHL.AX"
+},
+"SIG.AX": {
+"nome": "Sigma Healthcare",
+"s": "salute",
+"t": "SIG.AX"
+},
+"SIQ.AX": {
+"nome": "Smartgroup Corporation LTD",
+"s": "ind",
+"t": "SIQ.AX"
+},
+"SLC.AX": {
+"nome": "Superloop",
+"s": "tlc",
+"t": "SLC.AX"
+},
+"SLX.AX": {
+"nome": "Silex Systems",
+"s": "ind",
+"t": "SLX.AX"
+},
+"SOL.AX": {
+"nome": "Washington H Soul Pattinson & Comp",
+"s": "fin",
+"t": "SOL.AX"
+},
+"SRG.AX": {
+"nome": "SRG LTD",
+"s": "ind",
+"t": "SRG.AX"
+},
+"SRL.AX": {
+"nome": "Sunrise Energy Metals",
+"s": "mat",
+"t": "SRL.AX"
+},
+"SSM.AX": {
+"nome": "Service Stream",
+"s": "ind",
+"t": "SSM.AX"
+},
+"STO.AX": {
+"nome": "Santos",
+"s": "ener",
+"t": "STO.AX"
+},
+"SUL.AX": {
+"nome": "Super Retail Group",
+"s": "cdis",
+"t": "SUL.AX"
+},
+"SUN.AX": {
+"nome": "Suncorp Group",
+"s": "fin",
+"t": "SUN.AX"
+},
+"SX2.AX": {
+"nome": "Southern Cross Gold Consolidated C",
+"s": "mat",
+"t": "SX2.AX"
+},
+"TAH.AX": {
+"nome": "Tabcorp Holdings",
+"s": "cdis",
+"t": "TAH.AX"
+},
+"TCL.AX": {
+"nome": "Transurban Group Stapled Units",
+"s": "ind",
+"t": "TCL.AX"
+},
+"TLC.AX": {
+"nome": "The Lottery Corporation LTD",
+"s": "cdis",
+"t": "TLC.AX"
+},
+"TLS.AX": {
+"nome": "Telstra Group",
+"s": "tlc",
+"t": "TLS.AX"
+},
+"TLX.AX": {
+"nome": "Telix Pharmaceuticals",
+"s": "salute",
+"t": "TLX.AX"
+},
+"TNE.AX": {
+"nome": "Technology ONE",
+"s": "tech",
+"t": "TNE.AX"
+},
+"TPG.AX": {
+"nome": "TPG Telecom",
+"s": "tlc",
+"t": "TPG.AX"
+},
+"TWE.AX": {
+"nome": "Treasury Wine Estates LTD",
+"s": "cstap",
+"t": "TWE.AX"
+},
+"VCX.AX": {
+"nome": "Vicinity Centres",
+"s": "imm",
+"t": "VCX.AX"
+},
+"VEA.AX": {
+"nome": "Viva Energy Group",
+"s": "ener",
+"t": "VEA.AX"
+},
+"VNT.AX": {
+"nome": "Ventia Services Group LTD",
+"s": "ind",
+"t": "VNT.AX"
+},
+"VUL.AX": {
+"nome": "Vulcan Energy Resources",
+"s": "mat",
+"t": "VUL.AX"
+},
+"WAF.AX": {
+"nome": "West African Resources LTD",
+"s": "mat",
+"t": "WAF.AX"
+},
+"WBC.AX": {
+"nome": "Westpac Banking Corporation",
+"s": "fin",
+"t": "WBC.AX"
+},
+"WBT.AX": {
+"nome": "Weebit Nano LTD",
+"s": "tech",
+"t": "WBT.AX"
+},
+"WDS.AX": {
+"nome": "Woodside Energy Group LTD",
+"s": "ener",
+"t": "WDS.AX"
+},
+"WEB.AX": {
+"nome": "Webbeds Group",
+"s": "cdis",
+"t": "WEB.AX"
+},
+"WES.AX": {
+"nome": "Wesfarmers",
+"s": "cdis",
+"t": "WES.AX"
+},
+"WGX.AX": {
+"nome": "Westgold Resources",
+"s": "mat",
+"t": "WGX.AX"
+},
+"WHC.AX": {
+"nome": "Whitehaven Coal",
+"s": "ener",
+"t": "WHC.AX"
+},
+"WOR.AX": {
+"nome": "Worley",
+"s": "ind",
+"t": "WOR.AX"
+},
+"WOW.AX": {
+"nome": "Woolworths Group",
+"s": "cstap",
+"t": "WOW.AX"
+},
+"WPR.AX": {
+"nome": "Waypoint Reit Stapled Unit LTD",
+"s": "imm",
+"t": "WPR.AX"
+},
+"WTC.AX": {
+"nome": "Wisetech Global",
+"s": "tech",
+"t": "WTC.AX"
+},
+"XRO.AX": {
+"nome": "Xero",
+"s": "tech",
+"t": "XRO.AX"
+},
+"XYZ.AX": {
+"nome": "Block CDI",
+"s": "fin",
+"t": "XYZ.AX"
+},
+"YAL.AX": {
+"nome": "Yancoal Australia LTD",
+"s": "ener",
+"t": "YAL.AX"
+},
+"ZIP.AX": {
+"nome": "ZIP CO",
+"s": "fin",
+"t": "ZIP.AX"
+}
+}
+},
+"emu": {
+"agg": "2026-12-19",
+"titoli": {
+"A5G.IR": {
+"nome": "AIB Group PLC",
+"s": "fin",
+"t": "A5G.IR"
+},
+"ABI.BR": {
+"nome": "Anheuser-busch Inbev SA",
+"s": "cstap",
+"t": "ABI.BR"
+},
+"ABN.AS": {
+"nome": "ABN Amro Bank NV",
+"s": "fin",
+"t": "ABN.AS"
+},
+"ABVX.PA": {
+"nome": "Abivax SA",
+"s": "salute",
+"t": "ABVX.PA"
+},
+"AC.PA": {
+"nome": "Accor SA",
+"s": "cdis",
+"t": "AC.PA"
+},
+"ACA.PA": {
+"nome": "Credit Agricole SA",
+"s": "fin",
+"t": "ACA.PA"
+},
+"ACS.MC": {
+"nome": "ACS Actividades de Construccion Y",
+"s": "ind",
+"t": "ACS.MC"
+},
+"AD.AS": {
+"nome": "Koninklijke Ahold Delhaize",
+"s": "cstap",
+"t": "AD.AS"
+},
+"ADP.PA": {
+"nome": "Aeroports de Paris SA",
+"s": "ind",
+"t": "ADP.PA"
+},
+"ADS.DE": {
+"nome": "Adidas N AG",
+"s": "cdis",
+"t": "ADS.DE"
+},
+"ADYEN.AS": {
+"nome": "Adyen",
+"s": "fin",
+"t": "ADYEN.AS"
+},
+"AENA.MC": {
+"nome": "Aena SME SA",
+"s": "ind",
+"t": "AENA.MC"
+},
+"AGN.AS": {
+"nome": "Aegon",
+"s": "fin",
+"t": "AGN.AS"
+},
+"AGS.BR": {
+"nome": "Ageas",
+"s": "fin",
+"t": "AGS.BR"
+},
+"AI.PA": {
+"nome": "Lair Liquide Societe Anonyme Pour",
+"s": "mat",
+"t": "AI.PA"
+},
+"AIR.PA": {
+"nome": "Airbus Group",
+"s": "ind",
+"t": "AIR.PA"
+},
+"AKZA.AS": {
+"nome": "Akzo Nobel NV",
+"s": "mat",
+"t": "AKZA.AS"
+},
+"ALO.PA": {
+"nome": "Alstom SA",
+"s": "ind",
+"t": "ALO.PA"
+},
+"ALV.DE": {
+"nome": "Allianz",
+"s": "fin",
+"t": "ALV.DE"
+},
+"AM.PA": {
+"nome": "Dassault Aviation SA",
+"s": "ind",
+"t": "AM.PA"
+},
+"AMS.MC": {
+"nome": "Amadeus IT Group",
+"s": "cdis",
+"t": "AMS.MC"
+},
+"AMUN.PA": {
+"nome": "Amundi SA",
+"s": "fin",
+"t": "AMUN.PA"
+},
+"ANA.MC": {
+"nome": "Acciona",
+"s": "util",
+"t": "ANA.MC"
+},
+"ARGX.BR": {
+"nome": "Argenx",
+"s": "salute",
+"t": "ARGX.BR"
+},
+"ASM.AS": {
+"nome": "ASM International NV",
+"s": "tech",
+"t": "ASM.AS"
+},
+"ASML.AS": {
+"nome": "Asml Holding",
+"s": "tech",
+"t": "ASML.AS"
+},
+"ASRNL.AS": {
+"nome": "ASR Nederland",
+"s": "fin",
+"t": "ASRNL.AS"
+},
+"AYV.PA": {
+"nome": "Ayvens SA",
+"s": "ind",
+"t": "AYV.PA"
+},
+"BAMI.MI": {
+"nome": "Banco BPM",
+"s": "fin",
+"t": "BAMI.MI"
+},
+"BAS.DE": {
+"nome": "Basf N",
+"s": "mat",
+"t": "BAS.DE"
+},
+"BAYN.DE": {
+"nome": "Bayer AG",
+"s": "salute",
+"t": "BAYN.DE"
+},
+"BBVA.MC": {
+"nome": "Banco Bilbao Vizcaya Argentaria",
+"s": "fin",
+"t": "BBVA.MC"
+},
+"BCP.LS": {
+"nome": "Banco Comercial Portugues SA",
+"s": "fin",
+"t": "BCP.LS"
+},
+"BEI.DE": {
+"nome": "Beiersdorf AG",
+"s": "cstap",
+"t": "BEI.DE"
+},
+"BESI.AS": {
+"nome": "BE Semiconductor Industries NV",
+"s": "tech",
+"t": "BESI.AS"
+},
+"BG.VI": {
+"nome": "Bawag Group AG",
+"s": "fin",
+"t": "BG.VI"
+},
+"BIM.PA": {
+"nome": "Biomerieux SA",
+"s": "salute",
+"t": "BIM.PA"
+},
+"BIRG.IR": {
+"nome": "Bank of Ireland Group PLC",
+"s": "fin",
+"t": "BIRG.IR"
+},
+"BKT.MC": {
+"nome": "Bankinter",
+"s": "fin",
+"t": "BKT.MC"
+},
+"BMED.MI": {
+"nome": "Banca Mediolanum",
+"s": "fin",
+"t": "BMED.MI"
+},
+"BMPS.MI": {
+"nome": "Banca Monte DEI Paschi DI Siena SP",
+"s": "fin",
+"t": "BMPS.MI"
+},
+"BMW.DE": {
+"nome": "BMW",
+"s": "cdis",
+"t": "BMW.DE"
+},
+"BN.PA": {
+"nome": "Danone SA",
+"s": "cstap",
+"t": "BN.PA"
+},
+"BNP.PA": {
+"nome": "BNP Paribas SA",
+"s": "fin",
+"t": "BNP.PA"
+},
+"BNR.DE": {
+"nome": "Brenntag",
+"s": "ind",
+"t": "BNR.DE"
+},
+"BPE.MI": {
+"nome": "Bper Banca",
+"s": "fin",
+"t": "BPE.MI"
+},
+"BVI.PA": {
+"nome": "Bureau Veritas SA",
+"s": "ind",
+"t": "BVI.PA"
+},
+"BZU.MI": {
+"nome": "Buzzi",
+"s": "mat",
+"t": "BZU.MI"
+},
+"CA.PA": {
+"nome": "Carrefour SA",
+"s": "cstap",
+"t": "CA.PA"
+},
+"CABK.MC": {
+"nome": "Caixabank SA",
+"s": "fin",
+"t": "CABK.MC"
+},
+"CAP.PA": {
+"nome": "Capgemini",
+"s": "tech",
+"t": "CAP.PA"
+},
+"CBK.DE": {
+"nome": "Commerzbank AG",
+"s": "fin",
+"t": "CBK.DE"
+},
+"CLNX.MC": {
+"nome": "Cellnex Telecom",
+"s": "tlc",
+"t": "CLNX.MC"
+},
+"CON.DE": {
+"nome": "Continental AG",
+"s": "cdis",
+"t": "CON.DE"
+},
+"CPR.MI": {
+"nome": "Davide Campari Milano NV",
+"s": "cstap",
+"t": "CPR.MI"
+},
+"CS.PA": {
+"nome": "AXA SA",
+"s": "fin",
+"t": "CS.PA"
+},
+"CVC.AS": {
+"nome": "CVC Capital Partners PLC",
+"s": "fin",
+"t": "CVC.AS"
+},
+"DB1.DE": {
+"nome": "Deutsche Boerse AG",
+"s": "fin",
+"t": "DB1.DE"
+},
+"DBK.DE": {
+"nome": "Deutsche Bank AG",
+"s": "fin",
+"t": "DBK.DE"
+},
+"DG.PA": {
+"nome": "Vinci SA",
+"s": "ind",
+"t": "DG.PA"
+},
+"DHE1.DE": {
+"nome": "Delivery Hero V",
+"s": "cdis",
+"t": "DHE1.DE"
+},
+"DHER.DE": {
+"nome": "Delivery Hero",
+"s": "cdis",
+"t": "DHER.DE"
+},
+"DHL.DE": {
+"nome": "DHL AG",
+"s": "ind",
+"t": "DHL.DE"
+},
+"DIE.BR": {
+"nome": "Dieteren (D) SA",
+"s": "cdis",
+"t": "DIE.BR"
+},
+"DIM.PA": {
+"nome": "Sartorius Stedim Biotech SA",
+"s": "salute",
+"t": "DIM.PA"
+},
+"DSFIR.AS": {
+"nome": "DSM Firmenich AG",
+"s": "mat",
+"t": "DSFIR.AS"
+},
+"DSY.PA": {
+"nome": "Dassault Systemes",
+"s": "tech",
+"t": "DSY.PA"
+},
+"DTE.DE": {
+"nome": "Deutsche Telekom N AG",
+"s": "tlc",
+"t": "DTE.DE"
+},
+"DTG.DE": {
+"nome": "Daimler Truck Holding E AG",
+"s": "ind",
+"t": "DTG.DE"
+},
+"EBS.VI": {
+"nome": "Erste Group Bank AG",
+"s": "fin",
+"t": "EBS.VI"
+},
+"EDP.LS": {
+"nome": "EDP Energias de Portugal",
+"s": "util",
+"t": "EDP.LS"
+},
+"EDPR.LS": {
+"nome": "EDP Renewables SA",
+"s": "util",
+"t": "EDPR.LS"
+},
+"EL.PA": {
+"nome": "Essilorluxottica SA",
+"s": "salute",
+"t": "EL.PA"
+},
+"ELE.MC": {
+"nome": "Endesa SA",
+"s": "util",
+"t": "ELE.MC"
+},
+"ELI.BR": {
+"nome": "Elia Group SA",
+"s": "util",
+"t": "ELI.BR"
+},
+"EN.PA": {
+"nome": "Bouygues SA",
+"s": "ind",
+"t": "EN.PA"
+},
+"ENEL.MI": {
+"nome": "Enel",
+"s": "util",
+"t": "ENEL.MI"
+},
+"ENGI.PA": {
+"nome": "Engie SA",
+"s": "util",
+"t": "ENGI.PA"
+},
+"ENI.MI": {
+"nome": "ENI",
+"s": "ener",
+"t": "ENI.MI"
+},
+"ENR.DE": {
+"nome": "Siemens Energy N AG",
+"s": "ind",
+"t": "ENR.DE"
+},
+"ENX.PA": {
+"nome": "Euronext NV",
+"s": "fin",
+"t": "ENX.PA"
+},
+"EOAN.DE": {
+"nome": "E.on N",
+"s": "util",
+"t": "EOAN.DE"
+},
+"ERF.PA": {
+"nome": "Eurofins Scientific",
+"s": "salute",
+"t": "ERF.PA"
+},
+"EVK.DE": {
+"nome": "Evonik Industries AG",
+"s": "mat",
+"t": "EVK.DE"
+},
+"EXO.AS": {
+"nome": "Exor NV",
+"s": "fin",
+"t": "EXO.AS"
+},
+"FBK.MI": {
+"nome": "Finecobank Banca Fineco",
+"s": "fin",
+"t": "FBK.MI"
+},
+"FER.MC": {
+"nome": "Ferrovial NV",
+"s": "ind",
+"t": "FER.MC"
+},
+"FGR.PA": {
+"nome": "Eiffage SA",
+"s": "ind",
+"t": "FGR.PA"
+},
+"FME.DE": {
+"nome": "Fresenius Medical Care AG",
+"s": "salute",
+"t": "FME.DE"
+},
+"FORTUM.HE": {
+"nome": "Fortum",
+"s": "util",
+"t": "FORTUM.HE"
+},
+"FRE.DE": {
+"nome": "Fresenius N",
+"s": "salute",
+"t": "FRE.DE"
+},
+"G.MI": {
+"nome": "Assicurazioni Generali",
+"s": "fin",
+"t": "G.MI"
+},
+"G1A.DE": {
+"nome": "GEA Group AG",
+"s": "ind",
+"t": "G1A.DE"
+},
+"GALP.LS": {
+"nome": "Galp Energia Sgps SA Class B",
+"s": "ener",
+"t": "GALP.LS"
+},
+"GBLB.BR": {
+"nome": "Groupe Bruxelles Lambert NV",
+"s": "fin",
+"t": "GBLB.BR"
+},
+"GET.PA": {
+"nome": "Getlink",
+"s": "ind",
+"t": "GET.PA"
+},
+"GLE.PA": {
+"nome": "Societe Generale SA",
+"s": "fin",
+"t": "GLE.PA"
+},
+"HAG.DE": {
+"nome": "Hensoldt AG",
+"s": "ind",
+"t": "HAG.DE"
+},
+"HEI.DE": {
+"nome": "Heidelberg Materials AG",
+"s": "mat",
+"t": "HEI.DE"
+},
+"HEIA.AS": {
+"nome": "Heineken NV",
+"s": "cstap",
+"t": "HEIA.AS"
+},
+"HEIO.AS": {
+"nome": "Heineken Holding NV",
+"s": "cstap",
+"t": "HEIO.AS"
+},
+"HEN.DE": {
+"nome": "Henkel AG",
+"s": "cstap",
+"t": "HEN.DE"
+},
+"HEN3.DE": {
+"nome": "Henkel & Kgaa Pref AG",
+"s": "cstap",
+"t": "HEN3.DE"
+},
+"HNR1.DE": {
+"nome": "Hannover Rueck",
+"s": "fin",
+"t": "HNR1.DE"
+},
+"HO.PA": {
+"nome": "Thales SA",
+"s": "ind",
+"t": "HO.PA"
+},
+"HOT.DE": {
+"nome": "Hochtief AG",
+"s": "ind",
+"t": "HOT.DE"
+},
+"IAG.MC": {
+"nome": "International Airlines Group",
+"s": "ind",
+"t": "IAG.MC"
+},
+"IBE.MC": {
+"nome": "Iberdrola",
+"s": "util",
+"t": "IBE.MC"
+},
+"IDR.MC": {
+"nome": "Indra Sistemas SA",
+"s": "tech",
+"t": "IDR.MC"
+},
+"IFX.DE": {
+"nome": "Infineon Technologies AG",
+"s": "tech",
+"t": "IFX.DE"
+},
+"IG.MI": {
+"nome": "Italgas",
+"s": "util",
+"t": "IG.MI"
+},
+"INGA.AS": {
+"nome": "ING Groep",
+"s": "fin",
+"t": "INGA.AS"
+},
+"IPN.PA": {
+"nome": "Ipsen SA",
+"s": "salute",
+"t": "IPN.PA"
+},
+"ISP.MI": {
+"nome": "Intesa Sanpaolo",
+"s": "fin",
+"t": "ISP.MI"
+},
+"ITX.MC": {
+"nome": "Industria de Diseno Textil SA",
+"s": "cdis",
+"t": "ITX.MC"
+},
+"JMT.LS": {
+"nome": "Jeronimo Martins SA",
+"s": "cstap",
+"t": "JMT.LS"
+},
+"KBC.BR": {
+"nome": "KBC Groep",
+"s": "fin",
+"t": "KBC.BR"
+},
+"KBX.DE": {
+"nome": "Knorr Bremse AG",
+"s": "ind",
+"t": "KBX.DE"
+},
+"KER.PA": {
+"nome": "Kering SA",
+"s": "cdis",
+"t": "KER.PA"
+},
+"KESKOB.HE": {
+"nome": "Kesko Corp Class B",
+"s": "cstap",
+"t": "KESKOB.HE"
+},
+"KNEBV.HE": {
+"nome": "Kone",
+"s": "ind",
+"t": "KNEBV.HE"
+},
+"KPN.AS": {
+"nome": "Koninklijke KPN NV",
+"s": "tlc",
+"t": "KPN.AS"
+},
+"KRX.IR": {
+"nome": "Kingspan Group PLC",
+"s": "ind",
+"t": "KRX.IR"
+},
+"KRZ.IR": {
+"nome": "Kerry Group PLC",
+"s": "cstap",
+"t": "KRZ.IR"
+},
+"LDO.MI": {
+"nome": "Leonardo Finmeccanica SPA",
+"s": "ind",
+"t": "LDO.MI"
+},
+"LHA.DE": {
+"nome": "Deutsche Lufthansa AG",
+"s": "ind",
+"t": "LHA.DE"
+},
+"LI.PA": {
+"nome": "Klepierre Reit SA",
+"s": "imm",
+"t": "LI.PA"
+},
+"LOTB.BR": {
+"nome": "Lotus Bakeries NV",
+"s": "cstap",
+"t": "LOTB.BR"
+},
+"LR.PA": {
+"nome": "Legrand SA",
+"s": "ind",
+"t": "LR.PA"
+},
+"MAP.MC": {
+"nome": "Mapfre SA",
+"s": "fin",
+"t": "MAP.MC"
+},
+"MBG.DE": {
+"nome": "Mercedes-benz Group N AG",
+"s": "cdis",
+"t": "MBG.DE"
+},
+"MC.PA": {
+"nome": "Lvmh",
+"s": "cdis",
+"t": "MC.PA"
+},
+"METSO.HE": {
+"nome": "Metso Corporation",
+"s": "ind",
+"t": "METSO.HE"
+},
+"MICC.AS": {
+"nome": "Magnum ICE Cream",
+"s": "cstap",
+"t": "MICC.AS"
+},
+"ML.PA": {
+"nome": "Michelin",
+"s": "cdis",
+"t": "ML.PA"
+},
+"MONC.MI": {
+"nome": "Moncler",
+"s": "cdis",
+"t": "MONC.MI"
+},
+"MRK.DE": {
+"nome": "Merck",
+"s": "salute",
+"t": "MRK.DE"
+},
+"MT.AS": {
+"nome": "Arcelormittal SA",
+"s": "mat",
+"t": "MT.AS"
+},
+"MTX.DE": {
+"nome": "MTU Aero Engines Holding AG",
+"s": "ind",
+"t": "MTX.DE"
+},
+"MUV2.DE": {
+"nome": "Muenchener Rueckversicherungs-gese",
+"s": "fin",
+"t": "MUV2.DE"
+},
+"NDA-FI.HE": {
+"nome": "Nordea Bank",
+"s": "fin",
+"t": "NDA-FI.HE"
+},
+"NEM.DE": {
+"nome": "Nemetschek",
+"s": "tech",
+"t": "NEM.DE"
+},
+"NESTE.HE": {
+"nome": "Neste",
+"s": "ener",
+"t": "NESTE.HE"
+},
+"NN.AS": {
+"nome": "NN Group",
+"s": "fin",
+"t": "NN.AS"
+},
+"NOKIA.HE": {
+"nome": "Nokia",
+"s": "tech",
+"t": "NOKIA.HE"
+},
+"NTGY.MC": {
+"nome": "Naturgy Energy Group SA",
+"s": "util",
+"t": "NTGY.MC"
+},
+"OMV.VI": {
+"nome": "OMV",
+"s": "ener",
+"t": "OMV.VI"
+},
+"OR.PA": {
+"nome": "Loreal SA",
+"s": "cstap",
+"t": "OR.PA"
+},
+"ORA.PA": {
+"nome": "Orange SA",
+"s": "tlc",
+"t": "ORA.PA"
+},
+"ORNBV.HE": {
+"nome": "Orion Class B",
+"s": "salute",
+"t": "ORNBV.HE"
+},
+"P911.DE": {
+"nome": "DR ING HC F Porsche PRF AG",
+"s": "cdis",
+"t": "P911.DE"
+},
+"PAH3.DE": {
+"nome": "Porsche Automobil Holding Pref",
+"s": "cdis",
+"t": "PAH3.DE"
+},
+"PHIA.AS": {
+"nome": "Koninklijke Philips",
+"s": "salute",
+"t": "PHIA.AS"
+},
+"PRX.AS": {
+"nome": "Prosus NV Class N",
+"s": "cdis",
+"t": "PRX.AS"
+},
+"PRY.MI": {
+"nome": "Prysmian",
+"s": "ind",
+"t": "PRY.MI"
+},
+"PST.MI": {
+"nome": "Poste Italiane",
+"s": "fin",
+"t": "PST.MI"
+},
+"PUB.PA": {
+"nome": "Publicis Groupe",
+"s": "tlc",
+"t": "PUB.PA"
+},
+"QIA.DE": {
+"nome": "Qiagen",
+"s": "salute",
+"t": "QIA.DE"
+},
+"RAA.DE": {
+"nome": "Rational AG",
+"s": "ind",
+"t": "RAA.DE"
+},
+"RACE.MI": {
+"nome": "Ferrari",
+"s": "cdis",
+"t": "RACE.MI"
+},
+"RBI.VI": {
+"nome": "Raiffeisen Bank International AG",
+"s": "fin",
+"t": "RBI.VI"
+},
+"RED.MC": {
+"nome": "Redeia Corporacion SA",
+"s": "util",
+"t": "RED.MC"
+},
+"REP.MC": {
+"nome": "Repsol",
+"s": "ener",
+"t": "REP.MC"
+},
+"RHM.DE": {
+"nome": "Rheinmetall AG",
+"s": "ind",
+"t": "RHM.DE"
+},
+"RI.PA": {
+"nome": "Pernod Ricard SA",
+"s": "cstap",
+"t": "RI.PA"
+},
+"RMS.PA": {
+"nome": "Hermes International",
+"s": "cdis",
+"t": "RMS.PA"
+},
+"RNO.PA": {
+"nome": "Renault SA",
+"s": "cdis",
+"t": "RNO.PA"
+},
+"RWE.DE": {
+"nome": "RWE AG",
+"s": "util",
+"t": "RWE.DE"
+},
+"RXL.PA": {
+"nome": "Rexel SA",
+"s": "ind",
+"t": "RXL.PA"
+},
+"RYA.IR": {
+"nome": "Ryanair Holdings PLC",
+"s": "ind",
+"t": "RYA.IR"
+},
+"SAB.MC": {
+"nome": "Banco de Sabadell",
+"s": "fin",
+"t": "SAB.MC"
+},
+"SAF.PA": {
+"nome": "Safran SA",
+"s": "ind",
+"t": "SAF.PA"
+},
+"SAMPO.HE": {
+"nome": "Sampo Class A",
+"s": "fin",
+"t": "SAMPO.HE"
+},
+"SAN.MC": {
+"nome": "Banco Santander",
+"s": "fin",
+"t": "SAN.MC"
+},
+"SAN.PA": {
+"nome": "Sanofi SA",
+"s": "salute",
+"t": "SAN.PA"
+},
+"SAP.DE": {
+"nome": "SAP",
+"s": "tech",
+"t": "SAP.DE"
+},
+"SGO.PA": {
+"nome": "Compagnie de Saint Gobain SA",
+"s": "ind",
+"t": "SGO.PA"
+},
+"SHL.DE": {
+"nome": "Siemens Healthineers AG",
+"s": "salute",
+"t": "SHL.DE"
+},
+"SIE.DE": {
+"nome": "Siemens N AG",
+"s": "ind",
+"t": "SIE.DE"
+},
+"SOF.BR": {
+"nome": "Sofina SA",
+"s": "fin",
+"t": "SOF.BR"
+},
+"SRG.MI": {
+"nome": "Snam",
+"s": "util",
+"t": "SRG.MI"
+},
+"SRT3.DE": {
+"nome": "Sartorius Pref AG",
+"s": "salute",
+"t": "SRT3.DE"
+},
+"STERV.HE": {
+"nome": "Stora Enso Class R",
+"s": "mat",
+"t": "STERV.HE"
+},
+"STLAM.MI": {
+"nome": "Stellantis",
+"s": "cdis",
+"t": "STLAM.MI"
+},
+"STMPA.PA": {
+"nome": "Stmicroelectronics",
+"s": "tech",
+"t": "STMPA.PA"
+},
+"SU.PA": {
+"nome": "Schneider Electric",
+"s": "ind",
+"t": "SU.PA"
+},
+"SW.PA": {
+"nome": "Sodexo SA",
+"s": "cdis",
+"t": "SW.PA"
+},
+"SY1.DE": {
+"nome": "Symrise AG",
+"s": "mat",
+"t": "SY1.DE"
+},
+"SYENS.BR": {
+"nome": "Syensqo NV",
+"s": "mat",
+"t": "SYENS.BR"
+},
+"TEF.MC": {
+"nome": "Telefonica SA",
+"s": "tlc",
+"t": "TEF.MC"
+},
+"TEN.MI": {
+"nome": "Tenaris SA",
+"s": "ener",
+"t": "TEN.MI"
+},
+"TLX.DE": {
+"nome": "Talanx",
+"s": "fin",
+"t": "TLX.DE"
+},
+"TRN.MI": {
+"nome": "Terna Rete Elettrica Nazionale",
+"s": "util",
+"t": "TRN.MI"
+},
+"TTE.PA": {
+"nome": "Totalenergies",
+"s": "ener",
+"t": "TTE.PA"
+},
+"TUB.BR": {
+"nome": "Financiere de Tubize SA",
+"s": "salute",
+"t": "TUB.BR"
+},
+"UCB.BR": {
+"nome": "UCB SA",
+"s": "salute",
+"t": "UCB.BR"
+},
+"UCG.MI": {
+"nome": "Unicredit",
+"s": "fin",
+"t": "UCG.MI"
+},
+"UMG.AS": {
+"nome": "Universal Music Group",
+"s": "tlc",
+"t": "UMG.AS"
+},
+"UNI.MI": {
+"nome": "Unipol Assicurazioni SPA",
+"s": "fin",
+"t": "UNI.MI"
+},
+"UPM.HE": {
+"nome": "Upm-kymmene",
+"s": "mat",
+"t": "UPM.HE"
+},
+"URW.PA": {
+"nome": "Unibail Rodamco WE Stapled Units",
+"s": "imm",
+"t": "URW.PA"
+},
+"VER.VI": {
+"nome": "Verbund AG",
+"s": "util",
+"t": "VER.VI"
+},
+"VIE.PA": {
+"nome": "Veolia Environ. SA",
+"s": "util",
+"t": "VIE.PA"
+},
+"VNA.DE": {
+"nome": "Vonovia SE",
+"s": "imm",
+"t": "VNA.DE"
+},
+"VOW3.DE": {
+"nome": "Volkswagen Non-voting Pref AG",
+"s": "cdis",
+"t": "VOW3.DE"
+},
+"WKL.AS": {
+"nome": "Wolters Kluwer",
+"s": "ind",
+"t": "WKL.AS"
+},
+"WRT1V.HE": {
+"nome": "Wartsila",
+"s": "ind",
+"t": "WRT1V.HE"
+},
+"ZAL.DE": {
+"nome": "Zalando",
+"s": "cdis",
+"t": "ZAL.DE"
+}
+}
+},
+"gbr": {
+"agg": "2026-12-19",
+"titoli": {
+"AAL.L": {
+"nome": "Anglo American PLC",
+"s": "mat",
+"t": "AAL.L"
+},
+"ABDN.L": {
+"nome": "Aberdeen Group PLC",
+"s": "fin",
+"t": "ABDN.L"
+},
+"ABF.L": {
+"nome": "Associated British Foods PLC",
+"s": "cstap",
+"t": "ABF.L"
+},
+"ADM.L": {
+"nome": "Admiral Group PLC",
+"s": "fin",
+"t": "ADM.L"
+},
+"AEP.L": {
+"nome": "AEP Plantations PLC",
+"s": "cstap",
+"t": "AEP.L"
+},
+"AJB.L": {
+"nome": "AJ Bell PLC",
+"s": "fin",
+"t": "AJB.L"
+},
+"ALFA.L": {
+"nome": "Alfa Financial Software Holdings P",
+"s": "tech",
+"t": "ALFA.L"
+},
+"AMS.L": {
+"nome": "Advanced Medical Solutions Group P",
+"s": "salute",
+"t": "AMS.L"
+},
+"ANTO.L": {
+"nome": "Antofagasta PLC",
+"s": "mat",
+"t": "ANTO.L"
+},
+"AO.L": {
+"nome": "AO World",
+"s": "cdis",
+"t": "AO.L"
+},
+"APN.L": {
+"nome": "Applied Nutrition PLC",
+"s": "cstap",
+"t": "APN.L"
+},
+"ASHM.L": {
+"nome": "Ashmore Group PLC",
+"s": "fin",
+"t": "ASHM.L"
+},
+"ATYM.L": {
+"nome": "Atalaya Mining Copper SA",
+"s": "mat",
+"t": "ATYM.L"
+},
+"AUTO.L": {
+"nome": "Autotrader Group PLC",
+"s": "tlc",
+"t": "AUTO.L"
+},
+"AV.L": {
+"nome": "Aviva PLC",
+"s": "fin",
+"t": "AV.L"
+},
+"AVON.L": {
+"nome": "Avon Technologies PLC",
+"s": "ind",
+"t": "AVON.L"
+},
+"AZN.L": {
+"nome": "Astrazeneca PLC",
+"s": "salute",
+"t": "AZN.L"
+},
+"BA.L": {
+"nome": "BAE Systems PLC",
+"s": "ind",
+"t": "BA.L"
+},
+"BAB.L": {
+"nome": "Babcock International Group PLC",
+"s": "ind",
+"t": "BAB.L"
+},
+"BAG.L": {
+"nome": "A G Barr",
+"s": "cstap",
+"t": "BAG.L"
+},
+"BARC.L": {
+"nome": "Barclays PLC",
+"s": "fin",
+"t": "BARC.L"
+},
+"BATS.L": {
+"nome": "British American Tobacco",
+"s": "cstap",
+"t": "BATS.L"
+},
+"BBOX.L": {
+"nome": "Tritax BIG BOX Reit PLC",
+"s": "imm",
+"t": "BBOX.L"
+},
+"BBY.L": {
+"nome": "Balfour Beatty PLC",
+"s": "ind",
+"t": "BBY.L"
+},
+"BCG.L": {
+"nome": "Baltic Classifieds Group PLC",
+"s": "tlc",
+"t": "BCG.L"
+},
+"BGEO.L": {
+"nome": "Lion Finance Group PLC",
+"s": "fin",
+"t": "BGEO.L"
+},
+"BKG.L": {
+"nome": "Berkeley Group Holdings (the)",
+"s": "cdis",
+"t": "BKG.L"
+},
+"BLND.L": {
+"nome": "British Land Reit",
+"s": "imm",
+"t": "BLND.L"
+},
+"BME.L": {
+"nome": "B&M European Value Retail PLC",
+"s": "cdis",
+"t": "BME.L"
+},
+"BNZL.L": {
+"nome": "Bunzl",
+"s": "ind",
+"t": "BNZL.L"
+},
+"BOWL.L": {
+"nome": "Hollywood Bowl Group PLC",
+"s": "cdis",
+"t": "BOWL.L"
+},
+"BOY.L": {
+"nome": "Bodycote PLC",
+"s": "ind",
+"t": "BOY.L"
+},
+"BP.L": {
+"nome": "BP PLC",
+"s": "ener",
+"t": "BP.L"
+},
+"BPT.L": {
+"nome": "Bridgepoint Group PLC",
+"s": "fin",
+"t": "BPT.L"
+},
+"BRBY.L": {
+"nome": "Burberry Group PLC",
+"s": "cdis",
+"t": "BRBY.L"
+},
+"BREE.L": {
+"nome": "Breedon Group PLC",
+"s": "mat",
+"t": "BREE.L"
+},
+"BT-A.L": {
+"nome": "BT Group PLC",
+"s": "tlc",
+"t": "BT-A.L"
+},
+"BTRW.L": {
+"nome": "Barratt Redrow PLC",
+"s": "cdis",
+"t": "BTRW.L"
+},
+"BWY.L": {
+"nome": "Bellway PLC",
+"s": "cdis",
+"t": "BWY.L"
+},
+"BYG.L": {
+"nome": "BIG Yellow Group Reit PLC",
+"s": "imm",
+"t": "BYG.L"
+},
+"BYIT.L": {
+"nome": "Bytes Technology Group PLC",
+"s": "tech",
+"t": "BYIT.L"
+},
+"CAN.L": {
+"nome": "Canal+ SA",
+"s": "tlc",
+"t": "CAN.L"
+},
+"CBG.L": {
+"nome": "Close Bros Group PLC",
+"s": "fin",
+"t": "CBG.L"
+},
+"CCC.L": {
+"nome": "Computacenter PLC",
+"s": "tech",
+"t": "CCC.L"
+},
+"CCH.L": {
+"nome": "Coca Cola HBC AG",
+"s": "cstap",
+"t": "CCH.L"
+},
+"CGEO.L": {
+"nome": "Georgia Capital PLC",
+"s": "fin",
+"t": "CGEO.L"
+},
+"CHG.L": {
+"nome": "Chemring Group PLC",
+"s": "ind",
+"t": "CHG.L"
+},
+"CHRT.L": {
+"nome": "Cohort PLC",
+"s": "ind",
+"t": "CHRT.L"
+},
+"CKN.L": {
+"nome": "Clarkson PLC",
+"s": "ind",
+"t": "CKN.L"
+},
+"CMCX.L": {
+"nome": "CMC Markets PLC",
+"s": "fin",
+"t": "CMCX.L"
+},
+"CNA.L": {
+"nome": "Centrica PLC",
+"s": "util",
+"t": "CNA.L"
+},
+"COA.L": {
+"nome": "Coats Group PLC",
+"s": "cdis",
+"t": "COA.L"
+},
+"CPG.L": {
+"nome": "Compass Group PLC",
+"s": "cdis",
+"t": "CPG.L"
+},
+"CRDA.L": {
+"nome": "Croda International PLC",
+"s": "mat",
+"t": "CRDA.L"
+},
+"CRE.L": {
+"nome": "Conduit Holdings LTD",
+"s": "fin",
+"t": "CRE.L"
+},
+"CSN.L": {
+"nome": "Chesnara PLC",
+"s": "fin",
+"t": "CSN.L"
+},
+"CTEC.L": {
+"nome": "Convatec Group PLC",
+"s": "salute",
+"t": "CTEC.L"
+},
+"CURY.L": {
+"nome": "Currys PLC",
+"s": "cdis",
+"t": "CURY.L"
+},
+"CVSG.L": {
+"nome": "CVS Group PLC",
+"s": "salute",
+"t": "CVSG.L"
+},
+"CWK.L": {
+"nome": "Cranswick PLC",
+"s": "cstap",
+"t": "CWK.L"
+},
+"CWR.L": {
+"nome": "Ceres Power Holdings PLC",
+"s": "ind",
+"t": "CWR.L"
+},
+"DCC.L": {
+"nome": "DCC Energy PLC",
+"s": "ener",
+"t": "DCC.L"
+},
+"DGE.L": {
+"nome": "Diageo PLC",
+"s": "cstap",
+"t": "DGE.L"
+},
+"DLN.L": {
+"nome": "Derwent London Reit PLC",
+"s": "imm",
+"t": "DLN.L"
+},
+"DNLM.L": {
+"nome": "Dunelm Group PLC",
+"s": "cdis",
+"t": "DNLM.L"
+},
+"DOCS.L": {
+"nome": "DR. Martens",
+"s": "cdis",
+"t": "DOCS.L"
+},
+"DOM.L": {
+"nome": "Dominos Pizza Group PLC",
+"s": "cdis",
+"t": "DOM.L"
+},
+"DPLM.L": {
+"nome": "Diploma PLC",
+"s": "ind",
+"t": "DPLM.L"
+},
+"DRX.L": {
+"nome": "Drax Group PLC",
+"s": "util",
+"t": "DRX.L"
+},
+"DSCV.L": {
+"nome": "Discoverie Group",
+"s": "ind",
+"t": "DSCV.L"
+},
+"EDV.L": {
+"nome": "Endeavour Mining",
+"s": "mat",
+"t": "EDV.L"
+},
+"ELM.L": {
+"nome": "Elementis PLC",
+"s": "mat",
+"t": "ELM.L"
+},
+"EMG.L": {
+"nome": "MAN Group PLC",
+"s": "fin",
+"t": "EMG.L"
+},
+"ENOG.L": {
+"nome": "Energean PLC",
+"s": "ener",
+"t": "ENOG.L"
+},
+"ENT.L": {
+"nome": "Entain PLC",
+"s": "cdis",
+"t": "ENT.L"
+},
+"EWG.L": {
+"nome": "Eurowag Group PLC",
+"s": "fin",
+"t": "EWG.L"
+},
+"EXPN.L": {
+"nome": "Experian PLC",
+"s": "ind",
+"t": "EXPN.L"
+},
+"EZJ.L": {
+"nome": "Easyjet",
+"s": "ind",
+"t": "EZJ.L"
+},
+"FAN.L": {
+"nome": "Volution Group Plcinary",
+"s": "ind",
+"t": "FAN.L"
+},
+"FEVR.L": {
+"nome": "Fevertree Drinks PLC",
+"s": "cstap",
+"t": "FEVR.L"
+},
+"FGP.L": {
+"nome": "Firstgroup PLC",
+"s": "ind",
+"t": "FGP.L"
+},
+"FOUR.L": {
+"nome": "4imprint Group PLC",
+"s": "tlc",
+"t": "FOUR.L"
+},
+"FRAS.L": {
+"nome": "Frasers Group PLC",
+"s": "cdis",
+"t": "FRAS.L"
+},
+"FRES.L": {
+"nome": "Fresnillo PLC",
+"s": "mat",
+"t": "FRES.L"
+},
+"FSG.L": {
+"nome": "Foresight Group Holdings LTD",
+"s": "fin",
+"t": "FSG.L"
+},
+"GAMA.L": {
+"nome": "Gamma Communications",
+"s": "tlc",
+"t": "GAMA.L"
+},
+"GAW.L": {
+"nome": "Games Workshop Group PLC",
+"s": "cdis",
+"t": "GAW.L"
+},
+"GDWN.L": {
+"nome": "Goodwin PLC",
+"s": "ind",
+"t": "GDWN.L"
+},
+"GEN.L": {
+"nome": "Genuit Group PLC",
+"s": "ind",
+"t": "GEN.L"
+},
+"GFTU.L": {
+"nome": "Grafton Group PLC",
+"s": "ind",
+"t": "GFTU.L"
+},
+"GLEN.L": {
+"nome": "Glencore PLC",
+"s": "mat",
+"t": "GLEN.L"
+},
+"GNC.L": {
+"nome": "Greencore Group PLC",
+"s": "cstap",
+"t": "GNC.L"
+},
+"GNS.L": {
+"nome": "Genus PLC",
+"s": "salute",
+"t": "GNS.L"
+},
+"GPE.L": {
+"nome": "Great Portland Estates Reit PLC",
+"s": "imm",
+"t": "GPE.L"
+},
+"GRG.L": {
+"nome": "Greggs PLC",
+"s": "cdis",
+"t": "GRG.L"
+},
+"GRI.L": {
+"nome": "Grainger Reit PLC",
+"s": "imm",
+"t": "GRI.L"
+},
+"GROW.L": {
+"nome": "Molten Ventures PLC",
+"s": "fin",
+"t": "GROW.L"
+},
+"GSK.L": {
+"nome": "Glaxosmithkline",
+"s": "salute",
+"t": "GSK.L"
+},
+"HAS.L": {
+"nome": "Hays",
+"s": "ind",
+"t": "HAS.L"
+},
+"HBR.L": {
+"nome": "Harbour Energy PLC",
+"s": "ener",
+"t": "HBR.L"
+},
+"HFG.L": {
+"nome": "Hilton Food Group PLC",
+"s": "cstap",
+"t": "HFG.L"
+},
+"HIK.L": {
+"nome": "Hikma Pharmaceuticals PLC",
+"s": "salute",
+"t": "HIK.L"
+},
+"HILS.L": {
+"nome": "Hill and Smith PLC",
+"s": "mat",
+"t": "HILS.L"
+},
+"HLMA.L": {
+"nome": "Halma PLC",
+"s": "tech",
+"t": "HLMA.L"
+},
+"HLN.L": {
+"nome": "Haleon PLC",
+"s": "salute",
+"t": "HLN.L"
+},
+"HMSO.L": {
+"nome": "Hammerson Reit PLC",
+"s": "imm",
+"t": "HMSO.L"
+},
+"HOC.L": {
+"nome": "Hochschild Mining PLC",
+"s": "mat",
+"t": "HOC.L"
+},
+"HSBA.L": {
+"nome": "Hsbc Holdings PLC",
+"s": "fin",
+"t": "HSBA.L"
+},
+"HSX.L": {
+"nome": "Hiscox LTD",
+"s": "fin",
+"t": "HSX.L"
+},
+"HTG.L": {
+"nome": "Hunting PLC",
+"s": "ener",
+"t": "HTG.L"
+},
+"HTWS.L": {
+"nome": "Helios Towers PLC",
+"s": "tlc",
+"t": "HTWS.L"
+},
+"HWDN.L": {
+"nome": "Howden Joinery Group PLC",
+"s": "ind",
+"t": "HWDN.L"
+},
+"ICG.L": {
+"nome": "ICG PLC",
+"s": "fin",
+"t": "ICG.L"
+},
+"IGG.L": {
+"nome": "IG Group Holdings PLC",
+"s": "fin",
+"t": "IGG.L"
+},
+"IHG.L": {
+"nome": "Intercontinental Hotels Group PLC",
+"s": "cdis",
+"t": "IHG.L"
+},
+"IHP.L": {
+"nome": "Integrafin Holdings",
+"s": "fin",
+"t": "IHP.L"
+},
+"III.L": {
+"nome": "3I Group Fund PLC",
+"s": "fin",
+"t": "III.L"
+},
+"IMB.L": {
+"nome": "Imperial Brands PLC",
+"s": "cstap",
+"t": "IMB.L"
+},
+"IMI.L": {
+"nome": "IMI PLC",
+"s": "ind",
+"t": "IMI.L"
+},
+"INCH.L": {
+"nome": "Inchcape PLC",
+"s": "cdis",
+"t": "INCH.L"
+},
+"INF.L": {
+"nome": "Informa PLC",
+"s": "tlc",
+"t": "INF.L"
+},
+"INVP.L": {
+"nome": "Investec PLC",
+"s": "fin",
+"t": "INVP.L"
+},
+"IPO.L": {
+"nome": "IP Group Fund PLC",
+"s": "fin",
+"t": "IPO.L"
+},
+"ITM.L": {
+"nome": "ITM Power PLC",
+"s": "ind",
+"t": "ITM.L"
+},
+"ITRK.L": {
+"nome": "Intertek Group PLC",
+"s": "ind",
+"t": "ITRK.L"
+},
+"ITV.L": {
+"nome": "ITV PLC",
+"s": "tlc",
+"t": "ITV.L"
+},
+"IWG.L": {
+"nome": "International Workplace Group PLC",
+"s": "imm",
+"t": "IWG.L"
+},
+"JD.L": {
+"nome": "JD Sports Fashion PLC",
+"s": "cdis",
+"t": "JD.L"
+},
+"JDW.L": {
+"nome": "Wetherspoon(j.d.) PLC",
+"s": "cdis",
+"t": "JDW.L"
+},
+"JET2.L": {
+"nome": "Jet2 PLC",
+"s": "ind",
+"t": "JET2.L"
+},
+"JMAT.L": {
+"nome": "Johnson Matthey PLC",
+"s": "mat",
+"t": "JMAT.L"
+},
+"JSG.L": {
+"nome": "Johnson Service Group PLC",
+"s": "ind",
+"t": "JSG.L"
+},
+"JUP.L": {
+"nome": "Jupiter Fund Management PLC",
+"s": "fin",
+"t": "JUP.L"
+},
+"KGF.L": {
+"nome": "Kingfisher PLC",
+"s": "cdis",
+"t": "KGF.L"
+},
+"KIE.L": {
+"nome": "Kier Group PLC",
+"s": "ind",
+"t": "KIE.L"
+},
+"KLR.L": {
+"nome": "Keller Group PLC",
+"s": "ind",
+"t": "KLR.L"
+},
+"KNOS.L": {
+"nome": "Kainos Group PLC",
+"s": "tech",
+"t": "KNOS.L"
+},
+"LAND.L": {
+"nome": "Land Securities Group Reit PLC",
+"s": "imm",
+"t": "LAND.L"
+},
+"LGEN.L": {
+"nome": "Legal and General Group PLC",
+"s": "fin",
+"t": "LGEN.L"
+},
+"LLOY.L": {
+"nome": "Lloyds Banking Group PLC",
+"s": "fin",
+"t": "LLOY.L"
+},
+"LMP.L": {
+"nome": "Londonmetric Property Reit PLC",
+"s": "imm",
+"t": "LMP.L"
+},
+"LRE.L": {
+"nome": "Lancashire Holdings",
+"s": "fin",
+"t": "LRE.L"
+},
+"LSEG.L": {
+"nome": "London Stock Exchange Group PLC",
+"s": "fin",
+"t": "LSEG.L"
+},
+"MAB.L": {
+"nome": "Mitchells and Butlers PLC",
+"s": "cdis",
+"t": "MAB.L"
+},
+"MGAM.L": {
+"nome": "Morgan Advanced Materials PLC",
+"s": "ind",
+"t": "MGAM.L"
+},
+"MGNS.L": {
+"nome": "Morgan Sindall Group PLC",
+"s": "ind",
+"t": "MGNS.L"
+},
+"MKS.L": {
+"nome": "Marks and Spencer Group PLC",
+"s": "cstap",
+"t": "MKS.L"
+},
+"MNDI.L": {
+"nome": "Mondi PLC",
+"s": "mat",
+"t": "MNDI.L"
+},
+"MNG.L": {
+"nome": "M&G PLC",
+"s": "fin",
+"t": "MNG.L"
+},
+"MONY.L": {
+"nome": "Mony Group PLC",
+"s": "tlc",
+"t": "MONY.L"
+},
+"MOON.L": {
+"nome": "Moonpig Group PLC",
+"s": "cdis",
+"t": "MOON.L"
+},
+"MPE.L": {
+"nome": "M. P. Evans Group PLC",
+"s": "cstap",
+"t": "MPE.L"
+},
+"MRO.L": {
+"nome": "Melrose Industries PLC",
+"s": "ind",
+"t": "MRO.L"
+},
+"MTLN.L": {
+"nome": "Metlen Energy & Metals PLC",
+"s": "ind",
+"t": "MTLN.L"
+},
+"MTO.L": {
+"nome": "Mitie Group PLC",
+"s": "ind",
+"t": "MTO.L"
+},
+"MTRO.L": {
+"nome": "Metro Bank Holdings PLC",
+"s": "fin",
+"t": "MTRO.L"
+},
+"N91.L": {
+"nome": "Ninety ONE PLC",
+"s": "fin",
+"t": "N91.L"
+},
+"NG.L": {
+"nome": "National Grid PLC",
+"s": "util",
+"t": "NG.L"
+},
+"NMC.L": {
+"nome": "NMC Health PLC",
+"s": "salute",
+"t": "NMC.L"
+},
+"NWG.L": {
+"nome": "Natwest Group PLC",
+"s": "fin",
+"t": "NWG.L"
+},
+"NXT.L": {
+"nome": "Next PLC",
+"s": "cdis",
+"t": "NXT.L"
+},
+"OCDO.L": {
+"nome": "Ocado Group PLC",
+"s": "cstap",
+"t": "OCDO.L"
+},
+"ONT.L": {
+"nome": "Oxford Nanopore Technologies PLC",
+"s": "salute",
+"t": "ONT.L"
+},
+"OSB.L": {
+"nome": "OSB Group PLC",
+"s": "fin",
+"t": "OSB.L"
+},
+"OXB.L": {
+"nome": "Oxford Biomedica PLC",
+"s": "salute",
+"t": "OXB.L"
+},
+"OXIG.L": {
+"nome": "Oxford Instruments PLC",
+"s": "tech",
+"t": "OXIG.L"
+},
+"PAF.L": {
+"nome": "PAN African Resources PLC",
+"s": "mat",
+"t": "PAF.L"
+},
+"PAG.L": {
+"nome": "Paragon Group of Companies",
+"s": "fin",
+"t": "PAG.L"
+},
+"PAGE.L": {
+"nome": "Michael Page PLC",
+"s": "ind",
+"t": "PAGE.L"
+},
+"PETS.L": {
+"nome": "Pets AT Home PLC",
+"s": "cdis",
+"t": "PETS.L"
+},
+"PFD.L": {
+"nome": "Premier Foods PLC",
+"s": "cstap",
+"t": "PFD.L"
+},
+"PHP.L": {
+"nome": "Primary Health Properties Reit PLC",
+"s": "imm",
+"t": "PHP.L"
+},
+"PLUS.L": {
+"nome": "Plus500",
+"s": "fin",
+"t": "PLUS.L"
+},
+"PNN.L": {
+"nome": "Pennon Group PLC",
+"s": "util",
+"t": "PNN.L"
+},
+"POLR.L": {
+"nome": "Polar Capital Holdings PLC",
+"s": "fin",
+"t": "POLR.L"
+},
+"PPH.L": {
+"nome": "PPH Hotel Group",
+"s": "cdis",
+"t": "PPH.L"
+},
+"PRU.L": {
+"nome": "Prudential PLC",
+"s": "fin",
+"t": "PRU.L"
+},
+"PSN.L": {
+"nome": "Persimmon PLC",
+"s": "cdis",
+"t": "PSN.L"
+},
+"PSON.L": {
+"nome": "Pearson PLC",
+"s": "cdis",
+"t": "PSON.L"
+},
+"PTEC.L": {
+"nome": "Playtech PLC",
+"s": "cdis",
+"t": "PTEC.L"
+},
+"QLT.L": {
+"nome": "Quilter PLC",
+"s": "fin",
+"t": "QLT.L"
+},
+"QQ.L": {
+"nome": "Qinetiq Group PLC",
+"s": "ind",
+"t": "QQ.L"
+},
+"RAT.L": {
+"nome": "Rathbones Group PLC",
+"s": "fin",
+"t": "RAT.L"
+},
+"REL.L": {
+"nome": "Relx PLC",
+"s": "ind",
+"t": "REL.L"
+},
+"RHIM.L": {
+"nome": "RHI Magnesita",
+"s": "mat",
+"t": "RHIM.L"
+},
+"RIO.L": {
+"nome": "RIO Tinto",
+"s": "mat",
+"t": "RIO.L"
+},
+"RKH.L": {
+"nome": "Rockhopper Exploration PLC",
+"s": "ener",
+"t": "RKH.L"
+},
+"RKT.L": {
+"nome": "Reckitt Benckiser Group PLC",
+"s": "cstap",
+"t": "RKT.L"
+},
+"RMV.L": {
+"nome": "Rightmove PLC",
+"s": "tlc",
+"t": "RMV.L"
+},
+"RNWH.L": {
+"nome": "Renew Holdings PLC",
+"s": "ind",
+"t": "RNWH.L"
+},
+"ROR.L": {
+"nome": "Rotork PLC",
+"s": "ind",
+"t": "ROR.L"
+},
+"ROSE.L": {
+"nome": "Rosebank Industries PLC",
+"s": "ind",
+"t": "ROSE.L"
+},
+"RPI.L": {
+"nome": "Raspberry PI Holdings PLC",
+"s": "tech",
+"t": "RPI.L"
+},
+"RR.L": {
+"nome": "Rolls-royce Holdings PLC",
+"s": "ind",
+"t": "RR.L"
+},
+"RS1.L": {
+"nome": "RS Group PLC",
+"s": "ind",
+"t": "RS1.L"
+},
+"RSW.L": {
+"nome": "Renishaw PLC",
+"s": "tech",
+"t": "RSW.L"
+},
+"RTO.L": {
+"nome": "Rentokil Initial PLC",
+"s": "ind",
+"t": "RTO.L"
+},
+"SAFE.L": {
+"nome": "Safestore Holdings Reit PLC",
+"s": "imm",
+"t": "SAFE.L"
+},
+"SAGA.L": {
+"nome": "Saga PLC",
+"s": "cdis",
+"t": "SAGA.L"
+},
+"SBRY.L": {
+"nome": "Sainsbury(j) PLC",
+"s": "cstap",
+"t": "SBRY.L"
+},
+"SCT.L": {
+"nome": "Softcat PLC",
+"s": "tech",
+"t": "SCT.L"
+},
+"SDLF.L": {
+"nome": "Standard Life PLC",
+"s": "fin",
+"t": "SDLF.L"
+},
+"SER.L": {
+"nome": "Serica Energy PLC",
+"s": "ener",
+"t": "SER.L"
+},
+"SGE.L": {
+"nome": "The Sage Group",
+"s": "tech",
+"t": "SGE.L"
+},
+"SGRO.L": {
+"nome": "Segro Reit PLC",
+"s": "imm",
+"t": "SGRO.L"
+},
+"SHAW.L": {
+"nome": "Shawbrook Group PLC",
+"s": "fin",
+"t": "SHAW.L"
+},
+"SHC.L": {
+"nome": "Shaftesbury Capital Reit PLC",
+"s": "imm",
+"t": "SHC.L"
+},
+"SHEL.L": {
+"nome": "Shell",
+"s": "ener",
+"t": "SHEL.L"
+},
+"SMDS.L": {
+"nome": "DS Smith PLC",
+"s": "mat",
+"t": "SMDS.L"
+},
+"SMIN.L": {
+"nome": "Smiths Group PLC",
+"s": "ind",
+"t": "SMIN.L"
+},
+"SMWH.L": {
+"nome": "WH Smith PLC",
+"s": "cdis",
+"t": "SMWH.L"
+},
+"SN.L": {
+"nome": "Smith and Nephew PLC",
+"s": "salute",
+"t": "SN.L"
+},
+"SPX.L": {
+"nome": "Spirax Group PLC",
+"s": "ind",
+"t": "SPX.L"
+},
+"SRC.L": {
+"nome": "Sigmaroc PLC",
+"s": "mat",
+"t": "SRC.L"
+},
+"SRE.L": {
+"nome": "Sirius Real Estate Limited",
+"s": "imm",
+"t": "SRE.L"
+},
+"SRP.L": {
+"nome": "Serco Group PLC",
+"s": "ind",
+"t": "SRP.L"
+},
+"SSE.L": {
+"nome": "SSE PLC",
+"s": "util",
+"t": "SSE.L"
+},
+"SSPG.L": {
+"nome": "SSP Group PLC",
+"s": "cdis",
+"t": "SSPG.L"
+},
+"STAN.L": {
+"nome": "Standard Chartered PLC",
+"s": "fin",
+"t": "STAN.L"
+},
+"STJ.L": {
+"nome": "ST Jamess Place PLC",
+"s": "fin",
+"t": "STJ.L"
+},
+"SUPR.L": {
+"nome": "Supermarket Income Reit PLC",
+"s": "imm",
+"t": "SUPR.L"
+},
+"SVS.L": {
+"nome": "Savills PLC",
+"s": "imm",
+"t": "SVS.L"
+},
+"SVT.L": {
+"nome": "Severn Trent PLC",
+"s": "util",
+"t": "SVT.L"
+},
+"TATE.L": {
+"nome": "Tate and Lyle PLC",
+"s": "cstap",
+"t": "TATE.L"
+},
+"TBCG.L": {
+"nome": "TBC Bank Group PLC",
+"s": "fin",
+"t": "TBCG.L"
+},
+"TCAP.L": {
+"nome": "TP Icap Group PLC",
+"s": "fin",
+"t": "TCAP.L"
+},
+"TEP.L": {
+"nome": "Telecom Plus PLC",
+"s": "util",
+"t": "TEP.L"
+},
+"THG.L": {
+"nome": "THG PLC",
+"s": "cdis",
+"t": "THG.L"
+},
+"THRL.L": {
+"nome": "Target Healthcare Reit PLC",
+"s": "imm",
+"t": "THRL.L"
+},
+"TPK.L": {
+"nome": "Travis Perkins PLC",
+"s": "ind",
+"t": "TPK.L"
+},
+"TRN.L": {
+"nome": "Trainline PLC",
+"s": "cdis",
+"t": "TRN.L"
+},
+"TRST.L": {
+"nome": "Trustpilot Group PLC",
+"s": "tlc",
+"t": "TRST.L"
+},
+"TSCO.L": {
+"nome": "Tesco PLC",
+"s": "cstap",
+"t": "TSCO.L"
+},
+"TW.L": {
+"nome": "Taylor Wimpey PLC",
+"s": "cdis",
+"t": "TW.L"
+},
+"ULVR.L": {
+"nome": "Unilever PLC",
+"s": "cstap",
+"t": "ULVR.L"
+},
+"UTG.L": {
+"nome": "Unite Group Reit PLC",
+"s": "imm",
+"t": "UTG.L"
+},
+"UU.L": {
+"nome": "United Utilities Group PLC",
+"s": "util",
+"t": "UU.L"
+},
+"VCT.L": {
+"nome": "Victrex PLC",
+"s": "mat",
+"t": "VCT.L"
+},
+"VLX.L": {
+"nome": "Volex PLC",
+"s": "ind",
+"t": "VLX.L"
+},
+"VOD.L": {
+"nome": "Vodafone Group PLC",
+"s": "tlc",
+"t": "VOD.L"
+},
+"VSVS.L": {
+"nome": "Vesuvius",
+"s": "ind",
+"t": "VSVS.L"
+},
+"VTY.L": {
+"nome": "Vistry Group PLC",
+"s": "cdis",
+"t": "VTY.L"
+},
+"WEIR.L": {
+"nome": "Weir PLC",
+"s": "ind",
+"t": "WEIR.L"
+},
+"WISE.L": {
+"nome": "Wise PLC Class A",
+"s": "fin",
+"t": "WISE.L"
+},
+"WKP.L": {
+"nome": "Workspace Group Reit PLC",
+"s": "imm",
+"t": "WKP.L"
+},
+"WOSG.L": {
+"nome": "Watches of Switzerland Group PLC",
+"s": "cdis",
+"t": "WOSG.L"
+},
+"WPP.L": {
+"nome": "WPP PLC",
+"s": "tlc",
+"t": "WPP.L"
+},
+"WTB.L": {
+"nome": "Whitbread PLC",
+"s": "cdis",
+"t": "WTB.L"
+},
+"XPS.L": {
+"nome": "XPS Pensions Group PLC",
+"s": "fin",
+"t": "XPS.L"
+},
+"YNGA.L": {
+"nome": "Young and COS Brewery PLC",
+"s": "cdis",
+"t": "YNGA.L"
+},
+"ZEG.L": {
+"nome": "Zegona Communications PLC",
+"s": "tlc",
+"t": "ZEG.L"
+},
+"ZIG.L": {
+"nome": "Zigup PLC",
+"s": "ind",
+"t": "ZIG.L"
+}
+}
+},
+"tsx60": {
+"agg": "2026-12-19",
+"titoli": {
+"AAUC.TO": {
+"nome": "Allied Gold",
+"s": "mat",
+"t": "AAUC.TO"
+},
+"AAV.TO": {
+"nome": "Advantage Energy",
+"s": "ener",
+"t": "AAV.TO"
+},
+"ABRA.TO": {
+"nome": "Abrasilver Resource Corp",
+"s": "mat",
+"t": "ABRA.TO"
+},
+"ABX.TO": {
+"nome": "Barrick Mining",
+"s": "mat",
+"t": "ABX.TO"
+},
+"AC.TO": {
+"nome": "AIR Canada Voting and Variable VOT",
+"s": "ind",
+"t": "AC.TO"
+},
+"ACO-X.TO": {
+"nome": "Atco Class I",
+"s": "util",
+"t": "ACO-X.TO"
+},
+"AEM.TO": {
+"nome": "Agnico Eagle Mines",
+"s": "mat",
+"t": "AEM.TO"
+},
+"AG.TO": {
+"nome": "First Majestic Silver",
+"s": "mat",
+"t": "AG.TO"
+},
+"AGI.TO": {
+"nome": "Alamos Gold Class A",
+"s": "mat",
+"t": "AGI.TO"
+},
+"AIF.TO": {
+"nome": "Altus Group",
+"s": "imm",
+"t": "AIF.TO"
+},
+"ALA.TO": {
+"nome": "Altagas",
+"s": "util",
+"t": "ALA.TO"
+},
+"ALS.TO": {
+"nome": "Altius Minerals Corp",
+"s": "mat",
+"t": "ALS.TO"
+},
+"AQN.TO": {
+"nome": "Algonquin Power Utilities",
+"s": "util",
+"t": "AQN.TO"
+},
+"ARE.TO": {
+"nome": "Aecon Group",
+"s": "ind",
+"t": "ARE.TO"
+},
+"ARIS.TO": {
+"nome": "Aris Mining",
+"s": "mat",
+"t": "ARIS.TO"
+},
+"ATD.TO": {
+"nome": "Alimentation Couche Tard INC",
+"s": "cstap",
+"t": "ATD.TO"
+},
+"ATRL.TO": {
+"nome": "Atkinsrealis Group INC",
+"s": "ind",
+"t": "ATRL.TO"
+},
+"ATS.TO": {
+"nome": "ATS",
+"s": "ind",
+"t": "ATS.TO"
+},
+"ATZ.TO": {
+"nome": "Aritzia Subordinate Voting",
+"s": "cdis",
+"t": "ATZ.TO"
+},
+"AYA.TO": {
+"nome": "AYA Gold & Silver INC",
+"s": "mat",
+"t": "AYA.TO"
+},
+"BAM.TO": {
+"nome": "Brookfield Asset Management Voting",
+"s": "fin",
+"t": "BAM.TO"
+},
+"BB.TO": {
+"nome": "Blackberry",
+"s": "tech",
+"t": "BB.TO"
+},
+"BBD-B.TO": {
+"nome": "Bombardier Class B",
+"s": "ind",
+"t": "BBD-B.TO"
+},
+"BBUC.TO": {
+"nome": "Brookfield Business Corp Class A",
+"s": "ind",
+"t": "BBUC.TO"
+},
+"BCE.TO": {
+"nome": "BCE",
+"s": "tlc",
+"t": "BCE.TO"
+},
+"BDGI.TO": {
+"nome": "Badger Infrastructure Solutions LT",
+"s": "ind",
+"t": "BDGI.TO"
+},
+"BDT.TO": {
+"nome": "Bird Construction",
+"s": "ind",
+"t": "BDT.TO"
+},
+"BEI-UN.TO": {
+"nome": "Boardwalk Real Estate Investment T",
+"s": "imm",
+"t": "BEI-UN.TO"
+},
+"BEP-UN.TO": {
+"nome": "Brookfield Renewable Partners NON",
+"s": "util",
+"t": "BEP-UN.TO"
+},
+"BHC.TO": {
+"nome": "Bausch Health Companies",
+"s": "salute",
+"t": "BHC.TO"
+},
+"BIP.TO": {
+"nome": "Brookfield Infrastructure Partners",
+"s": "util",
+"t": "BIP.TO"
+},
+"BIR.TO": {
+"nome": "Birchcliff Energy",
+"s": "ener",
+"t": "BIR.TO"
+},
+"BMO.TO": {
+"nome": "Bank of Montreal",
+"s": "fin",
+"t": "BMO.TO"
+},
+"BN.TO": {
+"nome": "Brookfield Class A",
+"s": "fin",
+"t": "BN.TO"
+},
+"BNS.TO": {
+"nome": "Bank of Nova Scotia",
+"s": "fin",
+"t": "BNS.TO"
+},
+"BTE.TO": {
+"nome": "Baytex Energy",
+"s": "ener",
+"t": "BTE.TO"
+},
+"BTO.TO": {
+"nome": "B2gold",
+"s": "mat",
+"t": "BTO.TO"
+},
+"BYD.TO": {
+"nome": "Boyd Group Services INC",
+"s": "ind",
+"t": "BYD.TO"
+},
+"CAE.TO": {
+"nome": "CAE",
+"s": "ind",
+"t": "CAE.TO"
+},
+"CAR-UN.TO": {
+"nome": "Canadian Apartment Properties Real",
+"s": "imm",
+"t": "CAR-UN.TO"
+},
+"CCA.TO": {
+"nome": "Cogeco Communications Subordinate",
+"s": "tlc",
+"t": "CCA.TO"
+},
+"CCL-B.TO": {
+"nome": "CCL Industries Class B",
+"s": "mat",
+"t": "CCL-B.TO"
+},
+"CCO.TO": {
+"nome": "Cameco",
+"s": "ener",
+"t": "CCO.TO"
+},
+"CEU.TO": {
+"nome": "CES Energy Solutions",
+"s": "ener",
+"t": "CEU.TO"
+},
+"CG.TO": {
+"nome": "Centerra Gold",
+"s": "mat",
+"t": "CG.TO"
+},
+"CHP-UN.TO": {
+"nome": "Choice Properties Real Estate Inve",
+"s": "imm",
+"t": "CHP-UN.TO"
+},
+"CIGI.TO": {
+"nome": "Colliers International Group Subor",
+"s": "imm",
+"t": "CIGI.TO"
+},
+"CJT.TO": {
+"nome": "Cargojet",
+"s": "ind",
+"t": "CJT.TO"
+},
+"CLS.TO": {
+"nome": "Celestica",
+"s": "tech",
+"t": "CLS.TO"
+},
+"CM.TO": {
+"nome": "Canadian Imperial Bank of Commerce",
+"s": "fin",
+"t": "CM.TO"
+},
+"CNQ.TO": {
+"nome": "Canadian Natural Resources LTD",
+"s": "ener",
+"t": "CNQ.TO"
+},
+"CNR.TO": {
+"nome": "Canadian National Railway",
+"s": "ind",
+"t": "CNR.TO"
+},
+"CP.TO": {
+"nome": "Canadian Pacific Kansas City",
+"s": "ind",
+"t": "CP.TO"
+},
+"CPX.TO": {
+"nome": "Capital Power Corp",
+"s": "util",
+"t": "CPX.TO"
+},
+"CRR-UN.TO": {
+"nome": "Crombie Real Estate Investment TRU",
+"s": "imm",
+"t": "CRR-UN.TO"
+},
+"CRT-UN.TO": {
+"nome": "CT Reit Units Trust",
+"s": "imm",
+"t": "CRT-UN.TO"
+},
+"CS.TO": {
+"nome": "Capstone Copper Corp",
+"s": "mat",
+"t": "CS.TO"
+},
+"CSH-UN.TO": {
+"nome": "Chartwell Retirement Residences RE",
+"s": "salute",
+"t": "CSH-UN.TO"
+},
+"CSU.TO": {
+"nome": "Constellation Software",
+"s": "tech",
+"t": "CSU.TO"
+},
+"CTC-A.TO": {
+"nome": "Canadian Tire LTD Class A",
+"s": "cdis",
+"t": "CTC-A.TO"
+},
+"CU.TO": {
+"nome": "Canadian Utilities Class A",
+"s": "util",
+"t": "CU.TO"
+},
+"CURA.TO": {
+"nome": "Curaleaf Hldgs",
+"s": "salute",
+"t": "CURA.TO"
+},
+"CVE.TO": {
+"nome": "Cenovus Energy",
+"s": "ener",
+"t": "CVE.TO"
+},
+"DFY.TO": {
+"nome": "Definity Financial",
+"s": "fin",
+"t": "DFY.TO"
+},
+"DIR-UN.TO": {
+"nome": "Dream Industrial Real Estate Inves",
+"s": "imm",
+"t": "DIR-UN.TO"
+},
+"DML.TO": {
+"nome": "Denison Mines Corp",
+"s": "ener",
+"t": "DML.TO"
+},
+"DOL.TO": {
+"nome": "Dollarama",
+"s": "cdis",
+"t": "DOL.TO"
+},
+"DOO.TO": {
+"nome": "BRP Subordinate Voting",
+"s": "cdis",
+"t": "DOO.TO"
+},
+"DPM.TO": {
+"nome": "DPM Metals",
+"s": "mat",
+"t": "DPM.TO"
+},
+"DSG.TO": {
+"nome": "Descartes Systems Group",
+"s": "tech",
+"t": "DSG.TO"
+},
+"DSV.TO": {
+"nome": "Discovery Mining LTD",
+"s": "mat",
+"t": "DSV.TO"
+},
+"EDR.TO": {
+"nome": "Endeavour Silver Corp",
+"s": "mat",
+"t": "EDR.TO"
+},
+"EFN.TO": {
+"nome": "Element Fleet Management",
+"s": "ind",
+"t": "EFN.TO"
+},
+"EFR.TO": {
+"nome": "Energy Fuels",
+"s": "ener",
+"t": "EFR.TO"
+},
+"EFX.TO": {
+"nome": "Enerflex",
+"s": "ener",
+"t": "EFX.TO"
+},
+"EIF.TO": {
+"nome": "Exchange Income Corp",
+"s": "ind",
+"t": "EIF.TO"
+},
+"ELD.TO": {
+"nome": "Eldorado Gold",
+"s": "mat",
+"t": "ELD.TO"
+},
+"EMA.TO": {
+"nome": "Emera INC",
+"s": "util",
+"t": "EMA.TO"
+},
+"EMP-A.TO": {
+"nome": "Empire Class A",
+"s": "cstap",
+"t": "EMP-A.TO"
+},
+"ENB.TO": {
+"nome": "Enbridge",
+"s": "ener",
+"t": "ENB.TO"
+},
+"EQB.TO": {
+"nome": "EQB",
+"s": "fin",
+"t": "EQB.TO"
+},
+"EQX.TO": {
+"nome": "Equinox Gold",
+"s": "mat",
+"t": "EQX.TO"
+},
+"ERO.TO": {
+"nome": "ERO Copper",
+"s": "mat",
+"t": "ERO.TO"
+},
+"EXE.TO": {
+"nome": "Extendicare",
+"s": "salute",
+"t": "EXE.TO"
+},
+"FCR-UN.TO": {
+"nome": "First Capital Realty Real Estate I",
+"s": "imm",
+"t": "FCR-UN.TO"
+},
+"FFH.TO": {
+"nome": "Fairfax Financial Holdings SUB VOT",
+"s": "fin",
+"t": "FFH.TO"
+},
+"FM.TO": {
+"nome": "First Quantum Minerals",
+"s": "mat",
+"t": "FM.TO"
+},
+"FNV.TO": {
+"nome": "Franco Nevada",
+"s": "mat",
+"t": "FNV.TO"
+},
+"FRU.TO": {
+"nome": "Freehold Royalties",
+"s": "ener",
+"t": "FRU.TO"
+},
+"FSV.TO": {
+"nome": "Firstservice Subordinate Voting",
+"s": "imm",
+"t": "FSV.TO"
+},
+"FTS.TO": {
+"nome": "Fortis",
+"s": "util",
+"t": "FTS.TO"
+},
+"FTT.TO": {
+"nome": "Finning International INC",
+"s": "ind",
+"t": "FTT.TO"
+},
+"FVI.TO": {
+"nome": "Fortuna Mining Corp",
+"s": "mat",
+"t": "FVI.TO"
+},
+"GEI.TO": {
+"nome": "Gibson Energy",
+"s": "ener",
+"t": "GEI.TO"
+},
+"GFL.TO": {
+"nome": "GFL Environmental Subordinate Voti",
+"s": "ind",
+"t": "GFL.TO"
+},
+"GIB-A.TO": {
+"nome": "CGI INC Class A",
+"s": "tech",
+"t": "GIB-A.TO"
+},
+"GIL.TO": {
+"nome": "Gildan Activewear",
+"s": "cdis",
+"t": "GIL.TO"
+},
+"GMIN.TO": {
+"nome": "G Mining Ventures Corp",
+"s": "mat",
+"t": "GMIN.TO"
+},
+"GRT-UN.TO": {
+"nome": "Granite Real Estate Investment STA",
+"s": "imm",
+"t": "GRT-UN.TO"
+},
+"GWO.TO": {
+"nome": "Great West Lifeco INC",
+"s": "fin",
+"t": "GWO.TO"
+},
+"H.TO": {
+"nome": "Hydro ONE",
+"s": "util",
+"t": "H.TO"
+},
+"HBM.TO": {
+"nome": "Hudbay Minerals",
+"s": "mat",
+"t": "HBM.TO"
+},
+"HPS-A.TO": {
+"nome": "Hammond Power Solutions Class A",
+"s": "ind",
+"t": "HPS-A.TO"
+},
+"HR-UN.TO": {
+"nome": "Handr Real Estate Investment Trust",
+"s": "imm",
+"t": "HR-UN.TO"
+},
+"HUT.TO": {
+"nome": "HUT Corp",
+"s": "tech",
+"t": "HUT.TO"
+},
+"IAG.TO": {
+"nome": "IA Financial INC",
+"s": "fin",
+"t": "IAG.TO"
+},
+"IAU.TO": {
+"nome": "I Gold Corp",
+"s": "mat",
+"t": "IAU.TO"
+},
+"IFC.TO": {
+"nome": "Intact Financial Corp",
+"s": "fin",
+"t": "IFC.TO"
+},
+"IGM.TO": {
+"nome": "IGM Financial INC",
+"s": "fin",
+"t": "IGM.TO"
+},
+"IMG.TO": {
+"nome": "Iamgold Corp",
+"s": "mat",
+"t": "IMG.TO"
+},
+"IMO.TO": {
+"nome": "Imperial OIL LTD",
+"s": "ener",
+"t": "IMO.TO"
+},
+"IPCO.TO": {
+"nome": "International Petroleum",
+"s": "ener",
+"t": "IPCO.TO"
+},
+"IVN.TO": {
+"nome": "Ivanhoe Mines Class A",
+"s": "mat",
+"t": "IVN.TO"
+},
+"K.TO": {
+"nome": "Kinross Gold",
+"s": "mat",
+"t": "K.TO"
+},
+"KEL.TO": {
+"nome": "Kelt Exploration",
+"s": "ener",
+"t": "KEL.TO"
+},
+"KEY.TO": {
+"nome": "Keyera",
+"s": "ener",
+"t": "KEY.TO"
+},
+"KMP-UN.TO": {
+"nome": "Killam Apartment Reit Units Class",
+"s": "imm",
+"t": "KMP-UN.TO"
+},
+"KNT.TO": {
+"nome": "K92 Mining",
+"s": "mat",
+"t": "KNT.TO"
+},
+"KXS.TO": {
+"nome": "Kinaxis INC",
+"s": "tech",
+"t": "KXS.TO"
+},
+"L.TO": {
+"nome": "Loblaw Companies LTD",
+"s": "cstap",
+"t": "L.TO"
+},
+"LIF.TO": {
+"nome": "Labrador Iron ORE Royalty",
+"s": "mat",
+"t": "LIF.TO"
+},
+"LNR.TO": {
+"nome": "Linamar",
+"s": "cdis",
+"t": "LNR.TO"
+},
+"LSPD.TO": {
+"nome": "Lightspeed Commerce",
+"s": "fin",
+"t": "LSPD.TO"
+},
+"LUG.TO": {
+"nome": "Lundin Gold",
+"s": "mat",
+"t": "LUG.TO"
+},
+"LUN.TO": {
+"nome": "Lundin Mining",
+"s": "mat",
+"t": "LUN.TO"
+},
+"MAU.TO": {
+"nome": "Montage Gold",
+"s": "mat",
+"t": "MAU.TO"
+},
+"MDA.TO": {
+"nome": "MDA Space",
+"s": "ind",
+"t": "MDA.TO"
+},
+"MFC.TO": {
+"nome": "Manulife Financial",
+"s": "fin",
+"t": "MFC.TO"
+},
+"MFI.TO": {
+"nome": "Maple Leaf Foods",
+"s": "cstap",
+"t": "MFI.TO"
+},
+"MG.TO": {
+"nome": "Magna International",
+"s": "cdis",
+"t": "MG.TO"
+},
+"MRU.TO": {
+"nome": "Metro",
+"s": "cstap",
+"t": "MRU.TO"
+},
+"MTL.TO": {
+"nome": "Mullen Group",
+"s": "ind",
+"t": "MTL.TO"
+},
+"MX.TO": {
+"nome": "Methanex",
+"s": "mat",
+"t": "MX.TO"
+},
+"NA.TO": {
+"nome": "National Bank of Canada",
+"s": "fin",
+"t": "NA.TO"
+},
+"NFI.TO": {
+"nome": "NFI Group",
+"s": "ind",
+"t": "NFI.TO"
+},
+"NGEX.TO": {
+"nome": "Ngex Minerals",
+"s": "mat",
+"t": "NGEX.TO"
+},
+"NPI.TO": {
+"nome": "Northland Power INC",
+"s": "util",
+"t": "NPI.TO"
+},
+"NTR.TO": {
+"nome": "Nutrien",
+"s": "mat",
+"t": "NTR.TO"
+},
+"NWC.TO": {
+"nome": "North West Company INC",
+"s": "cstap",
+"t": "NWC.TO"
+},
+"NXE.TO": {
+"nome": "Nexgen Energy",
+"s": "ener",
+"t": "NXE.TO"
+},
+"OGC.TO": {
+"nome": "Oceanagold Corporation Corp",
+"s": "mat",
+"t": "OGC.TO"
+},
+"ONEX.TO": {
+"nome": "Onex",
+"s": "fin",
+"t": "ONEX.TO"
+},
+"OR.TO": {
+"nome": "OR Royalties INC",
+"s": "mat",
+"t": "OR.TO"
+},
+"OTEX.TO": {
+"nome": "Open Text",
+"s": "tech",
+"t": "OTEX.TO"
+},
+"OVV.TO": {
+"nome": "Ovintiv",
+"s": "ener",
+"t": "OVV.TO"
+},
+"PAAS.TO": {
+"nome": "PAN American Silver",
+"s": "mat",
+"t": "PAAS.TO"
+},
+"PBH.TO": {
+"nome": "Premium Brands Holdings",
+"s": "cstap",
+"t": "PBH.TO"
+},
+"PEY.TO": {
+"nome": "Peyto Exploration & Development",
+"s": "ener",
+"t": "PEY.TO"
+},
+"PMZ-UN.TO": {
+"nome": "Primaris Real Estate Investment UN",
+"s": "imm",
+"t": "PMZ-UN.TO"
+},
+"POU.TO": {
+"nome": "Paramount Resource Class A",
+"s": "ener",
+"t": "POU.TO"
+},
+"POW.TO": {
+"nome": "Power Corporation of Canada",
+"s": "fin",
+"t": "POW.TO"
+},
+"PPL.TO": {
+"nome": "Pembina Pipeline",
+"s": "ener",
+"t": "PPL.TO"
+},
+"PPTA.TO": {
+"nome": "Perpetua Resources",
+"s": "mat",
+"t": "PPTA.TO"
+},
+"PSK.TO": {
+"nome": "Prairiesky Royalty",
+"s": "ener",
+"t": "PSK.TO"
+},
+"PXT.TO": {
+"nome": "Parex Resources",
+"s": "ener",
+"t": "PXT.TO"
+},
+"QBR-B.TO": {
+"nome": "Quebecor Class B",
+"s": "tlc",
+"t": "QBR-B.TO"
+},
+"QSR.TO": {
+"nome": "Restaurants Brands International",
+"s": "cdis",
+"t": "QSR.TO"
+},
+"RBA.TO": {
+"nome": "RB Global",
+"s": "ind",
+"t": "RBA.TO"
+},
+"RCH.TO": {
+"nome": "Richelieu Hardware",
+"s": "ind",
+"t": "RCH.TO"
+},
+"RCI-B.TO": {
+"nome": "Rogers Communications Non-voting I",
+"s": "tlc",
+"t": "RCI-B.TO"
+},
+"REI-UN.TO": {
+"nome": "Riocan Real Estate Investment Trus",
+"s": "imm",
+"t": "REI-UN.TO"
+},
+"RUS.TO": {
+"nome": "Russel Metals",
+"s": "ind",
+"t": "RUS.TO"
+},
+"RY.TO": {
+"nome": "Royal Bank of Canada",
+"s": "fin",
+"t": "RY.TO"
+},
+"SAP.TO": {
+"nome": "Saputo",
+"s": "cstap",
+"t": "SAP.TO"
+},
+"SCR.TO": {
+"nome": "Strathcona Resources LTD",
+"s": "ener",
+"t": "SCR.TO"
+},
+"SDE.TO": {
+"nome": "Spartan Delta",
+"s": "ener",
+"t": "SDE.TO"
+},
+"SEA.TO": {
+"nome": "Seabridge Gold",
+"s": "mat",
+"t": "SEA.TO"
+},
+"SGD.TO": {
+"nome": "Snowline Gold",
+"s": "mat",
+"t": "SGD.TO"
+},
+"SHOP.TO": {
+"nome": "Shopify Subordinate Voting Class A",
+"s": "tech",
+"t": "SHOP.TO"
+},
+"SIA.TO": {
+"nome": "Sienna Senior Living",
+"s": "salute",
+"t": "SIA.TO"
+},
+"SII.TO": {
+"nome": "Sprott INC",
+"s": "fin",
+"t": "SII.TO"
+},
+"SJ.TO": {
+"nome": "Stella Jones",
+"s": "mat",
+"t": "SJ.TO"
+},
+"SKE.TO": {
+"nome": "Skeena Resources",
+"s": "mat",
+"t": "SKE.TO"
+},
+"SLF.TO": {
+"nome": "SUN Life Financial INC",
+"s": "fin",
+"t": "SLF.TO"
+},
+"SOBO.TO": {
+"nome": "South BOW",
+"s": "ener",
+"t": "SOBO.TO"
+},
+"SRU-UN.TO": {
+"nome": "Smartcentres RL Estate Investment",
+"s": "imm",
+"t": "SRU-UN.TO"
+},
+"SSRM.TO": {
+"nome": "SSR Mining",
+"s": "mat",
+"t": "SSRM.TO"
+},
+"STN.TO": {
+"nome": "Stantec",
+"s": "ind",
+"t": "STN.TO"
+},
+"SU.TO": {
+"nome": "Suncor Energy",
+"s": "ener",
+"t": "SU.TO"
+},
+"SVM.TO": {
+"nome": "Silvercorp Metals INC",
+"s": "mat",
+"t": "SVM.TO"
+},
+"SXGC.TO": {
+"nome": "Southern Cross Gold Consolidated L",
+"s": "mat",
+"t": "SXGC.TO"
+},
+"T.TO": {
+"nome": "Telus",
+"s": "tlc",
+"t": "T.TO"
+},
+"TA.TO": {
+"nome": "Transalta",
+"s": "util",
+"t": "TA.TO"
+},
+"TD.TO": {
+"nome": "Toronto Dominion",
+"s": "fin",
+"t": "TD.TO"
+},
+"TECK-B.TO": {
+"nome": "Teck Resources Subordinate Voting",
+"s": "mat",
+"t": "TECK-B.TO"
+},
+"TFII.TO": {
+"nome": "TFI International",
+"s": "ind",
+"t": "TFII.TO"
+},
+"TFPM.TO": {
+"nome": "Triple Flag Precious Metals",
+"s": "mat",
+"t": "TFPM.TO"
+},
+"TIH.TO": {
+"nome": "Toromont Industries",
+"s": "ind",
+"t": "TIH.TO"
+},
+"TKO.TO": {
+"nome": "Trekor Metals",
+"s": "mat",
+"t": "TKO.TO"
+},
+"TOU.TO": {
+"nome": "Tourmaline OIL Corp",
+"s": "ener",
+"t": "TOU.TO"
+},
+"TPZ.TO": {
+"nome": "Topaz Energy",
+"s": "ener",
+"t": "TPZ.TO"
+},
+"TRI.TO": {
+"nome": "Thomson Reuters Corp",
+"s": "ind",
+"t": "TRI.TO"
+},
+"TRP.TO": {
+"nome": "TC Energy",
+"s": "ener",
+"t": "TRP.TO"
+},
+"TSU.TO": {
+"nome": "Trisura Group",
+"s": "fin",
+"t": "TSU.TO"
+},
+"TVE.TO": {
+"nome": "Tamarack Valley Energy LTD",
+"s": "ener",
+"t": "TVE.TO"
+},
+"TVK.TO": {
+"nome": "Terravest Industries INC",
+"s": "ener",
+"t": "TVK.TO"
+},
+"TXR.TO": {
+"nome": "Torex Resources",
+"s": "mat",
+"t": "TXR.TO"
+},
+"VET.TO": {
+"nome": "Vermilion Energy",
+"s": "ener",
+"t": "VET.TO"
+},
+"VNP.TO": {
+"nome": "5N Plus",
+"s": "mat",
+"t": "VNP.TO"
+},
+"VZLA.TO": {
+"nome": "Vizsla Silver",
+"s": "mat",
+"t": "VZLA.TO"
+},
+"WCN.TO": {
+"nome": "Waste Connections",
+"s": "ind",
+"t": "WCN.TO"
+},
+"WCP.TO": {
+"nome": "Whitecap Resources INC",
+"s": "ener",
+"t": "WCP.TO"
+},
+"WDO.TO": {
+"nome": "Wesdome Gold Mines LTD",
+"s": "mat",
+"t": "WDO.TO"
+},
+"WFG.TO": {
+"nome": "West Fraser Timber",
+"s": "mat",
+"t": "WFG.TO"
+},
+"WN.TO": {
+"nome": "George Weston",
+"s": "cstap",
+"t": "WN.TO"
+},
+"WPM.TO": {
+"nome": "Wheaton Precious Metals",
+"s": "mat",
+"t": "WPM.TO"
+},
+"WSP.TO": {
+"nome": "WSP Global",
+"s": "ind",
+"t": "WSP.TO"
+},
+"X.TO": {
+"nome": "TMX Group LTD",
+"s": "fin",
+"t": "X.TO"
+}
+}
+}
+},
+"v": 1
+}

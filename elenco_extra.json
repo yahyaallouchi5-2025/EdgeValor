@@ -1,0 +1,1230 @@
+{
+"no": {
+"QRVO": "2026-12-12",
+"ROKU": "2026-12-12",
+"WBD": "2026-12-12"
+},
+"titoli": {
+"AAL": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "American Airlines Group Inc.",
+"s": "ind",
+"t": "AAL",
+"tipo": "azione"
+},
+"AEM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Agnico Eagle Mines Limited",
+"s": "mat",
+"t": "AEM",
+"tipo": "azione"
+},
+"AERO": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Grupo Aeroméxico, S.A.B. de C.V.",
+"s": "ind",
+"t": "AERO",
+"tipo": "azione"
+},
+"ALC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Alcon Inc.",
+"s": "salute",
+"t": "ALC",
+"tipo": "azione"
+},
+"ALLY": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Ally Financial Inc.",
+"s": "fin",
+"t": "ALLY",
+"tipo": "azione"
+},
+"AMR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Alpha Metallurgical Resources, Inc.",
+"s": "mat",
+"t": "AMR",
+"tipo": "azione"
+},
+"APG": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "APi Group Corporation",
+"s": "ind",
+"t": "APG",
+"tipo": "azione"
+},
+"APLD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Applied Digital Corporation",
+"s": "tech",
+"t": "APLD",
+"tipo": "azione"
+},
+"ARGT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Global X MSCI Argentina ETF",
+"s": "ETF",
+"t": "ARGT",
+"tipo": "etf"
+},
+"AUR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Aurora Innovation, Inc.",
+"s": "cdis",
+"t": "AUR",
+"tipo": "azione"
+},
+"AXTA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Axalta Coating Systems Ltd.",
+"s": "mat",
+"t": "AXTA",
+"tipo": "azione"
+},
+"B": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Barrick Mining Corporation",
+"s": "mat",
+"t": "B",
+"tipo": "azione"
+},
+"BABA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Alibaba Group Holding Limited",
+"s": "cdis",
+"t": "BABA",
+"tipo": "azione"
+},
+"BIDU": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Baidu, Inc.",
+"s": "tlc",
+"t": "BIDU",
+"tipo": "azione"
+},
+"BLCO": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Bausch + Lomb Corporation",
+"s": "salute",
+"t": "BLCO",
+"tipo": "azione"
+},
+"BN": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Brookfield Corporation Ltd.",
+"s": "fin",
+"t": "BN",
+"tipo": "azione"
+},
+"BSP": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Bending Spoons S.p.A.",
+"s": "tech",
+"t": "BSP",
+"tipo": "azione"
+},
+"BTDR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Bitdeer Technologies Group",
+"s": "tech",
+"t": "BTDR",
+"tipo": "azione"
+},
+"BUD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Anheuser-Busch InBev SA/NV",
+"s": "cstap",
+"t": "BUD",
+"tipo": "azione"
+},
+"CAI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Caris Life Sciences, Inc.",
+"s": "salute",
+"t": "CAI",
+"tipo": "azione"
+},
+"CBRS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Cerebras Systems Inc.",
+"s": "tech",
+"t": "CBRS",
+"tipo": "azione"
+},
+"CHYM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Chime Financial, Inc.",
+"s": "tech",
+"t": "CHYM",
+"tipo": "azione"
+},
+"CIFR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Cipher Digital Inc.",
+"s": "tech",
+"t": "CIFR",
+"tipo": "azione"
+},
+"CLF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Cleveland-Cliffs Inc.",
+"s": "mat",
+"t": "CLF",
+"tipo": "azione"
+},
+"CNI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Canadian National Railway Company",
+"s": "ind",
+"t": "CNI",
+"tipo": "azione"
+},
+"COLD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Americold Realty Trust, Inc.",
+"s": "imm",
+"t": "COLD",
+"tipo": "azione"
+},
+"CORZ": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Core Scientific, Inc.",
+"s": "tech",
+"t": "CORZ",
+"tipo": "azione"
+},
+"CPNG": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Coupang, Inc.",
+"s": "cdis",
+"t": "CPNG",
+"tipo": "azione"
+},
+"CROX": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Crocs, Inc.",
+"s": "cdis",
+"t": "CROX",
+"tipo": "azione"
+},
+"CRS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Carpenter Technology Corporation",
+"s": "ind",
+"t": "CRS",
+"tipo": "azione"
+},
+"CTRI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Centuri Holdings, Inc.",
+"s": "util",
+"t": "CTRI",
+"tipo": "azione"
+},
+"CVCO": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Cavco Industries, Inc.",
+"s": "cdis",
+"t": "CVCO",
+"tipo": "azione"
+},
+"CVI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "CVR Energy, Inc.",
+"s": "ener",
+"t": "CVI",
+"tipo": "azione"
+},
+"CZR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Caesars Entertainment, Inc.",
+"s": "cdis",
+"t": "CZR",
+"tipo": "azione"
+},
+"DAKT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Daktronics, Inc.",
+"s": "tech",
+"t": "DAKT",
+"tipo": "azione"
+},
+"DNOW": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "DNOW Inc.",
+"s": "ind",
+"t": "DNOW",
+"tipo": "azione"
+},
+"ET": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Energy Transfer LP",
+"s": "ener",
+"t": "ET",
+"tipo": "azione"
+},
+"EWBC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "East West Bancorp, Inc.",
+"s": "fin",
+"t": "EWBC",
+"tipo": "azione"
+},
+"EWY": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "iShares MSCI South Korea ETF",
+"s": "ETF",
+"t": "EWY",
+"tipo": "etf"
+},
+"EWZ": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "iShares MSCI Brazil ETF",
+"s": "ETF",
+"t": "EWZ",
+"tipo": "etf"
+},
+"EXP": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Eagle Materials Inc.",
+"s": "mat",
+"t": "EXP",
+"tipo": "azione"
+},
+"FLR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Fluor Corporation",
+"s": "ind",
+"t": "FLR",
+"tipo": "azione"
+},
+"FWONK": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Formula One Group",
+"s": "tlc",
+"t": "FWONK",
+"tipo": "azione"
+},
+"GDS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "GDS Holdings Limited",
+"s": "tech",
+"t": "GDS",
+"tipo": "azione"
+},
+"GT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "The Goodyear Tire & Rubber Company",
+"s": "cdis",
+"t": "GT",
+"tipo": "azione"
+},
+"HCC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Warrior Met Coal, Inc.",
+"s": "mat",
+"t": "HCC",
+"tipo": "azione"
+},
+"HHH": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Howard Hughes Holdings Inc.",
+"s": "imm",
+"t": "HHH",
+"tipo": "azione"
+},
+"HLF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Herbalife Ltd.",
+"s": "cstap",
+"t": "HLF",
+"tipo": "azione"
+},
+"HTZ": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Hertz Global Holdings, Inc.",
+"s": "ind",
+"t": "HTZ",
+"tipo": "azione"
+},
+"HUT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Hut 8 Corp.",
+"s": "fin",
+"t": "HUT",
+"tipo": "azione"
+},
+"IEMG": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "iShares Core MSCI Emerging Markets ETF",
+"s": "ETF",
+"t": "IEMG",
+"tipo": "etf"
+},
+"IEP": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Icahn Enterprises L.P.",
+"s": "ener",
+"t": "IEP",
+"tipo": "azione"
+},
+"IIF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Morgan Stanley India Investment Fund, Inc.",
+"s": "fin",
+"t": "IIF",
+"tipo": "azione"
+},
+"INSM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Insmed Incorporated",
+"s": "salute",
+"t": "INSM",
+"tipo": "azione"
+},
+"IVV": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "iShares Core S&P 500 ETF",
+"s": "ETF",
+"t": "IVV",
+"tipo": "etf"
+},
+"JBLU": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "JetBlue Airways Corporation",
+"s": "ind",
+"t": "JBLU",
+"tipo": "azione"
+},
+"JEF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Jefferies Financial Group Inc.",
+"s": "fin",
+"t": "JEF",
+"tipo": "azione"
+},
+"KOF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Coca-Cola FEMSA, S.A.B. de C.V.",
+"s": "cstap",
+"t": "KOF",
+"tipo": "azione"
+},
+"KSPI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Joint Stock Company Kaspi.kz",
+"s": "tech",
+"t": "KSPI",
+"tipo": "azione"
+},
+"LBTYK": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Liberty Global Ltd.",
+"s": "tlc",
+"t": "LBTYK",
+"tipo": "azione"
+},
+"LEN-B": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Lennar Corporation",
+"s": "cdis",
+"t": "LEN-B",
+"tipo": "azione"
+},
+"LLYVA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Liberty Live Holdings, Inc.",
+"s": "tlc",
+"t": "LLYVA",
+"tipo": "azione"
+},
+"LLYVK": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Liberty Live Holdings, Inc.",
+"s": "tlc",
+"t": "LLYVK",
+"tipo": "azione"
+},
+"LPX": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Louisiana-Pacific Corporation",
+"s": "ind",
+"t": "LPX",
+"tipo": "azione"
+},
+"M": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Macy's, Inc.",
+"s": "cdis",
+"t": "M",
+"tipo": "azione"
+},
+"MANH": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Manhattan Associates, Inc.",
+"s": "tech",
+"t": "MANH",
+"tipo": "azione"
+},
+"MBB": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "iShares MBS ETF",
+"s": "ETF",
+"t": "MBB",
+"tipo": "etf"
+},
+"MNRO": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Monro, Inc.",
+"s": "cdis",
+"t": "MNRO",
+"tipo": "azione"
+},
+"MOD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Modexus Solutions, Inc.",
+"s": "ind",
+"t": "MOD",
+"tipo": "azione"
+},
+"MOH": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Molina Healthcare, Inc.",
+"s": "salute",
+"t": "MOH",
+"tipo": "azione"
+},
+"MPLX": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "MPLX LP",
+"s": "ener",
+"t": "MPLX",
+"tipo": "azione"
+},
+"MSGK": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "MSG Knickerbockers Corp.",
+"s": "tlc",
+"t": "MSGK",
+"tipo": "azione"
+},
+"MTZ": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "MasTec, Inc.",
+"s": "ind",
+"t": "MTZ",
+"tipo": "azione"
+},
+"NAMS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "NewAmsterdam Pharma Company N.V.",
+"s": "salute",
+"t": "NAMS",
+"tipo": "azione"
+},
+"NSSC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Napco Security Technologies, Inc.",
+"s": "ind",
+"t": "NSSC",
+"tipo": "azione"
+},
+"NTNX": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Nutanix, Inc.",
+"s": "tech",
+"t": "NTNX",
+"tipo": "azione"
+},
+"NTRA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Natera, Inc.",
+"s": "salute",
+"t": "NTRA",
+"tipo": "azione"
+},
+"NU": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Nu Holdings Ltd.",
+"s": "fin",
+"t": "NU",
+"tipo": "azione"
+},
+"NXT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Nextpower Inc.",
+"s": "tech",
+"t": "NXT",
+"tipo": "azione"
+},
+"NYT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "The New York Times Company",
+"s": "tlc",
+"t": "NYT",
+"tipo": "azione"
+},
+"ONON": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "On Holding AG",
+"s": "cdis",
+"t": "ONON",
+"tipo": "azione"
+},
+"PAYC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Paycom Software, Inc.",
+"s": "tech",
+"t": "PAYC",
+"tipo": "azione"
+},
+"PBR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Petróleo Brasileiro S.A. - Petrobras",
+"s": "ener",
+"t": "PBR",
+"tipo": "azione"
+},
+"PFGC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Performance Food Group Company",
+"s": "cstap",
+"t": "PFGC",
+"tipo": "azione"
+},
+"PS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Pershing Square Inc.",
+"s": "fin",
+"t": "PS",
+"tipo": "azione"
+},
+"PSUS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Pershing Square USA, Ltd.",
+"s": "fin",
+"t": "PSUS",
+"tipo": "azione"
+},
+"PURR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Hyperliquid Strategies Inc.",
+"s": "fin",
+"t": "PURR",
+"tipo": "azione"
+},
+"QSR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Restaurant Brands International Inc.",
+"s": "cdis",
+"t": "QSR",
+"tipo": "azione"
+},
+"RACE": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Ferrari N.V.",
+"s": "cdis",
+"t": "RACE",
+"tipo": "azione"
+},
+"RIG": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Transocean Ltd.",
+"s": "ener",
+"t": "RIG",
+"tipo": "azione"
+},
+"RIOT": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Riot Platforms, Inc.",
+"s": "fin",
+"t": "RIOT",
+"tipo": "azione"
+},
+"RMBS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Rambus Inc.",
+"s": "tech",
+"t": "RMBS",
+"tipo": "azione"
+},
+"RVMD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Revolution Medicines, Inc.",
+"s": "salute",
+"t": "RVMD",
+"tipo": "azione"
+},
+"SD": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "SandRidge Energy, Inc.",
+"s": "ener",
+"t": "SD",
+"tipo": "azione"
+},
+"SDGR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Schrödinger, Inc.",
+"s": "salute",
+"t": "SDGR",
+"tipo": "azione"
+},
+"SE": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Sea Limited",
+"s": "cdis",
+"t": "SE",
+"tipo": "azione"
+},
+"SEG": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Seaport Entertainment Group Inc.",
+"s": "imm",
+"t": "SEG",
+"tipo": "azione"
+},
+"SGI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Somnigroup International Inc.",
+"s": "cdis",
+"t": "SGI",
+"tipo": "azione"
+},
+"SHEL": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Shell plc",
+"s": "ener",
+"t": "SHEL",
+"tipo": "azione"
+},
+"SIRI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Sirius XM Holdings Inc.",
+"s": "tlc",
+"t": "SIRI",
+"tipo": "azione"
+},
+"SITE": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "SiteOne Landscape Supply, Inc.",
+"s": "ind",
+"t": "SITE",
+"tipo": "azione"
+},
+"SKY": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Champion Homes, Inc.",
+"s": "cdis",
+"t": "SKY",
+"tipo": "azione"
+},
+"SPRY": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "ARS Pharmaceuticals, Inc.",
+"s": "salute",
+"t": "SPRY",
+"tipo": "azione"
+},
+"SPY": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "State Street SPDR S&P 500 ETF Trust",
+"s": "ETF",
+"t": "SPY",
+"tipo": "etf"
+},
+"SRTA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Strata Critical Medical, Inc.",
+"s": "salute",
+"t": "SRTA",
+"tipo": "azione"
+},
+"STM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "STMicroelectronics N.V.",
+"s": "tech",
+"t": "STM",
+"tipo": "azione"
+},
+"TBBB": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "BBB Foods Inc.",
+"s": "cstap",
+"t": "TBBB",
+"tipo": "azione"
+},
+"TDS": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Telephone and Data Systems, Inc.",
+"s": "tlc",
+"t": "TDS",
+"tipo": "azione"
+},
+"TEVA": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Teva Pharmaceutical Industries Limited",
+"s": "salute",
+"t": "TEVA",
+"tipo": "azione"
+},
+"TFX": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Teleflex Incorporated",
+"s": "salute",
+"t": "TFX",
+"tipo": "azione"
+},
+"TME": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Tencent Music Entertainment Group",
+"s": "tlc",
+"t": "TME",
+"tipo": "azione"
+},
+"TSM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Taiwan Semiconductor Manufacturing Company Limited",
+"s": "tech",
+"t": "TSM",
+"tipo": "azione"
+},
+"TTMI": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "TTM Technologies, Inc.",
+"s": "tech",
+"t": "TTMI",
+"tipo": "azione"
+},
+"U": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Unity Software Inc.",
+"s": "tech",
+"t": "U",
+"tipo": "azione"
+},
+"UAN": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "CVR Partners, LP",
+"s": "mat",
+"t": "UAN",
+"tipo": "azione"
+},
+"UNM": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Unum Group",
+"s": "fin",
+"t": "UNM",
+"tipo": "azione"
+},
+"VWO": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Vanguard FTSE Emerging Markets Index Fund ETF Shares",
+"s": "ETF",
+"t": "VWO",
+"tipo": "etf"
+},
+"WCC": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "WESCO International, Inc.",
+"s": "ind",
+"t": "WCC",
+"tipo": "azione"
+},
+"WCN": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Waste Connections, Inc.",
+"s": "ind",
+"t": "WCN",
+"tipo": "azione"
+},
+"WHR": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Whirlpool Corporation",
+"s": "cdis",
+"t": "WHR",
+"tipo": "azione"
+},
+"WLTH": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "Wealthfront Corporation",
+"s": "tech",
+"t": "WLTH",
+"tipo": "azione"
+},
+"YPF": {
+"dal": "2026-12-12",
+"l": [
+"grandi"
+],
+"nome": "YPF Sociedad Anónima",
+"s": "ener",
+"t": "YPF",
+"tipo": "azione"
+}
+},
+"v": 1
+}
