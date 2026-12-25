@@ -123,19 +123,22 @@
    let azioni=null;
    const blocca=()=>{const si=ok.checked;pp.setAttribute("aria-disabled",!si);if(azioni)si?azioni.enable():azioni.disable();};
    ok.onchange=blocca;
+   // v9.611 percorso del pagamento nelle statistiche anonime: aperto -> paypal -> chiuso | errore | pagato (si vede dove ci si ferma)
+   const passo=p=>{try{window.ebStat&&ebStat.ev("abbonamento",{passo:p,piano:scelto});}catch(_){}};passo("aperto");
    caricaSdk().then(paypal=>paypal.Buttons({style:{shape:"pill",color:"gold",layout:"vertical",label:"subscribe",height:46},
      onInit:(d,a)=>{azioni=a;blocca();},
      onClick:()=>{if(!ok.checked){es.className="abesito ko";es.textContent="Spunta la casella delle condizioni per continuare.";}},
-     createSubscription:(d,a)=>{const u=window.ebAccount.stato().utente;
+     onCancel:()=>passo("chiuso"),
+     createSubscription:(d,a)=>{passo("paypal");const u=window.ebAccount.stato().utente;
       const o={plan_id:PIANI[scelto].id,custom_id:u.id,
        application_context:{brand_name:"EdgeValor",locale:"it-IT",shipping_preference:"NO_SHIPPING",user_action:"SUBSCRIBE_NOW"}};
       if(parte)o.start_time=new Date(Math.max(Date.parse(parte),Date.now()+3600e3)).toISOString();
       return a.subscription.create(o);},
-     onApprove:async d=>{pp.hidden=true;es.className="abesito";es.textContent="Attivo Premium sul tuo account…";
+     onApprove:async d=>{passo("pagato");pp.hidden=true;es.className="abesito";es.textContent="Attivo Premium sul tuo account…";
       try{const r=await chiama("attiva",{id:d.subscriptionID});vistaFatto(r.fino);}
       catch(e){console.warn("[EdgeValor] abbonamento: attivazione",e);es.className="abesito ko";
        es.textContent="Pagamento ricevuto. L'attivazione arriva entro pochi minuti: riceverai un'email.";}},
-     onError:e=>{console.warn("[EdgeValor] abbonamento: PayPal",e);es.className="abesito ko";es.textContent="Pagamento non riuscito. Riprova tra poco.";}
+     onError:e=>{passo("errore");console.warn("[EdgeValor] abbonamento: PayPal",e);es.className="abesito ko";es.textContent="Pagamento non riuscito. Riprova tra poco.";}
     }).render(corpo.querySelector(".abppin"))).catch(e=>{console.warn("[EdgeValor] abbonamento:",e);es.className="abesito ko";
      es.textContent="PayPal non si è caricato. Controlla la connessione e riprova.";});}
 

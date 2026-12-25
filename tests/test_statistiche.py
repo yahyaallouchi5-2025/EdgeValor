@@ -23,6 +23,25 @@ class Statistiche(unittest.TestCase):
             js = pagina.statistiche()
         self.assertIn('var ID="1a2b-3c4dalert1";', js)     # solo lettere, cifre e trattini: niente codice iniettato
 
+    def test_conta_su_tutti_gli_indirizzi(self):
+        """v9.611 Umami scarta le visite dagli indirizzi non elencati: ogni dominio del sito deve esserci."""
+        js = pagina.statistiche()
+        for d in ("edgevalor.com", "www.edgevalor.com"):
+            self.assertIn('"%s"' % d, js)
+        self.assertIn('DOMINI.join(",")', js)
+        self.assertNotIn("DOMINIO", js)
+
+    def test_presenti_nelle_pagine_pubbliche(self):
+        from cot_radar import pagine_pubbliche
+        with open(pagine_pubbliche.__file__, encoding="utf-8") as fh:
+            self.assertIn('"\\n<script>" + statistiche() + "</script></body></html>"', fh.read())
+
+    def test_percorso_del_pagamento(self):
+        with open(os.path.join(pagina.WEB_DIR, "js", "46_abbonamento.js"), encoding="utf-8") as fh:
+            s = fh.read()
+        for p in ("aperto", "paypal", "chiuso", "pagato", "errore"):
+            self.assertIn('passo("%s")' % p, s)
+
     def test_presenti_in_terminale_e_landing(self):
         self.assertIn("window.ebStat", pagina.template())
         html = vetrina.html({"data": {"assets": {}, "pairs": []}})

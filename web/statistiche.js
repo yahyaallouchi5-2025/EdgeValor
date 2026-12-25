@@ -17,9 +17,11 @@
    ===================================================================================================== */
 (function(){
  var ID="__STAT_ID__";                                   // sostituito da Python (stringa vuota = statistiche spente)
- var DOMINIO="yahyaallouchi5-2025.github.io";            // si conta solo il sito vero, mai le prove in locale
+ // v9.611 TUTTI gli indirizzi del sito vero. Umami scarta ogni visita da un indirizzo che non e' in data-domains: qui c'era
+ //   solo il vecchio github.io, quindi da quando il sito sta su edgevalor.com non si contava piu' nessuno.
+ var DOMINI=["edgevalor.com","www.edgevalor.com","yahyaallouchi5-2025.github.io"];
  var debug=/[?&]statdebug/.test(location.search);
- var attivo=!!ID&&(location.hostname==DOMINIO||/(^|\.)edgevalor\.com$/.test(location.hostname));   // v7.82: anche sul dominio proprio
+ var attivo=!!ID&&DOMINI.indexOf(location.hostname)>=0;   // mai le prove in locale
  var coda=[];                                            // eventi arrivati prima che lo script di Umami sia pronto
 
  function invia(nome,dati){
@@ -34,7 +36,7 @@
  // script di Umami: visite e pagine viste automatiche; data-domains = conta solo sul dominio del sito
  var s=document.createElement("script");
  s.defer=true;s.src="https://cloud.umami.is/script.js";
- s.setAttribute("data-website-id",ID);s.setAttribute("data-domains",DOMINIO);
+ s.setAttribute("data-website-id",ID);s.setAttribute("data-domains",DOMINI.join(","));
  s.onload=function(){var c=coda.splice(0);c.forEach(function(x){invia(x[0],x[1]);});};
  document.head.appendChild(s);
 })();

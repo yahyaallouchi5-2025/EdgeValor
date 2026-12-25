@@ -24,6 +24,7 @@ import re
 from urllib.parse import quote   # v8.23 indirizzo di ritorno del pulsante Google
 from .config import SITO_PUBBLICO, SUPABASE_PUBBLICA, SUPABASE_URL, TELEGRAM_CANALE
 from .log import log
+from .pagina import statistiche
 RAW_D1 = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/orari/pubblico/d1/"   # v9.447 prezzo di oggi nella pagina /x/
 
 TG = TELEGRAM_CANALE
@@ -513,7 +514,9 @@ def scrivi(cartella, percorso, titolo, desc, corpo, testa, piede, qui="", extra=
               f'<meta name="twitter:title" content="{og["titolo"]}">\n<meta name="twitter:description" content="{og["desc"]}">\n'
               f'<meta name="twitter:image" content="{og["img"]}">\n')
     html = (t + '</head>\n<body><div class="cielo"></div><div class="aurora a1"></div><div class="aurora a2"></div>\n' + testata(qui) +
-            f'\n<main><div class="box pag">{corpo}</div></main>\n' + piede + "\n" + extra + "</body></html>")
+            f'\n<main><div class="box pag">{corpo}</div></main>\n' + piede + "\n" + extra +
+            # v9.611 statistiche anonime anche qui (prezzi, accesso, report COT, idee...): prima le avevano solo home e terminale
+            "\n<script>" + statistiche() + "</script></body></html>")
     os.makedirs(os.path.join(cartella, percorso), exist_ok=True)
     with open(os.path.join(cartella, percorso, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(html)
