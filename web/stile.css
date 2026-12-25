@@ -8345,3 +8345,16 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 @media (max-width:520px){.azi>em{gap:6px;font-size:11px}.azi{padding-left:12px;padding-right:10px}}
 /* v9.609 Potere d'acquisto: (i), Paese e data sulla stessa linea; la (i) dopo il Paese */
 #costo.fs-h2 .pa-h .pa-sel{margin:0}#costo.fs-h2 .pa-h h2{margin:0;order:2}#costo.fs-h2 .pa-h h2 .info{margin:0}#costo.fs-h2 .pa-h>:not(h2):not(.pa-sel){order:3}
+
+/* v9.613 CARD DEGLI INDICI (Ya: "quei numeri non sapevo che erano i prezzi"): il valore porta l'unita' ("punti"), la linea
+   dell'ultimo anno ha tutta la larghezza, e le tre variazioni stanno in righe etichetta-valore allineate tra una card e l'altra */
+.azi{gap:0;padding:15px 16px 13px}
+.azi>b{display:flex;align-items:baseline;gap:6px;padding-right:0;margin-top:3px;font-size:24px;line-height:1.15}
+.azi>b small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--mute)}
+.azi .azsp{position:static;width:100%;height:34px;margin:10px 0 9px;opacity:1}
+.azi dl{margin:0;display:grid;gap:5px;border-top:1px solid var(--line);padding-top:9px}
+.azi dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.azi dt{font-size:12px;color:var(--mute);white-space:nowrap}
+.azi dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.azi dl>div:first-child dd{font-size:14px}
+@media (max-width:520px){.azi{padding:13px 13px 12px}.azi>b{font-size:22px}}

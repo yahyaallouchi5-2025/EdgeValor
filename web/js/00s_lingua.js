@@ -302,5 +302,9 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  "Chiusi entro # sedute:":"Closed within # sessions:",
  "Con pochi casi il dato conta poco.":"With few cases this figure carries little weight.",
  "Misurato su # salti di # azioni dal # Più il salto è grande rispetto al movimento normale del titolo, meno spesso si chiude.":"Measured on # gaps in # stocks since # The larger the gap compared with the stock's normal move, the less often it closes.",
- "# BTC/blocco":"# BTC/block"});
+ "# BTC/blocco":"# BTC/block",
+ // v9.613 card degli indici: mesi brevi e Novita'
+ "gen feb mar apr mag giu lug ago set ott nov dic":"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+ "Indici più chiari":"Clearer indices",
+ "Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.":"Stocks: each index shows its value in points and three changes: last market day, since January and 1 year."});
 EB_RX.unshift([/^Salto del (.+) \($/,(m,a)=>"Gap of "+a+" ("]);

@@ -507,7 +507,7 @@ def esegui(cartella, sito, env=None, adesso=None, invia=True, dati_sito=None):
     return esito
 
 
-def prova_notizie(sito, env=None, dati_sito=None, adesso=None):
+def prova_notizie(sito, env=None, dati_sito=None, adesso=None, cartella="."):   # v9.612 cartella: prima era un nome non definito (errore alla prova)
     """TEST dal workflow 'Prova notifiche': manda SUBITO, marcati [TEST · esempio], i tre messaggi delle notizie
     con i dati veri del sito: 1) agenda della settimana prossima, 2) pre-avviso della prossima notizia,
     3) esito dell'ultima notizia uscita. Non tocca il cursore: gli avvisi veri partono comunque da soli."""
@@ -547,7 +547,7 @@ def prova_notizie(sito, env=None, dati_sito=None, adesso=None):
     return {"telegram": ok, "messaggi": len(testi), "testi": testi}
 
 
-def prova(sito, env=None, dati_sito=None):
+def prova(sito, env=None, dati_sito=None, cartella="."):   # v9.612 come sopra
     """TEST dal workflow 'Prova notifiche': manda SUBITO il riepilogo settimanale della dashboard attuale,
     marcato [TEST] (non tocca il cursore: il riepilogo vero partira' comunque col prossimo COT).
     Se i dati del sito non si leggono, manda un semplice messaggio di prova del collegamento."""

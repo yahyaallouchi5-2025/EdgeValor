@@ -66,11 +66,17 @@ function segnaIndietro(){const b=document.querySelector(".hdind");if(b)b.disable
 // v9.554 stato di partenza: senza, la PRIMA scheda aperta sostituiva la voce iniziale e "indietro" usciva dal terminale
 try{if(!history.state||!history.state.ebT){const on0=document.querySelector("#nav button[data-t].on");history.replaceState(Object.assign({},history.state||{},{ebT:on0?on0.dataset.t:"sig"}),"");}}catch(e){}
 function storia(t){if(daStoria||!t)return;try{const st=history.state;
-  if(!st||!st.ebT){history.replaceState(Object.assign({},st||{},{ebT:t}),"",location.pathname+location.search+"#"+t);segnaIndietro();return;}   // prima scheda: nessuna voce in piu'
+  // v9.612 la voce lasciata da un grafico chiuso (tvGrafico) diventa la voce della scheda nuova: niente "indietro" a vuoto
+  if(!st||!st.ebT){const s2=Object.assign({},st||{},{ebT:t});delete s2.tvGrafico;history.replaceState(s2,"",location.pathname+location.search+"#"+t);segnaIndietro();return;}   // prima scheda: nessuna voce in piu'
   if(st.ebT==t)return;history.pushState({ebT:t,ebN:(st.ebN||0)+1},"",location.pathname+location.search+"#"+t);segnaIndietro();}catch(e){console.warn("[EdgeValor] cronologia:",e);}}
 addEventListener("popstate",e=>{segnaIndietro();const t=e.state&&e.state.ebT;if(!t)return;const on=document.querySelector("#nav button[data-t].on");
  if(on&&on.dataset.t==t)return;                                     // chiusura di una finestra (grafico, azienda): la scheda resta
  daStoria=true;try{go(t);console.log("[EdgeValor] cronologia: indietro a",t);}finally{daStoria=false;}});
+// v9.612 INDIRIZZO CAMBIATO A TERMINALE GIA' APERTO (link di una notifica, di Telegram o delle Novita' con #scheda):
+//   prima cambiava solo l'indirizzo e la scheda restava quella di prima. pushState non fa scattare questo evento.
+addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(!/^[a-z]+$/.test(t)||!$(t))return;
+ const on=document.querySelector("#nav button[data-t].on");if(on&&on.dataset.t==t)return;
+ if(document.querySelector(`#nav button[data-t=${t}]`)){console.log("[EdgeValor] indirizzo cambiato: apro",t);go(t);}});
 // v9.500 MERCATI A PORTATA DI POLLICE (solo telefono e tablet, dove non c'e' la barra laterale): dentro una scheda dei
 //   Mercati una riga fissa con tutti i mercati (Macro, COT, Stagionalita', Volatilita', Crypto, Paesi) per passare
 //   dall'uno all'altro senza tornare alla pagina a card. La scheda unita (es. COT e Live) accende la sua madre.

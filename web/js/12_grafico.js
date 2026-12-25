@@ -500,12 +500,20 @@ function apriGrafico(spec){if(typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM){grafi
  $("tvlink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(info.sym||"");
  document.querySelectorAll("#tviv button").forEach(b=>b.classList.toggle("on",b.dataset.iv==TV.iv));
  m.hidden=false;bloccaPagina(true);
+ // v9.612 TASTO INDIETRO: il grafico aperto e' una voce della cronologia (come la scheda di un titolo, 22_azioni.js).
+ //   Prima "indietro" cambiava scheda e il grafico restava aperto sopra. Una sola voce anche passando da un grafico all'altro.
+ try{const st=history.state||{};if(!st.tvGrafico)history.pushState({tvGrafico:1,ebN:(st.ebN||0)+1},"");}catch(e){console.warn("[EdgeValor] grafico: cronologia",e);}
  $("tvcot").scrollTop=0;$("tvpannello").scrollTop=0;           // ogni scheda si apre dall'inizio
  const ck=chiaveCandele(spec);if(ck)disegnaNostro(spec,ck);else usaTV();}
-function chiudiGrafico(){const m=$("tvmodal");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+// chi="utente" = chiuso con X, Esc o clic fuori: si toglie anche la voce della cronologia. Senza argomento (si sta andando
+//   altrove, o arriva dal tasto indietro) la voce resta: la riusa la scheda o il grafico che si apre subito dopo.
+function chiudiGrafico(chi){const m=$("tvmodal");const eraAperto=!m.hidden;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  // v9.218 grafico a schermo intero spostato nel body (13c_candele.js): si toglie con la scheda
  document.querySelectorAll("body>.vfc-w").forEach(x=>x.remove());document.documentElement.classList.remove("vfcaperto");
- if($("tvpannello").classList.contains("pieno"))schermoPieno();m.hidden=true;bloccaPagina(false);$("tvchart").innerHTML="";}
+ if($("tvpannello").classList.contains("pieno"))schermoPieno();m.hidden=true;bloccaPagina(false);$("tvchart").innerHTML="";
+ if(chi==="utente"&&eraAperto){try{if(history.state&&history.state.tvGrafico)history.back();}catch(e){}}}
+addEventListener("popstate",()=>{const m=$("tvmodal"),st=history.state;   // indietro con il grafico aperto: si chiude lui, la scheda resta
+ if(m&&!m.hidden&&!(st&&(st.tvGrafico||st.vfcFull))){chiudiGrafico();console.log("[EdgeValor] cronologia: grafico chiuso");}});
 /* BLOCCO DELLA PAGINA mentre il grafico e' aperto (soprattutto iPhone).
    Su iOS "overflow:hidden" non basta: trascinando sul grafico (es. per disegnare una zona) Safari muoveva
    anche la pagina sotto, o la ingrandiva. Qui: 1) la pagina viene "fissata" nella sua posizione (position:fixed)
@@ -520,10 +528,10 @@ function bloccaPagina(on){const b=document.body,h=document.documentElement,vp=do
   Object.assign(b.style,{position:"",top:"",left:"",right:"",width:"",overflow:""});window.scrollTo({top:BLOCCO.y,behavior:"instant"});
   if(vp&&BLOCCO.vp)vp.content=BLOCCO.vp;}}
 document.addEventListener("click",ev=>{const el=ev.target.closest("[data-tv]");if(el&&!ev.target.closest("button,a,input")){try{apriGrafico(el.dataset.tv);}catch(e){fail("Grafico",null,e);}}});
-$("tvchiudi").onclick=chiudiGrafico;
-$("tvmodal").addEventListener("click",ev=>{if(ev.target.id=="tvmodal")chiudiGrafico();});
+$("tvchiudi").onclick=()=>chiudiGrafico("utente");
+$("tvmodal").addEventListener("click",ev=>{if(ev.target.id=="tvmodal")chiudiGrafico("utente");});
 // Esc: se il grafico nostro e' a schermo intero esce prima da quello (lo gestisce 13c_candele.js), non chiude la scheda
-document.addEventListener("keydown",ev=>{if(ev.key=="Escape"&&!$("tvmodal").hidden&&!document.documentElement.classList.contains("vfcaperto"))chiudiGrafico();});
+document.addEventListener("keydown",ev=>{if(ev.key=="Escape"&&!$("tvmodal").hidden&&!document.documentElement.classList.contains("vfcaperto"))chiudiGrafico("utente");});
 /* SCHERMO INTERO. iPhone (Safari e Chrome su iOS) NON permette lo schermo intero vero sugli elementi della pagina
    (solo sui video): li' usiamo un "finto" schermo intero via CSS (classe .pieno = pannello su tutta la finestra).
    Sugli altri browser si prova quello vero; se il browser lo rifiuta si ripiega sullo stesso metodo CSS. */

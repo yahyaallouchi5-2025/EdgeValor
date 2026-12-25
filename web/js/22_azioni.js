@@ -98,8 +98,13 @@ try{(function(){const el=$("azioni");if(!el)return;
  // v9.110 CARD DEGLI INDICI: valore e "oggi" dal prezzo live (live_az.json) quando c'e', altrimenti dalla chiusura
  const valIdx=i=>{const l=lv(i);return Number(l?l.p:i.p).toLocaleString(EB_LOC,{maximumFractionDigits:0,useGrouping:"always"});};
  const varIdx=i=>{const l=lv(i);return pc(l&&l.g!=null?l.g:i.v1g,2);};
+ // v9.613 (Ya: "non sapevo che erano i prezzi") etichetta della variazione giornaliera: "Oggi" solo se il dato e' di oggi
+ //   (prezzo live o chiusura con la data di oggi a Roma); a mercato chiuso o in un festivo dice il giorno vero ("24 dic")
+ const MESI_B=T("gen feb mar apr mag giu lug ago set ott nov dic").split(" ");
+ const giornoIdx=i=>{const l=lv(i),og=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
+  if((l&&l.g!=null)||!i.data||i.data==og)return T("Oggi");const q=i.data.split("-");return (+q[2])+" "+MESI_B[+q[1]-1];};
  function aggiornaLive(){document.querySelectorAll("[data-lvi]").forEach(c=>{const i=ST.dati&&(ST.dati.indici||[]).find(x=>x.t==c.dataset.lvi);if(!i)return;
-   const nuovo=c.dataset.k=="g"?"oggi "+varIdx(i):valIdx(i);if(c.innerHTML!==nuovo)c.innerHTML=nuovo;});
+   const nuovo=c.dataset.k=="g"?varIdx(i):c.dataset.k=="e"?giornoIdx(i):valIdx(i);if(c.innerHTML!==nuovo)c.innerHTML=nuovo;});
   document.querySelectorAll("[data-lv]").forEach(c=>{const t=ST.dati&&ST.dati.titoli.find(x=>x.t==c.dataset.lv);if(!t)return;
    if(c.querySelector("details[open]"))return;      // v7.30 fumetto (i) aperto (stato dei mercati): non si ridisegna, si chiuderebbe
    const nuovo=c.dataset.k=="g"?varCella(t):c.dataset.k=="h"?testaPrezzo(t):prezzoCella(t);
@@ -237,8 +242,10 @@ try{(function(){const el=$("azioni");if(!el)return;
     <div class="azcw"><label class="azcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="${T("Cerca titolo, ticker o mercato")}" value="${esc(ST.cerca)}" aria-label="${T("Cerca titolo, ticker o mercato")}" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="azsg"></label><div class="azsg" id="azsg" role="listbox" hidden></div></div>
     <div class="filters azlist">${/* v9.406 (Ya: "chip e card degli indici sembrano duplicati") i listini che hanno gia' la card dell'indice
      si scelgono dalla card (clic = filtro, secondo clic = Tutti): nei chip restano solo Tutti e i gruppi senza card */""}${[["tutti","Tutti"]].concat(d.listini.filter(l=>!(d.indici||[]).some(i=>i.l==l.id)).map(l=>[l.id,l.nome])).map(x=>`<button data-l="${x[0]}" class="${ST.list==x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
-   <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span title="${esc(i.n)}">${esc(i.n.replace(/ Composite$/,i.n.length>16?"":" Composite"))}</span><b data-lvi="${esc(i.t)}">${valIdx(i)}</b>
-    <em><span data-lvi="${esc(i.t)}" data-k="g">oggi ${varIdx(i)}</span><span>anno ${pc(i.vytd)}</span></em>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}</div>`).join("")}</div>
+   <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span title="${esc(i.n)}">${esc(i.n.replace(/ Composite$/,i.n.length>16?"":" Composite"))}</span>
+    <b><span data-lvi="${esc(i.t)}">${valIdx(i)}</span><small>${T("punti")}</small></b>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}
+    <dl><div><dt data-lvi="${esc(i.t)}" data-k="e">${giornoIdx(i)}</dt><dd data-lvi="${esc(i.t)}" data-k="g">${varIdx(i)}</dd></div>
+     <div><dt>${T("Da gennaio")}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%. <b>Utili sopra stima</b>: quota delle aziende del settore che nell'ultimo trimestre (conti degli ultimi 100 giorni) hanno superato la stima degli analisti sull'utile per azione; con almeno 3 aziende.<br><b>Beni voluttuari</b>: spese che si possono rimandare (auto, viaggi, lusso, ristoranti). <b>Prima necessità</b>: spese di tutti i giorni (cibo, bevande, igiene, supermercati).</div></details></h3>
    ${/* v7.61 nome corto nella card (una riga per tutte, card allineate); il nome intero resta nel title */""}
