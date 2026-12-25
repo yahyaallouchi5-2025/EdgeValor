@@ -30,7 +30,15 @@
  const candele=(L,n)=>{const a=L.slice(-n);if(a.length<5)return "";const lo=Math.min(...a.map(r=>r[3])),hi=Math.max(...a.map(r=>r[2])),y=v=>(33-(v-lo)/((hi-lo)||1)*32).toFixed(1),p=240/a.length;
   return `<svg class="hx-ca" viewBox="0 0 240 34" preserveAspectRatio="none">${a.map((r,i)=>{const x=(i+.5)*p,su=r[4]>=r[1];return `<g class="${su?"up":"down"}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y(r[2])}" y2="${y(r[3])}"/><rect x="${(x-p*.3).toFixed(1)}" width="${(p*.6).toFixed(1)}" y="${y(Math.max(r[1],r[4]))}" height="${Math.max(.8,Math.abs(y(r[1])-y(r[4]))).toFixed(1)}"/></g>`;}).join("")}</svg>`;};
  // ---- dati che arrivano dopo: si leggono una volta, poi la card si ridisegna
- const X={vix:null,idee:null,graf:null,spec:null};let ideeAl=0;
+ const X={vix:null,idee:null,graf:null,spec:null,grafSpec:null,ko:{vix:false,graf:false}};let ideeAl=0;
+ // v9.625 (Ya, 25/12/2026, foto da Safari: "Volatilita' sembra un bug", la card mostrava solo un trattino e il Grafico solo
+ //   "Apri"): i due dati arrivano DOPO la pagina (file dei prezzi giornalieri). Ora:
+ //     1) l'ultimo valore letto resta salvato nel browser (ebHubDati): alla visita dopo la card e' piena da subito;
+ //     2) mentre il dato arriva la card mostra una sagoma in movimento (hx-sk) e la figura-modello, non un trattino;
+ //     3) se la lettura non riesce si riprova una volta dopo 4 secondi; se manca ancora: "non disponibile ora".
+ const KD="ebHubDati",SK='<i class="hx-sk" aria-hidden="true"></i>';
+ try{const c=JSON.parse(localStorage.getItem(KD)||"null");if(c&&c.vix&&c.vix.v>0)X.vix=c.vix;if(c&&c.graf&&c.graf.L&&c.graf.L.length>5&&c.spec){X.graf=c.graf;X.grafSpec=c.spec;}}catch(e){}
+ const ricorda=()=>{try{localStorage.setItem(KD,JSON.stringify({vix:X.vix,spec:X.grafSpec,graf:X.graf?{L:X.graf.L.slice(-60)}:null,al:Date.now()}));}catch(e){}};
  // v9.607 Bitcoin: numero e linea sullo stesso periodo (60 giorni) e stesso colore. Prima il numero era di oggi (+0,1% verde)
  //   e la linea di 60 giorni (rossa): sembrava un errore. La variazione di oggi sta in cima alla scheda Crypto.
  const btcSotto=m=>{const a=(m.spark||[]).slice(-60),v=a.length>2&&a[0]>0?(m.p/a[0]-1)*100:null;
@@ -41,14 +49,27 @@
   assets(){const c=window.ebCot&&ebCot.conta();return c&&c.n?["Grandi investitori",`<u class="up">${c.su} ▲</u> <u class="down">${c.giu} ▼</u>`,`${c.neu} mercati neutri`,barra([[c.su,V],[c.neu,G],[c.giu,R]])]:null;},
   stag(){const m=new Date().getMonth(),S=((D.stag||{}).SP500||{}).mesi,x=S&&S[m];if(!x||!x.n)return null;const mx=Math.max(...S.map(v=>v&&v.n?v.su/v.n:0))||1;
    return [`S&amp;P 500 a ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][m]}`,`${x.su} su ${x.n}`,"anni in rialzo",`<span class="hx-m">${S.map((v,i)=>`<i${i==m?' class="on"':""} style="height:${Math.max(8,(v&&v.n?v.su/v.n:0)/mx*100).toFixed(0)}%"></i>`).join("")}</span>`];},
-  volat(){const v=X.vix;return v?["S&amp;P 500, oscillazione",`±${fx(v.v/16,1)}%`,"al giorno",`<span class="hx-s"><i style="left:${Math.max(3,Math.min(97,(v.v-10)/25*100)).toFixed(1)}%"></i></span><span class="hx-e"><span>calma</span><span>agitata</span></span>`]:null;},
-  btc(){const m=((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m&&m.p?["Bitcoin",`${fx(m.p,0)} $`,btcSotto(m),linea((m.spark||[]).slice(-60),(m.spark||[]).slice(-60)[0]>m.p?R:V)]:null;},
+  volat(){const v=X.vix,scala='<span class="hx-e"><span>calma</span><span>agitata</span></span>';
+   return v?["S&amp;P 500, oscillazione",`±${fx(v.v/16,1)}%`,"al giorno",`<span class="hx-s"><i style="left:${Math.max(3,Math.min(97,(v.v-10)/25*100)).toFixed(1)}%"></i></span>${scala}`]
+    :["S&amp;P 500, oscillazione",X.ko.vix?"—":SK,X.ko.vix?"non disponibile ora":"in aggiornamento",`<span class="hx-s hx-tpl"></span>${scala}`];},
+  // v9.626 (Ya, 25/12/2026: "su crypto avresti messo l'on-chain? con valori reali ancora meglio") la card Crypto mostra la
+  //   VALUTAZIONE ON-CHAIN di Bitcoin (D.onchain, la stessa della scheda Crypto): la zona di oggi con il suo colore, da
+  //   quanti giorni dura e dove cade sulla scala delle 4 zone; il prezzo e la variazione a 60 giorni stanno nella riga
+  //   piccola. Zone del rapporto MVRV (onchain.py): sotto 1 sottovalutato, 1-2,4 neutro, 2,4-3,5 caro, oltre molto caro.
+  //   Senza dati on-chain resta la card di prima (prezzo e linea a 60 giorni).
+  btc(){const m=((D.crypto||{}).monete||[]).find(x=>x.s=="BTC"),O=D.onchain;if(!m||!m.p)return null;
+   if(!O||!(O.mvrv>0))return ["Bitcoin",`${fx(m.p,0)} $`,btcSotto(m),linea((m.spark||[]).slice(-60),(m.spark||[]).slice(-60)[0]>m.p?R:V)];
+   const Z=[[1,"Sottovalutato","up",V],[2.4,"Neutro","",G],[3.5,"Caro","hx-ar","#e9b44c"],[Infinity,"Molto caro","down",R]],i=Z.findIndex(z=>O.mvrv<z[0]),z=Z[i],MAX=4.5;
+   const seg=Z.map((x,k)=>`<i style="flex:${(Math.min(x[0],MAX)-(k?Z[k-1][0]:0)).toFixed(2)};background:${x[3]}${k==i?"":";opacity:.32"}"></i>`).join("");
+   return [`Bitcoin · ${fx(m.p,0)} $ · ${btcSotto(m).replace(/ giorni$/," g")}`,`<u class="${z[2]}">${z[1]}</u>`,
+    `on-chain${O.gz>1?` · da ${O.gz} giorni`:""}`,
+    `<span class="hx-z">${seg}<b style="left:${Math.max(2,Math.min(98,O.mvrv/MAX*100)).toFixed(1)}%"></b></span><span class="hx-e"><span>sottovalutato</span><span>molto caro</span></span>`];},
   paesi(){const P=(D.paesi||{}).paesi||[],n=P.length,c=P.filter(x=>x.stato=="crescita").length;return n?["Economie in crescita",`${c} su ${n}`,`PIL ${D.paesi.anno}`,barra([[c,V],[n-c,R]])]:null;}};
  // sagome grigie per le schede chiuse: solo forma, nessun dato (un'onda, barre in fila, una scala, candele inventate)
  const VELO={mkt:linea([...Array(25)].map((_,i)=>Math.sin(i/2.4)+Math.sin(i/5)),"#6b7482"),stag:`<span class="hx-m">${[...Array(12)].map((_,i)=>`<i style="height:${45+(i*37)%50}%"></i>`).join("")}</span>`,volat:'<span class="hx-s"></span>',
   grafico:candele([...Array(40)].map((_,i)=>{const a=10+Math.sin(i/4)*2,b=10+Math.sin((i+1)/4)*2;return [0,a,Math.max(a,b)+.4,Math.min(a,b)-.4,b];}),40)};
  const testa=(t,k)=>`<span class="hx-t"><b>${t}</b>${chiusa(k)?`<span class="hblk hx-lk" title="Premium">${LUC}</span>`:'<span class="hx-fr" aria-hidden="true">›</span>'}</span>`;
- const dentro=(k,d)=>chiusa(k)?`<span class="hx-dn">${DENTRO[k]||""}</span><span class="hx-f hx-velo" aria-hidden="true">${VELO[k]||""}</span>`:`<small>${d?d[0]:"&nbsp;"}</small><strong data-hx="${k}">${d?d[1]:"—"}</strong><span class="hx-p">${d?d[2]:""}</span><span class="hx-f">${d?d[3]:""}</span>`;
+ const dentro=(k,d)=>chiusa(k)?`<span class="hx-dn">${DENTRO[k]||""}</span><span class="hx-f hx-velo" aria-hidden="true">${VELO[k]||""}</span>`:`<small>${d?d[0]:"&nbsp;"}</small><strong data-hx="${k}">${d?d[1]:"—"}</strong><span class="hx-p">${d?d[2]:"non disponibile ora"}</span><span class="hx-f">${d?d[3]:""}</span>`;
  const sicura=k=>{try{return CARD[k]?CARD[k]():null;}catch(e){console.error("[EdgeValor] Mercati, card",k,e);try{ebErrore("Mercati: "+k,e);}catch(_){}return null;}};
  // Community: l'ultima idea pubblicata (titolo, autore, quando). Spenta per l'account = la card non c'e' e il grafico prende la riga
  function comunita(){if(!window.ebIdeeOn)return "";const L=X.idee,x=L&&L[0];
@@ -56,8 +77,8 @@
    :`<small>Le idee degli utenti</small><strong>${L?"Pubblica la prima":"&nbsp;"}</strong><span class="hx-p"></span><span class="hx-f"></span>`}</button>`;}
  // Grafico EdgeValor: riapre l'ultimo grafico guardato (la prima volta l'S&P 500)
  const spec=()=>{let s="";try{s=localStorage.getItem("ebUltimoGrafico")||"";}catch(e){}return /^[a-z]:[\w.\-^=]{1,24}$/i.test(s)?s:"a:SP500";};
- function grafico(){const g=X.graf&&X.spec==spec()?X.graf:null,u=g&&g.L[g.L.length-1],p=g&&g.L[g.L.length-2],v=u&&p?(u[4]/p[4]-1)*100:null;let n="";try{n=tvInfo(spec()).nome||"";}catch(e){}if(spec()=="a:SP500")n="S&P 500";
-  return `<button type="button" class="hx-c hx-l hx-gr" data-grafico>${testa(innerWidth>760?"Grafico EdgeValor":"Grafico","grafico")}${dentro("grafico",[esc(n),u?u[4].toLocaleString(EB_LOC,(c=>({useGrouping:"always",minimumFractionDigits:c,maximumFractionDigits:c}))(u[4]>=1000?0:u[4]>=10?2:4)):"Apri",v==null?"":`<em class="${ombra(v)}">${sg(v)}</em> ${u[0]==new Date().toISOString().slice(0,10)?"oggi":"ultima seduta"}`,g?candele(g.L,innerWidth>760?48:26):""])}</button>`;}
+ function grafico(){const g=X.graf&&X.grafSpec==spec()?X.graf:null,u=g&&g.L[g.L.length-1],p=g&&g.L[g.L.length-2],v=u&&p?(u[4]/p[4]-1)*100:null;let n="";try{n=tvInfo(spec()).nome||"";}catch(e){}if(spec()=="a:SP500")n="S&P 500";
+  return `<button type="button" class="hx-c hx-l hx-gr" data-grafico>${testa(innerWidth>760?"Grafico EdgeValor":"Grafico","grafico")}${dentro("grafico",[esc(n),u?u[4].toLocaleString(EB_LOC,(c=>({useGrouping:"always",minimumFractionDigits:c,maximumFractionDigits:c}))(u[4]>=1000?0:u[4]>=10?2:4)):X.ko.graf?"Apri":SK,v==null?"":`<em class="${ombra(v)}">${sg(v)}</em> ${u[0]==new Date().toISOString().slice(0,10)?"oggi":"ultima seduta"}`,g?candele(g.L,innerWidth>760?48:26):`<span class="hx-tpl">${VELO.grafico}</span>`])}</button>`;}   // senza dati: la figura-modello delle candele
  // v8.62 ordine di base; v9.423 schede unite: le seconde (Notizie, Live, Potere d'acquisto) non hanno una card
  const BASE=["mkt","assets","stag","volat","btc","paesi","corr","pairs","verifica","notizie","costo","registro"],KO="ebOrdineHub";
  // v8.95 ordine dell'utente: le schede nuove (non ancora nel suo ordine) vanno in coda nell'ordine di base
@@ -81,13 +102,28 @@
   modifica(false);leggiDopo();}
  // il resto dei dati (VIX, ultime idee, candele): solo a pagina aperta, si ridisegna quando arrivano (mai durante il riordino)
  let inCorso=false;
- function leggiDopo(){if(inCorso||!el.classList.contains("on"))return;const f=[],s=spec();
-  if(!X.vix&&!chiusa("volat")&&window.ebVolRischio&&ebVolRischio.vix)f.push(ebVolRischio.vix().then(v=>{if(v)X.vix=v;return !!v;}));
+ // Al massimo 2 letture per dato a ogni apertura della pagina (la seconda dopo 4 secondi): disegna() richiama leggiDopo()
+ //   a ogni disegno, quindi senza questo tetto un file che non risponde farebbe leggere e ridisegnare all'infinito.
+ const N={vix:0,graf:{}};let attesa=null;
+ function leggiDopo(riprova){if(inCorso||(attesa&&!riprova)||!el.classList.contains("on"))return;const f=[],s=spec();
+  if(!X.vixLetto&&N.vix<2&&!chiusa("volat")&&window.ebVolRischio&&ebVolRischio.vix)f.push((N.vix++,ebVolRischio.vix()).then(v=>{if(v){X.vix=v;X.vixLetto=true;X.ko.vix=false;}else if(!X.vix)X.ko.vix=!!riprova;return !!v;}));
   if(window.ebIdeeOn&&window.ebIdee&&ebIdee.ultime&&Date.now()-ideeAl>12e4)f.push(ebIdee.ultime(12).then(l=>{X.idee=l;ideeAl=Date.now();return true;}));
-  if(X.spec!=s&&!chiusa("grafico")){const ck=typeof chiaveCandele=="function"?chiaveCandele(s):null,sy=ck&&(ck.sym||(ebCandele.simbolo(ck.k)||[])[0]);
-   X.spec=s;X.graf=null;if(sy)f.push(fetch(EB_RAW+"orari/pubblico/d1/"+encodeURIComponent(sy)+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{const L=((d&&d.d)||[]).filter(r=>r&&r[4]>0);if(L.length>5)X.graf={L};return !!X.graf;}));}
-  if(!f.length)return;inCorso=true;
-  Promise.all(f.map(p=>p.catch(e=>{console.warn("[EdgeValor] Mercati: dato non letto",e);return false;}))).then(r=>{inCorso=false;if(r.some(Boolean)&&!inModifica&&!P)disegna();});}
+  if(X.spec!=s&&(N.graf[s]||0)<2&&!chiusa("grafico")){N.graf[s]=(N.graf[s]||0)+1;const ck=typeof chiaveCandele=="function"?chiaveCandele(s):null,sy=ck&&(ck.sym||(ebCandele.simbolo(ck.k)||[])[0]);
+   if(sy)f.push(fetch(EB_RAW+"orari/pubblico/d1/"+encodeURIComponent(sy)+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{const L=((d&&d.d)||[]).filter(r=>r&&r[4]>0);
+     if(L.length>5){X.graf={L};X.grafSpec=s;X.spec=s;X.ko.graf=false;return true;}if(X.grafSpec!=s)X.ko.graf=!!riprova;return false;})
+    .catch(e=>{if(X.grafSpec!=s)X.ko.graf=!!riprova;throw e;}));
+   else{X.spec=s;X.ko.graf=true;}}
+  if(!f.length){if(riprova&&((!X.vix&&!chiusa("volat")&&!X.ko.vix)||(X.grafSpec!=s&&!chiusa("grafico")&&!X.ko.graf))){fermo();if(!inModifica&&!P)disegna();}return;}
+  inCorso=true;
+  Promise.all(f.map(p=>p.catch(e=>{console.warn("[EdgeValor] Mercati: dato non letto",e);return false;}))).then(r=>{inCorso=false;ricorda();
+   const manca=(!X.vix&&!chiusa("volat"))||(X.grafSpec!=spec()&&!chiusa("grafico")&&!X.ko.graf);
+   console.log("[EdgeValor] Mercati: dati letti dopo",{volatilita:!!X.vix,candele:X.graf&&X.grafSpec==spec()?X.graf.L.length:0,riprova:!!riprova,manca});
+   // prima si decide (riprova tra 4 secondi oppure "non disponibile"), poi si disegna: disegna() richiama leggiDopo()
+   if(manca&&!riprova){clearTimeout(attesa);attesa=setTimeout(()=>{attesa=null;leggiDopo(true);},4000);}
+   else if(manca)fermo();
+   if(!inModifica&&!P)disegna();});}
+ // dopo l'ultima lettura fallita: le card dicono "non disponibile ora" (figura-modello) invece di restare in attesa
+ function fermo(){if(!X.vix)X.ko.vix=true;if(X.grafSpec!=spec())X.ko.graf=true;}
 
  /* ---------- v8.95 modalita' modifica, trascinamento e salvataggio ---------- */
  const PRESSIONE=500,SOGLIA=8,RIPOSO=8000;            // ms per la pressione lunga, px di tolleranza, ms prima dell'uscita da sola
@@ -233,6 +269,6 @@
  setTimeout(()=>{if(el.classList.contains("on"))guida();},1200);
  // a pagina appena aperta si leggono i dati che mancano; chiudendo un grafico la card mostra quello
  new MutationObserver(()=>{if(el.classList.contains("on"))leggiDopo();}).observe(el,{attributes:true,attributeFilter:["class"]});
- {const m=document.getElementById("tvmodal");if(m)new MutationObserver(()=>{if(m.hidden&&el.classList.contains("on")&&X.spec!=spec())disegna();}).observe(m,{attributes:true,attributeFilter:["hidden"]});}
+ {const m=document.getElementById("tvmodal");if(m)new MutationObserver(()=>{if(m.hidden&&el.classList.contains("on")&&X.spec!=spec()){X.ko.graf=false;disegna();leggiDopo();}}).observe(m,{attributes:true,attributeFilter:["hidden"]});}
  window.ebHub={disegna,stato:()=>({vix:X.vix,idee:X.idee&&X.idee.length,spec:spec(),candele:X.graf&&X.graf.L.length}),ordine:()=>ORD.slice(),modifica,guida:()=>guida(true)};
 }catch(e){console.error("[EdgeValor] hub mercati:",e);}})();

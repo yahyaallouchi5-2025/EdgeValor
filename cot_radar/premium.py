@@ -23,6 +23,7 @@ SICUREZZA
 DEBUG: python -c "from cot_radar import premium as p; print(p.separa({'paesi':{'paesi':list(range(8))}})[1])"
 """
 import base64
+import hashlib
 import copy
 import json
 import os
@@ -57,6 +58,43 @@ def _b64(b):
     return base64.b64encode(b).decode()
 
 
+def segreto_pubblicazione(env=None):
+    """v9.620 segreto con cui il giro del sito chiede la chiave di pubblicazione: impronta della chiave dell'archivio
+    (Secret ARCHIVIO_KEY, gia' presente nel passo che costruisce il sito). None se il Secret non c'e' (PC, prove).
+    Il Secret non esce mai dal giro: al database arriva solo questa impronta, e il database ne salva l'impronta."""
+    k = (env if env is not None else os.environ).get("ARCHIVIO_KEY")
+    return hashlib.sha256(("pubblicazione:" + k).encode("utf-8")).hexdigest() if k else None
+
+
+def _rpc_chiave(corpo, apri=None):
+    """Chiama rpc nuova_pubblicazione con il corpo dato -> {id, k}. apri = funzione di prova al posto della rete."""
+    req = urllib.request.Request(SUPABASE_URL + "/rest/v1/rpc/nuova_pubblicazione", data=json.dumps(corpo).encode(), method="POST",
+                                 headers={"apikey": SUPABASE_PUBBLICA, "Content-Type": "application/json",
+                                          "User-Agent": "edgevalor/premium"})
+    with (apri or urllib.request.urlopen)(req, timeout=30) as r:
+        return json.loads(r.read().decode())
+
+
+def _chiedi_chiave(env=None, apri=None):
+    """v9.620 chiave di pubblicazione in due passi (analisi di sicurezza del 25/12/2026):
+      1) con il segreto del giro (funzione nuova del database: senza segreto non risponde);
+      2) se la funzione nuova non c'e' ancora o non risponde, la richiesta di prima (senza segreto), cosi' il sito
+         esce comunque con i dati Premium. Quando il passo 1 funziona in un giro vero, la funzione vecchia si chiude.
+    Ogni esito va nel log del giro (mai il segreto)."""
+    s = segreto_pubblicazione(env)
+    if s:
+        try:
+            j = _rpc_chiave({"p_segreto": s}, apri)
+            log.info("premium: chiave di pubblicazione ottenuta con il segreto del giro")
+            return j
+        except Exception as e:
+            log.warning("premium: richiesta con il segreto non riuscita (%s %s): uso la richiesta di prima",
+                        type(e).__name__, getattr(e, "code", ""))
+    else:
+        log.info("premium: Secret ARCHIVIO_KEY assente, chiave chiesta senza segreto")
+    return _rpc_chiave({}, apri)
+
+
 def pubblicazione(chiedi=None):
     """(id, chiave di 32 byte) per questa costruzione del sito, chiesta UNA volta al database. None se non si puo'.
     chiedi = funzione di prova (test) al posto della chiamata vera."""
@@ -68,11 +106,7 @@ def pubblicazione(chiedi=None):
             if chiedi:
                 j = chiedi()
             else:
-                req = urllib.request.Request(SUPABASE_URL + "/rest/v1/rpc/nuova_pubblicazione", data=b"{}", method="POST",
-                                             headers={"apikey": SUPABASE_PUBBLICA, "Content-Type": "application/json",
-                                                      "User-Agent": "edgevalor/premium"})
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    j = json.loads(r.read().decode())
+                j = _chiedi_chiave()
             k = base64.b64decode(j["k"])
             if len(k) != 32 or not j.get("id"):
                 raise ValueError("risposta non valida")

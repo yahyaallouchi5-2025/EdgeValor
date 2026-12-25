@@ -46,6 +46,33 @@
   <g class="pc-ev"><rect x="184" y="75" width="16" height="16" rx="4.5"/><text x="192" y="86.5">EV</text></g></svg>`;
  PASSI.mac=[[S('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17M7 7.3h3"/>'),"Menu File, in alto","Nella barra di Safari"],[ICO.piu,"Aggiungi al Dock","Scegli la voce e conferma"]];
  PASSI.win=[[ICO.menu,"Apri il menu del browser","I tre puntini in alto a destra"],[ICO.scar,"Installa EdgeValor","Scegli la voce e conferma"]];
+ // ---------- v9.623 INSTALLAZIONE SU MISURA DEL BROWSER (Ya, 25/12/2026: "quando uno lo installa il suo browser e'
+ //   riconosciuto e lo trasforma in app"; sul suo Mac l'app creata da Chrome non partiva piu' dopo aver tolto Chrome).
+ //   browser() riconosce il programma in uso; passiMiei() da' i passi giusti per quel programma su quel dispositivo;
+ //   legame() dice, solo quando serve, da quale programma dipendera' l'app (se lo si toglie, l'app non si apre piu').
+ //   Programmi di sistema che non si tolgono (Safari su Mac e iPhone, Edge su Windows, Chrome su Android): nessun avviso.
+ //   DEBUG: console "[EdgeValor] installa app: finestra" con dispositivo, browser e strada scelta.
+ const browser=()=>/FBAN|FBAV|Instagram|TikTok|Telegram|Line\//i.test(UA)?"interno":/EdgiOS|Edg\/|EdgA\//.test(UA)?"edge":/OPR\/|OPiOS|Opera/.test(UA)?"opera"
+   :/SamsungBrowser/.test(UA)?"samsung":/FxiOS|Firefox\//.test(UA)?"firefox":/CriOS|Chrome\/|Chromium/.test(UA)?"chrome":/Safari\//.test(UA)?"safari":"altro";
+ const tn=(t,n)=>T_(t).replace("#",n);                 // testo con il nome del programma al posto di #
+ const NOMEB={edge:"Microsoft Edge",opera:"Opera",samsung:"Samsung Internet",firefox:"Firefox",chrome:"Chrome",safari:"Safari"};
+ // il programma da cui dipendera' l'app, o "" se e' un programma di sistema (non si puo' togliere)
+ const legame=s=>{const b=browser();if(!NOMEB[b])return "";
+  if(b=="safari"||(s=="win"&&b=="edge")||(s=="android"&&b=="chrome")||s=="ios")return "";return NOMEB[b];};
+ const NOTA=s=>{const n=legame(s);return n?`<p class="apnota">${T_("L'app si apre con #: se lo disinstalli non parte più.").replace("#",n)}${s=="mac"?" "+T_("Senza questo legame: apri EdgeValor in Safari e scegli File › Aggiungi al Dock."):""}</p>`:"";};
+ // passi per il dispositivo in uso quando il browser non offre l'installazione con un clic
+ function passiMiei(s){const b=browser();
+  if(b=="interno")return {ill:"",righe:[[ICO.menu,"Apri il menu ··· di questa pagina","In alto o in basso a destra"],[ICO.cond,s=="ios"?"Scegli «Apri in Safari»":"Scegli «Apri nel browser»","Poi premi di nuovo «Installa l'app»"]]};
+  if(s=="ios")return {ill:ILL.app,righe:b=="safari"?PASSI.ios.slice(0,3):[[ICO.cond,"Tocca Condividi",tn("Nella barra dell'indirizzo di #",NOMEB[b]||T_("questo browser"))]].concat(PASSI.ios.slice(1,3))};
+  if(s=="android")return {ill:"",righe:b=="samsung"?[[ICO.menu,"Tocca il menu ☰","In basso a destra in Samsung Internet"],[ICO.piu,"Aggiungi pagina a › Schermata Home","Conferma con «Aggiungi»"],PASSI.android[2]]
+    :b=="firefox"?[[ICO.menu,"Tocca il menu ⋮","In alto o in basso a destra in Firefox"],[ICO.scar,"Installa","Oppure «Aggiungi a schermata Home»"],PASSI.android[2]]
+    :b=="chrome"?PASSI.android.slice(0,3):[[ICO.menu,"Tocca il menu ⋮",tn("Nel menu di #",NOMEB[b]||T_("questo browser"))],PASSI.android[1],PASSI.android[2]]};
+  // computer
+  if(b=="firefox")return {ill:"",fermo:true,righe:[[ICO.scar,"Firefox non crea app dai siti",tn("Apri EdgeValor con #, già presente sul tuo computer",s=="mac"?"Safari":"Microsoft Edge")],[ICO.cond,"Copia il link e aprilo lì","Poi premi «Installa l'app» in alto"]]};
+  if(s=="mac"&&b=="safari")return {ill:DOCK,righe:PASSI.mac};
+  if(b=="edge")return {ill:"",righe:[[ICO.menu,"Apri il menu ···","In alto a destra in Microsoft Edge"],[ICO.scar,"App › Installa EdgeValor","Scegli la voce e conferma"]]};
+  if(b=="chrome")return {ill:"",righe:[[ICO.menu,"Apri il menu ⋮","In alto a destra in Chrome"],[ICO.scar,"Trasmetti, salva e condividi › Installa EdgeValor","Scegli la voce e conferma"]]};
+  return {ill:"",righe:PASSI.win};}
  // simboli dei dispositivi, stesso tratto delle altre icone del terminale (telefono con tacca, telefono con foro, portatile, monitor)
  const DISP={ios:S('<rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.3 2.8v.7a.8.8 0 0 0 .8.8h1.8a.8.8 0 0 0 .8-.8v-.7M10.5 18.8h3"/>'),
   android:S('<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><circle cx="12" cy="5.4" r=".7"/><path d="M9.5 18.8h5"/>'),
@@ -61,11 +88,15 @@
   const mostra=s=>{C.querySelectorAll(".apseg button").forEach(b=>{const on=b.dataset.s==s;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
    const mio=s==io;
    if(mio&&app())corpo.innerHTML=`<p class="apfatto">${T_("È già installata su questo dispositivo.")}</p>`;
-   else if(mio&&invito)corpo.innerHTML=`<div class="apuno"><img src="/icona-192.png" width="64" height="64" alt=""><p>${T_("Un clic e trovi EdgeValor tra le tue app.")}</p></div><button type="button" class="apora" data-inst>${T_("Installa")}</button>`;
-   else if(mio)corpo.innerHTML=(s=="ios"?ILL.app:s=="mac"&&safari()?DOCK:"")+righe(s=="mac"&&!safari()?PASSI.win:PASSI[s].slice(0,3));
+   else if(mio&&invito)corpo.innerHTML=`<div class="apuno"><img src="/icona-192.png" width="64" height="64" alt=""><p>${T_("Un clic e trovi EdgeValor tra le tue app.")}</p></div><button type="button" class="apora" data-inst>${T_("Installa")}</button>${NOTA(s)}`;
+   else if(mio){const m=passiMiei(s);   // v9.623 passi del browser in uso
+    corpo.innerHTML=m.ill+righe(m.righe)+(m.fermo?`<button type="button" class="apora" data-copia>${T_("Copia il link")}</button><p class="apesito" aria-live="polite"></p>`:NOTA(s));}
    else if(tel(s)&&!tel(io))corpo.innerHTML=`<div class="apqrw">${QR}<div><b>${T_("Inquadra con la fotocamera")}</b><small>${T_("EdgeValor si apre sul telefono, già sui passi giusti.")}</small></div></div>`;
    else if(!tel(s)&&tel(io))corpo.innerHTML=righe([[ICO.cond,"Invia il link al computer","Lo apri lì e premi «Installa l'app» in alto"]])+`<button type="button" class="apora" data-invia>${T_("Invia il link")}</button><p class="apesito" aria-live="polite"></p>`;
    else corpo.innerHTML=righe([[ICO.scar,tel(s)?"Apri edgevalor.com su quel telefono":"Apri edgevalor.com su quel computer",tel(s)?"Entra: i passi compaiono da soli":"Premi «Installa l'app» in alto"]]);
+   console.log("[EdgeValor] installa app: finestra",{linguetta:s,dispositivo:io,browser:browser(),un_clic:!!(mio&&invito),legame:mio?legame(s):""});
+   const cp=corpo.querySelector("[data-copia]");if(cp)cp.onclick=async()=>{const es=corpo.querySelector(".apesito");
+    try{await navigator.clipboard.writeText(LINK);es.textContent=T_("Link copiato: incollalo nell'altro browser.");es.classList.add("ok");}catch(e){es.textContent="edgevalor.com/terminale";}};
    const b=corpo.querySelector("[data-inst]");if(b)b.onclick=async()=>{if(await chiedi())fine();else mostra(s);};
    const v=corpo.querySelector("[data-invia]");if(v)v.onclick=async()=>{const es=corpo.querySelector(".apesito");
     try{if(navigator.share){await navigator.share({title:"EdgeValor",url:LINK});return;}await navigator.clipboard.writeText(LINK);es.textContent=T_("Link copiato: incollalo sul computer.");es.classList.add("ok");}

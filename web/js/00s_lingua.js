@@ -322,5 +322,22 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  "Anno peggiore":"Worst year","Ultimi 5 anni":"Last 5 years","Apri il grafico":"Open the chart","Anno per anno":"Year by year",
  "Dati insufficienti per questo periodo.":"Not enough data for this period.",
  "Stagionalità più semplice":"Simpler seasonality",
- "Per ogni strumento: i prossimi 12 mesi in media e la prossima finestra, con entrata, uscita e quante volte ha funzionato. Le tabelle restano in Dettaglio.":"For each instrument: the next 12 months on average and the next window, with entry, exit and how often it worked. The tables stay under Detail."});
+ "Per ogni strumento: i prossimi 12 mesi in media e la prossima finestra, con entrata, uscita e quante volte ha funzionato. Le tabelle restano in Dettaglio.":"For each instrument: the next 12 months on average and the next window, with entry, exit and how often it worked. The tables stay under Detail.",
+ // v9.623 installazione su misura del browser
+ "L'app si apre con #: se lo disinstalli non parte più.":"The app opens with #: if you uninstall it, the app will not start.",
+ "Senza questo legame: apri EdgeValor in Safari e scegli File › Aggiungi al Dock.":"Without this dependency: open EdgeValor in Safari and choose File › Add to Dock.",
+ "Apri il menu ··· di questa pagina":"Open this page's ··· menu","In alto o in basso a destra":"Top or bottom right",
+ "Scegli «Apri in Safari»":"Choose “Open in Safari”","Scegli «Apri nel browser»":"Choose “Open in browser”","Poi premi di nuovo «Installa l'app»":"Then press “Install the app” again",
+ "Nella barra dell'indirizzo di #":"In the # address bar","questo browser":"this browser","Nel menu di #":"In the # menu",
+ "Tocca il menu ☰":"Tap the ☰ menu","In basso a destra in Samsung Internet":"Bottom right in Samsung Internet","Aggiungi pagina a › Schermata Home":"Add page to › Home screen","Conferma con «Aggiungi»":"Confirm with “Add”",
+ "In alto o in basso a destra in Firefox":"Top or bottom right in Firefox","Installa":"Install",
+ "Firefox non crea app dai siti":"Firefox does not create apps from websites","Apri EdgeValor con #, già presente sul tuo computer":"Open EdgeValor with #, already on your computer",
+ "Copia il link e aprilo lì":"Copy the link and open it there","Poi premi «Installa l'app» in alto":"Then press “Install the app” at the top",
+ "Apri il menu ···":"Open the ··· menu","In alto a destra in Microsoft Edge":"Top right in Microsoft Edge","App › Installa EdgeValor":"Apps › Install EdgeValor",
+ "Apri il menu ⋮":"Open the ⋮ menu","In alto a destra in Chrome":"Top right in Chrome","Trasmetti, salva e condividi › Installa EdgeValor":"Cast, save and share › Install EdgeValor",
+ "Copia il link":"Copy the link","Link copiato: incollalo nell'altro browser.":"Link copied: paste it into the other browser.",
+ // v9.625 pagina Mercati: dato in arrivo o non disponibile
+ "in aggiornamento":"updating","non disponibile ora":"not available right now",
+ // v9.626 card Crypto con la valutazione on-chain
+ "Sottovalutato":"Undervalued","Molto caro":"Very expensive","sottovalutato":"undervalued","molto caro":"very expensive","Caro":"Expensive","on-chain · da # giorni":"on-chain · for # days","in # g":"in # d"});
 EB_RX.unshift([/^Salto del (.+) \($/,(m,a)=>"Gap of "+a+" ("]);

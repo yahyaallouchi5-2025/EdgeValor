@@ -8417,3 +8417,34 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 .sgs .info div{font:500 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:0;color:var(--ink2)}
 /* comandi della Stagionalita' su una riga sola da PC: il selettore cede spazio agli interruttori invece di mandarli a capo */
 @media (min-width:1000px){#stag .vfcomandi .vfriga{flex-wrap:nowrap}#stag .vfcomandi .vfetich{min-width:0;margin-right:6px}#stag .vfcomandi .vfsel{flex:0 1 320px;min-width:180px}}
+/* v9.622 TITOLI DI PAGINA UGUALI (analisi del 25/12/2026): Dashboard, Macro, COT e Portafogli avevano il titolo a 26-27 px,
+   le altre schede a 21 px. Ora il titolo di pagina ha una misura sola: 26 px su computer, 23 px su telefono.
+   Vale solo per il PRIMO titolo della scheda: i titoli delle sezioni interne restano a 21 px. */
+.wrap>section>h2:first-of-type,.aztesta>h2,.wrap>section>.cysez:first-child>h2:first-child{font-size:26px;line-height:34px;letter-spacing:-.4px}
+@media (max-width:760px){.wrap>section>h2:first-of-type,.aztesta>h2,.wrap>section>.cysez:first-child>h2:first-child{font-size:23px;line-height:32px}}
+/* v9.623 finestra "Installa EdgeValor": avviso breve sul programma da cui dipende l'app (solo quando serve) */
+.apnota{margin:12px 0 2px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink2)}
+/* v9.624 BARRE DI SCORRIMENTO SU SAFARI (Ya, 25/12/2026, foto dal Mac: "errore strutturale di frontend"): Safari fino
+   alla 18.1 non conosce scrollbar-width / scrollbar-color, quindi nella barra laterale e nella watchlist disegnava la
+   barra di sistema, larga e chiara, attaccata al pulsante "Riduci". Qui la stessa barra sottile degli altri browser,
+   scritta nel modo che Safari capisce. Il blocco vale SOLO dove scrollbar-width non esiste: Chrome, Edge e Firefox
+   non cambiano di un pixel. */
+@supports not (scrollbar-width:thin){
+ .side.v2 .smezzo::-webkit-scrollbar,.lscorri::-webkit-scrollbar,.kzlista .kzl::-webkit-scrollbar,.vfc-rpc::-webkit-scrollbar{width:6px;height:6px}
+ .side.v2 .smezzo::-webkit-scrollbar-track,.lscorri::-webkit-scrollbar-track,.kzlista .kzl::-webkit-scrollbar-track,.vfc-rpc::-webkit-scrollbar-track{background:transparent}
+ .side.v2 .smezzo::-webkit-scrollbar-thumb,.lscorri::-webkit-scrollbar-thumb,.kzlista .kzl::-webkit-scrollbar-thumb,.vfc-rpc::-webkit-scrollbar-thumb{background:rgba(62,64,68,.9);border-radius:6px}
+ .side.v2 .smezzo::-webkit-scrollbar-thumb:hover,.lscorri::-webkit-scrollbar-thumb:hover{background:rgba(110,114,122,.9)}
+}
+/* la sfumatura "c'e' altro sotto" tra l'elenco che scorre e i pulsanti in fondo: oltre alla maschera (che Safari non
+   applica a un elenco che contiene un altro elenco che scorre) una fascia sfumata sopra il piede, uguale ovunque */
+.side.v2 .spiede::before{content:"";position:absolute;left:-6px;right:-6px;top:-34px;height:24px;pointer-events:none;background:linear-gradient(180deg,rgba(18,20,24,0),#121418)}
+html.ridotta .side.v2 .spiede::before{display:none}
+/* v9.625 pagina Mercati: dato in arrivo = sagoma in movimento e figura-modello attenuata (mai un trattino da solo) */
+.hx-sk{display:inline-block;width:92px;height:.78em;border-radius:7px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,255,255,.07) 25%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.07) 75%);background-size:200% 100%;animation:hxsk 1.25s linear infinite}
+@keyframes hxsk{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.hx-sk{animation:none}}
+.hx-tpl{opacity:.38}span.hx-tpl{display:block}.hx-tpl svg.hx-ca g line,.hx-tpl svg.hx-ca g rect{stroke:#6b7482;fill:#6b7482}
+/* v9.626 card Crypto: scala delle 4 zone on-chain con il segnaposto di oggi (zona di oggi piena, le altre attenuate) */
+.hx-z{position:relative;display:flex;gap:3px;height:8px;margin-top:2px}.hx-z i{display:block;border-radius:9px;min-width:0}
+.hx-z b{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #0d1117;box-sizing:border-box}
+.hx-c u.hx-ar{color:#e9b44c}

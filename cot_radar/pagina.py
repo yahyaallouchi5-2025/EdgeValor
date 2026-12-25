@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 from .analisi import analyse
 from .calendario import sources_status
+from . import leggero
 from . import __version__
 from .config import (ARCHIVI_COT, ASSETS, DIVERGENCE_MIN, MACRO_WEIGHT, NORMAL, REG_WEEKS, SECTORS, STRONG,
                      FEEDBACK_CHIAVE, STATISTICHE_ID, TELEGRAM_CANALE, TV_PAIRS, TV_SYMBOLS, WEB_DIR, WEIGHTS)
@@ -49,8 +50,14 @@ def template():
     # CODICE DELLA PAGINA: un file per scheda in web/js/, uniti in ordine di nome (01_base.js per primo: aiuti comuni,
     # protezione anti-crollo; poi una scheda per file). Lo script finale e' uno solo, come prima: le variabili
     # globali definite in 01_base.js valgono per tutti. Per aggiungere una scheda: nuovo file con il numero giusto.
-    js = "".join(read(os.path.join("js", f)) for f in sorted(os.listdir(os.path.join(WEB_DIR, "js"))) if f.endswith(".js"))
-    return read("index.html").replace("{{CSS}}", read("stile.css")).replace("{{JS}}", js) \
+    # v9.621 PAGINA PIU' LEGGERA (leggero.py): i commenti restano nel progetto e non viaggiano verso l'utente (circa
+    #   580 KB in meno, 177 compressi). Un file alla volta: se un file non si lascia leggere in modo sicuro resta com'e'.
+    #   Per vedere la pagina CON i commenti (debug): variabile d'ambiente EB_COMMENTI=1.
+    con_commenti = os.environ.get("EB_COMMENTI") == "1"
+    js_file = lambda f: read(os.path.join("js", f)) if con_commenti else leggero.senza_commenti_js(read(os.path.join("js", f)), f)
+    js = "".join(js_file(f) for f in sorted(os.listdir(os.path.join(WEB_DIR, "js"))) if f.endswith(".js"))
+    css = read("stile.css") if con_commenti else leggero.senza_commenti_css(read("stile.css"))
+    return read("index.html").replace("{{CSS}}", css).replace("{{JS}}", js) \
         .replace("{{TELEGRAM}}", TELEGRAM_CANALE).replace("{{STATISTICHE}}", statistiche()) \
         .replace("__FEEDBACK_KEY__", "".join(c for c in (os.environ.get("WEB3FORMS_KEY") or FEEDBACK_CHIAVE)
                                              if c.isalnum() or c == "-"))
