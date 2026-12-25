@@ -30,7 +30,7 @@
  const admin=()=>H.classList.contains("eb-admin");
  const loggato=()=>{try{return !!(window.ebAccount&&ebAccount.stato().sessione);}catch(_){return false;}};
  const rpc=(n,b)=>window.ebAccount&&ebAccount.rpc?ebAccount.rpc(n,b):Promise.reject(new Error("account non pronto"));
- const ERR={accesso:"Accedi per partecipare.",bloccato:"Il tuo account non può più scrivere nella Community.",
+ const ERR={eliminato:"Questo commento è stato eliminato dal suo autore: non si può rimettere.",accesso:"Accedi per partecipare.",bloccato:"Il tuo account non può più scrivere nella Community.",
   lunghezza:"Il commento deve avere da 2 a 500 caratteri.",link:"I link non sono ammessi.",attendi:"Puoi scrivere un commento al minuto.",
   limite:"Hai raggiunto i 20 commenti di oggi.",tuo:"Non puoi votare un tuo commento."};
  const ICO={su:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/></svg>',
@@ -111,7 +111,11 @@
    ${blocc?`<p class="cvnota">${s.profilo.scrittura=="congelato"&&s.profilo.fino?T("Non puoi scrivere nella Community fino al ")+(W.giorno?W.giorno(s.profilo.fino):"")+".":T(ERR.bloccato)}</p>`:`<form class="cvin"><input name="t" maxlength="500" autocomplete="off" placeholder="${T("Scrivi un commento…")}" aria-label="${T("Scrivi un commento…")}"><button class="cvinv" aria-label="${T("Invia")}">${ICO.inv}</button></form><p class="cverr" hidden></p>`}
    ${L.length?vis.map(msg).join(""):`<p class="cvnota">${T("Ancora nessun commento: scrivi tu il primo.")}</p>`}
    ${!aperti&&L.length>4?`<button type="button" class="cvaltri">${T("Vedi tutti i")} ${L.length} ${T("commenti")}</button>`:""}
-   ${admin()&&MOD.length?`<button type="button" class="cvmodl">${T("Moderazione")}: ${MOD.length} ${MOD.length==1?T("commento segnalato"):T("commenti segnalati")}</button><div class="cvmodbox" hidden></div>`:""}`;}
+   ${admin()&&MOD.length?`<button type="button" class="cvmodl">${T("Moderazione")}: ${etiMod()}</button><div class="cvmodbox" hidden></div>`:""}`;}
+ // v9.614 la riga dice cosa c'e' davvero: i segnalati se ce ne sono, altrimenti i nascosti (prima diceva sempre
+ //   "segnalato", anche per un commento con 0 segnalazioni)
+ function etiMod(){const sg=MOD.filter(c=>c.segnalazioni>0).length,n=sg||MOD.length;
+  return n+" "+(sg?(n==1?T("commento segnalato"):T("commenti segnalati")):(n==1?T("commento nascosto"):T("commenti nascosti")));}
 
  // v9.310 dal link dell'email: scorre al commento (o alla sua riga in Moderazione) e lo illumina per qualche secondo
  function vaiLink(){if(!CV_LINK)return;const id=CV_LINK;CV_LINK=0;
@@ -120,9 +124,11 @@
   el.classList.add("cvlink");el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.classList.remove("cvlink"),6000);}
  // ---------- moderazione (solo admin)
  function leggiMod(){if(!admin())return Promise.resolve();return rpc("cv_admin_lista",{}).then(r=>{MOD=Array.isArray(r)?r:[];}).catch(()=>{MOD=[];});}
+ // v9.614 (Ya: "cancello il mio commento e dopo esce segnalato") un commento eliminato dal suo autore (eliminato=true dal
+ //   server) non ha "Rimetti": all'autore e' stato detto che non si recupera. Compare qui solo se era stato segnalato.
  function mostraMod(){const d=q("#costo .cvmodbox");if(!d)return;d.hidden=!d.hidden;
-  d.innerHTML=MOD.map(c=>`<div class="cvmodr" data-id="${c.id}"><div><b>${ex(c.nick)}</b> · ${c.segnalazioni} ${T("segnalazioni")}${c.nascosto?" · "+T("nascosto"):""}${c.bloccato?" · "+T("bloccato"):""}<p>${ex(c.testo)}</p></div>
-   <div class="cvmodb">${c.nascosto?`<button data-az="mostra">${T("Rimetti")}</button>`:`<button data-az="nascondi">${T("Nascondi")}</button>`}${c.bloccato?`<button data-az="sblocca">${T("Sblocca utente")}</button>`:`<button data-az="blocca">${T("Blocca utente")}</button>`}</div></div>`).join("");}
+  d.innerHTML=MOD.map(c=>`<div class="cvmodr" data-id="${c.id}"><div><b>${ex(c.nick)}</b> · ${c.segnalazioni} ${T("segnalazioni")}${c.eliminato?" · "+T("eliminato dall'autore"):c.nascosto?" · "+T("nascosto"):""}${c.bloccato?" · "+T("bloccato"):""}<p>${ex(c.testo)}</p></div>
+   <div class="cvmodb">${c.eliminato?"":c.nascosto?`<button data-az="mostra">${T("Rimetti")}</button>`:`<button data-az="nascondi">${T("Nascondi")}</button>`}${c.bloccato?`<button data-az="sblocca">${T("Sblocca utente")}</button>`:`<button data-az="blocca">${T("Blocca utente")}</button>`}</div></div>`).join("");}
 
  function errore(cod){const p=q("#costo .cverr");if(!p)return;p.textContent=T(ERR[cod]||"Operazione non riuscita: riprova tra poco.");p.hidden=false;}
 

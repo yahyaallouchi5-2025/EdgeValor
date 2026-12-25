@@ -306,5 +306,8 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  // v9.613 card degli indici: mesi brevi e Novita'
  "gen feb mar apr mag giu lug ago set ott nov dic":"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
  "Indici più chiari":"Clearer indices",
- "Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.":"Stocks: each index shows its value in points and three changes: last market day, since January and 1 year."});
+ "Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.":"Stocks: each index shows its value in points and three changes: last market day, since January and 1 year.",
+ // v9.614 moderazione dei commenti
+ "commento nascosto":"hidden comment","commenti nascosti":"hidden comments","eliminato dall'autore":"deleted by the author",
+ "Questo commento è stato eliminato dal suo autore: non si può rimettere.":"This comment was deleted by its author: it cannot be restored."});
 EB_RX.unshift([/^Salto del (.+) \($/,(m,a)=>"Gap of "+a+" ("]);
