@@ -339,5 +339,9 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  // v9.625 pagina Mercati: dato in arrivo o non disponibile
  "in aggiornamento":"updating","non disponibile ora":"not available right now",
  // v9.626 card Crypto con la valutazione on-chain
- "Sottovalutato":"Undervalued","Molto caro":"Very expensive","sottovalutato":"undervalued","molto caro":"very expensive","Caro":"Expensive","on-chain · da # giorni":"on-chain · for # days","in # g":"in # d"});
+ "Sottovalutato":"Undervalued","Molto caro":"Very expensive","sottovalutato":"undervalued","molto caro":"very expensive","Caro":"Expensive","on-chain · da # giorni":"on-chain · for # days","in # g":"in # d",
+ // v9.628 fascia del drawdown nel grafico Simulato (novita')
+ "Portafogli: il drawdown nel grafico":"Portfolios: drawdown on the chart",
+ "Sotto il grafico Simulato una fascia mostra in ogni momento quanto il portafoglio era sotto il suo massimo, a confronto con il riferimento.":"Below the Simulated chart a strip shows at every moment how far the portfolio was below its peak, compared with the benchmark.",
+});
 EB_RX.unshift([/^Salto del (.+) \($/,(m,a)=>"Gap of "+a+" ("]);

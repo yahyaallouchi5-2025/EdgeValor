@@ -429,7 +429,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   // vista mostrata: "cmp" solo se i dati ci sono (la scelta salvata resta)
   const vista=V.fin=="cmp"&&CMP()?"cmp":"live";
   el.innerHTML=`<h2>Live</h2><p class="sub">${vista=="cmp"?"Cosa fa il prezzo quando gli speculatori iniziano a spingere, su tutto lo storico.":"Ogni segnale del terminale viene registrato nel momento in cui nasce e poi misurato sui prezzi reali: quanto va contro (drawdown), quanto guadagna, come finisce."}</p>
-  ${CMP()?`<div class="vfswitch"><button data-f="live" class="${vista=="live"?"on":""}">Registro live</button><button data-f="cmp" class="${vista=="cmp"?"on":""}">Comportamento COT</button></div>`:""}
+  ${CMP()?`<div class="vfswitch"><button data-f="live" class="${vista=="live"?"on":""}">Registro live</button><button data-f="cmp" class="${vista=="cmp"?"on":""}">Risultato COT</button></div>`:""}
   <div class="vfcorpo">${vista=="cmp"?'<div id="cmpbox"></div>':live()}</div>`;
   if(vista=="cmp"){ebComportamento($("cmpbox"));el.querySelectorAll(".vfswitch button").forEach(b=>b.onclick=()=>{V.fin=b.dataset.f;salva();disegna();});return;}
   el.querySelectorAll(".vfswitch button").forEach(b=>b.onclick=()=>{V.fin=b.dataset.f;salva();disegna();});

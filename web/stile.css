@@ -4693,7 +4693,7 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
  .pfbox2.v3 .pfaltro>#fbapri,.pfbox2.v3 .pfaltro>#gapri,.pfbox2.v3 .pfaltro>#appapri{order:10}
  .pfbox2.v3 .pfesci{order:98;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:11px}
  .pfbox2.v3 .pfelim{order:99}
- .pfbox2.v3 #novapri,.pfbox2.v3 #sdati,.pfbox2.v3 #status{display:none}
+ .pfbox2.v3 #novapri{display:none}   /* v9.628 #sdati e #status ora si vedono qui (prima stavano nel piede della barra) */
  html.tst .pfbox2.v3 .pflingua:not(.pfoff),html.tst .pfbox2.v3 #fbapri,html.tst .pfbox2.v3 #gapri,html.tst .pfbox2.v3 #appapri{display:none}
  html.tst .pfbox2.v3 .pfoff{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
 }
@@ -5858,6 +5858,10 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
  .pegruppi,#pefiltri,.peth{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:6px!important;padding:2px 24px 2px 0;box-sizing:border-box;
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
  .pegruppi::-webkit-scrollbar,#pefiltri::-webkit-scrollbar,.peth::-webkit-scrollbar{display:none}
+ /* v9.628 (Controllo visivo del 25/12/2026: "scheda paesi: pagina larga 394px su uno schermo di 390px") le righe che
+    scorrono col dito diventano il riferimento dei propri elementi posizionati: cosi' restano tagliati dentro la riga
+    e non allargano la pagina */
+ .pegruppi,#pefiltri,.peth{position:relative}
  .pegruppi button,#pefiltri button{flex:none!important;height:32px;padding:0 13px!important;font-size:12.5px!important;white-space:nowrap;min-width:0}
  .pegruppi{margin-bottom:6px!important}#pefiltri{margin-bottom:8px!important}
  .peth button.pec{flex:none;white-space:nowrap}
@@ -8450,3 +8454,50 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .hx-z{position:relative;display:flex;gap:3px;height:8px;margin-top:2px}.hx-z i{display:block;border-radius:9px;min-width:0}
 .hx-z b{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #0d1117;box-sizing:border-box}
 .hx-c u.hx-ar{color:#e9b44c}
+/* v9.627 Portafogli, grafico Simulato: fascia del drawdown sotto la curva (area rossa = portafoglio, tratteggio = riferimento) */
+.phg-da{fill:rgba(242,113,107,.2);stroke:none}.phg-dl{fill:none;stroke:var(--s);stroke-width:1.4;stroke-linejoin:round}.phg-d0{stroke:rgba(255,255,255,.14);stroke-width:1}.phg-db{fill:none;stroke:var(--mute);stroke-width:1.1;stroke-dasharray:3 3;opacity:.55}
+
+/* v9.628 "Dal vivo" dei Portafogli: i due risultati col colore del segno (la linea resta del colore del portafoglio) */
+.np-vivo .np-num b.up{color:var(--b)}.np-vivo .np-num b.down{color:var(--s)}
+
+/* === v9.628 INTERRUTTORI CON UNO STILE SOLO (analisi a 360 gradi del 25/12/2026: 13 gruppi, 10 stili diversi) ===
+   Due sole forme in tutto il terminale, stessa altezza (36 px su ogni schermo) e stesso colore per "scelto":
+   1) SEGMENTO: scelta tra viste o periodi dello stesso dato (un contenitore, la voce scelta piena)
+   2) PILLOLA: filtro di un elenco (voci staccate, quella scelta piena)
+   Restano come sono: i 3 profili dei Portafogli (comando principale della scheda), le pagine dell'elenco, le
+   intestazioni delle tabelle e i comandi dentro la finestra del grafico. */
+.wrap .vfswitch,.wrap .m7seg,.wrap .m7per,.wrap .phper{display:inline-flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding:3px;height:36px;box-sizing:border-box;
+ border:1px solid var(--line);border-radius:11px;background:var(--card2);max-width:100%}
+.wrap .vfswitch button,.wrap .m7seg button,.wrap .m7per button,.wrap .phper button{border:0;background:none;box-shadow:none;color:var(--mute);font:650 13px system-ui;
+ padding:0 14px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:color .15s,background .15s}
+.wrap .vfswitch button.on,.wrap .m7seg button.on,.wrap .m7per button.on,.wrap .phper button.on{background:var(--acc);color:#04211e;box-shadow:none;border:0}
+@media(hover:hover){.wrap .vfswitch button:not(.on):hover,.wrap .m7seg button:not(.on):hover,.wrap .m7per button:not(.on):hover,.wrap .phper button:not(.on):hover{color:var(--ink);background:var(--soft)}}
+.wrap .filters button,.wrap .vfchip button,.wrap .nm-mk button{height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:99px;
+ border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.wrap .filters button.on,.wrap .vfchip button.on,.wrap .nm-mk button.on{background:var(--acc);border-color:var(--acc);color:#04211e}
+@media(hover:hover){.wrap .filters button:not(.on):hover,.wrap .vfchip button:not(.on):hover,.wrap .nm-mk button:not(.on):hover{border-color:var(--acc);transform:none}}
+@media (max-width:600px){
+ .wrap .vfswitch button,.wrap .m7seg button,.wrap .m7per button,.wrap .phper button{padding:0 10px;flex:1 1 auto}
+ .wrap .filters button,.wrap .vfchip button,.wrap .nm-mk button{padding:0 13px}
+ .wrap .phper button{padding:0 7px;font-size:12.5px;flex:0 0 auto}}
+
+/* v9.628 stato dei dati dentro il menu del Profilo (prima nel piede della barra laterale): una riga intera sotto
+   Admin e Registro anomalie, con lo stesso bordo; un tocco apre l'elenco delle fonti */
+.pfbox2.v3 .pfaltro>#sdati{order:4;margin:0 0 4px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:none;min-height:46px}
+.pfbox2.v3 .pfaltro>#sdati:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--soft)}
+.pfbox2.v3 .pfaltro>#status{order:4;margin:0 0 6px;padding:2px 6px}
+.pfbox2.v3 .pfaltro>#status[hidden]{display:none}
+.pfbox2.v3 .pfaltro>#sdati{display:flex}
+.pfbox2.v3 #sdati .sdtx b{font-size:13px}
+
+/* v9.629 Stagionalita' semplice: periodo scelto trascinando sul grafico */
+.sgs-svg{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.sgs-sel{fill:rgba(255,255,255,.09);stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+.sgs-selt{fill:var(--ink);font:700 12px system-ui;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.sgs-hint{margin:8px 2px 0;font-size:12.5px;color:var(--mute)}
+.sgs-torna{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:10px;padding:9px 12px;text-align:center;border-radius:10px;border:1px solid var(--line);color:var(--ink2);font:600 13px system-ui;cursor:pointer;transition:border-color .15s,background .15s}
+.sgs-torna:hover,.sgs-torna:focus-visible{border-color:var(--acc);background:var(--soft)}
+.sgs-let{min-height:18px;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sgs-bar.fitte{gap:3px}.sgs-bar.fitte .sgs-b{grid-template-columns:minmax(0,1fr)}.sgs-bar.fitte .a{width:0;display:flex;justify-content:center;white-space:nowrap;justify-self:center}.sgs-bar.fitte .v{display:none}.sgs-bar.fitte .a{font-size:10px}.sgs-bar.fitte .sgs-b i{border-radius:4px}.sgs-bar.fitte .sgs-b em{border-radius:4px}
+.sgs-b{cursor:default}.sgs-b.sel i{outline:1.5px solid var(--ink2);outline-offset:1px}.sgs-b.in .a{color:var(--ink);font-weight:800}.sgs-b.in i{background:rgba(255,255,255,.09)}
+.sgs-h3{gap:10px;flex-wrap:wrap}.sgs-tab{margin-right:auto}

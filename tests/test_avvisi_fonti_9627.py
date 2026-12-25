@@ -11,6 +11,7 @@ class AvvisiFontiSoloFondatore(unittest.TestCase):
         with open(os.path.join(WEB, "js", "02_stato.js"), encoding="utf-8") as fh:
             s = fh.read()
         self.assertEqual(s.count('<div class="alert alfonte '), 2)          # avviso della fonte + "sono usciti dati nuovi"
+        self.assertIn("if(s.msg&&!SUL_SITO&&!/^Download /.test(s.name))", s)   # v9.628 sul sito l'avviso non compare piu' per nessuno
         self.assertIn('<div class="alert red"><b>DATI DIMOSTRATIVI:</b>', s)  # questo resta per tutti
         with open(os.path.join(WEB, "stile.css"), encoding="utf-8") as fh:
             self.assertIn("html:not(.eb-admin) #alerts .alert.alfonte{display:none!important}", fh.read())

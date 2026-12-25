@@ -71,7 +71,10 @@ try{(function(){const side=$("side"),nav=$("nav");if(!side||!nav)return;
  const due=document.createElement("div");due.className="sdue";
  if(tg){due.append(tg);const b=tg.querySelector("b");if(b)b.textContent="Telegram";}
  if(gInvita){gInvita.classList.add("sinvg");due.append(gInvita);}
- if(fondo){fondo.before(piede);if(due.children.length)piede.append(due);if(sdati)piede.append(sdati);if(stato)piede.append(stato);piede.append(fondo);}
+ if(fondo){fondo.before(piede);if(due.children.length)piede.append(due);piede.append(fondo);}
+ // v9.628 (Ya, 25/12/2026: "incastra '1 dato in ritardo' nel menu a tendina") lo stato dei dati NON sta piu' nel piede
+ //   della barra: resta dov'e' scritto in index.html, cioe' dentro il menu del Profilo, sotto Admin e Registro anomalie
+ //   (solo fondatore). Il puntino rosso sull'avatar continua a segnalare un dato in ritardo.
  const nov=$("novapri");if(nov)nov.hidden=true;                         // le Novita' sono sulla stellina
  // avatar con le iniziali al posto dell'icona (quando l'account e' letto)
  const pf=$("pfapri");

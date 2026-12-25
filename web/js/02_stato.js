@@ -23,7 +23,11 @@ if(gravi.length)setTimeout(()=>{try{window.ebManutenzione&&ebManutenzione({sched
 /* v9.627 (Ya, 25/12/2026: "Il bilancio Fed ... non e' ancora su FRED" letto da telefono: "preferirei riceverlo solo io")
    Gli avvisi sulle fonti sono note tecniche: classe "alfonte", visibili solo al fondatore (html.eb-admin, regola in
    stile.css), come gia' lo stato delle fonti nella barra laterale. Agli utenti la pagina mostra gli ultimi dati validi. */
-var al=[];D.sources.forEach(s=>{if(s.msg&&!/^Download /.test(s.name))al.push(`<div class="alert alfonte ${s.st=='late'||s.st=='err'?'red':''}"><b>${s.name}:</b> ${esc(s.msg)}</div>`);
+/* v9.628 (Ya, 25/12/2026: "vedo ancora sulla Dashboard Bilancio Fed, fare in modo che sparisca") sul sito l'avviso non
+   compare piu' per nessuno: lo stato della fonte resta nella barra laterale del fondatore (pallino rosso, "IN RITARDO").
+   L'avviso in pagina resta solo nell'uso locale (file aperto dal computer). */
+var SUL_SITO=/^https?:/.test(location.protocol);
+var al=[];D.sources.forEach(s=>{if(s.msg&&!SUL_SITO&&!/^Download /.test(s.name))al.push(`<div class="alert alfonte ${s.st=='late'||s.st=='err'?'red':''}"><b>${s.name}:</b> ${esc(s.msg)}</div>`);
  if(s.next_ms&&Date.now()>s.next_ms&&!/^https?:/.test(location.protocol))al.push(`<div class="alert alfonte red"><b>${s.name}:</b> sono usciti dati nuovi (${s.next}) dopo questo aggiornamento. ${/^https?:/.test(location.protocol)?"Il sito si aggiorna in automatico a breve.":"Riapri cot_radar.py per scaricarli."}</div>`);});
 if(M.demo)al.unshift(`<div class="alert red"><b>DATI DIMOSTRATIVI:</b> pagina creata con --demo, i numeri sono finti.</div>`);
 /* X per chiudere un avviso (v6.49): lo stato resta comunque visibile nella barra laterale (pallino rosso).

@@ -19,10 +19,57 @@ try{(function(){
  const cl=(v,d=2)=>{v=ebZ(v,d);return v>0?"up":v<0?"down":"flat";};
  const info=(t,x)=>`<details class="info"><summary title="${t}" aria-label="Informazioni">i</summary><div>${x}</div></details>`;
 
+ // ---------- v9.629 FINESTRA SCELTA A MANO (Ya, 25/12/2026: "selezionare dal punto A al punto B sul grafico e avere i
+ //   risultati nella card, sugli anni scelti"). Si trascina sul grafico: entrata = dove si preme, uscita = dove si
+ //   lascia. I numeri si calcolano QUI, con le STESSE regole del server (cot_radar/stagionale_curva.py: rendimento
+ //   anno per anno, periodo qualsiasi, i 5 controlli di affidabilita'), sulla storia giornaliera che il grafico usa
+ //   gia' (orari/pubblico/d1x = dal 2000, d1 = ultimi anni): due file, scaricati una volta sola alla prima selezione.
+ //   La stessa finestra del server da' gli stessi numeri (prova: tests/test_stag_scelta_9629.py e strumento di prova).
+ const SER={},PRONTA={},NO={};                 // NO[sym] = quando la storia non e' arrivata (niente giri a vuoto: si riprova dopo 60 s)
+ const mancata=sym=>NO[sym]&&Date.now()-NO[sym]<60000;
+ function serie(sym){return SER[sym]||(SER[sym]=Promise.all(["d1x/","d1/"].map(c=>fetch(EB_RAW+"orari/pubblico/"+c+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():(r.status==404?{d:[]}:null)).catch(()=>null))).then(([lu,re])=>{
+   const m=new Map();let ult="";for(const r of (lu&&lu.d)||[])if(r&&r[4]>0){m.set(r[0],+r[4]);if(r[0]>ult)ult=r[0];}
+   for(const r of (re&&re.d)||[])if(r&&r[0]>ult&&r[4]>0)m.set(r[0],+r[4]);
+   const d=[...m.keys()].sort();
+   if(d.length<2520){delete SER[sym];NO[sym]=Date.now();console.warn("[EdgeValor] stagionalita semplice: storia giornaliera non arrivata per",sym,d.length,"giorni");
+    // REGISTRO ANOMALIE: il server ha risposto ma la storia non basta (file mancante o corto) = guasto dei dati, non della rete di chi guarda
+    if(lu&&re&&window.ebErrore)ebErrore("Stagionalità, periodo scelto","storia giornaliera di "+sym+": "+d.length+" giorni (ne servono 2520)");
+    return null;}
+   delete NO[sym];
+   console.log("[EdgeValor] stagionalita semplice: storia giornaliera",sym,d.length,"giorni dal",d[0],"al",d[d.length-1]);
+   return PRONTA[sym]={d,p:d.map(k=>m.get(k))};}));}
+ const piu=(iso,n)=>{const t=new Date(iso+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);};
+ const giornoAnno=(a,m,g)=>{const t=new Date(Date.UTC(a,m-1,g,12));return t.getUTCMonth()!=m-1?a+"-02-28":t.toISOString().slice(0,10);};   // 29 febbraio -> 28
+ const diffG=(a,b)=>Math.round((Date.parse(a+"T12:00:00Z")-Date.parse(b+"T12:00:00Z"))/864e5);
+ const primaDi=(A,x)=>{let lo=0,hi=A.length;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<x)lo=m+1;else hi=m;}return lo;};      // quanti elementi < x
+ const finoA=(A,x)=>{let lo=0,hi=A.length;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<=x)lo=m+1;else hi=m;}return lo;};       // quanti elementi <= x
+ // rendimento % tra l'ultima chiusura PRIMA dell'entrata e l'ultima chiusura fino all'uscita (null se mancano dati)
+ function rend(Z,e,u){const i=primaDi(Z.d,e)-1,j=finoA(Z.d,u)-1;if(i<0||j<=i)return null;if(diffG(e,Z.d[i])>7||diffG(u,Z.d[j])>7)return null;return (Z.p[j]/Z.p[i]-1)*100;}
+ function anniFin(Z,anni,m,g,giorni){const o=[];for(const a of anni){const e=giornoAnno(a,m,g),r=rend(Z,e,piu(e,giorni));if(r!=null)o.push([a,r]);}return o;}
+ function tipico(Z,anni,giorni){const v=[];for(const a of anni){let e=a+"-01-01";while(+e.slice(0,4)==a){const r=rend(Z,e,piu(e,giorni));if(r!=null)v.push(r);e=piu(e,5);}}return v.length?v.reduce((x,y)=>x+y,0)/v.length:0;}
+ function stat(rr,tip){const v=rr.map(x=>x[1]),n=v.length;if(n<2)return null;const m=v.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(v.reduce((x,y)=>x+(y-m)*(y-m),0)/n),o=[...v].sort((x,y)=>x-y);
+  return {n,su:v.filter(x=>x>0).length,media:m,mediana:n%2?o[(n-1)/2]:(o[n/2-1]+o[n/2])/2,peggiore:o[0],migliore:o[n-1],tipico:tip,t:sd>0?(m-tip)/(sd/Math.sqrt(n)):0};}
+ const verso=st=>st.media-st.tipico>0?1:-1;
+ // e0 = giorni da oggi all'entrata, giorni = durata. Ritorna lo stesso oggetto "finestra" del server, con scelta:true
+ function finestraScelta(Z,anni,oggi,e0,giorni){const ent=piu(oggi,e0),m=+ent.slice(5,7);let g=+ent.slice(8,10);if(m==2&&g==29)g=28;
+  const tip=tipico(Z,anni,giorni),rr=anniFin(Z,anni,m,g,giorni),st=stat(rr,tip);if(!st)return null;
+  const v=verso(st),no=[];
+  if(st.n<10)no.push("anni");
+  if((v>0?st.su:st.n-st.su)/st.n<0.70)no.push("quota");
+  if((st.media>0)!=(v>0))no.push("tendenza");
+  if(Math.abs(st.t)<2)no.push("t");
+  const base=giornoAnno(2023,m,g);
+  for(const sp of [-3,3]){const e=piu(base,sp),s2=stat(anniFin(Z,anni,+e.slice(5,7),+e.slice(8,10),giorni),tip);if(!s2||verso(s2)!=v){no.push("date");break;}}
+  const meta=rr.length>>1,a=stat(rr.slice(0,meta),tip),b=stat(rr.slice(meta),tip);if(!a||!b||verso(a)!=v||verso(b)!=v)no.push("tempo");
+  const ult=rr.slice(-5),r2=x=>Math.round(x*100)/100;
+  return {scelta:true,entrata:ent,uscita:piu(ent,giorni),giorni,verso:v>0?"rialzo":"ribasso",n:st.n,a_favore:v>0?st.su:st.n-st.su,media:r2(st.media),mediana:r2(st.mediana),
+   peggiore:r2(v>0?st.peggiore:st.migliore),tipico:r2(tip),t:r2(st.t),affidabile:!no.length,non_superati:no,ultimi5:ult.filter(x=>(x[1]>0)==(v>0)).length,ultimi5_n:ult.length,anni:rr.map(x=>[x[0],r2(x[1])])};}
+ window.ebStagScelta={serie,finestraScelta};                                      // DEBUG e prove
+
  // ---------- grafico "i prossimi 12 mesi, in media" (SVG). La curva dell'anno (1 gen - 31 dic) viene fatta PARTIRE DA OGGI:
  //   base 100 oggi, a destra i 12 mesi che seguono. Cosi' la prossima finestra e' sempre un pezzo solo, subito a sinistra
  //   (con l'anno di calendario una finestra dicembre-gennaio finiva spezzata ai due bordi). stretto = telefono.
- function grafico(a,oggi,stretto){const c0=a.curva,f=a.finestra,o=Math.min(364,gda(oggi));
+ function grafico(a,oggi,stretto,fin_){const c0=a.curva,f=fin_===undefined?a.finestra:fin_,o=Math.min(364,gda(oggi));
   const c=Array.from({length:365},(_,i)=>{const k=o+i;return k<=364?c0[k]/c0[o]*100:c0[364]/c0[o]*c0[k-365];});
   const W=stretto?380:720,H=stretto?250:400,L=stretto?36:46,R=10,Tp=16,B=30,w=W-L-R,h=H-Tp-B;
   const mn=Math.min(...c),mx=Math.max(...c),pad=(mx-mn)*0.08||1,lo=mn-pad,hi=mx+pad;
@@ -41,19 +88,33 @@ try{(function(){
   if(f){const e=Math.max(0,Math.round((new Date(f.entrata+"T12:00:00Z")-new Date(oggi+"T12:00:00Z"))/864e5)),u=Math.min(364,e+f.giorni),k=f.verso=="rialzo"?"su":"giu";
    fin=`<rect class="sgs-fin ${k}" x="${X(e).toFixed(1)}" y="${Tp}" width="${Math.max(2,X(u)-X(e)).toFixed(1)}" height="${h}" rx="5"/>`;
    tratto=`<polyline class="sgs-lf ${k}" points="${linea(e,u)}"/>`;}
-  return `<svg class="sgs-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T("Prossimi 12 mesi, in media")}">${g}${fin}
+  return `<svg class="sgs-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T("Prossimi 12 mesi, in media")}" data-w="${W}" data-l="${L}" data-r="${R}">${g}${fin}
+   <rect class="sgs-sel" x="${L}" y="${Tp}" width="0" height="${h}" rx="4" visibility="hidden"/><text class="sgs-selt" x="${L}" y="${Tp+13}" text-anchor="middle" visibility="hidden"></text>
    <polyline class="sgs-l" points="${linea(0,364)}"/>${tratto}
    <circle class="sgs-op" cx="${X(0).toFixed(1)}" cy="${Y(100).toFixed(1)}" r="4.5"/><text class="sgs-ot" x="${(X(0)+9).toFixed(1)}" y="${(Y(100)+16).toFixed(1)}">${T("Oggi")}</text></svg>`;}
 
- // ---------- la finestra anno per anno: barre verdi e rosse con il valore
- function barre(f,stretto){const A=f.anni,mx=Math.max(...A.map(x=>Math.abs(x[1])),0.01),dec=stretto&&A.length>8?0:1;   // telefono: valori senza decimali
-  return `<div class="sgs-bar" style="--n:${A.length}">${A.map(([an,r])=>{const p=Math.abs(r)/mx*100,k=cl(r);
-   return `<div class="sgs-b ${k}" title="${an}: ${segno(r)}"><span class="v">${segno(r,dec)}</span><i><em style="height:${Math.max(3,p).toFixed(0)}%"></em></i><span class="a">${String(an).slice(2)}</span></div>`;}).join("")}</div>`;}
+ // ---------- barre verdi e rosse con il valore. v9.629 (Ya, foto dal telefono con 20 anni: numeri uno sull'altro):
+ //   con molte barre ("fitte": piu' di 12, o piu' di 10 da telefono) i valori sopra le barre non si scrivono; si leggono
+ //   toccando una barra, nella riga sopra. V = [[etichetta, valore %, testo per la riga, evidenziata]]
+ function barreV(V,stretto,dec,ogni){const mx=Math.max(...V.map(x=>Math.abs(x[1])),0.0001),fitte=V.length>(stretto?10:12);
+  return `<p class="sgs-let" aria-live="polite">${fitte?T("Tocca una barra per leggere il valore."):""}</p><div class="sgs-bar${fitte?" fitte":""}" style="--n:${V.length}">${V.map(([et,r,tx,ev],i)=>{const p=Math.abs(r)/mx*100,k=cl(r,dec);
+   return `<div class="sgs-b ${k}${ev?" in":""}" data-let="${tx}" title="${tx}"><span class="v">${segno(r,dec)}</span><i><em style="height:${Math.max(3,p).toFixed(0)}%"></em></i><span class="a">${!ogni||i%ogni==0?et:""}</span></div>`;}).join("")}</div>`;}
+ function barre(f,stretto){return barreV(f.anni.map(([an,r])=>[String(an).slice(2),r,an+": "+segno(r)]),stretto,stretto&&f.anni.length>8?0:1);}
+ // v9.629 MESI: rendimento medio di ogni mese negli anni scelti (in evidenza i mesi toccati dalla finestra)
+ function mesiV(Z,anni,f){const tocca=new Set();if(f){let e=f.entrata;for(let k=0;k<=f.giorni;k+=5){tocca.add(+piu(e,k).slice(5,7));}tocca.add(+f.uscita.slice(5,7));}
+  return MB.map((nm,i)=>{const v=[];for(const a of anni){const u=new Date(Date.UTC(a,i+1,0,12)).toISOString().slice(0,10),r=rend(Z,giornoAnno(a,i+1,1),u);if(r!=null)v.push(r);}
+   const m=v.length?v.reduce((x,y)=>x+y,0)/v.length:0,su=v.filter(x=>x>0).length;return [nm,m,nm+": "+segno(m)+" · "+su+" "+T("su")+" "+v.length+" "+T("in rialzo"),tocca.has(i+1)];});}
+ // v9.629 GIORNI DELLA SETTIMANA dentro la finestra: media delle variazioni giornaliere, negli anni scelti
+ function giorniV(Z,anni,f){const G=[[],[],[],[],[]],nomi=T("lun mar mer gio ven").split(" "),m=+f.entrata.slice(5,7);let g=+f.entrata.slice(8,10);if(m==2&&g==29)g=28;
+  for(const a of anni){const e=giornoAnno(a,m,g),u=piu(e,f.giorni);for(let i=Math.max(1,primaDi(Z.d,e));i<Z.d.length&&Z.d[i]<=u;i++){const w=new Date(Z.d[i]+"T12:00:00Z").getUTCDay();if(w>=1&&w<=5)G[w-1].push((Z.p[i]/Z.p[i-1]-1)*100);}}
+  return G.map((v,i)=>{const md=v.length?v.reduce((x,y)=>x+y,0)/v.length:0,su=v.filter(x=>x>0).length;return [nomi[i],md,nomi[i]+": "+segno(md,3)+" · "+su+" "+T("su")+" "+v.length+" "+T("in rialzo")];});}
+ // v9.629 ORE: media di ogni ora (ora italiana) su tutto lo storico orario, gia' nel file della scheda (X.ora.tutti)
+ function oreV(X){const O=(X.ora||{}).tutti||{};return Array.from({length:24},(_,h)=>{const v=O[h]||O[String(h)];return v?[String(h).padStart(2,"0"),+v[2],String(h).padStart(2,"0")+":00 · "+segno(+v[2],3)+" · "+fx(+v[1],0)+"% "+T("in rialzo")]:null;}).filter(Boolean);}
 
  function pannello(f){
   if(!f)return `<div class="sgs-vuoto">${T("Dati insufficienti per questo periodo.")}</div>`;
   const su=f.verso=="rialzo",k=su?"su":"giu";
-  return `<div class="sgs-ft"><span class="sgs-et">${T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Affidabile"):T("Non affidabile")}</span>
+  return `<div class="sgs-ft"><span class="sgs-et">${f.scelta?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Affidabile"):T("Non affidabile")}</span>
     ${info(T("Quando è affidabile"),`<b>${T("Affidabile")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}`)}</div>
    <div class="sgs-date ${k}"><b>${gm(f.entrata)}</b><span class="fr">→</span><b>${gm(f.uscita)}</b></div>
    <p class="sgs-sub">${f.giorni} ${T("giorni")} · ${su?T("storicamente al rialzo"):T("storicamente al ribasso")}</p>
@@ -61,9 +122,9 @@ try{(function(){
     <div><dt>${su?T("Anni in rialzo"):T("Anni in ribasso")}</dt><dd class="${k=="su"?"up":"down"}">${f.a_favore} ${T("su")} ${f.n}</dd></div>
     <div><dt>${T("Rendimento medio")}</dt><dd class="${cl(f.media)}">${segno(f.media)}</dd></div>
     <div><dt>${T("Periodo qualsiasi")} ${info(T("Periodo qualsiasi"),T("Rendimento medio di un periodo qualsiasi della stessa durata, negli stessi anni. Serve da confronto: la finestra vale solo se fa meglio."))}</dt><dd class="${cl(f.tipico)}">${segno(f.tipico)}</dd></div>
-    <div><dt>${T("Anno peggiore")}</dt><dd class="${cl(f.peggiore)}">${segno(f.peggiore)}</dd></div>
+    <div><dt>${su?T("Anno peggiore"):T("Anno più contrario")}</dt><dd>${segno(f.peggiore)}</dd></div>
     <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>
-   </dl>`;}
+   </dl>${f.scelta?`<button type="button" class="sgs-torna" data-torna="1">${T("Torna alla prossima finestra")}</button>`:""}`;}
 
  // ---------- da uno strumento della Stagionalita' al suo grafico (altra scheda del terminale). Si mostra solo se lo
  //   strumento ha davvero un grafico: coppia di valute presente, moneta cripto presente, mercato del registro.
@@ -84,19 +145,52 @@ try{(function(){
   sez.classList.toggle("sgs-solo",!!sm&&S.vista=="semplice");
   if(!sm||!riga){console.log("[EdgeValor] stagionalita semplice: nessun dato per",sym);return;}
   const per=Object.keys(sm.anni).sort((a,b)=>a-b);if(!sm.anni[S.anni])S.anni=per[0];
-  const a=sm.anni[S.anni],f=a.finestra,semplice=S.vista=="semplice",stretto=(sez.clientWidth||innerWidth)<600;
+  const a=sm.anni[S.anni],semplice=S.vista=="semplice",stretto=(sez.clientWidth||innerWidth)<600;
+  // v9.629 finestra scelta a mano su questo strumento: se la storia e' gia' in memoria si calcola subito, altrimenti si
+  //   scarica (una volta) e si ridisegna; fino ad allora resta la finestra del server
+  let f=a.finestra;
+  if(S.sel&&S.sel.sym!=sym)S.sel=null;
+  if(S.sel&&semplice){const Z=PRONTA[sym],anni=[];for(let y=+a.dal;y<=+a.al;y++)anni.push(y);
+   if(Z){const fs=finestraScelta(Z,anni,sm.oggi,S.sel.e0,S.sel.g);if(fs)f=fs;else{console.warn("[EdgeValor] stagionalita semplice: periodo scelto senza dati sufficienti",S.sel);S.sel=null;}}
+   else if(mancata(sym))S.sel=null;
+   else serie(sym).then(z=>{if(!z)S.sel=null;if(ULT&&ULT[2]==sym)ridisegna();});}
   console.log("[EdgeValor] stagionalita semplice",sym,S.anni,S.vista,f&&{entrata:f.entrata,uscita:f.uscita,verso:f.verso,affidabile:f.affidabile});
   // comandi sulla stessa riga dello strumento: anni di storia (solo vista semplice) e Semplice / Dettaglio
   riga.insertAdjacentHTML("beforeend",`${semplice?`<div class="sgs-seg sgs-anni" role="group" aria-label="${T("Anni di storia")}">${per.map(p=>`<button type="button" data-anni="${p}" class="${p==S.anni?"on":""}" aria-pressed="${p==S.anni}">${p} ${T("anni")}</button>`).join("")}</div>`:""}
    <div class="sgs-seg sgs-vista" role="group" aria-label="${T("Vista")}"><button type="button" data-vista="semplice" class="${semplice?"on":""}" aria-pressed="${semplice}">${T("Semplice")}</button><button type="button" data-vista="dettaglio" class="${semplice?"":"on"}" aria-pressed="${!semplice}">${T("Dettaglio")}</button></div>`);
+  // v9.629 terza card: Anni (della finestra), Mesi, Giorni della settimana (dentro la finestra), Ore. Mesi e Giorni
+  //   usano la storia giornaliera: se non e' ancora in memoria si scarica e si ridisegna
+  const tab=["anni","mesi","giorni","ore"].includes(S.tab)?S.tab:"anni";let corpo3="";
+  if(semplice&&f){const Z=PRONTA[sym],anni=[];for(let y=+a.dal;y<=+a.al;y++)anni.push(y);
+   if(tab=="anni")corpo3=barre(f,stretto);
+   else if(tab=="ore"){const V=oreV(X);corpo3=V.length?barreV(V,stretto,3,stretto?3:2):`<div class="sgs-vuoto">${T("Dati orari non disponibili per questo strumento.")}</div>`;}
+   else if(!Z&&mancata(sym))corpo3=`<div class="sgs-vuoto">${T("Storia giornaliera non disponibile in questo momento. Riprova tra poco.")}</div>`;
+   else if(!Z){corpo3=`<div class="sgs-vuoto">${T("Carico la storia giornaliera…")}</div>`;serie(sym).then(()=>{if(ULT&&ULT[2]==sym)ridisegna();});}
+   else corpo3=tab=="mesi"?barreV(mesiV(Z,anni,f),stretto,stretto?1:2):barreV(giorniV(Z,anni,f),stretto,3);}
   if(semplice){const spec=f?specGrafico(sym):null,d=document.createElement("div");d.className="sgs";
    d.innerHTML=`<div class="sgs-griglia">
-    <div class="card sgs-c1"><div class="sgs-h"><h3>${T("Prossimi 12 mesi, in media")}</h3>${info(T("Come si legge"),T("Come si è mosso in media lo strumento da questa data in avanti, negli anni scelti. Parte da 100 oggi. La fascia colorata è la prossima finestra."))}<span class="sgs-per">${a.dal}–${a.al}</span></div>${grafico(a,sm.oggi,stretto)}</div>
+    <div class="card sgs-c1"><div class="sgs-h"><h3>${T("Prossimi 12 mesi, in media")}</h3>${info(T("Come si legge"),T("Come si è mosso in media lo strumento da questa data in avanti, negli anni scelti. Parte da 100 oggi. La fascia colorata è la prossima finestra."))}<span class="sgs-per">${a.dal}–${a.al}</span></div>${grafico(a,sm.oggi,stretto,f)}<p class="sgs-hint">${T("Trascina sul grafico per scegliere un periodo.")}</p></div>
     <div class="card sgs-c2">${pannello(f)}${spec?`<button type="button" class="sgs-gra" data-spec="${spec}">${T("Apri il grafico")}<span aria-hidden="true">→</span></button>`:""}</div>
-    ${f?`<div class="card sgs-c3"><div class="sgs-h"><h3>${T("Anno per anno")}</h3><span class="sgs-per">${gm(f.entrata)} → ${gm(f.uscita)}</span></div>${barre(f,stretto)}</div>`:""}
+    ${f?`<div class="card sgs-c3"><div class="sgs-h sgs-h3"><div class="sgs-seg sgs-tab" role="group" aria-label="${T("Dettaglio del periodo")}">${[["anni",T("Anni")],["mesi",T("Mesi")],["giorni",T("Giorni")],["ore",T("Ore")]].map(([k,n])=>`<button type="button" data-tab="${k}" class="${k==tab?"on":""}" aria-pressed="${k==tab}">${n}</button>`).join("")}</div><span class="sgs-per">${tab=="mesi"?a.dal+"–"+a.al:tab=="ore"?T("tutto lo storico"):gm(f.entrata)+" → "+gm(f.uscita)}</span></div>${corpo3}</div>`:""}
    </div>`;
    const com=box.querySelector(".vfcomandi");com.after(d);
-   const g=d.querySelector(".sgs-gra");if(g)g.onclick=()=>apriGrafico(g.dataset.spec);}
+   const g=d.querySelector(".sgs-gra");if(g)g.onclick=()=>apriGrafico(g.dataset.spec);
+   const to=d.querySelector("[data-torna]");if(to)to.onclick=()=>{S.sel=null;ridisegna();};
+   d.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;ridisegna();});
+   {const let_=d.querySelector(".sgs-c3 .sgs-let");d.querySelectorAll(".sgs-c3 .sgs-b").forEach(b=>{const m=()=>{if(let_)let_.textContent=b.dataset.let;d.querySelectorAll(".sgs-c3 .sgs-b.sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");};b.addEventListener("pointerenter",m);b.addEventListener("click",m);});}
+   // trascinamento sul grafico: dal punto premuto al punto lasciato (mouse, dito o penna). In verticale la pagina
+   //   continua a scorrere (touch-action: pan-y nello stile). Meno di 3 giorni = tocco: non cambia nulla.
+   const svg=d.querySelector(".sgs-svg");
+   if(svg){const W=+svg.dataset.w,L=+svg.dataset.l,R=+svg.dataset.r,w=W-L-R,sel=svg.querySelector(".sgs-sel"),st=svg.querySelector(".sgs-selt");let da=null;
+    const giorno=ev=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(364,Math.round(((ev.clientX-r.left)/r.width*W-L)/w*364)));};
+    const mostra=(x,y)=>{const i0=Math.min(x,y),i1=Math.max(x,y),x0=L+i0/364*w,x1=L+i1/364*w;sel.setAttribute("x",x0.toFixed(1));sel.setAttribute("width",Math.max(2,x1-x0).toFixed(1));sel.setAttribute("visibility","visible");
+     st.textContent=gm(piu(sm.oggi,i0))+" → "+gm(piu(sm.oggi,i1))+" · "+(i1-i0)+" "+T("giorni");st.setAttribute("x",Math.max(L+70,Math.min(W-R-70,(x0+x1)/2)).toFixed(1));st.setAttribute("visibility","visible");};
+    svg.addEventListener("pointerdown",ev=>{if(ev.button)return;da=giorno(ev);try{svg.setPointerCapture(ev.pointerId);}catch(_){}mostra(da,da);});
+    svg.addEventListener("pointermove",ev=>{if(da!=null)mostra(da,giorno(ev));});
+    svg.addEventListener("pointerup",ev=>{if(da==null)return;const b=giorno(ev),i0=Math.min(da,b),gg=Math.abs(b-da);da=null;
+     if(gg<3){sel.setAttribute("visibility","hidden");st.setAttribute("visibility","hidden");return;}
+     S.sel={sym,e0:i0,g:gg};console.log("[EdgeValor] stagionalita semplice: periodo scelto",sym,piu(sm.oggi,i0),"+"+gg+"g");ridisegna();});
+    svg.addEventListener("pointercancel",()=>{da=null;sel.setAttribute("visibility","hidden");st.setAttribute("visibility","hidden");});}}
   riga.querySelectorAll("[data-anni]").forEach(b=>b.onclick=()=>{S.anni=b.dataset.anni;salva();ridisegna();});
   riga.querySelectorAll("[data-vista]").forEach(b=>b.onclick=()=>{S.vista=b.dataset.vista;salva();ridisegna();});}
  // ridisegna = toglie i propri pezzi e rimonta sugli stessi dati (10b non viene toccato: niente scarichi, niente salti)

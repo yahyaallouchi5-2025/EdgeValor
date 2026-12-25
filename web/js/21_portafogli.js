@@ -1032,14 +1032,24 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const lo=Math.log(Math.min(...tutti)),hi=Math.log(Math.max(...tutti)),X=d=>L+(+new Date(d)-t0)/(t1-t0||1)*(W-L-R),Y=v=>T+(hi-Math.log(v))/(hi-lo||1)*(H-T-B);
   const linea=a=>a.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+" "+Y(x[1]).toFixed(1)).join("");
   const dp=linea(s),db=sb.length>1?linea(sb):"";
+  // v9.627 (analisi del 25/12/2026: "il report dei Portafogli e' sufficiente?") FASCIA DEL DRAWDOWN sotto la curva, sullo
+  //   stesso asse del tempo: in ogni momento quanto il portafoglio stava sotto il suo massimo precedente (area rossa) e,
+  //   tratteggiato, lo stesso per il riferimento. Il numero "Drawdown massimo" in alto diventa visibile: quando e' successo,
+  //   quanto e' durato, quanto spesso. La scala e' a passi tondi (2, 5, 10, 20%) e contiene tutte e due le linee.
+  const sott=a=>{let mx=-1/0;return a.map(x=>{mx=Math.max(mx,x[1]);return [x[0],(x[1]/mx-1)*100];});},ds=sott(s),dsb=sb.length>1?sott(sb):[];
+  const dmin=Math.min(-0.5,...ds.map(x=>x[1]),...dsb.map(x=>x[1])),passo=dmin>-6?2:dmin>-15?5:dmin>-30?10:20,fondo=Math.floor(dmin/passo)*passo;
+  const DT=H-B+26,DH=tel?48:60,HT=DT+DH+22,Yd=v=>DT+(v/fondo)*DH,lineaD=a=>a.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+" "+Yd(x[1]).toFixed(1)).join("");
+  const xa=X(s[0][0]).toFixed(1),xb=X(s[s.length-1][0]).toFixed(1);
+  const fascia=`<line class="phg-d0" x1="${xa}" x2="${xb}" y1="${DT}" y2="${DT}"/><path class="phg-da" d="${lineaD(ds)}L${xb} ${DT}L${xa} ${DT}Z"/>${dsb.length?`<path class="phg-db" d="${lineaD(dsb)}"/>`:""}<path class="phg-dl" d="${lineaD(ds)}"/>
+   <text x="${L+2}" y="${DT-7}" class="phg-ax">Drawdown</text><text x="${W-R+6}" y="${DT+4}" class="phg-ax">0%</text><text x="${W-R+6}" y="${DT+DH+4}" class="phg-ax">−${Math.abs(fondo)}%</text>`;
   // asse del tempo: anni (o mesi nel periodo di 1 anno), mai sovrapposti
   let ax="",ult=-99;const ny=(t1-t0)/315576e5;
   s.forEach((x,i)=>{if(!i)return;const k=ny<=1.2?x[0].slice(0,7):x[0].slice(0,4),kp=ny<=1.2?s[i-1][0].slice(0,7):s[i-1][0].slice(0,4);if(k==kp)return;
-   const xx=X(x[0]);if(xx-ult<(tel?44:60)||xx>W-R-20)return;ult=xx;
-   ax+=`<text x="${xx.toFixed(1)}" y="${H-5}" class="phg-ax" text-anchor="middle">${ny<=1.2?MESI[+x[0].slice(5,7)-1].slice(0,3):x[0].slice(0,4)}</text>`;});
+   const xx=X(x[0]);if(xx-ult<(tel?44:60)||xx>W-R-20||xx<18)return;ult=xx;   // v9.627 un'etichetta attaccata al bordo sinistro usciva tagliata ("022")
+   ax+=`<text x="${xx.toFixed(1)}" y="${HT-5}" class="phg-ax" text-anchor="middle">${ny<=1.2?MESI[+x[0].slice(5,7)-1].slice(0,3):x[0].slice(0,4)}</text>`;});
   const vy=[Math.exp(hi),Math.exp((hi+lo)/2),Math.exp(lo)].map(v=>`<text x="${W-R+6}" y="${(Y(v)+4).toFixed(1)}" class="phg-ax">${mil(v)}</text>`).join("");
-  const svg=`<svg class="phg-s" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valore di 10.000 euro nel periodo"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
-   <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${ax}${vy}</svg>`;
+  const svg=`<svg class="phg-s" width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Valore di 10.000 euro nel periodo e drawdown"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+   <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${fascia}${ax}${vy}</svg>`;
   return {svg,r:(s[s.length-1][1]/capitale-1)*100,da:s[0][0]};}
  // v9.307 (Ya, 09/12/2026: "1 anno, 5 anni, tutto... mi confonde, non so quali percentuali") TUTTA LA TESTATA SEGUE IL
  //   PERIODO SCELTO: il selettore sta in alto, poi capitale -> valore finale con la % del periodo, la riga "investiti il ..."
@@ -1670,7 +1680,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // --- 3) dal vivo e simulato
  function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
   return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
-   <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b">${npPc(u(S.sp))}</b></span></div>
+   <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p" class="${npCl(u(S.p))}">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b" class="${npCl(u(S.sp))}">${npPc(u(S.sp))}</b></span></div>
    <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
@@ -1722,7 +1732,9 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   // lettura sul grafico "Dal vivo": giorno e valori al posto dei totali
   const g=el.querySelector(".np-g"),S=g&&npSerie(p.id);
   if(g&&S){const c=g.querySelector("i"),D=el.querySelector(".np-gi"),V=k=>el.querySelector(`[data-npv="${k}"]`),n=S.d.length-1;
-   const metti=i=>{V("p").textContent=npPc(S.p[i]);V("b").textContent=npPc(S.sp[i]);};
+   // v9.628 (Ya, 25/12/2026: -5,0% letto in bianco accanto a una linea verde acqua) i due numeri hanno il colore del
+   //   segno, come nel resto del terminale: verde sopra zero, rosso sotto. Vale anche mentre si scorre il grafico.
+   const metti=i=>{V("p").textContent=npPc(S.p[i]);V("p").className=npCl(S.p[i]);V("b").textContent=npPc(S.sp[i]);V("b").className=npCl(S.sp[i]);};
    const mv=e=>{const r=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));c.hidden=false;c.style.left=i/n*100+"%";metti(i);D.textContent=gg(S.d[i]);};
    const via=()=>{c.hidden=true;D.textContent="";metti(n);};
    g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",via);g.addEventListener("pointercancel",via);}}

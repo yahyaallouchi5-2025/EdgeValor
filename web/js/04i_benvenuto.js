@@ -4,7 +4,7 @@
      - nessun profilo scelto (localStorage "ebProfilo" vuoto): "Parte lunedi' 4. Scegli il tuo profilo." con le tre
        scelte e "Non sai quale? Te lo diciamo in 1 minuto" (apre il questionario che c'e' gia' nella scheda Portafogli);
      - profilo scelto: "Il tuo portafoglio: Moderato", risultato del mese, tra quanti giorni c'e' la rotazione,
-       "Vedi cosa comprare e quanto" e, piccolo, "Cambia profilo".
+       "Analizza l'asset allocation" (v9.629, prima "Vedi cosa comprare e quanto") e, piccolo, "Cambia profilo".
    Ordine delle altre card (solo CSS, classe .kzben su #kpis): Clima, Prossimi dati, Concentrazione.
    Le borse chiuse per festivita' non stanno piu' nell'avviso giallo in cima: 04a_avvisi.js le lascia in
    window.ebChiuse e qui diventano una riga nella card "Prossimi dati ad alto impatto".
@@ -41,7 +41,7 @@
     <h3 class="kzb-t">${esc(L(p.nome,({conservativo:"Conservative",moderato:"Moderate",aggressivo:"Aggressive"}[p.id]||p.nome)))}${p.rischio?`<span class="kzb-tag">${esc(rischio(p))}</span>`:""}</h3>
     <div class="kzb-due">${r==null?"":`<div><small>${esc(maiusc(L(MESI[m],MONTHS[m])))}</small><b class="${r>0?"su":r<0?"giu":""}">${sg(r)}</b></div>`}
      ${n==null?"":`<div><small>${L("Prossima rotazione","Next rotation")}</small><b>${esc(traTxt(n))}</b><em>${esc(dataRot())}</em></div>`}</div>
-    <button type="button" class="kzb-go" data-ben="vedi">${L("Vedi cosa comprare e quanto","See what to buy and how much")}${FRECCIA}</button>
+    <button type="button" class="kzb-go" data-ben="vedi">${L("Analizza l'asset allocation","Analyse the asset allocation")}${FRECCIA}</button>
     <div class="kzb-f"><span></span><button type="button" data-ben="cambia">${L("Cambia profilo","Change profile")}</button></div>`;}
   // primo accesso: nessun profilo scelto
   const d=P.prossima?new Date(P.prossima+"T12:00:00Z"):null,vicina=n!=null&&n>=0&&n<=14;
@@ -66,7 +66,11 @@
   let k=0;const t=setInterval(()=>{k++;try{if(id&&window.ebPortScegli){ebPortScegli(id);id=null;}if(!id&&(!poi||poi())||k>20)clearInterval(t);}catch(e){clearInterval(t);}},250);}
  const clic=e=>{const b=e.target.closest("[data-ben]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.ben;
   if(a=="scegli"){console.log("[EdgeValor] benvenuto: profilo scelto",b.dataset.p);vaiPort(b.dataset.p);disegna();}
-  else if(a=="vedi"){const p=scelto();console.log("[EdgeValor] benvenuto: apre il portafoglio",p&&p.id);vaiPort(p&&p.id);}
+  else if(a=="vedi"){const p=scelto();console.log("[EdgeValor] benvenuto: apre il portafoglio",p&&p.id);vaiPort(p&&p.id,()=>{
+   // v9.629 (Ya, 25/12/2026: "Vedi cosa comprare e quanto" ripeteva la scelta iniziale) il pulsante dice "Analizza l'asset
+   //   allocation" e porta dritto a quella card nella scheda Portafogli (prima apriva solo la scheda, in cima)
+   const c=document.querySelector("#port .np-all");if(!c||!c.offsetParent)return false;
+   c.scrollIntoView({behavior:"smooth",block:"start"});console.log("[EdgeValor] benvenuto: aperta l'asset allocation");return true;});}
   else if(a=="cambia"){try{localStorage.removeItem("ebProfilo");}catch(_){}console.log("[EdgeValor] benvenuto: cambia profilo");disegna();}
   else if(a=="test"){console.log("[EdgeValor] benvenuto: apre il questionario");vaiPort(null,()=>window.ebPortTest?ebPortTest():false);}};
 

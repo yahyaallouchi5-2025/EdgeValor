@@ -15,7 +15,7 @@
   const rit=col.filter(c=>/--s\)/.test(c)).length,avv=col.some(c=>/--warn/.test(c));
   btn.classList.toggle("rit",rit>0);btn.classList.toggle("avv",!rit&&avv);
   tit.textContent=rit?(rit==1?"1 dato in ritardo":rit+" dati in ritardo"):avv?"Dati salvati":"Dati aggiornati";
-  if(rit&&!forzato){forzato=true;apri(btn,box,true);}
+  // v9.628 dentro il menu del Profilo l'elenco delle fonti non si apre piu' da solo (allungava il menu): un tocco lo apre
   // lo stato dei dati ora sta dentro il Profilo: se una fonte e' in ritardo, un puntino rosso sulla voce "Profilo" lo segnala
   const pf=$("pfapri");if(pf)pf.classList.toggle("pfrit",rit>0);}                 // col rosso si apre da solo (una volta)
  apri(btn,box,!!mem.dati);riassunto();

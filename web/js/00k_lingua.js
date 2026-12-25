@@ -175,6 +175,7 @@ Object.assign(EB_EN,{
 "paesi nel mondo":"countries worldwide",
 // ----- v8.73 Live > Comportamento COT (12c_comportamento.js)
 "Comportamento COT":"COT behaviour",
+"Risultato COT":"COT results",   // v9.628 nuovo nome della vista (Ya, 25/12/2026)
 "Giorno peggiore":"Worst day",
 "AVVERTENZA E RISCHIO DI INVESTIMENTO":"WARNING AND INVESTMENT RISK",
 "EdgeValor è una piattaforma a finalità esclusivamente educativa e informativa, dedicata allo studio e all’analisi dei mercati finanziari.":"EdgeValor is a platform with exclusively educational and informational purposes, dedicated to the study and analysis of financial markets.",

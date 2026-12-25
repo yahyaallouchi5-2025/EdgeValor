@@ -99,7 +99,10 @@
  const valute=k=>k&&k.length==6&&VAL.includes(k.slice(0,3))&&VAL.includes(k.slice(3))?[k.slice(0,3),k.slice(3)]
    :/^X(AU|AG)/.test(k||"")&&VAL.includes(k.slice(3))?[k.slice(3)]:["USD"];   // v9.102 oro/argento: notizie della valuta di quotazione
  const cache={};                                     // url -> Promise(dati | null)
- const leggi=url=>cache[url]||(cache[url]=fetch(url).then(r=>r.ok?r.json():null).catch(()=>null));
+ // v9.628 (Ya, 25/12/2026: "non mi arrivano piu' i dati EODHD", grafico di Bitcoin passato a TradingView): una lettura
+ //   fallita NON resta in memoria. Prima un file non arrivato una volta (per esempio mentre il ramo dei dati veniva
+ //   riscritto dal giro Orari) restava "vuoto" fino al ricaricamento della pagina e il grafico ripiegava su TradingView.
+ const leggi=url=>cache[url]||(cache[url]=fetch(url).then(r=>r.ok?r.json():null).catch(()=>null).then(x=>{if(x==null){delete cache[url];console.warn("[EdgeValor] candele: file non letto, si riprova alla prossima apertura",url.split("/pubblico/")[1]||url);}return x;}));
  const mesi=(a,b)=>{const out=[];const d=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1));
   while(d<=b){out.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1);}return out;};
  const ts=s=>s?Date.parse(s):NaN;
@@ -606,6 +609,9 @@ const SIMT=()=>true||FOND();
     :`${FB()}${FBC()}<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
+    // v9.628 prima di ripiegare su TradingView si riprova UNA volta dopo 3 secondi (lettura mancata per un attimo)
+    if((!B||B.length<3)&&SK&&tf=="d"&&O.manca&&!S.riletto){S.riletto=1;S.B.d=null;console.warn("[EdgeValor] candele: giornaliere non arrivate, secondo tentativo tra 3 secondi");
+     setTimeout(()=>{if(S.tf==tf&&g.isConnected)mostra(tf);},3000);return;}
     if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
     if(!B||B.length<3){g.innerHTML=`<p class="small vfc-v">${tf!="d"?"Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Candele giornaliere non ancora disponibili (si aggiornano ogni notte)."}</p>`;return;}
     // v9.83 (Ya, 28/11/2026: "le medie mobili non partono da quando nasce lo storico") nel giornaliero della scheda gli
