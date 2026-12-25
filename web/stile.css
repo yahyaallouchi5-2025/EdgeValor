@@ -8358,3 +8358,62 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 .azi dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .azi dl>div:first-child dd{font-size:14px}
 @media (max-width:520px){.azi{padding:13px 13px 12px}.azi>b{font-size:22px}}
+/* v9.616 Stagionalita': la media del mese ha il colore del suo segno (prima era grigia accanto a una barra colorata) */
+.mese small.up{color:var(--b);font-weight:600}.mese small.down{color:var(--s);font-weight:600}
+/* v9.617 STAGIONALITA' SEMPLICE (10c_stag_smart.js): strumento + anni in alto, grafico dell'anno a sinistra, prossima
+   finestra a destra, barre anno per anno sotto. Con la vista "Semplice" il dettaglio (ore, giorni, mesi) e' nascosto. */
+.sgs{margin:0 0 22px}
+/* vista Semplice: spariscono le tabelle di dettaglio di questa scheda (tessere di oggi, mappe, e le card sotto) */
+#stag.sgs-solo .sr-oggi,#stag.sgs-solo .sr-det,#stag.sgs-solo>:not(h2):not(p.sub):not(.sr){display:none}
+#stag.sgs-solo .vfsez{border-bottom:0;padding-bottom:0}#stag.sgs-solo .vfcomandi{margin-bottom:16px}
+.sgs-seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.sgs-seg button{height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 13.5px/1 inherit;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.sgs-seg button:hover{color:var(--ink)}.sgs-seg button.on{background:var(--acc);color:#04211e}
+.sgs-vista{margin-left:auto}
+.sgs-gra{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin-top:16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:transparent;color:var(--acc);font:700 14px/1 inherit;cursor:pointer;transition:background .18s,transform .18s}
+.sgs-gra:hover,.sgs-gra:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}.sgs-gra:active{transform:scale(.985)}.sgs-gra span{transition:transform .18s}.sgs-gra:hover span{transform:translateX(3px)}
+.sgs-griglia{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:16px}
+.sgs-c3{grid-column:1/-1}.sgs-c1{display:flex;flex-direction:column}.sgs-c1 .sgs-svg{margin-top:auto}
+.sgs-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sgs-h h3{margin:0;font-size:16px}
+.sgs-per{margin-left:auto;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sgs-svg{display:block;width:100%;height:auto}
+.sgs-gr{stroke:rgba(255,255,255,.07);stroke-width:1}.sgs-gr.z{stroke:rgba(255,255,255,.2);stroke-dasharray:3 4}
+.sgs-tk{stroke:rgba(255,255,255,.04);stroke-width:1}
+.sgs-ax{fill:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
+.sgs-l{fill:none;stroke:#8fa1b8;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sgs-fin.su{fill:rgba(79,214,163,.13)}.sgs-fin.giu{fill:rgba(242,113,107,.13)}
+.sgs-lf{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.sgs-lf.su{stroke:var(--b)}.sgs-lf.giu{stroke:var(--s)}
+.sgs-og{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:4 4}.sgs-op{fill:var(--acc);stroke:#0e1015;stroke-width:2}
+.sgs-ot{fill:var(--acc);font-size:11.5px;font-weight:700}
+.sgs-ft{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sgs-et{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.sgs-aff{margin-left:auto;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.sgs-aff.si{color:var(--b);background:rgba(79,214,163,.13)}.sgs-aff.no{color:var(--mute);background:rgba(255,255,255,.06)}
+.sgs-date{display:flex;align-items:baseline;gap:10px;font-size:28px;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sgs-date .fr{font-size:20px;color:var(--mute)}.sgs-date.su .fr{color:var(--b)}.sgs-date.giu .fr{color:var(--s)}
+.sgs-sub{margin:6px 0 14px;font-size:13px;color:var(--mute)}
+.sgs-num{margin:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.sgs-num>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sgs-num>div:last-child{border-bottom:0;padding-bottom:0}
+.sgs-num dt{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
+.sgs-num dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.sgs-num dd.up{color:var(--b)}.sgs-num dd.down{color:var(--s)}
+.sgs-bar{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:end}
+.sgs-b{display:grid;justify-items:center;gap:5px;min-width:0}
+.sgs-b i{display:flex;align-items:flex-end;width:100%;max-width:38px;height:96px;border-radius:7px;background:rgba(255,255,255,.035);overflow:hidden}
+.sgs-b em{display:block;width:100%;border-radius:7px;transition:height .25s}
+.sgs-b.up em{background:linear-gradient(180deg,var(--b),rgba(79,214,163,.55))}.sgs-b.down em{background:linear-gradient(180deg,var(--s),rgba(242,113,107,.55))}.sgs-b.flat em{background:var(--n)}
+.sgs-b .v{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.sgs-b.up .v{color:var(--b)}.sgs-b.down .v{color:var(--s)}.sgs-b.flat .v{color:var(--mute)}
+.sgs-b .a{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sgs-b:hover i{background:rgba(255,255,255,.07)}
+.sgs-vuoto{color:var(--mute);font-size:14px}
+@media (max-width:900px){.sgs-griglia{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.sgs-seg{display:flex;flex:1 1 100%}.sgs-seg button{flex:1;padding:0 8px;height:40px}.sgs-vista{margin-left:0}.sgs-gra{height:46px}}
+@media (max-width:520px){
+ .sgs-date{font-size:25px}.sgs-bar{gap:4px}.sgs-b .v{font-size:11px}.sgs-b i{height:84px}.sgs-b .a{font-size:11px}
+ .sgs-ax,.sgs-ot{font-size:11px}}
+@media (pointer:coarse){.sgs-seg button{height:40px}.sgs-gra{height:46px}#stag .vfsel{min-height:42px}}   /* tablet e telefono: bersagli da dito */
+/* fumetti (i) della Stagionalita' semplice: testo normale. La posizione dentro lo schermo la decide la regola unica di 01_base.js (v9.215) */
+.sgs .info div{font:500 13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:none;letter-spacing:0;color:var(--ink2)}
+/* comandi della Stagionalita' su una riga sola da PC: il selettore cede spazio agli interruttori invece di mandarli a capo */
+@media (min-width:1000px){#stag .vfcomandi .vfriga{flex-wrap:nowrap}#stag .vfcomandi .vfetich{min-width:0;margin-right:6px}#stag .vfcomandi .vfsel{flex:0 1 320px;min-width:180px}}

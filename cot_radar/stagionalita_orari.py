@@ -38,7 +38,7 @@ from datetime import datetime, timedelta, timezone
 from statistics import NormalDist
 from zoneinfo import ZoneInfo
 
-from . import impatto, orari
+from . import impatto, orari, stagionale_curva
 from .log import log
 
 ROMA = ZoneInfo("Europe/Rome")
@@ -777,6 +777,37 @@ def candele_eod(sym, uscita, giorni=D1_GIORNI, get=None):
     return len(righe)
 
 
+def stagionale_smart(sym, cartella, uscita, oggi=None):
+    """v9.617 STAGIONALITA' SEMPLICE (cot_radar/stagionale_curva.py): curva dei prossimi 12 mesi e prossima finestra, per
+    10, 15 e 20 anni. Prezzi: la storia lunga del simbolo (dal 2000, gia' ripulita e riproporzionata ai frazionamenti)
+    piu' i giorni recenti del giornaliero d1 appena scritto. -> dizionario per la pagina, o None se la storia non basta."""
+    try:
+        with open(os.path.join(uscita, "d1", sym + ".json")) as fh:
+            recenti = (json.load(fh) or {}).get("d") or []
+    except (OSError, ValueError):
+        recenti = []
+    pts = stagionale_curva.serie(storia_lunga(sym, cartella), recenti, sym)
+    if not pts:
+        return None
+    oggi = oggi or datetime.now(ROMA).date()
+    # UNA VOLTA AL GIORNO: il giro degli orari parte 3 volte al giorno (02:17, 13:43, 18:11 UTC), ma il risultato cambia
+    # solo quando cambia il giorno o arriva una chiusura nuova. Se il file gia' scritto e' di oggi con gli stessi prezzi
+    # si riusa: nessun calcolo in piu', nessuna chiamata di rete (qui si leggono solo file gia' scaricati dal giro).
+    try:
+        with open(os.path.join(uscita, sym.replace("/", "_") + ".json")) as fh:
+            prima = (json.load(fh) or {}).get("smart")
+        if (isinstance(prima, dict) and prima.get("oggi") == oggi.isoformat() and prima.get("al") == pts[-1][0]
+                and prima.get("v") == stagionale_curva.VERSIONE):
+            return prima
+    except (OSError, ValueError):
+        pass
+    ris = stagionale_curva.analizza(pts, oggi)
+    if not ris["anni"]:
+        return None
+    ris["al"], ris["v"] = pts[-1][0], stagionale_curva.VERSIONE
+    return ris
+
+
 def calcola(cartella, uscita):
     """Calcola tutti i simboli scaricati e scrive <uscita>/<simbolo>.json + indice.json. Controlla l'ora legale."""
     problemi = controlla_ora_legale()
@@ -786,6 +817,7 @@ def calcola(cartella, uscita):
         return None
     os.makedirs(uscita, exist_ok=True)
     indice = []
+    n_smart = 0                                         # v9.617 strumenti con la Stagionalita' semplice in questo giro
     righe_imp = []
     try:                                                # v8.87 date nuove dei dati USA da ALFRED (una volta, in cache)
         impatto.perche.annunci(tutte=True, rete=True)
@@ -834,12 +866,22 @@ def calcola(cartella, uscita):
             out["dal_g"], out["al_g"] = min(ch), max(ch)
             if not con_ore:
                 out["dal"], out["al"] = out["dal_g"], out["al_g"]
+        try:                                            # v9.617 Stagionalita' semplice (mai bloccante)
+            smart = stagionale_smart(sym, cartella, uscita)
+            if smart:
+                out["smart"] = smart
+                n_smart += 1
+        except Exception as e:                          # noqa: BLE001 - un simbolo storto non ferma gli altri
+            log.warning("stagionalita' semplice di %s non calcolata (%s: %s)", sym, type(e).__name__, e)
         with open(os.path.join(uscita, sym.replace("/", "_") + ".json"), "w") as fh:
             json.dump(out, fh, separators=(",", ":"))
         indice.append({k: out[k] for k in ("s", "n", "f", "dal", "al")} | ({"solo_giorni": True} if not con_ore else {}))
     with open(os.path.join(uscita, "indice.json"), "w") as fh:
+        # v9.617 "smart": quanti strumenti hanno la Stagionalita' semplice e di che giorno (lo legge la sorveglianza)
         json.dump({"agg": datetime.now(ROMA).strftime("%Y-%m-%d %H:%M"), "fuso": "Europe/Rome",
+                   "smart": {"n": n_smart, "oggi": datetime.now(ROMA).date().isoformat()},
                    "simboli": indice}, fh, separators=(",", ":"))
+    log.info("stagionalita' semplice: %d strumenti su %d", n_smart, len(indice))
     try:
         impatto.chiudi(righe_imp, uscita)
     except Exception as e:                              # noqa: BLE001 - mai bloccante

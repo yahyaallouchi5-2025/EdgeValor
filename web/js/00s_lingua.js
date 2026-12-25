@@ -309,5 +309,18 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  "Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.":"Stocks: each index shows its value in points and three changes: last market day, since January and 1 year.",
  // v9.614 moderazione dei commenti
  "commento nascosto":"hidden comment","commenti nascosti":"hidden comments","eliminato dall'autore":"deleted by the author",
- "Questo commento è stato eliminato dal suo autore: non si può rimettere.":"This comment was deleted by its author: it cannot be restored."});
+ "Questo commento è stato eliminato dal suo autore: non si può rimettere.":"This comment was deleted by its author: it cannot be restored.",
+ // v9.617 Stagionalita' semplice
+ "Anni di storia":"Years of history","anni":"years","Vista":"View","Semplice":"Simple","Dettaglio":"Detail",
+ "Prossimi 12 mesi, in media":"Next 12 months, on average","Come si legge":"How to read it",
+ "Come si è mosso in media lo strumento da questa data in avanti, negli anni scelti. Parte da 100 oggi. La fascia colorata è la prossima finestra.":"How the instrument moved on average from this date onwards, in the chosen years. It starts at 100 today. The coloured band is the next window.",
+ "Prossima finestra":"Next window","Affidabile":"Reliable","Non affidabile":"Not reliable","Quando è affidabile":"When it is reliable",
+ "almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.":"at least 10 years of data; same direction in at least 7 years out of 10; better than any period of the same length (t-test ≥ 2); same direction when the dates shift by 3 days and in both halves of the period.",
+ "giorni":"days","storicamente al rialzo":"historically rising","storicamente al ribasso":"historically falling",
+ "Anni in rialzo":"Years up","Anni in ribasso":"Years down","Rendimento medio":"Average return",
+ "Periodo qualsiasi":"Any period","Rendimento medio di un periodo qualsiasi della stessa durata, negli stessi anni. Serve da confronto: la finestra vale solo se fa meglio.":"Average return of any period of the same length, in the same years. It is the benchmark: the window counts only if it does better.",
+ "Anno peggiore":"Worst year","Ultimi 5 anni":"Last 5 years","Apri il grafico":"Open the chart","Anno per anno":"Year by year",
+ "Dati insufficienti per questo periodo.":"Not enough data for this period.",
+ "Stagionalità più semplice":"Simpler seasonality",
+ "Per ogni strumento: i prossimi 12 mesi in media e la prossima finestra, con entrata, uscita e quante volte ha funzionato. Le tabelle restano in Dettaglio.":"For each instrument: the next 12 months on average and the next window, with entry, exit and how often it worked. The tables stay under Detail."});
 EB_RX.unshift([/^Salto del (.+) \($/,(m,a)=>"Gap of "+a+" ("]);

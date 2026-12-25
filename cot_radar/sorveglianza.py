@@ -78,6 +78,7 @@ WORKFLOW = {"sito.yml": "Sito", "azioni.yml": "Azioni", "prezzi-live-continuo.ym
             "notifiche.yml": "Notifiche Telegram",
             "dati-cot.yml": "Dati COT"}                         # v9.150 archivio COT del sabato e del martedi
 ORARI = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/indice.json"
+SMART_MIN = 50           # v9.617 strumenti minimi con la Stagionalita' semplice (oggi 71 su 75)
 ORE_ORARI = 54           # la stagionalita' oraria si ricalcola ogni notte (anche nel fine settimana)
 MARGINE_ARCHIVIO = 11    # giorni: i cambi della Fed escono una volta a settimana (fino a 11 giorni di distanza)
 ETICHETTA = "sorveglianza"
@@ -612,6 +613,15 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                 out.append("Stagionalita' oraria non ricalcolata da %d ore (ultimo calcolo %s ora italiana)." % (h, orari["agg"]))
         except (TypeError, KeyError, ValueError):
             out.append("Indice della stagionalita' oraria non leggibile.")
+        # v9.617 STAGIONALITA' SEMPLICE: scritta dallo stesso giro, una volta al giorno. Se l'indice la dichiara
+        #   (chiave "smart": assente finche' il primo giro nuovo non e' passato) deve coprire almeno SMART_MIN strumenti.
+        try:
+            sm = orari.get("smart")
+            if isinstance(sm, dict) and int(sm.get("n", 0)) < SMART_MIN:
+                out.append("Stagionalita' semplice calcolata solo per %d strumenti (attesi almeno %d): controllare il giro Orari."
+                           % (int(sm.get("n", 0)), SMART_MIN))
+        except (TypeError, ValueError):
+            out.append("Stagionalita' semplice: conteggio non leggibile nell'indice.")
         # v9.157 STIME FMP: se il file esiste (chiave inserita) deve essere di al massimo 3 giorni
         #   (main mette in orari["_stime"] il file letto dal ramo "orari"; None = chiave non ancora inserita)
         try:

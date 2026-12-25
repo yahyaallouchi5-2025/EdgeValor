@@ -123,6 +123,8 @@ try{(function(){const el=$("stag");if(!el)return;
   box.innerHTML=`<div class="vfsez">
    <div class="card vfcomandi"><div class="vfriga"><span class="vfetich">Strumento</span><select id="srsel" class="vfsel">${opz}</select></div></div>${corpo}</div>`;
   $("srsel").onchange=e=>{R.sel=e.target.value;R.gsel=null;salva();carica();};
+  // v9.617 Stagionalita' semplice (10c_stag_smart.js): stessi dati e stesso selettore; se manca non cambia nulla
+  try{window.ebStagSmart&&window.ebStagSmart.monta(box,X,R.sel);}catch(e){console.error("[EdgeValor] stagionalita semplice:",e);window.ebErrore&&window.ebErrore("stagionalita semplice",e);}
   box.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{R.vista=b.dataset.v;salva();disegna();});
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{R.forma=b.dataset.f;salva();disegna();});
   box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{R.gsel=b.dataset.g;disegna();});

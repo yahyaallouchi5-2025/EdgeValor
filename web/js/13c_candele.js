@@ -50,6 +50,8 @@
   //   vale 100 meno il tasso: quotato al contrario, vedi WIDGET in 12_grafico.js). Solo giornaliero.
   //   Agricoli, carne e gasolio restano su TradingView: del future non abbiamo le candele e un ETC avrebbe un prezzo diverso
   FEDFUNDS:["DFF.FRED","Tasso effettivo dei Fed Funds"],SOFR:["SOFR.FRED","Tasso SOFR"]};
+ // v9.617 simbolo delle candele -> chiave del registro (la usa la Stagionalita' semplice per aprire il grafico giusto)
+ window.ebSimChiave=s=>Object.keys(SIM).find(k=>SIM[k][0]==s)||null;
  const SOLO_D0=new Set(["XAUUSD.FOREX","XAGUSD.FOREX","XAUEUR.FOREX","XPTUSD.FOREX","XPDUSD.FOREX","DXY.INDX","IEI.US","ZROZ.US","DFF.FRED","SOFR.FRED"]);   // niente pulsante Orario
  // v9.202 cripto: candele orarie solo per le 9 di cot_radar/orari.py (CRYPTO); le altre monete solo giornaliere
  const ORA_CC=new Set(["BTC","ETH","XRP","LTC","BCH","ADA","SOL","DOGE","BNB"].map(c=>c+"-USD.CC"));
