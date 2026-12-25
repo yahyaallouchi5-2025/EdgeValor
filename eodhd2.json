@@ -1,0 +1,327 @@
+{
+ "quando": "2026-12-25 20:55 UTC",
+ "prove": {
+  "piano": {
+   "http": 200,
+   "ok": true,
+   "byte": 305,
+   "riassunto": {
+    "subscriptionType": "monthly",
+    "paymentMethod": "Stripe",
+    "apiRequests": 19139,
+    "dailyRateLimit": 100000,
+    "apiRequestsDate": "2026-12-25",
+    "extraLimit": 500
+   }
+  },
+  "bulk_US": {
+   "http": 200,
+   "ok": true,
+   "byte": 6545452,
+   "riassunto": {
+    "titoli": 43609,
+    "date": [
+     "2026-12-24"
+    ],
+    "esempio": {
+     "code": "DDDX",
+     "date": "2026-12-24",
+     "close": 0.0013,
+     "adjusted_close": 0.0013,
+     "volume": 0
+    }
+   }
+  },
+  "bulk_XETRA": {
+   "http": 200,
+   "ok": true,
+   "byte": 153,
+   "riassunto": {
+    "titoli": 1,
+    "date": [
+     "2026-12-25"
+    ],
+    "esempio": {
+     "code": "XFRD",
+     "date": "2026-12-25",
+     "close": 66.95,
+     "adjusted_close": 66.95,
+     "volume": 0
+    }
+   }
+  },
+  "bulk_PA": {
+   "http": 200,
+   "ok": true,
+   "byte": 1112,
+   "riassunto": {
+    "titoli": 7,
+    "date": [
+     "2026-12-25"
+    ],
+    "esempio": {
+     "code": "JPNY",
+     "date": "2026-12-25",
+     "close": 45120.25,
+     "adjusted_close": 45120.25,
+     "volume": 0
+    }
+   }
+  },
+  "bulk_AS": {
+   "http": 200,
+   "ok": true,
+   "byte": 1074,
+   "riassunto": {
+    "titoli": 7,
+    "date": [
+     "2026-12-25"
+    ],
+    "esempio": {
+     "code": "BTCE",
+     "date": "2026-12-25",
+     "close": 39.666,
+     "adjusted_close": 39.666,
+     "volume": 0
+    }
+   }
+  },
+  "storico_EXPD": {
+   "http": 200,
+   "ok": true,
+   "byte": 1242892,
+   "riassunto": {
+    "righe": 10644,
+    "dal": "1984-09-26",
+    "al": "2026-12-24"
+   }
+  },
+  "delistati_US": {
+   "http": 200,
+   "ok": true,
+   "byte": 8485418,
+   "riassunto": {
+    "totale": 61201,
+    "azioni": 33675
+   }
+  },
+  "eod_delistata": {
+   "http": 200,
+   "ok": true,
+   "byte": 85483,
+   "riassunto": {
+    "ticker": "AAAB_old",
+    "righe": 771,
+    "dal": "2000-01-03",
+    "al": "2003-01-29"
+   }
+  },
+  "intraday_1h": {
+   "http": 200,
+   "ok": true,
+   "byte": 103838,
+   "riassunto": {
+    "barre": 658,
+    "ultima": "2026-12-24 18:00:00"
+   }
+  },
+  "real_time": {
+   "http": 200,
+   "ok": true,
+   "byte": 182,
+   "riassunto": {
+    "code": "EXPD.US",
+    "timestamp": 1798135200,
+    "close": 202.87,
+    "change_p": 0.7549
+   }
+  },
+  "real_time_xetra": {
+   "http": 200,
+   "ok": true,
+   "byte": 180,
+   "riassunto": {
+    "code": "SXR8.XETRA",
+    "timestamp": 1798043760,
+    "close": 742.7
+   }
+  },
+  "dividendi": {
+   "http": 200,
+   "ok": true,
+   "byte": 2535,
+   "riassunto": {
+    "n": 14
+   }
+  },
+  "split": {
+   "http": 200,
+   "ok": true,
+   "byte": 205,
+   "riassunto": {
+    "n": 4
+   }
+  },
+  "tecnico_sma": {
+   "http": 200,
+   "ok": true,
+   "byte": 377365,
+   "riassunto": {
+    "n": 10595,
+    "ultimo": {
+     "date": "2026-12-24",
+     "sma": 197.4401
+    }
+   }
+  },
+  "calendario_utili": {
+   "http": 403,
+   "ok": false,
+   "byte": 0,
+   "riassunto": null
+  },
+  "calendario_eco": {
+   "http": 403,
+   "ok": false,
+   "byte": 0,
+   "riassunto": null
+  },
+  "notizie": {
+   "http": 200,
+   "ok": true,
+   "byte": 15224,
+   "riassunto": {
+    "n": 3
+   }
+  },
+  "fondamentali": {
+   "http": 403,
+   "ok": false,
+   "byte": 0,
+   "riassunto": null
+  },
+  "borse": {
+   "http": 200,
+   "ok": true,
+   "byte": 9957,
+   "riassunto": {
+    "totale": 70,
+    "euro": [
+     "F",
+     "STU",
+     "MU",
+     "HA",
+     "DU",
+     "HM",
+     "XETRA",
+     "LU",
+     "VI",
+     "PA",
+     "BR",
+     "MC",
+     "LS",
+     "AS",
+     "HE",
+     "IR",
+     "AT",
+     "ZSE",
+     "EUFUND"
+    ]
+   }
+  },
+  "milano": {
+   "http": 404,
+   "ok": false,
+   "byte": 0,
+   "riassunto": null
+  },
+  "piano_dopo": {
+   "http": 200,
+   "ok": true,
+   "byte": 305,
+   "riassunto": {
+    "apiRequests": 19581,
+    "dailyRateLimit": 100000
+   }
+  }
+ },
+ "etf_eur": {
+  "SP500": {
+   "isin": "IE00B5BMR087",
+   "simbolo_eur": "SXR8.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    742.7
+   ]
+  },
+  "NASDAQ": {
+   "isin": "IE00B53SZB19",
+   "simbolo_eur": "SXRV.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    1490
+   ]
+  },
+  "EAFE": {
+   "isin": "IE0006WW1TQ4",
+   "simbolo_eur": "EXUS.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    40.855
+   ]
+  },
+  "EM": {
+   "isin": "IE00BKM4GZ66",
+   "simbolo_eur": "IS3N.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    44.179
+   ]
+  },
+  "US10Y": {
+   "isin": "IE00B3VWN518",
+   "simbolo_eur": null,
+   "ultimo": null
+  },
+  "GOLD": {
+   "isin": "IE00B4ND3602",
+   "simbolo_eur": "PPFB.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    65.185
+   ]
+  },
+  "BTC": {
+   "isin": "XS2940466316",
+   "simbolo_eur": "IB1T.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    4.3746
+   ]
+  },
+  "COPPER": {
+   "isin": "GB00B15KXQ89",
+   "simbolo_eur": "OD7C.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    43.044
+   ]
+  },
+  "WTI": {
+   "isin": "GB00B15KXV33",
+   "simbolo_eur": "OD7F.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    15.212
+   ]
+  },
+  "CASH": {
+   "isin": "LU0290358497",
+   "simbolo_eur": "XEON.XETRA",
+   "ultimo": [
+    "2026-12-23",
+    151.251
+   ]
+  }
+ }
+}
