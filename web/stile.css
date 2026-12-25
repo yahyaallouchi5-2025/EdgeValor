@@ -4677,22 +4677,22 @@ svg.sk-fr{width:9px;height:9px;flex:none;fill:#7d8aa0;transition:transform .2s}
  .pfbox2.v3 .pfchi{order:1;padding:6px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
  .pfbox2.v3 .pfform{order:1}.pfbox2.v3 .pfprova{order:2}
  /* riquadri affiancati: Admin + Anomalie, Assistenza + Guida */
- .pfbox2.v3 #pfconto>.pfadmin,.pfbox2.v3 .pfaltro>#sanom,.pfbox2.v3 .pfaltro>#fbapri,.pfbox2.v3 .pfaltro>#gapri{grid-column:auto;margin:0;height:auto;display:flex;align-items:center;gap:9px;
+ .pfbox2.v3 #pfconto>.pfadmin,.pfbox2.v3 .pfaltro>#sanom,.pfbox2.v3 .pfaltro>#fbapri,.pfbox2.v3 .pfaltro>#gapri,.pfbox2.v3 .pfaltro>#appapri{grid-column:auto;margin:0;height:auto;display:flex;align-items:center;gap:9px;
   padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:none;font-size:13px}
  .pfbox2.v3 #pfconto>.pfadmin,.pfbox2.v3 .pfaltro>#sanom{order:3;min-height:58px;margin-bottom:4px}
  html .pfpop .pfadmin>span{white-space:normal;line-height:1.3}
  .pfbox2.v3 #sanom .sfreccia{display:none}.pfbox2.v3 #sanom .sdtx b{font-size:13px}
- .pfbox2.v3 #pfconto>.pfadmin:hover,.pfbox2.v3 .pfaltro>#sanom:hover,.pfbox2.v3 .pfaltro>#fbapri:hover,.pfbox2.v3 .pfaltro>#gapri:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--soft)}
+ .pfbox2.v3 #pfconto>.pfadmin:hover,.pfbox2.v3 .pfaltro>#sanom:hover,.pfbox2.v3 .pfaltro>#fbapri:hover,.pfbox2.v3 .pfaltro>#gapri:hover,.pfbox2.v3 .pfaltro>#appapri:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--soft)}
  .pfbox2.v3 .pfabb,.pfbox2.v3 #pfconto>button[disabled]{order:5}
  .pfbox2.v3 .pfrec{order:6}
  .pfbox2.v3 .pflingua:not(.pfoff){order:7;margin-top:4px;padding:10px 8px 4px;border-top:1px solid var(--line)}
  .pfbox2.v3 .pfoff{order:8;padding:4px 8px 10px}
  .pfbox2.v3 .pfmotivo{order:9}
- .pfbox2.v3 .pfaltro>#fbapri,.pfbox2.v3 .pfaltro>#gapri{order:10}
+ .pfbox2.v3 .pfaltro>#fbapri,.pfbox2.v3 .pfaltro>#gapri,.pfbox2.v3 .pfaltro>#appapri{order:10}
  .pfbox2.v3 .pfesci{order:98;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:11px}
  .pfbox2.v3 .pfelim{order:99}
  .pfbox2.v3 #novapri,.pfbox2.v3 #sdati,.pfbox2.v3 #status{display:none}
- html.tst .pfbox2.v3 .pflingua:not(.pfoff),html.tst .pfbox2.v3 #fbapri,html.tst .pfbox2.v3 #gapri{display:none}
+ html.tst .pfbox2.v3 .pflingua:not(.pfoff),html.tst .pfbox2.v3 #fbapri,html.tst .pfbox2.v3 #gapri,html.tst .pfbox2.v3 #appapri{display:none}
  html.tst .pfbox2.v3 .pfoff{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
 }
 /* v9.66 (Ya, 28/11/2026) NIENTE DOPPIONI su telefono e tablet: le schede (Dashboard, Portafogli, Azionario, Mercati) stanno
@@ -8284,18 +8284,22 @@ button.mz-v{width:30px;height:30px;margin-right:-8px}
 .plk-velo.plk-tutto{margin-top:20px}.plk-velo.plk-tutto .plk-in{max-width:680px}
 /* Basic: "Piu' detenuti" resta da sola, su PC si dispone su due colonne invece di allungarsi */
 @media (min-width:901px){.gi-cons>.gi-cc:only-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.gi-cons>.gi-cc:only-child>b,.gi-cons>.gi-cc:only-child>.gi-cs{grid-column:1/-1}}
-/* ---------- v9.603 APP SUL COMPUTER: riquadro in basso a destra (46c_app.js) ---------- */
-.appc{position:fixed;right:22px;bottom:22px;z-index:9000;width:340px;padding:18px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--line));border-radius:18px;background:linear-gradient(180deg,var(--card),var(--card2));box-shadow:0 22px 56px rgba(0,0,0,.55);opacity:0;transform:translateY(14px);transition:opacity .22s,transform .22s}
-.appc.on{opacity:1;transform:none}
-.appc-t{display:flex;align-items:center;gap:13px;padding-right:26px}.appc-t img{border-radius:12px;flex:none}
-.appc h3{margin:0 0 3px;font-size:16px;font-weight:800;text-transform:none;letter-spacing:-.2px;color:var(--ink)}.appc p{margin:0;font-size:13px;line-height:1.4;color:var(--mute)}
-.appc .apora{margin:16px 0 0}
-.appc-ill{display:block;width:100%;margin:14px 0 2px}
-.pc-barra,.pc-dock{fill:var(--soft);stroke:var(--line)}.pc-t{font:600 9px system-ui;fill:var(--ink)}.pc-t.f{font-weight:800}
-.pc-menu>rect:first-child{fill:var(--card2);stroke:var(--line)}.pc-riga{fill:var(--line)}.pc-voce,.pc-file rect{fill:color-mix(in srgb,var(--acc) 32%,transparent)}
-.pc-ic{fill:var(--line)}.pc-ev rect{fill:var(--acc)}.pc-ev text{font:800 8px system-ui;fill:#04211e;text-anchor:middle}
-.appc-p{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}.appc-p li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2)}.appc-p b{color:var(--ink)}
-.appc-p i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:800 12.5px system-ui}
+/* ---------- v9.605 INSTALLA L'APP: una finestra per iPhone, Android, Mac e Windows (46c_app.js) ---------- */
+.apseg.ap4{grid-template-columns:repeat(4,1fr)}.apseg.ap4 button{display:grid;justify-items:center;gap:6px;padding:11px 4px 9px;font-size:12.5px;transition:color .15s,background .15s}
+.apseg.ap4 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.apseg.ap4 button:hover{color:var(--ink)}.apseg.ap4 button.on svg{stroke:var(--acc)}
+.apuno{display:grid;justify-items:center;gap:12px;padding:22px 0 14px;text-align:center}.apuno img{border-radius:16px}.apuno p,.apfatto{margin:0;font-size:14px;color:var(--ink2)}.apfatto{padding:26px 0;text-align:center}
+.apqrw{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:16px 0 10px}.apqr{width:150px;height:150px;border-radius:12px}
+.apqrw b{display:block;font-size:15px;color:var(--ink);margin-bottom:5px}.apqrw small{font-size:13px;line-height:1.45;color:var(--mute)}
+.pc-barra,.pc-dock{fill:#1b1f28;stroke:var(--line)}.pc-t{font:600 9px Inter,system-ui;fill:var(--ink)}.pc-t.f{font-weight:800}
+.pc-menu>rect:first-child{fill:#242a35;stroke:var(--line)}.pc-riga,.pc-ic{fill:#3a4250}.pc-voce{fill:color-mix(in srgb,var(--acc) 34%,#242a35)}
+.pc-ev rect{fill:var(--acc)}.pc-ev text{font:800 8px Inter,system-ui;fill:#04211e;text-anchor:middle}
 @media (prefers-reduced-motion:no-preference){.pc-menu{animation:pcm 4s infinite}.pc-ev{transform-box:fill-box;transform-origin:50% 100%;animation:pce 4s infinite}}
 @keyframes pcm{0%,12%{opacity:0;transform:translateY(-4px)}20%,62%{opacity:1;transform:none}70%,100%{opacity:0}}
 @keyframes pce{0%,66%{opacity:0;transform:translateY(8px) scale(.6)}76%,96%{opacity:1;transform:none}100%{opacity:0}}
+/* pulsante in testata: l'unico con il nome scritto, cosi' si trova al volo; sparisce dentro l'app installata */
+.hddx .hdbtn.hdapp{width:auto;padding:0 14px;gap:8px;display:inline-flex;align-items:center;border-color:color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--ink);white-space:nowrap}.hddx .hdbtn.hdapp span{display:inline}
+.hddx .hdbtn.hdapp svg{stroke:var(--acc)}.hddx .hdbtn.hdapp:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+@media (max-width:1120px){.hddx .hdbtn.hdapp{width:40px;padding:0;justify-content:center}.hddx .hdbtn.hdapp span{display:none}}
+html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
+/* v9.605 telefono: "Invita amici" intero, con "+1 mese" sotto come su PC (prima si leggeva solo "I") */
+@media (max-width:900px){.side.v2 .sdue #invita{flex-wrap:wrap;gap:4px 8px;align-content:center}.side.v2 .sdue #invita>span:not(.schip){flex:1 0 84px;overflow:visible}}

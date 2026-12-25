@@ -16,11 +16,12 @@ try{(function(){
  const pc=matchMedia("(min-width:901px)");
  // v9.191 (Ya: profilo + campanella come nel riferimento) "Novita'" = campanella, Guida e Assistenza solo icone (nome nel title)
  const ICO={nov:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
-  gui:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',ass:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',giu:'<path d="M6 9l6 6 6-6"/>'};
+  gui:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',ass:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',giu:'<path d="M6 9l6 6 6-6"/>',app:'<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/>'};
  const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
  const bar=document.createElement("header");bar.id="hdr";bar.className="hdr";
  bar.innerHTML=`<div class="hdsx"></div><div class="hdcerca"></div>
   <div class="hddx">
+   <button type="button" class="hdbtn hdapp" data-k="appapri" title="${T("Su iPhone, Android, Mac e Windows")}">${svg("app")}<span>${T("Installa l'app")}</span></button>
    <button type="button" class="hdbtn" data-k="nov" title="${T("Novità")}" aria-label="${T("Novità")}">${svg("nov")}<span>${T("Novità")}</span><em class="hdnum" hidden></em></button>
    <button type="button" class="hdbtn" data-k="gapri" title="${T("Guida")}" aria-label="${T("Guida")}">${svg("gui")}<span>${T("Guida")}</span></button>
    <button type="button" class="hdbtn" data-k="fbapri" title="${T("Assistenza")}" aria-label="${T("Assistenza")}">${svg("ass")}<span>${T("Assistenza")}</span></button>

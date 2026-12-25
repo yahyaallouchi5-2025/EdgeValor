@@ -12,7 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
-  {d:"2026-12-25T00:50",t:"EdgeValor come app sul computer",x:"Su Mac e PC si apre in una finestra tutta sua. In Chrome basta un clic, in Safari due passi: li trovi in basso a destra.",s:""},
+  {d:"2026-12-25T00:50",t:"EdgeValor come app, ovunque",x:"Su iPhone, Android, Mac e Windows. Dal computer premi «Installa l'app» in alto; dal telefono la trovi nel Profilo.",s:""},
   {d:"2026-12-25T00:40",t:"Pagine più pulite",x:"Titoli senza ripetizioni in Volatilità e Community e prezzi con il punto delle migliaia: 2.349 si legge al volo.",s:""},
   {d:"2026-12-24T19:30",t:"Simulatore: costo degli errori",x:"In Le mie operazioni segna quelle fatte fuori piano: vedi quanto ti sono costate e quale sarebbe il risultato senza.",s:""},
   {d:"2026-12-24T19:20",t:"Grafico delle idee più fluido",x:"Sposta il grafico con un dito, allarga prezzi e date dagli assi o con due dita. Doppio tocco per tornare all'inizio.",s:""},
