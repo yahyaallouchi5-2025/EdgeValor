@@ -20,8 +20,11 @@ window.ebRigaStato=function(id,nome,ultimo,st,prossimo){try{const box=$("status"
 var gravi=D.sources.filter(s=>/^Download /.test(s.name)&&(s.grave||/manutenzione/.test(s.msg||"")));
 if(gravi.length)setTimeout(()=>{try{window.ebManutenzione&&ebManutenzione({scheda:"sig",codice:gravi[0].codice||"503",
  quando:(D.stato&&D.stato.creato)||"",dal:""});}catch(e){}},0);       // dopo: ebManutenzione e' definita in 20_manutenzione.js
-var al=[];D.sources.forEach(s=>{if(s.msg&&!/^Download /.test(s.name))al.push(`<div class="alert ${s.st=='late'||s.st=='err'?'red':''}"><b>${s.name}:</b> ${esc(s.msg)}</div>`);
- if(s.next_ms&&Date.now()>s.next_ms&&!/^https?:/.test(location.protocol))al.push(`<div class="alert red"><b>${s.name}:</b> sono usciti dati nuovi (${s.next}) dopo questo aggiornamento. ${/^https?:/.test(location.protocol)?"Il sito si aggiorna in automatico a breve.":"Riapri cot_radar.py per scaricarli."}</div>`);});
+/* v9.627 (Ya, 25/12/2026: "Il bilancio Fed ... non e' ancora su FRED" letto da telefono: "preferirei riceverlo solo io")
+   Gli avvisi sulle fonti sono note tecniche: classe "alfonte", visibili solo al fondatore (html.eb-admin, regola in
+   stile.css), come gia' lo stato delle fonti nella barra laterale. Agli utenti la pagina mostra gli ultimi dati validi. */
+var al=[];D.sources.forEach(s=>{if(s.msg&&!/^Download /.test(s.name))al.push(`<div class="alert alfonte ${s.st=='late'||s.st=='err'?'red':''}"><b>${s.name}:</b> ${esc(s.msg)}</div>`);
+ if(s.next_ms&&Date.now()>s.next_ms&&!/^https?:/.test(location.protocol))al.push(`<div class="alert alfonte red"><b>${s.name}:</b> sono usciti dati nuovi (${s.next}) dopo questo aggiornamento. ${/^https?:/.test(location.protocol)?"Il sito si aggiorna in automatico a breve.":"Riapri cot_radar.py per scaricarli."}</div>`);});
 if(M.demo)al.unshift(`<div class="alert red"><b>DATI DIMOSTRATIVI:</b> pagina creata con --demo, i numeri sono finti.</div>`);
 /* X per chiudere un avviso (v6.49): lo stato resta comunque visibile nella barra laterale (pallino rosso).
    L'avviso chiuso non torna finche' il testo e' lo stesso; se cambia (nuovo problema) ricompare. */
@@ -29,7 +32,7 @@ var chiusi=[];try{chiusi=JSON.parse(localStorage.getItem("ebAvvisiChiusi")||"[]"
 al=al.filter(h=>!chiusi.includes(h)).map(h=>h.replace(/<\/div>$/,`<button type="button" class="alx" aria-label="Chiudi avviso" title="Chiudi">&times;</button></div>`));
 $("alerts").innerHTML=al.join("");
 $("alerts").querySelectorAll(".alx").forEach(b=>b.onclick=()=>{const box=b.parentElement;b.remove();
- try{const l=JSON.parse(localStorage.getItem("ebAvvisiChiusi")||"[]");l.push(box.outerHTML.replace(/ class="alert( red)?( alchiuso)?"/,' class="alert$1"'));localStorage.setItem("ebAvvisiChiusi",JSON.stringify(l.slice(-20)));}catch(e){}
+ try{const l=JSON.parse(localStorage.getItem("ebAvvisiChiusi")||"[]");l.push(box.outerHTML.replace(/ alchiuso"/,'"'));localStorage.setItem("ebAvvisiChiusi",JSON.stringify(l.slice(-20)));}catch(e){}
  box.classList.add("alchiuso");setTimeout(()=>box.remove(),250);});
 }catch(e){fail('Stato fonti e avvisi','alerts',e);}
 

@@ -3133,6 +3133,8 @@ html.senzaccesso body>*:not(#porta){visibility:hidden}
 .novp{color:var(--oro);border:1px solid color-mix(in srgb,var(--oro) 50%,transparent)}
 /* v7.95 lo stato dei dati (e il suo puntino rosso sul Profilo) lo vede solo l'admin */
 html:not(.eb-admin) #sdati,html:not(.eb-admin) #status,html:not(.eb-admin) #sanom{display:none!important}
+/* v9.627 avvisi tecnici sulle fonti (02_stato.js): solo il fondatore */
+html:not(.eb-admin) #alerts .alert.alfonte{display:none!important}
 html:not(.eb-admin) #pfapri.pfrit::after{display:none}
 /* v8.05 selettore lingua visibile solo all'admin finche' la traduzione non e' completa */
 /* v9.09 selettore della lingua per tutti */

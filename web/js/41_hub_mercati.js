@@ -107,7 +107,9 @@
  const N={vix:0,graf:{}};let attesa=null;
  function leggiDopo(riprova){if(inCorso||(attesa&&!riprova)||!el.classList.contains("on"))return;const f=[],s=spec();
   if(!X.vixLetto&&N.vix<2&&!chiusa("volat")&&window.ebVolRischio&&ebVolRischio.vix)f.push((N.vix++,ebVolRischio.vix()).then(v=>{if(v){X.vix=v;X.vixLetto=true;X.ko.vix=false;}else if(!X.vix)X.ko.vix=!!riprova;return !!v;}));
-  if(window.ebIdeeOn&&window.ebIdee&&ebIdee.ultime&&Date.now()-ideeAl>12e4)f.push(ebIdee.ultime(12).then(l=>{X.idee=l;ideeAl=Date.now();return true;}));
+  if(window.ebIdeeOn&&window.ebIdee&&ebIdee.ultime&&Date.now()-ideeAl>12e4){ideeAl=Date.now();   // v9.627 l'ora si segna PRIMA della lettura: se fallisce (server giu', senza rete) si riprova tra 2 minuti.
+   //   Prima restava a zero: ogni disegno rilanciava la lettura e ogni lettura fallita ridisegnava, all'infinito (pagina bloccata).
+   f.push(ebIdee.ultime(12).then(l=>{X.idee=l;return true;}));}
   if(X.spec!=s&&(N.graf[s]||0)<2&&!chiusa("grafico")){N.graf[s]=(N.graf[s]||0)+1;const ck=typeof chiaveCandele=="function"?chiaveCandele(s):null,sy=ck&&(ck.sym||(ebCandele.simbolo(ck.k)||[])[0]);
    if(sy)f.push(fetch(EB_RAW+"orari/pubblico/d1/"+encodeURIComponent(sy)+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{const L=((d&&d.d)||[]).filter(r=>r&&r[4]>0);
      if(L.length>5){X.graf={L};X.grafSpec=s;X.spec=s;X.ko.graf=false;return true;}if(X.grafSpec!=s)X.ko.graf=!!riprova;return false;})
