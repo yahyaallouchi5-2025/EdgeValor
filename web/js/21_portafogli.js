@@ -52,7 +52,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  let simCap=100000,simOrz="5",simLeva="1.0";
  try{const c=+localStorage.getItem("ebSimCap");if(c>0)simCap=c;simOrz=localStorage.getItem("ebSimOrz")||simOrz;simLeva=localStorage.getItem("ebSimLeva")||simLeva;}catch(e){}
  const RISK={conservativo:["Basso","r1"],moderato:["Medio","r2"],aggressivo:["Alto","r3"]};
- const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ const pc=(v,d=1)=>{v=ebZ(v,d);return v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";};
  // v9.142 (Ya, 01/12/2026: "In apertura" ancora alle 22): la rotazione si esegue alle 09:00 italiane del suo giorno;
  //   da quel momento i testi passano al passato/presente anche se i prezzi del giorno non sono ancora arrivati
  const partita=ymd=>!!ymd&&Date.now()>=oraRoma(ymd,9).getTime();
@@ -1556,6 +1556,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const g=el.querySelector(".pmc-k [data-chiusura]");if(g){g.textContent=pc(Math.abs(mese)<0.05?0:mese);g.className="pk-v "+(mese>0.05?"up":mese<-0.05?"down":"flat");}
   // i cursori del mese in corso seguono il numero di oggi
   const hc=el.querySelector('.phmleg .pnow[data-modo="r"]');if(hc){hc.style.left=hmPos("r",mese).toFixed(1)+"%";hc.querySelector("em").textContent="ora "+pc(mese);}}
+ // v9.607 il calendario delle borse arriva dopo la pagina: "riapre ..." si riscrive con le festivita' (prima restava "ven 25/12")
+ window.addEventListener("eb-mercati",()=>{if(npOn()&&!npPan)try{disegna();}catch(e){console.warn("[EdgeValor] portafogli: calendario delle borse",e);}});
  window.addEventListener("eb-live",()=>{const p=P.profili.find(x=>x.id==sel);if(!p)return;if(npOn()){try{npVivi(p);}catch(e){console.warn("[EdgeValor] portafogli: prezzi del giorno",e);}}aggiornaEuro(p);liveOggi(p);
   // v7.30 se l'utente sta leggendo un fumetto (i) del conto non si ridisegna (prima si chiudeva da solo all'arrivo dei prezzi)
   const b=el.querySelector("#pconto");if(b&&!contoEdit&&!b.querySelector("details[open]")){b.innerHTML=contoHTML(p);contoEventi(p);}});
@@ -1638,7 +1640,10 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    if(c.k=="AZ"&&pi.azSp)return;const az=p.composizione.find(x=>x.k=="AZ"),peso=c.peso+(c.k=="SP500"&&pi.azSp&&az?az.peso:0);
    if(c.k=="AZ"){const r=pi.righe.filter(x=>x.az);R.push({c,peso,eur:r.reduce((a,x)=>a+(x.q||0)*(x.prezzo||0),0)||capitale*peso/100});return;}
    const r=pi.righe.find(x=>x.k==c.k);R.push({c,peso,r,con:c.k=="SP500"&&!!pi.azSp,eur:r?r.cash?r.obi:r.q!=null&&r.prezzo?r.q*r.prezzo:r.obi:capitale*peso/100});}));
-  return {R,resto:pi.resto,totale:R.reduce((a,x)=>a+x.eur,0)};}
+  // v9.607 le righe senza quote (liquidita' sul conto, prezzo dell'ETF in arrivo) mostrano l'importo obiettivo: quei soldi
+  //   sono ancora dentro pi.resto, quindi si tolgono dall'avanzo (prima comparivano due volte: 10.000 diventava 20.000)
+  const doppi=R.reduce((a,x)=>a+(x.r&&x.r.q==null?x.eur:0),0);
+  return {R,resto:Math.max(0,pi.resto-doppi),totale:R.reduce((a,x)=>a+x.eur,0)};}
  const NP_COL={azioni:"#5b9bff","azioni singole":"var(--acc)",obbligazioni:"#4fd6a3",metalli:"#e9b44c","materie prime":"#f08a3c",crypto:"#a876ff",liquidita:"#566072"};
  function npDett(x,p){const c=x.c;
   if(c.k=="AZ"){const d=document.createElement("div");d.innerHTML=riga(c,p);const z=d.querySelector(".paz,.paz-vuoto");return z?`<div class="np-d pcomp">${z.outerHTML}</div>`:"";}

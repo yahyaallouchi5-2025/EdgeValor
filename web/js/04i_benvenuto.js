@@ -28,7 +28,7 @@
   return d.toLocaleDateString(EN()?"en-GB":"it-IT",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"}).replace(",","")+" · 09:00";};
  const scelto=()=>{try{const s=localStorage.getItem("ebProfilo");return P.profili.find(p=>p.id==s)||null;}catch(e){return null;}};
  const rischio=p=>p.rischio?L("Rischio "+String(p.rischio).toLowerCase(),({basso:"Low",medio:"Medium",alto:"High"}[String(p.rischio).toLowerCase()]||p.rischio)+" risk"):"";
- const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace(".",EN()?".":",")+"%";
+ const sg=(v)=>{v=ebZ(v,1);return (v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace(".",EN()?".":",")+"%";};
  const FRECCIA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  let chiave=null;
  // v9.568 risultato del mese dal calcolo unico (ebMeseOra, 01_base.js): identico a Portafogli, giornata di oggi compresa

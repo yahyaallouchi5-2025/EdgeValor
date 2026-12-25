@@ -16,7 +16,7 @@ try{(function(){const el=$("btc"),C=D.crypto;if(!el)return;
  const M=C.monete,FOND=!!C.fond;
  // ---------- formati (italiano: 1.234,56)
  const pr=v=>v==null?"&ndash;":(v>=1000?fx(v,0):v>=1?fx(v,2):v.toLocaleString(EB_LOC,{maximumSignificantDigits:4}))+"&nbsp;$";
- const pc=(v,d=1)=>v==null?"&ndash;":(v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),d)+"%";
+ const pc=(v,d=1)=>{v=ebZ(v,d);return v==null?"&ndash;":(v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),d)+"%";};
  const cl=v=>v>0?"up":v<0?"down":"";
  const gr=(v,u="")=>v==null?"&ndash;":v>=1e9?fx(v/1e9,v>=1e11?0:1)+"&nbsp;mld"+u:v>=1e6?fx(v/1e6,v>=1e8?0:1)+"&nbsp;mln"+u:fx(v,0)+u;
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
@@ -28,7 +28,10 @@ try{(function(){const el=$("btc"),C=D.crypto;if(!el)return;
  let ord="volu",aperta=null,tutte=false;
  const PRIMI=10;                                      // all'inizio le prime 10: il resto con "Mostra tutte"
  const var_=v=>`<em class="${v>0?"up":v<0?"dn":"mu"}">${pc(v)}</em>`;
- const riga=m=>{const a=(m.spark||[]).filter(v=>v!=null),ap=aperta==m.s;
+ // v9.607 la linea copre lo stesso periodo del numero accanto (7 giorni, o 30 se si ordina per 30 giorni): da telefono:
+ //   li' c'e' un numero solo e una linea di 90 giorni rossa accanto a "+5,1%" verde sembrava un errore. Su computer la
+ //   colonna si chiama "90 giorni" e i numeri hanno ognuno la loro colonna: resta com'era
+ const riga=m=>{const a=(m.spark||[]).filter(v=>v!=null).slice(!matchMedia("(max-width:760px)").matches?0:ord=="v30g"?-31:-8),ap=aperta==m.s;
   return `<button type="button" class="mz-r mz-rc" data-s="${esc(m.s)}" aria-expanded="${ap}">${ico(m)}<b>${esc(m.n)}</b>${ebMz.linea(a,a[a.length-1]>=a[0]?ebMz.V:ebMz.R)}<span class="mz-pz"><em>${pr(m.p)}</em><small>${var_(m[ord=="v1g"||ord=="v30g"?ord:"v7g"])}</small></span><span class="mz-pcs">${var_(m.v1g)}</span><span class="mz-pcs">${var_(m.v7g)}</span><span class="mz-pcs">${var_(m.v30g)}</span><span class="mz-v giu${ap?" su":""}"></span></button>${ap?profilo(m):""}`;};
  // ---------- profilo della moneta e suo grafico: in 43_crypto_profilo.js (file separato per restare leggeri)
  const H={pr,pc,cl,gr,gg,ico};

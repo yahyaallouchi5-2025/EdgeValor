@@ -12,6 +12,8 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-25T09:41",t:"Community più ordinata",x:"Filtri su una riga sola: mercato, long o short e ordine. Nell'app sul computer c'è la freccia per tornare indietro.",s:"idee"},
+  {d:"2026-12-25T09:40",t:"Numeri e linee sullo stesso periodo",x:"Bitcoin e le altre criptovalute mostrano numero e linea sugli stessi giorni, con lo stesso colore. I sussidi USA ora hanno l'esito in calendario.",s:"btc"},
   {d:"2026-12-25T00:50",t:"EdgeValor come app, ovunque",x:"Su iPhone, Android, Mac e Windows. Dal computer premi «Installa l'app» in alto; dal telefono la trovi nel Profilo.",s:""},
   {d:"2026-12-25T00:40",t:"Pagine più pulite",x:"Titoli senza ripetizioni in Volatilità e Community e prezzi con il punto delle migliaia: 2.349 si legge al volo.",s:""},
   {d:"2026-12-24T19:30",t:"Simulatore: costo degli errori",x:"In Le mie operazioni segna quelle fatte fuori piano: vedi quanto ti sono costate e quale sarebbe il risultato senza.",s:""},

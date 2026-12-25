@@ -146,7 +146,7 @@ function cartaComm(gambe,acc){const c=gambe.map(g=>[g,(D.assets[g]||{}).comm]).f
    <div class="sk-dw">${c.map(([g,x])=>`<span class="sk-dg">${ciambella(x.idx,colI(x.idx))}${due?`<i>${g}</i>`:""}</span>`).join("")}</div>`};}
  return {t:"Commercials",v,c:cl,s};}
 function lettura(spec,f,p,k,inv){
- const pc1=x=>`${x>=0?"+":"&minus;"}${fx(Math.abs(x),1)}%`,verde="var(--sb)",rosso="var(--ss)";
+ const pc1=x=>{x=ebZ(x,1);return `${x>0?"+":x<0?"&minus;":""}${fx(Math.abs(x),1)}%`;},verde="var(--sb)",rosso="var(--ss)";
  const t=tre(f),[ud,uv]=f[f.length-1],ven=new Date(ud);ven.setDate(ven.getDate()+3);
  const o=p||D.assets[k]||{},nome=p?p.pair:(o.name||k),gambe=p?[p.base,p.quote]:[k];
  const n3=Math.max(t.u.filter(x=>x[1]>0).length,t.u.filter(x=>x[1]<0).length),compra=t.tot>=0;
@@ -269,7 +269,7 @@ function sintesiFlussi(f){const n=f.length,su=f.filter(x=>x[1]>0).length,giu=f.f
 function profiloCripto(k){const m=((D.crypto||{}).monete||[]).find(x=>x.s==k);if(!m)return `<p class="sk-vuoto">${T("Dati della moneta non disponibili.")}</p>`;
  const en=typeof EB_LANG!="undefined"&&EB_LANG=="en";
  const pr=v=>v==null?"–":(v>=1000?fx(v,0):v>=1?fx(v,2):v.toLocaleString(EB_LOC,{maximumSignificantDigits:4}))+" $";
- const pc=v=>v==null?"–":`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":v<0?"−":""}${fx(Math.abs(v),1)}%</b>`;
+ const pc=(v)=>{v=ebZ(v,1);return v==null?"–":`<b class="${v>0?"up":v<0?"down":""}">${v>0?"+":v<0?"−":""}${fx(Math.abs(v),1)}%</b>`;};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  const r=(t,v,s)=>`<div class="tcr-r"><span>${T(t)}</span><span>${v}${s?`<small>${s}</small>`:""}</span></div>`;
  return `<div class="tcr"><p class="tcr-d">${esc(en&&m.desc_en||m.desc||"")}</p>
@@ -352,7 +352,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  const fascia=`<rect x="${((f.length-3)*bw).toFixed(1)}" y="0" width="${(3*bw).toFixed(1)}" height="${H}" fill="var(--soft)" opacity=".7"/>`;
  const MM=EB_LANG=="en"?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
  const mesi=f.map(([d],i)=>i&&d.slice(5,7)!=f[i-1][0].slice(5,7)?`<span style="left:${((i+.5)/f.length*100).toFixed(2)}%">${MM[+d.slice(5,7)-1]}</span>`:"").join("");
- const sgn=v=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v))+"%";
+ const sgn=(v)=>{v=ebZ(v,2);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v))+"%";};
  // il titolo dentro il testo completo si toglie: e' gia' il titolo della riga (niente doppioni)
  const senzaTitolo=h=>h.replace(/^(<div class="(?:tatt|rnv[^"]*)"><p>|<div class="rnv[^"]*">)?\s*<b>[^<]{2,48}<\/b>\s*(<span class="small">[^<]*<\/span>)?\s*(\([^)]{0,60}\))?\s*:?\s*/,(m,a)=>a||"");
  const carta=c=>c.html?`<div class="sk-c ${c.c||""}">${c.html}</div>`:`<div class="sk-c ${c.c||""}"><small>${c.t}</small><b>${c.v}</b>${c.s?`<em>${c.s}</em>`:""}</div>`;

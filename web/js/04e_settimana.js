@@ -206,7 +206,12 @@ try{(function(){
   if(!sc||!sc.prec||!sc.periodo)return null;
   const dd=new Date(e.data+"T12:00:00Z"),lag=e.codice=="us-jolts"?2:1,m=new Date(Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth()-lag,1));
   const atteso=e.codice=="us-gdp"?null:`${MESI_IT[m.getUTCMonth()]} ${m.getUTCFullYear()}`;
-  if(atteso&&sc.periodo!==atteso)return null;
+  // v9.607 SUSSIDI USA: dato settimanale ("settimana al 19/12"), non mensile. Vale se la settimana finisce da 3 a 9 giorni
+  //   prima dell'uscita (di norma il sabato prima). Col confronto sul mese l'esito non compariva mai.
+  const st=/^settimana al (\d\d)\/(\d\d)$/.exec(sc.periodo);
+  if(st){let f=Date.UTC(dd.getUTCFullYear(),+st[2]-1,+st[1],12);if(f>dd)f=Date.UTC(dd.getUTCFullYear()-1,+st[2]-1,+st[1],12);
+   const g=(dd-f)/864e5;if(g<3||g>9)return null;}
+  else if(atteso&&sc.periodo!==atteso)return null;
   const v=String(sc.prec).replace(/\s+(sull'anno|sul mese|annualizzato)$/,"").replace(/^-/,"−"),a=nume(v);
   let k=mc;
   if(k&&(k.unita!="%"||!/%/.test(v)||a==null||k.prec==null||Math.abs(k.prec-a)>Math.max(1.5,Math.abs(a)*0.5))){console.info("[EdgeValor] esito dato: calendario con misura diversa, non mostrato",n,k);k=null;}

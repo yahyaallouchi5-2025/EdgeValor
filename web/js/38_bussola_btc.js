@@ -27,7 +27,7 @@ try{(function(){const el=$("btc"),X=D.btcmacro;if(!el)return;
  const box=document.createElement("div");box.className="bmsez";
  // la scheda e' tutta della bussola: si mette in cima
  const metti=()=>{if(!el.contains(box))el.prepend(box);};     // la bussola sta sempre sopra al termometro
- const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ const pc=(v,d=1)=>{v=ebZ(v,d);return v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  const PAROLA=["Sfavorevole","Poco favorevole","Favorevole","Molto favorevole"];   // v9.459 (Ya: "vento contrario suona male")
  const COL=["var(--s)","var(--warn)","color-mix(in srgb,var(--b) 55%,var(--warn))","var(--b)"];     // colore di ogni punteggio

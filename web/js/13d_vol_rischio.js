@@ -34,7 +34,7 @@
   return S.prom=Promise.all(MERCATI.map(m=>leggi(m[0])).concat([leggi("VIX.INDX")])).then(R=>{
    S.dati=MERCATI.map((m,i)=>({s:m[0],n:m[1],r:calcola(serie(R[i]),m[2])})).filter(x=>x.r);
    const v=serie(R[MERCATI.length]);S.vix=v.length?{v:v[v.length-1][4],g:v[v.length-1][0]}:null;return S;});}
- const sg=(v,d)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d==null?1:d)+"%";
+ const sg=(v,d)=>{v=ebZ(v,d==null?1:d);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d==null?1:d)+"%";};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  function disegna(box){const D=S.dati;if(!D||!D.length){box.innerHTML="";return;}
   const anni=Math.round(D[0].r.anni);

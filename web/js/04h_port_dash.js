@@ -23,7 +23,7 @@ try{(function(){
  // v9.194 (Ya) colori accesi: si riconoscono a colpo d'occhio (stessi in pulsanti, linee, etichette e barre)
  const COL={conservativo:"#1fe5cc",moderato:"#4f8fff",aggressivo:"#b46cff"},CSP="#8a93a3";
  const MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
- const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);
+ const sg=(v,d=1)=>{v=ebZ(v,d);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);};
  // date nella lingua scelta (in inglese "November 2", "Nov 23 2026")
  const EN=typeof EB_LANG!="undefined"&&EB_LANG=="en",MEN=["January","February","March","April","May","June","July","August","September","October","November","December"];
  const dalTxt=EN?MEN[+G.dal.slice(5,7)-1]+" "+(+G.dal.slice(8,10)):+G.dal.slice(8,10)+" "+MM[+G.dal.slice(5,7)-1],

@@ -14,7 +14,7 @@ try{(function(){const el=$("stag");if(!el)return;
   MML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],
   FASI={1:"Forex e metalli",2:"Crypto",3:"ETF USA",4:"Indici"};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";   // data AAAA-MM-GG -> GG/MM/AAAA
- const pc=(v,d=3)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ const pc=(v,d=3)=>{v=ebZ(v,d);return v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";};
  // "adesso" a Roma: giorno della settimana (0 = lunedi'), ora, giorno, mese, settimana ISO
  function roma(){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",weekday:"short",hour:"2-digit",hourCycle:"h23",
    day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);

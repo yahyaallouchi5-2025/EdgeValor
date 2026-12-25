@@ -31,7 +31,7 @@ try{(function(){const el=$("btc"),O=D.onchain,SE=D.btcsent,X=D.btcmacro;if(!el)r
  console.log("[crypto cima] on-chain:",O?O.al+" MVRV "+O.mvrv:"assente","| sentiment:",SE?"si":"no","| bussola:",EB_PREMIUM&&X?X.punteggio+" su 3":"chiusa o assente");
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  const dl=d=>new Date(d+"T12:00:00").toLocaleDateString(EB_LOC,{day:"numeric",month:"short",year:"numeric"});
- const pc=(v,d=1)=>(v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),d)+"%";
+ const pc=(v,d=1)=>{v=ebZ(v,d);return (v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),d)+"%";};
  const nn=(v,d=2)=>v==null?"n/d":(v<0?"&minus;":"")+fx(Math.abs(v),d);
  const usd=v=>fx(v,v<10?2:0)+"&nbsp;$";
  const info=(t)=>`<details class="info"><summary title="${L("Come si legge","How to read it")}" aria-label="${L("Come si legge","How to read it")}">i</summary><div>${t}</div></details>`;

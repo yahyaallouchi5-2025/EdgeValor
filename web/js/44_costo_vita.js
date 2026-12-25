@@ -17,7 +17,7 @@
  const mese=m=>m?MM[+m.slice(5,7)-1]+" "+m.slice(0,4):"";
  const giorno=d=>d?(+d.slice(8,10))+" "+MM[+d.slice(5,7)-1]:"";
  const eu=(v,n=3)=>v==null?"—":fx(v,n);
- const sg=(v,n=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);
+ const sg=(v,n=1)=>{v=ebZ(v,n);return v==null?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);};
  const cent=v=>sg(Math.round(v*1000)/10,1).replace(/,0$/,"")+"\u00a0"+T("cent");   // spazio fisso: "cent" non va a capo da solo
  const TAG={su:["su",T("PRESSIONE AL RIALZO")],giu:["giu",T("PRESSIONE AL RIBASSO")],stabile:["neu",T("STABILE")]};
  const cls=v=>v>0?"su":v<0?"giu":"";
@@ -104,7 +104,7 @@
  const prezzi=c=>{const k=(PA()[c]||{}).k;return k&&k.TOTAL?k.TOTAL.v:null;};
  const prezziH=c=>{const v=prezzi(c);return v==null?"":`<b class="${v>0?"su":v<0?"giu":""}">${pf(v)}%</b>`;};
  function listaPaesi(){const q=CERCA.trim().toLowerCase();
-  const L=Object.keys(NOMI).filter(c=>PA()[c]&&(!q||nomeP(c).toLowerCase().includes(q)));
+  const su=SCELTO?PAESE:suggerito(),L=Object.keys(NOMI).filter(c=>PA()[c]&&(q||c!=su)&&(!q||nomeP(c).toLowerCase().includes(q)));
   L.sort(ORDP=="pr"?(a,b)=>(prezzi(b)??-99)-(prezzi(a)??-99):(a,b)=>nomeP(a).localeCompare(nomeP(b)));
   return L.length?L.map(c=>`<button type="button" class="pap-p${c==PAESE&&SCELTO?" on":""}" data-pap="${c}"><i>${NOMI[c][0]}</i><span>${nomeP(c)}</span>${prezziH(c)}</button>`).join("")
    :`<p class="small">${T("Nessun Paese con questo nome.")}</p>`;}

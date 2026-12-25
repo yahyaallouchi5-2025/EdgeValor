@@ -51,7 +51,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    fr?`Ogni azione &egrave; diventata ${esc(r[0])} azioni (${esc(t.spl.r)}): il prezzo per azione si &egrave; diviso per ${esc(r[0])}, il valore dell'investimento non cambia. I prezzi prima di quella data sono divisi allo stesso modo, cos&igrave; grafico, variazioni e drawdown sono confrontabili.`
      :`Ogni ${esc(r[1])} azioni ne &egrave; rimasta una (${esc(t.spl.r)}): il prezzo per azione si &egrave; moltiplicato per ${esc(r[1])}, il valore dell'investimento non cambia. I prezzi prima di quella data sono rettificati allo stesso modo.`]);
   return righe.map(([c,tit,txt,info])=>`<div class="azev ${c}"><i aria-hidden="true"></i><span><b>${tit}</b>: ${txt}</span><details class="info"><summary title="Cosa significa" aria-label="Cosa significa">i</summary><div>${info}</div></details></div>`).join("");}
- const pc=(v,d=1)=>v==null?'<span class="flat">n/d</span>':`<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"+":""}${fx(v,d)}%</span>`;
+ const pc=(v,d=1)=>{v=ebZ(v,d);return v==null?'<span class="flat">n/d</span>':`<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"+":""}${fx(v,d)}%</span>`;};
  const SIMB={USD:"$",EUR:"€",GBP:"£",CHF:"CHF ",JPY:"¥",HKD:"HK$",CNY:"CN¥",INR:"₹",CAD:"C$",AUD:"A$"};
  const prezzo=(v,val)=>v==null?"n/d":(SIMB[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
  // dove e' quotato il titolo, dal suffisso del ticker di Yahoo (senza suffisso = Stati Uniti)
@@ -170,7 +170,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const filtri=[ST.list!="tutti"?"Listino: "+nomeList(ST.list):"Tutti i listini",ST.set!="tutti"?"Settore: "+nomeSet(ST.set):"Tutti i settori",
    ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",...FILTRI.filter(g=>ST.f[g[0]]).map(([k,n,op])=>n+": "+(op.find(x=>x[0]==ST.f[k])||[,""])[1]),`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
   const d=E.Doc({land:true});d.pagina();const {M,PW}=d,LW=PW-2*M;
-  const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
+  const pct=v=>{v=ebZ(v,1);return v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%";},colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
   const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR "};   // simboli che il PDF sa scrivere
   const prz=(v,val)=>v==null?"n/d":(SP[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
   let y=E.testata(d,T,`Dati al ${gg(d0.aggiornato)} · ${righe.length} titoli · ${filtri}`);
@@ -560,7 +560,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    const C=E.C,d=E.Doc();d.pagina();const {M,PW}=d,LW=PW-2*M,T=`${t.n} (${t.t})`;
    const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR ",CAD:"C$",AUD:"A$"};   // simboli che il PDF sa scrivere
    const prz=v=>v==null?"n/d":(SP[t.val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
-   const pct=(v,n)=>v==null?"n/d":(v>0?"+":"")+fx(v,n==null?1:n)+"%",colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
+   const pct=(v,n)=>{v=ebZ(v,n==null?1:n);return v==null?"n/d":(v>0?"+":"")+fx(v,n==null?1:n)+"%";},colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
    const dl=v=>{if(v==null)return "n/d";const a=Math.abs(v),g=v<0?"-":"";return a>=1e9?g+fx(a/1e9,a>=1e11?0:1)+" mld $":a>=1e6?g+fx(a/1e6,0)+" mln $":g+fx(a,0)+" $";};
    // riquadro "etichetta sopra, valore sotto" (come le caselle della pagina)
    const casella=(x0,y0,w,h,et,val,col,sotto)=>{d.rett(x0,y0,w,h,{f:C.soft,r:6});d.testo(x0+8,y0+12,d.taglia(et.toUpperCase(),w-16,6.6,true),{s:6.6,b:true,c:C.mute});

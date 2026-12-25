@@ -8096,8 +8096,6 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .fc-stato .fc-et{display:block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
 .vfsc .vfchip-s button{white-space:nowrap}
 /* sul telefono, scelto lo strumento, i pulsanti si chiudono: "Cambia strumento" li riapre (prima serviva la tendina) */
-@media (min-width:761px){}
-.vfsc .vfsc-r{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}.vfsc .vfsc-r .vfetich{flex:0 1 auto;width:auto;margin:0}
 /* v9.561 chiusura unica: anche Assistenza (.fb2 .fbx) e Guida (#gchiudi) hanno la stessa X 34x34 con bordo */
 .fb2 .fbx,#gchiudi{box-sizing:border-box;width:34px;height:34px;min-width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);
  display:grid;place-items:center;padding:0;font-size:18px;line-height:1;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
@@ -8303,3 +8301,41 @@ button.mz-v{width:30px;height:30px;margin-right:-8px}
 html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 /* v9.605 telefono: "Invita amici" intero, con "+1 mese" sotto come su PC (prima si leggeva solo "I") */
 @media (max-width:900px){.side.v2 .sdue #invita{flex-wrap:wrap;gap:4px 8px;align-content:center}.side.v2 .sdue #invita>span:not(.schip){flex:1 0 84px;overflow:visible}}
+/* ---------- v9.606 COMMUNITY RIORDINATA (44d_idee.js) ---------- */
+/* computer: (i) e Pubblica salgono sulla riga del selettore Community / Potere d'acquisto, niente piu' riga quasi vuota */
+@media (min-width:641px){#idee.fs-h2>.idtop:has([data-nuova]){justify-content:flex-end;height:46px;margin:-62px 0 16px;pointer-events:none}#idee.fs-h2>.idtop:has([data-nuova])>*{pointer-events:auto}#idee.fs-h2>.idtop .p{margin:0}}
+#idee.fs-h2 .idtop h2 .info{margin:0}
+.idbar{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.idbar .idtabs{flex:1;min-width:0;border:0;margin:0 0 -1px}.idbar .idtabs button{padding:13px 14px;margin:0}
+.idfl{display:flex;align-items:center;gap:10px;flex:none;padding:6px 0}
+.idsel{position:relative;display:block}.idsel select{appearance:none;-webkit-appearance:none;height:36px;padding:0 34px 0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer;transition:border-color .15s}
+.idsel select:hover,.idsel select:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));outline:0}.idsel.on select{border-color:var(--acc);color:var(--acc)}.idsel option{color:var(--ink);background:var(--card)}
+.idsel::after{content:"";position:absolute;right:14px;top:13px;width:6px;height:6px;border:solid var(--mute);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);pointer-events:none}
+.idvers{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.idvers button{height:28px;padding:0 11px;border:0;border-radius:7px;background:none;color:var(--ink2);font:600 12.5px system-ui;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.idvers button:hover{color:var(--ink)}.idvers .l.on{background:rgba(31,196,140,.18);color:#3fe0a6}.idvers .s.on{background:rgba(255,77,77,.16);color:#ff7a7a}
+/* poche idee: le card riempiono la riga invece di lasciare il vuoto; con una sola diventa orizzontale */
+@media (min-width:641px){.idgr.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.idgr.n1{grid-template-columns:1fr}
+ .idgr.n1 .idc{flex-direction:row;min-height:330px}.idgr.n1 .idth{flex:0 0 56%;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}.idgr.n1 .idth img{position:absolute;inset:0}
+ .idgr.n1 .idbd{padding:24px 26px 18px;gap:12px}#idee .idgr.n1 .idc h3{font-size:21px}.idgr.n1 .idc p{font-size:14.5px;line-height:1.6;color:var(--ink2);-webkit-line-clamp:7}}
+@media (min-width:641px) and (max-width:1060px){.idbar{flex-wrap:wrap;gap:0}.idfl{width:100%;padding:0 0 12px}}
+@media (max-width:640px){#idee.fs-h2>.idtop:has([data-nuova]){flex-direction:row-reverse;margin-bottom:10px}#idee.fs-h2>.idtop .p{flex:1;justify-content:center;height:42px;margin:0}
+ .idbar{display:block;margin-bottom:16px}.idbar .idtabs{border-bottom:1px solid var(--line);margin:0}.idfl{padding:12px 0 0;border-top:0}.idbar{border:0}.idsel{flex:1}.idsel select{width:100%;height:40px;font-size:16px}.idvers button{height:32px}}
+/* freccia indietro: solo nell'app installata sul computer, a sinistra della ricerca */
+.hdind{display:none}
+@media (min-width:901px){html.eb-app .hdcerca{display:flex;align-items:center;gap:10px}html.eb-app .hdind{flex:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,opacity .15s}
+ .hdind svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hdind:not(:disabled):hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}.hdind:disabled{opacity:.35;cursor:default}}
+/* allineamenti: selettore, (i) e Pubblica sulla stessa linea; tendina e direzione alte uguali */
+.idsel select{display:block}.idvers{box-sizing:border-box;height:36px;align-items:center}#idee.fs-h2 .idtop h2{height:38px;line-height:1}#idee.fs-h2 .idtop h2 .info>summary{display:grid;vertical-align:middle}
+@media (min-width:641px){#idee.fs-h2>.idtop:has([data-nuova]){margin-top:calc(-16px - var(--fsh,46px));height:var(--fsh,46px);gap:14px}}
+@media (max-width:640px){.idvers{height:40px}}
+/* ---------- v9.607 dall'ispezione notturna ----------
+   COT > Live da telefono: tolta la regola v9.560 che teneva "Strumento" e "Durata del segnale" su una riga sola (la durata
+   finiva fuori dallo schermo). Tornano valide le regole v9.196: affiancate su computer, una sotto l'altra su telefono. */
+/* Pulsanti bassi da telefono: stessa grafica, zona di tocco alta almeno 40px (un ::after invisibile). */
+@media (max-width:760px){.gi-tk.gi-ap,.pec,.np-ap,.nd-fasi button,.mz-pr{position:relative}
+ .gi-tk.gi-ap::after,.pec::after,.np-ap::after,.nd-fasi button::after,.mz-pr::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:40px;transform:translateY(-50%)}
+ .np-ap::after{left:-14px;right:-10px}.gi-tk.gi-ap::after,.nd-fasi button::after{height:28px}}
+/* il Paese gia' in evidenza non si ripete nell'elenco (44_costo_vita.js); titolo e (i) di Volatilita' sulla stessa linea */
+#volat .vltesta .info{margin:0}
+.np-due>:only-child{grid-column:1/-1}                      /* senza la card "Dal vivo" il Simulato riempie la riga */
+@media (max-width:520px){.azi>em{gap:6px;font-size:11px}.azi{padding-left:12px;padding-right:10px}}

@@ -46,11 +46,13 @@ try{(function(){
   return membri(g).some(b=>{const i=info(b),l=loc(i.fuso,d),[h,m]=i.chiude.split(":").map(Number),lim=h*60+m-2,[a,c]=l.hm.split(":").map(Number);return a*60+c>=lim;});}
  // v7.64 chiusure per festivita' da oggi ai prossimi `giorni`: [{ymd, mercati:[...], nome}] in ordine di data.
  //  Un gruppo conta come chiuso solo se TUTTE le sue borse sono chiuse quel giorno feriale (Europa: Xetra, Milano, Parigi...).
- function feste(giorni){const out={},oggi=new Date();
-  for(let k=0;k<=giorni;k++){const d=new Date(oggi.getTime()+k*864e5);
-   GRUPPI.forEach(([g,bb])=>{let nome=null;const tutte=bb.every(b=>{const i=info(b),l=loc(i.fuso,d);if(!i.giorni.includes(l.wd)||!i.festivi[l.ymd])return false;nome=nome||i.festivi[l.ymd];return true;});
-    if(tutte){const l=loc("Europe/Rome",d);(out[l.ymd]=out[l.ymd]||{ymd:l.ymd,mercati:[],nome}).mercati.push(g);}});}
-  return Object.values(out).sort((a,b)=>a.ymd<b.ymd?-1:1);}
+ //  v9.607 si confronta la DATA, non l'istante: di notte in Italia (0:00-6:00) a New York e' ancora il giorno prima, e il
+ //   25/12 risultava festa il 26 per gli USA ("Wall Street aperta" a Natale). Vale per ogni festivita' e ogni borsa.
+ function feste(giorni){const out=[],oggi=loc("Europe/Rome",new Date()).ymd,[y,m,g0]=oggi.split("-").map(Number);
+  for(let k=0;k<=giorni;k++){const d=new Date(Date.UTC(y,m-1,g0+k)),ymd=d.toISOString().slice(0,10),wd=(d.getUTCDay()+6)%7;let r=null;
+   GRUPPI.forEach(([g,bb])=>{const I=bb.map(info);if(!I.every(i=>i.giorni.includes(wd)&&i.festivi[ymd]))return;
+    if(!r){r={ymd,mercati:[],nome:I[0].festivi[ymd]};out.push(r);}r.mercati.push(g);});}
+  return out;}
  window.ebMercati={html,stato,oraIt,aperta:apertaB,allaChiusura,feste};
  fetch("../azioni/calendario.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.borse){CAL=c;window.dispatchEvent(new Event("eb-mercati"));}}).catch(()=>{});
 })();}catch(e){console.warn("mercati",e);}

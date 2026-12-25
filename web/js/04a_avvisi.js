@@ -63,7 +63,8 @@ try{(function(){const sig=$("sig");if(!sig)return;
   try{window.dispatchEvent(new Event("eb-chiuse"));}catch(e){}
   // 3) festa federale USA con Wall Street aperta (oggi e i prossimi 3 giorni)
   for(let k=0;k<=3;k++){const ymd=romaYmd(new Date(Date.now()+k*864e5)),y=+ymd.slice(0,4),nome=festeUsa(y)[ymd]||festeUsa(y+1)[ymd];   // y+1: Capodanno di sabato si osserva il 31/12
-   if(nome&&!chiuse.some(f=>f.ymd==ymd&&f.mercati.includes("USA"))){chiavi.push("festa-"+ymd);
+   // v9.607 solo le due feste in cui Wall Street lavora davvero: se il calendario non arriva, a Natale non si scrive "aperta"
+   if(nome&&/^(Columbus|Veterans)/.test(nome)&&!chiuse.some(f=>f.ymd==ymd&&f.mercati.includes("USA"))){chiavi.push("festa-"+ymd);
     righe.push(`<b>${giornoTxt(ymd)} festa federale USA</b> (${nome}): Wall Street aperta, mercato dei Treasury e uffici federali chiusi. I dati USA possono uscire in ritardo.`);}}
   // 4) ora legale sfasata tra USA e Italia
   const fine=sfasata();

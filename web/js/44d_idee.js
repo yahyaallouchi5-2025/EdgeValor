@@ -151,9 +151,10 @@
     "Le idee sono analisi personali di chi le pubblica, fatte sul grafico di EdgeValor. Per pubblicare apri un grafico e premi <b>Pubblica</b>. Vota, commenta e segui gli autori. Vendita di segnali, pubblicità e link non sono ammessi: usa <b>Segnala</b> nel menu ⋮, alla terza segnalazione il contenuto si nasconde. <a href=\"../legale/#community\" target=\"_blank\" rel=\"noopener\">Regole della Community</a>",
     "Ideas are personal analyses by the people who publish them, made on the EdgeValor chart. To publish, open a chart and press <b>Publish</b>. Vote, comment and follow the authors. Selling signals, advertising and links are not allowed: use <b>Report</b> in the ⋮ menu, at the third report the content is hidden. <a href=\"../legale/#community\" target=\"_blank\" rel=\"noopener\">Community rules</a>")}</div></details></h2>
     <button type="button" class="idbtn p" data-nuova>${ICO.pub}${L("Pubblica un'idea","Publish an idea")}</button></div>
-   <div class="idtabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>
-   <div class="idfil"><button type="button" data-mer="" class="${S.mercato?"":"on"}">${L("Tutti i mercati","All markets")}</button>${MERCATI.map(m=>`<button type="button" data-mer="${m}" class="${S.mercato==m?"on":""}">${EN()?MERC_EN[m]:m}</button>`).join("")}
-    <button type="button" data-dir="1" class="${S.dir==1?"on":""}">▲ Long</button><button type="button" data-dir="-1" class="${S.dir==-1?"on":""}">▼ Short</button></div>`;}
+   ${/* v9.606 (Ya, 25/12/2026: "riordinerei la view") una riga sola: a sinistra quali idee, a destra i filtri (mercato a tendina, direzione) */""}<div class="idbar">
+    <div class="idtabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${S.tab==k?"on":""}" aria-selected="${S.tab==k}">${t}</button>`).join("")}</div>
+    <div class="idfl"><label class="idsel${S.mercato?" on":""}"><select data-mercato aria-label="${L("Mercato","Market")}"><option value="">${L("Tutti i mercati","All markets")}</option>${MERCATI.map(m=>`<option value="${m}"${S.mercato==m?" selected":""}>${EN()?MERC_EN[m]:m}</option>`).join("")}</select></label>
+     <div class="idvers" role="group" aria-label="${L("Direzione","Direction")}"><button type="button" data-dir="1" class="l${S.dir==1?" on":""}" aria-pressed="${S.dir==1}">▲ Long</button><button type="button" data-dir="-1" class="s${S.dir==-1?" on":""}" aria-pressed="${S.dir==-1}">▼ Short</button></div></div></div>`;}
  function vuoto(){const t={evidenza:L("Ancora nessuna idea. Apri un grafico e pubblica la prima.","No ideas yet. Open a chart and publish the first one."),
    recenti:L("Ancora nessuna idea. Apri un grafico e pubblica la prima.","No ideas yet. Open a chart and publish the first one."),
    seguiti:L("Qui trovi le idee degli autori che segui.","Here you find the ideas of the authors you follow."),
@@ -166,7 +167,7 @@
   rpc("idee_lista",{p_tab:S.tab,p_mercato:S.mercato,p_dir:S.dir,p_nick:null,p_limite:30}).then(r=>{if(giro!=S.carica||S.vista!="feed")return;const c=el.querySelector(".idcorpo");if(!c)return;
    if(!r||!r.ok){c.innerHTML=`<p class="idvuoto">${errore(r&&r.errore)}</p>`;return;}
    S.lista=r.idee||[];console.log("[EdgeValor] community: elenco",S.tab,S.mercato||"tutti",S.lista.length);
-   c.innerHTML=S.lista.length?`<div class="idgr">${S.lista.map(carta).join("")}</div>`:vuoto();})
+   c.innerHTML=S.lista.length?`<div class="idgr${S.lista.length<3?" n"+S.lista.length:""}">${S.lista.map(carta).join("")}</div>`:vuoto();})
   .catch(e=>{console.warn("[EdgeValor] community: elenco non letto",e);const c=el.querySelector(".idcorpo");if(c)c.innerHTML=`<p class="idvuoto">${L("Community non disponibile ora, riprova tra poco.","Community not available now, try again shortly.")}</p>`;});
   if(S.admin)moderazione();}
 
@@ -437,7 +438,6 @@
   if((b=q("[data-idea]"))){apri(+b.dataset.idea);return;}
   if(q("[data-indietro]")){feed();return;}
   if((b=q("[data-tab]"))){S.tab=b.dataset.tab;feed();return;}
-  if((b=q("[data-mer]"))){S.mercato=b.dataset.mer||null;feed();return;}
   if((b=q("[data-dir]"))){const d=+b.dataset.dir;S.dir=S.dir==d?null:d;feed();return;}
   if(q("[data-nuova]")){
    // "Pubblica un'idea" dalla Community: si apre un grafico e si illumina il pulsante Pubblica
@@ -508,7 +508,7 @@
   rpc("idee_commenta",{p_id:x.id,p_testo:t}).then(k=>{i.disabled=false;if(!k||!k.ok){er.textContent=erroreR(k);er.hidden=false;return;}
    console.log("[EdgeValor] community: commento",x.id,k.id);apri(x.id);}).catch(()=>{i.disabled=false;er.textContent=errore();er.hidden=false;});}
  function disegna(){const el=sez();if(!el)return;
-  if(!el.dataset.pronta){el.dataset.pronta="1";el.addEventListener("click",clic);el.addEventListener("submit",invia);
+  if(!el.dataset.pronta){el.dataset.pronta="1";el.addEventListener("click",clic);el.addEventListener("change",e=>{const m=e.target.closest("[data-mercato]");if(m){S.mercato=m.value||null;feed();}});el.addEventListener("submit",invia);
    el.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList&&e.target.classList.contains("idc"))apri(+e.target.dataset.idea);
     if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)&&e.target.closest&&e.target.closest(".idinp")){const f=e.target.closest(".idinp");if(f.requestSubmit)f.requestSubmit();}});}
   if(!S.on){el.innerHTML="";return;}

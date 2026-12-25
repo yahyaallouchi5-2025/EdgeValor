@@ -52,7 +52,7 @@
    if(k.NRG&&Math.abs(k.NRG.v)>=5){SPIA="luce";return `${T("Energia")} ${sg(k.NRG.v,0)}% ${T("in un anno: lo vedi anche nelle tue bollette?")}`;}
    if(k.FOOD&&Math.abs(k.FOOD.v)>=3){SPIA="benzina";return `${T("Alimentari")} ${sg(k.FOOD.v,1)}% ${T("in un anno: lo vedi anche nella spesa?")}`;}
    if(k.TOTAL){SPIA="gasolio";return `${T("Inflazione")} ${sg(k.TOTAL.v,1)}%: ${T("cosa noti nei prezzi della tua zona?")}`;}}const base=T("Cosa noti nei prezzi della tua zona questa settimana?");if(!C||!C.carb)return base;
-  const sg=(v,n)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),n),b=C.boll||{};
+  const sg=(v,n)=>{v=ebZ(v,n);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),n);},b=C.boll||{};
   const MM=typeof EB_LANG!="undefined"&&EB_LANG=="en"?["January","February","March","April","May","June","July","August","September","October","November","December"]
    :["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
   const bol=[[T("Bolletta luce"),b.luce,"luce"],[T("Bolletta gas"),b.gas,"gas"]].filter(x=>x[1]&&x[1].m1!=null&&Math.abs(x[1].m1)>=3).sort((x,y)=>Math.abs(y[1].m1)-Math.abs(x[1].m1))[0];

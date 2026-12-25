@@ -281,4 +281,7 @@ Object.assign(EB_EN,{"Report COT, Macro e Crypto più semplici":"Simpler COT rep
  "Grandi investitori: titoli più comprati e più venduti":"Big investors: most bought and most sold stocks",
  "Insider: tutti gli acquisti di gruppo":"Insiders: all cluster purchases",
  "Altri # titoli con Premium":"# more stocks with Premium",
+ "Community più ordinata":"A tidier Community","Filtri su una riga sola: mercato, long o short e ordine. Nell'app sul computer c'è la freccia per tornare indietro.":"Filters on a single row: market, long or short and sorting. The desktop app now has a back arrow.",
+ "Numeri e linee sullo stesso periodo":"Numbers and lines over the same period","Bitcoin e le altre criptovalute mostrano numero e linea sugli stessi giorni, con lo stesso colore. I sussidi USA ora hanno l'esito in calendario.":"Bitcoin and the other cryptocurrencies show number and line over the same days, in the same colour. US jobless claims now have their result in the calendar.",
+ "in # giorni":"in # days",
  "# BTC/blocco":"# BTC/block"});

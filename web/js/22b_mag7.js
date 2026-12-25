@@ -19,7 +19,7 @@
  const num=(v,d=1)=>v==null?"n/d":fx(v,d);
  const seg=v=>v==null?"":(v>0?"+":"");
  const cls=v=>v==null?"flat":v>0?"up":v<0?"down":"flat";
- const pct=(v,d=1)=>`<b class="${cls(v)}">${v==null?"n/d":seg(v)+fx(v,d)+"%"}</b>`;
+ const pct=(v0,d=1)=>{const v=ebZ(v0,d);return `<b class="${cls(v)}">${v==null?"n/d":seg(v)+fx(v,d)+"%"}</b>`;};
  // freccia: verde su, rossa giu', grigia SEMPRE laterale (regola di Ya)
  const fr=t=>t==1?'<i class="m7fr up" title="Trend rialzista: prezzo sopra la media a 200 giorni, media in salita">&#9650;</i>'
   :t==-1?'<i class="m7fr down" title="Trend ribassista: prezzo sotto la media a 200 giorni, media in discesa">&#9660;</i>'

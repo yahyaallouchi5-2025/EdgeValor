@@ -12,7 +12,7 @@ try{(function(){
  if(!E||!E.economie||!E.economie.length){el.innerHTML="";return;}
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
  const meseIt=m=>m?MESI[+m.slice(5,7)-1]+" "+m.slice(0,4):"";
- const pc=(v,d=1)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ const pc=(v,d=1)=>{v=ebZ(v,d);return v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";};
  // le 4 fasi: frase breve, classe colore, nome internazionale ("Investment Clock")
  // v9.107 (Ya, 30/11/2026: "etichette basilari, per chiunque") il 4o elemento e' la MICRO-ETICHETTA dentro il riquadro della mappa
  const FASI={Ripresa:["cresce, inflazione in calo","qe-esp","Recovery","Economia in crescita, inflazione in calo o stabile"],Espansione:["cresce, inflazione in salita","qe-rec","Overheat","Economia in crescita, inflazione in salita"],

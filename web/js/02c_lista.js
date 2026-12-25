@@ -73,7 +73,7 @@ try{(function(){
  function caricaTitoli(){if(titoli||attesa)return attesa||Promise.resolve();
   return attesa=ebElencoAz().then(premJ)
    .then(d=>{titoli=d.titoli||[];}).catch(e=>{console.warn("[EdgeValor] lista: elenco aziende non letto",e);titoli=[];}).finally(()=>{attesa=null;});}
- const pct=v=>v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%",cl=v=>v>0?"up":v<0?"down":"flat";
+ const pct=v=>{v=ebZ(v,1);return v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%";},cl=v=>v>0?"up":v<0?"down":"flat";
  function avviso(t){const a=document.createElement("div");a.className="lavv";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),3200);}
  function rigaAz(tk){const t=(titoli||[]).find(x=>x.t==tk);
   if(!t)return `<div class="lrig" data-az="${esc(tk)}"><div class="ln"><b>${esc(tk)}</b><span>${titoli?"Non più in elenco":'<i class="sk" style="display:inline-block;width:110px;height:11px;border-radius:6px" aria-label="Caricamento"></i>'}</span></div>${stella("az",tk)}</div>`;

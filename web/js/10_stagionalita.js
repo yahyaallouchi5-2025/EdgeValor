@@ -5,7 +5,7 @@
 try{(function(){const S=D.stag||{},el=$("stag"),M12=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
  const tutte=[...D.pairs.map(p=>p.pair),...D.order.filter(k=>D.assets[k])].filter((k,i,a)=>S[k]&&a.indexOf(k)==i);
  if(!tutte.length){el.innerHTML=`<h2>Stagionalit&agrave;</h2><p class="sub">L'archivio storico non e' ancora disponibile: si crea da solo al primo aggiornamento con FRED raggiungibile.</p>`;return;}
- const pc=(v,d=2)=>v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";
+ const pc=(v,d=2)=>{v=ebZ(v,d);return v==null?"n/d":(v>0?"+":"")+fx(v,d)+"%";};
  const nome=k=>D.assets[k]?nm(k):k;   // v9.563 stesso nome delle altre schede ("Oro"), nella lingua del terminale (nm in 01_base.js)
  const attive=tutte.filter(k=>S[k].finestra&&S[k].finestra.robusto).sort((a,b)=>Math.abs(S[b].finestra.score)-Math.abs(S[a].finestra.score));
  let sel=attive[0]||tutte[0];

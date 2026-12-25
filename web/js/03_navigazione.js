@@ -51,19 +51,23 @@ function fusione(t){const G=[[["mkt","Macro"],["notizie","Notizie"]],[["assets",
  //   anche quando la scheda si ridisegna); la sua (i) passa accanto al selettore e apre lo stesso fumetto
  const DUP=["notizie","verifica","paesi","costo","idee"];C.forEach(c=>{const x=$(c[0]);if(x)x.classList.toggle("fs-h2",DUP.includes(c[0]));});
  f.innerHTML=g.map(c=>`<button type="button" role="tab" data-fs="${c[0]}" class="${c[0]==t?"on":""}" aria-selected="${c[0]==t}">${typeof T=="function"?T(c[1]):c[1]}</button>`).join("");
- sez.before(f);f.hidden=false;console.log("[EdgeValor] scheda unita:",g.map(c=>c[0]).join(" + "),"| aperta",t);}
+ sez.before(f);f.hidden=false;sez.style.setProperty("--fsh",(f.offsetHeight||46)+"px");console.log("[EdgeValor] scheda unita:",g.map(c=>c[0]).join(" + "),"| aperta",t);}
 // v9.500 INDIETRO DEL TELEFONO E DEL BROWSER (Ya, 20/12/2026: "entrare in una scheda, uscire, spostarsi senza difficolta'").
 //   Prima cambiare scheda non lasciava traccia nella cronologia: il gesto "indietro" del telefono usciva dal terminale.
 //   Ora ogni cambio di scheda aggiunge una voce (#scheda nell'indirizzo, cosi' anche ricaricando si resta li') e
 //   "indietro" riporta alla scheda di prima. Le finestre che usano gia' la cronologia (grafico a schermo intero, pagina
 //   azienda, pattern) hanno stati loro: qui si guarda solo lo stato {ebT}. DEBUG: console "[EdgeValor] cronologia ..."
 let daStoria=false;
+// v9.606 FRECCIA INDIETRO NELL'APP DEL COMPUTER (Ya, 25/12/2026: "non e' presente la possibilita' di tornare indietro"):
+//   dentro l'app installata il browser non mostra la sua freccia. ebN = quante schede si possono ripercorrere; la freccia
+//   (03d_testata.js, visibile solo con la classe eb-app) si spegne quando non c'e' niente prima.
+function segnaIndietro(){const b=document.querySelector(".hdind");if(b)b.disabled=!(history.state&&history.state.ebN>0);}
 // v9.554 stato di partenza: senza, la PRIMA scheda aperta sostituiva la voce iniziale e "indietro" usciva dal terminale
 try{if(!history.state||!history.state.ebT){const on0=document.querySelector("#nav button[data-t].on");history.replaceState(Object.assign({},history.state||{},{ebT:on0?on0.dataset.t:"sig"}),"");}}catch(e){}
 function storia(t){if(daStoria||!t)return;try{const st=history.state;
-  if(!st||!st.ebT){history.replaceState(Object.assign({},st||{},{ebT:t}),"",location.pathname+location.search+"#"+t);return;}   // prima scheda: nessuna voce in piu'
-  if(st.ebT==t)return;history.pushState({ebT:t},"",location.pathname+location.search+"#"+t);}catch(e){console.warn("[EdgeValor] cronologia:",e);}}
-addEventListener("popstate",e=>{const t=e.state&&e.state.ebT;if(!t)return;const on=document.querySelector("#nav button[data-t].on");
+  if(!st||!st.ebT){history.replaceState(Object.assign({},st||{},{ebT:t}),"",location.pathname+location.search+"#"+t);segnaIndietro();return;}   // prima scheda: nessuna voce in piu'
+  if(st.ebT==t)return;history.pushState({ebT:t,ebN:(st.ebN||0)+1},"",location.pathname+location.search+"#"+t);segnaIndietro();}catch(e){console.warn("[EdgeValor] cronologia:",e);}}
+addEventListener("popstate",e=>{segnaIndietro();const t=e.state&&e.state.ebT;if(!t)return;const on=document.querySelector("#nav button[data-t].on");
  if(on&&on.dataset.t==t)return;                                     // chiusura di una finestra (grafico, azienda): la scheda resta
  daStoria=true;try{go(t);console.log("[EdgeValor] cronologia: indietro a",t);}finally{daStoria=false;}});
 // v9.500 MERCATI A PORTATA DI POLLICE (solo telefono e tablet, dove non c'e' la barra laterale): dentro una scheda dei

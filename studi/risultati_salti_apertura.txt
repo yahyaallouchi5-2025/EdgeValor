@@ -1,0 +1,37 @@
+SALTI DI APERTURA: 1934 titoli, 440207 salti da 2% in su (A fino al 2018: 166570, B dal 2019: 273637)
+Chiusi entro 5 / 20 / 60 sedute, per grandezza (A -> B):
+  rialzo  2-3%       66 -> 71 | 82 -> 84 | 88 -> 90 | n 51624 / 81733
+  rialzo  3-5%       58 -> 63 | 76 -> 78 | 84 -> 85 | n 25436 / 45582
+  rialzo  5-10%      46 -> 45 | 65 -> 62 | 76 -> 73 | n 9036 / 15802
+  rialzo  oltre 10%  36 -> 24 | 54 -> 39 | 67 -> 52 | n 2419 / 3074
+  ribasso 2-3%       69 -> 73 | 85 -> 87 | 93 -> 94 | n 45712 / 71386
+  ribasso 3-5%       61 -> 65 | 80 -> 81 | 89 -> 91 | n 22957 / 39555
+  ribasso 5-10%      46 -> 47 | 66 -> 69 | 79 -> 83 | n 7456 / 13871
+  ribasso oltre 10%  29 -> 25 | 47 -> 47 | 62 -> 65 | n 1930 / 2634
+Per grandezza in movimenti giornalieri del titolo (A -> B, entro 20 sedute):
+  rialzo  <1: 86 -> 85 | 1-1,5: 80 -> 79 | 1,5-2: 76 -> 77 | 2-3: 68 -> 69 | 3-5: 50 -> 51 | >5: 27 -> 27
+  ribasso <1: 88 -> 90 | 1-1,5: 84 -> 85 | 1,5-2: 80 -> 81 | 2-3: 74 -> 72 | 3-5: 60 -> 57 | >5: 33 -> 29
+Quale stima sbaglia meno su B (Brier, entro 20 sedute):
+  fisso    0.1581
+  misura   0.1513
+  vol      0.1477
+  titolo   0.1457
+Taratura su B della stima migliore: detto -> avvenuto
+  titolo 33 -> 30 (n 1680) | 47 -> 43 (n 2693) | 55 -> 55 (n 7796) | 66 -> 66 (n 16381) | 76 -> 76 (n 63168) | 85 -> 85 (n 149345) | 93 -> 92 (n 30233)
+Se dopo N sedute e' ancora aperto, chiuso entro le 20 successive (tutti, rialzo / ribasso):
+  ancora aperto dopo  1: 66 (A 67, B 66) / 73 (A 72, B 73)
+  ancora aperto dopo  5: 45 (A 47, B 44) / 53 (A 53, B 53)
+  ancora aperto dopo 10: 34 (A 35, B 33) / 42 (A 41, B 43)
+  ancora aperto dopo 20: 23 (A 24, B 22) / 32 (A 31, B 33)
+Ancora aperto da N sedute: chiuso nelle 20 dopo, per grandezza in movimenti giornalieri (<1,5 | 1,5-3 | 3-5 | >5), A -> B
+  rialzo  1-2    73 -> 71 | 63 -> 60 | 43 -> 41 | 23 -> 25
+  rialzo  3-5    61 -> 57 | 53 -> 48 | 38 -> 34 | 20 -> 21
+  rialzo  6-10   49 -> 45 | 43 -> 39 | 32 -> 29 | 17 -> 18
+  rialzo  11-20  38 -> 34 | 33 -> 32 | 25 -> 26 | 15 -> 18
+  rialzo  21-40  26 -> 22 | 23 -> 23 | 18 -> 19 | 12 -> 12
+  ribasso 1-2    79 -> 80 | 71 -> 68 | 53 -> 52 | 28 -> 28
+  ribasso 3-5    67 -> 68 | 61 -> 57 | 46 -> 45 | 25 -> 25
+  ribasso 6-10   55 -> 57 | 50 -> 49 | 39 -> 40 | 21 -> 21
+  ribasso 11-20  45 -> 45 | 40 -> 42 | 32 -> 34 | 19 -> 17
+  ribasso 21-40  34 -> 36 | 29 -> 33 | 25 -> 26 | 17 -> 16
+TABELLA {"su": [72, 61, 42, 24, 58, 50, 36, 20, 46, 41, 30, 18, 35, 32, 25, 17, 23, 23, 18, 12], "giu": [79, 69, 52, 28, 67, 58, 45, 25, 56, 49, 40, 21, 45, 41, 33, 18, 35, 32, 26, 17]}

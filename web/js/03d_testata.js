@@ -34,9 +34,10 @@ try{(function(){
  // v9.65 (Ya): il pulsante che stringe/allarga la barra NON sta in testata: resta in cima alla barra laterale
  // v9.79 la ricerca in alto e' un campo vero con i risultati sotto (02c_lista.js, ebLista.cercaQui): non si sposta piu'
  //   il pulsante della barra laterale (che apriva la ricerca della watchlist laggiu')
- ce.innerHTML=`<label class="scerca hdq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+ ce.innerHTML=`<button type="button" class="hdind" disabled title="${T("Indietro")}" aria-label="${T("Indietro")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><label class="scerca hdq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
   <input id="hdq" type="search" placeholder="${T("Cerca in tutto il terminale")}" aria-label="${T("Cerca in tutto il terminale")}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hdris"><kbd>/</kbd></label>
   <div id="hdris" class="hdris" role="listbox" hidden></div>`;
+ ce.querySelector(".hdind").onclick=()=>history.back();if(typeof segnaIndietro=="function")segnaIndietro();
  try{window.ebLista&&ebLista.cercaQui&&ebLista.cercaQui($("hdq"),$("hdris"));}catch(e){console.warn("[EdgeValor] ricerca in alto:",e);}
  const mossi=[[side.querySelector(".blogo"),sx]].filter(x=>x[0])
   .map(([el,dove])=>{const casa=document.createComment("testata");el.before(casa);return {el,dove,casa};});

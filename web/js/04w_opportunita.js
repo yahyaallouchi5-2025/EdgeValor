@@ -27,7 +27,7 @@ try{(function(){
  const O=D.opp;if(!O||!Array.isArray(O.etf))return;
  const EN=EB_LANG=="en",LOC=EN?"en-US":"it-IT";
  const COL={vicino:"#4fd6a3",posizione:"#5b9bff",liquida:"#f5a524",chiusa:"#f5a524"};   // ribassista (non usato): #f2716b
- const sg=(v,d=2)=>v==null||isNaN(v)?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);
+ const sg=(v,d=2)=>{v=ebZ(v,d);return v==null||isNaN(v)?"—":(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d);};
  const MM=EN?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
  const MESI=EN?["January","February","March","April","May","June","July","August","September","October","November","December"]
   :["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];

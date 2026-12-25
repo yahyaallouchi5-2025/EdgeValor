@@ -22,7 +22,7 @@
  const DENTRO={mkt:"Driver del mercato e liquidità della Fed",stag:"Come si muove ogni mercato, mese per mese",volat:"Quanto si muove ogni mercato e con chi",grafico:"Candele, indicatori e disegni"};
  const V="#4fd6a3",R="#f2716b",G="#3a4250",LUC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
  const chiusa=k=>typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM&&(k=="grafico"||(window.EB_CHIUSE||[]).includes(k));
- const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v),d)+"%",ombra=v=>v>0?"up":v<0?"down":"";
+ const sg=(v,d=1)=>{v=ebZ(v,d);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d)+"%";},ombra=v=>{v=ebZ(v,1);return v>0?"up":v<0?"down":"";};
  // ---- figure (SVG o barre): nessuna libreria
  const linea=(a,c)=>{if(!a||a.length<3)return "";const lo=Math.min(...a),hi=Math.max(...a),k=(hi-lo)||1;
   return `<svg viewBox="0 0 120 34" preserveAspectRatio="none"><path d="${a.map((v,i)=>(i?"L":"M")+(i/(a.length-1)*120).toFixed(1)+" "+(31-(v-lo)/k*28).toFixed(1)).join("")}" style="stroke:${c}"/></svg>`;};
@@ -31,6 +31,10 @@
   return `<svg class="hx-ca" viewBox="0 0 240 34" preserveAspectRatio="none">${a.map((r,i)=>{const x=(i+.5)*p,su=r[4]>=r[1];return `<g class="${su?"up":"down"}"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y(r[2])}" y2="${y(r[3])}"/><rect x="${(x-p*.3).toFixed(1)}" width="${(p*.6).toFixed(1)}" y="${y(Math.max(r[1],r[4]))}" height="${Math.max(.8,Math.abs(y(r[1])-y(r[4]))).toFixed(1)}"/></g>`;}).join("")}</svg>`;};
  // ---- dati che arrivano dopo: si leggono una volta, poi la card si ridisegna
  const X={vix:null,idee:null,graf:null,spec:null};let ideeAl=0;
+ // v9.607 Bitcoin: numero e linea sullo stesso periodo (60 giorni) e stesso colore. Prima il numero era di oggi (+0,1% verde)
+ //   e la linea di 60 giorni (rossa): sembrava un errore. La variazione di oggi sta in cima alla scheda Crypto.
+ const btcSotto=m=>{const a=(m.spark||[]).slice(-60),v=a.length>2&&a[0]>0?(m.p/a[0]-1)*100:null;
+  return v==null?"":`<em class="${ombra(v)}">${sg(v)}</em> in ${a.length} giorni`;};
  // ---- ogni card: [riga piccola, valore, riga sotto, figura]; null = dato non disponibile
  const CARD={
   mkt(){const F=D.fed;return F&&F.regime?["Liquidità della Fed",esc(F.regime),`${sg(F.nl4)} in 4 settimane`,linea((F.spark_nl||[]).slice(-25),"var(--acc)")]:null;},
@@ -38,7 +42,7 @@
   stag(){const m=new Date().getMonth(),S=((D.stag||{}).SP500||{}).mesi,x=S&&S[m];if(!x||!x.n)return null;const mx=Math.max(...S.map(v=>v&&v.n?v.su/v.n:0))||1;
    return [`S&amp;P 500 a ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][m]}`,`${x.su} su ${x.n}`,"anni in rialzo",`<span class="hx-m">${S.map((v,i)=>`<i${i==m?' class="on"':""} style="height:${Math.max(8,(v&&v.n?v.su/v.n:0)/mx*100).toFixed(0)}%"></i>`).join("")}</span>`];},
   volat(){const v=X.vix;return v?["S&amp;P 500, oscillazione",`±${fx(v.v/16,1)}%`,"al giorno",`<span class="hx-s"><i style="left:${Math.max(3,Math.min(97,(v.v-10)/25*100)).toFixed(1)}%"></i></span><span class="hx-e"><span>calma</span><span>agitata</span></span>`]:null;},
-  btc(){const m=((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m&&m.p?["Bitcoin",`${fx(m.p,0)} $`,m.v1g==null?"":`<em class="${ombra(m.v1g)}">${sg(m.v1g)}</em> oggi`,linea((m.spark||[]).slice(-60),(m.spark||[]).slice(-60)[0]>m.p?R:V)]:null;},
+  btc(){const m=((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m&&m.p?["Bitcoin",`${fx(m.p,0)} $`,btcSotto(m),linea((m.spark||[]).slice(-60),(m.spark||[]).slice(-60)[0]>m.p?R:V)]:null;},
   paesi(){const P=(D.paesi||{}).paesi||[],n=P.length,c=P.filter(x=>x.stato=="crescita").length;return n?["Economie in crescita",`${c} su ${n}`,`PIL ${D.paesi.anno}`,barra([[c,V],[n-c,R]])]:null;}};
  // sagome grigie per le schede chiuse: solo forma, nessun dato (un'onda, barre in fila, una scala, candele inventate)
  const VELO={mkt:linea([...Array(25)].map((_,i)=>Math.sin(i/2.4)+Math.sin(i/5)),"#6b7482"),stag:`<span class="hx-m">${[...Array(12)].map((_,i)=>`<i style="height:${45+(i*37)%50}%"></i>`).join("")}</span>`,volat:'<span class="hx-s"></span>',

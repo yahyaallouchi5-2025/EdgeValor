@@ -75,8 +75,11 @@ function ebNumero(t,rif){let s=String(t==null?"":t).replace(/[\s\u00a0'’]/g,""
  if(pz.length>2)return n(pz.join(""));const dec=n(pz.join(".")),mig=n(pz.join(""));if(pz[1].length!=3||/^[+-]?0?$/.test(pz[0]))return dec;
  if(rif>0&&dec>0&&mig>0)return Math.abs(Math.log(dec/rif))<=Math.abs(Math.log(mig/rif))?dec:mig;
  return k==(EB_LOC=="en-US"?",":".")?mig:dec;}
-const fx=(n,d=2)=>n==null||isNaN(n)?"n/d":n.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
-const sg=(n,d=2)=>n==null||isNaN(n)?"n/d":(n>0?"+":"")+fx(n,d);
+// v9.607 (Ya, 25/12/2026: "Neutra -0,0%") valore che arrotondato a d decimali vale zero -> 0 esatto: niente "-0,0%" o "+0,0%",
+//   ne' verde o rosso su uno zero. Da usare in ogni funzione che scrive un numero con il segno.
+const ebZ=(n,d=2)=>n==null||isNaN(n)?n:+Math.abs(n).toFixed(d)===0?0:n;
+const fx=(n,d=2)=>n==null||isNaN(n)?"n/d":ebZ(n,d).toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
+const sg=(n,d=2)=>{n=ebZ(n,d);return n==null||isNaN(n)?"n/d":(n>0?"+":"")+fx(n,d);};
 /* v9.82 MAI "n/d" IN PAGINA (Ya, 28/11/2026: "non voglio piu' vederlo in nessun dato, nessuna scheda: al massimo mi
    arriva l'anomalia"). Un solo punto per tutto il terminale: ogni "n/d" scritto da qualunque scheda (anche dai dati del
    server) diventa un trattino discreto "‒" (U+2012, usato SOLO per i dati mancanti). Il controllo visivo automatico

@@ -5,7 +5,7 @@ L = lambda p: open(os.path.join(R, p), encoding="utf-8").read()
 
 def test_indietro_e_riga_mercati():
     s = L("js/03_navigazione.js")
-    assert "function storia(t)" in s and 'addEventListener("popstate"' in s and "history.pushState({ebT:t}" in s
+    assert "function storia(t)" in s and 'addEventListener("popstate"' in s and "history.pushState({ebT:t,ebN:(st.ebN||0)+1}" in s
     assert "function schedeMercati(t)" in s and 'const MADRE={notizie:"mkt",verifica:"assets",corr:"volat",costo:"paesi"}' in s
     assert "storia(b.dataset.t);schedeMercati(b.dataset.t);" in s
 

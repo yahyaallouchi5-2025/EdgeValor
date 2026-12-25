@@ -60,7 +60,7 @@
   return null;}
  function fmtP(v){var a=Math.abs(v),d=a>=1000?1:a>=10?2:a>=1?4:5;
   return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});}
- function fmtPc(v){return (v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";}
+ function fmtPc(v){v=ebZ(v,1);return (v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";}
  function fmtD(t,ora,en){var o={timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",year:"numeric"};if(ora){o.hour="2-digit";o.minute="2-digit";}
   return new Date(t).toLocaleString(en?"en-GB":"it-IT",o).replace(",","");}
  var ICO={pieno:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
