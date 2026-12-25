@@ -10,9 +10,9 @@ def test_indietro_e_riga_mercati():
     assert "storia(b.dataset.t);schedeMercati(b.dataset.t);" in s
 
 def test_paesi_fuori_dal_gruppo_community():
-    # v9.595 Paesi ha la sua voce: nel selettore della Community resta solo Potere d'acquisto
+    # v9.609 Potere d'acquisto sta accanto a Paesi; la Community delle idee resta da sola
     s = L("js/03_navigazione.js")
-    assert '[["idee","Community"],["costo","Potere d\'acquisto"]]' in s and '["idee","Community"]];' in s
+    assert '[["paesi","Paesi"],["costo","Potere d\'acquisto"]]' in s and '["idee","Community"]];' in s
     assert "__fsDir" not in s + L("js/41_hub_mercati.js")
 
 def test_riga_solo_senza_barra_laterale():

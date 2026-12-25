@@ -41,7 +41,8 @@ document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>{docum
 //   idee accesa (window.ebIdeeOn, 44d_idee.js) il terzo gruppo e' Community (idee) + Potere d'acquisto.
 // v9.595 (Ya, 24/12/2026: "togli questa scheda duplicata") Paesi ha la sua voce e la sua card in Mercati: esce dal gruppo.
 function fusione(t){const G=[[["mkt","Macro"],["notizie","Notizie"]],[["assets","COT"],["verifica","Live"]],
-  window.ebIdeeOn?[["idee","Community"],["costo","Potere d'acquisto"]]:[["paesi","Paesi"],["costo","Community"]]],C=G.flat();
+  /* v9.609 Potere d'acquisto parla di un Paese (prezzi, lavoro, carburanti): sta accanto a Paesi. La Community delle idee resta sola */
+  [["paesi","Paesi"],["costo","Potere d'acquisto"]]],C=G.flat();
  {const p=$("paesi");if(p&&!C.some(c=>c[0]=="paesi"))p.classList.remove("fs-h2");}      // da sola: il suo titolo si rivede
  let f=$("fsub");const g=G.find(x=>x.some(c=>c[0]==t)),sez=$(t);
  if(!g||!sez){if(f)f.hidden=true;return;}
@@ -76,7 +77,7 @@ addEventListener("popstate",e=>{segnaIndietro();const t=e.state&&e.state.ebT;if(
 const MERC=[["mkt","Macro"],["assets","COT"],["stag","Stagionalità"],["volat","Volatilità"],["btc","Crypto"],["paesi","Paesi"],["idee","Community"]];   // Community solo se accesa per l'account
 const MADRE={notizie:"mkt",verifica:"assets",corr:"volat",costo:"paesi"};
 // la scheda madre: con la Community accesa "Potere d'acquisto" sta con lei, altrimenti con i Paesi (usata anche da 03c_sidebar.js)
-var ebMadre=t=>t=="costo"&&window.ebIdeeOn?"idee":MADRE[t]||t;
+var ebMadre=t=>MADRE[t]||t;
 function schedeMercati(t){let r=$("msub");const m=ebMadre(t),dentro=MERC.some(x=>x[0]==m);
  if(!dentro){if(r)r.hidden=true;return;}
  if(!r){r=document.createElement("div");r.id="msub";r.className="msub";r.setAttribute("role","tablist");r.setAttribute("aria-label","Mercati");

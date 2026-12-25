@@ -93,7 +93,7 @@
    '<div class="rvctl"><button type="button" class="rvz" data-rvz="-1" title="'+L("Riduci","Zoom out")+'" aria-label="'+L("Riduci","Zoom out")+'">−</button>'+
    '<button type="button" class="rvz" data-rvz="1" title="'+L("Ingrandisci","Zoom in")+'" aria-label="'+L("Ingrandisci","Zoom in")+'">+</button>'+
    '<button type="button" class="rvz" data-rvz="0" hidden title="'+L("Vista iniziale","Initial view")+'" aria-label="'+L("Vista iniziale","Initial view")+'">'+ICO.rivedi+'</button>'+
-   '<button type="button" class="rvana" data-rvv="img">'+L("Analisi","Analysis")+'</button></div></div>'+
+   '<button type="button" class="rvana" data-rvv="img">'+L("Vedi l'analisi","See the analysis")+'</button></div></div>'+
    '<button type="button" class="rvbig" data-rvv="gra"'+(vedi?"":" hidden")+' title="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'" aria-label="'+L("Com'è andata dopo la pubblicazione","How it went after publication")+'">'+ICO.play+'</button>'+
    '<button type="button" class="rvfsb" data-rvfs title="'+L("Schermo intero","Full screen")+'" aria-label="'+L("Schermo intero","Full screen")+'">'+ICO.pieno+'</button>';
   var cv=box.querySelector("canvas"),gra=box.querySelector(".rvgra"),info=box.querySelector(".rvinfo"),msg=box.querySelector(".rvmsg"),big=box.querySelector(".rvbig");
@@ -125,7 +125,7 @@
   function anima(){var W=S.W;if(!W)return;clearInterval(S.tm);var N=W.B.length,da=W.ip+1,passi=Math.min(N-da,70),k=0;S.n=da;disegna();if(passi<1){S.n=N;return;}
    S.tm=setInterval(function(){k++;S.n=k>=passi?N:Math.round(da+(N-da)*k/passi);disegna();if(k>=passi){clearInterval(S.tm);S.tm=0;consiglio();}},45);}
   /* v9.600 una riga sola, la prima volta: come si muove il grafico; sparisce al primo gesto o dopo 5 secondi */
-  function consiglio(){var t=box.querySelector(".rvtip");if(!t||S.detto)return;S.detto=1;t.textContent=matchMedia("(pointer:coarse)").matches?L("Trascina il grafico o gli assi, due dita per lo zoom","Drag the chart or the axes, two fingers to zoom"):L("Trascina il grafico o gli assi","Drag the chart or the axes");
+  function consiglio(){var t=box.querySelector(".rvtip");if(!t||S.detto)return;S.detto=1;t.textContent=matchMedia("(pointer:coarse)").matches?L("Trascina, due dita per lo zoom","Drag, two fingers to zoom"):L("Trascina il grafico o gli assi","Drag the chart or the axes");
    t.hidden=false;setTimeout(function(){t.classList.add("via");},5000);}
   function carica(){messaggio(L("Carico le candele…","Loading candles…"));
    Promise.all([candele(o),statoAutore()]).then(function(Q){var R=Q[0],st=Q[1];if(!R){messaggio("");vedi=false;vista("img");return;}

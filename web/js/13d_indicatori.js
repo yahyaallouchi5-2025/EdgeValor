@@ -180,6 +180,23 @@ const EB_IND=(function(){
     Restituisce: alto/fondo (livelli del box in corso candela per candela), stop (stop della posizione aperta),
     box = [{a: candela dell'alto, k: conferma, b: fine (o ultima), t: alto, f: fondo, e: "su"|"giu"|"", ok: valido
     per l'acquisto, m: alto = massimo a 52 settimane}], op = [{i: candela d'acquisto, px, u: candela d'uscita (null = aperta), pu, r: risultato %}]. */
+ /* v9.608 SALTI DI APERTURA (azioni, candele giornaliere). Salto = apertura lontana almeno `min` % dalla chiusura del giorno prima;
+    si chiude quando il prezzo torna a quella chiusura (anche il giorno stesso). Per un salto ancora aperto la tabella SALTI_P
+    dice quante volte su 100 si e' chiuso nelle 20 sedute dopo: dipende dalla direzione, da quante sedute e' aperto (riga:
+    1-2, 3-5, 6-10, 11-20, 21-40) e da quanto e' grande rispetto al movimento giornaliero del titolo nelle 60 sedute prima
+    (colonna: sotto 1,5 volte, 1,5-3, 3-5, oltre 5). Studio: studi/studio_salti_apertura.py, 440.207 salti su 1.934 titoli,
+    stessi valori (pochi punti di differenza) fino al 2018 e dal 2019. Oltre 40 sedute il salto non si mostra piu'.
+    Restituisce: livello (chiusura da raggiungere del salto aperto piu' recente) e salti = [{i, u: seduta di chiusura o null,
+    liv, ap, s: salto %, z, p: volte su 100 o null}]. DEBUG: EB_IND.calcola("salti",{o,h,l,c},{min:2}).salti */
+ const SALTI_P={su:[72,61,42,24,58,50,36,20,46,41,30,18,35,32,25,17,23,23,18,12],giu:[79,69,52,28,67,58,45,25,56,49,40,21,45,41,33,18,35,32,26,17]};
+ function salti(K,p){const n=K.c.length,O=K.o||K.c,C=K.c,H=K.h,Lo=K.l,out=[],liv=N(n),mn=(p.min||2)/100;
+  for(let i=61;i<n;i++){if(!(C[i-1]>0)||O[i]==null)continue;const s=O[i]/C[i-1]-1;if(Math.abs(s)<mn||Math.abs(s)>.6)continue;
+   let m=0,q=0;for(let j=i-60;j<i;j++){const x=Math.log(C[j]/C[j-1]);m+=x;q+=x*x;}const v=Math.sqrt(Math.max(0,q/60-(m/60)**2));if(!(v>.003))continue;
+   let u=null;for(let j=i;j<n;j++)if(s>0?Lo[j]<=C[i-1]:H[j]>=C[i-1]){u=j;break;}
+   const z=Math.abs(s)/v,g=n-i;let pr=null;   // g = sedute passate, compresa quella del salto
+   if(u==null&&g<=40){const riga=g<3?0:g<6?1:g<11?2:g<21?3:4,col=z<1.5?0:z<3?1:z<5?2:3;pr=SALTI_P[s>0?"su":"giu"][riga*4+col];}
+   out.push({i,u,liv:C[i-1],ap:O[i],s:s*100,z,p:pr});}
+  const a=out.filter(x=>x.p!=null).pop();if(a)for(let j=a.i;j<n;j++)liv[j]=a.liv;return {livello:liv,salti:out};}
  function darvas(K,p){const n=K.c.length,H=K.h,Lo=K.l,C=K.c,O=K.o||K.c,cf=Math.max(2,Math.round(p.conf||3)),alt=(p.alt||10)/100,dur=Math.max(1,Math.round(p.dur||15)),
    soloMax=p.mass!="no",perd=(p.perd||10)/100,pic=(p.picco||20)/100,alto=N(n),fondo=N(n),stop=N(n),box=[],op=[],mx=mass(H,252);
   let st=0,top=null,ti=-1,bot=null,bi=-1,cur=null,pos=null;
@@ -238,6 +255,7 @@ const EB_IND=(function(){
   {id:"dpo",nome:"Detrend (DPO)",cat:"Oscillatori",dove:"sotto",par:[P("n","Periodo",21,4,200),{k:"centrato",nome:"Centrato",def:"no",scelte:["no","sì"]}],linee:["dpo"],f:dpo},
   {id:"bollinger",nome:"Bande di Bollinger",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("dev","Deviazioni",2,0.5,4,0.5)],linee:["media","alta","bassa"],f:boll},
   {id:"darvas",nome:"Box di Darvas",cat:"Tendenza",dove:"prezzo",par:[P("conf","Conferma (sedute)",3,2,6),P("alt","Altezza massima del box %",10,2,40,0.5),P("dur","Durata minima (sedute)",15,3,60),{k:"mass",nome:"Solo ai massimi a 52 settimane",def:"sì",scelte:["sì","no"]},P("perd","Perdita massima %",10,2,30,0.5),P("picco","Massimo dal picco %",20,5,50,1)],linee:["alto","fondo","stop"],f:darvas},
+  {id:"salti",nome:"Salti di apertura",cat:"Tendenza",dove:"prezzo",azioni:true,par:[P("min","Salto minimo %",2,1,10,0.5)],linee:["livello"],f:salti},
   {id:"keltner",nome:"Canale di Keltner",cat:"Volatilità",dove:"prezzo",par:[P("n","Periodo",20,5,200),P("mult","Moltiplicatore ATR",2,0.5,5,0.5)],linee:["media","alta","bassa"],f:kelt},
   {id:"atr",nome:"ATR",cat:"Volatilità",dove:"sotto",par:[P("n","Periodo",14,2,100)],linee:["atr"],f:atr},
   {id:"volume",nome:"Volume",cat:"Volume",dove:"sotto",vol:true,par:[P("n","Media",20,2,200)],linee:["volume","media"],f:volm},

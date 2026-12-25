@@ -12,6 +12,8 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-25T11:01",t:"Salti di apertura sul grafico",x:"Azionario: tra gli indicatori di tendenza trovi i salti ancora aperti e quante volte su 10 si richiudono in 20 sedute.",s:"azioni"},
+  {d:"2026-12-25T11:00",t:"Potere d'acquisto accanto a Paesi",x:"Prezzi, lavoro e carburanti di ogni Paese stanno ora nella scheda Paesi. La Community ha la sua pagina.",s:"costo"},
   {d:"2026-12-25T09:41",t:"Community più ordinata",x:"Filtri su una riga sola: mercato, long o short e ordine. Nell'app sul computer c'è la freccia per tornare indietro.",s:"idee"},
   {d:"2026-12-25T09:40",t:"Numeri e linee sullo stesso periodo",x:"Bitcoin e le altre criptovalute mostrano numero e linea sugli stessi giorni, con lo stesso colore. I sussidi USA ora hanno l'esito in calendario.",s:"btc"},
   {d:"2026-12-25T00:50",t:"EdgeValor come app, ovunque",x:"Su iPhone, Android, Mac e Windows. Dal computer premi «Installa l'app» in alto; dal telefono la trovi nel Profilo.",s:""},

@@ -331,6 +331,8 @@ CSS_IDEA = """
 .ipc{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}.ipc:last-child{border-bottom:0}.ipc>div{min-width:0}
 .ipc b{font-size:14px}.ipc small{color:var(--mute);margin-left:8px;font-size:12.5px}.ipc p{margin:3px 0 0;color:var(--ink2);overflow-wrap:anywhere}
 .ipcl{margin-top:6px}
+body{background:#0a0d13!important}.cielo,.aurora{display:none!important}.pag{padding-top:36px;padding-bottom:24px}footer{margin-top:28px;padding-top:44px;background:none}
+.iprv,.ipau,.ipmerc,.ipinp,.ipb{border-color:#1e242e}.ipau,.ipmerc,.ipinp,.ipb{background:#11151c}
 .ipov{position:fixed;inset:0;z-index:120;background:rgba(3,7,15,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .ipov[hidden]{display:none}.ipovb{max-width:440px;width:100%;padding:24px;border-radius:18px;border:1px solid var(--line);background:#0d1526;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .ipovb h2{margin:0 0 8px;font-size:21px}.ipovb p{margin:0 0 18px;color:var(--ink2);line-height:1.55}.ipovf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
@@ -364,6 +366,7 @@ JS_IDEA = """<script>(function(){var API="__API__",PUB="__PUB__",$=function(x){r
   if(!j||!j.ok){fine("Questa idea non c'è più oppure non è pubblica.");return;}
   var x=j.idea,cm=j.commenti||[],a=j.autore||{},img=API+"/storage/v1/object/public/istantanee/x/"+encodeURIComponent(x.img)+".png";
   var dir=x.dir>0?'<span class="ipd l">▲ Long</span>':x.dir<0?'<span class="ipd s">▼ Short</span>':'<span class="ipd n">→ Neutro</span>';
+  /* v9.609 la direzione non si ripete se e' gia' nel titolo ("BTC Long") */if(/\\b(long|short)\\b/i.test(x.titolo||""))dir="";
   var ini=es(String(x.nome||"?").slice(0,1)),tf=es(TFC[x.tf]||x.tf);
   document.title=x.titolo+" · "+x.nick+" · EdgeValor";
   console.log("[EdgeValor] idea pubblica",id,x.nome,x.tf,cm.length+" commenti");

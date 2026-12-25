@@ -7959,7 +7959,7 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .ebrv.rvfs .rvgra canvas,.ebrv:fullscreen .rvgra canvas{touch-action:none}
 .rvgra canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .rvctl .rvz svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.rvtip{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:99px;background:rgba(23,26,33,.94);border:1px solid rgba(46,196,182,.4);color:#d2d7df;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .35s}.rvtip.via{opacity:0}
+.rvtip{position:absolute;left:44%;bottom:38px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:99px;background:rgba(23,26,33,.94);border:1px solid rgba(46,196,182,.4);color:#d2d7df;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .35s}.rvtip.via{opacity:0}
 .rvinfo{position:absolute;left:12px;top:10px;right:220px;display:flex;flex-wrap:wrap;gap:4px 16px;font:12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#9aa3b1;pointer-events:none}
 .rvinfo b{color:#eef1f5;font-weight:700}.rvinfo b.su{color:#1fc48c}.rvinfo b.giu{color:#f2716b}
 .rvctl{position:absolute;right:58px;top:10px;display:flex;gap:8px}
@@ -7989,7 +7989,7 @@ html.rvbloc,html.rvbloc body{overflow:hidden}
 .ebrv.rvdue .rvimg img{max-height:min(62vh,640px)}
 .ebrv.rvdue:fullscreen .rvimg,.ebrv.rvdue.rvfs .rvimg{flex:1.2}.ebrv.rvdue:fullscreen .rvgra,.ebrv.rvdue.rvfs .rvgra{flex:1}
 /* v9.535 un solo riquadro con Play: "Analisi" e' un pulsante che riporta all'immagine */
-.rvctl button.rvana{cursor:pointer;user-select:none}.rvctl button.rvana:hover{border-color:#2ec4b6;color:#2ec4b6}
+.rvctl button.rvana{cursor:pointer;user-select:none;color:#e8ecf2;border-color:rgba(46,196,182,.5)}.rvctl button.rvana:hover{border-color:#2ec4b6;color:#2ec4b6}
 .rvbig{background:#2ec4b6;color:#03141a;border:0;box-shadow:0 8px 26px rgba(46,196,182,.4)}
 /* RIVEDI fine */
 /* v9.532 vista dell'idea con il grafico dell'autore (13c_candele.js, opz.idea): riga dei numeri e comandi che modificano nascosti */
@@ -8328,6 +8328,10 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 .idsel select{display:block}.idvers{box-sizing:border-box;height:36px;align-items:center}#idee.fs-h2 .idtop h2{height:38px;line-height:1}#idee.fs-h2 .idtop h2 .info>summary{display:grid;vertical-align:middle}
 @media (min-width:641px){#idee.fs-h2>.idtop:has([data-nuova]){margin-top:calc(-16px - var(--fsh,46px));height:var(--fsh,46px);gap:14px}}
 @media (max-width:640px){.idvers{height:40px}}
+/* ---------- v9.608 SALTI DI APERTURA sul grafico delle azioni (13c_candele.js) ---------- */
+.vfc-sal{fill-opacity:.07;pointer-events:none}.vfc-sal.su{fill:var(--sb)}.vfc-sal.giu{fill:var(--ss)}.vfc-sal.ap{fill-opacity:.14}
+.vfc-sall{stroke-width:1.4;stroke-dasharray:5 4;pointer-events:none}.vfc-sall.su{stroke:var(--sb)}.vfc-sall.giu{stroke:var(--ss)}
+.vfc-salt{pointer-events:none}.vfc-salt rect{fill:var(--card2);stroke:var(--line)}.vfc-salt text{font:700 11px Inter,system-ui;fill:var(--ink);text-anchor:middle}
 /* ---------- v9.607 dall'ispezione notturna ----------
    COT > Live da telefono: tolta la regola v9.560 che teneva "Strumento" e "Durata del segnale" su una riga sola (la durata
    finiva fuori dallo schermo). Tornano valide le regole v9.196: affiancate su computer, una sotto l'altra su telefono. */
@@ -8339,3 +8343,5 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 #volat .vltesta .info{margin:0}
 .np-due>:only-child{grid-column:1/-1}                      /* senza la card "Dal vivo" il Simulato riempie la riga */
 @media (max-width:520px){.azi>em{gap:6px;font-size:11px}.azi{padding-left:12px;padding-right:10px}}
+/* v9.609 Potere d'acquisto: (i), Paese e data sulla stessa linea; la (i) dopo il Paese */
+#costo.fs-h2 .pa-h .pa-sel{margin:0}#costo.fs-h2 .pa-h h2{margin:0;order:2}#costo.fs-h2 .pa-h h2 .info{margin:0}#costo.fs-h2 .pa-h>:not(h2):not(.pa-sel){order:3}
