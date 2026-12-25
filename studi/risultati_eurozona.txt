@@ -1,0 +1,35 @@
+[paniere Eurozona] 7342 giorni, 1996-03-18 - 2026-12-24, valore finale 877.2 (base 100)
+Periodo 2006-01-03 - 2026-12-24. Misura in euro, Treasury coperti, costi inclusi.
+
+=== Conservativo ===
+                                            STUDIO 2006-2015     |   VERIFICA 2016-oggi    | crisi 2008   2020   2022 | in dollari | esito
+                                          CAGR   Vol  MaxDD   R/V |  CAGR   Vol  MaxDD   R/V |
+0  attuale                                 4.5   5.0   -8.0 0.900 |   4.6   4.8   -7.1 0.958 |  -2.5   -4.4   -6.7 |     15%    | 
+E1 Eurozona al posto di Europa/Asia        4.5   5.0   -7.7 0.900 |   4.5   4.7   -7.1 0.957 |  -2.8   -4.5   -6.8 |     15%    | PROMOSSA
+E2 1/3 dell'S&P 500 in Eurozona            4.1   5.1   -7.8 0.804 |   4.4   4.7   -7.0 0.936 |  -3.2   -4.4   -6.6 |     10%    | scartata
+E3 meta' dell'S&P 500 in Eurozona          4.0   5.1   -7.7 0.784 |   4.2   4.7   -7.0 0.894 |  -3.5   -4.5   -6.6 |      8%    | scartata
+E4 Eurozona-first (S&P 500 -> Eurozona)    3.5   5.3   -7.5 0.660 |   3.9   4.8   -7.3 0.812 |  -4.5   -4.6   -6.4 |      0%    | scartata
+M1 materie prime: 5% solo rame             4.6   4.9   -7.8 0.939 |   4.5   5.0   -7.3 0.900 |  -3.0   -4.4   -6.5 |     15%    | scartata
+M2 materie prime: 5% solo petrolio         4.7   5.2   -8.1 0.904 |   5.0   4.8   -7.1 1.042 |  -2.5   -4.3   -6.9 |     15%    | scartata
+
+=== Moderato ===
+                                            STUDIO 2006-2015     |   VERIFICA 2016-oggi    | crisi 2008   2020   2022 | in dollari | esito
+                                          CAGR   Vol  MaxDD   R/V |  CAGR   Vol  MaxDD   R/V |
+0  attuale                                 5.7   7.1  -10.7 0.803 |   6.7   6.7   -7.4 1.000 |  -5.4   -7.1   -5.7 |     30%    | 
+E1 Eurozona al posto di Europa/Asia        5.7   7.1  -10.4 0.803 |   6.6   6.7   -7.4 0.985 |  -5.2   -7.4   -5.7 |     30%    | scartata
+E2 1/3 dell'S&P 500 in Eurozona            5.0   7.2  -10.3 0.694 |   6.1   6.5   -7.7 0.938 |  -5.7   -7.1   -5.5 |     20%    | scartata
+E3 meta' dell'S&P 500 in Eurozona          4.8   7.2  -10.3 0.667 |   5.8   6.4   -7.8 0.906 |  -6.2   -7.1   -5.4 |     15%    | scartata
+E4 Eurozona-first (S&P 500 -> Eurozona)    3.8   7.6  -10.2 0.500 |   5.1   6.6   -8.3 0.773 |  -8.9   -7.3   -5.1 |      0%    | scartata
+M1 materie prime: 5% solo rame             5.9   7.1  -10.7 0.831 |   6.5   6.9   -8.1 0.942 |  -5.7   -7.3   -6.4 |     30%    | scartata
+M2 materie prime: 5% solo petrolio         5.9   7.2  -10.5 0.819 |   6.8   6.8   -7.5 1.000 |  -5.3   -7.3   -6.1 |     30%    | scartata
+
+=== Aggressivo ===
+                                            STUDIO 2006-2015     |   VERIFICA 2016-oggi    | crisi 2008   2020   2022 | in dollari | esito
+                                          CAGR   Vol  MaxDD   R/V |  CAGR   Vol  MaxDD   R/V |
+0  attuale                                10.2  10.6  -13.9 0.962 |  13.1   9.7   -9.9 1.351 |  -6.8   -9.1   -5.1 |     46%    | 
+E1 Eurozona al posto di Europa/Asia       10.3  10.4  -14.0 0.990 |  12.5   9.5  -10.1 1.316 |  -6.7   -9.3   -5.1 |     46%    | scartata
+E2 1/3 dell'S&P 500 in Eurozona            9.4  10.1  -12.9 0.931 |  12.1   9.3   -9.5 1.301 |  -8.2   -9.1   -4.9 |     36%    | scartata
+E3 meta' dell'S&P 500 in Eurozona          9.1  10.1  -12.9 0.901 |  12.4   9.4  -10.0 1.319 |  -8.4   -9.1   -4.8 |     30%    | scartata
+E4 Eurozona-first (S&P 500 -> Eurozona)    8.1  10.2  -12.9 0.794 |  11.4   9.2  -11.0 1.239 | -11.1   -9.2   -4.2 |     14%    | scartata
+M1 materie prime: 5% solo rame            10.2  10.3  -12.9 0.990 |  13.1   9.9  -10.2 1.323 |  -7.1   -9.2   -5.6 |     46%    | scartata
+M2 materie prime: 5% solo petrolio        10.3  10.5  -12.9 0.981 |  13.3   9.6  -10.0 1.385 |  -6.8   -9.3   -5.3 |     46%    | scartata

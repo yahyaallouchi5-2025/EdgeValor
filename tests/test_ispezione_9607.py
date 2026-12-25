@@ -59,7 +59,7 @@ class Ispezione(unittest.TestCase):
 
     def test_portafogli_avanzo_una_volta(self):
         """Le righe senza quote non si contano sia nell'importo sia nell'avanzo (10.000 diventava 20.000)."""
-        self.assertIn("resto:Math.max(0,pi.resto-doppi)", leggi("21_portafogli.js"))
+        self.assertIn("resto:Math.max(0,avanzo-doppi)", leggi("21_portafogli.js"))          # v9.615: dentro npQuadra
 
 
 if __name__ == "__main__":

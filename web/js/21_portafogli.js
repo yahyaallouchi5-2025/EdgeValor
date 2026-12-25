@@ -1638,12 +1638,22 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function npRighe(p){const pi=PIANO=piano(p),R=[];
   MACRO.forEach(g=>p.composizione.filter(c=>g[1].includes(c.classe)&&c.peso>0).forEach(c=>{
    if(c.k=="AZ"&&pi.azSp)return;const az=p.composizione.find(x=>x.k=="AZ"),peso=c.peso+(c.k=="SP500"&&pi.azSp&&az?az.peso:0);
-   if(c.k=="AZ"){const r=pi.righe.filter(x=>x.az);R.push({c,peso,eur:r.reduce((a,x)=>a+(x.q||0)*(x.prezzo||0),0)||capitale*peso/100});return;}
-   const r=pi.righe.find(x=>x.k==c.k);R.push({c,peso,r,con:c.k=="SP500"&&!!pi.azSp,eur:r?r.cash?r.obi:r.q!=null&&r.prezzo?r.q*r.prezzo:r.obi:capitale*peso/100});}));
-  // v9.607 le righe senza quote (liquidita' sul conto, prezzo dell'ETF in arrivo) mostrano l'importo obiettivo: quei soldi
-  //   sono ancora dentro pi.resto, quindi si tolgono dall'avanzo (prima comparivano due volte: 10.000 diventava 20.000)
-  const doppi=R.reduce((a,x)=>a+(x.r&&x.r.q==null?x.eur:0),0);
-  return {R,resto:Math.max(0,pi.resto-doppi),totale:R.reduce((a,x)=>a+x.eur,0)};}
+   // v9.615 ogni riga dice se il suo importo e' COMPRATO (quote intere x prezzo) o TEORICO (obiettivo del modello: liquidita'
+   //   sul conto, prezzo in arrivo, azioni che non ci stanno). Gli importi teorici sono ancora dentro l'avanzo del conto.
+   if(c.k=="AZ"){const r=pi.righe.filter(x=>x.az),comp=r.reduce((a,x)=>a+(x.q||0)*(x.prezzo||0),0);R.push({c,peso,eur:comp||capitale*peso/100,teorico:!comp});return;}
+   const r=pi.righe.find(x=>x.k==c.k),comprato=!!(r&&!r.cash&&r.q!=null&&r.prezzo);
+   R.push({c,peso,r,con:c.k=="SP500"&&!!pi.azSp,eur:comprato?r.q*r.prezzo:r&&r.obi!=null?r.obi:capitale*peso/100,teorico:!comprato});}));
+  const Q=npQuadra(R,pi.resto),scarto=Q.totale+Q.resto-capitale;
+  // controllo di quadratura a ogni disegno: righe + avanzo = capitale. Se non torna si vede in console e nel Registro anomalie
+  if(Math.abs(scarto)>Math.max(1,capitale*0.0005)){console.warn("[EdgeValor] portafogli: gli importi non quadrano",{profilo:p.id,capitale,totale:Q.totale,resto:Q.resto,scarto});
+   window.ebErrore&&window.ebErrore("portafogli quadratura",`profilo ${p.id}, capitale ${capitale}: righe ${Math.round(Q.totale)} + avanzo ${Math.round(Q.resto)}, scarto ${Math.round(scarto)}`);}
+  return {R,resto:Q.resto,totale:Q.totale};}
+ // v9.615 QUADRATURA degli importi (Ya, 25/12/2026: "la somma dei controvalori deve coincidere con il capitale").
+ //   avanzo = capitale - quote comprate (dal piano). Le righe TEORICHE mostrano soldi che sono ancora in quell'avanzo:
+ //   si tolgono una volta sola, cosi' righe + avanzo del conto = capitale. Prima si toglievano solo le righe senza
+ //   quote del piano: le azioni scelte che non ci stavano (e un mercato senza riga) comparivano due volte.
+ function npQuadra(R,avanzo){const doppi=R.reduce((a,x)=>a+(x.teorico?x.eur:0),0);
+  return {doppi,resto:Math.max(0,avanzo-doppi),totale:R.reduce((a,x)=>a+x.eur,0)};}
  const NP_COL={azioni:"#5b9bff","azioni singole":"var(--acc)",obbligazioni:"#4fd6a3",metalli:"#e9b44c","materie prime":"#f08a3c",crypto:"#a876ff",liquidita:"#566072"};
  function npDett(x,p){const c=x.c;
   if(c.k=="AZ"){const d=document.createElement("div");d.innerHTML=riga(c,p);const z=d.querySelector(".paz,.paz-vuoto");return z?`<div class="np-d pcomp">${z.outerHTML}</div>`:"";}
