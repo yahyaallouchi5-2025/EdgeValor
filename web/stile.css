@@ -8587,3 +8587,16 @@ html.ridotta .side.v2 .spiede::before{display:none}
 @media (max-width:600px){.card.pcfr table.pcfa-t th,.card.pcfr table.pcfa-t td{padding-top:5px!important;padding-bottom:5px!important}.card.pcfr table.pcfa-t tr.pcfsez td{padding-top:12px!important}
  .pcfa-t td:first-child{line-height:1.25}.pcfa-t td:first-child details.info{display:inline-block;vertical-align:middle;margin-left:4px}
  .pcfa-t td:first-child details.info summary{width:20px;height:20px;font-size:12px}}
+
+/* ---------- v9.648 DRAWDOWN DAL VIVO (Portafogli, card "Dal vivo"): striscia sotto il grafico, come nel Simulato ---------- */
+.np-ddv{margin-top:10px}
+@media(min-width:761px){.np-vivo .np-g{height:186px}}   /* grafico 14px piu' basso e striscia di 50px: le card Dal vivo e Simulato finiscono alla stessa altezza */
+.np-ddh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px;font-size:12px;color:var(--mute)}
+.np-ddn{display:inline-flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}.np-ddn>b{font-size:13.5px;font-weight:700;color:var(--ink)}.np-ddn>b.down{color:var(--s)}
+.np-ddn small{font-size:12px;color:var(--mute)}.np-ddn small b{font-weight:650;color:var(--ink2)}
+.np-ddg{position:relative;height:50px;border-top:1px solid var(--line);touch-action:pan-y;cursor:crosshair}
+.np-ddg svg{display:block;width:100%;height:100%;overflow:visible}
+.np-ddg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.np-ddg path.p{stroke:var(--s);stroke-width:2}.np-ddg path.a{fill:var(--s);opacity:.16;stroke:none}.np-ddg path.b{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.np-ddg i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink2);pointer-events:none}.np-ddg i[hidden]{display:none}
+.np-tip .d small{background:var(--s)}.np-tip .db small{background:transparent;border:1.5px dashed var(--mute);box-sizing:border-box}

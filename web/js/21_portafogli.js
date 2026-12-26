@@ -1705,11 +1705,21 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="np-righe">${A.R.map(x=>{const on=npAp==x.c.k;return `<div class="np-r${on?" on":""}"><button type="button" data-npr="${x.c.k}" aria-expanded="${on}"><i style="background:${NP_COL[x.c.classe]||"#566072"}"></i><b>${esc(x.c.nome)}</b><em data-npp="${x.peso}">${fx(x.peso,1)}%</em><strong>${eur(x.eur)}</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${on?npDett(x,p):""}</div>`;}).join("")}</div>
    <p class="np-no" data-npresto="${Math.round(A.resto)}">${A.resto>=1?`Restano sul conto ${eur(A.resto)}, avanzo delle quote intere. `:""}${npBorsa()}</p>`;}
  const npTesta=(t,dx,ap)=>`<header><h3>${t}</h3>${dx||""}${ap?`<button type="button" class="np-ap" data-npan="${ap}" aria-label="Apri il dettaglio: ${t}">›</button>`:""}</header>`;
+ // v9.648 (Ya, 26/12/2026: spazio vuoto sotto il grafico "Dal vivo", accanto al Simulato che ha la striscia del drawdown)
+ //   DRAWDOWN DAL VIVO: per ogni giorno, quanto il portafoglio (area rossa) e l'S&P 500 (tratteggio) stanno sotto il loro
+ //   massimo toccato dall'inizio del registro. Stessa lettura della striscia del Simulato, sugli stessi giorni del grafico
+ //   sopra. Serie in %: dal rendimento cumulato r si ricava il valore (1 + r/100), il suo massimo progressivo (mai sotto
+ //   il valore di partenza) e la distanza dal massimo. Sotto 5 giorni di registro la striscia non si mostra.
+ const npDD=a=>{let m=1;return a.map(r=>{const v=1+r/100;if(v>m)m=v;return (v/m-1)*100;});};
+ function npVivoDD(S){if(S.p.length<5)return "";const dp=npDD(S.p),ds=npDD(S.sp),lo=Math.min(...dp,...ds,-0.5),H=50,Y=v=>(2+v/lo*(H-6)).toFixed(1),n=dp.length-1,
+   d=v=>v.map((y,i)=>(i?"L":"M")+(i/n*400).toFixed(1)+" "+Y(y)).join(""),mp=Math.min(...dp),ms=Math.min(...ds);
+  return `<div class="np-ddv"><div class="np-ddh"><span>Drawdown</span><span class="np-ddn"><b class="${npCl(mp)}" data-npv="dp">${npPc(mp)}</b><small>S&amp;P 500 <b data-npv="ds">${npPc(ms)}</b></small></span></div>
+   <div class="np-ddg"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d(dp)}L400 2L0 2Z"/><path class="b" d="${d(ds)}"/><path class="p" d="${d(dp)}"/></svg><i hidden></i></div></div>`;}
  // --- 3) dal vivo e simulato
  function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
   return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
    <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p" class="${npCl(u(S.p))}">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b" class="${npCl(u(S.sp))}">${npPc(u(S.sp))}</b></span></div>
-   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
+   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div>${npVivoDD(S)}<div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
    <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm ${npCl(dd)}">${npPc(dd)}</b></span></div>
@@ -1767,18 +1777,21 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    //   alla linea, un punto su ciascuna delle due curve nel giorno scelto, un riquadro con data, i due rendimenti e la
    //   differenza in punti, e la data scritta sotto la linea (non piu' al centro). Stessa scala di npLinee (170, con lo zero).
    const tutti=S.p.concat(S.sp,[0]),lo=Math.min(...tutti),hi=Math.max(...tutti),yPc=v=>(170-4-(v-lo)/((hi-lo)||1)*(170-8))/170*100;
+   const DDp=npDD(S.p),DDs=npDD(S.sp),cd=el.querySelector(".np-ddg i"),gd=el.querySelector(".np-ddg");   // v9.648 striscia del drawdown
    const pp=g.querySelector(".np-pt.p"),pb=g.querySelector(".np-pt.b"),tip=g.querySelector(".np-tip"),punti=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",")+" punti";
    let raf=0,ult=null;
    const disegna=()=>{raf=0;if(!ult)return;const r=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((ult-r.left)/r.width*n))),x=i/n*100;
     c.hidden=pp.hidden=pb.hidden=tip.hidden=false;c.style.left=x+"%";pp.style.left=pb.style.left=x+"%";pp.style.top=yPc(S.p[i])+"%";pb.style.top=yPc(S.sp[i])+"%";metti(i);
     D.textContent=gg(S.d[i]);D.style.left=Math.max(34,Math.min(r.width-34,x/100*r.width))+"px";D.classList.add("on");
-    const df=S.p[i]-S.sp[i];tip.innerHTML=`<b>${gg(S.d[i])}</b><span class="p"><small></small>${esc(p.nome)}<em class="${npCl(S.p[i])}">${npPc(S.p[i])}</em></span><span class="b"><small></small>S&amp;P 500<em class="${npCl(S.sp[i])}">${npPc(S.sp[i])}</em></span><span><small></small>Differenza<em class="${npCl(df)}">${punti(df)}</em></span>`;
+    const df=S.p[i]-S.sp[i];tip.innerHTML=`<b>${gg(S.d[i])}</b><span class="p"><small></small>${esc(p.nome)}<em class="${npCl(S.p[i])}">${npPc(S.p[i])}</em></span><span class="b"><small></small>S&amp;P 500<em class="${npCl(S.sp[i])}">${npPc(S.sp[i])}</em></span><span><small></small>Differenza<em class="${npCl(df)}">${punti(df)}</em></span>${cd?`<span class="d"><small></small>Drawdown<em class="${npCl(DDp[i])}">${npPc(DDp[i])}</em></span><span class="db"><small></small>Drawdown S&amp;P 500<em>${npPc(DDs[i])}</em></span>`:""}`;
+    if(cd){cd.hidden=false;cd.style.left=x+"%";}
     const tw=tip.offsetWidth,px=x/100*r.width,sin=px+14+tw>r.width;tip.style.transform=`translate(${Math.round(Math.max(0,sin?px-14-tw:px+14))}px,4px)`;};
    const mv=e=>{ult=e.clientX;if(!raf)raf=requestAnimationFrame(disegna);};
-   const via=()=>{ult=null;c.hidden=pp.hidden=pb.hidden=tip.hidden=true;D.textContent="";D.classList.remove("on");metti(n);};
+   const via=()=>{ult=null;c.hidden=pp.hidden=pb.hidden=tip.hidden=true;if(cd)cd.hidden=true;D.textContent="";D.classList.remove("on");metti(n);};
    // col mouse sparisce all'uscita; col dito resta sull'ultimo giorno finche' non si tocca fuori dal grafico
    g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});
-   g._via=via;if(!el._vivoFuori){el._vivoFuori=1;document.addEventListener("pointerdown",e=>{const gg2=el.querySelector(".np-g");if(gg2&&gg2._via&&!(e.target&&e.target.closest&&e.target.closest(".np-g")))gg2._via();},true);}}}
+   if(gd){gd.addEventListener("pointermove",mv);gd.addEventListener("pointerdown",mv);gd.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});}   // v9.648 il mirino segue anche sulla striscia
+   g._via=via;if(!el._vivoFuori){el._vivoFuori=1;document.addEventListener("pointerdown",e=>{const gg2=el.querySelector(".np-g");if(gg2&&gg2._via&&!(e.target&&e.target.closest&&e.target.closest(".np-g,.np-ddg")))gg2._via();},true);}}}
  function npLegaR(p){el.querySelectorAll("[data-npr]").forEach(b=>b.onclick=()=>{npAp=npAp==b.dataset.npr?null:b.dataset.npr;npSoldi(p,true);});}
  // righe dell'allocazione: ridisegnate da sole quando cambiano capitale, prezzi del giorno o riga aperta
  function npSoldi(p,riga_){const a=el.querySelector(".np-allq");if(a&&PREM){a.innerHTML=npAlloc(p);npLegaR(p);legaRighe(a);}
