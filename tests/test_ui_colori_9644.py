@@ -27,5 +27,11 @@ class Colori(unittest.TestCase):
         self.assertIn(".np-col b.down,.np-num b.np-ddm.down{color:var(--s)}", leggi("web/stile.css"))
     def test_anno_peggiore(self):
         self.assertIn('<dd class="${cl(f.peggiore)}">${segno(f.peggiore)}</dd>', leggi("web/js/10c_stag_smart.js"))
+class SpaziCard(unittest.TestCase):
+    """v9.645 scala unica degli spazi interni delle card grandi: 20px 24px su computer, 18px 16px su telefono."""
+    def test_scala(self):
+        css = leggi("web/stile.css")
+        self.assertIn("#volat .card,#azioni .card.m7,#stag .sgs .card{padding:20px 24px}", css)
+        self.assertIn("@media(max-width:640px){#volat .card,#azioni .card.m7,#stag .sgs .card{padding:18px 16px}}", css)
 if __name__ == "__main__":
     unittest.main()

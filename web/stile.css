@@ -8558,3 +8558,12 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .ebnv-no{all:unset;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--mute);font-size:19px;cursor:pointer}.ebnv-no:hover{color:var(--ink);background:rgba(255,255,255,.08)}
 @media(max-width:760px){.ebnv{bottom:calc(84px + env(safe-area-inset-bottom));font-size:13px;padding-left:14px}}
 @media(prefers-reduced-motion:reduce){.ebnv{animation:none}}
+
+/* ---------- v9.645 SCALA UNICA DEGLI SPAZI INTERNI DELLE CARD GRANDI (analisi UI del 26/12/2026) ----------
+   Misurato su tutte le schede: le card grandi piu' recenti (Dashboard, Mercati, COT, Crypto) usano 20px 24px su computer
+   e 18px 16px su telefono; tre schede piu' vecchie avevano misure proprie (Volatilita' 18/20 e 15/14, Stagionalita'
+   20/22 e 18/18, Magnifiche 7 18/20 e 16/14). Qui si portano sulla stessa scala, cosi'
+   il contenuto parte alla stessa distanza dal bordo in ogni scheda. Le card piccole (tessere dei settori, degli indici)
+   e le barre dei comandi restano come sono. */
+#volat .card,#azioni .card.m7,#stag .sgs .card{padding:20px 24px}
+@media(max-width:640px){#volat .card,#azioni .card.m7,#stag .sgs .card{padding:18px 16px}}
