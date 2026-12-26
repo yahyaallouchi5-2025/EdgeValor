@@ -11,7 +11,7 @@ Object.assign(EB_EN,{
 ": al rialzo se il prezzo è sopra la sua media degli ultimi # giorni.":": bullish if the price is above its average of the last # days.",
 "= quanto si muove il prezzo: breve (ultimo mese) e lunga (ultimo anno), in % annua.":"= how much the price moves: short (last month) and long (last year), in annual %.",
 ": calma, normale o agitata rispetto agli ultimi # anni. Nei nostri studi, dopo un mese «agitato» il drawdown tipico del mese seguente è circa #%, dopo uno «calmo» circa #%. Tocca un titolo di colonna per ordinare. Sono i # paesi dell'indice MSCI Emergenti; un trattino = nessun ETF dedicato.":": calm, normal or turbulent versus the last # years. In our studies, after an «turbulent» month the typical drawdown of the next month is about #%, after a «calm» one about #%. Tap a column header to sort. These are the # countries of the MSCI Emerging index; a dash = no dedicated ETF.",
-"Tutti":"All",
+
 "# mesi":"# months",
 "Tabella completa con economia, borsa e volatilità di ogni paese.":"Full table with economy, stock market and volatility of each country.",
 "Economia: aggiornata il # · Borsa: prezzi al #":"Economy: updated on # · Stock market: prices as of #",
@@ -22,7 +22,7 @@ Object.assign(EB_EN,{
 "= carry e segnale COT dalla stessa parte (il trade incassa gli interessi),":"= carry and COT signal on the same side (the trade earns the interest),",
 "= il segnale li paga. Tassi mensili con ## mesi di ritardo; lo swap del broker è un po' peggiore. Il filtro":"= the signal pays it. Monthly rates with ## months of delay; the broker's swap is a bit worse. The filter",
 "mostra solo le coppie con la spunta. Studio storico: scheda Backtest storico → Carry.":"shows only the pairs with the tick. Historical study: Historical backtest tab → Carry.",
-"Posizione":"Position",
+
 "Interessi annui per chi compra la coppia (tasso base meno tasso quotata)":"Annual interest for whoever buys the pair (base rate minus quote rate)",
 "Carry contro il COT: il segnale paga gli interessi":"Carry against the COT: the signal pays the interest",
 "Carry e COT dalla stessa parte: il segnale incassa gli interessi":"Carry and COT on the same side: the signal earns the interest",
@@ -74,7 +74,7 @@ Object.assign(EB_EN,{
 "Per strumento":"By instrument",
 "Oggi il legame contrario più forte è tra":"Today the strongest opposite link is between",
 "(#): quando uno sale, l'altro tende a scendere. Il più stretto tra mondi diversi è":"(#): when one rises, the other tends to fall. The tightest across different worlds is",
-"con":"with",
+
 "(#). Le correlazioni cambiano nel tempo: guarda la colonna \"stanno cambiando\".":"(#). Correlations change over time: look at the \"changing\" column.",
 "Si muovono insieme":"Move together",
 "ultimi # mesi, tra mondi diversi":"last # months, across different worlds",

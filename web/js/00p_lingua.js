@@ -53,7 +53,7 @@ Object.assign(EB_EN,{
 "Fonti non disponibili oggi: ultimo calcolo valido del # Statistica sul passato, non un consiglio.":"Sources unavailable today: last valid calculation of # Statistics on the past, not advice.",
 // --- Portafogli
 "Rischio":"Risk",
-"rischio":"risk",
+
 "rischio #%":"risk #%",
 "Mese difficile":"Tough month",
 "Ordini l'anno":"Orders a year",
@@ -61,9 +61,9 @@ Object.assign(EB_EN,{
 "Azioni emergenti":"Emerging markets equities",
 "Azioni Europa e Asia":"Europe and Asia equities",
 "Azioni mondiali":"World equities",
-"Treasury 10 anni":"10-year Treasury",
+
 "l'anno":"a year",
-"#% l'anno":"#% a year",
+
 "DD":"DD",
 "Prezzi intraday con il ritardo di borsa (circa 15-20 minuti)":"Intraday prices with the exchange delay (about 15-20 minutes)",
 "Come leggere":"How to read",
@@ -214,7 +214,7 @@ Object.assign(EB_EN,{
 "Prossime aperture:":"Next openings:",
 "Orari e festività ufficiali di ogni borsa (calendario in caricamento: per ora solo gli orari). Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.":"Official hours and holidays of each exchange (calendar loading: hours only for now). An order sent while the market is closed is executed at the open, at that moment's price.",
 "Orari e festività ufficiali di ogni borsa. Un ordine inviato a mercato chiuso viene eseguito all'apertura, al prezzo di quel momento.":"Official hours and holidays of each exchange. An order sent while the market is closed is executed at the open, at that moment's price.",
-"anno":"year",
+
 "Media dei titoli del settore:":"Average of the sector's stocks:",
 "= rendimento da inizio anno, sotto il rendimento dell'ultimo mese. La":"= year-to-date return, below it the last month's return. The",
 "= quota di titoli in trend rialzista (prezzo sopra la media a 200 giorni): piena = settore forte.":"= share of stocks in an uptrend (price above the 200-day average): full = strong sector.",
@@ -256,7 +256,7 @@ Object.assign(EB_EN,{
 "In rialzo":"Up",
 "sbiadita = neutro":"faded = neutral",
 "Giorno":"Day",
-"Media":"Average",
+
 "Ultimi 10a":"Last 10y",
 "Lunedi'":"Monday","Martedi'":"Tuesday","Mercoledi'":"Wednesday","Giovedi'":"Thursday","Venerdi'":"Friday",
 "Lunedì":"Monday","Martedì":"Tuesday","Mercoledì":"Wednesday","Giovedì":"Thursday","Venerdì":"Friday",
@@ -286,7 +286,7 @@ Object.assign(EB_EN,{
 "Abbiamo scritto a":"We have written to",
 ". Apri il link dall'email per continuare. Se non la vedi, guarda nello spam.":". Open the link in the email to continue. If you cannot see it, check your spam folder.",
 "Torna all'accesso":"Back to sign in",
-"Accedi":"Sign in",
+
 "Registrati":"Sign up",
 "oppure con email":"or with email",
 "Nuova password":"New password",
@@ -325,7 +325,7 @@ Object.assign(EB_EN,{
 "Password troppo corta: almeno # caratteri.":"Password too short: at least # characters.",
 "Scegli una password diversa da quella di prima.":"Choose a password different from the previous one.",
 "Operazione non riuscita (connessione o servizio). Riprova tra poco.":"Operation failed (connection or service). Try again shortly.",
-"Un momento…":"One moment…",
+
 "Questa email non è registrata.":"This email is not registered.",
 "Crea un account":"Create an account",
 "Password non corretta.":"Incorrect password.",

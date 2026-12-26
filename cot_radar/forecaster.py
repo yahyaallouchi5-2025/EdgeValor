@@ -35,7 +35,7 @@ import json
 import math
 import os
 from datetime import date, datetime, timedelta, timezone
-from statistics import mean, median, pstdev
+from statistics import mean, pstdev
 
 from .config import ROOT
 from .cot import label

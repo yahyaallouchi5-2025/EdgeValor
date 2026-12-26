@@ -31,8 +31,8 @@ Object.assign(EB_EN,{
 "forza ##":"strength ##",
 "confrontandolo con tutti gli altri: rendimento degli ultimi # e # mesi,":"by comparing it with all the others: return over the last # and # months,",
 "(prezzo sopra o sotto la media a # giorni) e stagionalità del mese in corso. Stessa scala in tutto il sito:":"(price above or below the # day average) and seasonality of the current month. Same scale across the site:",
-"da #":"from #",
-"sotto #":"below #",
+
+
 "in mezzo (# = nella media).":"in between (# = average).",
 ": rendimento medio da inizio anno e quota di titoli in trend rialzista.":": average year-to-date return and share of stocks in an uptrend.",
 "(scheda del titolo): trend con SMA # e SMA # (la freccia accanto al nome in tabella; il pulsante «Solo trend rialzista» filtra la classifica), RSI # ATR # e posizione nel range di # settimane. Nello storico solo il trend ha avuto un piccolo vantaggio; ipercomprato e ipervenduto non hanno anticipato inversioni.":"(stock card): trend with SMA # and SMA # (the arrow next to the name in the table; the «Uptrend only» button filters the ranking), RSI # ATR # and position in the # week range. Historically only the trend had a small edge; overbought and oversold did not anticipate reversals.",

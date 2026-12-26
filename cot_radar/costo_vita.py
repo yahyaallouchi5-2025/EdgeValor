@@ -30,7 +30,7 @@ import os
 import time
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from .config import ROOT
 from .log import log

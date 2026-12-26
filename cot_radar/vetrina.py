@@ -460,7 +460,6 @@ def html_home(ultimi, cartella=None, lang="it"):
         return None
     m = next(x for k, x in v["card"] if k == "moderato")
     dati, extra = ultimi.get("data") or {}, ultimi.get("extra") or {}
-    cand = _candele()
     carte = ""
     colori = {"conservativo": "#2ee6c9", "moderato": "#5b9bff", "aggressivo": "#b46cff"}
     # barre del drawdown in scala comune ai 3 profili: il drawdown piu' profondo (di solito un riferimento) e' pieno

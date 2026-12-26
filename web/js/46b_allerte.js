@@ -199,8 +199,6 @@ try{(function(){
   ["conti","Conti usciti","Esito sulle azioni della watchlist: utile sopra o sotto le attese"],
   ["rot","Rotazione dei portafogli","Il giorno in cui cambiano le azioni"]];
  const mkOn=k=>{const v=(ST.ev||{})[k];return v===undefined||v===null?k!="rot":v===true;};
- function mercatoHtml(){return `<h4 class="alp-mkh">${T_("Alert di mercato")}</h4><p class="alp-come alp-mks">${T_("Arrivano sul telefono anche senza aprire il terminale.")}</p>`+
-  (ST.ev===undefined?ebSk(4,40,false):"")+(ST.ev===undefined?[]:MK).map(([k,t,d])=>`<button type="button" class="alp-mk" data-mk="${k}" role="switch" aria-checked="${mkOn(k)}"><span><b>${T_(t)}</b><small>${T_(d)}</small></span><i class="alp-sw${mkOn(k)?" on":""}" aria-hidden="true"></i></button>`).join("");}
  // v9.309 copia delle preferenze nel browser ("ebAlertEv"): Novita' (39_novita.js) non ripete il cambio di fase a chi
  //   lo riceve gia' come alert nella campanella (Ya, 09/12/2026: "niente doppioni")
  const mkSalvaLoc=()=>{try{localStorage.setItem("ebAlertEv",JSON.stringify(ST.ev||{}));}catch(_){}};

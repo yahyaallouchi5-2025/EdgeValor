@@ -81,7 +81,7 @@
    titolo:T("Blocca la tariffa attuale."),
    sott:T("Fino al 30 novembre: Premium annuale a 19,99 € al mese invece di 29,99 € (−33%), finché resti abbonato."),
    info:T("La tariffa resta bloccata finché l'abbonamento è attivo, anche negli anni successivi. Se disdici e ti riabboni dal 1° dicembre vale il nuovo listino: 39,99 € al mese oppure 29,99 € al mese con l'annuale. Paghi con PayPal o carta, disdici quando vuoi dal Profilo."),
-   cta:T("Blocca la tariffa"),ctaBreve:T("Blocca"),
+   cta:T("Blocca la tariffa"),ctaBreve:(typeof EB_LANG!="undefined"&&EB_LANG=="en")?"Lock in":"Blocca"   /* v9.635 in inglese "Blocca" da solo vale "Block" (conferma del blocco utente): qui serve "Lock in" */,
    piani:[["annuale",T("Annuale"),V.annuale.mese,N.annuale.mese,`${V.annuale.prezzo} ${T("all'anno")}`,"−33%"],
           ["mensile",T("Mensile"),V.mensile.mese,N.mensile.mese,T("Mese per mese"),""]]};
   // v9.596 numeri da EB_PREZZI.promo (listino C): nessun prezzo scritto qui

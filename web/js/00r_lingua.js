@@ -54,7 +54,7 @@ Object.assign(EB_EN,{
 ": tornata in utile dopo una perdita. Non entra nel punteggio Forza e non è un consiglio.":": back in profit after a loss. It is not part of the Strength score and it is not advice.",
 // --- trimestrali
 "Ricavi, utile netto e utile per azione (EPS diluito) dai bilanci trimestrali ufficiali (10-Q), con la variazione rispetto allo stesso trimestre dell'anno prima. Il 4° trimestre non viene depositato da solo: è calcolato come anno intero meno i primi tre (*). La data dei prossimi conti è una stima basata sul calendario dell'anno precedente. Dati ufficiali della SEC, aggiornati pochi giorni dopo il deposito dei conti; le stime degli analisti non sono incluse.":"Revenue, net income and earnings per share (diluted EPS) from the official quarterly reports (10-Q), with the change versus the same quarter a year earlier. The 4th quarter is not filed on its own: it is calculated as the full year minus the first three (*). The date of the next results is an estimate based on the previous year's calendar. Official SEC data, updated a few days after the results are filed; analyst estimates are not included.",
-"Ultimi conti":"Latest results",
+
 "Prossimi conti (stima)":"Next results (estimate)",
 // --- dividendi
 "A RISCHIO":"AT RISK","ATTENZIONE":"CAUTION","COPERTO":"COVERED",
@@ -79,10 +79,10 @@ Object.assign(EB_EN,{
 "positivo #% (# anni)":"positive #% (# years)",
 "sopra il rendimento medio, sotto in quanti anni il mese è stato positivo":"average return on top, below in how many years the month was positive",
 "dal # al #":"from # to #",
-"dal #":"since #",
+
 "Borsa USA":"US exchange",
 "Prezzi fermi":"Prices on hold",
-"Indietro":"Back",
+
 // --- testi rimasti uguali fra IT ed EN (confronto delle due pagine)
 "(Moderato)":"(Moderate)","(Conservativo)":"(Conservative)","(Aggressivo)":"(Aggressive)",
 "#% sullo scambiato":"#% of traded value",
@@ -124,7 +124,7 @@ Object.assign(EB_EN,{
 "In dollari":"In dollars",
 "L'azienda":"The company","Il fondo":"The fund","Quotato dal":"Listed since",
 "Leva #×":"Leverage #×","Leva.":"Leverage.","Senza leva":"No leverage",
-"Mensile":"Monthly","Settimanale":"Weekly",
+"Settimanale":"Weekly",
 "Metalli preziosi":"Precious metals",
 "Misura":"Measure",
 "Mov. tipico":"Typical move",

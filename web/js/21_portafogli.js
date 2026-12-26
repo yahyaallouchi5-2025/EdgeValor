@@ -327,25 +327,6 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
     <li><b>Acquista</b> &rarr; <b>Numero di titoli</b>: scrivi le quote della riga.</li>
     <li>Conferma in orario di borsa (09:00-17:30).</li></ol></details>
    ${commHTML(p,pi)?`<details class="pacq-come"><summary>Costi del broker</summary>${commHTML(p,pi)}</details>`:""}`;}
- function acquistoHTML(p){const pi=piano(p);if(!pi.righe.length)return "";
-  // orario dei PREZZI (non della corsa): a borse chiuse e' l'ultima seduta, quindi si mostra anche la data
-  const L=window.ebLive,tt=L&&L.ue?Math.max(0,...Object.values(L.ue).map(v=>v.t||0)):0,dt=tt?new Date(tt*1000):null,
-   oggi=dt&&dt.toDateString()==new Date().toDateString(),
-   ora=dt?(oggi?"":dt.toLocaleDateString(EB_LOC,{day:"2-digit",month:"2-digit"})+" ")+dt.toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):null;
-  return `<div class="pacq-t"><h3 class="pacq-h" role="button" tabindex="0" aria-expanded="${acqAperto}">Acquisto diretto</h3>
-    ${statoPrezzi(ora,oggi,dt)}
-    <details class="info pacq-i"><summary title="Come si calcola" aria-label="Informazioni">i</summary><div><b>Quote</b>: numero di quote intere da comprare = importo del modello &divide; prezzo di 1 quota; il resto rimane sul conto.<br>Prezzi di chiusura dell'ultima seduta: verificali sul broker prima di confermare.</div></details><button type="button" class="pacq-tg" aria-label="${acqAperto?"Chiudi":"Apri"} Acquisto diretto" aria-expanded="${acqAperto}"></button></div>
-   ${compatto(capitale)?compattoHTML(p):""}
-   <div class="pacq-l">${pi.righe.map(r=>`<div class="pacq-r${r.q===0?" zero":""}"><div class="pacq-n"><b>${esc(r.nome)}</b><span>${r.cash&&!r.nota?"nessun acquisto":r.cash?"":r.isin?`ISIN ${esc(r.isin)}`:esc(r.tk||"")}${r.nota?(r.cash&&!r.neg?r.nota:`${r.cash?"":" &middot; "}<em>${r.nota}</em>`):""}</span></div>
-    <div class="pacq-q">${r.cash?`<b>${eur(r.obi)}</b><span>resta sul conto</span>`:r.q==null?`<span class="small">prezzo n/d &middot; ${eur(r.obi)}</span>`:`<b>${r.q} ${r.q==1?"quota":"quote"}</b><span>${r.prezzo?"&times; "+fx(r.prezzo,2)+" € = "+eur(r.q*r.prezzo):""}</span>`}</div></div>`).join("")}</div>
-   <div class="pacq-tot"><span>Investito <b>${eur(pi.spesa)}</b></span><span>Resta sul conto <b>${eur(pi.resto)}</b></span></div>
-   ${commHTML(p,pi)}
-   <details class="pacq-come"><summary>Come comprare (esempio: Scalable)</summary><ol>
-    <li>Copia l'<b>ISIN</b> (o il ticker per le azioni) e cercalo nella barra di ricerca.</li>
-    <li>Premi <b>Acquista</b>: la borsa proposta (es. European Investor Exchange) va bene.</li>
-    <li>Passa da <b>Importo target</b> alla scheda <b>Numero di titoli</b> e scrivi le quote indicate qui sopra (con l'importo Scalable arrotonda per difetto alle quote intere).</li>
-    <li><b>Prepara ordine</b>, controlla il totale e conferma, in orario di borsa (09:00-17:30).</li>
-    <li><b>Versamenti mensili</b>: inseriscili in &laquo;Il mio conto&raquo;, che indica dove mettere i soldi nuovi. Con il piano di accumulo aggiorna gli importi a ogni rotazione.</li></ol></details>`;}
 
  // --- v8.30 COMMISSIONI DEL BROKER sul capitale dell'utente (Ya, 20/11/2026: con 5.000 euro le commissioni fisse
  //     da 1,50-2 euro a ordine pesano molto piu' dello 0,10% usato nel modello).
@@ -504,19 +485,6 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // --- v7.8 DOPO LE TASSE (cot_radar/portafogli.py simula_tasse): regime amministrato italiano, dal primo ribilancio
  // v7.19 CONFRONTO dopo le tasse (portafogli.py tasse_profilo): profilo, meta' S&P 500 + meta' profilo, solo S&P 500.
  //     Tre numeri per riga (rendimento netto, drawdown peggiore con barra, tempo per tornare in pari): niente altro.
- function tasseHTML(p){const t=p.tasse;if(!t)return "";
-  // v9.75 (Ya, 28/11/2026: "meta' S&P 500 e meta' Aggressivo mi confonde") DUE righe sole: il portafoglio scelto, con
-  //   tutto il capitale dentro, e l'S&P 500 comprato e tenuto come termine di paragone. La riga "meta' e meta'" e' tolta.
-  const cf=(t.confronto||[{k:"prof",netto:t.cagr_netto},{k:"sp",netto:t.sp500_netto}]).filter(x=>x.k!="mix");
-  const nomi={prof:`Portafoglio ${esc(p.nome)}<small>tutto il capitale nel portafoglio</small>`,sp:"S&amp;P 500<small>per confronto: comprato e tenuto</small>"};
-  const peg=Math.min(...cf.map(x=>x.dd||0),-1);
-  const pari=m=>m==null?"non ancora":m<12?`${m} mesi`:`${fx(m/12,1)} anni`;
-  const riga=x=>`<div class="ptax-r${x.k=="prof"?" ptax-me":""}"><span class="ptax-n">${nomi[x.k]}</span>
-    <span class="ptax-c"><small>Rende l'anno</small><b class="${x.netto>=0?"up":"down"}">${pc(x.netto)}</b></span>
-    <span class="ptax-c ptax-dd"><small>Drawdown max</small>${x.dd!=null?`<b class="down">${pc(x.dd)}</b><i><em style="width:${Math.round(x.dd/peg*100)}%"></em></i>`:"<b>n/d</b>"}</span>
-    <span class="ptax-c"><small>In pari dopo</small><b>${x.dd!=null?pari(x.rec):"n/d"}</b></span></div>`;
-  return `<details class="psez" data-sez="tasse"${SEZ.tasse?" open":""}><summary><h3 class="vft">Quanto resta dopo le tasse</h3><details class="info prinfo" onclick="event.stopPropagation()"><summary title="Come si calcola" aria-label="Come si calcola">i</summary><div><b>Confronto</b>: lo stesso capitale nel portafoglio o nell'S&amp;P 500 comprato e tenuto. <b>Regime amministrato</b>: tasse trattenute dal broker a ogni vendita (26%, Treasury 12,5%), bollo 0,2%. Con il <b>regime dichiarato</b> le versi tu.</div></details><span class="small">dal ${t.dal.slice(0,4)}, al netto di tasse e costi</span></summary><div class="ptax">
-   ${cf.map(riga).join("")}</div></details>`;}
 
  /* v6.52: ogni rotazione mostra com'e' andato il mese (netto e drawdown) e, aprendo "Dettaglio", ogni mercato con
     peso, rendimento, contributo al totale (punti %) e drawdown; per le Azioni scelte anche i singoli titoli. */

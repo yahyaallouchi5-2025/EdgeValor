@@ -17,7 +17,7 @@ Object.assign(EB_EN,{
 "1 mese":"1 month",
 "3 mesi":"3 months",
 "12 mesi":"12 months",
-"Margine":"Margin",
+
 "Cassa libera":"Free cash flow",
 "Ricavi":"Revenue",
 "Indice quasi fermo.":"Index almost flat.",
@@ -37,9 +37,9 @@ Object.assign(EB_EN,{
 "Crescita dei ricavi degli ultimi 4 trimestri sui 4 precedenti":"Revenue growth of the last 4 quarters over the previous 4",
 // v9.03 ciclo dell'halving (43_crypto_profilo.js)
 "Ciclo dell'halving":"Halving cycle",
-"BTC/blocco":"BTC/block",
+
 "Bitcoin nuovi per ogni blocco":"New bitcoins per block",
-"giorno":"day",
+
 "Ciclo":"Cycle",
 "Dall'halving":"Since halving",
 "Dal max":"From high",
@@ -53,11 +53,11 @@ Object.assign(EB_EN,{
 "Backtest":"Backtest",
 "Verifica":"Validation",
 "Drawdown peggiore della fase":"Worst drawdown of the phase",
-"Aggiornamento scheda Portafogli":"Portfolios tab update",
+
 "Aggiornamento scheda Bitcoin":"Bitcoin tab update",
 "Grafico del capitale rifatto: in alto le tre fasi (backtest, verifica e live) con rendimento e drawdown di ognuna; nel grafico il drawdown peggiore di ogni fase è segnato dal picco al minimo. Il live ora è in ambra.":"Equity chart redesigned: the three phases (backtest, validation and live) at the top with the return and drawdown of each; in the chart the worst drawdown of every phase is marked from peak to low. Live is now amber.",
 "Il prezzo di oggi ora si legge a destra del grafico, sulla colonna dei prezzi.":"Today's price now sits on the right of the chart, on the price column.",
-"Aggiornamento scheda COT":"COT tab update",
+
 "I posizionamenti cambiano solo quando esce il report COT (il venerdì alle 21:30, il lunedì nelle settimane di festa USA): fra un report e l'altro restano fermi.":"Positioning changes only when the COT report is released (Friday at 21:30 Italian time, Monday in US holiday weeks): between reports it stays unchanged.",
 // v9.09 novita'
 "Aggiornamento scheda Azionario":"Stocks tab update",

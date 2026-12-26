@@ -10,9 +10,9 @@ Object.assign(EB_EN,{
 "mer: #% (ultimo anno #%)":"Wed: #% (last year #%)",
 "gio: #% (ultimo anno #%)":"Thu: #% (last year #%)",
 "ven: #% (ultimo anno #%)":"Fri: #% (last year #%)",
-"Mese per mese":"Month by month",
+
 "Volatilità annua media in quel mese del calendario, dal #":"Average annual volatility in that calendar month, since #",
-"Anno per anno":"Year by year",
+
 "Volatilità annua di ogni anno; l'anno in corso è parziale.":"Annual volatility of each year; the current year is partial.",
 "Volatilità misurata da chiusura a chiusura (un prezzo al giorno): il range vero della giornata (massimo − minimo) può essere più ampio. Movimenti giornalieri e settimanali = media del valore assoluto della variazione; volatilità annua = deviazione standard dei rendimenti giornalieri × √#":"Volatility measured close to close (one price per day): the real daily range (high − low) can be wider. Daily and weekly moves = average of the absolute value of the change; annual volatility = standard deviation of daily returns × √#",
 "Come si e' comportato ogni strumento negli anni passati: nelle prossime # settimane, mese per mese e giorno per giorno. Conta solo cio' che supera i filtri anti-coincidenza (vedi Metodo).":"How each instrument behaved in past years: in the next # weeks, month by month and day by day. Only what passes the anti-coincidence filters counts (see Method).",

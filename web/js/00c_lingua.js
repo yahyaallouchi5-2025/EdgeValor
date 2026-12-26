@@ -9,7 +9,7 @@ Object.assign(EB_EN,{
 "Tassi mercato BCE":"ECB market rates",
 "Mostra o nascondi la spiegazione":"Show or hide the explanation",
 "Come si muovono i titoli intorno ai fatti noti, OLTRE l'S&P #":"How stocks move around known events, BEYOND the S&P #",
-"Prima":"Before",
+
 "= nei # giorni prima dell'evento;":"= in the # days before the event;",
 "dopo":"after",
 "= nei # e # giorni dopo. Il grafico è il percorso tipico (mediana dei casi): verde acqua l'attesa, bianco il dopo.":"= in the # and # days after. The chart is the typical path (median of the cases): teal the wait, white the aftermath.",
@@ -34,7 +34,7 @@ Object.assign(EB_EN,{
 ": in salita se l'indicatore anticipatore dell'OCSE (CLI) è più alto di # mesi prima (Eurozona: media di Germania, Francia, Italia e Spagna pesata per il PIL).":": rising if the OECD leading indicator (CLI) is higher than # months earlier (Eurozone: average of Germany, France, Italy and Spain weighted by GDP).",
 ": in salita se quella annua è più alta di # mesi prima.":": rising if the annual rate is higher than # months earlier.",
 ": regola di Sahm, cioè la disoccupazione (media # mesi) salita di almeno # punti dal minimo dell'ultimo anno; per gli USA anche curva dei tassi invertita con spread delle aziende più indebitate in salita.":": Sahm rule, i.e. unemployment (# month average) up at least # points from the low of the last year; for the US also an inverted yield curve with high-yield spreads rising.",
-"USA, com'è andata":"US, how it went",
+
 ": rendimento medio annuo del mese dopo, per fase, dal # (oro dal #).":": average annual return in the following month, by phase, since # (gold since #).",
 "Solo contesto, non un segnale":"Context only, not a signal",
 ": i mercati si muovono prima dei dati economici (in recessione l'S&P # ha spesso già ripreso a salire). I portafogli seguono il filtro di trend sui prezzi.":": markets move before economic data (in recessions the S&P # has often already started rising again). The portfolios follow the price trend filter.",
@@ -49,7 +49,7 @@ Object.assign(EB_EN,{
 "Misurato su paura (VIX), rischio delle obbligazioni e tassi, ultime # settimane":"Measured on fear (VIX), bond risk and rates, last # weeks",
 "Paura (VIX), obbligazioni e tassi":"Fear (VIX), bonds and rates",
 "Quando si aggiornano i portafogli?":"When are the portfolios updated?",
-"giorni":"days",
+
 "martedì # dicembre":"Tuesday, December #",
 "Vedi la forza di ogni strumento":"See the strength of each instrument",
 "Nuovi dati COT":"New COT data",
@@ -66,7 +66,7 @@ Object.assign(EB_EN,{
 "pesa di più:":"weighs most:",
 "Rendimento reale USA #a":"US real yield #y",
 "Tocca per vedere quali dati":"Tap to see which data",
-"tra # giorni":"in # days",
+
 "Chi usa la materia prima per lavoro (hedger), quando è agli estremi":"Those who use the commodity for business (hedgers), when at extremes",
 "La settimana scorsa era: NEUTRO":"Last week it was: NEUTRAL",
 "Nuovo segnale":"New signal",

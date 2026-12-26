@@ -138,7 +138,7 @@ def monitoraggio(dal, al):
     tra le date `dal` e `al` (oggetti date, estremi compresi). Uscita del COT = 15:30 di New York del giorno reale
     (venerdi', o il lunedi' dopo nelle settimane con una festivita' federale: calendario.uscita_cot)."""
     from datetime import timedelta
-    from .calendario import et_to_utc, uscita_cot
+    from .calendario import et_to_utc
     ann = []
     for t, nome, val in annunci():
         g = t.date()

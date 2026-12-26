@@ -159,8 +159,6 @@ try{(function(){const el=$("azioni");if(!el)return;
  const forza=v=>{const l=forzaLiv(v);if(!l)return '<span class="flat">n/d</span>';
   return `<span class="azpt fz${l[0]}" title="Forza ${v} su 100: ${l[1]}"><span class="azptb"><i style="width:${v}%"></i></span><span class="azptv"><b>${v}</b><small>${l[1]}</small></span></span>`;};
  // blocco della forza nella scheda del titolo: etichetta, punteggio, posizione in classifica e (i)
- function forzaTesta(t){const l=forzaLiv(t.pt);if(!l)return "";const n=ST.dati.titoli.length;
-  return `<div class="azfz fz${l[0]}"><span class="azfzl">${l[1]}</span><span class="azfzn"><b>${t.pt}</b>/100${t.rk?` &middot; ${t.rk.toLocaleString(EB_LOC)}&ordm; di ${n.toLocaleString(EB_LOC)}`:""}</span><details class="info"><summary title="Cosa misura" aria-label="Cosa misura">i</summary><div><b>Forza 0-100</b>: media pesata dei percentili tra tutti i titoli: rendimento a 12 mesi 30%, a 3 mesi 20%, distanza dalla SMA 200 15%, rendimento medio del mese in corso negli anni passati 20%, quota di anni positivi in quel mese 15%. <b>Forte</b> da 65, <b>Debole</b> sotto 35.</div></details></div>`;}
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 
  // --- v6.78 PDF DELL'AZIONARIO (generatore in 01b_pdf.js): quello che si vede con i filtri attivi (listino, settore,

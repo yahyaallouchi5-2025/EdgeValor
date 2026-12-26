@@ -52,7 +52,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .backtest import punteggi
 from .calcoli import data_yahoo
-from .config import ASSETS, NORMAL, PREZZI_YAHOO, ROOT
+from .config import ASSETS, PREZZI_YAHOO, ROOT
 from .cot import cot_series
 from .log import log
 
@@ -2502,7 +2502,6 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     chiusura_completa = g.date[-1] >= fine_mese.isoformat()
 
     # benchmark 60/40 ribilanciato ogni mese
-    bench = simula(g, {i: dict(BENCH) for i in giorni}, giorni[0]) if "IEF" in px else None
 
     fx = cambio_eur(cartella)                       # v4: per le statistiche in euro
     te = tassi_eur(cartella)                       # v6.59: tasso BCE per la liquidita' in euro
@@ -2516,7 +2515,6 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             px_tutti["IEF_H"] = ih
             g = Griglia(px_tutti)
     liq = indice_liquidita(g, te, giorni[0]) if eur_ok else None
-    bench_p = simula_prudente(g, {i: dict(BENCH) for i in giorni}, giorni[0], fx=fxp, tassi=tep) if "IEF" in px else None
     # v7.56 RIFERIMENTO "tutto S&P 500" (comprato una volta e tenuto): la scelta piu' semplice, misurata come i profili
     # (euro, acquisto prudente). Serve alla tabella "Rischio e costi a confronto": un profilo vale la pena solo se fa
     # meglio di questo su rendimento E rischio.

@@ -38,7 +38,7 @@ const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";
  const vera=window.fetch.bind(window),detto={};
  window.fetch=function(u,o){const s=typeof u=="string"?u:(u&&u.url)||"";
   if(!s.startsWith(EB_RAW)||(o&&o.method&&o.method!="GET"))return vera(u,o);
-  const resto=s.slice(EB_RAW.length),ramo=resto.split("/")[0];if(!/^(orari|azioni|storico)$/.test(ramo))return vera(u,o);
+  const resto=s.slice(EB_RAW.length),ramo=resto.split("/")[0];if(!/^(orari|azioni|storico|pattern)$/.test(ramo))return vera(u,o);   // v9.635 anche "pattern" (calcolato una volta al giorno)
   const riserva=mot=>{const f=resto.split("?")[0];console.warn("[EdgeValor] dati: lettura mancata ("+mot+"), provo la copia di riserva:",f);
    if(!detto[ramo]&&mot!="HTTP 404"){detto[ramo]=1;try{window.ebErrore&&ebErrore("Dati: usata la copia di riserva",ramo+" - "+mot+" - "+f);}catch(_){}}
    // la riserva dice al browser di tenere il file 7 giorni: con l'ora nel nome ogni ora e' una lettura nuova (mai un file di giorni fa)

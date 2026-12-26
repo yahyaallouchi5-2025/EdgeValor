@@ -26,7 +26,6 @@ USO: python -m cot_radar.azioni <cartella>        (es. dati_azioni; --prova = so
 """
 import csv
 import json
-import math
 import os
 import random
 import sys

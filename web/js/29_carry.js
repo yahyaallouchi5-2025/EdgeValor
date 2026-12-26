@@ -7,9 +7,6 @@
 const CR={v:"classico",H:null},CR_BREVE={classico:"Classico",trend:"+ trend",cot:"+ COT"};   // nomi corti (telefono)
 try{const s=JSON.parse(localStorage.getItem("ebCarry")||"{}");if(["classico","trend","cot"].includes(s.v))CR.v=s.v;}catch(e){}
 
-function ebCarryVista(H){CR.H=H;const S=D.carry_st,C=D.carry||{};
- if(!S||!S.varianti||!S.varianti[CR.v])return `<div class="card vfvuoto">Studio del carry non disponibile in questo aggiornamento.</div>`;
- return `<div id="crvista">${crCorpo()}</div>`;}
 
 function crCorpo(){const H=CR.H,S=D.carry_st,C=D.carry||{},X=S.varianti[CR.v],pc=H.pc;
  const anno=m=>m?m.slice(0,4):"";const mese=m=>m?m.slice(5,7)+"/"+m.slice(0,4):"";

@@ -26,25 +26,25 @@ Object.assign(EB_EN,{
 "Grande gioco Rockstar":"Big Rockstar game",
 "Pochi casi · # eventi":"Few cases · # events",
 "Quadro economico":"Economic picture",
-"Crescita":"Growth",
-"Inflazione":"Inflation",
+
+
 "Ripresa":"Recovery",
 "(Recovery): cresce, inflazione in calo.":"(Recovery): growing, inflation falling.",
-"Espansione":"Expansion",
+
 "(Overheat): cresce, inflazione in salita.":"(Overheat): growing, inflation rising.",
 "Stagflazione":"Stagflation",
 ": rallenta, inflazione in salita.":": slowing, inflation rising.",
-"Recessione":"Recession",
+
 "(Reflation): rallenta, inflazione in calo.":"(Reflation): slowing, inflation falling.",
 "Allarme recessione":"Recession alarm",
 "Fase":"Phase",
-"Oro":"Gold",
+
 "In salita":"Rising",
 "Inflazione #%":"Inflation #%",
-"Eurozona":"Eurozone",
+
 "Giappone":"Japan",
 "In lieve discesa":"Slightly falling",
-"Regno Unito":"United Kingdom",
+
 "In discesa":"Falling",
 "al rialzo":"bullish",
 "al ribasso":"bearish",
@@ -53,36 +53,36 @@ Object.assign(EB_EN,{
 "Apri i Portafogli":"Open the Portfolios",
 "Prossima rotazione":"Next rotation",
 "ven # ore #":"Fri # at #",
-"Valute":"Currencies",
+
 "Indici azionari":"Stock indices",
 "Tassi USA":"US rates",
 "Energia":"Energy",
 "Metalli":"Metals",
 "Cereali":"Grains",
 "Bestiame":"Livestock",
-"PRESSIONE AL RIALZO":"STRONG BULLISH",
+
 "RIALZO":"BULLISH",
-"NEUTRO":"NEUTRAL",
+
 "RIBASSO":"BEARISH",
-"PRESSIONE AL RIBASSO":"STRONG BEARISH",
+
 "Clic: grafico a candele":"Click: candlestick chart",
 "Punteggio finale # (intensita' #)":"Final score # (intensity #)",
 "Puntano al ribasso":"Betting on a fall",
 "neutri su USD":"neutral on USD",
 "comprano BRL":"buying BRL",
 "Spinge al ribasso":"Pushes down",
-"Notizie":"News",
-"In attesa":"Pending",
-"PIL USA":"US GDP",
+
+
+
 "uscito Fri, Nov #":"released Fri, Nov #",
-"Vendite al dettaglio USA":"US retail sales",
+
 "uscito Tue, Nov #":"released Tue, Nov #",
 "Operatori commerciali in contrasto":"Commercial traders against",
 "Approfondisci":"Learn more",
 "comprano CHF":"buying CHF",
 "neutri su AUD":"neutral on AUD",
-"Materie prime":"Commodities",
-"Vendono":"Selling",
+
+
 "nessuna tendenza":"no tendency",
 "Tende a salire":"Tends to rise",
 "Rame":"Copper",
@@ -91,20 +91,20 @@ Object.assign(EB_EN,{
 "Grano rosso duro (Kansas)":"Hard red wheat (Kansas)",
 "Argento":"Silver",
 "Petrolio Brent":"Brent crude oil",
-"Neutri":"Neutral",
+
 "Spinge al rialzo":"Pushes up",
 "Inflazione attesa USA #a":"US expected inflation #y",
 "Gasolio (ULSD)":"Heating oil (ULSD)",
 "Platino":"Platinum",
 "Gas naturale":"Natural gas",
-"Comprano":"Buying",
+
 "Sul VIX comprare = aspettarsi piu' volatilita'.":"On the VIX buying = expecting more volatility.",
 "MSCI Emergenti":"MSCI Emerging",
-"Tassi":"Rates",
+
 "Paesi emergenti":"Emerging countries",
 "Economia.":"Economy.",
 "Borsa.":"Stock market.",
-"Tendenza":"Trend",
+
 "In crescita":"Growing",
 "In decrescita":"Shrinking",
 "Borsa al rialzo":"Stock market rising",
@@ -147,26 +147,26 @@ Object.assign(EB_EN,{
 "Differenziale #a USA - Europa":"US - Europe #y differential",
 "implicavano":"implied",
 "fatto davvero":"actually made",
-"Strumento":"Instrument",
+
 "Driver principale":"Main driver",
 "Mossa implicita #s":"Implied move #w",
 "Mossa reale #s":"Actual move #w",
-"Differenza":"Difference",
+
 "Lettura":"Reading",
-"Punteggio":"Score",
+
 "spazio al rialzo":"room to rise",
 "spazio al ribasso":"room to fall",
 "gia' scontato":"already priced in",
 "poco legato al macro":"little tied to macro",
 "# mila mld $":"# trillion $",
 "Liquidita' netta":"Net liquidity",
-"Prezzi":"Prices",
+
 "Flussi COT":"COT flows",
 "Prezzi al":"Prices as of",
 "In breve.":"In short.",
 "Consumi ciclici":"Consumer discretionary",
 "Petrolio WTI":"WTI crude oil",
-"Emergenti":"Emerging",
+
 "Energia (azioni)":"Energy (stocks)",
 "Tecnologia":"Technology",
 "Dollaro USA":"US dollar",
@@ -174,27 +174,27 @@ Object.assign(EB_EN,{
 "Stanno cambiando":"Changing",
 "Comunicazione":"Communication",
 "Rispetto all'S&P #":"Versus the S&P #",
-"Indici":"Indices",
+
 "Settori USA":"US sectors",
 "Industria":"Industrials",
-"Cripto":"Crypto",
+
 "Agricole":"Agricultural",
 "Obbligazioni":"Bonds",
 "Soia":"Soybeans",
 "Grano":"Wheat",
-"Dollaro":"Dollar",
+
 "Dollaro / Dollaro: n/d":"Dollar / Dollar: n/a",
-"Tutto":"All",
-"Portafogli modello":"Model portfolios",
+
+
 "Rotazione in corso":"Rotation in progress",
 "Questionario":"Questionnaire",
 "Conservativo":"Conservative",
 "Moderato":"Moderate",
 "Aggressivo":"Aggressive",
-"Storico":"History",
+
 "Rotazioni":"Rotations",
 "Andamento portafoglio":"Portfolio performance",
-"In corso":"In progress",
+
 "Novembre":"November",
 "# novembre su #":"# Novembers out of #",
 "peggiore #%":"worst #%",
@@ -224,7 +224,7 @@ Object.assign(EB_EN,{
 "Media giornata":"Average day",
 "Rapporto":"Ratio",
 "Numero nelle caselle":"Number in the boxes",
-"Affidabile":"Reliable",
+
 "neutro":"neutral",
 "Adesso":"Now",
 "Effetti affidabili adesso":"Reliable effects now",
@@ -247,24 +247,24 @@ Object.assign(EB_EN,{
 "momento":"timing",
 "sorpresa":"surprise",
 "solo contesto":"context only",
-"Registro live":"Live log",
+
 "drawdown assoluto":"absolute drawdown",
 "punti":"points",
-"Annunci macro USA":"US macro announcements",
+
 "base fissa":"fixed base",
 "fino a # azioni":"up to # stocks",
 "Versione compatta":"Compact version",
 "Crisi storiche":"Historical crises",
 "Simulatore":"Simulator",
-"Forte":"Strong",
-"Debole":"Weak",
-"Analisi tecnica":"Technical analysis",
-"Schermo intero":"Full screen",
+
+
+
+
 "punteggio #":"score #",
 "Riepilogo:":"Summary:",
 "vendono (# su # #%)":"selling (# of # #%)",
 "contrari":"against",
-"Speculatori":"Speculators",
+
 "venduto":"sold",
 "Contratti aperti":"Open contracts",
 "# settimane:":"# weeks:",

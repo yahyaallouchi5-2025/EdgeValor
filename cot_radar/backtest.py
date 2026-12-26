@@ -26,7 +26,7 @@ from datetime import date, timedelta
 
 from . import motore, volatilita
 from .eventi import Calendario
-from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, NORMAL, PAIR_NAMES
+from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, PAIR_NAMES
 from .conferme import ORIZZONTE, MIN_SEGNALI, _al, accordo, commercials
 from .cot import cot_series, cot_strength, is_divergence, label
 from .log import log

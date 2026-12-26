@@ -16,7 +16,6 @@ Senza chiave (test, prove in locale) attivo() e' False e tutto continua con Yaho
 """
 import json
 import logging
-import os
 import time
 import urllib.error
 import urllib.parse

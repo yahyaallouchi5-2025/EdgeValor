@@ -5,7 +5,7 @@
    DEBUG: ebLingua.mancanti() con la pagina in EN. */
 Object.assign(EB_EN,{
 "Come reagiscono i mercati alle notizie macro ad alto impatto, ora per ora.":"How markets react to high-impact macro news, hour by hour.",
-"Prima ora":"First hour",
+
 "= dalla chiusura dell'ora prima alla chiusura della candela della notizia.":"= from the close of the previous hour to the close of the news candle.",
 "Esito":"Outcome",
 "= come ha reagito la valuta della notizia nella prima ora (per i dati USA il dollaro, misurato su tutte le coppie di valute):":"= how the currency of the news reacted in the first hour (for US data the dollar, measured across all currency pairs):",
@@ -29,8 +29,8 @@ Object.assign(EB_EN,{
  "= how often, in the # hours after, the price keeps going in the direction of the first hour. Beside it, the same count on any hour: chance.",
 "Forte (≥#×)":"Strong (≥#×)","Prosegue se grande (≥#×)":"Continues if large (≥#×)",
 "Quando":"When","# ore":"# hours","# ore #%":"# hours #%",
-"# casi":"# cases","sale #%":"up #%","caso #%":"chance #%","#× normale":"#× normal","dal #":"since #",
-"Mostra altre (#)":"Show more (#)","Mostra tutti (#)":"Show all (#)","pochi casi":"few cases",
+"sale #%":"up #%","caso #%":"chance #%","#× normale":"#× normal",
+"Mostra altre (#)":"Show more (#)","pochi casi":"few cases",
 "Non ancora abbastanza casi con un esito netto.":"Not enough cases with a clear outcome yet.",
 "Non ancora abbastanza casi per questo driver.":"Not enough cases for this driver yet.",
 "Meno di # notizie misurate: statistiche quando il registro sarà più lungo.":"Fewer than # news measured: statistics when the log is longer.",
@@ -38,7 +38,7 @@ Object.assign(EB_EN,{
 "Dati non disponibili per questo strumento.":"Data not available for this instrument.",
 "Grafico non disponibile: candele orarie di questo strumento fino al # Per l'oro e l'argento di oggi: GLD e SLV.":
  "Chart not available: hourly candles for this instrument until # For today's gold and silver: GLD and SLV.",
-"Vendite USA":"US retail sales","PIL USA":"US GDP",
+"Vendite USA":"US retail sales",
 "Come reagiscono cambi, oro, indici e crypto alle notizie macro, esito per esito.":"How FX, gold, indices and crypto react to macro news, outcome by outcome.",
 "Nuova scheda Notizie":"New News tab",
 "Cos'è ogni notizia: passa il mouse su NFP, CPI, Fed e le altre (da telefono sceglila) e leggi in due righe cosa misura e cosa muove.":"What each news is: hover over NFP, CPI, Fed and the others (on phone, select it) and read in two lines what it measures and what it moves.",
@@ -74,7 +74,7 @@ Object.assign(EB_EN,{
 "Questa settimana comprano soprattutto":"This week they are mainly buying",
 ". Vendono soprattutto":". They are mainly selling","Vendono soprattutto":"They are mainly selling",
 "Comprano di più":"Buying the most","Vendono di più":"Selling the most",
-"Pressione in acquisto":"Buying pressure","Pressione in vendita":"Selling pressure","Comprano":"Buying","Vendono":"Selling","Neutri":"Neutral",
+"Comprano":"Buying","Vendono":"Selling","Neutri":"Neutral",
 "comprano":"buying","vendono":"selling",
 "scommettono sul rialzo":"betting on a rise","scommettono sul ribasso":"betting on a fall",
 "scommettono su tassi in calo":"betting on falling rates","scommettono su tassi in rialzo":"betting on rising rates",
@@ -88,12 +88,12 @@ Object.assign(EB_EN,{
 "o":"or","debole":"weak","Quanto muove":"How much it moves",
 "= come ha reagito il dollaro nella prima ora dopo la notizia, misurato su tutte le coppie di valute (per le banche centrali fuori dagli USA, la loro valuta): è l'esito letto dal prezzo.":
  "= how the dollar reacted in the first hour after the news, measured across all currency pairs (for central banks outside the US, their currency): it is the outcome read from the price.",
-"# volte su #":"# times out of #",
+
 "= in # notizie su # con quell'esito il mercato è andato in quella direzione nella prima ora.":"= in # news out of # with that outcome the market went in that direction in the first hour.",
 "= quanto è grande la prima ora rispetto alla stessa ora negli altri giorni. Tocca una card per vedere i numeri. Se il mercato era chiuso all'ora della notizia (azioni USA alle #) la notizia non si conta. Registro di quello che è successo, non una previsione.":
  "= how large the first hour is compared with the same hour on other days. Tap a card to see the numbers. If the market was closed at the time of the news (US stocks at #) the news is not counted. A record of what happened, not a forecast.",
 "Altri mercati":"Other markets","Euro/Dollaro":"Euro/Dollar","Dollaro/Yen":"Dollar/Yen","Treasury 20 anni":"Treasury 20Y","Petrolio":"Oil",
-"Azioni":"Stocks","Tassi e materie prime":"Rates and commodities","Emergenti":"Emerging",
+"Tassi e materie prime":"Rates and commodities","Emergenti":"Emerging",
 "Le notizie che lo muovono di più:":"The news that moves it most:","Non ancora abbastanza notizie misurate.":"Not enough news measured yet.",
 "sale # volte su #":"rises # times out of #","scende # volte su #":"falls # times out of #","nessuna direzione chiara":"no clear direction",
 "sale # volte su # (# notizie)":"rises # times out of # (# news)","scende # volte su # (# notizie)":"falls # times out of # (# news)","nessuna direzione chiara (# notizie)":"no clear direction (# news)",
@@ -103,7 +103,7 @@ Object.assign(EB_EN,{
 "cosa fanno tutti i mercati":"what all markets do","Cosa fanno tutti i mercati":"What all markets do",
 "Una notizia su 20 mercati che tutti conoscono: verde sale, rosso scende, grigio nessuna direzione chiara. Più è intenso il colore, più spesso va in quella direzione. Tocca un mercato per aprirlo.":
  "One news on 20 markets everyone knows: green rises, red falls, grey no clear direction. The stronger the colour, the more often it goes that way. Tap a market to open it.",
-"Notizia della mappa":"Map news","Registro di tutte le notizie":"Log of all news","incerto":"unclear","# su #":"# of #",
+"Notizia della mappa":"Map news","Registro di tutte le notizie":"Log of all news","incerto":"unclear",
 "Non ancora abbastanza casi per questa notizia.":"Not enough cases for this news yet.",
 "Meno di # notizie misurate: le card arrivano quando il registro sarà più lungo.":"Fewer than # news measured: the cards arrive when the log is longer.",
 "Nuovi posti di lavoro negli USA, con disoccupazione e salari.":"New US jobs, with unemployment and wages.",
@@ -121,7 +121,7 @@ Object.assign(EB_EN,{
 "Decisione sui tassi della banca centrale australiana.":"Interest rate decision of the Australian central bank.",
 "Decisione sui tassi della banca centrale neozelandese.":"Interest rate decision of the New Zealand central bank.",
 "Decisione sui tassi della banca centrale svizzera.":"Interest rate decision of the Swiss central bank.",
-"Aggiornamento scheda COT":"COT tab update",
+
 "Usiamo l'email solo per farti accedere. Entrando accetti":"We use your email only to sign you in. By signing in you accept the",
 "condizioni e privacy":"terms and privacy",
 "Tieni premuta una card per riordinarle come le app del telefono: trascinala dove vuoi e tocca":"Press and hold a card to rearrange them like phone apps: drag it where you want and tap",
@@ -130,8 +130,8 @@ Object.assign(EB_EN,{
 "Metti le schede nell'ordine che preferisci: tieni premuta una card finché non traballa, trascinala dove vuoi e tocca Fine. L'ordine resta nel tuo profilo, anche su telefono e tablet.":"Put the tabs in the order you prefer: press and hold a card until it wiggles, drag it where you want and tap Done. The order stays in your profile, also on phone and tablet.",
 "Metti prima le schede che usi di più":"Put the tabs you use most first",
 "Tieni premuta una card finché non traballa, poi trascinala dove vuoi.":"Press and hold a card until it wiggles, then drag it where you want.",
-"Ho capito":"Got it",
-"Inflazione":"Inflation","Stabile, in lieve salita":"Stable, slightly rising","Stabile, in lieve discesa":"Stable, slightly falling","Più leva = più debito e più rischio":"More leverage = more debt and more risk","Nuova colonna Inflazione: l'ultimo dato mensile di ogni paese, con la freccia se sale o scende. Anche con la stessa banca centrale, come la BCE, ogni paese ha la sua.":"New Inflation column: the latest monthly figure for each country, with an arrow if it is rising or falling. Even with the same central bank, such as the ECB, each country has its own.","Inflazione su 12 mesi, #":"12-month inflation, #","Dato non disponibile":"Data not available",
+
+"Stabile, in lieve salita":"Stable, slightly rising","Stabile, in lieve discesa":"Stable, slightly falling","Nuova colonna Inflazione: l'ultimo dato mensile di ogni paese, con la freccia se sale o scende. Anche con la stessa banca centrale, come la BCE, ogni paese ha la sua.":"New Inflation column: the latest monthly figure for each country, with an arrow if it is rising or falling. Even with the same central bank, such as the ECB, each country has its own.","Inflazione su 12 mesi, #":"12-month inflation, #","Dato non disponibile":"Data not available",
 "= di quanto sono saliti i prezzi al consumo negli ultimi 12 mesi, ultimo dato mensile dell'istituto di statistica del paese (raccolto dal FMI, di solito con 1-3 mesi di ritardo): anche con la stessa banca centrale, come la BCE, ogni paese ha la sua. Freccia rossa = in salita rispetto a 3 mesi prima, verde = in discesa; in ambra se da #% in su.":"= how much consumer prices rose over the last 12 months, latest monthly figure from the country's statistics office (collected by the IMF, usually 1-3 months late): even with the same central bank, such as the ECB, each country has its own. Red arrow = rising versus 3 months earlier, green = falling; amber from #% up.","Come riordinare le schede":"How to rearrange the tabs",
 "Trascina le card per riordinarle":"Drag the cards to rearrange them","Ripristina":"Reset","Riordino delle schede":"Rearrange tabs",
 "Con Google, se non hai un account, ne crei uno e accetti":"With Google, if you don't have an account, you create one and accept the",

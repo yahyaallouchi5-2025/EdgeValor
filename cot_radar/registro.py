@@ -108,7 +108,6 @@ YAHOO_FX = "https://query1.finance.yahoo.com/v8/finance/chart/{t}=X?range=1mo&in
 def _yahoo_fx(cur, timeout=15):
     """[(data, dollari per 1 unita' di valuta)] dell'ultimo mese, giorni conclusi. Stesso User-Agent del progetto."""
     import urllib.request
-    from datetime import datetime as dt
     req = urllib.request.Request(YAHOO_FX.format(t=cur), headers={"User-Agent": "cot-radar/registro"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         res = json.load(r)["chart"]["result"][0]

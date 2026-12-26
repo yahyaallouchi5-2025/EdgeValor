@@ -21,7 +21,6 @@ import json
 import math
 import os
 import urllib.request
-from datetime import date
 from html import escape
 
 from .log import log

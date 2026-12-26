@@ -13,7 +13,6 @@ al proprietario del repository (solo a te). Nessuna segnalazione pubblica.
 DEBUG: python main.py --debug -> righe "PARACADUTE ...".
 """
 import json
-import os
 
 from .log import log
 

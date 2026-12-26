@@ -912,11 +912,16 @@ RISERVA_RAMI = "https://cdn.jsdelivr.net/gh/"
 
 
 def _riserva(url):
-    """Indirizzo della copia di riserva di un file dei rami orari, azioni o storico; None per tutto il resto."""
+    """Indirizzo della copia di riserva di un file dei rami orari, azioni, storico o dati-cot; None per tutto il resto."""
     if not url.startswith(RAW_RAMI):
         return None
     pezzi = url[len(RAW_RAMI):].split("?")[0].split("/", 3)       # utente / repo / ramo / percorso
-    if len(pezzi) < 4 or pezzi[2] not in ("orari", "azioni", "storico"):
+    if len(pezzi) < 4 or pezzi[2] not in ("orari", "azioni", "storico", "dati-cot"):
+        return None
+    # v9.635 MAI dalla copia i file che dicono "cosa e' gia' stato inviato" (storico/segnali/: cursori di Telegram e delle
+    #   opportunita'): la copia puo' essere indietro di ore, e un cursore vecchio farebbe credere "non inviato" (allarme
+    #   falso e, peggio, un invio doppio se parte la riparazione). Per quelli resta solo il servizio principale.
+    if pezzi[2] == "storico" and pezzi[3].startswith("segnali/"):
         return None
     return "%s%s/%s@%s/%s?r=%d" % (RISERVA_RAMI, pezzi[0], pezzi[1], pezzi[2], pezzi[3], int(time.time() // 3600))
 

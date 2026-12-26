@@ -25,7 +25,7 @@ import os
 import re
 import time
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date
 
 from .log import log
 

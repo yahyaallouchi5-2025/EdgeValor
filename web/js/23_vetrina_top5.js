@@ -37,12 +37,6 @@ try{(function(){const el=$("topaz");if(!el)return;
  // "Apri grafico" della vetrina: scheda Azionario con il dettaglio del titolo
  function apriSc(){el.querySelectorAll(".tzapri[data-t]").forEach(b=>b.onclick=()=>{try{window.ebStat&&ebStat.ev("vetrina",{ticker:b.dataset.t});}catch(e){}window.ebApriTitolo&&ebApriTitolo(b.dataset.t);});}
  // v7.9 AMPIEZZA DEL MERCATO: dalla v7.21 non e' piu' mostrata (sostituita dalle ciambelle dei settori nel Quadro economico)
- function ampiezzaHTML(d){const a=d.ampiezza;if(!a||!a.tot||!a.tot.n)return "";
-  const q=x=>x.n?Math.round(x.su/x.n*100):0,tot=q(a.tot),[parola,cls]=tot>=60?["Forte","up"]:tot>=40?["Misto","tzamp-m"]:["Debole","down"];
-  const barra=x=>`<span class="tzamp-bar"><i class="su" style="width:${x.su/x.n*100}%"></i><i class="lat" style="width:${x.lat/x.n*100}%"></i><i class="giu" style="width:${x.giu/x.n*100}%"></i></span>`;
-  return `<div class="card tzamp"><div class="tzamp-t"><h3>Mercato azionario</h3><details class="info"><summary title="Come si calcola" aria-label="Come si calcola">i</summary><div>Quota dei titoli dell'Azionario (${a.tot.n.toLocaleString(EB_LOC)}) in <b>trend rialzista</b>. <b>Sopra il 60%</b> il rialzo &egrave; diffuso, <b>tra 40 e 60%</b> &egrave; selettivo, <b>sotto il 40%</b> pochi titoli reggono l'indice: rialzo fragile.</div></details></div>
-   <div class="tzamp-big"><b class="${cls}">${tot}%</b><span>in trend rialzista &middot; <b class="${cls}">${parola}</b></span></div>${barra(a.tot)}
-   <div class="tzamp-aree">${(a.aree||[]).filter(x=>x.n).map(x=>`<div><span>${esc(x.nome)}</span>${barra(x)}<b>${q(x)}%</b></div>`).join("")}</div></div>`;}
  function disegna(d){
   // v7.93 Basic: la Selezione di oggi (nomi delle azioni con l'edge) e' Premium
   // v8.65 (Ya, 22/11/2026): il Basic vede le prime 2 aziende (premium.py manda solo quelle); le altre restano Premium.

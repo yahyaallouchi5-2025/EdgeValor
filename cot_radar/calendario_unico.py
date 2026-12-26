@@ -16,7 +16,7 @@ CHIAVE: solo EODHD_API_KEY dai Secrets.
 import glob
 import json
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import eodhd
 from .log import log

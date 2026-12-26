@@ -37,7 +37,7 @@ Object.assign(EB_EN,{
 "# giorni: sopra # ipercomprato, sotto # ipervenduto.":"# days: above # overbought, below # oversold.",
 "= variazione tipica di un giorno (ultime # settimane). Solo chiusure giornaliere.":"= typical one-day change (last # weeks). Daily closes only.",
 ": nei test questi indicatori non hanno migliorato i segnali COT, quindi non entrano nel punteggio.":": in tests these indicators did not improve COT signals, so they do not enter the score.",
-"dal #":"since #",
+
 "Settimana":"Week",
 ": da venerdì # (uscita del COT) a venerdì #":": from Friday # (COT release) to Friday #",
 "= nessuna tendenza costante negli anni. I due orizzonti sono indipendenti: possono dare giudizi diversi.":"= no consistent tendency over the years. The two horizons are independent: they can give different verdicts.",
@@ -52,7 +52,7 @@ Object.assign(EB_EN,{
 "(#% dei contratti aperti). Nelle ultime # settimane hanno comprato tutte e # le settimane (":"(#% of open contracts). In the last # weeks they bought all # weeks (",
 "sotto la retta":"below the line",
 "sopra la retta":"above the line",
-"Azionario per settore":"Stocks by sector",
+
 "dati dell'ultimo aggiornamento valido":"data from the last valid update",
 "Stiamo aggiornando i dati di questa sezione. Nel frattempo vedi quelli dell'":"We are updating the data in this section. Meanwhile you see the data from the",
 "ultimo aggiornamento valido":"last valid update",
@@ -68,7 +68,7 @@ Object.assign(EB_EN,{
 "· # mesi fa #%":"· # months ago #%",
 "Valuta e mercati collegati":"Currency and related markets",
 "Punteggio finale della Dashboard (COT e mercato) da # a # verde comprato, rosso venduto, grigio neutro. La ciambella è piena a # e vuota a # Per l'Australia contano rame e oro, per il Canada il petrolio: sono le materie prime che muovono la loro economia e la valuta.":"Dashboard final score (COT and market) from # to # green bought, red sold, grey neutral. The ring is full at # and empty at # For Australia copper and gold matter, for Canada oil: they are the commodities that move their economy and currency.",
-"Nessun paese in questo gruppo.":"No country in this group.",
+
 "Ricevi l'analisi su Telegram: il riepilogo del venerdì e il briefing del lunedì.":"Get the analysis on Telegram: the Friday summary and the Monday briefing.",
 "Dove lo trovo?":"Where do I find it?",
 "Non ora":"Not now",
@@ -76,6 +76,6 @@ Object.assign(EB_EN,{
 "(alto impatto, #) → reazione non misurabile · forza # settimane:":"(high impact, #) → reaction not measurable · # week strength:",
 "Come leggerlo":"How to read it",
 ": ultima notizia di medio o alto impatto degli ultimi # giorni su una delle due valute. La sorpresa è misurata dal mercato (tasso a # anni oltre la norma, |σ| ≥ #): disponibile per dollaro ed euro.":": latest medium or high impact news of the last # days on one of the two currencies. The surprise is measured by the market (# year rate beyond normal, |σ| ≥ #): available for the dollar and the euro.",
-"Forza":"Strength",
+
 ": rendimento di ogni valuta contro la media delle # principali nelle ultime # settimane (prime # = forte, ultime # = debole).":": return of each currency against the average of the # majors over the last # weeks (top # = strong, bottom # = weak).",
 });

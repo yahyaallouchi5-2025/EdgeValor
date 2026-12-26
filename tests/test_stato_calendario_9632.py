@@ -65,7 +65,7 @@ class CopiaDiRiserva(unittest.TestCase):
     def test_riserva(self):
         s = leggi("web", "js", "01_base.js")
         self.assertIn('const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";', s)
-        self.assertIn('if(!/^(orari|azioni|storico)$/.test(ramo))return vera(u,o);', s)      # "live" escluso: mai prezzi vecchi
+        self.assertIn('if(!/^(orari|azioni|storico|pattern)$/.test(ramo))return vera(u,o);', s)      # "live" escluso: mai prezzi vecchi
         self.assertIn('(o&&o.method&&o.method!="GET")', s)                                    # solo letture
         self.assertIn('"r="+Math.floor(Date.now()/36e5)', s)                                  # mai un file tenuto 7 giorni dal browser
         self.assertIn('ebErrore("Dati: usata la copia di riserva"', s)
@@ -76,3 +76,8 @@ class CopiaDiRiserva(unittest.TestCase):
         self.assertTrue(S._riserva(u).startswith("https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/EdgeValor@orari/pubblico/indice.json?r="))
         self.assertIsNone(S._riserva(u.replace("/orari/", "/live/")))          # prezzi di adesso: mai dalla copia
         self.assertIsNone(S._riserva("https://api.github.com/repos/x/y"))
+        b = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/storico/"
+        self.assertIsNone(S._riserva(b + "segnali/notificati.json"))                 # v9.635 cursori: mai dalla copia (invii doppi)
+        self.assertIsNone(S._riserva(b + "segnali/opportunita.json"))
+        self.assertIsNotNone(S._riserva(b + "calendario_eco.json"))
+        self.assertIsNotNone(S._riserva(b.replace("/storico/", "/dati-cot/") + "manifest.json"))

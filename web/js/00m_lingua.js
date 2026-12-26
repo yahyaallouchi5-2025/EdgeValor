@@ -45,7 +45,7 @@ Object.assign(EB_EN,{
 "(valore medio per segnale, dopo # settimana)":"(average value per signal, after # week)",
 "Numeri in euro senza copertura del cambio, liquidità al tasso BCE, acquisto alla chiusura del giorno di rotazione, costi 0,10% inclusi. Recupero dal drawdown peggiore:":"Figures in euro without currency hedging, cash at the ECB rate, buying at the close of the rotation day, 0.10% costs included. Recovery from the worst drawdown:",
 "Scarica in PDF quello che vedi":"Download what you see as PDF",
-"valore di oggi":"today's value",
+
 "Composizione del mese":"This month's allocation",
 "Ogni primo giorno di borsa del mese":"On the first trading day of each month",
 "si controlla il trend: un mercato azionario sotto la media a # giorni va in pausa nella liquidità. Treasury e oro restano sempre come difesa. Si scambia solo se un mercato entra o esce, e a inizio trimestre per riportare i pesi: solo gli strumenti lontani dal loro peso di almeno # punti. Durante il mese non si tocca nulla. Dettagli nella":"the trend is checked: a stock market below its #-day average pauses in cash. Treasuries and gold always stay as defence. Trades happen only when a market enters or leaves, and at the start of each quarter to restore the weights: only instruments at least # points away from their weight. Nothing is touched during the month. Details in the",
@@ -80,11 +80,11 @@ Object.assign(EB_EN,{
 ": inseriscili in «Il mio conto», che indica dove mettere i soldi nuovi. Con il piano di accumulo aggiorna gli importi a ogni rotazione.":": enter them in «My account», which shows where to put new money. With a savings plan, update the amounts at every rotation.",
 "Composizione del portafoglio":"Portfolio allocation",
 "Perché è in portafoglio":"Why it is in the portfolio",
-"trend #% sopra la media a # giorni · volatilità #% · COT # (informativo)":"trend #% above the #-day average · volatility #% · COT # (for information)",
+
 "Copia l'ISIN da cercare nell'app del broker":"Copy the ISIN to search in your broker's app",
 "segue i future sul rame: il prezzo include il costo del rinnovo dei contratti":"tracks copper futures: the price includes the cost of rolling the contracts",
 "segue i future sul petrolio WTI: il prezzo include il costo del rinnovo dei contratti":"tracks WTI oil futures: the price includes the cost of rolling the contracts",
-"Liquidità fissa del profilo + pesi dei mercati in pausa.":"The profile's fixed cash + weights of the markets on pause.",
+
 "liquidità in euro al tasso BCE (il modello usa i Treasury USA ## anni in dollari)":"cash in euro at the ECB rate (the model uses ## year US Treasuries in dollars)",
 "Nessuna posizione diretta in valuta, ma gli strumenti in euro che seguono mercati USA (S&P # Treasury, oro, Bitcoin) si muovono anche con il cambio EUR/USD.":"No direct currency position, but euro instruments that track US markets (S&P #, Treasuries, gold, Bitcoin) also move with the EUR/USD rate.",
 "UCITS / ETC / ETP acquistabili da un conto europeo: cerca l'ISIN nell'app del tuo broker. Gli ETF USA usati nei calcoli (SPY, QQQ…) non sono acquistabili dai privati in Europa.":"UCITS / ETC / ETP that can be bought from a European account: search the ISIN in your broker's app. The US ETFs used in the calculations (SPY, QQQ…) cannot be bought by private investors in Europe.",
@@ -171,7 +171,7 @@ Object.assign(EB_EN,{
 "Numero = % di volte in rialzo":"Number = % of times up",
 "Ora di Roma, ora legale inclusa · dati dal # al #":"Rome time, daylight saving included · data from # to #",
 "# giorni":"# days",
-"# anni":"# years",
+
 "nessuna variazione in settimana, # in # settimane; netto # (#% open interest), COT Index #":"no change this week, # in # weeks; net # (#% open interest), COT Index #",
 "Scarica PDF":"Download PDF",
 "# € · # mese su #":"# € · # month in #",
