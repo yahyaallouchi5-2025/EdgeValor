@@ -29,3 +29,31 @@ class StatoDatiECalendario(unittest.TestCase):
         self.assertEqual(P._calcola(serie, "g7", None, t), 2.9)                             # decisione del 17/12: 2,90
         self.assertEqual(P.TOLL["PCE"], 0.3)
         self.assertEqual(P.TOLL["PCE core"], 0.3)
+
+
+class DisoccupazioneUK(unittest.TestCase):
+    def test_mese_prima(self):
+        from cot_radar import calendario_pub as P
+        serie = {"2026-08-01": 4.6, "2026-09-01": 4.7, "2025-12-01": 5.2}
+        self.assertEqual(P._calcola(serie, "vp", "2026-10", None), 4.7)      # "ott 2026" del calendario = settembre dell'ONS
+        self.assertEqual(P._calcola(serie, "vp", "2026-01", None), 5.2)      # gennaio -> dicembre dell'anno prima
+        self.assertEqual(P.UFFICIALI[("GB", "Disoc.")][2], "vp")
+
+
+class AggiornamentoERiprova(unittest.TestCase):
+    """v9.633 (Ya, 26/12/2026): pillola "Nuova versione disponibile · Aggiorna" e nuovi tentativi della Stagionalita'."""
+
+    def test_pillola_versione(self):
+        s = leggi("web", "js", "01_base.js")
+        self.assertIn('function avvisoVersione(){if(!window.__nuovaVersione||document.getElementById("ebnv"))return;', s)
+        self.assertEqual(s.count("ricarica();avvisoVersione();"), 2)       # dopo entrambi i controlli (dati e pagina)
+        self.assertIn('sessionStorage.setItem("ebRitorno"', s[s.index("function avvisoVersione"):s.index("function controllaVersione")])
+        self.assertIn(".ebnv{position:fixed;", leggi("web", "stile.css"))
+
+    def test_stagionalita_riprova(self):
+        s = leggi("web", "js", "10b_stag_roma.js")
+        self.assertIn("const leggiJ=(u,n=3)=>", s)
+        self.assertIn('leggiJ(BASE+"indice.json")', s)
+        self.assertIn("R.ko=true;avviato=false;", s)                       # riaprendo la scheda si riprova
+        self.assertIn('id="srriprova"', s)
+        self.assertIn('ebErrore("Stagionalità: dati non arrivati"', s)

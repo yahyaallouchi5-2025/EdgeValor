@@ -84,7 +84,9 @@ UFFICIALI = {
     ("AU", "Tassi"): ("rba", "FIRMMCRTD", "g1"), ("CH", "Tassi"): ("snb", "LZ", "g1"),
     ("GB", "CPI"): ("ons", "/economy/inflationandpriceindices/timeseries/d7g7/mm23", "v"),
     ("GB", "CPI core"): ("ons", "/economy/inflationandpriceindices/timeseries/dko8/mm23", "v"),
-    ("GB", "Disoc."): ("ons", "/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms", "v"),
+    # v9.633 disoccupazione UK: e' una media di 3 mesi. Il calendario la chiama col mese FINALE (ago-ott = "ott"), l'ONS la
+    #   mette sul mese CENTRALE (set): con "v" non coincideva mai e il dato del 15/12 restava vuoto. "vp" = mese prima.
+    ("GB", "Disoc."): ("ons", "/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms", "vp"),
     ("GB", "PIL"): ("ons", "/economy/grossdomesticproductgdp/timeseries/ihyq/qna", "v"),
     ("GB", "Vendite"): ("ons", "/businessindustryandtrade/retailindustry/timeseries/j5ek/drsi", "m"),   # indice di volume -> variazione mensile
     ("CA", "CPI"): ("statcan", "41690973", "a"), ("CA", "Disoc."): ("statcan", "2062815", "v"),
@@ -361,6 +363,8 @@ def _calcola(serie, calcolo, per, t=None):
         v = serie.get(k, serie.get(per))
         return round(v, 1) if v is not None and calcolo == "v" else None
     a, m = int(per[:4]), int(per[5:7])
+    if calcolo == "vp":                                   # v9.633 valore del mese PRIMA (media mobile di 3 mesi: vedi GB Disoc.)
+        a, m, calcolo = (a, m - 1, "v") if m > 1 else (a - 1, 12, "v")
     k = f"{a}-{m:02d}-01"
     cur = serie.get(k, serie.get(per))
     if cur is None:

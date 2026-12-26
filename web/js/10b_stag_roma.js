@@ -92,6 +92,8 @@ try{(function(){const el=$("stag");if(!el)return;
  matchMedia("(max-width:640px)").addEventListener("change",()=>{if(R.dati[R.sel])disegna();});
  // v7.64 niente titoli "Ora di Roma" e "Oggi a Roma ...": la data e' gia' nelle caselle, le spiegazioni sono nell'unica (i) di Stagionalita'
  function disegna(){nascondi();const I=R.idx,X=R.dati[R.sel],a=roma();
+  if(R.ko){box.innerHTML=`<div class="card sr-vuota"><h3>${T("Stagionalità")}</h3><p class="small">${T("I dati non sono arrivati.")}</p><button type="button" class="tvriprova" id="srriprova">${T("Riprova")}</button></div>`;
+   const b=document.getElementById("srriprova");if(b)b.onclick=()=>{console.log("[EdgeValor] stagionalita oraria: nuovo tentativo chiesto dall'utente");avvia();};return;}
   if(!I||!I.simboli||!I.simboli.length){box.innerHTML=`<div class="card sr-vuota"><h3>Ora di Roma</h3><p class="small">Lo storico orario &egrave; in download (17 anni di dati per il forex): le tabelle compaiono qui da sole appena pronte.</p></div>`;return;}
   const opz=Object.keys(FASI).map(f=>{const s=I.simboli.filter(x=>x.f==f);return s.length?`<optgroup label="${FASI[f]}">${s.map(x=>`<option value="${esc(x.s)}"${x.s==R.sel?" selected":""}>${esc(x.n)}</option>`).join("")}</optgroup>`:"";}).join("");
   const meta=I.simboli.find(x=>x.s==R.sel)||{};
@@ -129,16 +131,24 @@ try{(function(){const el=$("stag");if(!el)return;
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{R.forma=b.dataset.f;salva();disegna();});
   box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{R.gsel=b.dataset.g;disegna();});
   box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{R.sotto=b.dataset.s;salva();disegna();});}
- function carica(){disegna();if(R.dati[R.sel])return;
-  fetch(BASE+encodeURIComponent(R.sel)+".json").then(r=>r.ok?r.json():null).then(j=>{if(j){R.dati[R.sel]=j;disegna();}}).catch(e=>console.error("[EdgeValor] stagionalita oraria:",e));}
+ // v9.633 (Ya, 26/12/2026, foto dall'app sul Mac: Stagionalita' ferma su "lo storico orario e' in download") una lettura
+ //   mancata (rete, ramo dei dati riscritto in quell'istante) lasciava la scheda vuota fino al ricaricamento della pagina,
+ //   senza nuovi tentativi e senza traccia. Ora ogni lettura riprova altre due volte (dopo 3 e 6 secondi); se manca ancora
+ //   compare "Riprova" e il motivo va nel Registro anomalie.
+ const leggiJ=(u,n=3)=>fetch(u).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  .catch(e=>{if(n>1){console.warn("[EdgeValor] stagionalita oraria: lettura mancata, nuovo tentativo",u.split("/pubblico/")[1],String(e&&e.message||e));return new Promise(ok=>setTimeout(ok,3000*(4-n))).then(()=>leggiJ(u,n-1));}throw e;});
+ function carica(){disegna();if(R.dati[R.sel])return;const sy=R.sel;
+  leggiJ(BASE+encodeURIComponent(sy)+".json").then(j=>{if(j){R.dati[sy]=j;if(R.sel==sy)disegna();}})
+   .catch(e=>{console.error("[EdgeValor] stagionalita oraria:",sy,e);window.ebErrore&&ebErrore("Stagionalità: dati non arrivati",sy+" - "+String(e&&e.message||e));});}
  // l'indice si scarica solo quando si apre la scheda (il terminale resta leggero)
  let avviato=false;const avvia=()=>{if(avviato)return;avviato=true;
   // v7.93 Basic: la stagionalita' oraria (ora, giorno, settimana in ora di Roma) e' dettaglio Premium
   if(!EB_PREMIUM&&window.EB_CHIUSE){box.remove();return;}   // v8.07 scheda Stagionalita' chiusa al Basic: un solo lucchetto (45_chiuse.js)
   if(!EB_PREMIUM){box.innerHTML=ebBlocco("Stagionalità in ora di Roma","Ora per ora, giorno per giorno e mese per mese, con gli effetti affidabili.",{velo:true,righe:4});return;}
   box.innerHTML=ebSk(6,40);                                // v9.82 sagoma mentre arriva l'elenco degli strumenti
-  fetch(BASE+"indice.json").then(r=>r.ok?r.json():null).then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
-   if(!j.simboli.some(x=>x.s==R.sel))R.sel=j.simboli[0].s;carica();}else disegna();}).catch(()=>{R.idx=null;disegna();});};
+  R.ko=false;leggiJ(BASE+"indice.json").then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
+   if(!j.simboli.some(x=>x.s==R.sel))R.sel=j.simboli[0].s;carica();}else disegna();})
+   .catch(e=>{R.idx=null;R.ko=true;avviato=false;console.error("[EdgeValor] stagionalita oraria: indice non arrivato",e);window.ebErrore&&ebErrore("Stagionalità: dati non arrivati","indice - "+String(e&&e.message||e));disegna();});};
  const vis=()=>{if(el.offsetParent!==null)avvia();};
  new MutationObserver(vis).observe(el,{attributes:true,attributeFilter:["class","style"]});document.addEventListener("click",()=>setTimeout(vis,50));vis();
  // ogni minuto si controlla l'ora di Roma: si ridisegna solo quando cambia la fascia (l'ora legale cambia da sola)

@@ -444,3 +444,19 @@ Object.assign(EB_EN,{"Link copiato":"Link copied"});
 EB_RX.unshift([/^1 dato in ritardo · (.+)$/,(m,a)=>"1 data source delayed · "+a]);
 EB_RX.unshift([/^(\d+) dati in ritardo(?: · (.+))?$/,(m,n,a)=>n+" data sources delayed"+(a?" · "+a.replace(/ e un'altra$/," and 1 more").replace(/ e altre (\d+)$/," and $1 more"):"")]);
 Object.assign(EB_EN,{"Stagionalità: condividi una finestra":"Seasonality: share a window","Con Condividi questa finestra mandi un link: chi lo apre vede grafico, numeri e come è andata da allora, anche senza account.":"With Share this window you send a link: whoever opens it sees the chart, the numbers and how it went since then, even without an account.","Calendario: più valori usciti":"Calendar: more released values","Tasso BCE e inflazione PCE degli Stati Uniti ora si riempiono dalle fonti ufficiali.":"The ECB rate and US PCE inflation are now filled in from the official sources."});
+// v9.633 inglese, secondo giro (26/12/2026): pagina azione (Lynch, dividendi, insider), Volatilita', Portafogli
+Object.assign(EB_EN,{"Volatilità e correlazioni":"Volatility and correlations","sì":"yes","Valore di 10.000 euro nel periodo e drawdown":"Value of 10,000 euros over the period and drawdown",
+ "Tipo di azienda secondo Peter Lynch, dalla crescita annua composta dell'utile:":"Company type according to Peter Lynch, from the compound annual earnings growth:",
+ "sotto il 10%,":"below 10%,","dal 10% al 20%,":"from 10% to 20%,","dal 20%.":"from 20%.",
+ ": anni di fila con dividendo in crescita (da 25 = aristocratico).":": consecutive years of dividend growth (from 25 = aristocrat).",
+ ": dividendi su utile e flusso di cassa; sopra il 75% = attenzione.":": dividends over earnings and cash flow; above 75% = caution.",
+ "del flusso libero":"of free cash flow","Acquisti e vendite di azioni di dirigenti e grandi azionisti (Form 4 SEC).":"Share purchases and sales by executives and major shareholders (SEC Form 4).",
+ ": valore venduto negli ultimi 90 giorni diviso la media trimestrale degli ultimi 12 mesi; da 1,5× sopra la media, fino a 0,67× sotto. Tocca un nome per il modulo SEC.":": value sold in the last 90 days divided by the quarterly average of the last 12 months; from 1.5× above average, down to 0.67× below. Tap a name for the SEC form.",
+ "sotto la media annua":"below the yearly average","sopra la media annua":"above the yearly average","in linea con la media annua":"in line with the yearly average",
+ "in linea con la media 45 giorni":"in line with the 45-day average","sopra la media 45 giorni":"above the 45-day average","sotto la media 45 giorni":"below the 45-day average"});
+EB_RX.unshift([/^\$(\S+) per azione$/,(m,a)=>"$"+a+" per share"]);
+EB_RX.unshift([/^\((\S+)× la media dell'anno\)$/,(m,a)=>"("+a+"× the yearly average)"]);
+EB_RX.unshift([/^Acquisti (\S+) del valore scambiato dagli insider$/,(m,a)=>"Purchases "+a+" of the value traded by insiders"]);
+EB_RX.unshift([/^(\S+%) della quota$/,(m,a)=>a+" of the stake"]);
+EB_RX.unshift([/^(\d\d:\d\d(?: [AP]M)?) ora di Roma$/,(m,a)=>a+" Rome time"]);
+Object.assign(EB_EN,{"Nuova versione disponibile":"New version available","Aggiorna":"Update","I dati non sono arrivati.":"The data did not arrive."});

@@ -222,11 +222,22 @@ function ricarica(){if(!window.__nuovaVersione)return;
  if(!document.hidden&&Date.now()-fermoDa<120000)return;          // l'utente sta usando la pagina: si aspetta
  try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}
  location.reload();}
+// v9.633 (Ya, 26/12/2026: "dall'app non vedo gli aggiornamenti; forzare l'aggiornamento o almeno avvisare, con un clic")
+//   L'aggiornamento resta automatico e silenzioso (v7.94), ma mentre l'utente sta USANDO la pagina la ricarica aspetta:
+//   in quel caso compare una pillola in basso "Nuova versione disponibile · Aggiorna". Un clic e la pagina si rinnova
+//   subito, tornando nella stessa scheda e alla stessa altezza. La X la nasconde fino alla prossima versione.
+function avvisoVersione(){if(!window.__nuovaVersione||document.getElementById("ebnv"))return;
+ const d=document.createElement("div");d.id="ebnv";d.className="ebnv";d.setAttribute("role","status");
+ d.innerHTML=`<span>${T("Nuova versione disponibile")}</span><button type="button" class="ebnv-si">${T("Aggiorna")}</button><button type="button" class="ebnv-no" aria-label="${T("Chiudi")}">&times;</button>`;
+ d.querySelector(".ebnv-si").onclick=()=>{console.log("[EdgeValor] versione nuova: aggiornamento chiesto dall'utente");
+  try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}location.reload();};
+ d.querySelector(".ebnv-no").onclick=()=>{d.hidden=true;};      // resta nel documento (nascosta): non ricompare per questa versione
+ document.body.appendChild(d);console.log("[EdgeValor] versione nuova disponibile: pillola mostrata (l'utente sta usando la pagina)");}
 function controllaVersione(){if(!/^https?:/.test(location.protocol)||!D.stato||!D.stato.creato)return;
  // v7.64 dal terminale (/terminale/) stato.json sta una cartella sopra
  fetch((/\/terminale\//.test(location.pathname)?"../":"")+"stato.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(s=>{
   if(!s||!s.creato||s.creato<=D.stato.creato||s.esito=="scartato")return;
-  window.__nuovaVersione=true;ricarica();}).catch(()=>{});}   // senza rete: nessun errore
+  window.__nuovaVersione=true;ricarica();avvisoVersione();}).catch(()=>{});}   // senza rete: nessun errore
 // v9.244 (Ya, 05/12/2026: "senza doverla aggiornare a mano, da Android, iPhone o PC") anche le modifiche al terminale
 //   (design, spiegazioni, Novita') e non solo i dati: si confronta l'impronta (ETag) della pagina stessa. E al RITORNO
 //   nell'app (telefono sbloccato, app riaperta dalla Home, scheda di nuovo in vista dopo 20 secondi) il controllo e'
@@ -235,12 +246,13 @@ let impronta0=null,nascostaDa=0,rientro=0;
 function controllaPagina(){if(!/^https?:/.test(location.protocol))return Promise.resolve();
  return fetch(location.pathname+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{if(!r.ok)return;
   const k=r.headers.get("etag")||r.headers.get("last-modified");if(!k)return;
-  if(impronta0==null){impronta0=k;return;}if(k!==impronta0){window.__nuovaVersione=true;ricarica();}}).catch(()=>{});}
+  if(impronta0==null){impronta0=k;return;}if(k!==impronta0){window.__nuovaVersione=true;ricarica();avvisoVersione();}}).catch(()=>{});}
 const ricaricaBase=ricarica;
 ricarica=function(){if(window.__nuovaVersione&&rientro&&Date.now()-rientro<10000&&fermoDa<rientro&&!occupato()){
   try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}
   location.reload();return;}ricaricaBase();};
-controllaVersione();controllaPagina();setInterval(()=>{controllaVersione();controllaPagina();},5*60*1000);setInterval(()=>ricarica(),30000);
+controllaVersione();controllaPagina();setInterval(()=>{controllaVersione();controllaPagina();},5*60*1000);
+let ultimoCtl=Date.now();document.addEventListener("click",e=>{if(Date.now()-ultimoCtl<60000||!(e.target.closest&&e.target.closest("#nav button,.tabs button,[data-t]")))return;ultimoCtl=Date.now();controllaPagina();},true);   // v9.633setInterval(()=>ricarica(),30000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){nascostaDa=Date.now();ricarica();return;}
  if(nascostaDa&&Date.now()-nascostaDa>20000){rientro=Date.now();controllaVersione();controllaPagina();}});
 // ritorno dopo la ricarica automatica: stessa scheda e stessa altezza (dopo che le schede sono pronte)
