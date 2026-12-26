@@ -44,7 +44,6 @@ class VivoDrawdown(unittest.TestCase):
     def test_stile(self):
         css = leggi("web/stile.css")
         self.assertIn(".np-ddg{position:relative;height:50px;", css)
-        self.assertIn("@media(min-width:761px){.np-vivo .np-g{height:186px}}", css)
         self.assertIn(".np-ddg path.p{stroke:var(--s);stroke-width:2}", css)
 if __name__ == "__main__":
     unittest.main()

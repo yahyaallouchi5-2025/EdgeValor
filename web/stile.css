@@ -8600,3 +8600,10 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .np-ddg path.p{stroke:var(--s);stroke-width:2}.np-ddg path.a{fill:var(--s);opacity:.16;stroke:none}.np-ddg path.b{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
 .np-ddg i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink2);pointer-events:none}.np-ddg i[hidden]{display:none}
 .np-tip .d small{background:var(--s)}.np-tip .db small{background:transparent;border:1.5px dashed var(--mute);box-sizing:border-box}
+
+/* ---------- v9.649 VERDETTO DAL VIVO (Portafogli): il dal vivo rispetto al Simulato, una riga sotto le date ---------- */
+.np-vd{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;row-gap:3px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.np-vdl{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.np-vd>b{justify-self:end;text-align:right;white-space:nowrap;font-size:13.5px;font-weight:700;color:var(--b)}.np-vd.mid>b{color:#f0b84a}.np-vd.down>b{color:var(--s)}
+.np-vd>small{grid-column:1/-1;font-size:12px;color:var(--ink2);line-height:1.35}.np-vd>small b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(min-width:761px){.np-vivo .np-g{height:138px}.np-vivo .np-ddg{height:40px}}   /* con la riga di verdetto le due card restano alte uguali */

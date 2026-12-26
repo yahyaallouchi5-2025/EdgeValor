@@ -1715,11 +1715,29 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    d=v=>v.map((y,i)=>(i?"L":"M")+(i/n*400).toFixed(1)+" "+Y(y)).join(""),mp=Math.min(...dp),ms=Math.min(...ds);
   return `<div class="np-ddv"><div class="np-ddh"><span>Drawdown</span><span class="np-ddn"><b class="${npCl(mp)}" data-npv="dp">${npPc(mp)}</b><small>S&amp;P 500 <b data-npv="ds">${npPc(ms)}</b></small></span></div>
    <div class="np-ddg"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d(dp)}L400 2L0 2Z"/><path class="b" d="${d(ds)}"/><path class="p" d="${d(dp)}"/></svg><i hidden></i></div></div>`;}
+ // v9.649 (Ya, 26/12/2026: "da analista, cosa manca") VERDETTO: il dal vivo si sta comportando come il Simulato?
+ //   Stessa misura sui due lati: la curva settimanale del profilo (p.curva), che contiene sia la storia simulata sia le
+ //   settimane dal vivo. Si prendono le L settimane dal vivo e si confrontano con TUTTI i periodi di L settimane della
+ //   storia simulata: in quanti il drawdown e' stato uguale o peggiore, in quanti il rendimento uguale o piu' basso.
+ //   Soglie: meno dell'1% dei periodi = fuori intervallo; meno del 5% = sotto la norma; altrimenti nella norma.
+ //   Servono almeno 4 settimane dal vivo e 100 periodi di storia, altrimenti la riga non compare.
+ function npVerdetto(p,dal){const c=p.curva||[];let k0=-1;for(let k=0;k<c.length;k++)if(c[k][0]<dal)k0=k;const L=c.length-1-k0;
+  if(k0<0||L<4||k0-L<100)return null;
+  const mdd=(a,b)=>{let m=c[a][1],d=0;for(let k=a;k<=b;k++){const v=c[k][1];if(v>m)m=v;if(v/m-1<d)d=v/m-1;}return d;};
+  const rl=c[c.length-1][1]/c[k0][1]-1,dl=mdd(k0,c.length-1);let n=0,nd=0,nr=0;
+  for(let k=L;k<=k0;k++){n++;if(mdd(k-L,k)<=dl+1e-12)nd++;if(c[k][1]/c[k-L][1]-1<=rl+1e-12)nr++;}
+  const q=Math.min(nd,nr)/n,st=q<.01?"fuori":q<.05?"bassa":"norma";
+  console.log("[portafogli] verdetto dal vivo",p.id,{settimane:L,periodi:n,dd_vivo:+(dl*100).toFixed(2),dd_peggiori:nd,rend_vivo:+(rl*100).toFixed(2),rend_inferiori:nr,stato:st});
+  return {L,n,nd,nr,dl:dl*100,rl:rl*100,st};}
+ function npVerdettoHTML(p,dal){const V=npVerdetto(p,dal);if(!V)return "";
+  const T={norma:["Nella norma","up"],bassa:["Sotto la norma","mid"],fuori:["Fuori intervallo","down"]}[V.st],m=x=>String(x).replace(/\B(?=(\d{3})+$)/g,EB_LOC=="en-US"?",":".");   // 1.079: il separatore delle migliaia anche a 4 cifre
+  const usaDD=V.nd<=V.nr,riga=usaDD?`Drawdown uguale o più ampio in <b>${m(V.nd)} su ${m(V.n)}</b> periodi di ${V.L} settimane`:`Rendimento uguale o più basso in <b>${m(V.nr)} su ${m(V.n)}</b> periodi di ${V.L} settimane`;
+  return `<div class="np-vd ${T[1]}"><span class="np-vdl">Rispetto al Simulato<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Confronta le ${V.L} settimane dal vivo con tutti i periodi di ${V.L} settimane del Simulato, su chiusure settimanali. Nella norma: è successo in almeno 5 periodi su 100. Sotto la norma: tra 1 e 5 su 100. Fuori intervallo: in meno di 1 su 100.</div></details></span><b>${T[0]}</b><small>${riga}</small></div>`;}
  // --- 3) dal vivo e simulato
  function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
   return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
    <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p" class="${npCl(u(S.p))}">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b" class="${npCl(u(S.sp))}">${npPc(u(S.sp))}</b></span></div>
-   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div>${npVivoDD(S)}<div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
+   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div>${npVivoDD(S)}<div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div>${npVerdettoHTML(p,S.d[0])}</div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
    <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm ${npCl(dd)}">${npPc(dd)}</b></span></div>
