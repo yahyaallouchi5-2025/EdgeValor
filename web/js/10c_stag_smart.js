@@ -144,13 +144,18 @@ try{(function(){
  // v9.629 ORE: media di ogni ora (ora italiana) su tutto lo storico orario, gia' nel file della scheda (X.ora.tutti)
  function oreV(X){const O=(X.ora||{}).tutti||{};return Array.from({length:24},(_,h)=>{const v=O[h]||O[String(h)];return v?[String(h).padStart(2,"0"),+v[2],String(h).padStart(2,"0")+":00 · "+segno(+v[2],3)+" · "+fx(+v[1],0)+"% "+T("in rialzo")]:null;}).filter(Boolean);}
 
+ // v9.640 (26/12/2026) DICITURA DEL VERSO: il verso della finestra si misura contro un periodo qualsiasi della stessa durata.
+ //   Se il rendimento medio ha il segno opposto (es. finestra "al ribasso" con media +1,65%: rende, ma meno del solito)
+ //   scrivere "al ribasso" accanto a un numero positivo sembra un errore: si scrive "sotto la media" / "sopra la media".
+ function dicitura(f){const su=f.verso=="rialzo",coerente=f.media==0||(f.media>0)==su;
+  return coerente?(su?T("storicamente al rialzo"):T("storicamente al ribasso")):(su?T("storicamente sopra la media"):T("storicamente sotto la media"));}
  function pannello(f,Rk,attesa){
   if(!f)return `<div class="sgs-vuoto">${T("Dati insufficienti per questo periodo.")}</div>`;
   const su=f.verso=="rialzo",k=su?"su":"giu";
   return `<div class="sgs-ft"><span class="sgs-et">${f.scelta&&!f.eredita?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Affidabile"):T("Non affidabile")}</span>
     ${info(T("Quando è affidabile"),`<b>${T("Affidabile")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}`)}</div>
    <div class="sgs-date ${k}"><b>${gm(f.entrata)}</b><span class="fr">→</span><b>${gm(f.uscita)}</b></div>
-   <p class="sgs-sub">${f.giorni} ${T("giorni")} · ${su?T("storicamente al rialzo"):T("storicamente al ribasso")}</p>
+   <p class="sgs-sub">${f.giorni} ${T("giorni")} · ${dicitura(f)}</p>
    <dl class="sgs-num">
     <div><dt>${su?T("Anni in rialzo"):T("Anni in ribasso")}</dt><dd class="${k=="su"?"up":"down"}">${f.a_favore} ${T("su")} ${f.n}</dd></div>
     <div><dt>${T("Rendimento medio")}</dt><dd class="${cl(f.media)}">${segno(f.media)}</dd></div>

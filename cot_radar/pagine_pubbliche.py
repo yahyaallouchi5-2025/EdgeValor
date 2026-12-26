@@ -545,7 +545,7 @@ JS_STAG = r"""<script>(function(){
       var term="/terminale/?stag="+encodeURIComponent(sym)+"&e="+E+"&g="+G+"&a="+encodeURIComponent(A);
       document.title=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita)+" · EdgeValor";
       art.innerHTML='<div class="sph"><b>'+esc(X.n||sym)+'</b><span>Stagionalità · '+a.dal+'–'+a.al+'</span><span class="spb '+(f.affidabile?"ok":"no")+'">'+(f.affidabile?"Affidabile":"Non affidabile")+'</span></div>'+
-        '<h1>'+gm(f.entrata)+'<i>→</i>'+gm(f.uscita)+'</h1><p class="spsub">'+G+' giorni · storicamente '+(su?"al rialzo":"al ribasso")+'</p>'+
+        '<h1>'+gm(f.entrata)+'<i>→</i>'+gm(f.uscita)+'</h1><p class="spsub">'+G+' giorni · storicamente '+((f.media==0||(f.media>0)==su)?(su?"al rialzo":"al ribasso"):(su?"sopra la media":"sotto la media"))+'</p>'+   /* v9.640 stessa regola del terminale (dicitura in 10c_stag_smart.js) */
         '<div class="spg"><section class="spc"><h2>L\'anno medio, da gennaio a dicembre</h2>'+svg+'</section>'+
         '<section class="spc"><h2>La finestra in '+f.n+' anni</h2><dl class="spn"><div><dt>Anni '+(su?"in rialzo":"in ribasso")+'</dt><dd class="'+k+'">'+f.a_favore+' su '+f.n+'</dd></div><div><dt>Rendimento medio</dt><dd class="'+cl(f.media)+'">'+sg(f.media)+'</dd></div>'+
         '<div><dt>Periodo qualsiasi</dt><dd>'+sg(f.tipico)+'</dd></div>'+(R?'<div><dt>Drawdown medio</dt><dd class="down">'+sg(R.medio)+'</dd></div><div><dt>Drawdown massimo</dt><dd class="down">'+sg(R.max)+'<small>'+R.maxAnno+'</small></dd></div>'+(R.vol!=null?'<div><dt>Volatilità annua</dt><dd>'+fx(R.vol,1)+'%</dd></div>':''):'')+'</dl>'+

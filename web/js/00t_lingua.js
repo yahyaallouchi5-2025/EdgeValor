@@ -473,3 +473,6 @@ Object.assign(EB_EN,{"Stagionalità: il link mostra il grafico":"Seasonality: th
 
 // v9.638
 Object.assign(EB_EN,{"Terminale più leggero":"Lighter terminal","La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.":"The page is about 17% lighter on every load: the English dictionary is downloaded only when you choose English."});
+
+// v9.640
+Object.assign(EB_EN,{"storicamente sopra la media":"historically above average","storicamente sotto la media":"historically below average"});
