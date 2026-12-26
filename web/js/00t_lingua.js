@@ -483,3 +483,7 @@ Object.assign(EB_EN,{"Stagionalità: le ore della tua finestra":"Seasonality: th
 
 // v9.646
 Object.assign(EB_EN,{"Volatilità e Correlazioni: testi più ordinati":"Volatility and Correlations: tidier text","Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.":"On phones the values under the monthly bars no longer overlap and the Prices / COT flows switch fits on one line."});
+
+// v9.647
+Object.assign(EB_EN,{"Portafogli: confronto dal 2016":"Portfolios: comparison since 2016","Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.":"In Profile comparison you can pick any year from 2016 to today. Years before the live record are marked as simulated.","Grafico: tutta la storia dei titoli giovani":"Chart: full history for recent listings","Le azioni quotate da poco mostrano ogni seduta dalla quotazione. Prima le prime 199 restavano nascoste.":"Recently listed stocks now show every session since listing. Before, the first 199 were hidden.","Simulato":"Simulated","Mesi calcolati con le regole di oggi sui prezzi di allora (test fuori campione), non registrati dal vivo.":"Months computed with today's rules on past prices (out-of-sample test), not recorded live."});
+EB_RX.unshift([/^Simulato fino a (\w+)$/,(m,a)=>"Simulated until "+(typeof ebMese=="function"?ebMese(a):a)]);

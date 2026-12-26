@@ -876,6 +876,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function legaCfr(){el.querySelectorAll(".pcfsw button").forEach(b=>b.onclick=()=>{if(cfrSel==b.dataset.c)return;cfrSel=b.dataset.c;rifaiCfr();});
   // v9.260 anno del confronto e riga "Perche'" sotto i mesi negativi (tocco o Invio)
   el.querySelectorAll(".pcfy button").forEach(b=>b.onclick=()=>{if(cfrAnno==b.dataset.y)return;cfrAnno=b.dataset.y;rifaiCfr();});
+  // v9.647 con 11 anni la riga degli anni scorre in orizzontale: l'anno scelto resta in vista
+  el.querySelectorAll(".pcfy").forEach(y=>{const on=y.querySelector("button.on");if(on)y.scrollLeft=Math.max(0,on.offsetLeft-y.clientWidth/2+on.offsetWidth/2);});
   el.querySelectorAll("tr.pcfneg").forEach(t=>{const apri=()=>{const d=el.querySelector(`tr.pcfdet[data-d="${t.dataset.m}"]`);if(!d)return;
     d.hidden=!d.hidden;t.setAttribute("aria-expanded",String(!d.hidden));t.classList.toggle("on",!d.hidden);};
    t.onclick=e=>{if(e.target.closest("details.info"))return;apri();};t.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();apri();}};});}
@@ -929,6 +931,9 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   if(!anni.length)return "";
   const Y=anni.includes(cfrAnno)?cfrAnno:anni[anni.length-1];
   const mesi=MESI.map((_,i)=>Y+"-"+String(i+1).padStart(2,"0"));
+  // v9.647 anni dal 2016: i mesi prima del registro dal vivo sono simulati, e si dice (etichetta accanto all'anno)
+  const vivoDa=(P.reale&&P.reale.mesi&&P.reale.mesi[0])||"9999-99",nSim=mesi.filter(k=>k<vivoDa&&PR.some(p=>rE(p,k)!=null)).length,nTot=mesi.filter(k=>PR.some(p=>rE(p,k)!=null)).length;
+  const simY=!nSim?"":nSim>=nTot?"Simulato":"Simulato fino a "+MESI[+vivoDa.slice(5)-2>=0?+vivoDa.slice(5)-2:0].slice(0,3);
   const serie=p=>mesi.map(k=>rE(p,k));
   const st=p=>{const v=serie(p).filter(x=>x!=null);if(!v.length)return null;
    let cap=1,max=1,dd=0;v.forEach(r=>{cap*=1+r/100;max=Math.max(max,cap);dd=Math.min(dd,cap/max-1);});
@@ -952,26 +957,29 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     (neg?`<tr class="pcfdet" data-d="${k}" hidden><td class="small">Perch&eacute;</td>${PR.map((x,j)=>`<td class="num${ev(x)}">${vv[j]!=null&&vv[j]<0?perche(x,k)||"&ndash;":"&ndash;"}</td>`).join("")}</tr>`:"");}).join("");
   const O=x=>(x.stat&&x.stat.oos)||{},dalO=(P.oos_dal||"2016").slice(0,4);
   const iI=t=>`<details class="info"><summary aria-label="Cosa misura">i</summary><div>${t}</div></details>`;
+  // v9.647 etichetta con fumetto: l'ultima parola e la (i) restano sulla stessa riga (su telefono la (i) andava a capo da sola)
+  const etI=(txt,info)=>{const i=txt.lastIndexOf(" ");return (i<0?"":txt.slice(0,i)+" ")+`<span class="pcf-nb">${txt.slice(i+1)}${iI(info)}</span>`;};
   const r=(lab,f,cls="")=>`<tr${cls?` class="${cls}"`:""}><td>${lab}</td>${PR.map((x,i)=>`<td class="num${ev(x)}">${f(x,i)}</td>`).join("")}</tr>`;
   return `<p class="small pcfr-per">Rendimento di ogni mese in euro, costi inclusi. Tocca un mese negativo per vedere il perch&eacute;.</p>
    <div class="card pcfr pcfa">
     <div class="pcf-bar"><div class="vfswitch pcfsw" role="tablist" aria-label="Profilo in evidenza">${PR.map(x=>`<button data-c="${x.id}" class="${x.id==evid?"on":""}">${x.nome}</button>`).join("")}</div>
-     ${anni.length>1?`<div class="vfswitch pcfy" role="tablist" aria-label="Anno">${anni.map(a=>`<button data-y="${a}" class="${a==Y?"on":""}">${a}</button>`).join("")}</div>`:`<span class="pcf-anno">${Y}</span>`}</div>
+     ${anni.length>1?`<div class="vfswitch pcfy" role="tablist" aria-label="Anno">${anni.map(a=>`<button data-y="${a}" class="${a==Y?"on":""}">${a}</button>`).join("")}</div>`:`<span class="pcf-anno">${Y}</span>`}
+     ${simY?`<span class="pfonte sim" title="Mesi calcolati con le regole di oggi sui prezzi di allora (test fuori campione), non registrati dal vivo.">${simY}</span>`:""}</div>
     <div class="tablewrap"><table class="compatta pcft pcfa-t"><colgroup><col class="pcf-c0">${PR.map(()=>"<col>").join("")}</colgroup>
      <tr><th>Mese</th>${PR.map(x=>`<th class="num${ev(x)}"><span class="pcl">${x.nome}</span><span class="pcs">${x.nome.slice(0,4)}.</span></th>`).join("")}</tr>
      ${righe}
      <tr class="pcftot"><td>Anno ${Y}${S.some(v=>v&&v.n<12)?` <small>${Math.max(...S.map(v=>v?v.n:0))} mesi su 12</small>`:""}</td>${S.map((v,i)=>`<td class="num${ev(PR[i])} ${v&&v.tot>=0?"up":"down"}"><b>${v?pc(v.tot):"n/d"}</b></td>`).join("")}</tr>
      ${r("Mesi negativi",(x,i)=>S[i]?`${S[i].neg} su ${S[i].n}`:"n/d")}
      ${r("Peggior mese",(x,i)=>S[i]?`<span class="down">${pc(S[i].peg)}</span> <small>${S[i].mpeg}</small>`:"n/d")}
-     ${r("Volatilit&agrave; annua "+iI("Quanto oscilla il portafoglio in un anno, calcolata dai mesi dell'anno."),(x,i)=>S[i]&&S[i].vol!=null?fx(S[i].vol,1)+"%":"n/d")}
-     ${r("Drawdown dell'anno "+iI("Il calo pi&ugrave; ampio dal punto pi&ugrave; alto dell'anno, misurato a fine mese."),(x,i)=>S[i]?`<span class="down">${pc(S[i].dd)}</span>`:"n/d")}
-     ${r(`Correlazione con ${esc(pe.nome)} `+iI("1 = si muovono allo stesso modo, 0 = indipendenti. Calcolata sui mesi dell'anno."),x=>{const c=x.id==pe.id?1:corr(x,pe);return c==null?"n/d":fx(c,2);})}
+     ${r(etI("Volatilit&agrave; annua","Quanto oscilla il portafoglio in un anno, calcolata dai mesi dell'anno."),(x,i)=>S[i]&&S[i].vol!=null?fx(S[i].vol,1)+"%":"n/d")}
+     ${r(etI("Drawdown dell'anno","Il calo pi&ugrave; ampio dal punto pi&ugrave; alto dell'anno, misurato a fine mese."),(x,i)=>S[i]?`<span class="down">${pc(S[i].dd)}</span>`:"n/d")}
+     ${r(etI(`Correlazione con ${esc(pe.nome)}`,"1 = si muovono allo stesso modo, 0 = indipendenti. Calcolata sui mesi dell'anno."),x=>{const c=x.id==pe.id?1:corr(x,pe);return c==null?"n/d":fx(c,2);})}
      <tr class="pcfsez"><td colspan="${PR.length+1}">Test fuori campione &middot; dal ${dalO} ${iI(`Regole fissate sui dati 2006-${dalO-1} (backtest) e verificate dal ${dalO} a oggi su dati mai usati per sceglierle. Si aggiorna ogni settimana.${pe.live_dal?` Dal ${gg(pe.live_dal)} i mesi sono reali.`:""}`)}</td></tr>
      ${r("Rendimento annuo",x=>`<span class="up">${pc(O(x).cagr)}</span>`)}
      ${r("Max drawdown",x=>`<span class="down">${pc(O(x).maxdd)}</span>`)}
      ${r("Mesi positivi",x=>O(x).mesi_pos!=null?O(x).mesi_pos+"%":"n/d")}
-     ${r("Sopra la liquidit&agrave; "+iI("Rendimento annuo meno quello della liquidit&agrave; in euro (tasso BCE): quanto rende in pi&ugrave; ogni anno rispetto a lasciare il capitale fermo."),x=>O(x).oltre_liq!=null?pc(O(x).oltre_liq):"n/d")}
-     ${r("Recupero dal drawdown "+iI("Mesi che sono serviti per tornare al massimo precedente dopo il drawdown peggiore. Non riguarda i singoli mesi negativi."),x=>O(x).recupero_mesi!=null?O(x).recupero_mesi+" mesi":"in corso")}
+     ${r(etI("Sopra la liquidit&agrave;","Rendimento annuo meno quello della liquidit&agrave; in euro (tasso BCE): quanto rende in pi&ugrave; ogni anno rispetto a lasciare il capitale fermo."),x=>O(x).oltre_liq!=null?pc(O(x).oltre_liq):"n/d")}
+     ${r(etI("Recupero dal drawdown","Mesi che sono serviti per tornare al massimo precedente dopo il drawdown peggiore. Non riguarda i singoli mesi negativi."),x=>O(x).recupero_mesi!=null?O(x).recupero_mesi+" mesi":"in corso")}
     </table></div></div>`;}
 
  // --- AVVISO DATI NON AGGIORNATI (P.avviso dal backend): solo il popup comune di manutenzione (manutenzione.js),

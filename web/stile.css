@@ -8576,3 +8576,14 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .wrap .cvista button small{font-size:11.5px;font-weight:600;color:var(--mute)}
 .wrap .cvista button.on small{color:#04211e;opacity:.72}
 @media(max-width:380px){.wrap .cvista button{gap:4px;padding:0 8px}.wrap .cvista button small{font-size:10.5px}}
+
+/* ---------- v9.647 CONFRONTO PROFILI: anni dal 2016 e tabella piu' compatta su telefono (Ya, 26/12/2026) ----------
+   La riga degli anni (ora 11) scorre in orizzontale dentro il suo riquadro, senza allargare la pagina. Su telefono le righe
+   dei mesi sono piu' basse (da 42 a 34px) e il fumetto (i) resta sulla stessa riga dell'etichetta invece di andare a capo. */
+.pcf-bar .pcfy{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.pcf-bar .pcfy::-webkit-scrollbar{display:none}.pcf-bar .pcfy button{flex:0 0 auto}
+.pcf-bar .pfonte{flex:0 0 auto;align-self:flex-start}
+.pcf-nb{white-space:nowrap}.pcf-nb details.info{margin-left:5px;white-space:normal}
+@media (max-width:600px){.card.pcfr table.pcfa-t th,.card.pcfr table.pcfa-t td{padding-top:5px!important;padding-bottom:5px!important}.card.pcfr table.pcfa-t tr.pcfsez td{padding-top:12px!important}
+ .pcfa-t td:first-child{line-height:1.25}.pcfa-t td:first-child details.info{display:inline-block;vertical-align:middle;margin-left:4px}
+ .pcfa-t td:first-child details.info summary{width:20px;height:20px;font-size:12px}}

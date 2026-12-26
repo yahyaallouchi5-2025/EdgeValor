@@ -633,7 +633,12 @@ const SIMT=()=>true||FOND();
     //   Le serie assenti per lo strumento (es. niente COT) non contano.
     if(SK&&!(S.tag||{})[tf]&&B.length>260){const I=indicatori(tf),pri=a=>a?a.findIndex(v=>v!=null):-1,
       k0=Math.max(pri(I.m200),pri(I.cot),pri(I.cotx)),k=S.lunga?pri(I.m200):B.length-k0>=150&&(GIOR(tf)||B.length-k0>=B.length*.6)?k0:pri(I.m200);   /* v9.456 su 1h e 4h il COT non taglia piu' di 4 candele su 10 */   // mai meno di 150 candele
-     if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
+     // v9.647 (Ya, 26/12/2026: CHYM quotata a giugno 2025, "davvero poco storico"): il taglio delle prime candele senza
+     //   MA 200 toglieva 199 sedute su 387, piu' di meta' della storia: il grafico partiva da marzo 2026 invece che dalla
+     //   quotazione. Nel giornaliero il taglio vale solo se costa al massimo un quarto delle candele (storie di 3 anni o
+     //   piu'); per i titoli giovani si mostra TUTTA la storia e le medie lunghe partono quando hanno abbastanza dati.
+     if(k>0&&GIOR(tf)&&k>B.length*.25){console.log("[EdgeValor] candele: storia corta ("+B.length+" sedute), si mostra tutta: nessun taglio delle prime "+k);}
+     else if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);ideaAvvia(tf);disegna();});}

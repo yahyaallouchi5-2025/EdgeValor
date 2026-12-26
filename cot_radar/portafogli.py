@@ -2737,7 +2737,11 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             "robusto": robustezza(g, prof, sc, giorni, fxp, tep, liq),              # v7.11 media 150/250 giorni
             "rotazioni": list(reversed(cambi)),
             "mesi_chiusi": mc,
-            "anni": anni_mesi(g, giorni_c, cp, int(g.date[-1][:4]) - 1),   # v9.260 confronto per anno solare
+            # v9.260 confronto per anno solare. v9.647 (Ya, 26/12/2026: "piu' storico anche nei 3 profili") non piu' solo
+            #   l'anno scorso e quello in corso: tutti gli anni del test fuori campione (OOS_DAL, dal 2016), gli stessi
+            #   della sezione "Test fuori campione" in fondo alla tabella. Gli anni prima del 2016 sono serviti a tarare il
+            #   modello e non si mostrano mese per mese.
+            "anni": anni_mesi(g, giorni_c, cp, int(OOS_DAL[:4])),
             "cfr_sp": riepilogo_sp(mostrati),        # v8.54 riepilogo contro l'S&P 500 dei mesi mostrati
             "bench_p": bp,                           # v8.55 riferimento del profilo (Storico)
         })
