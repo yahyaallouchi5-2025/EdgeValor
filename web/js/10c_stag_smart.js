@@ -163,6 +163,33 @@ try{(function(){
  //   scrivere "al ribasso" accanto a un numero positivo sembra un errore: si scrive "sotto la media" / "sopra la media".
  function dicitura(f){const su=f.verso=="rialzo",coerente=f.media==0||(f.media>0)==su;
   return coerente?(su?T("storicamente al rialzo"):T("storicamente al ribasso")):(su?T("storicamente sopra la media"):T("storicamente sotto la media"));}
+ // v9.643 IMMAGINE DELLA FINESTRA PER L'ANTEPRIMA DEL LINK (1200 x 630, stesso disegno di cot_radar/stag_img.py): nome
+ //   dello strumento, curva media dell'anno da gennaio a dicembre sugli anni scelti, la finestra evidenziata e, sotto,
+ //   le sue date con "anni a favore" e rendimento medio. Si disegna qui perche' la finestra e' quella scelta dall'utente.
+ //   fatto(blob) riceve il PNG (null se il browser non riesce a crearlo).
+ function cartaPNG(nome,a,f,fatto){try{
+   const W=1200,H=630,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),ff=(getComputedStyle(document.body).fontFamily||"system-ui")+",system-ui,sans-serif";
+   const su=f.verso=="rialzo",col=su?"46,230,160":"255,107,107",tur="#2ec4b6",cur=a.curva;
+   x.fillStyle="#090d16";x.fillRect(0,0,W,H);
+   x.fillStyle=tur;x.beginPath();x.roundRect(60,50,8,42,4);x.fill();
+   x.textBaseline="middle";x.font="900 34px "+ff;x.fillStyle="#f4f7fc";x.fillText("Edge",82,72);const w0=x.measureText("Edge").width;x.fillStyle=tur;x.fillText("Valor",82+w0,72);
+   x.font="600 26px "+ff;x.fillStyle="#a0b0c8";x.textAlign="right";x.fillText("Stagionalità",1140,72);x.textAlign="left";
+   x.font="700 60px "+ff;x.fillStyle="#f4f7fc";let t=String(nome);while(x.measureText(t).width>1080&&t.length>8)t=t.slice(0,-2).trimEnd()+"…";x.fillText(t,60,152);
+   x.font="500 26px "+ff;x.fillStyle="#a0b0c8";x.fillText("Andamento medio dell'anno · "+a.dal+"–"+a.al+" ("+a.n+" anni)",60,206);
+   const x0=60,x1=1140,y0=250,y1=505;let mi=Math.min(...cur),ma=Math.max(...cur);const amp=(ma-mi)||1;mi-=amp*0.08;ma+=amp*0.08;
+   const X_=i=>x0+(x1-x0)*i/(cur.length-1),Y_=v=>y1-(y1-y0)*(v-mi)/(ma-mi);
+   x.font="500 19px "+ff;[0,31,59,90,120,151,181,212,243,273,304,334].forEach((g,m)=>{x.strokeStyle="rgba(255,255,255,.07)";x.lineWidth=1;x.beginPath();x.moveTo(X_(g),y0);x.lineTo(X_(g),y1);x.stroke();
+    x.fillStyle="#8292aa";x.fillText("gen feb mar apr mag giu lug ago set ott nov dic".split(" ")[m],X_(g)+6,y1+19);});
+   if(mi<100&&ma>100){x.strokeStyle="rgba(255,255,255,.18)";x.beginPath();x.moveTo(x0,Y_(100));x.lineTo(x1,Y_(100));x.stroke();}
+   const e=Math.min(364,gda(f.entrata)),u=Math.min(364,gda(f.uscita));
+   (e<=u?[[e,u]]:[[e,364],[0,u]]).forEach(([p,q])=>{x.fillStyle="rgba("+col+",.16)";x.fillRect(X_(p),y0,X_(q)-X_(p),y1-y0);x.strokeStyle="rgba("+col+",.6)";x.lineWidth=2;
+    [p,q].forEach(k=>{x.beginPath();x.moveTo(X_(k),y0);x.lineTo(X_(k),y1);x.stroke();});});
+   x.strokeStyle=tur;x.lineWidth=4;x.lineJoin="round";x.beginPath();cur.forEach((v,i)=>i?x.lineTo(X_(i),Y_(v)):x.moveTo(X_(i),Y_(v)));x.stroke();
+   x.fillStyle="rgb("+col+")";x.beginPath();x.roundRect(60,556,12,40,4);x.fill();
+   x.font="600 27px "+ff;x.fillStyle="#e8eef8";
+   x.fillText((f.scelta&&!f.eredita?"Finestra":"Prossima finestra")+": "+gm(f.entrata)+" → "+gm(f.uscita)+"   ·   "+f.a_favore+" su "+f.n+" anni in "+(su?"rialzo":"ribasso")+"   ·   media "+segno(f.media),88,577);
+   c.toBlob(b=>fatto(b),"image/png");
+  }catch(e){console.warn("[EdgeValor] stagionalita semplice: immagine della finestra non disegnata",e);fatto(null);}}
  function pannello(f,Rk,attesa){
   if(!f)return `<div class="sgs-vuoto">${T("Dati insufficienti per questo periodo.")}</div>`;
   const su=f.verso=="rialzo",k=su?"su":"giu";
@@ -255,8 +282,22 @@ try{(function(){
    // v9.631 (Ya, 26/12/2026: "la condivisione come nella Community: il link riporta sul terminale") link pubblico della
    //   finestra in pagina: strumento, entrata (mese-giorno), giorni, anni e data di condivisione. Chi lo apre vede la
    //   pagina /stagionalita/ senza account; "Apri nel terminale" porta qui (?stag=...), dopo l'accesso se serve.
-   const bc=d.querySelector("[data-cond]");if(bc&&f)bc.onclick=()=>{const u="https://edgevalor.com/stagionalita/"+(PRONTE.has(sym)?encodeURIComponent(sym)+"/?":"?s="+encodeURIComponent(sym)+"&")+"e="+f.entrata.slice(5)+"&g="+f.giorni+"&a="+S.anni+"&d="+sm.oggi,
-     tit=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita);console.log("[EdgeValor] stagionalita semplice: link condiviso",u);
+   // v9.643 (Ya, 26/12/2026: "la finestra scelta anche nell'anteprima") il link passa da link.edgevalor.com/s/<simbolo>
+   //   (servizio Cloudflare, cloudflare/live-ws: pagina creata al volo con titolo "Oro: 21 mar → 13 giu" e immagine, poi
+   //   porta sulla pagina del sito). Chi ha fatto l'accesso carica anche l'IMMAGINE DELLA SUA FINESTRA (cartaPNG, nello
+   //   spazio pubblico "istantanee" come le immagini del grafico): il nome dell'immagine si decide subito e va nel link,
+   //   il caricamento parte insieme alla condivisione (1-2 secondi, prima che il link venga incollato). Se non arriva,
+   //   o senza accesso, l'anteprima mostra l'immagine dello strumento. Strumento senza pagina pronta: link di prima.
+   const bc=d.querySelector("[data-cond]");if(bc&&f)bc.onclick=()=>{const coda="e="+f.entrata.slice(5)+"&g="+f.giorni+"&a="+S.anni+"&d="+sm.oggi,A=window.ebAccount;
+     let u="https://edgevalor.com/stagionalita/?s="+encodeURIComponent(sym)+"&"+coda;
+     if(PRONTE.has(sym)){u="https://link.edgevalor.com/s/"+encodeURIComponent(sym)+"?"+coda;
+      try{if(A&&A.file&&A.stato().sessione){const AB="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>AB[x%AB.length]).join("");
+        u+="&i="+id;
+        cartaPNG(X.n||sym,a,f,blob=>{if(!blob)return console.warn("[EdgeValor] stagionalita semplice: immagine della finestra non creata");
+         A.file("istantanee/x/"+id+".png",blob,"image/png").then(()=>console.log("[EdgeValor] stagionalita semplice: immagine della finestra caricata",id,Math.round(blob.size/1024)+" KB"))
+          .catch(e=>{console.warn("[EdgeValor] stagionalita semplice: immagine della finestra non caricata",e);if(window.ebErrore)ebErrore("Stagionalità: immagine del link non caricata",String(e&&e.message||e));});});}}
+      catch(e){console.warn("[EdgeValor] stagionalita semplice: immagine della finestra saltata",e);}}
+     const tit=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita);console.log("[EdgeValor] stagionalita semplice: link condiviso",u);
     if(navigator.share)navigator.share({title:tit+" · EdgeValor",url:u}).catch(()=>{});
     else try{navigator.clipboard.writeText(u).then(()=>avviso(T("Link copiato")),()=>avviso(u));}catch(_){avviso(u);}};
    d.querySelectorAll("[data-cfr]").forEach(b=>b.onclick=()=>{const p=b.dataset.cfr;S.cfr=S.cfr.includes(p)?S.cfr.filter(x=>x!=p):S.cfr.concat(p);salva();console.log("[EdgeValor] stagionalita semplice: confronto periodi",S.cfr.join(","));ridisegna();});

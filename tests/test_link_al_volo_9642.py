@@ -16,5 +16,16 @@ class LinkAlVolo(unittest.TestCase):
         self.assertIn('return Response.redirect(SITO + "/terminale/", 302);', s)   # link non valido -> terminale
         self.assertIn('const esc = (t) => String(t).replace(/[&<>"\']/g', s)       # ogni testo nella pagina passa da qui
         self.assertIn('pattern = "link.edgevalor.com", custom_domain = true', leggi("cloudflare/live-ws/wrangler.toml"))
+class LinkNelTerminale(unittest.TestCase):
+    """v9.643 il pulsante Condividi usa link.edgevalor.com e, con l'accesso fatto, carica l'immagine della finestra scelta."""
+    def test_condividi(self):
+        s = leggi("web/js/10c_stag_smart.js")
+        self.assertIn('A.file("istantanee/x/"+id+".png",blob,"image/png")', s)
+        self.assertIn('if(A&&A.file&&A.stato().sessione)', s)                       # senza accesso: nessun caricamento, link senza immagine
+        self.assertIn('u+="&i="+id;', s)
+        self.assertIn('ebErrore("Stagionalità: immagine del link non caricata"', s)  # guasto -> Registro anomalie
+        self.assertIn("function cartaPNG(nome,a,f,fatto)", s)
+        self.assertLess(s.index("/*CALCOLO-FINE*/"), s.index("function cartaPNG("))   # fuori dal blocco copiato nella pagina pubblica
+
 if __name__ == "__main__":
     unittest.main()

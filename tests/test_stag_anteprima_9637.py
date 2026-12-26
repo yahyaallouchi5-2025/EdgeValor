@@ -58,7 +58,7 @@ class Anteprima(unittest.TestCase):
                 sys.modules["cot_radar.stag_img"] = salvato
     def test_terminale_e_pagina(self):
         s = open(os.path.join(QUI, "web/js/10c_stag_smart.js"), encoding="utf-8").read()
-        self.assertIn('(PRONTE.has(sym)?encodeURIComponent(sym)+"/?":"?s="+encodeURIComponent(sym)+"&")', s)
+        self.assertIn('if(PRONTE.has(sym)){u="https://link.edgevalor.com/s/"+encodeURIComponent(sym)+"?"+coda;', s)   # v9.643 link al volo
         self.assertLess(s.index("const PRONTE=new Set();"), s.index("/*CALCOLO-INIZIO"))   # fuori dal blocco copiato nella pagina pubblica
         self.assertIn("location.pathname.match(/\\/stagionalita\\/([^\\/]+)\\//)", PP.JS_STAG)
 if __name__ == "__main__":
