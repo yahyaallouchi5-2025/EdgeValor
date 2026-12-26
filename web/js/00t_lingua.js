@@ -470,3 +470,6 @@ Object.assign(EB_EN,{"Azionario: classifica più pulita":"Stocks: cleaner rankin
 
 // v9.637
 Object.assign(EB_EN,{"Stagionalità: il link mostra il grafico":"Seasonality: the link shows the chart","Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.":"When you share a window, on Telegram and WhatsApp the link already shows the instrument's curve and the next window.","Volatilità: tabella più pulita":"Volatility: cleaner table","L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.":"The unit now appears once in the header, not under every number."});
+
+// v9.638
+Object.assign(EB_EN,{"Terminale più leggero":"Lighter terminal","La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.":"The page is about 17% lighter on every load: the English dictionary is downloaded only when you choose English."});

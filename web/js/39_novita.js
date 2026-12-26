@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-26T16:30",t:"Terminale più leggero",x:"La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.",s:"dash"},
   {d:"2026-12-26T16:09",t:"Volatilità: tabella più pulita",x:"L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.",s:"volat"},
   {d:"2026-12-26T16:10",t:"Stagionalità: il link mostra il grafico",x:"Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.",s:"stag",q:".sgs-cond"},
   {d:"2026-12-26T15:20",t:"Azionario: classifica più pulita",x:"Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.",s:"azioni"},

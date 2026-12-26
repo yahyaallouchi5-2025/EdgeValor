@@ -178,6 +178,16 @@ def main(argv):
     if site and blocco is None:
         log.info("Registro admin non pubblicato (manca il Secret ADMIN_PASSWORD o la libreria cryptography)")
     page = page.replace('"__ADMIN__"', json.dumps(blocco, ensure_ascii=False).replace("</", "<\\/"), 1)
+    # v9.638 sul sito il dizionario inglese esce dalla pagina (la scarica solo chi usa l'inglese): web/lingua_base.js
+    if site:
+        try:
+            from cot_radar import pagina as _pg
+            page, diz = _pg.separa_lingua(page)
+            if diz:
+                with open(os.path.join(os.path.dirname(out), "lingua_en.js"), "w", encoding="utf-8") as f:
+                    f.write(diz)
+        except Exception as e:                       # mai bloccante: la pagina resta intera, con il dizionario dentro
+            log.warning("lingua: separazione del dizionario non riuscita (%s: %s)", type(e).__name__, e)
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
     # v9.203 notifiche push (allerte Premium): service worker e manifest accanto al terminale (web/sw.js, web/manifest.json)

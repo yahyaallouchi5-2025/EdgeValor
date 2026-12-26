@@ -251,8 +251,19 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
   // file JSON del sito con parte Premium: completo se la chiave c'e', altrimenti la parte Basic (senza "__p")
   async apri(o){if(!o||!o.__p)return o;if(!this.attivo&&B&&B.id)await riattiva();if(this.attivo){try{const t=await apriBlocco(o.__p);if(t)return t;}catch(e){console.warn("[EdgeValor] premium: file non aperto",e);}}
    const c=Object.assign({},o);delete c.__p;return c;}};
+ // v9.638 DIZIONARIO INGLESE FUORI DALLA PAGINA (solo sito, vedi web/lingua_base.js): se il tag del terminale dice dove
+ //   sta (data-diz) e la lingua scelta e' l'inglese, si scarica SUBITO (insieme alla chiave Premium, nessuna attesa in
+ //   piu') e si rimette al suo posto, tra i due segni, prima di avviare. Se non arriva entro 8 secondi o non e' il
+ //   dizionario, il terminale parte in italiano e lo segnala al Registro anomalie (window.__ebDizKo).
+ const APP=document.getElementById("ebapp"),DZ=APP.getAttribute("data-diz"),INI="/*EB_LINGUA_"+"INIZIO*/",FIN="/*EB_LINGUA_"+"FINE*/";
+ let EN=false;try{EN=localStorage.getItem("ebLang")=="en";}catch(e){}
+ const DIZ=DZ&&EN?Promise.race([fetch(DZ).then(r=>r.ok?r.text():null),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);
  function avvia(toppe){if(fatto)return;fatto=true;window.__ebP=toppe||null;
-  const s=document.createElement("script");s.textContent=document.getElementById("ebapp").textContent;document.body.appendChild(s);}
+  DIZ.then(d=>{let t=APP.textContent;
+   if(DZ&&EN){const a=t.indexOf(INI),b=t.indexOf(FIN);
+    if(d&&d.indexOf("const EB_EN=")>=0&&a>=0&&b>a)t=t.slice(0,a)+d+t.slice(b+FIN.length);
+    else{window.__ebDizKo=1;console.warn("[EdgeValor] lingua: dizionario inglese non arrivato, pagina in italiano");}}
+   const s=document.createElement("script");s.textContent=t;document.body.appendChild(s);});}
  // v9.472 un solo rinnovo della sessione alla volta: con piu' file Premium letti insieme (azioni, Magnifiche 7) due rinnovi
  //   con lo stesso codice facevano fallire il secondo (chiave non ricevuta -> "file vuoto")
  let TK=null;

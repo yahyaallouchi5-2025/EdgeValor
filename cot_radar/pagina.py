@@ -13,6 +13,7 @@ DEBUG: nel browser premi F12 -> scheda "Console" e scrivi  D  per vedere tutti i
 import json
 import math
 import os
+import re
 import traceback
 from datetime import datetime, timezone
 
@@ -42,6 +43,36 @@ def clean(o):
     return o
 
 
+LINGUA_FILE = re.compile(r"00[a-z]_lingua\.js")
+LINGUA_INI, LINGUA_FIN = "/*EB_LINGUA_INIZIO*/", "/*EB_LINGUA_FINE*/"
+APP_TAG = '<script id="ebapp" type="text/plain">'
+
+
+def separa_lingua(page):
+    """v9.638 PAGINA PIU' LEGGERA PER CHI USA L'ITALIANO (solo sito; vedi web/lingua_base.js).
+    Toglie dalla pagina il dizionario inglese (tra LINGUA_INI e LINGUA_FIN), al suo posto mette web/lingua_base.js e
+    scrive sul tag del terminale dove scaricare il dizionario (data-diz="lingua_en.js?v=<impronta>").
+    -> (pagina, dizionario): main.py salva il dizionario accanto alla pagina come lingua_en.js.
+    Se i segni non ci sono, o qualcosa non torna, restituisce (page, None): la pagina resta com'e' (dizionario dentro)."""
+    import hashlib
+    a, b = page.find(LINGUA_INI), page.find(LINGUA_FIN)
+    if a < 0 or b < a or page.count(LINGUA_INI) != 1 or page.count(LINGUA_FIN) != 1 or page.count(APP_TAG) != 1:
+        log.warning("lingua: segni del dizionario non trovati, il dizionario resta dentro la pagina")
+        return page, None
+    diz = page[a + len(LINGUA_INI):b]
+    if "const EB_EN=" not in diz:
+        log.warning("lingua: tra i segni non c'e' il dizionario, pagina lasciata com'e'")
+        return page, None
+    with open(os.path.join(WEB_DIR, "lingua_base.js"), encoding="utf-8") as f:
+        base = f.read()
+    if os.environ.get("EB_COMMENTI") != "1":
+        base = leggero.senza_commenti_js(base, "lingua_base.js")
+    imp = hashlib.sha1(diz.encode("utf-8")).hexdigest()[:10]
+    nuova = (page[:a + len(LINGUA_INI)] + base + page[b:]).replace(APP_TAG, APP_TAG[:-1] + f' data-diz="lingua_en.js?v={imp}">', 1)
+    log.info("lingua: dizionario inglese fuori dalla pagina (%d KB), pagina da %d a %d KB", len(diz) // 1024, len(page) // 1024, len(nuova) // 1024)
+    return nuova, diz
+
+
 def template():
     """Legge i tre file di web/ e li unisce."""
     def read(name):
@@ -55,7 +86,12 @@ def template():
     #   Per vedere la pagina CON i commenti (debug): variabile d'ambiente EB_COMMENTI=1.
     con_commenti = os.environ.get("EB_COMMENTI") == "1"
     js_file = lambda f: read(os.path.join("js", f)) if con_commenti else leggero.senza_commenti_js(read(os.path.join("js", f)), f)
-    js = "".join(js_file(f) for f in sorted(os.listdir(os.path.join(WEB_DIR, "js"))) if f.endswith(".js"))
+    # v9.638 i file della lingua (00a-00t_lingua.js: il dizionario inglese) stanno tra due segni: sul sito separa_lingua()
+    #   li sposta in un file a parte, scaricato solo da chi usa l'inglese. Qui restano dentro la pagina (PC, prove).
+    nomi = [f for f in sorted(os.listdir(os.path.join(WEB_DIR, "js"))) if f.endswith(".js")]
+    lingua = [f for f in nomi if LINGUA_FILE.fullmatch(f)]
+    assert lingua and nomi[:len(lingua)] == lingua, "i file della lingua devono essere i primi della pagina"
+    js = (LINGUA_INI + "".join(js_file(f) for f in lingua) + LINGUA_FIN + "".join(js_file(f) for f in nomi[len(lingua):]))
     css = read("stile.css") if con_commenti else leggero.senza_commenti_css(read("stile.css"))
     return read("index.html").replace("{{CSS}}", css).replace("{{JS}}", js) \
         .replace("{{TELEGRAM}}", TELEGRAM_CANALE).replace("{{STATISTICHE}}", statistiche()) \
