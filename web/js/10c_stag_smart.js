@@ -201,7 +201,7 @@ try{(function(){
     <div><dt>${su?T("Anni in rialzo"):T("Anni in ribasso")}</dt><dd class="${k=="su"?"up":"down"}">${f.a_favore} ${T("su")} ${f.n}</dd></div>
     <div><dt>${T("Rendimento medio")}</dt><dd class="${cl(f.media)}">${segno(f.media)}</dd></div>
     <div><dt>${T("Periodo qualsiasi")} ${info(T("Periodo qualsiasi"),T("Rendimento medio di un periodo qualsiasi della stessa durata, negli stessi anni. Serve da confronto: la finestra vale solo se fa meglio."))}</dt><dd class="${cl(f.tipico)}">${segno(f.tipico)}</dd></div>
-    <div><dt>${su?T("Anno peggiore"):T("Anno più contrario")}</dt><dd>${segno(f.peggiore)}</dd></div>
+    <div><dt>${su?T("Anno peggiore"):T("Anno più contrario")}</dt><dd class="${cl(f.peggiore)}">${segno(f.peggiore)}</dd></div>
     <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>
     ${Rk?`<div><dt>${T("Drawdown medio")} ${info(T("Drawdown nella finestra"),su?T("Discesa più profonda dal massimo toccato dentro la finestra, in ogni anno. Qui la media degli anni scelti."):T("Finestra al ribasso: salita più alta dal minimo toccato dentro la finestra, cioè il movimento contro il verso. Qui la media degli anni scelti."))}</dt><dd class="down">${segno(Rk.medio)}</dd></div>
     <div><dt>${T("Drawdown massimo")}</dt><dd class="down">${segno(Rk.max)}<small>${Rk.maxAnno}</small></dd></div>

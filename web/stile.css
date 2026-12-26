@@ -4016,7 +4016,7 @@ html.vfcaperto,html.vfcaperto body{overflow:hidden}
 .m7r{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--mute)}.m7r>span{display:flex;flex-direction:column;white-space:nowrap}.m7r>span:last-child{text-align:right}.m7r b{font-variant-numeric:tabular-nums}
 .m7kv{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);line-height:1.45;white-space:nowrap}
 .m7kv b{color:var(--ink);font-variant-numeric:tabular-nums}
-.m7giro{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1;color:var(--mute);opacity:.5}
+.m7giro{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1;color:var(--mute);opacity:.8}   /* v9.644 era .5: il segno "gira la card" si leggeva a fatica */
 .m7fa{padding-bottom:16px}
 .m7re .m7giro{display:none}
 @media (max-width:1300px){.m7grid{grid-template-columns:repeat(4,minmax(0,1fr))}.m7c.m7top1{grid-column:span 2;order:-1}.m7c.m7top1 .m7sp{height:34px}}
@@ -7125,7 +7125,7 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .m7dv{display:flex;gap:2px;height:34px;border-radius:10px;overflow:hidden;transform-origin:left center}
 .m7dv div{display:flex;align-items:center;justify-content:center;min-width:104px;padding:0 6px;font:700 13px system-ui;white-space:nowrap;color:#0d1512;background:var(--n);font-variant-numeric:tabular-nums}
 .m7dv div.up{background:#2fe0a0}.m7dv div.down{background:#ff6b6b;color:#2a0d0d}
-.m7dv div.alt.up{background:#1f9d73;color:#fff}.m7dv div.alt.down{background:#b85a5a;color:#fff}
+.m7dv div.alt.up{background:#157a58;color:#fff}.m7dv div.alt.down{background:#a84a4a;color:#fff}   /* v9.644 contrasto del testo bianco: da 3,4 a 5,3 (verde) e da 4,5 a 5,6 (rosso); soglia di leggibilita' 4,5 */
 .m7frase{font-size:14px;color:var(--ink2)}.m7frase small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
 @keyframes m7cresci{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes m7respiro{from{transform:scaleX(1)}to{transform:scaleX(.975)}}
@@ -8461,6 +8461,7 @@ html.ridotta .side.v2 .spiede::before{display:none}
 
 /* v9.628 "Dal vivo" dei Portafogli: i due risultati col colore del segno (la linea resta del colore del portafoglio) */
 .np-vivo .np-num b.up{color:var(--b)}.np-vivo .np-num b.down{color:var(--s)}
+.np-col b.down,.np-num b.np-ddm.down{color:var(--s)}.np-col b.up{color:var(--b)}   /* v9.644 color coding dei drawdown (mese e simulato) */
 
 /* === v9.628 INTERRUTTORI CON UNO STILE SOLO (analisi a 360 gradi del 25/12/2026: 13 gruppi, 10 stili diversi) ===
    Due sole forme in tutto il terminale, stessa altezza (36 px su ogni schermo) e stesso colore per "scelto":

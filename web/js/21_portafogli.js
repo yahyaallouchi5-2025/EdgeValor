@@ -1100,7 +1100,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     rg=el.querySelector(".phbs-r"),nu=el.querySelector(".phnum");
    if(fin){fin.dataset.f=F.f??"";fin.textContent=F.f!=null?eur(capitale*F.f):"—";}
    if(pe&&F.r!=null){pe.className="phpct "+(F.r>=0?"up":"down");pe.innerHTML=`${pc(F.r,F.r>=100?0:1)} <small>${F.per}</small>`;}
-   const dm=el.querySelector(".np-ddm"),St=hStat(p,hPer);if(dm)dm.textContent=npPc(hPer=="tutto"||!St?t.maxdd:St.dd);   // v9.592 drawdown del periodo scelto
+   const dm=el.querySelector(".np-ddm"),St=hStat(p,hPer);if(dm){const vd=hPer=="tutto"||!St?t.maxdd:St.dd;dm.textContent=npPc(vd);dm.className="np-ddm "+npCl(vd);}   // v9.592 drawdown del periodo scelto
    if(rg)rg.textContent=F.riga;if(nu)nu.outerHTML=hNum(p,t,anno);});
   const m=el.querySelector("[data-vai-mese]");if(m)m.onclick=()=>{const c=el.querySelector(".pmc");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});};
   // il grafico si ridisegna alla larghezza vera del riquadro: primo disegno, scheda aperta dopo (prima era nascosta e
@@ -1661,7 +1661,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const cu=(p.curva||[]).filter((_,i,a)=>i%8==0||i==a.length-1).map(x=>Math.log(x[1])),lim=p.dd_rif||20,pos=c.dd==null?100:Math.max(0,Math.min(100,(1-Math.abs(c.dd)/lim)*100));
   const mese=c.attesa?col("mese",npMai(c.mese),"",gg(c.dal),"",partita(c.dal)?"in corso":"giorno di ingresso")
    :col("mese",npMai(c.mese),S&&S.p.length>2?`<span class="np-l">${npLinee([[S.sp,"b"],[S.p,"p"]],62)}</span>`:"",npPc(m),npCl(m),fermi(c.al)?`prezzi al ${gg(c.al)}`:spm!=null?`S&amp;P 500 ${npPc(spm)}`:"da inizio mese");
-  return mese+col("dd","Drawdown",`<span class="np-dd"><i style="left:${pos.toFixed(1)}%"></i><u>−${lim}%</u><u>0%</u></span>`,c.attesa||c.dd==null?"—":npPc(c.dd),"",`limite −${lim}%`)
+  return mese+col("dd","Drawdown",`<span class="np-dd"><i style="left:${pos.toFixed(1)}%"></i><u>−${lim}%</u><u>0%</u></span>`,c.attesa||c.dd==null?"—":npPc(c.dd),c.attesa||c.dd==null?"":npCl(c.dd),`limite −${lim}%`)   /* v9.644 color coding: il drawdown del mese e' un numero negativo, in rosso come gli altri */
    +col("anno",`Dal ${anno}`,cu.length>2?`<span class="np-l">${npLinee([[cu,"p",1]],62)}</span>`:"",npPc(t.cagr),npCl(t.cagr),"l'anno, costi inclusi");}
  // --- 2) asset allocation. Con un capitale piccolo la quota delle azioni scelte si compra con l'ETF S&P 500 (piano.azSp):
  //   allora e' UNA riga sola, S&P 500, con il peso delle due. Importo = quote intere x prezzo; il resto va nella riga in fondo.
@@ -1704,7 +1704,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
-   <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm">${npPc(dd)}</b></span></div>
+   <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm ${npCl(dd)}">${npPc(dd)}</b></span></div>
    <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><small></small>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
  // --- 4) pulsanti e pannelli: le sezioni di prima, con le stesse funzioni
  const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
