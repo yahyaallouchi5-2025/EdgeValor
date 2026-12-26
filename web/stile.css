@@ -731,7 +731,7 @@ h3.vft+p.sub.infotesto.aperta{text-transform:none;letter-spacing:0;font-size:14p
 .azpt .azptb i{background:var(--fz)}
 .azptv{display:flex;flex-direction:column;line-height:1.05}
 .azptv small{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--fz);margin-top:2px}
-.azpt.fzf b{color:var(--b)}
+.azpt.fzf b{color:var(--b)}.azpt.fzd b{color:var(--s)}   /* v9.636 senza la parola, il colore del numero dice il livello anche per i deboli */
 .azfz{--fz:var(--acc);display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;padding:5px 6px 5px 5px;border-radius:99px;border:1px solid color-mix(in srgb,var(--fz) 45%,var(--line));background:color-mix(in srgb,var(--fz) 8%,var(--card))}
 .azfz.fzf{--fz:var(--b)}.azfz.fzd{--fz:var(--s)}
 .azfzl{padding:3px 11px;border-radius:99px;background:var(--fz);color:#04211e;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
@@ -3524,7 +3524,7 @@ body:has(.tginv) .nvfab,body:has(.ebvoto) .nvfab,body:has(.cmodal) .nvfab{opacit
  .aztab .aznome>span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}
  .aztab .aznome .aztk{flex:1 0 100%;max-width:100%}
  .aztab .aznome .az-st,.aztab .aznome .azdq{margin:0}
- .azpt{gap:6px;min-width:88px}.azptb{width:34px}
+ .azpt{gap:6px;min-width:76px}.azptb{width:44px}   /* v9.636 tolta l'etichetta: barra piu' lunga, le differenze si vedono */
 }
 /* v8.54 CONFRONTO CON L'S&P 500 nelle Rotazioni (21_portafogli.js: risultato, cfrTesta, apriCfr).
    Stesso linguaggio del grafico dello Storico: portafoglio = turchese pieno, S&P 500 = grigio tratteggiato. */

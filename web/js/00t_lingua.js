@@ -464,3 +464,6 @@ Object.assign(EB_EN,{"Nuova versione disponibile":"New version available","Aggio
 Object.assign(EB_EN,{"● = giorno che si muove di piu'. # giorni dal # Giorno = da chiusura a chiusura (chiusura giornaliera, # ora locale =":"● = the day that moves the most. # days since #. Day = close to close (daily close, # local time ="});
 EB_RX.unshift([/^\): «(\S+)» = da (\S+) (.+?) a (\S+) (.+?)\.$/,(m,a,b,o1,c,o2)=>{const g=x=>EB_EN[x]||x;return "): «"+g(a)+"» = from "+g(b)+" "+o1+" to "+g(c)+" "+o2+".";}]);
 EB_RX.unshift([/^#(\d+) of (\d+) · Sector (.+)$/,(m,a,b,c)=>"#"+a+" of "+b+" · Sector "+(EB_EN[c]||c)]);
+
+// v9.636
+Object.assign(EB_EN,{"Azionario: classifica più pulita":"Stocks: cleaner ranking","Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.":"The Strength column now shows bar and number only: green is strong, blue neutral, red weak. Repeated words on every row are gone."});

@@ -155,9 +155,11 @@ try{(function(){const el=$("azioni");if(!el)return;
    ${v.map(i=>i=="…"?`<span>&hellip;</span>`:`<button data-pg="${i}" class="${i==p?"on":""}" ${i==p?'aria-current="page"':""}>${i}</button>`).join("")}
    <button data-pg="${p+1}" ${p>=n?"disabled":""} aria-label="Pagina successiva">&rsaquo;</button><em>${(p-1)*PAG+1}&ndash;${Math.min(tot,p*PAG)} di ${tot}</em></nav>`;}
  // punteggio 0-100 come barra + numero (verde forte sopra 75)
- // v7.28 cella della forza: barra + numero + etichetta Forte/Neutro/Debole (scala unica, forzaLiv in 01_base.js)
+ // v7.28 cella della forza: barra + numero (scala unica, forzaLiv in 01_base.js)
+ // v9.636 MENO RUMORE (Ya, 26/12/2026): tolta la parola Forte/Neutro/Debole ripetuta su ogni riga. Il livello lo dice gia' il
+ //   colore di numero e barra (verde, azzurro, rosso) e resta nel fumetto al passaggio e per i lettori di schermo.
  const forza=v=>{const l=forzaLiv(v);if(!l)return '<span class="flat">n/d</span>';
-  return `<span class="azpt fz${l[0]}" title="Forza ${v} su 100: ${l[1]}"><span class="azptb"><i style="width:${v}%"></i></span><span class="azptv"><b>${v}</b><small>${l[1]}</small></span></span>`;};
+  return `<span class="azpt fz${l[0]}" title="Forza ${v} su 100: ${l[1]}" aria-label="Forza ${v} su 100: ${l[1]}"><span class="azptb"><i style="width:${v}%"></i></span><b>${v}</b></span>`;};
  // blocco della forza nella scheda del titolo: etichetta, punteggio, posizione in classifica e (i)
  const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 

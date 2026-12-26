@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-26T15:20",t:"Azionario: classifica più pulita",x:"Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.",s:"azioni"},
   {d:"2026-12-25T15:00",t:"Stagionalità più semplice",x:"Per ogni strumento: i prossimi 12 mesi in media e la prossima finestra, con entrata, uscita e quante volte ha funzionato. Le tabelle restano in Dettaglio.",s:"stag"},
   {d:"2026-12-25T13:00",t:"Indici più chiari",x:"Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.",s:"azioni"},
   {d:"2026-12-25T11:01",t:"Salti di apertura sul grafico",x:"Azionario: tra gli indicatori di tendenza trovi i salti ancora aperti e quante volte su 10 si richiudono in 20 sedute.",s:"azioni"},
