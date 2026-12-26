@@ -13,8 +13,12 @@
  let forzato=false;
  function riassunto(){const col=[...box.querySelectorAll(".srow>i")].map(i=>i.style.background);
   const rit=col.filter(c=>/--s\)/.test(c)).length,avv=col.some(c=>/--warn/.test(c));
+  // v9.632 (Ya, 26/12/2026: "aggiungi la fonte al suo fianco (Fed)") accanto al conto si scrive QUALE fonte e' in ritardo:
+  //   il nome e' quello della riga (titolo "Nome: ultimo dato ..."); con piu' di due fonti le prime due e "e un'altra" / "e altre N".
+  const nomi=[...box.querySelectorAll(".srow")].filter(r=>{const i=r.querySelector("i");return i&&/--s\)/.test(i.style.background);}).map(r=>(r.getAttribute("title")||"").split(":")[0].trim()).filter(Boolean);
+  const quali=nomi.length?" · "+nomi.slice(0,2).join(", ")+(nomi.length==3?" e un'altra":nomi.length>3?" e altre "+(nomi.length-2):""):"";
   btn.classList.toggle("rit",rit>0);btn.classList.toggle("avv",!rit&&avv);
-  tit.textContent=rit?(rit==1?"1 dato in ritardo":rit+" dati in ritardo"):avv?"Dati salvati":"Dati aggiornati";
+  tit.textContent=rit?(rit==1?"1 dato in ritardo":rit+" dati in ritardo")+quali:avv?"Dati salvati":"Dati aggiornati";
   // v9.628 dentro il menu del Profilo l'elenco delle fonti non si apre piu' da solo (allungava il menu): un tocco lo apre
   // lo stato dei dati ora sta dentro il Profilo: se una fonte e' in ritardo, un puntino rosso sulla voce "Profilo" lo segnala
   const pf=$("pfapri");if(pf)pf.classList.toggle("pfrit",rit>0);}                 // col rosso si apre da solo (una volta)

@@ -99,7 +99,10 @@ URL_ONS = "https://www.ons.gov.uk{}/data"
 URL_STATCAN = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
 MESI_EN = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 # tolleranza del controllo: i dati vengono rivisti dopo la prima uscita (PIL e vendite di piu')
-TOLL = {"NFP": 80.0, "Occupati": 15.0, "PIL": 0.8, "Vendite": 0.5, "PPI": 0.3, "Disoc.": 0.2}
+# v9.632 PCE e PCE core 0,3: FRED da' la serie RIVISTA (revisione annuale), l'archivio la prima uscita: sui 15 casi le
+#   differenze sono tutte tra 0 e 0,3 (controllo del 26/12/2026); con 0,15 la serie veniva scartata (accordo 73% e 67%)
+#   e il dato del 23/12 restava vuoto. Il valore appena uscito non e' ancora rivisto: coincide con la prima uscita.
+TOLL = {"NFP": 80.0, "Occupati": 15.0, "PIL": 0.8, "Vendite": 0.5, "PPI": 0.3, "Disoc.": 0.2, "PCE": 0.3, "PCE core": 0.3}
 TOLL_BASE = 0.15
 QUOTA_MIN, CAMPIONI_MIN = 0.8, 5
 
@@ -255,6 +258,11 @@ def _bce(testo=None):
         v = _num(r.get("OBS_VALUE"))
         if v is not None and r.get("TIME_PERIOD"):
             out[r["TIME_PERIOD"]] = v
+    # v9.632 la serie della BCE ha una riga solo quando il tasso CAMBIA: l'ultima data restava indietro e _calcola
+    #   (che aspetta una data >= 7 giorni dopo la decisione) non trovava mai il valore: la decisione del 17/12/2026
+    #   (2,90 dal 23/12) e' rimasta senza "uscito". Il tasso in vigore vale fino a oggi: si aggiunge la data di oggi.
+    if out:
+        out.setdefault(datetime.now(timezone.utc).strftime("%Y-%m-%d"), out[max(out)])
     return out
 
 

@@ -8546,3 +8546,5 @@ html.ridotta .side.v2 .spiede::before{display:none}
 @media(max-width:760px){.ptip.pread{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;min-height:88px}.ptip.pread>b{grid-column:1;grid-row:1;min-width:0}.ptip.pread .d{grid-column:2;grid-row:1}.ptip.pread .p,.ptip.pread .b{grid-column:1/-1}.ptip.pread .p em,.ptip.pread .b em{margin-left:auto}.ptip.pread u{min-width:62px;text-align:right}}
 /* v9.631 Stagionalita': pulsante Condividi */
 .sgs-cond{display:flex;align-items:center;justify-content:center;gap:8px}.sgs-cond svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* v9.632 stato dei dati con il nome della fonte: il testo va a capo dentro il menu, non esce */
+#sdati .sdtx{min-width:0}#sdati .sdtx b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
