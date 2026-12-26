@@ -12,6 +12,7 @@ try{(function(){
  const MB=T("gen feb mar apr mag giu lug ago set ott nov dic").split(" ");
  const S={anni:"10",vista:"semplice",cfr:[]};let ULT=null;           // ULT = ultimo (box, dati, simbolo) ricevuto da 10b
  try{const m=JSON.parse(localStorage.getItem("ebStagSmart")||"{}");if(m.anni)S.anni=String(m.anni);if(m.vista=="dettaglio")S.vista="dettaglio";if(Array.isArray(m.cfr))S.cfr=m.cfr.map(String).slice(0,6);}catch(e){}
+ const avviso=t=>{const a=document.createElement("div");a.className="lavv";a.textContent=t;document.body.appendChild(a);setTimeout(()=>a.remove(),3200);};   // v9.631 avviso breve (stesso stile della lista)
  const salva=()=>{try{localStorage.setItem("ebStagSmart",JSON.stringify({anni:S.anni,vista:S.vista,cfr:S.cfr}));}catch(e){}};
  const gm=iso=>{const q=iso.split("-");return (+q[2])+" "+MB[+q[1]-1];};                 // "2027-01-25" -> "25 gen"
  const gda=iso=>{const d=new Date(iso+"T12:00:00Z");return Math.round((d-Date.UTC(d.getUTCFullYear(),0,1,12))/864e5);}; // giorno dell'anno 0..364
@@ -25,6 +26,8 @@ try{(function(){
  //   anno per anno, periodo qualsiasi, i 5 controlli di affidabilita'), sulla storia giornaliera che il grafico usa
  //   gia' (orari/pubblico/d1x = dal 2000, d1 = ultimi anni): due file, scaricati una volta sola alla prima selezione.
  //   La stessa finestra del server da' gli stessi numeri (prova: tests/test_stag_scelta_9629.py e strumento di prova).
+ /*CALCOLO-INIZIO v9.631: da qui a CALCOLO-FINE il calcolo puro (nessun disegno). La pagina pubblica /stagionalita/
+   (cot_radar/pagine_pubbliche.py) copia questo blocco cosi' com'e': un solo codice per terminale e link condiviso. */
  const SER={},PRONTA={},NO={};                 // NO[sym] = quando la storia non e' arrivata (niente giri a vuoto: si riprova dopo 60 s)
  const mancata=sym=>NO[sym]&&Date.now()-NO[sym]<60000;
  function serie(sym){return SER[sym]||(SER[sym]=Promise.all(["d1x/","d1/"].map(c=>fetch(EB_RAW+"orari/pubblico/"+c+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():(r.status==404?{d:[]}:null)).catch(()=>null))).then(([lu,re])=>{
@@ -79,7 +82,8 @@ try{(function(){
   const ult=rr.slice(-5),r2=x=>Math.round(x*100)/100;
   return {scelta:true,entrata:ent,uscita:piu(ent,giorni),giorni,verso:v>0?"rialzo":"ribasso",n:st.n,a_favore:v>0?st.su:st.n-st.su,media:r2(st.media),mediana:r2(st.mediana),
    peggiore:r2(v>0?st.peggiore:st.migliore),tipico:r2(tip),t:r2(st.t),affidabile:!no.length,non_superati:no,ultimi5:ult.filter(x=>(x[1]>0)==(v>0)).length,ultimi5_n:ult.length,anni:rr.map(x=>[x[0],r2(x[1])])};}
- window.ebStagScelta={serie,finestraScelta};                                      // DEBUG e prove
+ window.ebStagScelta={serie,finestraScelta,rischio,piu,diffG};                    // DEBUG, prove e pagina pubblica
+ /*CALCOLO-FINE*/
 
  // ---------- grafico "i prossimi 12 mesi, in media" (SVG). La curva dell'anno (1 gen - 31 dic) viene fatta PARTIRE DA OGGI:
  //   base 100 oggi, a destra i 12 mesi che seguono. Cosi' la prossima finestra e' sempre un pezzo solo, subito a sinistra
@@ -152,7 +156,7 @@ try{(function(){
     ${Rk.vol!=null?`<div><dt>${T("Volatilità annua")} ${info(T("Volatilità nella finestra"),T("Ampiezza delle variazioni giornaliere dentro la finestra, riportata a un anno. Accanto, la stessa misura su tutto l'anno: sopra = periodo più mosso del solito."))}</dt><dd>${fx(Rk.vol,1)}%${Rk.norma!=null?`<small>${T("anno")} ${fx(Rk.norma,1)}%</small>`:""}</dd></div>`:""}`
     // storia giornaliera in arrivo: le tre righe ci sono gia' (con un trattino), cosi' la pagina non si sposta quando arriva
     :attesa?[T("Drawdown medio"),T("Drawdown massimo"),T("Volatilità annua")].map(n=>`<div><dt>${n}</dt><dd class="sgs-att">—</dd></div>`).join(""):""}
-   </dl>${f.scelta&&!f.eredita?`<div class="sgs-reg" role="group" aria-label="${T("Regola le date di un giorno")}">${[["e",T("Dal"),f.entrata],["u",T("Al"),f.uscita]].map(([k,n,d])=>`<div><span>${n}</span><button type="button" data-reg="${k}-" aria-label="${n}: ${T("un giorno prima")}">‹</button><b>${gm(d)}</b><button type="button" data-reg="${k}+" aria-label="${n}: ${T("un giorno dopo")}">›</button></div>`).join("")}</div>`:""}${f.scelta&&!f.eredita?`<button type="button" class="sgs-torna" data-torna="1">${T("Torna alla prossima finestra")}</button>`:""}`;}
+   </dl>${f.scelta&&!f.eredita?`<div class="sgs-reg" role="group" aria-label="${T("Regola le date di un giorno")}">${[["e",T("Dal"),f.entrata],["u",T("Al"),f.uscita]].map(([k,n,d])=>`<div><span>${n}</span><button type="button" data-reg="${k}-" aria-label="${n}: ${T("un giorno prima")}">‹</button><b>${gm(d)}</b><button type="button" data-reg="${k}+" aria-label="${n}: ${T("un giorno dopo")}">›</button></div>`).join("")}</div>`:""}<button type="button" class="sgs-torna sgs-cond" data-cond="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>${T("Condividi questa finestra")}</button>${f.scelta&&!f.eredita?`<button type="button" class="sgs-torna" data-torna="1">${T("Torna alla prossima finestra")}</button>`:""}`;}
 
  // ---------- da uno strumento della Stagionalita' al suo grafico (altra scheda del terminale). Si mostra solo se lo
  //   strumento ha davvero un grafico: coppia di valute presente, moneta cripto presente, mercato del registro.
@@ -177,6 +181,10 @@ try{(function(){
   // v9.629 finestra scelta a mano su questo strumento: se la storia e' gia' in memoria si calcola subito, altrimenti si
   //   scarica (una volta) e si ridisegna; fino ad allora resta la finestra del server
   let f=a.finestra;
+  // v9.631 link condiviso (?stag=): la finestra del link diventa il periodo scelto (una volta sola)
+  try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s==sym&&Date.now()-k.t<864e5){localStorage.removeItem("ebStagLink");
+    if(/^\d\d-\d\d$/.test(k.e)&&k.g>=3&&k.g<=364){let ent=sm.oggi.slice(0,4)+"-"+k.e;if(ent<sm.oggi)ent=(+sm.oggi.slice(0,4)+1)+"-"+k.e;
+     S.vista="semplice";if(sm.anni[k.a])S.anni=String(k.a);S.sel={sym,e0:Math.max(0,Math.min(364-k.g,diffG(ent,sm.oggi))),g:+k.g};console.log("[EdgeValor] stagionalita semplice: finestra dal link",sym,ent,"+"+k.g+"g");return monta(box,X,sym);}}}catch(_){}
   if(S.sel&&S.sel.sym!=sym)S.sel=null;
   const anniL=[];for(let y=+a.dal;y<=+a.al;y++)anniL.push(y);
   // v9.629 periodo senza finestra automatica (meno di 10 anni: nessuna statistica puo' dirsi affidabile): si valutano
@@ -215,6 +223,13 @@ try{(function(){
    const g=d.querySelector(".sgs-gra");if(g)g.onclick=()=>apriGrafico(g.dataset.spec);
    const to=d.querySelector("[data-torna]");if(to)to.onclick=()=>{S.sel=null;ridisegna();};
    d.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;ridisegna();});
+   // v9.631 (Ya, 26/12/2026: "la condivisione come nella Community: il link riporta sul terminale") link pubblico della
+   //   finestra in pagina: strumento, entrata (mese-giorno), giorni, anni e data di condivisione. Chi lo apre vede la
+   //   pagina /stagionalita/ senza account; "Apri nel terminale" porta qui (?stag=...), dopo l'accesso se serve.
+   const bc=d.querySelector("[data-cond]");if(bc&&f)bc.onclick=()=>{const u="https://edgevalor.com/stagionalita/?s="+encodeURIComponent(sym)+"&e="+f.entrata.slice(5)+"&g="+f.giorni+"&a="+S.anni+"&d="+sm.oggi,
+     tit=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita);console.log("[EdgeValor] stagionalita semplice: link condiviso",u);
+    if(navigator.share)navigator.share({title:tit+" · EdgeValor",url:u}).catch(()=>{});
+    else try{navigator.clipboard.writeText(u).then(()=>avviso(T("Link copiato")),()=>avviso(u));}catch(_){avviso(u);}};
    d.querySelectorAll("[data-cfr]").forEach(b=>b.onclick=()=>{const p=b.dataset.cfr;S.cfr=S.cfr.includes(p)?S.cfr.filter(x=>x!=p):S.cfr.concat(p);salva();console.log("[EdgeValor] stagionalita semplice: confronto periodi",S.cfr.join(","));ridisegna();});
    {const let_=d.querySelector(".sgs-c3 .sgs-let");d.querySelectorAll(".sgs-c3 .sgs-b").forEach(b=>{const m=()=>{if(let_)let_.textContent=b.dataset.let;d.querySelectorAll(".sgs-c3 .sgs-b.sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");};b.addEventListener("pointerenter",m);b.addEventListener("click",m);});}
    // trascinamento sul grafico: dal punto premuto al punto lasciato (mouse, dito o penna). In verticale la pagina
@@ -262,4 +277,9 @@ try{(function(){
  function ridisegna(){if(!ULT)return;const [box,X,sym]=ULT,y=scrollY,h=box.offsetHeight;box.style.minHeight=h+"px";
   box.querySelectorAll(".sgs,.sgs-seg").forEach(x=>x.remove());monta(box,X,sym);if(scrollY!=y)scrollTo(0,y);box.style.minHeight="";}
  window.ebStagSmart={monta};
+ // v9.631 link diretto ?stag=<simbolo>&e=MM-GG&g=<giorni>&a=<anni>: ricordato 24 ore (anche attraverso registrazione e
+ //   accesso), poi 10b sceglie lo strumento e monta() applica la finestra. La scheda si apre appena il terminale e' pronto.
+ try{const q=new URLSearchParams(location.search),sy=q.get("stag");
+  if(sy&&/^[A-Z0-9.\-]{2,20}$/.test(sy)){localStorage.setItem("ebStagLink",JSON.stringify({s:sy,e:q.get("e")||"",g:+q.get("g")||0,a:q.get("a")||"10",t:Date.now()}));
+   let n=0;const vai=()=>{if(typeof go=="function"&&document.querySelector("#stag")&&!document.documentElement.classList.contains("senzaccesso")){go("stag");return;}if(++n<40)setTimeout(vai,500);};setTimeout(vai,400);}}catch(_){}
 })();}catch(e){fail("Stagionalita' semplice","stag",e);}

@@ -479,6 +479,97 @@ JS_OFFERTE = """<script>(function(){var t=document.getElementById("otit"),p=docu
  .catch(function(){fine("Non riuscito","Riprova tra poco, oppure spegni le offerte dal tuo Profilo nel terminale.");});})();</script>"""
 
 
+# v9.631 STAGIONALITA' CONDIVISA (Ya, 26/12/2026: "la condivisione come nella Community: chi apre il link vede l'analisi,
+#   e' curioso, clicca e arriva sul terminale; se non e' registrato viene invitato a farlo"). edgevalor.com/stagionalita/
+#   ?s=<simbolo>&e=<MM-GG entrata>&g=<giorni>&a=<anni>&d=<data di condivisione>. La pagina legge gli stessi file pubblici
+#   del terminale (ramo orari) e usa lo STESSO calcolo (blocco CALCOLO di web/js/10c_stag_smart.js, copiato da _stag_calcolo):
+#   grafico dei 12 mesi con la finestra, numeri sugli anni scelti (a favore, rendimento medio, drawdown, volatilita'),
+#   anno per anno e "Prima e dopo": cosa diceva la statistica il giorno della condivisione e com'e' andata davvero da allora.
+#   "Apri nel terminale" porta a /terminale/?stag=... (dopo l'accesso la scheda si apre su quella finestra).
+#   Fuori da Google (noindex) e dalla sitemap.
+STAG = """
+<article class="spv" id="spart"><p class="spvuoto" id="spst">Carico la stagionalità…</p></article>
+"""
+CSS_STAG = """
+.spv{max-width:1100px;margin:0 auto}.spvuoto{margin:0;padding:40px 20px;text-align:center;color:var(--mute)}
+.sph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}.sph b{color:var(--ink);font:700 15px "Inter",system-ui}
+.spb{font:700 11.5px "Inter",system-ui;padding:4px 9px;border-radius:7px;white-space:nowrap}.spb.ok{background:rgba(31,196,140,.16);color:#3fe0a6;border:1px solid rgba(31,196,140,.45)}.spb.no{background:rgba(154,163,177,.14);color:var(--ink2);border:1px solid rgba(154,163,177,.4)}
+.spv h1{margin:10px 0 6px;font:800 clamp(26px,3vw,38px)/1.15 "Inter Display","Inter",system-ui;letter-spacing:-.5px}.spv h1 i{font-style:normal;color:var(--acc);margin:0 10px}
+.spsub{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
+.spg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:stretch}
+.spc{border:1px solid var(--line);border-radius:16px;background:rgba(13,21,38,.8);padding:16px 18px;min-width:0}
+.spc h2{margin:0 0 10px;font:700 12px "Inter",system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.spsvg{width:100%;height:auto;display:block}.spl{fill:none;stroke:#9fb0c8;stroke-width:1.8;stroke-linejoin:round}.splf{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.splf.up{stroke:#3fe0a6}.splf.down{stroke:#ff7a7a}
+.spfin.up{fill:rgba(31,196,140,.14)}.spfin.down{fill:rgba(255,77,77,.13)}.spgr{stroke:rgba(255,255,255,.07)}.spax{fill:#8b97a8;font:11.5px "Inter",system-ui}
+.spn{margin:0;display:grid}.spn>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.spn>div:first-child{border-top:0;padding-top:2px}
+.spn dt{color:var(--ink2);font-size:14.5px}.spn dd{margin:0;font:700 16px "Inter",system-ui;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.spn dd.up{color:#3fe0a6}.spn dd.down{color:#ff7a7a}.spn dd small{margin-left:8px;font-size:12px;font-weight:600;color:var(--mute)}
+.spcta{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.spbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;background:var(--acc);color:#04201d;font:750 15px "Inter",system-ui;text-decoration:none;transition:filter .15s,transform .1s}.spbtn:hover,.spbtn:focus-visible{filter:brightness(1.1)}.spbtn:active{transform:scale(.98)}.spbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.spcta p{margin:0;font-size:13px;color:var(--mute);text-align:center}
+.spdopo{margin-top:16px}.spd2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.spd2>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(4,12,30,.5)}
+.spd2 small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:6px}.spd2 b{font:800 22px "Inter Display","Inter",system-ui;font-variant-numeric:tabular-nums}.spd2 b.up{color:#3fe0a6}.spd2 b.down{color:#ff7a7a}.spd2 span{display:block;margin-top:4px;color:var(--ink2);font-size:13.5px}
+.spbar{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;align-items:end;margin-top:4px}.spbar>div{display:grid;justify-items:center;gap:4px}
+.spbar i{display:block;width:100%;height:84px;border-radius:5px;background:linear-gradient(to top,var(--c) var(--h),rgba(255,255,255,.05) var(--h))}.spbar .up{--c:#2fbf8f}.spbar .down{--c:#e06a6a}.spbar span{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.spbar em{font-style:normal;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.spbar em.up{color:#3fe0a6}.spbar em.down{color:#ff7a7a}
+@media(max-width:820px){.spg{grid-template-columns:1fr}.spd2{grid-template-columns:1fr}.spbar em{display:none}.spax{font-size:12.5px}.spc{padding:14px}}
+"""
+JS_STAG = r"""<script>(function(){
+  var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),sym=(q.get("s")||"").toUpperCase(),E=q.get("e")||"",G=+q.get("g")||0,A=q.get("a")||"10",DC=q.get("d")||"";
+  var EB_RAW="__RAW__",MB=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],st=$("spst"),art=$("spart");
+  function no(t){st.textContent=t;console.warn("[EdgeValor] stagionalita condivisa:",t);}
+  if(!/^[A-Z0-9.\-]{2,20}$/.test(sym)||!/^\d\d-\d\d$/.test(E)||G<3||G>364)return no("Link non valido.");
+  __CALCOLO__
+  var C=window.ebStagScelta,gm=function(iso){var p=iso.split("-");return (+p[2])+" "+MB[+p[1]-1];},fx=function(v,d){return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});},
+      sg=function(v,d){d=d==null?2:d;return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d)+"%";},cl=function(v){return v>0?"up":v<0?"down":"";},esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  fetch(EB_RAW+"orari/pubblico/"+encodeURIComponent(sym)+".json").then(function(r){return r.ok?r.json():null;}).then(function(X){
+    var sm=X&&X.smart;if(!sm||!sm.anni)return no("Questo strumento non ha la stagionalità.");var a=sm.anni[A]||sm.anni["10"];if(!a)return no("Periodo non disponibile.");
+    return C.serie(sym).then(function(Z){if(!Z)return no("Dati non disponibili in questo momento. Riprova tra poco.");
+      var anni=[];for(var y=+a.dal;y<=+a.al;y++)anni.push(y);
+      var oggi=sm.oggi,ent=oggi.slice(0,4)+"-"+E;if(ent<oggi)ent=(+oggi.slice(0,4)+1)+"-"+E;
+      var f=C.finestraScelta(Z,anni,oggi,Math.max(0,C.diffG(ent,oggi)),G);if(!f)return no("Storia insufficiente per questa finestra.");
+      var R=C.rischio(Z,anni,f),su=f.verso=="rialzo",k=su?"up":"down";
+      // grafico: anno medio da gennaio a dicembre (base 100) con la fascia della finestra
+      var tel=innerWidth<700,c=a.curva,W=tel?380:720,H=tel?240:300,L=tel?8:14,Rm=tel?8:12,T=12,B=tel?24:26,mn=Math.min.apply(0,c),mx=Math.max.apply(0,c),pad=(mx-mn)*0.08||1,lo=mn-pad,hi=mx+pad,
+          Xp=function(i){return L+i/364*(W-L-Rm);},Yp=function(v){return T+(hi-v)/(hi-lo)*(H-T-B);},gd=function(iso){var d=new Date(iso+"T12:00:00Z");return Math.min(364,Math.round((d-Date.UTC(d.getUTCFullYear(),0,1,12))/864e5));};
+      var e=gd(f.entrata),u=e+G,pezzi=u<=364?[[e,u]]:[[e,364],[0,u-365]],lin=function(x0,x1){var o=[];for(var i=x0;i<=x1;i++)o.push(Xp(i).toFixed(1)+","+Yp(c[i]).toFixed(1));return o.join(" ");};
+      var gr="";for(var m=0;m<12;m++){var gi=Math.round((Date.UTC(2025,m,1)-Date.UTC(2025,0,1))/864e5);gr+='<line class="spgr" x1="'+Xp(gi).toFixed(1)+'" x2="'+Xp(gi).toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'"/>'+(tel&&m%2?'':'<text class="spax" x="'+(Xp(gi)+3).toFixed(1)+'" y="'+(H-7)+'">'+MB[m]+'</text>');}
+      var svg='<svg class="spsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Andamento medio nell\'anno">'+gr+pezzi.map(function(p){return '<rect class="spfin '+k+'" x="'+Xp(p[0]).toFixed(1)+'" y="'+T+'" width="'+(Xp(p[1])-Xp(p[0])).toFixed(1)+'" height="'+(H-T-B)+'" rx="4"/>';}).join("")+
+        '<polyline class="spl" points="'+lin(0,364)+'"/>'+pezzi.map(function(p){return '<polyline class="splf '+k+'" points="'+lin(p[0],p[1])+'"/>';}).join("")+'</svg>';
+      // prima e dopo: dal giorno della condivisione. L'ultima finestra iniziata da allora, con il prezzo vero.
+      var dopo="";if(/^\d{4}-\d\d-\d\d$/.test(DC)&&DC<=oggi){var e1=DC.slice(0,4)+"-"+E;if(e1<DC)e1=(+DC.slice(0,4)+1)+"-"+E;var u1=C.piu(e1,G),ult=Z.d[Z.d.length-1];
+        var corpo;if(e1>ult)corpo='<div><small>Dal vivo</small><b>—</b><span>La finestra si apre il '+gm(e1)+' '+e1.slice(0,4)+'.</span></div>';
+        else{var i0=0;while(i0<Z.d.length&&Z.d[i0]<e1)i0++;i0=Math.max(0,i0-1);var fine=u1<ult?u1:ult,j=Z.d.length-1;while(j>0&&Z.d[j]>fine)j--;var r=(Z.p[j]/Z.p[i0]-1)*100;
+          corpo='<div><small>Dal vivo, dal '+gm(e1)+' '+e1.slice(0,4)+(u1<ult?' al '+gm(u1):' a oggi')+'</small><b class="'+cl(r)+'">'+sg(r)+'</b><span>'+(u1<ult?'Finestra chiusa.':'Finestra in corso: giorno '+C.diffG(ult,e1)+' di '+G+'.')+'</span></div>';}
+        dopo='<section class="spc spdopo"><h2>Prima e dopo</h2><div class="spd2"><div><small>La statistica alla condivisione ('+gm(DC)+' '+DC.slice(0,4)+')</small><b class="'+k+'">'+sg(f.media)+'</b><span>Rendimento medio in '+f.n+' anni, '+f.a_favore+' su '+f.n+' '+(su?'in rialzo':'in ribasso')+'.</span></div>'+corpo+'</div></section>';}
+      var an=f.anni,mxa=Math.max.apply(0,an.map(function(x){return Math.abs(x[1]);}))||1;
+      var bar='<div class="spbar" style="--n:'+an.length+'">'+an.map(function(x){return '<div><em class="'+cl(x[1])+'">'+sg(x[1],1)+'</em><i class="'+cl(x[1])+'" style="--h:'+Math.max(4,Math.abs(x[1])/mxa*100).toFixed(0)+'%"></i><span>'+String(x[0]).slice(2)+'</span></div>';}).join("")+'</div>';
+      var term="/terminale/?stag="+encodeURIComponent(sym)+"&e="+E+"&g="+G+"&a="+encodeURIComponent(A);
+      document.title=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita)+" · EdgeValor";
+      art.innerHTML='<div class="sph"><b>'+esc(X.n||sym)+'</b><span>Stagionalità · '+a.dal+'–'+a.al+'</span><span class="spb '+(f.affidabile?"ok":"no")+'">'+(f.affidabile?"Affidabile":"Non affidabile")+'</span></div>'+
+        '<h1>'+gm(f.entrata)+'<i>→</i>'+gm(f.uscita)+'</h1><p class="spsub">'+G+' giorni · storicamente '+(su?"al rialzo":"al ribasso")+'</p>'+
+        '<div class="spg"><section class="spc"><h2>L\'anno medio, da gennaio a dicembre</h2>'+svg+'</section>'+
+        '<section class="spc"><h2>La finestra in '+f.n+' anni</h2><dl class="spn"><div><dt>Anni '+(su?"in rialzo":"in ribasso")+'</dt><dd class="'+k+'">'+f.a_favore+' su '+f.n+'</dd></div><div><dt>Rendimento medio</dt><dd class="'+cl(f.media)+'">'+sg(f.media)+'</dd></div>'+
+        '<div><dt>Periodo qualsiasi</dt><dd>'+sg(f.tipico)+'</dd></div>'+(R?'<div><dt>Drawdown medio</dt><dd class="down">'+sg(R.medio)+'</dd></div><div><dt>Drawdown massimo</dt><dd class="down">'+sg(R.max)+'<small>'+R.maxAnno+'</small></dd></div>'+(R.vol!=null?'<div><dt>Volatilità annua</dt><dd>'+fx(R.vol,1)+'%</dd></div>':''):'')+'</dl>'+
+        '<div class="spcta"><a class="spbtn" href="'+term+'">Apri nel terminale<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Cambia strumento, periodo e anni. Con la registrazione hai 7 giorni di Premium.</p></div></section></div>'+
+        dopo+'<section class="spc" style="margin-top:16px"><h2>Anno per anno</h2>'+bar+'</section>';
+      console.log("[EdgeValor] stagionalita condivisa",sym,f.entrata,f.uscita,A,"anni",f.a_favore+"/"+f.n);});
+  }).catch(function(e){no("Dati non disponibili in questo momento. Riprova tra poco.");console.warn(e);});
+})();</script>"""
+
+
+def _stag_calcolo():
+    """v9.631 il blocco di calcolo della Stagionalita' semplice (tra CALCOLO-INIZIO e CALCOLO-FINE di web/js/10c_stag_smart.js),
+    da incollare nella pagina pubblica: un solo codice. "" se i segni non ci sono (la pagina non viene scritta)."""
+    web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+    try:
+        with open(os.path.join(web, "js", "10c_stag_smart.js"), encoding="utf-8") as fh:
+            js = fh.read()
+        i, j = js.index("/*CALCOLO-INIZIO"), js.index("/*CALCOLO-FINE*/")
+        return js[i:j].replace("</script", "<\\/script")
+    except (OSError, ValueError) as e:
+        log.warning("stagionalita' condivisa: blocco di calcolo non trovato (%s)", e)
+        return ""
+
+
 def cornice(home):
     """(testa, piede) della home gia' costruita: le pagine pubbliche riusano stile, sfondo e pie' di pagina.
     None se la home non ha la forma attesa."""
@@ -653,6 +744,12 @@ def crea(cartella, home):
     # v9.495 una pagina per idea pubblica con l'anteprima del link (fuori dalla sitemap) e la pagina 404 del sito
     pagine_idee(cartella, testa, piede, "<script>" + js_rv + "</script>" + JS_IDEA.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), CSS_IDEA + css_rv)
     pagina_404(cartella, testa, piede)
+    # v9.631 stagionalita' condivisa dal terminale (link pubblico), fuori dalla sitemap e da Google
+    calc = _stag_calcolo()
+    if calc:
+        scrivi(cartella, "stagionalita", "Stagionalità condivisa · EdgeValor", "Una finestra stagionale condivisa dal terminale EdgeValor.",
+               STAG, testa, piede, extra=JS_STAG.replace("__CALCOLO__", calc).replace("__RAW__", RAW_D1.split("orari/")[0]), css=CSS_STAG,
+               head='<meta name="robots" content="noindex">')
     # v9.499 pagina di stato dei servizi (collegata dal fondo pagina), fuori dalla sitemap e da Google
     scrivi(cartella, "stato", "Stato dei servizi · EdgeValor", "Stato dei servizi di EdgeValor: sito, prezzi, report COT, portafogli e accesso.",
            STATO, testa, piede, extra=JS_STATO.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_STATO,

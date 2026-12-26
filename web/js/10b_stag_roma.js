@@ -137,7 +137,8 @@ try{(function(){const el=$("stag");if(!el)return;
   if(!EB_PREMIUM&&window.EB_CHIUSE){box.remove();return;}   // v8.07 scheda Stagionalita' chiusa al Basic: un solo lucchetto (45_chiuse.js)
   if(!EB_PREMIUM){box.innerHTML=ebBlocco("Stagionalità in ora di Roma","Ora per ora, giorno per giorno e mese per mese, con gli effetti affidabili.",{velo:true,righe:4});return;}
   box.innerHTML=ebSk(6,40);                                // v9.82 sagoma mentre arriva l'elenco degli strumenti
-  fetch(BASE+"indice.json").then(r=>r.ok?r.json():null).then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){if(!j.simboli.some(x=>x.s==R.sel))R.sel=j.simboli[0].s;carica();}else disegna();}).catch(()=>{R.idx=null;disegna();});};
+  fetch(BASE+"indice.json").then(r=>r.ok?r.json():null).then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
+   if(!j.simboli.some(x=>x.s==R.sel))R.sel=j.simboli[0].s;carica();}else disegna();}).catch(()=>{R.idx=null;disegna();});};
  const vis=()=>{if(el.offsetParent!==null)avvia();};
  new MutationObserver(vis).observe(el,{attributes:true,attributeFilter:["class","style"]});document.addEventListener("click",()=>setTimeout(vis,50));vis();
  // ogni minuto si controlla l'ora di Roma: si ridisegna solo quando cambia la fascia (l'ora legale cambia da sola)
