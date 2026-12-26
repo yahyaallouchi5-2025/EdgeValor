@@ -8567,3 +8567,12 @@ html.ridotta .side.v2 .spiede::before{display:none}
    e le barre dei comandi restano come sono. */
 #volat .card,#azioni .card.m7,#stag .sgs .card{padding:20px 24px}
 @media(max-width:640px){#volat .card,#azioni .card.m7,#stag .sgs .card{padding:18px 16px}}
+
+/* ---------- v9.646 SELETTORE "Prezzi / Flussi COT" DELLE CORRELAZIONI (Ya, foto dal telefono del 26/12/2026) ----------
+   Errore mio della v9.628: la regola unica dei selettori fissa l'altezza a 36px, ma questo su telefono metteva nome e
+   sottotitolo su due righe e il testo usciva dalla pillola. Ora nome e sottotitolo stanno sulla stessa riga, e il
+   sottotitolo del pulsante acceso e' scuro come il nome (prima chiaro su turchese: non si leggeva). */
+.wrap .cvista button{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}
+.wrap .cvista button small{font-size:11.5px;font-weight:600;color:var(--mute)}
+.wrap .cvista button.on small{color:#04211e;opacity:.72}
+@media(max-width:380px){.wrap .cvista button{gap:4px;padding:0 8px}.wrap .cvista button small{font-size:10.5px}}

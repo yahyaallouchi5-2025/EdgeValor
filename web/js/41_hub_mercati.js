@@ -45,7 +45,11 @@
   return v==null?"":`<em class="${ombra(v)}">${sg(v)}</em> in ${a.length} giorni`;};
  // ---- ogni card: [riga piccola, valore, riga sotto, figura]; null = dato non disponibile
  const CARD={
-  mkt(){const F=D.fed;return F&&F.regime?["Liquidità della Fed",esc(F.regime),`${sg(F.nl4)} in 4 settimane`,linea((F.spark_nl||[]).slice(-25),"var(--acc)")]:null;},
+  // v9.646 (giro completo dell'interfaccia): il regime per esteso ("QT (bilancio in riduzione)") non entra nello spazio del
+  //   numero grande e veniva troncato ("QT (bilanci…"). Nella card va la sigla (QT, QE, Stabile); la variazione sotto prende
+  //   il colore del segno come nelle altre card. Il regime per esteso resta nella scheda Macro.
+  mkt(){const F=D.fed;if(!F||!F.regime)return null;const breve=/^QT/.test(F.regime)?"QT":/^Espansione/.test(F.regime)?"QE":F.regime.split(" (")[0];
+   return ["Liquidità della Fed",esc(breve),`<em class="${ombra(F.nl4)}">${sg(F.nl4)}</em> in 4 settimane`,linea((F.spark_nl||[]).slice(-25),"var(--acc)")];},
   assets(){const c=window.ebCot&&ebCot.conta();return c&&c.n?["Grandi investitori",`<u class="up">${c.su} ▲</u> <u class="down">${c.giu} ▼</u>`,`${c.neu} mercati neutri`,barra([[c.su,V],[c.neu,G],[c.giu,R]])]:null;},
   stag(){const m=new Date().getMonth(),S=((D.stag||{}).SP500||{}).mesi,x=S&&S[m];if(!x||!x.n)return null;const mx=Math.max(...S.map(v=>v&&v.n?v.su/v.n:0))||1;
    return [`S&amp;P 500 a ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][m]}`,`${x.su} su ${x.n}`,"anni in rialzo",`<span class="hx-m">${S.map((v,i)=>`<i${i==m?' class="on"':""} style="height:${Math.max(8,(v&&v.n?v.su/v.n:0)/mx*100).toFixed(0)}%"></i>`).join("")}</span>`];},

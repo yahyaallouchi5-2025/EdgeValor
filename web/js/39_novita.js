@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-26T20:20",t:"Volatilità e Correlazioni: testi più ordinati",x:"Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.",s:"volat"},
   {d:"2026-12-26T17:40",t:"Stagionalità: le ore della tua finestra",x:"Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto, non più su tutto lo storico.",s:"stag",q:".sgs-tab"},
   {d:"2026-12-26T16:30",t:"Terminale più leggero",x:"La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.",s:"dash"},
   {d:"2026-12-26T16:09",t:"Volatilità: tabella più pulita",x:"L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.",s:"volat"},

@@ -74,10 +74,13 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  const fp=(x,d=2)=>x==null?"n/d":x.toLocaleString(EB_LOC,{minimumFractionDigits:d,maximumFractionDigits:d})+"%";
  const volTag=v=>v?` <span class="tag vfvtag" style="--vc:${VCOL[v.nome]}" title="Volatilita' delle 4 settimane prima del segnale (${fp(v.vol,1)} annua) rispetto agli ultimi 5 anni">vol. ${v.nome} &middot; ${v.pct}&deg;</span>`:"";
  /* barre verticali semplici: items = [{et, v, v2?, evid?, tit?}]; v2 = seconda serie (ultimo anno) */
- function barre(items,dec,cls){const mx=Math.max(1e-9,...items.flatMap(x=>[x.v||0,x.v2||0]));
+ // v9.646 (Ya, foto dal telefono del 26/12/2026: "102,8%59,6%70,0%..." tutti attaccati) con 10 o piu' colonne su uno
+ //   schermo stretto i valori sotto le barre non ci stanno: si scrivono interi e senza "%" ("103 60 70"); il valore
+ //   completo resta nel fumetto di ogni colonna e l'unita' e' nel titolo del riquadro.
+ function barre(items,dec,cls){const mx=Math.max(1e-9,...items.flatMap(x=>[x.v||0,x.v2||0])),stretto=items.length>=10&&(document.documentElement.clientWidth||innerWidth)<600;
   return `<div class="vfbarre ${cls||""}">${items.map(x=>`<div class="vfb${x.evid?" evid":""}" title="${esc(x.tit||x.et+": "+fp(x.v,dec)+(x.v2!=null?" (ultimo anno "+fp(x.v2,dec)+")":""))}">
    <div class="vfbcol"><i style="height:${Math.round((x.v||0)/mx*100)}%"></i>${x.v2!=null?`<i class="b2" style="height:${Math.round(x.v2/mx*100)}%"></i>`:""}</div>
-   ${cls=="fitte"?"":`<em>${fp(x.v,dec)}</em>`}<span>${esc(x.et)}</span></div>`).join("")}</div>`;}
+   ${cls=="fitte"?"":`<em>${stretto?fx(x.v,0):fp(x.v,dec)}</em>`}<span>${esc(x.et)}</span></div>`).join("")}</div>`;}
  function datiVol(){const P=(D.vol||{})[V.asset];if(!P)return `<div class="card vfvuoto">Volatilit&agrave; non disponibile per questo strumento.</div>`;
   const R=P.regime,S=P.settimane,o=P.oggi,mOra=oggiRoma().m,aOra=String(oggiRoma().a);
   const MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
@@ -96,7 +99,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
    ${kcard("vki4","Ultima seduta",fp(o.mossa,2),fd(o.data)+" &middot; media "+fp(o.media_giorno),`Variazione dell'ultima seduta (${fd(o.data)})${inPt(o.mossa)}.<br>Media = variazione assoluta media dello stesso giorno della settimana su tutto lo storico.`)}</div>
    <h3 class="vft">Giorno per giorno <span class="small">(movimento medio per giorno della settimana: colonna piena = storia, chiara = ultimo anno)</span></h3>
    <div class="card">${barre(P.giorni.map(g=>({et:g.g,v:g.storia,v2:g.anno})),2)}</div>
-   <h3 class="vft">Mese per mese <span class="small">(volatilit&agrave; annua media in quel mese del calendario, dal ${fd(P.dal)})</span></h3>
+   <h3 class="vft">Mese per mese <span class="small">(volatilit&agrave; annua media in quel mese del calendario, in %, dal ${fd(P.dal)})</span></h3>
    <div class="card">${barre(P.mesi.map((v,i)=>({et:MESI[i],v:v,evid:i==mOra})),1)}</div>
    <h3 class="vft">Anno per anno <span class="small">(volatilit&agrave; annua di ogni anno; l'anno in corso &egrave; parziale)</span></h3>
    <div class="card">${barre(Object.entries(P.anni).map(([a,v])=>({et:a.slice(2),v:v,evid:a==aOra,tit:a+": "+fp(v,1)+(a==aOra?" (in corso)":"")})),1,"fitte")}</div>

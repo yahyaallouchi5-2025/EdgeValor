@@ -480,3 +480,6 @@ Object.assign(EB_EN,{"storicamente sopra la media":"historically above average",
 // v9.641
 if(!EB_EN["casi"])EB_EN["casi"]="cases";
 Object.assign(EB_EN,{"Stagionalità: le ore della tua finestra":"Seasonality: the hours of your window","Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto, non più su tutto lo storico.":"The Hours tab now shows how each hour moves inside the chosen period, no longer over the whole history."});
+
+// v9.646
+Object.assign(EB_EN,{"Volatilità e Correlazioni: testi più ordinati":"Volatility and Correlations: tidier text","Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.":"On phones the values under the monthly bars no longer overlap and the Prices / COT flows switch fits on one line."});
