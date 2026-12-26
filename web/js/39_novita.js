@@ -17,6 +17,8 @@
   {d:"2026-12-25T11:01",t:"Salti di apertura sul grafico",x:"Azionario: tra gli indicatori di tendenza trovi i salti ancora aperti e quante volte su 10 si richiudono in 20 sedute.",s:"azioni"},
   {d:"2026-12-25T11:00",t:"Potere d'acquisto accanto a Paesi",x:"Prezzi, lavoro e carburanti di ogni Paese stanno ora nella scheda Paesi. La Community ha la sua pagina.",s:"costo"},
   {d:"2026-12-25T09:41",t:"Community più ordinata",x:"Filtri su una riga sola: mercato, long o short e ordine. Nell'app sul computer c'è la freccia per tornare indietro.",s:"idee"},
+  {d:"2026-12-26T11:31",t:"Stagionalità: rischio e confronto tra periodi",x:"Nella finestra trovi drawdown medio, drawdown massimo e volatilità. Con Confronta metti sullo stesso grafico più periodi, da 5 a 25 anni, ognuno col suo colore.",s:"stag",q:".sgs"},
+  {d:"2026-12-26T11:30",t:"Portafogli: i valori giorno per giorno",x:"Passa il mouse sui grafici Dal vivo e Simulato, o tieni premuto col dito: la linea ti segue e mostra data, valore, riferimento e drawdown di quel giorno.",s:"port",q:".np-sim"},
   {d:"2026-12-25T23:06",t:"Stagionalità: scegli tu il periodo",x:"Trascina sul grafico da una data all'altra: la card mostra come è andato quel periodo negli anni scelti. Sotto, lo stesso periodo per anni, mesi, giorni e ore.",s:"stag",q:".sgs"},
   {d:"2026-12-25T23:05",t:"Portafogli: il drawdown nel grafico",x:"Sotto il grafico Simulato una fascia mostra in ogni momento quanto il portafoglio era sotto il suo massimo, a confronto con il riferimento.",s:"port",q:".np-sim"},
   {d:"2026-12-25T09:40",t:"Numeri e linee sullo stesso periodo",x:"Bitcoin e le altre criptovalute mostrano numero e linea sugli stessi giorni, con lo stesso colore. I sussidi USA ora hanno l'esito in calendario.",s:"btc"},

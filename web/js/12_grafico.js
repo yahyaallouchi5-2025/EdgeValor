@@ -426,8 +426,13 @@ function avvisoNotizia(spec){const[t,id]=spec.split(":");if(t!="p")return "";con
    fasce degli speculatori, uscite del COT, notizie, MA 50 / MA 200 / RSI. Dove non le abbiamo (obbligazioni, agricoli,
    carne, DXY, VIX...) resta TradingView, come prima. Se le candele non arrivano si torna da soli a TradingView.
    chiaveCandele -> {k: strumento (fasce e notizie), sym: simbolo delle candele se diverso, inv, valute} oppure null */
-function chiaveCandele(spec){if(!window.ebCandele||!ebCandele.simbolo)return null;const k=spec.slice(2);
+function chiaveCandele(spec){
+ // v9.629 motore del grafico non caricato = TUTTI i grafici finirebbero su TradingView in silenzio: va nel Registro anomalie
+ if(!window.ebCandele||!ebCandele.simbolo){console.warn("[EdgeValor] grafico: motore delle candele non caricato, si ripiega su TradingView",spec);
+  try{window.ebErrore&&ebErrore("Grafico: motore non caricato","ripiego su TradingView per "+spec);}catch(_){}return null;}
+ const k=spec.slice(2);
  if(ebCandele.simbolo(k))return {k};
+ if(spec=="a:USD"&&ebCandele.simbolo("DXY"))return {k:"DXY"};      // v9.629 Dollaro USA (composito) = indice del dollaro (prima: TradingView)
  // valute del COT (EUR, JPY...): il grafico e' la coppia contro il dollaro gia' usata da TradingView (es. USDJPY, al contrario)
  const tv=(D.tv||{})[k]||{},c=String(tv.s||"").split(":").pop(),sc=c&&c.length==6?ebCandele.simbolo(c):null;
  return sc?{k,sym:sc[0],inv:!!tv.inv,valute:[c.slice(0,3),c.slice(3)]}:null;}
@@ -473,7 +478,14 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  let fatto=false;
  const parti=()=>{if(fatto)return;fatto=true;if(TV.spec!==spec||$("tvmodal").hidden)return;box.innerHTML="";
   ebCandele(box,{id:"sk",strumento:ck.k,generato:new Date().toISOString(),
-   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),cotc:storicoComm(spec),manca:()=>{if(TV.spec===spec&&!$("tvmodal").hidden)usaTV();}}});};
+   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),cotc:storicoComm(spec),manca:()=>{if(TV.spec!==spec||$("tvmodal").hidden)return;
+     // v9.629 (Ya, 25/12/2026: "cerco l'oro e mi esce di nuovo TradingView"; 03/12: "non voglio piu' dipendere da
+     //   TradingView") uno strumento che HA il nostro grafico non passa piu' a TradingView quando le candele non
+     //   arrivano (dopo i 2 nuovi tentativi di 13c_candele.js): resta il nostro riquadro con il pulsante Riprova.
+     //   TradingView resta solo per i mercati di cui non abbiamo le candele (agricoli, bestiame, gasolio).
+     console.warn("[EdgeValor] grafico: candele non arrivate per",spec,"- riquadro Riprova (niente TradingView)");
+     box.innerHTML=`<div class="tvmsg tvmanca"><span>${T("Le candele non sono arrivate.")}</span><button type="button" class="tvriprova">${T("Riprova")}</button></div>`;
+     box.querySelector(".tvriprova").onclick=()=>{console.log("[EdgeValor] grafico: nuovo tentativo chiesto dall'utente",spec);fatto=false;parti();};}}});};
  // fasce e notizie arrivano con verifica.json: si aspetta al massimo 2,5 secondi, poi il grafico parte comunque
  //   (un solo disegno: niente grafico che si ridisegna sotto il dito)
  // v9.81 (Ya, 28/11/2026: "dove sono gli speculatori passati e le fasce verticali?") se il file arrivava DOPO i 2,5

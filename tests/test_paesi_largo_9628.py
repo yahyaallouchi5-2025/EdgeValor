@@ -84,8 +84,10 @@ class CandeleLetturaMancata(unittest.TestCase):
         with open(os.path.join(WEB, "js", "13c_candele.js"), encoding="utf-8") as fh:
             s = fh.read()
         self.assertIn("if(x==null){delete cache[url];", s)
-        self.assertIn("&&O.manca&&!S.riletto){S.riletto=1;S.B.d=null;", s)
-        self.assertLess(s.index("&&O.manca&&!S.riletto)"), s.index('&&O.manca){O.manca();return;}'))
+        self.assertIn("&&O.manca&&(S.riletto||0)<2){S.riletto=(S.riletto||0)+1;S.B.d=null;", s)   # v9.629: due nuovi tentativi
+        self.assertLess(s.index("&&O.manca&&(S.riletto||0)<2)"), s.index("O.manca();return;}"))
+        self.assertIn('ebErrore("Grafico: candele non arrivate"', s)                         # v9.629: il motivo nel Registro anomalie
+        self.assertLess(s.index('ebErrore("Grafico: candele non arrivate"'), s.index("O.manca();return;}"))
 
 
 class IngleseGiro1(unittest.TestCase):

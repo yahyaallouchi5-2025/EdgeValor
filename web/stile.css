@@ -8501,3 +8501,40 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .sgs-bar.fitte{gap:3px}.sgs-bar.fitte .sgs-b{grid-template-columns:minmax(0,1fr)}.sgs-bar.fitte .a{width:0;display:flex;justify-content:center;white-space:nowrap;justify-self:center}.sgs-bar.fitte .v{display:none}.sgs-bar.fitte .a{font-size:10px}.sgs-bar.fitte .sgs-b i{border-radius:4px}.sgs-bar.fitte .sgs-b em{border-radius:4px}
 .sgs-b{cursor:default}.sgs-b.sel i{outline:1.5px solid var(--ink2);outline-offset:1px}.sgs-b.in .a{color:var(--ink);font-weight:800}.sgs-b.in i{background:rgba(255,255,255,.09)}
 .sgs-h3{gap:10px;flex-wrap:wrap}.sgs-tab{margin-right:auto}
+/* v9.629 grafico: candele non arrivate -> riquadro con Riprova (niente TradingView) */
+.tvmanca{flex-direction:column;gap:14px}.tvriprova{height:36px;padding:0 18px;border-radius:99px;border:1px solid var(--acc);background:transparent;color:var(--acc);font:600 13px/1 inherit;cursor:pointer;transition:background .15s,color .15s}.tvriprova:hover,.tvriprova:focus-visible{background:var(--acc);color:#04110f}
+/* v9.629 PORTAFOGLI: MIRINO sui grafici "Dal vivo" e "Simulato" (linea che segue mouse o dito, punti, riquadro dei dati) */
+.phg{position:relative}.phg-s{touch-action:pan-y;cursor:crosshair}.np-g{cursor:crosshair}
+.phg-ml{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}.phg-mp{fill:var(--acc);stroke:var(--bg,#0b0d11);stroke-width:2}.phg-mb{fill:var(--mute);stroke:var(--bg,#0b0d11);stroke-width:2}.phg-md{fill:var(--s);stroke:var(--bg,#0b0d11);stroke-width:2}
+.phg-mr{fill:var(--acc)}.phg-mt{fill:#04110f;font:600 11.5px system-ui;font-variant-numeric:tabular-nums}.phg-mir{pointer-events:none}
+.phg-tip,.np-tip{position:absolute;top:0;left:0;z-index:3;display:grid;gap:5px;min-width:168px;max-width:240px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(15,18,24,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12.5px;line-height:1.25;color:var(--ink2);pointer-events:none;will-change:transform}
+.phg-tip[hidden],.np-tip[hidden]{display:none}.phg-tip>b,.np-tip>b{color:var(--ink);font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.phg-tip span,.np-tip span{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:7px;white-space:nowrap}.phg-tip span small,.np-tip span small{width:8px;height:8px;border-radius:50%;background:transparent}
+.phg-tip em,.np-tip em{font-style:normal;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.phg-tip .p small,.np-tip .p small{background:var(--acc)}.phg-tip .b small,.np-tip .b small{background:var(--mute)}.phg-tip .d small{background:var(--s)}.phg-tip .db small{background:transparent;border:1.5px dashed var(--mute);box-sizing:border-box}
+.np-tip em.up{color:var(--b)}.np-tip em.down{color:var(--s)}
+.np-g b.np-pt.p,.np-g b.np-pt.b{position:absolute;width:10px;height:10px;min-width:0;padding:0;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid var(--bg,#0b0d11);box-sizing:border-box;pointer-events:none}.np-g b.np-pt[hidden]{display:none}.np-g b.np-pt.p{background:var(--acc)}.np-g b.np-pt.b{background:var(--mute)}
+.np-x{position:relative}.np-x .np-gi.on{position:absolute;top:0;transform:translateX(-50%);padding:1px 7px;border-radius:6px;background:var(--ink2);color:#0b0d11;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* v9.629 Stagionalita': barre tutte sulla stessa base (l'etichetta ha sempre la sua riga) e TUTTE le ore scritte sotto, in ordine */
+.sgs-b .a{display:block;height:14px;line-height:14px}.sgs-bar.fitte .a{font-size:10.5px;letter-spacing:-.2px}
+.sgs-bar[style*="--n:24"]{gap:2px}.sgs-bar[style*="--n:24"] .a{font-size:9.5px;letter-spacing:-.3px}
+@media(min-width:761px){.sgs-bar[style*="--n:24"]{gap:4px}.sgs-bar[style*="--n:24"] .a{font-size:11px;letter-spacing:0}}
+/* v9.629 Stagionalita': periodi 5-30 anni, rischio nella finestra, regolazione di un giorno, maniglie, terza card ad altezza fissa */
+.sgs-segl{align-self:center;padding:0 8px 0 10px;font-size:12.5px;font-weight:650;color:var(--mute);white-space:nowrap}
+.sgs-anni button{min-width:40px;padding:0 10px}
+.sgs-num dd small{margin-left:8px;font-size:12px;font-weight:600;color:var(--mute)}
+.sgs-corpo3{min-height:178px;display:flex;flex-direction:column;justify-content:flex-end}.sgs-corpo3>.sgs-vuoto{margin:auto}.sgs-corpo3>.sgs-let{margin-bottom:auto}
+.sgs-reg{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.sgs-reg>div{display:grid;grid-template-columns:auto 34px minmax(0,1fr) 34px;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card2)}
+.sgs-reg span{font-size:12px;font-weight:650;color:var(--mute)}.sgs-reg b{text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.sgs-reg button{all:unset;box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--ink2);font:700 18px/1 system-ui;cursor:pointer;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}.sgs-reg button:hover,.sgs-reg button:focus-visible{background:rgba(255,255,255,.08);color:var(--ink)}.sgs-reg button:active{background:var(--acc);color:#04211e}
+.sgs-man{fill:var(--ink);opacity:.9;cursor:ew-resize}.sgs-svg.trascina .sgs-fin,.sgs-svg.trascina .sgs-man,.sgs-svg.trascina .sgs-lf{opacity:.25}
+.sgs-tab button{padding:0 10px}
+@media(max-width:760px){.sgs-corpo3{min-height:166px}.sgs-reg{grid-template-columns:1fr}.sgs-tab button{padding:0 4px;font-size:12.5px}.sgs-anni button{min-width:0;padding:0 4px}.sgs-segl{padding:0 4px 0 8px}}
+/* v9.629 Stagionalita': confronto tra periodi (una linea colorata per ogni periodo spuntato) */
+.sgs-cf{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:.95;pointer-events:none}
+.sgs-cfr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.sgs-cfr>span{font-size:12.5px;font-weight:650;color:var(--mute);margin-right:2px}
+.sgs-cfr button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font:650 12.5px/1 system-ui;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.sgs-cfr button i{width:10px;height:10px;border-radius:3px;border:1.5px solid var(--mute);box-sizing:border-box;transition:background .15s,border-color .15s}.sgs-cfr button:hover{color:var(--ink);border-color:var(--ink2)}
+.sgs-cfr button.on{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.sgs-cfr button.on i{background:var(--c);border-color:var(--c)}
+.sgs-cfr em{display:inline-flex;align-items:center;gap:6px;margin-left:4px;font-style:normal;font-size:12.5px;font-weight:650;color:var(--ink2);white-space:nowrap}.sgs-cfr em i{width:14px;height:3px;border-radius:2px;background:var(--ink2)}
+/* v9.629 Portafogli, telefoni stretti (360 px): titolo, periodi e freccia del "Simulato" su una riga sola (la freccia usciva dalla card di 15 px) */
+@media(max-width:380px){.wrap .np-sim header .phper{padding:2px}.wrap .np-sim header .phper button{padding:0 4px;font-size:11.5px}.np-sim header{flex-wrap:nowrap}}

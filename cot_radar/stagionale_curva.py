@@ -36,8 +36,11 @@ from statistics import mean, median, pstdev
 
 from .log import log
 
-VERSIONE = 2                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
-ANNI = (10, 15, 20)            # periodi offerti nella pagina
+VERSIONE = 3                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
+ANNI = (5, 10, 15, 20, 25, 30)  # v9.629 (Ya, 26/12/2026: "5-10-15-20-25-30 anni e cosi' via, per il confronto tra breve e lungo
+#                                  termine") periodi offerti nella pagina: ognuno compare solo se lo strumento ha TUTTI i
+#                                  suoi anni. Sotto ANNI_MIN anni (i 5) c'e' la curva ma nessuna finestra automatica: la
+#                                  pagina valuta sugli stessi anni le date della finestra dei 10 anni, come "non affidabile".
 ANNI_MIN = 10
 GIORNI_AVANTI = 30             # l'entrata si cerca da oggi a 30 giorni
 DURATA_MIN, DURATA_MAX, PASSO = 10, 90, 5

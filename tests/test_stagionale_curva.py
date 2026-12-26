@@ -53,7 +53,9 @@ class Curva(unittest.TestCase):
 
     def test_analizza_offre_solo_i_periodi_con_abbastanza_anni(self):
         r = S.analizza(prezzi(self.ANNI), date(2026, 3, 1))
-        self.assertEqual(sorted(r["anni"]), ["10", "15", "20"][:len(r["anni"])])
+        self.assertEqual(sorted(r["anni"], key=int), ["5", "10", "15"])     # v9.629: 15 anni di storia -> 5, 10 e 15 (non 20, 25, 30)
+        self.assertIsNone(r["anni"]["5"]["finestra"])                       # sotto i 10 anni: curva si', finestra automatica no
+        self.assertEqual(len(r["anni"]["5"]["curva"]), len(r["anni"]["10"]["curva"]))
         self.assertEqual(r["anni"]["10"]["n"], 10)
 
 
@@ -104,7 +106,7 @@ class Giro(unittest.TestCase):
                 json.dump({"al": "2026-02-20", "d": [[d, p, p, p, p] for d, p in tutti]}, fh)
             oggi = date(2026, 3, 1)
             r = O.stagionale_smart("XAUUSD.FOREX", t, os.path.join(t, "pub"), oggi)
-            self.assertEqual(sorted(r["anni"]), ["10", "15", "20"])
+            self.assertEqual(sorted(r["anni"], key=int), ["5", "10", "15", "20"])   # v9.629
             self.assertEqual(r["v"], S.VERSIONE)
             self.assertEqual(len(r["anni"]["10"]["curva"]), 365)
             with open(os.path.join(t, "pub", "XAUUSD.FOREX.json"), "w") as fh:

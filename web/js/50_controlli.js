@@ -69,7 +69,11 @@
   ["Mercati, stagionalità S&P 500",()=>{const x=hub("stag")&&D.stag&&D.stag.SP500&&(D.stag.SP500.mesi||[])[new Date().getMonth()];return x&&x.n?x.su+" "+x.n:null;},()=>cifre("stag")],
   ["Mercati, oscillazione S&P 500",()=>{const v=hub("volat")&&ebHub.stato().vix;return v?"±"+fx(v.v/16,1)+"%":null;},()=>hx("volat")],
   ["Mercati, dato VIX fresco",()=>hub()&&ebHub.stato().vix?"entro 6 giorni":null,()=>{const g=(Date.now()-Date.parse(ebHub.stato().vix.g+"T12:00:00Z"))/864e5;return g<=6?"entro 6 giorni":Math.round(g)+" giorni";}],
-  ["Mercati, Bitcoin",()=>{const m=hub("btc")&&((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");return m?fx(m.p,0)+" $":null;},()=>hx("btc")],
+  // v9.629 (Registro anomalie del 25/12/2026: "atteso 49.342 $, mostrato Sottovalutato", ogni ora dalle 18): dalla v9.627
+  //   il valore grande della card e' la ZONA on-chain (stesse soglie MVRV di 41_hub_mercati.js) e il prezzo sta nella riga
+  //   piccola: il controllo confrontava ancora il prezzo. Ora attende la zona; senza dati on-chain, il prezzo come prima.
+  ["Mercati, Bitcoin",()=>{const m=hub("btc")&&((D.crypto||{}).monete||[]).find(x=>x.s=="BTC");if(!m)return null;const O=D.onchain;
+    return O&&O.mvrv>0?T(O.mvrv<1?"Sottovalutato":O.mvrv<2.4?"Neutro":O.mvrv<3.5?"Caro":"Molto caro"):fx(m.p,0)+" $";},()=>hx("btc")],
   ["Mercati, economie in crescita",()=>{const P=hub("paesi")&&(D.paesi||{}).paesi;return P&&P.length?P.filter(x=>x.stato=="crescita").length+" "+P.length:null;},()=>cifre("paesi")],
   ["Portafogli, profili",()=>D.port&&(D.port.profili||[]).length?"presenti":null,()=>{const s=q("#port");return s&&s.children.length?"presenti":"assenti";}],
   ["Bitcoin, dati on-chain freschi",()=>D.onchain&&D.onchain.al?"entro 5 giorni":null,()=>{const g=(Date.now()-Date.parse(D.onchain.al+"T12:00:00Z"))/864e5;return g<=5?"entro 5 giorni":Math.round(g)+" giorni";}]

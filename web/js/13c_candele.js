@@ -102,7 +102,8 @@
  // v9.628 (Ya, 25/12/2026: "non mi arrivano piu' i dati EODHD", grafico di Bitcoin passato a TradingView): una lettura
  //   fallita NON resta in memoria. Prima un file non arrivato una volta (per esempio mentre il ramo dei dati veniva
  //   riscritto dal giro Orari) restava "vuoto" fino al ricaricamento della pagina e il grafico ripiegava su TradingView.
- const leggi=url=>cache[url]||(cache[url]=fetch(url).then(r=>r.ok?r.json():null).catch(()=>null).then(x=>{if(x==null){delete cache[url];console.warn("[EdgeValor] candele: file non letto, si riprova alla prossima apertura",url.split("/pubblico/")[1]||url);}return x;}));
+ const perche={};                                    // v9.629 url -> motivo dell'ultima lettura mancata ("HTTP 404", "rete: ...")
+ const leggi=url=>cache[url]||(cache[url]=fetch(url).then(r=>{if(r.ok)return r.json();perche[url]="HTTP "+r.status;return null;}).catch(e=>{perche[url]="rete: "+String(e&&e.message||e).slice(0,60);return null;}).then(x=>{if(x==null){delete cache[url];console.warn("[EdgeValor] candele: file non letto, si riprova alla prossima apertura",url.split("/pubblico/")[1]||url);}return x;}));
  const mesi=(a,b)=>{const out=[];const d=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1));
   while(d<=b){out.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1);}return out;};
  const ts=s=>s?Date.parse(s):NaN;
@@ -609,10 +610,17 @@ const SIMT=()=>true||FOND();
     :`${FB()}${FBC()}<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-sgn"></i>Segnale</span><span><i class="lg-ling"></i>Ingresso</span>`;
    if(!S.B[tf])g.innerHTML=`<i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i>`;
    carica(tf).then(B=>{if(S.tf!=tf)return;
-    // v9.628 prima di ripiegare su TradingView si riprova UNA volta dopo 3 secondi (lettura mancata per un attimo)
-    if((!B||B.length<3)&&SK&&tf=="d"&&O.manca&&!S.riletto){S.riletto=1;S.B.d=null;console.warn("[EdgeValor] candele: giornaliere non arrivate, secondo tentativo tra 3 secondi");
-     setTimeout(()=>{if(S.tf==tf&&g.isConnected)mostra(tf);},3000);return;}
-    if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
+    // v9.628 prima di ripiegare su TradingView si riprova (lettura mancata per un attimo).
+    // v9.629 (Ya, 25/12/2026: "cerco l'oro e mi esce di nuovo TradingView") DUE nuovi tentativi (dopo 3 e dopo 6 secondi)
+    //   e, se non arrivano lo stesso, il motivo va nel Registro anomalie (strumento e risposta ricevuta) e la scheda
+    //   mostra il riquadro Riprova (12_grafico.js): uno strumento che ha il nostro grafico non passa a TradingView.
+    if((!B||B.length<3)&&SK&&tf=="d"&&O.manca&&(S.riletto||0)<2){S.riletto=(S.riletto||0)+1;S.B.d=null;console.warn("[EdgeValor] candele: giornaliere non arrivate, nuovo tentativo",S.riletto,"di 2");
+     setTimeout(()=>{if(S.tf==tf&&g.isConnected)mostra(tf);},3000*S.riletto);return;}
+    if((!B||B.length<3)&&SK&&tf=="d"&&O.manca){
+     const mot=Object.keys(perche).filter(u=>u.indexOf(s[0])>=0).map(u=>(u.split("/pubblico/")[1]||u).split("?")[0]+" "+perche[u]).join("; ")||"file letto ma con meno di 3 candele";
+     console.warn("[EdgeValor] candele: non arrivate dopo 2 nuovi tentativi per",s[0],"-",mot);
+     if(window.ebErrore)ebErrore("Grafico: candele non arrivate",s[0]+" - "+mot);
+     O.manca();return;}      // v9.55 niente candele: la scheda torna a TradingView
     if(!B||B.length<3){g.innerHTML=`<p class="small vfc-v">${tf!="d"?"Candele orarie non ancora disponibili (si aggiornano ogni notte).":"Candele giornaliere non ancora disponibili (si aggiornano ogni notte)."}</p>`;return;}
     // v9.83 (Ya, 28/11/2026: "le medie mobili non partono da quando nasce lo storico") nel giornaliero della scheda gli
     //   indicatori si calcolano su TUTTE le candele del file, poi si tolgono le prime 199 (quelle senza MA 200): da
@@ -3397,4 +3405,4 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    if(st.length>=120)r.p=Math.round(st.filter(x=>x<r.e).length/st.length*100);return r;};
   const L=LOKG()?dxyVivo(X):null;if(L)return pct(L);    // v9.172 valore di adesso
   const i=X.g.length-1;return pct({e:X.e[i],hi:X.hi[i],lo:X.lo[i],g:X.g[i]});});
-}catch(e){console.warn("[EdgeValor] grafico",e);}})();
+}catch(e){console.warn("[EdgeValor] grafico",e);try{window.ebErrore&&ebErrore("Grafico: avvio del motore",e);}catch(_){}}})();   // v9.629 avvio fallito -> Registro anomalie

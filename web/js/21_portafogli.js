@@ -123,7 +123,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
    return `<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(0,w).toFixed(1)}" height="${H-T-B}" class="pfz ${f.k}"/>
     ${i?`<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${T}" y2="${H-B}" class="pfsep"/>`:""}
     ${w>=(tel?64:84)?`<text x="${(x0+8).toFixed(1)}" y="${T+15}" class="pfet ${f.k}">${f.n.toUpperCase()}</text>`:""}`;}).join("");
-  const chip=F.map(f=>`<span class="pfchip ${f.k}"><i></i><b>${f.n}</b><em>${f.k=="live"?"dal "+gg(f.da):f.k=="bt"?`${f.da.slice(0,4)}&ndash;${String(+f.a.slice(0,4)-1)}`:"dal "+f.da.slice(0,4)}</em>
+  const chip=F.map(f=>`<span class="pfchip ${f.k}"><small></small><b>${f.n}</b><em>${f.k=="live"?"dal "+gg(f.da):f.k=="bt"?`${f.da.slice(0,4)}&ndash;${String(+f.a.slice(0,4)-1)}`:"dal "+f.da.slice(0,4)}</em>
    <span>${f.k=="live"?pc(f.tot):(f.cagr!=null?pc(f.cagr)+" l'anno":pc(f.tot))}${f.k!="live"?` &middot; DD <b class="down">${pc(f.dd)}</b>`:""}</span></span>`).join("");
   // drawdown peggiore di ogni fase (solo se almeno -5%, e non per il Live appena nato)
   const dds=F.filter(f=>f.k!="live"&&f.dd<=-5).map(f=>{const xa=X(f.pk[0]),xb=X(f.tr[0]),yb=Y(f.tr[1]);
@@ -307,11 +307,11 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  // v7.25 STATO DEI PREZZI di "Acquisto diretto": verde a Xetra aperta con prezzi di oggi; rosso a borsa chiusa (con la
  // prossima apertura, festivita' comprese: 02b_mercati.js) e la data della chiusura usata. Mai un orario "nudo" vecchio.
  function statoPrezzi(ora,oggi,dt){const eu=window.ebMercati?ebMercati.stato("Europa"):null,aperta=eu?eu.aperto:!!oggi;
-  if(aperta&&ora&&oggi)return `<span class="plive on" title="Prezzi intraday con il ritardo di borsa (circa 15-20 minuti)"><i></i>Xetra aperta &middot; prezzi delle ${ora} &middot; ritardo ~15 min</span>`;
+  if(aperta&&ora&&oggi)return `<span class="plive on" title="Prezzi intraday con il ritardo di borsa (circa 15-20 minuti)"><small></small>Xetra aperta &middot; prezzi delle ${ora} &middot; ritardo ~15 min</span>`;
   const quando=dt?(oggi?"di oggi":"del "+dt.toLocaleDateString(EB_LOC,{day:"2-digit",month:"2-digit"})):"dell'ultima seduta";
-  if(aperta)return `<span class="plive" title="I prezzi di oggi arrivano entro pochi minuti"><i></i>Xetra aperta &middot; prezzi di chiusura ${quando}</span>`;
+  if(aperta)return `<span class="plive" title="I prezzi di oggi arrivano entro pochi minuti"><small></small>Xetra aperta &middot; prezzi di chiusura ${quando}</span>`;
   const riapre=eu&&eu.prossima?` &middot; riapre ${ebMercati.oraIt(eu.prossima)}`:"";
-  return `<span class="pacq-st"><span class="azmk off"><i></i>${eu&&eu.festivo?"Borse chiuse per festivit&agrave;":"Xetra chiusa"}${riapre}</span><span class="small">prezzi di chiusura ${quando}</span></span>`;}
+  return `<span class="pacq-st"><span class="azmk off"><small></small>${eu&&eu.festivo?"Borse chiuse per festivit&agrave;":"Xetra chiusa"}${riapre}</span><span class="small">prezzi di chiusura ${quando}</span></span>`;}
  // piede della card del mese: stato dei prezzi, investito / resta sul conto, come comprare (con le commissioni)
  function acquistoTesta(p){const pi=PIANO||piano(p);if(!pi.righe.length)return "";
   const L=window.ebLive,tt=L&&L.ue?Math.max(0,...Object.values(L.ue).map(v=>v.t||0)):0,dt=tt?new Date(tt*1000):null,
@@ -1049,8 +1049,37 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    ax+=`<text x="${xx.toFixed(1)}" y="${HT-5}" class="phg-ax" text-anchor="middle">${ny<=1.2?MESI[+x[0].slice(5,7)-1].slice(0,3):x[0].slice(0,4)}</text>`;});
   const vy=[Math.exp(hi),Math.exp((hi+lo)/2),Math.exp(lo)].map(v=>`<text x="${W-R+6}" y="${(Y(v)+4).toFixed(1)}" class="phg-ax">${mil(v)}</text>`).join("");
   const svg=`<svg class="phg-s" width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}" role="img" aria-label="Valore di 10.000 euro nel periodo e drawdown"><defs><linearGradient id="phga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
-   <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${fascia}${ax}${vy}</svg>`;
+   <path d="${dp}L${X(s[s.length-1][0]).toFixed(1)} ${H-B}L${X(s[0][0]).toFixed(1)} ${H-B}Z" fill="url(#phga)"/>${db?`<path d="${db}" class="phg-b"/>`:""}<path d="${dp}" class="phg-p"/>${fascia}${ax}${vy}<g class="phg-mir" style="display:none"><line class="phg-ml" y1="${T}" y2="${DT+DH}"/><circle class="phg-mb" r="3.5"/><circle class="phg-mp" r="4.5"/><circle class="phg-md" r="3.5"/><rect class="phg-mr" x="${W-R+2}" width="${R-2}" height="18" rx="4"/><text class="phg-mt" x="${W-R+6}"></text></g></svg>`;
+  // v9.629 MIRINO (Ya, 26/12/2026: "la linea verticale che mi segue e mi mostra periodo, prezzo e altri dati, asse
+  //   preciso"): i dati dell'ultimo disegno restano qui; il mirino (hMirino) li legge senza ridisegnare il grafico.
+  hMir={s,sb,ds,dsb,t0,t1,L,R,W,T,DT,DH,fondo,lo,hi,H,B,nome:p.nome,rif:rifP(p).corto||rifP(p).nome||"Riferimento"};
   return {svg,r:(s[s.length-1][1]/capitale-1)*100,da:s[0][0]};}
+ // v9.629 MIRINO DEL GRAFICO "SIMULATO": un solo ascolto su tutta la scheda (il grafico si ridisegna spesso: periodo,
+ //   capitale, larghezza). Col mouse segue il puntatore e sparisce all'uscita; col dito segue la pressione (lo scorrimento
+ //   verticale della pagina resta libero: touch-action pan-y) e resta sull'ultimo punto finche' non si tocca fuori.
+ //   Il punto e' sempre un giorno vero della serie (il piu' vicino): data, valore, riferimento e drawdown di quel giorno.
+ var hMir=null,hMirRaf=0,hMirEv=null;      // var: hGraf puo' essere chiamata prima di questa riga
+ const hMirVia=()=>{const g=el.querySelector(".phg-mir"),t=el.querySelector(".phg-tip");if(g)g.style.display="none";if(t)t.hidden=true;};
+ function hMirino(){hMirRaf=0;const e=hMirEv,M=hMir;if(!e||!M)return;const sv=el.querySelector(".phg-s"),box=sv&&sv.closest(".phg");if(!sv||!box)return;
+  const r=sv.getBoundingClientRect(),k=r.width/M.W||1,x=(e.clientX-r.left)/k,t=M.t0+(Math.max(M.L,Math.min(M.W-M.R,x))-M.L)/(M.W-M.L-M.R)*(M.t1-M.t0);
+  // giorno piu' vicino (ricerca binaria sulle date)
+  let a=0,b=M.s.length-1;while(b-a>1){const m=(a+b)>>1;if(+new Date(M.s[m][0])<t)a=m;else b=m;}
+  const i=Math.abs(+new Date(M.s[a][0])-t)<=Math.abs(+new Date(M.s[b][0])-t)?a:b,P0=M.s[i],d=P0[0];
+  const X=M.L+(+new Date(d)-M.t0)/(M.t1-M.t0||1)*(M.W-M.L-M.R),Y=v=>M.T+(M.hi-Math.log(v))/(M.hi-M.lo||1)*(M.H-M.T-M.B),Yd=v=>M.DT+(v/M.fondo)*M.DH;
+  let j=-1;if(M.sb.length){let a2=0,b2=M.sb.length-1;while(b2-a2>1){const m=(a2+b2)>>1;if(M.sb[m][0]<=d)a2=m;else b2=m;}j=M.sb[b2][0]<=d?b2:a2;}
+  const g=sv.querySelector(".phg-mir");if(!g)return;g.style.display="";
+  const set=(q,o)=>{const n=g.querySelector(q);for(const k2 in o)n.setAttribute(k2,o[k2]);return n;};
+  set(".phg-ml",{x1:X.toFixed(1),x2:X.toFixed(1)});set(".phg-mp",{cx:X.toFixed(1),cy:Y(P0[1]).toFixed(1)});set(".phg-md",{cx:X.toFixed(1),cy:Yd(M.ds[i][1]).toFixed(1)});
+  const mb=g.querySelector(".phg-mb");if(j>=0){mb.style.display="";set(".phg-mb",{cx:X.toFixed(1),cy:Y(M.sb[j][1]).toFixed(1)});}else mb.style.display="none";
+  const yy=Math.max(M.T+9,Math.min(M.H-M.B-9,Y(P0[1])));set(".phg-mr",{y:(yy-9).toFixed(1)});set(".phg-mt",{y:(yy+4).toFixed(1)}).textContent=mil(P0[1]);
+  let tip=box.querySelector(".phg-tip");if(!tip){tip=document.createElement("div");tip.className="phg-tip";box.appendChild(tip);}
+  const D=new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),dd=v=>v>-0.05?"0,0%":npPc(v);
+  tip.innerHTML=`<b>${D}</b><span class="p"><small></small>${esc(M.nome)}<em>${eur(P0[1])}</em></span>${j>=0?`<span class="b"><small></small>${esc(M.rif)}<em>${eur(M.sb[j][1])}</em></span>`:""}<span class="d"><small></small>Drawdown<em>${dd(M.ds[i][1])}</em></span>${j>=0&&M.dsb.length?`<span class="db"><small></small>Drawdown ${esc(M.rif)}<em>${dd(M.dsb[j][1])}</em></span>`:""}`;
+  tip.hidden=false;const tw=tip.offsetWidth,px=X*k,sin=px+14+tw>r.width-M.R*k;tip.style.transform=`translate(${Math.round(Math.max(0,sin?px-14-tw:px+14))}px,6px)`;}
+ const hMirMuovi=e=>{const sv=e.target&&e.target.closest&&e.target.closest(".phg-s");if(!sv){if(e.pointerType!="touch"||e.type=="pointerdown")hMirVia();return;}
+  hMirEv={clientX:e.clientX};if(!hMirRaf)hMirRaf=requestAnimationFrame(hMirino);};
+ if(!el._mirino){el._mirino=1;el.addEventListener("pointermove",hMirMuovi);el.addEventListener("pointerdown",hMirMuovi);el.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")hMirVia();});
+  document.addEventListener("pointerdown",e=>{if(!(e.target&&e.target.closest&&e.target.closest(".phg-s,.np-g")))hMirVia();},true);}
  // v9.307 (Ya, 09/12/2026: "1 anno, 5 anni, tutto... mi confonde, non so quali percentuali") TUTTA LA TESTATA SEGUE IL
  //   PERIODO SCELTO: il selettore sta in alto, poi capitale -> valore finale con la % del periodo, la riga "investiti il ..."
  //   e i 4 numeri (rendimento annuo, drawdown, volatilita', mesi positivi) sullo stesso periodo, col riferimento accanto.
@@ -1561,7 +1590,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   if(box.querySelector("details[open]"))return;                    // v7.30 fumetto aperto: non si ridisegna
   const M=ebMeseOra(p);if(!M||M.oggi==null){box.hidden=true;return;}   // v9.568 calcolo unico con la Dashboard (01_base.js)
   const r=M.oggi,mese=M.v,ora=new Date(M.t*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"});
-  box.hidden=false;box.innerHTML=`<span class="plive on"><i></i>Oggi alle ${ora}</span><b class="${r>=0?"up":"down"}">${pc(r,2)}</b>`;
+  box.hidden=false;box.innerHTML=`<span class="plive on"><small></small>Oggi alle ${ora}</span><b class="${r>=0?"up":"down"}">${pc(r,2)}</b>`;
   // v7.64 il numero grande del mese include oggi (prima: due numeri del mese diversi, "-2,0%" e "mese stimato -3,2%")
   const g=el.querySelector(".pmc-k [data-chiusura]");if(g){g.textContent=pc(Math.abs(mese)<0.05?0:mese);g.className="pk-v "+(mese>0.05?"up":mese<-0.05?"down":"flat");}
   // i cursori del mese in corso seguono il numero di oggi
@@ -1681,11 +1710,11 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
   return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
    <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p" class="${npCl(u(S.p))}">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b" class="${npCl(u(S.sp))}">${npPc(u(S.sp))}</b></span></div>
-   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
+   <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div><div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div></div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
    <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm">${npPc(dd)}</b></span></div>
-   <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><i></i>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
+   <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><small></small>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
  // --- 4) pulsanti e pannelli: le sezioni di prima, con le stesse funzioni
  const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
  const NP_VOCI=[["rotazioni","Rotazioni"],["rischio","Rischio del mese"],["crisi","Crisi storiche"],["confronto","Confronto profili"],["conto","Il mio conto"],["pdf","Scarica PDF"]];
@@ -1735,9 +1764,22 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    // v9.628 (Ya, 25/12/2026: -5,0% letto in bianco accanto a una linea verde acqua) i due numeri hanno il colore del
    //   segno, come nel resto del terminale: verde sopra zero, rosso sotto. Vale anche mentre si scorre il grafico.
    const metti=i=>{V("p").textContent=npPc(S.p[i]);V("p").className=npCl(S.p[i]);V("b").textContent=npPc(S.sp[i]);V("b").className=npCl(S.sp[i]);};
-   const mv=e=>{const r=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));c.hidden=false;c.style.left=i/n*100+"%";metti(i);D.textContent=gg(S.d[i]);};
-   const via=()=>{c.hidden=true;D.textContent="";metti(n);};
-   g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",via);g.addEventListener("pointercancel",via);}}
+   // v9.629 (Ya, 26/12/2026: "la linea verticale mi segue e mi mostra periodo, prezzo e altri dati, asse preciso"): oltre
+   //   alla linea, un punto su ciascuna delle due curve nel giorno scelto, un riquadro con data, i due rendimenti e la
+   //   differenza in punti, e la data scritta sotto la linea (non piu' al centro). Stessa scala di npLinee (170, con lo zero).
+   const tutti=S.p.concat(S.sp,[0]),lo=Math.min(...tutti),hi=Math.max(...tutti),yPc=v=>(170-4-(v-lo)/((hi-lo)||1)*(170-8))/170*100;
+   const pp=g.querySelector(".np-pt.p"),pb=g.querySelector(".np-pt.b"),tip=g.querySelector(".np-tip"),punti=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1).replace(".",",")+" punti";
+   let raf=0,ult=null;
+   const disegna=()=>{raf=0;if(!ult)return;const r=g.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((ult-r.left)/r.width*n))),x=i/n*100;
+    c.hidden=pp.hidden=pb.hidden=tip.hidden=false;c.style.left=x+"%";pp.style.left=pb.style.left=x+"%";pp.style.top=yPc(S.p[i])+"%";pb.style.top=yPc(S.sp[i])+"%";metti(i);
+    D.textContent=gg(S.d[i]);D.style.left=Math.max(34,Math.min(r.width-34,x/100*r.width))+"px";D.classList.add("on");
+    const df=S.p[i]-S.sp[i];tip.innerHTML=`<b>${gg(S.d[i])}</b><span class="p"><small></small>${esc(p.nome)}<em class="${npCl(S.p[i])}">${npPc(S.p[i])}</em></span><span class="b"><small></small>S&amp;P 500<em class="${npCl(S.sp[i])}">${npPc(S.sp[i])}</em></span><span><small></small>Differenza<em class="${npCl(df)}">${punti(df)}</em></span>`;
+    const tw=tip.offsetWidth,px=x/100*r.width,sin=px+14+tw>r.width;tip.style.transform=`translate(${Math.round(Math.max(0,sin?px-14-tw:px+14))}px,4px)`;};
+   const mv=e=>{ult=e.clientX;if(!raf)raf=requestAnimationFrame(disegna);};
+   const via=()=>{ult=null;c.hidden=pp.hidden=pb.hidden=tip.hidden=true;D.textContent="";D.classList.remove("on");metti(n);};
+   // col mouse sparisce all'uscita; col dito resta sull'ultimo giorno finche' non si tocca fuori dal grafico
+   g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});
+   g._via=via;if(!el._vivoFuori){el._vivoFuori=1;document.addEventListener("pointerdown",e=>{const gg2=el.querySelector(".np-g");if(gg2&&gg2._via&&!(e.target&&e.target.closest&&e.target.closest(".np-g")))gg2._via();},true);}}}
  function npLegaR(p){el.querySelectorAll("[data-npr]").forEach(b=>b.onclick=()=>{npAp=npAp==b.dataset.npr?null:b.dataset.npr;npSoldi(p,true);});}
  // righe dell'allocazione: ridisegnate da sole quando cambiano capitale, prezzi del giorno o riga aperta
  function npSoldi(p,riga_){const a=el.querySelector(".np-allq");if(a&&PREM){a.innerHTML=npAlloc(p);npLegaR(p);legaRighe(a);}
