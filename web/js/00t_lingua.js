@@ -460,3 +460,7 @@ EB_RX.unshift([/^Acquisti (\S+) del valore scambiato dagli insider$/,(m,a)=>"Pur
 EB_RX.unshift([/^(\S+%) della quota$/,(m,a)=>a+" of the stake"]);
 EB_RX.unshift([/^(\d\d:\d\d(?: [AP]M)?) ora di Roma$/,(m,a)=>a+" Rome time"]);
 Object.assign(EB_EN,{"Nuova versione disponibile":"New version available","Aggiorna":"Update","I dati non sono arrivati.":"The data did not arrive."});
+// v9.634 inglese, ultimi testi del secondo giro: Stagionalita' di dettaglio e settore nella pagina azione
+Object.assign(EB_EN,{"● = giorno che si muove di piu'. # giorni dal # Giorno = da chiusura a chiusura (chiusura giornaliera, # ora locale =":"● = the day that moves the most. # days since #. Day = close to close (daily close, # local time ="});
+EB_RX.unshift([/^\): «(\S+)» = da (\S+) (.+?) a (\S+) (.+?)\.$/,(m,a,b,o1,c,o2)=>{const g=x=>EB_EN[x]||x;return "): «"+g(a)+"» = from "+g(b)+" "+o1+" to "+g(c)+" "+o2+".";}]);
+EB_RX.unshift([/^#(\d+) of (\d+) · Sector (.+)$/,(m,a,b,c)=>"#"+a+" of "+b+" · Sector "+(EB_EN[c]||c)]);

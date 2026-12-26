@@ -23,6 +23,27 @@
 const EB_GH=(()=>{try{return location.hostname.endsWith("github.io");}catch(e){return false;}})();
 const EB_REPO=(()=>{try{return EB_GH&&location.pathname.split("/")[1]||"EdgeValor";}catch(e){return "EdgeValor";}})();
 const EB_RAW="https://raw.githubusercontent.com/yahyaallouchi5-2025/"+EB_REPO+"/";   // file dei rami live e pattern
+/* v9.634 COPIA DI RISERVA DEI DATI (Ya, 26/12/2026: grafico su TradingView, Stagionalita' vuota, "sempre le stesse anomalie").
+   CAUSA DI FONDO, letta nel Registro anomalie del server: il servizio che ospita i file dei rami (raw.githubusercontent.com)
+   ogni tanto non risponde per decine di secondi ("Candele giornaliere di SPY.US non lette", "Indice della stagionalita'
+   oraria non leggibile": il 26/12 alle 12:13 e alle 13:13, anche dopo i 2 nuovi tentativi della sorveglianza). Chi apriva
+   una scheda in quel momento restava senza dati.
+   RIMEDIO IN UN PUNTO SOLO, per tutte le schede: ogni LETTURA dei rami "orari", "azioni" e "storico" che non riesce (rete,
+   errore del server o file non trovato) viene rifatta sulla seconda rete che distribuisce gli stessi file (jsDelivr).
+   La copia puo' essere indietro di qualche ora: per candele giornaliere, stagionalita' e bilanci va bene; il ramo "live"
+   (prezzi di adesso) NON la usa mai, perche' un prezzo vecchio mostrato come attuale sarebbe sbagliato.
+   Ogni uso della riserva lascia una riga nel Registro anomalie (una per sessione e per ramo): si vede quanto spesso serve. */
+const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";
+(function(){if(typeof window=="undefined"||!window.fetch||window.__ebRiserva)return;window.__ebRiserva=true;
+ const vera=window.fetch.bind(window),detto={};
+ window.fetch=function(u,o){const s=typeof u=="string"?u:(u&&u.url)||"";
+  if(!s.startsWith(EB_RAW)||(o&&o.method&&o.method!="GET"))return vera(u,o);
+  const resto=s.slice(EB_RAW.length),ramo=resto.split("/")[0];if(!/^(orari|azioni|storico)$/.test(ramo))return vera(u,o);
+  const riserva=mot=>{const f=resto.split("?")[0];console.warn("[EdgeValor] dati: lettura mancata ("+mot+"), provo la copia di riserva:",f);
+   if(!detto[ramo]&&mot!="HTTP 404"){detto[ramo]=1;try{window.ebErrore&&ebErrore("Dati: usata la copia di riserva",ramo+" - "+mot+" - "+f);}catch(_){}}
+   // la riserva dice al browser di tenere il file 7 giorni: con l'ora nel nome ogni ora e' una lettura nuova (mai un file di giorni fa)
+   return vera(EB_RISERVA+resto+(resto.indexOf("?")<0?"?":"&")+"r="+Math.floor(Date.now()/36e5),o);};
+  return vera(u,o).then(r=>r.ok?r:riserva("HTTP "+r.status).then(r2=>r2.ok?r2:r,()=>r),e=>riserva("rete").catch(()=>{throw e;}));};})();
 /* v9.568 LETTORE UNICO DEI FILE CONDIVISI. Prima lo stesso file era chiesto da piu' punti, ognuno col suo orologio
    (live.json da 4 punti, elenco aziende da 4, top.json da 2). Ora: una richiesta sola per volta e una copia tenuta per
    il tempo giusto del dato. TEMPI in un posto solo:

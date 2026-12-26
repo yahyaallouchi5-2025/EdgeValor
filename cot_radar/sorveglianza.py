@@ -907,6 +907,20 @@ def testo_issue(prob, adesso):
 ATTESE_LETTURA = (3, 10)
 
 
+RAW_RAMI = "https://raw.githubusercontent.com/"
+RISERVA_RAMI = "https://cdn.jsdelivr.net/gh/"
+
+
+def _riserva(url):
+    """Indirizzo della copia di riserva di un file dei rami orari, azioni o storico; None per tutto il resto."""
+    if not url.startswith(RAW_RAMI):
+        return None
+    pezzi = url[len(RAW_RAMI):].split("?")[0].split("/", 3)       # utente / repo / ramo / percorso
+    if len(pezzi) < 4 or pezzi[2] not in ("orari", "azioni", "storico"):
+        return None
+    return "%s%s/%s@%s/%s?r=%d" % (RISERVA_RAMI, pezzi[0], pezzi[1], pezzi[2], pezzi[3], int(time.time() // 3600))
+
+
 def _json(url, token=None, metodo="GET", corpo=None):
     h = dict(UA)
     if token:
@@ -923,6 +937,19 @@ def _json(url, token=None, metodo="GET", corpo=None):
                 return json.load(r)
         except (OSError, http.client.HTTPException) as e:
             if giro >= len(attese) or not _passeggero(e, token):
+                # v9.634 il servizio dei rami (raw.githubusercontent.com) ogni tanto non risponde per decine di secondi
+                #   (26/12/2026: "Indice della stagionalita' oraria non leggibile", "Candele di SPY.US non lette", poi
+                #   tornati da soli). Il terminale ora legge dalla copia di riserva (web/js/01_base.js): prima di dare
+                #   l'allarme la sorveglianza prova la stessa copia. Se risponde, i dati ci sono: nessuna anomalia.
+                #   Mai per il ramo "live" (la copia puo' essere indietro di ore: sembrerebbe un prezzo fermo).
+                ris = _riserva(url) if metodo == "GET" and dati is None and not token else None
+                if ris:
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(ris, headers=dict(UA)), timeout=30) as r2:
+                            print("lettura dalla copia di riserva (il servizio principale non risponde): %s" % url.split("?")[0])
+                            return json.load(r2)
+                    except (OSError, http.client.HTTPException, ValueError):
+                        pass
                 raise                                         # errore vero o tentativi finiti: decide chi ha chiamato
             # nel registro solo l'indirizzo senza parametri, mai il token
             print("lettura non riuscita (%s), riprovo tra %d secondi: %s"

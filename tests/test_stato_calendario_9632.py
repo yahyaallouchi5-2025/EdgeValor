@@ -57,3 +57,22 @@ class AggiornamentoERiprova(unittest.TestCase):
         self.assertIn("R.ko=true;avviato=false;", s)                       # riaprendo la scheda si riprova
         self.assertIn('id="srriprova"', s)
         self.assertIn('ebErrore("Stagionalità: dati non arrivati"', s)
+
+
+class CopiaDiRiserva(unittest.TestCase):
+    """v9.634: le letture fallite dei rami orari, azioni e storico passano dalla seconda rete; il ramo live mai."""
+
+    def test_riserva(self):
+        s = leggi("web", "js", "01_base.js")
+        self.assertIn('const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";', s)
+        self.assertIn('if(!/^(orari|azioni|storico)$/.test(ramo))return vera(u,o);', s)      # "live" escluso: mai prezzi vecchi
+        self.assertIn('(o&&o.method&&o.method!="GET")', s)                                    # solo letture
+        self.assertIn('"r="+Math.floor(Date.now()/36e5)', s)                                  # mai un file tenuto 7 giorni dal browser
+        self.assertIn('ebErrore("Dati: usata la copia di riserva"', s)
+
+    def test_riserva_della_sorveglianza(self):
+        from cot_radar import sorveglianza as S
+        u = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/orari/pubblico/indice.json?t=1"
+        self.assertTrue(S._riserva(u).startswith("https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/EdgeValor@orari/pubblico/indice.json?r="))
+        self.assertIsNone(S._riserva(u.replace("/orari/", "/live/")))          # prezzi di adesso: mai dalla copia
+        self.assertIsNone(S._riserva("https://api.github.com/repos/x/y"))
