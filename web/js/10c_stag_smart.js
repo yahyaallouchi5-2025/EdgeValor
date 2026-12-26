@@ -142,6 +142,20 @@ try{(function(){
   for(const a of anni){const e=giornoAnno(a,m,g),u=piu(e,f.giorni);for(let i=Math.max(1,primaDi(Z.d,e));i<Z.d.length&&Z.d[i]<=u;i++){const w=new Date(Z.d[i]+"T12:00:00Z").getUTCDay();if(w>=1&&w<=5)G[w-1].push((Z.p[i]/Z.p[i-1]-1)*100);}}
   return G.map((v,i)=>{const md=v.length?v.reduce((x,y)=>x+y,0)/v.length:0,su=v.filter(x=>x>0).length;return [nomi[i],md,nomi[i]+": "+segno(md,3)+" · "+su+" "+T("su")+" "+v.length+" "+T("in rialzo")];});}
  // v9.629 ORE: media di ogni ora (ora italiana) su tutto lo storico orario, gia' nel file della scheda (X.ora.tutti)
+ // v9.641 ORE DENTRO LA FINESTRA (Ya: "anche gli orari" del periodo scelto). Il server salva, per ogni settimana dell'anno
+ //   e ogni ora di Roma, somma dei rendimenti, casi e casi in rialzo (orari/pubblico/oresett/<simbolo>.json, cot_radar/
+ //   stagionalita_orari.ore_per_settimana). Qui si sommano le settimane toccate dalla finestra. Il file si scarica una
+ //   volta, solo aprendo "Ore"; se manca o non arriva restano le ore di tutto lo storico (oreV), come prima.
+ const ORS={};                                   // simbolo -> dati | null (non arrivato) | undefined (mai chiesto)
+ const ORSP={};                                  // simbolo -> promessa in corso
+ function oreSett(sym){if(sym in ORS)return Promise.resolve(ORS[sym]);
+  return ORSP[sym]||(ORSP[sym]=fetch(EB_RAW+"orari/pubblico/oresett/"+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+   ORS[sym]=j&&j.w?j:null;delete ORSP[sym];console.log("[EdgeValor] stagionalita semplice: ore per settimana",sym,ORS[sym]?Object.keys(ORS[sym].w).length+" settimane":"non disponibili");return ORS[sym];}));}
+ const settIso=iso=>{const d=new Date(iso+"T12:00:00Z"),g=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-g+3);const a=new Date(Date.UTC(d.getUTCFullYear(),0,4,12));return 1+Math.round(((d-a)/864e5-3+((a.getUTCDay()+6)%7))/7);};
+ function oreFinV(J,f){const W=new Set();for(let k=0;k<=f.giorni;k++)W.add(settIso(piu(f.entrata,k)));
+  const A=Array.from({length:24},()=>[0,0,0]);for(const w of W){const r=J.w[w];if(r)for(let h=0;h<24;h++){A[h][0]+=r[h][0];A[h][1]+=r[h][1];A[h][2]+=r[h][2];}}
+  // un'ora si mostra con almeno 30 casi (meno sono rumore: es. ore di mercato chiuso con poche candele)
+  return A.map(([s,n,p],h)=>n>=30?[String(h).padStart(2,"0"),s/n,String(h).padStart(2,"0")+":00 · "+segno(s/n,3)+" · "+fx(p/n*100,0)+"% "+T("in rialzo")+" · "+n+" "+T("casi")]:null).filter(Boolean);}
  function oreV(X){const O=(X.ora||{}).tutti||{};return Array.from({length:24},(_,h)=>{const v=O[h]||O[String(h)];return v?[String(h).padStart(2,"0"),+v[2],String(h).padStart(2,"0")+":00 · "+segno(+v[2],3)+" · "+fx(+v[1],0)+"% "+T("in rialzo")]:null;}).filter(Boolean);}
 
  // v9.640 (26/12/2026) DICITURA DEL VERSO: il verso della finestra si misura contro un periodo qualsiasi della stessa durata.
@@ -215,12 +229,16 @@ try{(function(){
    <div class="sgs-seg sgs-vista" role="group" aria-label="${T("Vista")}"><button type="button" data-vista="semplice" class="${semplice?"on":""}" aria-pressed="${semplice}">${T("Semplice")}</button><button type="button" data-vista="dettaglio" class="${semplice?"":"on"}" aria-pressed="${!semplice}">${T("Dettaglio")}</button></div>`);
   // v9.629 terza card: Anni (della finestra), Mesi, Giorni della settimana (dentro la finestra), Ore. Mesi e Giorni
   //   usano la storia giornaliera: se non e' ancora in memoria si scarica e si ridisegna
-  const tab=["anni","dd","mesi","giorni","ore"].includes(S.tab)?S.tab:"anni";let corpo3="";
+  const tab=["anni","dd","mesi","giorni","ore"].includes(S.tab)?S.tab:"anni";let corpo3="",oreFin=false;
   if(semplice&&f){const Z=PRONTA[sym],anni=[];for(let y=+a.dal;y<=+a.al;y++)anni.push(y);
    if(tab=="anni")corpo3=barre(f,stretto);
    else if(tab=="dd")corpo3=Rk?barreV(Rk.anni.map(([an,r])=>[String(an).slice(2),r,an+": "+segno(r)]),stretto,stretto&&Rk.anni.length>8?0:1)
     :`<div class="sgs-vuoto">${mancata(sym)?T("Storia giornaliera non disponibile in questo momento. Riprova tra poco."):T("Carico la storia giornaliera…")}</div>`;
-   else if(tab=="ore"){const V=oreV(X);corpo3=V.length?barreV(V,stretto,3):`<div class="sgs-vuoto">${T("Dati orari non disponibili per questo strumento.")}</div>`;}
+   else if(tab=="ore"){
+    // v9.641 ore dentro la finestra se il file per settimana c'e'; in attesa o senza file: tutto lo storico, come prima
+    if(!(sym in ORS)&&(X.ora||{}).tutti)oreSett(sym).then(j=>{if(j&&ULT&&ULT[2]==sym&&S.tab=="ore")ridisegna();});
+    const Vf=ORS[sym]?oreFinV(ORS[sym],f):[];oreFin=Vf.length>=6;
+    const V=oreFin?Vf:oreV(X);corpo3=V.length?barreV(V,stretto,3):`<div class="sgs-vuoto">${T("Dati orari non disponibili per questo strumento.")}</div>`;}
    else if(!Z&&mancata(sym))corpo3=`<div class="sgs-vuoto">${T("Storia giornaliera non disponibile in questo momento. Riprova tra poco.")}</div>`;
    else if(!Z){corpo3=`<div class="sgs-vuoto">${T("Carico la storia giornaliera…")}</div>`;serie(sym).then(()=>{if(ULT&&ULT[2]==sym)ridisegna();});}
    else corpo3=tab=="mesi"?barreV(mesiV(Z,anni,f),stretto,stretto?1:2):barreV(giorniV(Z,anni,f),stretto,3);}
@@ -228,7 +246,7 @@ try{(function(){
    d.innerHTML=`<div class="sgs-griglia">
     <div class="card sgs-c1"><div class="sgs-h"><h3>${T("Prossimi 12 mesi, in media")}</h3>${info(T("Come si legge"),T("Come si è mosso in media lo strumento da questa data in avanti, negli anni scelti. Parte da 100 oggi. La fascia colorata è la prossima finestra."))}<span class="sgs-per">${a.dal}–${a.al}</span></div>${per.length>1?`<div class="sgs-cfr" role="group" aria-label="${T("Confronta con altri periodi")}"><span>${T("Confronta")}</span>${per.filter(p=>p!=S.anni).map(p=>`<button type="button" data-cfr="${p}" aria-pressed="${S.cfr.includes(p)}" class="${S.cfr.includes(p)?"on":""}" style="--c:${COLP[p]||"#9aa4b2"}"><i></i>${p} ${T("anni")}</button>`).join("")}${S.cfr.some(p=>p!=S.anni&&sm.anni[p])?`<em><i></i>${S.anni} ${T("anni")}</em>`:""}</div>`:""}${grafico(a,sm.oggi,stretto,f,S.cfr.filter(p=>p!=S.anni&&sm.anni[p]).map(p=>[p,sm.anni[p].curva]))}<p class="sgs-hint">${T("Trascina sul grafico per scegliere un periodo.")}</p></div>
     <div class="card sgs-c2">${pannello(f,Rk,!Rk&&!PRONTA[sym]&&!mancata(sym))}${spec?`<button type="button" class="sgs-gra" data-spec="${spec}">${T("Apri il grafico")}<span aria-hidden="true">→</span></button>`:""}</div>
-    ${f?`<div class="card sgs-c3"><div class="sgs-h sgs-h3"><div class="sgs-seg sgs-tab" role="group" aria-label="${T("Dettaglio del periodo")}">${[["anni",T("Anni")],["dd","Drawdown"],["mesi",T("Mesi")],["giorni",T("Giorni")],["ore",T("Ore")]].map(([k,n])=>`<button type="button" data-tab="${k}" class="${k==tab?"on":""}" aria-pressed="${k==tab}">${n}</button>`).join("")}</div><span class="sgs-per">${tab=="mesi"?a.dal+"–"+a.al:tab=="ore"?T("tutto lo storico"):gm(f.entrata)+" → "+gm(f.uscita)}</span></div><div class="sgs-corpo3">${corpo3}</div></div>`:""}
+    ${f?`<div class="card sgs-c3"><div class="sgs-h sgs-h3"><div class="sgs-seg sgs-tab" role="group" aria-label="${T("Dettaglio del periodo")}">${[["anni",T("Anni")],["dd","Drawdown"],["mesi",T("Mesi")],["giorni",T("Giorni")],["ore",T("Ore")]].map(([k,n])=>`<button type="button" data-tab="${k}" class="${k==tab?"on":""}" aria-pressed="${k==tab}">${n}</button>`).join("")}</div><span class="sgs-per">${tab=="mesi"?a.dal+"–"+a.al:tab=="ore"&&!oreFin?T("tutto lo storico"):gm(f.entrata)+" → "+gm(f.uscita)}</span></div><div class="sgs-corpo3">${corpo3}</div></div>`:""}
    </div>`;
    const com=box.querySelector(".vfcomandi");com.after(d);
    const g=d.querySelector(".sgs-gra");if(g)g.onclick=()=>apriGrafico(g.dataset.spec);

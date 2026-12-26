@@ -117,6 +117,34 @@ def tabella(gruppi, minimo, z_fisso=None):
     return out
 
 
+ORE_SETT_V = 1
+
+
+def ore_per_settimana(ore):
+    """v9.641 ORE DENTRO IL PERIODO SCELTO (Ya, 22:16 del 25/12/2026: "non solo anno per anno: anche gli orari").
+    {ts UTC: [o, h, l, c, n]} -> {"w": {settimana ISO "1".."53": [[somma dei rendimenti %, casi, casi in rialzo] x 24 ore]}}
+    in ORA DI ROMA, con le STESSE regole della tabella oraria (calcola_simbolo): candela di almeno MIN_MINUTI minuti e
+    non ferma. La scheda somma le settimane toccate dalla finestra scelta e ne ricava, per ogni ora, rendimento medio e
+    quota di ore in rialzo: per questo si salvano somme e conteggi, non medie. Precisione: la settimana.
+    DEBUG: python -c "from cot_radar import stagionalita_orari as s, orari; ..." oppure la prova tests/test_ore_finestra_9641.py"""
+    w = {}
+    for ts in sorted(ore):
+        o, _, _, c, n = ore[ts]
+        if n < MIN_MINUTI or c == o or not o:
+            continue
+        d = datetime.fromtimestamp(ts, ROMA)
+        riga = w.setdefault(str(d.isocalendar()[1]), [[0.0, 0, 0] for _ in range(24)])
+        r = (c / o - 1) * 100
+        cella_ = riga[d.hour]
+        cella_[0] += r
+        cella_[1] += 1
+        cella_[2] += r > 0
+    for riga in w.values():
+        for cella_ in riga:
+            cella_[0] = round(cella_[0], 4)
+    return {"v": ORE_SETT_V, "w": w}
+
+
 def calcola_simbolo(ore):
     """{ts UTC: [o, h, l, c, n]} -> tabelle in ora di Roma."""
     ora_g = {}                                  # (giorno sett., ora) -> rendimenti
@@ -900,6 +928,12 @@ def calcola(cartella, uscita):
                             tab[h][7] = False
             out["dal"] = datetime.fromtimestamp(min(ore), ROMA).date().isoformat()
             out["al"] = datetime.fromtimestamp(max(ore), ROMA).date().isoformat()
+            try:                                        # v9.641 ore per settimana dell'anno, in un file a parte (mai bloccante):
+                os.makedirs(os.path.join(uscita, "oresett"), exist_ok=True)   #   la scheda lo scarica solo aprendo "Ore"
+                with open(os.path.join(uscita, "oresett", sym.replace("/", "_") + ".json"), "w") as fh:
+                    json.dump({"s": sym, "dal": out["dal"], "al": out["al"], **ore_per_settimana(ore)}, fh, separators=(",", ":"))
+            except Exception as e:                      # noqa: BLE001 - un simbolo storto non ferma gli altri
+                log.warning("ore per settimana di %s non scritte (%s: %s)", sym, type(e).__name__, e)
         else:
             out["solo_giorni"] = True                   # la pagina nasconde l'Orario e la casella della fascia oraria
         if anni_g >= MIN_ANNI:                          # Giornaliero, Settimanale e Mensile da Yahoo (storia piu' lunga)

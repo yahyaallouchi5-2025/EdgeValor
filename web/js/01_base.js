@@ -33,6 +33,12 @@ const EB_RAW="https://raw.githubusercontent.com/yahyaallouchi5-2025/"+EB_REPO+"/
    La copia puo' essere indietro di qualche ora: per candele giornaliere, stagionalita' e bilanci va bene; il ramo "live"
    (prezzi di adesso) NON la usa mai, perche' un prezzo vecchio mostrato come attuale sarebbe sbagliato.
    Ogni uso della riserva lascia una riga nel Registro anomalie (una per sessione e per ramo): si vede quanto spesso serve. */
+// v9.641 matchMedia SEMPRE UTILIZZABILE (Registro anomalie, 26/12/2026: "null is not an object (evaluating
+//   'matchMedia("(max-width:640px)").matches')" nella Stagionalita'): in alcuni browser, con la pagina non ancora visibile,
+//   matchMedia restituisce null e la scheda si fermava. Qui, una volta per tutte le schede: se non risponde vale "no".
+(function(){if(typeof window=="undefined"||window.__ebMM)return;window.__ebMM=true;const vera=window.matchMedia&&window.matchMedia.bind(window);
+ window.matchMedia=function(q){let m=null;try{m=vera?vera(q):null;}catch(e){}
+  return m||{matches:false,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}};};})();
 const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";
 (function(){if(typeof window=="undefined"||!window.fetch||window.__ebRiserva)return;window.__ebRiserva=true;
  const vera=window.fetch.bind(window),detto={};

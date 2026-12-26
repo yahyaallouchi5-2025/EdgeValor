@@ -476,3 +476,7 @@ Object.assign(EB_EN,{"Terminale più leggero":"Lighter terminal","La pagina pesa
 
 // v9.640
 Object.assign(EB_EN,{"storicamente sopra la media":"historically above average","storicamente sotto la media":"historically below average"});
+
+// v9.641
+if(!EB_EN["casi"])EB_EN["casi"]="cases";
+Object.assign(EB_EN,{"Stagionalità: le ore della tua finestra":"Seasonality: the hours of your window","Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto, non più su tutto lo storico.":"The Hours tab now shows how each hour moves inside the chosen period, no longer over the whole history."});
