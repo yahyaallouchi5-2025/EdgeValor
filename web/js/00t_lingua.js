@@ -467,3 +467,6 @@ EB_RX.unshift([/^#(\d+) of (\d+) · Sector (.+)$/,(m,a,b,c)=>"#"+a+" of "+b+" ·
 
 // v9.636
 Object.assign(EB_EN,{"Azionario: classifica più pulita":"Stocks: cleaner ranking","Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.":"The Strength column now shows bar and number only: green is strong, blue neutral, red weak. Repeated words on every row are gone."});
+
+// v9.637
+Object.assign(EB_EN,{"Stagionalità: il link mostra il grafico":"Seasonality: the link shows the chart","Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.":"When you share a window, on Telegram and WhatsApp the link already shows the instrument's curve and the next window.","Volatilità: tabella più pulita":"Volatility: cleaner table","L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.":"The unit now appears once in the header, not under every number."});

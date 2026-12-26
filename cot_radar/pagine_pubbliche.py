@@ -513,7 +513,7 @@ CSS_STAG = """
 @media(max-width:820px){.spg{grid-template-columns:1fr}.spd2{grid-template-columns:1fr}.spbar em{display:none}.spax{font-size:12.5px}.spc{padding:14px}}
 """
 JS_STAG = r"""<script>(function(){
-  var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),sym=(q.get("s")||"").toUpperCase(),E=q.get("e")||"",G=+q.get("g")||0,A=q.get("a")||"10",DC=q.get("d")||"";
+  var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),sym=(q.get("s")||(location.pathname.match(/\/stagionalita\/([^\/]+)\//)||[])[1]||"").toUpperCase()   /* v9.637 il simbolo sta anche nel percorso (/stagionalita/EURUSD.FOREX/) */,E=q.get("e")||"",G=+q.get("g")||0,A=q.get("a")||"10",DC=q.get("d")||"";
   var EB_RAW="__RAW__",MB=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],st=$("spst"),art=$("spart");
   function no(t){st.textContent=t;console.warn("[EdgeValor] stagionalita condivisa:",t);}
   if(!/^[A-Z0-9.\-]{2,20}$/.test(sym)||!/^\d\d-\d\d$/.test(E)||G<3||G>364)return no("Link non valido.");
@@ -668,6 +668,62 @@ def pagine_idee(cartella, testa, piede, extra, css, idee=None):
     return len(fatte)
 
 
+def _orari_json(nome, timeout=15):
+    """Un file JSON del ramo "orari" (pubblico/<nome>): prima dal servizio principale, poi dalla copia di riserva
+    (stessa regola del terminale, v9.634). None se non si legge: chi chiama salta lo strumento, mai un errore."""
+    import json
+    import urllib.request
+    base = RAW_D1.split("d1/")[0]
+    for u in (base + nome, base.replace("https://raw.githubusercontent.com/", "https://cdn.jsdelivr.net/gh/").replace("/orari/", "@orari/") + nome):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "EdgeValor"}), timeout=timeout) as r:
+                return json.load(r)
+        except Exception as e:
+            log.info(f"pagine pubbliche: {nome} non letto da {u.split('/')[2]} ({type(e).__name__})")
+    return None
+
+
+def pagine_stag(cartella, testa, piede, extra, css, strumenti=None):
+    """v9.637 (Ya, 26/12/2026: "l'anteprima ancora prima del click", come le Idee) una pagina per strumento,
+    /stagionalita/<SIMBOLO>/, uguale a /stagionalita/ ma con l'anteprima del link: immagine con la curva media dell'anno e
+    la prossima finestra (cot_radar/stag_img.py), titolo "Stagionalita' di <nome>".
+    Scrive anche stagionalita/elenco.json (simboli con la pagina pronta: il terminale usa il link nuovo solo per quelli).
+    strumenti = [(simbolo, nome, smart)] gia' letti (prove); None = si leggono dal ramo "orari", solo sul sito vero
+    (serve GITHUB_REPOSITORY: nelle prove e in locale non si fa rete). -> numero di pagine scritte."""
+    import html as _h
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    from . import stag_img
+    if strumenti is None:
+        strumenti = []
+        if os.environ.get("GITHUB_REPOSITORY"):
+            ind = _orari_json("indice.json") or {}
+            simboli = [x.get("s") for x in ind.get("simboli") or [] if re.fullmatch(r"[A-Z0-9.\-]{2,20}", str(x.get("s") or ""))]
+            with ThreadPoolExecutor(max_workers=8) as ex:                      # 73 file piccoli: letti insieme, pochi secondi
+                for s, j in zip(simboli, ex.map(lambda s: _orari_json(s + ".json"), simboli)):
+                    if j and j.get("smart"):
+                        strumenti.append((s, j.get("n") or s, j["smart"]))
+    fatte = []
+    for s, nome, smart in strumenti:
+        try:
+            if not stag_img.crea(nome, smart, os.path.join(cartella, "stagionalita", s, "anteprima.jpg")):
+                continue
+            titolo = _h.escape(f"Stagionalità di {nome}", quote=True)
+            desc = _h.escape(f"Andamento medio dell'anno e finestra stagionale di {nome}: quante volte è andata così e quanto ha reso.", quote=True)
+            v = str((smart or {}).get("oggi") or "")                            # cambia a ogni ricalcolo: l'anteprima si rinnova
+            scrivi(cartella, f"stagionalita/{s}", titolo + " · EdgeValor", desc, STAG, testa, piede, extra=extra, css=css,
+                   head='<meta name="robots" content="noindex">',
+                   og={"titolo": titolo, "desc": desc, "img": f"{SITO_PUBBLICO}stagionalita/{s}/anteprima.jpg?v={v}"})
+            fatte.append(s)
+        except Exception as e:
+            log.warning(f"pagine pubbliche: pagina della stagionalita' di {s} non scritta ({type(e).__name__}: {e})")
+    os.makedirs(os.path.join(cartella, "stagionalita"), exist_ok=True)
+    with open(os.path.join(cartella, "stagionalita", "elenco.json"), "w", encoding="utf-8") as fh:
+        json.dump({"s": fatte}, fh)
+    log.info(f"pagine pubbliche: {len(fatte)} pagine di stagionalita' con anteprima del link")
+    return len(fatte)
+
+
 def pagina_404(cartella, testa, piede):
     """v9.495 pagina 404 del sito (prima c'era quella di GitHub): /idea/<id>/ non ancora generata -> /idea/?id=<id>
     (la pagina dell'idea si apre comunque), il resto -> messaggio con i collegamenti al terminale e alla home."""
@@ -750,6 +806,8 @@ def crea(cartella, home):
         scrivi(cartella, "stagionalita", "Stagionalità condivisa · EdgeValor", "Una finestra stagionale condivisa dal terminale EdgeValor.",
                STAG, testa, piede, extra=JS_STAG.replace("__CALCOLO__", calc).replace("__RAW__", RAW_D1.split("orari/")[0]), css=CSS_STAG,
                head='<meta name="robots" content="noindex">')
+        # v9.637 una pagina per strumento con l'anteprima del link (grafico della curva e prossima finestra)
+        pagine_stag(cartella, testa, piede, JS_STAG.replace("__CALCOLO__", calc).replace("__RAW__", RAW_D1.split("orari/")[0]), CSS_STAG)
     # v9.499 pagina di stato dei servizi (collegata dal fondo pagina), fuori dalla sitemap e da Google
     scrivi(cartella, "stato", "Stato dei servizi · EdgeValor", "Stato dei servizi di EdgeValor: sito, prezzi, report COT, portafogli e accesso.",
            STATO, testa, piede, extra=JS_STATO.replace("__API__", SUPABASE_URL).replace("__PUB__", SUPABASE_PUBBLICA), css=CSS_STATO,

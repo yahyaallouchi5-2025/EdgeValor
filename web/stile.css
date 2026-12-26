@@ -5874,6 +5874,8 @@ button.ig-r{cursor:pointer}button.ig-r:hover,button.ig-r:focus-visible{backgroun
 .vr-h,.vr-r{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center}
 .vr-h{padding:0 4px 8px;border-bottom:1px solid var(--line);font:700 11px system-ui;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
 .vr-h span:not(:first-child){text-align:right}
+.vr-h .vr-u{display:block;margin-top:2px;font:500 10.5px system-ui;letter-spacing:0;text-transform:none;font-style:normal;color:var(--mute);opacity:.85}   /* v9.637 unita' di misura, una volta sola */
+.vr-h{align-items:start}
 .vr-r{padding:12px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.vr-r:last-child{border-bottom:0}
 .vr-n{font-size:14.5px}
 .vr-c,.vr-k,.vr-d{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;min-width:0}

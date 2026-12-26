@@ -26,6 +26,12 @@ try{(function(){
  //   anno per anno, periodo qualsiasi, i 5 controlli di affidabilita'), sulla storia giornaliera che il grafico usa
  //   gia' (orari/pubblico/d1x = dal 2000, d1 = ultimi anni): due file, scaricati una volta sola alla prima selezione.
  //   La stessa finestra del server da' gli stessi numeri (prova: tests/test_stag_scelta_9629.py e strumento di prova).
+ // v9.637 ANTEPRIMA DEL LINK (Ya: "si veda ancora prima del click"): /stagionalita/<simbolo>/ ha la sua immagine (curva
+ //   e prossima finestra). Si usa solo per i simboli con la pagina pronta (stagionalita/elenco.json, scritto dal sito a
+ //   ogni giro); per gli altri resta il link di prima (/stagionalita/?s=), che si apre uguale con l'anteprima generica.
+ const PRONTE=new Set();
+ try{fetch("/stagionalita/elenco.json?t="+Math.floor(Date.now()/6e5),{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.s))j.s.forEach(x=>PRONTE.add(String(x)));
+  console.log("[EdgeValor] stagionalita: link con anteprima pronti per",PRONTE.size,"strumenti");}).catch(()=>{});}catch(e){}
  /*CALCOLO-INIZIO v9.631: da qui a CALCOLO-FINE il calcolo puro (nessun disegno). La pagina pubblica /stagionalita/
    (cot_radar/pagine_pubbliche.py) copia questo blocco cosi' com'e': un solo codice per terminale e link condiviso. */
  const SER={},PRONTA={},NO={};                 // NO[sym] = quando la storia non e' arrivata (niente giri a vuoto: si riprova dopo 60 s)
@@ -226,7 +232,7 @@ try{(function(){
    // v9.631 (Ya, 26/12/2026: "la condivisione come nella Community: il link riporta sul terminale") link pubblico della
    //   finestra in pagina: strumento, entrata (mese-giorno), giorni, anni e data di condivisione. Chi lo apre vede la
    //   pagina /stagionalita/ senza account; "Apri nel terminale" porta qui (?stag=...), dopo l'accesso se serve.
-   const bc=d.querySelector("[data-cond]");if(bc&&f)bc.onclick=()=>{const u="https://edgevalor.com/stagionalita/?s="+encodeURIComponent(sym)+"&e="+f.entrata.slice(5)+"&g="+f.giorni+"&a="+S.anni+"&d="+sm.oggi,
+   const bc=d.querySelector("[data-cond]");if(bc&&f)bc.onclick=()=>{const u="https://edgevalor.com/stagionalita/"+(PRONTE.has(sym)?encodeURIComponent(sym)+"/?":"?s="+encodeURIComponent(sym)+"&")+"e="+f.entrata.slice(5)+"&g="+f.giorni+"&a="+S.anni+"&d="+sm.oggi,
      tit=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita);console.log("[EdgeValor] stagionalita semplice: link condiviso",u);
     if(navigator.share)navigator.share({title:tit+" · EdgeValor",url:u}).catch(()=>{});
     else try{navigator.clipboard.writeText(u).then(()=>avviso(T("Link copiato")),()=>avviso(u));}catch(_){avviso(u);}};

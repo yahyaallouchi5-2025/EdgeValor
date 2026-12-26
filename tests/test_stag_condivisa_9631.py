@@ -43,7 +43,8 @@ class StagCondivisa(unittest.TestCase):
 
     def test_terminale_condividi_e_link(self):
         js = leggi("web", "js", "10c_stag_smart.js")
-        self.assertIn('"https://edgevalor.com/stagionalita/?s="', js)
+        self.assertIn('"https://edgevalor.com/stagionalita/"+(PRONTE.has(sym)', js)   # v9.637 link con anteprima se la pagina e' pronta
+        self.assertIn('"?s="+encodeURIComponent(sym)+"&"', js)                         # altrimenti il link di prima
         self.assertIn('localStorage.setItem("ebStagLink"', js)
         self.assertIn("{2,20}$/.test(sy)", js)                          # il simbolo del link e' controllato prima dell'uso
         self.assertIn('localStorage.getItem("ebStagLink")', leggi("web", "js", "10b_stag_roma.js"))

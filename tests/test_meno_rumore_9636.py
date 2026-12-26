@@ -13,5 +13,14 @@ class MenoRumore(unittest.TestCase):
         self.assertNotIn("<small>", riga)                              # niente "FORTE" sotto ogni numero
         self.assertIn('aria-label="Forza ${v} su 100: ${l[1]}"', riga)   # il livello resta per fumetto e lettori di schermo
         self.assertIn(".azpt.fzd b{color:var(--s)}", leggi("web/stile.css"))   # i deboli si riconoscono dal colore
+class VolatilitaUnitaUnaVolta(unittest.TestCase):
+    """v9.637 tabella Volatilita' e rischio: "l'anno" e "punti l'anno" stanno nell'intestazione, non sotto ogni numero."""
+    def test_unita_solo_in_testa(self):
+        s = leggi("web/js/13d_vol_rischio.js")
+        self.assertEqual(s.count("<small>l'anno</small>"), 0)
+        self.assertEqual(s.count("<small>punti l'anno</small>"), 0)
+        self.assertEqual(s.count("""<em class="vr-u">l'anno</em>"""), 1)
+        self.assertEqual(s.count("""<em class="vr-u">punti l'anno</em>"""), 1)
+
 if __name__ == "__main__":
     unittest.main()

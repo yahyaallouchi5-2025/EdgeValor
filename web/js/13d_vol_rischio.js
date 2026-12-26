@@ -40,10 +40,11 @@
   const anni=Math.round(D[0].r.anni);
   box.innerHTML=`<div class="card vr">
    <h3 class="vr-tit">Volatilit&agrave; e rischio <span class="small">ultimi ${anni} anni &middot; dati reali</span><details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Rendimento composto</b>: quello ottenuto davvero anno dopo anno. <b>Costo della volatilit&agrave;</b>: media aritmetica annua dei rendimenti meno rendimento composto, circa &sigma;&sup2;/2 (&sigma; = volatilit&agrave; annua). <b>Drawdown massimo</b>: la discesa pi&ugrave; ampia da un massimo e il tempo per tornare a quel massimo. Dati dal ${gg(D[0].r.dal)} al ${gg(D[0].r.al)}.</div></details></h3>
-   <div class="vr-h" aria-hidden="true"><span>Mercato</span><span><i class="vr-l">Rendimento composto</i><i class="vr-s">Composto</i></span><span><i class="vr-l">Costo della volatilit&agrave;</i><i class="vr-s">Costo vol.</i></span><span><i class="vr-l">Drawdown massimo</i><i class="vr-s">Drawdown</i></span></div>
+   <!-- v9.637 meno rumore (Ya, 26/12/2026): l'unita' di misura sta una volta sola qui nell'intestazione, non sotto ogni numero -->
+   <div class="vr-h" aria-hidden="true"><span>Mercato</span><span><i class="vr-l">Rendimento composto</i><i class="vr-s">Composto</i><em class="vr-u">l'anno</em></span><span><i class="vr-l">Costo della volatilit&agrave;</i><i class="vr-s">Costo vol.</i><em class="vr-u">punti l'anno</em></span><span><i class="vr-l">Drawdown massimo</i><i class="vr-s">Drawdown</i></span></div>
    ${D.map(x=>{const r=x.r;return `<div class="vr-r"><b class="vr-n">${esc(x.n)}</b>
-    <span class="vr-c"><b class="${r.cagr>=0?"up":"down"}">${sg(r.cagr)}</b><small>l'anno</small></span>
-    <span class="vr-k"><b>−${fx(r.costo,1)}</b><small>punti l'anno</small></span>
+    <span class="vr-c"><b class="${r.cagr>=0?"up":"down"}">${sg(r.cagr)}</b></span>
+    <span class="vr-k"><b>−${fx(r.costo,1)}</b></span>
     <span class="vr-d"><b class="down">${sg(r.dd)}</b><small>${r.mesi==null?"non ancora recuperato":"recuperato in "+fx(r.mesi,1)+" mesi"}</small></span></div>`;}).join("")}</div>
    ${S.vix?`<div class="card vr vrvix"><h3 class="vr-tit">Movimento atteso dal VIX<details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>VIX &divide; 16 = deviazione standard attesa di una seduta dell'S&amp;P 500, in % (16 = &radic;256, circa le sedute di un anno). Con distribuzione normale l'indice resta entro questo intervallo in 2 sedute su 3 (68%).</div></details></h3>
     <div class="vr-vx"><b>&plusmn;${fx(S.vix.v/16,2)}%</b><span>al giorno sull'S&amp;P 500 &middot; VIX ${fx(S.vix.v,2)} del ${gg(S.vix.g)}</span></div>${vixPaura(S.vix.v)}</div>`:""}`;}
