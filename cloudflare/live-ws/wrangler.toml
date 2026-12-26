@@ -4,6 +4,10 @@ name = "edgevalor-live"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# v9.642 link condivisi con l'anteprima della finestra scelta: link.edgevalor.com/s/... (vedi condivisa() in src/index.js).
+# Il dominio edgevalor.com e' gia' su Cloudflare: con custom_domain il sottodominio si crea da solo alla pubblicazione.
+routes = [{ pattern = "link.edgevalor.com", custom_domain = true }]
+
 [[durable_objects.bindings]]
 name = "HUB"
 class_name = "Hub"
