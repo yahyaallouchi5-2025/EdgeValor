@@ -693,7 +693,11 @@ def pagine_stag(cartella, testa, piede, extra, css, strumenti=None):
     import html as _h
     import json
     from concurrent.futures import ThreadPoolExecutor
-    from . import stag_img
+    try:                                              # v9.639 senza la libreria delle immagini (Pillow: c'e' nel giro del
+        from . import stag_img                        #   sito, non in quello delle prove) niente anteprime, mai un errore:
+    except ImportError as e:                          #   le pagine pubbliche si creano lo stesso e i link restano quelli di prima
+        log.warning(f"pagine pubbliche: anteprime della stagionalita' saltate, libreria delle immagini assente ({e})")
+        return 0
     if strumenti is None:
         strumenti = []
         if os.environ.get("GITHUB_REPOSITORY"):
