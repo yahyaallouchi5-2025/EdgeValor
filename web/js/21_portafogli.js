@@ -129,14 +129,13 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
   const dds=F.filter(f=>f.k!="live"&&f.dd<=-5).map(f=>{const xa=X(f.pk[0]),xb=X(f.tr[0]),yb=Y(f.tr[1]);
    return `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H-T-B}" class="pddz"/>
     <line x1="${xa.toFixed(1)}" x2="${xa.toFixed(1)}" y1="${T}" y2="${H-B}" class="pddl"/><line x1="${xb.toFixed(1)}" x2="${xb.toFixed(1)}" y1="${T}" y2="${H-B}" class="pddl"/>
-    <text x="${(xb+5).toFixed(1)}" y="${Math.min(H-B-6,yb+18).toFixed(1)}" class="pddt">${pc(f.dd)}</text>`;}).join("");
+    <text x="${Math.min(W-Rm-44,xb+5).toFixed(1)}" y="${(H-B-7).toFixed(1)}" class="pddt">${pc(f.dd)}</text>`;}).join("");   // v9.630 in basso, fuori dalle curve
   const live=p.live_dal?s.filter(x=>x[0]>=p.live_dal):[];
-  return `<div class="pfasi">${chip}</div><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pcurva" data-t0="${t0}" data-t1="${t1}" data-l="${L}" data-r="${Rm}">
+  return `<div class="pfasi">${chip}</div><div class="ptip pread" aria-live="off"></div><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="pcurva" data-t0="${t0}" data-t1="${t1}" data-l="${L}" data-r="${Rm}" data-lo="${lo}" data-hi="${hi}" data-t="${T}" data-b="${B}">
    ${fasi}${righe}${dds}${etA}
    ${sb.length?`<path d="${path(sb)}" class="pbench"/>`:""}<path d="${path(s)}" class="plinea"/>${live.length>1?`<path d="${path(live)}" class="plivel"/>`:""}
    ${live.length?`<circle cx="${X(ult[0]).toFixed(1)}" cy="${Y(ult[1]).toFixed(1)}" r="4.5" class="pliveo"/>`:""}
-   <line class="pcur" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none"/><circle class="pcurp" r="4.5" style="display:none"/></svg>
-   <div class="ptip" hidden></div>
+   <line class="pcur" x1="0" x2="0" y1="${T}" y2="${H-B}" style="display:none"/><circle class="pcurb" r="3.5" style="display:none"/><circle class="pcurp" r="4.5" style="display:none"/></svg>
    <div class="pleg"><span><i class="lp"></i>Portafoglio ${esc(p.nome.toLowerCase())}</span><span><i class="lb"></i>${esc(rifP(p).nome||"S&P 500")}</span>${p.live_dal?'<span><i class="ll"></i>Live</span>':""}<span><i class="ld"></i>Drawdown peggiore della fase</span></div>`;}
 
  // --- una riga del portafoglio: nome, strumento UCITS da comprare (ISIN copiabile), motivo, peso, importo in euro.
@@ -1629,20 +1628,44 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   box.addEventListener("mouseleave",()=>tip.hidden=true);}
 
  // --- passando il mouse sulla curva: linea verticale, punto e valore della settimana
+ // v9.630 (Ya, 26/12/2026, finestra "Simulato": "sistemare questa finestra, grafico fluido e preciso al tocco, errori di
+ //   layout") MIRINO DEL GRAFICO DI DETTAGLIO, riscritto:
+ //   - prima ascoltava solo il mouse (col dito non seguiva) e il riquadro stava in alto, sopra i chip delle fasi, e
+ //     usciva dal pannello a destra; il punto era cercato lungo il tracciato (22 passi a ogni movimento);
+ //   - ora: eventi puntatore (mouse e dito), un disegno per fotogramma, il punto e' un giorno vero della serie (ricerca
+ //     binaria) alle sue coordinate esatte, e i valori stanno in una RIGA DI LETTURA fissa tra i chip e il grafico
+ //     (data, portafoglio, riferimento, drawdown): non copre mai la curva ne' i chip, e ha altezza fissa (la pagina non
+ //     si sposta). Senza puntatore mostra l'ultimo giorno. Col dito il mirino resta finche' non si tocca fuori; un
+ //     gesto orizzontale non fa scorrere la pagina, uno verticale si' (touch-action pan-y).
  function suggerimento(box,p){const svg=box&&box.querySelector("svg.pcurva");if(!svg)return;const tip=box.querySelector(".ptip");
-  const lin=svg.querySelector(".pcur"),pt=svg.querySelector(".pcurp"),path=svg.querySelector(".plinea");
-  const dal=per=="oos"?P.oos_dal:per=="live"?(p.live_dal||P.oos_dal):null;
-  const s=p.curva.filter(x=>!dal||x[0]>=dal),b0=s.length?s[0][1]:1;
-  svg.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(),fx_=(e.clientX-r.left)/r.width;
-   const vb=svg.viewBox.baseVal,x=fx_*vb.width,mL=+svg.dataset.l||52,mR=+svg.dataset.r||14;if(x<mL||x>vb.width-mR)return;
-   const t0=+svg.dataset.t0,t1=+svg.dataset.t1,t=t0+(x-mL)/(vb.width-mL-mR)*(t1-t0);
-   let i=s.findIndex(q=>+new Date(q[0])>=t);if(i<0)i=s.length-1;
-   const len=path.getTotalLength();let a=0,z=len,P2=null;
-   for(let k=0;k<22;k++){const m=(a+z)/2;P2=path.getPointAtLength(m);if(P2.x<x)a=m;else z=m;}
-   lin.setAttribute("x1",x);lin.setAttribute("x2",x);lin.style.display="";pt.setAttribute("cx",P2.x);pt.setAttribute("cy",P2.y);pt.style.display="";
-   tip.hidden=false;tip.innerHTML=`<b>${gg(s[i][0])}</b> ${fx(s[i][1]/b0*100,1)} <span>(${pc(s[i][1]/b0*100-100)})</span>`;
-   tip.style.left=Math.min(r.width-170,Math.max(0,e.clientX-r.left+12))+"px";});
-  svg.addEventListener("mouseleave",()=>{lin.style.display="none";pt.style.display="none";tip.hidden=true;});}
+  const lin=svg.querySelector(".pcur"),pt=svg.querySelector(".pcurp"),pb=svg.querySelector(".pcurb");if(!tip||!lin||!pt)return;
+  const dal=per=="oos"?P.oos_dal:per=="live"?(p.live_dal||P.oos_dal):null,R0=rifP(p);
+  const s=p.curva.filter(x=>!dal||x[0]>=dal),bn=(R0.curva||[]).filter(x=>!dal||x[0]>=dal);if(s.length<2)return;
+  const b0=s[0][1],bb0=bn.length?bn[0][1]:1,ts=s.map(q=>+new Date(q[0])),vb=svg.viewBox.baseVal,W=vb.width,H=vb.height;
+  const L=+svg.dataset.l||52,Rm=+svg.dataset.r||14,T=+svg.dataset.t||14,B=+svg.dataset.b||28,lo=+svg.dataset.lo,hi=+svg.dataset.hi,t0=+svg.dataset.t0,t1=+svg.dataset.t1;
+  const X=t=>L+(t-t0)/(t1-t0||1)*(W-L-Rm),Y=v=>T+(hi-Math.log(v))/(hi-lo||1)*(H-T-B);
+  // drawdown del portafoglio giorno per giorno (dal massimo precedente), calcolato una volta
+  const dd=[];let mx=0;for(const q of s){if(q[1]>mx)mx=q[1];dd.push((q[1]/mx-1)*100);}
+  let raf=0,ult=null;
+  const leggi=i=>{const q=s[i],v=q[1]/b0*100;let j=-1;if(bn.length){let a2=0,b2=bn.length-1;while(b2-a2>1){const m=(a2+b2)>>1;if(bn[m][0]<=q[0])a2=m;else b2=m;}j=bn[b2][0]<=q[0]?b2:a2;}
+   const vr=j>=0?bn[j][1]/bb0*100:null,D=new Date(q[0]+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+   tip.innerHTML=`<b>${D}</b><span class="p"><small></small>${esc(p.nome)}<em>${fx(v,1)}</em><u class="${v>=100?"up":"down"}">${pc(v-100)}</u></span>${vr!=null?`<span class="b"><small></small>${esc(R0.corto||R0.nome||"Riferimento")}<em>${fx(vr,1)}</em><u class="${vr>=100?"up":"down"}">${pc(vr-100)}</u></span>`:""}<span class="d"><small></small>Drawdown<em>${dd[i]>-0.05?"0,0%":pc(dd[i])}</em></span>`;
+   return [v,vr];};
+  const via=()=>{ult=null;lin.style.display="none";pt.style.display="none";if(pb)pb.style.display="none";leggi(s.length-1);};
+  const disegna=()=>{raf=0;if(ult==null)return;const r=svg.getBoundingClientRect(),k=r.width/W||1,x=Math.max(L,Math.min(W-Rm,(ult-r.left)/k)),t=t0+(x-L)/(W-L-Rm)*(t1-t0);
+   let a=0,b=ts.length-1;while(b-a>1){const m=(a+b)>>1;if(ts[m]<t)a=m;else b=m;}
+   const i=Math.abs(ts[a]-t)<=Math.abs(ts[b]-t)?a:b,q=s[i],v=q[1]/b0*100,px=X(ts[i]);
+   const vr=leggi(i)[1];
+   lin.setAttribute("x1",px.toFixed(1));lin.setAttribute("x2",px.toFixed(1));lin.style.display="";pt.setAttribute("cx",px.toFixed(1));pt.setAttribute("cy",Y(v).toFixed(1));pt.style.display="";
+   if(pb){if(vr!=null){pb.setAttribute("cx",px.toFixed(1));pb.setAttribute("cy",Y(vr).toFixed(1));pb.style.display="";}else pb.style.display="none";}};
+  leggi(s.length-1);
+  const muovi=e=>{ult=e.clientX;if(!raf)raf=requestAnimationFrame(disegna);};
+  svg.addEventListener("pointerdown",muovi);svg.addEventListener("pointermove",e=>{if(e.pointerType=="touch"||e.buttons>=0)muovi(e);});
+  svg.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});
+  let p0=null,asse=0;
+  svg.addEventListener("touchstart",e=>{const t=e.touches[0];p0=t?{x:t.clientX,y:t.clientY}:null;asse=0;},{passive:true});
+  svg.addEventListener("touchmove",e=>{const t=e.touches[0];if(!p0||!t)return;if(!asse){const dx=Math.abs(t.clientX-p0.x),dy=Math.abs(t.clientY-p0.y);if(dx>5&&dx>=dy)asse=1;else if(dy>8)asse=-1;}if(asse==1&&e.cancelable)e.preventDefault();},{passive:false});
+  box._viaCurva=via;if(!el._curvaFuori){el._curvaFuori=1;document.addEventListener("pointerdown",e=>{if(e.target&&e.target.closest&&e.target.closest("svg.pcurva"))return;document.querySelectorAll(".pgraf").forEach(g=>g._viaCurva&&g._viaCurva());},true);}}
  /* ---------- v9.592 NUOVA PAGINA PORTAFOGLI (Ya, 24/12/2026, anteprima approvata: "solo l'essenziale") ----------
     Dall'alto: 1) PROFILO e tre numeri (mese in corso, drawdown contro il limite, rendimento annuo); 2) ASSET ALLOCATION sul
     capitale dell'utente, ogni riga si apre su ETF, quote e ISIN; 3) DAL VIVO (registro) e SIMULATO (curva del modello);

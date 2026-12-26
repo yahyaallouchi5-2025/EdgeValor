@@ -61,3 +61,21 @@ class Stagionalita(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinestraSimulato(unittest.TestCase):
+    """v9.630 (Ya, 26/12/2026): mirino del grafico di dettaglio col dito, punto esatto, riga di lettura che non copre nulla."""
+
+    def test_mirino_del_dettaglio(self):
+        s = leggi("web", "js", "21_portafogli.js")
+        i = s.index(" function suggerimento(box,p){")
+        pezzo = s[i:s.index("v9.592 NUOVA PAGINA PORTAFOGLI", i)]
+        self.assertNotIn('addEventListener("mousemove"', pezzo)            # non piu' solo mouse
+        self.assertIn('svg.addEventListener("pointerdown",muovi)', pezzo)
+        self.assertIn("requestAnimationFrame(disegna)", pezzo)
+        self.assertNotIn("getPointAtLength", pezzo)                        # punto dai dati, non cercato sul tracciato
+        self.assertIn('<div class="ptip pread"', s)                        # riga di lettura tra chip e grafico
+        self.assertLess(s.index('<div class="ptip pread"'), s.index('class="pcurva" data-t0='))
+        c = leggi("web", "stile.css")
+        self.assertIn(".pcurva{touch-action:pan-y;", c)
+        self.assertIn(".ptip.pread{position:static;", c)
