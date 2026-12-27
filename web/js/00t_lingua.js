@@ -521,3 +521,7 @@ Object.assign(EB_EN,{": interesse annuo sul valore della posizione, applicato da
 
 // v9.662 inglese: "mediana 0,43%" nelle Notizie (il martedi' della Volatilita' e' corretto in 13_verifica.js)
 EB_RX.unshift([/^mediana ([+−-]?[\d.,]+ ?%)$/,(m,a)=>"median "+a]);
+
+// v9.663 inglese: finestra degli alert a mercato chiuso
+Object.assign(EB_EN,{"Ultimo prezzo":"Last price"});
+Object.assign(EB_EN,{"Alert di prezzo a mercato chiuso":"Price alerts with the market closed","Gli alert su oro e argento si creano anche a mercato chiuso: la finestra mostra l'ultimo prezzo del grafico.":"Alerts on gold and silver can be created with the market closed: the window shows the last price on the chart."});

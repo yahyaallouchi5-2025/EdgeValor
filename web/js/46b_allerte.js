@@ -50,8 +50,18 @@ try{(function(){
   const m=PXM[sym];if(m&&Date.now()-m.t<20000)return m.v;          // stesso prezzo per 20 secondi: niente richieste a raffica
   try{const tk=await ebAccount.token();
    if(tk){const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(sym)+"&token="+encodeURIComponent(tk));
-    if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null};PXM[sym]={t:Date.now(),v};if(j.prev>0)PREV[sym]=j.prev;return v;}}}}catch(e){}
+    if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null,fermo:!(j.t>0&&Date.now()/1000-j.t<=FRESCO)};PXM[sym]={t:Date.now(),v};if(j.prev>0)PREV[sym]=j.prev;return v;}}}}catch(e){}
   return null;}
+
+ // v9.663 (Ya, 27/12/2026: "su XAG/USD l'alert dice prezzo non disponibile, riprova tra poco") A MERCATO CHIUSO il
+ //   fornitore non da' il prezzo di oro e argento spot (risposta 502 dal server; le coppie di valute, gli indici e le
+ //   azioni danno l'ultimo prezzo). L'alert pero' si deve poter creare lo stesso: come ultima risorsa si usa l'ULTIMA
+ //   CHIUSURA DEL GRAFICO APERTO, che e' il prezzo che l'utente ha davanti. Serve solo a decidere se il livello e'
+ //   sopra o sotto; il controllo vero lo fa il server alla riapertura. "liv" (livello scelto col mirino) fa da
+ //   controllo: se dista piu' del 50% dalle candele, il grafico non e' di questo strumento e non si usa.
+ function ultimoGrafico(liv){try{const c=window.ebCandele&&ebCandele.candele?ebCandele.candele():null,B=c&&c.B,x=B&&B.length?B[B.length-1]:null;
+  if(!x||!(x.c>0))return null;if(liv>0&&Math.abs(liv/x.c-1)>0.5)return null;
+  console.info("[EdgeValor] alert: prezzo dal fornitore assente, uso l'ultima chiusura del grafico",x.c);return {p:x.c,prev:null,fermo:true};}catch(e){return null;}}
 
  // ---------- dati dell'utente (allerte attive e ultime notifiche)
  async function carica(){if(!ok())return;try{
@@ -85,7 +95,7 @@ try{(function(){
  let FIN=null;
  // v9.210 "liv" (facoltativo): livello scelto dal "+" del mirino sul grafico (sopra o sotto il prezzo di adesso)
  async function apri(S,liv,tipo0){if(!S)return;if(!ok()){avvisoPremium();return;}
-  const px=await prezzo(S.simbolo),d=px?cifre(px.p):4;
+  const px=(await prezzo(S.simbolo))||ultimoGrafico(liv),d=px?cifre(px.p):4;
   FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
   // v9.215 (Ya, 05/12/2026: "dov'e' l'incrocio? semplifica") due soli tipi, senza righe descrittive:
   //   INCROCIO = il prezzo tocca il livello scelto, da sopra o da sotto (la direzione la decide il prezzo di adesso:
@@ -93,7 +103,7 @@ try{(function(){
   // v9.218 (Ya, 05/12/2026: "la variazione in percentuale non e' precisa, ogni mercato ha la sua volatilita': elimina
   //   quella sezione. Punto.") resta SOLO l'incrocio: niente scelta del tipo. Gli alert in % gia' creati restano validi.
   const tipi=[];
-  FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_("Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
+  FIN.innerHTML=`<div class="alw-c"><div class="alw-h"><div><h3>${T_("Nuovo alert")} · ${esc(S.nome)}</h3><p>${px?T_(px.fermo?"Ultimo prezzo":"Prezzo attuale")+" "+num(px.p,d):T_("Prezzo non disponibile in questo momento")}</p></div>
    <button type="button" class="alw-x" aria-label="${T_("Chiudi")}">×</button></div>
    <span class="alw-l">${T_("Avvisami quando il prezzo incrocia")}</span>
    <div class="alw-liv"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${T_("Livello")}"><small></small></div>
