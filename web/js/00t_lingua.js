@@ -508,3 +508,8 @@ EB_RX.unshift([/^Punteggio più forte: (\S+) ([+−]\d+), soglia (\d+)\.$/,(m,a,
 // v9.655 Macro: mercati esclusi per affidabilita' bassa
 EB_RX.unshift([/^Esclusi (\d+) mercati: il modello spiega meno del 30% dei loro movimenti\.$/,(m,a)=>a+" markets excluded: the model explains less than 30% of their moves."],
  [/^Escluso 1 mercato: il modello spiega meno del 30% dei loro movimenti\.$/,()=>"1 market excluded: the model explains less than 30% of its moves."]);
+
+// v9.656 il Mercato conta solo dove e' affidabile
+Object.assign(EB_EN,{"Segnali: il Mercato conta solo dove è affidabile":"Signals: Market counts only where reliable",
+ "Il punteggio Mercato entra nel punteggio finale solo se il modello spiega almeno il 30% dei movimenti dello strumento. Altrove il segnale usa il solo COT. Alcune coppie possono cambiare posizione per questo.":"The Market score enters the final score only if the model explains at least 30% of the instrument's moves. Elsewhere the signal uses COT alone. Some pairs may change position because of this.",
+ "Modello macro non affidabile su questa coppia: conta solo il COT":"Macro model not reliable on this pair: only COT counts"});

@@ -15,7 +15,7 @@ class TestPunteggiStorici(unittest.TestCase):
 
         def finto(f, e):
             visti[len(visti)] = max(x[0] for v in f.values() for x in v)
-            return None, {"GOLD": {"score": 10.0}}
+            return None, {"GOLD": {"score": 10.0, "r2": 0.5}}     # v9.656: serve un modello affidabile (R2 >= 0,30)
         fred = {"DGS2": [["2026-01-0%d" % g, 1.0] for g in range(1, 10)]}
         with mock.patch.object(MK, "market_model", side_effect=finto):
             out = MK.punteggi_storici(fred, {}, ["2026-01-02", "2026-01-05"])

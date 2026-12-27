@@ -12,6 +12,7 @@
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
  const NOVITA=[
+  {d:"2026-12-27T13:30",t:"Segnali: il Mercato conta solo dove è affidabile",x:"Il punteggio Mercato entra nel punteggio finale solo se il modello spiega almeno il 30% dei movimenti dello strumento. Altrove il segnale usa il solo COT. Alcune coppie possono cambiare posizione per questo.",s:"pairs",cambio:true},
   {d:"2026-12-26T21:11",t:"Grafico: tutta la storia dei titoli giovani",x:"Le azioni quotate da poco mostrano ogni seduta dalla quotazione. Prima le prime 199 restavano nascoste.",s:"azioni"},
   {d:"2026-12-26T21:10",t:"Portafogli: confronto dal 2016",x:"Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.",s:"port"},
   {d:"2026-12-26T20:20",t:"Volatilità e Correlazioni: testi più ordinati",x:"Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.",s:"volat"},

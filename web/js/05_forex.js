@@ -22,7 +22,7 @@ function drawTable(){const rows=D.pairs.filter(p=>F=="Tutti"||(F=="Divergenze"?p
  rows.map(p=>{const s=p.score,w=Math.abs(s)/2,vb=verb(D.assets[p.base].score),vq=verb(D.assets[p.quote].score);
  return `<tr class="clic" data-tv="p:${p.pair}"><td><b>${p.pair}</b>${p.new?' <span class="tag new">nuovo</span>':''}</td><td>${badge(p.label)}</td><td class="num"><b>${fmt(s)}</b></td>
  <td><div class="bar"><i style="left:${s<0?50-w:50}%;width:${w}%;background:${s<0?'var(--s)':'var(--b)'}"></i></div></td>
- <td class="num">${fmt(p.cot)}</td><td class="num">${p.macro==null?'n/d':fmt(p.macro)}</td>${crCella(p)}
+ <td class="num">${fmt(p.cot)}</td><td class="num">${p.macro==null?'<span class="small" title="Modello macro non affidabile su questa coppia: conta solo il COT">&ndash;</span>':fmt(p.macro)}</td>${crCella(p)}
  <td class="${vb[1]}">${vb[2]} ${p.base}</td><td class="${vq[1]}">${vq[2]} ${p.quote}</td>${FX_DIV?`<td>${p.div?'<span class="tag div">sì</span>':'<span class="small">no</span>'}</td>`:""}
  <td class="num">${p.corr==null?'n/d':c2(p.corr).replace(".",typeof EB_LANG!="undefined"&&EB_LANG=="en"?".":",")}</td></tr>`}).join("");}
 $("filters").innerHTML=/* v9.628 (Ya, 25/12/2026: "Carry con COT lo eliminiamo, altrimenti dammi un motivo per tenerlo") filtro tolto: lo studio

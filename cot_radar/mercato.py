@@ -20,7 +20,7 @@ COME
 from datetime import datetime, timedelta
 
 from .calcoli import Series, clip, ols, zlast
-from .config import DRIVERS, HISTORY_WEEKS, K_Y2, PRICES, REG_WEEKS
+from .config import DRIVERS, HISTORY_WEEKS, K_Y2, MACRO_R2_MIN, PRICES, REG_WEEKS
 
 
 def market_model(fred, ecb):
@@ -155,7 +155,8 @@ def punteggi_storici(fred, ecb, martedi, giorni_dopo=3):
             _, mk = market_model({k: v for k, v in f.items() if v}, {k: v for k, v in e.items() if v})
         except Exception:
             mk = {}
-        out[m] = {k: x["score"] for k, x in mk.items()}
+        # v9.656 stessa regola del sito: il Mercato conta solo dove il modello e' affidabile (config.MACRO_R2_MIN)
+        out[m] = {k: x["score"] for k, x in mk.items() if x.get("r2", 0) >= MACRO_R2_MIN}
     return out
 
 

@@ -10,7 +10,7 @@ Flusso:
   flussi settimanali  -> matrice delle correlazioni
 """
 from .calcoli import clip, pearson
-from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, MACRO_WEIGHT, NOMI_EN, PAIR_NAMES
+from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, MACRO_R2_MIN, MACRO_WEIGHT, NOMI_EN, PAIR_NAMES
 from . import conferme
 from .cot import cot_series, cot_strength, is_divergence, label
 from .log import log
@@ -86,7 +86,11 @@ def analyse(cot_rows, fred, ecb):
     for k, a in assets.items():
         m = mk.get(k)
         a["mkt"] = m
-        a["macro"] = m["score"] if m else None
+        # v9.656 il Mercato conta solo dove il modello e' affidabile (config.MACRO_R2_MIN): sotto la soglia "macro" resta
+        #   vuoto e il finale e' il solo COT. "mkt" resta sempre, cosi' il dettaglio mostra modello e affidabilita'.
+        a["macro"] = m["score"] if m and m.get("r2", 0) >= MACRO_R2_MIN else None
+        if m and a["macro"] is None:
+            log.info("mercato: %s escluso dal punteggio finale, R2 %.2f sotto %.2f (resta il solo COT)", k, m.get("r2", 0), MACRO_R2_MIN)
         a["score"] = (round(clip((1 - MACRO_WEIGHT) * a["cot"] + MACRO_WEIGHT * a["macro"], -100, 100), 1)
                       if a["macro"] is not None else a["cot"])
         a["prev"] = a["cot_prev"]          # settimana scorsa: solo COT (il mercato di allora non lo ricalcoliamo)

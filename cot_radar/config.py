@@ -21,6 +21,13 @@ CROWD_HI, CROWD_LO = 95, 5       # COT Index oltre questi valori = posizionament
 CROWD_DAMPING = 0.7              # quando e' affollato, la forza viene moltiplicata per 0.7 (-30%)
 
 MACRO_WEIGHT = 0.25              # peso del punteggio "Mercato" nel finale (0 = solo COT)
+# v9.656 (Ya, 27/12/2026: "se un dato non e' affidabile si scarta") il punteggio "Mercato" entra nel finale SOLO se il
+#   modello macro spiega almeno il 30% dei movimenti di quello strumento (R2 >= 0,30); sotto, il finale e' il solo COT.
+#   Backtest su 8 anni, punto nel tempo, ultimi 2 anni fuori campione (27/12/2026): sugli indici USA (R2 alto) il Mercato
+#   migliora il risultato medio per segnale (+0,04% -> +0,63% in campione, +0,50% -> +0,74% fuori campione); su Bitcoin,
+#   Ether e gas naturale (R2 basso) lo peggiora in entrambi i periodi (+1,70% -> -0,24%; -1,59% -> -2,53%); sul Forex
+#   nessuna differenza misurabile. Le differenze stanno dentro il margine di incertezza: e' una direzione coerente.
+MACRO_R2_MIN = 0.30
 REG_WEEKS = 104                  # settimane usate dalla regressione prezzi/driver (2 anni)
 HISTORY_WEEKS = 175              # settimane di storico scaricate (servono 156 per il COT Index a 3 anni)
 TIMEOUT = 45                     # secondi massimi di attesa per ogni download
