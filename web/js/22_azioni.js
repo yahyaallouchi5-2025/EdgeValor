@@ -935,7 +935,14 @@ try{(function(){const el=$("azioni");if(!el)return;
  // p = prossima uscita {d, st, quando} | null, s = tono giornaliero [[data, tono -1..+1, articoli]].
  // Ogni card compare solo se ha dati: niente riquadri vuoti. DEBUG: F12 -> Network -> utili/<TICKER>.json
  const UTC={};   // v9.270 un solo download del file utili per titolo: card "Utili e attese" e segni E del grafico
- const utiliJ=t=>UTC[t.t]||(UTC[t.t]=fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null));
+ // v9.668 (controllo del 28/12/2026 sui file dei conti) una "prossima data" gia' passata da piu' di 2 giorni senza il
+ //   risultato registrato non e' piu' affidabile: per alcune borse europee il piano dati non porta i risultati nuovi
+ //   (es. ITX.MC: prossimi conti 02/12, mai arrivati). Si scarta qui, in un punto solo, cosi' scheda, card "Utili e
+ //   attese" e grafico non mostrano una data scaduta come se fosse in arrivo. I 2 giorni lasciano il tempo al giro
+ //   notturno di registrare il risultato. DEBUG: nella Console compare il titolo scartato.
+ const contiValidi=j=>{try{if(j&&j.p&&j.p.d&&Date.parse(j.p.d+"T23:59:00Z")<Date.now()-2*864e5){
+   console.info("[EdgeValor] conti: prossima data scaduta, non mostrata",j.t,j.p.d);return Object.assign({},j,{p:null});}}catch(e){}return j;};
+ const utiliJ=t=>UTC[t.t]||(UTC[t.t]=fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).then(contiValidi).catch(()=>null));
  function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
   utiliJ(t).then(x=>{
    if(!x)return;
