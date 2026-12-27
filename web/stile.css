@@ -8610,3 +8610,8 @@ html.ridotta .side.v2 .spiede::before{display:none}
 /* ---------- v9.650 ASSAGGIO PER IL BASIC: lucchetto sotto la scheda aperta su uno strumento ---------- */
 .plk-assaggio{margin-top:18px}
 .plk.plk-scheda.plk-assaggio{min-height:150px}   /* piu' basso del lucchetto a scheda intera: sta sotto una scheda vera */
+
+/* ---------- v9.654 FOREX: riga di stato nelle settimane senza segnali, filtri vuoti spenti ---------- */
+.fx-stato{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2,rgba(255,255,255,.03));font-size:13.5px;color:var(--ink2);line-height:1.4}
+.fx-stato[hidden]{display:none}.fx-stato b{color:var(--ink);font-weight:650}.fx-stato span{font-variant-numeric:tabular-nums}
+#filters button:disabled{opacity:.38;cursor:default;pointer-events:none}

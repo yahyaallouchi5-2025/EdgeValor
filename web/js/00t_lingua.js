@@ -500,3 +500,7 @@ EB_RX.unshift([/^Altri (\d+) strumenti con Premium$/,(m,a)=>"Other "+a+" instrum
 
 // v9.652 data del driver nella scheda Macro
 Object.assign(EB_EN,{"Dato del":"Data as of"});
+
+// v9.654 Forex: settimana senza segnali
+Object.assign(EB_EN,{"Nessuna coppia con segnale questa settimana.":"No pair with a signal this week."});
+EB_RX.unshift([/^Punteggio più forte: (\S+) ([+−]\d+), soglia (\d+)\.$/,(m,a,b,c)=>"Strongest score: "+a+" "+b+", threshold "+c+"."]);
