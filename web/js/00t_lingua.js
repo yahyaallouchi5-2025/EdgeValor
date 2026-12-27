@@ -518,3 +518,6 @@ Object.assign(EB_EN,{"Segnali: nuova regola sul punteggio Mercato":"Signals: new
 Object.assign(EB_EN,{": interesse annuo sul valore della posizione, applicato dal broker ogni notte. Con il segno":": yearly interest on the position value, applied by the broker every night. With the sign",
  "comprando la coppia lo incassi e vendendola lo paghi; con il segno":"buying the pair you earn it and selling it you pay it; with the sign",
  "il contrario.":"the opposite.","il segnale COT è dal lato che incassa.":"the COT signal is on the side that earns it."});
+
+// v9.662 inglese: "mediana 0,43%" nelle Notizie (il martedi' della Volatilita' e' corretto in 13_verifica.js)
+EB_RX.unshift([/^mediana ([+−-]?[\d.,]+ ?%)$/,(m,a)=>"median "+a]);

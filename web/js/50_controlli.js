@@ -64,7 +64,10 @@
   ["Portafogli, dal vivo",()=>{const s=np();return s&&s.vivo?s.vivo.map(pcN).join(" "):null;},()=>q(".np-g i:not([hidden])")?np().vivo.map(pcN).join(" "):[...document.querySelectorAll("[data-npv]")].map(e=>e.textContent).join(" ")],
   // --- Mercati (41_hub_mercati.js): il numero di ogni card contro il dato. "hx" = numeri della card, null se la pagina non e' aperta
   ["Mercati, card presenti",()=>hub()?"tutte":null,()=>document.querySelectorAll("#mercati .hx-c").length>=7?"tutte":"poche"],
-  ["Mercati, liquidità della Fed",()=>hub("mkt")&&D.fed?T(D.fed.regime):null,()=>hx("mkt")],
+  // v9.662 dalla v9.646 la card mostra la sigla (QT, QE, Stabile), non il regime per esteso: l'atteso usa la stessa regola
+  //   di 41_hub_mercati.js (mkt). Con il regime per esteso il controllo sarebbe scattato appena la Fed fosse tornata in
+  //   QT o QE ("atteso QT (bilancio in riduzione), mostrato QT"); oggi il regime e' "Stabile" e per questo non si vedeva.
+  ["Mercati, liquidità della Fed",()=>hub("mkt")&&D.fed&&D.fed.regime?T(/^QT/.test(D.fed.regime)?"QT":/^Espansione/.test(D.fed.regime)?"QE":D.fed.regime.split(" (")[0]):null,()=>hx("mkt")],
   ["Mercati, grandi investitori",()=>hub("assets")&&window.ebCot?(c=>c.su+" "+c.giu)(ebCot.conta()):null,()=>cifre("assets")],
   ["Mercati, stagionalità S&P 500",()=>{const x=hub("stag")&&D.stag&&D.stag.SP500&&(D.stag.SP500.mesi||[])[new Date().getMonth()];return x&&x.n?x.su+" "+x.n:null;},()=>cifre("stag")],
   ["Mercati, oscillazione S&P 500",()=>{const v=hub("volat")&&ebHub.stato().vix;return v?"±"+fx(v.v/16,1)+"%":null;},()=>hx("volat")],

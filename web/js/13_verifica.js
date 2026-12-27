@@ -98,7 +98,7 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
    ${kcard("vki3","Settimana pi&ugrave; mossa",fp(S.brutta),[inPt(S.brutta).replace(" &middot; ",""),"ultima "+fp(S.ultima)].filter(Boolean).join(" &middot; "),`90&deg; percentile delle variazioni settimanali su tutto lo storico: 1 settimana su 10 si muove di pi&ugrave;${inPt(S.brutta)}.<br>Ultima settimana (${fd(P.al)}): ${fp(S.ultima)}.`)}
    ${kcard("vki4","Ultima seduta",fp(o.mossa,2),fd(o.data)+" &middot; media "+fp(o.media_giorno),`Variazione dell'ultima seduta (${fd(o.data)})${inPt(o.mossa)}.<br>Media = variazione assoluta media dello stesso giorno della settimana su tutto lo storico.`)}</div>
    <h3 class="vft">Giorno per giorno <span class="small">(movimento medio per giorno della settimana: colonna piena = storia, chiara = ultimo anno)</span></h3>
-   <div class="card">${barre(P.giorni.map(g=>({et:g.g,v:g.storia,v2:g.anno})),2)}</div>
+   <div class="card">${barre(P.giorni.map(g=>({et:(typeof EB_LANG!="undefined"&&EB_LANG=="en"&&typeof EB_GG_IT!="undefined"&&EB_GG_IT[g.g])||g.g,v:g.storia,v2:g.anno})),2)}</div>
    <h3 class="vft">Mese per mese <span class="small">(volatilit&agrave; annua media in quel mese del calendario, in %, dal ${fd(P.dal)})</span></h3>
    <div class="card">${barre(P.mesi.map((v,i)=>({et:MESI[i],v:v,evid:i==mOra})),1)}</div>
    <h3 class="vft">Anno per anno <span class="small">(volatilit&agrave; annua di ogni anno; l'anno in corso &egrave; parziale)</span></h3>
