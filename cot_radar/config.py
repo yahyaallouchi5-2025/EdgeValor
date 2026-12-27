@@ -163,7 +163,11 @@ PREZZI_YAHOO = {
 # Serie FRED archiviate per sempre oltre ai prezzi: tasso BCE sui depositi (liquidita' in euro dei portafogli)
 ARCHIVIO_EXTRA = ["ECBDFR", "DTB3",       # v7.14: + T-bill 3 mesi (Treasury coperto in euro)
                   # v7.18 quadro economico: storia completa per lo studio dei regimi (crescita x inflazione)
-                  "CPIAUCSL", "UNRATE", "INDPRO", "DGS10", "DGS2", "BAMLH0A0HYM2"]
+                  "CPIAUCSL", "UNRATE", "INDPRO", "DGS10", "DGS2", "BAMLH0A0HYM2",
+                  # v9.661 i tre driver del punteggio Mercato che mancavano in archivio (rendimento reale, inflazione
+                  #   attesa, VIX): servono per rifare il backtest della soglia di affidabilita' (MACRO_R2_MIN) punto
+                  #   nel tempo senza riscaricarli a mano, come e' stato fatto il 27/12/2026
+                  "DFII10", "T10YIE", "VIXCLS"]
 
 # Driver di mercato: indicatori prezzati OGNI GIORNO dal mercato (quindi gia' "scontano" le notizie).
 # (chiave, nome, codice FRED, unita'). "diff" non esiste su FRED: e' calcolato come tasso USA 2a - tasso euro 2a (BCE).

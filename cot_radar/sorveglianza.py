@@ -831,17 +831,30 @@ def problemi_mag7(adesso, m7):
     return out
 
 
+# v9.661 (Registro anomalie del 27/12/2026) avvisi che NON sono guasti: la pagina li manda per tenere traccia, ma il
+#   visitatore ha avuto i suoi dati. "Dati: usata la copia di riserva" = il servizio principale ha risposto "troppe
+#   richieste" (HTTP 429) e il terminale ha letto dalla copia di riserva (web/js/01_base.js, v9.634). Prima finiva nel
+#   conteggio rosso come "sezione non disponibile per i visitatori", che non era vero. Resta nel registro del giro.
+RECUPERI = ("Dati: usata la copia di riserva",)
+
+
 def problemi_terminale(errori, soglia=SOGLIA_ERRORI):
     """[{sezione, messaggio, n}] -> frasi per il registro (una per sezione, con l'errore piu' frequente)."""
     per = {}
+    recuperi = 0
     for e in errori or []:
         if not isinstance(e, dict) or not e.get("sezione"):
+            continue
+        if str(e["sezione"]).startswith(RECUPERI):
+            recuperi += int(e.get("n") or 0)
             continue
         x = per.setdefault(e["sezione"], {"n": 0, "msg": "", "max": 0})
         n = int(e.get("n") or 0)
         x["n"] += n
         if n > x["max"]:
             x["max"], x["msg"] = n, str(e.get("messaggio") or "")
+    if recuperi:
+        print("copia di riserva usata %d volte nelle ultime 2 ore (il visitatore ha avuto i dati: non e' un'anomalia)" % recuperi)
     return ["Terminale: sezione \"%s\" non disponibile per i visitatori (%d volte nelle ultime 2 ore): %s"
             % (sez, x["n"], x["msg"][:140] or "errore senza testo") for sez, x in sorted(per.items()) if x["n"] >= soglia]
 
