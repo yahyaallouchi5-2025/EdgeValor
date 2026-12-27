@@ -7,12 +7,14 @@ S = (JS / "46b_allerte.js").read_text(encoding="utf-8")
 
 
 def test_ultima_risorsa_il_grafico():
-    assert "function ultimoGrafico(liv)" in S
-    assert "(await prezzo(S.simbolo))||ultimoGrafico(liv)" in S          # prima il fornitore, poi il grafico
+    assert "function ultimoGrafico(sim)" in S
+    assert "(await prezzo(S.simbolo))||ultimoGrafico(S.simbolo)" in S          # prima il fornitore, poi il grafico
 
 
 def test_grafico_di_un_altro_strumento_non_si_usa():
-    assert re.search(r"Math\.abs\(liv/x\.c-1\)>0\.5\)return null", S)
+    # v9.664 il controllo e' sul simbolo delle candele, non sulla distanza del livello (un livello lontano e' legittimo)
+    assert "c.sim!==sim" in S and "liv/x.c" not in S
+    assert "sim:s&&s[0]" in (JS / "13c_candele.js").read_text(encoding="utf-8")
 
 
 def test_intestazione_dice_ultimo_prezzo_quando_e_fermo():

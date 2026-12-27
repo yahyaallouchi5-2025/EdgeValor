@@ -2137,7 +2137,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    const v=S.v[S.tf];if(v&&v.i1>=B.length-2.5){v.i0+=1;v.i1+=1;}}   // la vista era sull'ultima candela: segue la nuova
   addEventListener("eb-live",vivo);if(O.prezzo)addEventListener("eb-liveaz",vivo);setTimeout(vivo,0);
   window.ebCandele.vivo=vivo;
-  window.ebCandele.candele=()=>({tf:S.tf,B:S.B[S.tf]});
+  window.ebCandele.candele=()=>({tf:S.tf,B:S.B[S.tf],sim:s&&s[0]});   // v9.664 sim = simbolo di queste candele (46b_allerte.js)
   window.ebCandele.conti=()=>(O.cal?CAL:[]).map(e=>({data:new Date(e.t).toISOString().slice(0,10),per:e.per,stima:e.e,effettivo:e.a,sorpresa:e.sp,reazione:e.rz,futuro:e.t>Date.now()}));
   window.ebCandele.reazioni=()=>(CAL||[]).filter(e=>e.rz0).map(e=>({quando:new Date(e.t).toISOString(),notizia:e.s+" "+e.p,uscito:e.a,previsto:e.e,var:+e.rz0.p.toFixed(3),dove:e.rz0.dove,valuta:e.rz0.val,dir:e.rz0.dir}));           // DEBUG v9.176: candele del timeframe aperto                                    // DEBUG: ebCandele.vivo() rilegge il prezzo live
   // v9.163 TEMPO REALE (Ya, 02/12/2026: "implementa il WebSocket sul grafico"): forex, crypto ed ETF USA ricevono il
