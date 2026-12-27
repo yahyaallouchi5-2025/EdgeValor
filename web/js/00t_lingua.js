@@ -504,3 +504,7 @@ Object.assign(EB_EN,{"Dato del":"Data as of"});
 // v9.654 Forex: settimana senza segnali
 Object.assign(EB_EN,{"Nessuna coppia con segnale questa settimana.":"No pair with a signal this week."});
 EB_RX.unshift([/^Punteggio più forte: (\S+) ([+−]\d+), soglia (\d+)\.$/,(m,a,b,c)=>"Strongest score: "+a+" "+b+", threshold "+c+"."]);
+
+// v9.655 Macro: mercati esclusi per affidabilita' bassa
+EB_RX.unshift([/^Esclusi (\d+) mercati: il modello spiega meno del 30% dei loro movimenti\.$/,(m,a)=>a+" markets excluded: the model explains less than 30% of their moves."],
+ [/^Escluso 1 mercato: il modello spiega meno del 30% dei loro movimenti\.$/,()=>"1 market excluded: the model explains less than 30% of its moves."]);

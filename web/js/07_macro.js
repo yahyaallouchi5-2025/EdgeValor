@@ -37,7 +37,13 @@ try{
  // v9.652 "Dato del": ogni driver ha la sua data di pubblicazione (la Fed pubblica il VIX un giorno dopo la seduta),
  //   quindi il VIX qui puo' essere di un giorno piu' vecchio di quello della scheda Volatilita'. La data lo rende leggibile.
  // ---------- 3. prezzo e macro: il punteggio e' lo scarto tra la mossa stimata dai driver e quella vera (mercato.py)
- const TUTTI=Object.values(D.assets).filter(a=>a.mkt&&a.mkt.score!=null&&a.key!="USD"),PRIMI=10;
+ // v9.655 (Ya, 27/12/2026: "se un dato non e' affidabile si scarta") nel confronto entrano solo i mercati dove il modello
+ //   macro spiega almeno il 30% dei movimenti (R2 >= 0,30: e' il livello "alto" gia' usato nel dettaglio, riga `liv`).
+ //   Prima il Bitcoin era a +100 con R2 0,18: scarto largo, ma su un modello che spiega meno di un quinto dei movimenti.
+ //   Gli esclusi si contano in una riga sotto l'elenco; il loro dettaglio resta raggiungibile dallo strumento.
+ const R2_MIN=.3,CON_MKT=Object.values(D.assets).filter(a=>a.mkt&&a.mkt.score!=null&&a.key!="USD"),
+  TUTTI=CON_MKT.filter(a=>a.mkt.r2>=R2_MIN),ESCLUSI=CON_MKT.length-TUTTI.length,PRIMI=10;
+ console.log("[EdgeValor] macro: prezzo e macro su",TUTTI.length,"mercati affidabili, esclusi",ESCLUSI,CON_MKT.filter(a=>a.mkt.r2<R2_MIN).map(a=>a.key+" "+a.mkt.r2).join(", "));
  const righe=()=>{const l=[...TUTTI].sort((a,b)=>Math.abs(b.mkt.score)-Math.abs(a.mkt.score));return (ST.tutti?l:l.slice(0,PRIMI)).sort((a,b)=>b.mkt.score-a.mkt.score);};
  // dettaglio di uno strumento (v9.23): anello del punteggio, "il macro giustificava X, il prezzo ha fatto Y", righello, affidabilita' (R2)
  const pcS=v=>{v=Math.round(v*10)/10;return (v>0?"+":v<0?"&minus;":"")+fx(Math.abs(v),1)+"%";};
@@ -79,7 +85,8 @@ try{
   ${DRV.length?`<div class="mz-c"><div class="mz-t"><h3>Cosa muove i mercati</h3><small class="mu">variazione in 4 settimane</small></div>${DRV.map(rigaDrv).join("")}</div>`:""}
   ${TUTTI.length?`<div class="mz-c"><div class="mz-t"><h3>Prezzo e macro a confronto ${info(L("Quanto si &egrave; mosso il prezzo nelle ultime 4 settimane rispetto a quanto indicavano tassi, inflazione attesa, VIX e spread. A destra, in verde, il prezzo &egrave; <b>sotto</b> la stima. A sinistra, in rosso, &egrave; <b>sopra</b>. Vicino a zero la notizia &egrave; gi&agrave; nel prezzo. Tocca uno strumento per il dettaglio.","How far the price moved over the last 4 weeks compared with what rates, expected inflation, VIX and spreads indicated. To the right, in green, the price is <b>below</b> the estimate. To the left, in red, it is <b>above</b>. Near zero the news is already in the price. Tap an instrument for the detail."))}</h3></div>
    <div class="mz-la"><span>sopra la stima</span><span>sotto la stima</span></div>${righe().map(rigaScore).join("")}
-   ${TUTTI.length>PRIMI?`<button type="button" class="mz-piu" data-piu="1">${ST.tutti?"Mostra meno":`Mostra tutti (${TUTTI.length})`}</button>`:""}</div>`:""}
+   ${TUTTI.length>PRIMI?`<button type="button" class="mz-piu" data-piu="1">${ST.tutti?"Mostra meno":`Mostra tutti (${TUTTI.length})`}</button>`:""}
+   ${ESCLUSI?`<p class="mz-escl mu">${ESCLUSI==1?"Escluso 1 mercato":`Esclusi ${ESCLUSI} mercati`}: il modello spiega meno del 30% dei loro movimenti.</p>`:""}</div>`:""}
   ${F?`<div class="mz-due">${fed("nl","Liquidità netta della Fed",fx(F.nl/1e6)+" mila mld $",Math.abs(F.nl4)<.05?"Stabile":segno(F.nl4,1)+"%",F.nl4>=.05?"up":F.nl4<=-.05?"dn":"","in 4 settimane",F.spark_nl,`${L("Il denaro della banca centrale americana che resta ai mercati: bilancio meno conto del Tesoro e reverse repo. Si muove lentamente e non entra nel punteggio.","The US central bank money left in the markets: balance sheet minus the Treasury account and reverse repos. It moves slowly and is not part of the score.")}<br><span>Dato del</span> ${fd(F.date)}`)}
    ${fed("bs","Bilancio della Fed",fx(F.bs/1e6)+" mila mld $",esc(String(F.regime).split(" (")[0]),"",L("in 3 mesi","in 3 months")+` (${segno(F.bs13,1)}%)`,F.spark_bs,`${L("I titoli posseduti dalla banca centrale americana: sale quando ne compra (QE), scende quando li lascia scadere (QT).","The securities held by the US central bank: it rises when it buys them (QE) and falls when it lets them mature (QT).")}<br><span>Dato del</span> ${fd(F.date)}`)}</div>`:""}`;}
  // un solo ascolto: le righe si ridisegnano, i tocchi restano
