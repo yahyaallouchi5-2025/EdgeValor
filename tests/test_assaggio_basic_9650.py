@@ -26,7 +26,8 @@ class Assaggio(unittest.TestCase):
         self.assertIn('const ASSAGGIO="EURUSD.FOREX",BASIC=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;', s)
         self.assertIn('${BASIC&&x.s!=ASSAGGIO?" disabled":""}', s)                       # gli altri strumenti non si scelgono
         self.assertIn("if(BASIC){R.sel=j.simboli.some(x=>x.s==ASSAGGIO)?ASSAGGIO:j.simboli[0].s;", s)
-        self.assertNotIn("if(!EB_PREMIUM&&window.EB_CHIUSE){box.remove();return;}", s)   # la scheda non si chiude piu'
+        self.assertNotIn("if(!EB_PREMIUM&&window.EB_CHIUSE){box.remove();return;}", s)
+        self.assertIn("if(BASIC&&e.target.value!=ASSAGGIO){e.target.value=R.sel;", s)   # v9.651 il selettore non esce dall'assaggio   # la scheda non si chiude piu'
         self.assertIn("APERTE={stag:!!AS.stag,volat:Object.keys(D.vol||{}).length>0}", c)
         self.assertIn('s.innerHTML=`<h2>${t}</h2>${ebBlocco("",x,{velo:true,righe:7,cls:"plk-scheda"})}`;}', c)   # le altre restano chiuse
         self.assertIn("#stag.sgs-solo>:not(h2):not(p.sub):not(.sr):not(.plk-assaggio){display:none}", css)

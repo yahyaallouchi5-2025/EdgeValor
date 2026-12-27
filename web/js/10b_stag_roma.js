@@ -129,7 +129,8 @@ try{(function(){const el=$("stag");if(!el)return;
     ${sub}${tab}<p class="small sr-nota">Ora di Roma, ora legale inclusa &middot; dati dal ${gg(R.vista!="ora"&&X.dal_g?X.dal_g:meta.dal)} al ${gg(R.vista!="ora"&&X.al_g?X.al_g:meta.al)}${meta.breve&&!(R.vista!="ora"&&X.dal_g)?" &middot; <b>storia breve</b>":""}${R.forma=="hm"?"":" &middot; in grigio le righe neutre; evidenziata quella di adesso"}.</p></div>`;}
   box.innerHTML=`<div class="vfsez">
    <div class="card vfcomandi"><div class="vfriga"><span class="vfetich">Strumento</span><select id="srsel" class="vfsel">${opz}</select></div></div>${corpo}</div>`;
-  $("srsel").onchange=e=>{R.sel=e.target.value;R.gsel=null;salva();carica();};
+  // v9.651 Basic: lo strumento resta quello d'assaggio anche se il selettore viene cambiato da fuori (voci spente)
+  $("srsel").onchange=e=>{if(BASIC&&e.target.value!=ASSAGGIO){e.target.value=R.sel;console.log("[EdgeValor] stagionalita: strumento Premium, resta l'assaggio");return;}R.sel=e.target.value;R.gsel=null;salva();carica();};
   // v9.617 Stagionalita' semplice (10c_stag_smart.js): stessi dati e stesso selettore; se manca non cambia nulla
   try{window.ebStagSmart&&window.ebStagSmart.monta(box,X,R.sel);}catch(e){console.error("[EdgeValor] stagionalita semplice:",e);window.ebErrore&&window.ebErrore("stagionalita semplice",e);}
   box.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{R.vista=b.dataset.v;salva();disegna();});
