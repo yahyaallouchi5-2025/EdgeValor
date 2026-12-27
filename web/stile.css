@@ -8618,3 +8618,15 @@ html.ridotta .side.v2 .spiede::before{display:none}
 
 /* ---------- v9.655 MACRO: riga dei mercati esclusi per affidabilita' bassa ---------- */
 .mz-escl{margin:12px 0 0;font-size:12px;line-height:1.4}
+
+/* v9.665 RIGHE DI STATO (Azionario): ampiezza USA sotto gli indici e concentrazione nelle Magnifiche 7.
+   Compaiono solo quando il dato informa; ambra = rischio piu' alto, verde acqua = ampiezza compressa. */
+.az-amp,.m7conc{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.az-amp{margin:6px 0 18px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.az-amp>i,.m7conc>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px rgba(233,180,76,.16)}
+.az-amp-c>i{background:var(--acc);box-shadow:0 0 0 4px rgba(46,196,182,.16)}
+.az-amp>b,.m7conc>b{color:var(--ink);font-weight:650}
+.az-amp>span,.m7conc>span{font-variant-numeric:tabular-nums}
+.az-amp>.info{margin-left:auto}
+.m7top{align-items:center;gap:10px 16px}.m7conc{margin-right:auto}
+@media (max-width:600px){.m7top{flex-wrap:wrap}.m7conc{width:100%}.az-amp{padding:11px 14px}.az-amp>span{order:3;width:100%}}

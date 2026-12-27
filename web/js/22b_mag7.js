@@ -102,10 +102,19 @@
  function piuForte(L){const ok=L.filter(t=>t.r1m!=null&&t.r12m!=null);if(!ok.length)return null;
   const rk=k=>{const o=[...ok].sort((a,b)=>b[k]-a[k]);return t=>o.indexOf(t);},r1=rk("r1m"),r12=rk("r12m");
   return ok.map(t=>({t,s:r1(t)+r12(t)})).sort((a,b)=>a.s-b.s||b.t.r12m-a.t.r12m)[0].t.t;}
+ // v9.665 CONCENTRAZIONE: riga in alto nel riquadro, SOLO quando le 7 (media semplice) battono l'S&P 500 di oltre 10 punti
+ //   in 3 mesi (studi/mag7_indici.py: dopo, il drawdown medio dell'indice e' piu' profondo sia fino al 2019 sia dal 2020).
+ //   3 mesi = 13 campioni settimanali della serie "sp" di ogni titolo. DEBUG: ebMag7.conc() = punti di distacco o null.
+ const CONC_MIN=10;
+ function conc(d){try{const R=(d.titoli||[]).map(t=>t.sp&&t.sp.length>13&&t.sp[t.sp.length-14]>0?(t.sp[t.sp.length-1]/t.sp[t.sp.length-14]-1)*100:null),
+   c=d.indici.sp500&&d.indici.sp500.contrib&&d.indici.sp500.contrib["3m"];
+  if(R.length!=7||R.some(x=>x==null)||!c||c.indice==null)return null;
+  const v=R.reduce((a,b)=>a+b,0)/7-c.indice;console.log("[EdgeValor] mag7: le 7 contro S&P 500 a 3 mesi",v.toFixed(1),"punti");return v;}catch(e){console.warn("[EdgeValor] mag7 concentrazione",e);return null;}}
+ function concHTML(d){const v=conc(d);return v!=null&&v>CONC_MIN?`<p class="m7conc"><i aria-hidden="true"></i><b>Concentrazione elevata</b><span>le 7 a +${Math.round(v)} punti sull'S&amp;P 500 in 3 mesi</span></p>`:"";}
  function html(d){const I=d.indici[S.idx];if(!I)return "";S.top=piuForte(d.titoli||[]);
-  return `<h3 class="vft m7tit">Magnifiche 7 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Peso</b>: valore in borsa delle 7 sul totale dell'indice. <b>Chi ha spinto</b>: quanto del movimento dell'indice viene dalle 7 e quanto dalle altre. <b>Pesi uguali</b>: l'indice se ogni azienda contasse uguale. Tocca una card per i fondamentali.</div></details></h3>
+  return `<h3 class="vft m7tit">Magnifiche 7 <details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Peso</b>: valore in borsa delle 7 sul totale dell'indice. <b>Chi ha spinto</b>: quanto del movimento dell'indice viene dalle 7 e quanto dalle altre. <b>Pesi uguali</b>: l'indice se ogni azienda contasse uguale. Tocca una card per i fondamentali.<br><b>Concentrazione elevata</b>: compare quando le 7 battono l'S&amp;P 500 di oltre 10 punti in 3 mesi. Nei 3 mesi successivi il drawdown medio dell'indice &egrave; stato &minus;6,1%, contro &minus;4,4% di un giorno qualsiasi (2013-2025).</div></details></h3>
    <div class="card m7">
-    <div class="m7top"><div class="m7seg" role="group" aria-label="Indice">${[["sp500","S&amp;P 500"],["ndx","Nasdaq-100"]].map(x=>`<button type="button" class="${S.idx==x[0]?"on":""}" data-i="${x[0]}">${x[1]}</button>`).join("")}</div></div>
+    <div class="m7top">${concHTML(d)}<div class="m7seg" role="group" aria-label="Indice">${[["sp500","S&amp;P 500"],["ndx","Nasdaq-100"]].map(x=>`<button type="button" class="${S.idx==x[0]?"on":""}" data-i="${x[0]}">${x[1]}</button>`).join("")}</div></div>
     <div class="m7cols"><div class="m7s"><h4>Peso nell'indice</h4>${peso(d,I)}</div>
      <div class="m7s"><div class="m7h4"><h4>Chi ha spinto</h4><div class="m7per" role="group" aria-label="Periodo">${[["1s","1 sett."],["1m","1 mese"],["3m","3 mesi"]].map(p=>`<button type="button" class="${S.per==p[0]?"on":""}" data-p="${p[0]}">${p[1]}</button>`).join("")}</div></div>${spinta(I)}</div></div>
     <div class="m7grid">${d.titoli.map(card).join("")}</div>
@@ -133,5 +142,5 @@
   // v9.201 Basic: al posto del riquadro vuoto il blocco "Passa a Premium" (come le altre sezioni Premium)
   carica().then(d=>{if(d)dis();else box.innerHTML=""; /* v9.602 Basic: la voce sta nel riquadro unico in fondo, 22_azioni.js */ });}
 
- window.ebMag7={monta,dati:()=>S.dati};
+ window.ebMag7={conc:()=>S.dati?conc(S.dati):null,monta,dati:()=>S.dati};
 }catch(e){console.warn("[EdgeValor] mag7",e);}})();

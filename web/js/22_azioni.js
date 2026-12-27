@@ -167,6 +167,23 @@ try{(function(){const el=$("azioni");if(!el)return;
  //     ricerca) e lo stesso ordinamento della tabella, ma con TUTTI i titoli filtrati (non solo la pagina aperta).
  //     A4 orizzontale: indici, settori, poi la classifica con punteggio, sconto dal massimo, prezzo, rendimenti,
  //     stagionalita' del mese, distanza dalla media a 200 giorni e mini grafico dell'ultimo anno.
+ // v9.665 AMPIEZZA USA: riga sotto gli indici, SOLO quando il dato informa (studi/ampiezza_usa.py, 2010-2025, dentro e
+ //   fuori campione). Quota di titoli USA sopra la propria media a 200 giorni: sotto 30% "compressa", 30-50% "in
+ //   deterioramento", sopra 50% nessuna riga (li' il dato vale come un giorno qualsiasi, quindi non si mostra).
+ //   E' un <div> e non un <p>: dentro c'e' il fumetto (i), che in un <p> verrebbe spinto fuori dal browser.
+ //   DEBUG (F12 -> Console): ebAmpiezza() = {q: quota %, n: titoli contati, stato}.
+ const AMP_MIN=300;                                      // sotto questo numero di titoli il dato non e' affidabile: niente riga
+ function ampiezzaUSA(tit){const us=(tit||[]).filter(x=>x.t&&x.t.indexOf(".")<0&&x.t200!=null);
+  if(us.length<AMP_MIN){console.log("[EdgeValor] ampiezza USA: solo",us.length,"titoli, riga non mostrata");return null;}
+  const q=Math.round(100*us.filter(x=>x.t200>0).length/us.length),stato=q<30?"compressa":q<50?"deter":"";
+  console.log("[EdgeValor] ampiezza USA:",q+"% di",us.length,"titoli sopra la media a 200 giorni, stato:",stato||"nessuna riga");
+  return {q,n:us.length,stato};}
+ function ampiezzaHTML(tit){const a=ampiezzaUSA(tit);window.ebAmpiezza=()=>a;if(!a||!a.stato)return "";
+  const C=a.stato=="compressa",
+   info=C?"Quota di titoli USA sopra la propria media a 200 giorni. Sotto il 30%: nei 3 mesi successivi l'S&amp;P 500 ha chiuso in rialzo 87 volte su 100, in media +9,1% (2010-2025, pochi episodi)."
+         :"Quota di titoli USA sopra la propria media a 200 giorni. Tra 30% e 50%: nei 3 mesi successivi il drawdown medio dell'S&amp;P 500 &egrave; stato &minus;6,8%, contro &minus;4,4% di un giorno qualsiasi (2010-2025).";
+  return `<div class="az-amp ${C?"az-amp-c":"az-amp-d"}"><i aria-hidden="true"></i><b>${C?"Ampiezza compressa":"Ampiezza in deterioramento"}</b><span>${a.q}% dei titoli USA sopra la media a 200 giorni</span><details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div>${info}</div></details></div>`;}
+
  function ordinati(righe){return [...righe].sort((a,b)=>{const k=ST.ord;if(k=="n")return ST.dir*String(a.n).localeCompare(String(b.n));
   const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return ST.dir*(x-y);});}
  function pdfAz(){const E=window.ebPdf,d0=ST.dati;if(!E||!d0)return;const C=E.C,mese=MESI[oggiRoma().m],Mz=mese[0].toUpperCase()+mese.slice(1);
@@ -246,6 +263,7 @@ try{(function(){const el=$("azioni");if(!el)return;
     <b><span data-lvi="${esc(i.t)}">${valIdx(i)}</span><small>${T("punti")}</small></b>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}
     <dl><div><dt data-lvi="${esc(i.t)}" data-k="e">${giornoIdx(i)}</dt><dd data-lvi="${esc(i.t)}" data-k="g">${varIdx(i)}</dd></div>
      <div><dt>${T("Da gennaio")}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
+   ${ampiezzaHTML(d.titoli)}
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%. <b>Utili sopra stima</b>: quota delle aziende del settore che nell'ultimo trimestre (conti degli ultimi 100 giorni) hanno superato la stima degli analisti sull'utile per azione; con almeno 3 aziende.<br><b>Beni voluttuari</b>: spese che si possono rimandare (auto, viaggi, lusso, ristoranti). <b>Prima necessità</b>: spese di tutti i giorni (cibo, bevande, igiene, supermercati).</div></details></h3>
    ${/* v7.61 nome corto nella card (una riga per tutte, card allineate); il nome intero resta nel title */""}
