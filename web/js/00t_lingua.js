@@ -487,3 +487,13 @@ Object.assign(EB_EN,{"Volatilità e Correlazioni: testi più ordinati":"Volatili
 // v9.647
 Object.assign(EB_EN,{"Portafogli: confronto dal 2016":"Portfolios: comparison since 2016","Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.":"In Profile comparison you can pick any year from 2016 to today. Years before the live record are marked as simulated.","Grafico: tutta la storia dei titoli giovani":"Chart: full history for recent listings","Le azioni quotate da poco mostrano ogni seduta dalla quotazione. Prima le prime 199 restavano nascoste.":"Recently listed stocks now show every session since listing. Before, the first 199 were hidden.","Simulato":"Simulated","Mesi calcolati con le regole di oggi sui prezzi di allora (test fuori campione), non registrati dal vivo.":"Months computed with today's rules on past prices (out-of-sample test), not recorded live."});
 EB_RX.unshift([/^Simulato fino a (\w+)$/,(m,a)=>"Simulated until "+(typeof ebMese=="function"?ebMese(a):a)]);
+
+// v9.649 e v9.650: verdetto dal vivo e assaggio per il Basic
+Object.assign(EB_EN,{"Rispetto al Simulato":"Versus Simulated","Nella norma":"Within the norm","Sotto la norma":"Below the norm","Fuori intervallo":"Out of range",
+ "Altri strumenti con Premium":"More instruments with Premium","Altri":"Other","strumenti con Premium":"instruments with Premium",
+ "Valute, indici, materie prime e crypto: finestre, giorni e ore di ogni strumento.":"Currencies, indices, commodities and crypto: windows, days and hours for every instrument.",
+ "La volatilità di ogni strumento e le correlazioni tra prezzi e flussi.":"Volatility for every instrument and correlations between prices and flows."});
+EB_RX.unshift([/^Altri (\d+) strumenti con Premium$/,(m,a)=>"Other "+a+" instruments with Premium"],
+ [/^(.+) · Premium$/,(m,a)=>(typeof T=="function"?T(a):a)+" · Premium"],
+ [/^Drawdown uguale o più ampio in$/,()=>"Drawdown equal or wider in"],[/^Rendimento uguale o più basso in$/,()=>"Return equal or lower in"],
+ [/^periodi di (\d+) settimane$/,(m,a)=>"periods of "+a+" weeks"]);

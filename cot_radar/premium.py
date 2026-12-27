@@ -51,6 +51,10 @@ CHIUSE = {"pairs": [], "corr": {"keys": [], "m": []}, "corr_px": None, "stag": {
           "carry": None, "categorie": None, "tvp": {}, "fed": None,
           "neutri7": []}                                     # v8.66 tornati neutri: parte del Posizionamento (Premium)
 
+# v9.650 ASSAGGIO PER IL BASIC (Ya, 26/12/2026): di un blocco chiuso resta in chiaro UNO strumento, cosi' chi non ha
+#   Premium vede la scheda vera su quello e il lucchetto per gli altri (web/js/45_chiuse.js). Il resto resta cifrato.
+ASSAGGIO = {"vol": ("EURUSD",)}
+
 _PUB = None               # (id, chiave) della costruzione in corso: una sola chiave per pagina e file delle azioni
 
 
@@ -190,6 +194,10 @@ def separa(data):
         if originale.get(k) is not None:
             toppe.append([[k], copy.deepcopy(originale[k])])
             d[k] = copy.deepcopy(vuoto)
+            if k in ASSAGGIO and isinstance(originale[k], dict):      # v9.650 uno strumento resta aperto al Basic
+                d[k] = {s: copy.deepcopy(originale[k][s]) for s in ASSAGGIO[k] if s in originale[k]}
+                d.setdefault("assaggio", {})[k] = len(originale[k])   # quanti strumenti in tutto (per il lucchetto)
+                log.info("premium: assaggio Basic %s = %s su %d strumenti", k, list(d[k]), len(originale[k]))
     # v8.08 MACRO chiusa al Basic (Ya, 18/11/2026): driver, tabella "gia' scontato" e liquidita' Fed sono Premium.
     # Al Basic resta solo il punteggio del clima (lancetta "Clima del mercato" della Dashboard).
     m = originale.get("market")

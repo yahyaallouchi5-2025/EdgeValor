@@ -25,6 +25,11 @@ try{(function(){const el=$("stag");if(!el)return;
  const R={idx:null,sel:null,dati:{},vista:"ora",gsel:null,sotto:"gsett",forma:"hm"};   // forma: "hm" heatmap (predefinita) o "tab" tabella
  try{const v=JSON.parse(localStorage.getItem("eb_stagroma")||"{}");Object.assign(R,{sel:v.sel||null,vista:v.vista||"ora",sotto:v.sotto||"gsett",forma:v.forma=="tab"?"tab":"hm"});}catch(e){}
  const salva=()=>{try{localStorage.setItem("eb_stagroma",JSON.stringify({sel:R.sel,vista:R.vista,sotto:R.sotto,forma:R.forma}));}catch(e){}};
+ // v9.650 ASSAGGIO PER IL BASIC (Ya, 26/12/2026: "il Basic e' grazie a lui che avremo conversioni"): chi non ha Premium
+ //   vede la scheda vera su UNO strumento (euro/dollaro); gli altri restano nel selettore, spenti, con scritto Premium.
+ //   45_chiuse.js legge window.EB_ASSAGGIO e sotto la scheda mette il lucchetto con quanti altri strumenti ci sono.
+ const ASSAGGIO="EURUSD.FOREX",BASIC=typeof EB_PREMIUM!="undefined"&&!EB_PREMIUM;
+ if(BASIC)(window.EB_ASSAGGIO=window.EB_ASSAGGIO||{}).stag=ASSAGGIO;
  const box=document.createElement("div");box.className="sr";
  const metti=()=>{if(el.contains(box))return;const sub=el.querySelector(":scope > p.sub");sub?sub.after(box):el.prepend(box);};
  metti();new MutationObserver(metti).observe(el,{childList:true});
@@ -95,7 +100,7 @@ try{(function(){const el=$("stag");if(!el)return;
   if(R.ko){box.innerHTML=`<div class="card sr-vuota"><h3>${T("Stagionalità")}</h3><p class="small">${T("I dati non sono arrivati.")}</p><button type="button" class="tvriprova" id="srriprova">${T("Riprova")}</button></div>`;
    const b=document.getElementById("srriprova");if(b)b.onclick=()=>{console.log("[EdgeValor] stagionalita oraria: nuovo tentativo chiesto dall'utente");avvia();};return;}
   if(!I||!I.simboli||!I.simboli.length){box.innerHTML=`<div class="card sr-vuota"><h3>Ora di Roma</h3><p class="small">Lo storico orario &egrave; in download (17 anni di dati per il forex): le tabelle compaiono qui da sole appena pronte.</p></div>`;return;}
-  const opz=Object.keys(FASI).map(f=>{const s=I.simboli.filter(x=>x.f==f);return s.length?`<optgroup label="${FASI[f]}">${s.map(x=>`<option value="${esc(x.s)}"${x.s==R.sel?" selected":""}>${esc(x.n)}</option>`).join("")}</optgroup>`:"";}).join("");
+  const opz=Object.keys(FASI).map(f=>{const s=I.simboli.filter(x=>x.f==f);return s.length?`<optgroup label="${FASI[f]}">${s.map(x=>`<option value="${esc(x.s)}"${x.s==R.sel?" selected":""}${BASIC&&x.s!=ASSAGGIO?" disabled":""}>${esc(x.n)}${BASIC&&x.s!=ASSAGGIO?" · Premium":""}</option>`).join("")}</optgroup>`:"";}).join("");
   const meta=I.simboli.find(x=>x.s==R.sel)||{};
   let corpo=ebSk(5,40,false);                              // v9.82 sagoma al posto di "Caricamento…"
   // v7.64 strumenti con meno di 10 anni di candele orarie (dati giornalieri da Yahoo): solo Giornaliero/Settimanale/Mensile
@@ -143,10 +148,12 @@ try{(function(){const el=$("stag");if(!el)return;
  // l'indice si scarica solo quando si apre la scheda (il terminale resta leggero)
  let avviato=false;const avvia=()=>{if(avviato)return;avviato=true;
   // v7.93 Basic: la stagionalita' oraria (ora, giorno, settimana in ora di Roma) e' dettaglio Premium
-  if(!EB_PREMIUM&&window.EB_CHIUSE){box.remove();return;}   // v8.07 scheda Stagionalita' chiusa al Basic: un solo lucchetto (45_chiuse.js)
-  if(!EB_PREMIUM){box.innerHTML=ebBlocco("Stagionalità in ora di Roma","Ora per ora, giorno per giorno e mese per mese, con gli effetti affidabili.",{velo:true,righe:4});return;}
+  // v8.07 la scheda era chiusa al Basic. v9.650: resta aperta sullo strumento d'assaggio (vedi sopra)
   box.innerHTML=ebSk(6,40);                                // v9.82 sagoma mentre arriva l'elenco degli strumenti
   R.ko=false;leggiJ(BASE+"indice.json").then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
+   if(BASIC){R.sel=j.simboli.some(x=>x.s==ASSAGGIO)?ASSAGGIO:j.simboli[0].s;   // v9.650 Basic: sempre e solo lo strumento d'assaggio
+    const n=document.querySelector("[data-asn=stag]");if(n)n.textContent=T("Altri")+" "+(j.simboli.length-1)+" "+T("strumenti con Premium");
+    console.log("[EdgeValor] stagionalita: assaggio Basic su",R.sel,"- altri",j.simboli.length-1);}
    if(!j.simboli.some(x=>x.s==R.sel))R.sel=j.simboli[0].s;carica();}else disegna();})
    .catch(e=>{R.idx=null;R.ko=true;avviato=false;console.error("[EdgeValor] stagionalita oraria: indice non arrivato",e);window.ebErrore&&ebErrore("Stagionalità: dati non arrivati","indice - "+String(e&&e.message||e));disegna();});};
  const vis=()=>{if(el.offsetParent!==null)avvia();};

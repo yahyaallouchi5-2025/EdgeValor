@@ -22,8 +22,16 @@
   verifica:["Live","Il registro dei segnali veri e cosa fa il prezzo quando gli speculatori spingono."],
   notizie:["Notizie","Come reagiscono cambi, oro, indici e crypto alle notizie macro, esito per esito."]};
  window.EB_CHIUSE=Object.keys(CHIUSE);
+ // v9.650 ASSAGGIO PER IL BASIC: Stagionalita' (10b_stag_roma.js) e Volatilita' (premium.py lascia uno strumento in D.vol)
+ //   restano aperte su UNO strumento; sotto la scheda vera va il lucchetto con quanti altri strumenti ci sono.
+ //   Senza assaggio (dati mancanti) la scheda torna al solo lucchetto, come prima.
+ const AS=window.EB_ASSAGGIO||{},nVol=(D.assaggio||{}).vol||0,APERTE={stag:!!AS.stag,volat:Object.keys(D.vol||{}).length>0};
+ const SOTTO={stag:[`<span data-asn="stag">Altri strumenti con Premium</span>`,"Valute, indici, materie prime e crypto: finestre, giorni e ore di ogni strumento."],
+  volat:[nVol>1?`Altri ${nVol-1} strumenti con Premium`:"Altri strumenti con Premium","La volatilità di ogni strumento e le correlazioni tra prezzi e flussi."]};
  // 1) schede chiuse
  for(const k in CHIUSE){const s=$(k);if(!s)continue;const [t,x]=CHIUSE[k];
+  if(APERTE[k]){s.insertAdjacentHTML("beforeend",ebBlocco(SOTTO[k][0],SOTTO[k][1],{velo:true,righe:4,cls:"plk-scheda plk-assaggio"}));
+   console.log("[EdgeValor] assaggio Basic aperto:",k);continue;}
   s.innerHTML=`<h2>${t}</h2>${ebBlocco("",x,{velo:true,righe:7,cls:"plk-scheda"})}`;}
  // v9.397 le correlazioni si aprono sotto la volatilita': un solo lucchetto (niente doppione)
  {const sc=$("corr");if(sc&&CHIUSE.corr&&CHIUSE.volat)sc.innerHTML="";}

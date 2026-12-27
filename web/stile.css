@@ -8372,7 +8372,7 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
    finestra a destra, barre anno per anno sotto. Con la vista "Semplice" il dettaglio (ore, giorni, mesi) e' nascosto. */
 .sgs{margin:0 0 22px}
 /* vista Semplice: spariscono le tabelle di dettaglio di questa scheda (tessere di oggi, mappe, e le card sotto) */
-#stag.sgs-solo .sr-oggi,#stag.sgs-solo .sr-det,#stag.sgs-solo>:not(h2):not(p.sub):not(.sr){display:none}
+#stag.sgs-solo .sr-oggi,#stag.sgs-solo .sr-det,#stag.sgs-solo>:not(h2):not(p.sub):not(.sr):not(.plk-assaggio){display:none}
 #stag.sgs-solo .vfsez{border-bottom:0;padding-bottom:0}#stag.sgs-solo .vfcomandi{margin-bottom:16px}
 .sgs-seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
 .sgs-seg button{height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 13.5px/1 inherit;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
@@ -8607,3 +8607,6 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .np-vd>b{justify-self:end;text-align:right;white-space:nowrap;font-size:13.5px;font-weight:700;color:var(--b)}.np-vd.mid>b{color:#f0b84a}.np-vd.down>b{color:var(--s)}
 .np-vd>small{grid-column:1/-1;font-size:12px;color:var(--ink2);line-height:1.35}.np-vd>small b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
 @media(min-width:761px){.np-vivo .np-g{height:138px}.np-vivo .np-ddg{height:40px}}   /* con la riga di verdetto le due card restano alte uguali */
+/* ---------- v9.650 ASSAGGIO PER IL BASIC: lucchetto sotto la scheda aperta su uno strumento ---------- */
+.plk-assaggio{margin-top:18px}
+.plk.plk-scheda.plk-assaggio{min-height:150px}   /* piu' basso del lucchetto a scheda intera: sta sotto una scheda vera */
