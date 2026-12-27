@@ -513,3 +513,8 @@ EB_RX.unshift([/^Esclusi (\d+) mercati: il modello spiega meno del 30% dei loro 
 Object.assign(EB_EN,{"Segnali: nuova regola sul punteggio Mercato":"Signals: new rule for the Market score",
  "Il punteggio Mercato entra nel punteggio finale quando il modello spiega almeno il 30% dei movimenti dello strumento. Negli altri casi il segnale usa il COT. La regola si applica dal prossimo report COT.":"The Market score enters the final score when the model explains at least 30% of the instrument's moves. Otherwise the signal uses COT. The rule applies from the next COT report.",
  "Modello macro non affidabile su questa coppia: conta solo il COT":"Macro model not reliable on this pair: only COT counts"});
+
+// v9.659 Forex: lettura pratica del Carry nella (i) del titolo
+Object.assign(EB_EN,{": interesse annuo sul valore della posizione, applicato dal broker ogni notte. Con il segno":": yearly interest on the position value, applied by the broker every night. With the sign",
+ "comprando la coppia lo incassi e vendendola lo paghi; con il segno":"buying the pair you earn it and selling it you pay it; with the sign",
+ "il contrario.":"the opposite.","il segnale COT è dal lato che incassa.":"the COT signal is on the side that earns it."});
