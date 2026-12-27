@@ -20,6 +20,20 @@
    DEBUG: F12 -> Console -> ebPrezziLista.stato() */
 try{(function(){
  const PONTE="wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws";
+ // v9.667 BIGLIETTO PER I PREZZI IN DIRETTA: il codice di accesso non va piu' nell'indirizzo del WebSocket (restava nei
+ //   registri del server). Il browser non permette intestazioni su un WebSocket, quindi si chiede prima al server un
+ //   biglietto che vale 30 secondi (richiesta con il codice nell'intestazione) e la connessione si apre con quello.
+ //   Risposta: "&b=<biglietto>" da aggiungere all'indirizzo; "" = niente connessione adesso (utente non ammesso o rete
+ //   assente: si riprova al giro dopo); se il server risponde male si usa il vecchio "&token=" e lo si scrive nel
+ //   Registro anomalie, cosi' i prezzi non si fermano e il guasto si vede. Usato anche dal grafico (13c_candele.js).
+ //   DEBUG (F12 -> Console): await ebBiglietto(await ebAccount.token())
+ window.ebBiglietto=async function(tk){if(!tk)return "";let r;
+  try{r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?biglietto=1",{headers:{Authorization:"Bearer "+tk},cache:"no-store"});}
+  catch(e){console.info("[EdgeValor] prezzi in diretta: biglietto non richiesto (rete assente), si riprova");return "";}
+  if(r.status==403){console.info("[EdgeValor] prezzi in diretta: accesso non ammesso");return "";}
+  try{const j=r.ok?await r.json():null;if(j&&j.b)return "&b="+encodeURIComponent(j.b);throw new Error("risposta "+r.status);}
+  catch(e){console.warn("[EdgeValor] prezzi in diretta: biglietto non ottenuto, uso il vecchio accesso",e);try{window.ebErrore&&ebErrore("Prezzi in diretta: biglietto",e);}catch(_){}
+   return "&token="+encodeURIComponent(tk);}};
  const ADM=()=>document.documentElement.classList.contains("eb-admin");
  // ---------- v9.174 chi riceve i prezzi in diretta: fondatore subito, abbonati dopo la risposta del server
  let OK=null,chiesto=0;
@@ -110,7 +124,8 @@ try{(function(){
   if(Date.now()-(RT.aperto||0)<Math.min(RT.attesa||5000,30000))return;           // v9.222 mai piu' di un tentativo per attesa
   RT.aperto=Date.now();
   const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!visibile())return;
-  const ws=new WebSocket(PONTE+"?s="+encodeURIComponent(L)+"&token="+encodeURIComponent(tk));RT.ws=ws;RT.lista=L;
+  const acc=await ebBiglietto(tk);if(!acc||RT.ws||!visibile())return;            // v9.667 biglietto a tempo al posto del codice nell'indirizzo
+  const ws=new WebSocket(PONTE+"?s="+encodeURIComponent(L)+acc);RT.ws=ws;RT.lista=L;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
    if(m.errore){if(/mancante/.test(m.errore))RT.stop=true;else RT.attesa=Math.max(RT.attesa,30000);console.warn("[EdgeValor] prezzi in diretta:",m.errore);return;}   // v9.222 codice scaduto: si riprova
    if(m.s&&m.p>0){RT.attesa=5000;const q=P[m.s]||(P[m.s]={});q.p=m.p;q.t=m.t||Math.floor(Date.now()/1000);q.ws=1;pianifica();}};

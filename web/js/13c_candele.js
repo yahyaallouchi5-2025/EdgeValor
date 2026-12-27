@@ -577,7 +577,7 @@ const SIMT=()=>true||FOND();
    //   che la fonte 1 non ha. Ogni ora entra una volta sola; alla fine le candele tornano in ordine di tempo.
    const viste=new Set(),nuove=[];
    const metti=(righe,rado)=>{for(const x of righe||[]){const t=x[0]*1000;if(t>L&&!viste.has(t)){viste.add(t);nuove.push({t,o:x[1],h:x[2],l:x[3],c:x[4],rado});}}};
-   const ponte=window.ebAccount&&ebAccount.token?ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk)):null)
+   const ponte=window.ebAccount&&ebAccount.token?ebAccount.token().then(tk=>tk?fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?ore="+encodeURIComponent(s[0]),{headers:{Authorization:"Bearer "+tk}}):null)
     .then(r=>r&&r.ok?r.json():null).then(d=>metti(d&&d.b)).catch(()=>{}):Promise.resolve();
    return ponte.then(()=>fetch(EB_RAW+"live/ore.json?t="+Math.floor(Date.now()/6e4),{cache:"no-store"}))
     .then(r=>r&&r.ok?r.json():null).then(d=>metti(d&&d[s[0]],1)).catch(()=>{})
@@ -2159,7 +2159,9 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    if(Date.now()-(RT.aperto||0)<Math.min(RT.attesa||5000,30000))return;          // v9.222 mai piu' di un tentativo per attesa
    RT.aperto=Date.now();
    const tk=await ebAccount.token().catch(()=>null);if(!tk||RT.ws||!qui())return;
-   const ws=new WebSocket("wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?s="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
+   // v9.667 biglietto a tempo (ebBiglietto, 04g_prezzi_lista.js): il codice di accesso non sta piu' nell'indirizzo
+   const acc=window.ebBiglietto?await ebBiglietto(tk):"&token="+encodeURIComponent(tk);if(!acc||RT.ws||!qui())return;
+   const ws=new WebSocket("wss://cwwmqujccwzmqougtedh.supabase.co/functions/v1/prezzi-ws?s="+encodeURIComponent(s[0])+acc);
    RT.ws=ws;
    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
     // v9.222 "non autorizzato" puo' essere un codice d'accesso appena scaduto: si riprova (onclose) con un codice nuovo,
