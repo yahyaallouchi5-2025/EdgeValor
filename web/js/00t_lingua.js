@@ -466,10 +466,10 @@ EB_RX.unshift([/^\): «(\S+)» = da (\S+) (.+?) a (\S+) (.+?)\.$/,(m,a,b,o1,c,o2
 EB_RX.unshift([/^#(\d+) of (\d+) · Sector (.+)$/,(m,a,b,c)=>"#"+a+" of "+b+" · Sector "+(EB_EN[c]||c)]);
 
 // v9.636
-Object.assign(EB_EN,{"Azionario: classifica più pulita":"Stocks: cleaner ranking","Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.":"The Strength column now shows bar and number only: green is strong, blue neutral, red weak. Repeated words on every row are gone."});
+Object.assign(EB_EN,{"Azionario: classifica più pulita":"Stocks: cleaner ranking","Nella colonna Forza barra e numero: verde è forte, azzurro neutro, rosso debole.":"The Strength column shows bar and number: green is strong, blue neutral, red weak."});
 
 // v9.637
-Object.assign(EB_EN,{"Stagionalità: il link mostra il grafico":"Seasonality: the link shows the chart","Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.":"When you share a window, on Telegram and WhatsApp the link already shows the instrument's curve and the next window.","Volatilità: tabella più pulita":"Volatility: cleaner table","L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.":"The unit now appears once in the header, not under every number."});
+Object.assign(EB_EN,{"Stagionalità: il link mostra il grafico":"Seasonality: the link shows the chart","Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.":"When you share a window, on Telegram and WhatsApp the link already shows the instrument's curve and the next window.","Volatilità: tabella più pulita":"Volatility: cleaner table","L'unità di misura è nell'intestazione di ogni colonna.":"The unit of measure is in each column header."});
 
 // v9.638
 Object.assign(EB_EN,{"Terminale più leggero":"Lighter terminal","La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.":"The page is about 17% lighter on every load: the English dictionary is downloaded only when you choose English."});
@@ -479,13 +479,13 @@ Object.assign(EB_EN,{"storicamente sopra la media":"historically above average",
 
 // v9.641
 if(!EB_EN["casi"])EB_EN["casi"]="cases";
-Object.assign(EB_EN,{"Stagionalità: le ore della tua finestra":"Seasonality: the hours of your window","Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto, non più su tutto lo storico.":"The Hours tab now shows how each hour moves inside the chosen period, no longer over the whole history."});
+Object.assign(EB_EN,{"Stagionalità: le ore della tua finestra":"Seasonality: the hours of your window","Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto.":"The Hours tab shows how each hour moves inside the chosen period."});
 
 // v9.646
-Object.assign(EB_EN,{"Volatilità e Correlazioni: testi più ordinati":"Volatility and Correlations: tidier text","Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.":"On phones the values under the monthly bars no longer overlap and the Prices / COT flows switch fits on one line."});
+Object.assign(EB_EN,{"Volatilità e Correlazioni su telefono":"Volatility and Correlations on phones","Valori mensili e selettore Prezzi / Flussi COT più leggibili su telefono.":"Monthly values and the Prices / COT flows switch are easier to read on phones."});
 
 // v9.647
-Object.assign(EB_EN,{"Portafogli: confronto dal 2016":"Portfolios: comparison since 2016","Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.":"In Profile comparison you can pick any year from 2016 to today. Years before the live record are marked as simulated.","Grafico: tutta la storia dei titoli giovani":"Chart: full history for recent listings","Le azioni quotate da poco mostrano ogni seduta dalla quotazione. Prima le prime 199 restavano nascoste.":"Recently listed stocks now show every session since listing. Before, the first 199 were hidden.","Simulato":"Simulated","Mesi calcolati con le regole di oggi sui prezzi di allora (test fuori campione), non registrati dal vivo.":"Months computed with today's rules on past prices (out-of-sample test), not recorded live."});
+Object.assign(EB_EN,{"Portafogli: confronto dal 2016":"Portfolios: comparison since 2016","Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.":"In Profile comparison you can pick any year from 2016 to today. Years before the live record are marked as simulated.","Grafico: tutta la storia dei titoli giovani":"Chart: full history for recent listings","Le azioni quotate da poco mostrano ogni seduta dalla quotazione.":"Recently listed stocks show every session since listing.","Simulato":"Simulated","Mesi calcolati con le regole di oggi sui prezzi di allora (test fuori campione), non registrati dal vivo.":"Months computed with today's rules on past prices (out-of-sample test), not recorded live."});
 EB_RX.unshift([/^Simulato fino a (\w+)$/,(m,a)=>"Simulated until "+(typeof ebMese=="function"?ebMese(a):a)]);
 
 // v9.649 e v9.650: verdetto dal vivo e assaggio per il Basic
@@ -510,6 +510,6 @@ EB_RX.unshift([/^Esclusi (\d+) mercati: il modello spiega meno del 30% dei loro 
  [/^Escluso 1 mercato: il modello spiega meno del 30% dei loro movimenti\.$/,()=>"1 market excluded: the model explains less than 30% of its moves."]);
 
 // v9.656 il Mercato conta solo dove e' affidabile
-Object.assign(EB_EN,{"Segnali: il Mercato conta solo dove è affidabile":"Signals: Market counts only where reliable",
- "Il punteggio Mercato entra nel punteggio finale solo se il modello spiega almeno il 30% dei movimenti dello strumento. Altrove il segnale usa il solo COT. Alcune coppie possono cambiare posizione per questo.":"The Market score enters the final score only if the model explains at least 30% of the instrument's moves. Elsewhere the signal uses COT alone. Some pairs may change position because of this.",
+Object.assign(EB_EN,{"Segnali: nuova regola sul punteggio Mercato":"Signals: new rule for the Market score",
+ "Il punteggio Mercato entra nel punteggio finale quando il modello spiega almeno il 30% dei movimenti dello strumento. Negli altri casi il segnale usa il COT. La regola si applica dal prossimo report COT.":"The Market score enters the final score when the model explains at least 30% of the instrument's moves. Otherwise the signal uses COT. The rule applies from the next COT report.",
  "Modello macro non affidabile su questa coppia: conta solo il COT":"Macro model not reliable on this pair: only COT counts"});

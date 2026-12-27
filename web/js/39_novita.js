@@ -11,16 +11,20 @@
  //   (Apple) e illuminano quello: la funzione apre la pagina al primo giro e restituisce il grafico quando e' pronto
  window.ebNvGraficoAzione=Object.assign(()=>{const g=[...document.querySelectorAll(".azdett .vfc-g")].find(x=>x.offsetWidth);if(g)return g;
   if(!window.__nvAz||Date.now()-window.__nvAz>8000){window.__nvAz=Date.now();try{ebApriTitolo("AAPL");}catch(e){console.warn("[EdgeValor] novita: grafico non aperto",e);}}return null;},{grafico:true});
+ /* REGOLA DI SCRITTURA (Ya, 27/12/2026): qui si comunica SOLO la novita', in modo professionale: cosa trovi e dove.
+    Mai parlare di cosa non andava ("prima...", "non... piu'", "corretto", "tolto", "errore"): letto dagli utenti sembra
+    che ci fossero errori gravi. Correzioni e difetti si spiegano a Ya, non qui. Il test test_novita_tono_9658 lo verifica
+    sulle voci dal 25/12/2026 in poi. */
  const NOVITA=[
-  {d:"2026-12-27T13:30",t:"Segnali: il Mercato conta solo dove è affidabile",x:"Il punteggio Mercato entra nel punteggio finale solo se il modello spiega almeno il 30% dei movimenti dello strumento. Altrove il segnale usa il solo COT. Alcune coppie possono cambiare posizione per questo.",s:"pairs",cambio:true},
-  {d:"2026-12-26T21:11",t:"Grafico: tutta la storia dei titoli giovani",x:"Le azioni quotate da poco mostrano ogni seduta dalla quotazione. Prima le prime 199 restavano nascoste.",s:"azioni"},
+  {d:"2026-12-27T13:30",t:"Segnali: nuova regola sul punteggio Mercato",x:"Il punteggio Mercato entra nel punteggio finale quando il modello spiega almeno il 30% dei movimenti dello strumento. Negli altri casi il segnale usa il COT. La regola si applica dal prossimo report COT.",s:"pairs",cambio:true},
+  {d:"2026-12-26T21:11",t:"Grafico: tutta la storia dei titoli giovani",x:"Le azioni quotate da poco mostrano ogni seduta dalla quotazione.",s:"azioni"},
   {d:"2026-12-26T21:10",t:"Portafogli: confronto dal 2016",x:"Nel Confronto profili scegli ogni anno dal 2016 a oggi. Gli anni prima del registro dal vivo sono segnati come simulati.",s:"port"},
-  {d:"2026-12-26T20:20",t:"Volatilità e Correlazioni: testi più ordinati",x:"Su telefono i valori sotto le barre mensili non si sovrappongono più e il selettore Prezzi / Flussi COT sta su una riga.",s:"volat"},
-  {d:"2026-12-26T17:40",t:"Stagionalità: le ore della tua finestra",x:"Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto, non più su tutto lo storico.",s:"stag",q:".sgs-tab"},
+  {d:"2026-12-26T20:20",t:"Volatilità e Correlazioni su telefono",x:"Valori mensili e selettore Prezzi / Flussi COT più leggibili su telefono.",s:"volat"},
+  {d:"2026-12-26T17:40",t:"Stagionalità: le ore della tua finestra",x:"Nella linguetta Ore vedi come si muove ogni ora dentro il periodo scelto.",s:"stag",q:".sgs-tab"},
   {d:"2026-12-26T16:30",t:"Terminale più leggero",x:"La pagina pesa circa il 17% in meno a ogni apertura: il dizionario inglese si scarica solo se scegli l'inglese.",s:"dash"},
-  {d:"2026-12-26T16:09",t:"Volatilità: tabella più pulita",x:"L'unità di misura sta una volta sola nell'intestazione, non sotto ogni numero.",s:"volat"},
+  {d:"2026-12-26T16:09",t:"Volatilità: tabella più pulita",x:"L'unità di misura è nell'intestazione di ogni colonna.",s:"volat"},
   {d:"2026-12-26T16:10",t:"Stagionalità: il link mostra il grafico",x:"Quando condividi una finestra, su Telegram e WhatsApp il link mostra già la curva dello strumento e la prossima finestra.",s:"stag",q:".sgs-cond"},
-  {d:"2026-12-26T15:20",t:"Azionario: classifica più pulita",x:"Nella colonna Forza restano barra e numero: verde è forte, azzurro neutro, rosso debole. Tolte le parole ripetute su ogni riga.",s:"azioni"},
+  {d:"2026-12-26T15:20",t:"Azionario: classifica più pulita",x:"Nella colonna Forza barra e numero: verde è forte, azzurro neutro, rosso debole.",s:"azioni"},
   {d:"2026-12-25T15:00",t:"Stagionalità più semplice",x:"Per ogni strumento: i prossimi 12 mesi in media e la prossima finestra, con entrata, uscita e quante volte ha funzionato. Le tabelle restano in Dettaglio.",s:"stag"},
   {d:"2026-12-25T13:00",t:"Indici più chiari",x:"Azionario: ogni indice mostra il valore in punti e tre variazioni: ultimo giorno di mercato, da gennaio e 1 anno.",s:"azioni"},
   {d:"2026-12-25T11:01",t:"Salti di apertura sul grafico",x:"Azionario: tra gli indicatori di tendenza trovi i salti ancora aperti e quante volte su 10 si richiudono in 20 sedute.",s:"azioni"},

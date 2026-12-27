@@ -23,6 +23,6 @@ class Soglia(unittest.TestCase):
         self.assertIn("FX_MKT=D.pairs.some(p=>p.macro!=null)", leggi("web/js/05_forex.js"))   # v9.657 colonna Mercato solo se serve
         self.assertIn("""${FX_MKT?'<th class="num">Mercato</th>':""}""", leggi("web/js/05_forex.js"))
         self.assertIn("Conta solo dove è affidabile", leggi("web/js/11_guida.js"))
-        self.assertIn("Segnali: il Mercato conta solo dove è affidabile", leggi("web/js/39_novita.js"))
+        self.assertIn("Segnali: nuova regola sul punteggio Mercato", leggi("web/js/39_novita.js"))
 if __name__ == "__main__":
     unittest.main()
