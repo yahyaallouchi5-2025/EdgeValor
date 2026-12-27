@@ -45,11 +45,13 @@ try{(function(){
  //   prezzo di adesso al server (funzione registra-ore ?prezzo=, EODHD). Se nemmeno quello arriva: nessun prezzo
  //   (la finestra lo dice), mai un prezzo vecchio spacciato per attuale.
  const FRESCO=20*60;const PXM={},PREV={};   // PREV = chiusura di ieri per simbolo (linee della variazione del giorno)
+ // v9.666 il codice di accesso viaggia nell'intestazione Authorization e non nell'indirizzo: cosi' non resta nei registri
+ //   del server (funzione registra-ore, che accetta ancora "?token=" per i terminali aperti con una versione precedente).
  async function prezzo(sym){if(!ST.live||Date.now()-ST.liveT>60000){try{ST.live=(await ebVivo()).graf||{};ST.liveT=Date.now();}catch(e){ST.live=ST.live||{};}}
   const x=ST.live[sym];if(x&&x.p>0&&x.t&&Date.now()/1000-x.t<=FRESCO){if(x.prev>0)PREV[sym]=x.prev;return {p:x.p,prev:x.prev||null};}
   const m=PXM[sym];if(m&&Date.now()-m.t<20000)return m.v;          // stesso prezzo per 20 secondi: niente richieste a raffica
   try{const tk=await ebAccount.token();
-   if(tk){const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(sym)+"&token="+encodeURIComponent(tk));
+   if(tk){const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(sym),{headers:{Authorization:"Bearer "+tk}});
     if(r.ok){const j=await r.json();if(j&&j.p>0){const v={p:j.p,prev:j.prev||null,fermo:!(j.t>0&&Date.now()/1000-j.t<=FRESCO)};PXM[sym]={t:Date.now(),v};if(j.prev>0)PREV[sym]=j.prev;return v;}}}}catch(e){}
   return null;}
 

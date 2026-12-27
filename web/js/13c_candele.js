@@ -2183,7 +2183,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
     if(S.vivo&&S.vivo.ws&&Date.now()-(RT.ultimo||0)<45000)return;
     if(S.vivo&&!S.vivo.ws&&Date.now()/1000-S.vivo.t<120&&!S.vivo.ris)return;             // giro live fresco
     try{const tk=await ebAccount.token();if(!tk)return;
-     const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(s[0])+"&token="+encodeURIComponent(tk));
+     const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/registra-ore?prezzo="+encodeURIComponent(s[0]),{headers:{Authorization:"Bearer "+tk}});
      if(!r.ok)return;const j=await r.json();if(!(j&&j.p>0))return;
      if(S.vivo&&S.vivo.ws&&Date.now()-(RT.ultimo||0)<45000)return;
      S.vivo={p:j.p,t:j.t||Math.floor(Date.now()/1000),prev:j.prev>0?j.prev:(S.vivo&&S.vivo.prev)||0,ris:1};candelaViva();if(S.B[S.tf])ridisegna();}catch(_){}};
