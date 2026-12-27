@@ -497,3 +497,6 @@ EB_RX.unshift([/^Altri (\d+) strumenti con Premium$/,(m,a)=>"Other "+a+" instrum
  [/^(.+) · Premium$/,(m,a)=>(typeof T=="function"?T(a):a)+" · Premium"],
  [/^Drawdown uguale o più ampio in$/,()=>"Drawdown equal or wider in"],[/^Rendimento uguale o più basso in$/,()=>"Return equal or lower in"],
  [/^periodi di (\d+) settimane$/,(m,a)=>"periods of "+a+" weeks"]);
+
+// v9.652 data del driver nella scheda Macro
+Object.assign(EB_EN,{"Dato del":"Data as of"});

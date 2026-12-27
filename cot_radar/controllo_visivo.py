@@ -98,7 +98,11 @@ CONTROLLO = r"""(dove)=>{const out=[],W=innerWidth;
 #   3) grafico: aprendo il primo strumento, la finestra deve occupare tutto lo schermo e i suoi (i) restare dentro.
 PROVE = r"""async (schermo)=>{const out=[],dorme=ms=>new Promise(r=>setTimeout(r,ms)),W=innerWidth,H=innerHeight;
  const fuori=b=>{const r=b.getBoundingClientRect();return r.width>2&&(r.left<-2||r.right>W+2||r.top<-2);};
- const prova=(nome,ds)=>{let n=0;for(const d of ds){if(!d.offsetParent)continue;d.open=true;const b=d.querySelector(":scope>div");
+ // v9.652 il fumetto viene messo in posizione dall'evento "toggle", che parte un attimo DOPO l'apertura: si aspetta
+ //   prima di misurare. Misurando subito, i fumetti della Stagionalita' (aperta al Basic dalla v9.650) risultavano
+ //   fuori dallo schermo anche se con un clic vero stanno dentro (verificato il 27/12/2026 su PC e telefono).
+ //   Prima di aprirlo il fumetto si porta al centro dello schermo, come fa chi lo tocca: uno sotto la piega non viene riposizionato.
+ const prova=async(nome,ds)=>{let n=0;for(const d of ds){if(!d.offsetParent)continue;d.scrollIntoView({block:"center"});await dorme(30);d.open=true;await dorme(60);const b=d.querySelector(":scope>div");
    if(b&&fuori(b)&&n++<3)out.push(`fumetto (i) fuori dallo schermo in ${nome}: "${(b.textContent||"").trim().slice(0,40)}"`);d.open=false;}};
  if(schermo=="PC"){const q=document.getElementById("hdq");
   if(!q)out.push("ricerca in alto assente");
@@ -106,13 +110,13 @@ PROVE = r"""async (schermo)=>{const out=[],dorme=ms=>new Promise(r=>setTimeout(r
    // v9.97 fino a 4 secondi: al primo input la pagina scarica l'elenco delle aziende (prima si aspettavano 400 ms)
    let n=0;for(let i=0;i<20&&!n;i++){await dorme(200);n=document.querySelectorAll("#hdris .hdr-r").length;}if(!n)out.push("ricerca in alto: nessun risultato per \"eur\"");
    q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));q.blur();}}
- prova("pagina",[...document.querySelectorAll("details.info")].slice(0,60));
+ await prova("pagina",[...document.querySelectorAll("details.info")].slice(0,60));
  const tv=[...document.querySelectorAll("[data-tv]")].find(x=>x.offsetParent);
  if(tv&&typeof apriGrafico=="function"){try{apriGrafico(tv.dataset.tv);}catch(e){out.push("grafico non aperto: "+String(e).slice(0,60));}
   await dorme(1500);const m=document.getElementById("tvmodal"),p=document.querySelector(".tvpannello");
   if(!m||m.hidden)out.push("grafico non aperto");
   else{if(p&&p.getBoundingClientRect().width<W-4)out.push(`grafico non a tutto schermo (${Math.round(p.getBoundingClientRect().width)} px su ${W})`);
-   prova("grafico",[...m.querySelectorAll("details.info")]);const x=document.getElementById("tvchiudi");if(x)x.click();await dorme(300);}}
+   await prova("grafico",[...m.querySelectorAll("details.info")]);const x=document.getElementById("tvchiudi");if(x)x.click();await dorme(300);}}
  return out;}"""
 
 
