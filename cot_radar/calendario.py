@@ -150,6 +150,27 @@ def uscita_fed(giovedi):
     return d
 
 
+def tolleranza_fed(ore=18, adesso=None):
+    """v9.660 ore di tolleranza tra l'uscita del bilancio Fed (giovedi' 16:30 NY) e il caricamento su FRED.
+    Di norma FRED lo carica entro la mattina dopo (18 ore). Se quella scadenza cade di sabato, domenica o in una
+    festa federale USA, FRED non aggiorna: la scadenza slitta al primo giorno lavorativo, stessa ora.
+    Caso reale: bilancio del 23/12/2026, uscita giovedi' 24, scadenza venerdi' 25 (Natale) -> lunedi' 28. Senza questa
+    regola il Registro anomalie segnava "Bilancio Fed: in ritardo" per tutto il fine settimana di Natale.
+    DEBUG: python -c "from cot_radar import calendario as c; print(c.tolleranza_fed())" """
+    now = adesso or utcnow()
+    d = now.date() + timedelta(days=1)
+    while d.weekday() != 3 or et_to_utc(uscita_fed(d), 16, 30) > now:      # ultima uscita reale gia' passata
+        d -= timedelta(days=1)
+    uscita = et_to_utc(uscita_fed(d), 16, 30)
+    scad = uscita + timedelta(hours=ore)
+    fest = _feste3(d.year)
+    giorno = (scad - timedelta(hours=5)).date()                           # giorno di New York della scadenza
+    while giorno.weekday() >= 5 or giorno in fest:
+        scad += timedelta(days=1)
+        giorno += timedelta(days=1)
+    return (scad - uscita).total_seconds() / 3600
+
+
 def weekly_schedule(last_date, weekday, hh, mm, offset, tolleranza_ore=0, sposta=None):
     """Per un dato settimanale pubblicato il giorno `weekday` (0=lunedi') alle hh:mm di New York,
     riferito a `offset` giorni prima della pubblicazione (COT: venerdi', dati del martedi' -> offset 3).
@@ -215,7 +236,10 @@ def sources_status(cache, status, errors, assets, mort, fred):
 
     if "WALCL" in fred:
         lf = fred["WALCL"][-1][0]
-        f = weekly_schedule(lf, 3, 16, 30, 1, tolleranza_ore=18, sposta=uscita_fed)       # giovedi' 16:30 NY, dati del mercoledi'; FRED entro la mattina dopo
+        tol_fed = tolleranza_fed(18)                                                       # v9.660 18 ore lavorative (feste e weekend non contano)
+        f = weekly_schedule(lf, 3, 16, 30, 1, tolleranza_ore=tol_fed, sposta=uscita_fed)  # giovedi' 16:30 NY, dati del mercoledi'; FRED entro la mattina dopo
+        if tol_fed > 18:
+            log.info("bilancio Fed: tolleranza estesa a %.0f ore (festa o fine settimana dopo l'uscita)", tol_fed)
         out.append({"name": "Bilancio Fed", "last": fd(lf), "next": fdt(f["next"]), "next_ms": f["next_ms"],
                     "rinvio": _feste3(f["next_nominale"].year).get(f["next_nominale"], ""),   # v7.65 festa di giovedi'
                     "nominale": f["nominale"], "nominale_ms": f["nominale_ms"],

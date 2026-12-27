@@ -1710,10 +1710,14 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  //   massimo toccato dall'inizio del registro. Stessa lettura della striscia del Simulato, sugli stessi giorni del grafico
  //   sopra. Serie in %: dal rendimento cumulato r si ricava il valore (1 + r/100), il suo massimo progressivo (mai sotto
  //   il valore di partenza) e la distanza dal massimo. Sotto 5 giorni di registro la striscia non si mostra.
+ // v9.660 ATTENZIONE: i numeri del drawdown NON portano "data-npv". Quel marcatore e' riservato ai due rendimenti in
+ //   testa alla card (profilo e S&P 500): il controllo "Portafogli, dal vivo" (50_controlli.js) li legge tutti e li
+ //   confronta col dato. Con data-npv anche sul drawdown il Registro anomalie segnalava "atteso -1,2% +3,4%, mostrato
+ //   -1,2% +3,4% -8,6% -8,3%" a ogni giro (dal 26/12/2026 alle 22, v9.648).
  const npDD=a=>{let m=1;return a.map(r=>{const v=1+r/100;if(v>m)m=v;return (v/m-1)*100;});};
  function npVivoDD(S){if(S.p.length<5)return "";const dp=npDD(S.p),ds=npDD(S.sp),lo=Math.min(...dp,...ds,-0.5),H=50,Y=v=>(2+v/lo*(H-6)).toFixed(1),n=dp.length-1,
    d=v=>v.map((y,i)=>(i?"L":"M")+(i/n*400).toFixed(1)+" "+Y(y)).join(""),mp=Math.min(...dp),ms=Math.min(...ds);
-  return `<div class="np-ddv"><div class="np-ddh"><span>Drawdown</span><span class="np-ddn"><b class="${npCl(mp)}" data-npv="dp">${npPc(mp)}</b><small>S&amp;P 500 <b data-npv="ds">${npPc(ms)}</b></small></span></div>
+  return `<div class="np-ddv"><div class="np-ddh"><span>Drawdown</span><span class="np-ddn"><b class="${npCl(mp)}">${npPc(mp)}</b><small>S&amp;P 500 <b>${npPc(ms)}</b></small></span></div>
    <div class="np-ddg"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d(dp)}L400 2L0 2Z"/><path class="b" d="${d(ds)}"/><path class="p" d="${d(dp)}"/></svg><i hidden></i></div></div>`;}
  // v9.649 (Ya, 26/12/2026: "da analista, cosa manca") VERDETTO: il dal vivo si sta comportando come il Simulato?
  //   Stessa misura sui due lati: la curva settimanale del profilo (p.curva), che contiene sia la storia simulata sia le
