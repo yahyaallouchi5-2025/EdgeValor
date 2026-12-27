@@ -102,7 +102,10 @@ PROVE = r"""async (schermo)=>{const out=[],dorme=ms=>new Promise(r=>setTimeout(r
  //   prima di misurare. Misurando subito, i fumetti della Stagionalita' (aperta al Basic dalla v9.650) risultavano
  //   fuori dallo schermo anche se con un clic vero stanno dentro (verificato il 27/12/2026 su PC e telefono).
  //   Prima di aprirlo il fumetto si porta al centro dello schermo, come fa chi lo tocca: uno sotto la piega non viene riposizionato.
- const prova=async(nome,ds)=>{let n=0;for(const d of ds){if(!d.offsetParent)continue;d.scrollIntoView({block:"center"});await dorme(30);d.open=true;await dorme(60);const b=d.querySelector(":scope>div");
+ const prova=async(nome,ds)=>{let n=0;for(const d of ds){if(!d.offsetParent)continue;d.scrollIntoView({block:"center",behavior:"instant"});await dorme(30);d.open=true;await dorme(60);const b=d.querySelector(":scope>div");
+   // v9.653 sul telefono il fumetto viene messo in posizione al fotogramma successivo, che sulla macchina di prova
+   //   puo' arrivare tardi: finche' risulta fuori ed e' ancora aperto si aspetta, fino a 0,9 secondi in tutto
+   for(let i=0;b&&d.open&&fuori(b)&&i<14;i++)await dorme(60);
    if(b&&fuori(b)&&n++<3)out.push(`fumetto (i) fuori dallo schermo in ${nome}: "${(b.textContent||"").trim().slice(0,40)}"`);d.open=false;}};
  if(schermo=="PC"){const q=document.getElementById("hdq");
   if(!q)out.push("ricerca in alto assente");

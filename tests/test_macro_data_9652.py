@@ -12,7 +12,8 @@ class Macro(unittest.TestCase):
         self.assertIn('${d.al?`<div><dt>Dato del</dt><dd>${esc(String(d.al).split("-").reverse().join("/"))}</dd></div>`:""}', s)
     def test_controllo_visivo_apre_come_un_utente(self):
         s = leggi("cot_radar/controllo_visivo.py")
-        self.assertIn('d.scrollIntoView({block:"center"});await dorme(30);d.open=true;await dorme(60);', s)
+        self.assertIn('d.scrollIntoView({block:"center",behavior:"instant"});await dorme(30);d.open=true;await dorme(60);', s)
+        self.assertIn("for(let i=0;b&&d.open&&fuori(b)&&i<14;i++)await dorme(60);", s)   # v9.653 aspetta il posizionamento
         self.assertIn('await prova("pagina"', s)
         self.assertIn('await prova("grafico"', s)
 if __name__ == "__main__":
