@@ -22,7 +22,13 @@ try{(function(){const sig=$("sig");if(!sig)return;
   [/new year.?s eve/i,"San Silvestro"],[/new year/i,"Capodanno"],[/good friday/i,"Venerd&igrave; Santo"],[/easter monday/i,"Pasquetta"],
   [/labou?r/i,"Festa del lavoro"],[/independence/i,"Giorno dell'Indipendenza"],[/memorial/i,"Memorial Day"],[/juneteenth/i,"Juneteenth"],
   [/martin luther|mlk/i,"Martin Luther King Day"],[/president|washington/i,"Presidents' Day"]];
- const nomeIt=n=>{const x=IT.find(r=>r[0].test(n||""));return x?x[1]:esc(n||"festivit&agrave;");};
+ // v9.670 (Ya, 28/12/2026: "borse chiuse oggi lunedi' Santo Stefano. Ma davvero?") GIORNO DI RECUPERO: quando Natale,
+ //   Santo Stefano o Capodanno cadono di sabato o domenica, Londra, Canada e Australia chiudono il primo giorno feriale
+ //   dopo. Il dato e' giusto, ma "Santo Stefano" di lunedi' 28 sembra un errore: se la data non e' quella vera della
+ //   festa (o il calendario la chiama "substitute/observed"), accanto al nome si scrive "giorno di recupero".
+ const FISSE=[[/boxing/i,"12-26"],[/christmas eve/i,"12-24"],[/christmas/i,"12-25"],[/new year.?s eve/i,"12-31"],[/new year/i,"01-01"]];
+ const recupero=(n,ymd)=>{if(/substitute|observed|in lieu/i.test(n||""))return true;const f=FISSE.find(r=>r[0].test(n||""));return !!(f&&ymd&&ymd.slice(5)!=f[1]);};
+ const nomeIt=(n,ymd)=>{const x=IT.find(r=>r[0].test(n||""));return (x?x[1]:esc(n||"festivit&agrave;"))+(recupero(n,ymd)?", "+T("giorno di recupero"):"");};
  const GGL=["domenica","luned&igrave;","marted&igrave;","mercoled&igrave;","gioved&igrave;","venerd&igrave;","sabato"];
  const romaYmd=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(d);
  function giornoTxt(ymd){const oggi=romaYmd(new Date()),dom=romaYmd(new Date(Date.now()+864e5));
@@ -59,7 +65,7 @@ try{(function(){const sig=$("sig");if(!sig)return;
   // 2) borse chiuse per festivita' (oggi e i prossimi 3 giorni)
   const chiuse=window.ebMercati&&ebMercati.feste?ebMercati.feste(3):[];
   // v9.546 non piu' nell'avviso in cima: una riga nella card "Prossimi dati ad alto impatto" (04i_benvenuto.js)
-  window.ebChiuse=chiuse.map(f=>({ymd:f.ymd,m:f.mercati,nome:f.nome,t:`${f.mercati.length>1?T("Borse chiuse"):T("Borsa chiusa")}: ${f.mercati.join(", ")} (${nomeIt(f.nome)})`}));
+  window.ebChiuse=chiuse.map(f=>({ymd:f.ymd,m:f.mercati,nome:f.nome,t:`${f.mercati.length>1?T("Borse chiuse"):T("Borsa chiusa")}: ${f.mercati.join(", ")} (${nomeIt(f.nome,f.ymd)})`}));
   try{window.dispatchEvent(new Event("eb-chiuse"));}catch(e){}
   // 3) festa federale USA con Wall Street aperta (oggi e i prossimi 3 giorni)
   for(let k=0;k<=3;k++){const ymd=romaYmd(new Date(Date.now()+k*864e5)),y=+ymd.slice(0,4),nome=festeUsa(y)[ymd]||festeUsa(y+1)[ymd];   // y+1: Capodanno di sabato si osserva il 31/12

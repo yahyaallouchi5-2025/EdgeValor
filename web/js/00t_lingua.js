@@ -535,3 +535,6 @@ Object.assign(EB_EN,{"Ampiezza compressa":"Compressed breadth","Ampiezza in dete
  "Due righe che compaiono solo quando il dato è informativo: la quota di titoli USA sopra la media a 200 giorni quando scende sotto il 50%, e il distacco delle Magnifiche 7 dall'S&P 500 quando supera 10 punti in 3 mesi. Nel fumetto (i) la frequenza storica.":"Two lines shown only when the data is informative: the share of US stocks above their 200-day average when it falls below 50%, and the gap between the Magnificent 7 and the S&P 500 when it exceeds 10 points over 3 months. The (i) gives the historical frequency."});
 EB_RX.unshift([/^(\d+)% dei titoli USA sopra la media a 200 giorni$/,(m,a)=>a+"% of US stocks above their 200-day average"],
  [/^le 7 a \+(\d+) punti sull'S&P 500 in 3 mesi$/,(m,a)=>"the 7 at +"+a+" points over the S&P 500 in 3 months"]);
+
+// v9.670 inglese: festivita' di borsa recuperata in un giorno feriale
+Object.assign(EB_EN,{"giorno di recupero":"substitute day"});
