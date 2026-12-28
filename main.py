@@ -232,6 +232,8 @@ def main(argv):
                 azioni.copia_nel_sito(folder)
                 from cot_radar import pattern
                 pattern.copia_nel_sito(folder)
+                from cot_radar import orari_sito                 # v9.669 Stagionalita' oraria nel sito, protetta
+                orari_sito.copia_nel_sito(folder)
         except Exception:
             log.warning("dati azioni non copiati nel sito:\n%s", traceback.format_exc())
         try:                                 # v9.390 valori usciti e settimana da fonti pubbliche (EODHD senza calendario)

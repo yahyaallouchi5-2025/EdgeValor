@@ -149,7 +149,8 @@ try{(function(){
  const ORS={};                                   // simbolo -> dati | null (non arrivato) | undefined (mai chiesto)
  const ORSP={};                                  // simbolo -> promessa in corso
  function oreSett(sym){if(sym in ORS)return Promise.resolve(ORS[sym]);
-  return ORSP[sym]||(ORSP[sym]=fetch(EB_RAW+"orari/pubblico/oresett/"+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  return ORSP[sym]||(ORSP[sym]=fetch("../orari/oresett/"+encodeURIComponent(sym)+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null)   // v9.669 prima dal sito (protetto), poi dal ramo
+   .then(j=>j&&j.w?j:fetch(EB_RAW+"orari/pubblico/oresett/"+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():null)).catch(()=>null).then(j=>{
    ORS[sym]=j&&j.w?j:null;delete ORSP[sym];console.log("[EdgeValor] stagionalita semplice: ore per settimana",sym,ORS[sym]?Object.keys(ORS[sym].w).length+" settimane":"non disponibili");return ORS[sym];}));}
  const settIso=iso=>{const d=new Date(iso+"T12:00:00Z"),g=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-g+3);const a=new Date(Date.UTC(d.getUTCFullYear(),0,4,12));return 1+Math.round(((d-a)/864e5-3+((a.getUTCDay()+6)%7))/7);};
  function oreFinV(J,f){const W=new Set();for(let k=0;k<=f.giorni;k++)W.add(settIso(piu(f.entrata,k)));

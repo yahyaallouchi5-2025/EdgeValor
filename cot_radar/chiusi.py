@@ -36,7 +36,11 @@ PREMIUM = {
         "titoli", "bilanci", "bilanci_storia", "dividendi", "notizie", "intraday", "profili", "indice.json", "top.json",
         "satellite.json", "bilanci.json", "mag7.json", "miliardari.json", "insider_gruppo.json")],
     "storico": ["portafogli/*.json", "segnali/dati_notifiche.json", "segnali/fotografia.json"],
+    # v9.669 Stagionalita' oraria: tabelle di ogni strumento e ore per settimana (orari_sito.py le porta nel sito)
+    "orari": ["pubblico/*.json", "pubblico/oresett"],
 }
+# file che restano in chiaro anche se rientrano negli elenchi sopra: l'elenco degli strumenti e l'assaggio del Basic
+ESCLUSI = {"orari": ("pubblico/indice.json", "pubblico/EURUSD.FOREX.json", "pubblico/oresett/EURUSD.FOREX.json")}
 
 
 class ChiaveErrata(RuntimeError):
@@ -82,7 +86,8 @@ def elenco(cartella, tipo):
                 out += [os.path.join(r, f) for r, _, ff in os.walk(p) for f in ff]
             else:
                 out.append(p)
-    return sorted(os.path.relpath(p, cartella).replace(os.sep, "/") for p in out)
+    via = ESCLUSI.get(tipo, ())
+    return sorted(n for n in (os.path.relpath(p, cartella).replace(os.sep, "/") for p in out) if n not in via)
 
 
 def _leggi(p):

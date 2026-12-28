@@ -53,7 +53,8 @@ class AggiornamentoERiprova(unittest.TestCase):
     def test_stagionalita_riprova(self):
         s = leggi("web", "js", "10b_stag_roma.js")
         self.assertIn("const leggiJ=(u,n=3)=>", s)
-        self.assertIn('leggiJ(BASE+"indice.json")', s)
+        self.assertIn('leggiS("indice.json")', s)                         # v9.669 prima dal sito...
+        self.assertIn("return leggiJ(BASE+nome);", s)                     # ...poi dal ramo, con i nuovi tentativi di prima
         self.assertIn("R.ko=true;avviato=false;", s)                       # riaprendo la scheda si riprova
         self.assertIn('id="srriprova"', s)
         self.assertIn('ebErrore("Stagionalità: dati non arrivati"', s)

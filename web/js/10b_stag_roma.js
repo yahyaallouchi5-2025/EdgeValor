@@ -141,17 +141,24 @@ try{(function(){const el=$("stag");if(!el)return;
  //   mancata (rete, ramo dei dati riscritto in quell'istante) lasciava la scheda vuota fino al ricaricamento della pagina,
  //   senza nuovi tentativi e senza traccia. Ora ogni lettura riprova altre due volte (dopo 3 e 6 secondi); se manca ancora
  //   compare "Riprova" e il motivo va nel Registro anomalie.
+ // v9.669 (Ya, 27/12/2026: "dati non piu' scaricabili da fuori") le tabelle si leggono PRIMA DAL SITO (../orari/, protette
+ //   con la chiave Premium come i file delle azioni: orari_sito.py), e solo se li' non ci sono dal ramo dei dati, come prima.
+ //   Un file vuoto dal sito (utente senza Premium) conta come "non disponibile": si ripiega sul ramo. DEBUG: in Console
+ //   compare da dove e' arrivato ogni file.
+ const leggiS=nome=>fetch("../orari/"+nome,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(premJ)
+  .then(j=>{if(!j||!Object.keys(j).length)throw new Error("file protetto");return j;})
+  .catch(e=>{console.info("[EdgeValor] stagionalita oraria:",nome,"non letto dal sito ("+String(e&&e.message||e)+"), provo dal ramo dei dati");return leggiJ(BASE+nome);});
  const leggiJ=(u,n=3)=>fetch(u).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
   .catch(e=>{if(n>1){console.warn("[EdgeValor] stagionalita oraria: lettura mancata, nuovo tentativo",u.split("/pubblico/")[1],String(e&&e.message||e));return new Promise(ok=>setTimeout(ok,3000*(4-n))).then(()=>leggiJ(u,n-1));}throw e;});
  function carica(){disegna();if(R.dati[R.sel])return;const sy=R.sel;
-  leggiJ(BASE+encodeURIComponent(sy)+".json").then(j=>{if(j){R.dati[sy]=j;if(R.sel==sy)disegna();}})
+  leggiS(encodeURIComponent(sy)+".json").then(j=>{if(j){R.dati[sy]=j;if(R.sel==sy)disegna();}})
    .catch(e=>{console.error("[EdgeValor] stagionalita oraria:",sy,e);window.ebErrore&&ebErrore("Stagionalità: dati non arrivati",sy+" - "+String(e&&e.message||e));});}
  // l'indice si scarica solo quando si apre la scheda (il terminale resta leggero)
  let avviato=false;const avvia=()=>{if(avviato)return;avviato=true;
   // v7.93 Basic: la stagionalita' oraria (ora, giorno, settimana in ora di Roma) e' dettaglio Premium
   // v8.07 la scheda era chiusa al Basic. v9.650: resta aperta sullo strumento d'assaggio (vedi sopra)
   box.innerHTML=ebSk(6,40);                                // v9.82 sagoma mentre arriva l'elenco degli strumenti
-  R.ko=false;leggiJ(BASE+"indice.json").then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
+  R.ko=false;leggiS("indice.json").then(j=>{R.idx=j;if(j&&j.simboli&&j.simboli.length){try{const k=JSON.parse(localStorage.getItem("ebStagLink")||"null");if(k&&k.s&&Date.now()-k.t<864e5&&j.simboli.some(x=>x.s==k.s))R.sel=k.s;}catch(_){}   /* v9.631 strumento del link condiviso */
    if(BASIC){R.sel=j.simboli.some(x=>x.s==ASSAGGIO)?ASSAGGIO:j.simboli[0].s;   // v9.650 Basic: sempre e solo lo strumento d'assaggio
     const n=document.querySelector("[data-asn=stag]");if(n)n.textContent=T("Altri")+" "+(j.simboli.length-1)+" "+T("strumenti con Premium");
     console.log("[EdgeValor] stagionalita: assaggio Basic su",R.sel,"- altri",j.simboli.length-1);}

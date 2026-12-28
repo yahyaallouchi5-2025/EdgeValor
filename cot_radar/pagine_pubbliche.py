@@ -520,7 +520,9 @@ JS_STAG = r"""<script>(function(){
   __CALCOLO__
   var C=window.ebStagScelta,gm=function(iso){var p=iso.split("-");return (+p[2])+" "+MB[+p[1]-1];},fx=function(v,d){return v.toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});},
       sg=function(v,d){d=d==null?2:d;return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d)+"%";},cl=function(v){return v>0?"up":v<0?"down":"";},esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
-  fetch(EB_RAW+"orari/pubblico/"+encodeURIComponent(sym)+".json").then(function(r){return r.ok?r.json():null;}).then(function(X){
+  // v9.669 prima il file "semplice" del sito (solo nome e Stagionalita' semplice: orari_sito.py), poi quello del ramo
+  var leggi=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
+  leggi("https://edgevalor.com/orari/semplice/"+encodeURIComponent(sym)+".json").then(function(X){return X&&X.smart?X:leggi(EB_RAW+"orari/pubblico/"+encodeURIComponent(sym)+".json");}).then(function(X){
     var sm=X&&X.smart;if(!sm||!sm.anni)return no("Questo strumento non ha la stagionalità.");var a=sm.anni[A]||sm.anni["10"];if(!a)return no("Periodo non disponibile.");
     return C.serie(sym).then(function(Z){if(!Z)return no("Dati non disponibili in questo momento. Riprova tra poco.");
       var anni=[];for(var y=+a.dal;y<=+a.al;y++)anni.push(y);
