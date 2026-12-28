@@ -8644,3 +8644,20 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .np-vd>small{order:1}.np-vd>.np-vdl{order:2}.np-vd>b{order:3}
 .np-vd{align-items:center;row-gap:5px}
 @media (min-width:901px){.np-vd>.np-vdl,.np-vd>b{position:relative;top:2px}}
+
+/* v9.676 Crypto: statistica della zona a colpo d'occhio e riga aperta di una moneta unita al suo profilo (una card sola) */
+.ocstat{margin-top:14px;padding:16px 18px;border-radius:16px;gap:20px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--zc) 12%,var(--card)),var(--card))}
+.ocs-n{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.ocstat .ocs-n>b{font:800 40px/1 "Inter",system-ui,sans-serif;letter-spacing:-.02em;color:var(--zc)}.ocstat .ocs-n>b small{font-size:17px;font-weight:700;color:var(--ink2);letter-spacing:0}
+.ocs-n>i{display:flex;gap:5px}.ocs-n>i u{width:10px;height:10px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--zc) 60%,transparent);text-decoration:none}.ocs-n>i u.on{background:var(--zc);border-color:var(--zc)}
+.ocs-t{min-width:0;display:flex;flex-direction:column;gap:4px}.ocs-t>strong{font-size:16px;font-weight:700;color:var(--ink);line-height:1.3}
+.ocstat .ocs-t>span{font-size:13px;color:var(--mute);line-height:1.4}
+.ocs-k{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ocs-k em{font-style:normal;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--ink2);background:rgba(125,133,148,.14);white-space:nowrap}
+.ocstat .ocs-k em b{font:800 13.5px "Inter",system-ui,sans-serif;margin-left:4px;color:inherit}.ocs-k em.up{background:rgba(79,214,163,.14)}.ocs-k em.up b{color:var(--b)}.ocs-k em.dn{background:rgba(242,113,107,.14)}.ocs-k em.dn b{color:var(--s)}
+@media (max-width:760px){.ocstat{flex-direction:row;align-items:flex-start;gap:16px;padding:16px}.ocstat .ocs-n>b{font-size:34px}.ocs-n>i{flex-wrap:wrap;max-width:105px}}
+/* riga aperta + profilo: stesso bordo, stessa larghezza, angoli continui; niente anello del tocco (lo stato lo dice il bordo) */
+.mz-rc[aria-expanded="true"]{border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-bottom:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--acc) 6%,var(--card));padding:8px 12px;margin:6px -12px 0;width:calc(100% + 24px)}
+.mz-rc[aria-expanded="true"]:focus-visible{outline:0}
+.mz-rc[aria-expanded="true"]+.cyprof{margin:0 -12px 10px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px 16px 18px}
+.mz-rc[aria-expanded="true"]+.cyprof+.mz-r{border-top:0}
+@media (max-width:760px){.mz-rc[aria-expanded="true"]{padding:8px 10px;margin:6px -10px 0;width:calc(100% + 20px)}.mz-rc[aria-expanded="true"]+.cyprof{margin:0 -10px 10px;padding:14px 14px 16px}}
