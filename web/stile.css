@@ -8661,3 +8661,11 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .mz-rc[aria-expanded="true"]+.cyprof{margin:0 -12px 10px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px 16px 18px}
 .mz-rc[aria-expanded="true"]+.cyprof+.mz-r{border-top:0}
 @media (max-width:760px){.mz-rc[aria-expanded="true"]{padding:8px 10px;margin:6px -10px 0;width:calc(100% + 20px)}.mz-rc[aria-expanded="true"]+.cyprof{margin:0 -10px 10px;padding:14px 14px 16px}}
+
+/* v9.677 Community: Mi piace sotto il commento (tasto piccolo con il numero; acceso quando l'ho messo io) */
+.idcmp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:30px;margin-top:6px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 12.5px system-ui;cursor:pointer;transition:color .15s,border-color .15s,background .15s,transform .1s;font-variant-numeric:tabular-nums}
+.idcmp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.idcmp span:empty{display:none}
+.idcmp.on{color:var(--b);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 12%,transparent)}
+.idcmp:active{transform:scale(.94)}.idcmp:disabled{opacity:.6;cursor:progress}.idcmp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (hover:hover){.idcmp:hover{color:var(--ink);border-color:color-mix(in srgb,var(--b) 55%,transparent)}}
+@media (max-width:600px){.idcmp{min-height:34px;padding:0 12px 0 10px}}

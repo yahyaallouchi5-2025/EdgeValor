@@ -117,8 +117,9 @@
  const NT={coda:[],viste:new Set(),max:3};
  const ntTesto=x=>({su:L("ha messo like alla tua idea","liked your idea"),giu:L("ha messo dislike alla tua idea","disliked your idea"),
   commento:L("ha commentato la tua idea","commented on your idea"),
+  piace:L("ha messo Mi piace al tuo commento","liked your comment"),
   segui:x.idea?L("ha pubblicato una nuova idea","published a new idea"):L("ha iniziato a seguirti","started following you")}[x.tipo]||"");
- const ntIco=t=>t=="su"?ICO.su:t=="giu"?ICO.giu:t=="commento"?ICO.com:"";
+ const ntIco=t=>t=="su"||t=="piace"?ICO.su:t=="giu"?ICO.giu:t=="commento"?ICO.com:"";
  function ntBox(){let b=document.querySelector(".idnt");if(!b){b=document.createElement("div");b.className="idnt";b.setAttribute("role","status");b.setAttribute("aria-live","polite");document.body.appendChild(b);
    b.addEventListener("click",e=>{const c=e.target.closest(".idnc");if(!c)return;const id=+c.dataset.nt,apriLa=!e.target.closest("[data-nt-x]");
     rpc("idee_notifiche_lette",{p_ids:[id]}).catch(er=>console.warn("[EdgeValor] community: notifica non segnata",er));
@@ -173,6 +174,11 @@
 
  /* ---------- IDEA APERTA ---------- */
  const paragrafi=t=>String(t||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${ex(x)}</p>`).join("");
+ // v9.677 (Ya, 28/12/2026) MI PIACE SUL COMMENTO: un tocco per dire "letto, mi piace" senza rispondere; un altro tocco lo
+ //   toglie. Solo il Mi piace con il numero (niente voto negativo sui commenti: il dissenso si scrive, l'abuso si segnala).
+ //   Vale anche sul proprio commento. Dati: c.piace (quanti) e c.mio_piace, dalla funzione idee_apri; il tocco chiama
+ //   idee_commento_piace e aggiorna solo quel tasto. DEBUG: console "[EdgeValor] community: mi piace al commento".
+ const piaceCm=c=>`<button type="button" class="idcmp${c.mio_piace?" on":""}" data-cmpiace="${c.id}" aria-pressed="${!!c.mio_piace}" title="${L("Mi piace","Like")}" aria-label="${L("Mi piace","Like")}">${ICO.su}<span>${c.piace?num(c.piace):""}</span></button>`;
  const votiHtml=x=>`<button type="button" class="idbtn${x.voto>0?" on":""}" data-voto="1" aria-pressed="${x.voto>0}" title="${L("Mi piace","Like")}">${ICO.su}<span>${num(x.su)}</span></button>
    <button type="button" class="idbtn giu${x.voto<0?" on":""}" data-voto="-1" aria-pressed="${x.voto<0}" title="${L("Non mi piace","Dislike")}">${ICO.giu}<span>${num(x.giu)}</span></button>`;
  const salvaHtml=x=>`<button type="button" class="idbtn sal${x.salvata?" on":""}" data-salva aria-pressed="${!!x.salvata}">${ICO.salva}<span>${x.salvata?L("Salvata","Saved"):L("Salva","Save")}</span></button>`;
@@ -186,7 +192,7 @@
    `<button type="button" role="menuitem" class="giallo" data-cong="30" data-chi="${ex(c.nick)}">${ICO.gel}${L("Congela utente 30 giorni","Freeze user 30 days")}</button>`,
    `<button type="button" role="menuitem" class="rosso" data-blocca="${ex(c.nick)}">${ICO.stop}${L("Blocca utente","Block user")}</button>`,
    `<button type="button" role="menuitem" data-cong="0" data-chi="${ex(c.nick)}">${L("Sblocca utente","Unblock user")}</button>`);
-  return `<div class="idcm${S.cm==c.id?" luce":""}" data-cm="${c.id}">${av(c.nick)}<div><button type="button" class="idaut" data-nick="${ex(c.nick)}"><b>${ex(c.nick)}</b></button><small>${fa(c.creato)}${c.modificato?" · "+L("modificato","edited"):""}${S.admin&&c.segnalazioni?` · <span class="idsg">${c.segnalazioni} ${c.segnalazioni==1?L("segnalazione","report"):L("segnalazioni","reports")}</span>`:""}</small><p>${ex(c.testo)}</p>
+  return `<div class="idcm${S.cm==c.id?" luce":""}" data-cm="${c.id}">${av(c.nick)}<div><button type="button" class="idaut" data-nick="${ex(c.nick)}"><b>${ex(c.nick)}</b></button><small>${fa(c.creato)}${c.modificato?" · "+L("modificato","edited"):""}${S.admin&&c.segnalazioni?` · <span class="idsg">${c.segnalazioni} ${c.segnalazioni==1?L("segnalazione","report"):L("segnalazioni","reports")}</span>`:""}</small><p>${ex(c.testo)}</p>${piaceCm(c)}
    ${S.grazie.has(c.id)?`<div class="idgrz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${L("Grazie. Analizzeremo la segnalazione entro 48 ore.","Thank you. We will review the report within 48 hours.")}</div>`:""}</div>
    <div class="idcmw"><button type="button" class="idcmx" data-cmpiu="${c.id}" aria-haspopup="menu" aria-expanded="false" aria-label="${L("Altre azioni","More actions")}" title="${L("Altre azioni","More actions")}">${ICO.pt}</button>
     <div class="idcmm" role="menu" hidden>${voci.join("")}</div></div></div>`;};
@@ -476,6 +482,10 @@
    if(q("[data-togli]")){chiudiMenu();conferma(L("Togliere questa idea dalla Community?","Remove this idea from the Community?"),L("Togli","Remove"),()=>rpc("idee_nascondi",{p_idea:x.id,p_commento:null,p_rimetti:false}).then(k=>{if(k&&k.ok){avviso(L("Idea tolta","Idea removed"));feed();}else avviso(errore(k&&k.errore));}).catch(()=>avviso(errore())),
      L("Sparisce per tutti: Community, profilo e link condiviso.","It disappears for everyone: Community, profile and shared link."));return;}
    // v9.541 menu "⋮" dei commenti
+   if((b=q("[data-cmpiace]"))){const id=+b.dataset.cmpiace,c=((S.idea||{}).commenti||[]).find(k=>k.id==id);if(!c||b.disabled)return;b.disabled=true;
+    rpc("idee_commento_piace",{p_id:id}).then(k=>{b.disabled=false;if(!k||!k.ok){avviso(errore(k&&k.errore));return;}c.mio_piace=!!k.piace;c.piace=+k.n||0;
+      console.log("[EdgeValor] community: mi piace al commento",id,c.mio_piace,c.piace);b.outerHTML=piaceCm(c);})
+     .catch(e=>{b.disabled=false;console.warn("[EdgeValor] community: mi piace al commento",e);try{window.ebErrore&&ebErrore("Community: mi piace al commento",e);}catch(_){}avviso(errore());});return;}
    if((b=q("[data-cmpiu]"))){const m=b.nextElementSibling,ap=m&&m.hidden;chiudiCm();if(m&&ap){m.hidden=false;b.setAttribute("aria-expanded","true");}return;}
    if((b=q("[data-segnala-cm]"))){chiudiCm();segnala(x.id,+b.dataset.segnalaCm);return;}
    if((b=q("[data-cmdel]"))){chiudiCm();const idc=+b.dataset.cmdel,cm=(r.commenti||[]).find(k=>k.id==idc)||{};
