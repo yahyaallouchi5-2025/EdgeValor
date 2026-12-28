@@ -31,6 +31,12 @@ jobs:
           if git ls-remote --exit-code --heads origin orari >/dev/null; then
             git fetch -q --depth 1 origin orari && git archive FETCH_HEAD | tar -x -C dati_orari
           fi
+      # v9.669 i file Premium della Stagionalita' (tabelle di ogni strumento, ore per settimana) nel ramo sono chiusi con
+      # il Secret ARCHIVIO_KEY (cot_radar/chiusi.py, tipo "orari"): qui si riaprono nella cartella di lavoro, mai nel ramo.
+      - name: Apre i file Premium cifrati
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
+        run: pip install -q cryptography && python -m cot_radar.chiusi apri dati_orari orari
       - name: Download EODHD (al massimo 5 ore)
         env:
           EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
@@ -41,6 +47,12 @@ jobs:
           set +e
           python -m cot_radar.stagionalita_orari dati_orari dati_orari/pubblico
           echo "codice=$?" >> "$GITHUB_OUTPUT"
+      # v9.669 prima di salvare i file Premium si richiudono: se la cifratura non riesce il giro risulta fallito
+      - name: Chiude i file Premium
+        if: always()
+        env:
+          ARCHIVIO_KEY: ${{ secrets.ARCHIVIO_KEY }}
+        run: python -m cot_radar.chiusi chiudi dati_orari orari || exit 1
       - name: Salva nel ramo "orari"
         if: always()
         run: |
