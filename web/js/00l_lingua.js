@@ -367,7 +367,7 @@ Object.assign(EB_EN,{
 
 "e conta come alta solo sopra il #% (sopra la fascia di tolleranza delle banche centrali).":"and counts as high only above #% (above the central banks' tolerance band).",
 ": rallenta, inflazione in salita o stabile sopra il #%.":": slowing, inflation rising or stable above #%.",
-"Ogni segnale del terminale viene registrato nel momento in cui nasce e poi misurato sui prezzi reali: quanto va contro (drawdown), quanto guadagna, come finisce.":"Every terminal signal is recorded the moment it is born and then measured on real prices: how far it goes against (drawdown), how much it gains, how it ends.",
+"Ogni segnale del terminale viene registrato nel momento in cui nasce e poi misurato sui prezzi reali: quanto va contro (drawdown), quanto guadagna, come finisce.":"Every terminal signal is recorded the moment it is generated and then measured on real prices: how far it goes against (drawdown), how much it gains, how it ends.",
 "Ogni segnale è legato al precedente con un'impronta digitale: se qualcuno cambiasse il passato, il registro risulterebbe non integro. Impronta attuale":"Each signal is linked to the previous one by a digital fingerprint: if anyone changed the past, the log would no longer be intact. Current fingerprint",
 "Durata del trade":"Trade duration",
 "I giorni sono":"Days are",

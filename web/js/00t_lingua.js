@@ -73,6 +73,11 @@ function ebFrasi(s){for(const [a,b] of EB_FR)s=s.split(a).join(b);return s;}
   let n;while(n=w.nextNode()){if(n.nodeType==3){const o=tr(n.nodeValue);if(o!=null)n.nodeValue=o;}else elem(n);}}
  // v9.10 stesso traduttore per i testi che non passano dalla pagina: PDF (01b_pdf.js) e finestre di avviso
  window.ebTr=s=>{if(s==null||typeof s!="string")return s;const o=tr(s);return o==null?s:o;};
+ // v9.675 SECONDO PASSAGGIO a fine caricamento: le traduzioni aggiunte in fondo a questo file (dopo questa riga) non
+ //   arrivavano ai testi scritti direttamente nella pagina (web/index.html), gia' passati al primo giro: nella scheda Paesi
+ //   restavano in italiano "Inflazione", "Tendenza" e "Volatilita'" dentro la (i). Il secondo giro parte quando tutti i
+ //   dizionari sono stati letti, quindi vale anche per le voci che si aggiungeranno in futuro.
+ setTimeout(()=>{try{giro(document.body);console.info("[EdgeValor] lingua: secondo passaggio fatto");}catch(e){console.warn("[EdgeValor] lingua: secondo passaggio",e);}},0);
  giro(document.body);document.title=document.title.replace("Terminale di analisi dei mercati","Market analysis terminal");
  // ogni cosa disegnata dopo (schede, popup, tabelle) passa dal traduttore prima di essere mostrata
  new MutationObserver(ms=>{for(const m of ms){if(m.type=="childList")m.addedNodes.forEach(giro);
@@ -551,3 +556,13 @@ Object.assign(EB_EN,{"Soluzione":"Fix","Rilancia il giro":"Rerun the job","Riavv
  "Butta la copia salvata nel browser e ricarica la pagina":"Clears the copy saved in the browser and reloads the page",
  "Il terminale si ricostruisce dai dati: pronto in 10 minuti":"The terminal is rebuilt from the data: ready in 10 minutes",
  "I controlli ripartono e riparano da soli: esito entro 5 minuti":"The checks restart and repair on their own: result within 5 minutes"});
+
+// v9.675 inglese: tre testi che restavano in italiano (giro completo del terminale in inglese, 28/12/2026): le scritte al
+//   passaggio sulle barre dei giorni nella Volatilita' (il giorno arriva gia' tradotto, quindi serve la chiave con "Mon"),
+//   l'etichetta "Correlazione con" del Confronto profili (il nome del profilo e' un pezzo a parte) e la descrizione
+//   per i lettori di schermo della barra dei pesi delle Magnifiche 7.
+Object.assign(EB_EN,{"Mon: #% (ultimo anno #%)":"Mon: #% (last year #%)","Tue: #% (ultimo anno #%)":"Tue: #% (last year #%)","Wed: #% (ultimo anno #%)":"Wed: #% (last year #%)",
+ "Thu: #% (ultimo anno #%)":"Thu: #% (last year #%)","Fri: #% (ultimo anno #%)":"Fri: #% (last year #%)","Sat: #% (ultimo anno #%)":"Sat: #% (last year #%)","Sun: #% (ultimo anno #%)":"Sun: #% (last year #%)",
+ "Correlazione con":"Correlation with","Peso delle # #%. Le altre # aziende: #%":"Weight of the # #%. The other # companies: #%"});
+
+Object.assign(EB_EN,{"PIL":"GDP"});   // v9.675 sigla in inglese (la (i) della scheda Paesi)
