@@ -43,6 +43,11 @@
  function rimedio(testo){const t=String(testo||""),m=t.match(/^Ultimo giro "([^"]+)" fallito/);
   if(m&&GIRI[m[1]])return {wf:GIRI[m[1]],t:"Rilancia il giro",x:"Il giro "+m[1]+" riparte da capo: esito entro 30 minuti"};
   const r=RIMEDI.find(r=>r[0].test(t));return {wf:r[1],t:r[2],x:r[3]};}
+ // v9.678 (prova di sicurezza del 28/12/2026) nel testo di un'anomalia diventano collegamento SOLO gli indirizzi dei giri
+ //   di questo progetto su GitHub. Il testo puo' contenere il messaggio di un errore segnalato dalla pagina (segnala_errore
+ //   si puo' chiamare senza accesso): un indirizzo qualsiasi li' dentro compariva come "apri il giro" e portava dove voleva
+ //   chi lo aveva scritto. Gli altri indirizzi restano testo semplice.
+ const GIRO_OK=/^https:\/\/github\.com\/yahyaallouchi5-2025\/EdgeValor\/actions\/runs\/\d+(\/job\/\d+)?$/;
  let RM={};                                                     // rimedi gia' avviati in questa finestra: testo -> esito
  let CF="";                                                     // tasto in attesa di conferma
  let RV="";                                                    // stato del tasto Riavvia (testo sotto il tasto)
@@ -96,7 +101,7 @@
   // v9.671 rm = true: anomalia aperta, con la riga "Soluzione" e il tasto del suo rimedio (uno solo, un click)
   RL=[];
   const voce=(a,dove,tb,rm)=>{const r=rm?rimedio(a.testo):null,fatto=r&&RM[a.testo];if(r)RL.push(a.testo);
-   return `<li class="anv${r?" anvrim":""}"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}${r?`<small class="ansol"><b>${T("Soluzione")}</b> ${esc(fatto||T(r.x))}</small>`:""}</div>${r||tb?`<div class="antasti">${r?`<button type="button" class="anvista anrim" data-rm="${RL.length-1}"${fatto||RV=="via"?" disabled":""}>${T(fatto?"Avviato":r.t)}</button>`:""}${tb||""}</div>`:""}</li>`;};
+   return `<li class="anv${r?" anvrim":""}"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>GIRO_OK.test(u)?`<a href="${u}" target="_blank" rel="noopener noreferrer">${T("apri il giro")} ↗</a>`:u)}</p>${dove?`<small>${dove}</small>`:""}${r?`<small class="ansol"><b>${T("Soluzione")}</b> ${esc(fatto||T(r.x))}</small>`:""}</div>${r||tb?`<div class="antasti">${r?`<button type="button" class="anvista anrim" data-rm="${RL.length-1}"${fatto||RV=="via"?" disabled":""}>${T(fatto?"Avviato":r.t)}</button>`:""}${tb||""}</div>`:""}</li>`;};
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
    :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
   // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
