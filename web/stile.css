@@ -8669,3 +8669,7 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .idcmp:active{transform:scale(.94)}.idcmp:disabled{opacity:.6;cursor:progress}.idcmp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (hover:hover){.idcmp:hover{color:var(--ink);border-color:color-mix(in srgb,var(--b) 55%,transparent)}}
 @media (max-width:600px){.idcmp{min-height:34px;padding:0 12px 0 10px}}
+
+/* v9.679 Macro, card "Ultime 4 settimane" da telefono: la barra "Ha fatto / Doveva" stava attaccata alla frase sopra
+   (l'etichetta "Ha fatto" finiva a ridosso dell'ultima riga). Ora ha il suo spazio. */
+@media (max-width:760px){.sct-riga{margin:24px 6px 0}}

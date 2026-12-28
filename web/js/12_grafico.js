@@ -539,7 +539,13 @@ function bloccaPagina(on){const b=document.body,h=document.documentElement,vp=do
  else{if(!h.classList.contains("bloccato"))return;h.classList.remove("bloccato");
   Object.assign(b.style,{position:"",top:"",left:"",right:"",width:"",overflow:""});window.scrollTo({top:BLOCCO.y,behavior:"instant"});
   if(vp&&BLOCCO.vp)vp.content=BLOCCO.vp;}}
-document.addEventListener("click",ev=>{const el=ev.target.closest("[data-tv]");if(el&&!ev.target.closest("button,a,input")){try{apriGrafico(el.dataset.tv);}catch(e){fail("Grafico",null,e);}}});
+// v9.679 (Ya, 28/12/2026: "il tasto Grafico in fondo al riquadro Macro non e' cliccabile") il tasto e' esso stesso un
+//   <button data-tv>, e la regola "non aprire se il tocco e' su un pulsante" scartava anche lui: il tocco non faceva nulla
+//   (lo stesso per le righe e il tasto Grafico degli strumenti). Ora si scarta solo un pulsante, link o casella che sta
+//   DENTRO l'elemento con data-tv (es. la stellina dentro una riga); se l'elemento con data-tv e' il pulsante, si apre.
+document.addEventListener("click",ev=>{const el=ev.target.closest("[data-tv]");if(!el)return;const b=ev.target.closest("button,a,input");
+ if(b&&b!==el&&el.contains(b))return;
+ console.log("[EdgeValor] grafico: aperto da",el.dataset.tv);try{apriGrafico(el.dataset.tv);}catch(e){fail("Grafico",null,e);}});
 $("tvchiudi").onclick=()=>chiudiGrafico("utente");
 $("tvmodal").addEventListener("click",ev=>{if(ev.target.id=="tvmodal")chiudiGrafico("utente");});
 // Esc: se il grafico nostro e' a schermo intero esce prima da quello (lo gestisce 13c_candele.js), non chiude la scheda
