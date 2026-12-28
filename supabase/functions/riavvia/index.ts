@@ -10,7 +10,11 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const GH = Deno.env.get("GH_RIAVVIO") || "";
 const REPO = "yahyaallouchi5-2025/EdgeValor";
 // v9.589 sito.yml = ricostruisce e ripubblica; ripristino.yml = torna alla versione pubblicata prima
-const CONSENTITI = ["sorveglianza.yml", "prezzi-live-continuo.yml", "sito.yml", "ripristino.yml"];
+// v9.671 rimedio di ogni anomalia (web/js/14b_anomalie.js, RIMEDI): anche candele, azioni, pattern, dati COT, controlli.
+//   INPUT = dati da passare al giro: le Azioni ripartono dall'area USA (conti, copertura, Magnifiche 7).
+const CONSENTITI = ["sorveglianza.yml", "prezzi-live-continuo.yml", "sito.yml", "ripristino.yml",
+  "orari.yml", "azioni.yml", "pattern.yml", "dati-cot.yml", "controllo-visivo.yml", "test.yml"];
+const INPUT: Record<string, Record<string, string>> = { "azioni.yml": { area: "usa" } };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const r = (j: unknown, s = 200) => Response.json(j, { status: s, headers: CORS });
@@ -32,7 +36,7 @@ Deno.serve(async (req) => {
     if (!GH) { console.warn("[riavvia] GH_RIAVVIO mancante: ripiego su GitHub Actions"); return r({ ok: false, manca: true, wf }); }
     const g = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, { method: "POST",
       headers: { Authorization: `Bearer ${GH}`, Accept: "application/vnd.github+json", "User-Agent": "edgevalor-riavvia" },
-      body: JSON.stringify({ ref: "main" }) });
+      body: JSON.stringify(INPUT[wf] ? { ref: "main", inputs: INPUT[wf] } : { ref: "main" }) });
     console.log("[riavvia]", wf, "GitHub HTTP", g.status);
     if (g.status == 204) return r({ ok: true, wf });
     return r({ ok: false, errore: "GitHub HTTP " + g.status, manca: g.status == 401 || g.status == 403, wf }, 502);

@@ -23,6 +23,27 @@
  const PASSI=[["pagina","Ricarica pulita","Se il problema lo vedi solo tu: butta la copia salvata nel browser"],
   ["sito.yml","Ricostruisci il terminale","Se un dato è vecchio o una card è vuota: pronto in 10 minuti"],
   ["ripristino.yml","Torna alla versione precedente","Se si è rotto dopo un aggiornamento: pronto in 10 minuti"]];
+ // v9.671 (Ya, 28/12/2026: "le soluzioni con un click umano, senza il tuo intervento") RIMEDIO PER OGNI ANOMALIA:
+ //   accanto a ogni anomalia aperta una riga "Soluzione" e UN tasto che avvia il giro giusto per quel problema
+ //   (funzione edge "riavvia", solo fondatore). RIMEDI = [inizio del testo (espressione), giro o "pagina", tasto, soluzione].
+ //   Vale la PRIMA riga che corrisponde; l'ultima prende tutto il resto (i controlli, che riparano da soli).
+ //   GIRI = nome del giro scritto nell'anomalia "Ultimo giro "X" fallito" -> file del giro.
+ //   DEBUG (F12): ebAnomalie.rimedio("Candele giornaliere di SPY.US ferme al 23/12.") -> {wf, t, x}.
+ const GIRI={"Sito":"sito.yml","Azioni":"azioni.yml","Pattern":"pattern.yml","Controllo visivo":"controllo-visivo.yml","Orari":"orari.yml",
+  "Test":"test.yml","Prezzi live":"prezzi-live-continuo.yml","Dati COT":"dati-cot.yml"};
+ const RIMEDI=[
+  [/^Prezzi live|^live\.json/,"prezzi-live-continuo.yml","Riavvia i prezzi","I prezzi in diretta ripartono entro 5 minuti"],
+  [/^Candele|^Indice della stagionalit|^Stagionalit/,"orari.yml","Aggiorna le candele","Candele e stagionalità si riscaricano: pronto in 10 minuti"],
+  [/^Conti delle azioni|^Azionario|^azioni\/|^Strategy|^Magnifiche 7|^Grandi investitori/,"azioni.yml","Aggiorna l'Azionario","Il giro delle azioni USA riparte: pronto in 30 minuti"],
+  [/^Archivio COT/,"dati-cot.yml","Riscarica i dati COT","L'archivio COT si riscarica: pronto in 10 minuti"],
+  [/^Pattern/,"pattern.yml","Aggiorna i pattern","I pattern si ricalcolano: pronto in 10 minuti"],
+  [/^Metrica|^Terminale: sezione "Metrica/,"pagina","Ricarica pulita","Butta la copia salvata nel browser e ricarica la pagina"],
+  [/in ritardo|: errore|^Ultimo aggiornamento del sito|^Calendario economico|^stato\.json|^Data dell'ultimo COT|^Terminale: sezione/,"sito.yml","Ricostruisci il terminale","Il terminale si ricostruisce dai dati: pronto in 10 minuti"],
+  [/./,"sorveglianza.yml","Riavvia i controlli","I controlli ripartono e riparano da soli: esito entro 5 minuti"]];
+ function rimedio(testo){const t=String(testo||""),m=t.match(/^Ultimo giro "([^"]+)" fallito/);
+  if(m&&GIRI[m[1]])return {wf:GIRI[m[1]],t:"Rilancia il giro",x:"Il giro "+m[1]+" riparte da capo: esito entro 30 minuti"};
+  const r=RIMEDI.find(r=>r[0].test(t));return {wf:r[1],t:r[2],x:r[3]};}
+ let RM={};                                                     // rimedi gia' avviati in questa finestra: testo -> esito
  let CF="";                                                     // tasto in attesa di conferma
  let RV="";                                                    // stato del tasto Riavvia (testo sotto il tasto)
  const admin=()=>document.documentElement.classList.contains("eb-admin");
@@ -55,6 +76,7 @@
  const vere=()=>aperteR().filter(a=>!a.dal||ore(a.dal)>=ORE_ROSSE);
  const giovani=()=>aperteR().filter(a=>a.dal&&ore(a.dal)<ORE_ROSSE);
  let SK=[];                                                   // chiavi delle anomalie con il tasto (indice nel data-si)
+ let RL=[];                                                   // testi delle anomalie con il tasto del rimedio (indice nel data-rm)
  const tastoSi=(a,ore_)=>{if(!a.k)return "";SK.push(a.k);const i=SK.length-1;
   return ore_?`<button type="button" class="anvista" data-si="${i}" data-ore="${ore_}">${T("Segna come vista")}</button>`
    :`<button type="button" class="anvista anriatt" data-si="${i}" data-ore="0">${T("Riattiva")}</button>`;};
@@ -71,7 +93,10 @@
  // contenuto della finestra (ridisegnato a ogni ricarica, anche se e' aperta)
  function corpo(box){const ap=vere(),gv=giovani(),lo=locali(),tutte=lo.concat(ap),ch=(R&&R.chiuse)||[],gi=((R&&R.giri)||[]).slice().reverse();
   SK=[];const vs=viste();
-  const voce=(a,dove,tb)=>`<li class="anv"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}</div>${tb||""}</li>`;
+  // v9.671 rm = true: anomalia aperta, con la riga "Soluzione" e il tasto del suo rimedio (uno solo, un click)
+  RL=[];
+  const voce=(a,dove,tb,rm)=>{const r=rm?rimedio(a.testo):null,fatto=r&&RM[a.testo];if(r)RL.push(a.testo);
+   return `<li class="anv${r?" anvrim":""}"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${T("apri il giro")} ↗</a>`)}</p>${dove?`<small>${dove}</small>`:""}${r?`<small class="ansol"><b>${T("Soluzione")}</b> ${esc(fatto||T(r.x))}</small>`:""}</div>${r||tb?`<div class="antasti">${r?`<button type="button" class="anvista anrim" data-rm="${RL.length-1}"${fatto||RV=="via"?" disabled":""}>${T(fatto?"Avviato":r.t)}</button>`:""}${tb||""}</div>`:""}</li>`;};
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
    :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
   // v9.336 UN CLICK: avvia subito la sorveglianza, che controlla tutto e ripara da sola (prezzi live, giri falliti)
@@ -81,8 +106,8 @@
    ${MC?`<p class="anmet">${T("Metriche controllate in questa pagina")}: <b>${MC.n-MC.rotte} ${T("su")} ${MC.n}</b></p>`:""}`;
   box.querySelector(".ancorpo").innerHTML=stato+tasto+passi+
    (ap.length+gv.length>1?`<button type="button" class="anvista antutte" data-si="*" data-ore="${ORE_VISTA}">${T("Segna tutte come viste")}</button>`:"")+
-   (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"))).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
-   (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`,tastoSi(a,ORE_VISTA))).join("")}</ul>`:"")+
+   (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"),"",true)).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA),true)).join("")}</ul>`:"")+
+   (gv.length?`<h4>${T("In verifica")}</h4><ul class="anl chiuse">${gv.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("di solito si sistema da sola entro 2 ore")}`,tastoSi(a,ORE_VISTA),true)).join("")}</ul>`:"")+
    (vs.length?`<h4>${T("Viste")}</h4><ul class="anl chiuse">${vs.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${T("se il problema c'è ancora torna rossa il")} ${gm(fino(a))}`,tastoSi(a,0))).join("")}</ul>`:"")+
    (gi.length?`<h4>${T("Ultime 72 ore")}</h4><div class="anore" role="img" aria-label="${T("Esito dei controlli orari")}">${gi.map(g=>`<i class="${g.n?"ko":"ok"}" title="${gm(g.t)} · ${g.n?g.n+" "+T("anomalie"):"OK"}"></i>`).join("")}</div>
     <div class="anleg"><span>${gm(gi[0].t)}</span><span>${gm(gi[gi.length-1].t)}</span></div>`:"")+
@@ -113,6 +138,21 @@
   if(k=="pagina"){pulita();return;}
   if(CF!=k){CF=k;riga();setTimeout(()=>{if(CF==k){CF="";riga();}},6000);return;}   // due tocchi: niente avvii per sbaglio
   CF="";riavvia(k);});
+ // v9.671 tasto del rimedio: un click. "pagina" = ricarica pulita; il resto parte dalla funzione "riavvia" (solo fondatore).
+ //   L'esito resta scritto nella riga "Soluzione" finche' la finestra e' aperta; senza chiave GitHub si apre il giro su GitHub.
+ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".anmodal .anrim");if(!b||b.disabled)return;
+  const testo=RL[+b.dataset.rm],r=rimedio(testo);if(!testo)return;
+  if(r.wf=="pagina"){pulita();return;}
+  b.disabled=true;b.textContent=T("avvio…");
+  try{const tk=window.ebAccount&&ebAccount.token?await ebAccount.token():null;
+   const j=await fetch(RIAVVIA,{method:"POST",headers:{Authorization:"Bearer "+(tk||""),"Content-Type":"application/json"},body:JSON.stringify({wf:r.wf})}).then(x=>x.json()).catch(()=>({ok:false}));
+   console.info("[EdgeValor] anomalie: rimedio",r.wf,"per",testo,j);
+   if(j.ok&&j.wf==r.wf){RM[testo]=T("Avviato adesso")+" · "+T(r.x);setTimeout(carica,5*60e3);}
+   else if(j.manca||(j.ok&&j.wf!=r.wf)){window.open(GH_WF+r.wf,"_blank","noopener");RM[testo]=T("Si è aperto GitHub: premi Run workflow");}
+   else{console.warn("[EdgeValor] anomalie: rimedio non riuscito",j);try{window.ebErrore&&ebErrore("Registro anomalie: rimedio",r.wf+" "+(j.errore||""));}catch(_){}
+    b.disabled=false;b.textContent=T("Non riuscito: riprova");return;}}
+  catch(err){console.warn("[EdgeValor] anomalie: rimedio",err);b.disabled=false;b.textContent=T("Non riuscito: riprova");return;}
+  riga();});
  window.addEventListener("eb-controlli",()=>{if(admin())riga();});
  // v9.420 "Segna come vista" / "Segna tutte come viste" / "Riattiva": un clic, poi il registro si ricarica
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;
@@ -137,4 +177,5 @@
  // l'account si legge dopo: si parte quando compare la classe eb-admin, poi ogni 10 minuti
  let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();setInterval(carica,OGNI);};
  parti();new MutationObserver(parti).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ window.ebAnomalie=Object.assign(window.ebAnomalie||{},{rimedio});
 }catch(e){console.warn("[EdgeValor] anomalie",e);}})();

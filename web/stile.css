@@ -8630,3 +8630,11 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .az-amp>.info{margin-left:auto}
 .m7top{align-items:center;gap:10px 16px}.m7conc{margin-right:auto}
 @media (max-width:600px){.m7top{flex-wrap:wrap}.m7conc{width:100%}.az-amp{padding:11px 14px}.az-amp>span{order:3;width:100%}}
+
+/* v9.671 Registro anomalie: riga "Soluzione" e tasto del rimedio accanto a ogni anomalia aperta */
+.anv .ansol{display:block;margin-top:6px;color:var(--ink2)}.anv .ansol b{color:var(--acc);font-weight:650;margin-right:4px}
+.antasti{display:flex;flex-direction:column;gap:6px;margin-left:auto;align-self:center;flex:none}
+.antasti .anvista{margin-left:0;align-self:stretch;text-align:center}
+.anvista.anrim{border-color:rgba(46,196,182,.55);background:rgba(46,196,182,.14);color:var(--ink)}
+.anvista.anrim:hover{background:rgba(46,196,182,.24)}
+@media (max-width:600px){.antasti{flex-direction:row;flex-wrap:wrap;margin-left:0;align-self:flex-start}}

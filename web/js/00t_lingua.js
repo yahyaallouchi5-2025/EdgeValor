@@ -538,3 +538,16 @@ EB_RX.unshift([/^(\d+)% dei titoli USA sopra la media a 200 giorni$/,(m,a)=>a+"%
 
 // v9.670 inglese: festivita' di borsa recuperata in un giorno feriale
 Object.assign(EB_EN,{"giorno di recupero":"substitute day"});
+
+// v9.671 inglese: rimedio di ogni anomalia nel Registro anomalie (solo fondatore)
+Object.assign(EB_EN,{"Soluzione":"Fix","Rilancia il giro":"Rerun the job","Riavvia i prezzi":"Restart prices","Aggiorna le candele":"Refresh candles",
+ "Aggiorna l'Azionario":"Refresh Stocks","Riscarica i dati COT":"Reload COT data","Aggiorna i pattern":"Refresh patterns","Avviato":"Started","avvio…":"starting…",
+ "Avviato adesso":"Started now","Si è aperto GitHub: premi Run workflow":"GitHub opened: press Run workflow",
+ "I prezzi in diretta ripartono entro 5 minuti":"Live prices restart within 5 minutes",
+ "Candele e stagionalità si riscaricano: pronto in 10 minuti":"Candles and seasonality are downloaded again: ready in 10 minutes",
+ "Il giro delle azioni USA riparte: pronto in 30 minuti":"The US stocks job restarts: ready in 30 minutes",
+ "L'archivio COT si riscarica: pronto in 10 minuti":"The COT archive is downloaded again: ready in 10 minutes",
+ "I pattern si ricalcolano: pronto in 10 minuti":"Patterns are recalculated: ready in 10 minutes",
+ "Butta la copia salvata nel browser e ricarica la pagina":"Clears the copy saved in the browser and reloads the page",
+ "Il terminale si ricostruisce dai dati: pronto in 10 minuti":"The terminal is rebuilt from the data: ready in 10 minutes",
+ "I controlli ripartono e riparano da soli: esito entro 5 minuti":"The checks restart and repair on their own: result within 5 minutes"});

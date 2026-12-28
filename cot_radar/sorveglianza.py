@@ -95,6 +95,7 @@ MAG7 = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/mag7.json
 CONTI_AZ = "https://raw.githubusercontent.com/" + REPO + "/azioni/pubblico/utili/%s.json"
 CONTI_CAMPIONE = ("AAPL", "MSFT", "JPM")
 ORE_CONTI = 36
+ORE_CONTI_LUNEDI = 76      # v9.671 venerdi' 22:10 UTC -> lunedi' 22:10 UTC (72 ore) piu' il margine del giro
 ORE_TRA_CONTI = 6
 ORE_13F = 96               # copre il fine settimana (venerdi' sera -> lunedi' mattina) con margine
 GIORNI_13F_MARGINE = 3
@@ -138,6 +139,24 @@ def giorni_borsa_persi(adesso, al):
     while d < ieri:
         d += timedelta(days=1)
         if d.weekday() < 5:
+            n += 1
+    return n
+
+
+# v9.671 (Registro anomalie del 28/12/2026) FESTE FISSE in cui le borse europee e USA sono chiuse (mese, giorno): a
+#   Natale 2026 "Candele giornaliere di FTSEMIB.INDX ferme al 23/12" e "Candele orarie ferme da 5 giorni" erano falsi
+#   allarmi (24 e 25 chiuse, poi il fine settimana: 5 giorni di calendario ma nessun giorno di borsa perso).
+FESTE_FISSE = ((12, 24), (12, 25), (12, 26), (12, 31), (1, 1))
+
+
+def feriali_persi(oggi, ultimo):
+    """v9.671 giorni dal lunedi' al venerdi', feste fisse escluse, DOPO 'ultimo' e fino a 'oggi' compreso (date).
+    Serve da seconda condizione ai controlli "candele ferme": un dato fermo solo per feste e fine settimana non e' un guasto.
+    DEBUG: python -c "from datetime import date; from cot_radar import sorveglianza as s; print(s.feriali_persi(date(2026,12,28), date(2026,12,23)))" -> 1"""
+    n, d = 0, ultimo
+    while d < oggi:
+        d += timedelta(days=1)
+        if d.weekday() < 5 and (d.month, d.day) not in FESTE_FISSE:
             n += 1
     return n
 
@@ -424,7 +443,8 @@ def candele_d1(adesso, leggi=None):
             if manca:
                 out.append("Candele giornaliere di %s: mancano %d giorni dell'ultima settimana (%s)."
                            % (sym, len(manca), ", ".join(g.strftime("%d/%m") for g in manca[:3])))
-        elif (oggi - giorni[-1]).days > (6 if tipo == "tassi" else 4):   # tassi: escono con 1-2 giorni di ritardo
+        elif (oggi - giorni[-1]).days > (6 if tipo == "tassi" else 4) and feriali_persi(oggi, giorni[-1]) > 2:
+            # tassi: escono con 1-2 giorni di ritardo. v9.671 e almeno 3 giorni di borsa persi (feste escluse)
             out.append("Candele giornaliere di %s ferme al %s." % (sym, giorni[-1].strftime("%d/%m")))
         # v9.438 frazionamento non rettificato: il grafico mostrerebbe un crollo o un balzo mai avvenuti
         if sym.endswith(".US"):
@@ -638,7 +658,8 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
         try:
             oggi = adesso.date()
             fermi_h = sorted(x["s"] for x in orari.get("simboli") or []
-                             if x.get("al") and 5 <= (oggi - datetime.strptime(x["al"][:10], "%Y-%m-%d").date()).days <= 60)
+                             if x.get("al") and 5 <= (oggi - datetime.strptime(x["al"][:10], "%Y-%m-%d").date()).days <= 60
+                             and feriali_persi(oggi, datetime.strptime(x["al"][:10], "%Y-%m-%d").date()) > 2)   # v9.671
             if fermi_h:
                 out.append("Candele orarie ferme da 5 giorni o piu': %s." % ", ".join(fermi_h[:12])
                            + (" e altre" if len(fermi_h) > 12 else ""))
@@ -730,7 +751,11 @@ def problemi_conti(adesso, conti):
     if not agg:
         return ["Conti delle azioni fermi: file dei conti non leggibili."]
     h = (adesso - max(agg)).total_seconds() / 3600
-    if h > soglia_ore(adesso, ORE_CONTI):
+    # v9.671 i conti li riscrive solo il giro USA della sera (dal lunedi' al venerdi'): dal venerdi' sera al lunedi' sera
+    #   passano circa 72 ore. Con la soglia di prima ogni lunedi' dalle 12 UTC scattava l'anomalia e partiva un giro USA
+    #   in piu' (28/12/2026, "fermi da 63 ore"). Sabato, domenica e lunedi' valgono ORE_CONTI_LUNEDI.
+    soglia = max(ORE_CONTI, ORE_CONTI_LUNEDI) if adesso.weekday() in (5, 6, 0) else ORE_CONTI
+    if h > soglia:
         return ["Conti delle azioni fermi da %d ore (ultimo aggiornamento %s UTC): esiti e prossime date non si aggiornano."
                 % (h, max(agg).strftime("%d/%m %H:%M"))]
     return []
