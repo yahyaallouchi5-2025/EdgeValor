@@ -8638,3 +8638,9 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .anvista.anrim{border-color:rgba(46,196,182,.55);background:rgba(46,196,182,.14);color:var(--ink)}
 .anvista.anrim:hover{background:rgba(46,196,182,.24)}
 @media (max-width:600px){.antasti{flex-direction:row;flex-wrap:wrap;margin-left:0;align-self:flex-start}}
+
+/* v9.672 Portafogli, Dal vivo: la riga "Rispetto al Simulato (i) ... esito" sta in fondo alla card, sulla stessa linea
+   della didascalia del Simulato ("80% azioni mondiali e 20% Treasury"); la frase con i numeri passa sopra. */
+.np-vd>small{order:1}.np-vd>.np-vdl{order:2}.np-vd>b{order:3}
+.np-vd{align-items:center;row-gap:5px}
+@media (min-width:901px){.np-vd>.np-vdl,.np-vd>b{position:relative;top:2px}}
