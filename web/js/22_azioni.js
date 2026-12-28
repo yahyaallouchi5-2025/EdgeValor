@@ -187,7 +187,11 @@ try{(function(){const el=$("azioni");if(!el)return;
  function ordinati(righe){return [...righe].sort((a,b)=>{const k=ST.ord;if(k=="n")return ST.dir*String(a.n).localeCompare(String(b.n));
   const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return ST.dir*(x-y);});}
  function pdfAz(){const E=window.ebPdf,d0=ST.dati;if(!E||!d0)return;const C=E.C,mese=MESI[oggiRoma().m],Mz=mese[0].toUpperCase()+mese.slice(1);
-  const base=filtrati(false),righe=ordinati(filtrati(true)),T="Azionario";   // v9.408 (Ya: "Azionario per settore diventa Azionario")
+  // v9.674 (revisione dei PDF, 28/12/2026) il PDF dell'elenco usciva di 66 pagine e 5 MB con tutti i 1.900 titoli: nessuno
+  //   lo legge e sul telefono pesa. Ora porta i primi PDF_MAX titoli dell'ordine e dei filtri scelti (6 pagine) e lo dice
+  //   nel sottotitolo: per vederne altri si filtra per listino o settore prima di scaricare. tutte = quanti erano.
+  const PDF_MAX=200,base=filtrati(false),tutteR=ordinati(filtrati(true)),righe=tutteR.slice(0,PDF_MAX),T="Azionario";
+  console.info("[EdgeValor] pdf azionario:",righe.length,"titoli su",tutteR.length);   // v9.408 (Ya: "Azionario per settore diventa Azionario")
   const NOMI_ORD={rk:"posizione",n:"nome",pt:"forza",sdo:"sconto dal massimo",p:"prezzo",v1g:"1 giorno",v1m:"1 mese",v3m:"3 mesi",vytd:"da gennaio",v1a:"1 anno",st_pos:"stagionalità",t200:"media 200 giorni"};
   const filtri=[ST.list!="tutti"?"Listino: "+nomeList(ST.list):"Tutti i listini",ST.set!="tutti"?"Settore: "+nomeSet(ST.set):"Tutti i settori",
    ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",...FILTRI.filter(g=>ST.f[g[0]]).map(([k,n,op])=>n+": "+(op.find(x=>x[0]==ST.f[k])||[,""])[1]),`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
@@ -195,11 +199,12 @@ try{(function(){const el=$("azioni");if(!el)return;
   const pct=v=>{v=ebZ(v,1);return v==null?"n/d":(v>0?"+":"")+fx(v,1)+"%";},colV=v=>v==null?C.mute:v>0?C.up:v<0?C.down:C.mute;
   const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR "};   // simboli che il PDF sa scrivere
   const prz=(v,val)=>v==null?"n/d":(SP[val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
-  let y=E.testata(d,T,`Dati al ${gg(d0.aggiornato)} · ${righe.length} titoli · ${filtri}`);
+  let y=E.testata(d,T,`Dati al ${gg(d0.aggiornato)} · ${tutteR.length>righe.length?`primi ${righe.length} di ${tutteR.length.toLocaleString(EB_LOC)} titoli`:`${righe.length} titoli`} · ${filtri}`);
   // indici (riquadri come in pagina)
-  const I=d0.indici||[];if(I.length){const iw=(LW-8*(I.length-1))/I.length;
+  // v9.674 con 12 indici su una riga "da gennaio" e la percentuale si sovrapponevano: oltre 8 indici si va su due righe
+  const I=d0.indici||[];if(I.length){const perR=I.length>8?Math.ceil(I.length/2):I.length,iw=(LW-8*(perR-1))/perR,y00=y;
    // riquadro: nome, valore, poi "oggi" e "da gennaio" su due righe (stanno anche con 9 indici affiancati)
-   I.forEach((i,k)=>{const x=M+k*(iw+8),on=ST.list==i.l,r=(et,v,yy)=>{d.testo(x+9,yy,et,{s:6.8,c:C.mute});d.testo(x+iw-9,yy,pct(v),{s:6.8,b:true,c:colV(v),a:"r"});};
+   I.forEach((i,k)=>{const x=M+(k%perR)*(iw+8),on=ST.list==i.l;y=y00+Math.floor(k/perR)*66;const r=(et,v,yy)=>{d.testo(x+9,yy,et,{s:6.8,c:C.mute});d.testo(x+iw-9,yy,pct(v),{s:6.8,b:true,c:colV(v),a:"r"});};
     d.rett(x,y,iw,58,{f:on?E.chiaro(C.acc,.12):C.soft,s:on?C.acc:null,r:7});
     d.testo(x+9,y+13,d.taglia(i.n,iw-18,7.8),{s:7.8,c:C.mute});d.testo(x+9,y+29,Number(i.p).toLocaleString(EB_LOC,{maximumFractionDigits:0}),{s:12,b:true});
     r("oggi",i.v1g,y+41);r("da gennaio",i.vytd,y+51);});y+=58;}
@@ -222,7 +227,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   const fisso=COL.reduce((u,c)=>u+c[1],0);COL[COL.length-1][1]=LW-fisso;const xs=[];let xx=M;COL.forEach(c=>{xs.push(xx);xx+=c[1];});
   const ax=(i)=>COL[i][2]=="r"?xs[i]+COL[i][1]-5:xs[i]+5;
   const testaT=()=>{d.rett(M,y,LW,18,{f:C.navy,r:4});COL.forEach((c,i)=>d.testo(ax(i),y+12,c[0],{s:7.4,b:true,c:C.bianco,a:c[2]}));y+=18;};
-  y=d.serve(y,90,T);y=E.sezione(d,y+28,ST.set=="tutti"?"Classifica":nomeSet(ST.set),`${righe.length} titoli`);testaT();
+  y=d.serve(y,90,T);y=E.sezione(d,y+28,ST.set=="tutti"?"Classifica":nomeSet(ST.set),tutteR.length>righe.length?`primi ${righe.length} di ${tutteR.length.toLocaleString(EB_LOC)} · filtra per listino o settore per vedere gli altri`:`${righe.length} titoli`);testaT();
   const RH=15.5;
   righe.forEach((t,j)=>{const y0=y;y=d.serve(y,RH,T);if(y<y0)testaT();if(j%2)d.rett(M,y,LW,RH,{f:C.soft});const b=y+10.6;
    d.testo(ax(0),b,String(t.rk??""),{s:7.6,c:C.mute,a:"r"});d.testo(ax(1),b,d.taglia(t.n,COL[1][1]-10,7.8,true),{s:7.8,b:true});

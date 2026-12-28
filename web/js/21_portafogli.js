@@ -1168,7 +1168,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const te=p.stat_eur&&p.stat_eur.totale,fin=te&&te.totale!=null?10000*(1+te.totale/100):t.totale!=null?10000*(1+t.totale/100):null;
   const SPt=((P.sp500||{}).stat||{}).totale||{},cf=p.cfr_sp,co=p.corrente,mz=p.mese;
   {const a1=eur(capitale),a2=fin!=null?eur(capitale*fin/10000):"n/d";y+=8;
-   d.testo(M,y+20,a1,{s:24,b:true});const w1=d.larghezza(a1,24,true);d.testo(M+w1+10,y+20,"->",{s:18,b:true,c:C.mute});
+   d.testo(M,y+20,a1,{s:24,b:true});const w1=d.larghezza(a1,24,true);{const fx0=M+w1+10,fy=y+12;d.linea(fx0,fy,fx0+16,fy,{c:C.mute,lw:1.8});d.poli([[fx0+13,fy-5],[fx0+20,fy],[fx0+13,fy+5]],{f:C.mute});}   // v9.674 freccia disegnata (prima due caratteri: trattino e maggiore)
    d.testo(M+w1+38,y+20,a2,{s:24,b:true,c:C.up});y+=34;
    d.testo(M,y,`${a1} investiti nel ${anno} seguendo il portafoglio, ribilanciato ogni mese`,{s:8.8,c:C.mute});y+=14;}
   // grafico in euro: portafoglio (turchese, area) e riferimento (grigio tratteggiato), scala logaritmica, valori a destra
@@ -1187,7 +1187,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
     y=gy+gh+24;let lx=M;const leg=(col,et,tr)=>{d.linea(lx,y-3,lx+18,y-3,{c:col,lw:tr?1:2,tratt:tr?[3,2]:null});lx+=24;lx+=d.testo(lx,y,et,{s:8,c:C.mute})+18;};
     leg(C.acc,p.nome);if(sb.length>1)leg("#8793a6",rifP(p).corto||rifP(p).nome||"Riferimento",true);y+=10;}}
   // quattro numeri come nella pagina (con l'S&P 500 accanto)
-  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno+oosT(p,true),C.up],["Max drawdown",pc(t.maxdd),SPt.maxdd!=null?"S&P 500: "+pc(SPt.maxdd):"dal picco al minimo",C.down],
+  const K=[["Rendimento annuo",pc(t.cagr),"media dal "+anno,C.up],["Max drawdown",pc(t.maxdd),SPt.maxdd!=null?"S&P 500: "+pc(SPt.maxdd):"dal picco al minimo",C.down],
    ["Volatilità",t.vol!=null?fx(t.vol,1)+"%":"n/d","l'anno"+(SPt.vol!=null?" · S&P 500: "+fx(SPt.vol,1)+"%":""),C.ink],["Mesi positivi",(t.mesi_pos??"n/d")+"%","su tutti i mesi",C.ink]];
   const bw=(LW-24)/4;K.forEach((k,i)=>{const x=M+i*(bw+8);d.rett(x,y,bw,56,{f:C.soft,r:7});
    d.testo(x+11,y+16,k[0],{s:7.8,c:C.mute});d.testo(x+11,y+36,k[1],{s:15,b:true,c:k[3]});d.testo(x+11,y+48,d.taglia(k[2],bw-16,7.2),{s:7.2,c:C.mute});});
@@ -1203,16 +1203,21 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   {const sel=p.stat_sel&&p.stat_sel.totale,usd=p.stat_usd&&p.stat_usd.totale;y+=16;
    d.testo(M,y,`${p.valuta=="EUR"?"In euro":"In dollari"} · oltre la liquidità ${t.oltre_liq!=null?pc(t.oltre_liq):"n/d"} l'anno · Calmar ${t.calmar!=null?fx(t.calmar,2):"n/d"} · recupero ${t.recupero_mesi!=null?t.recupero_mesi+" mesi":"in corso"}`,{s:8.5,c:C.mute});
    y+=12;y+=d.paragrafo(M,y,`Numeri prudenti: acquisto alla chiusura del giorno di rotazione, costi inclusi, azioni scelte contate come l'S&P 500 (lo storico usa i titoli di oggi).${sel?` Con la selezione vera: ${pc(sel.cagr)} l'anno.`:""}${usd?` In dollari: ${pc(usd.cagr)} l'anno.`:""}`,LW,{s:7.8,c:C.mute});}
-  // composizione: ciambella dei pesi (colore = classe) e barre per classe
-  y=E.sezione(d,y+30,"Composizione del mese",`${nM} ${nM==1?"mercato":"mercati"}`);
-  const cx=M+62,cy=y+60;let a=0;
-  p.composizione.forEach(c=>{const g=c.peso*3.6;if(g>0.5)d.anello(cx,cy,34,56,a,a+g-1,COLP[c.classe]||C.mute);a+=g;});
-  d.testo(cx,cy+4,String(nM),{s:19,b:true,a:"c"});d.testo(cx,cy+16,nM==1?"mercato":"mercati",{s:7.5,c:C.mute,a:"c"});
-  const cl={};p.composizione.forEach(c=>{cl[c.classe]=(cl[c.classe]||0)+c.peso;});
-  const x0=M+150,bw2=LW-150;let yy=y+14;
-  CLN.filter(x=>cl[x[0]]).forEach(x=>{d.testo(x0,yy,x[1],{s:9});d.testo(x0+bw2,yy,fx(cl[x[0]],1)+"%",{s:9,b:true,a:"r"});
-   d.rett(x0,yy+5,bw2,4,{f:C.soft,r:2});d.rett(x0,yy+5,Math.max(2,bw2*Math.min(100,cl[x[0]])/100),4,{f:COLP[x[0]]||C.mute,r:2});yy+=21;});
-  y=Math.max(cy+64,yy+4);
+  // v9.674 (revisione dei PDF) DAL VIVO al posto della ciambella della composizione: i pesi per classe sono gia'
+  //   nella tabella "Portafoglio di <mese>" (riga di ogni classe), mentre nel PDF mancava la card "Dal vivo" della pagina:
+  //   rendimento registrato dal giorno di avvio contro l'S&P 500, le due linee, il drawdown e il confronto con il Simulato.
+  //   Stessi dati e stesse funzioni della pagina (npSerie, npDD, npVerdetto): nessun calcolo nuovo. Senza registro non esce.
+  {const S=npSerie(p.id);if(S&&S.p.length>1){const u=a=>a[a.length-1],V=npVerdetto(p,S.d[0]),dp=npDD(S.p),ds=npDD(S.sp),sg=v=>(v>=0?"+":"\u2212")+fx(Math.abs(v),1)+"%";
+    y=d.serve(y,190,T);y=E.sezione(d,y+30,"Dal vivo",`rotazioni registrate dal ${gg(S.d[0])} al ${gg(u(S.d))}`);
+    const bw3=(LW-16)/3,KV=[[p.nome,sg(u(S.p)),u(S.p)>=0?C.up:C.down,"drawdown "+sg(Math.min(...dp))],["S&P 500",sg(u(S.sp)),u(S.sp)>=0?C.up:C.down,"drawdown "+sg(Math.min(...ds))],
+     ["Rispetto al Simulato",V?{norma:"Nella norma",bassa:"Sotto la norma",fuori:"Fuori intervallo"}[V.st]:"n/d",V?{norma:C.up,bassa:C.warn,fuori:C.down}[V.st]:C.mute,
+      V?(V.nd<=V.nr?`drawdown più ampio in ${V.nd} su ${V.n.toLocaleString(EB_LOC)} periodi`:`rendimento più basso in ${V.nr} su ${V.n.toLocaleString(EB_LOC)} periodi`):"registro ancora breve"]];
+    KV.forEach((k,i)=>{const x=M+i*(bw3+8);d.rett(x,y,bw3,50,{f:C.soft,r:7});d.testo(x+11,y+15,k[0],{s:7.8,c:C.mute});
+     d.testo(x+11,y+33,k[1],{s:i==2?11.5:15,b:true,c:k[2]});d.testo(x+11,y+44,d.taglia(k[3],bw3-18,7),{s:7,c:C.mute});});y+=62;
+    const gx=M,gw=LW,gh=74,tt=S.p.concat(S.sp,[0]),lo=Math.min(...tt),hi=Math.max(...tt),X=i=>gx+i/(S.p.length-1)*gw,Y=v=>y+gh-(v-lo)/((hi-lo)||1)*gh;
+    d.linea(gx,Y(0),gx+gw,Y(0),{c:"#c3ccd8",lw:.6});d.poli(S.sp.map((v,i)=>[X(i),Y(v)]),{s:"#8793a6",lw:1,tratt:[3,2]});d.poli(S.p.map((v,i)=>[X(i),Y(v)]),{s:C.acc,lw:1.6});
+    y+=gh+12;let lx=M;const leg=(col,et,tr)=>{d.linea(lx,y-3,lx+18,y-3,{c:col,lw:tr?1:2,tratt:tr?[3,2]:null});lx+=24;lx+=d.testo(lx,y,et,{s:8,c:C.mute})+18;};
+    leg(C.acc,p.nome);leg("#8793a6","S&P 500",true);d.testo(PW-M,y,V?`confronto con tutti i periodi di ${V.L} settimane del Simulato`:"",{s:7.5,c:C.mute,a:"r"});y+=6;}}
   // righe del portafoglio per classe: strumento UCITS da comprare con ISIN, peso e importo
   const xP=PW-M-92,xI=PW-M-8,wN=xP-60-(M+20);
   const testaTab=()=>{d.rett(M,y,LW,19,{f:C.navy,r:4});d.testo(M+10,y+12.5,"Mercato e strumento da comprare",{s:8,b:true,c:C.bianco});
@@ -1252,7 +1257,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const st=p.stat,R=rifP(p),bs=R.stat||{};
   const col=[["Storico",st.storico,"fino al 2015"],["Verifica",st.oos,"dal 2016"]].concat(st.live?[["Live",st.live,p.live_dal?"dal "+gg(p.live_dal):"dall'avvio"]]:[]).concat([[R.corto?"Riferimento "+R.corto:"S&P 500",bs.oos,"dal 2016"]]);
   const RIG=[["Rendimento annuo",x=>x.cagr==null?pc(x.totale)+" tot.":pc(x.cagr)],["Volatilità",x=>fx(x.vol,1)+"%"],["Max drawdown",x=>pc(x.maxdd),C.down],["Peggior mese",x=>x.peggior_mese?pc(x.peggior_mese[1]):"n/d"],["Win rate mensile",x=>(x.mesi_pos??"n/d")+"%"]];
-  y=d.serve(y,150,T);y=E.sezione(d,y+26,"Risultati per periodo");
+  y=d.serve(y,185,T);y=E.sezione(d,y+26,"Risultati per periodo");   // v9.674 185 = tabella + nota (prima 150: la nota finiva sul piede)
   const c0=150,cw=(LW-c0)/col.length;d.rett(M,y,LW,28,{f:C.navy,r:4});
   col.forEach((c,i)=>{const x=M+c0+cw*i+cw-10;d.testo(x,y+12,c[0],{s:8.2,b:true,c:C.bianco,a:"r"});d.testo(x,y+22,c[2],{s:6.8,c:"#a9b8d0",a:"r"});});
   y+=28;RIG.forEach((r,j)=>{if(j%2)d.rett(M,y,LW,19,{f:C.soft});d.testo(M+10,y+13,r[0],{s:8.5});
@@ -1292,11 +1297,15 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   // ultime rotazioni: entrati / usciti / rimasti e risultato del mese chiuso
   if(p.rotazioni&&p.rotazioni.length){const perMese={};(p.mesi_chiusi||[]).forEach(q=>perMese[q.mese]=q);
    y=d.serve(y,80,T);y=E.sezione(d,y+28,"Ultime rotazioni","+ entrati · − usciti · = restano");
-   p.rotazioni.slice(0,6).forEach(r=>{const L=[];
+   // v9.674 le rotazioni non aprono piu' una pagina nuova da sole: dalla terza in poi si scrivono solo se entrano nella
+   //   pagina (prima l'Aggressivo finiva con una quarta pagina quasi vuota). Le prime due ci sono sempre.
+   let basta=false;
+   p.rotazioni.slice(0,6).forEach((r,ir)=>{const L=[];
     if(r.entrati.length)L.push(["+ "+r.entrati.map(nomeK).join(", "),C.up]);if(r.usciti.length)L.push(["− "+r.usciti.map(nomeK).join(", "),C.down]);
     if(r.tenuti.length)L.push(["= "+r.tenuti.map(nomeK).join(", "),C.ink]);if(!L.length)L.push(["tutto in liquidità",C.mute]);
     const mm=perMese[r.data.slice(0,7)],ris=r.attesa?siEsegue(r.data):mm?`${fonteMese(r.data.slice(0,7),p.id)?"Live":"Simulato"} · risultato ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).r)} · drawdown ${pc((fonteMese(r.data.slice(0,7),p.id)||mm).dd)}`:(p.corrente&&!p.corrente.attesa&&p.corrente.r!=null&&r===p.rotazioni[0])?`In corso ${pc(p.corrente.r)} · drawdown ${pc(p.corrente.dd)}`:"mese in corso";
     const righe=L.flatMap(l=>d.righe(l[0],LW-70-185,8).map(t2=>[t2,l[1]])),h=Math.max(16,righe.length*11)+10;
+    if(basta||(ir>=2&&y+h>d.PH-46)){basta=true;return;}
     y=d.serve(y,h,T);d.testo(M,y+10,gg(r.data),{s:8.5,b:true});righe.forEach((q,i)=>d.testo(M+70,y+10+i*11,q[0],{s:8,c:q[1]}));
     d.testo(PW-M,y+10,ris,{s:7.6,c:mm?(mm.r>=0?C.up:C.down):C.mute,a:"r",b:!!mm});if(r.liquidita)d.testo(PW-M,y+21,`liquidità ${r.liquidita}%`,{s:7,c:C.mute,a:"r"});
     y+=h;d.linea(M,y-4,PW-M,y-4,{c:C.line,lw:.4});});}
