@@ -57,7 +57,7 @@
    <div class="cmodal-testa"><span class="cmodal-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
     <div><h3 id="adt">Admin · Iscritti <button type="button" class="info" data-apri="adinfo" data-k="admin" aria-expanded="false" aria-label="Come funziona">i</button></h3><p class="adsott">Attiva Premium dopo il pagamento PayPal.</p></div>
     <button type="button" class="fbx" aria-label="Chiudi">&#x2715;</button></div>
-   <p id="adinfo" class="sub infotesto">+1 mese aggiunge 30 giorni, +1 anno 365: se l'utente è ancora Premium si sommano alla scadenza, altrimenti partono da oggi. Revoca riporta subito a Basic. Alla scadenza l'utente torna Basic da solo. Ogni azione resta registrata.</p>
+   <p id="adinfo" class="sub infotesto">+7 giorni aggiunge una settimana, +1 mese 30 giorni, +1 anno 365: se l'utente è ancora Premium si sommano alla scadenza, altrimenti partono da oggi. Revoca riporta subito a Basic. Alla scadenza l'utente torna Basic da solo. Ogni azione resta registrata.</p>
    <div class="adnum"></div>
    <div class="adfiltri"><input type="search" class="adcerca" placeholder="Cerca email o ID" aria-label="Cerca email o ID"><div class="adchips"></div></div>
    <div class="adhead" aria-hidden="true"><span>Iscritto</span><span>Piano</span><span>Ultimo accesso</span><span>Azioni</span></div>
@@ -95,7 +95,7 @@
      <div class="adst"><span class="adpill ${s[0]}">${s[1]}</span><small class="${inScadenza(u)?"adwarn":""}">${scad||"&nbsp;"}</small></div>
      <div class="adacc${recente(u.ultimo_accesso)?" on":""}">${accesso(u.ultimo_accesso)}</div>
      <div class="adazioni">${fisso?`<small class="admuto">Gestito dal sistema</small>`:
-      `<button type="button" class="adb pri" data-a="mese">+1 mese</button><button type="button" class="adb" data-a="anno">+1 anno</button>${s[0]=="premium"||s[0]=="prova"?`<button type="button" class="adb ko" data-a="revoca">Revoca</button>`:`<span class="adb vuoto" aria-hidden="true">Revoca</span>`}`}</div></div>`;}).join("");
+      `<button type="button" class="adb" data-a="sett" title="Aggiunge 7 giorni di Premium">+7 giorni</button><button type="button" class="adb pri" data-a="mese">+1 mese</button><button type="button" class="adb" data-a="anno">+1 anno</button>${s[0]=="premium"||s[0]=="prova"?`<button type="button" class="adb ko" data-a="revoca">Revoca</button>`:`<span class="adb vuoto" aria-hidden="true">Revoca</span>`}`}</div></div>`;}).join("");
    // v8.41 tolto il calendario (decisione di Ya, 20/11/2026): bastano +1 mese e +1 anno
    lista.querySelectorAll("button.adb").forEach(b=>b.onclick=()=>azione(b));}
 
@@ -116,8 +116,15 @@
     sel.onchange=()=>{ok.disabled=!sel.value;};ok.onclick=()=>azione(ok);box.querySelector('[data-a="annulla"]').onclick=()=>disegna();sel.focus();return;}
    if(a=="annulla")return disegna();
    const motivo=a=="revoca2"?riga.querySelector(".admot").value:"";
+   // v9.687 (Ya, 29/12/2026: "dammi la possibilita' di estendere a 7 giorni") "+7 giorni": 7 giorni di Premium che si
+   //   sommano alla scadenza se e' ancora attiva, altrimenti partono da adesso. Usa la funzione che c'e' gia'
+   //   (admin_scadenza = Premium fino a una data): niente funzioni nuove nel database. L'utente riceve l'email
+   //   "Abbiamo esteso il tuo Premium" con la nuova scadenza, come per ogni estensione a data.
+   if(a=="sett"){const base=Math.max(Date.now(),u&&u.premium_fino?Date.parse(u.premium_fino):0);fino=new Date(base+7*GIORNO).toISOString();
+    console.log("[EdgeValor] admin: +7 giorni a",idDi(u),"-> Premium fino al",fino);}
+   const conData=a=="data"||a=="sett";
    riga.querySelectorAll(".adb").forEach(x=>x.disabled=true);if(a!="data")b.textContent="…";
-   try{const f=a=="data"?await ebAccount.rpc("admin_scadenza",{utente:id,fino})
+   try{const f=conData?await ebAccount.rpc("admin_scadenza",{utente:id,fino})
      :a=="revoca2"?await ebAccount.rpc("admin_revoca",{utente:id,motivo}):await ebAccount.rpc("admin_premium",{utente:id,azione:a});
     u.premium_fino=f;if(a=="revoca2"&&u.prova_fino&&Date.parse(u.prova_fino)>Date.now())u.prova_fino=new Date().toISOString();
     // l'utente riceve l'email (regalo o revoca) al prossimo giro delle email (entro un'ora)

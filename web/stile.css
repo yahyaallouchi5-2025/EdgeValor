@@ -6937,7 +6937,7 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
 .adchip em{font-style:normal;font-weight:900;color:var(--ink)}
 .adchip.scade em{color:#f2716b}.adchip.nuovi em{color:#38d39f}.adchip.passati em{color:var(--oro,#f0b94d)}
 .adchip:hover,.adchip.on{border-color:var(--acc)}.adchip.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
-.adhead,.adbox .adriga{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 236px;gap:14px;align-items:center}
+.adhead,.adbox .adriga{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 314px;gap:14px;align-items:center}
 .adhead{padding:0 14px 8px;border-bottom:1px solid var(--line);color:var(--mute);font:800 10.5px system-ui;letter-spacing:.1em;text-transform:uppercase}
 .adhead span:last-child{text-align:right}
 .adbox .adlista{gap:0}
@@ -6946,7 +6946,7 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
 .adacc{display:flex;align-items:center;gap:7px;font:600 13px system-ui;color:var(--ink2);white-space:nowrap}
 .adacc::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute)}
 .adacc.on{color:var(--ink)}.adacc.on::before{background:#38d39f;box-shadow:0 0 0 3px rgba(56,211,159,.15)}
-.adbox .adazioni{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:end}
+.adbox .adazioni{display:grid;grid-template-columns:repeat(4,72px);gap:6px;justify-content:end}
 .adbox .adazioni .adb{height:32px;padding:0}.adbox .adazioni .admuto{grid-column:1/-1;text-align:right}
 .adbox .adazioni:has(.admot){grid-template-columns:minmax(0,1fr) 72px 72px}
 .adfondo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -6961,7 +6961,7 @@ html.tst:not(.ridotta) .side.v2 .stit2{display:flex;align-items:center;min-heigh
  .adhead{display:none}
  .adbox .adriga{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"chi st" "acc acc" "az az";row-gap:8px}
  .adbox .adriga>.adchi{grid-area:chi}.adbox .adriga>.adst{grid-area:st;align-items:flex-end}.adbox .adriga>.adacc{grid-area:acc}.adbox .adriga>.adazioni{grid-area:az}
- .adbox .adazioni{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch}.adbox .adazioni .adb.vuoto{display:block;visibility:hidden}
+ .adbox .adazioni{grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch}.adbox .adazioni .adb.vuoto{display:block;visibility:hidden}
  .adfondo{grid-template-columns:1fr}}
 @media (max-width:760px){
  .adbox .adriga>.adst{flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
@@ -8717,3 +8717,6 @@ html.ridotta .side.v2 .spiede::before{display:none}
  .stl::after{inset:-6px}
  button.info::after,details.info>summary::after{inset:-10px}
 }
+
+/* v9.687 pannello Iscritti: quattro tasti in riga (+7 giorni, +1 mese, +1 anno, Revoca); testo piu' stretto per farli stare a 72px */
+.adbox .adazioni .adb{padding:0 6px;font-size:12px}
