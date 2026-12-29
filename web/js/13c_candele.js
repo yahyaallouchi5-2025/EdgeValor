@@ -236,7 +236,22 @@ const SIMT=()=>true||FOND();
               :((z.nt||{}).ev||[]).map(e=>({t:ts(e.t),n:e.n+(e.x?" ~":"")}));
   const COT=NM||O.d1?[]:MON?MON.cot.map(ts):SK?[]:[t0];   // v9.300 azioni (O.d1): niente report COT
   // v9.55 O.inv: grafico quotato al contrario (valuta del COT mostrata come USDJPY): le fasce seguono il grafico
-  const EP=NM?[]:(((D.cmp||{}).ep||{})[z.strumento]||[]).map(e=>({a:e[0],b:e[1],v:e[2]*(O.inv?-1:1),forte:!!e[3]}));
+  // v9.682 (Ya, 29/12/2026, grafico XAGUSD: "clicco i filtri del COT e non li vedo sul grafico") CHIAVE DELLE FASCE.
+  //   Le fasce "Comprano / Vendono" (D.cmp.ep, cot_radar/comportamento.py) sono salvate con la chiave del mercato COT
+  //   (GOLD, SILVER...) o della coppia (EURUSD, USDJPY...). Il grafico pero' puo' avere un'altra chiave e allora non
+  //   trovava niente, con i due interruttori accesi a vuoto:
+  //     - oro e argento spot (XAUUSD, XAUEUR, XAGUSD)   -> fasce del future COT (GOLD, SILVER), stesso verso;
+  //     - valuta singola (JPY mostrata come USDJPY)     -> fasce della coppia disegnata, gia' nel verso del grafico.
+  //   epChiave() = {k: chiave trovata, inv: verso da girare} oppure null: senza fasce gli interruttori non compaiono
+  //   (vedi FB). DEBUG (F12): ebCandele.fasce() = chiave usata e numero di fasce del grafico aperto.
+  const EP_ALIAS={XAUUSD:"GOLD",XAUEUR:"GOLD",XAGUSD:"SILVER"};
+  const epChiave=()=>{const E=(D.cmp||{}).ep||{},k=z.strumento;if(E[k]&&E[k].length)return {k,inv:!!O.inv};
+   const al=EP_ALIAS[k];if(al&&E[al]&&E[al].length)return {k:al,inv:false};
+   const c=/^([A-Z]{6})\.FOREX$/.exec(s[0]||"");if(c&&E[c[1]]&&E[c[1]].length)return {k:c[1],inv:false};return null;};
+  const EPK=NM?null:epChiave();
+  const EP=!EPK?[]:D.cmp.ep[EPK.k].map(e=>({a:e[0],b:e[1],v:e[2]*(EPK.inv?-1:1),forte:!!e[3]}));
+  console.log("[EdgeValor] grafico: fasce COT di",z.strumento,"->",EPK?EPK.k+(EPK.inv?" (verso girato)":"")+", "+EP.length+" fasce":"nessuna (interruttori nascosti)");
+  window.ebCandele&&(window.ebCandele.fasce=()=>({mercato:z.strumento,chiave:EPK&&EPK.k,girato:!!(EPK&&EPK.inv),fasce:EP.length,ultima:EP[EP.length-1]||null}));
   const S={tf:IDEA&&/^(h|4h|d|w|m)$/.test(IDEA.tf||"")?IDEA.tf:SK||SOLO_D.has(s[0])?"d":"h",B:{},v:{},yz:1,yo:0,full:false,I:{},ind:{m50:false,m200:false,liv:false,rng:false,dxy:false,prof:false,rsi:false,cotx:false,coti:false,cot:false,cor:false,svolta:false}};   /* v9.210 (Ya, 05/12/2026: "i grafici partano puliti, sara' l'utente a scegliere") tutto spento all'apertura; le scelte restano nel browser (chiavi nuove "...2": si riparte puliti una volta) */   /* v9.176 "Svolta confermata" tolta (Ya, 03/12/2026) */   // stato: timeframe, candele, vista, scala, indicatori
   // v9.55 indicatori scelti: restano in questo browser (comodita' di chi guarda, mai dati importanti)
   if(SK)try{const v=JSON.parse(localStorage.getItem("ebInd2")||"null");if(v&&typeof v=="object")for(const k in S.ind)if(typeof v[k]=="boolean")S.ind[k]=v[k];}catch(_){}
@@ -342,7 +357,8 @@ const SIMT=()=>true||FOND();
   //   si accendono e si spengono dalla legenda (FBS.cot, di base accese); FBC() = voce "Report COT" della legenda.
   const FBC=()=>ADM()?`<button type="button" class="vfc-fb${FBS.cot?"":" off"}" data-fb="cot" aria-pressed="${FBS.cot}" title="${FBS.cot?"Nascondi":"Mostra"} le linee del report COT"><i class="lg-lcot"></i>Report COT</button>`
    :'<span><i class="lg-lcot"></i>Report COT</span>';
-  const FB=()=>[["su","Comprano"],["giu","Vendono"]].map(([k,t])=>ADM()
+  // v9.682 senza fasce per questo mercato (indice del dollaro, VIX, Fed Funds...) i due interruttori non si mostrano
+  const FB=()=>!EP.length?"":[["su","Comprano"],["giu","Vendono"]].map(([k,t])=>ADM()
    ?`<button type="button" class="vfc-fb${FBS[k]?"":" off"}" data-fb="${k}" aria-pressed="${FBS[k]}" title="${FBS[k]?"Nascondi":"Mostra"} le fasce"><i class="lg-${k}"></i>${t}</button>`
    :`<span><i class="lg-${k}"></i>${t}</span>`).join("");
   // v9.402 pulsanti Fissa / Sblocca del Range 5G
