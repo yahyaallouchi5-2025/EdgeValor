@@ -8677,3 +8677,8 @@ html.ridotta .side.v2 .spiede::before{display:none}
 /* v9.680 Cambia mercato da telefono: la finestra occupa al massimo la parte visibile (sopra la tastiera) e il campo di
    ricerca ha il carattere a 16px, cosi' l'iPhone non ingrandisce la pagina quando ci si scrive dentro. */
 @media (max-width:600px){.msel-box{max-height:min(86vh,100%)}.msel-c input{font-size:16px}}
+
+/* v9.681 Cambia mercato su tablet: anche qui la finestra non supera mai la parte visibile sopra la tastiera
+   (prima il limite valeva solo sotto i 600px di larghezza); l'elenco scorre dentro. Carattere a 16px su ogni schermo a tocco. */
+.msel-box{max-height:min(640px,84vh,100%)}
+@media (pointer:coarse){.msel-c input{font-size:16px}}
