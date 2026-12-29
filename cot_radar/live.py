@@ -62,6 +62,39 @@ def tempo_reale(simboli):
     return out
 
 
+# v9.694 LA CHIUSURA PRECEDENTE NON CAMBIA DURANTE LA STESSA SEDUTA. Dopo la fine delle contrattazioni il fornitore sposta
+# "previousClose" sulla chiusura di OGGI: da quel momento la variazione del giorno diventava ~0% per tutta la sera e la
+# notte (29/12 alle 00:20: SPY +0,01% con l'S&P 500 a -0,34%). Se l'ultimo prezzo e' della stessa seduta del giro prima si
+# tiene la chiusura precedente gia' scritta; alla seduta nuova si prende quella nuova. Forex e crypto (sempre aperti) no.
+FUSO_BORSA = {"US": "America/New_York", "XETRA": "Europe/Berlin", "TO": "America/Toronto", "AU": "Australia/Sydney"}
+FUSO_INDICE = {"N225.INDX": "Asia/Tokyo", "GDAXI.INDX": "Europe/Berlin", "STOXX50E.INDX": "Europe/Berlin", "FTSEMIB.INDX": "Europe/Berlin"}
+
+
+def _seduta(simbolo, t):
+    """Giorno di borsa del prezzo (data locale della sua piazza)."""
+    fuso = FUSO_INDICE.get(simbolo) or FUSO_BORSA.get(simbolo.rsplit(".", 1)[-1], "America/New_York")
+    return datetime.fromtimestamp(t, timezone.utc).astimezone(ZoneInfo(fuso)).date()
+
+
+def chiusura_ferma(simbolo, nuovo, vecchio):
+    """nuovo e vecchio = {"p", "prev", "t"} dello stesso simbolo: stessa seduta -> resta la chiusura precedente di prima."""
+    if not nuovo or not vecchio or not vecchio.get("prev") or not nuovo.get("t") or not vecchio.get("t"):
+        return nuovo
+    if simbolo.endswith((".FOREX", ".CC")) or _seduta(simbolo, nuovo["t"]) != _seduta(simbolo, vecchio["t"]):
+        return nuovo
+    return dict(nuovo, prev=vecchio["prev"])
+
+
+def _giro_prima(prima, mappa_usa):
+    """{simbolo del fornitore: valori del giro prima} dalle tre parti di live.json (grafico, ETF in euro, USA)."""
+    v = dict((prima or {}).get("graf") or {})
+    sim = (prima or {}).get("simboli_ue") or {}
+    v.update({sim[k]: x for k, x in ((prima or {}).get("ue") or {}).items() if sim.get(k)})
+    u = (prima or {}).get("usa") or {}
+    v.update({s: u[t] for s, t in mappa_usa.items() if u.get(t) and s not in v})
+    return v
+
+
 def calcola(prima=None):
     """live.json: {"quando", "ue": {chiave: {...}}, "usa": {ticker: {...}}, "eurusd": {...}, "simboli_ue": {...}}"""
     simboli_ue = dict((prima or {}).get("simboli_ue") or {})
@@ -77,6 +110,8 @@ def calcola(prima=None):
     tutti = list(simboli_ue.values()) + list(mappa_usa) + ["EURUSD.FOREX"]
     tutti += [s for s in GRAFICO if s not in tutti]          # v9.162 una sola richiesta per simbolo, anche se in comune
     rt = tempo_reale(tutti)
+    vecchi = _giro_prima(prima, mappa_usa)
+    rt = {s: chiusura_ferma(s, x, vecchi.get(s)) for s, x in rt.items()}
     return {"quando": int(time.time()), "ritardo_min": 15,
             "ue": {k: rt[s] for k, s in simboli_ue.items() if s in rt},
             "usa": {t: rt[s] for s, t in mappa_usa.items() if s in rt},
@@ -171,7 +206,8 @@ def azioni_live(prima=None, adesso=None):
          if v and v[2] and datetime.fromtimestamp(v[2], timezone.utc).date().isoformat() == oggi}
     for s, t in simboli.items():
         if s in rt:
-            v = rt[s]
+            v, q = rt[s], ((prima or {}).get("p") or {}).get(t)          # v9.694 stessa regola per i titoli dell'Azionario
+            v = chiusura_ferma(s.replace("#y", ""), v, {"p": q[0], "prev": q[1], "t": q[2]} if q and len(q) > 2 else None)
             p[t] = [v["p"], v["prev"], v["t"]]
     return {"quando": int(time.time()), "ritardo_min": 15, "p": p}
 
