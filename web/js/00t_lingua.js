@@ -566,3 +566,11 @@ Object.assign(EB_EN,{"Mon: #% (ultimo anno #%)":"Mon: #% (last year #%)","Tue: #
  "Correlazione con":"Correlation with","Peso delle # #%. Le altre # aziende: #%":"Weight of the # #%. The other # companies: #%"});
 
 Object.assign(EB_EN,{"PIL":"GDP"});   // v9.675 sigla in inglese (la (i) della scheda Paesi)
+
+// v9.688 inglese (29/12/2026): il nome del mese da solo (colonna "Dicembre" dei Portafogli e dell'Azionario) e i
+//   trimestri dei Grandi investitori ("Nuovi o aumentati · lug–set 2026"). Le regole sui mesi c'erano solo per frasi
+//   ("Portafoglio di dicembre"), non per la parola da sola. Le voci valgono ovunque: un mese scritto da solo e' un mese.
+Object.assign(EB_EN,{"Gennaio":"January","Febbraio":"February","Marzo":"March","Aprile":"April","Maggio":"May","Giugno":"June",
+ "Luglio":"July","Agosto":"August","Settembre":"September","Ottobre":"October","Novembre":"November","Dicembre":"December"});
+EB_RX.unshift([/^(Nuovi o aumentati|Ridotti o chiusi) · (gen|apr|lug|ott)–(mar|giu|set|dic) (\d{4})$/,(m,a,b,c,y)=>
+ (a[0]=="N"?"New or increased":"Reduced or closed")+" · "+({gen:"Jan",apr:"Apr",lug:"Jul",ott:"Oct"})[b]+"–"+({mar:"Mar",giu:"Jun",set:"Sep",dic:"Dec"})[c]+" "+y]);

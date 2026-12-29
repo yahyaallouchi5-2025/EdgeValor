@@ -8720,3 +8720,12 @@ html.ridotta .side.v2 .spiede::before{display:none}
 
 /* v9.687 pannello Iscritti: quattro tasti in riga (+7 giorni, +1 mese, +1 anno, Revoca); testo piu' stretto per farli stare a 72px */
 .adbox .adazioni .adb{padding:0 6px;font-size:12px}
+
+/* v9.688 BARRA ALTA SU TELEFONI STRETTI (analisi UI/UX del 29/12/2026): sotto i 390px le quattro schede non entravano e
+   "Mercati" restava tagliata a destra. Si stringono solo i margini dei tasti; il testo si riduce sotto i 375px. */
+@media (max-width:389px){nav button{padding:8px 9px}}
+@media (max-width:374px){nav{gap:2px}nav button{padding:8px;font-size:13px}}
+@media (max-width:339px){nav button{padding:8px 5px}}
+/* v9.688 pagina Mercati su telefoni stretti: la parola lunga della card Crypto ("Sottovalutato") sta intera */
+@media (max-width:389px){.hx-c strong:has(u){font-size:19px;letter-spacing:-.5px}}
+@media (max-width:339px){.hx-c strong:has(u){font-size:16.5px}}
