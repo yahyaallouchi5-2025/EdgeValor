@@ -8682,3 +8682,19 @@ html.ridotta .side.v2 .spiede::before{display:none}
    (prima il limite valeva solo sotto i 600px di larghezza); l'elenco scorre dentro. Carattere a 16px su ogni schermo a tocco. */
 .msel-box{max-height:min(640px,84vh,100%)}
 @media (pointer:coarse){.msel-c input{font-size:16px}}
+
+/* v9.684 Volatilita': barre rispetto alla media (linea tratteggiata al centro, ambra sopra, azzurro sotto) */
+.vfbarre.vfmed{position:relative;padding-top:26px}
+.vfmed .vfbcol{position:relative;align-items:stretch}
+.vfmed .vfbcol i{position:absolute;left:calc(50% - min(23%,17px));width:46%;max-width:34px;min-height:2px}
+.vfmed .vfbcol i.su{bottom:50%;border-radius:4px 4px 0 0;background:var(--warn)}
+.vfmed .vfbcol i.giu{top:50%;border-radius:0 0 4px 4px;background:var(--c1)}
+.vfmed .vfbcol:has(.b2) i{width:34%;max-width:26px;left:calc(50% - min(34%,26px) - 1px)}
+.vfmed .vfbcol i.b2{left:calc(50% + 1px);opacity:.42}
+.vfmed .vfb.evid .vfbcol i{background:var(--acc)}
+.vfmedia{position:absolute;left:0;right:0;top:calc(26px + (100% - 26px - 44px)/2);border-top:1px dashed color-mix(in srgb,var(--mute) 65%,transparent);pointer-events:none;z-index:1}
+.vfmedet{position:absolute;right:0;top:0;font-size:11px;line-height:16px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;margin:0!important}
+.vfmedet:before{content:"";display:inline-block;width:16px;border-top:1px dashed var(--mute);vertical-align:middle;margin-right:6px}
+.vfbarre.fitte .vfmedia{top:calc(26px + (100% - 26px - 18px)/2)}.vfmed.fitte .vfbcol i{width:80%;left:10%}
+@media (max-width:600px){.vfmedia{top:calc(26px + (100% - 26px - 38px)/2)}.vfbarre.fitte .vfmedia{top:calc(26px + (100% - 26px - 16px)/2)}}
+@media (max-width:600px){.vfbarre.vfmed.fitte{overflow-x:visible;gap:1px}.vfbarre.vfmed.fitte .vfb{min-width:0}.vfbarre.vfmed.fitte .vfb:nth-last-child(even)>span{visibility:hidden}}

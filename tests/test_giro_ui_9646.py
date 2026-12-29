@@ -11,7 +11,8 @@ class GiroUI(unittest.TestCase):
     def test_barre_mensili_su_schermo_stretto(self):
         s = leggi("web/js/13_verifica.js")
         self.assertIn("stretto=items.length>=10&&(document.documentElement.clientWidth||innerWidth)<600", s)
-        self.assertIn("<em>${stretto?fx(x.v,0):fp(x.v,dec)}</em>", s)            # interi senza "%": ci stanno 12 colonne
+        # v9.684: senza "%" ma CON il decimale (9,2 / 10,1): gli interi davano "9 9 9 10", senza informazione; a 10px ci stanno 12 colonne
+        self.assertIn("<em>${stretto?fx(x.v,dec):fp(x.v,dec)}</em>", s)
         self.assertIn("in quel mese del calendario, in %, dal", s)                # l'unita' resta scritta nel titolo
     def test_selettore_correlazioni_su_una_riga(self):
         css = leggi("web/stile.css")

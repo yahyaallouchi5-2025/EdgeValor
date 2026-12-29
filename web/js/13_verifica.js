@@ -77,10 +77,22 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  // v9.646 (Ya, foto dal telefono del 26/12/2026: "102,8%59,6%70,0%..." tutti attaccati) con 10 o piu' colonne su uno
  //   schermo stretto i valori sotto le barre non ci stanno: si scrivono interi e senza "%" ("103 60 70"); il valore
  //   completo resta nel fumetto di ogni colonna e l'unita' e' nel titolo del riquadro.
- function barre(items,dec,cls){const mx=Math.max(1e-9,...items.flatMap(x=>[x.v||0,x.v2||0])),stretto=items.length>=10&&(document.documentElement.clientWidth||innerWidth)<600;
-  return `<div class="vfbarre ${cls||""}">${items.map(x=>`<div class="vfb${x.evid?" evid":""}" title="${esc(x.tit||x.et+": "+fp(x.v,dec)+(x.v2!=null?" (ultimo anno "+fp(x.v2,dec)+")":""))}">
-   <div class="vfbcol"><i style="height:${Math.round((x.v||0)/mx*100)}%"></i>${x.v2!=null?`<i class="b2" style="height:${Math.round(x.v2/mx*100)}%"></i>`:""}</div>
-   ${cls=="fitte"?"":`<em>${stretto?fx(x.v,0):fp(x.v,dec)}</em>`}<span>${esc(x.et)}</span></div>`).join("")}</div>`;}
+ /* v9.684 (analisi UI/UX del 29/12/2026) BARRE RISPETTO ALLA MEDIA.
+    Prima le colonne partivano da zero: con valori vicini (mesi tra 9,2% e 10,1%) uscivano tutte alte uguali e il
+    grafico non diceva niente. Ora la linea tratteggiata al centro e' la MEDIA della serie e ogni colonna parte da li':
+      - sopra la linea (ambra)  = piu' movimento del solito;
+      - sotto la linea (azzurro) = meno movimento del solito.
+    L'altezza e' la distanza dalla media, in scala sulla distanza piu' grande della serie; il numero sotto resta il
+    valore vero. v2 (colonna chiara, "ultimo anno") usa la stessa linea e la stessa scala.
+    DEBUG (F12): ogni colonna porta data-d = distanza dalla media, la linea porta data-media. */
+ function barre(items,dec,cls){const vv=items.map(x=>x.v).filter(v=>v!=null),media=vv.length?vv.reduce((a,b)=>a+b,0)/vv.length:0;
+  const span=Math.max(media*0.02,1e-9,...items.flatMap(x=>[x.v,x.v2].filter(v=>v!=null).map(v=>Math.abs(v-media))));
+  const stretto=items.length>=10&&(document.documentElement.clientWidth||innerWidth)<600;
+  const col=(v,c2)=>{if(v==null)return "";const d=v-media,h=Math.max(2,Math.round(Math.abs(d)/span*46));return `<i class="${d>=0?"su":"giu"}${c2?" b2":""}" data-d="${d.toFixed(3)}" style="height:${h}%"></i>`;};
+  console.log("[EdgeValor] volatilita: barre rispetto alla media",+media.toFixed(3),"su",items.length,"colonne");
+  return `<div class="vfbarre vfmed ${cls||""}"><div class="vfmedia" data-media="${media.toFixed(3)}"></div><span class="vfmedet">media ${fp(media,dec)}</span>${items.map(x=>`<div class="vfb${x.evid?" evid":""}" title="${esc(x.tit||x.et+": "+fp(x.v,dec)+(x.v2!=null?" (ultimo anno "+fp(x.v2,dec)+")":""))}">
+   <div class="vfbcol">${col(x.v)}${x.v2!=null?col(x.v2,1):""}</div>
+   ${cls=="fitte"?"":`<em>${stretto?fx(x.v,dec):fp(x.v,dec)}</em>`}<span>${esc(x.et)}</span></div>`).join("")}</div>`;}
  function datiVol(){const P=(D.vol||{})[V.asset];if(!P)return `<div class="card vfvuoto">Volatilit&agrave; non disponibile per questo strumento.</div>`;
   const R=P.regime,S=P.settimane,o=P.oggi,mOra=oggiRoma().m,aOra=String(oggiRoma().a);
   const MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
