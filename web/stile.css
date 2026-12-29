@@ -8705,3 +8705,15 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .vfsc.scelto .vfsc-inv{display:none}
 @media (min-width:761px){.vfsc .vfsc-s{display:none}}
 @media (max-width:760px){.vfsc:not(.scelto) .vfsc-s{display:none}.vfsc-inv b{display:block;margin:0 0 2px}}
+
+/* v9.686 (analisi UI/UX del 29/12/2026) AREA DI TOCCO sugli schermi a tocco, senza cambiare l'aspetto.
+   La stella della watchlist (28px) e i tasti (i) (19-22px) erano difficili da centrare col dito. Un'area invisibile
+   attorno al tasto porta il bersaglio a circa 40px: il tasto resta disegnato uguale, cambia solo dove arriva il tocco.
+   Solo con pointer:coarse: col mouse non cambia nulla. I ticker dei Grandi investitori, i tasti di ordinamento dei
+   Paesi e le frecce hanno gia' la loro area (v9.5xx, riga ".gi-tk.gi-ap::after,.pec::after..."): qui non si toccano. */
+@media (pointer:coarse){
+ .stl,button.info,details.info>summary{position:relative}
+ .stl::after,button.info::after,details.info>summary::after{content:"";position:absolute}
+ .stl::after{inset:-6px}
+ button.info::after,details.info>summary::after{inset:-10px}
+}
