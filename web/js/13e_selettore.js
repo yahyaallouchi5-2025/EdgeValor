@@ -80,7 +80,21 @@
   if(az){setTimeout(()=>{const b=document.querySelector(".azdett.on .azx");if(b)b.click();                 // da un'azione a un mercato
     setTimeout(()=>{apriGrafico(x.spec);rientra("#tvmodal");},220);},dopo);return;}
   setTimeout(()=>{try{if(typeof chiudiGrafico=="function")chiudiGrafico();}catch(_){}setTimeout(()=>{apriGrafico(x.spec);rientra("#tvmodal");},30);},dopo);}
- function chiudi(){if(!M)return;const m=M;M=null;m.classList.remove("on");document.removeEventListener("keydown",tasti,true);setTimeout(()=>m.remove(),180);}
+ // v9.680 (Ya, 29/12/2026, iPhone: "devo premere la spunta della tastiera per vedere il risultato in basso") TASTIERA DEL
+ //   TELEFONO: la finestra e' ancorata in basso e la tastiera le si apriva SOPRA, coprendo l'elenco (su iPhone la pagina
+ //   non si accorcia quando esce la tastiera: si accorcia solo la "parte visibile", window.visualViewport).
+ //   Rimedio: il fondo scuro che contiene la finestra prende posizione e altezza della parte visibile; la finestra resta
+ //   ancorata al suo bordo basso, cioe' appena sopra la tastiera, e l'elenco scorre nello spazio che rimane.
+ //   Si aggiorna a ogni cambio (tastiera che esce o rientra, rotazione). Su computer visualViewport coincide con la
+ //   finestra: non cambia nulla. DEBUG (F12): ebSelettore.vista() = {alto, altezza} applicati adesso.
+ let VV=null;
+ function vista(){const v=window.visualViewport;if(!M||!v)return null;
+  M.style.top=Math.max(0,v.offsetTop)+"px";M.style.bottom="auto";M.style.height=v.height+"px";
+  return {alto:Math.round(v.offsetTop),altezza:Math.round(v.height)};}
+ function ascoltaVista(si){const v=window.visualViewport;if(!v)return;
+  if(si&&!VV){VV=()=>{const q=vista();if(q)console.log("[EdgeValor] cambia mercato: parte visibile",q.altezza,"px da",q.alto);};v.addEventListener("resize",VV);v.addEventListener("scroll",VV);}
+  else if(!si&&VV){v.removeEventListener("resize",VV);v.removeEventListener("scroll",VV);VV=null;}}
+ function chiudi(){if(!M)return;const m=M;M=null;m.classList.remove("on");document.removeEventListener("keydown",tasti,true);ascoltaVista(false);setTimeout(()=>m.remove(),180);}
  function tasti(e){if(!M)return;const n=vis.length;
   if(e.key=="Escape"){e.preventDefault();e.stopPropagation();chiudi();return;}
   if(e.key=="ArrowDown"&&n){e.preventDefault();sel=(sel+1)%n;evid();}
@@ -95,6 +109,7 @@
    <div class="msel-leg"><span><i class="msel-p pa"></i>EdgeValor: ${T("candele, COT e indicatori del terminale")}</span><span><i class="msel-p pb"></i>TradingView: ${T("grafico incorporato")}</span></div>
    <div class="msel-l" role="listbox"></div></div>`;
   document.body.appendChild(M);requestAnimationFrame(()=>M&&M.classList.add("on"));
+  vista();ascoltaVista(true);                                        // v9.680 la finestra segue la parte visibile (tastiera del telefono)
   const inp=M.querySelector("input");inp.value=testo||"";righe(inp.value);
   azioni().then(()=>{if(M&&M.contains(inp))righe(inp.value);});      // v9.363 le azioni entrano nell'elenco appena lette
   inp.addEventListener("input",()=>righe(inp.value));
@@ -116,5 +131,5 @@
   if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
   if(document.querySelector(".vfc-pop:not([hidden]),.vfc-fz,.cmodal"))return;
   e.preventDefault();apri(e.key);});
- window.ebSelettore={apri,chiudi,universo:()=>{U=null;return universo();}};
+ window.ebSelettore={apri,chiudi,vista,universo:()=>{U=null;return universo();}};
 }catch(e){console.error("[EdgeValor] selettore del mercato:",e);}})();

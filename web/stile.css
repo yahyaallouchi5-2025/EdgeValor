@@ -8673,3 +8673,7 @@ html.ridotta .side.v2 .spiede::before{display:none}
 /* v9.679 Macro, card "Ultime 4 settimane" da telefono: la barra "Ha fatto / Doveva" stava attaccata alla frase sopra
    (l'etichetta "Ha fatto" finiva a ridosso dell'ultima riga). Ora ha il suo spazio. */
 @media (max-width:760px){.sct-riga{margin:24px 6px 0}}
+
+/* v9.680 Cambia mercato da telefono: la finestra occupa al massimo la parte visibile (sopra la tastiera) e il campo di
+   ricerca ha il carattere a 16px, cosi' l'iPhone non ingrandisce la pagina quando ci si scrive dentro. */
+@media (max-width:600px){.msel-box{max-height:min(86vh,100%)}.msel-c input{font-size:16px}}
