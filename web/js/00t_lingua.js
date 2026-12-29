@@ -574,3 +574,36 @@ Object.assign(EB_EN,{"Gennaio":"January","Febbraio":"February","Marzo":"March","
  "Luglio":"July","Agosto":"August","Settembre":"September","Ottobre":"October","Novembre":"November","Dicembre":"December"});
 EB_RX.unshift([/^(Nuovi o aumentati|Ridotti o chiusi) · (gen|apr|lug|ott)–(mar|giu|set|dic) (\d{4})$/,(m,a,b,c,y)=>
  (a[0]=="N"?"New or increased":"Reduced or closed")+" · "+({gen:"Jan",apr:"Apr",lug:"Jul",ott:"Oct"})[b]+"–"+({mar:"Mar",giu:"Jun",set:"Sep",dic:"Dec"})[c]+" "+y]);
+
+// v9.692 inglese, terzo giro (29/12/2026) - trovati con i dati VERI del sito (la pagina dimostrativa ha pochi paesi e non
+//   li mostrava): nomi dei paesi, aree, borse chiuse con la festività, stili dei grandi investitori, etichette corte della
+//   Volatilità e della Stagionalità, titoli al passaggio del mouse ("Forza 93 su 100", "8 investitori su 13").
+//   Prova: tests/test_inglese_terzo_giro_9692.py.
+const EB_PAESI_EN={"Costa d'Avorio":"Ivory Coast","Malesia":"Malaysia","Egitto":"Egypt","Israele":"Israel","Cina":"China","Marocco":"Morocco","Kazakistan":"Kazakhstan",
+ "Danimarca":"Denmark","Filippine":"Philippines","Polonia":"Poland","Corea del Sud":"South Korea","Perù":"Peru","Turchia":"Turkey","Giordania":"Jordan","Spagna":"Spain",
+ "Svezia":"Sweden","Stati Uniti":"United States","Brasile":"Brazil","Portogallo":"Portugal","Thailandia":"Thailand","Nuova Zelanda":"New Zealand","Svizzera":"Switzerland",
+ "Ungheria":"Hungary","Rep. Ceca":"Czech Republic","Cechia":"Czechia","Grecia":"Greece","Finlandia":"Finland","Paesi Bassi":"Netherlands","Norvegia":"Norway","Messico":"Mexico",
+ "Regno Unito":"United Kingdom","Germania":"Germany","Sudafrica":"South Africa","Italia":"Italy","Belgio":"Belgium","Giappone":"Japan","Cile":"Chile","Francia":"France",
+ "Irlanda":"Ireland","Arabia Saudita":"Saudi Arabia","Emirati Arabi":"United Arab Emirates","Lussemburgo":"Luxembourg","Slovacchia":"Slovakia","Lettonia":"Latvia",
+ "Lituania":"Lithuania","Croazia":"Croatia","Cipro":"Cyprus","Eurozona":"Eurozone","Europa":"Europe","Londra":"London"};
+Object.assign(EB_EN,EB_PAESI_EN,{"Medio Oriente":"Middle East","Golfo":"Gulf","Calma":"Calm","Normale":"Normal","Agitata":"Turbulent",
+ "Vai al report COT":"Go to the COT report","Attivista":"Activist","Opportunista":"Opportunistic","Qualità":"Quality","Fondazione":"Foundation",
+ "S&P 500, oscillazione":"S&P 500, price swing","Nikkei 225 (Giappone)":"Nikkei 225 (Japan)","Mossa sett. mediana":"Median weekly move",
+ "effetto affidabile":"reliable effect","Mov. medio":"Avg move","Composto":"Compound","Costo vol.":"Vol. drag","# investitori su #":"# investors out of #"});
+{const t1=x=>EB_EN[x]||x,ETF_IT={"Oro":"Gold","Argento":"Silver","Cina":"China","Giappone":"Japan","Germania":"Germany","Consumi discrezionali":"Consumer discretionary","Comunicazioni":"Communication services"};
+EB_RX.unshift(
+ [/^: confronto serale con tutti i titoli \(rendimento a (\d+) e (\d+) mesi, trend, stagionalità di (\S+)\)\.$/,(m,a,b,c)=>
+  ": nightly comparison with all stocks ("+a+"- and "+b+"-month return, trend, "+t1(c.charAt(0).toUpperCase()+c.slice(1))+" seasonality)."],
+ [/^(Borse chiuse|Borsa chiusa|Markets closed|Market closed): (.+) \((.+)\)$/,(m,a,l,f)=>(/^(Borse|Markets)/.test(a)?"Markets closed":"Market closed")+": "+ebBorse(l)+" ("+(EB_FESTE_IT[f]||f)+")"],
+ [/^(\S+ · .+), (Eurozona|Regno Unito|Stati Uniti|Giappone|Cina|Canada|Australia|India)$/,(m,a,p)=>a+", "+t1(p)],
+ [/^Forza (\d+) su 100: (.+)$/,(m,n,l)=>"Strength "+n+" out of 100: "+t1(l)],
+ [/^Le 7 (\S+) punti, le altre (\S+) punti$/,(m,a,b)=>"The 7 "+a+" points, the others "+b+" points"],
+ [/^([\d.,]+) mila \$$/,(m,n)=>n+" thousand $"],
+ [/^(Oro|Argento) \((XA[UG]\/USD)\)(?: \(fino al (\d{4})\))?$/,(m,n,s,y)=>ETF_IT[n]+" ("+s+")"+(y?" (until "+y+")":"")],
+ [/^(Cina|Giappone|Germania|Consumi discrezionali|Comunicazioni) \(([A-Z]{2,5})\)$/,(m,n,s)=>ETF_IT[n]+" ("+s+")"],
+ [/^uscito (.+)$/,(m,d)=>"released "+d],
+ [/^([↑↓]) (\d+)\/(\d+) anni(.*)$/,(m,f,a,b,c)=>f+" "+a+"/"+b+" years"+c],
+ [/^score stagionale ([+\-−]?\d+)$/,(m,n)=>"seasonal score "+n],
+ [/^Variazione dell'ultima seduta \((.+?)\)(.*)$/,(m,d,c)=>"Change in the last session ("+d+")"+c.replace(/ pip\b/," pips")],
+ [/^Volatilità annua media in quel mese del calendario, in %, dal (\S+)\.$/,(m,d)=>"Average annual volatility in that calendar month, in %, since "+d+"."],
+ [/^Inflazione su 12 mesi, (\d)° trim\. (\d{4}) · 3 mesi prima (.+)$/,(m,q,y,v)=>"12-month inflation, Q"+q+" "+y+" · 3 months earlier "+v]);}

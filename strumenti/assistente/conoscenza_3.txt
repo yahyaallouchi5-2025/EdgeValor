@@ -1,0 +1,345 @@
+# CONOSCENZA DELL'AGENTE (parte 3): Portafogli, Paesi, Costo della vita, Live, Grafico
+@port|port||o|
+it=Portafogli modello;portafogli;portafoglio;portafoglio modello;investire con edgevalor;cosa comprare questo mese;portafogli di etf
+en=Model portfolios;portfolios;portfolio;model portfolio;investing with edgevalor;what to buy this month;etf portfolios
+di=Tre portafogli di ETF (Conservativo, Moderato, Aggressivo) con pesi, codici ISIN e importi calcolati sul tuo capitale, in euro.
+de=Three ETF portfolios (Conservative, Moderate, Aggressive) with weights, ISIN codes and amounts computed on your capital, in euro.
+li=Scegli il profilo dal drawdown che riesci a sopportare, non dal rendimento. Poi basta un controllo al mese.
+le=Choose the profile by the drawdown you can bear, not by the return. Then one check a month is enough.
+r=scelta_profilo,rotazione,drawdown
+@scelta_profilo|port||o|
+it=Quale profilo scegliere;scegliere il profilo;questionario;che investitore sono;profilo di rischio;conservativo moderato o aggressivo;profilo adatto
+en=Which profile to choose;choosing a profile;questionnaire;what kind of investor am i;risk profile;conservative moderate or aggressive;right profile
+di=I tre profili usano lo stesso metodo con rischio diverso: cambia quanta parte sta in azioni e quanta in Treasury, oro e liquidità.
+de=The three profiles use the same method with different risk: what changes is how much is in stocks and how much in Treasuries, gold and cash.
+li=Chiediti quanto puoi vedere scendere il capitale senza vendere. Il questionario di 1 minuto ti dice quale profilo ci somiglia di più.
+le=Ask yourself how far you can see your capital fall without selling. The 1-minute questionnaire tells you which profile fits best.
+r=port,drawdown,crisi
+@rotazione|port||o|
+it=Rotazione mensile;rotazioni;ribilanciamento;quando cambiano i portafogli;prossima rotazione;aggiornamento del portafoglio
+en=Monthly rotation;rotations;rebalancing;when do portfolios change;next rotation;portfolio update
+di=Il primo giorno di borsa di ogni mese il modello controlla il trend e aggiorna i pesi. Durante il mese non si tocca nulla.
+de=On the first trading day of each month the model checks the trend and updates the weights. During the month nothing is touched.
+li=Un mercato sotto la media a 200 giorni esce e la sua quota va in liquidità. Si scambia solo se qualcosa entra o esce.
+le=A market below its 200-day average leaves and its share goes to cash. You trade only if something enters or leaves.
+r=filtro_trend,costi,port
+@filtro_trend|port||o|
+it=Filtro di trend;filtro del modello;media a 200 giorni nei portafogli;quando il modello vende
+en=Trend filter;model filter;200-day average in portfolios;when the model sells
+di=Una regola semplice: un mercato azionario resta nel portafoglio solo se è sopra la sua media a 200 giorni.
+de=A simple rule: a stock market stays in the portfolio only while it is above its 200-day average.
+li=Non prende i minimi e i massimi, ma nelle grandi crisi ha tenuto fuori buona parte della discesa.
+le=It does not catch lows and highs, but in major crises it avoided a good part of the decline.
+r=rotazione,crisi,sma
+@limite|port||o|
+it=Limite di drawdown;limite del profilo;perdita massima prevista;quanto posso perdere;rischio del portafoglio
+en=Drawdown limit;profile limit;maximum expected loss;how much can i lose;portfolio risk
+di=Il drawdown massimo previsto per il profilo: la soglia che il modello è costruito per non superare.
+de=The maximum drawdown expected for the profile: the threshold the model is built not to exceed.
+li=È una misura statistica, non una garanzia: un mercato mai visto prima può andare oltre.
+le=It is a statistical measure, not a guarantee: a market never seen before can go beyond it.
+r=drawdown,scelta_profilo,crisi
+@simulato|port||o|
+it=Risultato simulato;simulato;storico del portafoglio;simulazione;backtest dei portafogli;10000 euro diventano
+en=Simulated result;simulated;portfolio history;simulation;portfolio backtest;10000 euro become
+di=Cosa sarebbe successo seguendo le regole dal 2006, con i costi già tolti. Le regole sono state decise sui dati fino al 2015.
+de=What would have happened following the rules since 2006, with costs already deducted. The rules were set on data up to 2015.
+li=La parte dal 2016 conta di più: sono anni che il modello non aveva visto quando è stato costruito.
+le=The part from 2016 matters more: those are years the model had not seen when it was built.
+r=dal_vivo,fuori_campione,drawdown
+@dal_vivo|port||o|
+it=Risultato dal vivo;dal vivo;risultato reale;andamento di questo mese;come sta andando il portafoglio;performance del mese
+en=Live result;live portfolio;real result;this month's performance;how is the portfolio doing;monthly performance
+di=Il risultato registrato dalla prima rotazione pubblicata in poi, mese per mese, in euro.
+de=The result recorded from the first published rotation onwards, month by month, in euro.
+li=Un mese da solo dice poco: serve almeno un anno per confrontarlo con il simulato.
+le=One month alone says little: at least a year is needed to compare it with the simulation.
+r=simulato,port,benchmark
+@drawdown|port||omct|
+it=Drawdown;drawdown massimo;discesa dal massimo;perdita dal picco;quanto è sceso;max drawdown
+en=Drawdown;maximum drawdown;decline from the peak;peak to trough loss;how far it fell;max drawdown
+di=Quanto si è perso dal punto più alto toccato prima. Il drawdown massimo è il peggiore di tutto il periodo.
+de=How much was lost from the highest point reached before. The maximum drawdown is the worst of the whole period.
+li=È il numero più importante per scegliere: un −50% richiede un +100% per tornare pari.
+le=It is the most important number when choosing: a −50% needs +100% to break even.
+r=limite,scelta_profilo,rendimento
+@rendimento|port||om|
+it=Rendimento annuo;rendimento medio;quanto rende;guadagno annuo;rendimento composto annuo;cagr;performance
+en=Annual return;average return;how much it returns;yearly gain;compound annual return;cagr;performance
+di=Quanto è cresciuto in media il capitale ogni anno, con gli interessi sugli interessi e i costi già tolti.
+de=How much capital grew on average each year, compounded and with costs already deducted.
+li=Va letto sempre accanto al drawdown: due rendimenti uguali con rischi diversi non sono la stessa cosa.
+le=Always read it next to the drawdown: two equal returns with different risks are not the same thing.
+r=drawdown,simulato,sharpe
+@crisi|port||o|
+it=Crisi storiche;come si è comportato nelle crisi;2008;covid;lehman;crollo dei mercati;crisi del 2022
+en=Historic crises;how it behaved in crises;2008;covid;lehman;market crash;2022 crisis
+di=Il drawdown di ogni profilo nelle grandi crisi dal 2006, a confronto con l'S&P 500.
+de=Each profile's drawdown in the major crises since 2006, compared with the S&P 500.
+li=Le crisi non sono tutte uguali: nel 2008 hanno difeso Treasury e oro, nel 2022 materie prime e liquidità.
+le=Crises are not all the same: in 2008 Treasuries and gold defended, in 2022 commodities and cash did.
+r=drawdown,filtro_trend,port
+@rischio_mese|port||o|
+it=Rischio del mese;come va di solito questo mese;mese storico del portafoglio
+en=Risk of the month;how this month usually goes;portfolio's month in history
+di=Come si sarebbe comportata la composizione di oggi in questo stesso mese di ogni anno passato.
+de=How today's allocation would have behaved in this same month of every past year.
+li=Dà un'idea del drawdown normale del mese, così non sorprende.
+le=It gives an idea of the month's normal drawdown, so it does not take you by surprise.
+r=port,drawdown,stag
+@confronto_profili|port||o|
+it=Confronto tra i profili;differenza tra i profili;conservativo contro aggressivo;confronta i portafogli
+en=Profile comparison;difference between profiles;conservative versus aggressive;compare portfolios
+di=I tre profili fianco a fianco: rendimento, drawdown massimo, anni negativi e tempo di recupero.
+de=The three profiles side by side: return, maximum drawdown, negative years and recovery time.
+li=Più rendimento arriva con più drawdown: la domanda giusta è quale discesa riesci a tenere.
+le=More return comes with more drawdown: the right question is which decline you can hold through.
+r=scelta_profilo,drawdown,rendimento
+@mio_conto|port||o|
+it=Il mio conto;quanto comprare;quante quote comprare;calcolo sul mio capitale;ordini da fare;inserire le mie quote
+en=My account;how much to buy;how many shares to buy;computed on my capital;orders to place;enter my holdings
+di=Scrivi il tuo capitale o le quote che hai: il terminale calcola quante quote intere comprare e quanto sei lontano dal modello.
+de=Enter your capital or the shares you own: the terminal computes how many whole shares to buy and how far you are from the model.
+li=I dati restano solo nel tuo browser. Gli ordini li fai tu, dal tuo broker.
+le=The data stays only in your browser. You place the orders yourself, from your broker.
+r=isin,costi,port
+@capitale_min|port||o|
+it=Capitale minimo;con quanto iniziare;quanti soldi servono;posso iniziare con poco;capitale piccolo;investire 1000 euro
+en=Minimum capital;how much to start with;how much money do i need;can i start small;small capital;investing 1000 euro
+di=Non c'è un minimo, ma con meno di 10.000 € si usa la versione compatta: meno strumenti e quote più piccole.
+de=There is no minimum, but below €10,000 the compact version is used: fewer instruments and smaller shares.
+li=Con capitali piccoli pesano le commissioni per ordine: 2 € su 100 € investiti sono già il 2%.
+le=With small capital the fee per order weighs: €2 on €100 invested is already 2%.
+r=costi,mio_conto,scelta_profilo
+@costi|port||o|
+it=Costi e commissioni;commissioni;costi del broker;spese;quanto costa investire;slippage
+en=Costs and fees;fees;broker costs;expenses;cost of investing;slippage
+di=Nei risultati c'è già lo 0,10% su ogni acquisto e vendita. Le commissioni del tuo broker si aggiungono in «Il mio conto».
+de=Results already include 0.10% on every buy and sell. Your broker's fees are added in “My account”.
+li=Meno operazioni si fanno, più rendimento resta: per questo la rotazione è una al mese.
+le=The fewer the trades, the more return is left: that is why there is one rotation a month.
+r=tasse,rotazione,mio_conto
+@tasse|port||o|
+it=Tasse;tassazione;tasse sugli investimenti;zainetto fiscale;bollo;26 per cento;minusvalenze;regime amministrato
+en=Taxes;taxation;tax on investments;tax loss carryforward;stamp duty;26 percent;capital losses
+di=In Italia si paga il 26% sui guadagni di ETF e azioni (12,5% sulla parte in titoli di Stato) e il bollo dello 0,20% l'anno.
+de=In Italy you pay 26% on gains from ETFs and stocks (12.5% on the government bond part) and a 0.20% yearly stamp duty.
+li=Il terminale mostra anche i risultati dopo le tasse italiane. Per il tuo caso conta quello che dice il tuo broker o il commercialista.
+le=The terminal also shows results after Italian taxes. For your own case rely on your broker or accountant.
+r=costi,mio_conto,etf
+@isin|port||o|
+it=ISIN;codice isin;quale etf comprare;codice dello strumento;nome dell'etf;dove compro gli etf
+en=ISIN;isin code;which etf to buy;instrument code;etf name;where do i buy the etfs
+di=Il codice che identifica un ETF o un titolo in tutto il mondo. Nei portafogli lo copi con un tocco e lo cerchi dal tuo broker.
+de=The code that identifies an ETF or a security worldwide. In the portfolios you copy it with a tap and search for it at your broker.
+li=Lo stesso ETF può essere quotato su più borse: controlla che la valuta sia l'euro.
+le=The same ETF may be listed on several exchanges: check that the currency is the euro.
+r=etf,mio_conto,port
+@liquidita_port|port||o|
+it=Liquidità del portafoglio;quota in liquidità;parte non investita;perché tanta liquidità;soldi fermi
+en=Portfolio cash;cash share;uninvested part;why so much cash;idle money
+di=La parte che il modello non investe, perché alcuni mercati sono sotto la loro media a 200 giorni.
+de=The part the model does not invest, because some markets are below their 200-day average.
+li=Non è denaro perso: rende circa come il tasso BCE con un ETF overnight, e serve a rientrare quando il trend riparte.
+le=It is not lost money: it earns roughly the ECB rate with an overnight ETF, and is ready to go back in when the trend resumes.
+r=filtro_trend,rotazione,tassi_bc
+@allocazione|port||o|
+it=Asset allocation;composizione del portafoglio;pesi;cosa c'è dentro il portafoglio;distribuzione del capitale
+en=Asset allocation;portfolio composition;weights;what is inside the portfolio;capital split
+di=Come è diviso il capitale: azioni USA, Europa e Asia, emergenti, Treasury, oro, materie prime e liquidità.
+de=How capital is split: US stocks, Europe and Asia, emerging markets, Treasuries, gold, commodities and cash.
+li=È la scelta che pesa di più sul risultato, più dei singoli titoli.
+le=It is the choice that weighs most on the result, more than single stocks.
+r=port,diversificazione,rotazione
+@benchmark|port||o|
+it=Confronto con il mercato;benchmark;50% azioni mondiali e 50% treasury;meglio dell'sp500;batte il mercato
+en=Comparison with the market;benchmark;50% world stocks and 50% treasuries;better than the sp500;beats the market
+di=Un portafoglio semplice con rischio simile, usato come metro: per il Moderato è 50% azioni mondiali e 50% Treasury.
+de=A simple portfolio with similar risk, used as a yardstick: for the Moderate it is 50% world stocks and 50% Treasuries.
+li=Il confronto onesto è a parità di rischio: battere l'S&P 500 con metà del suo drawdown non è l'obiettivo di ogni profilo.
+le=A fair comparison is at equal risk: beating the S&P 500 with half its drawdown is not the goal of every profile.
+r=simulato,rendimento,drawdown
+@pdf|port|||
+it=Report in PDF;scaricare il pdf;pdf del portafoglio;stampare;report del portafoglio
+en=PDF report;download the pdf;portfolio pdf;print;portfolio report
+di=Un documento con composizione, ISIN, rendimento, drawdown e crisi del profilo scelto. C'è anche per ogni titolo dell'Azionario.
+de=A document with allocation, ISINs, return, drawdown and crises of the chosen profile. There is one for every stock too.
+li=Lo trovi in fondo alla scheda Portafogli, alla voce «Scarica PDF», e nella scheda di ogni titolo.
+le=You find it at the bottom of the Portfolios tab, under “Download PDF”, and on every stock's page.
+r=port,mio_conto,azionario
+@paesi|paesi||p|
+it=Paesi;scheda paesi;economie del mondo;confronto tra paesi;60 paesi
+en=Countries;countries tab;world economies;compare countries;60 countries
+di=60 economie a confronto: crescita del PIL, inflazione, andamento e volatilità della borsa.
+de=60 economies compared: GDP growth, inflation, stock market performance and volatility.
+li=Crescita alta non significa borsa in rialzo: guarda sempre anche la tendenza e la valuta.
+le=High growth does not mean a rising stock market: always check the trend and the currency too.
+r=pil,inflazione,emergenti
+@pil|paesi||p|
+it=PIL;prodotto interno lordo;crescita economica;quanto cresce l'economia;crescita del pil
+en=GDP;gross domestic product;economic growth;how much the economy grows;gdp growth
+di=Il valore di tutto ciò che un paese produce in un anno. La crescita dice di quanto aumenta, tolta l'inflazione.
+de=The value of everything a country produces in a year. Growth tells how much it increases, net of inflation.
+li=La freccia indica se il Fondo Monetario prevede che l'anno prossimo acceleri o rallenti.
+le=The arrow shows whether the IMF expects it to speed up or slow down next year.
+r=paesi,inflazione,ciclo
+@inflazione|paesi||p|
+it=Inflazione;aumento dei prezzi;carovita;prezzi al consumo;quanto aumentano i prezzi
+en=Inflation;rising prices;cost of living increase;consumer prices;how much prices rise
+di=Di quanto sono aumentati i prezzi al consumo in 12 mesi.
+de=How much consumer prices have risen over 12 months.
+li=Le banche centrali mirano al 2%. Più alta toglie potere d'acquisto e tiene i tassi alti.
+le=Central banks aim at 2%. Higher inflation erodes purchasing power and keeps rates high.
+r=cpi,costo,tassi_bc
+@emergenti|paesi||p|
+it=Paesi emergenti;mercati emergenti;sviluppati emergenti e di frontiera;mercati di frontiera
+en=Emerging countries;emerging markets;developed emerging and frontier;frontier markets
+di=Economie che crescono in fretta ma con istituzioni e mercati meno maturi, come India, Brasile o Vietnam.
+de=Economies that grow fast but with less mature institutions and markets, such as India, Brazil or Vietnam.
+li=Offrono più crescita e più rischio: soffrono quando il dollaro e i tassi americani salgono.
+le=They offer more growth and more risk: they suffer when the dollar and US rates rise.
+r=paesi,dollaro,vol
+@costo|costo||p|
+it=Costo della vita;potere d'acquisto;prezzi nel mio paese;stipendi e prezzi;caro vita
+en=Cost of living;purchasing power;prices in my country;wages and prices;living costs
+di=Prezzi, lavoro e crescita del Paese in cui vivi, con carburanti, luce, gas e mutui.
+de=Prices, jobs and growth in the country you live in, with fuel, electricity, gas and mortgages.
+li=Rosso = in aumento, verde = in calo. Scegli il Paese una volta sola e resta salvato.
+le=Red = rising, green = falling. Choose the country once and it stays saved.
+r=carburanti,mutuo,inflazione
+@carburanti|costo||p|
+it=Prezzo della benzina;benzina;gasolio;diesel;carburanti;quanto costa la benzina
+en=Fuel prices;petrol;gasoline price;diesel;fuel;how much is petrol
+di=Il prezzo medio settimanale di benzina e gasolio, diviso tra petrolio, tasse e margine.
+de=The average weekly price of petrol and diesel, split between oil, taxes and margin.
+li=In Italia più di metà del prezzo sono tasse. Quando il petrolio scende, il prezzo alla pompa segue con qualche settimana di ritardo.
+le=In Italy more than half of the price is tax. When oil falls, the pump price follows a few weeks later.
+r=costo,luce,inflazione
+@luce|costo||p|
+it=Prezzo della luce;bolletta della luce;elettricità;energia elettrica;bolletta;bollette;pun
+en=Electricity price;electricity bill;power price;energy bill;bills
+di=Il prezzo all'ingrosso dell'elettricità, da cui dipende la parte variabile della bolletta.
+de=The wholesale electricity price, which drives the variable part of the bill.
+li=Con un contratto a prezzo variabile lo senti in 1 o 2 mesi, con il fisso solo al rinnovo.
+le=With a variable-price contract you feel it in 1 or 2 months, with a fixed one only at renewal.
+r=gas_casa,carburanti,costo
+@gas_casa|costo||p|
+it=Prezzo del gas;bolletta del gas;gas di casa;riscaldamento;ttf
+en=Gas price;gas bill;household gas;heating;ttf
+di=Il prezzo europeo del gas, che muove la bolletta del riscaldamento e in Italia anche quella della luce.
+de=The European gas price, which drives the heating bill and in Italy also the electricity one.
+li=Sale di solito prima dell'inverno. Le bollette seguono con circa un mese di ritardo.
+le=It usually rises before winter. Bills follow about a month later.
+r=luce,costo,carburanti
+@mutuo|costo||p|
+it=Mutuo;rata del mutuo;mutuo fisso o variabile;tasso del mutuo;tassi dei mutui
+en=Mortgage;mortgage payment;fixed or variable mortgage;mortgage rate;mortgage rates
+di=La rata di un mutuo a tasso fisso e variabile, con il confronto rispetto a un anno fa.
+de=The payment on a fixed and a variable-rate mortgage, compared with a year ago.
+li=Il variabile segue l'Euribor, il fisso i rendimenti a lunga scadenza. Il fisso costa di più all'inizio quando si aspettano tagli.
+le=Variable follows Euribor, fixed follows long-term yields. Fixed costs more at first when cuts are expected.
+r=euribor,bce,costo
+@euribor|costo||p|
+it=Euribor;euribor 3 mesi;tasso variabile
+en=Euribor;3-month euribor;variable rate
+di=Il tasso a cui le banche europee si prestano denaro: è la base dei mutui variabili.
+de=The rate at which European banks lend to each other: it is the base of variable mortgages.
+li=Anticipa di qualche settimana le decisioni della BCE.
+le=It anticipates ECB decisions by a few weeks.
+r=mutuo,bce,tassi_bc
+@live|verifica||mf|P
+it=Registro live;live;registro dei segnali;storico dei segnali;segnali passati;come sono andati i segnali
+en=Live log;live;signal log;signal history;past signals;how did signals go
+di=Ogni segnale registrato nel momento in cui nasce, con data e ora, e seguito fino alla chiusura.
+de=Every signal recorded the moment it is born, with date and time, and followed until it closes.
+li=Non è un backtest: sono risultati misurati dopo, e nessuno può modificarli.
+le=It is not a backtest: results are measured afterwards, and nobody can change them.
+r=backtest,impronta,segnali
+@risultato_cot|verifica||mf|P
+it=Risultato COT;il cot funziona;efficacia del cot;quante volte ha ragione il cot;tasso di successo;percentuale di successo
+en=COT result;does the cot work;how effective is the cot;how often is the cot right;hit rate;success rate
+di=Cosa ha fatto il prezzo nelle settimane dopo un segnale degli speculatori, mercato per mercato.
+de=What the price did in the weeks after a speculators' signal, market by market.
+li=Su tutti i mercati insieme gli esiti giusti a 4 settimane sono circa la metà: il COT dà contesto, non un vantaggio da solo.
+le=Across all markets the correct outcomes at 4 weeks are about half: the COT gives context, not an edge on its own.
+r=live,backtest,cot
+@backtest|verifica|||P
+it=Backtest;prova sullo storico;test sul passato;simulazione storica
+en=Backtest;test on history;historical test;historical simulation
+di=Applicare una regola ai dati del passato per vedere come sarebbe andata.
+de=Applying a rule to past data to see how it would have gone.
+li=Un backtest bello non basta: conta se la regola regge su anni che non ha mai visto e con i costi inclusi.
+le=A good backtest is not enough: what counts is whether the rule holds on years it has never seen and with costs included.
+r=fuori_campione,live,simulato
+@fuori_campione|verifica|||
+it=Fuori campione;out of sample;holdout;dati mai visti;verifica indipendente
+en=Out of sample;holdout;unseen data;independent check
+di=La parte di storico tenuta da parte e mai usata per costruire la regola.
+de=The part of history set aside and never used to build the rule.
+li=Se il risultato resta simile su questi anni, la regola è robusta. Se crolla, era solo adattata al passato.
+le=If the result stays similar on these years, the rule is robust. If it collapses, it was only fitted to the past.
+r=backtest,simulato,live
+@impronta|verifica|||P
+it=Registro verificato;impronta digitale;catena di controllo;il registro è vero;hash;registro non modificabile
+en=Verified log;digital fingerprint;chain of control;is the log real;hash;tamper-proof log
+di=Ogni evento del registro contiene l'impronta di quello prima: se qualcuno cambiasse il passato, la catena si romperebbe.
+de=Every event in the log contains the fingerprint of the previous one: if anyone changed the past, the chain would break.
+li=«Registro verificato» significa che il controllo è passato adesso, sul tuo schermo.
+le=“Log verified” means the check has just passed, on your screen.
+r=live,backtest,fonti
+@grafico|mercati||mfct|P
+it=Grafico;grafico a candele;grafico edgevalor;candele;aprire un grafico;chart
+en=Chart;candlestick chart;edgevalor chart;candles;open a chart
+di=Il grafico a candele con prezzo in diretta, posizioni COT, notizie, indicatori, disegni e alert.
+de=The candlestick chart with live price, COT positions, news, indicators, drawings and alerts.
+li=Ogni candela mostra apertura, massimo, minimo e chiusura del periodo: verde se chiude più in alto, rossa se più in basso.
+le=Each candle shows the open, high, low and close of the period: green if it closes higher, red if lower.
+r=indicatori,alert,timeframe
+@timeframe|mercati||mfct|P
+it=Timeframe;periodo del grafico;h1 h4 daily;candele orarie;grafico giornaliero;settimanale
+en=Timeframe;chart period;h1 h4 daily;hourly candles;daily chart;weekly
+di=La durata di ogni candela: 1 ora, 4 ore, 1 giorno, 1 settimana.
+de=The length of each candle: 1 hour, 4 hours, 1 day, 1 week.
+li=Parti dal più lungo per vedere la tendenza, poi scendi per scegliere il momento.
+le=Start from the longest to see the trend, then go down to choose the moment.
+r=grafico,indicatori,trend
+@indicatori|mercati||mfct|P
+it=Indicatori del grafico;indicatori;macd;bande di bollinger;bollinger;volumi;aggiungere un indicatore
+en=Chart indicators;indicators;macd;bollinger bands;bollinger;volume;add an indicator
+di=Calcoli fatti sul prezzo e disegnati sul grafico: medie mobili, RSI, MACD, Bollinger, ATR, volumi.
+de=Calculations made on the price and drawn on the chart: moving averages, RSI, MACD, Bollinger, ATR, volume.
+li=Si aggiungono dal pulsante «Indicatori» in alto nel grafico. Due bastano: di più dicono quasi sempre la stessa cosa.
+le=You add them from the “Indicators” button at the top of the chart. Two are enough: more almost always say the same thing.
+r=sma,rsi,grafico
+@disegni|mercati||mfct|P
+it=Disegnare sul grafico;linee di tendenza;supporti e resistenze;fibonacci;disegni;rettangolo;trendline
+en=Drawing on the chart;trend lines;support and resistance;fibonacci;drawings;rectangle;trendline
+di=Linee, zone e livelli che tracci tu sul grafico. Restano salvati per ogni mercato.
+de=Lines, zones and levels you draw on the chart. They stay saved for each market.
+li=Dal telefono la barra dei disegni compare a schermo intero.
+le=On the phone the drawing bar appears in full screen.
+r=grafico,alert,timeframe
+@profilo_volumi|mercati||mfct|P
+it=Profilo dei volumi;volume profile;market profile;poc;zona di valore;value area
+en=Volume profile;market profile;poc;value area
+di=Mostra a quali prezzi si è scambiato di più, non quando.
+de=It shows at which prices most trading took place, not when.
+li=Il livello più scambiato attira spesso il prezzo; i livelli vuoti si attraversano in fretta.
+le=The most traded level often attracts the price; empty levels are crossed quickly.
+r=grafico,indicatori,disegni
+@alert|mercati||mfct|P
+it=Alert di prezzo;alert;avviso sul prezzo;notifica di prezzo;allarme;creare un alert;avvisami quando
+en=Price alert;alert;price notification;alarm;create an alert;notify me when
+di=Un avviso che arriva quando un mercato supera un prezzo o si muove di una certa percentuale nel giorno.
+de=A notice that arrives when a market crosses a price or moves by a given percentage in the day.
+li=Apri il grafico del mercato, tocca «Alert», scrivi il livello e scegli come riceverlo: campanella, email o telefono. Il controllo lo fa il server, anche a terminale chiuso.
+le=Open the market's chart, tap “Alert”, enter the level and choose how to receive it: bell, email or phone. The server does the checking, even with the terminal closed.
+r=notifiche,grafico,lista
+@fasce_cot|mercati||mf|P
+it=Fasce del COT sul grafico;comprano e vendono sul grafico;report cot sul grafico;colori sul grafico
+en=COT bands on the chart;buying and selling on the chart;cot report on the chart;colours on the chart
+di=Le settimane in cui gli speculatori compravano o vendevano, colorate direttamente sul grafico del prezzo.
+de=The weeks when speculators were buying or selling, coloured directly on the price chart.
+li=Verde = compravano, rosso = vendevano. Così vedi cosa ha fatto il prezzo dopo.
+le=Green = they were buying, red = selling. So you can see what the price did afterwards.
+r=grafico,cot,risultato_cot
