@@ -337,7 +337,9 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
  function comandiLive(){const P=R.stat,ks=Object.keys(P.strumento||{});if(V.sl&&!ks.includes(V.sl))V.sl="";
   const fam=["Cambi","Indici","Materie prime","Crypto"].map(f=>[f,ks.filter(k=>FAM(k)==f).sort()]).filter(x=>x[1].length);
   const opt=fam.map(([f,l])=>`<optgroup label="${f}">${l.map(k=>`<option value="${k}"${k==V.sl?" selected":""}>${k}</option>`).join("")}</optgroup>`).join("");
-  return `<div class="card vfsc"><div class="vfsc-r"><div class="vfsc-s"><span class="vfetich">Strumento</span><select id="vfsl" class="vfsel"><option value=""${V.sl?"":" selected"}>Scegli uno strumento&hellip;</option>${opt}</select></div>
+  // v9.685 UN SOLO SELETTORE per volta (prima menu ed etichette facevano la stessa cosa, uno sopra l'altro):
+  //   computer = solo le etichette; telefono = etichette finche' non si sceglie, poi solo il menu (classe .scelto).
+  return `<div class="card vfsc${V.sl?" scelto":""}"><p class="vfsc-inv"><b>Scegli uno strumento</b> Vedrai come sono andati i suoi segnali, giorno per giorno.</p><div class="vfsc-r"><div class="vfsc-s"><span class="vfetich">Strumento</span><select id="vfsl" class="vfsel"><option value=""${V.sl?"":" selected"}>Tutti gli strumenti</option>${opt}</select></div>
    <div><span class="vfetich">Durata del segnale ${infoBtn("vfinfodurata","Come si misura la durata")}</span><div class="vfchip vforz">${[[5,"1 sett."],[10,"2 sett."],[15,"3 sett."],[20,"4 sett."],["fine","Al cambio segnale"]].map(([k,t])=>`<button data-h="${k}" class="${String(V.d)==String(k)?"on":""}">${t}</button>`).join("")}</div></div></div>
    ${infoP("vfinfodurata",`I giorni sono <b>giorni di mercato</b> (5 per settimana). L'ingresso &egrave; la prima chiusura dopo il segnale; risultato, escursione verso il segnale e drawdown sono misurati <b id="vfdurtesto">${nomeD()}</b> dall'ingresso. "Al cambio segnale" = la misura si ferma quando il segnale cambia (al massimo 12 settimane).`)}
    <div class="vfsc-g">${fam.map(([f,l])=>`<div><small>${f}</small><div class="vfchip vfchip-s">${l.map(k=>`<button data-sl="${k}" class="${k==V.sl?"on":""}">${k}<i>${segnaliDi(k).length}</i></button>`).join("")}</div></div>`).join("")}</div></div>`;}
@@ -364,8 +366,9 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
   return `<div class="vfpq">${peg}<div class="vfpq-a"><small>Annunci durante il segnale ${infoBtn("vfpqi-"+z.id,"Come si legge")}</small>${lista}</div>
    ${infoP("vfpqi-"+z.id,"Per ogni annuncio: il giorno e quanto si è mosso il prezzo nella seduta in cui è uscito, nel verso del segnale (in % del prezzo d'ingresso). Contano NFP, CPI e Fed per tutti gli strumenti; BCE, Bank of England, Bank of Japan, Bank of Canada, RBA, RBNZ e SNB per le coppie con la loro valuta. Giorno peggiore = la seduta che è andata più contro.")}</div>${vfc}`;}
  function datiLiveNuova(){const P=R.stat;
-  if(!V.sl)return `<div class="card vfvuoto2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Scegli uno strumento</b><p>Vedrai come sono andati i suoi segnali, giorno per giorno.</p></div>
-   <div class="grid k4 vfkpi vfghost">${["Risultato","Segnali COT","Verso il segnale","Drawdown"].map(t=>`<div class="card kpi"><h3>${t}</h3><div class="big">&mdash;</div><div class="note">&nbsp;</div></div>`).join("")}</div>`+confronto();
+  // v9.685 (analisi UI/UX del 29/12/2026) senza strumento scelto niente card vuote con il trattino: l'invito a
+  //   scegliere sta dentro il riquadro del selettore (comandiLive) e sotto resta solo il confronto fra strumenti.
+  if(!V.sl)return confronto();
   const k=V.sl,x=st(P.strumento[k]),lista=((P.dd||{}).strumento||{})[k],o=ddRiga(lista,R.dd_campi),u=(R.unita||{})[k];
   const sg=segnaliDi(k),misurati=x?x.n:0;
   // v9.137 (Ya, 01/12/2026) tolti "N segnali · N trade misurati" e "Pochi trade...": la scheda descrive il comportamento

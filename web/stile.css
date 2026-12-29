@@ -8698,3 +8698,10 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .vfbarre.fitte .vfmedia{top:calc(26px + (100% - 26px - 18px)/2)}.vfmed.fitte .vfbcol i{width:80%;left:10%}
 @media (max-width:600px){.vfmedia{top:calc(26px + (100% - 26px - 38px)/2)}.vfbarre.fitte .vfmedia{top:calc(26px + (100% - 26px - 16px)/2)}}
 @media (max-width:600px){.vfbarre.vfmed.fitte{overflow-x:visible;gap:1px}.vfbarre.vfmed.fitte .vfb{min-width:0}.vfbarre.vfmed.fitte .vfb:nth-last-child(even)>span{visibility:hidden}}
+
+/* v9.685 Registro live: un solo selettore per volta e niente card vuote.
+   Computer: solo le etichette (il menu non serve). Telefono: etichette finche' non si sceglie, poi solo il menu. */
+.vfsc-inv{margin:0 0 14px;color:var(--mute);font-size:14px}.vfsc-inv b{color:var(--ink);font-size:16px;margin-right:8px}
+.vfsc.scelto .vfsc-inv{display:none}
+@media (min-width:761px){.vfsc .vfsc-s{display:none}}
+@media (max-width:760px){.vfsc:not(.scelto) .vfsc-s{display:none}.vfsc-inv b{display:block;margin:0 0 2px}}
