@@ -579,14 +579,14 @@ EB_RX.unshift([/^(Nuovi o aumentati|Ridotti o chiusi) · (gen|apr|lug|ott)–(ma
 //   li mostrava): nomi dei paesi, aree, borse chiuse con la festività, stili dei grandi investitori, etichette corte della
 //   Volatilità e della Stagionalità, titoli al passaggio del mouse ("Forza 93 su 100", "8 investitori su 13").
 //   Prova: tests/test_inglese_terzo_giro_9692.py.
-const EB_PAESI_EN={"Costa d'Avorio":"Ivory Coast","Malesia":"Malaysia","Egitto":"Egypt","Israele":"Israel","Cina":"China","Marocco":"Morocco","Kazakistan":"Kazakhstan",
+Object.assign(EB_EN,{"Costa d'Avorio":"Ivory Coast","Malesia":"Malaysia","Egitto":"Egypt","Israele":"Israel","Cina":"China","Marocco":"Morocco","Kazakistan":"Kazakhstan",
  "Danimarca":"Denmark","Filippine":"Philippines","Polonia":"Poland","Corea del Sud":"South Korea","Perù":"Peru","Turchia":"Turkey","Giordania":"Jordan","Spagna":"Spain",
  "Svezia":"Sweden","Stati Uniti":"United States","Brasile":"Brazil","Portogallo":"Portugal","Thailandia":"Thailand","Nuova Zelanda":"New Zealand","Svizzera":"Switzerland",
  "Ungheria":"Hungary","Rep. Ceca":"Czech Republic","Cechia":"Czechia","Grecia":"Greece","Finlandia":"Finland","Paesi Bassi":"Netherlands","Norvegia":"Norway","Messico":"Mexico",
  "Regno Unito":"United Kingdom","Germania":"Germany","Sudafrica":"South Africa","Italia":"Italy","Belgio":"Belgium","Giappone":"Japan","Cile":"Chile","Francia":"France",
  "Irlanda":"Ireland","Arabia Saudita":"Saudi Arabia","Emirati Arabi":"United Arab Emirates","Lussemburgo":"Luxembourg","Slovacchia":"Slovakia","Lettonia":"Latvia",
- "Lituania":"Lithuania","Croazia":"Croatia","Cipro":"Cyprus","Eurozona":"Eurozone","Europa":"Europe","Londra":"London"};
-Object.assign(EB_EN,EB_PAESI_EN,{"Medio Oriente":"Middle East","Golfo":"Gulf","Calma":"Calm","Normale":"Normal","Agitata":"Turbulent",
+ "Lituania":"Lithuania","Croazia":"Croatia","Cipro":"Cyprus","Eurozona":"Eurozone","Europa":"Europe","Londra":"London"});
+Object.assign(EB_EN,{"Medio Oriente":"Middle East","Golfo":"Gulf","Calma":"Calm","Normale":"Normal","Agitata":"Turbulent",
  "Vai al report COT":"Go to the COT report","Attivista":"Activist","Opportunista":"Opportunistic","Qualità":"Quality","Fondazione":"Foundation",
  "S&P 500, oscillazione":"S&P 500, price swing","Nikkei 225 (Giappone)":"Nikkei 225 (Japan)","Mossa sett. mediana":"Median weekly move",
  "effetto affidabile":"reliable effect","Mov. medio":"Avg move","Composto":"Compound","Costo vol.":"Vol. drag","# investitori su #":"# investors out of #"});
