@@ -139,7 +139,7 @@ TESTI = [
     ('aria-label="Società"><h4>Società<', 'aria-label="Company"><h4>Company<'),
     ('aria-label="Politiche e sicurezza"><h4>Politiche e sicurezza<', 'aria-label="Policies and security"><h4>Policies and security<'),
     (">Il terminale<", ">The terminal<"), (">Report COT settimanali<", ">Weekly COT reports<"),
-    (">Domande frequenti<", ">FAQ<"), (">Contatti<", ">Contact<"), (">Fonti dei dati<", ">Data sources<"),
+    (">Domande frequenti<", ">FAQ<"), (">Contatti<", ">Contact<"), (">Collabora<", ">Work with us<"), (">Fonti dei dati<", ">Data sources<"),
     (">Recensioni su Trustpilot<", ">Reviews on Trustpilot<"), (">Termini di utilizzo<", ">Terms of use<"),
     (">Avvertenze sui rischi<", ">Risk notice<"), (">Privacy e statistiche<", ">Privacy and analytics<"),
     (">Diritto d'autore<", ">Copyright<"), (">Stato dei servizi<", ">Service status<"),

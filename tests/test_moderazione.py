@@ -24,7 +24,7 @@ def test_css_e_legale():
     c = L("stile.css")
     assert ".idcm>.idcmw{" in c and ".idcmm[hidden]{display:none}" in c
     g = L("legale.html")
-    assert 'id="community"' in g and "entro 48 ore" in g and "<small>9</small>Contatti" in g
+    assert 'id="community"' in g and "entro 48 ore" in g and "<small>10</small>Contatti" in g
     assert "../legale/#community" in L("js/44d_idee.js")
 
 def test_novita_inglese():
