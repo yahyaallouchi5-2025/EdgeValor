@@ -15,3 +15,9 @@ def test_la_finestra_segue_la_parte_visibile():
 
 def test_da_telefono_altezza_e_carattere():
     assert "@media (max-width:600px){.msel-box{max-height:min(86vh,100%)}.msel-c input{font-size:16px}}" in CSS
+
+
+def test_tablet_la_finestra_resta_nella_parte_visibile():
+    """v9.681: il limite vale a ogni larghezza (tablet compresi)."""
+    assert ".msel-box{max-height:min(640px,84vh,100%)}" in CSS
+    assert "@media (pointer:coarse){.msel-c input{font-size:16px}}" in CSS
