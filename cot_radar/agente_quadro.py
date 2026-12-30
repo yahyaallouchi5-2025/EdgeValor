@@ -9,7 +9,9 @@ del sito, che ha gia' in mano il ramo "orari", prepara UN file piccolo con una r
 
 COSA SCRIVE: <sito>/orari/agente_quadro.json
   {"al": "2026-12-29", "v": 1,
-   "m": {"XAUUSD.FOREX": {g: ultimo giorno, p: chiusura, a1/a5/a20/a60/a252/y: variazioni % a 1, 5, 20, 60, 252 sedute e da inizio anno,
+   "m": {"XAUUSD.FOREX": {g: ultimo giorno, p: chiusura, a1/a5/a20/a60/a252/y: variazioni % di 1 seduta, 7, 30, 91 e 365 GIORNI e da
+                          inizio anno. I nomi sono quelli di prima; dal 30/12/2026 si conta per DATA: le crypto hanno 7 candele a settimana e
+                          "20 candele" erano 20 giorni, non un mese (Litecoin +19,2% invece di -4,8%),
                           r: RSI a 14 sedute (le classifiche "quali mercati sono in ipercomprato", web/agente/3h_classifiche.js),
                           m: media a 200 giorni, d: distanza % dalla media, hi/lo: massimo e minimo di 52 settimane,
                           v: volatilita' annua a 20 sedute, vp: su 100 giorni dell'archivio, quanti erano piu' calmi,
@@ -58,11 +60,19 @@ def _pulisci(d):
     return sorted((r[0], float(r[4])) for r in d or [] if r and len(r) > 4 and r[4] and r[4] > 0)
 
 
-def _vol(p, n, fine):
-    """Volatilita' annua % sugli n rendimenti che finiscono alla posizione `fine`."""
+def _vol(p, n, fine, anno=252):
+    """Volatilita' annua % sugli n rendimenti che finiscono alla posizione `fine`; `anno` = chiusure in un anno (365 per le crypto)."""
     r = [math.log(p[i] / p[i - 1]) for i in range(fine - n + 1, fine + 1)]
     m = sum(r) / n
-    return math.sqrt(sum((x - m) ** 2 for x in r) / (n - 1)) * math.sqrt(252) * 100
+    return math.sqrt(sum((x - m) ** 2 for x in r) / (n - 1)) * math.sqrt(anno) * 100
+
+
+def _indietro(g, giorni):
+    """Posizione dell'ultima chiusura di `giorni` giorni di calendario fa, o di quella subito prima (g = date in ordine)."""
+    from bisect import bisect_right
+    from datetime import date, timedelta
+    x = (date.fromisoformat(g[-1]) - timedelta(days=giorni)).isoformat()
+    return max(0, bisect_right(g, x) - 1)
 
 
 def rsi(p, n=14):
@@ -82,19 +92,24 @@ def riga(d):
     s = _pulisci(d)
     if len(s) < MIN_GIORNI:
         return None
-    p, j = [x[1] for x in s], len(s) - 1
-    var = lambda n: round((p[j] / p[j - n] - 1) * 100, 2)
+    p, j, date_ = [x[1] for x in s], len(s) - 1, [x[0] for x in s]
+    un_anno = _indietro(date_, 365)
+    sempre = j - _indietro(date_, 364) >= 320                                # mercato aperto 7 giorni su 7 (crypto)
+    q, mese = (365, 30) if sempre else (252, 20)
+    var = lambda giorni: round((p[j] / p[_indietro(date_, giorni)] - 1) * 100, 2)
     anno = s[j][0][:4] + "-01-01"
     i = j
     while i > 0 and s[i - 1][0] >= anno:
         i -= 1
     m = sum(p[-200:]) / 200
-    v = _vol(p, 20, j)
-    storia = [_vol(p, 20, q) for q in range(j, max(21, j - 1260), -5)]
-    passo = [round(j - 125 + 125 * k / 29) for k in range(30)]              # ultimi 6 mesi in 30 punti
-    return {"g": s[j][0], "p": round(p[j], 6 if p[j] < 10 else 2), "a1": var(1), "a5": var(5), "a20": var(20), "a60": var(60), "a252": var(252), "r": rsi(p),
+    v = _vol(p, mese, j, q)
+    storia = [_vol(p, mese, k, q) for k in range(j, max(mese + 1, j - 5 * q), -5)]
+    sei = _indietro(date_, 182)
+    passo = [round(sei + (j - sei) * k / 29) for k in range(30)]            # ultimi 6 mesi in 30 punti
+    return {"g": s[j][0], "p": round(p[j], 6 if p[j] < 10 else 2), "a1": round((p[j] / p[j - 1] - 1) * 100, 2), "a5": var(7), "a20": var(30),
+            "a60": var(91), "a252": var(365), "r": rsi(p),
             "y": round((p[j] / p[max(0, i - 1)] - 1) * 100, 2), "m": round(m, 6 if m < 10 else 2), "d": round((p[j] / m - 1) * 100, 1),
-            "hi": round(max(p[-252:]), 6 if p[j] < 10 else 2), "lo": round(min(p[-252:]), 6 if p[j] < 10 else 2),
+            "hi": round(max(p[un_anno:]), 6 if p[j] < 10 else 2), "lo": round(min(p[un_anno:]), 6 if p[j] < 10 else 2),
             "g60": round(_vol(p, 60, j) / math.sqrt(252), 3), "v": round(v, 1), "vp": round(100 * sum(1 for x in storia if x < v) / len(storia)), "s": round(v / math.sqrt(52), 2),
             "l": [round(100 * p[k] / p[passo[0]], 1) for k in passo]}
 

@@ -551,5 +551,5 @@
  // domande sullo studio: "come avete fatto lo studio?", "perche' gli oscillatori non vanno su Bitcoin?"
  async function sulloStudio(q,t,z){if(!/\b(studio|study|studiat\w*|metodo|method)\b/.test(t)&&!/^ ?(?:perche|come mai|why)\b/.test(t))return null;const J=await studio();if(!J)return null;if(/\b(studio|study|studiat\w*|metodo|method)\b/.test(t)&&/\b(come|how|spieg\w*|explain|metodo|method|fatto|done|cos|what)\b/.test(t)&&/\b(indicator\w*|indicatori|indicatore|fatto|done|stud\w*)\b/.test(t)&&U&&U.studio||/\b(studio|study)\b.*\b(indicator\w*|indicatori)\b/.test(t)||/^ ?(?:come avete fatto lo studio|how was the study done)/.test(t))return metodo(J);
   return /^ ?(?:perche|come mai|why)\b/.test(t)&&(reIND.test(t)||/\b(oscillatori|divergenze|candele|oscillators|divergences)\b/.test(t))&&reTIPO.test(t)?perche(U,t,J,z):null;}
- A.la={crea,mattoni:q=>legami(mattoni(pulisci(q))),pulisci,ult:null,domanda,studio,trova:q=>trova(pulisci(q)),azzera:()=>{U=null;A.la.ult=null;},verifica:(X,K,o)=>provaDi({X,K,o,r:LAB().prova(X.f,K)}),candele,prepara};
+ A.la={crea,mattoni:q=>legami(mattoni(pulisci(q))),pulisci,ult:null,domanda,studio,trova:q=>trova(pulisci(q)),azzera:()=>{U=null;A.la.ult=null;},verifica:(X,K,o)=>provaDi({X,K,o,r:LAB().prova(X.f,K)}),candele,giornaliere,prepara};
 })(typeof window!="undefined"?window:globalThis);

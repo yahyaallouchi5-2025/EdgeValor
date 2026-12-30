@@ -14,7 +14,7 @@
  let QE=new Map();                                             // domanda proposta dall'agente -> argomento: qui non si sbaglia mai
  A.conoscenza=k=>{K=k;QE=new Map();k.concetti.forEach(c=>[c.qi,c.qe].forEach(q=>QE.set(A.parole(q).join(" "),c.id)));C={};k.concetti.forEach(c=>C[c.id]=c);A.preparaOggetti(k.entita);A.vocabolario(k.vocabolario);A.preparaNomi(k.concetti);if(A.legami)A.legami(k.legami);if(A.re)A.re.metti(k.replica);};
  const tit=c=>S.lingua()=="en"?c.en[0]:c.it[0];
- const min=s=>s.charAt(0).toLowerCase()+s.slice(1);
+ const min=s=>s.charAt(0).toLowerCase()+s.slice(1),dopoOggi=s=>/^(?:<b>)?(?:In|Il|Lo|La|I|Gli|Le|L'|Nel|Nella|Negli|Nell'|Sul|Sulla|Sull'|Dal|Tra|Su|The|On|Over|Since|Among|Today)\b/.test(s)?s.replace(/[A-ZÀ-Ý]/,c=>c.toLowerCase()):s;
  // --- domande che continuano il discorso, sull'argomento o sull'oggetto ---
  const seguito=c=>[c.r.map(i=>C[i]).filter(Boolean).slice(0,2).map(x=>dq(x.id)),c.fi?tx("Spiegalo più semplice","Explain it more simply"):null].flat().filter(Boolean);
  const bottone=c=>S.vai(tx("Mostrami dov'è","Show me where it is"),c.s,c.q||null,tit(c));
@@ -27,7 +27,7 @@
   if(conDato&&tono!="breve"&&S.F[c.id]&&!["prezzo_abb","premium","prova","aggiornamento","costo"].includes(c.id)){let d=null;try{d=S.F[c.id](null,c,"",[]);}catch(e){}
    // un solo esempio dal vivo: se c'e' quello della lampadina (3c_idee.js) il dato della scheda non si ripete; una frase che finisce con i
    // due punti presenta una tabella, quindi o compaiono insieme o non compare nessuna delle due
-   if(d&&!d.chiuso&&d.p&&d.p.length){const f=(d.v||[])[0],due=/:$/.test(d.p[0].replace(/<[^>]+>/g,"").trim()),es2=tono!="tecnico"&&A.id&&A.id.haEsempio(c.id);if(!es2&&!(due&&!f)){r.p.push(`<span class="agora">${tx("Oggi","Today")}</span> `+d.p[0]);if(f&&(due||f.k!="tab"))r.v=[f];}r.b=(d.b||[]).slice(0,2);if(!r.b.length)r.b=[bottone(c)];}}
+   if(d&&!d.chiuso&&d.p&&d.p.length){const f=(d.v||[])[0],due=/:$/.test(d.p[0].replace(/<[^>]+>/g,"").trim()),es2=tono!="tecnico"&&A.id&&A.id.haEsempio(c.id);if(!es2&&!(due&&!f)){r.p.push(`<span class="agora">${tx("Oggi","Today")}</span> `+dopoOggi(d.p[0]));if(f&&(due||f.k!="tab"))r.v=[f];}r.b=(d.b||[]).slice(0,2);if(!r.b.length)r.b=[bottone(c)];}}
   if(c.p&&!S.prem())r.b=[S.bPrem()].concat(r.b.filter(x=>x.f!="premium")).slice(0,2);
   if(c.fi&&!tono)r.ver={tipo:"tema"};return r;}
  // --- toni: "piu' semplice", "tecnicamente", "in breve" ---
@@ -133,6 +133,7 @@
  // il prezzo dell'abbonamento solo se si parla di costi ("il prezzo e' salito piu' di quanto giustificano i tassi" non lo e'). Provato sulle 522 domande vere.
  const SERVIZIO=new Set("prezzo_abb premium basic prova disdetta pagamento account elimina invita".split(" ")),reABB=/\b(abbon\w*|premium|subscri\w*|edgevalor|account)\b/,rePRE=/\b(abbon\w*|premium|basic|piano|piani|pag[ao]\w*|cost[aio]|costare|subscri\w*|subs?|plans?|pay\w*|paid|pricing|fee|fees|sconto|discount|al mese|month|monthly|mensile|annuale|yearly|annual|anno|year|worth|vale|cheap\w*|soldi|money|edgevalor|terminale|terminal|how much|quanto)\b/;
  const fuoriServizio=(x,O,t)=>{const M1=O.some(z=>["m","f","c","t","i"].includes(z.t))&&!reABB.test(t),via=a=>SERVIZIO.has(a[1])&&(M1||a[1]=="prezzo_abb"&&!rePRE.test(t));if(!x.argomenti.some(via))return;x.argomenti=x.argomenti.filter(a=>!via(a));const tot=Math.max(.5,x.argomenti.reduce((a,b)=>a+b[0],0));x.argomenti.forEach(a=>{a[0]/=tot;});x.argomento=x.argomenti.length?x.argomenti[0][1]:"-";x.pt=x.argomenti.length?x.argomenti[0][0]:0;};
+ const P0=q=>R.periodo(q);
  // ================================================================= LA DOMANDA
  async function chiedi(q,opz={}){const passo=opz.passo||(()=>{});q=String(q||"").trim().slice(0,400);if(!q)return null;const M0={o:M.o,t:M.t,l:M.l,tono:M.tono},q0=q;q=A.numeri(q,A.linguaParole(q)||(typeof EB_LANG!="undefined"?EB_LANG:"it"));await S.aggiorna();if(S.ST.az&&!A._tit){A.preparaTitoli(S.ST.az.titoli,K.ambigue);A._tit=1;}
   const x=A.capisci(q),t=A.norma(q),ui=typeof EB_LANG!="undefined"?EB_LANG:"it";S.lingua(x.lingua||(M.n?S.lingua():ui));
@@ -150,6 +151,7 @@
   const corta=A.parole(q).length<=5,eCont=/^(e |ed |and |what about |invece |ma )/.test(t+" ");
   if(eCont&&O.length&&!c&&M.t&&corta&&M.t!="dollaro"&&(!C[M.t]||!C[M.t].t||C[M.t].t.includes(O[0].t)))c=C[M.t];
   // il dollaro e' un argomento ma anche un mercato: "come va il dollaro?" vuole il mercato, "cos'e' il dollar index?" la spiegazione
+  if(c&&c.id=="dollaro"&&!/\b(dollar\w*|dolar\w*|dxy|usd|greenback|biglietto verde|bucks?)\b/.test(t)){c=null;forte=false;}                             // "come si comporta il petrolio?" non parla del dollaro
   if(c&&c.id=="dollaro"&&!["def","leggi","fonte"].includes(atto)){const U=x=>x.t=="m"&&["USD","DXY"].includes(x.k);if(!O.some(U))O=[{t:"m",k:"DXY"}].concat(O);if(!O.some(z=>!U(z))||eCont){O=eCont&&O.some(z=>!U(z))?O.filter(z=>!U(z)):O;c=null;forte=false;}}
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
@@ -161,6 +163,8 @@
   if(atto=="quando"&&c&&["port","simulato","confronto_profili"].includes(c.id)){c=C.rotazione;forte=true;}
   // --- promesse di guadagno, soldi veloci, tutto su un mercato solo
   if(!(lz&&lz.a)){const r=await promesse(t,o,passo);if(r){c=null;forte=true;return fine(r);}}
+  // --- il calcolatore: posizione, lotti, azioni, margine, rapporto, recupero, risparmio nel tempo, mutuo, cambio, serie di perdite (3j_calcoli.js)
+  if(A.cc&&!(lz&&lz.a)){let r=null;try{r=await A.cc.domanda(q,O,passo);}catch(e){console.warn("[EdgeValor] agente: calcolatore",e);try{radice.ebErrore&&ebErrore("Agente, calcolatore",e);}catch(_){}}if(r){c=null;forte=true;return fine(r);}}
   // --- conti sul passato: quante volte, quanto ci mette a recuperare, giorni di fila, value at risk, piu' posizioni insieme, pip, Kelly (3i_conti.js)
   if(A.ct&&!(lz&&lz.a)){const r=await A.ct.domanda(q,O,x.numeri,passo);if(r){c=null;forte=true;return fine(r);}}
   // --- ora, data, posto dell'utente e "qui" (3f_dove.js)
@@ -178,23 +182,23 @@
     const g=GRUPPI_I.find(z=>z[0].test(t));if(o&&["m","f"].includes(o.t)&&!g){const i=A.id.del(o);if(i)return fine(await A.id.mostra(i,passo));}
     else if(!o||g){const f=g?(i=>g[1](i)):A.id.DOVEC.test(t)?(i=>i.tipo=="contrasto"):null,L=A.id.scelte(opz.interesse,3,f),e=A.id.oggi(opz.interesse,L);if(e)return fine(e);const z=A.id.oggi(opz.interesse);if(z){z.p.unshift(tx("Su questo gruppo oggi non vedo niente di netto. Ecco invece gli spunti più chiari.","I see nothing clear in this group today. Here are the clearest ideas instead."));return fine(z);}}}}
   // --- dialogo ---
-  if(["facile","altro","esempio"].includes(atto)&&!O.length&&(M.t||M.o)&&corta)return fine(continua(atto));
+  if(["facile","altro","esempio"].includes(atto)&&!O.length&&(M.t||M.o)&&corta){if(atto=="esempio"&&A.cc&&["leva","dimensione","stop","drawdown","costo_vol"].includes(M.t)){const r=await A.cc.domanda(tx(...({leva:["leva 10 con 1000 euro","leverage 10 with €1000"],drawdown:["se perdo il 30% quanto serve per recuperare","if i lose 30% how much to recover"],costo_vol:["se perdo il 20% e poi guadagno il 20%","if i lose 20% and then gain 20%"]}[M.t]||["capitale 10000 euro rischio 1% stop 2%","€10000 account risk 1% stop 2%"])),[]);if(r)return fine(r);}return fine(continua(atto));}
   if(atto=="si"&&corta&&M.r){const b=(M.r.b||[])[0];if(b)return fine(Object.assign({p:[tx("Ecco.","Here it is.")],v:[],b:[],s:M.r.s||[]},{fai:b}));}
   if(!O.length&&!forte&&!c||["ciao","grazie","chi","critica","no"].includes(atto)&&!forte&&!O.length){const d=dialogo(atto,x,t);if(d)return fine(d);}
   if(atto=="schermo"&&!O.length&&!forte)return fine(pagina());
   if(!O.length&&PUNTO.test(t)){c=null;forte=false;atto="punto";}
   if(atto=="punto"&&!O.length&&!forte)return fine(punto());
   if(atto=="aiuto"&&!O.length&&!forte)return fine(dialogo("aiuto",x,t));
+  // --- trading: stop, leva su un mercato, quanto si puo' muovere in N giorni (prima delle cause: "quanto si puo' muovere EUR/USD?" non chiede un legame) ---
+  {const mk=o&&["m","f","i","c","t"].includes(o.t),lv=(t.match(/(?:leva|leverage)\D{0,6}(?:1\s*[:a]\s*)?(\d+)|\b(\d+)\s*x\b|\b1\s*:\s*(\d+)\b/)||[]).slice(1).find(Boolean),cs=x=>fine(S.chiuso(null,x));
+   if(mk&&/\bstop\b/.test(t)&&!["def","leggi"].includes(atto)||c&&c.id=="stop"&&mk){if(!R.aperto(o))return cs(tx(`Con la storia dei prezzi ${con(o,"di",1)} calcolo l'escursione normale di una giornata e quante volte ogni stop viene toccato.`,`With the price history ${con(o,"di",1)} I compute the normal daily range and how often each stop gets hit.`));const r=await R.stop(o);if(r)return fine(r);if(o.t=="t"||!R.haStoria(o))return fine({p:[tx(`${S.Con(o,"di",1)} non ho una storia dei prezzi abbastanza lunga per calcolare uno stop.`,`I do not have a long enough price history ${con(o,"di",1)} to work out a stop.`),S.fraseC(C.stop,"l")],s:[dq("atr"),dq("dimensione"),cAnalizza(o)]});}
+   if(lv&&mk&&+lv>1){if(!R.aperto(o))return cs(tx(`Con la storia dei prezzi ${con(o,"di",1)} ti dico quante volte la leva ${lv} avrebbe fatto chiudere la posizione.`,`With the price history ${con(o,"di",1)} I can tell you how often ${lv}x leverage would have closed the position.`));const r=await R.rischioLeva(o,+lv,passo,+((t.match(/\b(\d+) ?(?:anni|years)\b/)||[])[1]||0));if(r)return fine(r);}
+   const g=R.orizzonte(q);if(g&&mk&&/\b(muov\w*|oscill\w*|arriv\w*|range|intervall\w*|escursion\w*|swing\w*|move\w*|reach|far|sal\w*|scend\w*|rise|fall)\b/.test(t)&&/\b(quanto|di quanto|fin dove|fino a|how (?:much|far)|expected|attes[oa]|range|intervall\w*|dove puo)\b/.test(t)&&!(P0(q)&&P0(q).tipo=="indietro")){if(!R.aperto(o))return cs(tx(`Con la storia dei prezzi ${con(o,"di",1)} calcolo l'intervallo atteso nei prossimi giorni.`,`With the price history ${con(o,"di",1)} I compute the expected range over the next days.`));const r=await R.mossa(o,g,passo);if(r)return fine(r);if(R.haStoria(o)==false||o.t=="t")return fine({p:[tx(`${S.Con(o,"di",1)} non ho i prezzi giornalieri che servono per questo calcolo.`,`I do not have the daily prices ${con(o,"di",1)} needed for this calculation.`)],s:[cAnalizza(o),dq("vix_mossa")]});}}
   // --- cause ed effetti: "cosa muove l'oro?", "se la Fed taglia i tassi?", "perché le azioni scendono?" ---
-  const LL=R.leggiLegame?R.leggiLegame(q,M.l):null;
+  const VC={euro:"EUR",dollaro:"USD",yen:"JPY",franco:"CHF",aud:"AUD",cad:"CAD"};let LL=R.leggiLegame?R.leggiLegame(q,M.l):null;if(LL&&LL.tipo=="legame"&&o&&o.t=="f"&&VC[LL.causa]&&VC[LL.effetto]&&o.k.includes(VC[LL.causa])&&o.k.includes(VC[LL.effetto]))LL=null;   // le due valute della stessa coppia: ovvio, non e' una causa
   if(LL&&!vuoleAnalisi(t)&&(LL.tipo=="legame"||!(c&&forte&&["def","leggi"].includes(atto)&&!/\b(se|quando|if|when)\b/.test(t)))){const r=await R.legame(q,M.l,passo);if(r){M.l=r.legame;return fine(r);}}
-  // --- trading: leva su un mercato, quanto si puo' muovere in N giorni, rapporto tra rischio e obiettivo ---
-  {const rr=R.rapporto(q);if(rr)return fine(rr);
-   const lv=(t.match(/(?:leva|leverage)\D{0,6}(?:1\s*[:a]\s*)?(\d+)|(\d+)\s*x\b/)||[]).slice(1).find(Boolean);
-   if(lv&&o&&["m","f","i","c"].includes(o.t)){if(!R.aperto(o))return fine(S.chiuso(null,tx(`Con la storia dei prezzi ${con(o,"di",1)} ti dico quante volte la leva ${lv} avrebbe azzerato il capitale.`,`With the price history ${con(o,"di",1)} I can tell you how often ${lv}x leverage would have wiped out the capital.`)));const r=await R.rischioLeva(o,+lv,passo);if(r)return fine(r);}
-   const g=R.orizzonte(q);if(g&&o&&["m","f","i","c"].includes(o.t)&&/\b(muov|muover|oscill|arriv|range|intervall|escursion|swing|move|go|reach|far)/.test(t)){if(!R.aperto(o))return fine(S.chiuso(null,tx(`Con la storia dei prezzi ${con(o,"di",1)} calcolo l'intervallo atteso in ${g} sedute.`,`With the price history ${con(o,"di",1)} I compute the expected range over ${g} sessions.`)));const r=await R.mossa(o,g,passo);if(r)return fine(r);}}
   // --- calcoli con i numeri scritti dall'utente ---
-  if(x.numeri.length&&(atto=="calcolo"||/(rischio|risk|stop|leva|leverage|recuper|recover|tornare pari|break even)/.test(t)||/\b\d{1,3} ?x\b/.test(t)&&/\b(euro|eur|xsx|conto|account|capital\w*|mean\w*|signific\w*|margin\w*|soldi|money)\b/.test(t)&&!/\b(p\/e|utili|earnings|multipl\w*)\b/.test(t)||x.numeri.some(n=>n.s)&&(o&&o.t=="o"||/portafogl|portfolio|anni|years/.test(t)))){const r=R.calcolo(q,x.numeri,o);if(r)return fine(r);}
+  if(x.numeri.some(n=>n.s||!n.p&&n.v>=100)&&(o&&o.t=="o"||/portafogl|portfolio|profil/.test(t))){const r=R.calcolo(q,x.numeri,o);if(r)return fine(r);}
   // --- due oggetti: confronto o legame ---
   if(O.length>1&&(atto=="confronto"||vuoleGrafico(t)||!c||["corr","confronto_profili","scelta_profilo","port","paesi"].includes(c.id))){if(c&&c.id=="corr"){const r=S.F.corr(o,c,q,O);if(r)return fine(r);}const r=await R.confronto(O[0],O[1],passo,P);if(r)return fine(r);}
   // --- consigli e previsioni ---
@@ -205,7 +209,6 @@
   if(atto=="vai"&&!(P&&o)){const r=apri(x,o,c);if(r)return fine(r);}
   if((atto=="fai"||atto=="vai")&&c&&PASSI[c.id])return fine(passi(c.id,o));
   if(c&&c.id=="alert"&&(o||atto=="fai"))return fine(passi("alert",o));
-  if(c&&c.id=="stop"&&o){const r=await R.stop(o);if(r)return fine(r);}
   // --- un oggetto e un periodo: "oro a febbraio", "nasdaq nel 2022" ---
   if(o&&P&&["m","f","c","i"].includes(o.t)){if(!R.aperto(o))return fine(S.chiuso(null,tx(`Per ${con(o,0,1)} posso calcolare il risultato di qualsiasi periodo, anno per anno, dalla storia dei prezzi.`,`For ${con(o,0,1)} I can compute the result of any period, year by year, from price history.`)));passo(tx("Prendo la storia dei prezzi","Fetching price history"));const st=(P.tipo=="mese"||P.tipo=="giorni");passo(st?tx("Calcolo anno per anno","Computing year by year"):tx("Calcolo rendimento e drawdown","Computing return and drawdown"));const r=st?await R.stagPeriodo(o,P):await R.resa(o,P,c&&c.id=="drawdown"?"dd":"");if(r)return fine(r);}
   if(o&&c&&["drawdown","rendimento","simulato"].includes(c.id)&&["m","f","i","c"].includes(o.t)){if(!R.aperto(o))return fine(S.chiuso(null,tx(`Rendimento e drawdown ${con(o,"di",1)} si calcolano dalla storia dei prezzi.`,`Return and drawdown ${con(o,"di",1)} are computed from price history.`)));const r=await R.resa(o,P,c.id=="drawdown"?"dd":"");if(r)return fine(r);}
@@ -231,9 +234,8 @@
   return fine(dialogo(atto,x,t)||nonCapito(x));}
  // --- "piu' semplice", "dimmi di piu'", "un esempio" sull'ultima cosa detta ---
  function continua(atto){const c=C[M.t];if(!c){if(M.o){return S.oggetto(M.o)||nonCapito(null);}return dialogo("aiuto");}
-  if(atto=="facile"){const r=spiega(c,"facile",false);M.tono="facile";if(!c.fi)r.p=[S.fraseC(c,"d")];const d=S.F[c.id]&&(()=>{try{return S.F[c.id](M.o,c,"",[]);}catch(e){return null;}})();if(d&&d.p&&!d.chiuso){r.p.push(`<span class="agora">${tx("Per esempio, oggi","For example, today")}</span> `+d.p[0]);}r.s=[tx("Fammi un esempio con i numeri","Give me an example with numbers"),tx("E in modo tecnico?","And in technical terms?")];return r;}
+  if(atto=="facile"){const r=spiega(c,"facile",false);M.tono="facile";if(!c.fi)r.p=[S.fraseC(c,"d")];const d=S.F[c.id]&&(()=>{try{return S.F[c.id](M.o,c,"",[]);}catch(e){return null;}})();if(d&&d.p&&!d.chiuso){r.p.push(`<span class="agora">${tx("Per esempio, oggi","For example, today")}</span> `+dopoOggi(d.p[0]));}r.s=[tx("Fammi un esempio con i numeri","Give me an example with numbers"),tx("E in modo tecnico?","And in technical terms?")];return r;}
   if(atto=="esempio"){let d=null;const pr={cot:"GOLD",cot_index:"GOLD",punteggio:"GOLD",commercials:"GOLD",netto:"GOLD",flussi:"GOLD",oi:"GOLD",carry:"USDJPY",stag:"SP500",vol:"SP500",settimana_media:"SP500",ath:"BTC"}[c.id];const o=M.o||(pr?{t:pr.length==6&&/[A-Z]{6}/.test(pr)&&!["NASDAQ"].includes(pr)?"f":pr=="BTC"?"c":"m",k:pr}:null);try{d=S.F[c.id]&&S.F[c.id](o,c,"",[]);}catch(e){}
-   if(["leva","dimensione","stop","drawdown","costo_vol","sharpe"].includes(c.id)){const q=c.id=="leva"?"leva 10 con 1000 euro":c.id=="drawdown"||c.id=="costo_vol"?"recupero 30%":"capitale 10000 euro rischio 1% stop 2%",z=A.oggetti(q);d=R.calcolo(q,z.num,null)||d;}
    if(d)return Object.assign(d,{p:[tx("Con i numeri di adesso:","With today's numbers:")].concat(d.p)});const r=spiega(c,"facile",false);r.p.push(S.fraseC(c,"l"));return r;}
   const r=spiega(c,"tecnico",true);r.p=r.p.slice(-2);const n=C[c.r[0]];if(n)r.p.push(tx(`È legato a ${B(tit(n))}: ${min(S.fraseC(n,"d"))}`,`It is linked to ${B(tit(n))}: ${min(S.fraseC(n,"d"))}`));return r;}
  const pagina=()=>{const s=schedaOra(),v=K.visite[s];if(!v)return {p:[tx("Questa parte non ha ancora una visita guidata. Dimmi cosa vuoi capire e te lo spiego.","This part has no guided tour yet. Tell me what you want to understand and I will explain it.")],v:[],b:[],s:esempi()};

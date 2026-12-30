@@ -49,15 +49,16 @@ def entita():
 
 
 def legami():
-    """legami.txt: variabili (=) e legami di causa ed effetto (>). v = {id: [it, en, parole, oggetto]}, l = [causa, effetto, segno, forza, it, en]"""
+    """legami.txt: variabili (=) e legami di causa ed effetto (>). v = {id: [it, en, parole, oggetto, contrario it, en]},
+    l = [causa, effetto, segno, forza, it, en, it quando la causa scende, en]"""
     v, l = {}, []
     for r in righe("legami.txt"):
         p = r[1:].split("|")
         if r[0] == "=":
-            v[p[0]] = [p[1], p[2], [x for x in p[3].split(";") if x], p[4]]
+            v[p[0]] = [p[1], p[2], [x for x in p[3].split(";") if x], p[4]] + p[5:7]
         else:
             assert p[0] in v and p[1] in v and p[2] in "+-?", r
-            l.append([p[0], p[1], p[2], int(p[3]), p[4], p[5]])
+            l.append([p[0], p[1], p[2], int(p[3])] + p[4:8])
     return {"v": v, "l": l}
 
 

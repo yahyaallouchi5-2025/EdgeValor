@@ -236,8 +236,8 @@ it=Mutuo;rata del mutuo;mutuo fisso o variabile;tasso del mutuo;tassi dei mutui
 en=Mortgage;mortgage payment;fixed or variable mortgage;mortgage rate;mortgage rates
 di=La rata di un mutuo a tasso fisso e variabile, con il confronto rispetto a un anno fa.
 de=The payment on a fixed and a variable-rate mortgage, compared with a year ago.
-li=Il variabile segue l'Euribor, il fisso i rendimenti a lunga scadenza. Il fisso costa di più all'inizio quando si aspettano tagli.
-le=Variable follows Euribor, fixed follows long-term yields. Fixed costs more at first when cuts are expected.
+li=Il variabile segue l'Euribor, il fisso i rendimenti a lunga scadenza. Il fisso di solito costa di più all'inizio, tranne quando il mercato si aspetta tagli: allora può partire più basso del variabile.
+le=Variable follows Euribor, fixed follows long-term yields. Fixed usually costs more at first, except when the market expects cuts: then it can start below variable.
 r=euribor,bce,costo
 @euribor|costo||p|
 it=Euribor;euribor 3 mesi;tasso variabile
