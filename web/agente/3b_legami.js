@@ -24,7 +24,9 @@
  const dir=s=>{const a=s.search(SU),b=s.search(GIU);return a<0&&b<0?0:b<0?1:a<0?-1:a<b?1:-1;};
  const TR=/\b(se|quando|qualora|if|when|effett\w*|impatt\w*|influenz\w*|conseguenz\w*|succede\w*|accade|muov\w*|dipend\w*|fa salire|fa scendere|fanno salire|fanno scendere|spinge|spingono|reagi\w*|risent\w*|fa bene|fa male|fanno bene|fanno male|favoris\w*|penalizz\w*|danneggi\w*|aiuta\w*|guadagna\w*|legame|legami|rapporto|c entra|perche|come mai|why|happens?|effects?|impacts?|affects?|influences?|consequences?|driv\w*|moves?|depends?|reacts?|good for|bad for|benefits?|hurts?|helps?|link|relationship)\b/;
  // --- capisce la domanda: {causa, effetto, verso, tipo}
- function leggi(q,mem){const t=pul(q),F=trova(t);if(!F.length)return null;const cont=/^(e |ed |and |what about |invece )/.test(t+" ");
+ function leggi(q,mem){const t=pul(q),F=trova(t);if(!F.length)return null;
+  // "dimmi se comprare l'euro", "whether to buy gold": e' una richiesta di consiglio, non un'ipotesi
+  if(/\b(?:se|whether(?: to)?) (?:mi |ti )?(?:conviene |e (?:il )?(?:caso|momento) di |devo |dovrei |posso |i should |to )?(?:compr\w*|vend\w*|entrare|entro|investire|investo|buy|sell|enter|invest)\b/.test(t))return null;const cont=/^(e |ed |and |what about |invece )/.test(t+" ");
   if(cont&&mem&&F.length==1&&t.split(" ").length<=5){const id=F[0].id;if(mem.tipo=="motori"&&LG.some(l=>l[1]==id))return {tipo:"motori",effetto:id};if(mem.causa&&LG.some(l=>l[0]==mem.causa&&l[1]==id))return {tipo:"legame",causa:mem.causa,effetto:id,verso:mem.verso};if(LG.some(l=>l[1]==id))return {tipo:"motori",effetto:id};}
   if(!TR.test(t))return null;
   // "cosa muove l'oro", "da cosa dipende il dollaro", "cosa fa salire il petrolio"

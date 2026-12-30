@@ -68,6 +68,8 @@ def test_l_agente_non_legge_i_dati_dell_account():
                     ind = re.findall(r"\bfile\(\s*([^)]{0,40})", t)
                     assert ind and all(re.match(r"\"\.\./azioni/titoli/\"|\"agente_indicatori\.json\"|EB_RAW\+\"azioni/lunghi/\"|ORARI\(", x) for x in ind), ind
                     continue
+                if n == "2_sapere.js" and u.strip() == 'RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.replace("^"':     # conti annuali non USA: ramo pubblico, come la scheda
+                    continue
                 assert re.match(r"[\"'`]\.\./", u.strip()), (n, u)
 
 
