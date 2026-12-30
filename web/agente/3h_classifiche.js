@@ -69,7 +69,7 @@
  const quanti=(n,N,g,f)=>{const w=n==1?tx(UNO[g][0],UNO[g][1]):tx(NOMI[g][0],NOMI[g][1]);return n?tx(`${B(n+" "+w+" su "+N)}`,`${B(n+" "+w+" out of "+N)}`):tx(`${FEM.has(g)?"Nessuna delle":"Nessuno dei"} ${N} ${w}`,`None of the ${N} ${w}`);};
  const barre=(L,val,fm,et)=>({k:"barre",r:L.map(x=>[x.n.slice(0,26),val(x),fm(val(x))]),q:L.every(x=>x.q)?L.map(x=>x.q):undefined,et});
  // i fondi (report COT) stanno dalla stessa parte? Solo dove c'e' un punteggio netto: e' il controllo che un analista farebbe subito dopo
- const cot=x=>{if(!x.o)return null;const k=x.o.t=="m"?x.o.k:x.o.t=="c"&&["BTC","ETH"].includes(x.o.k)?x.o.k:null,a=k&&((typeof D!="undefined"&&D.assets)||{})[k];return a&&a.score!=null&&Math.abs(a.score)>=25?a.score:null;};
+ const cot=x=>{if(!x.o)return null;const k=x.o.t=="m"?x.o.k:x.o.t=="c"&&["BTC","ETH"].includes(x.o.k)?x.o.k:null,a=k&&((typeof D!="undefined"&&D.assets)||{})[k];const f=a&&a.score!=null?S.fondi(a).s:null;return f!=null&&Math.abs(f)>=25?f:null;};
  function fondi(L,v){return parti(L.map(x=>[x,v]));}
  // coppie [mercato, verso del prezzo]: su quali i grandi investitori stanno dalla stessa parte e su quali no (al massimo 3 per lato)
  function parti(Z){const T=Z.map(([x,v])=>({x,v,c:cot(x)})).filter(z=>z.c!=null),si=T.filter(z=>Math.sign(z.c)==z.v).slice(0,3),no=T.filter(z=>Math.sign(z.c)==-z.v).slice(0,3),su=K=>unisci(K.map(z=>nf(z.x,"su")));if(!si.length&&!no.length)return "";
