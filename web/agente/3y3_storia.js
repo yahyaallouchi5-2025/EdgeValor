@@ -13,7 +13,9 @@
 (function(radice){
  "use strict";
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa;if(!A.an||!A.banco)return;
- const {tx,nu,pc,B,col,con,data,nomeOgg}=S,{esci,unisci,maiu,mo}=A.an.x,EN=()=>S.lingua()=="en",DD=()=>typeof D!="undefined"&&D?D:{},num=x=>typeof x=="number"&&isFinite(x);
+ const {tx,nu,pc,col,con,data,nomeOgg}=S,{esci,unisci,maiu,mo}=A.an.x,EN=()=>S.lingua()=="en",DD=()=>typeof D!="undefined"&&D?D:{},num=x=>typeof x=="number"&&isFinite(x);
+ // un numero gia' colorato o un nome gia' in grassetto non si scrive due volte in grassetto (uscirebbero i segni del codice)
+ const B=t=>{const s=String(t==null?"":t);return !/<b\b/.test(s)?S.B(s):/<b class/.test(s)?s:`<b>${s.replace(/<\/?b>/g,"")}</b>`;};
  const z1=(v,d=1)=>nu(v,Number.isInteger(+(+v).toFixed(d))?0:d),nudo=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&"),P1=v=>col(v,pc(v,1)),volte=(k,n)=>tx(`${nu(k)} volte su ${nu(n)}`,`${nu(k)} times out of ${nu(n)}`);
  const pul=q=>" "+String(q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`´]/g," ").replace(/[?!;:"()«»“”]/g," ").replace(/\bper cento\b|\bpercento\b|\bpercent\b|\bx cento\b|\bpct\b/g,"%").replace(/(\d) +%/g,"$1%").replace(/ +/g," ").trim()+" ";
  let ev=null,evL="";const banco=()=>{if(!ev||evL!=S.lingua()){ev=A.banco(DD(),S.lingua());evL=S.lingua();}return ev;};
