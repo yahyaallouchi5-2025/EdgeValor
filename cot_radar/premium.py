@@ -292,6 +292,10 @@ def proteggi_azioni(dest):
     if os.path.isfile(p):
         _scrivi(p, file_premium(_leggi(p)))
         n += 1
+    p = os.path.join(dest, "agente_azioni.json")       # v9.700 la tavola delle azioni dell'Agente: tutta Premium
+    if os.path.isfile(p):
+        _scrivi(p, file_premium(_leggi(p)))
+        n += 1
     p = os.path.join(dest, "miliardari.json")          # v9.184 portafogli 13F: il Basic vede chi sono e le prime 3
     if os.path.isfile(p):
         d = _leggi(p)

@@ -456,7 +456,7 @@ def ripulisci_lunga(sym, righe):
     Solo simboli .US: indici di volatilita' e cripto fanno davvero questi movimenti. Ogni correzione va nel log.
     -> righe nuove (l'elenco ricevuto non viene toccato)."""
     if sym.endswith(".FOREX") and len(righe) > 250:
-        return candele_staccate(sym, righe)
+        return prezzi_fuori_posto(sym, candele_staccate(sym, righe))
     if not sym.endswith(".US") or len(righe) < 10:
         return righe
     out, tolte = [], []
@@ -502,6 +502,39 @@ def candele_staccate(sym, righe):
         out.append(r)
     if tolte:
         log.warning("storia lunga di %s: %d candele staccate da quelle vicine, tolte (%s)", sym, len(tolte), ", ".join(tolte[:8]))
+    return out
+
+
+FUORI_VOLTE, FUORI_MIN = 8, 0.03           # prezzo fuori posto: oltre 8 volte il movimento giornaliero tipico, comunque oltre il 3%
+
+
+def prezzi_fuori_posto(sym, righe):
+    """v9.700 CAMBI (trovato il 30/12/2026 rileggendo EUR/CHF del 15 gennaio 2015): la candela e' giusta ma UN suo prezzo no.
+      1) CHIUSURA: lontana da tutto quello che si e' visto il giorno dopo, mentre l'apertura del giorno dopo sta dentro la candela di oggi. Un cambio
+         non chiude mai (tranne il fine settimana), quindi la chiusura vera e' quell'apertura. EUR/CHF: il giorno in cui la banca svizzera tolse la
+         soglia (minimo 0,864) risultava chiuso a 1,2008 invece di 0,994, e il crollo finiva sul giorno dopo.
+      2) APERTURA: lontana dalla chiusura di ieri e uguale a un estremo del giorno, mentre il resto della candela sta intorno alla chiusura di ieri
+         (EUR/JPY 1 maggio 2015: apertura e minimo 120 con il cambio a 134). Un salto vero di inizio settimana non si tocca: li' la chiusura di ieri
+         resta fuori dalla candela.
+    Metalli a pronti esclusi: le loro aperture non sono affidabili in tutta la storia. Il numero dei giorni non cambia."""
+    if sym[:3] in ("XAU", "XAG") or len(righe) < 250:
+        return righe
+    mossi = sorted(abs(b[4] / a[4] - 1) for a, b in zip(righe, righe[1:]) if a[4] > 0)
+    m = max(FUORI_MIN, FUORI_VOLTE * mossi[len(mossi) // 2])
+    out, note = [list(r) for r in righe], []
+    for i in range(1, len(out) - 1):
+        ieri, r, dopo = out[i - 1], out[i], out[i + 1]
+        if (r[4] > dopo[2] * (1 + m) or r[4] < dopo[3] * (1 - m)) and r[3] <= dopo[1] <= r[2]:
+            note.append("%s chiusura %.6g -> %.6g" % (r[0], r[4], dopo[1]))
+            r[4] = dopo[1]
+        elif (abs(r[1] / ieri[4] - 1) > m and abs(r[4] / ieri[4] - 1) < m and r[3] <= ieri[4] <= r[2]
+              and min(abs(r[1] / r[3] - 1), abs(r[1] / r[2] - 1)) < 0.004):
+            note.append("%s apertura %.6g -> %.6g" % (r[0], r[1], ieri[4]))
+            alta = r[1] > ieri[4]
+            r[1] = ieri[4]
+            r[2 if alta else 3] = (max if alta else min)(r[1], r[4])
+    if note:
+        log.warning("storia lunga di %s: %d prezzi fuori posto corretti (%s)", sym, len(note), ", ".join(note[:6]))
     return out
 
 

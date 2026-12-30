@@ -1,5 +1,5 @@
 # CONOSCENZA DELL'AGENTE (parte 4): EdgeValor, abbonamento, account, finanza di base
-@edgevalor|sig|||
+@edgevalor|sig|-||
 it=EdgeValor;cos'è edgevalor;questo sito;questo terminale;a cosa serve edgevalor;come funziona edgevalor;il progetto
 en=EdgeValor;what is edgevalor;this site;this terminal;what is edgevalor for;how edgevalor works;the project
 di=EdgeValor è un terminale di analisi dei mercati: riunisce posizioni dei grandi investitori, macro, stagionalità, volatilità, azioni, crypto e portafogli modello, e spiega ogni dato.
@@ -7,7 +7,7 @@ de=EdgeValor is a market analysis terminal: it brings together large investors' 
 li=Non apre conti e non esegue ordini: ti dà i dati per decidere, tu operi dal tuo broker.
 le=It does not open accounts or execute orders: it gives you the data to decide, you trade from your broker.
 r=inizio,premium,fonti
-@inizio|sig|||
+@inizio|sig|-||
 it=Da dove iniziare;come inizio;sono nuovo;sono un principiante;primo passo;da dove parto;non capisco niente
 en=Where to start;how do i start;i am new;i am a beginner;first step;where do i begin;i don't understand anything
 di=Se vuoi investire nel lungo periodo parti da Portafogli. Se fai trading parti da COT e Volatilità. Se vuoi capire l'economia, Paesi e Macro.
@@ -15,7 +15,7 @@ de=If you want to invest for the long term start from Portfolios. If you trade, 
 li=Bastano pochi minuti: una scheda alla volta, e per ogni numero puoi chiedermi cosa significa.
 le=A few minutes are enough: one tab at a time, and you can ask me what any number means.
 r=port,cot,edgevalor
-@premium|port|||
+@premium|port|!premium||
 it=Premium;cosa include premium;piano premium;vantaggi di premium;differenza tra basic e premium;cosa ho in più con premium;perché abbonarsi
 en=Premium;what premium includes;premium plan;premium benefits;difference between basic and premium;what do i get with premium;why subscribe
 di=Premium apre tutto: portafogli con ISIN e importi, selezione delle azioni, grafici in diretta con alert, Forex, macro, stagionalità, volatilità, correlazioni e registro dei segnali.
@@ -23,7 +23,7 @@ de=Premium opens everything: portfolios with ISINs and amounts, stock selection,
 li=Ha senso se investi o fai trading con regolarità: ti fa risparmiare tempo e ti mostra il rischio prima di decidere.
 le=It makes sense if you invest or trade regularly: it saves you time and shows you the risk before you decide.
 r=prezzo_abb,prova,basic
-@basic|sig|||
+@basic|sig|!premium||
 it=Basic;piano basic;cosa c'è nel basic;versione senza abbonamento;cosa vedo senza pagare;resto basic
 en=Basic;basic plan;what is in basic;version without subscription;what can i see without paying;staying on basic
 di=Il piano senza abbonamento: report COT con il conteggio dei mercati, quadro economico, Paesi, Crypto con l'analisi on-chain, prezzi dell'Azionario, costo della vita e Community.
@@ -31,31 +31,31 @@ de=The plan without a subscription: COT report with the market count, economic p
 li=Resta attivo senza scadenza e senza carta. Le parti con il lucchetto si aprono con Premium.
 le=It stays active with no expiry and no card. The parts with a padlock open with Premium.
 r=premium,prova,prezzo_abb
-@prezzo_abb|port|||
-it=Prezzo dell'abbonamento;quanto costa premium;costo dell'abbonamento;prezzo;piano mensile o annuale;quanto costa edgevalor;abbonamento
-en=Subscription price;how much does premium cost;subscription cost;pricing;monthly or annual plan;how much is edgevalor;subscription
+@prezzo_abb|port|!premium||
+it=Prezzo dell'abbonamento;quanto costa premium;costo dell'abbonamento;prezzo;piano mensile o annuale;quanto costa edgevalor;abbonamento;mensile;annuale;al mese;tariffa
+en=Subscription price;how much does premium cost;subscription cost;pricing;monthly or annual plan;how much is edgevalor;subscription;monthly;yearly;per month;fee
 di=Premium costa {MENSILE} al mese, oppure {ANNUALE} all'anno in un solo pagamento, cioè {ANNUALE_MESE} al mese.
 de=Premium costs {MENSILE} a month, or {ANNUALE} a year in a single payment, that is {ANNUALE_MESE} a month.
 li=Paghi con PayPal o carta. Si rinnova da solo e lo disdici quando vuoi dal profilo.
 le=You pay with PayPal or card. It renews automatically and you cancel whenever you want from your profile.
 r=premium,prova,disdetta
-@prova|port|||
-it=Prova di Premium;periodo di prova;prova di 7 giorni;quanto dura la prova;provare premium;scadenza della prova
-en=Premium trial;trial period;7-day trial;how long is the trial;try premium;trial expiry
+@prova|port|!premium||
+it=Prova di Premium;periodo di prova;prova di 7 giorni;quanto dura la prova;provare premium;scadenza della prova;periodo gratuito;giorni di prova;provarlo
+en=Premium trial;trial period;7-day trial;how long is the trial;try premium;trial expiry;free trial;trial;try it
 di=Chi si registra ha 7 giorni di Premium completo, senza inserire la carta.
 de=When you register you get 7 days of full Premium, without entering a card.
 li=Alla fine passi al Basic senza addebiti. Se vuoi continuare scegli il piano dal profilo.
 le=At the end you move to Basic with no charge. If you want to continue, choose the plan from your profile.
 r=premium,prezzo_abb,basic
-@disdetta|port|||
-it=Disdire l'abbonamento;disdetta;annullare premium;cancellare l'abbonamento;come disdico;rinnovo automatico;fermare il rinnovo
-en=Cancel the subscription;cancellation;cancel premium;how do i cancel;automatic renewal;stop the renewal;unsubscribe
+@disdetta|port|!premium||
+it=Disdire l'abbonamento;disdetta;annullare premium;cancellare l'abbonamento;come disdico;rinnovo automatico;fermare il rinnovo;disdire;disdico;annullo;non rinnovo;smettere di pagare;non rinnovare
+en=Cancel the subscription;cancellation;cancel premium;how do i cancel;automatic renewal;stop the renewal;unsubscribe;cancel;stop paying;don't renew;not renew
 di=Dal Profilo apri «Gestisci abbonamento» e premi «Disdici abbonamento».
 de=From your Profile open “Manage subscription” and press “Cancel subscription”.
 li=Premium resta attivo fino alla fine del periodo già pagato, senza altri addebiti. Ricevi una email di conferma.
 le=Premium stays active until the end of the period already paid, with no further charges. You receive a confirmation email.
 r=prezzo_abb,basic,pagamento
-@pagamento|port|||
+@pagamento|port|!premium||
 it=Pagamento;pagare con paypal;pagare con carta;il pagamento non funziona;metodi di pagamento;pagamento non riuscito;ricevuta
 en=Payment;pay with paypal;pay by card;the payment does not work;payment methods;payment failed;receipt
 di=Si paga con PayPal: con il tuo conto oppure con la carta, dalla finestra «Passa a Premium».
@@ -63,15 +63,15 @@ de=You pay through PayPal: with your account or by card, from the “Go Premium�
 li=Se il pagamento si blocca nessun importo viene addebitato. Scrivi ad Assistenza e lo sistemiamo.
 le=If the payment stops, nothing is charged. Write to Support and we will sort it out.
 r=prezzo_abb,assistenza,disdetta
-@account|sig|||
-it=Account e accesso;registrarsi;accedere;non riesco ad accedere;entrare;login;link via email;password dimenticata;creare un account
-en=Account and login;sign up;log in;i cannot log in;sign in;login;email link;forgot password;create an account
+@account|sig|!profilo||
+it=Account e accesso;registrarsi;accedere;non riesco ad accedere;entrare;login;link via email;password dimenticata;creare un account;email per entrare;link di accesso;non mi arriva l'email
+en=Account and login;sign up;log in;i cannot log in;sign in;login;email link;forgot password;create an account;login email;login link
 di=Si entra con la tua email, senza password: ricevi un link e lo apri. Oppure con Google.
 de=You sign in with your email, with no password: you receive a link and open it. Or with Google.
 li=Se il link non arriva guarda nello spam, poi richiedilo: vale solo l'ultimo ricevuto.
 le=If the link does not arrive check your spam folder, then request it again: only the latest one works.
 r=prova,elimina,assistenza
-@elimina|sig|||
+@elimina|sig|!profilo||
 it=Eliminare l'account;cancellare il mio account;cancellare i miei dati;rimuovere l'account
 en=Delete the account;delete my account;delete my data;remove the account
 di=Dal Profilo premi «Elimina account» e conferma due volte.
@@ -79,7 +79,7 @@ de=From your Profile press “Delete account” and confirm twice.
 li=Con un abbonamento attivo bisogna prima terminarlo. La cancellazione è definitiva.
 le=With an active subscription you must end it first. Deletion is final.
 r=disdetta,privacy,assistenza
-@lingua|sig|||
+@lingua|sig|-||
 it=Cambiare lingua;lingua;inglese;italiano;terminale in inglese;mettere in inglese
 en=Change language;language;english;italian;terminal in italian;switch to english
 di=Il terminale è in italiano e in inglese: il selettore IT / EN è in alto a destra sul computer e nel Profilo sul telefono.
@@ -87,15 +87,15 @@ de=The terminal is in Italian and English: the IT / EN switch is at the top righ
 li=A me puoi scrivere in entrambe le lingue: rispondo in quella che usi.
 le=You can write to me in both languages: I answer in the one you use.
 r=inizio,app,account
-@app|sig|||
-it=Installare l'app;app;app per iphone;app per android;app per mac;app per windows;icona sul telefono;scaricare l'app
-en=Install the app;app;iphone app;android app;mac app;windows app;icon on the phone;download the app
+@app|sig|!app||
+it=Installare l'app;app;app per iphone;app per android;app per mac;app per windows;icona sul telefono;scaricare l'app;sul telefono;sull'iphone;schermata home
+en=Install the app;app;iphone app;android app;mac app;windows app;icon on the phone;download the app;on my phone;on my iphone;home screen
 di=EdgeValor si installa come app su iPhone, Android, Mac e Windows, senza passare dallo store.
 de=EdgeValor installs as an app on iPhone, Android, Mac and Windows, without going through a store.
 li=Apri «Installa l'app» e segui i passi per il tuo dispositivo: servono 2 tocchi.
 le=Open “Install the app” and follow the steps for your device: it takes 2 taps.
 r=notifiche,alert,lingua
-@notifiche|sig|||
+@notifiche|sig|!novita||
 it=Notifiche;notifiche sul telefono;ricevere avvisi;notifiche push;canale telegram;avvisi via email
 en=Notifications;phone notifications;receive notices;push notifications;telegram channel;email notices
 di=Gli avvisi arrivano nella campanella, via email e sul telefono. Li accendi dal pannello Notifiche.
@@ -103,7 +103,7 @@ de=Notices arrive in the bell, by email and on your phone. You turn them on from
 li=Su iPhone le notifiche funzionano solo con EdgeValor installato nella schermata Home.
 le=On iPhone notifications work only with EdgeValor installed on the Home Screen.
 r=alert,app,lista
-@invita|sig|||
+@invita|sig|!invita||
 it=Invitare un amico;invito;mese gratis;premio per l'invito;portare un amico
 en=Invite a friend;invitation;referral;free month;invite reward
 di=Dal Profilo copi il tuo link: chi si registra ha 7 giorni di Premium, e se si abbona tu ricevi 1 mese di Premium.
@@ -111,7 +111,7 @@ de=From your Profile you copy your link: whoever registers gets 7 days of Premiu
 li=Il mese si aggiunge da solo dopo il primo pagamento del tuo amico.
 le=The month is added automatically after your friend's first payment.
 r=premium,condividi,prova
-@community|idee|||
+@community|idee|#idee||
 it=Community;idee degli utenti;pubblicare un'idea;commenti;altri utenti;social
 en=Community;users' ideas;publish an idea;comments;other users;social
 di=Lo spazio dove gli utenti pubblicano le loro idee con il grafico, le commentano e seguono gli altri.
@@ -119,7 +119,7 @@ de=The space where users publish their ideas with the chart, comment on them and
 li=Sono opinioni di chi le scrive: guarda sempre prezzo e data dell'idea, e com'è andata dopo.
 le=They are the authors' opinions: always check the idea's price and date, and how it went afterwards.
 r=condividi,grafico,novita
-@condividi|mercati|||
+@condividi|mercati|!grafico||
 it=Condividere;condividere un grafico;mandare un link;condividi la finestra;immagine del grafico;istantanea
 en=Share;share a chart;send a link;share the window;chart image;snapshot
 di=Puoi mandare un grafico, un'idea o una finestra stagionale con un link: chi lo apre vede l'immagine e può entrare nel terminale.
@@ -127,7 +127,7 @@ de=You can send a chart, an idea or a seasonal window with a link: whoever opens
 li=Cerca il pulsante «Condividi» nel grafico, nella Stagionalità e nella Community.
 le=Look for the “Share” button in the chart, in Seasonality and in the Community.
 r=community,invita,grafico
-@novita|sig|||
+@novita|sig|!novita||
 it=Novità;cosa c'è di nuovo;ultimi aggiornamenti;nuove funzioni;cambi di stato dei mercati
 en=What's new;latest updates;new features;market state changes
 di=Le novità del terminale e i cambi di stato dei mercati, con la data e il pulsante per andare a vederli.
@@ -135,15 +135,15 @@ de=The terminal's updates and the markets' state changes, with the date and a bu
 li=Le trovi nella campanella «Novità».
 le=You find them under the “What's new” bell.
 r=notifiche,calendario,edgevalor
-@assistenza|sig|||
-it=Assistenza;contatti;scrivere a edgevalor;segnalare un problema;parlare con una persona;aiuto da una persona;errore nel sito
-en=Support;contacts;write to edgevalor;report a problem;talk to a person;human help;site error
+@assistenza|sig|!assistenza||
+it=Assistenza;contatti;scrivere a edgevalor;segnalare un problema;parlare con una persona;aiuto da una persona;errore nel sito;umano;persona vera;operatore;parlare con qualcuno;servizio clienti
+en=Support;contacts;write to edgevalor;report a problem;talk to a person;human help;site error;human;real person;customer service;talk to someone
 di=Scrivi dal pulsante «Assistenza» o a info@edgevalor.com: ti risponde una persona.
 de=Write from the “Support” button or to info@edgevalor.com: a person answers you.
 li=Se segnali un problema, scrivi in quale scheda eri e cosa hai premuto.
 le=If you report a problem, say which tab you were in and what you pressed.
 r=account,pagamento,privacy
-@privacy|sig|||
+@privacy|sig|!link:../legale/#privacy||
 it=Privacy;i miei dati;cosa sapete di me;dati personali;cookie;le mie domande sono salvate
 en=Privacy;my data;what do you know about me;personal data;cookies;are my questions stored
 di=Usiamo l'email solo per l'accesso e le comunicazioni di servizio. Le quote e il capitale che inserisci restano nel tuo browser.
@@ -151,7 +151,7 @@ de=We use your email only for access and service messages. The shares and capita
 li=Quello che scrivi a me non esce dal tuo dispositivo: ragiono qui, nella pagina.
 le=What you write to me does not leave your device: I think here, in the page.
 r=account,elimina,assistenza
-@fonti|sig|||
+@fonti|sig|-||
 it=Fonti dei dati;da dove arrivano i dati;origine dei dati;fonte;i dati sono affidabili;chi fornisce i dati
 en=Data sources;where does the data come from;data origin;source;is the data reliable;who provides the data
 di=Fonti ufficiali: CFTC per il COT, Fed di St. Louis e BCE per l'economia, SEC per i bilanci americani, Fondo Monetario per i paesi, più un fornitore professionale per i prezzi.
@@ -159,15 +159,15 @@ de=Official sources: CFTC for the COT, St. Louis Fed and ECB for the economy, SE
 li=Un dato che non passa i controlli non viene mostrato. Nel Profilo vedi l'ultimo aggiornamento di ogni fonte.
 le=A figure that fails the checks is not shown. In your Profile you see the latest update of each source.
 r=aggiornamento,ritardo,impronta
-@aggiornamento|sig|||
-it=Aggiornamento dei dati;ogni quanto si aggiorna;quando si aggiornano i dati;ultimo aggiornamento;dati aggiornati
-en=Data updates;how often is it updated;when is data updated;latest update;is the data up to date
+@aggiornamento|sig|-||
+it=Aggiornamento dei dati;ogni quanto si aggiorna;quando si aggiornano i dati;ultimo aggiornamento;dati aggiornati;aggiornati;aggiornate i dati
+en=Data updates;how often is it updated;when is data updated;latest update;is the data up to date;refreshed;last refreshed
 di=I prezzi si aggiornano durante la giornata, macro e azioni ogni sera, il COT una volta a settimana, i portafogli una volta al mese.
 de=Prices update during the day, macro and stocks every evening, the COT once a week, portfolios once a month.
 li=Accanto a ogni dato c'è la sua data: se una fonte ritarda resta l'ultimo valore valido.
 le=Next to every figure is its date: if a source is late the last valid value stays.
 r=fonti,ritardo,uscita_cot
-@ritardo|azioni|||
+@ritardo|azioni|-||
 it=Prezzi in tempo reale;ritardo dei prezzi;prezzi in ritardo;prezzo in diretta;tempo reale
 en=Real-time prices;price delay;delayed prices;live price;real time
 di=Forex e crypto sono in tempo reale nel grafico. Le azioni hanno il ritardo di borsa, circa 15-20 minuti.
@@ -175,7 +175,7 @@ de=Forex and crypto are real-time in the chart. Stocks have the exchange delay, 
 li=Per analisi e portafogli contano le chiusure. Per un ordine usa sempre il prezzo del tuo broker.
 le=For analysis and portfolios closing prices matter. For an order always use your broker's price.
 r=aggiornamento,fonti,grafico
-@fondatore|sig|||
+@fondatore|sig|-||
 it=Chi c'è dietro EdgeValor;chi ha creato edgevalor;fondatore;yahya;chi sei tu che lo hai fatto;proprietario
 en=Who is behind EdgeValor;who created edgevalor;founder;yahya;owner;who made this
 di=EdgeValor è un progetto italiano fondato da Yahya Allouchi.
@@ -183,7 +183,7 @@ de=EdgeValor is an Italian project founded by Yahya Allouchi.
 li=Puoi scrivergli da Assistenza o a info@edgevalor.com.
 le=You can write to him from Support or at info@edgevalor.com.
 r=edgevalor,collabora,assistenza
-@collabora|sig|||
+@collabora|sig|!link:../legale/#collabora||
 it=Collaborare con EdgeValor;lavora con noi;diventare socio;collaborazione;investire in edgevalor;freelance
 en=Work with EdgeValor;work with us;become a partner;collaboration;invest in edgevalor;freelance
 di=Freelance, analisti abilitati, investitori e possibili soci possono proporsi: le condizioni sono in fondo alla pagina, alla voce «Collabora con noi».
@@ -191,7 +191,7 @@ de=Freelancers, licensed analysts, investors and potential partners can get in t
 li=Scrivi a info@edgevalor.com dicendo chi sei e cosa puoi portare.
 le=Write to info@edgevalor.com saying who you are and what you can bring.
 r=fondatore,assistenza,edgevalor
-@lista|sig|||
+@lista|sig|-||
 it=La mia lista;watchlist;preferiti;salvare un titolo;seguire un mercato;stellina;lista personale
 en=My list;watchlist;favourites;save a stock;follow a market;star;personal list
 di=La stellina accanto a un titolo, un mercato o un paese lo salva nella tua lista.
@@ -199,7 +199,7 @@ de=The star next to a stock, a market or a country saves it to your list.
 li=La lista è nella barra laterale: un tocco apre la scheda, e da lì puoi mettere un alert.
 le=The list is in the sidebar: one tap opens the page, and from there you can set an alert.
 r=alert,azionario,notifiche
-@spazio_agente|sig|||
+@spazio_agente|sig|-||
 it=Agente EdgeValor;chi sei;sei un'intelligenza artificiale;sei chatgpt;come funzioni;sei un robot;sei umano
 en=EdgeValor Agent;who are you;are you an ai;are you chatgpt;how do you work;are you a robot;are you human
 di=Sono l'agente di EdgeValor: leggo i dati del terminale, te li spiego e ti porto nella scheda giusta. Sono un programma, non una persona.
@@ -207,23 +207,23 @@ de=I am the EdgeValor agent: I read the terminal's data, explain it and take you
 li=Rispondo solo con i dati che vedi qui: se un dato non c'è te lo dico.
 le=I answer only with the data you see here: if a figure is not there I tell you.
 r=inizio,privacy,edgevalor
-@rischio|port|||
-it=Rischio;quanto è rischioso;rischio di perdere soldi;gestione del rischio;risk management;posso perdere tutto
-en=Risk;how risky is it;risk of losing money;risk management;can i lose everything
+@rischio|port|[data-npan="rischio"]||
+it=Rischio;quanto è rischioso;rischio di perdere soldi;gestione del rischio;risk management;posso perdere tutto;sto perdendo soldi;perdo soldi
+en=Risk;how risky is it;risk of losing money;risk management;can i lose everything;losing money
 di=La possibilità di perdere una parte del capitale. Si misura con drawdown e volatilità, non con le sensazioni.
 de=The chance of losing part of your capital. It is measured with drawdown and volatility, not feelings.
 li=Decidi prima quanto puoi perdere, poi quanto investire. Il contrario è l'errore più comune.
 le=Decide first how much you can lose, then how much to invest. The opposite is the most common mistake.
 r=drawdown,leva,dimensione
-@leva|pairs|||
-it=Leva;leva finanziaria;leverage;leva 30;margine del broker;margin call
-en=Leverage;financial leverage;leverage 30;broker margin;margin call
+@leva|pairs|!chiedi:Leva 10 con 1.000 euro: quanto perdo se scende del 3%?//Leverage 10 with 1,000 euros: how much do I lose if it falls 3%?||
+it=Leva;leva finanziaria;leverage;leva 30;margine del broker;margin call;perdere più di quanto investo
+en=Leverage;financial leverage;leverage 30;broker margin;margin call;lose more than i invest
 di=Muovere una cifra più grande di quella che hai versato. Con leva 30, mille euro muovono trentamila.
 de=Moving an amount larger than what you deposited. With 30x leverage, one thousand euro moves thirty thousand.
 li=Moltiplica guadagni e perdite: con leva 30 un movimento contrario del 3,3% azzera il capitale impegnato.
 le=It multiplies gains and losses: with 30x leverage a 3.3% move against you wipes out the committed capital.
 r=dimensione,stop,rischio
-@dimensione|volat|||
+@dimensione|volat|!chiedi:Ho 10.000 euro, rischio 1%, stop 2%: quanto compro?//I have 10,000 euros, risk 1%, stop 2%: how much do I buy?||
 it=Quanto investire su una posizione;dimensione della posizione;size;quanti lotti;position sizing;quanto rischiare per operazione
 en=Position size;how much to put on a trade;sizing;how many lots;position sizing;how much to risk per trade
 di=Si parte dalla perdita accettata: capitale × rischio per operazione, diviso la distanza dello stop.
@@ -231,7 +231,7 @@ de=Start from the accepted loss: capital × risk per trade, divided by the stop 
 li=Esempio: 10.000 € con rischio 1% = 100 €. Con stop al 2% la posizione è di 5.000 €.
 le=Example: €10,000 with 1% risk = €100. With a 2% stop the position is €5,000.
 r=stop,leva,vol
-@stop|volat|||
+@stop|volat|!chiedi:Dove metto lo stop sull'oro?//Where do I put the stop on gold?||
 it=Stop loss;stop;dove mettere lo stop;take profit;limitare la perdita
 en=Stop loss;stop;where to place the stop;take profit;limit the loss
 di=L'ordine che chiude la posizione a un prezzo deciso prima, per limitare la perdita.
@@ -239,7 +239,7 @@ de=The order that closes the position at a price decided beforehand, to limit th
 li=Va messo oltre il rumore normale: più vicino di una giornata media (ATR) scatta spesso senza motivo.
 le=It should be beyond normal noise: closer than an average day (ATR) it is often hit for no reason.
 r=atr,dimensione,leva
-@spread|pairs|||
+@spread|pairs|-||
 it=Spread del broker;spread;denaro lettera;bid ask;differenza tra acquisto e vendita
 en=Broker spread;spread;bid ask;difference between buy and sell price
 di=La differenza tra il prezzo a cui compri e quello a cui vendi: è un costo che paghi a ogni operazione.
@@ -247,7 +247,7 @@ de=The difference between the price you buy at and the one you sell at: it is a 
 li=Si allarga di notte e attorno alle notizie. Su operazioni molto brevi può mangiare tutto il guadagno.
 le=It widens at night and around news. On very short trades it can eat the whole gain.
 r=costi,pip,leva
-@etf|port|||
+@etf|port|.np-allq;;#port .plk||
 it=ETF;cos'è un etf;fondo quotato;fondi passivi;etc
 en=ETF;what is an etf;exchange traded fund;passive funds;index fund
 di=Un fondo quotato in borsa che replica un indice: con un solo acquisto hai centinaia di titoli.
@@ -255,7 +255,7 @@ de=A fund listed on the exchange that tracks an index: with one purchase you hol
 li=Costa poco (spesso 0,1-0,3% l'anno) e si compra come un'azione. Gli ETC fanno lo stesso con oro e materie prime.
 le=It is cheap (often 0.1-0.3% a year) and you buy it like a share. ETCs do the same with gold and commodities.
 r=isin,port,costi
-@obbligazioni|port|||
+@obbligazioni|port|.np-allq .np-r>>treasury;;.np-allq;;#port .plk||
 it=Obbligazioni;treasury;titoli di stato;bond;btp;rendimento di un'obbligazione;titolo di stato americano
 en=Bonds;treasuries;government bonds;bond;bond yield;us treasury
 di=Un prestito a uno Stato o a un'azienda, che paga interessi e restituisce il capitale alla scadenza.
@@ -263,7 +263,7 @@ de=A loan to a government or a company, which pays interest and returns the capi
 li=Quando i tassi salgono il prezzo delle obbligazioni scende, e viceversa. Più è lunga la scadenza, più si muove.
 le=When rates rise bond prices fall, and vice versa. The longer the maturity, the more it moves.
 r=tassi_bc,allocazione,curva
-@indice|azioni||t|
+@indice|azioni|.azidx|t|
 it=Indice di borsa;cos'è l'sp500;indice azionario;ftse mib;indici
 en=Stock index;what is the sp500;equity index;indices
 di=Un paniere che misura l'andamento di un gruppo di titoli: l'S&P 500 sono le 500 aziende americane più grandi.
@@ -279,7 +279,7 @@ de=A contract to buy or sell something at a future date and at a price set today
 li=Li usano i produttori per coprirsi e gli speculatori per puntare sul prezzo: il COT conta proprio questi contratti.
 le=Producers use them to hedge and speculators to bet on the price: the COT counts exactly these contracts.
 r=cot,leva,commercials
-@long_short|assets|||
+@long_short|assets|!cot:||
 it=Long e short;long;short;andare short;vendere allo scoperto;posizione lunga e corta;rialzista e ribassista
 en=Long and short;long;short;going short;short selling;bullish and bearish
 di=Long = guadagni se il prezzo sale. Short = guadagni se scende.
@@ -287,7 +287,7 @@ de=Long = you gain if the price rises. Short = you gain if it falls.
 li=Con lo short la perdita possibile non ha un tetto, perché il prezzo può salire senza limite.
 le=With a short the possible loss has no ceiling, because the price can rise without limit.
 r=leva,cot,stop
-@sharpe|port||o|
+@sharpe|port|[data-npan="confronto"]|o|
 it=Indice di Sharpe;sharpe;rendimento per unità di rischio;sharpe ratio
 en=Sharpe ratio;sharpe;return per unit of risk
 di=Quanto rendimento si ottiene, sopra il tasso senza rischio, per ogni punto di volatilità.
@@ -295,7 +295,7 @@ de=How much return you get, above the risk-free rate, for each point of volatili
 li=Sopra 0,5 è discreto, sopra 1 molto buono su periodi lunghi. Serve a confrontare strategie con rischi diversi.
 le=Above 0.5 is decent, above 1 very good over long periods. It helps compare strategies with different risks.
 r=rendimento,vol,drawdown
-@quant|verifica|||
+@quant|verifica|-||
 it=Analisi quantitativa;analisi quantitativa dei mercati;investire con i dati;approccio quantitativo;metodo di edgevalor
 en=Quantitative analysis;investing with data;quantitative approach;edgevalor method
 di=Decidere con regole misurate sui dati, invece che con opinioni o sensazioni.
@@ -303,7 +303,7 @@ de=Deciding with rules measured on data, instead of opinions or feelings.
 li=Ogni regola va provata su anni che non ha mai visto, con i costi inclusi. È così che lavora EdgeValor.
 le=Every rule must be tested on years it has never seen, with costs included. That is how EdgeValor works.
 r=backtest,fuori_campione,edgevalor
-@pac|port|||
+@pac|port|[data-npan="conto"]||
 it=Piano di accumulo;pac;investire ogni mese;versamenti mensili;investire un po' alla volta
 en=Savings plan;dollar cost averaging;investing every month;monthly contributions;investing a little at a time
 di=Investire la stessa cifra a intervalli regolari, invece che tutta insieme.
@@ -311,7 +311,7 @@ de=Investing the same amount at regular intervals, instead of all at once.
 li=Riduce il peso del momento di ingresso. Con commissioni fisse conviene versare meno spesso cifre più grandi.
 le=It reduces the weight of the entry moment. With fixed fees it is better to invest larger amounts less often.
 r=costi,capitale_min,port
-@toro_orso|sig|||
+@toro_orso|sig|@azioni .azidx||
 it=Mercato toro e mercato orso;bull market;bear market;mercato rialzista;mercato ribassista;correzione
 en=Bull and bear market;bull market;bear market;market correction
 di=Toro = mercato in salita da mesi. Orso = discesa di almeno il 20% dal massimo. Correzione = almeno il 10%.
@@ -319,7 +319,7 @@ de=Bull = a market rising for months. Bear = a decline of at least 20% from the 
 li=Dal 1950 l'S&P 500 ha passato molto più tempo nel primo che nel secondo, ma i ribassi sono più veloci.
 le=Since 1950 the S&P 500 has spent much more time in the former than in the latter, but declines are faster.
 r=drawdown,trend,rischio3m
-@materie|assets||m|
+@materie|assets|#alist|m|
 it=Materie prime;commodity;petrolio oro grano;materie prime agricole;energia e metalli
 en=Commodities;commodity;oil gold wheat;agricultural commodities;energy and metals
 di=Beni scambiati in tutto il mondo: energia, metalli, cereali, bestiame, caffè, zucchero.
@@ -327,7 +327,7 @@ de=Goods traded all over the world: energy, metals, grains, livestock, coffee, s
 li=Si muovono per scorte, clima, dollaro e domanda della Cina, spesso in modo diverso dalle borse.
 le=They move on stocks, weather, the dollar and Chinese demand, often differently from equities.
 r=cot,diversificazione,settori_cot
-@dollaro|assets||m|
+@dollaro|assets|#alist|m|
 it=Dollaro;forza del dollaro;indice del dollaro;dxy;dollaro forte
 en=Dollar;dollar strength;dollar index;dxy;strong dollar
 di=La valuta di riferimento mondiale. L'indice del dollaro la misura contro sei valute principali, con l'euro al 58%.

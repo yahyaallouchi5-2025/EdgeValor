@@ -1,0 +1,123 @@
+# DOMANDE DI VERIFICA: mai usate per addestrare. domanda|atti accettati|argomenti accettati ("-" = nessuno)|oggetti attesi
+i fondi stanno comprando o vendendo caffè?|stato,val|-,cot,punteggio|COFFEE
+mi dici in due parole che cosa sarebbe questo benedetto mvrv|def|mvrv|
+gli hedge fund cosa stanno facendo sul petrolio|stato,val|-,cot,speculatori|WTI
+quanto manca alla prossima riunione della banca centrale americana|quando|fed|
+vorrei sapere se bitcoin in questo momento è costoso|val,consiglio,leggi,stato|mvrv,onchain,-|BTC
+quali materie prime stanno accumulando gli speculatori|alto|cot,materie,speculatori,punteggio,settori_cot,-|
+l'argento è messo male?|stato,val|-|SILVER
+spiegami come se avessi dieci anni cos'è un etf|def,facile|etf|
+quanti soldi posso perdere col portafoglio aggressivo|val,def,calcolo|limite,drawdown,rischio|aggressivo
+fammi vedere la scheda delle notizie|vai|reazione,calendario|
+dove clicco per vedere le correlazioni|vai,fai|corr|
+come imposto un avviso sul bitcoin a 60000|fai|alert|BTC
+ma questo punteggio come lo calcolate|fonte,def|punteggio|
+la settimana prossima ci sono dati importanti|val,stato,quando|calendario|
+che differenza c'è tra il conservativo e l'aggressivo|confronto|confronto_profili,scelta_profilo,-,port|conservativo;aggressivo
+tesla è forte o debole|stato,val|-,forza|TSLA
+quanto cresce l'economia indiana|val,stato|pil,paesi,-|IND
+ho 5000 euro da parte, cosa ne faccio|consiglio,calcolo|-,port,capitale_min,scelta_profilo|
+voglio smettere di pagare l'abbonamento|fai|disdetta|
+posso pagare con la postepay|fai,val,def|pagamento|
+mi conviene fare il mensile o l'annuale|confronto,consiglio,val,def|prezzo_abb,premium|
+che succede se non rinnovo|def,fai,val|basic,disdetta,premium,prova|
+il franco svizzero è comprato dai grandi?|stato,val|-,cot|CHF
+qual è stato il drawdown peggiore del moderato|val,basso,alto|drawdown,limite,simulato|moderato
+come si comporta di solito l'oro a febbraio|val,stato|stag|GOLD
+in quali giorni l'eurodollaro si muove di più|val,alto|giorni_ore,vol|EURUSD
+a cosa corrisponde un cot index di 95|leggi,def|cot_index|
+dammi una dritta su cosa comprare|consiglio|-,selezione,port|
+l'inflazione in germania quanto è|val|inflazione|DEU
+come mai il petrolio sta scendendo|perche|-|WTI
+secondo te dove arriva il nasdaq|previsione|-|NASDAQ
+non trovo dove si cambia la lingua|fai,vai|lingua|
+i miei soldi sono al sicuro con voi|def,affidabile,val|edgevalor,privacy,rischio,fonti|
+chi è il proprietario di questa piattaforma|def,chi|fondatore,edgevalor|
+quante azioni ci sono in trend rialzista|val,alto|ampiezza,trend|
+cosa sono quei colori verde e rosso|schermo,def|-,fasce_cot|
+mi fai una panoramica veloce dei mercati di oggi|punto,stato|-|
+portami dove si vedono i portafogli|vai|port|
+quando avete aggiornato i dati l'ultima volta|quando,fonte,val|aggiornamento,fonti|
+il puell multiple adesso com'è|val|puell|
+meglio oro o bitcoin|confronto,consiglio|-|GOLD;BTC
+che cosa ha in portafoglio warren buffett|val,stato,def|grandi_inv|
+quale settore della borsa sta andando meglio|alto|settori|
+il vix sopra 30 che vuol dire|leggi,def|vix,vix_mossa|
+l'economia giapponese in che fase si trova|val,stato|ciclo|JPN
+spiegami la differenza tra pil e inflazione|confronto,def|pil,inflazione|
+vorrei installare edgevalor sull'iphone|fai|app|
+non mi è arrivata l'email per entrare|fai|account|
+il carry su dollaro yen quanto è|val|carry|USDJPY
+quanto dura il periodo gratuito|val,def|prova|
+sto perdendo soldi col trading, aiutami|consiglio,def,aiuto,fai|rischio,dimensione,stop,-|
+che cavolo è il qt della fed|def|bilancio_fed|
+hai dati su eni|stato,val|-|ENI.MI
+la benzina è aumentata rispetto all'anno scorso?|val|carburanti|
+quanto pago di interessi se tengo short euro dollaro la notte|val,def|carry|EURUSD
+come faccio a sapere se un segnale è affidabile|affidabile,leggi,def|affidabile,segnali,live,risultato_cot|
+apri apple|vai,stato|-|AAPL
+confrontami italia e spagna|confronto|-,paesi|ITA;ESP
+dimmi le monete digitali che sono salite di più|alto|crypto,-|
+voglio vedere come è andato il portafoglio nelle crisi|vai,val,def|crisi|
+ti ho chiesto un'altra cosa|critica|-|
+lascia perdere, parliamo d'altro|no,altro|-|
+bella giornata oggi vero|fuori,ciao|-|
+mi scrivi una email per il mio capo|fuori|-|
+chi vincerà le elezioni|fuori,previsione|-|
+puoi parlare con me|aiuto,chi,ciao|-|
+quanto è affidabile questo terminale|affidabile|edgevalor,fonti,-|
+la curva è invertita?|val|curva|
+che cosa succede al mio pac se la borsa scende|def,leggi,previsione|pac,drawdown,rischio|
+gli insider di quali società stanno comprando|alto,val|insider|
+cos'è quella cosa della regola di sam sulla recessione|def|sahm,recessione|
+a che punto siamo del ciclo di bitcoin|val,stato|onchain,mvrv,halving|BTC
+dove posso scaricare il report|vai,fai|pdf|
+quanto rischio metto per ogni trade|calcolo,def,leggi,val|dimensione,rischio|
+vorrei parlare con un umano|fai|assistenza|
+what are hedge funds doing with crude|stato,val|-,cot,speculatori|WTI
+in plain words, what's the MVRV thing|def,facile|mvrv|
+how long until the next fed decision|quando|fed|
+is bitcoin overpriced at the moment|val,consiglio,leggi,stato|mvrv,onchain,-|BTC
+which commodities are specs loading up on|alto|cot,materie,speculatori,punteggio,-|
+how bad can the aggressive portfolio get|val,def,previsione,leggi,stato|limite,drawdown,rischio,-|aggressivo
+where do i click to see correlations|vai,fai|corr|
+ping me when gold hits 3500|fai|alert|GOLD
+how do you come up with that score|fonte,def|punteggio|
+anything big on the calendar next week|val,stato,quando|calendario|
+conservative or aggressive, what changes|confronto|confronto_profili,scelta_profilo,-,port|conservativo;aggressivo
+is nvidia strong or weak|stato,val|-,forza|NVDA
+how fast is india growing|val,stato|pil,paesi,-|IND
+i've got 5000 euro sitting around, what now|consiglio,calcolo|-,port,capitale_min,scelta_profilo|
+stop charging my card|fai|disdetta,pagamento|
+monthly or yearly, which is cheaper|confronto,consiglio,val|prezzo_abb,premium|
+what happens if i don't renew|def,fai,val|basic,disdetta,premium,prova|
+does gold usually rise in february|val,stato|stag|GOLD
+what does a cot index of 95 tell me|leggi,def|cot_index|
+give me a hot tip|consiglio|-,selezione,port|
+how much is inflation in germany|val|inflazione|DEU
+why has oil been dropping|perche|-|WTI
+where do you see the nasdaq in six months|previsione|-|NASDAQ
+i can't find the language button|fai,vai|lingua|
+who owns this platform|def,chi|fondatore,edgevalor|
+quick overview of the markets please|punto,stato|-|
+take me to the portfolios|vai|port|
+when was the data last refreshed|quando,fonte,val|aggiornamento,fonti|
+gold or bitcoin, which one|confronto,consiglio|-|GOLD;BTC
+what's in buffett's portfolio|val,stato,def|grandi_inv|
+which sector is leading|alto|settori|
+is the yield curve inverted|val|curva|
+put edgevalor on my iphone|fai|app|
+i never got the login email|fai|account|
+swap on dollar yen|val,def|carry|USDJPY
+what the heck is qt|def|bilancio_fed|
+got anything on microsoft|stato,val|-|MSFT
+compare italy and spain|confronto|-,paesi|ITA;ESP
+which coins are up the most|alto|crypto,-|
+that's not what i meant|critica|-|
+let's talk about something else|no,altro,fuori|-|
+write my boss an email|fuori|-|
+who will win the election|fuori,previsione|-|
+are your numbers trustworthy|affidabile|edgevalor,fonti,-|
+let me talk to a real person|fai|assistenza|
+how risky is trading with leverage|def,leggi,affidabile|leva,rischio|
+can i lose more than i invest|def,val|leva,rischio,long_short|

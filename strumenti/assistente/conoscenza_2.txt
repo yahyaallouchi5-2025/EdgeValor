@@ -1,5 +1,5 @@
 # CONOSCENZA DELL'ASSISTENTE (parte 2): Stagionalità, Volatilità, Correlazioni, Crypto, Azionario
-@stag|stag||mfc|P
+@stag|stag|.sgs-c1;;#srsel|mfc|P
 it=Stagionalità;stagionale;come si muove di solito;andamento tipico dell'anno;mese favorevole;abitudini del mercato
 en=Seasonality;seasonal pattern;how it usually moves;typical yearly pattern;favourable month;market habits
 di=Come si è mosso di solito uno strumento negli stessi giorni degli anni passati.
@@ -7,7 +7,7 @@ de=How an instrument usually moved on the same days of past years.
 li=Conta solo quando si ripete: stesso verso in almeno 7 anni su 10 e meglio di un periodo qualsiasi. È una tendenza statistica, non una certezza.
 le=It counts only when it repeats: same direction in at least 7 years out of 10 and better than any other period. It is a statistical tendency, not a certainty.
 r=finestra,affidabile,giorni_ore
-@finestra|stag||mfc|P
+@finestra|stag|.sgs-c2;;#srsel|mfc|P
 it=Prossima finestra;finestra stagionale;periodo stagionale;finestra favorevole;giorni migliori per entrare
 en=Next window;seasonal window;seasonal period;favourable window;best days to enter
 di=Il prossimo periodo dell'anno in cui lo strumento si è mosso quasi sempre nello stesso verso, con data di inizio e di fine.
@@ -15,7 +15,7 @@ de=The next period of the year when the instrument moved almost always in the sa
 li=Guarda tre cose: quanti anni su dieci, il rendimento medio e il drawdown toccato lungo la strada.
 le=Look at three things: how many years out of ten, the average return and the drawdown reached along the way.
 r=stag,affidabile,drawdown
-@affidabile|stag|||P
+@affidabile|stag|.sgs-c2;;#srsel||P
 it=Finestra affidabile;criteri di affidabilità;etichetta affidabile;test statistico;quando un dato stagionale conta
 en=Reliable window;reliability criteria;reliable label;statistical test;when a seasonal figure counts
 di=L'etichetta compare solo con almeno 10 anni di dati, stesso verso in almeno 7 anni su 10 e un risultato migliore di un periodo qualsiasi della stessa durata.
@@ -23,7 +23,7 @@ de=The label appears only with at least 10 years of data, the same direction in 
 li=Il verso deve reggere anche spostando le date di 3 giorni e in entrambe le metà degli anni: così si scartano i casi fortunati.
 le=The direction must also hold when the dates shift by 3 days and in both halves of the years: this discards lucky cases.
 r=stag,finestra,backtest
-@giorni_ore|stag||mfc|P
+@giorni_ore|stag|.sgs-c3;;#srsel|mfc|P
 it=Giorni e ore migliori;stagionalità oraria;giorno della settimana;ore della giornata;migliore ora;miglior giorno
 en=Best days and hours;hourly seasonality;day of the week;hours of the day;best hour;best day
 di=Come si muove in media uno strumento in ogni giorno della settimana e in ogni ora, in ora italiana.
@@ -31,7 +31,7 @@ de=How an instrument moves on average on each day of the week and at each hour, 
 li=Sono effetti piccoli: aiutano a scegliere il momento, non la direzione.
 le=These are small effects: they help choose the moment, not the direction.
 r=stag,vol,finestra
-@vol|volat||mfp|P
+@vol|volat|.vfkpi|mfp|P
 it=Volatilità;quanto si muove;oscillazione;volatilità annua;instabilità del prezzo
 en=Volatility;how much it moves;price swings;annual volatility;price instability
 di=Quanto si muove il prezzo, in su e in giù, riportato a un anno.
@@ -39,7 +39,7 @@ de=How much the price moves, up and down, annualised.
 li=Con una volatilità del 16% una giornata normale vale circa l'1%. Serve a decidere quanto investire, non a prevedere la direzione.
 le=With 16% volatility a normal day is worth about 1%. It helps decide how much to invest, not predict the direction.
 r=regime_vol,settimana_media,drawdown
-@regime_vol|volat||mfp|P
+@regime_vol|volat|.vfregime|mfp|P
 it=Regime di volatilità;calma normale agitata;mercato agitato;mercato calmo;regime di adesso
 en=Volatility regime;calm normal turbulent;turbulent market;calm market;current regime
 di=Dice se un mercato oggi è calmo, normale o agitato rispetto agli ultimi 5 anni, guardando le ultime 4 settimane.
@@ -47,7 +47,7 @@ de=It tells whether a market is calm, normal or turbulent today compared with th
 li=Agitata = più volatile di 2 periodi su 3. In quei momenti la stessa cifra investita rischia di più.
 le=Turbulent = more volatile than 2 periods out of 3. At those times the same amount invested carries more risk.
 r=vol,settimana_media,vix
-@settimana_media|volat||mf|P
+@settimana_media|volat|.vfkpi .kpi>>settimana media/average week;;.vfkpi|mf|P
 it=Settimana media;movimento medio settimanale;quanto si muove in una settimana;settimana più mossa;mossa tipica
 en=Average week;average weekly move;how much it moves in a week;most volatile week;typical move
 di=La variazione media da venerdì a venerdì nelle ultime 52 settimane. Accanto c'è la settimana mossa: 1 su 10 si muove di più.
@@ -55,7 +55,7 @@ de=The average Friday-to-Friday change over the last 52 weeks. Next to it is the
 li=Uno stop più vicino della settimana media scatta spesso per semplice rumore.
 le=A stop closer than the average week is often hit by plain noise.
 r=vol,stop,pip
-@vix_mossa|volat|||P
+@vix_mossa|volat|.vrvix||P
 it=Movimento atteso dal VIX;mossa attesa;quanto può muoversi l'sp500 in un giorno
 en=Move implied by the VIX;expected move;how much the sp500 can move in a day
 di=Il VIX diviso 16: la mossa normale di un giorno dell'S&P 500 secondo le opzioni.
@@ -63,7 +63,7 @@ de=VIX divided by 16: the normal one-day move of the S&P 500 according to option
 li=L'indice resta dentro questo intervallo in circa 2 sedute su 3.
 le=The index stays within this range in about 2 sessions out of 3.
 r=vix,vol,regime_vol
-@costo_vol|volat|||P
+@costo_vol|volat|#vlrischio .vr||P
 it=Costo della volatilità;rendimento composto;volatility drag;media e rendimento reale
 en=Volatility drag;compound return;cost of volatility;average versus real return
 di=I punti di rendimento persi ogni anno solo perché il prezzo oscilla: la media dei rendimenti meno quello davvero ottenuto.
@@ -71,7 +71,7 @@ de=The points of return lost every year only because the price swings: the avera
 li=Dopo un −50% serve un +100% per tornare pari: più un mercato oscilla, più questo costo cresce.
 le=After a −50% you need +100% to break even: the more a market swings, the larger this cost.
 r=vol,drawdown,rendimento
-@pip|volat||f|
+@pip|volat|.vfkpi|f|
 it=Pip;punti di un cambio;quanto vale un pip
 en=Pip;exchange rate points;how much is a pip
 di=La più piccola variazione usata per i cambi: 0,0001 per quasi tutte le coppie, 0,01 con lo yen.
@@ -79,7 +79,7 @@ de=The smallest change used for exchange rates: 0.0001 for almost all pairs, 0.0
 li=Su EUR/USD con 1 lotto (100.000 €) un pip vale 10 dollari; con 0,01 lotti vale 10 centesimi.
 le=On EUR/USD with 1 lot (€100,000) one pip is worth 10 dollars; with 0.01 lots it is worth 10 cents.
 r=forex,leva,settimana_media
-@corr|corr||mfc|P
+@corr|corr|#corr .cgrid|mfc|P
 it=Correlazioni;correlazione;mercati che si muovono insieme;mercati legati;chi si muove al contrario;correlazione inversa
 en=Correlations;correlation;markets that move together;linked markets;what moves the opposite way;inverse correlation
 di=Quanto due mercati si muovono insieme: +1 sempre uguali, 0 nessun legame, −1 sempre al contrario.
@@ -87,7 +87,7 @@ de=How much two markets move together: +1 always the same, 0 no link, −1 alway
 li=Due posizioni molto correlate sono quasi una sola posizione più grande. Il legame cambia nel tempo: per questo si vedono 3 mesi e 1 anno.
 le=Two highly correlated positions are almost one larger position. The link changes over time: that is why 3 months and 1 year are shown.
 r=diversificazione,vol,corr_cot
-@diversificazione|corr|||
+@diversificazione|corr|#corr .cgrid .card>>al contrario/opposite;;#corr .cgrid||
 it=Diversificazione;diversificare;non mettere tutto insieme;distribuire il rischio
 en=Diversification;diversify;spreading risk;not all in one place
 di=Dividere il capitale tra mercati che non si muovono insieme, così una perdita su uno è compensata in parte dagli altri.
@@ -95,7 +95,7 @@ de=Splitting capital across markets that do not move together, so a loss in one 
 li=Conta la correlazione, non il numero di titoli: dieci azioni tecnologiche si muovono quasi come una sola.
 le=Correlation matters, not the number of holdings: ten technology stocks move almost like one.
 r=corr,port,drawdown
-@crypto|btc||c|
+@crypto|btc|#btc .cysez|c|
 it=Crypto;criptovalute;monete digitali;criptomonete;cripto;altcoin;mercato crypto
 en=Crypto;cryptocurrencies;digital coins;coins;altcoins;crypto market
 di=Bitcoin con la sua analisi on-chain e le principali criptovalute, con prezzo, variazioni, volatilità e profilo di ognuna.
@@ -103,7 +103,7 @@ de=Bitcoin with its on-chain analysis and the main cryptocurrencies, with price,
 li=Sono i mercati più volatili del terminale: drawdown oltre il 70% sono già successi più volte.
 le=They are the most volatile markets in the terminal: drawdowns beyond 70% have already happened several times.
 r=mvrv,fng,halving
-@onchain|btc|||
+@onchain|btc|#btc .occard||
 it=Analisi on-chain;on-chain;dati della blockchain;ciclo di bitcoin;zona di bitcoin;bitcoin caro o sottovalutato
 en=On-chain analysis;on-chain;blockchain data;bitcoin cycle;bitcoin zone;bitcoin expensive or undervalued
 di=Misure ricavate dalla blockchain di Bitcoin: a che prezzo sono state comprate le monete, chi guadagna, chi perde.
@@ -111,15 +111,15 @@ de=Measures taken from the Bitcoin blockchain: at what price coins were bought, 
 li=Dicono se il prezzo è caro o sottovalutato rispetto alla storia di Bitcoin. Funzionano su mesi e anni, non sui giorni.
 le=They tell whether the price is expensive or undervalued versus Bitcoin's own history. They work over months and years, not days.
 r=mvrv,nupl,puell
-@mvrv|btc|||
-it=MVRV;market value to realized value;prezzo su costo medio;mvrv di bitcoin
-en=MVRV;market value to realized value;price over average cost;bitcoin mvrv
+@mvrv|btc|#btc .occard||
+it=MVRV;market value to realized value;prezzo su costo medio;mvrv di bitcoin;sopravvalutato;sottovalutato
+en=MVRV;market value to realized value;price over average cost;bitcoin mvrv;overpriced;overvalued;undervalued
 di=Il prezzo di Bitcoin diviso per il costo medio pagato da chi lo possiede.
 de=Bitcoin's price divided by the average cost paid by its holders.
 li=Sotto 1 il prezzo è inferiore a quel costo: zona sottovalutata. Sopra 2,4 è caro, sopra 3,5 molto caro.
 le=Below 1 the price is under that cost: undervalued zone. Above 2.4 it is expensive, above 3.5 very expensive.
 r=prezzo_realizzato,nupl,onchain
-@nupl|btc|||
+@nupl|btc|#btc .occard||
 it=NUPL;guadagno non realizzato;net unrealized profit loss;profitto latente
 en=NUPL;net unrealized profit loss;unrealized profit;unrealised gains
 di=Il guadagno o la perdita di chi ha Bitcoin e non ha ancora venduto, in rapporto al valore di mercato.
@@ -127,7 +127,7 @@ de=The profit or loss of Bitcoin holders who have not sold yet, relative to mark
 li=Sotto zero chi possiede è in perdita (capitolazione), sopra 0,75 è euforia. Usa lo stesso dato dell'MVRV: insieme non sono due conferme.
 le=Below zero holders are at a loss (capitulation), above 0.75 it is euphoria. It uses the same data as the MVRV: together they are not two confirmations.
 r=mvrv,onchain,fng
-@puell|btc|||
+@puell|btc|#btc .occard||
 it=Puell Multiple;puell;ricavi dei minatori;minatori
 en=Puell Multiple;puell;miner revenue;miners
 di=I ricavi giornalieri dei minatori di Bitcoin divisi per la media dell'ultimo anno.
@@ -135,7 +135,7 @@ de=Bitcoin miners' daily revenue divided by the average of the last year.
 li=Valori bassi = i minatori guadagnano poco e molti sono costretti a vendere: spesso vicino ai minimi del ciclo. Valori alti, il contrario.
 le=Low values = miners earn little and many are forced to sell: often near the cycle lows. High values, the opposite.
 r=halving,mvrv,onchain
-@media200|btc|||
+@media200|btc|#btc .occard||
 it=Media a 200 settimane;trend di lungo periodo di bitcoin;200 week moving average;media mobile a 200 settimane
 en=200-week moving average;bitcoin long-term trend;200 week average
 di=Il prezzo di Bitcoin diviso per la sua media delle ultime 200 settimane, circa 4 anni.
@@ -143,7 +143,7 @@ de=Bitcoin's price divided by its average over the last 200 weeks, about 4 years
 li=Vicino a 1 o sotto il prezzo è sul livello di lungo periodo: nella storia è successo di rado, nei momenti più difficili.
 le=Near 1 or below the price is at its long-term level: historically it happened rarely, at the hardest times.
 r=onchain,mvrv,sma
-@prezzo_realizzato|btc|||
+@prezzo_realizzato|btc|#btc .occard||
 it=Prezzo realizzato;costo medio di bitcoin;realized price;prezzo medio pagato
 en=Realized price;bitcoin average cost;average price paid
 di=Il prezzo medio a cui sono state comprate tutte le monete di Bitcoin in circolazione.
@@ -151,7 +151,7 @@ de=The average price at which all Bitcoin coins in circulation were bought.
 li=Quando il prezzo di mercato ci passa sotto, in media chi possiede Bitcoin è in perdita.
 le=When the market price goes below it, on average Bitcoin holders are at a loss.
 r=mvrv,onchain,nupl
-@halving|btc|||
+@halving|btc|#btc .mz-q||
 it=Halving;dimezzamento;prossimo halving;ricompensa dei minatori
 en=Halving;next halving;miner reward;block reward
 di=Ogni 4 anni circa le nuove monete create per ogni blocco di Bitcoin si dimezzano.
@@ -159,7 +159,7 @@ de=About every 4 years the new coins created with each Bitcoin block are cut in 
 li=Riduce l'offerta nuova. Ci sono stati solo 4 halving: troppo pochi per una regola statistica sui prezzi.
 le=It reduces new supply. There have been only 4 halvings: too few for a statistical rule on prices.
 r=onchain,puell,crypto
-@fng|btc|||
+@fng|btc|#btc .mz-q||
 it=Fear & Greed;paura e avidità;fear and greed;sentiment crypto;umore delle crypto;indice di paura crypto
 en=Fear & Greed;fear and greed;crypto sentiment;crypto mood;crypto fear index
 di=L'umore del mercato crypto, da 0 (paura estrema) a 100 (avidità estrema).
@@ -167,7 +167,7 @@ de=The mood of the crypto market, from 0 (extreme fear) to 100 (extreme greed).
 li=Agli estremi la folla è tutta dalla stessa parte. Da solo non indica il momento esatto di una svolta.
 le=At the extremes the crowd is all on the same side. On its own it does not show the exact moment of a turn.
 r=onchain,estremi,crypto
-@ath|btc||ct|
+@ath|btc|#btc .cysez|ct|
 it=Massimo storico;ath;record di prezzo;distanza dal massimo;punto più alto
 en=All-time high;ath;price record;distance from the high;highest point
 di=Il prezzo più alto mai toccato, e quanto siamo sotto oggi.
@@ -175,7 +175,7 @@ de=The highest price ever reached, and how far below it we are today.
 li=Uno sconto grande non significa che sia a buon mercato: alcune monete e azioni non tornano più al massimo.
 le=A large discount does not mean it is cheap: some coins and stocks never return to their high.
 r=drawdown,crypto,sconto
-@azionario|azioni||t|
+@azionario|azioni|.azidx|t|
 it=Azionario;azioni;titoli;borsa;titoli in borsa;scheda azioni;aziende quotate
 en=Stocks;equities;shares;stock market;listed companies;stocks tab;companies
 di=Quasi 2.000 titoli di Stati Uniti, Europa e Asia, divisi in 11 settori, con forza, trend, bilanci, utili e stagionalità.
@@ -183,7 +183,7 @@ de=Almost 2,000 stocks from the United States, Europe and Asia, split into 11 se
 li=Parti dalla forza e dal trend, poi apri la scheda del titolo per margini, debito e utili.
 le=Start from strength and trend, then open the stock's page for margins, debt and earnings.
 r=forza,trend,selezione
-@forza|azioni||t|P
+@forza|azioni|.aztab th>>forza/strength;;.aztab|t|P
 it=Forza di un titolo;forza relativa;forza da 0 a 100;classifica delle azioni;titoli più forti;voto del titolo
 en=Stock strength;relative strength;strength from 0 to 100;stock ranking;strongest stocks;stock rating
 di=Un voto da 0 a 100 calcolato ogni sera confrontando il titolo con tutti gli altri: rendimento a 12 e 3 mesi, trend e stagionalità del mese.
@@ -191,7 +191,7 @@ de=A score from 0 to 100 computed every evening by comparing the stock with all 
 li=Forte da 65 in su, Debole sotto 35, Neutro in mezzo. Misura quanto è andato bene finora, non quanto vale l'azienda.
 le=Strong from 65 up, Weak below 35, Neutral in between. It measures how well it has done so far, not what the company is worth.
 r=trend,selezione,fondamentali
-@trend|azioni||t|
+@trend|azioni|.azset|t|
 it=Trend;tendenza;trend rialzista;trend ribassista;titolo in salita;direzione del prezzo
 en=Trend;uptrend;downtrend;rising stock;price direction
 di=La direzione del prezzo negli ultimi mesi: rialzista quando prezzo e media a 50 giorni sono sopra la media a 200 giorni.
@@ -199,7 +199,7 @@ de=The price direction over recent months: up when the price and the 50-day aver
 li=Nel nostro storico il trend è l'unico filtro tecnico che ha dato un piccolo vantaggio.
 le=In our history the trend is the only technical filter that gave a small edge.
 r=sma,forza,filtro_trend
-@sma|azioni||t|
+@sma|azioni|!indic:mm|t|
 it=Media mobile;sma 50;sma 200;media a 200 giorni;media a 50 giorni;medie mobili;ema
 en=Moving average;sma 50;sma 200;200-day average;50-day average;moving averages;ema
 di=La media dei prezzi di chiusura degli ultimi giorni: 50 per il medio periodo, 200 per il lungo.
@@ -207,7 +207,7 @@ de=The average of the closing prices of recent days: 50 for the medium term, 200
 li=Prezzo sopra la media a 200 giorni = tendenza di lungo periodo in salita.
 le=Price above the 200-day average = long-term trend up.
 r=trend,rsi,filtro_trend
-@rsi|azioni||tm|
+@rsi|azioni|!indic:rsi|tm|
 it=RSI;ipercomprato;ipervenduto;relative strength index
 en=RSI;overbought;oversold;relative strength index
 di=Un indicatore da 0 a 100 che misura la velocità dei rialzi e dei ribassi delle ultime 14 sedute.
@@ -215,7 +215,7 @@ de=An indicator from 0 to 100 that measures the speed of rises and falls over th
 li=Sopra 70 si dice ipercomprato, sotto 30 ipervenduto. Nei nostri dati questi livelli da soli non hanno anticipato le inversioni.
 le=Above 70 is called overbought, below 30 oversold. In our data these levels alone did not anticipate reversals.
 r=sma,trend,indicatori
-@atr|azioni||tm|
+@atr|azioni|!indic:atr|tm|
 it=ATR;average true range;escursione media giornaliera
 en=ATR;average true range;average daily range
 di=L'escursione media di una giornata, dal minimo al massimo, nelle ultime 14 sedute.
@@ -223,7 +223,7 @@ de=The average daily range, from low to high, over the last 14 sessions.
 li=Aiuta a mettere uno stop a una distanza sensata: più vicino di 1 ATR scatta facilmente per rumore.
 le=It helps place a stop at a sensible distance: closer than 1 ATR it is easily hit by noise.
 r=stop,vol,settimana_media
-@range52|azioni||t|
+@range52|azioni|!titolo|t|
 it=Range di 52 settimane;massimo e minimo dell'anno;posizione nell'anno;52 settimane
 en=52-week range;year high and low;position in the year;52 weeks
 di=Dove si trova il prezzo tra il minimo e il massimo dell'ultimo anno.
@@ -231,7 +231,7 @@ de=Where the price sits between the low and the high of the last year.
 li=Vicino a 100% è sui massimi. I titoli forti stanno spesso lì: non è di per sé un segnale di vendita.
 le=Near 100% it is at the highs. Strong stocks are often there: it is not a sell signal in itself.
 r=sconto,trend,forza
-@sconto|azioni||t|
+@sconto|azioni|.aztab th>>dal massimo/from high;;.aztab|t|
 it=Sconto dal massimo;quanto è sceso dal massimo;distanza dal massimo dell'anno;titoli scontati;azioni a sconto
 en=Discount from the high;how far below the high;distance from the year high;discounted stocks;stocks on sale
 di=Quanto il prezzo è sotto il massimo dell'anno, e quanto è raro per quel titolo.
@@ -239,7 +239,7 @@ de=How far the price is below the year's high, and how rare that is for that sto
 li=Nei nostri dati lo sconto da solo non ha fatto rendere di più: è un'informazione da unire a trend e bilanci.
 le=In our data the discount alone did not improve returns: it is information to combine with trend and financials.
 r=range52,trend,fondamentali
-@fondamentali|azioni||t|P
+@fondamentali|azioni|!titolo|t|P
 it=Fondamentali;bilancio;conti dell'azienda;dati di bilancio;salute dell'azienda;qualità dell'azienda
 en=Fundamentals;financial statements;company accounts;balance sheet;company health;company quality
 di=I numeri dell'azienda: ricavi, margini, utili, cassa, debito.
@@ -247,7 +247,7 @@ de=The company's numbers: revenue, margins, profits, cash, debt.
 li=Un titolo solido cresce nei ricavi, tiene i margini e genera cassa. Vanno confrontati con aziende dello stesso settore.
 le=A solid company grows revenue, keeps its margins and generates cash. Compare it with companies in the same sector.
 r=margine,roe,fcf
-@pe|azioni||t|P
+@pe|azioni|!titolo|t|P
 it=P/E;prezzo utili;rapporto prezzo utili;multiplo;pe;quanto è cara un'azione
 en=P/E;price to earnings;price earnings ratio;multiple;pe;how expensive a stock is
 di=Il prezzo dell'azione diviso per l'utile di un anno: quanti anni di utili si pagano.
@@ -255,7 +255,7 @@ de=The share price divided by one year of earnings: how many years of profits yo
 li=Alto = il mercato si aspetta crescita, basso = si aspetta poco. Ha senso solo dentro lo stesso settore.
 le=High = the market expects growth, low = it expects little. It only makes sense within the same sector.
 r=utili,fondamentali,margine
-@roe|azioni||t|P
+@roe|azioni|!titolo|t|P
 it=ROE;rendimento del capitale;ritorno sul patrimonio;return on equity
 en=ROE;return on equity;return on capital
 di=Quanto utile produce l'azienda per ogni 100 di capitale proprio.
@@ -263,7 +263,7 @@ de=How much profit the company makes for every 100 of its own capital.
 li=Sopra il 15% per molti anni è un buon segno. Se il debito è alto il ROE sale senza merito.
 le=Above 15% for many years is a good sign. With high debt the ROE rises without merit.
 r=margine,fondamentali,pe
-@margine|azioni||t|P
+@margine|azioni|!titolo|t|P
 it=Margine;margine netto;margine di profitto;redditività;margini
 en=Margin;net margin;profit margin;profitability;margins
 di=Quanto resta di utile per ogni 100 di ricavi.
@@ -271,7 +271,7 @@ de=How much profit is left for every 100 of revenue.
 li=Un margine alto e stabile dice che l'azienda può tenere i prezzi. Un margine che scende è un avviso.
 le=A high, stable margin says the company can hold its prices. A falling margin is a warning.
 r=roe,ricavi,fondamentali
-@fcf|azioni||t|P
+@fcf|azioni|!titolo|t|P
 it=Cassa libera;free cash flow;flusso di cassa libero;cassa generata;rendimento della cassa libera
 en=Free cash flow;fcf;cash generated;free cash flow yield
 di=Il denaro che resta all'azienda dopo aver pagato costi e investimenti, in rapporto al suo valore in borsa.
@@ -279,7 +279,7 @@ de=The money left to the company after paying costs and investments, relative to
 li=È più difficile da abbellire dell'utile: se manca per anni, i dividendi non sono sostenibili.
 le=It is harder to dress up than earnings: if it is missing for years, dividends are not sustainable.
 r=dividendo,margine,fondamentali
-@ricavi|azioni||t|P
+@ricavi|azioni|!titolo|t|P
 it=Ricavi;fatturato;vendite dell'azienda;crescita dei ricavi
 en=Revenue;sales;turnover;revenue growth
 di=Quanto l'azienda incassa vendendo i suoi prodotti e servizi, prima dei costi.
@@ -287,7 +287,7 @@ de=How much the company takes in from selling its products and services, before 
 li=La crescita dei ricavi è il motore: senza, gli utili salgono solo tagliando i costi.
 le=Revenue growth is the engine: without it, profits rise only by cutting costs.
 r=margine,utili,fondamentali
-@utili|azioni||t|P
+@utili|azioni|!titolo|t|P
 it=Utili;trimestrali;utili per azione;eps;utile sopra le stime;risultati trimestrali;prossimi utili;conti trimestrali
 en=Earnings;quarterly results;earnings per share;eps;earnings above estimates;next earnings;quarterly report
 di=I risultati che ogni azienda pubblica ogni 3 mesi, confrontati con la stima degli analisti.
@@ -295,7 +295,7 @@ de=The results each company publishes every 3 months, compared with the analysts
 li=Il giorno dei conti il prezzo può aprire molto distante dalla chiusura: conta la sorpresa e cosa dice l'azienda sul futuro.
 le=On results day the price can open far from the previous close: what counts is the surprise and what the company says about the future.
 r=pe,ricavi,sorpresa
-@dividendo|azioni||t|P
+@dividendo|azioni|!titolo|t|P
 it=Dividendo;dividendi;cedola delle azioni;rendimento da dividendo;azioni che pagano dividendi
 en=Dividend;dividends;dividend yield;stocks that pay dividends;payout
 di=La parte di utile che l'azienda versa agli azionisti, di solito ogni 3, 6 o 12 mesi.
@@ -303,23 +303,23 @@ de=The share of profit the company pays to shareholders, usually every 3, 6 or 1
 li=Un rendimento molto alto spesso significa che il prezzo è sceso e il mercato teme un taglio.
 le=A very high yield often means the price has fallen and the market fears a cut.
 r=fcf,utili,tasse
-@insider|azioni||t|
-it=Acquisti degli insider;insider;dirigenti che comprano;acquisti dei dirigenti;insider di gruppo;form 4
-en=Insider buying;insiders;executives buying;directors purchases;cluster insider buying;form 4
+@insider|azioni|.ig-acc|t|
+it=Acquisti degli insider;insider;dirigenti che comprano;acquisti dei dirigenti;insider di gruppo;form 4;dirigenti;manager;amministratori
+en=Insider buying;insiders;executives buying;directors purchases;cluster insider buying;form 4;executives;directors;management
 di=Aziende dove almeno 2 dirigenti o consiglieri hanno comprato azioni sul mercato con soldi propri negli ultimi 90 giorni.
 de=Companies where at least 2 executives or directors bought shares on the market with their own money in the last 90 days.
 li=Chi conosce l'azienda può vendere per mille motivi, ma compra di solito per uno solo. Resta un indizio, non una garanzia.
 le=People who know the company may sell for many reasons, but usually buy for just one. It remains a clue, not a guarantee.
 r=grandi_inv,utili,azionario
-@grandi_inv|azioni||t|
-it=Portafogli dei grandi investitori;miliardari;warren buffett;13f;cosa comprano i miliardari;posizioni di buffett;fondi famosi
-en=Major investors' portfolios;billionaires;warren buffett;13f;what billionaires buy;buffett holdings;famous funds
+@grandi_inv|azioni|.gi-tit|t|
+it=Portafogli dei grandi investitori;miliardari;warren buffett;13f;cosa comprano i miliardari;posizioni di buffett;fondi famosi;buffett;burry;soros;ackman;dalio
+en=Major investors' portfolios;billionaires;warren buffett;13f;what billionaires buy;buffett holdings;famous funds;buffett;burry;soros;ackman;dalio
 di=Le azioni americane dichiarate alla SEC da 13 grandi investitori, con le mosse più recenti.
 de=The US stocks reported to the SEC by 13 major investors, with their most recent moves.
 li=Il modulo esce fino a 45 giorni dopo la fine del trimestre: serve a capire le idee di fondo, non a copiare il momento.
 le=The filing comes out up to 45 days after the quarter ends: it helps understand the long-term ideas, not copy the timing.
 r=insider,azionario,fondamentali
-@mag7|azioni||t|P
+@mag7|azioni|.m7|t|P
 it=Magnifiche 7;le sette magnifiche;big tech;magnificent seven;peso delle magnifiche 7;concentrazione dell'indice
 en=Magnificent 7;magnificent seven;big tech;mag 7;index concentration;weight of the magnificent 7
 di=Apple, Microsoft, Nvidia, Amazon, Alphabet, Meta e Tesla: da sole pesano circa un terzo dell'S&P 500.
@@ -327,7 +327,7 @@ de=Apple, Microsoft, Nvidia, Amazon, Alphabet, Meta and Tesla: on their own they
 li=Si vede quanto del movimento dell'indice viene da loro. Se spingono solo loro, il rialzo ha basi più strette.
 le=You can see how much of the index move comes from them. If only they push, the rise has a narrower base.
 r=ampiezza,azionario,fondamentali
-@ampiezza|azioni|||P
+@ampiezza|azioni|.azset||P
 it=Ampiezza del mercato;quanti titoli sono in rialzo;partecipazione al rialzo;breadth;titoli sopra la media a 200
 en=Market breadth;how many stocks are rising;participation;breadth;stocks above the 200-day average
 di=La quota di titoli americani in trend rialzista.
@@ -335,7 +335,7 @@ de=The share of US stocks in an uptrend.
 li=Alta = il rialzo è diffuso. Bassa con l'indice sui massimi = lo tengono su poche aziende.
 le=High = the rise is broad. Low with the index at its highs = a few companies hold it up.
 r=mag7,trend,settori
-@settori|azioni|||
+@settori|azioni|.azset||
 it=Settori azionari;settore;settori più forti;tecnologia energia finanza;beni voluttuari;prima necessità
 en=Stock sectors;sector;strongest sectors;technology energy financials;consumer discretionary;consumer staples
 di=Gli 11 settori della borsa, con rendimento da inizio anno e quota di titoli in trend rialzista.
@@ -343,15 +343,15 @@ de=The 11 stock market sectors, with year-to-date return and share of stocks in 
 li=Quando guidano i settori difensivi (prima necessità, salute, utility) gli investitori sono prudenti.
 le=When defensive sectors lead (staples, health care, utilities) investors are cautious.
 r=ampiezza,forza,azionario
-@selezione|azioni||t|P
-it=Selezione dei titoli;azioni selezionate;migliori azioni;titoli scelti dal modello;top 5;opportunità;azioni da guardare
-en=Stock selection;selected stocks;best stocks;stocks picked by the model;top 5;opportunities;stocks to watch
+@selezione|azioni|.azclt;;.aztab|t|P
+it=Selezione dei titoli;azioni selezionate;migliori azioni;titoli scelti dal modello;top 5;opportunità;azioni da guardare;dritta;dritte
+en=Stock selection;selected stocks;best stocks;stocks picked by the model;top 5;opportunities;stocks to watch;tip;tips
 di=I titoli che ogni sera superano tutti i filtri: in trend, vicini ai massimi e con il mese favorevole negli anni passati, al massimo uno per settore.
 de=The stocks that pass every filter each evening: in an uptrend, near their highs and with a favourable month in past years, at most one per sector.
 li=È un elenco da cui partire: apri ogni scheda e guarda anche bilanci e data degli utili.
 le=It is a starting list: open each page and also check financials and the earnings date.
 r=forza,trend,fondamentali
-@ipo|azioni||t|
+@ipo|azioni|.azbar .azlist button>>nuove quotazioni/new listings;;.azbar|t|
 it=Nuove quotazioni;ipo;aziende appena quotate;matricole
 en=New listings;ipo;newly listed companies;recent ipos
 di=Le aziende entrate in borsa da poco.
@@ -359,7 +359,7 @@ de=The companies that recently went public.
 li=Hanno poca storia: trend e stagionalità non si possono ancora misurare e i prezzi oscillano di più.
 le=They have little history: trend and seasonality cannot be measured yet and prices swing more.
 r=azionario,vol,fondamentali
-@capit|azioni||tc|
+@capit|azioni|!titolo|tc|
 it=Capitalizzazione;valore di mercato;quanto vale l'azienda in borsa;market cap
 en=Market capitalisation;market cap;market value;how much the company is worth
 di=Il valore di tutta l'azienda in borsa: prezzo per numero di azioni.

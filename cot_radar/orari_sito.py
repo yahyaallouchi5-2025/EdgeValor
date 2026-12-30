@@ -93,6 +93,25 @@ def copia_nel_sito(out, ramo="orari"):
             log.warning("orari nel sito: nessun file della Stagionalita' nel ramo '%s'", ramo)
             return False
         p, c, s = scrivi(file, dest)
+        try:                                                             # v9.700 quadro dei prezzi per le idee dell'agente (mai bloccante)
+            from . import agente_quadro
+            d1, lunghe, smart = {}, {}, {}
+            for cart, dove in (("pubblico/d1", d1), ("pubblico/d1x", lunghe)):          # d1x = storia dal 2000: serve ai mesi e ai legami anno per anno
+                try:
+                    with tarfile.open(fileobj=io.BytesIO(git("archive", "FETCH_HEAD", cart))) as tf:
+                        for m in tf.getmembers():
+                            if m.isfile() and m.name.endswith(".json"):
+                                dove[os.path.basename(m.name)[:-5]] = json.loads(tf.extractfile(m).read()).get("d")
+                except Exception as e:                                       # noqa: BLE001  senza la storia lunga il quadro si fa lo stesso
+                    if dove is d1:
+                        raise
+                    log.warning("quadro dell'agente senza storia lunga (%s)", type(e).__name__)
+            for n, b in file.items():
+                if "/" not in n and n != "indice.json":
+                    smart[n[:-5]] = json.loads(b).get("smart")
+            agente_quadro.nel_sito(d1, smart, dest, lunghe)
+        except Exception as e:                                           # noqa: BLE001
+            log.warning("quadro dell'agente non scritto (%s: %s)", type(e).__name__, e)
         log.info("orari nel sito: %d file protetti, %d in chiaro, %d per i link condivisi (%s)", p, c, s, dest)
         return True
     except Exception as e:

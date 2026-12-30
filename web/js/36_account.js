@@ -214,7 +214,7 @@
    // v9.35 "Elimina account": solo se il database lo consente (mai per fondatore e team), finestre in 49_elimina.js
    const el=box.querySelector(".pfelim");
    if(el&&window.ebElimina)ebAccount.rpc("posso_eliminare_account").then(v=>{if(v===true){el.hidden=false;el.onclick=()=>{mostra(false);ebElimina.apri();};}}).catch(()=>{});
-   box.querySelector(".pfesci").onclick=()=>{const t=S&&S.a;S=null;P=null;ADM=false;pronto=false;inviato="";salva();try{localStorage.removeItem("ebPK");}catch(e){}   // v7.93 la chiave Premium resta solo a chi e' dentro
+   box.querySelector(".pfesci").onclick=()=>{const t=S&&S.a;S=null;P=null;ADM=false;pronto=false;inviato="";salva();try{localStorage.removeItem("ebPK");sessionStorage.removeItem("ebAgenteChat");}catch(e){}   // v9.700 anche la chat dell'agente; v7.93 la chiave Premium resta solo a chi e' dentro
 aggiorna();mostra(false);avviso("Sei uscito dal profilo");
     // v7.86: dopo l'uscita la pagina si ricarica e mostra la porta d'ingresso
     (t?fetch(API+"/auth/v1/logout?scope=local",{method:"POST",headers:intest(t)}).catch(()=>{}):Promise.resolve()).finally(()=>location.reload());};

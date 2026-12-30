@@ -1312,6 +1312,14 @@ def main(argv):
     except Exception:
         import traceback
         log.error("utili e sentiment dei titoli non aggiornati:\n%s", traceback.format_exc())
+    # v9.700 una riga corta per titolo (conti, dirigenti, grandi investitori, volatilita') per le domande a piu' condizioni
+    #   dell'Agente: dopo utili, insider e miliardari, che legge. Mai bloccante: se manca qualcosa resta il file di ieri.
+    try:
+        from . import agente_azioni
+        agente_azioni.scrivi(cartella)
+    except Exception:
+        import traceback
+        log.error("tavola delle azioni per l'Agente non scritta:\n%s", traceback.format_exc())
     # v9.524 COPERTURA DELL'AZIONARIO (Ya, 20/12/2026: schede senza descrizione, 700 titoli senza dividendi e utili
     #   scoperti solo guardando a mano): un file piccolo dice quanti titoli hanno scheda, dividendi, utili, notizie e
     #   intraday; la sorveglianza lo legge ogni ora (sorveglianza.problemi_copertura) e avvisa se qualcosa cala.

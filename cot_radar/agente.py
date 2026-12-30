@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""agente.py - v9.700 AGENTE EDGEVALOR: prepara i file che il terminale scarica solo quando servono.
+
+I sorgenti stanno in web/agente/ (uno per compito, letti in ordine di nome):
+  1_capire.js     capisce la domanda (oggetti, argomento, intenzione) con una piccola rete neurale addestrata da noi
+  2_sapere.js     le risposte con i dati veri della pagina
+  3_ragiona.js    le analisi calcolate sul momento dalla storia dei prezzi
+  3b_legami.js    cause ed effetti ("cosa succede all'oro se la Fed alza i tassi?")
+  3c_idee.js      gli spunti di oggi: contrasti, accordi, legami insoliti, ognuno con cosa lo conferma e cosa lo smentisce
+  3d_replica.js   copiare i grandi investitori: chi ha funzionato, con che ritardo e con che rischio
+  3e_controllo.js il controllore: verifica ogni risposta, copre quelle segnalate, ricorda le lezioni, "mentre non c'eri"
+  3f_dove.js      dove e quando: ora esatta, paese dell'utente dal fuso del dispositivo, borse aperte
+  3g_laboratorio.js indicatori creati parlando, "c'e' gia'", prova dei segnali, quale indicatore e' piu' adatto a un mercato
+  4_dialogo.js    la conversazione, la memoria, i toni, la nota proattiva
+  5_volto.js      la chat, i grafici, la visita guidata
+  6_voce.js       parlare invece di scrivere e la conversazione dal vivo (trascrizione e voce del browser)
+  agente.css      lo stile
+  sapere.json     la conoscenza (strumenti/assistente/compila.py)   rete.json  i pesi della rete (strumenti/assistente/addestra.py)
+  indicatori.json lo studio degli indicatori (studi/indicatori/compila.py), scaricato solo alla prima domanda che lo usa
+
+Sul sito diventano cinque file accanto al terminale: agente.js, agente.css, agente_sapere.json, agente_rete.json, agente_indicatori.json. La pagina
+principale contiene solo il pulsante (web/js/51_agente.js) e l'impronta dei file (data-agente="..." sul tag del terminale):
+chi non apre l'agente non scarica nulla di pesante, e una versione nuova si scarica da sola perche' cambia l'impronta.
+Se manca qualcosa la pagina resta com'e' e il pulsante non compare."""
+import hashlib
+import logging
+import os
+
+from . import leggero
+
+log = logging.getLogger(__name__)
+DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "agente")
+CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "3g2_grammatica.js", "3g3_discorso.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js", "3n_metodo.js", "3o_mente.js", "3p_candele.js", "3q_notizie.js", "3r_statistica.js", "3s_fornitori.js", "3t_tavola.js", "3u_quadro.js", "3v_conti.js", "3w_prova.js", "3x_guardiano.js", "3y_analista.js", "3z_casi.js", "3z2_casi.js", "3z3_casi.js", "3z4_basic.js", "4_dialogo.js", "5_volto.js",
+          "6_voce.js")
+TAG = '<script id="ebapp" type="text/plain"'
+
+
+def _leggi(nome):
+    with open(os.path.join(DIR, nome), encoding="utf-8") as f:
+        return f.read()
+
+
+def componi():
+    """{nome del file sul sito: contenuto}. I commenti restano nel progetto (EB_COMMENTI=1 li tiene)."""
+    con = os.environ.get("EB_COMMENTI") == "1"
+    js = "".join((_leggi(n) if con else leggero.senza_commenti_js(_leggi(n), n)).rstrip() + "\n" for n in CODICE)
+    css = _leggi("agente.css")
+    return {"agente.js": js, "agente.css": css if con else leggero.senza_commenti_css(css),
+            "agente_sapere.json": _leggi("sapere.json"), "agente_rete.json": _leggi("rete.json"),
+            "agente_indicatori.json": _leggi("indicatori.json")}
+
+
+def impronta(files):
+    h = hashlib.sha1()
+    for n in sorted(files):
+        h.update(n.encode() + b"\0" + files[n].encode("utf-8"))
+    return h.hexdigest()[:10]
+
+
+def monta(page, dove):
+    """Scrive i file nella cartella `dove` e mette l'impronta sul tag del terminale. -> pagina (uguale a prima se non riesce)."""
+    try:
+        if page.count(TAG) != 1:
+            log.warning("agente: tag del terminale non trovato, agente non montato")
+            return page
+        files = componi()
+        for nome, testo in files.items():
+            with open(os.path.join(dove, nome), "w", encoding="utf-8") as f:
+                f.write(testo)
+        imp = impronta(files)
+        log.info("agente: %d KB in %d file, impronta %s", sum(len(t) for t in files.values()) // 1024, len(files), imp)
+        return page.replace(TAG, TAG + f' data-agente="{imp}"', 1)
+    except (OSError, ValueError) as e:
+        log.warning("agente: non montato (%s: %s)", type(e).__name__, e)
+        return page

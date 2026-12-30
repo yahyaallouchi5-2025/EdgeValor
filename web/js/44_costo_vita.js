@@ -85,6 +85,8 @@
   BG:["🇧🇬","Bulgaria","Bulgaria"],PL:["🇵🇱","Polonia","Poland"],CZ:["🇨🇿","Cechia","Czechia"],HU:["🇭🇺","Ungheria","Hungary"],RO:["🇷🇴","Romania","Romania"],
   SE:["🇸🇪","Svezia","Sweden"],DK:["🇩🇰","Danimarca","Denmark"],CH:["🇨🇭","Svizzera","Switzerland"],NO:["🇳🇴","Norvegia","Norway"]};
  const nomeP=c=>NOMI[c]?NOMI[c][EN?2:1]:c;
+ // alla pompa "gasolio" e' diesel e "benzina" e' petrol: "heating oil" e "gasoline" (dizionario del terminale) sono i future del report COT
+ const TC=n=>EN&&{Benzina:"Petrol",Gasolio:"Diesel"}[n]||T(n);
  let PAESE="IT",SCELTO=false;try{const v=localStorage.getItem("ebPaesePA");if(v){PAESE=v;SCELTO=true;}}catch(e){}
  // v9.310 link dell'email di segnalazione della Community (?cv=<id>&cvp=<paese>): si apre la stanza di quel paese
  try{const u=new URLSearchParams(location.search).get("cvp");if(u&&/^[A-Z]{2}$/.test(u)){PAESE=u;SCELTO=true;}}catch(e){}
@@ -141,7 +143,7 @@
   const d=x.prima==null?null:Math.round((x.v-x.prima)*10)/10,pari=d==null||Math.abs(d)<0.05;
   const cl=pari?"":(costo?(d>0?"su":"giu"):(d>0?"giu":"su")),lc=pari?"#5b9bff":(cl=="su"?"#ff5d73":"#4fd6a3");
   return `<div class="pa-t"><small><b style="background:${col}22;color:${col}">${ICP[k]}</b>${T(nome)}</small>
-   <div class="pa-v"><strong>${segno?pf(x.v):fx(x.v,1)}%</strong>${d==null?"":pari?`<em class="pari">= 0,0</em>`:`<em class="${cl}">${d>0?"▲":"▼"} ${pf(d)}</em>`}</div>
+   <div class="pa-v"><strong>${segno?pf(x.v):fx(x.v,1)}%</strong>${d==null?"":pari?`<em class="pari">= ${fx(0,1)}</em>`:`<em class="${cl}">${d>0?"▲":"▼"} ${pf(d)}</em>`}</div>
    <p>${nota}</p>${sparkSvg(x.spark,lc)}</div>`;}
  // grafico "quanto costa oggi la spesa": indice gennaio 2021 = 100 contro un'inflazione stabile al 2% annuo
  let PER="tutto";try{PER=localStorage.getItem("ebPerPA")||"tutto";}catch(e){}
@@ -218,7 +220,7 @@
     <span class="cvue-t">${y["t"+k]!=null?Math.round(y["t"+k]*100)+"%":"—"}</span><span class="cvue-c ${cls(y[k+"4"])}">${pct(y[k+"4"])}</span><span class="cvue-c cvue-a ${cls(y[k+"52"])}">${pct(y[k+"52"])}</span></div>`;};
   return `<div class="cvbox cvue"><h4>${T("Carburanti in Europa")} <small>${T("settimana del")} ${giorno(U.al)}</small>${info("",12)}</h4>
    ${infoT(T("Prezzo medio alla pompa della settimana in ogni paese dell'Unione europea, in euro al litro, tasse incluse. Tasse = accise e IVA sul prezzo. Colori: rosso = sopra la media UE o in aumento, verde = sotto la media o in calo."),12)}
-   <div class="cvue-sw" role="tablist">${[["b","Benzina"],["g","Gasolio"]].map(([c,n])=>`<button type="button" data-carb="${c}" class="${c==k?"on":""}" aria-pressed="${c==k}">${T(n)}</button>`).join("")}</div>
+   <div class="cvue-sw" role="tablist">${[["b",TC("Benzina")],["g",TC("Gasolio")]].map(([c,n])=>`<button type="button" data-carb="${c}" class="${c==k?"on":""}" aria-pressed="${c==k}">${T(n)}</button>`).join("")}</div>
    <div class="cvue-k">
     <div><small>${nome(sel)}</small><b>${fx(x[k],3)} <em>€/l</em></b><span>${T("# più cara su #").replace("#",ORD(pos)).replace("#",lista.length)}</span></div>
     <div><small>${T("Media UE")}</small><b>${fx(media,3)} <em>€/l</em></b><span class="${cls(dif)}">${nomeP(sel)} ${pct(dif/media*100)}</span></div>
@@ -232,6 +234,8 @@
  // cambio paese e periodo del grafico: si ridisegna la scheda (la community segue il paese)
  el.addEventListener("click",e=>{const b=e.target.closest(".pa-ch [data-per]");if(!b)return;PER=b.dataset.per;try{localStorage.setItem("ebPerPA",PER);}catch(_){}disegna();});
 
+ // v9.700 l'agente apre il Paese di cui sta parlando, senza cambiare la scelta salvata dall'utente (codice a 2 lettere; vuoto = quello proposto)
+ window.ebCostoVedi=c=>{const k=c&&PA()[c]?c:SCELTO?PAESE:suggerito();if(!PA()[k])return false;PAESE=k;SCEGLI=false;disegna();return true;};
  function disegna(){
   if(!C||!C.carb){el.innerHTML=`<h2>${T("Potere d'acquisto")}</h2><p class="small">${T("Dati non disponibili: tornano con il prossimo aggiornamento.")}</p>`;return;}
   const c=C.carb,b=C.boll||{},f=C.fase,cot=C.cot||{},ep=C.episodi||[];
@@ -247,16 +251,16 @@
    <h3 class="cvdet">${T("Carburanti e bollette in Italia")}</h3>
    <div class="cvtesta"><span class="cvpill"><i></i>${T("Carburanti al")} ${giorno(c.al)} · ${T("bollette a")} ${mese((b.luce||{}).al)}</span></div>
    <div class="cvspie">
-    ${spiaCarb("Benzina",c.b,"benzina")}${spiaCarb("Gasolio",c.g,"gasolio")}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu,"luce"):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu,"gas"):""}
+    ${spiaCarb(TC("Benzina"),c.b,"benzina")}${spiaCarb(TC("Gasolio"),c.g,"gasolio")}${b.luce?spiaBoll("Bolletta luce",b.luce,b.gas_eu,"luce"):""}${b.gas?spiaBoll("Bolletta gas",b.gas,b.gas_eu,"gas"):""}
    </div>
    ${carbUE()}
    <div class="cvdue">
     <div class="cvbox"><h4>${T("Di cosa è fatto un litro")}${info("",1)}</h4>${infoT(T("Accisa fissa per legge (67,29 cent dal 2026, uguale per benzina e gasolio) e IVA al 22% sul totale. Petrolio = Brent della settimana in euro al litro. Il resto è raffinazione, trasporto, distribuzione e margini: sale quando il prodotto raffinato scarseggia."),1)}
-     ${comp("Benzina",c.b)}<div style="height:12px"></div>${comp("Gasolio",c.g)}</div>
+     ${comp(TC("Benzina"),c.b)}<div style="height:12px"></div>${comp(TC("Gasolio"),c.g)}</div>
     <div class="cvbox"><h4>${T("Le regole misurate sui dati")}${info("",2)}</h4>${infoT(T("Misurate sui prezzi settimanali dal 2005 (carburanti) e mensili dal 1996 (bollette), con verifica separata dal 2016. L'etichetta delle spie usa questi ritardi: quanto del movimento recente deve ancora arrivare, meno quanto il prezzo è già sopra o sotto il livello spiegato."),2)}
      <div class="cvreg"><b class="n">+10 $</b><span>${T("di Brent al barile = circa")} <b>+6 ${T("cent")}</b> ${T("al litro, quasi tutto in")} <b>${T("2 settimane")}</b>.</span></div>
      <div class="cvreg"><b class="n">${T("Rialzi")}</b><span>${T("arrivano alla pompa in 1 settimana; i")} <b>${T("ribassi")}</b> ${T("in circa 3.")}</span></div>
-     <div class="cvreg"><b class="n">${T("Gas +10%")}</b><span>${T("= bollette luce e gas circa")} <b>+2,5%</b> ${T("in un anno, oltre metà entro 3 mesi.")}</span></div>
+     <div class="cvreg"><b class="n">${T("Gas +10%")}</b><span>${T("= bollette luce e gas circa")} <b>+${fx(2.5,1)}%</b> ${T("in un anno, oltre metà entro 3 mesi.")}</span></div>
      <div class="cvreg"><b class="n">${T("Recessione")}</b><span>${T("bollette in media")} <b>−1/−2%</b> ${T("l'anno; in espansione")} <b>+7/+9%</b>.</span></div></div>
    </div>
    <div class="cvdue">
@@ -277,10 +281,10 @@
      <p class="cvp cvcot">${cotR("Petrolio WTI",cot.wti)}${cotR("Gasolio",cot.gasolio)}</p></div>
    </div>
    ${ep.length?`<div class="cvbox cvep"><h4>${T("Episodi a confronto")}${info("",5)}</h4>${infoT(T("Variazione dal primo all'ultimo mese di ogni episodio. Brent in dollari, gas europeo in euro, benzina e gasolio alla pompa (MASE), luce e gas di casa = indici dei prezzi in Italia. L'ultima riga arriva all'ultimo mese disponibile."),5)}
-    <div class="cvtab"><table><tr><th>${T("Episodio")}</th><th>Brent</th><th>${T("Gas Europa")}</th><th>${T("Benzina")}</th><th>${T("Gasolio")}</th><th>${T("Luce")}</th><th>${T("Gas casa")}</th></tr>
+    <div class="cvtab"><table><tr><th>${T("Episodio")}</th><th>Brent</th><th>${T("Gas Europa")}</th><th>${TC("Benzina")}</th><th>${TC("Gasolio")}</th><th>${T("Luce")}</th><th>${T("Gas casa")}</th></tr>
     ${ep.map(e=>`<tr><td>${EN?e.en:T(e.n)} <small>${mese(e.a)} → ${mese(e.z)}</small></td>${["brent","gas","benzina","gasolio","luce_c","gas_c"].map(k=>`<td class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</td>`).join("")}</tr>`).join("")}</table></div>
     <div class="cvepl">${ep.map(e=>`<div class="cvepr"><b>${EN?e.en:T(e.n)}</b><small>${mese(e.a)} → ${mese(e.z)}</small>
-     <div>${[["brent","Brent"],["gas",T("Gas Europa")],["benzina",T("Benzina")],["gasolio",T("Gasolio")],["luce_c",T("Luce")],["gas_c",T("Gas casa")]].map(([k,n])=>`<span><i>${n}</i><em class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</em></span>`).join("")}</div></div>`).join("")}</div></div>`:""}</details>`;}
+     <div>${[["brent","Brent"],["gas",T("Gas Europa")],["benzina",TC("Benzina")],["gasolio",TC("Gasolio")],["luce_c",T("Luce")],["gas_c",T("Gas casa")]].map(([k,n])=>`<span><i>${n}</i><em class="${cls(e[k])}">${e[k]==null?"—":sg(e[k],0)+"%"}</em></span>`).join("")}</div></div>`).join("")}</div></div>`:""}</details>`;}
  // v9.292 dopo ogni disegno la Community (44b_comunita.js) rimonta i suoi pezzi: "Anche per me" e la discussione
  const disegna0=disegna;disegna=function(){disegna0();try{window.ebComunita&&ebComunita.monta();}catch(e){console.error("[EdgeValor] community:",e);}};
  disegna();

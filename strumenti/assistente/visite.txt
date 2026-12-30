@@ -1,0 +1,66 @@
+# VISITE GUIDATE: "spiegami questa pagina". @scheda|titolo|title  poi  selettore CSS|testo italiano|testo inglese
+@sig|La Dashboard|The Dashboard
+#ndsu .nd-col:nth-of-type(1)|L'umore del mercato nelle ultime 4 settimane: verde se gli investitori accettano il rischio, rosso se hanno paura.|The market's mood over the last 4 weeks: green if investors accept risk, red if they are afraid.
+#ndsu .nd-col:nth-of-type(2)|Quante volte, in passato, da una situazione come questa l'S&P 500 ha perso oltre il 10% in 3 mesi.|How often, in the past, the S&P 500 lost more than 10% in 3 months from a situation like this.
+.nd-ci|In che fase è ogni economia. Tocca un Paese per vedere crescita, inflazione e lavoro.|Which phase each economy is in. Tap a country to see growth, inflation and jobs.
+.nd-spec|I mercati dove i grandi fondi hanno posizioni estreme: qui il rischio di inversione è più alto.|The markets where large funds hold extreme positions: here the risk of a reversal is higher.
+.nd-cal|I prossimi dati e le borse chiuse, in ora italiana.|Upcoming data and closed exchanges, in Italian time.
+@port|I Portafogli|Portfolios
+.np-top|Si comincia da qui: scegli il profilo in base al drawdown che riesci a sopportare.|Start here: choose the profile by the drawdown you can bear.
+.np-tre|Tre numeri: il risultato del mese, il drawdown di adesso contro il limite, il rendimento medio dal 2006.|Three numbers: this month's result, today's drawdown versus the limit, the average return since 2006.
+.np-all|La composizione: ogni mercato con peso e importo sul tuo capitale. Tocca una riga per l'ISIN.|The allocation: each market with weight and amount on your capital. Tap a row for the ISIN.
+.np-sim|Come sarebbe andata seguendo le regole. In basso il drawdown: è la parte da guardare per prima.|How it would have gone following the rules. The drawdown is at the bottom: look at it first.
+.np-al|Rotazioni, rischio del mese, crisi storiche e «Il mio conto», dove calcoli le quote da comprare.|Rotations, risk of the month, historic crises and “My account”, where you work out how many shares to buy.
+@azioni|L'Azionario|Stocks
+.azbar|Cerca un titolo per nome o sigla, oppure scegli un listino. Accanto vedi se le borse sono aperte.|Search a stock by name or ticker, or choose a list. Next to it you see whether markets are open.
+.azidx|Gli indici del mondo: ultima seduta, da inizio anno e a 12 mesi.|The world's indices: last session, year to date and 12 months.
+.m7|Le 7 aziende più grandi: quanto pesano sull'indice e quanto del suo movimento viene da loro.|The 7 largest companies: how much they weigh on the index and how much of its move comes from them.
+.azset|I settori: il numero è il rendimento da inizio anno, la barra dice quanti titoli sono in salita.|The sectors: the number is the year-to-date return, the bar tells how many stocks are rising.
+@mercati|La pagina Mercati|The Markets page
+#mercati .hbgrid|Ogni card è una scheda, con il suo dato più importante di oggi. Tocca per aprirla.|Each card is a tab, with today's most important figure. Tap to open it.
+#mercati .hx-gr|Da qui riapri l'ultimo grafico che hai guardato.|From here you reopen the last chart you looked at.
+@mkt|La Macro|Macro
+#mtop .mz-h|Il clima per borse e crypto. Il segno a destra è favorevole, a sinistra sfavorevole.|The climate for stocks and crypto. The mark to the right is favourable, to the left unfavourable.
+#mtop .mz-c:nth-of-type(2)|I sei motori che muovono i mercati, con la variazione in 4 settimane. Tocca una riga per il grafico.|The six drivers that move markets, with the 4-week change. Tap a row for the chart.
+#mtop .mz-c:nth-of-type(3)|Dove il prezzo è andato oltre quanto indica la macro (rosso) o è rimasto indietro (verde).|Where the price has gone beyond what macro indicates (red) or stayed behind (green).
+#mtop .mz-due|Il denaro della Fed: quello che resta ai mercati e i titoli che possiede.|The Fed's money: what is left in the markets and the securities it owns.
+@notizie|Le Notizie|News
+.nz-mw|Scegli il mercato che ti interessa.|Choose the market you care about.
+.nz-list .nz-r|Quanto si muove quando esce questo dato: 2× vuol dire il doppio di un'ora normale.|How much it moves when this figure is released: 2× means twice a normal hour.
+.nz-list .nz-p|Quando esce la prossima volta, in ora italiana.|When it is out next, in Italian time.
+@assets|Il Report COT|The COT report
+#ctesta .mz-h|Quanti mercati i grandi fondi comprano, quanti vendono e su quanti sono neutri.|How many markets large funds are buying, how many selling and on how many they are neutral.
+#ctesta .mz-due|Gli acquisti e le vendite più nette. Il punteggio va da −100 a +100.|The clearest buying and selling. The score runs from −100 to +100.
+#alist|Gli stessi dati per famiglia: tocca un settore, poi un mercato per i suoi numeri.|The same data by group: tap a sector, then a market for its numbers.
+#posiz|I segnali attivi: dove i fondi hanno una direzione chiara, con la data in cui è iniziata.|Active signals: where funds have a clear direction, with the date it started.
+@verifica|La scheda Live|The Live tab
+.vfstato|Il registro è controllato adesso: ogni evento è legato al precedente e non si può modificare.|The log is checked right now: each event is linked to the previous one and cannot be changed.
+.vfsc-g|Scegli un mercato: vedi com'è andato ogni segnale, giorno per giorno.|Choose a market: see how each signal went, day by day.
+.vfsc-r|Decidi per quanto tempo seguire il segnale: da 1 settimana fino al cambio.|Decide how long to follow the signal: from 1 week until it changes.
+@stag|La Stagionalità|Seasonality
+#srsel|Scegli lo strumento da studiare.|Choose the instrument to study.
+.sgs-c1|Come si è mosso in media nei 12 mesi dopo oggi. Trascina sul grafico per scegliere un periodo tuo.|How it moved on average in the 12 months after today. Drag on the chart to choose your own period.
+.sgs-c2|La prossima finestra: in quanti anni è andata così, il rendimento medio e il drawdown nel mezzo.|The next window: in how many years it went this way, the average return and the drawdown along the way.
+.sgs-c3|Il dettaglio: anno per anno, drawdown, mesi, giorni della settimana e ore.|The detail: year by year, drawdown, months, days of the week and hours.
+@volat|La Volatilità|Volatility
+#vlrischio .vr|Rendimento e rischio di sei mercati negli ultimi 6 anni, con il tempo servito per recuperare.|Return and risk of six markets over the last 6 years, with the time needed to recover.
+.vrvix|Quanto può muoversi l'S&P 500 in un giorno, secondo il VIX.|How much the S&P 500 can move in a day, according to the VIX.
+.vfregime|Se il mercato scelto oggi è calmo, normale o agitato rispetto agli ultimi 5 anni.|Whether the chosen market is calm, normal or turbulent today versus the last 5 years.
+.vfkpi|Quanto si muove in un anno, in una settimana normale e in una mossa.|How much it moves in a year, in a normal week and in a busy one.
+@btc|Le Crypto|Crypto
+#btc .mz-q|Ciclo, umore, macro e halving di Bitcoin in quattro numeri.|Bitcoin's cycle, mood, macro and halving in four numbers.
+#btc .occard|Il prezzo colorato secondo la zona: verde sottovalutato, rosso molto caro. In alto cambi la misura.|The price coloured by zone: green undervalued, red very expensive. At the top you change the metric.
+#btc .ocstat|Cosa è successo dopo 12 mesi, partendo da questa stessa zona.|What happened after 12 months, starting from this same zone.
+#btc .cysez|Le principali monete: tocca una riga per massimo storico, volatilità e grafico.|The main coins: tap a row for all-time high, volatility and chart.
+@paesi|I Paesi|Countries
+#pegruppi|Filtra per tipo di economia.|Filter by type of economy.
+#pegrid .peth|Tre gruppi di colonne: economia, borsa, volatilità. Tocca un titolo per ordinare.|Three groups of columns: economy, stock market, volatility. Tap a heading to sort.
+#pegrid .per:not(.peth)|Ogni riga è un Paese: la freccia accanto al PIL dice se l'anno prossimo accelera o rallenta.|Each row is a country: the arrow next to GDP tells whether next year speeds up or slows down.
+@costo|Il Potere d'acquisto|Purchasing power
+#costo .pap-s|Scegli dove vivi: prezzi, lavoro e crescita diventano quelli del tuo Paese.|Choose where you live: prices, jobs and growth become those of your country.
+#costo .pap-l|Accanto a ogni Paese, di quanto sono aumentati i prezzi in 12 mesi.|Next to each country, how much prices rose over 12 months.
+@pairs|Il Forex|Forex
+#filters|Filtra le coppie: forti, al rialzo, al ribasso o con divergenza.|Filter the pairs: strong, bullish, bearish or with a divergence.
+#ptable|Ogni riga è una coppia: posizione, punteggio e carry, cioè l'interesse di ogni notte.|Each row is a pair: position, score and carry, meaning the interest of each night.
+@idee|La Community|Community
+#idee|Le idee degli utenti con il loro grafico. Aprine una per leggere l'analisi e commentare.|Users' ideas with their chart. Open one to read the analysis and comment.

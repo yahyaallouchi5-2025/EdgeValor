@@ -1,0 +1,211 @@
+# PROVA FINALE: 200 domande scritte PRIMA di migliorare l'agente e usate UNA VOLTA SOLA alla fine. Mai guardarne gli errori per correggere.
+# domanda|argomenti accettati ("-" = nessuno; "L:causa>effetto" = legame di causa)|oggetti attesi (codici separati da virgola; vuoto = nessuno)
+ma sto cot ogni quanto lo aggiornate?|uscita_cot,cot,aggiornamento|
+i pesci grossi come sono messi sul petrolio|-,cot,punteggio,speculatori|WTI
+fammi capire se il caffe è comprato o venduto|-,cot,punteggio|COFFEE
+che vuol dire se il punteggio è meno 40|punteggio|
+indice cot a 97 è troppo?|cot_index,estremi|
+quali mercati sono tirati al massimo|estremi|
+chi sono sti commercials|commercials|
+ma i contratti aperti a che servono|oi|
+quanti contratti hanno in mano gli speculatori sull'oro|netto,speculatori,cot|GOLD
+argento chi compra?|-,cot,speculatori,punteggio|SILVER
+quale valuta sta messa meglio|forex|
+se tengo gbpjpy aperto di notte ci guadagno?|carry|GBPJPY
+costo overnight su euro dollaro|carry|EURUSD
+quanto stanno i tassi in america|tassi_bc,fed|
+i tassi europei saliranno?|tassi_bc,bce|
+aria che tira sui mercati?|macro|
+vix ora|vix|
+perché tutti guardano il vix|vix|
+spread high yield spiegato facile|hy|
+rendimento reale cos'è di preciso|reale10|
+inflazione attesa dal mercato|breakeven|
+la fed sta stampando soldi?|bilancio_fed,liquidita|
+quanta liquidità c'è in giro|liquidita|
+l'america è in recessione o no|recessione,ciclo,sahm|
+in che punto del ciclo siamo|ciclo|
+curva invertita che significa|curva|
+regola di sahm|sahm|
+disoccupazione in spagna|disoccupazione,paesi,ciclo|ESP
+probabilità di un crollo nei prossimi mesi|rischio3m|
+siamo indebitati fino al collo? il ciclo del debito|debito|
+appuntamenti economici di domani|calendario|
+a che ora escono i payrolls|nfp|
+cpi americano quando|cpi|
+prossima mossa di powell quando|fed|
+la lagarde quando parla|bce|
+jolts che sono|jolts|
+quanto balla l'oro quando esce l'inflazione|reazione,cpi|GOLD
+il dato è uscito sopra le attese, che vuol dire|sorpresa|
+domani wall street è chiusa?|borse_orari,calendario|
+orario apertura milano|borse_orari|
+stagionalità del gas|stag|NATGAS
+di solito come va il nasdaq in aprile|stag|NASDAQ
+quando una finestra è seria e quando è un caso|affidabile|
+che giorno è meglio per il dax|giorni_ore|^GDAXI
+a che ora si muove di più eurusd|giorni_ore|EURUSD
+quanto oscilla bitcoin in una settimana|settimana_media,vol|BTC
+è un momento agitato per l'argento?|regime_vol,vol|SILVER
+escursione attesa sp500 domani|vix_mossa|SP500
+perché perdere il 50 e fare il 50 non torna pari|costo_vol,drawdown|
+quanto vale un pip|pip|
+oro e dollaro vanno insieme?|corr|GOLD,USD
+cosa mi protegge se le borse scendono|corr,diversificazione|
+non mettere tutte le uova nello stesso paniere|diversificazione|
+come stanno le cripto oggi|crypto|
+quale moneta ha corso di più questa settimana|crypto|
+analisi on chain a che punto è|onchain|
+mvrv basso è buono?|mvrv|
+i possessori di bitcoin sono in guadagno?|nupl,mvrv,prezzo_realizzato|BTC
+puell multiple|puell|
+quando dimezzano i bitcoin|halving|
+paura o avidità?|fng|
+solana quanto è lontana dal massimo|ath,-|SOL
+il prezzo medio pagato da chi ha btc|prezzo_realizzato|BTC
+com'è andata la borsa ieri|azionario|
+piazza affari come va|azionario,-|FTSEMIB.MI
+le azioni più forti in germania|forza,selezione|DEU
+tesla è in salita o in discesa|trend,-,forza|TSLA
+quanto ha guadagnato nvidia quest'anno|-,rendimento|NVDA
+eni paga il dividendo?|dividendo|ENI.MI
+il p/e di microsoft|pe|MSFT
+rsi a 80 vendo?|rsi|
+media a 200 giorni a che serve|sma|
+quanto è scontata paypal dal massimo|sconto,-,range52|PYPL
+utili di apple quando|utili|AAPL
+i capi che comprano le proprie azioni|insider|
+cosa tiene in portafoglio buffett|grandi_inv|
+le sette sorelle tecnologiche come vanno|mag7|
+quanti titoli sono sopra la media|ampiezza|
+il settore che va peggio|settori|
+aziende appena quotate|ipo|
+quanto vale in borsa amazon|capit,-|AMZN
+cosa c'è dentro il portafoglio aggressivo|allocazione,port,-|aggressivo
+ho paura di perdere, che profilo prendo|scelta_profilo|
+quando devo cambiare gli etf|rotazione|
+quanto ho rischiato nel 2020 col moderato|crisi,drawdown|moderato
+drawdown che significa|drawdown|
+quanto si guadagna all'anno coi portafogli|rendimento,port|
+la prova sul passato come l'avete fatta|simulato,backtest|
+risultato vero da quando è partito|dal_vivo|
+con 500 euro posso?|capitale_min|
+le commissioni mi mangiano tutto?|costi|
+tasse sugli etf|tasse|
+dove trovo il codice isin|isin|
+perché c'è della liquidità ferma nel portafoglio|liquidita_port|
+i portafogli battono l'sp500?|benchmark|SP500
+scaricare il pdf|pdf|
+dove scrivo i miei soldi|mio_conto|
+quale paese corre di più|paesi,pil|
+pil della cina|pil,paesi|CHN
+inflazione in turchia|inflazione|TUR
+i paesi emergenti convengono?|emergenti|
+quanto è rincarata la vita|costo,inflazione|
+benzina quanto sta|carburanti|
+bolletta della luce salita?|luce|
+prezzo del metano per casa|gas_casa|
+rata del mutuo oggi|mutuo|
+euribor 3 mesi|euribor|
+i vostri segnali funzionano?|risultato_cot,live|
+come faccio a sapere che non truccate i segnali|impronta,live|
+come metto un avviso sul prezzo dell'oro|alert|GOLD
+posso disegnare le linee sul grafico|disegni|
+come si leggono i volumi laterali|profilo_volumi|
+h1 e h4 cosa sono|timeframe|
+non so da dove cominciare|inizio|
+cosa cambia tra basic e premium|premium,basic|
+quanto costa al mese|prezzo_abb|
+quanti giorni di prova ho|prova|
+voglio disdire|disdetta|
+posso pagare con carta|pagamento|
+non mi arriva il link per entrare|account|
+cancellate il mio account|elimina|
+passa all'inglese|lingua|
+voglio l'app sul telefono|app|
+non ricevo le notifiche|notifiche|
+invitare un amico cosa ci guadagno|invita|
+come pubblico un'analisi|community|
+qualcosa non funziona, chi contatto|assistenza|
+i miei dati li vendete?|privacy|
+da chi prendete i dati|fonti|
+i prezzi sono in ritardo?|ritardo|
+chi ha fatto questo sito|fondatore|
+vorrei lavorare con voi|collabora|
+leva 1 a 30 quanto rischio|leva,rischio|
+quanto metto su ogni operazione|dimensione|
+stop loss dove|stop|
+differenza tra etf e azione|etf|
+i btp sono obbligazioni?|obbligazioni|
+future cosa sono|futures|
+andare short|long_short|
+sharpe 1 è buono|sharpe|
+pac o tutto subito?|pac|
+mercato orso|toro_orso|
+come vanno le commodities|materie|
+dollaro forte o debole?|dollaro,-|USD
+se la fed taglia cosa fa l'oro|L:tassi>oro|GOLD
+cosa spinge il petrolio|L:>petrolio|WTI
+perché il dollaro sale|L:>dollaro|USD
+con la guerra che succede alle borse|L:guerra>azioni|
+se sale l'inflazione le obbligazioni perdono?|L:inflazione>bond|
+rame e cina che c'entrano|L:cina>rame|COPPER
+confronta oro e bitcoin|-,corr|GOLD,BTC
+meglio sp500 o nasdaq?|-|SP500,NASDAQ
+italia contro spagna economia|-,paesi,pil|ITA,ESP
+quanto ha reso l'oro negli ultimi 10 anni|-,rendimento|GOLD
+peggior perdita del nasdaq|drawdown|NASDAQ
+bitcoin nel 2022|-,rendimento|BTC
+sp500 a dicembre|-,stag|SP500
+analizza il rame|-|COPPER
+dammi il quadro completo su usd/jpy|-|USDJPY
+devo vendere tutto?|-|
+dove metto 20 mila euro|-,scelta_profilo,allocazione|
+bitcoin arriva a 200 mila?|-|BTC
+mi spieghi questa schermata|-|
+riassunto della giornata|-|
+grazie mille|-|
+ma sei un robot?|-,spazio_agente|
+che tempo fa a milano|-|
+how often do you update the cot|uscita_cot,cot,aggiornamento|
+are big funds long or short gold|-,cot,speculatori,punteggio|GOLD
+is a cot index of 3 bad|cot_index,estremi|
+which currency looks strongest|forex|
+overnight interest on aud/jpy|carry|AUDJPY
+is the market nervous right now|macro,vix,regime_vol|
+what's a credit spread|hy|
+when's the next fed meeting|fed|
+us jobs report time|nfp|
+is the us heading into a recession|recessione,ciclo,rischio3m|USA
+yield curve inverted meaning|curva|
+does nasdaq usually rise in january|stag|NASDAQ
+how wild is oil these days|vol,regime_vol|WTI
+do gold and stocks move together|corr|GOLD,SP500
+is btc cheap right now|mvrv,onchain|BTC
+next halving date|halving|
+strongest us stocks|forza,selezione|USA
+when does nvidia report|utili|NVDA
+what does warren buffett hold|grandi_inv|
+which profile suits a beginner|scelta_profilo|
+how bad was 2008 for the conservative one|crisi,drawdown|conservativo
+when do i rebalance|rotazione|
+fastest growing economy|paesi,pil|
+petrol price|carburanti|
+mortgage rate today|mutuo|
+do your signals actually work|risultato_cot,live|
+set a price alert on eurusd|alert|EURUSD
+how much is it per month|prezzo_abb|
+cancel my plan|disdetta|
+switch to italian|lingua|
+where do you get your data|fonti|
+position size with 5000 and 2% risk and 4% stop|dimensione|
+what is leverage 1:20|leva|
+what happens to bonds when rates go up|L:tassi>bond|
+what moves gold|L:>oro|GOLD
+compare germany and italy|-,paesi,pil|DEU,ITA
+apple vs microsoft|-|AAPL,MSFT
+gold return since 2015|-,rendimento|GOLD
+should i buy tesla|-|TSLA
+will bitcoin go up|-|BTC
+give me today's summary|-|
+explain this page|-|

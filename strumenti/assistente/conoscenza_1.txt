@@ -1,7 +1,7 @@
 # CONOSCENZA DELL'ASSISTENTE (parte 1): COT, Forex, Macro, Notizie
 # Una scheda per concetto. Riga 1: @id | scheda del terminale | selettore da illuminare | tipi di oggetto (m mercato, f coppia, c crypto, t titolo, p paese, o portafoglio) | P se i dati sono Premium
 # it/en = nomi (il primo e' il titolo) · di/de = cos'e' · li/le = come si legge · r = argomenti vicini
-@cot|assets||m|
+@cot|assets|#ctesta .mz-h|m|
 it=Report COT;cot;report dei grandi investitori;posizioni dei fondi;commitments of traders;posizionamento degli speculatori;dati cftc;cosa fanno i grandi
 en=COT report;cot;commitments of traders;large investors report;fund positions;speculators positioning;cftc data;what big players do
 di=Il report settimanale della CFTC, l'autorità americana dei future: mostra quanti contratti hanno in acquisto e in vendita i grandi speculatori, cioè fondi e gestori.
@@ -9,7 +9,7 @@ de=The weekly report of the CFTC, the US futures regulator: it shows how many co
 li=Comprano = puntano sul rialzo. Vendono = puntano sul ribasso. Descrive dove sono posizionati, non dove andrà il prezzo.
 le=Buying = betting on a rise. Selling = betting on a fall. It describes where they are positioned, not where the price will go.
 r=punteggio,cot_index,uscita_cot
-@cot_index|assets||m|
+@cot_index|assets|!cot:livello sui 3 anni/3-year level|m|
 it=COT Index;indice cot;posizione rispetto a 3 anni;cot index a 3 anni
 en=COT Index;cot index;three-year positioning;position versus 3 years
 di=Confronta la posizione di oggi con quella degli ultimi 3 anni: 0 = la più al ribasso, 100 = la più al rialzo.
@@ -17,7 +17,7 @@ de=It compares today's position with the last 3 years: 0 = the most bearish, 100
 li=Da 95 in su o da 5 in giù la posizione è estrema e il rischio di inversione è più alto.
 le=At 95 or more, or 5 or less, the position is extreme and the risk of a reversal is higher.
 r=estremi,punteggio,cot
-@punteggio|assets||mf|
+@punteggio|assets|#ctesta .mz-due|mf|
 it=Punteggio;score;punteggio cot;punteggio finale;forza del segnale;numero da meno 100 a più 100;punteggio di un mercato
 en=Score;cot score;final score;signal strength;number from minus 100 to plus 100;market score
 di=Un numero da −100 a +100 che riassume quanto e in che verso si muovono i grandi speculatori: 25% la posizione, 35% il flusso della settimana, 40% il flusso di 4 settimane.
@@ -25,7 +25,7 @@ de=A number from −100 to +100 that sums up how much and which way large specul
 li=Da +15 comprano, da −15 vendono, in mezzo sono neutri. Più è lontano da zero, più la spinta è netta.
 le=From +15 they are buying, from −15 selling, in between neutral. The further from zero, the clearer the push.
 r=cot,cot_index,flussi
-@estremi|assets||m|
+@estremi|assets|@sig .nd-spec|m|
 it=Posizioni estreme;posizione estrema;crowded;affollamento;acquisti record;vendite record;troppo comprato dagli speculatori
 en=Extreme positions;extreme positioning;crowded trade;crowded;record buying;record selling;overcrowded
 di=I mercati dove gli speculatori sono posizionati come quasi mai negli ultimi 3 anni: COT Index da 95 in su o da 5 in giù.
@@ -33,7 +33,7 @@ de=The markets where speculators are positioned as almost never in the last 3 ye
 li=Quando quasi tutti sono già dalla stessa parte restano pochi compratori (o venditori) nuovi: il rischio di inversione sale. Per questo il punteggio viene ridotto del 30%.
 le=When almost everyone is already on the same side, few new buyers (or sellers) are left: the risk of a reversal rises. That is why the score is reduced by 30%.
 r=cot_index,punteggio,commercials
-@commercials|assets||m|
+@commercials|assets|!cot:produttori e banche/producers and banks|m|
 it=Commercials;hedger;operatori commerciali;chi si copre;produttori e banche;commerciali
 en=Commercials;hedgers;commercial traders;producers and banks
 di=Produttori, banche e aziende che usano i future per coprirsi. Stanno quasi sempre dalla parte opposta degli speculatori.
@@ -41,7 +41,7 @@ de=Producers, banks and companies using futures to hedge. They are almost always
 li=Con il loro COT Index da 80 in su o da 20 in giù il prezzo è spesso vicino a un minimo o a un massimo: nel verso del segnale è una conferma, altrimenti un contrasto.
 le=With their COT Index at 80 or more, or 20 or less, the price is often near a low or a high: in the signal's direction it confirms, otherwise it contradicts.
 r=speculatori,estremi,oi
-@oi|assets||m|
+@oi|assets|!cot:netto/net|m|
 it=Open interest;contratti aperti;interesse aperto;oi
 en=Open interest;open contracts;oi
 di=Il numero totale di contratti future aperti su un mercato.
@@ -49,7 +49,7 @@ de=The total number of open futures contracts on a market.
 li=Se gli speculatori comprano e l'open interest sale, entrano nuove puntate. Se scende, stanno solo chiudendo quelle vecchie e la spinta è più debole.
 le=If speculators buy and open interest rises, new bets are coming in. If it falls, they are only closing old ones and the push is weaker.
 r=netto,flussi,commercials
-@netto|assets||m|
+@netto|assets|!cot:netto/net|m|
 it=Posizione netta;contratti netti;netto;netti;long meno short
 en=Net position;net contracts;net;longs minus shorts
 di=I contratti in acquisto meno quelli in vendita dei grandi speculatori.
@@ -57,7 +57,7 @@ de=Large speculators' buy contracts minus their sell contracts.
 li=Positiva = prevalgono gli acquisti, negativa = prevalgono le vendite. Per confrontare mercati diversi si usa il COT Index, non il numero di contratti.
 le=Positive = buying prevails, negative = selling prevails. To compare different markets use the COT Index, not the number of contracts.
 r=cot_index,flussi,oi
-@flussi|assets||m|
+@flussi|assets|!cot:in 4 settimane/in 4 weeks|m|
 it=Flussi settimanali;flussi;variazione della settimana;acquisti della settimana;cosa è cambiato nel cot;spinta
 en=Weekly flows;flows;weekly change;this week's buying;what changed in the cot;push
 di=Quanti contratti gli speculatori hanno aggiunto o tolto nell'ultima settimana e nelle ultime 4.
@@ -65,7 +65,7 @@ de=How many contracts speculators added or removed in the last week and in the l
 li=Il verso dice da che parte si stanno spostando adesso, anche quando la posizione totale è ancora dall'altra parte.
 le=The direction shows which way they are moving now, even when the total position is still on the other side.
 r=netto,punteggio,oi
-@speculatori|assets|||
+@speculatori|assets|#ctesta .mz-h||
 it=Grandi speculatori;grandi investitori;non commercial;hedge fund;fondi;istituzionali;mani forti;smart money
 en=Large speculators;non commercial;hedge funds;funds;institutions;smart money;big players
 di=Fondi e gestori che usano i future per guadagnare dal movimento del prezzo, non per coprire un'attività. La CFTC li chiama non commercial.
@@ -73,7 +73,7 @@ de=Funds and asset managers using futures to profit from price moves, not to hed
 li=Seguono spesso la tendenza: conta come si spostano e quando arrivano a un estremo.
 le=They often follow the trend: what matters is how they shift and when they reach an extreme.
 r=cot,commercials,estremi
-@settori_cot|assets||m|
+@settori_cot|assets|#alist|m|
 it=Settori del COT;famiglie di mercati;settori dei future;gruppi di mercati
 en=COT sectors;market groups;futures sectors;market families
 di=I mercati del COT divisi in famiglie: valute, indici, tassi USA, energia, metalli, cereali, soft, bestiame e crypto.
@@ -81,7 +81,7 @@ de=The COT markets grouped in families: currencies, indices, US rates, energy, m
 li=La barra è la media dei punteggi: a destra comprano, a sinistra vendono.
 le=The bar is the average score: buying to the right, selling to the left.
 r=cot,punteggio,estremi
-@segnali|assets||mf|
+@segnali|assets|#posiz;;#scr|mf|
 it=Segnali attivi;segnali;segnali aperti;segnali di questa settimana;posizionamenti attivi
 en=Active signals;signals;open signals;this week's signals;active positionings
 di=I mercati e le coppie dove il punteggio supera la soglia: gli speculatori hanno una direzione chiara.
@@ -89,7 +89,7 @@ de=The markets and pairs where the score is past the threshold: speculators have
 li=Descrivono dove sono posizionati i grandi, con la data in cui il segnale è nato. Come sono andati i precedenti si vede nella scheda Live.
 le=They describe where large players are positioned, with the date the signal was born. How previous ones went is in the Live tab.
 r=live,punteggio,cot
-@uscita_cot|assets|||
+@uscita_cot|assets|#ctesta .mz-h||
 it=Uscita del report COT;prossimo cot;prossimo report;uscita del cot;nuovi dati cot;aggiornamento del cot;ultimo cot
 en=COT report release;next cot;next report;cot release;new cot data;cot update;latest cot
 di=Il report esce di norma il venerdì alle 21:30 ora italiana, con le posizioni del martedì precedente. Nelle settimane con festività americane può spostarsi.
@@ -97,23 +97,23 @@ de=The report is normally released on Friday at 21:30 Italian time, with the pre
 li=Fino alla nuova uscita punteggi e segnali restano quelli dell'ultimo report.
 le=Until the new release, scores and signals stay those of the latest report.
 r=cot,flussi,segnali
-@forex|pairs||f|P
+@forex|pairs|#ptable|f|P
 it=Forex;coppie di valute;cambi;valute;fx;mercato dei cambi;tabella forex
 en=Forex;currency pairs;exchange rates;currencies;fx;foreign exchange;forex table
 di=Le coppie di valute ordinate per punteggio: la forza della prima valuta meno quella della seconda, divisa per due.
 de=The currency pairs sorted by score: the strength of the first currency minus the second, divided by two.
-li=Punteggio positivo = la prima valuta è più comprata della seconda. Da 25 in su Rialzo, da 25 in giù sotto zero Ribasso.
+li=Punteggio positivo = la prima valuta è più comprata della seconda. Da +25 in su è Rialzo, da −25 in giù è Ribasso.
 le=Positive score = the first currency is bought more than the second. From 25 up Bullish, from −25 down Bearish.
 r=carry,divergenza,punteggio
-@carry|pairs||f|P
-it=Carry;interesse overnight;swap;differenza di tasso;costo di tenere la posizione;carry trade;rollover
-en=Carry;overnight interest;swap;rate difference;cost of holding a position;carry trade;rollover
+@carry|pairs|#ptable th>>carry|f|P
+it=Carry;interesse overnight;swap;differenza di tasso;costo di tenere la posizione;carry trade;rollover;interessi overnight;di notte;la notte
+en=Carry;overnight interest;swap;rate difference;cost of holding a position;carry trade;rollover;overnight;swap points
 di=L'interesse che il broker accredita o addebita ogni notte a chi tiene aperta una coppia: nasce dalla differenza tra i tassi delle due valute.
 de=The interest a broker credits or charges every night to whoever holds a pair: it comes from the difference between the two currencies' rates.
 li=Con il segno + lo ricevi comprando la coppia, con il segno − lo paghi. È una percentuale annua sul valore della posizione.
 le=With a + sign you receive it by buying the pair, with a − sign you pay it. It is a yearly percentage of the position's value.
 r=forex,tassi_bc,leva
-@divergenza|pairs||f|P
+@divergenza|pairs|#ptable th>>divergenza/divergence|f|P
 it=Divergenza;divergenza tra valute;valute opposte;divergenza forex
 en=Divergence;currency divergence;opposite currencies;forex divergence
 di=Le due valute della coppia spingono in versi opposti: una è comprata e l'altra venduta, con forza di almeno 20 da entrambi i lati.
@@ -121,7 +121,7 @@ de=The pair's two currencies push in opposite directions: one is bought and the 
 li=Con la divergenza il punteggio nasce da due spinte e non da una sola: è la situazione più netta.
 le=With a divergence the score comes from two pushes instead of one: it is the clearest situation.
 r=forex,punteggio,carry
-@corr_cot|pairs||f|P
+@corr_cot|pairs|#ptable th>>correlazione cot/cot correlation|f|P
 it=Correlazione COT;correlazione tra i flussi;correlazione delle posizioni
 en=COT correlation;flow correlation;positioning correlation
 di=Quanto gli speculatori si muovono insieme sulle due valute della coppia, nei flussi delle ultime 52 settimane.
@@ -129,15 +129,15 @@ de=How much speculators move together on the pair's two currencies, in the flows
 li=Vicina a +1 comprano e vendono insieme, vicina a −1 fanno il contrario, vicina a 0 non c'è legame.
 le=Near +1 they buy and sell together, near −1 they do the opposite, near 0 there is no link.
 r=corr,forex,divergenza
-@tassi_bc|pairs||p|P
-it=Tassi delle banche centrali;tasso di riferimento;tasso della fed;tasso bce;tassi di interesse;costo del denaro
-en=Central bank rates;policy rate;fed rate;ecb rate;interest rates;cost of money
+@tassi_bc|pairs|@sig .nd-cal|p|P
+it=Tassi delle banche centrali;tasso di riferimento;tasso della fed;tasso bce;tassi di interesse;costo del denaro;tassi;taglio dei tassi;rialzo dei tassi
+en=Central bank rates;policy rate;fed rate;ecb rate;interest rates;cost of money;rates;rate cut;rate hike
 di=Il tasso deciso dalla banca centrale: da lì partono mutui, prestiti, conti e il carry delle valute.
 de=The rate set by the central bank: mortgages, loans, accounts and currency carry start from there.
 li=Un tasso più alto di solito sostiene la valuta e pesa su borse e obbligazioni; un taglio fa il contrario, se il mercato non lo aspettava già.
 le=A higher rate usually supports the currency and weighs on stocks and bonds; a cut does the opposite, unless the market already expected it.
 r=fed,bce,carry
-@macro|mkt|||P
+@macro|mkt|#mtop .mz-h||P
 it=Clima del mercato;macro;regime di mercato;clima;umore del mercato;propensione al rischio;risk on risk off;quadro macro;appetito per il rischio
 en=Market mood;macro;market regime;market climate;risk appetite;risk on risk off;macro picture;sentiment on risk
 di=Quanto l'economia aiuta gli asset di rischio, come borse e crypto, nelle ultime 4 settimane: si calcola da VIX, spread high yield e rendimenti reali.
@@ -145,7 +145,7 @@ de=How much the economy helps risk assets, such as stocks and crypto, over the l
 li=Va da −100 (paura) a +100 (fiducia). Vicino a zero il quadro è neutro.
 le=It runs from −100 (fear) to +100 (confidence). Near zero the picture is neutral.
 r=vix,hy,rischio3m
-@vix|mkt||m|P
+@vix|mkt|#mtop .mz-r>>vix|m|P
 it=VIX;indice della paura;volatilità attesa;paura sui mercati
 en=VIX;fear index;expected volatility;fear in the markets
 di=La volatilità che il mercato si aspetta sull'S&P 500 nei prossimi 30 giorni, ricavata dai prezzi delle opzioni.
@@ -153,7 +153,7 @@ de=The volatility the market expects on the S&P 500 over the next 30 days, deriv
 li=Sotto 15 calma, tra 15 e 25 normale, sopra 30 paura alta. Diviso 16 dà la mossa attesa in un giorno, in percentuale.
 le=Below 15 calm, between 15 and 25 normal, above 30 high fear. Divided by 16 it gives the move expected in one day, in percent.
 r=vix_mossa,macro,vol
-@hy|mkt|||P
+@hy|mkt|#mtop .mz-r>>high yield||P
 it=Spread high yield;spread delle obbligazioni a rischio;high yield;spread di credito;credito
 en=High-yield spread;junk bond spread;high yield;credit spread;credit
 di=L'interesse in più che le aziende meno solide pagano rispetto ai titoli di Stato americani.
@@ -161,7 +161,7 @@ de=The extra interest that weaker companies pay compared with US government bond
 li=Se si allarga, gli investitori chiedono più garanzie: il rischio percepito sale. Se si stringe, c'è fiducia.
 le=If it widens, investors ask for more protection: perceived risk rises. If it narrows, there is confidence.
 r=macro,vix,rischio3m
-@reale10|mkt|||P
+@reale10|mkt|#mtop .mz-r>>rendimento reale/real yield||P
 it=Rendimento reale USA a 10 anni;rendimento reale;tassi reali;tasso reale
 en=US 10-year real yield;real yield;real rates;real rate
 di=Il rendimento dei Treasury a 10 anni al netto dell'inflazione attesa: quanto rende davvero il denaro senza rischio.
@@ -169,7 +169,7 @@ de=The 10-year Treasury yield minus expected inflation: how much risk-free money
 li=Quando sale pesa su oro, tecnologia e crypto, che non pagano interessi o valgono per utili lontani nel tempo. Quando scende li aiuta.
 le=When it rises it weighs on gold, technology and crypto, which pay no interest or depend on distant profits. When it falls it helps them.
 r=breakeven,tasso2,macro
-@tasso2|mkt|||P
+@tasso2|mkt|#mtop .mz-r>>tasso usa 2 anni/2-year/2 year||P
 it=Tasso USA a 2 anni;treasury a 2 anni;biennale americano;2 anni americano
 en=US 2-year yield;2-year treasury;two-year yield
 di=Il rendimento dei Treasury a 2 anni: riflette cosa si aspetta il mercato dalle prossime decisioni della Fed.
@@ -177,7 +177,7 @@ de=The 2-year Treasury yield: it reflects what the market expects from the Fed's
 li=Se sale il mercato si aspetta tassi più alti, e il dollaro di solito è più sostenuto. Se scende, si aspettano tagli.
 le=If it rises the market expects higher rates and the dollar is usually more supported. If it falls, cuts are expected.
 r=fed,diff,reale10
-@diff|mkt|||P
+@diff|mkt|#mtop .mz-r>>usa-europa/us-europe||P
 it=Differenziale USA-Europa;differenza di rendimento tra usa ed europa;differenziale dei tassi;spread usa germania
 en=US-Europe differential;yield gap between us and europe;rate differential;us germany spread
 di=La differenza tra il rendimento a 2 anni americano e quello europeo.
@@ -185,7 +185,7 @@ de=The gap between the US 2-year yield and the European one.
 li=Se si allarga, tenere dollari rende di più che tenere euro: di solito sostiene il dollaro contro l'euro.
 le=If it widens, holding dollars pays more than holding euros: it usually supports the dollar against the euro.
 r=tasso2,tassi_bc,carry
-@breakeven|mkt|||P
+@breakeven|mkt|#mtop .mz-r>>inflazione attesa/expected inflation||P
 it=Inflazione attesa USA;inflazione attesa;breakeven;aspettative di inflazione
 en=US expected inflation;expected inflation;breakeven;inflation expectations
 di=L'inflazione media che il mercato si aspetta negli Stati Uniti nei prossimi 10 anni, ricavata dai titoli indicizzati.
@@ -193,23 +193,23 @@ de=The average inflation the market expects in the United States over the next 1
 li=Se sale aiuta materie prime e oro. Se scende in fretta spesso segnala timori sulla crescita.
 le=If it rises it helps commodities and gold. If it falls quickly it often signals worries about growth.
 r=reale10,cpi,macro
-@liquidita|mkt|||P
-it=Liquidità netta della Fed;liquidità;liquidità sui mercati;denaro della fed
-en=Fed net liquidity;liquidity;market liquidity;fed money
+@liquidita|mkt|#mtop .mz-due .mz-c>>liquidità/liquidity||P
+it=Liquidità netta della Fed;liquidità;liquidità sui mercati;denaro della fed;soldi nel sistema
+en=Fed net liquidity;liquidity;market liquidity;fed money;money in the system
 di=Il denaro della banca centrale americana che resta ai mercati: bilancio meno conto del Tesoro e reverse repo.
 de=The US central bank money left in the markets: balance sheet minus the Treasury account and reverse repos.
 li=Se sale c'è più denaro in circolo, di solito un aiuto per borse e crypto. Si muove lentamente e non entra nel punteggio.
 le=If it rises there is more money around, usually a help for stocks and crypto. It moves slowly and is not part of the score.
 r=bilancio_fed,macro,fed
-@bilancio_fed|mkt|||P
-it=Bilancio della Fed;qe;qt;quantitative easing;quantitative tightening;titoli comprati dalla fed
-en=Fed balance sheet;qe;qt;quantitative easing;quantitative tightening;bonds bought by the fed
+@bilancio_fed|mkt|#mtop .mz-due .mz-c>>bilancio/balance sheet||P
+it=Bilancio della Fed;qe;qt;quantitative easing;quantitative tightening;titoli comprati dalla fed;stampare moneta;la fed stampa
+en=Fed balance sheet;qe;qt;quantitative easing;quantitative tightening;bonds bought by the fed;money printing;fed printing
 di=I titoli posseduti dalla banca centrale americana.
 de=The securities held by the US central bank.
 li=Sale quando ne compra (QE) e mette denaro nel sistema, scende quando li lascia scadere (QT) e lo toglie.
 le=It rises when it buys them (QE) and adds money to the system, and falls when it lets them mature (QT) and removes it.
 r=liquidita,fed,macro
-@prezzo_macro|mkt||m|P
+@prezzo_macro|mkt|#mtop .mz-c:nth-of-type(3)|m|P
 it=Prezzo e macro a confronto;prezzo contro macro;già scontato;già nel prezzo;prezzo in ritardo sulla macro;stima macro
 en=Price versus macro;price against macro;already priced in;in the price;price lagging macro;macro estimate
 di=Quanto si è mosso il prezzo nelle ultime 4 settimane rispetto a quanto indicavano tassi, inflazione attesa, VIX e spread.
@@ -217,7 +217,7 @@ de=How far the price moved over the last 4 weeks compared with what rates, expec
 li=Vicino a zero la notizia è già nel prezzo. In verde il prezzo è rimasto sotto la stima, in rosso è andato oltre.
 le=Near zero the news is already in the price. In green the price stayed below the estimate, in red it went beyond it.
 r=macro,tasso2,punteggio
-@ciclo|sig||p|
+@ciclo|sig|.nd-ci|p|
 it=Ciclo economico;fase dell'economia;fase economica;ripresa espansione rallentamento stagflazione;quadro economico;come va l'economia
 en=Economic cycle;phase of the economy;economic phase;recovery expansion slowdown stagflation;economic picture;how the economy is doing
 di=La fase di ogni economia, da due misure: crescita (indicatore anticipatore OCSE) e inflazione.
@@ -225,7 +225,7 @@ de=The phase of each economy, from two measures: growth (OECD leading indicator)
 li=Ripresa: cresce e l'inflazione cala. Espansione: crescono entrambe. Stagflazione: rallenta e l'inflazione sale. Rallentamento: calano entrambe.
 le=Recovery: growth up, inflation down. Expansion: both up. Stagflation: growth slows, inflation up. Slowdown: both down.
 r=rischio3m,sahm,pil
-@rischio3m|sig|||
+@rischio3m|sig|#ndsu .nd-col:nth-of-type(2)||
 it=Prossimi 3 mesi;rischio di drawdown dell'sp500;rischio dei prossimi mesi;probabilità di discesa della borsa;rischio borsa
 en=Next 3 months;sp500 drawdown risk;risk of the coming months;probability of a stock market decline;market risk
 di=Sette misure su prezzo, tassi, credito, materie prime e volatilità dicono quanto il quadro è favorevole per l'S&P 500.
@@ -233,7 +233,7 @@ de=Seven measures of price, rates, credit, commodities and volatility show how f
 li=La percentuale dice quante volte, dal 1973, l'indice ha perso oltre il 10% nei 3 mesi dopo uno stato come quello di oggi.
 le=The percentage shows how often, since 1973, the index lost more than 10% in the 3 months after a state like today's.
 r=ciclo,macro,drawdown
-@debito|sig|||
+@debito|sig|.nd-ci||
 it=Ciclo del debito;debito delle famiglie;debito privato;leva dell'economia
 en=Debt cycle;household debt;private debt;leverage in the economy
 di=Quanto debito hanno famiglie e aziende rispetto all'economia, e quanto pesa la rata sul reddito.
@@ -241,7 +241,7 @@ de=How much debt households and companies have compared with the economy, and ho
 li=Il debito che cresce sostiene i consumi per anni; quando si riduce l'economia rallenta. È una misura lenta, da guardare in anni.
 le=Growing debt supports spending for years; when it shrinks the economy slows. It is a slow measure, to be read over years.
 r=ciclo,curva,tassi_bc
-@curva|sig||p|
+@curva|sig|.nd-ci|p|
 it=Curva dei rendimenti;curva invertita;curva dei tassi;inversione della curva
 en=Yield curve;inverted curve;rate curve;curve inversion
 di=La differenza tra il rendimento dei titoli a 10 anni e quello a breve.
@@ -249,7 +249,7 @@ de=The gap between the 10-year yield and the short-term one.
 li=Sotto zero è invertita: storicamente ha preceduto molte recessioni americane, con mesi di anticipo e qualche falso allarme.
 le=Below zero it is inverted: historically it came before many US recessions, months ahead and with some false alarms.
 r=sahm,ciclo,tasso2
-@sahm|sig||p|
+@sahm|sig|.nd-ci|p|
 it=Regola di Sahm;allarme recessione;indicatore di sahm;segnale di recessione
 en=Sahm rule;recession alarm;sahm indicator;recession signal
 di=Una regola sulla disoccupazione: scatta quando la media di 3 mesi supera di mezzo punto il minimo dell'ultimo anno.
@@ -257,7 +257,7 @@ de=A rule on unemployment: it triggers when the 3-month average rises half a poi
 li=Quando scatta, negli Stati Uniti la recessione è di solito già iniziata: serve a riconoscerla, non a prevederla.
 le=When it triggers, a US recession has usually already started: it helps recognise it, not predict it.
 r=ciclo,disoccupazione,curva
-@disoccupazione|paesi||p|
+@disoccupazione|paesi|!costo:.pa-t>>disoccupazione/unemployment|p|
 it=Disoccupazione;tasso di disoccupazione;senza lavoro;lavoro
 en=Unemployment;unemployment rate;jobless;jobs
 di=La quota di chi cerca lavoro e non lo trova sul totale di chi lavora o lo cerca.
@@ -265,7 +265,7 @@ de=The share of people looking for a job and not finding it, out of those workin
 li=Quando sale in fretta è uno dei primi segnali di rallentamento.
 le=When it rises quickly it is one of the first signs of a slowdown.
 r=sahm,nfp,ciclo
-@recessione|sig||p|
+@recessione|sig|#ndsu .nd-col:nth-of-type(2)|p|
 it=Recessione;crisi economica;economia in calo
 en=Recession;economic crisis;shrinking economy
 di=Un periodo in cui l'economia si contrae per più mesi: calano produzione, consumi e lavoro.
@@ -273,15 +273,15 @@ de=A period when the economy shrinks for several months: output, spending and jo
 li=Il terminale la segue con il ciclo economico, la regola di Sahm e la curva dei rendimenti.
 le=The terminal tracks it with the economic cycle, the Sahm rule and the yield curve.
 r=ciclo,sahm,rischio3m
-@calendario|sig|||
-it=Calendario economico;eventi in arrivo;prossimi eventi;appuntamenti;dati in uscita;agenda;cosa esce questa settimana;notizie in arrivo;calendario macro
-en=Economic calendar;upcoming events;next events;releases;data coming out;agenda;what is out this week;upcoming news;macro calendar
+@calendario|sig|.nd-cal||
+it=Calendario economico;eventi in arrivo;prossimi eventi;appuntamenti;dati in uscita;agenda;cosa esce questa settimana;notizie in arrivo;calendario macro;dati in arrivo;questa settimana;settimana prossima
+en=Economic calendar;upcoming events;next events;releases;data coming out;agenda;what is out this week;upcoming news;macro calendar;next week;this week
 di=I dati e le decisioni delle banche centrali in arrivo, con giorno e ora italiana.
 de=Upcoming data and central bank decisions, with day and Italian time.
 li=Attorno all'orario di un dato importante i prezzi si muovono più del solito: serve a non farsi trovare impreparati.
 le=Around the time of an important release prices move more than usual: it helps you not be caught unprepared.
 r=reazione,fed,cpi
-@fed|notizie|||P
+@fed|notizie|.nz-list .nz-r>>fed;;.nz-list||P
 it=Fed;federal reserve;riunione della fed;decisione della fed;fomc;banca centrale americana;powell
 en=Fed;federal reserve;fed meeting;fed decision;fomc;us central bank;powell
 di=La banca centrale americana. Otto volte l'anno decide il tasso di riferimento, ed è l'evento che muove di più i mercati.
@@ -289,7 +289,7 @@ de=The US central bank. Eight times a year it sets the policy rate, and it is th
 li=Conta la sorpresa: se la decisione è quella attesa il prezzo si muove poco, altrimenti dollaro, borse, oro e crypto reagiscono subito.
 le=What counts is the surprise: if the decision is the expected one prices move little, otherwise dollar, stocks, gold and crypto react at once.
 r=tassi_bc,tasso2,bilancio_fed
-@bce|notizie|||P
+@bce|notizie|.nz-list .nz-r>>bce/ecb;;.nz-list||P
 it=BCE;banca centrale europea;riunione della bce;decisione della bce;lagarde
 en=ECB;european central bank;ecb meeting;ecb decision;lagarde
 di=La banca centrale dell'area euro: decide i tassi in euro, da cui dipendono Euribor e mutui.
@@ -297,7 +297,7 @@ de=The euro area's central bank: it sets euro rates, which drive Euribor and mor
 li=Un taglio riduce le rate a tasso variabile; per il cambio conta quanto era atteso.
 le=A cut lowers variable-rate payments; for the exchange rate what matters is how expected it was.
 r=euribor,mutuo,tassi_bc
-@cpi|notizie|||P
+@cpi|notizie|.nz-list .nz-r>>cpi;;.nz-list||P
 it=CPI;dato sull'inflazione usa;inflazione usa;indice dei prezzi al consumo;cpi usa
 en=CPI;us inflation data;us inflation;consumer price index;us cpi
 di=L'indice dei prezzi al consumo degli Stati Uniti: il dato sull'inflazione più seguito dai mercati, una volta al mese.
@@ -305,7 +305,7 @@ de=The US consumer price index: the inflation figure markets follow most, once a
 li=Più alto delle attese = tassi più alti più a lungo: di solito dollaro su, borse e oro giù. Più basso, il contrario.
 le=Higher than expected = higher rates for longer: usually dollar up, stocks and gold down. Lower, the opposite.
 r=fed,inflazione,calendario
-@nfp|notizie|||P
+@nfp|notizie|.nz-list .nz-r>>nfp;;.nz-list||P
 it=NFP;occupazione usa;non farm payrolls;posti di lavoro usa;buste paga;payrolls;dati sul lavoro americani
 en=NFP;us jobs report;non farm payrolls;us jobs;payrolls;employment report
 di=I nuovi posti di lavoro creati negli Stati Uniti fuori dall'agricoltura. Esce di norma il primo venerdì del mese alle 14:30 ora italiana.
@@ -313,7 +313,7 @@ de=The new jobs created in the United States outside farming. It normally comes 
 li=Più posti del previsto = economia forte e tassi più alti: di solito aiuta il dollaro.
 le=More jobs than expected = strong economy and higher rates: it usually helps the dollar.
 r=fed,disoccupazione,calendario
-@pce|notizie|||P
+@pce|notizie|.nz-list .nz-r>>pce;;.nz-list||P
 it=PCE;inflazione pce;prezzi pce;core pce
 en=PCE;pce inflation;pce prices;core pce
 di=La misura dell'inflazione americana preferita dalla Fed per decidere i tassi.
@@ -321,7 +321,7 @@ de=The US inflation measure the Fed prefers when deciding on rates.
 li=Muove i mercati meno del CPI perché esce dopo ed è in parte già prevedibile.
 le=It moves markets less than the CPI because it comes out later and is partly predictable.
 r=cpi,fed,calendario
-@ppi|notizie|||P
+@ppi|notizie|.nz-list .nz-r>>ppi/prezzi alla produzione/producer prices;;.nz-list||P
 it=PPI;prezzi alla produzione;inflazione alla produzione
 en=PPI;producer prices;producer inflation
 di=I prezzi che le aziende americane incassano per ciò che producono.
@@ -329,7 +329,7 @@ de=The prices US companies receive for what they produce.
 li=Anticipa in parte l'inflazione dei consumatori: se sale, prima o poi una parte arriva sugli scaffali.
 le=It partly anticipates consumer inflation: if it rises, sooner or later some of it reaches the shelves.
 r=cpi,pce,calendario
-@jolts|notizie|||P
+@jolts|notizie|.nz-list .nz-r>>jolts;;.nz-list||P
 it=JOLTS;offerte di lavoro usa;posti vacanti
 en=JOLTS;us job openings;vacancies
 di=I posti di lavoro aperti e non ancora coperti negli Stati Uniti.
@@ -337,15 +337,15 @@ de=The open and unfilled jobs in the United States.
 li=Tanti posti vacanti = mercato del lavoro teso, salari in salita e Fed più prudente sui tagli.
 le=Many vacancies = tight labour market, rising wages and a Fed more cautious on cuts.
 r=nfp,disoccupazione,fed
-@retail|notizie|||P
-it=Vendite al dettaglio USA;consumi americani;retail sales
-en=US retail sales;american consumption;retail sales
+@retail|notizie|.nz-list .nz-r>>vendite al dettaglio/retail sales;;.nz-list||P
+it=Vendite al dettaglio USA;consumi americani;retail sales;consumi
+en=US retail sales;american consumption;retail sales;consumer spending
 di=Quanto spendono i consumatori americani nei negozi e online, mese per mese.
 de=How much US consumers spend in shops and online, month by month.
 li=I consumi sono circa due terzi dell'economia americana: un dato forte sostiene dollaro e tassi.
 le=Consumption is about two thirds of the US economy: a strong figure supports dollar and rates.
 r=pil,cpi,calendario
-@claims|notizie|||P
+@claims|notizie|.nz-list .nz-r>>sussidi/jobless claims;;.nz-list||P
 it=Sussidi di disoccupazione USA;jobless claims;richieste di sussidio
 en=US jobless claims;initial claims;unemployment claims
 di=Quante persone hanno chiesto il sussidio di disoccupazione nell'ultima settimana. Esce ogni giovedì alle 14:30 ora italiana.
@@ -353,7 +353,7 @@ de=How many people applied for unemployment benefits in the last week. It comes 
 li=Se salgono per più settimane il lavoro si sta indebolendo.
 le=If they rise for several weeks the labour market is weakening.
 r=nfp,disoccupazione,calendario
-@ism|notizie|||P
+@ism|notizie|.nz-list .nz-r>>ism;;.nz-list||P
 it=ISM;pmi;indice dei direttori acquisti;attività manifatturiera
 en=ISM;pmi;purchasing managers index;manufacturing activity
 di=Un sondaggio mensile tra i responsabili acquisti delle aziende: misura se l'attività cresce o rallenta.
@@ -361,15 +361,15 @@ de=A monthly survey of companies' purchasing managers: it measures whether activ
 li=Sopra 50 l'attività cresce, sotto 50 si contrae.
 le=Above 50 activity grows, below 50 it shrinks.
 r=ciclo,pil,calendario
-@reazione|notizie||m|P
-it=Reazione alle notizie;moltiplicatore;quanto muove una notizia;impatto delle notizie;reazione a 60 minuti;scheda notizie
-en=Reaction to news;multiplier;how much news moves the price;news impact;60-minute reaction;news tab
+@reazione|notizie|.nz-list .nz-r|m|P
+it=Reazione alle notizie;moltiplicatore;quanto muove una notizia;impatto delle notizie;reazione a 60 minuti;scheda notizie;2x;moltiplicatore 2x
+en=Reaction to news;multiplier;how much news moves the price;news impact;60-minute reaction;news tab;2x
 di=Quanto si muove un mercato nell'ora in cui esce un dato, rispetto alla stessa ora dei 30 giorni prima.
 de=How much a market moves in the hour a figure comes out, compared with the same hour over the previous 30 days.
 li=2× = si muove il doppio del normale. Dice quanto, non in che direzione.
 le=2× = it moves twice the normal amount. It tells how much, not in which direction.
 r=calendario,fed,nfp
-@sorpresa|notizie|||P
+@sorpresa|notizie|.nz-list .nz-r||P
 it=Sorpresa del dato;sorpresa;atteso e uscito;consenso;dato diverso dalle attese;attuale e precedente
 en=Data surprise;surprise;expected and actual;consensus;figure different from expectations;actual and previous
 di=La differenza tra ciò che il mercato si aspettava e ciò che è uscito.
@@ -377,7 +377,7 @@ de=The gap between what the market expected and what came out.
 li=I prezzi reagiscono alla sorpresa più che al numero: un dato buono ma atteso può non muovere nulla.
 le=Prices react to the surprise more than to the number: a good but expected figure may move nothing.
 r=reazione,calendario,cpi
-@borse_orari|azioni||p|
+@borse_orari|azioni|.azbar .azmkw;;.azbar|p|
 it=Orari delle borse;borsa aperta;borsa chiusa;mercati chiusi;festività di borsa;quando apre la borsa;a che ora apre wall street;giorni di chiusura
 en=Stock market hours;market open;market closed;markets closed;market holidays;when does the market open;what time does wall street open;closing days
 di=Orari e festività ufficiali di ogni borsa, in ora italiana.

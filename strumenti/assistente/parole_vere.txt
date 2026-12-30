@@ -1,0 +1,27 @@
+# PAROLE VERE che somigliano al nome di un mercato, di un paese o di un argomento: non sono errori di battitura e non vanno corrette
+# ("chili" non e' il Cile, "islanda" non e' l'Irlanda, "transazione" non e' tassazione). Trovate il 30/12/2026 confrontando le 82.689 parole
+# piu' usate in italiano e inglese (wordfreq) con i nomi che l'agente riconosce; scelte a mano.
+accedervi aether aggression aggressione aggressively aggressore agrigento algebrica anticipation apollonia appartamenti arabic arance arent argenta
+argentata argentato argenteo argine argini ascendere austerita autos avalanches avvistati balances barocco basile berman bilanciare bitchin blanda
+boland bonifiche bonini bookie bookies branco brant brazilians brest brett britannia brunt cacato cacio cadano calle canapa capro caraibica carcano
+castellina catone cedera cerchia cerea cessazione chancel cheat chele chiana chiba chica chili chilo chilometri chilometro chime chine ching chini
+chink chino chins chopper cippo coffey collar colletta colomba colombi colombina colton columbian communion communism communists conero confezione
+consensual conservate conservati conservatism conservato conservatore conservatrice considers contatore copier coppe copped copro cores corey corna
+cornea corone corra correa corrosione costone cotto cowell cripple cromatica crotone crowder crowned cruda crudi crudo curde cyrus decidendo defectors
+deferral detectors dilaniato diligente dillinger diners directories directory dirigendo dirigersi divenendo dividerci dividersi dominatori eccedere
+edera editto egisto electives emigranti emigrati emulation esecutive esther ethel executions fable ferimento fiance fissazione flounder fortifications
+frammento frances franceschi franche franci francisca francisci franck frane frange frangia fundamentalism fundamentalist gable gaffe gatte ghirlanda
+giano girano gorman gracia grafo grana grane grato greene greggi guano halting hating heaping heaving herman hollander hopper hound howell howland
+iceland imprudente indicando indicano indications indicativi indie indigna indignano indio indira indra inedia inland insides insito invia inviano
+invidiano inviso islanda ismael italic italica jackman jaffe jalan javanese jolanda jordans keating kenia kili korra landa lathe latta lattea lattes
+layout ledger lessico lette liners lingual litania lithuanian lonnie lotte lowell luini macao malata malfa malga malia malva manages manger manta
+maraini margarine margie marini marlins marta martine martini martins matricola matta matte mazze migratori millionaire millionaires minors mirati
+mixers modellato moderare moderated moderately moderation moderator moderatore moderatori moderators modifications montatore montero mookie morea
+mound nether nikki niners nipple nitty norwegian ovini palatino palladino pervenuto petronio petrov philippians philippine philistines platano plating
+platte plotino polifonia polonio ponderate ponderato popper portobello pounder preferire preferirei preferisci preferiva preferivo primacy prude
+prudence rance rattle reece refresher regressive rehman repressed rilanciata rilanciato rivedendo riverenza roland romanica romanista romantica
+romanza rookies rounder rovini ruini sable sbilanciata sbilanciato scampare seating seizing sharpen sharper sharpie sharps sheba shiva siding silvery
+simulacro sissy siting slain sliver solano solver sookie soppressa sorellina sorveglia spanna spawn spezia sprain spugna stagna stagnola stain
+starling startling stellare stellari sterilita stimolato stimulate stimulated stimulates stimulation stipulated stipulation stipulato stirling
+strappare suing sunni suture svevia swain tailandia talia tatar tether tettonica toffee topper trance transazione trapanese traslazione trench
+trovarlo turchina turkeys unbalanced urano vendicatori vitaliano vitaly wether wrench yolanda

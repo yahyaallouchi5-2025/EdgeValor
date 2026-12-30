@@ -74,3 +74,43 @@ def test_basic_senza_prezzo_e_macro_per_mercato():
     basic, toppe = P.separa(d)
     assert basic["assets"]["SP500"] == {"score": 24} and d["assets"]["SP500"]["macro"] == 40
     assert [["assets", "SP500", "mkt"], {"score": 81, "r2": .5}] in toppe and [["assets", "SP500", "macro"], 40] in toppe
+
+
+def _cambio(n=400, p=1.2):
+    """una storia tranquilla: +-0,3% al giorno, chiusura di oggi = apertura di domani"""
+    out = []
+    for i in range(n):
+        c = 1.2 * (1 + 0.003 * ((i * 7) % 5 - 2) / 2)
+        out.append(["g%04d" % i, p, max(p, c) * 1.001, min(p, c) * 0.999, c])
+        p = c
+    return out
+
+
+def test_un_prezzo_solo_fuori_posto_si_corregge():
+    """v9.700: chiusura che il giorno dopo nessuno ha visto (EUR/CHF 15/01/2015) e apertura sbagliata (EUR/JPY 01/05/2015)."""
+    from cot_radar.stagionalita_orari import prezzi_fuori_posto as f
+    v = _cambio()
+    v[200] = ["crollo", 1.2008, 1.201, 0.8643, 1.2008]                       # il giorno del crollo, chiusura rimasta a prima
+    for i in range(201, 400):
+        v[i] = [v[i][0]] + [x * 0.83 for x in v[i][1:]]
+    v[201][1] = 0.994
+    v[201][2:4] = [1.0247, 0.9816]
+    v[300] = ["apertura", v[299][4] * 0.89, v[299][4] * 1.002, v[299][4] * 0.889, v[299][4] * 1.001]
+    o = f("EURCHF.FOREX", v)
+    assert len(o) == len(v) and o[200][4] == 0.994 and o[200][3] == 0.8643
+    assert o[300][1] == v[299][4] and o[300][3] == v[299][4] and o[300][2] == v[300][2]
+    assert [x for i, x in enumerate(o) if i not in (200, 300)] == [x for i, x in enumerate(v) if i not in (200, 300)]
+    assert v[200][4] == 1.2008                                               # l'elenco ricevuto non viene toccato
+
+
+def test_i_salti_veri_restano():
+    """il salto di un inizio settimana (EUR/JPY 24/04/2017: apertura +3,1%, prezzo rimasto alto) e i metalli non si toccano."""
+    from cot_radar.stagionalita_orari import prezzi_fuori_posto as f
+    v = _cambio()
+    b = v[199][4]
+    v[200] = ["salto", b * 1.031, b * 1.031, b * 1.016, b * 1.019]
+    for i in range(201, 400):
+        v[i] = [v[i][0]] + [x * 1.019 for x in v[i][1:]]
+    assert f("EURJPY.FOREX", v) == v
+    v[250] = ["ap", v[249][4] * 0.8, v[249][4] * 1.001, v[249][4] * 0.8, v[249][4]]
+    assert f("XAGUSD.FOREX", v) == v

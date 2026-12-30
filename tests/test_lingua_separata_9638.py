@@ -49,11 +49,11 @@ class LinguaSeparata(unittest.TestCase):
     def test_caricatore(self):
         h = leggi("web/index.html")
         self.assertIn('DZ=APP.getAttribute("data-diz")', h)
-        self.assertIn('EN=localStorage.getItem("ebLang")=="en"', h)
+        self.assertIn('EN=v=="en"||v!="it"&&fuoriItalia()', h)                        # v9.700 chi non ha scelto: dal posto (fuso) e dal dispositivo
         self.assertIn('INI="/*EB_LINGUA_"+"INIZIO*/"', h)                             # i segni interi stanno solo nel terminale
         self.assertIn("window.__ebDizKo=1", h)
         self.assertIn("separa_lingua(page)", leggi("main.py"))
-        # la regola del caricatore deve restare uguale a quella di 00a: lingua scelta a mano, nessun rilevamento automatico
-        self.assertIn("const AUTO=false;", leggi("web/js/00a_lingua.js"))
+        # la regola sta in un posto solo, il caricatore: 00a la legge da window.__ebEN (prove dei casi: test_lingua_posizione_9700.py)
+        self.assertIn('window.__ebEN?"en":"it"', leggi("web/js/00a_lingua.js"))
 if __name__ == "__main__":
     unittest.main()

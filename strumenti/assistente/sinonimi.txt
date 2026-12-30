@@ -1,0 +1,116 @@
+# SINONIMI usati per variare le frasi di addestramento (una riga per gruppo, stessa forma grammaticale). it: / en:
+it:comprare;acquistare;prendere;entrare su
+it:compro;acquisto;prendo;entro su
+it:comprando;acquistando;accumulando;prendendo
+it:comprano;acquistano;accumulano;prendono
+it:vendere;liquidare;uscire da;cedere
+it:vendendo;liquidando;scaricando;uscendo da
+it:salendo;crescendo;aumentando;andando su;guadagnando
+it:scendendo;calando;diminuendo;andando giù;perdendo
+it:sale;cresce;aumenta;va su;guadagna
+it:scende;cala;diminuisce;va giù;perde
+it:salito;cresciuto;aumentato;andato su
+it:sceso;calato;diminuito;andato giù
+it:salirà;crescerà;aumenterà;andrà su
+it:scenderà;calerà;andrà giù;perderà
+it:adesso;ora;al momento;attualmente;in questo momento;oggi
+it:soldi;denaro;capitale;risparmi
+it:mostrami;fammi vedere;visualizza;fammi dare un'occhiata a;voglio vedere
+it:apri;aprimi;vai su;portami su
+it:spiegami;illustrami;chiariscimi;fammi capire
+it:significa;vuol dire;indica;vuole dire
+it:cosa;che cosa;che
+it:quale;qual è il;che
+it:quali;che;quali sono i
+it:migliori;top;più forti;più promettenti
+it:migliore;più forte;top
+it:peggiori;più deboli;messi peggio
+it:grandi investitori;fondi;speculatori;grandi;istituzionali;hedge fund
+it:borsa;mercato azionario;listini;piazza
+it:prezzo;quotazione;valore
+it:quotazione;prezzo;valore di mercato
+it:mercati;listini;piazze
+it:mercato;listino
+it:consigli;suggerisci;raccomandi
+it:conviene;vale la pena;ha senso;è il caso di
+it:perché;come mai;per quale motivo;per che motivo
+it:come faccio a;come posso;in che modo posso;come si fa a
+it:vorrei;voglio;mi piacerebbe;avrei bisogno di
+it:quando;in che giorno;in che data
+it:alto;elevato;grande
+it:basso;ridotto;piccolo
+it:affidabile;attendibile;sicuro;credibile
+it:investire;mettere soldi;puntare
+it:dimmi;fammi sapere;dammi;mi dici
+it:azioni;titoli;società quotate
+it:azione;titolo
+it:crypto;criptovalute;monete digitali;cripto
+it:paesi;nazioni;stati;economie
+it:paese;nazione;stato
+it:pagina;schermata;scheda;sezione
+it:capire;comprendere
+it:andamento;trend;movimento
+it:settimana;settimana scorsa;ultima settimana
+it:abbonamento;piano;sottoscrizione
+it:pagare;versare;saldare
+it:telefono;cellulare;smartphone;iphone
+it:confronta;paragona;metti a confronto
+it:dato;numero;valore;cifra
+it:rischio;pericolo
+it:guadagnare;fare profitto;avere un ritorno
+it:perdere;rimetterci;andare in perdita
+it:messo;posizionato;piazzato
+it:va;procede;si muove
+en:buying;purchasing;accumulating;loading up on;adding to
+en:selling;dumping;offloading;getting out of
+en:buy;purchase;get into;pick up
+en:sell;exit;get out of;dump
+en:rising;going up;climbing;gaining;rallying
+en:falling;going down;dropping;losing;sliding
+en:rise;go up;climb;rally
+en:fall;go down;drop;decline
+en:up;higher;in the green
+en:down;lower;in the red
+en:now;right now;at the moment;currently;today
+en:money;cash;capital;savings
+en:show me;let me see;display;pull up;bring up
+en:open;go to;pull up;launch
+en:explain;clarify;walk me through;break down
+en:mean;signify;stand for;tell me
+en:which;what
+en:best;top;strongest;hottest
+en:worst;weakest;poorest
+en:big players;funds;large investors;hedge funds;institutions;speculators;specs;smart money
+en:large investors;funds;big players;hedge funds;institutions
+en:stock market;equities;stocks;the market
+en:price;quote;value;level
+en:markets;instruments;assets
+en:recommend;suggest;advise
+en:worth;worthwhile;smart
+en:why;how come;for what reason
+en:how do i;how can i;what's the way to;how would i
+en:i would like to;i want to;i'd like to;i need to
+en:when;what day;what date
+en:high;elevated;big
+en:low;small;depressed
+en:reliable;trustworthy;accurate;solid
+en:invest;put money;put cash
+en:tell me;let me know;give me
+en:stocks;shares;equities;companies
+en:stock;share;company
+en:cryptos;coins;crypto;tokens
+en:countries;economies;nations
+en:country;economy;nation
+en:page;tab;screen;section
+en:understand;get;grasp
+en:doing;performing;behaving;holding up
+en:subscription;plan;membership
+en:pay;spend
+en:phone;mobile;iphone;smartphone
+en:compare;contrast;stack up
+en:figure;number;value;data point
+en:risk;danger
+en:make money;profit;earn
+en:lose;lose money on
+en:strong;solid;robust
+en:weak;soft;fragile

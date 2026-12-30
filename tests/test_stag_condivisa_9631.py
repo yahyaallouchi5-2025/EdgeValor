@@ -20,7 +20,9 @@ class StagCondivisa(unittest.TestCase):
         c = P._stag_calcolo()
         self.assertIn("function finestraScelta(", c)
         self.assertIn("function rischio(", c)
-        self.assertIn("window.ebStagScelta={serie,finestraScelta,rischio,piu,diffG}", c)
+        # v9.700 "serie" passa da una funzione: chi la chiede da fuori (agente, pagina pubblica) non scrive nel Registro se la storia non c'e'
+        self.assertRegex(c, r"window\.ebStagScelta=\{serie(:s=>\{SILENZIO\.add\(s\);return serie\(s\);\})?,finestraScelta,rischio,piu,diffG\}")
+        self.assertIn("SILENZIO=new Set", c)
         self.assertNotIn("querySelector", c)                           # calcolo puro: nessun disegno
         self.assertIn("__CALCOLO__", P.JS_STAG)
         self.assertIn("/terminale/?stag=", P.JS_STAG)                  # il link riporta sul terminale

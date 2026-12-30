@@ -1,0 +1,180 @@
+# LA DOMANDA GIUSTA per ogni argomento (pulsanti "domande successive" e titoli). id|italiano|inglese
+cot|Cos'è il Report COT?|What is the COT report?
+cot_index|Cos'è il COT Index?|What is the COT Index?
+punteggio|Cosa vuol dire il punteggio?|What does the score mean?
+estremi|Cosa sono le posizioni estreme?|What are extreme positions?
+commercials|Chi sono i commercials?|Who are the commercials?
+oi|Cos'è l'open interest?|What is open interest?
+netto|Cos'è la posizione netta?|What is the net position?
+flussi|Cosa sono i flussi settimanali?|What are weekly flows?
+speculatori|Chi sono i grandi speculatori?|Who are the large speculators?
+settori_cot|Come sono divisi i settori del COT?|How are the COT sectors grouped?
+segnali|Cosa sono i segnali attivi?|What are active signals?
+uscita_cot|Quando esce il prossimo report COT?|When is the next COT report out?
+forex|Quali coppie sono più forti?|Which pairs are strongest?
+carry|Cos'è il carry?|What is carry?
+divergenza|Cos'è la divergenza?|What is a divergence?
+corr_cot|Cos'è la correlazione COT?|What is the COT correlation?
+tassi_bc|Quanto sono i tassi adesso?|What are interest rates now?
+macro|Com'è il clima del mercato?|How is the market mood?
+vix|Cos'è il VIX?|What is the VIX?
+hy|Cos'è lo spread high yield?|What is the high-yield spread?
+reale10|Cos'è il rendimento reale?|What is the real yield?
+tasso2|A cosa serve il tasso USA a 2 anni?|What does the US 2-year yield tell?
+diff|Cos'è il differenziale USA-Europa?|What is the US-Europe rate gap?
+breakeven|Cos'è l'inflazione attesa?|What is expected inflation?
+liquidita|Cos'è la liquidità netta della Fed?|What is Fed net liquidity?
+bilancio_fed|Cos'è il bilancio della Fed?|What is the Fed balance sheet?
+prezzo_macro|Cosa vuol dire prezzo e macro a confronto?|What does price versus macro mean?
+ciclo|Cos'è il ciclo economico?|What is the economic cycle?
+rischio3m|Che rischio c'è nei prossimi 3 mesi?|What is the risk over the next 3 months?
+debito|Cos'è il ciclo del debito?|What is the debt cycle?
+curva|Cos'è la curva dei rendimenti?|What is the yield curve?
+sahm|Cos'è la regola di Sahm?|What is the Sahm rule?
+disoccupazione|Com'è la disoccupazione?|How is unemployment?
+recessione|C'è rischio di recessione?|Is there a risk of recession?
+calendario|Che dati escono questa settimana?|What data is out this week?
+fed|Quando decide la Fed?|When does the Fed decide?
+bce|Quando decide la BCE?|When does the ECB decide?
+cpi|Cos'è il CPI?|What is the CPI?
+nfp|Cosa sono gli NFP?|What is the jobs report?
+pce|Cos'è il PCE?|What is PCE inflation?
+ppi|Cos'è il PPI?|What is the PPI?
+jolts|Cos'è il JOLTS?|What is JOLTS?
+retail|Cosa sono le vendite al dettaglio?|What are retail sales?
+claims|Cosa sono i sussidi di disoccupazione?|What are jobless claims?
+ism|Cos'è l'ISM?|What is the ISM?
+reazione|Quanto si muove il mercato con le notizie?|How much does the market move on news?
+sorpresa|Cos'è la sorpresa di un dato?|What is a data surprise?
+borse_orari|La borsa è aperta adesso?|Is the market open now?
+stag|Cos'è la stagionalità?|What is seasonality?
+finestra|Cos'è la prossima finestra?|What is the next window?
+affidabile|Quando una finestra è affidabile?|When is a window reliable?
+giorni_ore|Quali sono i giorni e le ore migliori?|Which are the best days and hours?
+vol|Cos'è la volatilità?|What is volatility?
+regime_vol|Cosa vuol dire mercato agitato?|What does a turbulent market mean?
+settimana_media|Quanto si muove in una settimana?|How much does it move in a week?
+vix_mossa|Quanto può muoversi l'S&P 500 oggi?|How much can the S&P 500 move today?
+costo_vol|Quanto costa la volatilità?|What does volatility cost?
+pip|Cos'è un pip?|What is a pip?
+corr|Cos'è la correlazione?|What is correlation?
+diversificazione|Perché conviene diversificare?|Why diversify?
+crypto|Quali crypto salgono di più?|Which cryptos are up the most?
+onchain|Cos'è l'analisi on-chain?|What is on-chain analysis?
+mvrv|Cos'è l'MVRV?|What is MVRV?
+nupl|Cos'è il NUPL?|What is NUPL?
+puell|Cos'è il Puell Multiple?|What is the Puell Multiple?
+media200|Cos'è la media a 200 settimane?|What is the 200-week average?
+prezzo_realizzato|Cos'è il prezzo realizzato?|What is the realized price?
+halving|Quando è il prossimo halving?|When is the next halving?
+fng|Cos'è il Fear & Greed?|What is Fear & Greed?
+ath|Cos'è il massimo storico?|What is an all-time high?
+azionario|Come vanno le borse?|How are stock markets doing?
+forza|Cos'è la forza di un titolo?|What is stock strength?
+trend|Cos'è il trend?|What is a trend?
+sma|Cos'è la media mobile?|What is a moving average?
+rsi|Cos'è l'RSI?|What is RSI?
+atr|Cos'è l'ATR?|What is ATR?
+range52|Cos'è il range di 52 settimane?|What is the 52-week range?
+sconto|Cosa vuol dire sconto dal massimo?|What does off the high mean?
+fondamentali|Cosa sono i fondamentali?|What are fundamentals?
+pe|Cos'è il P/E?|What is the P/E?
+roe|Cos'è il ROE?|What is ROE?
+margine|Cos'è il margine?|What is the margin?
+fcf|Cos'è la cassa libera?|What is free cash flow?
+ricavi|Cosa sono i ricavi?|What is revenue?
+utili|Cosa sono gli utili?|What are earnings?
+dividendo|Cos'è un dividendo?|What is a dividend?
+insider|Cosa sono gli acquisti degli insider?|What is insider buying?
+grandi_inv|Cosa ha in portafoglio Warren Buffett?|What does Warren Buffett own?
+mag7|Cosa sono le Magnifiche 7?|What are the Magnificent 7?
+ampiezza|Cos'è l'ampiezza del mercato?|What is market breadth?
+settori|Qual è il settore migliore?|Which is the best sector?
+selezione|Quali azioni sono più forti?|Which stocks are strongest?
+ipo|Quali sono le nuove quotazioni?|What are the new listings?
+capit|Cos'è la capitalizzazione?|What is market cap?
+port|Cosa sono i portafogli modello?|What are the model portfolios?
+scelta_profilo|Quale profilo fa per me?|Which profile is right for me?
+rotazione|Quando è la prossima rotazione?|When is the next rotation?
+filtro_trend|Cos'è il filtro di trend?|What is the trend filter?
+limite|Cos'è il limite di drawdown?|What is the drawdown limit?
+simulato|Cos'è il risultato simulato?|What is the simulated result?
+dal_vivo|Cos'è il risultato dal vivo?|What is the live result?
+drawdown|Cos'è il drawdown?|What is drawdown?
+rendimento|Quanto rendono i portafogli?|What do the portfolios return?
+crisi|Come è andato nel 2008?|How did it do in 2008?
+rischio_mese|Cos'è il rischio del mese?|What is the risk of the month?
+confronto_profili|Confronta conservativo e aggressivo|Compare conservative and aggressive
+mio_conto|Come uso «Il mio conto»?|How do I use “My account”?
+capitale_min|Con quanto posso iniziare?|How much do I need to start?
+costi|Quanto pesano i costi?|How much do costs weigh?
+tasse|Quante tasse si pagano?|How much tax do I pay?
+isin|Cos'è l'ISIN?|What is an ISIN?
+liquidita_port|Perché una parte resta in liquidità?|Why is part kept in cash?
+allocazione|Cos'è l'asset allocation?|What is asset allocation?
+benchmark|Con cosa si confronta il portafoglio?|What is the portfolio compared with?
+pdf|Come scarico il report in PDF?|How do I download the PDF report?
+paesi|Quale paese cresce di più?|Which country grows the most?
+pil|Cos'è il PIL?|What is GDP?
+inflazione|Quale paese ha l'inflazione più alta?|Which country has the highest inflation?
+emergenti|Cosa sono i paesi emergenti?|What are emerging countries?
+costo|Quanto è aumentato il costo della vita?|How much has the cost of living risen?
+carburanti|Quanto costa la benzina?|How much is petrol?
+luce|Quanto costa la luce?|How much is electricity?
+gas_casa|Quanto costa il gas?|How much is gas for the home?
+mutuo|Quanto costa un mutuo oggi?|How much is a mortgage today?
+euribor|Cos'è l'Euribor?|What is Euribor?
+live|Cos'è il registro live?|What is the live log?
+risultato_cot|Il COT funziona davvero?|Does the COT really work?
+backtest|Cos'è un backtest?|What is a backtest?
+fuori_campione|Cosa vuol dire fuori campione?|What does out of sample mean?
+impronta|Cosa vuol dire registro verificato?|What does log verified mean?
+grafico|Come si usa il grafico?|How do I use the chart?
+timeframe|Cos'è il timeframe?|What is a timeframe?
+indicatori|Quali indicatori ci sono?|Which indicators are there?
+disegni|Come disegno sul grafico?|How do I draw on the chart?
+profilo_volumi|Cos'è il profilo dei volumi?|What is the volume profile?
+alert|Come metto un alert?|How do I set an alert?
+fasce_cot|Cosa sono le fasce del COT sul grafico?|What are the COT bands on the chart?
+edgevalor|Cos'è EdgeValor?|What is EdgeValor?
+inizio|Da dove inizio?|Where do I start?
+premium|Cosa include Premium?|What does Premium include?
+basic|Cosa include Basic?|What does Basic include?
+prezzo_abb|Quanto costa Premium?|How much is Premium?
+prova|Come funziona la prova di Premium?|How does the Premium trial work?
+disdetta|Come disdico l'abbonamento?|How do I cancel the subscription?
+pagamento|Come si paga?|How do I pay?
+account|Come accedo al mio account?|How do I log in?
+elimina|Come elimino l'account?|How do I delete my account?
+lingua|Come cambio lingua?|How do I change language?
+app|Come installo l'app?|How do I install the app?
+notifiche|Come attivo le notifiche?|How do I turn on notifications?
+invita|Come invito un amico?|How do I invite a friend?
+community|Cos'è la Community?|What is the Community?
+condividi|Come condivido una scheda?|How do I share a card?
+novita|Cosa c'è di nuovo?|What's new?
+assistenza|Come contatto l'assistenza?|How do I contact support?
+privacy|I miei dati sono al sicuro?|Is my data safe?
+fonti|Da dove arrivano i dati?|Where does the data come from?
+aggiornamento|Quando si aggiornano i dati?|When is the data updated?
+ritardo|I prezzi sono in tempo reale?|Are prices in real time?
+fondatore|Chi c'è dietro EdgeValor?|Who is behind EdgeValor?
+collabora|Come collaboro con EdgeValor?|How do I work with EdgeValor?
+lista|Come aggiungo un titolo alla mia lista?|How do I add a stock to my list?
+spazio_agente|Chi sei?|Who are you?
+rischio|Cos'è il rischio?|What is risk?
+leva|Cos'è la leva?|What is leverage?
+dimensione|Quanto investo su una posizione?|How much do I put on a position?
+stop|Dove metto lo stop?|Where do I put the stop?
+spread|Cos'è lo spread del broker?|What is the broker's spread?
+etf|Cos'è un ETF?|What is an ETF?
+obbligazioni|Cosa sono le obbligazioni?|What are bonds?
+indice|Cos'è un indice di borsa?|What is a stock index?
+futures|Cos'è un future?|What is a future?
+long_short|Cosa vuol dire long e short?|What do long and short mean?
+sharpe|Cos'è l'indice di Sharpe?|What is the Sharpe ratio?
+quant|Cos'è l'analisi quantitativa?|What is quantitative analysis?
+pac|Cos'è un piano di accumulo?|What is a savings plan?
+toro_orso|Cosa vuol dire mercato toro e orso?|What do bull and bear market mean?
+materie|Come vanno le materie prime?|How are commodities doing?
+dollaro|Come va il dollaro?|How is the dollar doing?

@@ -11,3 +11,4 @@ storico/
 out_email/
 # pacchetti di Python scaricati per prova: mai nel progetto (il 26/12/2026 ne era entrato uno da 7 MB)
 *.whl
+strumenti/assistente/lavoro/

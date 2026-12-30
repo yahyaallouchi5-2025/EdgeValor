@@ -34,7 +34,7 @@ try{(function(){
   console.log("[EdgeValor] stagionalita: link con anteprima pronti per",PRONTE.size,"strumenti");}).catch(()=>{});}catch(e){}
  /*CALCOLO-INIZIO v9.631: da qui a CALCOLO-FINE il calcolo puro (nessun disegno). La pagina pubblica /stagionalita/
    (cot_radar/pagine_pubbliche.py) copia questo blocco cosi' com'e': un solo codice per terminale e link condiviso. */
- const SER={},PRONTA={},NO={};                 // NO[sym] = quando la storia non e' arrivata (niente giri a vuoto: si riprova dopo 60 s)
+ const SILENZIO=new Set(),SER={},PRONTA={},NO={};                 // NO[sym] = quando la storia non e' arrivata (niente giri a vuoto: si riprova dopo 60 s)
  const mancata=sym=>NO[sym]&&Date.now()-NO[sym]<60000;
  function serie(sym){return SER[sym]||(SER[sym]=Promise.all(["d1x/","d1/"].map(c=>fetch(EB_RAW+"orari/pubblico/"+c+encodeURIComponent(sym)+".json").then(r=>r.ok?r.json():(r.status==404?{d:[]}:null)).catch(()=>null))).then(([lu,re])=>{
    const m=new Map();let ult="";for(const r of (lu&&lu.d)||[])if(r&&r[4]>0){m.set(r[0],+r[4]);if(r[0]>ult)ult=r[0];}
@@ -42,7 +42,7 @@ try{(function(){
    const d=[...m.keys()].sort();
    if(d.length<2520){delete SER[sym];NO[sym]=Date.now();console.warn("[EdgeValor] stagionalita semplice: storia giornaliera non arrivata per",sym,d.length,"giorni");
     // REGISTRO ANOMALIE: il server ha risposto ma la storia non basta (file mancante o corto) = guasto dei dati, non della rete di chi guarda
-    if(lu&&re&&window.ebErrore)ebErrore("Stagionalità, periodo scelto","storia giornaliera di "+sym+": "+d.length+" giorni (ne servono 2520)");
+    if(lu&&re&&!SILENZIO.has(sym)&&window.ebErrore)ebErrore("Stagionalità, periodo scelto","storia giornaliera di "+sym+": "+d.length+" giorni (ne servono 2520)");
     return null;}
    delete NO[sym];
    console.log("[EdgeValor] stagionalita semplice: storia giornaliera",sym,d.length,"giorni dal",d[0],"al",d[d.length-1]);
@@ -88,7 +88,7 @@ try{(function(){
   const ult=rr.slice(-5),r2=x=>Math.round(x*100)/100;
   return {scelta:true,entrata:ent,uscita:piu(ent,giorni),giorni,verso:v>0?"rialzo":"ribasso",n:st.n,a_favore:v>0?st.su:st.n-st.su,media:r2(st.media),mediana:r2(st.mediana),
    peggiore:r2(v>0?st.peggiore:st.migliore),tipico:r2(tip),t:r2(st.t),affidabile:!no.length,non_superati:no,ultimi5:ult.filter(x=>(x[1]>0)==(v>0)).length,ultimi5_n:ult.length,anni:rr.map(x=>[x[0],r2(x[1])])};}
- window.ebStagScelta={serie,finestraScelta,rischio,piu,diffG};                    // DEBUG, prove e pagina pubblica
+ window.ebStagScelta={serie:s=>{SILENZIO.add(s);return serie(s);},finestraScelta,rischio,piu,diffG};                    // DEBUG, prove e pagina pubblica
  /*CALCOLO-FINE*/
 
  // ---------- grafico "i prossimi 12 mesi, in media" (SVG). La curva dell'anno (1 gen - 31 dic) viene fatta PARTIRE DA OGGI:
