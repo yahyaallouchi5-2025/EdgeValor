@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Sul ramo studio-fatti-sec il giro "Studio insider SEC" lancia la raccolta dei fatti ufficiali (raccogli_fatti_sec.py)."""
-import raccogli_fatti_sec
+"""Sul ramo studio-fatti-sec il giro "Studio insider SEC" legge i comunicati obbligatori (leggi_8k.py)."""
+import os
 
-raccogli_fatti_sec.main()
+os.environ.setdefault("ANNI", "2018-2026")
+import leggi_8k   # noqa: E402
+
+leggi_8k.main()
