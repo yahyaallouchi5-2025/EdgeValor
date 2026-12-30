@@ -48,13 +48,13 @@ def test_nessuna_classe_dell_agente_esiste_nel_terminale():
     stile = leggi("web", "stile.css")
     terminale = classi(stile[:stile.index("v9.700")])
     # nomi di stato, sempre legati a un contenitore dell'agente (test sopra)
-    stato = {"av", "c", "gira", "giu", "n", "ok", "on", "ora", "p", "pr", "pri", "sotto", "su", "wrap"}
+    stato = {"av", "c", "gira", "giu", "n", "no", "ok", "on", "ora", "p", "pr", "pri", "si", "sotto", "su", "wrap"}
     css = senza_commenti(leggi("web", "agente", "agente.css"))
     # le regole che adattano il terminale quando il pannello e' aperto (finestre spostate, tabella Paesi piu' stretta) valgono solo sotto html.agp
     for selettori in re.findall(r"([^{}]+)\{", css):
         for s in selettori.split(","):
             if classi(s) & terminale - stato and "@" not in s:
-                assert "html.agp" in s or "html.ptmod-on" in s, s.strip()
+                assert "html.agp" in s or "html.ptmod-on" in s or "html.azaperto .ag" in s, s.strip()     # azaperto: con la scheda di un'azione aperta si sposta l'agente, non il terminale
 
 
 VIETATE = ("access_token", "refresh_token", "ebAccount.profilo", "ebAccount.email", "ebAccount.utente", "ebAccount.token", "ebAccount.db",
@@ -69,14 +69,10 @@ def test_l_agente_non_legge_i_dati_dell_account():
             t = re.sub(r"paypal(?!\.|\w*\()", "", t, flags=re.I)                 # la parola serve a capire la domanda ("accettate PayPal?") e il titolo in borsa: vietato e' l'uso (paypal.Buttons)
             trovate = [v for v in VIETATE if v.lower() in t.lower()]
             assert trovate == [], n
-            for u in re.findall(r"fetch\(\s*([^,)]+)", t):                 # solo file del terminale stesso
-                if n == "3g_laboratorio.js" and u.strip() == "u":            # una sola funzione, "file(u)": si controllano i suoi indirizzi
-                    ind = re.findall(r"\bfile\(\s*([^)]{0,40})", t)
-                    assert ind and all(re.match(r"\"\.\./azioni/titoli/\"|\"agente_indicatori\.json\"|EB_RAW\+\"azioni/lunghi/\"|ORARI\(", x) for x in ind), ind
-                    continue
-                if n == "2_sapere.js" and u.strip() == 'RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.replace("^"':     # conti annuali non USA: ramo pubblico, come la scheda
-                    continue
-                assert re.match(r"[\"'`]\.\./", u.strip()), (n, u)
+            if n == "3g_laboratorio.js":                                  # una sola funzione, "file(u)": si controllano i suoi indirizzi
+                ind = re.findall(r"\bfile\(\s*([^)]{0,40})", t)
+                assert ind and all(re.match(r"\"\.\./azioni/titoli/\"|\"agente_indicatori\.json\"|EB_RAW\+\"azioni/lunghi/\"|ORARI\(", x) for x in ind), ind
+    # tutti gli altri collegamenti: lista chiusa in test_agente_sicuro_9700.py (un indirizzo nuovo va aggiunto li', dopo averlo guardato)
 
 
 def test_file_montati_sul_sito(tmp_path):
@@ -97,7 +93,9 @@ def test_l_avvertenza_c_e_ed_e_una_sola():
     for frase in ("Dati a scopo informativo, non consulenza finanziaria. Decisioni e responsabilità restano tue.",
                   "Data for information only, not financial advice. Decisions and responsibility remain yours."):
         assert volto.count(frase) == 1
-    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3g_laboratorio.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js", "4_dialogo.js"):
+    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3g_laboratorio.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js",
+              "3p_candele.js", "3q_notizie.js", "3r_statistica.js", "3s_fornitori.js", "3t_tavola.js", "3u_quadro.js", "3v_conti.js", "3w_prova.js", "3y_analista.js",
+              "3z_casi.js", "3z2_casi.js", "3z3_casi.js", "3z4_basic.js", "4_dialogo.js"):
         t = re.sub(r"^\s*//.*$", "", senza_commenti(leggi("web", "agente", n)), flags=re.M)
         assert not re.search(r"consulenza finanziaria|consiglio di investimento|investment advice|financial advice", t), n
 
@@ -156,3 +154,28 @@ def test_robustezza_dal_collaudo(tmp_path):
     f = tmp_path / "basic.json"
     f.write_text(json.dumps(basic), encoding="utf-8")
     node("agente_robusto_9700.js", str(f))
+
+
+@NODE
+def test_il_guardiano_riconosce_i_messaggi_delicati():
+    """246 messaggi scritti da due collaudatori che non conoscevano le regole: ogni categoria ha una quota minima, chi sta male non riceve mai
+    mercati o proposte, e le domande normali non vengono fermate."""
+    node("agente_guardiano_9700.js")
+
+
+@NODE
+def test_le_risposte_preparate_e_i_testi_per_il_basic():
+    node("agente_casi_9700.js")
+
+
+@NODE
+def test_i_conti_dello_statistico():
+    node("agente_statistica_9700.js")
+
+
+def test_le_frasi_del_guardiano_stanno_solo_compresse():
+    """contengono volgarita' e messaggi inventati di persone in difficolta': in un archivio pubblico non si leggono aprendo il file"""
+    for f in (("strumenti", "assistente", "guardia.b64"), ("tests", "dati_guardiano.b64")):
+        t = leggi(*f)
+        assert re.fullmatch(r"[A-Za-z0-9+/=\n]+", t), f
+    assert not [n for n in os.listdir(os.path.join(R, "strumenti", "assistente")) if re.match(r"guardia.*\.(txt|json|tsv)$", n)]
