@@ -7,6 +7,8 @@
      serie    o h l c v (apertura, massimo, minimo, chiusura, volume) · hl2 hlc3 ohlc4 · anno (candele in un anno)
               hsett lsett csett / hmese lmese cmese / hieri lieri cieri = massimo, minimo, chiusura del periodo PRIMA (gia' chiuso)
               fondi (posizioni nette dei fondi, dal COT) · stagione (media storica del mese, solo anni precedenti)
+              giorno (1 lunedi' ... 7 domenica) mese (1-12) dmese (giorno del mese) ora (0-23, solo grafici orari) = data della candela;
+              domani, mesedopo = giorno e mese della candela DOPO · fmese = sedute che restano nel mese (0 = l'ultima)
               dollaro sp500 nasdaq oro argento bitcoin petrolio vix treasury... (ALTRI) = chiusure di un altro mercato, stesso giorno
      uscite   linea linea2 ... linea6 = linee; isto = istogramma verde/rosso; compra, vendi = segnali; livelli = righe orizzontali
      numeri   i periodi possono essere numeri o SERIE: ema(c,adatta(10,40)) e' una media che si adatta da sola
@@ -41,7 +43,8 @@ const EB_LAB=(function(){
   if(!R.some(r=>/^(linea|isto|compra)/.test(r.nome)))throw new Err("manca il risultato (linea, isto o compra)");
   const visti=new Set();R.forEach(r=>{if(r.L)return;(function giro(n){if(n.s&&!SERIE.has(n.s)&&!visti.has(n.s))throw new Err("nome sconosciuto: "+n.s);(n.a&&Array.isArray(n.a)?n.a:n.op?[n.a,n.b]:[]).forEach(giro);})(r.e);visti.add(r.nome);});return R;}
  const ALTRI=["dollaro","sp500","nasdaq","oro","argento","rame","bitcoin","ethereum","petrolio","gas","euro","dow","russell","dax","emergenti","vix","treasury"],PERI={hsett:["s","h"],lsett:["s","l"],csett:["s","c"],hmese:["m","h"],lmese:["m","l"],cmese:["m","c"],hieri:["g","h"],lieri:["g","l"],cieri:["g","c"]};
- const SERIE=new Set(["o","h","l","c","v","hl2","hlc3","ohlc4","fondi","stagione","anno",...ALTRI,...Object.keys(PERI)]);
+ const CAL=["giorno","domani","mese","mesedopo","dmese","fmese","ora"];
+ const SERIE=new Set(["o","h","l","c","v","hl2","hlc3","ohlc4","fondi","stagione","anno",...CAL,...ALTRI,...Object.keys(PERI)]);
  // ================================================================= CALCOLO: ogni valore e' un numero o una serie lunga quanto le candele
  const at=(x,i)=>num(x)?x:x[i],per=(n,i)=>{const v=at(n,i);return v==null?0:Math.max(1,Math.min(MAXN,Math.round(v)));},
   perM=(n,i)=>num(n)?per(n,i):n[i]==null?0:Math.max(1,Math.min(MAXN,n[i]));   // medie ricorsive (ema, rma): un periodo che cambia puo' avere i decimali
@@ -75,6 +78,7 @@ const EB_LAB=(function(){
   massimo:F1(2,2,"massimo di n candele","highest of n bars",(X,x,n)=>mass(X.L,x,n)),minimo:F1(2,2,"minimo di n candele","lowest of n bars",(X,x,n)=>minn(X.L,x,n)),
   damax:F1(2,2,"candele dal massimo","bars since the high",(X,x,n)=>fin(X.L,x,n,(a,b)=>{let m=a;for(let j=a;j<=b;j++)if(at(x,j)>=at(x,m))m=j;return b-m;})),damin:F1(2,2,"candele dal minimo","bars since the low",(X,x,n)=>fin(X.L,x,n,(a,b)=>{let m=a;for(let j=a;j<=b;j++)if(at(x,j)<=at(x,m))m=j;return b-m;})),
   dev:F1(2,2,"deviazione standard","standard deviation",(X,x,n)=>dev(X.L,x,n)),somma:F1(2,2,"somma di n candele","sum of n bars",(X,x,n)=>mappa(X.L,(m,k)=>m*Math.max(1,Math.round(k)),sma(X.L,x,n),n)),cum:F1(1,1,"somma progressiva","running sum",(X,x)=>ric(X.L,x,(v,p)=>(p||0)+v)),
+  record:F1(1,1,"massimo da inizio storia","highest so far",(X,x)=>ric(X.L,x,(v,p)=>p==null||v>p?v:p)),fondo:F1(1,1,"minimo da inizio storia","lowest so far",(X,x)=>ric(X.L,x,(v,p)=>p==null||v<p?v:p)),
   atr:F1(1,1,"movimento medio (ATR)","average true range",(X,n)=>rma(X.L,tr(X.L,X.K),n)),tr:F1(0,0,"ampiezza della candela","true range",X=>tr(X.L,X.K)),vol:F1(1,1,"volatilità annua %","annualised volatility %",(X,n)=>mappa(X.L,v=>v*Math.sqrt(X.anno)*100,dev(X.L,mappa(X.L,(a,b)=>a>0&&b>0?Math.log(a/b):null,X.K.c,rit(X.L,X.K.c,1)),n))),
   rsi:F1(1,2,"RSI","RSI",(X,x,n)=>n===undefined?rsi(X.L,X.K.c,x):rsi(X.L,x,n)),stoc:F1(1,2,"posizione tra minimo e massimo (0-100)","position between low and high (0-100)",(X,x,n)=>{const [s,k,h,l]=n===undefined?[X.K.c,x,X.K.h,X.K.l]:[x,n,x,x],a=mass(X.L,h,k),b=minn(X.L,l,k);return mappa(X.L,(v,m,q)=>m==q?50:(v-q)/(m-q)*100,s,a,b);}),
   cci:F1(1,1,"CCI","CCI",(X,n)=>{const t=X.serie("hlc3"),m=sma(X.L,t,n);return fin(X.L,t,n,(a,b,k)=>{let s=0;for(let j=a;j<=b;j++)s+=Math.abs(t[j]-m[b]);s/=k;return s?(t[b]-m[b])/(.015*s):0;});}),
@@ -119,7 +123,7 @@ const EB_LAB=(function(){
  function incrocia(L,a,b,s){const o=N(L);for(let i=1;i<L;i++){const x=at(a,i),y=at(b,i),p=at(a,i-1),q=at(b,i-1);if(!ok(x)||!ok(y)||!ok(p)||!ok(q))continue;o[i]=s>0?(x>y&&p<=q?1:0):(x<y&&p>=q?1:0);}return o;}
  const OP={"+":(a,b)=>a+b,"-":(a,b)=>a-b,"*":(a,b)=>a*b,"/":(a,b)=>b?a/b:null,"^":(a,b)=>Math.pow(a,b),">":(a,b)=>a>b?1:0,"<":(a,b)=>a<b?1:0,">=":(a,b)=>a>=b?1:0,"<=":(a,b)=>a<=b?1:0,"==":(a,b)=>a==b?1:0,"!=":(a,b)=>a!=b?1:0,e:(a,b)=>a&&b?1:0,oppure:(a,b)=>a||b?1:0};
  // K = {t,o,h,l,c,v,fondi?}: stesse candele del grafico
- function esegui(R,K){const L=K.c.length,V={},X={L,K,anno:252,serie(n){if(V["#"+n])return V["#"+n];let s;if("ohlc".includes(n)&&n.length==1)s=K[n]||K.c;else if(n=="v"){if(!K.v)throw new Err("questo mercato non ha i volumi");s=K.v;}else if(n=="fondi"){if(!K.fondi)throw new Err("per questo mercato non ci sono le posizioni dei fondi");s=K.fondi;}else if(n=="stagione"){if(!K.stagione)throw new Err("per questo mercato non c'è la stagionalità");s=K.stagione;}else if(n=="anno")return X.anno;else if(ALTRI.includes(n)){if(!K.altri||!K.altri[n])throw new Err("mancano i prezzi di: "+n);s=K.altri[n];}else if(PERI[n])s=prima(L,K,...PERI[n]);else s=mappa(L,n=="hl2"?(h,l)=>(h+l)/2:n=="hlc3"?(h,l,c)=>(h+l+c)/3:(h,l,c,o)=>(o+h+l+c)/4,...(n=="hl2"?[K.h,K.l]:n=="hlc3"?[K.h,K.l,K.c]:[K.h,K.l,K.c,K.o||K.c]));return V["#"+n]=s;}};
+ function esegui(R,K){const L=K.c.length,V={},X={L,K,anno:252,serie(n){if(V["#"+n])return V["#"+n];let s;if("ohlc".includes(n)&&n.length==1)s=K[n]||K.c;else if(n=="v"){if(!K.v)throw new Err("questo mercato non ha i volumi");s=K.v;}else if(n=="fondi"){if(!K.fondi)throw new Err("per questo mercato non ci sono le posizioni dei fondi");s=K.fondi;}else if(n=="stagione"){if(!K.stagione)throw new Err("per questo mercato non c'è la stagionalità");s=K.stagione;}else if(n=="anno")return X.anno;else if(CAL.includes(n))s=calendario(L,K,n);else if(ALTRI.includes(n)){if(!K.altri||!K.altri[n])throw new Err("mancano i prezzi di: "+n);s=K.altri[n];}else if(PERI[n])s=prima(L,K,...PERI[n]);else s=mappa(L,n=="hl2"?(h,l)=>(h+l)/2:n=="hlc3"?(h,l,c)=>(h+l+c)/3:(h,l,c,o)=>(o+h+l+c)/4,...(n=="hl2"?[K.h,K.l]:n=="hlc3"?[K.h,K.l,K.c]:[K.h,K.l,K.c,K.o||K.c]));return V["#"+n]=s;}};
   X.anno=anniDi(K);   // candele in un anno: serve alla volatilita'
   const val=n=>n.n!==undefined?n.n:n.s?(V[n.s]!==undefined?V[n.s]:X.serie(n.s)):n.op?(()=>{const a=val(n.a),b=val(n.b);return num(a)&&num(b)?OP[n.op](a,b):mappa(L,OP[n.op],a,b);})():FN[n.f].f(X,...n.a.map(val));
   const U={};for(const r of R){if(r.L){U.livelli=r.L.slice(0,4);continue;}const v=val(r.e);V[r.nome]=v;if(USC.test(r.nome))U[r.nome]=num(v)?new Array(L).fill(v):v;}return U;}
@@ -127,6 +131,14 @@ const EB_LAB=(function(){
  // massimo, minimo o chiusura del giorno (g), della settimana (s) o del mese (m) PRECEDENTE, gia' chiuso: mai il periodo in corso
  function prima(L,K,che,cosa){const o=N(L);if(!K.t)return o;let k0=null,cur=null,pr=null;for(let i=0;i<L;i++){const T=K.g?Date.parse(K.g[i]):K.t[i],D=new Date(T),d=Math.floor(T/864e5),k=che=="g"?d:che=="s"?Math.floor((d+3)/7):D.getUTCFullYear()*12+D.getUTCMonth();
    if(k!==k0){pr=k0==null?null:cur;k0=k;cur={h:K.h[i],l:K.l[i],c:K.c[i]};}else{cur.h=Math.max(cur.h,K.h[i]);cur.l=Math.min(cur.l,K.l[i]);cur.c=K.c[i];}if(pr)o[i]=pr[cosa];}return o;}
+ // CALENDARIO. Il giorno della seduta DOPO si conosce in anticipo (e' un calendario, non un prezzo): non e' senno di poi. Per le candele gia' passate
+ //   si usa la data vera della candela dopo (festivita' comprese); dopo l'ultima si stima, saltando i giorni in cui quel mercato non scambia.
+ function calendario(L,K,che){const T0=K.g?K.g.map(d=>Date.parse(d)):K.t;if(!T0||T0.length<30)throw new Err("mancano le date delle candele");const F=T0.slice(-120),D=F.slice(1).map((t,i)=>t-F[i]).sort((a,b)=>a-b),passo=D[D.length>>1],gs=t=>(new Date(t).getUTCDay()+6)%7+1,ms=t=>new Date(t).getUTCMonth()+1;
+  if(che=="ora"){if(passo>72e6)throw new Err("le ore servono su un grafico orario");return T0.map(t=>new Date(t).getHours());}
+  if(che=="giorno")return T0.map(gs);if(che=="mese")return T0.map(ms);if(che=="dmese")return T0.map(t=>new Date(t).getUTCDate());
+  const quanti={};F.forEach(t=>quanti[gs(t)]=(quanti[gs(t)]||0)+1);const T=T0.slice();for(let k=0;k<40&&T.length<L+800;k++){let t=T[T.length-1]+passo,g=0;while(!(quanti[gs(t)]>2)&&g++<7&&passo<5*864e5)t+=864e5;T.push(t);}
+  if(che=="domani")return T0.map((_,i)=>gs(T[i+1]));if(che=="mesedopo")return T0.map((_,i)=>ms(T[i+1]));
+  const o=new Array(T.length).fill(0);for(let i=T.length-2;i>=0;i--)o[i]=ms(T[i+1])==ms(T[i])?o[i+1]+1:0;return o.slice(0,L);}
  // prova una formula: {err} oppure {linea, isto, compra, ..., livelli}
  function prova(f,K){const p=compila(f);if(p.err)return {err:p.err};try{const r=esegui(p.R,K);
   if(!r.compra!=!r.vendi){const z=new Array(K.c.length).fill(false);r.compra=r.compra||z;r.vendi=r.vendi||z;}      // una sola delle due frecce: l'altra resta vuota, chi legge le trova sempre tutte e due

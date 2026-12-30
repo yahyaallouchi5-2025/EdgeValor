@@ -312,6 +312,8 @@
   if(atto=="quando"&&c&&["port","simulato","confronto_profili"].includes(c.id)){c=C.rotazione;forte=true;}
   // --- promesse di guadagno, soldi veloci, tutto su un mercato solo
   if(!(lz&&lz.a)){const r=await promesse(t,o,passo);if(r){c=null;forte=true;return fine(r);}}
+  // --- uno stop o un'uscita detti per un indicatore: laboratorio, non calcolatrice
+  if(A.la&&A.la.prima&&!(lz&&lz.a)&&A.la.prima(qg,M)){let r=null;try{r=await A.la.domanda(qg,passo,M)||await A.la.domanda(tx("crea un indicatore: ","create an indicator: ")+qg,passo,M);}catch(e){console.warn("[EdgeValor] agente: laboratorio",e);try{radice.ebErrore&&ebErrore("Agente, laboratorio",e);}catch(_){}}if(r){c=null;const w=chiudi(r,q0,r.mercato||o,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- il calcolatore: posizione, lotti, azioni, margine, rapporto, recupero, risparmio nel tempo, mutuo, cambio, serie di perdite (3j_calcoli.js)
   if(A.cc&&!(lz&&lz.a)){let r=null;try{r=await A.cc.domanda(q,O,passo);}catch(e){console.warn("[EdgeValor] agente: calcolatore",e);try{radice.ebErrore&&ebErrore("Agente, calcolatore",e);}catch(_){}}if(r){c=null;forte=true;return fine(r);}}
   // --- conti sul passato: quante volte, quanto ci mette a recuperare, giorni di fila, value at risk, piu' posizioni insieme, pip, Kelly (3i_conti.js)
