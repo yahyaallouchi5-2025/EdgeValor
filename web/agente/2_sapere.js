@@ -12,7 +12,7 @@
  const nu=(n,d=0)=>n==null||isNaN(n)?"–":(+(+n).toFixed(d)||0).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"}).replace("-","−");
  const nz=(n,d=1)=>nu(n,Math.abs(n-Math.round(n))<.05?0:d);          // 2 e non 2,0
  // "il 2%", "l'1%", "l'8%", "dell'11%": pcA("di",1) -> "dell'1%"
- const pcA=(pr,t)=>{t=String(t);if(L=="en")return t+"%";if(t[0]=="0")return ({"":"lo ",di:"dello ",a:"allo ",da:"dallo ",su:"sullo "})[pr||""]+t+"%";const e=/^(1|11)(,\d+)?$/.test(t)||/^8/.test(t);return ({"":["l'","il "],di:["dell'","del "],a:["all'","al "],da:["dall'","dal "],su:["sull'","sul "]})[pr||""][e?0:1]+t+"%";};
+ const pcA=(pr,t)=>{t=String(t);if(L=="en")return t+"%";if(t[0]=="0")return ({"":"lo ",di:"dello ",a:"allo ",da:"dallo ",su:"sullo ",in:"nello "})[pr||""]+t+"%";const e=/^(1|11)(,\d+)?$/.test(t)||/^8/.test(t);return ({"":["l'","il "],di:["dell'","del "],a:["all'","al "],da:["dall'","dal "],su:["sull'","sul "],in:["nell'","nel "]})[pr||""][e?0:1]+t+"%";};
  const se=(n,d=0)=>n==null||isNaN(n)?"–":((+(+n).toFixed(d))>0?"+":"")+nu(n,d).replace("-","−");
  const pc=(n,d=1)=>se(n,d)+"%";
  const eur=n=>L=="en"?"€"+nu(n):nu(n)+" €";

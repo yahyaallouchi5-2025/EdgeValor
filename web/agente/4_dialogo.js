@@ -107,7 +107,9 @@
   const lz=opz.forza?{a:opz.forza}:A.co&&!opz.muta?A.co.applica(x,q):null;if(lz){c=lz.a&&C[lz.a]||null;forte=!!c;if(["fuori","ciao","grazie","chi","si","no","critica","schermo"].includes(atto))atto="val";}
   // --- il discorso continua: "e l'argento?", "e a febbraio?", "perché?", "più semplice" ---
   const corta=A.parole(q).length<=5,eCont=/^(e |ed |and |what about |invece |ma )/.test(t+" ");
-  if(eCont&&O.length&&!c&&M.t&&corta)c=C[M.t];
+  if(eCont&&O.length&&!c&&M.t&&corta&&M.t!="dollaro"&&(!C[M.t]||!C[M.t].t||C[M.t].t.includes(O[0].t)))c=C[M.t];
+  // il dollaro e' un argomento ma anche un mercato: "come va il dollaro?" vuole il mercato, "cos'e' il dollar index?" la spiegazione
+  if(c&&c.id=="dollaro"&&!["def","leggi","fonte"].includes(atto)){const U=x=>x.t=="m"&&["USD","DXY"].includes(x.k);if(!O.some(U))O=[{t:"m",k:"DXY"}].concat(O);if(!O.some(z=>!U(z))||eCont){O=eCont&&O.some(z=>!U(z))?O.filter(z=>!U(z)):O;c=null;forte=false;}}
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
   if(!O.length&&A.dv){const z=A.dv.qui(q);if(z){O=[z];if(!c||!(c.t||"").includes("p"))c=null;if(["fuori","ciao"].includes(atto))atto="stato";}}                      // "com'e' messa l'economia qui?"
