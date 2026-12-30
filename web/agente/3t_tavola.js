@@ -49,7 +49,7 @@
    const v=X&&X.r&&X.r[t.t];if(v)C.forEach((c,i)=>{if(v[i]!=null)w[c]=v[i];});if(w.sorp==null&&w.us!=null)w.sorp=w.us;if(w.ut)w.gg=Math.ceil((Date.parse(w.ut+"T23:00:00Z")-oggi)/864e5);if(w.gg<0)w.gg=null;return w;});
   MEM.t=L;MEM.j=J;MEM.x=X;return L;}
  // la tavola delle azioni (utili, dirigenti, grandi investitori): un file solo, chiesto la prima volta che serve
- let CH=null;async function carica(){if(S.ST.tav||typeof ebLeggi!="function"&&typeof fetch!="function")return S.ST.tav;if(!CH)CH=(async()=>{try{const u="../azioni/agente_azioni.json",j=typeof ebLeggi=="function"?await ebLeggi(u,36e5):await(await fetch(u)).json(),k=j&&typeof premJ=="function"?await premJ(j):j;if(k&&k.r)S.ST.tav=k;}catch(e){console.info("[EdgeValor] agente: tavola delle azioni assente",e&&e.message);}return S.ST.tav;})();return S.entro?S.entro(CH,4000).catch(()=>null):CH;}
+ let CH=null;async function carica(ms=4000){if(S.ST.tav||typeof ebLeggi!="function"&&typeof fetch!="function")return S.ST.tav;if(!CH)CH=(async()=>{try{const u="../azioni/agente_azioni.json",j=typeof ebLeggi=="function"?await ebLeggi(u,36e5):await(await fetch(u)).json(),k=j&&typeof premJ=="function"?await premJ(j):j;if(k&&k.r)S.ST.tav=k;}catch(e){console.info("[EdgeValor] agente: tavola delle azioni assente",e&&e.message);}return S.ST.tav;})();return S.entro?S.entro(CH,ms).catch(()=>null):CH;}
  const righe=u=>u=="t"?azioni():mercati();
 
  // ================================================================= 2. LE MISURE: come si chiamano, dove stanno, come si scrivono
