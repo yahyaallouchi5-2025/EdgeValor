@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """studi/indicatori/compila.py - v9.700: dai risultati dello studio al file che legge l'Agente (web/agente/indicatori.json).
 
-USO:  python3 compila.py <mercati: cartella di studio.js> <gruppi: file di studio2.js> <crypto?: -> stesso file> <azioni: file di studio3.js ...>
+USO:  python3 compila.py <mercati: cartella di studio.js> <gruppi: file di studio2.js> <azioni: file di studio3.js ...> [soldi: file di studio4.js]
+      Due giri: il primo scrive /tmp/compila_grezzo.json, che serve a studio4.js; il secondo, con soldi.json, scrive il file finale.
 
 AFFIDABILITA' (0-100, 50 = una moneta): probabilita' stimata che la famiglia batta il caso nei prossimi 10 anni, tolti i costi.
 Un vantaggio visto in passato puo' essere fortuna o puo' essere finito. Si stima cosi' (Bayes empirico, tutto dai dati):
@@ -82,7 +83,7 @@ def taratura(L):
 
 
 def main():
-    mer, gru, *azi = sys.argv[1:]
+    mer, gru, *azi = [x for x in sys.argv[1:] if "soldi" not in os.path.basename(x)]
     J = json.load(open(gru))
     M = {}
     for f in glob.glob(os.path.join(mer, "*.json")):
@@ -114,6 +115,8 @@ def main():
                 return None
             m = sum(v) / n
             g0 = sum((x - m) ** 2 for x in v) / n
+            if g0 <= 0:                          # famiglia che non e' mai entrata in quel periodo: nessuna misura
+                return None
             s = g0
             for q in range(1, 6):
                 s += 2 * (1 - q / 6) * sum((v[j] - m) * (v[j - q] - m) for j in range(q, n)) / n
@@ -252,6 +255,13 @@ REGOLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "regole_elenco
 def uscite(G, Mo, C, dopo, ntit, nm):
     """web/agente/indicatori.json: solo cio' che l'Agente mostra"""
     E = json.load(open(REGOLE))
+    fs = [x for x in sys.argv[1:] if "soldi" in os.path.basename(x)]
+    SO = json.load(open(fs[0])) if fs else {}
+    if not SO:
+        print("ATTENZIONE: manca soldi.json (studio4.js): nessuna regola viene consigliata")
+    # una regola si consiglia solo se, oltre a battere il caso, e' IN GUADAGNO tolti i costi su almeno 6 mercati su 10, in tutti e due i periodi
+    in_guadagno = lambda x: bool(x and x["a"] and x["b"] and x["a"]["su"] >= .6 * x["a"]["n"] and x["b"]["su"] >= .6 * x["b"]["n"])
+    conto = lambda x: [x["su"], x["n"], x["anno"], x["mercato"], round(x["dd"]), round(x["ddm"]), round(x["espo"]), x["vinte"]]
     out = {"v": 1, "al": max(x for x in [json.load(open(f))["d2"] for f in glob.glob(os.path.join(sys.argv[1], "*.json"))]), "come": COME,
            "n": {"regole": len([1 for e in E.values() if e["fam"] != "volumi"]), "mercati": nm, "titoli": ntit, "uscite": 8, "dopo": dopo}, "cal": C, "g": {}, "m": {}}
     for g, x in G.items():
@@ -265,15 +275,20 @@ def uscite(G, Mo, C, dopo, ntit, nm):
         top, viste = [], set()
         for z in sorted((z for z in L if z[4]["pa"] >= .6 * z[4]["na"] and z[4]["pb"] >= .6 * z[4]["nb"]), key=lambda z: -min(z[4]["ta"], z[4]["tb"])):
             _, q, vs, u, v = z
-            if v["fam"] in viste or min(v["ta"], v["tb"]) < .3:
+            so = SO.get(f"{g}|{q}|{u}|{vs}")
+            if v["fam"] in viste or min(v["ta"], v["tb"]) < .3 or not in_guadagno(so):
                 continue
             viste.add(v["fam"])
             e = E[q]
-            top.append({"id": e["id"], "v": e["v"], "fam": v["fam"], "u": [u[0], int(u[1:])], "vs": vs, "na": v["na"], "pa": v["pa"], "nb": v["nb"], "pb": v["pb"], "ta": v["ta"], "tb": v["tb"], "xb": v["xb"], "wb": v["wb"]})
+            top.append({"id": e["id"], "v": e["v"], "fam": v["fam"], "u": [u[0], int(u[1:])], "vs": vs, "na": v["na"], "pa": v["pa"], "nb": v["nb"], "pb": v["pb"], "ta": v["ta"], "tb": v["tb"], "xb": v["xb"], "wb": v["wb"], "sa": conto(so["a"]), "sb": conto(so["b"])})
             if len(top) >= 3:
                 break
-        out["g"][g] = {"n": x["n"], "taglio": x["taglio"], "per": [f"{PRIMO.get(g, 2001)}–{str(int(t) - 1)[2:]}", f"{t}–{ULTIMO.get(g, '26')}"], "f": x["f"], "st": x["st"], "mem": mem, "top": top}
-        print("  %-13s memoria %s  %s" % (g, mem, [(z["id"], z["v"], z["u"], "%d/%d" % (z["pa"], z["na"]), "%d/%d" % (z["pb"], z["nb"]), z["tb"]) for z in top]))
+        # SOLO ACQUISTI contro acquisti e vendite: le stesse regole, mediana dei risultati del secondo periodo
+        cop = [(SO[k]["b"], SO[k[:-1] + "1"]["b"]) for k in SO if k.startswith(g + "|") and k.endswith("|0") and SO[k]["b"] and (SO.get(k[:-1] + "1") or {}).get("b")]
+        me = lambda v: sorted(v)[len(v) // 2]
+        lun = [len(cop)] + [round(me([f(z[i]) for z in cop]), 1) for f in (lambda z: z["anno"], lambda z: z["dd"], lambda z: 100 * z["su"] / z["n"]) for i in (0, 1)] if len(cop) >= 5 else None
+        out["g"][g] = {"lun": lun, "n": x["n"], "taglio": x["taglio"], "per": [f"{PRIMO.get(g, 2001)}–{str(int(t) - 1)[2:]}", f"{t}–{ULTIMO.get(g, '26')}"], "f": x["f"], "st": x["st"], "mem": mem, "top": top}
+        print("  %-13s memoria %s  %s  %s %s" % (g, mem, [(z["id"], z["v"], z["u"], z["vs"], "%d/%d" % (z["pa"], z["na"]), "%d/%d" % (z["pb"], z["nb"]), z["tb"], z["sa"], z["sb"]) for z in top], "solo acquisti", lun))
     for k, x in Mo.items():
         if k in COME:
             continue
