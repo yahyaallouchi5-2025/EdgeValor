@@ -31,16 +31,18 @@ create table if not exists privato.agente_libreria (
   parole text[] not null default '{}',
   programma text not null check (char_length(programma) <= 9000),
   stato text not null default 'attesa' check (stato in ('attesa', 'attivo', 'sospeso')),
-  usi int not null default 0, su int not null default 0, giu int not null default 0
+  usi int not null default 0, su int not null default 0, giu int not null default 0,
+  sagoma text, nomi text[] not null default '{}'                      -- la domanda con i mercati in bianco ("quanti anni @1 ha chiuso in rialzo") e i mercati di partenza
 );
 create unique index if not exists agente_libreria_attivi on privato.agente_libreria (lingua, impronta) where stato = 'attivo';
+create index if not exists agente_libreria_sagoma on privato.agente_libreria (lingua, sagoma) where stato = 'attivo' and sagoma is not null;
 create index if not exists agente_libreria_parole on privato.agente_libreria using gin (parole) where stato = 'attivo';
 alter table privato.agente_regole enable row level security; alter table privato.agente_uso enable row level security;
 alter table privato.agente_spesa enable row level security; alter table privato.agente_libreria enable row level security;
 revoke all on privato.agente_regole, privato.agente_uso, privato.agente_spesa, privato.agente_libreria from public, anon, authenticated;
 
 -- 1. PRENDI: puo' fare questa domanda? c'e' gia' un calcolo identico? quali esempi vicini aiutano il modello?
-create or replace function public.agente_lettore_prendi(p_utente uuid, p_impronta text, p_parole text[], p_lingua text, p_libreria boolean) returns jsonb
+create or replace function public.agente_lettore_prendi(p_utente uuid, p_impronta text, p_parole text[], p_lingua text, p_libreria boolean, p_sagoma text default null, p_solo boolean default false) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   oggi date := (now() at time zone 'Europe/Rome')::date; r privato.agente_regole; v_sale text; v_chi text; v_prem boolean; lim int; quanti int; speso numeric; v record; es jsonb;
@@ -61,7 +63,17 @@ begin
       insert into privato.agente_spesa (giorno, libreria) values (oggi, 1) on conflict (giorno) do update set libreria = privato.agente_spesa.libreria + 1;
       return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone);
     end if;
+    -- la stessa domanda su un altro mercato: stesso calcolo, stessa frase, numeri nuovi
+    if p_sagoma is not null then
+      select id, gettone, programma, nomi into v from privato.agente_libreria where stato = 'attivo' and lingua = p_lingua and sagoma = p_sagoma order by su - giu desc, usi desc, id desc limit 1;
+      if found then
+        update privato.agente_libreria set usi = usi + 1, ultimo = now() where id = v.id;
+        insert into privato.agente_spesa (giorno, libreria) values (oggi, 1) on conflict (giorno) do update set libreria = privato.agente_spesa.libreria + 1;
+        return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone, 'nomi', v.nomi);
+      end if;
+    end if;
   end if;
+  if p_solo then return jsonb_build_object('ok', false, 'motivo', 'spento'); end if;                -- solo libreria: risposte finite o modello fermo
   if not r.acceso then return jsonb_build_object('ok', false, 'motivo', 'spento'); end if;
   select coalesce(sum(dollari), 0) into speso from privato.agente_spesa where giorno >= date_trunc('month', oggi)::date;
   if speso >= r.tetto_mese then return jsonb_build_object('ok', false, 'motivo', 'tetto'); end if;
@@ -91,8 +103,9 @@ begin
   if e is null and coalesce((p->>'libreria')::boolean, false) and p->>'programma' is not null then
     d := privato.senza_riservati(p->>'domanda', 600);
     if d is not null and char_length(d) >= 3 and char_length(p->>'programma') <= 9000 then
-      insert into privato.agente_libreria (lingua, domanda, impronta, parole, programma)
-        values (p->>'lingua', d, p->>'impronta', array(select jsonb_array_elements_text(p->'parole')), p->>'programma') returning gettone into g;
+      insert into privato.agente_libreria (lingua, domanda, impronta, parole, programma, sagoma, nomi)
+        values (p->>'lingua', d, p->>'impronta', array(select jsonb_array_elements_text(p->'parole')), p->>'programma', p->>'sagoma',
+                array(select jsonb_array_elements_text(coalesce(p->'nomi', '[]'::jsonb)))) returning gettone into g;
     end if;
   end if;
   return jsonb_build_object('gettone', g);
@@ -113,8 +126,8 @@ begin
   elsif p_esito = 'giu' then update privato.agente_libreria set giu = giu + 1, stato = case when giu + 1 > su then 'sospeso' else stato end where id = v.id;
   end if;
 end $$;
-revoke all on function public.agente_lettore_prendi(uuid, text, text[], text, boolean), public.agente_lettore_registra(jsonb), public.agente_lettore_esito(uuid, text) from public, anon, authenticated;
-grant execute on function public.agente_lettore_prendi(uuid, text, text[], text, boolean), public.agente_lettore_registra(jsonb), public.agente_lettore_esito(uuid, text) to service_role;
+revoke all on function public.agente_lettore_prendi(uuid, text, text[], text, boolean, text, boolean), public.agente_lettore_registra(jsonb), public.agente_lettore_esito(uuid, text) from public, anon, authenticated;
+grant execute on function public.agente_lettore_prendi(uuid, text, text[], text, boolean, text, boolean), public.agente_lettore_registra(jsonb), public.agente_lettore_esito(uuid, text) to service_role;
 
 -- 3b. una domanda andata a vuoto (crediti finiti, rete, chiave) non conta nel limite dell'utente
 create or replace function public.agente_lettore_restituisci(p_utente uuid) returns void

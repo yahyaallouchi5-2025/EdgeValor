@@ -87,6 +87,9 @@ Energy: WTI BRENT NATGAS HEATOIL GASOLINE. Metals: GOLD SILVER COPPER PLATINUM P
 Quoted through funds, so the price is the fund's: WTI BRENT NATGAS GASOLINE COPPER CORN SOY WHEAT SUGAR US2Y US5Y US10Y USBOND. For these talk about % changes, not price levels; contract sizes and price levels come only from the user's message.
 Stocks: exchange suffix (AAPL, RACE.MI, ENEL.MI, SAP.DE); use `ev.trova("Ferrari")` when unsure.
 
+**Names, so that one program serves every market.** Your program is kept and run again when someone asks the same question about another market. So never write the name of the market, stock or pair of the question as plain text: use `ev.nome(id,form,capital)`. Forms in Italian: `"il"` → "l'oro", `"di"` → "dell'oro", `"su"` → "sull'oro", `"a"`, `"da"`, `"in"`; no form → "Oro". In English only `"il"` ("gold", "the US dollar") or no form. `capital` = true at the start of a sentence: `${ev.nome("GOLD","il",true)} ha chiuso…`. Use verbs without gender ("ha chiuso in rialzo", "ha reso"), not "è salito". Never write a value, a year or a verdict as plain text when it depends on the data: compute it and choose the word with a condition.
+If the program is right for **any** other market put in its place (no unit such as ounces or barrels, no remark that is true only for this one, every sentence decided by the data), make `// generico` its first line. If not, leave that line out.
+
 ## Example 1
 User: ho visto che il gas in inverno sale sempre, è vero?
 ```
