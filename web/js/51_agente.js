@@ -92,6 +92,12 @@ try{(function(){
  // --- VOTI ALLE RISPOSTE (Ya, 30/12/2026: "quello negativo e le segnalazioni mi arrivano"): partono solo quando l'utente preme il pollice.
  //     Si inviano domanda e risposta, mai i dati dell'account: il server riconosce la sessione e ne tiene un'impronta che cambia ogni
  //     giorno (supabase/sql/2026-12-30_agente_voti.sql). Senza rete restano in coda su questo dispositivo e ripartono alla prossima apertura.
+ // --- RISPOSTE AVANZATE (Ya, 30/12/2026: "Integra quello piu' economico"). L'agente non vede mai l'accesso dell'utente: passa di qui la domanda e
+ //     riceve un programma da eseguire (web/agente/7_lettore.js). Partono SOLO i campi elencati; ogni guasto diventa {no:...}, mai un errore a schermo.
+ window.ebAgenteAvanzate=async(c,ms)=>{if(!window.ebAccount||!ebAccount.token)return {no:"accesso"};const st=new AbortController(),t=setTimeout(()=>st.abort(),ms||24000);
+  try{const tk=await ebAccount.token();if(!tk)return {no:"accesso"};const x=c.gettone?{gettone:String(c.gettone),esito:String(c.esito)}:{d:String(c.d||"").slice(0,600),l:c.l=="en"?"en":"it",c:(c.c||[]).slice(-2).map(z=>String(z).slice(0,400))};
+   const r=await fetch("https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/agente-lettore",{method:"POST",signal:st.signal,headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify(x)});
+   const j=await r.json().catch(()=>({}));return j&&(j.programma||j.no||j.ok)?j:{no:"guasto"};}catch(e){return {no:"rete"};}finally{clearTimeout(t);}};
  const CODA="ebAgenteVoti",coda=v=>{try{if(v){localStorage.setItem(CODA,JSON.stringify(v.slice(-20)));return v;}const L0=JSON.parse(localStorage.getItem(CODA)||"[]");return Array.isArray(L0)?L0.filter(x=>x&&x.domanda):[];}catch(e){return [];}};
  const spedisci=d=>window.ebAccount&&ebAccount.rpc?ebAccount.rpc("agente_voto",{p_dati:d}):Promise.reject(new Error("senza account"));
  addEventListener("eb-agente-voto",e=>{const x=e.detail,d={};for(const k in x)if(x[k]!=null)d[k]=String(x[k]);d.versione=V;d.premium=String(!!EB_PREMIUM);

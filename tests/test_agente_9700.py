@@ -169,6 +169,12 @@ def test_le_risposte_preparate_e_i_testi_per_il_basic():
 
 
 @NODE
+def test_le_risposte_avanzate():
+    """v9.704: scatola chiusa, guasti invisibili, limiti, messaggi delicati, Basic."""
+    node("agente_lettore_9704.js")
+
+
+@NODE
 def test_i_conti_dello_statistico():
     node("agente_statistica_9700.js")
 

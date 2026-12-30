@@ -33,7 +33,7 @@ COLLEGAMENTI = {
     "3y2_banco.js": ["BR()+"],                                                                   # portafogli pubblici, date delle uscite, tasso Fed
     "3y_analista.js": ["b)"],                                                                    # storia del tasso della Fed (ramo pubblico)
 }
-CASELLE = {"ebAgente", "ebAgenteLezioni", "ebAgenteVisto", "ebSide", "ebAgenteChat"}
+CASELLE = {"ebAgente", "ebAgenteLezioni", "ebAgenteVisto", "ebSide", "ebAgenteChat", "ebAgenteAvanzate"}
 USCITE = ("WebSocket", "EventSource", "sendBeacon", "XMLHttpRequest", "document.cookie", "indexedDB", "navigator.credentials", "importScripts",
           "new Function", "eval(", "import(", ".rpc(", "auth/v1", "/rest/v1", "/functions/v1", "getSession", "access_token", "refresh_token")
 
@@ -74,6 +74,24 @@ def test_nessun_altra_uscita():
             t = re.sub(r"const CODICE=/.*?/i;", "", t)
         for v in USCITE:
             assert v not in t, (n, v)
+
+
+def test_le_risposte_avanzate_girano_in_una_scatola_chiusa():
+    """v9.704: il programma scritto dal modello esterno gira solo in un riquadro senza rete e senza origine; l'accesso dell'utente resta al terminale."""
+    t = codice("7_lettore.js")
+    assert '"sandbox","allow-scripts")' in t and "allow-same-origin" not in t
+    assert "default-src 'none'" in t and "connect-src" not in t
+    assert not re.search(r"\bfetch\(|ebAccount|token\(", t)
+    assert "eval" not in t.replace("(0,eval)", "").replace("'unsafe-eval'", ""), "eval solo dentro la scatola"
+    assert t.count("(0,eval)") == 1 and t.index("const DENTRO=") < t.index("(0,eval)") < t.index("const PAGINA=")
+    with open(os.path.join(R, "web", "js", "51_agente.js"), encoding="utf-8") as f:
+        s = f.read()
+    i = s.index("window.ebAgenteAvanzate=")
+    corpo = s[i:i + 1500]
+    assert "/functions/v1/agente-lettore" in corpo and "email" not in corpo
+    f1 = open(os.path.join(R, "supabase", "functions", "agente-lettore", "index.ts"), encoding="utf-8").read()
+    assert 'Deno.env.get("ANTHROPIC_API_KEY")' in f1 and not re.search(r"sk-ant-", f1)
+    assert re.search(r"agente_lettore_prendi\(uuid.*from public, anon, authenticated", open(os.path.join(R, "supabase", "sql", "2026-12-30_agente_lettore.sql"), encoding="utf-8").read())
 
 
 def test_i_messaggi_delicati_non_restano():
