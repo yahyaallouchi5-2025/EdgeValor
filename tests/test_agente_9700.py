@@ -49,7 +49,12 @@ def test_nessuna_classe_dell_agente_esiste_nel_terminale():
     terminale = classi(stile[:stile.index("v9.700")])
     # nomi di stato, sempre legati a un contenitore dell'agente (test sopra)
     stato = {"av", "c", "gira", "giu", "n", "ok", "on", "ora", "p", "pr", "pri", "sotto", "su", "wrap"}
-    assert classi(leggi("web", "agente", "agente.css")) & terminale - stato == set()
+    css = senza_commenti(leggi("web", "agente", "agente.css"))
+    # le regole che adattano il terminale quando il pannello e' aperto (finestre spostate, tabella Paesi piu' stretta) valgono solo sotto html.agp
+    for selettori in re.findall(r"([^{}]+)\{", css):
+        for s in selettori.split(","):
+            if classi(s) & terminale - stato and "@" not in s:
+                assert "html.agp" in s or "html.ptmod-on" in s, s.strip()
 
 
 VIETATE = ("access_token", "refresh_token", "ebAccount.profilo", "ebAccount.email", "ebAccount.utente", "ebAccount.token", "ebAccount.db",
@@ -60,7 +65,8 @@ def test_l_agente_non_legge_i_dati_dell_account():
     for n in sorted(os.listdir(AG)):
         if n.endswith(".js"):
             t = leggi("web", "agente", n)
-            t = re.sub(r"^\s*//.*$", "", senza_commenti(t), flags=re.M).replace('paypal:"PYPL"', "")   # qui e' il titolo in borsa
+            t = re.sub(r"^\s*//.*$", "", senza_commenti(t), flags=re.M)
+            t = re.sub(r"paypal(?!\.|\w*\()", "", t, flags=re.I)                 # la parola serve a capire la domanda ("accettate PayPal?") e il titolo in borsa: vietato e' l'uso (paypal.Buttons)
             trovate = [v for v in VIETATE if v.lower() in t.lower()]
             assert trovate == [], n
             for u in re.findall(r"fetch\(\s*([^,)]+)", t):                 # solo file del terminale stesso

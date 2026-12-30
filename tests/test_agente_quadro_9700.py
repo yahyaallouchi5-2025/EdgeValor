@@ -28,7 +28,7 @@ def test_riga_con_i_numeri_giusti():
     r = Q.riga(serie())
     assert r["g"] == "2026-12-29" and r["p"] > 100
     assert r["a5"] == pytest.approx((1.001 ** 5 - 1) * 100, abs=0.01)
-    assert r["a20"] == pytest.approx((1.001 ** 20 - 1) * 100, abs=0.01)
+    assert r["a20"] == pytest.approx((1.001 ** 22 - 1) * 100, abs=0.01)       # un mese di calendario: 30 giorni prima e' domenica 29/11, vale la chiusura di venerdi' 27
     media = sum(1.001 ** -k for k in range(200)) / 200                       # media a 200 giorni di una salita costante
     assert r["d"] == pytest.approx((1 / media - 1) * 100, abs=0.1)
     assert r["hi"] == r["p"] and r["lo"] < r["p"] and len(r["l"]) == 30 and r["l"][0] == 100
