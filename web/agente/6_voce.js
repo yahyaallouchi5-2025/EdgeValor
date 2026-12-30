@@ -45,9 +45,14 @@
  const proposta=r=>r&&(r.idea&&r.idea.s[0]||(!r.fai&&!r.incerto&&(r.s||[])[0]))||"";
  let voce=null;const scegliVoce=l=>{const V=(TTS&&TTS.getVoices()||[]).filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l));for(const re of VOCI[l]){const x=V.find(v=>re.test(v.name+" "+v.voiceURI));if(x)return x;}return V.find(v=>v.default)||V[0]||null;};
  if(TTS&&TTS.addEventListener)TTS.addEventListener("voiceschanged",()=>{voce=null;});
+ // v9.706 (Ya, 30/12/2026: "velocita' normale", "e' monotona") IL TONO: velocita' normale e un'intonazione per ogni frase, non una sola per tutto.
+ //   apertura piu' viva, domanda che sale, cifre appena piu' scandite, chiusura che scende; le frasi in mezzo si alternano. pausa = silenzio dopo la frase (ms).
+ function tono(f,i,n,dopo){const chiede=/\?\s*$/.test(f),cifre=(f.match(/\d/g)||[]).length>=2,elenco=/[:;]\s*$/.test(f);
+  const [rate,pitch]=chiede?[1.02,1.14]:i==0?[1.03,1.06]:elenco?[1.04,1.08]:cifre?[.98,1]:i==n-1?[.99,.94]:i%2?[1.05,1.03]:[1.02,.97];
+  return {rate,pitch,pausa:i>=n-1?0:elenco?130:dopo&&/\?\s*$/.test(dopo)?380:cifre?260:190};}
  function pronuncia(t,l){return new Promise(fine=>{if(!TTS||!t){fine(false);return;}TTS.cancel();const L=(t.match(/[^.!?;:]+(?:[.!?;:](?=\d)[^.!?;:]*)*[.!?;:]*/g)||[t]).map(x=>x.trim()).filter(Boolean);let i=0,vivo=true,g=0;     // frase per frase: Chrome taglia i testi lunghi
    const chiudi=v=>{if(!vivo)return;vivo=false;clearTimeout(g);zitto=null;fine(v);};zitto=()=>{chiudi(false);TTS.cancel();};
-   const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}const u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=IOS?.88:.93;u.pitch=.9;u.onend=()=>setTimeout(vai,i<L.length?320:0);u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3500+u.text.length*180);TTS.speak(u);};vai();});}
+   const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}const T0=tono(L[i],i,L.length,L[i+1]),u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=T0.rate;u.pitch=T0.pitch;u.onend=()=>setTimeout(vai,T0.pausa);u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3500+u.text.length*180);TTS.speak(u);};vai();});}
  let zitto=null;                                                 // interrompe la voce in corso
  // ================================================================= ASCOLTARE: una frase -> testo (null = niente detto, oppure errore gia' spiegato)
  let rec=null;
@@ -102,9 +107,9 @@
    if(!x.t){if(++v.vuoti>=2){v.fermo=true;mostra("fermo",T("Tocca il cerchio per parlare","Tap the circle to speak"),"");return;}continue;}v.vuoti=0;
    if(LV!=v)return;if(BASTA.test(x.t)){await parla(T("A presto.","See you soon."),v.l);chiudi();return;}
    let q=x.t;if(v.prop&&SI.test(q))q=v.prop;else if(NO.test(q)){v.prop="";await parla(T("Va bene. Dimmi pure.","All right. Go ahead."),v.l);continue;}
-   mostra("penso",T("Ci penso","Thinking"),q);const r=await EA.manda(q);if(LV!=v)return;if(!r){continue;}v.l=r.lingua||v.l;v.prop=proposta(r);
+   mostra("penso",T("Ci penso","Thinking"),q);const r=await EA.manda(q);if(LV!=v)return;if(!r){continue;}if(r.muta){chiudi();return;}v.l=r.lingua||v.l;v.prop=proposta(r);
    await parla(parlato(r,v.primo),v.l);v.primo=false;if(r.dopoVoce&&LV==v)EA.azione(r.fai);}}
  async function parla(t,l){const v=LV;if(!v)return;mostra("parlo",T("Rispondo","Answering"),T("Tocca per interrompere","Tap to interrupt"));await pronuncia(t,l);if(LV==v)await new Promise(f=>setTimeout(f,250));}       // 250 ms: il microfono non sente l'ultima parola
  addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden)chiudi();});
- EA.voce={dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
+ EA.voce={tono,dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
 })();
