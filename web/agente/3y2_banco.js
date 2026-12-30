@@ -74,6 +74,9 @@ A.banco=function(D,lin){
  const TIPI={m:"mercato",c:"crypto",f:"cambio",i:"indice",t:"azione",p:"paese"};
  ev.trova=testo=>{let L=A.oggetti(String(testo)).O.filter(o=>TIPI[o.t]).map(o=>({id:o.k,tipo:TIPI[o.t],nome:nome(o)}));if(!L.length){const k=A.norma(testo).trim().split(" ").filter(w=>w.length>2);if(k.length)L=A.ta.righe("t").filter(w=>k.every(z=>(" "+A.norma(w.n)+" ").includes(" "+z))).slice(0,6).map(w=>({id:w.o.k,tipo:"azione",nome:w.n}));}return L;};
  const ogg=id=>{const m=A.ta.righe("m").find(w=>w.o.k==id);if(m)return m.o;const t=A.ta.righe("t").find(w=>w.o.k==id);if(t)return t.o;const x=A.oggetti(String(id)).O[0];return x||null;};
+ // le forme del nome: una risposta scritta per l'oro vale per ogni mercato ("l'oro", "dell'oro", "sull'oro"...)
+ ev.forme=id=>{const o=ogg(id);if(!o)return null;const c=p=>nudo(S.con(o,p));return {n:nome(o),il:c(0),di:c("di"),a:c("a"),su:c("su"),da:c("da"),in:c("in")};};
+ ev.nome=(id,f,g)=>{const x=ev.forme(id);if(!x)return String(id);const s=x[f||"n"]||x.n;return g?s.charAt(0).toUpperCase()+s.slice(1):s;};
  // ------------------------------------------------ 2. STORIE
  // prezzi giornalieri: {data,apertura,massimo,minimo,chiusura} dal 2000 (azioni: chiusure degli ultimi 2 anni)
  ev.prezzi=async id=>{const o=id&&typeof id=="object"?id:ogg(id);if(id&&typeof id=="object")id=id.k;if(!o)throw new Error("mercato non trovato: "+id);let r=null;const w=await A.la.x.prepara({f:"linea=c",serve:[]},o,()=>{}).catch(()=>null);if(w&&w.K&&w.K.c&&w.K.c.length>200)r={data:w.K.data||w.K.t.map(x=>new Date(x).toISOString().slice(0,10)),apertura:w.K.o,massimo:w.K.h,minimo:w.K.l,chiusura:w.K.c};const Z=await A.ra.serie(o).catch(()=>null);
@@ -86,7 +89,7 @@ A.banco=function(D,lin){
  // reazione dei prezzi ai dati (prima ora): evento = NFP, CPI, FOMC, BCE...
  ev.economie=()=>(D.economie.economie||[]).map(e=>({id:e.id,nome:e.nome,fase:e.regime,inflazione:e.infl,meseInflazione:e.mese_cpi,disoccupazione:e.disoc,curva:e.curva==null?null:e.curva,sahm:e.sahm,allarmeRecessione:!!e.allarme}));
  ev.paesi=()=>{const P=Array.isArray(D.paesi)?D.paesi:D.paesi.paesi||[];return P.map(p=>({iso:p.iso,nome:p.nome,area:p.area,gruppo:p.gr,crescita:p.pil,crescitaPrima:p.prec,crescitaPrevista:p.prox,inflazione:p.im&&num(p.im.v)?p.im.v:p.inf,meseInflazione:p.im?p.im.p:String((D.paesi||{}).anno||""),inflazione3mesiPrima:p.im&&num(p.im.v3)?p.im.v3:null,inflazioneMediaAnno:p.inf,borsa12mesi:p.b?p.b.a1:null,borsa1mese:p.b?p.b.m1:null}));};
- ev.tassi=()=>{const b=typeof ebBanche!="undefined"?ebBanche:null;return b?{fed:{min:b.fed.lo,max:b.fed.hi,ultimaMossa:b.fed.var,data:b.fed.data},bce:{tasso:b.bce.v,ultimaMossa:b.bce.var,data:b.bce.data},interbancario3mesi:Object.fromEntries(Object.entries((D.carry||{}).tassi||{}).map(([k,x])=>[k,{tasso:x.v,mese:x.mese}]))}:null;};
+ ev.tassi=()=>{const b=(S.ST.live&&S.ST.live.banche)||radice.ebBanche||null;return b?{fed:{min:b.fed.lo,max:b.fed.hi,ultimaMossa:b.fed.var,data:b.fed.data},bce:{tasso:b.bce.v,ultimaMossa:b.bce.var,data:b.bce.data},interbancario3mesi:Object.fromEntries(Object.entries((D.carry||{}).tassi||{}).map(([k,x])=>[k,{tasso:x.v,mese:x.mese}]))}:null;};
  // rendimento medio annuo di S&P 500, Treasury e oro nelle quattro fasi del ciclo americano, con i mesi osservati
  ev.fasi=()=>Object.entries((D.economie||{}).storico||{}).map(([f,x])=>({fase:f,sp500:x.sp[0],treasury:x.tr[0],oro:x.oro[0],mesi:x.sp[1]}));
  // i 14 grandi investitori: ultimo deposito trimestrale, posizioni piu' pesanti e variazione rispetto al trimestre prima
