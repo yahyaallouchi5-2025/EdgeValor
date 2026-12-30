@@ -24,7 +24,8 @@
  .agx-man{display:grid;place-items:center;height:18px;touch-action:none;flex:none}.agx-man i{width:38px;height:4px;border-radius:4px;background:#3a4150}
 }
 .agx-h{display:flex;align-items:center;gap:11px;padding:13px 12px 13px 18px;border-bottom:1px solid var(--agl);flex:none}
-@media (max-width:900px){.agx-h{padding:4px 8px 12px 14px;gap:9px;touch-action:none}.agx-h .agx-b{width:34px}.agx-ti b{font-size:15px}.agx-ti b,.agx-ti small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:900px){.agx-h{padding:4px 6px 12px 14px;gap:0;touch-action:none}.agx-ti{margin:0 6px 0 10px}.agx-h .agx-b{width:34px}.agx-ti b{font-size:15px}}
+.agx-ti b,.agx-ti small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agx-h .agv{width:36px;height:36px}
 .agx-ti{flex:1;min-width:0}.agx-ti b{display:block;color:var(--ink);font-size:15.5px;font-weight:700;letter-spacing:-.1px;line-height:1.3}.agx-ti small{display:block;color:var(--mute);font-size:12px;line-height:1.4}
 .agx-b{display:grid;place-items:center;padding:0;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;flex:none;transition:background .15s,color .15s}
@@ -174,7 +175,7 @@
 @container ag (max-width:360px){.agclasse>*{grid-template-columns:minmax(84px,34%) 1fr 48px 34px;gap:7px;font-size:12.3px}.agrit button,.agr-h{grid-template-columns:minmax(92px,1.1fr) minmax(84px,1.2fr) 66px;gap:9px}.agr-h span{font-size:10.9px;white-space:nowrap}}
 /* la nota proattiva (.agnota) sta in web/stile.css: la vede anche chi non ha mai aperto l'agente */
 /* ============ faro e visita ============ */
-.agfaro{position:absolute;position:fixed;z-index:1060;border-radius:15px;pointer-events:none;opacity:0;box-shadow:0 0 0 2px #2ed3c0,0 0 0 9px rgba(46,211,192,.16),0 0 0 200vmax rgba(5,7,11,.66);transition:opacity .25s}.agfaro.on{opacity:1}
+.agfaro{position:absolute;position:fixed;z-index:1060;border-radius:15px;pointer-events:none;opacity:0;box-shadow:0 0 0 2px #2ed3c0,0 0 0 9px rgba(46,211,192,.16),0 0 0 200vmax rgba(5,7,11,.66);transition:opacity .25s}.agfaro.on{opacity:1}.agfaro.lieve{box-shadow:0 0 0 2px #2ed3c0,0 0 0 8px rgba(46,211,192,.18)}
 .agfaro span{position:absolute;left:0;bottom:calc(100% + 12px);padding:5px 11px;border-radius:9px;background:#2ed3c0;color:#04211e;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}.agfaro span.sotto{bottom:auto;top:calc(100% + 12px)}
 .agvisita{position:fixed;inset:0;z-index:1300;opacity:0;transition:opacity .22s}.agvisita.on{opacity:1}
 .agvi-b{position:absolute;border-radius:16px;box-shadow:0 0 0 2px #2ed3c0,0 0 0 9px rgba(46,211,192,.15),0 0 0 200vmax rgba(5,7,11,.72);transition:left .34s cubic-bezier(.2,.8,.2,1),top .34s cubic-bezier(.2,.8,.2,1),width .34s,height .34s}
@@ -196,11 +197,12 @@
 /* --- dito: ogni tocco ha almeno 44 px di altezza; le icone allargano l'area senza cambiare disegno */
 @media (pointer:coarse){
  .agb,.agpoi button,.agx-s button,.aglett button,.agscelte button,.agnome button,.agnome input,.agperche [data-m],.agver{min-height:44px}.agver{height:auto}
- .agx-h .agx-b{width:42px;height:44px}.agx-f{padding:4px 5px 4px 14px}.agx-i,.agx-f .agmic{width:44px;height:44px}.agonde{height:44px}.agx-f textarea{padding:10px 0}
+ .agx-h .agx-b{width:40px;height:44px}.agx-f{padding:4px 5px 4px 14px}.agx-i,.agx-f .agmic{width:44px;height:44px}.agonde{height:44px}.agx-f textarea{padding:10px 0}
  .agriga{gap:0;margin-left:-11px}.agriga .agx-b{width:44px;height:44px}.agnav .agx-b{width:40px}
  .agba[data-tit],.agba[data-q]{min-height:40px}.agbarre:has([data-tit]),.agbarre:has([data-q]){gap:2px}.agclasse button{min-height:42px}.agidea span{gap:2px 14px}.agidea button{min-height:40px;padding:9px 0}
  .agpas summary{min-height:40px}.agmot summary{padding:13px 0}.agvi-t .agx-b{width:44px;height:44px;margin:-8px -6px -8px 0}.agvi-n .agb{min-height:46px;padding:0 18px}
 }
+@media (max-width:374px){.agx-h{padding-left:11px}.agx-h .agv{width:30px;height:30px}.agx-ti{margin-left:8px;margin-right:2px}.agx-ti b{font-size:14px;letter-spacing:-.2px}.agx-h .agx-b{width:36px}}
 /* --- schermi stretti (container = larghezza della conversazione) */
 @container ag (max-width:440px){.agp-l{grid-template-columns:1fr}}
 @container ag (max-width:345px){.aglegame{grid-template-columns:1fr 34px 1fr;gap:6px}.agl{padding:9px 21px 9px 9px;hyphens:auto}.agl b{font-size:12.6px;overflow-wrap:break-word}.agl .agl-f{right:7px;font-size:12px}.agl-m svg{width:32px}}
