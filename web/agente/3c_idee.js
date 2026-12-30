@@ -16,7 +16,7 @@
  // ------------------------------------------------------------------ il quadro dei prezzi: un file piccolo, letto una volta
  let Q=null,ATT=null;
  const pronto=(ms=1600)=>Q?Promise.resolve(Q):Promise.race([ATT||(ATT=fetch("../orari/agente_quadro.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null)
-  .then(j=>typeof premJ=="function"?premJ(j):j).then(j=>{if(j&&j.m&&Object.keys(j.m).length){Q=j;TT=null;console.log("[EdgeValor] agente: quadro di",Object.keys(j.m).length,"mercati al",j.al);}else console.warn("[EdgeValor] agente: quadro dei prezzi non disponibile, idee dalle sole posizioni");return Q;}).catch(()=>{ATT=null;return null;})),new Promise(f=>setTimeout(()=>f(null),ms))]);
+  .then(j=>typeof premJ=="function"?premJ(j):j).then(j=>{if(j&&j.m&&Object.keys(j.m).length){Q=j;TT=null;A.fo&&A.fo.entra(j.forn);console.log("[EdgeValor] agente: quadro di",Object.keys(j.m).length,"mercati al",j.al);}else console.warn("[EdgeValor] agente: quadro dei prezzi non disponibile, idee dalle sole posizioni");return Q;}).catch(()=>{ATT=null;return null;})),new Promise(f=>setTimeout(()=>f(null),ms))]);
  // simbolo di ogni mercato; [simbolo, 1] = quotato al contrario (USD/JPY sale = yen che scende); FONDO = segue un ETF: niente livello in prezzo
  const MK={SP500:"GSPC.INDX",NASDAQ:"NDX.INDX",DOW:"DJI.INDX",NIKKEI:"N225.INDX",RUSSELL:"IWM.US",EAFE:"EFA.US",EM:"EEM.US",GOLD:"XAUUSD.FOREX",SILVER:"XAGUSD.FOREX",PLATINUM:"XPTUSD.FOREX",PALLADIUM:"XPDUSD.FOREX",COPPER:"CPER.US",WTI:"USO.US",BRENT:"BNO.US",NATGAS:"UNG.US",GASOLINE:"UGA.US",CORN:"CORN.US",WHEAT:"WEAT.US",SOY:"SOYB.US",SUGAR:"CANE.US",US10Y:"IEF.US",USBOND:"TLT.US",BTC:"BTC-USD.CC",ETH:"ETH-USD.CC",EUR:"EURUSD.FOREX",GBP:"GBPUSD.FOREX",AUD:"AUDUSD.FOREX",NZD:"NZDUSD.FOREX",USD:"DXY.INDX",DXY:"DXY.INDX",JPY:["USDJPY.FOREX",1],CHF:["USDCHF.FOREX",1],CAD:["USDCAD.FOREX",1],MXN:["USDMXN.FOREX",1],BRL:["USDBRL.FOREX",1],ZAR:["USDZAR.FOREX",1]};
  const IX={"^GSPC":"GSPC.INDX","^NDX":"NDX.INDX","^DJI":"DJI.INDX","^N225":"N225.INDX","^GDAXI":"GDAXI.INDX","^STOXX50E":"STOXX50E.INDX","FTSEMIB.MI":"FTSEMIB.INDX","^FTSE":"FTSE.INDX","^HSI":"HSI.INDX"};
@@ -161,6 +161,6 @@
  async function domandaIdee(q,int,passo){const n=A.norma(q),i=trova(q);if(i)return mostra(i,passo);if(MAPPA.test(n)&&/\b(mercat\w*|markets?|fondi|funds|tutti|all)\b/.test(n))return mappa();
   if(/^(quali altri spunti|what other ideas)/.test(n)){const G=scelte(int,3).map(x=>x.id),L=scelte(int,4,x=>!G.includes(x.id));return L.length?Object.assign(oggi(int,L),{p:[tx("Eccone altri, dal più netto al meno netto.","Here are more, from the clearest to the least clear.")]}):oggi(int);}
   return null;}
- A.id={pronto,quadro:()=>Q,metti:q=>{Q=q;TT=null;},ricarica:()=>{Q=null;ATT=null;TT=null;},tutte,scelte,mostra,oggi,mappa,spunto,haEsempio,trova,domandaIdee,riga,del,tocco,CERCA,MAPPA,DOVEC,tipo,SET};
+ A.id={impara:(k,s)=>{MK[k]=s;if(/\.US$/.test(s))FONDO.add(s);},pronto,quadro:()=>Q,metti:q=>{Q=q;TT=null;q&&A.fo&&A.fo.entra(q.forn);},ricarica:()=>{Q=null;ATT=null;TT=null;},tutte,scelte,mostra,oggi,mappa,spunto,haEsempio,trova,domandaIdee,riga,del,tocco,CERCA,MAPPA,DOVEC,tipo,SET};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

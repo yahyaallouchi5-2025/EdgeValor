@@ -210,6 +210,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

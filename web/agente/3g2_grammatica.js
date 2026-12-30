@@ -295,7 +295,8 @@
   return R;});
  // ================================================================= CONDIZIONI. cn = {c formula, s specchio, n testo, ns testo dello specchio}; st = versione "stato" (nei gruppi con "e")
  const cn=(c,s,it,en,si,se)=>K.cn(c,s,it,en,si,se),cA=x=>K.conA(x),usa=(c,...x)=>x.forEach(z=>{if(z&&typeof z=="object"&&z.e&&!z.pz)c.usati.push(z);});
- const livello=(a,b)=>{if(typeof b=="number")return b;if(b.nudo&&(a.pz||a.e=="c"))return b.gi?lo(20):hi(20);b=suo(a,b);if(a.pz&&!b.p)throw new Error("prezzo contro una misura diversa");return b;};
+ const livello=(a,b)=>{if(typeof b=="number")return a&&b&&Math.abs(b)<1&&(a.sc&&Math.abs(a.sc[1])==100||/\*100\)*$/.test(a.e||""))?+(b*100).toFixed(2):b;   // "correlazione sotto 0,3", "IBS sotto 0,1": qui la scala e' 0-100
+  if(b.nudo&&(a.pz||a.e=="c"))return b.gi?lo(20):hi(20);b=suo(a,b);if(a.pz&&!b.p)throw new Error("prezzo contro una misura diversa");return b;};
  const sogg=(c,b)=>{if(typeof b=="number"){const x=c.s&&!c.s.pz?c.s:c.L.find(z=>!z.p)||c.s;return x&&!(x.p&&!x.alt)?x:PREZZO();}if(c.s&&c.s.alt)return c.s;return b.p&&!b.alt||!c.s?PREZZO():c.s;};
  const stato=(a,b,s,c)=>{b=livello(a,b);usa(c,a,b);if(typeof b=="object")c.cfr=[a,b];if(typeof b=="number"&&c.lat>0)c.liv0=b;return K.cfr(a,b,s>0);},incro=(a,b,s,c)=>{b=livello(a,b);usa(c,a,b);if(typeof b=="object")c.cfr=[a,b];if(typeof b=="number"&&c.lat>0)c.liv0=b;const r=K.inc(a,b,s);return r;},chiude=(a,b,s,c)=>{const r=incro(a,b,s,c);r.st=K.cfr(a,livello(a,b),s>0);return r;};
  // le due linee di cui si parla quando il complemento manca: "compra sopra", "quando la supera", "quando si incrociano"
