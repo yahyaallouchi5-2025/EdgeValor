@@ -143,8 +143,10 @@ const EB_LAB=(function(){
  function prova(f,K){const p=compila(f);if(p.err)return {err:p.err};try{const r=esegui(p.R,K);
   if(!r.compra!=!r.vendi){const z=new Array(K.c.length).fill(false);r.compra=r.compra||z;r.vendi=r.vendi||z;}      // una sola delle due frecce: l'altra resta vuota, chi legge le trova sempre tutte e due
   return r;}catch(e){return {err:e instanceof Err?e.message:"calcolo non riuscito"};}}
+ // frecce da disegnare: se una condizione resta vera per piu' candele di fila si segna solo la prima. La prova dei segnali usa sempre tutte le candele
+ const frecce=(a,b,L)=>{const o=new Array(L).fill(null);let p=0;for(let i=0;i<L;i++){const v=a&&a[i]?1:b&&b[i]?-1:0;if(v&&v!=p)o[i]=v;p=v;}return o;};
  // per il catalogo del grafico: a = linea principale, le altre, istogramma, segnali e livelli
- function calcola(K,p){const r=prova(p.f,K);if(r.err){console.warn("[EdgeValor] laboratorio:",r.err,"·",p.f);return null;}const o={linea:r.linea||N(K.c.length)};for(let i=2;i<7;i++)if(r["linea"+i])o["linea"+i]=r["linea"+i];if(r.isto)o.istogramma=r.isto;if(r.compra||r.vendi)o.sig=K.c.map((_,i)=>r.compra&&r.compra[i]?1:r.vendi&&r.vendi[i]?-1:null);if(r.livelli)o.livelli=r.livelli;return o;}
+ function calcola(K,p){const r=prova(p.f,K);if(r.err){console.warn("[EdgeValor] laboratorio:",r.err,"·",p.f);return null;}const o={linea:r.linea||N(K.c.length)};for(let i=2;i<7;i++)if(r["linea"+i])o["linea"+i]=r["linea"+i];if(r.isto)o.istogramma=r.isto;if(r.compra||r.vendi)o.sig=frecce(r.compra,r.vendi,K.c.length);if(r.livelli)o.livelli=r.livelli;return o;}
  /* ================================================================= PROVA DEI SEGNALI
     sig: 1 = acquisto, -1 = vendita, null/0 = niente, calcolato alla CHIUSURA della candela. Si agisce all'apertura della candela dopo.
     o = {verso: 1 solo acquisti | -1 solo vendite | 0 tutte e due, costo: % per operazione (andata e ritorno), da, a: tratto di storia,
@@ -171,6 +173,6 @@ const EB_LAB=(function(){
  // {n} nella formula di un indicatore pronto -> valore scelto dall'utente
  const riempi=(f,v)=>f.replace(/\{(\w+)\}/g,(_,k)=>{const x=v&&v[k];return typeof x=="number"&&isFinite(x)?(x<0?"("+x+")":String(x)):"0";});
  const servono=f=>{const p=compila(f),s=new Set();if(p.R)p.R.forEach(r=>{if(!r.L)(function g(n){if(n.s)s.add(n.s);if(n.f=="vwma")s.add("v");(Array.isArray(n.a)?n.a:n.op?[n.a,n.b]:[]).forEach(g);})(r.e);});return s;};
- return {prova,calcola,compila:f=>{const p=compila(f);return p.err?{err:p.err}:{ok:true,uscite:p.R.map(r=>r.nome).filter(n=>USC.test(n))};},servono,collauda,stagione,riempi,serie:SERIE,altri:ALTRI,simboli:{dollaro:"DXY.INDX",sp500:"GSPC.INDX",nasdaq:"NDX.INDX",oro:"XAUUSD.FOREX",argento:"XAGUSD.FOREX",rame:"CPER.US",bitcoin:"BTC-USD.CC",ethereum:"ETH-USD.CC",petrolio:"USO.US",gas:"UNG.US",euro:"EURUSD.FOREX",dow:"DJI.INDX",russell:"IWM.US",dax:"GDAXI.INDX",emergenti:"EEM.US",vix:"VIX.INDX",treasury:"IEF.US"},funzioni:FN,MAXF};
+ return {prova,calcola,frecce,compila:f=>{const p=compila(f);return p.err?{err:p.err}:{ok:true,uscite:p.R.map(r=>r.nome).filter(n=>USC.test(n))};},servono,collauda,stagione,riempi,serie:SERIE,altri:ALTRI,simboli:{dollaro:"DXY.INDX",sp500:"GSPC.INDX",nasdaq:"NDX.INDX",oro:"XAUUSD.FOREX",argento:"XAGUSD.FOREX",rame:"CPER.US",bitcoin:"BTC-USD.CC",ethereum:"ETH-USD.CC",petrolio:"USO.US",gas:"UNG.US",euro:"EURUSD.FOREX",dow:"DJI.INDX",russell:"IWM.US",dax:"GDAXI.INDX",emergenti:"EEM.US",vix:"VIX.INDX",treasury:"IEF.US"},funzioni:FN,MAXF};
 })();
 if(typeof module!="undefined"&&module.exports)module.exports=EB_LAB;
