@@ -68,22 +68,25 @@ begin
   insert into privato.agente_sale (giorno) values (oggi) on conflict do nothing;
   delete from privato.agente_sale where giorno < oggi;
   delete from privato.agente_voti where creato < now() - interval '12 months' and lezione is not true;   -- i voti non si tengono piu' di un anno
+  update privato.agente_voti set domanda = '-', risposta = null, nota = null, giusto_nome = null, oggetti = null, chi = '-'
+    where creato < now() - interval '12 months' and lezione and chi <> '-';                              -- delle lezioni restano parole e argomento
   select sale into v_sale from privato.agente_sale where giorno = oggi;
   v_chi := md5(u::text || v_sale);
+  perform pg_advisory_xact_lock(hashtextextended('agente_voto' || v_chi, 0));
   select count(*) into quanti from privato.agente_voti where chi = v_chi;
   if quanti >= 40 then return jsonb_build_object('ok', false, 'motivo', 'limite'); end if;
   d := privato.senza_riservati(p_dati->>'domanda', 400);
   if d is null then raise exception 'domanda mancante'; end if;
   r := privato.senza_riservati(p_dati->>'risposta', 1500);
   n := privato.senza_riservati(p_dati->>'nota', 400);
-  g := case when (p_dati->>'giusto') ~ '^[a-z0-9_]{2,40}$' then p_dati->>'giusto' end;
+  g := case when (p_dati->>'giusto') ~ '^[a-z][a-z0-9_]{1,39}$' and p_dati->>'giusto' <> 'constructor' then p_dati->>'giusto' end;
   if g is not null then                                  -- l'utente ha detto cosa intendeva: si completa il voto appena dato
     begin
       select array_agg(distinct left(w, 30) order by left(w, 30)) into k
         from (select w from jsonb_array_elements_text(coalesce(nullif(p_dati->>'chiave', ''), '[]')::jsonb) w where w !~ '[0-9@]' limit 24) x;
     exception when others then k := null;
     end;
-    select max(id) into vecchio from privato.agente_voti where chi = v_chi and voto = -1 and domanda = d;
+    select max(id) into vecchio from privato.agente_voti where chi = v_chi and voto = -1 and domanda = d and lezione is null;
     if vecchio is not null then
       update privato.agente_voti set giusto = g, giusto_nome = privato.senza_riservati(p_dati->>'giusto_nome', 80), chiave = k where id = vecchio;
       return jsonb_build_object('ok', true, 'completato', true);
@@ -95,14 +98,15 @@ begin
           case when p_dati->>'lingua' = 'en' then 'en' else 'it' end, left(p_dati->>'versione', 20), (p_dati->>'premium') = 'true', g, privato.senza_riservati(p_dati->>'giusto_nome', 80), k, v_chi);
   if v = -1 then
     begin
-      if (select count(*) from privato.email_admin_coda c where c.oggetto = 'Agente EdgeValor: risposta da migliorare'
+      perform pg_advisory_xact_lock(hashtextextended('agente_voto_email', 0));
+      if (select count(*) from privato.agente_voti where chi = v_chi and voto = -1) <= 3 and (select count(*) from privato.email_admin_coda c where c.oggetto = 'Agente EdgeValor: risposta da migliorare'
             and c.creata > now() - interval '24 hours') < 12 then
         insert into privato.email_admin_coda (oggetto, testo) values ('Agente EdgeValor: risposta da migliorare',
           'Motivo: ' || case m when 'capito' then 'non ha capito la domanda' when 'dato' then 'un dato è sbagliato' when 'incompleta' then 'risposta incompleta'
             when 'difficile' then 'difficile da capire' else 'altro' end || E'\n' ||
           coalesce('Nota: ' || n || E'\n', '') ||
           E'\nDomanda: ' || d || E'\n\nRisposta:\n' || coalesce(r, '-') || E'\n\n' ||
-          'Argomento capito: ' || coalesce(p_dati->>'argomento', '-') || ' · scheda: ' || coalesce(left(p_dati->>'scheda', 30), '-') ||
+          'Argomento capito: ' || coalesce(left(p_dati->>'argomento', 40), '-') || ' · scheda: ' || coalesce(left(p_dati->>'scheda', 30), '-') ||
           ' · lingua: ' || coalesce(left(p_dati->>'lingua', 2), 'it') || ' · piano: ' || case when p_dati->>'premium' = 'true' then 'Premium' else 'Basic' end ||
           E'\nQuando: ' || to_char(now() at time zone 'Europe/Rome', 'DD/MM/YYYY HH24:MI'));
       end if;
@@ -129,7 +133,7 @@ begin
         order by 2 desc limit 8) x), '[]'::jsonb),
     'ultime', coalesce((select jsonb_agg(jsonb_build_object('id', y.id, 'quando', y.creato, 'motivo', y.motivo, 'nota', y.nota, 'domanda', y.domanda,
         'risposta', y.risposta, 'argomento', y.argomento, 'scheda', y.scheda, 'lingua', y.lingua, 'premium', y.premium, 'giusto', y.giusto,
-        'giusto_nome', y.giusto_nome, 'lezione', y.lezione) order by y.id desc) from (
+        'giusto_nome', y.giusto_nome, 'chiave', y.chiave, 'lezione', y.lezione) order by y.id desc) from (
         select * from privato.agente_voti where voto = -1 order by id desc limit 40) y), '[]'::jsonb));
 end $$;
 revoke all on function public.admin_agente_voti() from public, anon;
@@ -140,7 +144,8 @@ create or replace function public.admin_agente_lezione(p_voto bigint, p_ok boole
 language plpgsql security definer set search_path = '' as $$
 begin
   if not privato.e_admin() then raise exception 'non autorizzato'; end if;
-  update privato.agente_voti set lezione = p_ok where id = p_voto and giusto is not null and chiave is not null;
+  update privato.agente_voti set lezione = p_ok where id = p_voto and giusto is not null
+    and (not p_ok or (select count(*) from unnest(chiave) w where w !~ '^x[a-z]x$') >= 2);
   if not found then raise exception 'lezione non trovata'; end if;
   return jsonb_build_object('ok', true);
 end $$;

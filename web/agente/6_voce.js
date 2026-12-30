@@ -24,7 +24,7 @@
  const correggi=t=>{let s=" "+String(t||"").trim()+" ";const m=s.toLowerCase();s=m;CORR.forEach(([r,x])=>{s=s.replace(r,x);});s=s.replace(/\b(dell|sull|all|nell|dall|quell|cos|com|dov|un|l) (?=[aeiouèh]\S)/g,"$1'").replace(/\b(cos|com|dov|c) (?=è)/g,"$1'").replace(/\s+/g," ").trim();return s.charAt(0).toUpperCase()+s.slice(1);};
  // ================================================================= DALLA RISPOSTA ALLA VOCE: una o due frasi, con i simboli detti a parole
  const VOCI={it:/siri|premium|enhanced|natural|isabella|elsa|diego|google italiano|federica|alice|emma/i,en:/siri|premium|enhanced|natural|aria|jenny|google uk english female|google us|samantha|daniel/i};
- function dici(t,l){const en=l=="en";let s=" "+String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&[a-z]+;/g," ")+" ";
+ function dici(t,l){const en=l=="en";let s=" "+String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,"").replace(/&[a-z]+;/g," ")+" ";
   s=s.replace(/[«»“”"]/g,"").replace(/\bS&P 500\b/g,en?"S and P 500":"S e P 500").replace(/([A-Z]{3})\/([A-Z]{3})/g,(m,a,b)=>valuta(a,en)+" "+valuta(b,en)).replace(/\bCOT\b/g,"cot").replace(/\bETF\b/g,en?"E T F":"e ti effe").replace(/\bMVRV\b/g,en?"M V R V":"emme vu erre vu").replace(/\bGDP\b/g,"G D P").replace(/\bPIL\b/g,"pil").replace(/\bUSA\b/g,en?"U S":"Stati Uniti");
   s=en?s.replace(/(\d),(\d{3})\b/g,"$1$2"):s.replace(/(\d)\.(\d{3})\b/g,"$1$2");                                                  // 4.224 -> 4224
   s=s.replace(/([−–-])(?=\d)/g,en?" minus ":" meno ").replace(/\+(?=\d)/g,en?" plus ":" più ").replace(/±/g,en?" plus or minus ":" più o meno ").replace(/(\d) ?%/g,en?"$1 percent":"$1 per cento").replace(/\$ ?([\d.,]+)/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?\$/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?€/g,en?"$1 euros":"$1 euro").replace(/€ ?([\d.,]+)/g,en?"$1 euros":"$1 euro").replace(/(\d)×/g,en?"$1 times":"$1 volte").replace(/[()]/g,", ").replace(/\s*[·|/]\s*/g,", ").replace(/ ,/g,",").replace(/,\s*,/g,",").replace(/,\s*\./g,".");
@@ -59,7 +59,7 @@
  const errore=e=>{const d=PASSI.dettatura();return {"not-allowed":{err:T("Il microfono è bloccato. Lo sblocchi così:","The microphone is blocked. Here is how to unblock it:"),passi:PASSI.mic()},"service-not-allowed":d?{err:T("La Dettatura del dispositivo è spenta. La accendi così:","Dictation is off on this device. Here is how to turn it on:"),passi:d}:{err:TASTIERA()},"audio-capture":{err:T("Non trovo un microfono collegato.","I can't find a connected microphone.")},network:{err:T("La trascrizione non è raggiungibile: controlla la connessione.","Transcription can't be reached: check your connection."),passi:[]},"language-not-supported":{err:TASTIERA()}}[e]||{err:T("L'ascolto si è interrotto.","Listening stopped."),passi:[]};};
  function ascolta(lingua,{parziale=()=>{},partito=()=>{},suono=()=>{}}={}){return new Promise(async fine=>{
    if(!SR){fine({err:TASTIERA()});return;}fermaAscolto();let finale="",ultimo="",chiuso=false,sil=0,g=0;const r=rec=new SR();r.lang=lingua=="en"?"en-US":"it-IT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-   try{if(SR.available&&await SR.available({langs:[r.lang],processLocally:true})=="available")r.processLocally=true;}catch(e){}            // sul dispositivo, dove il browser lo sa fare
+   try{if(SR.available&&await SR.available({langs:[r.lang],processLocally:true})=="available")r.processLocally=true;}catch(e){}if(rec!==r){fine({t:"",via:1});return;}            // sul dispositivo, dove il browser lo sa fare
    const chiudi=x=>{if(chiuso)return;chiuso=true;clearTimeout(sil);clearTimeout(g);if(rec==r)rec=null;try{r.onend=r.onresult=r.onerror=null;r.abort();}catch(e){}fine(x);};r._chiudi=chiudi;r._testo=()=>correggi(finale||ultimo);
    r.onstart=()=>{clearTimeout(g);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
    r.onresult=e=>{let f="",p="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else p+=x[0].transcript;}finale=f.trim();ultimo=(f+p).trim();parziale(correggi(ultimo));clearTimeout(sil);sil=setTimeout(()=>chiudi({t:correggi(finale||ultimo)}),finale&&!p?700:1700);};
@@ -68,10 +68,10 @@
    try{r.start();}catch(e){console.warn("[EdgeValor] agente: microfono",e);chiudi({err:TASTIERA()});}});}
  function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
  // ================================================================= DETTATURA: il tasto microfono dentro il campo
- let detta=false;
+ let detta=false,annulla=false;
  async function dettatura(){const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
   if(!SR){avviso(TASTIERA());C.focus();return;}detta=true;F.classList.add("ascolta");const prima=C.value,ph=C.placeholder;C.placeholder=T("Ti ascolto…","Listening…");C.readOnly=true;
-  const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;P._alta();
+  const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;if(annulla){annulla=false;C.value=prima;P._alta();return;}P._alta();
   if(x.err){avviso(x.err,x.passi,dettatura);if(!x.passi)C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima){C.focus();return;}EA.manda(q);}
  // messaggio sopra il campo; con i passi resta finche' l'utente non lo chiude o riprova, da solo sparisce dopo 7 secondi
  function avviso(t,passi,riprova){const P=document.getElementById("ag"),v=$1(".agvoce-n",P);if(v)v.remove();const d=document.createElement("div");d.className="agvoce-n";d.setAttribute("role","status");d.innerHTML=`<p>${S.es(t)}</p>${passi&&passi.length?`<ol>${passi.map(x=>`<li>${S.es(x)}</li>`).join("")}</ol>`:""}${passi?`<div><button type="button" class="agb pr" data-riprova>${T("Riprova","Try again")}</button><button type="button" class="agb" data-no>${T("Scrivo io","I'll type")}</button></div>`:""}`;$1(".agx-f",P).before(d);
@@ -84,7 +84,7 @@
  async function avvia(){if(LV){chiudi();return;}if(!SR){avviso(TASTIERA());const c=$1("#ag .agx-f textarea");if(c)c.focus();return;}
   if(TTS){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;TTS.speak(u);}catch(e){}}                                                     // iPhone: la voce si sblocca solo dentro un tocco
   LV={el:barra(),vuoti:0,prop:"",primo:true,l:EN()?"en":"it",fermo:false};console.log("[EdgeValor] agente: conversazione dal vivo");giro();}
- function chiudi(){if(!LV)return;const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
+ function chiudi(){if(detta)annulla=true;if(!LV){fermaAscolto();return;}const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
  const SI=/^(s[iì]|certo|ok|okay|vai|va bene|volentieri|perché no|dai|procedi|yes|yeah|sure|go ahead|please|go on|continue)[ .!,]*(grazie|thanks|vai|pure)?[ .!]*$/i,NO=/^(no|no grazie|non ora|no thanks|not now)[ .!]*$/i,BASTA=/^(basta|stop|fermati|chiudi|esci|ciao|a dopo|grazie basta|enough|close|bye|goodbye|quit)[ .!]*$/i;
  async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
    const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
@@ -95,6 +95,6 @@
    mostra("penso",T("Ci penso","Thinking"),q);const r=await EA.manda(q);if(LV!=v)return;if(!r){continue;}v.l=r.lingua||v.l;v.prop=proposta(r);
    await parla(parlato(r,v.primo),v.l);v.primo=false;}}
  async function parla(t,l){const v=LV;if(!v)return;mostra("parlo",T("Rispondo","Answering"),T("Tocca per interrompere","Tap to interrupt"));await pronuncia(t,l);if(LV==v)await new Promise(f=>setTimeout(f,250));}       // 250 ms: il microfono non sente l'ultima parola
- addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden&&LV)chiudi();});
+ addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden)chiudi();});
  EA.voce={dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
 })();

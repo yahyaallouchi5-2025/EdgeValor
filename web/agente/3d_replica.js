@@ -22,7 +22,7 @@
  const inElenco=t=>t&&S.titolo(t)||null,nomeT=x=>{const e=inElenco(x.t);return S.corto((e?e.n:String(x.nome||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())).replace(/^The /,""));},etf=t=>(inElenco(t)||{}).s=="ETF";
  const unisci=L=>L.length<2?L[0]||"":L.slice(0,-1).join(", ")+(!EN()&&/^(<b>)?[EeÈ]/.test(L[L.length-1])?" ed ":tx(" e "," and "))+L[L.length-1];
  let MI=null;const portafogli=()=>MI||(MI=file("miliardari.json").then(j=>{if(!j||!j.investitori){MI=null;return null;}return j;}));
- const TI={},titolo=t=>TI[t]||(TI[t]=file("titoli/"+encodeURIComponent(t.replace("^","_"))+".json").then(j=>{const d=((j&&j.d)||[]).map(r=>[r[0],+r[1]]).filter(r=>r[1]>0);return d.length>60?d:null;}));
+ const TI={},titolo=t=>TI[t]||(TI[t]=file("titoli/"+encodeURIComponent(t.replace("^","_"))+".json").then(j=>{if(!j)delete TI[t];const d=((j&&j.d)||[]).map(r=>[r[0],+r[1]]).filter(r=>r[1]>0);return d.length>60?d:null;}));
  const ordine=()=>Object.keys(K.inv).sort((a,b)=>K.inv[b].cagr-K.inv[a].cagr),batte=x=>x.cagr>x.sp+.5,quanti=()=>ordine().filter(k=>batte(K.inv[k])).length;
  // ------------------------------------------------------------------ ADESSO: i prezzi di oggi contro quelli a cui ha comprato
  async function adesso(id,passo){const m=await portafogli(),v=m&&m.investitori.find(x=>x.id==id);if(!v)return null;passo(tx(`Prendo i prezzi dei suoi ${Math.min(20,v.pos.length)} titoli principali`,`Fetching prices for the top ${Math.min(20,v.pos.length)} holdings`));

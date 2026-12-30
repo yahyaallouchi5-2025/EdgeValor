@@ -30,7 +30,7 @@
  ["pointerdown","keydown","wheel","touchmove","scroll"].forEach(n=>addEventListener(n,()=>{tocco=Date.now();},{passive:true,capture:true}));
  // un testo iniziato (idea, commento, modulo) non si perde: si riprova al giro dopo
  const scrive=()=>[...document.querySelectorAll("textarea,[contenteditable=true]")].some(e=>e.offsetParent&&String(e.value||e.textContent||"").trim())
-  ||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  ||(a=>/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||"")&&!(a.closest&&a.closest("#ag")))(document.activeElement||{})||!!document.querySelector("#ag.agvivo,#ag.pensa");
  function ricarica(subito){if(!nuova||(!subito&&Date.now()-tocco<60000)||scrive())return;
   const p=(leggi("ebVerN")||"").split("|"),n=p[0]==String(nuova)?+p[1]||0:0;
   if(n>=3||Date.now()-(+leggi("ebVer")||0)<30000)return;

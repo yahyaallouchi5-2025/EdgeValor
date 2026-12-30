@@ -10,7 +10,7 @@
 (function(radice){
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa,R=A.ra,{tx,B,es,se,pc,nu,con,Con,vb,dq,cSolito,cAnalizza}=S;
  let C={},K=null,M={o:null,t:null,r:null,l:null,tono:"",n:0};
- A.concetto=id=>C[id];
+ A.concetto=id=>Object.prototype.hasOwnProperty.call(C,id)?C[id]:undefined;
  let QE=new Map();                                             // domanda proposta dall'agente -> argomento: qui non si sbaglia mai
  A.conoscenza=k=>{K=k;QE=new Map();k.concetti.forEach(c=>[c.qi,c.qe].forEach(q=>QE.set(A.parole(q).join(" "),c.id)));C={};k.concetti.forEach(c=>C[c.id]=c);A.preparaOggetti(k.entita);A.vocabolario(k.vocabolario);A.preparaNomi(k.concetti);if(A.legami)A.legami(k.legami);if(A.re)A.re.metti(k.replica);};
  const tit=c=>S.lingua()=="en"?c.en[0]:c.it[0];
@@ -71,7 +71,7 @@
  const passi=(id,o)=>{const f=PASSI[id];if(!f)return null;const [L,a,n]=f(o);return {p:[S.fraseC(C[id],"d")],v:[{k:"passi",r:L}],b:a?[Object.assign({n},a)]:[],s:seguito(C[id])};};
  const inG=(...g)=>i=>i.m&&g.includes(i.m.g),GRUPPI_I=[[/\b(forex|valut\w*|cambi|currenc\w*|fx)\b/,inG("Valute")],[/\b(metall\w*|metals?)\b/,inG("Metalli")],[/\b(energ\w*|petrol\w*|oil)\b/,inG("Energia")],[/\b(agricol\w*|cereali|grains?|farm\w*)\b/,inG("Cereali","Soft","Bestiame")],[/\b(materie prime|commodit\w*)\b/,inG("Metalli","Energia","Cereali","Soft","Bestiame")],[/\b(crypto|cripto\w*|coins?)\b/,i=>i.m&&["BTC","ETH"].includes(i.k)],[/\b(borse?|indic[ei]|azion\w*|stocks?|indices|index|equit\w*)\b/,i=>i.tipo=="settori"||i.m&&i.m.g=="Indici azionari"],[/\b(obbligazion\w*|bond\w*|titoli di stato|treasur\w*)\b/,inG("Tassi USA")]];
  // ================================================================= LA DOMANDA
- async function chiedi(q,opz={}){const passo=opz.passo||(()=>{});q=String(q||"").trim();if(!q)return null;await S.aggiorna();if(S.ST.az&&!A._tit){A.preparaTitoli(S.ST.az.titoli,K.ambigue);A._tit=1;}
+ async function chiedi(q,opz={}){const passo=opz.passo||(()=>{});q=String(q||"").trim().slice(0,400);if(!q)return null;const M0={o:M.o,t:M.t,l:M.l,tono:M.tono},q0=q;q=A.numeri(q,A.linguaParole(q)||(typeof EB_LANG!="undefined"?EB_LANG:"it"));await S.aggiorna();if(S.ST.az&&!A._tit){A.preparaTitoli(S.ST.az.titoli,K.ambigue);A._tit=1;}
   const x=A.capisci(q),t=A.norma(q),ui=typeof EB_LANG!="undefined"?EB_LANG:"it";S.lingua(x.lingua||(M.n?S.lingua():ui));
   let O=x.oggetti.slice(),c=C[x.argomento]||null,atto=x.atto,tono=tonoDi(t);let forte=!!c&&(x.nomi[c.id]||0)>0;if(c&&!forte&&x.pt<.32)c=null;
   if(!c&&["def","leggi","fonte","affidabile"].includes(atto)){const n=Object.keys(x.nomi).sort((a,b)=>x.nomi[b]-x.nomi[a])[0];if(n){c=C[n];forte=true;}}      // la rete e' incerta ma nella frase c'e' il nome di un argomento
@@ -84,7 +84,7 @@
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
   if(!O.length&&A.dv){const z=A.dv.qui(q);if(z){O=[z];if(!c||!(c.t||"").includes("p"))c=null;if(["fuori","ciao"].includes(atto))atto="stato";}}                      // "com'e' messa l'economia qui?"
-  const o=O[0]||null,P=R.periodo(q),fine=r=>chiudi(r,q,o,c,atto,x);
+  const o=O[0]||null,P=R.periodo(q),fine=r=>{const z=chiudi(r,q0,o,c,atto,x);if(z)z.prima=M0;return z;};
   // --- parole che non lasciano dubbi: correggono l'argomento scelto dalla rete ---
   if(o&&/\b(insieme (a|al|all|allo|alla|ai|agli|alle|con)|together with|correlat\w*|correlazion\w*|correlation)\b/.test(t.replace(/'/g," "))){c=C.corr;forte=true;}
   if(atto=="quando"&&c&&["cot","punteggio","segnali","speculatori"].includes(c.id)){c=C.uscita_cot;forte=true;}
@@ -215,7 +215,7 @@
  const NOTA_I={assets:i=>i.m,mercati:i=>true,sig:i=>true,pairs:i=>i.m&&/Valut|Forex/.test(i.m.g||""),mkt:i=>i.tipo=="legame"||i.tipo=="settori",corr:i=>i.tipo=="legame",volat:i=>i.tipo=="calma",azioni:i=>i.tipo=="settori"};
  const benvenuto=()=>({p:[tx("Ciao, sono l'<b>Agente EdgeValor</b>. Leggo i dati del terminale, te li spiego e ti porto dove serve.","Hi, I'm the <b>EdgeValor Agent</b>. I read the terminal's data, explain it and take you where you need to go."),tx("Per cominciare bene: cosa ti interessa di più?","To start well: what interests you most?")],v:[],b:[],
   scelte:[["inv",tx("Investire nel lungo periodo","Long-term investing"),"port"],["trad",tx("Fare trading","Trading"),"assets"],["eco",tx("Capire l'economia","Understanding the economy"),"paesi"],["cry",tx("Crypto","Crypto"),"btc"]],s:[]});
- radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,dv:A.dv,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:()=>M,azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
+ radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,dv:A.dv,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:x=>x?(M=Object.assign({o:null,t:null,r:null,l:null,tono:"",n:1},x)):Object.assign({},M),azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
  A.dialogo={chiedi,note};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

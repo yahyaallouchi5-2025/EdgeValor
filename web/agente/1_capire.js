@@ -134,10 +134,20 @@
  const L_IT=new Set("il lo gli un una uno del dello della dell dei degli delle dal dalla dall dai nel nella nell nei nelle sul sulla sull sui sulle al alla all ai alle col che chi cosa cos come quando quanto quanta quanti quante quale quali perche dove con per tra non sono mi ti ci si se mio mia miei oggi adesso ora vuol dire fammi dammi dimmi spiegami mostrami apri portami piu meno questo questa quello e' ed oppure anche senza dopo prima meglio peggio sta stanno va vanno ha hanno devo posso conviene significa funziona".split(" ")),
   L_EN=new Set("the an is are was were what how when which who why where of on at for with from to do does did can my your you it this that today now mean means show tell explain open give take more less should would will if and or than about buy sell work works better worse best worst have has i'm".split(" "));
  function linguaDi(P,l){let i=0,e=0;P.forEach(w=>{if(L_IT.has(w))i++;if(L_EN.has(w))e++;});if(i!=e)return i>e?"it":"en";const d=l[1]-l[0];return Math.abs(d)>2.5&&P.length>1?(d>0?"en":"it"):null;}
+ const linguaParole=q=>{let i=0,e=0;parole(q).forEach(w=>{if(L_IT.has(w))i++;if(L_EN.has(w))e++;});return i==e?null:i>e?"it":"en";};
+ // i numeri come li scrive chi chiede: 10,000 · 1,500.50 · 4.125% (inglese) e 10.000 · 1.500,50 · 4,125% (italiano) -> formato italiano, quello che norma() legge
+ const ACC=/^\s*(?:€|\$|£|euros?\b|eur\b|usd\b|dollar[io]?s?\b)(?!\s*(?:al|a|per|\/)\s*l(?:itr|iter|\b))/i,DAV=/(?:€|\$|£|\beur|\busd)\s*$/i;
+ const numeri=(q,l)=>{q=String(q);const prezzi=!/%/.test(q)&&/\bstop\b/i.test(q)&&/\b(?:target|obiettiv\w*|take profit|tp|uscit\w*|exit)\b/i.test(q)&&/\d\.(?:\d{1,2}|\d{4,})(?!\d)/.test(q);
+  return q.replace(/\d[\d.,]*\d/g,(n,k)=>{const dopo=q.slice(k+n.length),soldi=ACC.test(dopo)||DAV.test(q.slice(0,k)),perc=/^\s*%/.test(dopo);
+   if(/^\d{1,3}(?:\.\d{3})+,\d+$|^\d{1,3}(?:\.\d{3}){2,}$/.test(n))return n;                                            // 1.500,50 · 1.500.000
+   if(/^\d{1,3}(?:,\d{3})+\.\d+$|^\d{1,3}(?:,\d{3}){2,}$/.test(n))return n.replace(/,/g,"").replace(".",",");           // 1,500.50 · 1,500,000
+   if(/^\d{1,3},\d{3}$/.test(n))return !perc&&n[0]!="0"&&(l=="en"||soldi)?n.replace(",",""):n;                          // 10,000 euro
+   if(/^\d{1,3}\.\d{3}$/.test(n))return perc||n[0]=="0"||!soldi&&(l=="en"||prezzi)?n.replace(".",","):n;                // 1.500 euro = mille; 4.125%, 1.085 = decimali
+   return /^\d+\.\d+$/.test(n)?n.replace(".",","):n;});};
  function capisci(q){const {O,tok,num}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P);
   const T=R.t.slice();MO.arg.forEach((id,i)=>{if(nomi[id])T[i]+=2.2*nomi[id];});
   const pa=morbido(R.a),pt=morbido(T),ia=pa.map((v,i)=>[v,MO.atti[i]]).sort((a,b)=>b[0]-a[0]),it=pt.map((v,i)=>[v,MO.arg[i]]).sort((a,b)=>b[0]-a[0]);
   return {q,tok,oggetti:O,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
- Object.assign(A,{NB,norma,parole,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{NB,norma,parole,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
