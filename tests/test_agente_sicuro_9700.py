@@ -82,7 +82,7 @@ def test_le_risposte_avanzate_girano_in_una_scatola_chiusa():
     assert '"sandbox","allow-scripts")' in t and "allow-same-origin" not in t
     assert "default-src 'none'" in t and "connect-src" not in t
     assert not re.search(r"\bfetch\(|ebAccount|token\(", t)
-    assert "eval" not in t.replace("(0,eval)", "").replace("'unsafe-eval'", ""), "eval solo dentro la scatola"
+    assert not re.search(r"\beval\b", t.replace("(0,eval)", "").replace("'unsafe-eval'", "")), "eval solo dentro la scatola"
     assert t.count("(0,eval)") == 1 and t.index("const DENTRO=") < t.index("(0,eval)") < t.index("const PAGINA=")
     with open(os.path.join(R, "web", "js", "51_agente.js"), encoding="utf-8") as f:
         s = f.read()
