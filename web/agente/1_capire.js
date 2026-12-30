@@ -78,6 +78,7 @@
    if(b&&val(a)&&val(b)&&a.o.k!=b.o.k&&b.da==a.a){const s=[a.o.k,b.o.k].sort((p,q)=>VALUTE.indexOf(p)-VALUTE.indexOf(q)).join("");
     O.push({t:"f",k:s});const z=fuori.indexOf("xmx");if(z>=0)fuori.splice(z,2,"xfx");j++;}
    else O.push(a.o);}
+  O.forEach(o=>{if(o.t=="m"&&o.k=="USD")o.k="DXY";});                       // il dollaro da solo = l'indice del dollaro, quello che si vede nel Report COT
   return {O,tok:fuori,num};}
  // --- tracce: parole, coppie di parole e pezzi di parola, trasformati in numeri di casella ---
  const imp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)%NB;};

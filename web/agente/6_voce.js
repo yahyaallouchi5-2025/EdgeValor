@@ -9,6 +9,9 @@
      nessun costo, nessun limite nostro. L'audio NON passa da EdgeValor: qui arriva solo il testo. Dove il browser sa trascrivere sul
      dispositivo si usa quello.
    DOVE NON C'E' (Firefox; app installata su iPhone vecchi): il tasto porta sul campo e ricorda il microfono della tastiera.
+   SE E' BLOCCATO (Ya: "trova strategie se lo bloccano da app"): il permesso lo puo' ridare solo l'utente, quindi l'agente gli mostra
+     i passi esatti del SUO dispositivo (iPhone, Android, Mac, Windows; app o browser) e il tasto Riprova. Su iPhone e Mac il
+     riconoscimento usa la Dettatura di sistema: se e' spenta spiega dove accenderla. In ogni caso resta il microfono della tastiera.
    GUARDIANO: se il microfono non parte entro 3 secondi, o il browser lo rifiuta, si torna alla scrittura con un messaggio chiaro.
    DEBUG (F12): ebAgente.voce.stato(); ebAgente.voce.parlato(ultimaRisposta) = la frase che direbbe */
 (function(){
@@ -46,15 +49,21 @@
  let zitto=null;                                                 // interrompe la voce in corso
  // ================================================================= ASCOLTARE: una frase -> testo (null = niente detto, oppure errore gia' spiegato)
  let rec=null;
- const errore=e=>({"not-allowed":T("Il microfono è bloccato: consentilo dalle impostazioni del browser, poi riprova.","The microphone is blocked: allow it in the browser settings, then try again."),"service-not-allowed":TASTIERA(),"audio-capture":T("Non trovo un microfono collegato.","I can't find a connected microphone."),network:T("La trascrizione non è raggiungibile: controlla la connessione.","Transcription can't be reached: check your connection."),"language-not-supported":TASTIERA()})[e]||"";
+ const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(UA),MAC=!IOS&&/Macintosh/.test(UA),SAFARI=/^((?!chrome|android|crios|edg|firefox).)*safari/i.test(UA),INAPP=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
  const TASTIERA=()=>telefono()?T("Qui l'ascolto non è disponibile: tocca il microfono della tastiera e detta la domanda.","Listening is not available here: tap the microphone on your keyboard and dictate the question."):T("Questo browser non sa trascrivere la voce. Funziona con Chrome, Edge e Safari.","This browser cannot transcribe speech. It works in Chrome, Edge and Safari.");
+ // i passi per ridare il permesso, sul dispositivo che l'utente ha in mano
+ const PASSI={mic:()=>IOS?[T("Apri Impostazioni, App, Safari","Open Settings, Apps, Safari"),T("Tocca Microfono e scegli Consenti","Tap Microphone and choose Allow")]
+   :ANDROID?INAPP?[T("Apri Impostazioni, App, EdgeValor","Open Settings, Apps, EdgeValor"),T("Autorizzazioni, Microfono, Consenti","Permissions, Microphone, Allow")]:[T("Tocca l'icona accanto all'indirizzo del sito","Tap the icon next to the site address"),T("Autorizzazioni, Microfono, Consenti","Permissions, Microphone, Allow")]
+   :[INAPP?T("Apri il menu dell'app (tre puntini in alto) e scegli le autorizzazioni","Open the app menu (three dots at the top) and choose permissions"):SAFARI?T("Safari, Impostazioni, Siti web, Microfono: scegli Consenti per edgevalor.com","Safari, Settings, Websites, Microphone: choose Allow for edgevalor.com"):T("Fai clic sull'icona a sinistra dell'indirizzo e consenti il microfono","Click the icon to the left of the address and allow the microphone"),MAC?T("Se non basta: Impostazioni di Sistema, Privacy e sicurezza, Microfono, e attiva il browser","If that is not enough: System Settings, Privacy & Security, Microphone, and turn on the browser"):T("Se non basta: Impostazioni di Windows, Privacy, Microfono, e attiva il browser","If that is not enough: Windows Settings, Privacy, Microphone, and turn on the browser")],
+  dettatura:()=>IOS?[T("Apri Impostazioni, Generali, Tastiera","Open Settings, General, Keyboard"),T("Accendi Abilita Dettatura","Turn on Enable Dictation")]:MAC&&SAFARI?[T("Apri Impostazioni di Sistema, Tastiera","Open System Settings, Keyboard"),T("Accendi Dettatura","Turn on Dictation")]:null};
+ const errore=e=>{const d=PASSI.dettatura();return {"not-allowed":{err:T("Il microfono è bloccato. Lo sblocchi così:","The microphone is blocked. Here is how to unblock it:"),passi:PASSI.mic()},"service-not-allowed":d?{err:T("La Dettatura del dispositivo è spenta. La accendi così:","Dictation is off on this device. Here is how to turn it on:"),passi:d}:{err:TASTIERA()},"audio-capture":{err:T("Non trovo un microfono collegato.","I can't find a connected microphone.")},network:{err:T("La trascrizione non è raggiungibile: controlla la connessione.","Transcription can't be reached: check your connection."),passi:[]},"language-not-supported":{err:TASTIERA()}}[e]||{err:T("L'ascolto si è interrotto.","Listening stopped."),passi:[]};};
  function ascolta(lingua,{parziale=()=>{},partito=()=>{},suono=()=>{}}={}){return new Promise(async fine=>{
    if(!SR){fine({err:TASTIERA()});return;}fermaAscolto();let finale="",ultimo="",chiuso=false,sil=0,g=0;const r=rec=new SR();r.lang=lingua=="en"?"en-US":"it-IT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
    try{if(SR.available&&await SR.available({langs:[r.lang],processLocally:true})=="available")r.processLocally=true;}catch(e){}            // sul dispositivo, dove il browser lo sa fare
    const chiudi=x=>{if(chiuso)return;chiuso=true;clearTimeout(sil);clearTimeout(g);if(rec==r)rec=null;try{r.onend=r.onresult=r.onerror=null;r.abort();}catch(e){}fine(x);};r._chiudi=chiudi;r._testo=()=>correggi(finale||ultimo);
    r.onstart=()=>{clearTimeout(g);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
    r.onresult=e=>{let f="",p="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else p+=x[0].transcript;}finale=f.trim();ultimo=(f+p).trim();parziale(correggi(ultimo));clearTimeout(sil);sil=setTimeout(()=>chiudi({t:correggi(finale||ultimo)}),finale&&!p?700:1700);};
-   r.onerror=e=>{console.info("[EdgeValor] agente: ascolto",e.error);if(e.error=="no-speech"||e.error=="aborted")chiudi({t:""});else chiudi({err:errore(e.error)||T("L'ascolto si è interrotto: riprova.","Listening stopped: try again.")});};r.onend=()=>chiudi({t:correggi(finale||ultimo)});
+   r.onerror=e=>{console.info("[EdgeValor] agente: ascolto",e.error);if(e.error=="no-speech"||e.error=="aborted")chiudi({t:""});else chiudi(errore(e.error));};r.onend=()=>chiudi({t:correggi(finale||ultimo)});
    g=setTimeout(()=>chiudi({err:TASTIERA()}),3000);
    try{r.start();}catch(e){console.warn("[EdgeValor] agente: microfono",e);chiudi({err:TASTIERA()});}});}
  function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
@@ -63,8 +72,10 @@
  async function dettatura(){const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
   if(!SR){avviso(TASTIERA());C.focus();return;}detta=true;F.classList.add("ascolta");const prima=C.value,ph=C.placeholder;C.placeholder=T("Ti ascolto…","Listening…");C.readOnly=true;
   const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;P._alta();
-  if(x.err){avviso(x.err);C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima){C.focus();return;}EA.manda(q);}
- function avviso(t){const P=document.getElementById("ag"),v=$1(".agvoce-n",P);if(v)v.remove();const d=document.createElement("p");d.className="agvoce-n";d.setAttribute("role","status");d.textContent=t;$1(".agx-f",P).before(d);setTimeout(()=>d.remove(),7000);}
+  if(x.err){avviso(x.err,x.passi,dettatura);if(!x.passi)C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima){C.focus();return;}EA.manda(q);}
+ // messaggio sopra il campo; con i passi resta finche' l'utente non lo chiude o riprova, da solo sparisce dopo 7 secondi
+ function avviso(t,passi,riprova){const P=document.getElementById("ag"),v=$1(".agvoce-n",P);if(v)v.remove();const d=document.createElement("div");d.className="agvoce-n";d.setAttribute("role","status");d.innerHTML=`<p>${S.es(t)}</p>${passi&&passi.length?`<ol>${passi.map(x=>`<li>${S.es(x)}</li>`).join("")}</ol>`:""}${passi?`<div><button type="button" class="agb pr" data-riprova>${T("Riprova","Try again")}</button><button type="button" class="agb" data-no>${T("Scrivo io","I'll type")}</button></div>`:""}`;$1(".agx-f",P).before(d);
+  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();if("riprova" in b.dataset)riprova();else $1(".agx-f textarea",P).focus();};if(!passi)setTimeout(()=>d.remove(),7000);}
  // ================================================================= DAL VIVO
  let LV=null;                                                    // {el, vuoti, prop, primo, l, vivo}
  function barra(){const P=document.getElementById("ag"),d=document.createElement("div");d.className="aglive";d.innerHTML=`<button type="button" class="agl-o" aria-label="${T("Interrompi o parla","Interrupt or speak")}"><i></i><i></i>${EA.VOLTO}</button><div class="agl-t"><b></b><span></span></div><button type="button" class="agx-b agl-x" aria-label="${T("Chiudi la conversazione a voce","End the voice conversation")}" title="${T("Chiudi","Close")}"><svg class="agi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -77,7 +88,7 @@
  const SI=/^(s[iì]|certo|ok|okay|vai|va bene|volentieri|perché no|dai|procedi|yes|yeah|sure|go ahead|please|go on|continue)[ .!,]*(grazie|thanks|vai|pure)?[ .!]*$/i,NO=/^(no|no grazie|non ora|no thanks|not now)[ .!]*$/i,BASTA=/^(basta|stop|fermati|chiudi|esci|ciao|a dopo|grazie basta|enough|close|bye|goodbye|quit)[ .!]*$/i;
  async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
    const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
-   if(x.err){avviso(x.err);chiudi();return;}
+   if(x.err){chiudi();avviso(x.err,x.passi,avvia);return;}
    if(!x.t){if(++v.vuoti>=2){v.fermo=true;mostra("fermo",T("Tocca il cerchio per parlare","Tap the circle to speak"),"");return;}continue;}v.vuoti=0;
    if(BASTA.test(x.t)){await parla(T("A presto.","See you soon."),v.l);chiudi();return;}
    let q=x.t;if(v.prop&&SI.test(q))q=v.prop;else if(NO.test(q)){v.prop="";await parla(T("Va bene. Dimmi pure.","All right. Go ahead."),v.l);continue;}

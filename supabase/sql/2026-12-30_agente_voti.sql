@@ -9,6 +9,7 @@
 --   sbagliate. Ai browser degli altri arriva solo l'elenco delle parole della domanda in ordine alfabetico, senza numeri, mai la frase.
 -- FLUSSO: terminale (web/js/51_agente.js) -> rpc agente_voto -> privato.agente_voti -> se negativo, email al fondatore con la coda
 --   gia' esistente (privato.email_admin_coda, al massimo 12 al giorno: le altre si leggono nel Registro, riquadro "Agente").
+-- CONSERVAZIONE: i voti si cancellano dopo 12 mesi (restano solo le lezioni confermate: parole e argomento).
 -- STATO: DA APPLICARE insieme alla pubblicazione della v9.700 (migrazione "agente_voti"). Provato sul database vero il 30/12/2026
 --   in una transazione annullata: voto positivo senza email, voto negativo con una email, email/carta/IBAN tolti dal testo, voto non
 --   valido, domanda vuota, utente non collegato e utente normale nel riepilogo respinti, 41esimo voto del giorno respinto, 12 email al
@@ -66,6 +67,7 @@ begin
   v := (p_dati->>'voto')::smallint;
   insert into privato.agente_sale (giorno) values (oggi) on conflict do nothing;
   delete from privato.agente_sale where giorno < oggi;
+  delete from privato.agente_voti where creato < now() - interval '12 months' and lezione is not true;   -- i voti non si tengono piu' di un anno
   select sale into v_sale from privato.agente_sale where giorno = oggi;
   v_chi := md5(u::text || v_sale);
   select count(*) into quanti from privato.agente_voti where chi = v_chi;

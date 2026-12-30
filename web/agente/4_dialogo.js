@@ -92,7 +92,7 @@
   if(A.re&&!(lz&&lz.a)){const r=await A.re.domanda(q,passo);if(r)return fine(r);}
   if(A.id&&!(lz&&lz.a)){const r=await A.id.domandaIdee(q,opz.interesse,passo);if(r)return fine(r);
    if((A.id.CERCA.test(t)||A.id.DOVEC.test(t)&&!O.length)&&!/\b(pubblic\w*|publish|post(are|o)?|condivid\w*|share|commun\w*|elimin\w*|modific\w*|delete|edit|scriv\w*|write|pagin\w*|crea\w*|create|nuova|new)\b/.test(t)&&!/^(cos'e|cosa vuol|cosa sono|che cos|what (is|are|does)) /.test(t)){
-    const g=GRUPPI_I.find(z=>z[0].test(t));if(o&&["m","f"].includes(o.t)&&!g){const i=A.id.tutte().find(i=>i.k==o.k);if(i)return fine(await A.id.mostra(i,passo));}
+    const g=GRUPPI_I.find(z=>z[0].test(t));if(o&&["m","f"].includes(o.t)&&!g){const i=A.id.del(o);if(i)return fine(await A.id.mostra(i,passo));}
     else if(!o||g){const f=g?(i=>g[1](i)):A.id.DOVEC.test(t)?(i=>i.tipo=="contrasto"):null,L=A.id.scelte(opz.interesse,3,f),e=A.id.oggi(opz.interesse,L);if(e)return fine(e);const z=A.id.oggi(opz.interesse);if(z){z.p.unshift(tx("Su questo gruppo oggi non vedo niente di netto. Ecco invece gli spunti più chiari.","I see nothing clear in this group today. Here are the clearest ideas instead."));return fine(z);}}}}
   // --- dialogo ---
   if(["facile","altro","esempio"].includes(atto)&&!O.length&&(M.t||M.o)&&corta)return fine(continua(atto));

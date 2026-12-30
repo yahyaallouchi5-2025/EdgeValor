@@ -28,7 +28,7 @@
   r.p=(r.p||[]).filter(p=>tieni(p,"frase"));r.v=(r.v||[]).map(f=>{let b=false;try{b=!!f&&(!FIGURE[f.k]||!!FIGURE[f.k](f));}catch(e){}if(!b)via.push("figura "+(f&&f.k));return b?f:null;});
   if(r.sez)r.sez=r.sez.map(s=>({t:s.t,p:(s.p||[]).filter(p=>tieni(p,"frase")),v:(s.v||[]).filter(i=>r.v[i])})).filter(s=>s.p.length||s.v.length);else r.v=r.v.filter(Boolean);
   if(r.idea&&!tieni(r.idea.t,"idea"))r.idea=null;["nota","invito"].forEach(k=>{if(r[k]&&difetto(r[k])){via.push(k);r[k]="";}});r.s=(r.s||[]).filter(s=>!difetto(s));r.b=(r.b||[]).filter(b=>b&&!difetto(b.n));
-  if(!r.p.length&&!(r.v||[]).some(Boolean)&&!(r.sez||[]).length&&!r.fai)r.p=[tx("Su questo punto oggi non ho un dato affidabile, quindi non te lo mostro.","I have no reliable figure on this today, so I am not showing one.")];
+  if(!r.p.length&&!(r.v||[]).some(Boolean)&&!(r.sez||[]).length&&!r.fai)r.p=[tx("Su questo punto oggi non ho un dato affidabile, quindi non te lo mostro.","I have no reliable figure on this today, so I am not showing one.")];else if(!r.p.length&&!r.fai)r.p=[tx("Ecco i dati.","Here is the data.")];
   const F=fonti(o,c,r);r.fonti=F.map(f=>f[0]+" "+data(f[1]));const pv=F.find(f=>f[2]);if(pv&&(Date.now()-Date.parse(pv[1]+"T22:00:00Z"))/864e5>5&&!r.nota)r.nota=tx(`Ultima chiusura disponibile: ${data(pv[1],1)}.`,`Latest close available: ${data(pv[1],1)}.`);
   if(via.length){tolte+=via.length;console.warn("[EdgeValor] agente, controllo:",via.join(" | "));try{radice.ebErrore&&ebErrore("Agente, controllo",new Error(via.join(" | ").slice(0,300)));}catch(e){}}return r;}
  // da dove vengono i numeri di questa risposta e a che data: [nome, data, e' un prezzo?]
@@ -74,7 +74,7 @@
  // i cambiamenti piu' importanti dall'ultima visita, prima i mercati che l'utente guarda di solito
  function novita(n=3){const V=visita();if(!V||!V.p||V.p.al>=V.al)return null;const L=[],gg=Math.max(1,(Date.parse(V.al)-Date.parse(V.p.al))/864e5);
   for(const k in V.o){const a=V.p.m[k],b=V.o[k];if(!a)continue;const o={t:k[0],k:k.slice(1)},r=(b[0]/a[0]-1)*100,atteso=Math.max(.4,(b[3]||15)/Math.sqrt(252)*Math.sqrt(gg*5/7)),z=Math.abs(r)/atteso,lato=a[1]!=b[1],fondi=a[2]&&b[2]&&a[2]!=b[2],su=!!(V.c||{})[k];if(!isFinite(r))continue;
-   const f=z+(lato?1.6:0)+(fondi?1.8:0)+(su?.8+Math.min(1,V.c[k]/6):0);if(f<1.5&&!su)continue;
+   const f=z+(lato?1.6:0)+(fondi?1.8:0)+(su?1.5+Math.min(1.5,V.c[k]/4):0);if(f<1.5&&!su)continue;
    L.push({o,f,r,su,t:fondi?(b[2]>0?tx("i fondi sono passati agli acquisti","funds switched to buying"):tx("i fondi sono passati alle vendite","funds switched to selling")):lato?(b[1]>0?tx("è salito sopra la media a 200 giorni","rose above its 200-day average"):tx("è sceso sotto la media a 200 giorni","fell below its 200-day average")):z>=1.8?tx("movimento più ampio del solito","a larger move than usual"):su?tx("lo segui spesso","you follow it often"):""});}
   L.sort((x,y)=>y.f-x.f);return L.length?{dal:V.p.al,r:L.slice(0,n)}:null;}
  A.co={verifica,difetto,fonti,chiave,impara,lezione,applica,ricorda,riletture,copertura,visita,segui,novita,stato:()=>({risposte:viste,tolte,mie:mie().length,confermate:TUTTI.length})};

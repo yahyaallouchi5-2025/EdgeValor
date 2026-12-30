@@ -77,6 +77,18 @@ def test_file_montati_sul_sito(tmp_path):
     json.loads((tmp_path / "agente_rete.json").read_text(encoding="utf-8"))
 
 
+def test_l_avvertenza_c_e_ed_e_una_sola():
+    """Ya, 30/12/2026: l'agente ricorda sempre che non e' consulenza finanziaria e che la responsabilita' resta dell'utente, ma UNA volta:
+    nella riga fissa sotto la chat, non dentro ogni risposta."""
+    volto = leggi("web", "agente", "5_volto.js")
+    for frase in ("Dati a scopo informativo, non consulenza finanziaria. Decisioni e responsabilità restano tue.",
+                  "Data for information only, not financial advice. Decisions and responsibility remain yours."):
+        assert volto.count(frase) == 1
+    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "4_dialogo.js"):
+        t = re.sub(r"^\s*//.*$", "", senza_commenti(leggi("web", "agente", n)), flags=re.M)
+        assert not re.search(r"consulenza finanziaria|consiglio di investimento|investment advice|financial advice", t), n
+
+
 def test_conoscenza_coerente():
     K = json.loads(leggi("web", "agente", "sapere.json"))
     ids = {c["id"] for c in K["concetti"]}
