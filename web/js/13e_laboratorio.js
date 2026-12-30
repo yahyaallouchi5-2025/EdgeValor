@@ -111,7 +111,8 @@ const EB_LAB=(function(){
   //   uscita(compra, altra condizione o 0, dopo n candele o 0, guadagno, perdita, distanza dal massimo toccato): le distanze sono in prezzo e si
   //   fissano all'ingresso; quella dal massimo si rifissa a ogni nuovo massimo. Un secondo segnale di acquisto a posizione aperta non cambia niente.
   uscita:F1(2,6,"uscita dalla posizione aperta con l'acquisto","exit from the position opened by the buy",(X,q,v,n=0,su=0,giu=0,tr=0)=>{const o=new Array(X.L).fill(0),C=X.K.c;let i0=-1,px=0,a=0,b=0,t=0,mx=0;for(let i=0;i<X.L;i++){const p=C[i];if(!ok(p))continue;if(i0>=0){if(p>mx){mx=p;t=at(tr,i)||0;}const k=at(n,i)||0;if(k>0&&i-i0>=k||a>0&&p>=px+a||b>0&&p<=px-b||t>0&&p<=mx-t||at(v,i)>0){o[i]=1;i0=-1;continue;}}
-   if(i0<0&&at(q,i)>0&&!(at(v,i)>0)){i0=i;px=mx=p;a=at(su,i)||0;b=at(giu,i)||0;t=at(tr,i)||0;}}return o;}),
+   if(i0<0&&at(q,i)>0&&!(at(v,i)>0)&&[su,giu,tr].every(z=>num(z)||ok(at(z,i)))){i0=i;   // senza la distanza (ATR non ancora calcolabile) non si entra: restava aperta per sempre
+    px=mx=p;a=at(su,i)||0;b=at(giu,i)||0;t=at(tr,i)||0;}}return o;}),
   da:F1(1,1,"candele dall'ultima volta che era vero","bars since it was last true",(X,q)=>{let k=null;return ric(X.L,q,v=>k=v?0:k==null?null:k+1);}),neg:F1(1,1,"","",(X,x)=>mappa(X.L,v=>-v,x)),non:F1(1,1,"","",(X,x)=>mappa(X.L,v=>v?0:1,x))};
  const mappaN=(n,f)=>num(n)?f(n):n.map(v=>v==null?null:f(v));
  function dm(X,n){const L=X.L,K=X.K,p=N(L),m=N(L);for(let i=1;i<L;i++){const u=K.h[i]-K.h[i-1],d=K.l[i-1]-K.l[i];if(!ok(u)||!ok(d))continue;p[i]=u>d&&u>0?u:0;m[i]=d>u&&d>0?d:0;}const t=tr(L,K);t[0]=null;const a=rma(L,t,n),r=x=>mappa(L,(v,b)=>b?v/b*100:null,rma(L,x,n),a);return [r(p),r(m)];}

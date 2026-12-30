@@ -240,6 +240,8 @@
    v:[{k:"tab",h:["",tx("1 anno","1 year"),tx("3 mesi","3 months"),tx("differenza","difference")],r:L.map(z=>[maiu(nm(z.a).n)+" · "+nm(z.b).n,se(z.c252,2),se(z.c63,2),se(z.delta,2)])}],b:[S.vai(tx("Apri Correlazioni","Open Correlations"),"corr")],s:[a.o&&cAnalizza(a.o),b.o&&cAnalizza(b.o)].filter(Boolean),nota:tx("Prezzi al "+data(C.aggiornato)+".","Prices as of "+data(C.aggiornato)+"."),tavola:1,solo:1};}
 
  async function domanda(q,O,passo=()=>{},M=null){const t=pul(q);if(reCAMB.test(t)&&/\b(?:coppi[ae]|pair|mercati|markets)\b/.test(t)&&S.prem()&&!(O||[]).filter(o=>o.t!="p").length){passo(tx("Confronto i legami di 30 mercati","Comparing the links of 30 markets"));return cambiata(t);}
+  if(/\b(?:crea\w*|costru\w*|fammi|fai|voglio|dammi|build|create|make|give me|want)\b.{0,16}\b(?:indicator\w*|segnal\w*|signals?|allarm\w*|alert\w*|strateg\w*)\b/.test(t)&&!/\b(?:quali|which|dove) (?:mercat\w*|azion\w*|titol\w*|markets?|stocks?)\b/.test(t))return null;
+  if(/^(?:perche|come mai|why|how come)\b|\b(?:dopo che|after)\b.{0,60}\b(?:salit\w*|sces\w*|rose|fell|davvero|really)\b|\bwhy (?:does|do|is|are)\b|\b(?:seguire il trend|comprare i ribassi|buy the dips?|operazioni di|che metodo|quale strategia|regge meglio)\b/.test(t))return null;
   const T=leggi(q,O);if(!T||!T.cond.length||pesa(T)<2)return null;
   // domande su UN mercato o UN'azione precisa non sono ricerche
   const nominati=(O||[]).filter(o=>o.t=="t"||o.t=="f"||["m","c","i"].includes(o.t)&&T.u=="m"&&!T.cond.some(c=>c.con&&c.con.k==o.k)&&!T.escl.some(z=>z.o&&z.o.k==o.k)&&!(o.k=="DXY"&&/\b(?:dollar\w*)\b/.test(t)&&T.incl.length));if(nominati.length)return null;
