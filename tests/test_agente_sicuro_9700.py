@@ -93,3 +93,12 @@ def test_il_guardiano_viene_prima_di_tutti():
     assert t.index("A.gd.guarda(") < t.index("A.qu.premesse(")
     from cot_radar import agente
     assert "3x_guardiano.js" in agente.CODICE and agente.CODICE.index("3x_guardiano.js") < agente.CODICE.index("4_dialogo.js")
+
+
+def test_le_prove_si_caricano_anche_senza_pytest():
+    """La costruzione del sito usa unittest e non ha pytest: un "import pytest" in testa a una prova ferma la pubblicazione (30/12/2026, ore 18:05)."""
+    d = os.path.join(R, "tests")
+    for n in sorted(os.listdir(d)):
+        if n.endswith(".py"):
+            with open(os.path.join(d, n), encoding="utf-8") as f:
+                assert not re.search(r"(?m)^(?:import|from) pytest\b", f.read()), n

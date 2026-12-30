@@ -7,7 +7,7 @@ import re
 import shutil
 import subprocess
 
-import pytest
+import unittest
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CASI = [  # (scelta salvata, fuso, lingua del dispositivo) -> inglese?
@@ -18,7 +18,7 @@ CASI = [  # (scelta salvata, fuso, lingua del dispositivo) -> inglese?
 ]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
+@unittest.skipIf(not shutil.which("node"), "serve Node")
 def test_regola_della_lingua():
     t = open(os.path.join(R, "web", "index.html"), encoding="utf-8").read()
     pezzo = re.search(r"const fuoriItalia=.*?if\(EN\)window\.__ebEN=1;", t, re.S).group(0)
