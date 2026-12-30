@@ -200,3 +200,9 @@ def test_scatola_nera_dell_agente():
         for x in re.findall(r"\bnero\(([^)]*)\)", leggi("web", "agente", n)):                  # solo nomi di passi, mai la domanda
             assert not re.search(r"\b(?:q|testo|t|NOME)\b", x) or x.startswith('"'), x
 
+
+
+def test_la_voce_non_ripete_l_avvertenza():
+    """Ya, 30/12/2026: a voce l'avviso a ogni risposta e' insopportabile. Resta scritto nella riga fissa sotto la chat."""
+    t = senza_commenti(leggi("web", "agente", "6_voce.js"))
+    assert not re.search(r"consiglio finanziario|consulenza|financial advice", t)
