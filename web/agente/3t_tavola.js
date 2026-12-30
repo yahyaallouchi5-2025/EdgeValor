@@ -135,7 +135,7 @@
   // --- rendimento: solo se nessun'altra misura ha gia' spiegato il verbo
   const h=PER.find(z=>z[1].test(t));
   if(MI.perf.re.test(t)&&!["stag","rsi","max","min","ut","sorp","volp","cor"].some(k=>R0.some(r=>r.m==k))||/\b(?:mentre|while|but|ma|con) (?:il |the )?(?:prezzo|price)\b/.test(t)&&/\b(?:sal\w*|scend\w*|ris\w*|fall\w*|fell|rose|up|down)\b/.test(t)){const g=/\b(?:sces\w*|scend\w*|pers[oaie]|perd\w*|croll\w*|ribass\w*|fell|fall\w*|dropp\w*|drops?|down|lost|losers?|peggior\w*|worst|cal(?:a|ano|ati|ate)|in calo)\b/.test(t)&&!/\b(?:salit\w*|sal(?:e|gono)|rose|risen|rising|up)\b/.test(t);M("perf");H="perf";
-   if(n&&!n.fr)add("perf",{op:g?n.op==">"?"<":">":n.op,v:g?-Math.abs(n.v):n.v,h:h?h[0]:X.h});else add("perf",su||giu||/\b(?:di piu|the most|miglior\w*|peggior\w*|best|worst|top)\b/.test(t)?{ord:g||giu&&!su?-1:1,h:h?h[0]:X.h}:{op:g?"<":">",v:0,h:h?h[0]:X.h});}
+   if(n&&!n.fr){const via=/\b(?:penali[sz]\w*|esclu\w*|escludend\w*|exclud\w*|scart\w*|togli\w*|evita\w*|avoid\w*|leav\w* out|skip\w*|tranne|except|unless|not already|non (?:gia|ancora))\b/.test(t),op=g?n.op==">"?"<":">":n.op;add("perf",{op:via?op==">"?"<":">":op,v:g?-Math.abs(n.v):n.v,h:h?h[0]:X.h});}else add("perf",su||giu||/\b(?:di piu|the most|miglior\w*|peggior\w*|best|worst|top)\b/.test(t)?{ord:g||giu&&!su?-1:1,h:h?h[0]:X.h}:{op:g?"<":">",v:0,h:h?h[0]:X.h});}
   // --- "ma solo se e' sotto 20": il numero e' dell'ultima misura
   if(!prese&&n&&H&&MI[H]&&!["perf"].includes(H)){prese++;add(H,{op:n.op,v:n.v,v2:n.v2,fr:n.fr});}
   return {R:R0,H,prese};}

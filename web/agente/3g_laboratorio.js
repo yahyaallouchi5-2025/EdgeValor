@@ -625,7 +625,7 @@
    const z=chiaveC(o);if(!z)return null;let d=await giornaliere(z.s);if(z.inv)d=d.map(r=>[r[0],1/r[1],1/r[3],1/r[2],1/r[4]]);return d.length>120?daRighe(d):null;})().then(K=>{if(!K)delete RAM[k];return K;}).catch(e=>{delete RAM[k];console.warn("[EdgeValor] agente: candele",k,e);return null;});}
  // dati in piu' chiesti dalla formula: fondi (COT), altri mercati, stagionalita'
  async function completa(K,o,serve){const Z=LAB(),k=Object.assign({},K);
-  if(serve.includes("fondi")){let c=null;try{c=typeof livelliCOT=="function"?livelliCOT(R.spec(o)):null;}catch(e){}if(c&&c.length>20){const D3=c.slice().sort((a,b)=>a[0]<b[0]?-1:1);                      // date gia' portate al venerdi' di uscita: niente senno di poi
+  if(serve.includes("fondi")){let c=null;const cp=o.t=="f"&&/^(EUR|GBP|AUD|NZD|XAU|XAG|XPT|XPD)USD$|^USD(JPY|CHF|CAD|MXN|BRL|ZAR)$/.exec(o.k),oc=cp?{t:"m",k:({XAU:"GOLD",XAG:"SILVER",XPT:"PLATINUM",XPD:"PALLADIUM"})[cp[1]]||cp[1]||cp[2]}:o;try{c=typeof livelliCOT=="function"?livelliCOT(R.spec(oc)):null;if(c&&cp&&cp[2])c=c.map(x=>[x[0],-x[1]]);}catch(e){}if(c&&c.length>20){const D3=c.slice().sort((a,b)=>a[0]<b[0]?-1:1);                      // date gia' portate al venerdi' di uscita: niente senno di poi
    let j=-1;k.fondi=K.data.map(g=>{while(j+1<D3.length&&D3[j+1][0]<=g)j++;return j>=0?D3[j][1]:null;});}}
   if(serve.includes("stagione")){const s=Z.stagione(K);if(s.some(v=>v!=null))k.stagione=s;}
   for(const n of Z.altri)if(serve.includes(n)){const d=await giornaliere(Z.simboli[n]);if(d.length){let j=-1;(k.altri=k.altri||{})[n]=K.data.map(g=>{while(j+1<d.length&&d[j+1][0]<=g)j++;return j>=0?d[j][4]:null;});}}
