@@ -17,7 +17,7 @@ const MODELLO = "claude-haiku-5-5";
 // l'apertura cambia a ogni domanda (Ya, 30/12/2026: "e' monotono")
 const APERTURE = ["open with the number that answers the question, then say what it means", "open with the comparison that matters most (normal, another period, another market), then the number",
   "open with the practical consequence for the reader, then the number that proves it", "open with a short verdict in plain words, then the evidence", "open with what stands out most in the result, even if unexpected, then complete the answer"];
-const RAGIONA = { thinking: { type: "disabled" }, output_config: { effort: "low" } };
+const RAGIONA = { thinking: { type: "adaptive" }, output_config: { effort: "low" } };      // Ya, 30/12/2026: "puo' anche ragionare qualche secondo"
 const PREZZI = { in: 0.10, scritti: 0.20, cache: 0.01, out: 0.50 };          // dollari per milione di token (30/12/2026); "scritti" = istruzioni tenute pronte per 1 ora (2 volte il prezzo base)
 const CORS = { "Access-Control-Allow-Origin": "https://edgevalor.com", "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Vary": "Origin" };
@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     for (let giro = 0; giro < 2 && !programma; giro++) {                                             // un programma incompleto si richiede una volta sola
      errore = ""; j = {};
      try {
-      r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(giro ? 9000 : 14000),
+      r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(giro ? 8000 : 19000),
         headers: { "x-api-key": chiave, "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({ model: MODELLO, max_tokens: 6000, ...RAGIONA, system: [{ type: "text", text: ISTRUZIONI, cache_control: { type: "ephemeral", ttl: "1h" } }], messages: [{ role: "user", content: testo }] }) });
       j = await r.json().catch(() => ({}));

@@ -191,6 +191,7 @@
    ${[0,Math.floor((n-1)/2),n-1].map((i,k)=>`<text x="${X(i).toFixed(1)}" y="${H-6}" class="agt" text-anchor="${k==0?"start":k==1?"middle":"end"}">${k==2?nf(f.x[i],0)+" "+T2("operazioni","trades"):nf(f.x[i],0)}</text>`).join("")}<g class="agcr" hidden><path d="M0 ${pt}V${H-pb}"/><circle r="4" fill="#2ed3c0"/></g></svg><div class="agtip" hidden></div>`;
   segui(el,W,pl,pr,n,i=>({x:X(i),y:[Y(c[i])],t:`<small>${T2("dopo","after")} ${nf(f.x[i],0)} ${T2("operazioni","trades")}</small><span>${T2("centrale","middle")} <b>${nf(c[i],0)}</b></span><span>${T2("9 su 10 fra","9 in 10 between")} <b>${nf(a[i],0)}</b> ${T2("e","and")} <b>${nf(e[i],0)}</b></span>`}));}
  const GR={mappa:disegnaMappa,vent:disegnaVent,linea:disegnaLinea,colonne:disegnaColonne,prezzo:disegnaPrezzo,bussola:disegnaBussola,indic:disegnaIndic};
+ A.fig={FIG,GR,esc,nf,dt,cifre,segui,T2};                          // la libreria dei grafici componibili (5b_grafici.js) aggiunge qui le sue figure
  // ================================================================= IL PANNELLO
  let P=null,CORPO,CAMPO,INV,SUG,occupato=false,storia=[],mandata=0;
  function crea(){if(P)return P;P=document.createElement("aside");P.id="ag";P.className="ag";P.setAttribute("role","dialog");P.setAttribute("aria-label",T2("Agente EdgeValor","EdgeValor Agent"));P.hidden=true;
