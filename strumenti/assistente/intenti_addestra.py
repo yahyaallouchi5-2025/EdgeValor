@@ -75,7 +75,7 @@ for i in range(0, len(usate), 2000):
     c[np.arange(len(c)), usate[i:i + 2000]] = -1
     VIC[usate[i:i + len(c)]] = np.argpartition(-c, 5, axis=1)[:, :5]
 VIC = jnp.array(VIC)
-peso = np.where(G == "libri", .5, 1.) * np.where(G == "vive", .5, 1.) * np.where(G == "lab", .6, 1.)
+peso = np.where(G == "libri", .5, 1.) * np.where(G == "vive", .5, 1.) * np.where(G == "lab", .6, 1.) * np.where(np.isin(G, ["n1", "n2"]), 2., 1.)   # n1, n2: domande normali ma colloquiali (rete del Guardiano)
 D, TE = P["dm"], P["te"]
 k0 = jax.random.PRNGKey(P["seme"])
 
