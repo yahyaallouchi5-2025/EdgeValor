@@ -118,7 +118,7 @@ p|BRA|brasile|brazil
 p|COL|colombia|colombia
 p|PRT|portogallo|portugal
 p|THA|thailandia|thailand
-p|ARG|argentina|argentina
+p|ARG|argentina;argentino;argentini;argentine|argentina;argentinian;argentine
 p|NZL|nuova zelanda|new zealand
 p|CHE|svizzera|switzerland
 p|AUS|australia|australia

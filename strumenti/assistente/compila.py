@@ -75,6 +75,18 @@ def visite():
     return out
 
 
+def noti():
+    """titoli_noti.txt: come la gente chiama le aziende ({nome: codice}) e quelle famose che il terminale non segue ({nome: come si scrive})."""
+    n, a = {}, {}
+    for r in righe("titoli_noti.txt"):
+        p = r.split("|")
+        if p[0] == "-":
+            a.update({x: p[1] for x in p[2].split(";")})
+        else:
+            n.update({x: p[0] for x in p[1].split(";")})
+    return n, a
+
+
 def ambigue(indice):
     """Prime parole dei nomi delle aziende che sono anche parole di tutti i giorni ("target", "best", "gap")."""
     from wordfreq import zipf_frequency as z
@@ -82,8 +94,8 @@ def ambigue(indice):
     for x in json.load(open(indice, encoding="utf-8"))["titoli"]:
         n = "".join(c for c in unicodedata.normalize("NFD", x["n"].lower()) if not unicodedata.combining(c))
         w = re.findall(r"[a-z0-9&]+", n)
-        for q in w[:1]:
-            if max(z(q, "it"), z(q, "en")) >= 3.3:
+        for i, q in enumerate(w):                                 # la prima parola basta che sia abbastanza comune; le altre molto comuni
+            if max(z(q, "it"), z(q, "en")) >= (3.3 if not i else 3.9):    # ("Technology ONE" -> "one", "The Home Depot" -> "home")
                 p.add(q)
     return sorted(p)
 
@@ -99,10 +111,12 @@ def main():
         testo += " " + " ".join(righe(f))
     from wordfreq import top_n_list
     testo += " " + " ".join(w for lg in ("it", "en") for w in top_n_list(lg, 6000))
+    testo += " " + " ".join(righe("parole_vere.txt"))
     for w in re.findall(r"[a-z0-9&%$]+", "".join(c for c in unicodedata.normalize("NFD", testo.lower()) if not unicodedata.combining(c))):
         if len(w) >= 4:
             voc.add(w)
-    J = {"concetti": C, "entita": E, "ambigue": A, "visite": visite(), "legami": legami(), "vocabolario": sorted(voc),
+    N, X = noti()
+    J = {"concetti": C, "entita": E, "ambigue": A, "noti": N, "assenti": X, "visite": visite(), "legami": legami(), "vocabolario": sorted(voc),
          "replica": json.load(open(os.path.join(QUI, "replica.json"), encoding="utf-8"))}                      # studio_replica/: copiare i grandi investitori
     with open(os.path.join(LAV, "conoscenza.json"), "w", encoding="utf-8") as f:
         json.dump(J, f, ensure_ascii=False, separators=(",", ":"))

@@ -9,7 +9,7 @@
       scelta: p = quante volte il migliore per caso batte il migliore vero.
    5. Famiglie: la media di tutte le regole della famiglia (nessuna scelta), nei due periodi separati: dice se e' l'idea a funzionare, non un valore. */
 const fs=require("fs"),{G,K:serie}=require("./storie.js"),{R,segnale}=require("./regole.js"),[,,parte="0",parti="1",dove="/tmp/ind"]=process.argv;fs.mkdirSync(dove,{recursive:true});
-const USC=[["o",0],["g",5],["g",10],["g",20],["g",40],["s",2],["s",3],["s",4]],GIRI=200,FAM=["tendenza","momentum","oscillatori","ciclo","detrend","divergenza","range","volatilita","pivot","candele","volumi"];
+const USC=[["o",0],["g",5],["g",10],["g",20],["g",40],["s",2],["s",3],["s",4]],GIRI=+(process.env.GIRI||200),FAM=["tendenza","momentum","oscillatori","ciclo","detrend","divergenza","range","volatilita","pivot","candele","volumi"];
 let seme=20261230;const caso=()=>(seme=(seme*48271)%2147483647)/2147483647;
 // eventi (indice, verso) -> conti delle operazioni nel tratto [da, a): solo somme, veloce; con "ops" restituisce anche l'elenco
 function conta(X,ei,ed,ne,t,k,vs,da,a,med,ops){const {LO,C,A}=X;let n=0,s=0,q=0,w=0,e=0,tot=0;while(e<ne&&ei[e]<da-1)e++;
@@ -20,7 +20,8 @@ function conta(X,ei,ed,ne,t,k,vs,da,a,med,ops){const {LO,C,A}=X;let n=0,s=0,q=0,
   if(u<0||u>a)break;const lr=d*(LO[u]-LO[i0]),x=lr-d*med*(u-i0)-X.co;n++;s+=x;q+=x*x;if(lr-X.co>0)w++;tot+=u-i0;if(ops)ops.push([i0,u,d,lr-X.co,x]);
   while(e<ne&&ei[e]<u-1)e++;}
  if(n<2)return {n,t:0,m:0,w,tot};const m=s/n,sd=Math.sqrt(Math.max(1e-18,(q-n*m*m)/(n-1)));return {n,m,t:m/sd*Math.sqrt(n),w,tot};}
-const conti=(X,ops,da,a)=>{const n=ops.length;if(!n)return {n:0};const r=ops.map(o=>Math.exp(o[3])-1),g=r.filter(v=>v>0),p=r.filter(v=>v<=0),S=v=>v.reduce((s,x)=>s+x,0);let eq=1,pk=1,dd=0,fp=0,mp=0;for(const v of r){eq*=1+v;pk=Math.max(pk,eq);dd=Math.min(dd,eq/pk-1);fp=v<=0?fp+1:0;mp=Math.max(mp,fp);}
+// vendita allo scoperto: se il prezzo raddoppia si perde il 100%, se dimezza si guadagna il 50% (corretto il 30/12/2026: prima era ingresso/uscita-1)
+const conti=(X,ops,da,a)=>{const n=ops.length;if(!n)return {n:0};const r=ops.map(o=>o[2]*(Math.exp(X.LO[o[1]]-X.LO[o[0]])-1)-X.co),g=r.filter(v=>v>0),p=r.filter(v=>v<=0),S=v=>v.reduce((s,x)=>s+x,0);let eq=1,pk=1,dd=0,fp=0,mp=0;for(const v of r){eq*=1+v;pk=Math.max(pk,eq);dd=Math.min(dd,eq/pk-1);fp=v<=0?fp+1:0;mp=Math.max(mp,fp);}
  const y=(a-da)/X.anno,c=(v,d=2)=>+v.toFixed(d);return {n,w:c(g.length/n*100,0),m:c(S(r)/n*100),x:c(S(ops.map(o=>o[4]))/n*100),gm:c(g.length?S(g)/g.length*100:0),pm:c(p.length?S(p)/p.length*100:0),pf:p.length&&S(p)<0?c(-S(g)/S(p)):null,dd:c(dd*100,1),mp,gg:c(ops.reduce((s,o)=>s+o[1]-o[0],0)/n,0),esp:c(ops.reduce((s,o)=>s+o[1]-o[0],0)/(a-da)*100,0),an:c((Math.pow(eq,1/y)-1)*100,1)};};
 // vantaggio giornaliero di un insieme di posizioni: rapporto annuo e t con errore corretto per la dipendenza (Newey-West, 5 ritardi)
 function giorni(P,X,da,a){const n=a-da;let mp=0,mr=0;for(let j=da;j<a;j++){mp+=P[j];mr+=X.r[j];}mp/=n;mr/=n;const z=new Float64Array(n);let m=0;for(let j=da;j<a;j++){z[j-da]=(P[j]-mp)*(X.r[j]-mr)-Math.abs(P[j]-(j?P[j-1]:0))*X.co/2;m+=z[j-da];}m/=n;let g0=0;for(const v of z)g0+=(v-m)**2;g0/=n;let nw=g0;for(let l=1;l<=5;l++){let g=0;for(let j=l;j<n;j++)g+=(z[j]-m)*(z[j-l]-m);nw+=2*(1-l/6)*g/n;}nw=Math.max(nw,g0*.2);return g0>0?{ir:+(m/Math.sqrt(g0)*Math.sqrt(X.anno)).toFixed(2),t:+(m/Math.sqrt(nw/n)).toFixed(2),an:+(m*X.anno*100).toFixed(2)}:{ir:0,t:0,an:0};}

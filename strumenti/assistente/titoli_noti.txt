@@ -1,0 +1,171 @@
+# TITOLI: i nomi con cui la gente chiama un'azienda quando il nome ufficiale non basta (o la prima parola e' anche una parola di tutti i giorni).
+# codice|nome;nome    -    un codice che non e' nell'elenco del terminale viene ignorato.
+# "-|Nome" = azienda molto conosciuta che il terminale NON segue: l'agente lo dice subito, invece di rispondere su un'altra cosa.
+F|ford
+GE|general electric;ge aerospace
+GM|general motors;gm
+BNP.PA|bnp
+SHEL.L|shell
+BP.L|british petroleum;bp
+AXP|american express;amex
+BAC|bank of america
+C|citigroup;citi;citibank
+WFC|wells fargo
+CAT|caterpillar
+7267.T|honda
+6758.T|sony
+7974.T|nintendo
+7201.T|nissan
+7261.T|mazda
+7751.T|canon
+SIE.DE|siemens
+ADS.DE|adidas
+OR.PA|l'oreal;loreal;oreal
+AIR.PA|airbus
+SAN.MC|santander;banco santander
+ITX.MC|inditex;zara
+TEF.MC|telefonica
+VOD.L|vodafone
+1810.HK|xiaomi
+CSCO|cisco
+DELL|dell
+HPQ|hp;hewlett packard
+IBM|ibm
+T|at&t;att
+VZ|verizon
+TMUS|t-mobile;t mobile
+PEP|pepsi;pepsico
+MRNA|moderna
+LMT|lockheed;lockheed martin
+RTX|raytheon;rtx
+TGT|target corporation;target corp
+LOW|lowe's;lowes
+UPS|ups;united parcel
+FDX|fedex
+DAL|delta air lines;delta airlines
+MAR|marriott
+BKNG|booking.com;booking holdings;booking
+XYZ|block inc;square inc;square
+MSTR|microstrategy;micro strategy
+PLTR|palantir
+SPCX|spacex;space x
+TSM|tsmc;taiwan semiconductor
+ARM|arm holdings
+SMCI|super micro;supermicro;super micro computer
+MMM|3m
+CVS|cvs
+YUM|kfc;pizza hut
+WMT|walmart;wal mart
+META|facebook;instagram;whatsapp
+GOOGL|google;alphabet;youtube
+BRK-B|berkshire;berkshire hathaway
+SCHW|charles schwab;schwab
+GIS|general mills
+GD|general dynamics
+DG|dollar general corporation
+DLTR|dollar tree
+EL|estee lauder
+MDLZ|mondelez
+KHC|kraft heinz
+BLK|blackrock;black rock
+BX|blackstone
+LUV|southwest airlines
+UAL|united airlines
+AAL|american airlines
+CCL|carnival cruise;carnival corporation
+JNJ|johnson johnson;johnson and johnson
+PG|procter;procter gamble;procter and gamble
+UNH|unitedhealth;united health
+A2A.MI|a2a
+BC.MI|cucinelli;brunello cucinelli
+BAMI.MI|banco bpm;bpm
+BMED.MI|mediolanum;banca mediolanum
+BMPS.MI|monte dei paschi;mps;monte paschi
+INW.MI|inwit;infrastrutture wireless;infrastrutture wireless italiane
+STMMI.MI|stm;stmicroelectronics;stmicro;st microelectronics
+FBK.MI|fineco;finecobank;fineco bank
+BPE.MI|bper;bper banca
+ISP.MI|intesa sanpaolo;intesa san paolo;banca intesa;intesa
+UCG.MI|unicredit
+G.MI|assicurazioni generali;generali assicurazioni;generali
+TIT.MI|telecom italia;tim;telecom
+PST.MI|poste italiane;poste
+LDO.MI|leonardo;finmeccanica
+RACE.MI|ferrari
+HER.MI|hera;gruppo hera
+IG.MI|italgas
+TPRO.MI|technoprobe
+DBK.DE|deutsche bank
+DTE.DE|deutsche telekom
+DHL.DE|dhl;deutsche post
+LHA.DE|lufthansa
+P911.DE|porsche
+MUV2.DE|munich re
+EOAN.DE|e.on;eon
+CON.DE|continental ag
+VOW3.DE|volkswagen;vw;audi
+MBG.DE|mercedes;mercedes benz;daimler
+RNO.PA|renault
+ORA.PA|orange sa;orange telecom
+SU.PA|schneider;schneider electric
+MC.PA|lvmh;louis vuitton;dior
+KER.PA|kering;gucci
+AI.PA|air liquide
+AC.PA|accor
+DSY.PA|dassault systemes
+PHIA.AS|philips
+INGA.AS|ing bank;ing groep;ing direct
+RYA.IR|ryanair
+EZJ.L|easyjet;easy jet
+0005.HK|hsbc
+9988.HK|alibaba
+0700.HK|tencent
+1211.HK|byd
+0992.HK|lenovo
+600519.SS|moutai;kweichow moutai
+1398.HK|icbc
+TCS.NS|tata consultancy
+TMPV.NS|tata motors
+ABX.TO|barrick;barrick gold
+PBR|petrobras
+-|Samsung|samsung
+-|Novo Nordisk|novo nordisk
+-|Spotify|spotify
+-|Snowflake|snowflake
+-|Pinterest|pinterest
+-|Zoom|zoom communications;zoom video
+-|Roblox|roblox
+-|GameStop|gamestop;game stop
+-|AMC|amc entertainment
+-|Volvo|volvo
+-|Ericsson|ericsson
+-|H&M|h&m;hennes
+-|Roche|roche
+-|Novartis|novartis
+-|Nestlé (Svizzera)|nestle
+-|UBS|ubs
+-|OpenAI|openai;open ai;chatgpt
+-|TikTok|tiktok;bytedance
+-|Huawei|huawei
+-|Ikea|ikea
+-|Juventus|juventus
+-|Pirelli|pirelli
+-|Interpump|interpump
+-|DiaSorin|diasorin
+-|Recordati|recordati
+-|CNH|cnh industrial;cnh
+-|Ferragamo|ferragamo
+-|Tod's|tod's;tods
+-|De' Longhi|de longhi;delonghi
+-|Brembo|brembo
+-|Reply|azioni reply;reply spa
+-|Piaggio|piaggio
+-|Mediaset|mediaset;mfe
+-|Barilla|barilla
+-|Eataly|eataly
+-|Maersk|maersk
+-|Saudi Aramco|aramco;saudi aramco
+-|Air France|air france
+-|Puma|puma se;azioni puma
+-|Rolex|rolex
+-|Foxconn|foxconn;hon hai

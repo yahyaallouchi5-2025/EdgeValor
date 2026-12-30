@@ -142,7 +142,7 @@ const EB_LAB=(function(){
   let lm=0,nm=0;for(let i=da;i<a;i++)if(O[i]>0&&O[i+1]>0){lm+=Math.log(O[i+1]/O[i]);nm++;}const med=nm?lm/nm:0;
   for(let i=da-1;i<a;i++){const px=O[i+1];if(!(px>0))continue;const g=sig[i];
    if(p){let via=g&&g!=p.d;if(us.t=="giorni"&&i+1-p.i>=us.n)via=true;if(us.t=="stop"&&A[i]!=null){p.s=p.s==null?K.c[i]-p.d*us.k*A[i]:p.d>0?Math.max(p.s,K.c[i]-us.k*A[i]):Math.min(p.s,K.c[i]+us.k*A[i]);if(p.d>0?K.c[i]<p.s:K.c[i]>p.s)via=true;}
-    if(via){const lr=p.d*Math.log(px/p.px);ops.push({i:p.i,u:i+1,d:p.d,r:(Math.exp(lr)-1)*100-co,x:(lr-p.d*med*(i+1-p.i))*100-co});p=null;}}
+    if(via){const r0=p.d*(px/p.px-1),cs=p.d*(Math.exp(med*(i+1-p.i))-1);ops.push({i:p.i,u:i+1,d:p.d,r:r0*100-co,x:(r0-cs)*100-co});p=null;}}
    if(!p&&g&&(!vs||g==vs))p={i:i+1,d:g,px,s:null};}
   const n=ops.length;if(!n)return {ops,n:0};const r=ops.map(z=>z.r),x=ops.map(z=>z.x),m=x.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/Math.max(1,n-1)),or=r.slice().sort((s,t)=>s-t);
   let eq=1,pk=1,dd=0;for(const v of r){eq*=1+Math.max(-99,v)/100;pk=Math.max(pk,eq);dd=Math.min(dd,eq/pk-1);}

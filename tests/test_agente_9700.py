@@ -91,7 +91,7 @@ def test_l_avvertenza_c_e_ed_e_una_sola():
     for frase in ("Dati a scopo informativo, non consulenza finanziaria. Decisioni e responsabilità restano tue.",
                   "Data for information only, not financial advice. Decisions and responsibility remain yours."):
         assert volto.count(frase) == 1
-    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3g_laboratorio.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "4_dialogo.js"):
+    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3g_laboratorio.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js", "4_dialogo.js"):
         t = re.sub(r"^\s*//.*$", "", senza_commenti(leggi("web", "agente", n)), flags=re.M)
         assert not re.search(r"consulenza finanziaria|consiglio di investimento|investment advice|financial advice", t), n
 

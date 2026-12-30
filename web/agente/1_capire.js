@@ -46,18 +46,24 @@
   sap:"SAP.DE",volkswagen:"VOW3.DE",bmw:"BMW.DE",mercedes:"MBG.DE",toyota:"7203.T",intel:"INTC",amd:"AMD",disney:"DIS",nike:"NKE",visa:"V",mastercard:"MA",paypal:"PYPL",boeing:"BA",exxon:"XOM",
   chevron:"CVX",pfizer:"PFE","johnson & johnson":"JNJ","eli lilly":"LLY",lilly:"LLY",palantir:"PLTR",coinbase:"COIN",uber:"UBER",airbnb:"ABNB",shopify:"SHOP",oracle:"ORCL",salesforce:"CRM",adobe:"ADBE",
   saipem:"SPM.MI",terna:"TRN.MI",snam:"SRG.MI",campari:"CPR.MI","monte dei paschi":"BMPS.MI",mps:"BMPS.MI","telecom italia":"TIT.MI",tim:"TIT.MI",broadcom:"AVGO",walmart:"WMT",costco:"COST",starbucks:"SBUX"};
+ // NOTI (strumenti/assistente/titoli_noti.txt): "ford", "siemens", "banco bpm" -> codice; ASSENTI: aziende famose che il terminale non segue
+ let NOTI={},ASSENTI=[];const noti=(n,a)=>{NOTI=n||{};ASSENTI=Object.keys(a||{}).map(k=>[" "+chiave(k)+" ",a[k]]);},assente=q=>{const s=" "+parole(q).join(" ")+" ",z=ASSENTI.find(x=>s.includes(x[0]));return z?z[1]:null;};
+ // nomi di aziende che sono anche parole comuni: il contesto dice quando NON sono l'azienda ("pagare con visa", "meta' del capitale", "condizioni generali")
+ const AZI=/\b(?:azion\w*|titol\w*|stocks?|shares?|ticker|societ\w*|aziend\w*|compan\w*)\b/,NONE={visa:/\b(?:pag\w*|cart[ae]|accett\w*|abbon\w*|pay\w*|cards?|accept\w*|subscri\w*)\b/,meta:/\bmeta (?:di|del|dei|della|delle|dell|degli|dello|e meta|prezzo|anno|mese|capitale|strada)\b|\b(?:a|la|alla|per|una|circa|quasi|oltre|della|dalla) meta\b/,generali:/\b(?:condizion\w*|regol\w*|spese|cost\w*|informazion\w*|termini|linee|dati|elezion\w*|consigli) generali\b/,telecom:/\b(?:settore|sector|aziende|titoli) telecom\b/,square:/\bsquare (?:root|meters?|feet)\b/,ups:/\bups and downs\b/,intesa:/\b(?:d|buona|di|una|un) intesa\b(?! sanpaolo)/,poste:/\b(?:vengono|sono|state) poste\b/,hp:/\bhp (?:motor|cavalli)\b/};
+ NONE.mastercard=NONE.paypal=NONE.amex=NONE["american express"]=NONE.visa;
+ const falso=(k,t,q)=>k=="meta"&&/met[àá]/i.test(q)||k=="dell"&&(/dell\s?['’‘`´]/i.test(q)||linguaParole(q)!="en"&&/\bdell (?!(?:e|o|con|vs|contro|and|or|technologies|inc|stock)\b)[a-z0-9]/.test(t))||NONE[k]&&NONE[k].test(t)&&!AZI.test(t);   // "dell'oro" non e' Dell
  function preparaTitoli(L,AMB){TITOLI=new Map();TICK=new Map();const amb=new Set(AMB||[]),una={};
   (L||[]).forEach(x=>{TICK.set(x.t.toUpperCase(),x.t);const b=x.t.split(".")[0].toUpperCase();if(!TICK.has(b))TICK.set(b,x.t);
    const pieno=chiave(norma(x.n).replace(/[.,]/g," ").replace(CODE," "));if(!pieno)return;const p=pieno.split(" ")[0];
    if(amb.has(pieno)){if(!COMUNI.has(pieno))COMUNI.set(pieno,x.t);}else if(!TITOLI.has(pieno))TITOLI.set(pieno,x.t);
    if(p.length>=4)una[p]=una[p]===undefined?x.t:null;});
   Object.keys(una).forEach(p=>{if(una[p]&&!amb.has(p)&&!DZ.has(p)&&!TITOLI.has(p))TITOLI.set(p,una[p]);});
-  const c=new Set((L||[]).map(x=>x.t));Object.keys(FAMOSI).forEach(n=>{if(c.has(FAMOSI[n]))TITOLI.set(chiave(n),FAMOSI[n]);});}
+  const c=new Set((L||[]).map(x=>x.t));Object.keys(FAMOSI).forEach(n=>{if(c.has(FAMOSI[n]))TITOLI.set(chiave(n),FAMOSI[n]);});Object.keys(NOTI).forEach(n=>{if(c.has(NOTI[n]))TITOLI.set(chiave(n),NOTI[n]);});ASSENTI.forEach(x=>TITOLI.delete(x[0].trim()));}
  const SIGLE=new Set("COT VIX ETF ETC PIL GDP CPI NFP PCE PPI ISM PMI RSI ATR SMA EMA USD EUR GBP JPY CHF CAD AUD NZD FED BCE ECB IT EN OK AI IA TV PC PDF API IPO ROE FCF EPS PE PAC BTP SI NO SU GIU AL IL LA LO UN DI DA IN CON PER TRA FRA SE MA HO HA E O A I MI TI CI VI ON OR IS AM PM DD MACD QE QT USA UK UE EU H1 H4 D1 W1 TP SL BUY SELL LONG SHORT NOW ALL ANY ARE CAN SO GO HI BE BY DO WE ME MY HE IT'S KEY BIG LOW".split(" "));
  // --- trova gli oggetti nel testo: prima i nomi piu' lunghi, poi le parole con un errore di battitura ---
  function oggetti(q){const P=parole(q),grezze=(String(q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[A-Za-z0-9&%$]+(?:[.\/\-][A-Za-z0-9]+)*/g)||[]);
   const tutteMaiuscole=!/[a-z]/.test(q),fuori=[],T=[],num=[];let i=0;
-  const cerca=k=>DZ.get(k)||(TITOLI&&TITOLI.has(k)?[{t:"t",k:TITOLI.get(k)}]:null);
+  const testo=P.join(" "),cerca=k=>DZ.get(k)||(TITOLI&&TITOLI.has(k)&&!falso(k,testo,q)?[{t:"t",k:TITOLI.get(k)}]:null);
   while(i<P.length){let preso=null;
    for(let n=Math.min(MAXN,P.length-i);n>0&&!preso;n--){const k=P.slice(i,i+n).join(" ");let r=cerca(k);
     if(!r&&n==1&&/s$/.test(k)&&k.length>4&&TITOLI&&TITOLI.has(k.slice(0,-1)))r=[{t:"t",k:TITOLI.get(k.slice(0,-1))}];   // "apple s", "nvidias"
@@ -79,7 +85,8 @@
     O.push({t:"f",k:s});const z=fuori.indexOf("xmx");if(z>=0)fuori.splice(z,2,"xfx");j++;}
    else O.push(a.o);}
   O.forEach(o=>{if(o.t=="m"&&o.k=="USD")o.k="DXY";});                       // il dollaro da solo = l'indice del dollaro, quello che si vede nel Report COT
-  return {O,tok:fuori,num};}
+  for(let j=O.length-1;j>0;j--)if(O.slice(0,j).some(o=>o.t==O[j].t&&o.k==O[j].k))O.splice(j,1);
+  return {O,tok:fuori,num,T:T.map(z=>({t:z.o.t,k:z.o.k,w:P.slice(z.da,z.a).join(" ")}))};}                 // T = con quali parole e' stato nominato (3l_seguito.js)
  // --- tracce: parole, coppie di parole e pezzi di parola, trasformati in numeri di casella ---
  const imp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)%NB;};
  function tracce(tok){const F=[],n=tok.length;
@@ -154,10 +161,10 @@
    if(/^\d{1,3},\d{3}$/.test(n))return !perc&&n[0]!="0"&&(l=="en"||soldi)?n.replace(",",""):n;                          // 10,000 euro
    if(/^\d{1,3}\.\d{3}$/.test(n))return perc||n[0]=="0"||!soldi&&(l=="en"||prezzi)?n.replace(".",","):n;                // 1.500 euro = mille; 4.125%, 1.085 = decimali
    return /^\d+\.\d+$/.test(n)?n.replace(".",","):n;});};
- function capisci(q){const {O,tok,num}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P),V=nomi.__V;delete nomi.__V;
+ function capisci(q){const {O,tok,num,T:nominati}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P),V=nomi.__V;delete nomi.__V;
   const T=R.t.slice();MO.arg.forEach((id,i)=>{if(V[id])T[i]+=1.5*V[id];});
   const pa=morbido(R.a),pt=morbido(T),ia=pa.map((v,i)=>[v,MO.atti[i]]).sort((a,b)=>b[0]-a[0]),it=pt.map((v,i)=>[v,MO.arg[i]]).sort((a,b)=>b[0]-a[0]);
-  return {q,tok,oggetti:O,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
- Object.assign(A,{NB,norma,parole,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+  return {q,tok,oggetti:O,nominati,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(O.some(o=>o.t=="t"&&o.k=="DELL")?P.filter(w=>w!="dell"):P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
+ Object.assign(A,{NB,norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
