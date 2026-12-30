@@ -1,7 +1,7 @@
 /* ---------- 51_agente.js - v9.700 AGENTE EDGEVALOR: il pulsante, la bolla e il caricamento ----------
    Nella pagina c'e' SOLO questo file: il resto (conversazione, conoscenza, rete neurale) sta in file separati che si
    scaricano quando servono (cot_radar/agente.py), cosi' il terminale si apre veloce come prima.
-     1) a pagina pronta e ferma: conversazione + conoscenza (circa 130 KB compressi) -> l'agente puo' dare la sua nota;
+     1) a pagina pronta e ferma: conversazione + conoscenza (circa 250 KB compressi; la rete neurale, piu' pesante, si scarica alla prima domanda) -> l'agente puo' dare la sua nota;
      2) alla prima apertura: la rete neurale che capisce le domande.
    DOVE SI APRE: computer = pulsante "Agente" accanto alla ricerca, e la voce "Chiedi all'Agente" sotto i risultati della
    ricerca; telefono = bolla in basso a destra, che si nasconde mentre si scorre verso il basso e torna scorrendo verso l'alto.
@@ -55,7 +55,7 @@ try{(function(){
  // --- la nota del padrone di casa: a pagina ferma, poi a ogni cambio di scheda
  const ferma=f=>("requestIdleCallback" in window?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1200));
  const muto=()=>{try{return !!(JSON.parse(localStorage.getItem("ebAgente"))||{}).muto;}catch(e){return false;}};
- let att=0;const parla=(ms)=>{clearTimeout(att);if(muto())return;att=setTimeout(()=>ferma(()=>{if(document.hidden||ko>=3)return;prepara().then(()=>window.ebAgente&&ebAgente.scheda&&ebAgente.scheda()).catch(e=>console.info("[EdgeValor] agente: nota non pronta",e.message));}),ms);};
+ let att=0;const parla=(ms)=>{clearTimeout(att);if(muto())return;att=setTimeout(()=>ferma(()=>{if(document.hidden||ko>=3||document.documentElement.classList.contains("senzaccesso"))return;prepara().then(()=>window.ebAgente&&ebAgente.scheda&&ebAgente.scheda()).catch(e=>console.info("[EdgeValor] agente: nota non pronta",e.message));}),ms);};
  parla(5000);const nav=document.querySelector(".wrap")||document.body;
  new MutationObserver(M=>{if(M.some(m=>m.target.tagName=="SECTION"&&m.target.parentElement==nav))parla(2500);}).observe(nav,{attributes:true,attributeFilter:["class"],subtree:true});
 })();}catch(e){console.warn("[EdgeValor] agente:",e);}

@@ -143,7 +143,7 @@ try{let n=0;Object.values(D.assets||{}).forEach(a=>{if(!a.it)return;const v=Stri
  if(n)console.log("[EdgeValor] nomi dei mercati: accenti corretti su "+n+" nomi");}catch(e){console.warn("[EdgeValor] nomi dei mercati: accenti non corretti",e);}
 // nome di un mercato dalla sigla, nella lingua del terminale. DEBUG: nm("GOLD") -> "Oro" (in inglese "Gold")
 const nm=k=>{const a=D.assets[k]||{};return (typeof EB_LANG!="undefined"&&EB_LANG=="en")?(a.name||k):(a.it||a.name||k);};
-const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));   // v9.700 anche le virgolette: esc si usa pure dentro gli attributi
 const lab=s=>Math.abs(s)>=M.strong?(s>0?"STRONG BUY":"STRONG SELL"):Math.abs(s)>=M.normal?(s>0?"BUY":"SELL"):"NEUTRO";
 const $=id=>document.getElementById(id);
 

@@ -8753,6 +8753,7 @@ html.ridotta .side.v2 .spiede::before{display:none}
 .agbolla .agv{width:52px;height:52px}.agbolla.giu{transform:translateY(90px);opacity:0;pointer-events:none}
 .agbolla em{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font-family:inherit;font-size:11px;font-weight:700;line-height:1;font-style:normal;color:#04211e;background:#2ed3c0;box-shadow:0 0 0 2px var(--bg)}.agbolla em[hidden]{display:none}
 @media (max-width:900px){.agbolla{display:block}html.conagente .nvfab{display:none!important}}
-body:has(.tginv) .agbolla,body:has(.ebvoto) .agbolla,body:has(.cmodal) .agbolla,body:has(#tvmodal:not([hidden])) .agbolla,html.sideon .agbolla,html.agon .agbolla{opacity:0;pointer-events:none}
+html.sideon .agbolla,html.agon .agbolla{opacity:0;pointer-events:none}
+body:has(.tginv) .agbolla,body:has(.ebvoto) .agbolla,body:has(.cmodal) .agbolla,body:has(#tvmodal:not([hidden])) .agbolla{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.agbolla,.agapri{transition:none}.agapri.pensa .agr,.agbolla.pensa .agr{animation:none}}
 @media print{.agbolla,.agapri{display:none!important}}

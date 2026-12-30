@@ -67,7 +67,7 @@ def pulisci(js, oggi, nome="", ticker=""):
             continue
         d = (x.get("date") or "")[:10]
         link = x.get("link") or ""
-        if not titolo or not d or d < limite or not link.startswith("http") or titolo.lower() in visti:
+        if not titolo or not d or d < limite or not re.fullmatch(r"https?://[^\s\"'<>]+", link) or titolo.lower() in visti:
             continue
         visti.add(titolo.lower())
         pol = (x.get("sentiment") or {}).get("polarity")

@@ -159,7 +159,7 @@
  const lascia=()=>{if(!pc.matches)chiudi();};
  // --- messaggi
  const giu=()=>{CORPO.scrollTo({top:CORPO.scrollHeight,behavior:calmo.matches?"auto":"smooth"});};
- function utente(t){const d=document.createElement("div");d.className="agu";d.setAttribute("data-noi18n","");d.textContent=t;$1(".agx-m",P).appendChild(d);return d;}
+ function utente(t){const d=document.createElement("div");d.className="agu";d.setAttribute("data-noi18n","");d.textContent=t;const m=$1(".agx-m",P);m.appendChild(d);while(m.children.length>80)m.firstElementChild.remove();return d;}
  const pulsante=(b,i)=>`<button type="button" class="agb${b.cls=="pr"?" pr":""}" data-i="${i}">${b.f=="grafico"?ico("graf"):""}${esc(b.n)}${b.cls=="pr"||b.f=="grafico"?"":ico("fr")}</button>`;
  function corpoRisposta(r){const fig=i=>{const f=r.v[i];return f&&FIG[f.k]?`<figure class="agfig f-${f.k}" data-f="${i}">${FIG[f.k](f)}</figure>`:"";},inS=new Set((r.sez||[]).flatMap(s=>s.v||[])),F=(r.v||[]).map((_,i)=>inS.has(i)?"":fig(i)).join("")+(r.sez||[]).map(s=>`<section class="agsez">${s.t?`<h4>${esc(s.t)}</h4>`:""}${(s.p||[]).map(p=>`<p>${p}</p>`).join("")}${(s.v||[]).map(fig).join("")}</section>`).join("");
   return `${(r.p||[]).map((p,i)=>`<p${i?"":' class="pri"'}>${p}</p>`).join("")}${F}${r.idea?`<div class="agidea">${ico("idea")}<div><p>${r.idea.t}</p>${r.idea.s.length?`<span>${r.idea.s.map(s=>`<button type="button" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</span>`:""}</div></div>`:""}${r.nota?`<p class="agnota2">${esc(r.nota)}</p>`:""}${r.letture?`<div class="aglett">${r.letture.L.map((l,i)=>`<button type="button" data-lett="${i}">${esc(l.t)}</button>`).join("")}</div>`:""}${r.scelte?`<div class="agscelte">${r.scelte.map((s,i)=>`<button type="button" data-sc="${i}">${ico(["casa","graf","mondo","mon"][i])}<span>${esc(s[1])}</span></button>`).join("")}</div>`:""}${r.chiedeNome?`<form class="agnome"><input type="text" maxlength="24" autocomplete="given-name" placeholder="${T2("Il tuo nome","Your name")}" aria-label="${T2("Il tuo nome","Your name")}"><button type="submit">${T2("Continua","Continue")}</button><button type="button" class="salta">${T2("Salta","Skip")}</button></form>`:""}${(r.b||[]).length?`<div class="agbt">${r.b.map(pulsante).join("")}</div>`:""}`;}
@@ -181,9 +181,9 @@
  const domandaDi=d=>{let e=d.previousElementSibling;while(e&&!e.classList.contains("agu"))e=e.previousElementSibling;return e?e.textContent:"";};
  const invia=(d,voto,motivo,nota)=>{const r=d._r,c=r.capito||{};dispatchEvent(new CustomEvent("eb-agente-voto",{detail:{voto,motivo:motivo||null,nota:pulisci(nota).slice(0,400),domanda:pulisci(domandaDi(d)).slice(0,400),risposta:testoDi(d),argomento:c.argomento||null,atto:c.atto||null,oggetti:(c.oggetti||[]).map(o=>o.k).join(",").slice(0,60),scheda:EA.schedaOra(),lingua:r.lingua||"it"}}));};
  function vota(d,v){const r=d._r,vecchio=$1(".agperche",d);if(vecchio)vecchio.remove();r.voto=r.voto==v?0:v;d.querySelectorAll('[data-r="bene"],[data-r="male"]').forEach(b=>b.classList.toggle("on",r.voto==(b.dataset.r=="bene"?1:-1)));salva();if(!r.voto)return;
-  if(v==1){invia(d,1);return;}
+  if(v==1){if(r.inviato!=1){r.inviato=1;invia(d,1);}return;}   // lo stesso voto sulla stessa risposta parte una volta sola
   const f=document.createElement("form");f.className="agperche";f.innerHTML=`<b>${T2("Cosa non andava?","What was wrong?")}</b><div>${MOTIVI.map(m=>`<button type="button" data-m="${m[0]}">${esc(T2(m[1],m[2]))}</button>`).join("")}</div><textarea rows="2" maxlength="400" placeholder="${T2("Cosa ti aspettavi? (facoltativo)","What did you expect? (optional)")}"></textarea><footer><small>${T2("Invii a EdgeValor questa domanda e questa risposta.","You are sending EdgeValor this question and this answer.")}</small><button type="submit" class="agb pr">${T2("Invia","Send")}</button></footer>`;let m=null;
-  f.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;m=b.dataset.m;f.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x==b));});f.addEventListener("submit",e=>{e.preventDefault();invia(d,-1,m||"altro",$1("textarea",f).value);f.remove();copri(d,m||"altro");});$1("textarea",f).addEventListener("keydown",e=>e.stopPropagation());
+  f.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;m=b.dataset.m;f.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x==b));});f.addEventListener("submit",e=>{e.preventDefault();r.inviato=-1;invia(d,-1,m||"altro",$1("textarea",f).value);f.remove();copri(d,m||"altro");});$1("textarea",f).addEventListener("keydown",e=>e.stopPropagation());
   d.appendChild(f);f.scrollIntoView({block:"nearest",behavior:calmo.matches?"auto":"smooth"});}
  // --- LA SQUADRA DI COPERTURA (3e_controllo.js): dopo "da migliorare" l'agente si rimette subito al lavoro sulla stessa domanda
  async function copri(d,m){if(occupato)return;const cv=CONV,q=domandaDi(d);d.classList.add("agbocciata");occupato=true;P._tasto();const v=$1(".agpoi",P);if(v)v.remove();const pe=pensa();giu();let x=null;try{x=q?await EA.co.copertura(q,d._V[0],m,pe.passo):null;}catch(e){console.warn("[EdgeValor] agente: copertura",e);}if(cv!=CONV)return;pe.via();occupato=false;P._tasto();
@@ -252,7 +252,7 @@
    case "grafico":lascia();return apriGrafico(a);
    case "livello":return window.ebAllerte&&ebAllerte.apri({simbolo:a.sym,nome:S.nomeOgg(a.o)},a.liv);   // finestra degli alert con il livello gia' scritto
    case "titolo":lascia();chiudiMenu();go("azioni");{const f=await aspetta(()=>window.ebApriTitolo);return f&&f(a);}
-   case "premium":lascia();return window.ebAbbonamento&&ebAbbonamento.apri();
+   case "premium":lascia();if(window.ebBlackFriday&&ebBlackFriday.intercetta&&ebBlackFriday.intercetta())return;return window.ebAbbonamento&&ebAbbonamento.apri();
    case "cot":lascia();chiudiMenu();go("assets");{const x=(D.assets||{})[a],g=x&&(x.gruppo||x.group);if(window.ebCot&&g){const st=ebCot.stato();st.settori=new Set([g]);st.mercato=a;drawAssets();}const e=await aspetta(()=>vista(`#alist [data-mk="${a}"],#alist [data-k="${a}"],#alist [data-mercato="${a}"]`)||vista("#alist"),2500);return e&&illumina(e,S.nomeM(a));}
    case "stag":lascia();chiudiMenu();go("stag");return strumento("#srsel",a);
    case "volat":lascia();chiudiMenu();go("volat");return strumento("#vfasset",{k:a});
@@ -268,7 +268,7 @@
    case "novita":lascia();if(!pc.matches&&EA.schedaOra()!="sig")go("sig");{const n=document.querySelector(".nvfab");return n&&setTimeout(()=>n.click(),pc.matches?0:320);}
    case "profiloUtente":lascia();return window.ebAccount&&ebAccount.mostra&&setTimeout(()=>ebAccount.mostra(true),200);
    case "lingua":{const l=UI()?"it":"en",x=document.querySelector(`.pflingua [data-lang="${l}"]`);return x&&x.click();}
-   case "link":return void window.open(a,"_blank","noopener");}}
+   case "link":return /^(\.\.\/[a-z]|https:\/\/)/.test(String(a))?void window.open(a,"_blank","noopener"):undefined;}}
   catch(e){console.error("[EdgeValor] agente: azione non riuscita",b.f,e);try{window.ebErrore&&ebErrore("Agente: "+b.f,e);}catch(_){}}}
  // sceglie uno strumento in un menu a tendina della scheda (Stagionalità, Volatilità)
  async function strumento(sel,o){const s=await aspetta(()=>document.querySelector(sel));if(!s)return;const V=[...s.options].map(x=>x.value),k=o.k,c=[k,"a:"+k,"p:"+k,"c:"+k,k+"USD",R.simbolo&&o.t?R.simbolo(o):null].filter(Boolean),v=c.find(x=>V.includes(x))||V.find(x=>x.endsWith(k));
@@ -300,9 +300,9 @@
   document.body.appendChild(d);NO=d;requestAnimationFrame(()=>d.classList.add("on"));nt=setTimeout(()=>{if(!fermo)notaVia();},14000);}
  // una volta al giorno per scheda, mai due note nello stesso minuto, mai se l'utente ha chiesto silenzio
  let ultima=0;const oggi=()=>new Date().toLocaleDateString("en-CA");
- function scheda(){const m=leggi(),s=EA.schedaOra();if(m.muto||aperto()||VI||!s||s=="grafico")return;const D0=m.g==oggi()?m.d||[]:[];if(D0.includes(s)||Date.now()-ultima<45000)return;
+ function scheda(){const m=leggi(),s=EA.schedaOra();if(document.documentElement.classList.contains("senzaccesso")||m.muto||aperto()||VI||!s||s=="grafico")return;const D0=m.g==oggi()?m.d||[]:[];if(D0.includes(s)||Date.now()-ultima<45000)return;
   S.aggiorna().then(()=>{if(EA.schedaOra()!=s||aperto()||VI)return;let x;if(!m.v)x={t:T2("Benvenuto. Sono l'<b>Agente EdgeValor</b>: ti spiego ogni dato e ti porto dove serve.","Welcome. I am the <b>EdgeValor Agent</b>: I explain every figure and take you where you need to go."),s:[T2("Da dove inizio?","Where do I start?"),T2("Spiegami questa pagina","Explain this page")]};else{S.lingua(UI()?"en":"it");x=EA.nota(s);const n=NOME();if(n&&!D0.length&&x.t)x=Object.assign({},x,{t:esc(n)+", "+x.t.replace(/^([A-ZÀ-Ý])(?=[a-zà-ÿ])/,c=>c.toLowerCase())});}
-   if(!x||!x.t)return;ultima=Date.now();ricorda({g:oggi(),d:D0.concat(s)});nota(x);});}
+   if(!x||!x.t)return;ultima=Date.now();ricorda({g:oggi(),d:D0.concat(s)});nota(x);}).catch(e=>console.warn("[EdgeValor] agente: nota",e));}
  // --- LA VEGLIA (Ya, 30/12/2026: "vivo e intelligente, non dorme mai"): a pagina visibile, ogni 5 minuti guarda se sta per uscire un dato
  //     importante e ogni mezz'ora se il giro dei dati ha portato un'idea nuova. Una nota alla volta, mai due volte la stessa.
  const dette=new Set();let giriV=0;const DOPO=[[/cpi|pce|hicp|infl/,["Cosa succede se l'inflazione sale?","What happens if inflation rises?"]],[/nfp|claims|jolts|unemp|lavoro/,["Cosa succede se la disoccupazione sale?","What happens if unemployment rises?"]],[/fomc|rate|decis|ecb|boe|boj|snb/,["Cosa succede se la Fed alza i tassi?","What happens if the Fed raises rates?"]],[/gdp|ism|pmi|retail/,["Cosa succede se l'economia rallenta?","What happens if the economy slows down?"]]];

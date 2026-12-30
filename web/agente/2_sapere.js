@@ -3,7 +3,7 @@
    dall'elenco dei titoli. Se il dato non c'e', o e' riservato a Premium, l'agente lo dice: mai inventato.
    Una risposta e' { p:[frasi], v:[figure], b:[pulsanti], s:[domande successive], chiuso:true se il dato e' Premium }.
    FIGURE: {k:"scala"} una barra con il segno del valore · {k:"barre"} valori affiancati · {k:"tab"} tabellina · {k:"pila"} pesi.
-   PULSANTI: {n:testo, f:azione, a:dati} -> le azioni sono in 3_parlare.js (vai, grafico, titolo, premium, visita...).
+   PULSANTI: {n:testo, f:azione, a:dati} -> le azioni sono in 5_volto.js (vai, grafico, titolo, premium, visita...).
    DEBUG (F12): ebAgente.sa.mercato("GOLD") */
 (function(radice){
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{};
