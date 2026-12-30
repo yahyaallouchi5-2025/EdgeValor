@@ -45,6 +45,8 @@
   tab:f=>`<div class="agtabw"><table class="agtab">${f.h?`<thead><tr>${f.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${f.r.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n${colore(c)||(f.neutro?"":segno(piano(c)))}">${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`,
   pila:f=>{const R0=f.r.filter(r=>r[1]>0),t=R0.reduce((a,r)=>a+r[1],0)||1;return `<div class="agpila"><div class="agp-b">${R0.map((r,i)=>`<i style="width:${100*r[1]/t}%;background:${SER[i%SER.length]}"></i>`).join("")}</div><div class="agp-l">${R0.map((r,i)=>`<span><i style="background:${SER[i%SER.length]}"></i><em>${esc(r[0])}</em><b>${nf(r[1],Math.abs(r[1]-Math.round(r[1]))<.05?0:1)}%</b></span>`).join("")}</div></div>`;},
   lista:f=>`<ul class="aglista">${f.r.map(x=>`<li>${x}</li>`).join("")}</ul>`,
+  // Basic e Premium: una voce per riga, a parole intere
+  piani:f=>`<div class="agpiani"><div class="agpn-h"><span>Basic</span><span class="pr">Premium</span></div>${f.r.map(x=>`<section><h5>${esc(x[0])}</h5>${x.length==2?`<p class="agtutti">${esc(x[1])}</p>`:`<p${x[1]?"":' class="no"'}>${esc(x[1]||T2("Non incluso","Not included"))}</p><p class="pr">${esc(x[2])}</p>`}</section>`).join("")}</div>`,
   passi:f=>`<ol class="agpassi">${f.r.map((x,i)=>`<li><span>${i+1}</span><p>${esc(x)}</p></li>`).join("")}</ol>`,
   // il quadro dell'analisi: una misura per riga, con il giudizio a destra
   quadro:f=>`<div class="agquadro">${f.r.map(r=>{const c=r[3]>0?"su":r[3]<0?"giu":r[4]||"n";return `<div><i class="${c}"></i><span>${esc(r[0])}</span><em>${esc(r[1])}</em><b class="${c}">${esc(r[2])}</b></div>`;}).join("")}</div>`,
