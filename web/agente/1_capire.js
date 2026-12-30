@@ -165,6 +165,14 @@
   const T=R.t.slice();MO.arg.forEach((id,i)=>{if(V[id])T[i]+=1.5*V[id];});
   const pa=morbido(R.a),pt=morbido(T),ia=pa.map((v,i)=>[v,MO.atti[i]]).sort((a,b)=>b[0]-a[0]),it=pt.map((v,i)=>[v,MO.arg[i]]).sort((a,b)=>b[0]-a[0]);
   return {q,tok,oggetti:O,nominati,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(O.some(o=>o.t=="t"&&o.k=="DELL")?P.filter(w=>w!="dell"):P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
- Object.assign(A,{NB,norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ // --- PAROLE SCRITTE MALE ("azinede", "oscila"): la piu' vicina del vocabolario, con una lettera sbagliata, mancante, in piu' o scambiata
+ //     (due nelle parole lunghe). Serve solo quando la prima lettura non basta (4_dialogo.js): nomi, sigle, numeri e parole vere restano come sono.
+ const CORR=new Map();
+ function vicina(w){if(CORR.has(w))return CORR.get(w);const mx=w.length>=9?2:1;let b=null;
+  for(const v of PAROLE){if(v.length<4||Math.abs(v.length-w.length)>mx||!/^[a-z]+$/.test(v))continue;const d=distanza(w,v,mx);if(d>mx||d>1&&v[0]!=w[0])continue;const p=d*10+(v[0]==w[0]?0:4)+(v.length>=w.length?0:1);if(!b||p<b.p)b={v,p};}
+  const r=b?b.v:null;if(CORR.size>400)CORR.clear();CORR.set(w,r);return r;}
+ function correggi(q){const nomi=new Set(oggetti(q).T.flatMap(z=>z.w.split(" ")));let n=0;
+  const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;const v=vicina(k);if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
+ Object.assign(A,{NB,correggi,norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

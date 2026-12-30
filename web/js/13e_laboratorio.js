@@ -128,7 +128,9 @@ const EB_LAB=(function(){
  function prima(L,K,che,cosa){const o=N(L);if(!K.t)return o;let k0=null,cur=null,pr=null;for(let i=0;i<L;i++){const T=K.g?Date.parse(K.g[i]):K.t[i],D=new Date(T),d=Math.floor(T/864e5),k=che=="g"?d:che=="s"?Math.floor((d+3)/7):D.getUTCFullYear()*12+D.getUTCMonth();
    if(k!==k0){pr=k0==null?null:cur;k0=k;cur={h:K.h[i],l:K.l[i],c:K.c[i]};}else{cur.h=Math.max(cur.h,K.h[i]);cur.l=Math.min(cur.l,K.l[i]);cur.c=K.c[i];}if(pr)o[i]=pr[cosa];}return o;}
  // prova una formula: {err} oppure {linea, isto, compra, ..., livelli}
- function prova(f,K){const p=compila(f);if(p.err)return {err:p.err};try{return esegui(p.R,K);}catch(e){return {err:e instanceof Err?e.message:"calcolo non riuscito"};}}
+ function prova(f,K){const p=compila(f);if(p.err)return {err:p.err};try{const r=esegui(p.R,K);
+  if(!r.compra!=!r.vendi){const z=new Array(K.c.length).fill(false);r.compra=r.compra||z;r.vendi=r.vendi||z;}      // una sola delle due frecce: l'altra resta vuota, chi legge le trova sempre tutte e due
+  return r;}catch(e){return {err:e instanceof Err?e.message:"calcolo non riuscito"};}}
  // per il catalogo del grafico: a = linea principale, le altre, istogramma, segnali e livelli
  function calcola(K,p){const r=prova(p.f,K);if(r.err){console.warn("[EdgeValor] laboratorio:",r.err,"·",p.f);return null;}const o={linea:r.linea||N(K.c.length)};for(let i=2;i<7;i++)if(r["linea"+i])o["linea"+i]=r["linea"+i];if(r.isto)o.istogramma=r.isto;if(r.compra||r.vendi)o.sig=K.c.map((_,i)=>r.compra&&r.compra[i]?1:r.vendi&&r.vendi[i]?-1:null);if(r.livelli)o.livelli=r.livelli;return o;}
  /* ================================================================= PROVA DEI SEGNALI
