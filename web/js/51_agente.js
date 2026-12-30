@@ -8,10 +8,17 @@
    DOVE SI APRE: computer = pulsante "Agente" accanto alla ricerca, e la voce "Chiedi all'Agente" sotto i risultati della
    ricerca; telefono = bolla in basso a destra, che si nasconde mentre si scorre verso il basso e torna scorrendo verso l'alto.
    Sul telefono la bolla prende il posto della stellina delle Novita' (il numero resta sulla bolla; le Novita' sono nel menu).
+   CHI LO VEDE: AGENTE_TUTTI=false = solo l'account fondatore (html.eb-admin, 36_account.js), per provarlo dal vivo prima degli altri
+   (Ya, 30/12/2026); la classe arriva dopo la lettura dell'account, quindi si aspetta. Per aprirlo a tutti: AGENTE_TUTTI=true.
    DEBUG (F12): ebAgenteApri("com'è messo l'oro?") */
+const AGENTE_TUTTI=false;
 try{(function(){
- const tag=document.getElementById("ebapp"),V=tag&&tag.getAttribute("data-agente");if(!V)return;         // versione senza i file dell'agente (PC, prove)
- const h=document.documentElement,EN=EB_LANG=="en",L=(i,e)=>EN?e:i,pc=matchMedia("(min-width:901px)");
+ const h=document.documentElement,tag=document.getElementById("ebapp"),V=tag&&tag.getAttribute("data-agente");if(!V)return;         // versione senza i file dell'agente (PC, prove)
+ if(AGENTE_TUTTI||h.classList.contains("eb-admin"))return parte();
+ const oss=new MutationObserver(()=>{if(!h.classList.contains("eb-admin"))return;oss.disconnect();console.info("[EdgeValor] agente: acceso per il fondatore");try{parte();}catch(e){console.error("[EdgeValor] agente non avviato:",e);try{window.ebErrore&&ebErrore("Agente non avviato",e);}catch(_){}}});
+ oss.observe(h,{attributes:true,attributeFilter:["class"]});
+ function parte(){
+ const EN=EB_LANG=="en",L=(i,e)=>EN?e:i,pc=matchMedia("(min-width:901px)");
  const EV='<span class="agv" aria-hidden="true"><svg viewBox="0 0 40 40"><g style="stroke:url(#agvg)"><circle class="agr" cx="20" cy="20" r="18.2"/><path d="M11 13.2h8M11 20h6.6M11 26.8h8M11 13.2v13.6M20.6 13.2l5.2 13.6 5-13.6"/></g></svg></span>';
  // la sfumatura del marchio sta in un disegno sempre presente: dentro un elemento nascosto il browser non la userebbe
  document.body.insertAdjacentHTML("beforeend",'<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="agvg" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="38" y2="38"><stop offset="0" stop-color="#35e0c8"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs></svg>');
@@ -81,4 +88,5 @@ try{(function(){
   prepara().then(()=>window.ebAgente&&ebAgente.scheda&&ebAgente.scheda()).catch(e=>console.info("[EdgeValor] agente: nota non pronta",e.message));}),ms);};
  parla(5000);const nav=document.querySelector(".wrap")||document.body;
  new MutationObserver(M=>{if(M.some(m=>m.target.tagName=="SECTION"&&m.target.parentElement==nav))parla(2500);}).observe(nav,{attributes:true,attributeFilter:["class"],subtree:true});
+ }
 })();}catch(e){console.warn("[EdgeValor] agente:",e);}

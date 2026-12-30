@@ -34,7 +34,7 @@ MINIMO = 24
 PREMIUM = {
     "azioni": ["grezzi", "satellite_registro.json", "satellite_sfidante.json"] + ["pubblico/" + x for x in (
         "titoli", "bilanci", "bilanci_storia", "dividendi", "notizie", "intraday", "profili", "indice.json", "top.json",
-        "satellite.json", "bilanci.json", "mag7.json", "miliardari.json", "insider_gruppo.json")],
+        "satellite.json", "bilanci.json", "mag7.json", "miliardari.json", "insider_gruppo.json", "agente_azioni.json")],
     "storico": ["portafogli/*.json", "segnali/dati_notifiche.json", "segnali/fotografia.json"],
     # v9.669 Stagionalita' oraria: tabelle di ogni strumento e ore per settimana (orari_sito.py le porta nel sito)
     "orari": ["pubblico/*.json", "pubblico/oresett"],

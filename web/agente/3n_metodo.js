@@ -261,7 +261,10 @@
  async function domanda(q,O=[],M=null,passo=()=>{},X=null){if(!A.la||!A.la.x||typeof EB_LAB=="undefined")return null;const t=pul(q);if(ULT||/\b(?:rimbalz\w*|rebound|rotazione|rotation|singol[ei] azion\w*|single stocks?)\b/.test(t)){const r=await seguito(q,t,O,M,passo);if(r){r.certo=1;r.metodo=1;return r;}}
   // "e col 35% di vinte?", "con rischio 1%?": stessi conti della prop con il numero cambiato
   if(ULT&&ULT.k=="prop"&&ULT.D&&M&&M.r&&M.r.metodo&&parole(t)<=10&&!COND.test(t)){const d=leggiProp(q);if(["p","b","r","T","M","C"].some(k=>d[k]!=null)){const r=await prop({k:"prop",t,o:O.find(mer)||null},q,ULT.D);r.certo=1;r.metodo=1;r.calc=1;return r;}}
-  const x=intento(q,O);if(!x)return null;let r=null;
+  const x=intento(q,O);if(!x)return null;
+  // "ichimoku sull'oro", "cci su bitcoin": ha gia' scelto l'indicatore, vuole vederlo li' e non sapere quale sarebbe il migliore
+  if(["adatto","tattico"].includes(x.k)&&(/\binvent\w*\b/.test(t)||M&&M.r&&M.r.lab&&/\b(?:un altro|un altra|another)\b/.test(t)))return null;                             // "inventa un indicatore": lo crea il laboratorio
+  if(x.k=="adatto"&&L().LAB&&A.la.trova&&A.la.trova(q)&&!/\b(?:quale|qual|quali|che indicator\w*|which|what|miglior\w*|best|adatt\w*|suits?|fit|consigl\w*|suggeri\w*|suggest|recommend|tattic\w*|tactical|meglio|better|conviene|funziona\w*|works?|parametr\w*|settings?)\b/.test(t))return null;let r=null;
   if(x.k=="prop")r=await prop(x,q);else if(x.k=="inizio")r=inizio(x);else if(x.k=="costi")r=await costi(x);else if(x.k=="lavoro")r=await lavoro(x);else if(x.k=="azionario")r=x.o&&US.includes(x.o.k)?await rimbalzoSu(x.o,passo,x.gr):await azionario();else if(x.k=="strategia")r=await strategia(x,M,passo);else if(x.k=="tattico")r=await tattico(x,M,passo);
   else if(x.k=="adatto")r=await L().adatto(x.o?{o:x.o,detto:1}:L().mercato(q,M),A.norma(q),passo);
   else if(x.k=="componi"){const z0=x.o?{o:x.o,detto:1}:x.cl=="crypto"?{o:{t:"m",k:"BTC"},detto:1}:L().mercato(null,M);let o0=z0.o;if(z0.serie)o0=S.prem()?{t:"m",k:"GOLD"}:{t:"f",k:"EURUSD"};const z=L().permesso(Object.assign({},z0,{o:o0})),nb=L().notaBasic(z);if(z.o.t=="t"||z.o.t=="i")return null;r=await componi(z.o,x.ing,passo,{t:x.t,gr:x.gr});if(r&&nb)r.p.unshift(nb);}

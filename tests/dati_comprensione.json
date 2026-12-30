@@ -52,7 +52,7 @@
 {"q":"i conti di microsoft sono solidi?","l":"it","a":null,"o":"MSFT","i":false},
 {"q":"il fatturato di amd sta crescendo?","l":"it","a":"ricavi","o":"AMD","i":false},
 {"q":"intesa san paolo quando stacca la cedola?","l":"it","a":"dividendo","o":"ISP.MI","i":false},
-{"q":"i dirigenti stanno comprando azioni della loro stessa azienda?","l":"it","a":"insider","o":"","i":false},
+{"q":"i dirigenti stanno comprando azioni della loro stessa azienda?","l":"it","a":null,"o":"","i":false},
 {"q":"che azioni ha comprato di recente bufett","l":"it","a":"grandi_inv","o":"","i":false},
 {"q":"la salita della borsa è di pochi titoli o di tutti?","l":"it","a":"ampiezza","o":"","i":false},
 {"q":"banche o tecnologia, cosa sta andando meglio?","l":"it","a":"settori","o":"","i":false},

@@ -169,6 +169,8 @@
  // v9.183 (Ya, 03/12/2026: "procedi") novita' del grafico aperte a tutti: ADM() resta come interruttore unico
  const ADM=()=>true;
  const FOND=()=>document.documentElement.classList.contains("eb-admin");   // account fondatore (solo per i prezzi live)
+ // v9.700 chi vede la biblioteca dei 153 indicatori nuovi (13f_biblioteca.js): per ora il fondatore, che li prova prima degli altri; per tutti LAB_TUTTI=true
+ const LAB_TUTTI=false,LABV=()=>LAB_TUTTI||FOND();
 // v9.174 prezzi in diretta: fondatore + abbonati paganti (04g_prezzi_lista.js chiede al server); mercato aperto o chiuso
 const LOKG=()=>FOND()||!!(window.ebLiveOk&&ebLiveOk());
 // v9.493 (Ya, 19/12/2026: "ti autorizzo tutto") diario dei backtest e paper trading dal vivo aperti a tutti gli utenti
@@ -1267,14 +1269,14 @@ const SIMT=()=>true||FOND();
    if(apre){F.cat="Tutti";F.q="";F.msg="";F.imp=F.poi||null;F.poi=null;const inp=pop.querySelector(".vfc-fc input");if(inp)inp.value="";}
    if(F.imp&&!S.tec.some(t=>t.u==F.imp))F.imp=null;
    const hv=tecVol(),q=F.q.trim().toLowerCase(),ev=[...pop.querySelectorAll("[data-i]")],evD=ev.filter(b=>!b.hidden),haN=!pop.querySelector(".vfc-ptn").hidden;
-   const CAT=["Tutti"].concat(tuoiSalvati().length||S.tec.some(t=>EB_IND.per[t.id].tuo)?["I tuoi"]:[],["EdgeValor"],BTC_OC()?["Bitcoin on-chain"]:[],["Tendenza","Oscillatori","Volatilità"],hv?["Volume"]:[],["Candele"],haN?["Notizie"]:[]);if(!CAT.includes(F.cat))F.cat="Tutti";
+   const CAT=["Tutti"].concat(tuoiSalvati().length||S.tec.some(t=>EB_IND.per[t.id].tuo)?["I tuoi"]:[],evD.length||LABV()?["EdgeValor"]:[],BTC_OC()?["Bitcoin on-chain"]:[],["Tendenza","Oscillatori","Volatilità"],hv?["Volume"]:[],LABV()?["Candele"]:[],haN?["Notizie"]:[]);if(!CAT.includes(F.cat))F.cat="Tutti";
    pop.querySelector(".vfc-fcat").innerHTML=CAT.map(c=>`<button type="button" data-cat="${c}"${F.cat==c?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${c}</button>`).join("");
    const okc=c=>F.cat=="Tutti"||F.cat==c;let visti=0;
    ev.forEach(b=>b.classList.toggle("nq",!!q&&!(b.dataset.n||"").toLowerCase().includes(q)));
    const nE=okc("EdgeValor")?evD.filter(b=>!b.classList.contains("nq")).length:0;pop.querySelector('[data-g="EdgeValor"]').hidden=!nE;visti+=nE;
    let h="";
    for(const c of ["EdgeValor","Bitcoin on-chain","Tendenza","Oscillatori","Volatilità","Volume","Candele"]){if(!okc(c))continue;
-    const L=EB_IND.catalogo.filter(d=>d.cat==c&&!(d.lab&&d.lab.nd&&!GIOR(S.tf))&&!(d.lab&&(d.lab.serve||[]).includes("fondi")&&!(O.cot&&O.cot.length))&&(!d.azioni||AZI_D())&&(!d.btc||BTC_OC())&&(!d.vol||hv)&&(!d.intraday||!GIOR(S.tf))&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)||(d.lab&&((d.lab.al||"")+" "+(d.lab.sg||"")+" "+(d.nomi||[]).join(" ")).toLowerCase().includes(q))));if(!L.length)continue;visti+=L.length;
+    const L=EB_IND.catalogo.filter(d=>d.cat==c&&(!d.lab||LABV())&&!(d.lab&&d.lab.nd&&!GIOR(S.tf))&&!(d.lab&&(d.lab.serve||[]).includes("fondi")&&!(O.cot&&O.cot.length))&&(!d.azioni||AZI_D())&&(!d.btc||BTC_OC())&&(!d.vol||hv)&&(!d.intraday||!GIOR(S.tf))&&(!q||d.nome.toLowerCase().includes(q)||d.id.includes(q)||(TEC_SG[d.id]||"").toLowerCase().includes(q)||(d.lab&&((d.lab.al||"")+" "+(d.lab.sg||"")+" "+(d.nomi||[]).join(" ")).toLowerCase().includes(q))));if(!L.length)continue;visti+=L.length;
     h+=`<div class="vfc-fg"><div class="vfc-pt">${c}</div>`+L.map(d=>{const A=S.tec.filter(t=>t.id==d.id),sg=`<i class="vfc-tb">${tecSg(d)}</i>`;
       const riga=(t,sub)=>`<div class="vfc-tr on${sub?" figlio":""}${F.imp==t.u?" sel":""}" data-imp="${t.u}">${sub?`<i class="vfc-tb"><i class="vfc-dot" style="background:${t.col}"></i></i>`:sg}<span><b>${sub?esc(tecEt(t)):d.nome}</b>${sub?"":`<small>${esc(tecPar(t))}</small>`}</span><button type="button" class="vfc-ti" data-imp="${t.u}" aria-label="Impostazioni" title="Impostazioni">${ico("ruota")}</button><button type="button" class="vfc-pm via" data-via="${t.u}" aria-label="Togli dal grafico" title="Togli dal grafico"></button></div>`;
       return !d.multi&&A[0]?riga(A[0]):`<div class="vfc-tr" data-add="${d.id}">${sg}<span><b>${d.nome}</b><small>${tecDs(d)}</small></span><button type="button" class="vfc-pm" data-add="${d.id}" aria-label="Aggiungi al grafico" title="Aggiungi al grafico"></button></div>`+A.map(t=>riga(t,true)).join("");}).join("")+`</div>`;}
