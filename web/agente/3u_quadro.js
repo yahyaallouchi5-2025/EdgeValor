@@ -73,7 +73,7 @@
   if(m=/\b(?:for|of|about|on|di|su|per|azienda|societa|titolo|company|stock) ((?:[A-Z][a-z]+ ){1,3}(?:Holdings|Inc|Corp|Corporation|Group|Ltd|Plc|SpA|Technologies|Systems|Labs|Therapeutics|Energy|Capital|Partners))\b/.exec(q)){const n=m[1],k=A.norma(n);if(!((S.ST.az||{}).titoli||[]).some(x=>{const z=A.norma(x.n||"");return z.startsWith(k.split(" ").slice(0,2).join(" "));})&&!(O||[]).some(o=>o.t=="t"&&A.norma(nomeOgg(o)).split(" ")[0]==k.split(" ")[0]))return tx(`${B(es(n))} non risulta fra le aziende che seguo, quindi non ho un punteggio da darti.`,`${B(es(n))} is not among the companies I follow, so I have no score to give you.`);}
   return "";}
  // "sale sempre?": se la risposta contiene una frequenza vera, la prima parola e' quella
- function sempre(q,r){const t=pul(q);if(!r||!r.p||!r.p.length||!/\b(?:sempre|always|ogni volta|every (?:time|year)|tutti gli anni|mai|never)\b/.test(t)||!/\b(?:conferm\w*|confirm|vero|giusto|right|correct|says|dice|visto che|since|quindi|so|sempre sempre)\b|\?/.test(t))return r;
+ function sempre(q,r){const t=pul(q);if(!r||r.misurato||!r.p||!r.p.length||!/\b(?:sempre|always|ogni volta|every (?:time|year)|tutti gli anni|mai|never)\b/.test(t)||!/\b(?:conferm\w*|confirm|vero|giusto|right|correct|says|dice|visto che|since|quindi|so|sempre sempre)\b|\?/.test(t))return r;
   const x=nudo(r.p.join(" ")),m=/(\d+) (?:anni|volte|casi|years|times|cases) (?:su|out of) (\d+)/.exec(x);if(m&&+m[2]>=5&&+m[1]<+m[2]&&!/^(?:Sempre no|Not always)/.test(x))r.p=[tx(`Sempre no: ${m[1]} volte su ${m[2]}.`,`Not always: ${m[1]} times out of ${m[2]}.`)].concat(r.p);return r;}
 
  // ================================================================= 2. CONFRONTO SULLA MISURA CHIESTA
