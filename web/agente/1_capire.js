@@ -113,7 +113,7 @@
   if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
    if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
    MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
-   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}}
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}caricaBussola(m.bussola);}
  const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
  const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
  const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
@@ -128,6 +128,20 @@
   const k=1/Math.sqrt(Math.max(1,n));for(let i=0;i<d;i++)x[i]*=k;if(MO.dm&&G&&G.length)x.set(ordine(G),d);
   const y=per(x,MO.W,h,MO.wb);for(let j=0;j<h;j++)if(y[j]<0)y[j]=0;
   return {a:[...per(y,MO.A,MO.atti.length,MO.ab)],t:[...per(y,MO.T,MO.arg.length,MO.tb)],l:[...per(y,MO.L,2,MO.lb)]};}
+ // --- LA BUSSOLA: che cosa vuole DAVVERO chi scrive (strategia, costi, guida per chi comincia... oppure: ha appena perso, ha paura, e' arrabbiato).
+ //     Una seconda rete, piccola, addestrata su circa 5 mila messaggi scritti come li scrive la gente (strumenti/assistente/intenti_*.{js,py}).
+ //     Riusa il lavoro gia' fatto dalla rete grande: strada "in ordine" (o), strada "a colpo d'occhio" (e), significato medio e massimo delle parole.
+ //     Risposta: {k: intenzione, p: quanto e' sicura, alt: la seconda, pa: quanto, no: quanto e' probabile che sia una domanda normale}
+ const NBU=8192;let BU=null;
+ function bussolaTracce(q){const {tok}=oggetti(q),F=tracce(tok),G=gettoni(tok),{d}=MO,D=MO.dm||0,e=new Float32Array(d);let n=0;for(const f of F){const r=MO.rig[f];if(r<0)continue;n++;for(let i=0;i<d;i++)e[i]+=MO.E[r*d+i];}
+  const k=1/Math.sqrt(Math.max(1,n));for(let i=0;i<d;i++)e[i]*=k;const o=G.length?ordine(G):new Float32Array(D),ds=MO.ds,m=new Float32Array(ds),x=new Float32Array(ds).fill(-9),s=[];
+  for(const [w] of G)if(w>=0){s.push(w);for(let i=0;i<ds;i++){const v=MO.S[w*ds+i];m[i]+=v;if(v>x[i])x[i]=v;}}if(s.length)for(let i=0;i<ds;i++)m[i]/=s.length;else x.fill(0);
+  return {x:[...o,...e,...m,...x],f:F.map(f=>f&(NBU-1)),s};}
+ function bussola(q){if(!BU||!MO||!MO.dm)return null;const z=bussolaTracce(q),n=BU.di,c=BU.d,v=new Float32Array(c);for(const f of z.f)for(let i=0;i<c;i++)v[i]+=BU.E[f*c+i];const k=1/Math.sqrt(Math.max(1,z.f.length)),u=new Float32Array(n+c);
+  for(let i=0;i<n;i++)u[i]=(z.x[i]-BU.m[i])/BU.s[i];for(let i=0;i<c;i++)u[n+i]=v[i]*k;const y=per(u,BU.W,BU.h,BU.wb);for(let j=0;j<y.length;j++)if(y[j]<0)y[j]=0;
+  const p=morbido([...per(y,BU.V,BU.classi.length,BU.vb)]),i0=BU.classi.indexOf("no"),L=p.map((x,i)=>[x,BU.classi[i]]).filter((_,i)=>i!=i0).sort((a,b)=>b[0]-a[0]),r=1-p[i0]||1e-9;
+  return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.slice(0,4)};}
+ function caricaBussola(m){if(!m)return;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};BU={di:m.di,d:m.d,h:m.h,classi:m.classi,m:m.media,s:m.scarto,E:f("E"),W:f("W"),wb:f("wb"),V:f("V"),vb:f("vb")};}
  // --- nomi degli argomenti trovati nel testo (il piu' lungo vince) ---
  let NOMI=[];
  // w = quanto il nome e' affidabile (0-9, strumenti/assistente/pesa_nomi.js): "prezzo" in una frase quasi mai vuol dire abbonamento, "euribor" sempre
@@ -175,6 +189,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
