@@ -15,8 +15,8 @@ try{(function(){
  document.body.insertAdjacentHTML("beforeend",'<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="agvg" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="38" y2="38"><stop offset="0" stop-color="#35e0c8"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs></svg>');
  const u=n=>n+"?v="+V;
  let base=null,rete=null;
- let cod=null,sti=null,ko=0;const script=src=>cod||(cod=new Promise((si,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>window.ebAgente&&ebAgente.apri?si():no(new Error("agente.js non letto da questo browser"));s.onerror=()=>{cod=null;s.remove();no(new Error("file non scaricato: "+src));};document.head.appendChild(s);}));
- const stile=()=>sti||(sti=new Promise(si=>{const l=document.createElement("link");l.rel="stylesheet";l.href=u("agente.css");l.onload=l.onerror=si;document.head.appendChild(l);}));
+ let cod=null,sti=null,ko=0;const script=src=>cod||(cod=new Promise((si,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>{if(window.ebAgente&&ebAgente.apri)return si();cod=null;s.remove();no(new Error("agente.js non letto da questo browser"));};s.onerror=()=>{cod=null;s.remove();no(new Error("file non scaricato: "+src));};document.head.appendChild(s);}));
+ const stile=()=>sti||(sti=new Promise((si,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href=u("agente.css");l.onload=si;l.onerror=()=>{sti=null;l.remove();no(new Error("stile non scaricato"));};document.head.appendChild(l);}));
  const json=n=>fetch(u(n)).then(r=>{if(!r.ok)throw new Error(n+" "+r.status);return r.json();});
  // conversazione e conoscenza; in caso di errore si riprova alla richiesta dopo
  function prepara(){return base||(base=Promise.all([json("agente_sapere.json"),stile(),script(u("agente.js"))]).then(([k])=>{EB_AGENTE.conoscenza(k);lezioni();return true;}).catch(e=>{base=null;ko++;throw e;}));}
@@ -24,9 +24,9 @@ try{(function(){
  function lezioni(){const K="ebAgenteLezTutti",g=new Date().toLocaleDateString("en-CA");let v=null;try{v=JSON.parse(localStorage.getItem(K));}catch(e){}if(v&&Array.isArray(v.L))EB_AGENTE.co.impara(v.L);
   if(v&&v.g==g||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("agente_lezioni").then(L=>{if(!Array.isArray(L))return;EB_AGENTE.co.impara(L);try{localStorage.setItem(K,JSON.stringify({g,L}));}catch(e){}}).catch(e=>console.info("[EdgeValor] agente: lezioni non lette",e.message));}
  function capire(){return rete||(rete=prepara().then(()=>json("agente_rete.json")).then(m=>{EB_AGENTE.carica(m);return true;}).catch(e=>{rete=null;throw e;}));}
- async function apri(q){[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await capire();ebAgente.apri(typeof q=="string"?q:undefined);}
+ async function apri(q){[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await prepara();ebAgente.apri(typeof q=="string"?q:undefined);capire().catch(e=>console.info("[EdgeValor] agente: rete neurale alla prossima domanda",e.message));}
   catch(e){console.error("[EdgeValor] agente non caricato:",e);try{window.ebErrore&&ebErrore("Agente non caricato",e);}catch(_){}
-   h.classList.remove("conagente");avviso(L("L'Agente non si è caricato: controlla la connessione e riprova","The Agent did not load: check your connection and try again"));}
+   avviso(L("L'Agente non si è caricato: controlla la connessione e riprova","The Agent did not load: check your connection and try again"));}
   finally{[btn,bolla].forEach(b=>b&&b.classList.remove("pensa"));}}
  window.ebAgenteApri=apri;window.ebAgenteCapire=capire;
  // messaggio breve in basso (non esiste un avviso comune a tutto il terminale)

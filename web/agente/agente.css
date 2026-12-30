@@ -12,6 +12,7 @@
  .ag.on{transform:none;opacity:1}
  .agx-man{display:none}
 }
+@media (min-width:901px){html.agp #tvmodal{right:432px;width:auto}html.agp .nvchat,html.agp .pfpop{z-index:1110}html.agp .ptmod{right:432px}}.agfig:has(.agtip:not([hidden])){position:relative;z-index:3}
 @media (min-width:1240px){html.agp .wrap{margin-right:432px;transition:margin .26s cubic-bezier(.2,.8,.2,1)}}
 @media (max-width:900px){
  .ag{left:0;right:0;bottom:0;height:92vh;height:min(92dvh,92vh);border-radius:22px 22px 0 0;border-top:1px solid #2b3140;box-shadow:0 -24px 70px rgba(0,0,0,.6);transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
