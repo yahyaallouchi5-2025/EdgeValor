@@ -301,6 +301,8 @@
   // "quanto e' salito nell'ultimo mese?" subito dopo aver parlato dell'oro: si intende l'oro
   else if(M.o&&["m","c","f","i","t"].includes(M.o.t)&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!A.oggetti(q).O.length&&NUDA.test(A.norma(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()))q=String(q).replace(/[?.!\s]+$/,"")+" "+con(M.o,0,1).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&")+"?";const k=A.lt.comando(q)||(!opz.pm&&!opz.corr&&!opz.una&&!opz.seg?aMe(q):null);if(k)return M.r=k;}const q1=!opz.pm&&!opz.corr&&!opz.una&&!opz.seg?variazione(q):q;let r=await chiedi0(q1,opz);const fuori=!opz.pm&&!opz.corr&&!opz.una&&!opz.seg;
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
+  // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
+  if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return w;}}
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   try{return A.gd&&fuori?A.gd.onesta(q,r):r;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
