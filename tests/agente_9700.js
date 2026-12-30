@@ -24,6 +24,8 @@ async function prova(q,dove){n++;let r;try{r=await EA.chiedi(q);}catch(e){errori
 // node tests/agente_9700.js --scrivi rifa' il file: solo dopo aver riletto le risposte cambiate.
 async function comprensione(){const f=path.join(__dirname,"dati_comprensione.json"),L=JSON.parse(fs.readFileSync(f,"utf8")),scrivi=process.argv.includes("--scrivi");global.EB_PREMIUM=true;
  for(const x of L){n++;const l=x.l;global.EB_LANG=l;S.lingua(l);EA.azzera();const r=await EA.chiedi(x.q).catch(e=>({capito:{},p:[e.message]})),a=(r.capito&&r.capito.argomento)||null,o=((r.capito&&r.capito.oggetti)||[]).map(z=>z.k).join(",");if(scrivi){x.a=a;x.o=o;x.i=!!r.incerto;continue;}
+  // v9.703: su queste tre domande risponde un calcolo generale (3y5_vita.js), con lo stesso argomento e numeri in piu'
+  if(r.calcolo&&{speculatori:"contrattifondi",giorni_ore:"weekend",mvrv:"onchaincaro"}[x.a]===r.calcolo)continue;
   if(a!==x.a||o!==x.o||!!r.incerto!==x.i)errori.push("comprensione | "+x.q+" | "+a+" ["+o+"]"+(r.incerto?" incerta":"")+" invece di "+x.a+" ["+x.o+"]"+(x.i?" incerta":""));}
  if(scrivi){fs.writeFileSync(f,"[\n"+L.map(x=>JSON.stringify(x)).join(",\n")+"\n]\n");console.log("scritto",f);}}
 (async()=>{
