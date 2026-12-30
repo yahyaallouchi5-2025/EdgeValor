@@ -1,0 +1,179 @@
+# DOMANDE VERE, dette come le direbbe una persona: argomento|atto|it|en  (piu' varianti separate da ";")
+cot|def|chi sono i grandi investitori di cui parlate;cosa fanno le mani forti;cosa sono comprano e vendono|who are the large investors you mention;what do smart money traders do
+cot|leggi|se i grandi comprano devo comprare anche io;ha senso seguire i fondi|if big players buy should i buy too;does it make sense to follow the funds
+estremi|def|cosa succede quando tutti comprano la stessa cosa;mercato troppo affollato|what happens when everybody buys the same thing;market too crowded
+uscita_cot|quando|quando arrivano i nuovi dati dei fondi;a che ora aggiornate il cot;venerdì esce il report|when do new fund data arrive;what time do you update the cot
+segnali|val|quanti segnali ci sono adesso;ci sono segnali nuovi|how many signals are there now;any new signals
+forex|alto|quale coppia è più forte;coppia forex migliore;che coppia guardo oggi|which pair is strongest;best forex pair;which pair should i watch today
+carry|def|quanto pago per tenere aperta una posizione la notte;il broker mi addebita ogni notte perché|how much do i pay to keep a position overnight;why does my broker charge me every night
+macro|val|il mercato è in paura o in fiducia;clima favorevole alle borse;è un buon momento per rischiare|is the market in fear or confidence;is it a good climate for stocks;risk on or risk off today
+vix|val|quanta paura c'è sui mercati;il vix a quanto è|how much fear is there;where is the vix
+ciclo|val|in che fase è l'economia americana;l'italia è in crisi;l'europa è in stagflazione|what phase is the us economy in;is europe in stagflation
+rischio3m|val|che probabilità c'è che la borsa scenda;è pericoloso investire adesso;rischio di crollo nei prossimi mesi|what are the odds of the market falling;is it dangerous to invest now
+calendario|val|che dati escono questa settimana;cosa esce domani;eventi importanti in arrivo;ci sono notizie oggi|what data is out this week;what is out tomorrow;important events coming up;any news today
+fed|quando|quando decide la fed;quando tagliano i tassi;prossima riunione powell|when does the fed decide;when will rates be cut;next powell meeting
+bce|quando|quando si riunisce la bce;quando parla la lagarde|when does the ecb meet;when does lagarde speak
+cpi|quando|quando esce l'inflazione americana;quando esce il cpi|when is us inflation out;when is cpi
+nfp|quando|quando escono i dati sul lavoro;quando sono le payrolls|when is the jobs report;when are payrolls
+borse_orari|val|la borsa è aperta adesso;oggi la borsa è chiusa;a che ora apre wall street;il primo gennaio la borsa è aperta|is the market open now;is the market closed today;what time does wall street open;is the market open on new year's day
+stag|val|come va di solito l'oro a gennaio;il natale è un buon periodo per le borse;che mesi sono migliori per la borsa|how does gold usually do in january;is christmas a good time for stocks;which months are best for stocks
+finestra|val|qual è il prossimo periodo favorevole;quando conviene entrare secondo la storia|what is the next favourable period;when is it best to enter based on history
+giorni_ore|val|che giorno della settimana è migliore;a che ora si muove di più l'oro|which day of the week is best;at what time does gold move most
+vol|val|quanto si muove l'oro in un giorno;quale mercato oscilla di più|how much does gold move in a day;which market swings most
+corr|val|cosa si muove al contrario delle borse;cosa protegge dalle discese;l'oro si muove con il dollaro|what moves opposite to stocks;what protects from declines;does gold move with the dollar
+crypto|stato|come stanno andando le crypto;situazione criptovalute|how are cryptos doing;crypto situation
+mvrv|val|bitcoin è caro o a buon mercato;bitcoin è sopravvalutato;è un buon prezzo per bitcoin|is bitcoin expensive or cheap;is bitcoin overvalued;is this a good price for bitcoin
+halving|quando|quando è il prossimo halving;quanto manca all'halving|when is the next halving;how long until the halving
+fng|val|c'è paura sulle crypto;le crypto sono in paura estrema|is there fear in crypto;are cryptos in extreme fear
+azionario|stato|come vanno le borse;come va la borsa oggi|how are stock markets doing;how is the stock market today
+selezione|alto|che azioni guardate voi;quali titoli ha scelto il modello;top 5 azioni di oggi|which stocks do you watch;which stocks did the model pick;today's top 5 stocks
+fondamentali|val|i conti di apple sono buoni;tesla guadagna o perde|are apple's accounts good;is tesla making money
+utili|quando|quando escono gli utili di apple;prossime trimestrali|when are apple earnings;upcoming earnings
+insider|alto|dove comprano i dirigenti;quali aziende comprano le proprie azioni i manager|where are executives buying;which companies have insiders buying
+grandi_inv|val|cosa ha comprato buffett;che azioni ha warren buffett;cosa comprano i miliardari|what did buffett buy;what stocks does warren buffett own;what are billionaires buying
+mag7|val|quanto pesano le big tech;come vanno le magnifiche sette|how much do big tech weigh;how are the magnificent seven doing
+port|val|cosa c'è nel portafoglio di questo mese;cosa devo comprare a gennaio;il portafoglio del mese|what is in this month's portfolio;what do i need to buy in january;portfolio of the month
+scelta_profilo|consiglio|quale portafoglio fa per me;sono prudente cosa scelgo;ho 30 anni che profilo prendo;ho paura di perdere soldi quale portafoglio|which portfolio is right for me;i'm cautious what do i choose;i am 30 which profile;i'm afraid of losing money which portfolio
+rotazione|quando|quando cambia il portafoglio;quando devo comprare;prossima rotazione quando|when does the portfolio change;when do i have to buy;when is the next rotation
+dal_vivo|val|quanto sta rendendo il moderato;come va il portafoglio questo mese;il modello sta guadagnando|how much is the moderate returning;how is the portfolio this month;is the model making money
+simulato|val|quanto avrei guadagnato dal 2006;10000 euro quanto sarebbero diventati;quanto rende in media|how much would i have made since 2006;what would 10000 euro have become;what is the average return
+drawdown|val|quanto può perdere il portafoglio;qual è la perdita peggiore;quanto ha perso al massimo|how much can the portfolio lose;what is the worst loss;what was the biggest loss
+crisi|val|come è andato nel 2008;durante il covid cosa ha fatto;ha retto nelle crisi|how did it do in 2008;what did it do during covid;did it hold in crises
+capitale_min|def|posso iniziare con 500 euro;quanti soldi servono per iniziare;ho solo mille euro|can i start with 500 euro;how much money do i need to start;i only have a thousand euro
+mio_conto|fai|quante quote devo comprare;come calcolo gli ordini;dove inserisco le mie azioni|how many shares do i buy;how do i calculate orders;where do i enter my holdings
+isin|val|quale etf uso per l'sp500;dove compro questi etf;isin dell'oro|which etf do i use for the sp500;where do i buy these etfs;gold isin
+paesi|alto|quale paese cresce di più;dove conviene investire nel mondo;economia più forte|which country grows most;where in the world is it best to invest;strongest economy
+inflazione|val|quanto è l'inflazione in italia;i prezzi stanno salendo;quanto è aumentata la vita|what is inflation in italy;are prices rising;how much has living gone up
+carburanti|val|quanto costa la benzina;il diesel è sceso;perché la benzina è cara|how much is petrol;has diesel gone down;why is petrol expensive
+luce|val|quanto costa la corrente;la bolletta aumenta|how much is electricity;are bills going up
+mutuo|val|conviene il fisso o il variabile;quanto pago di mutuo;la rata scende|fixed or variable mortgage;how much is my mortgage;are payments going down
+live|val|i vostri segnali funzionano;quanti segnali sono andati bene;posso vedere i risultati passati|do your signals work;how many signals went well;can i see past results
+alert|fai|avvisami quando l'oro arriva a 4000;come metto un allarme;voglio una notifica se bitcoin scende;mandami un messaggio quando|notify me when gold reaches 4000;how do i set an alarm;i want a notification if bitcoin falls
+grafico|fai|come apro un grafico;dove sono le candele|how do i open a chart;where are the candles
+indicatori|fai|come metto la media mobile;aggiungere rsi al grafico|how do i add a moving average;add rsi to the chart
+premium|def|cosa mi dà l'abbonamento;perché dovrei pagare;vale la pena abbonarsi;cosa perdo se non pago|what does the subscription give me;why should i pay;is the subscription worth it;what do i lose if i don't pay
+prezzo_abb|val|quanto si paga;quanto costa al mese;c'è uno sconto;prezzo annuale|how much do i pay;how much per month;is there a discount;yearly price
+prova|val|quanti giorni di prova ho;quando finisce la prova;posso provarlo prima|how many trial days do i have;when does my trial end;can i try it first
+disdetta|fai|voglio disdire;come smetto di pagare;non voglio più pagare;togli il rinnovo|i want to cancel;how do i stop paying;i don't want to pay anymore;turn off renewal
+pagamento|fai|paypal non va;la carta non viene accettata;ho pagato ma non si è attivato|paypal does not work;my card is declined;i paid but it is not active
+account|fai|non mi arriva il link;non entro;ho cambiato email|i don't receive the link;i can't get in;i changed my email
+app|fai|come metto edgevalor sul telefono;c'è un'app;voglio l'icona sulla home|how do i put edgevalor on my phone;is there an app;i want the icon on my home screen
+assistenza|fai|voglio parlare con qualcuno;c'è un numero di telefono;ho trovato un errore;chi mi aiuta|i want to talk to someone;is there a phone number;i found a bug;who can help me
+privacy|def|leggete quello che scrivo;vendete i miei dati;le mie domande dove finiscono|do you read what i write;do you sell my data;where do my questions go
+fonti|affidabile|i dati sono ufficiali;chi mi dice che i numeri sono giusti|are the data official;how do i know the numbers are right
+inizio|aiuto|sono alle prime armi;non ho mai investito;da che parte comincio;è la prima volta che entro;mi sono appena iscritto|i'm a newbie;i have never invested;where do i begin;it's my first time here;i just signed up
+rischio|def|posso perdere tutto;è rischioso;ho paura di perdere|can i lose everything;is it risky;i'm afraid of losing
+dimensione|calcolo|quanto metto su un'operazione;quanto rischio per trade|how much do i put on a trade;how much do i risk per trade
+leva|def|con quanta leva entro;la leva è pericolosa|how much leverage should i use;is leverage dangerous
+etf|def|meglio etf o azioni;gli etf sono sicuri|etf or stocks;are etfs safe
+obbligazioni|def|le obbligazioni sono sicure;perché i titoli di stato scendono|are bonds safe;why do government bonds fall
+tasse|def|quante tasse pago sui guadagni;devo dichiararlo|how much tax do i pay on gains;do i have to declare it
+fondatore|def|chi vi gestisce;di chi è il sito;dove avete sede|who runs this;who owns the site;where are you based
+lista|fai|come salvo un titolo;dove sono i miei preferiti|how do i save a stock;where are my favourites
+community|def|posso parlare con altri utenti;dove leggo le idee degli altri|can i talk to other users;where do i read others' ideas
+lingua|fai|passa all'inglese;metti in italiano|switch to english;switch to italian
+condividi|fai|come mando questo a un amico;posso condividere il grafico|how do i send this to a friend;can i share the chart
+cot_index|leggi|cosa vuol dire 95 su 100 nel cot;l'indice a 5 è un brutto segno|what does 95 out of 100 in the cot mean;is an index of 5 a bad sign
+punteggio|leggi|cosa vuol dire più 60;meno 40 è tanto;che significa quel numero accanto al caffè|what does plus 60 mean;is minus 40 a lot;what is that number next to coffee
+punteggio|fonte|come fate a dare i voti ai mercati;che formula usate per il voto|how do you grade the markets;what formula do you use for the score
+commercials|def|chi sono quelli che si coprono;le aziende produttrici cosa fanno nei future|who are the ones hedging;what do producers do in futures
+oi|leggi|se i contratti aperti salgono cosa vuol dire;aumentano i contratti aperti|if open contracts rise what does it mean;number of open contracts rising
+netto|val|quanti contratti hanno in più;la differenza tra acquisti e vendite dei fondi|how many more contracts do they hold;difference between funds' longs and shorts
+flussi|val|cosa hanno comprato questa settimana i fondi;chi ha cambiato idea questa settimana|what did funds buy this week;who changed their mind this week
+speculatori|def|chi sono le mani forti;chi c'è dietro i fondi|who are the big hands;who is behind the funds
+settori_cot|alto|quale famiglia di mercati è più comprata;i metalli o l'energia|which market family is most bought;metals or energy
+divergenza|def|quando una valuta sale e l'altra scende;due valute in direzione opposta|when one currency rises and the other falls;two currencies going opposite ways
+tassi_bc|val|quanto sono i tassi in america;a quanto sono i tassi in europa;costo del denaro adesso|what are us rates;what are european rates now;where are interest rates
+tassi_bc|leggi|se tagliano i tassi cosa succede;tassi alti fanno male alla borsa|what happens if they cut rates;are high rates bad for stocks
+hy|leggi|le aziende rischiano di fallire;il credito è teso|are companies at risk of default;is credit tight
+reale10|leggi|perché i tassi reali pesano sull'oro;quanto rende un treasury tolta l'inflazione|why do real rates weigh on gold;treasury return after inflation
+tasso2|leggi|cosa si aspetta il mercato dalla fed;il mercato si aspetta tagli|what does the market expect from the fed;is the market expecting cuts
+diff|leggi|conviene tenere dollari o euro;perché il dollaro rende di più|is it better to hold dollars or euros;why does the dollar yield more
+breakeven|val|che inflazione si aspetta il mercato;inflazione prevista nei prossimi anni|what inflation does the market expect;inflation expected in the coming years
+liquidita|val|stanno stampando soldi;quanti soldi ci sono nel sistema;la liquidità sale|are they printing money;how much money is in the system;is liquidity rising
+bilancio_fed|val|la fed sta comprando titoli;la fed stampa moneta;stanno riducendo il bilancio|is the fed buying bonds;is the fed printing;are they shrinking the balance sheet
+bilancio_fed|def|cos'è il qt della fed;cosa significa quantitative easing della fed|what is qt by the fed;what does fed qe mean
+prezzo_macro|val|quali mercati sono in ritardo;il nasdaq è già corso troppo;cosa è già scontato|which markets are lagging;has the nasdaq run too far;what is already priced
+debito|val|quanto debito hanno gli americani;le famiglie sono indebitate|how much debt do americans have;are households in debt
+curva|val|i tassi a breve sono più alti di quelli lunghi;la curva è ancora invertita|are short rates higher than long ones;is the curve still inverted
+sahm|val|la regola di sam è scattata;è scattato l'allarme sulla recessione|has the sam rule triggered;has the recession alarm gone off
+sahm|def|quella regola sulla disoccupazione che segnala la recessione|that rule on unemployment that signals recession
+disoccupazione|val|quanta gente è senza lavoro;la disoccupazione sale in america|how many people are out of work;is unemployment rising in america
+recessione|val|siamo in recessione;l'america è in recessione;c'è crisi|are we in recession;is america in a recession;is there a crisis
+pce|def|quale inflazione guarda la fed|which inflation does the fed look at
+ppi|def|quanto costa produrre per le aziende|how much does it cost companies to produce
+retail|def|gli americani spendono;come vanno i consumi in america|are americans spending;how is us consumption
+claims|def|quanti chiedono il sussidio;domande di disoccupazione settimanali|how many claim benefits;weekly unemployment applications
+ism|def|cosa vuol dire sopra 50;fiducia delle imprese|what does above 50 mean;business confidence
+reazione|val|quale notizia muove di più l'oro;cosa fa muovere l'euro;quanto si muove il nasdaq quando parla la fed|which news moves gold most;what makes the euro move;how much does the nasdaq move when the fed speaks
+sorpresa|def|perché il mercato scende se il dato è buono;buona notizia ma il prezzo scende|why does the market fall on a good figure;good news but the price falls
+affidabile|leggi|perché c'è scritto affidabile;quando posso fidarmi di una finestra|why does it say reliable;when can i trust a window
+regime_vol|val|il mercato è nervoso;i mercati sono tranquilli;c'è agitazione|is the market nervous;are markets quiet;is there turbulence
+settimana_media|val|di quanto si muove l'euro in una settimana;movimento normale di una settimana|how much does the euro move in a week;normal weekly move
+vix_mossa|val|quanto può scendere la borsa domani;di quanto si muove l'sp500 al giorno|how much can stocks fall tomorrow;how much does the sp500 move per day
+costo_vol|def|perché la media non è il rendimento vero;quanto mi costano le oscillazioni|why is the average not the real return;how much do swings cost me
+pip|val|quanto guadagno per ogni pip;quanto vale un punto sull'euro|how much do i earn per pip;what is a point worth on the euro
+diversificazione|def|devo dividere i soldi;meglio puntare tutto su uno;quanti strumenti servono|should i split my money;is it better to go all in on one;how many instruments do i need
+onchain|val|a che punto è il ciclo di bitcoin;bitcoin è vicino al minimo;siamo al fondo|where is bitcoin in the cycle;is bitcoin near the bottom;are we at the bottom
+nupl|val|chi ha bitcoin guadagna o perde;quanti sono in perdita su bitcoin|are bitcoin holders winning or losing;how many are at a loss on bitcoin
+puell|val|i minatori stanno guadagnando;i minatori stanno vendendo|are miners making money;are miners selling
+prezzo_realizzato|val|a quanto hanno comprato in media bitcoin;costo medio dei possessori|what did people pay on average for bitcoin;holders' average cost
+ath|val|quanto è lontano bitcoin dal massimo;qual è stato il prezzo più alto|how far is bitcoin from the high;what was the highest price
+forza|alto|quali titoli hanno il voto più alto;titoli più forti in italia|which stocks have the highest score;strongest stocks in italy
+trend|val|apple è in salita;il titolo sta scendendo da mesi|is apple in an uptrend;has the stock been falling for months
+sma|leggi|il prezzo ha rotto la media;cosa vuol dire sopra la 200|the price broke the average;what does above the 200 mean
+rsi|leggi|rsi a 80 devo vendere;è troppo comprato|rsi at 80 should i sell;is it too overbought
+atr|def|quanto si muove in un giorno normale;escursione di una giornata|how much does it move on a normal day;range of a day
+sconto|alto|quali azioni sono in saldo;titoli scesi troppo;azioni a buon prezzo|which stocks are on sale;stocks that fell too much;cheap stocks
+pe|val|apple è cara;il titolo è sopravvalutato;quanto è cara tesla|is apple expensive;is the stock overvalued;how expensive is tesla
+margine|val|quanto guadagna apple su ogni vendita;chi ha i margini migliori|how much does apple earn per sale;who has the best margins
+fcf|val|quanta cassa fa microsoft;genera soldi veri|how much cash does microsoft make;does it generate real money
+ricavi|val|quanto fattura amazon;le vendite crescono|what is amazon's turnover;are sales growing
+dividendo|val|quanto paga di dividendo eni;chi paga dividendi alti;quando stacca la cedola|how much dividend does eni pay;who pays high dividends;when is the ex dividend date
+ampiezza|val|quanti titoli salgono;il rialzo è diffuso o solo di pochi|how many stocks are rising;is the rally broad or narrow
+settori|alto|quale settore va meglio;dove si spostano i soldi;tecnologia o energia|which sector does best;where is money rotating;technology or energy
+ipo|alto|quali aziende si sono quotate da poco;nuove aziende in borsa|which companies listed recently;new companies on the market
+filtro_trend|leggi|perché l'sp500 è uscito dal portafoglio;quando rientra un mercato|why did the sp500 leave the portfolio;when does a market come back in
+limite|val|quanto posso perdere al massimo;qual è il limite del conservativo;fino a quanto può scendere|how much can i lose at most;what is the conservative's limit;how low can it go
+rendimento|val|quanto rende all'anno;quanto guadagno in un anno;quanto fa l'aggressivo|how much does it return per year;how much do i make in a year;how much does the aggressive do
+costi|def|quanto mi costa di commissioni;il broker quanto si prende|how much do fees cost me;how much does the broker take
+liquidita_port|perche|perché ho il 38% fermo;perché non investite tutto|why is 38% idle;why don't you invest everything
+allocazione|val|quanto oro c'è nel portafoglio;quanta parte in azioni;come sono divisi i soldi|how much gold is in the portfolio;what share is in stocks;how is the money split
+benchmark|val|battete il mercato;fate meglio dell'sp500|do you beat the market;do you do better than the sp500
+pdf|fai|voglio stampare il portafoglio;mandami il report;scaricare in pdf|i want to print the portfolio;send me the report;download as pdf
+pil|alto|quale economia cresce di più;la cina cresce ancora|which economy is growing most;is china still growing
+emergenti|def|conviene investire in india;i paesi in via di sviluppo|is it worth investing in india;developing countries
+gas_casa|val|quanto pago il gas;il riscaldamento costa di più|how much do i pay for gas;is heating more expensive
+euribor|val|a quanto è l'euribor;l'euribor scende|where is euribor;is euribor falling
+risultato_cot|affidabile|seguire i fondi fa guadagnare;il cot ha mai funzionato;quanto ci azzecca|does following the funds make money;has the cot ever worked;how often does it get it right
+backtest|def|come avete provato il metodo;avete fatto dei test|how did you test the method;have you run tests
+fuori_campione|affidabile|i risultati passati sono truccati;avete adattato il modello al passato|are past results rigged;did you fit the model to the past
+impronta|affidabile|chi mi dice che non cambiate i risultati;potete modificare lo storico|how do i know you don't change the results;can you edit the history
+timeframe|fai|come metto il grafico a 1 ora;voglio vedere le 4 ore|how do i set the chart to 1 hour;i want the 4 hour view
+disegni|fai|come traccio una linea;mettere un supporto sul grafico|how do i draw a line;put a support on the chart
+profilo_volumi|fai|come vedo i volumi per prezzo;attivare il volume profile|how do i see volume by price;turn on the volume profile
+fasce_cot|fai|come vedo il cot sul grafico;accendere comprano e vendono|how do i see the cot on the chart;turn on buying and selling
+edgevalor|def|a cosa serve questo sito;perché dovrei usarvi;cosa vi distingue dagli altri|what is this site for;why should i use you;what makes you different
+basic|def|cosa resta se non mi abbono;la versione base cosa include|what is left if i don't subscribe;what does the base version include
+elimina|fai|voglio cancellarmi;togliete i miei dati;chiudere il conto|i want to delete myself;remove my data;close my account
+notifiche|fai|non mi arrivano gli avvisi;come attivo gli avvisi sul telefono|i don't get notices;how do i turn on phone notices
+invita|fai|se porto un amico cosa ricevo;come invito qualcuno|what do i get if i bring a friend;how do i invite someone
+novita|val|cosa avete aggiunto;ultime novità del sito|what have you added;latest site updates
+aggiornamento|quando|i prezzi sono di oggi;quando aggiornate;dati vecchi|are prices from today;when do you update;old data
+ritardo|val|il prezzo è in diretta;perché il prezzo è diverso dal mio broker|is the price live;why is the price different from my broker
+collabora|fai|cercate personale;posso lavorare per voi;vorrei investire nel progetto|are you hiring;can i work for you;i'd like to invest in the project
+stop|calcolo|dove metto lo stop sull'oro;a che distanza metto lo stop|where do i put the stop on gold;how far should the stop be
+spread|def|perché parto in perdita appena compro|why do i start at a loss as soon as i buy
+indice|def|cosa c'è dentro l'sp500;quante aziende ha il nasdaq|what is inside the sp500;how many companies are in the nasdaq
+futures|def|cosa sono questi contratti che scambiano i fondi|what are these contracts funds trade
+long_short|def|si può guadagnare quando scende;scommettere al ribasso|can you make money when it falls;betting on a fall
+sharpe|def|come confronto due strategie;quale rende di più a parità di rischio|how do i compare two strategies;which returns more for the same risk
+pac|def|meglio investire tutto subito o un po' al mese;metto 200 euro al mese|invest all at once or a bit each month;i put in 200 euro a month
+toro_orso|val|siamo in un mercato rialzista;è iniziato il mercato orso|are we in a bull market;has the bear market started
+materie|alto|quale materia prima sale;cosa succede alle materie prime|which commodity is rising;what is happening to commodities
+dollaro|val|il dollaro è forte;come va il biglietto verde;perché il dollaro scende|is the dollar strong;how is the greenback;why is the dollar falling
+spazio_agente|def|come fai a sapere queste cose;ti posso fare domande in inglese|how do you know these things;can i ask you in italian
+premium|val|cosa vedo in più;quali schede si aprono con l'abbonamento|what more do i see;which tabs open with the subscription
+rischio3m|val|è sicuro stare in borsa adesso;il mercato può scendere forte|is it safe to be in the market now;can the market fall hard
+crisi|val|quanto avrebbe perso nel 2008;e se torna una crisi|how much would it have lost in 2008;what if a crisis comes back
+tasse|def|il 26 per cento è già tolto;i rendimenti sono al netto delle tasse|is the 26 percent already deducted;are returns net of tax

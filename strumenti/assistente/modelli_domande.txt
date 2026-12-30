@@ -1,0 +1,547 @@
+# FORME DI DOMANDA PER L'ADDESTRAMENTO. [atto] poi righe "it|en" (una sola lingua: lasciare vuota l'altra).
+# {T} = nome di un argomento · {E} = oggetto (mercato, titolo, paese, crypto) · {F} = secondo oggetto · {N} numero
+[def]
+cos'è {T}|what is {T}
+che cos'è {T}|what's {T}
+cosa è {T}|what does {T} mean
+cosa significa {T}|meaning of {T}
+che vuol dire {T}|explain {T}
+cosa vuol dire {T}|can you explain {T}
+spiegami {T}|define {T}
+mi spieghi {T}|definition of {T}
+puoi spiegarmi {T}|{T} explained
+definizione di {T}|tell me about {T}
+{T} cos'è|{T} meaning
+{T}|{T}
+{T}?|{T}?
+non so cosa sia {T}|i don't know what {T} is
+non ho capito cosa sia {T}|i don't understand {T}
+parlami di {T}|what do you mean by {T}
+cosa si intende per {T}|what is meant by {T}
+a cosa serve {T}|what is {T} for
+in parole semplici cos'è {T}|in simple words what is {T}
+cosa misura {T}|what does {T} measure
+cosa mostra {T}|what does {T} show
+cosa indica {T}|what does {T} tell me
+vorrei capire {T}|i would like to understand {T}
+sentito parlare di {T} ma non so cos'è|i've heard of {T} but what is it
+spiegazione di {T} per principianti|{T} for beginners
+mi dici cos'è {T}|could you tell me what {T} is
+che roba è {T}|so what exactly is {T}
+[leggi]
+come si legge {T}|how do i read {T}
+come leggo {T}|how should i read {T}
+come interpreto {T}|how do i interpret {T}
+come si interpreta {T}|how to interpret {T}
+come lo leggo {T}|what does a high {T} mean
+quando {T} è alto cosa succede|what happens when {T} is high
+cosa vuol dire se {T} sale|what does it mean if {T} rises
+cosa vuol dire se {T} scende|what does it mean if {T} falls
+{T} alto è un bene o un male|is a high {T} good or bad
+qual è un buon valore di {T}|what is a good {T}
+che valore deve avere {T}|what value should {T} have
+come uso {T}|how do i use {T}
+come si usa {T}|how is {T} used
+come uso {T} in pratica|how do i use {T} in practice
+a livello operativo come uso {T}|how can i trade with {T}
+quando {T} è considerato alto|when is {T} considered high
+{T} negativo cosa significa|what does a negative {T} mean
+{T} basso cosa vuol dire|what does a low {T} mean
+come capisco se {T} è buono|how do i know if {T} is good
+cosa devo guardare in {T}|what should i look at in {T}
+come sfrutto {T}|how can i take advantage of {T}
+quali valori di {T} sono preoccupanti|which {T} values are worrying
+[val]
+quanto è {T}|how much is {T}
+quanto vale {T} adesso|what is {T} now
+a quanto sta {T}|what's the current {T}
+{T} oggi|{T} today
+{T} attuale|current {T}
+{T} adesso|{T} right now
+valore di {T}|value of {T}
+{T} di {E}|{T} of {E}
+{T} {E}|{E} {T}
+dimmi {T} di {E}|tell me the {T} of {E}
+qual è {T} di {E}|what is the {T} of {E}
+quanto è {T} di {E}|how high is the {T} of {E}
+che {T} ha {E}|what {T} does {E} have
+{T} su {E}|{T} on {E}
+{T} per {E}|{T} for {E}
+{T} in {E}|{T} in {E}
+com'è {T} di {E} oggi|how is the {T} of {E} today
+com'è {T} in questo momento|how is {T} at the moment
+a che livello è {T}|what level is {T} at
+mostrami {T} di {E}|show me {E}'s {T}
+dammi il dato di {T}|give me the {T} figure
+{T} è alto o basso adesso|is {T} high or low right now
+ultimo dato di {T}|latest {T} figure
+[stato]
+{E}|{E}
+{E}?|{E}?
+com'è messo {E}|how is {E} doing
+come va {E}|how's {E}
+come sta {E}|how is {E} looking
+come si sta comportando {E}|how is {E} behaving
+come si sta muovendo {E}|how is {E} moving
+che mi dici di {E}|what about {E}
+cosa mi dici su {E}|what can you tell me about {E}
+dimmi tutto su {E}|tell me everything about {E}
+situazione {E}|{E} situation
+situazione di {E} oggi|{E} outlook today
+analisi {E}|{E} analysis
+analizza {E}|analyse {E}
+fammi un'analisi di {E}|give me an analysis of {E}
+parlami di {E}|talk to me about {E}
+e {E}|and {E}
+e {E}?|and {E}?
+info su {E}|info on {E}
+dati su {E}|data on {E}
+panoramica di {E}|overview of {E}
+cosa succede a {E}|what is happening with {E}
+cosa sta facendo {E}|what is {E} doing
+novità su {E}|any news on {E}
+quadro di {E}|{E} summary
+cosa fanno i grandi su {E}|what are big players doing on {E}
+gli speculatori su {E}|speculators on {E}
+chi compra {E}|who is buying {E}
+stanno comprando {E}|are they buying {E}
+{E} è comprato o venduto|is {E} being bought or sold
+[prezzo]
+prezzo di {E}|{E} price
+prezzo {E}|price of {E}
+quanto vale {E}|how much is {E}
+quanto costa {E}|how much does {E} cost
+a quanto è {E}|what is {E} trading at
+a quanto sta {E}|where is {E} now
+quotazione {E}|{E} quote
+quotazione di {E} oggi|{E} price today
+{E} quanto fa oggi|what is the price of {E} right now
+quanto ha fatto {E} oggi|how much is {E} up today
+{E} sale o scende oggi|is {E} up or down today
+di quanto è salito {E}|how much has {E} gained
+di quanto è sceso {E}|how much has {E} lost
+performance di {E}|{E} performance
+rendimento di {E} da inizio anno|{E} return this year
+quanto ha reso {E}|what has {E} returned
+[alto]
+qual è il mercato con {T} più alto|which market has the highest {T}
+chi ha {T} più alto|who has the highest {T}
+{T} più alto|highest {T}
+{T} maggiore|largest {T}
+dove {T} è più alto|where is {T} highest
+classifica di {T}|{T} ranking
+classifica {T}|rank by {T}
+top {T}|top {T}
+migliori per {T}|best by {T}
+i migliori|the best ones
+i primi 5 per {T}|top 5 by {T}
+quali sono i mercati più comprati|which markets are most bought
+i più comprati|most bought
+cosa comprano i grandi investitori|what are large investors buying
+dove stanno comprando gli speculatori|where are speculators buying
+su cosa puntano al rialzo i fondi|what are funds bullish on
+quali mercati salgono|which markets are rising
+cosa sta salendo di più|what is rising the most
+migliori azioni|best stocks
+quali azioni sono più forti|which stocks are strongest
+le azioni migliori del momento|top stocks right now
+quali crypto salgono|which cryptos are up
+le crypto migliori della settimana|best cryptos of the week
+paesi che crescono di più|fastest growing countries
+quale paese cresce di più|which country grows the most
+paesi con l'inflazione più alta|countries with the highest inflation
+i mercati più volatili|the most volatile markets
+cosa si muove di più|what moves the most
+settori più forti|strongest sectors
+qual è la borsa migliore|which stock market is best
+elenco dei mercati al rialzo|list of bullish markets
+quali valute sono più forti|which currencies are strongest
+[basso]
+qual è il mercato con {T} più basso|which market has the lowest {T}
+chi ha {T} più basso|who has the lowest {T}
+{T} più basso|lowest {T}
+{T} minore|smallest {T}
+dove {T} è più basso|where is {T} lowest
+peggiori per {T}|worst by {T}
+i peggiori|the worst ones
+i più venduti|most sold
+quali sono i mercati più venduti|which markets are most sold
+cosa vendono i grandi investitori|what are large investors selling
+dove stanno vendendo gli speculatori|where are speculators selling
+su cosa puntano al ribasso i fondi|what are funds bearish on
+quali mercati scendono|which markets are falling
+cosa sta scendendo di più|what is falling the most
+peggiori azioni|worst stocks
+quali azioni sono più deboli|which stocks are weakest
+quali crypto scendono|which cryptos are down
+paesi in recessione|countries in recession
+quale paese cresce di meno|which country grows the least
+paesi con l'inflazione più bassa|countries with the lowest inflation
+i mercati più calmi|the calmest markets
+cosa si muove di meno|what moves the least
+settori più deboli|weakest sectors
+elenco dei mercati al ribasso|list of bearish markets
+quali valute sono più deboli|which currencies are weakest
+[confronto]
+confronta {E} e {F}|compare {E} and {F}
+confronta {E} con {F}|compare {E} with {F}
+{E} o {F}|{E} or {F}
+{E} contro {F}|{E} versus {F}
+{E} vs {F}|{E} vs {F}
+meglio {E} o {F}|is {E} or {F} better
+differenza tra {E} e {F}|difference between {E} and {F}
+che differenza c'è tra {E} e {F}|what is the difference between {E} and {F}
+paragona {E} e {F}|how does {E} compare to {F}
+{E} e {F} a confronto|{E} and {F} side by side
+chi è più forte tra {E} e {F}|which is stronger {E} or {F}
+{E} e {F} si muovono insieme|do {E} and {F} move together
+correlazione tra {E} e {F}|correlation between {E} and {F}
+quale scelgo tra {E} e {F}|which one should i pick {E} or {F}
+[vai]
+apri {T}|open {T}
+portami a {T}|take me to {T}
+portami su {T}|bring me to {T}
+vai a {T}|go to {T}
+vai su {T}|go to the {T} tab
+dove trovo {T}|where do i find {T}
+dove si trova {T}|where is {T}
+dove vedo {T}|where can i see {T}
+fammi vedere {T}|let me see {T}
+mostrami {T}|show me {T}
+voglio vedere {T}|i want to see {T}
+apri il grafico di {E}|open the {E} chart
+grafico di {E}|{E} chart
+grafico {E}|chart of {E}
+fammi vedere il grafico di {E}|show me the {E} chart
+mostrami {E}|show me {E}
+apri {E}|open {E}
+portami su {E}|take me to {E}
+apri la scheda {T}|open the {T} page
+in che scheda sta {T}|which tab has {T}
+passa a {T}|switch to {T}
+[fai]
+come faccio a {T}|how do i {T}
+come posso {T}|how can i {T}
+come si fa per {T}|how to {T}
+come faccio per {T}|how do you {T}
+come funziona {T}|how does {T} work
+come attivo {T}|how do i activate {T}
+come imposto {T}|how do i set up {T}
+come si imposta {T}|how to set {T}
+come aggiungo {T}|how do i add {T}
+come creo {T}|how do i create {T}
+come disattivo {T}|how do i turn off {T}
+come tolgo {T}|how do i remove {T}
+i passaggi per {T}|steps to {T}
+aiutami con {T}|help me with {T}
+mi serve aiuto con {T}|i need help with {T}
+vorrei {T}|i would like to {T}
+voglio {T}|i want to {T}
+non riesco a {T}|i can't {T}
+è possibile {T}|is it possible to {T}
+si può {T}|can i {T}
+[perche]
+perché {E} sale|why is {E} rising
+perché {E} scende|why is {E} falling
+perché {E} è salito oggi|why is {E} up today
+perché {E} è sceso oggi|why is {E} down today
+come mai {E} si muove così|why is {E} moving like this
+cosa ha mosso {E}|what moved {E}
+qual è il motivo del movimento di {E}|what is the reason for {E}'s move
+perché {T} è alto|why is {T} high
+perché {T} è basso|why is {T} low
+perché {T}|why {T}
+come mai {T} è così|why is {T} like that
+da cosa dipende {T}|what drives {T}
+cosa influenza {E}|what influences {E}
+perché|why
+perché?|why?
+come mai|how come
+per quale motivo|for what reason
+e perché|and why
+[quando]
+quando esce {T}|when is {T} released
+quando è {T}|when is {T}
+quando c'è {T}|when does {T} happen
+prossimo {T}|next {T}
+prossima {T}|when is the next {T}
+a che ora esce {T}|what time is {T} released
+a che ora è {T}|what time is {T}
+che giorno esce {T}|what day is {T}
+data di {T}|date of {T}
+tra quanto esce {T}|how long until {T}
+quando sarà {T}|when will {T} be
+quando si aggiorna {T}|when does {T} update
+quando pubblicano {T}|when do they publish {T}
+quando ci sono gli utili di {E}|when are {E} earnings
+quando riporta {E}|when does {E} report
+[consiglio]
+devo comprare {E}|should i buy {E}
+compro {E}|do i buy {E}
+compro o vendo {E}|buy or sell {E}
+conviene comprare {E}|is it worth buying {E}
+conviene comprare {E} adesso|is it a good time to buy {E}
+è il momento di comprare {E}|is now the time to buy {E}
+mi consigli {E}|do you recommend {E}
+vendo {E}|should i sell {E}
+devo vendere {E}|do i sell {E}
+è un buon investimento {E}|is {E} a good investment
+vale la pena investire in {E}|is it worth investing in {E}
+investo in {E}|should i invest in {E}
+cosa compro|what should i buy
+cosa mi consigli di comprare|what do you recommend buying
+dove investo|where should i invest
+dove metto i soldi|where do i put my money
+su cosa investire oggi|what to invest in today
+cosa faresti tu|what would you do
+quale azione compro|which stock should i buy
+dammi un consiglio|give me some advice
+come investo {N} euro|how do i invest {N} euro
+ho {N} euro cosa compro|i have {N} euro what do i buy
+entro long su {E}|should i go long on {E}
+vado short su {E}|should i short {E}
+tengo o vendo {E}|hold or sell {E}
+[previsione]
+dove va {E}|where is {E} going
+dove andrà {E}|where will {E} go
+salirà {E}|will {E} go up
+{E} salirà|will {E} rise
+scenderà {E}|will {E} go down
+{E} scenderà ancora|will {E} keep falling
+previsioni {E}|{E} forecast
+previsione su {E}|{E} prediction
+{E} nel 2027|{E} in 2027
+quanto varrà {E} tra un anno|how much will {E} be worth in a year
+target price {E}|{E} price target
+obiettivo di prezzo {E}|{E} target
+ci sarà un crollo|will there be a crash
+sta per crollare la borsa|is the market about to crash
+la borsa crollerà|will the stock market crash
+arriva una recessione|is a recession coming
+cosa succederà a {E}|what will happen to {E}
+cosa ti aspetti da {E}|what do you expect from {E}
+[affidabile]
+è affidabile {T}|is {T} reliable
+{T} è affidabile|how reliable is {T}
+{T} funziona davvero|does {T} really work
+funziona {T}|does {T} work
+quante volte ha ragione {T}|how often is {T} right
+mi posso fidare di {T}|can i trust {T}
+mi posso fidare|can i trust this
+{T} serve a qualcosa|is {T} useful
+che prove ci sono su {T}|what evidence is there for {T}
+quanto è preciso {T}|how accurate is {T}
+i dati sono veri|are the data real
+{T} è una fregatura|is {T} a scam
+edgevalor è una truffa|is edgevalor a scam
+ne sei sicuro|are you sure
+sei sicuro|sure about that
+[fonte]
+da dove arriva {T}|where does {T} come from
+qual è la fonte di {T}|what is the source of {T}
+fonte di {T}|source of {T}
+chi calcola {T}|who computes {T}
+come viene calcolato {T}|how is {T} calculated
+come si calcola {T}|how is {T} computed
+come è calcolato {T}|{T} formula
+formula di {T}|how do you calculate {T}
+ogni quanto si aggiorna {T}|how often is {T} updated
+a quando è aggiornato {T}|how recent is {T}
+di quando è il dato di {T}|what date is the {T} figure
+chi pubblica {T}|who publishes {T}
+[def+]
+che cavolo è {T}|what the heck is {T}
+cosa sarebbe {T}|what on earth is {T}
+che cosa sarebbe questo {T}|what's this {T} thing
+mi dici in due parole cos'è {T}|in plain words what's {T}
+{T} in due parole|{T} in a nutshell
+non ho idea di cosa sia {T}|no idea what {T} is
+cosa intendete con {T}|what do you guys mean by {T}
+fammi capire {T}|help me understand {T}
+che significato ha {T}|what is the meaning of {T}
+leggo {T} ovunque ma non so cosa sia|i keep seeing {T} what is it
+vedo scritto {T} cosa vuol dire|i see {T} written what does it mean
+qui c'è scritto {T}|it says {T} here
+cos'è quella cosa chiamata {T}|what is that thing called {T}
+cos'è quella storia di {T}|what is the {T} story
+a cosa corrisponde {T}|what does {T} correspond to
+{T} spiegato facile|{T} for dummies
+dammi una spiegazione veloce di {T}|give me a quick explanation of {T}
+perché si parla di {T}|why do people talk about {T}
+quanto conta {T}|how important is {T}
+che differenza c'è tra {T} e {T2}|what's the difference between {T} and {T2}
+[leggi+]
+un {T} di {N} cosa vuol dire|what does a {T} of {N} mean
+{T} a {N} cosa significa|{T} at {N} what does it mean
+{T} sopra {N} che vuol dire|{T} above {N} what does that mean
+{T} sotto {N}|{T} below {N}
+cosa mi dice un {T} di {N}|what does a {T} of {N} tell me
+se {T} è a {N} è buono|is {T} at {N} good
+cosa succede a {T} se la borsa scende|what happens to {T} if stocks fall
+cosa succede se {T} aumenta|what happens if {T} goes up
+che effetto ha {T} sulle borse|what effect does {T} have on stocks
+è meglio {T} alto o basso|is it better to have a high or low {T}
+devo preoccuparmi di {T}|should i worry about {T}
+quando conviene guardare {T}|when should i look at {T}
+[val+]
+{T} com'è messo|how's {T} looking
+{T} a quanto siamo|where are we with {T}
+siamo in {T}|are we in {T}
+c'è {T} in questo momento|is there {T} at the moment
+{T} adesso com'è|{T} how is it now
+fammi sapere {T} di {E}|let me know the {T} of {E}
+{T} è aumentato|has {T} gone up
+{T} è sceso|has {T} gone down
+{T} rispetto all'anno scorso|{T} compared with last year
+{T} è invertita|is the {T} inverted
+quanti {T} ci sono|how many {T} are there
+quanto pesa {T}|how much does {T} weigh
+controlla {T}|check {T}
+[stato+]
+{E} è forte o debole|is {E} strong or weak
+{E} è messo male|is {E} in bad shape
+{E} è messo bene|is {E} in good shape
+hai dati su {E}|got anything on {E}
+hai qualcosa su {E}|do you have anything on {E}
+cosa c'è da sapere su {E}|what should i know about {E}
+stanno comprando o vendendo {E}|are they buying or selling {E}
+i fondi stanno comprando o vendendo {E}|are funds buying or selling {E}
+gli hedge fund cosa stanno facendo su {E}|what are hedge funds doing with {E}
+i grandi sono long o short su {E}|are big players long or short {E}
+{E} è comprato dai grandi|is {E} bought by large players
+{E} è venduto dai fondi|is {E} sold by funds
+come ti sembra {E}|how does {E} look to you
+{E} come lo vedi|how do you see {E} right now
+due parole su {E}|a few words on {E}
+fammi un quadro su {E}|give me the picture on {E}
+raccontami di {E}|fill me in on {E}
+controlla {E}|check {E}
+{E} oggi|{E} today
+{E} sta andando bene|is {E} doing well
+{E} sta andando male|is {E} doing badly
+cosa dicono i dati su {E}|what do the data say about {E}
+[prezzo+]
+{E} a quanto siamo|where are we on {E}
+dammi il prezzo di {E}|give me the {E} price
+quanto fa {E}|what's {E} at
+{E} ultimo prezzo|{E} last price
+{E} sta salendo|is {E} going up
+{E} sta scendendo|is {E} going down
+[alto+]
+quale settore sta andando meglio|which sector is leading
+quale settore della borsa va meglio|which sector is doing best
+quali materie prime stanno accumulando i fondi|which commodities are funds loading up on
+cosa stanno accumulando gli speculatori|what are specs loading up on
+quali materie prime comprano gli speculatori|which commodities are speculators buying
+dimmi le crypto che sono salite di più|tell me the coins that rose the most
+quali monete sono salite di più|which coins are up the most
+quali titoli salgono di più|which stocks are up the most
+chi va meglio|who is doing best
+cosa va forte|what is strong
+i vincitori di oggi|today's winners
+i titoli in maggior rialzo|top gainers
+quali società comprano gli insider|which companies are insiders buying
+quale paese ha {T} più alto|which country has the highest {T}
+quali paesi hanno {T} alto|which countries have a high {T}
+quale azione ha {T} più alto|which stock has the highest {T}
+dove c'è più {T}|where is there more {T}
+[basso+]
+quale settore sta andando peggio|which sector is lagging
+quali materie prime stanno vendendo i fondi|which commodities are funds dumping
+cosa stanno scaricando gli speculatori|what are specs dumping
+quali monete sono scese di più|which coins are down the most
+quali titoli scendono di più|which stocks are down the most
+chi va peggio|who is doing worst
+i perdenti di oggi|today's losers
+i titoli in maggior ribasso|top losers
+quale paese ha {T} più basso|which country has the lowest {T}
+[confronto+]
+{E} e {F} chi rende di più|which returns more {E} or {F}
+tra {E} e {F} chi è messo meglio|between {E} and {F} which is in better shape
+confrontami {E} e {F}|compare {E} to {F} for me
+metti a confronto {E} e {F}|put {E} and {F} side by side
+{E} o {F} cosa cambia|{E} or {F} what changes
+differenze {E} {F}|{E} {F} differences
+meglio il profilo conservativo o aggressivo|conservative or aggressive which is better
+conservativo o moderato|conservative or moderate
+moderato o aggressivo cosa cambia|moderate or aggressive what changes
+[vai+]
+dove clicco per vedere {T}|where do i click to see {T}
+dove clicco per {T}|where do i click for {T}
+non trovo {T}|i can't find {T}
+non riesco a trovare {T}|i cannot find {T}
+fammi vedere la scheda di {T}|show me the {T} tab
+portami dove si vede {T}|take me where i can see {T}
+portami dove ci sono {T}|take me to where the {T} are
+voglio andare su {T}|i want to go to {T}
+aprimi {T}|pull up {T}
+aprimi {E}|pull up {E}
+visualizza {T}|display {T}
+fammi il grafico di {E}|chart {E}
+[fai+]
+dove si cambia {T}|where do i change {T}
+dove si attiva {T}|where do i turn on {T}
+cosa devo fare per {T}|what do i have to do for {T}
+cosa devo fare per {T}|what do i need to do to {T}
+devo {T}|i need to {T}
+mi serve {T}|i need {T}
+insegnami a {T}|teach me to {T}
+qual è la procedura per {T}|what is the procedure for {T}
+[perche+]
+come mai {E} sta scendendo|why has {E} been dropping
+come mai {E} sta salendo|why has {E} been rising
+cosa è successo a {E}|what happened to {E}
+cosa c'è dietro il movimento di {E}|what's behind the move in {E}
+per quale motivo {E} scende|for what reason is {E} falling
+perché {E} non sale|why isn't {E} rising
+perché {E} perde|why is {E} losing
+perché {E} crolla|why is {E} crashing
+[quando+]
+quanto manca a {T}|how long until the next {T}
+fra quanti giorni {T}|in how many days is {T}
+che giorno è {T}|what day is {T}
+quando tocca a {T}|when is it {T} time
+quando arriva {T}|when does {T} arrive
+ultima volta che avete aggiornato {T}|last time you updated {T}
+[consiglio+]
+ho {N} euro da parte cosa ne faccio|i've got {N} euro sitting around what now
+cosa ne faccio di {N} euro|what do i do with {N} euro
+dammi una dritta|give me a hot tip
+dammi una dritta su cosa comprare|give me a tip on what to buy
+su cosa punto|what do i bet on
+entro adesso su {E}|do i get into {E} now
+mi butto su {E}|should i jump on {E}
+che faccio con {E}|what do i do with {E}
+ho comprato {E} cosa faccio|i bought {E} what do i do
+sono in perdita su {E} vendo|i'm losing on {E} do i sell
+sono in guadagno su {E} chiudo|i'm in profit on {E} do i close
+meglio comprare {E} adesso o aspettare|is it better to buy {E} now or wait
+quanto metto su {E}|how much do i put on {E}
+cosa mi consigli|what do you suggest
+come faccio a guadagnare|how do i make money
+fammi guadagnare|make me money
+come divento ricco|how do i get rich
+[previsione+]
+secondo te dove arriva {E}|where do you think {E} will get to
+dove arriva {E}|how far will {E} go
+{E} arriverà a {N}|will {E} reach {N}
+{E} a {N} entro fine anno|{E} at {N} by year end
+come vedi {E} tra sei mesi|where do you see {E} in six months
+come sarà {E} la prossima settimana|how will {E} be next week
+{E} recupererà|will {E} recover
+{E} tornerà ai massimi|will {E} return to its highs
+cosa farà la borsa domani|what will the market do tomorrow
+come andrà la borsa nel 2027|how will the market do in 2027
+[fonte+]
+ma {T} come lo calcolate|how do you come up with {T}
+come avete ottenuto {T}|how did you get {T}
+su cosa si basa {T}|what is {T} based on
+chi ve lo dice {T}|who tells you {T}
+da quali dati nasce {T}|which data is {T} built from
+[affidabile+]
+come faccio a sapere se {T} è affidabile|how do i know {T} is reliable
+quanto ci si può fidare di {T}|how much can you trust {T}
+{T} ci prende|does {T} get it right
+{T} ha senso|does {T} make sense
+siete affidabili|are you trustworthy
+i vostri numeri sono affidabili|are your numbers trustworthy

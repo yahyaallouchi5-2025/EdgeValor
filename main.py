@@ -188,6 +188,8 @@ def main(argv):
                     f.write(diz)
         except Exception as e:                       # mai bloccante: la pagina resta intera, con il dizionario dentro
             log.warning("lingua: separazione del dizionario non riuscita (%s: %s)", type(e).__name__, e)
+        from cot_radar import agente as _ag              # v9.700 agente: file separati accanto al terminale, scaricati quando servono
+        page = _ag.monta(page, os.path.dirname(out))
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
     # v9.203 notifiche push (allerte Premium): service worker e manifest accanto al terminale (web/sw.js, web/manifest.json)

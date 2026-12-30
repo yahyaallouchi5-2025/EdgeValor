@@ -1,0 +1,142 @@
+/* ---------- AGENTE EDGEVALOR · 1. CAPIRE LA DOMANDA (v9.700) ----------
+   COSA FA: prende quello che l'utente scrive (italiano o inglese, anche con errori) e restituisce
+     { atto, argomento, oggetti, numeri, lingua, sicurezza }.
+   COME: 1) si puliscono le parole (accenti, apostrofi, maiuscole);
+         2) si riconoscono gli OGGETTI: mercati, coppie, crypto, titoli, paesi, profili (elenchi + correzione degli errori);
+         3) un piccolo MODELLO NEURALE addestrato da noi (strumenti/assistente/addestra.py) decide che cosa vuole l'utente
+            ("atto": definizione, valore, confronto, apri...) e di quale argomento parla (uno dei 179 della conoscenza);
+         4) se nel testo c'e' proprio il nome di un argomento, quel nome conta di piu' del modello.
+   TUTTO NEL BROWSER: nessun testo dell'utente esce dal dispositivo.
+   RISERVATEZZA: qui arriva solo il testo della domanda, mai email, pagamenti o dati dell'account.
+   USATO ANCHE DALL'ADDESTRAMENTO (Node): le caratteristiche ("tracce") delle frasi si calcolano con QUESTO file, cosi'
+   il modello impara esattamente quello che vedra' qui. Se si cambia tracce() o norma() bisogna riaddestrare.
+   DEBUG (F12): ebAgente.capisci("com'è messo l'oro?") */
+(function(radice){
+ const A=radice.EB_AGENTE=radice.EB_AGENTE||{};
+ const NB=1<<15;                                              // caselle delle tracce (deve essere uguale in addestra.py)
+ // --- parole ---
+ const MILA={due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,dieci:10,venti:20,trenta:30,cinquanta:50,cento:100};
+ const norma=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘`´]/g,"'").replace(/×/g,"x")
+  .replace(/(\d)\s*(?:€|eur\b|euro\b|dollari\b|dollars?\b|\$|usd\b)/g,"$1 xsx ").replace(/(?:€|\$)\s*(\d[\d.,]*)/g,"$1 xsx ").replace(/€/g," euro ").replace(/(\d)[ .](?=\d{3}\b)/g,"$1").replace(/(\d),(\d)/g,"$1.$2").replace(/(\d+)\s*(?:k|mila|thousand)\b/g,"$1000")
+  .replace(/\b(due|tre|quattro|cinque|sei|sette|otto|dieci|venti|trenta|cinquanta|cento)mila\b/g,(m,n)=>MILA[n]+"000").replace(/\b(?:mille|a thousand|one thousand)\b/g,"1000");
+ const parole=s=>(norma(s).match(/[a-z0-9&%$]+(?:[.\/][a-z0-9]+)*/g)||[]);
+ // --- distanza tra due parole (lettere sbagliate, mancanti, scambiate), al massimo mx ---
+ function distanza(a,b,mx){const n=a.length,m=b.length;if(Math.abs(n-m)>mx)return mx+1;
+  let p2=null,p=Array.from({length:m+1},(_,i)=>i);
+  for(let i=1;i<=n;i++){const c=[i];let mn=i;
+   for(let j=1;j<=m;j++){const k=a[i-1]==b[j-1]?0:1;let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+k);
+    if(p2&&i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<mn)mn=v;}
+   if(mn>mx)return mx+1;p2=p;p=c;}
+  return p[m];}
+ // --- elenco degli oggetti: "nome normalizzato" -> [{t:tipo,k:codice}] ---
+ const VALUTE=["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY","MXN","BRL","ZAR"];   // ordine di mercato: la prima e' la base
+ let DZ=new Map(),PAROLE=new Set(),MAXN=5,TITOLI=null,COMUNI=new Map(),TICK=null;
+ const chiave=s=>parole(s).join(" ");
+ function aggiungi(nome,o){const k=chiave(nome);if(!k)return;const L=DZ.get(k)||[];if(!L.some(x=>x.t==o.t&&x.k==o.k))L.push(o);DZ.set(k,L);}
+ function preparaOggetti(E){DZ=new Map();
+  E.forEach(([t,k,it,en])=>[...it,...en].forEach(n=>aggiungi(n,{t,k})));
+  // coppie di valute scritte attaccate o con la barra: EURUSD, eur/usd
+  VALUTE.forEach((a,i)=>VALUTE.slice(i+1).forEach(b=>{const o={t:"f",k:a+b};[a+b,a+"/"+b,a+" "+b].forEach(n=>aggiungi(n,o));}));
+  [["eurodollaro","EURUSD"],["euro dollaro","EURUSD"],["euro/dollaro","EURUSD"],["euro dollar","EURUSD"],["dollaro yen","USDJPY"],["cable","GBPUSD"]].forEach(([n,k])=>aggiungi(n,{t:"f",k}));}
+ // titoli: dal file dell'Azionario (indice.json). Il nome intero sempre; la prima parola solo se non e' una parola comune (AMB)
+ const CODE=/\b(inc|corp|corporation|company|co|plc|spa|s\.p\.a|sa|s\.a|ag|nv|n\.v|ltd|limited|group|gruppo|holdings|holding|the|se|ab|asa|oyj|class|cl|a|b|c|kgaa|s\.a\.b|de|cv|adr|trust|reit|incorporated|international|technologies|technology)\b\.?/g;
+ const FAMOSI={google:"GOOGL",alphabet:"GOOGL",facebook:"META",meta:"META","meta platforms":"META",apple:"AAPL",amazon:"AMZN",tesla:"TSLA",nvidia:"NVDA",microsoft:"MSFT",netflix:"NFLX",
+  "coca cola":"KO","mc donald":"MCD",mcdonald:"MCD",mcdonalds:"MCD","jp morgan":"JPM",jpmorgan:"JPM",berkshire:"BRK-B","berkshire hathaway":"BRK-B",eni:"ENI.MI",enel:"ENEL.MI",intesa:"ISP.MI",
+  "intesa sanpaolo":"ISP.MI",unicredit:"UCG.MI",ferrari:"RACE.MI",stellantis:"STLAM.MI",generali:"G.MI",leonardo:"LDO.MI","poste italiane":"PST.MI",moncler:"MONC.MI",lvmh:"MC.PA",asml:"ASML.AS",
+  sap:"SAP.DE",volkswagen:"VOW3.DE",bmw:"BMW.DE",mercedes:"MBG.DE",toyota:"7203.T",intel:"INTC",amd:"AMD",disney:"DIS",nike:"NKE",visa:"V",mastercard:"MA",paypal:"PYPL",boeing:"BA",exxon:"XOM",
+  chevron:"CVX",pfizer:"PFE","johnson & johnson":"JNJ","eli lilly":"LLY",lilly:"LLY",palantir:"PLTR",coinbase:"COIN",uber:"UBER",airbnb:"ABNB",shopify:"SHOP",oracle:"ORCL",salesforce:"CRM",adobe:"ADBE",
+  saipem:"SPM.MI",terna:"TRN.MI",snam:"SRG.MI",campari:"CPR.MI","monte dei paschi":"BMPS.MI",mps:"BMPS.MI","telecom italia":"TIT.MI",tim:"TIT.MI",broadcom:"AVGO",walmart:"WMT",costco:"COST",starbucks:"SBUX"};
+ function preparaTitoli(L,AMB){TITOLI=new Map();TICK=new Map();const amb=new Set(AMB||[]),una={};
+  (L||[]).forEach(x=>{TICK.set(x.t.toUpperCase(),x.t);const b=x.t.split(".")[0].toUpperCase();if(!TICK.has(b))TICK.set(b,x.t);
+   const pieno=chiave(norma(x.n).replace(/[.,]/g," ").replace(CODE," "));if(!pieno)return;const p=pieno.split(" ")[0];
+   if(amb.has(pieno)){if(!COMUNI.has(pieno))COMUNI.set(pieno,x.t);}else if(!TITOLI.has(pieno))TITOLI.set(pieno,x.t);
+   if(p.length>=4)una[p]=una[p]===undefined?x.t:null;});
+  Object.keys(una).forEach(p=>{if(una[p]&&!amb.has(p)&&!DZ.has(p)&&!TITOLI.has(p))TITOLI.set(p,una[p]);});
+  const c=new Set((L||[]).map(x=>x.t));Object.keys(FAMOSI).forEach(n=>{if(c.has(FAMOSI[n]))TITOLI.set(chiave(n),FAMOSI[n]);});}
+ const SIGLE=new Set("COT VIX ETF ETC PIL GDP CPI NFP PCE PPI ISM PMI RSI ATR SMA EMA USD EUR GBP JPY CHF CAD AUD NZD FED BCE ECB IT EN OK AI IA TV PC PDF API IPO ROE FCF EPS PE PAC BTP SI NO SU GIU AL IL LA LO UN DI DA IN CON PER TRA FRA SE MA HO HA E O A I MI TI CI VI ON OR IS AM PM DD MACD QE QT USA UK UE EU H1 H4 D1 W1 TP SL BUY SELL LONG SHORT NOW ALL ANY ARE CAN SO GO HI BE BY DO WE ME MY HE IT'S KEY BIG LOW".split(" "));
+ // --- trova gli oggetti nel testo: prima i nomi piu' lunghi, poi le parole con un errore di battitura ---
+ function oggetti(q){const P=parole(q),grezze=(String(q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[A-Za-z0-9&%$]+(?:[.\/\-][A-Za-z0-9]+)*/g)||[]);
+  const tutteMaiuscole=!/[a-z]/.test(q),fuori=[],T=[],num=[];let i=0;
+  const cerca=k=>DZ.get(k)||(TITOLI&&TITOLI.has(k)?[{t:"t",k:TITOLI.get(k)}]:null);
+  while(i<P.length){let preso=null;
+   for(let n=Math.min(MAXN,P.length-i);n>0&&!preso;n--){const k=P.slice(i,i+n).join(" ");let r=cerca(k);
+    if(!r&&n==1&&/s$/.test(k)&&k.length>4&&TITOLI&&TITOLI.has(k.slice(0,-1)))r=[{t:"t",k:TITOLI.get(k.slice(0,-1))}];   // "apple s", "nvidias"
+    if(r)preso={r,n};}
+   if(!preso&&COMUNI.has(P[i])&&i&&/^(azion|titol|stock|share|ticker|societ|aziend|compan)/.test(P[i-1]))preso={r:[{t:"t",k:COMUNI.get(P[i])}],n:1};
+   if(!preso&&TICK){const g=grezze.find(x=>x.toLowerCase()==P[i]);                                             // sigla del titolo: AAPL, ENI.MI
+    if(g){const G=g.toUpperCase();if(TICK.has(G)&&!/^\d+$/.test(G)&&!SIGLE.has(G)&&((g==G&&!tutteMaiuscole&&G.length>1)||(G.length>=4&&!PAROLE.has(P[i]))))preso={r:[{t:"t",k:TICK.get(G)}],n:1};}}
+   if(!preso&&P[i].length>=5&&!PAROLE.has(P[i])){let best=null;const mx=P[i].length>=9?2:1;                      // errore di battitura
+    for(const [k,r] of DZ){if(k.includes(" ")||k.length<5)continue;const d=distanza(P[i],k,mx);if(d<=mx&&(!best||d<best.d))best={d,r};}
+    if(best)preso={r:best.r,n:1};}
+   if(preso){const o=preso.r.slice().sort((a,b)=>"cmfitpo".indexOf(a.t)-"cmfitpo".indexOf(b.t))[0];
+    T.push({o:{t:o.t,k:o.k},da:i,a:i+preso.n});fuori.push("x"+o.t+"x");i+=preso.n;}
+   else{if(/^\d+(\.\d+)?%?$/.test(P[i])){num.push({v:parseFloat(P[i]),p:/%$/.test(P[i])||P[i+1]=="%",s:P[i+1]=="xsx"});fuori.push("xnx");}
+    else if(P[i]!="xsx"&&P[i]!="%")fuori.push(P[i]);i++;}}
+  // due valute vicine ("euro sterlina", "dollaro yen") = una coppia
+  const val=x=>x.o.t=="m"&&VALUTE.includes(x.o.k);const O=[];
+  for(let j=0;j<T.length;j++){const a=T[j],b=T[j+1];
+   if(b&&val(a)&&val(b)&&a.o.k!=b.o.k&&b.da==a.a){const s=[a.o.k,b.o.k].sort((p,q)=>VALUTE.indexOf(p)-VALUTE.indexOf(q)).join("");
+    O.push({t:"f",k:s});const z=fuori.indexOf("xmx");if(z>=0)fuori.splice(z,2,"xfx");j++;}
+   else O.push(a.o);}
+  return {O,tok:fuori,num};}
+ // --- tracce: parole, coppie di parole e pezzi di parola, trasformati in numeri di casella ---
+ const imp=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)%NB;};
+ function tracce(tok){const F=[],n=tok.length;
+  for(let i=0;i<n;i++){const w=tok[i],a=i?tok[i-1]:"^",b=i<n-1?tok[i+1]:"$";
+   F.push(imp("w"+w),imp("b"+a+"_"+w));if(i==n-1)F.push(imp("b"+w+"_"+b));
+   if(i<n-2)F.push(imp("s"+w+"_"+tok[i+2]));
+   if(w.length>=4&&!/^x.x$/.test(w)){const z="<"+w+">";for(let k=3;k<=5;k++)for(let j=0;j+k<=z.length;j++)F.push(imp("c"+z.substr(j,k)));}}
+  if(n<=2)F.push(imp("corta"+n));return F;}
+ // --- SIGNIFICATO DELLE PAROLE: tabella travasata da un modello molto piu' grande (strumenti/assistente/significati.py).
+ //     "quattrini", "soldi" e "money" hanno valori vicini: l'agente capisce anche parole che non ha mai visto in addestramento
+ let SIGN=null;const imp32=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+ const dizionario=L=>{SIGN=new Map();L.forEach((w,i)=>SIGN.set(typeof w=="string"?imp32(w):w,i));};
+ const MAXG=20,gettoni=tok=>tok.slice(0,MAXG).map(w=>{const i=SIGN&&SIGN.get(imp32(w));return [i===undefined||i===null?-1:i,imp("t"+w)&4095];});
+ // --- LA RETE (pesi a 8 bit, addestra.py). Due strade che si uniscono:
+ //     1) "a colpo d'occhio": somma delle tracce (parole, coppie, pezzi di parola) -> regge gli errori di battitura;
+ //     2) "in ordine": due strati di attenzione sulle parole in fila, con il loro significato -> capisce la frase, non solo le parole.
+ //     Dalla loro unione escono tre risposte: intenzione (atto), argomento, lingua.
+ let MO=null;
+ function b64(s){const bin=typeof atob=="function"?atob(s):Buffer.from(s,"base64").toString("binary"),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+ function carica(m){const i8=k=>new Int8Array(b64(m[k].d).buffer),f=k=>{const q=i8(k),o=new Float32Array(q.length),s=m[k].s;
+   if(Array.isArray(s)){const c=q.length/s.length;for(let i=0;i<q.length;i++)o[i]=q[i]*s[(i/c)|0];}else for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
+  const rig=new Int32Array(NB).fill(-1),bit=b64(m.righe);let r=0;for(let i=0;i<NB;i++)if(bit[i>>3]>>(i&7)&1)rig[i]=r++;
+  MO={d:m.d,h:m.h,rig,E:f("E"),W:f("W"),wb:f("wb"),A:f("A"),ab:f("ab"),T:f("T"),tb:f("tb"),L:f("L"),lb:f("lb"),atti:m.atti,arg:m.argomenti};
+  if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
+   if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
+   MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}}
+ const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
+ const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
+ const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
+ // la strada "in ordine": attenzione sulle parole, poi la media
+ function ordine(G){const D=MO.dm,te=MO.te,dt=D/te,n=G.length;let H=G.map(([s,w],i)=>{const o=new Float32Array(D);if(s>=0){const x=MO.S.subarray(s*MO.ds,(s+1)*MO.ds);o.set(per(x,MO.Ps,D));}for(let j=0;j<D;j++)o[j]+=MO.Ew[w*D+j]+MO.Po[i*D+j];return o;});
+  for(const B of MO.bl){const a=H.map(h=>norm_(h,B.g1,B.b1)),q=a.map(x=>per(x,B.Wq,D)),k=a.map(x=>per(x,B.Wk,D)),v=a.map(x=>per(x,B.Wv,D));
+   H=H.map((h,i)=>{const o=new Float32Array(D);for(let t=0;t<te;t++){const s=[];for(let j=0;j<n;j++){let z=0;for(let c=t*dt;c<(t+1)*dt;c++)z+=q[i][c]*k[j][c];s.push(z/Math.sqrt(dt));}const p=morbido(s);for(let j=0;j<n;j++)for(let c=t*dt;c<(t+1)*dt;c++)o[c]+=p[j]*v[j][c];}
+     const u=per(o,B.Wo,D),r=new Float32Array(D);for(let j=0;j<D;j++)r[j]=h[j]+u[j];const f=per(norm_(r,B.g2,B.b2),B.F1,B.f1.length,B.f1);for(let j=0;j<f.length;j++)if(f[j]<0)f[j]=0;const g=per(f,B.F2,D,B.f2);for(let j=0;j<D;j++)r[j]+=g[j];return r;});}
+  const m=new Float32Array(D);H.forEach(h=>{const x=norm_(h,MO.g3,MO.b3);for(let j=0;j<D;j++)m[j]+=x[j]/n;});return m;}
+ function rete(F,G){const {d,h}=MO,x=new Float32Array(d+(MO.dm||0));let n=0;
+  for(const f of F){const r=MO.rig[f];if(r<0)continue;n++;for(let i=0;i<d;i++)x[i]+=MO.E[r*d+i];}
+  const k=1/Math.sqrt(Math.max(1,n));for(let i=0;i<d;i++)x[i]*=k;if(MO.dm&&G&&G.length)x.set(ordine(G),d);
+  const y=per(x,MO.W,h,MO.wb);for(let j=0;j<h;j++)if(y[j]<0)y[j]=0;
+  return {a:[...per(y,MO.A,MO.atti.length,MO.ab)],t:[...per(y,MO.T,MO.arg.length,MO.tb)],l:[...per(y,MO.L,2,MO.lb)]};}
+ // --- nomi degli argomenti trovati nel testo (il piu' lungo vince) ---
+ let NOMI=[];
+ function preparaNomi(C){NOMI=[];C.forEach(c=>[...c.it,...c.en].forEach((n,i)=>{const p=parole(n);if(p.length)NOMI.push({id:c.id,p,s:p.join(" ")});}));}
+ function cercaNomi(P){const s=" "+P.join(" ")+" ",R={};
+  NOMI.forEach(n=>{if(s.includes(" "+n.s+" ")){const v=n.p.length+n.s.length/14;if(!(R[n.id]>=v))R[n.id]=v;}});
+  if(!Object.keys(R).length)P.forEach(w=>{if(w.length<6||PAROLE.has(w))return;const mx=w.length>=9?2:1;                 // nome scritto male ("volatilta")
+   NOMI.forEach(n=>{if(n.p.length==1&&n.s.length>=6&&distanza(w,n.s,mx)<=mx)R[n.id]=Math.max(R[n.id]||0,1);});});
+  return R;}
+ // --- LINGUA: prima le paroline che esistono in una lingua sola ("sul", "che" / "the", "what"); se non bastano decide la rete, e se
+ //     anche la rete e' incerta (un nome da solo, "Apple") resta la lingua della conversazione o del terminale (lingua = null) ---
+ const L_IT=new Set("il lo gli un una uno del dello della dell dei degli delle dal dalla dall dai nel nella nell nei nelle sul sulla sull sui sulle al alla all ai alle col che chi cosa cos come quando quanto quanta quanti quante quale quali perche dove con per tra non sono mi ti ci si se mio mia miei oggi adesso ora vuol dire fammi dammi dimmi spiegami mostrami apri portami piu meno questo questa quello e' ed oppure anche senza dopo prima meglio peggio sta stanno va vanno ha hanno devo posso conviene significa funziona".split(" ")),
+  L_EN=new Set("the an is are was were what how when which who why where of on at for with from to do does did can my your you it this that today now mean means show tell explain open give take more less should would will if and or than about buy sell work works better worse best worst have has i'm".split(" "));
+ function linguaDi(P,l){let i=0,e=0;P.forEach(w=>{if(L_IT.has(w))i++;if(L_EN.has(w))e++;});if(i!=e)return i>e?"it":"en";const d=l[1]-l[0];return Math.abs(d)>2.5&&P.length>1?(d>0?"en":"it"):null;}
+ function capisci(q){const {O,tok,num}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P);
+  const T=R.t.slice();MO.arg.forEach((id,i)=>{if(nomi[id])T[i]+=2.2*nomi[id];});
+  const pa=morbido(R.a),pt=morbido(T),ia=pa.map((v,i)=>[v,MO.atti[i]]).sort((a,b)=>b[0]-a[0]),it=pt.map((v,i)=>[v,MO.arg[i]]).sort((a,b)=>b[0]-a[0]);
+  return {q,tok,oggetti:O,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
+ Object.assign(A,{NB,norma,parole,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ if(typeof module!="undefined"&&module.exports)module.exports=A;
+})(typeof globalThis!="undefined"?globalThis:window);

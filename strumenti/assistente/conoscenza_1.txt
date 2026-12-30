@@ -102,12 +102,12 @@ it=Forex;coppie di valute;cambi;valute;fx;mercato dei cambi;tabella forex
 en=Forex;currency pairs;exchange rates;currencies;fx;foreign exchange;forex table
 di=Le coppie di valute ordinate per punteggio: la forza della prima valuta meno quella della seconda, divisa per due.
 de=The currency pairs sorted by score: the strength of the first currency minus the second, divided by two.
-li=Punteggio positivo = la prima valuta è più comprata della seconda. Da 25 in su Rialzo, da 25 in giù sotto zero Ribasso.
+li=Punteggio positivo = la prima valuta è più comprata della seconda. Da +25 in su è Rialzo, da −25 in giù è Ribasso.
 le=Positive score = the first currency is bought more than the second. From 25 up Bullish, from −25 down Bearish.
 r=carry,divergenza,punteggio
 @carry|pairs||f|P
-it=Carry;interesse overnight;swap;differenza di tasso;costo di tenere la posizione;carry trade;rollover
-en=Carry;overnight interest;swap;rate difference;cost of holding a position;carry trade;rollover
+it=Carry;interesse overnight;swap;differenza di tasso;costo di tenere la posizione;carry trade;rollover;interessi overnight;di notte;la notte
+en=Carry;overnight interest;swap;rate difference;cost of holding a position;carry trade;rollover;overnight;swap points
 di=L'interesse che il broker accredita o addebita ogni notte a chi tiene aperta una coppia: nasce dalla differenza tra i tassi delle due valute.
 de=The interest a broker credits or charges every night to whoever holds a pair: it comes from the difference between the two currencies' rates.
 li=Con il segno + lo ricevi comprando la coppia, con il segno − lo paghi. È una percentuale annua sul valore della posizione.
@@ -130,8 +130,8 @@ li=Vicina a +1 comprano e vendono insieme, vicina a −1 fanno il contrario, vic
 le=Near +1 they buy and sell together, near −1 they do the opposite, near 0 there is no link.
 r=corr,forex,divergenza
 @tassi_bc|pairs||p|P
-it=Tassi delle banche centrali;tasso di riferimento;tasso della fed;tasso bce;tassi di interesse;costo del denaro
-en=Central bank rates;policy rate;fed rate;ecb rate;interest rates;cost of money
+it=Tassi delle banche centrali;tasso di riferimento;tasso della fed;tasso bce;tassi di interesse;costo del denaro;tassi;taglio dei tassi;rialzo dei tassi
+en=Central bank rates;policy rate;fed rate;ecb rate;interest rates;cost of money;rates;rate cut;rate hike
 di=Il tasso deciso dalla banca centrale: da lì partono mutui, prestiti, conti e il carry delle valute.
 de=The rate set by the central bank: mortgages, loans, accounts and currency carry start from there.
 li=Un tasso più alto di solito sostiene la valuta e pesa su borse e obbligazioni; un taglio fa il contrario, se il mercato non lo aspettava già.
@@ -194,16 +194,16 @@ li=Se sale aiuta materie prime e oro. Se scende in fretta spesso segnala timori 
 le=If it rises it helps commodities and gold. If it falls quickly it often signals worries about growth.
 r=reale10,cpi,macro
 @liquidita|mkt|||P
-it=Liquidità netta della Fed;liquidità;liquidità sui mercati;denaro della fed
-en=Fed net liquidity;liquidity;market liquidity;fed money
+it=Liquidità netta della Fed;liquidità;liquidità sui mercati;denaro della fed;soldi nel sistema
+en=Fed net liquidity;liquidity;market liquidity;fed money;money in the system
 di=Il denaro della banca centrale americana che resta ai mercati: bilancio meno conto del Tesoro e reverse repo.
 de=The US central bank money left in the markets: balance sheet minus the Treasury account and reverse repos.
 li=Se sale c'è più denaro in circolo, di solito un aiuto per borse e crypto. Si muove lentamente e non entra nel punteggio.
 le=If it rises there is more money around, usually a help for stocks and crypto. It moves slowly and is not part of the score.
 r=bilancio_fed,macro,fed
 @bilancio_fed|mkt|||P
-it=Bilancio della Fed;qe;qt;quantitative easing;quantitative tightening;titoli comprati dalla fed
-en=Fed balance sheet;qe;qt;quantitative easing;quantitative tightening;bonds bought by the fed
+it=Bilancio della Fed;qe;qt;quantitative easing;quantitative tightening;titoli comprati dalla fed;stampare moneta;la fed stampa
+en=Fed balance sheet;qe;qt;quantitative easing;quantitative tightening;bonds bought by the fed;money printing;fed printing
 di=I titoli posseduti dalla banca centrale americana.
 de=The securities held by the US central bank.
 li=Sale quando ne compra (QE) e mette denaro nel sistema, scende quando li lascia scadere (QT) e lo toglie.
@@ -274,8 +274,8 @@ li=Il terminale la segue con il ciclo economico, la regola di Sahm e la curva de
 le=The terminal tracks it with the economic cycle, the Sahm rule and the yield curve.
 r=ciclo,sahm,rischio3m
 @calendario|sig|||
-it=Calendario economico;eventi in arrivo;prossimi eventi;appuntamenti;dati in uscita;agenda;cosa esce questa settimana;notizie in arrivo;calendario macro
-en=Economic calendar;upcoming events;next events;releases;data coming out;agenda;what is out this week;upcoming news;macro calendar
+it=Calendario economico;eventi in arrivo;prossimi eventi;appuntamenti;dati in uscita;agenda;cosa esce questa settimana;notizie in arrivo;calendario macro;dati in arrivo;questa settimana;settimana prossima
+en=Economic calendar;upcoming events;next events;releases;data coming out;agenda;what is out this week;upcoming news;macro calendar;next week;this week
 di=I dati e le decisioni delle banche centrali in arrivo, con giorno e ora italiana.
 de=Upcoming data and central bank decisions, with day and Italian time.
 li=Attorno all'orario di un dato importante i prezzi si muovono più del solito: serve a non farsi trovare impreparati.
@@ -338,8 +338,8 @@ li=Tanti posti vacanti = mercato del lavoro teso, salari in salita e Fed più pr
 le=Many vacancies = tight labour market, rising wages and a Fed more cautious on cuts.
 r=nfp,disoccupazione,fed
 @retail|notizie|||P
-it=Vendite al dettaglio USA;consumi americani;retail sales
-en=US retail sales;american consumption;retail sales
+it=Vendite al dettaglio USA;consumi americani;retail sales;consumi
+en=US retail sales;american consumption;retail sales;consumer spending
 di=Quanto spendono i consumatori americani nei negozi e online, mese per mese.
 de=How much US consumers spend in shops and online, month by month.
 li=I consumi sono circa due terzi dell'economia americana: un dato forte sostiene dollaro e tassi.
@@ -362,8 +362,8 @@ li=Sopra 50 l'attività cresce, sotto 50 si contrae.
 le=Above 50 activity grows, below 50 it shrinks.
 r=ciclo,pil,calendario
 @reazione|notizie||m|P
-it=Reazione alle notizie;moltiplicatore;quanto muove una notizia;impatto delle notizie;reazione a 60 minuti;scheda notizie
-en=Reaction to news;multiplier;how much news moves the price;news impact;60-minute reaction;news tab
+it=Reazione alle notizie;moltiplicatore;quanto muove una notizia;impatto delle notizie;reazione a 60 minuti;scheda notizie;2x;moltiplicatore 2x
+en=Reaction to news;multiplier;how much news moves the price;news impact;60-minute reaction;news tab;2x
 di=Quanto si muove un mercato nell'ora in cui esce un dato, rispetto alla stessa ora dei 30 giorni prima.
 de=How much a market moves in the hour a figure comes out, compared with the same hour over the previous 30 days.
 li=2× = si muove il doppio del normale. Dice quanto, non in che direzione.

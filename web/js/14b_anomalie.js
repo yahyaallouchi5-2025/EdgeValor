@@ -95,6 +95,16 @@
   if(!window.ebAccount||!ebAccount.rpc){errore=true;riga();return;}
   ebAccount.rpc("registro_anomalie").then(j=>{if(!j||typeof j!="object")throw new Error("vuoto");R=j;errore=false;riga();})
    .catch(()=>{errore=true;riga();});}
+ // v9.700 AGENTE: i voti degli utenti alle risposte (ultimi 30 giorni) e le segnalazioni "da migliorare", dalla piu' recente. Il database
+ //   li da' SOLO all'admin (rpc admin_agente_voti); senza la funzione o senza voti il riquadro non compare.
+ let AG=null;
+ const MOT={capito:"Non ha capito la domanda",dato:"Dato sbagliato",incompleta:"Risposta incompleta",difficile:"Difficile da capire",altro:"Altro"};
+ function leggiVoti(){if(!admin()||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("admin_agente_voti").then(j=>{AG=j&&typeof j=="object"?j:null;riga();}).catch(e=>console.info("[EdgeValor] anomalie: voti dell'agente non letti",e.message));}
+ const voti=()=>{if(!AG||!(AG.su+AG.giu))return "";const t=AG.su+AG.giu,L=AG.ultime||[];
+  return `<h4>${T("Agente: risposte votate in 30 giorni")}</h4><p class="agvn"><b class="su">${AG.su}</b> ${T("utili")} <b class="giu">${AG.giu}</b> ${T("da migliorare")}<span>${Math.round(100*AG.su/t)}% ${T("utili")}</span></p>`+
+   (L.length?`<ul class="anl chiuse">${L.slice(0,20).map(x=>`<li class="anv"><span class="antag">${esc(T(MOT[x.motivo]||"Altro"))}</span><details class="agvd"><summary>${esc(x.domanda)}<small>${new Date(x.quando).toLocaleString(EB_LOC,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.nota?" · "+esc(x.nota):""}</small></summary><p>${esc(x.risposta||"")}</p></details>${x.giusto?`<div class="agvl"><small>${T("Intendeva")}: <b>${esc(x.giusto_nome||x.giusto)}</b></small>${x.lezione==null?`<span><button type="button" class="anvista" data-lez="${+x.id}" data-ok="1">${T("Insegna a tutti")}</button><button type="button" class="anvista" data-lez="${+x.id}" data-ok="0">${T("Scarta")}</button></span>`:`<small class="${x.lezione?"su":""}">${T(x.lezione?"Lezione attiva":"Scartata")}</small>`}</div>`:""}</li>`).join("")}</ul>`:"");};
+ // un click del fondatore: la correzione di un utente diventa una lezione per tutti (o si scarta)
+ function insegna(b){const id=+b.dataset.lez,ok=b.dataset.ok=="1",x=((AG&&AG.ultime)||[]).find(y=>+y.id==id);if(!x)return;b.disabled=true;ebAccount.rpc("admin_agente_lezione",{p_voto:id,p_ok:ok}).then(()=>{x.lezione=ok;riga();}).catch(e=>{b.disabled=false;console.warn("[EdgeValor] anomalie: lezione non salvata",e.message);});}
  // contenuto della finestra (ridisegnato a ogni ricarica, anche se e' aperta)
  function corpo(box){const ap=vere(),gv=giovani(),lo=locali(),tutte=lo.concat(ap),ch=(R&&R.chiuse)||[],gi=((R&&R.giri)||[]).slice().reverse();
   SK=[];const vs=viste();
@@ -109,6 +119,7 @@
   const MC=window.ebControlli?ebControlli.stato():null;
   const passi=`<h4>${T("Rimetti in moto")}</h4><div class="anpassi">${PASSI.map(([k,t,x])=>`<button type="button" class="anpasso${CF==k?" conf":""}" data-passo="${k}"${RV=="via"?" disabled":""}><b>${T(CF==k?"Tocca di nuovo per confermare":t)}</b><small>${T(x)}</small></button>`).join("")}</div>
    ${MC?`<p class="anmet">${T("Metriche controllate in questa pagina")}: <b>${MC.n-MC.rotte} ${T("su")} ${MC.n}</b></p>`:""}`;
+  const aperti=[...box.querySelectorAll(".agvd[open]>summary")].map(s=>s.firstChild.textContent);
   box.querySelector(".ancorpo").innerHTML=stato+tasto+passi+
    (ap.length+gv.length>1?`<button type="button" class="anvista antutte" data-si="*" data-ore="${ORE_VISTA}">${T("Segna tutte come viste")}</button>`:"")+
    (tutte.length?`<h4>${T("Aperte")}</h4><ul class="anl">${lo.map(a=>voce(a,T("adesso, da questa pagina"),"",true)).join("")}${ap.map(a=>voce(a,`${T("dal")} ${gm(a.dal)} · ${durata(ore(a.dal))}`,tastoSi(a,ORE_VISTA),true)).join("")}</ul>`:"")+
@@ -119,7 +130,8 @@
    // v9.31 riparazioni automatiche (riavvio dei prezzi live, giro fallito rilanciato): il problema si e' sistemato da solo
    (((R&&R.azioni)||[]).length?`<h4>${T("Riparate da sole")}</h4><ul class="anl chiuse">${R.azioni.slice(0,8).map(x=>voce({area:/^Prezzi live/.test(x.testo)?"Prezzi live":/tolto dalla borsa/.test(x.testo)?"Azionario":"Workflow",testo:x.testo},gm(x.t))).join("")}</ul>`:"")+
    (ch.length?`<h4>${T("Risolte")}</h4><ul class="anl chiuse">${ch.slice(0,12).map(a=>voce(a,`${gm(a.dal)} → ${gm(a.al)} · ${durata(ore(a.dal,a.al))}`)).join("")}</ul>`:"")+
-   (!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
+   voti()+(!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
+  if(aperti.length)box.querySelectorAll(".agvd>summary").forEach(s=>{if(aperti.includes(s.firstChild.textContent))s.parentElement.open=true;});
   box.querySelector(".ansott").textContent=R?T("Ultimo controllo")+" "+gm(R.agg)+" · "+T("ogni ora"):T("Controllo ogni ora");}
  // v9.336 tasto Riavvia: funzione riavvia (solo admin) -> GitHub avvia sorveglianza.yml. Senza chiave GitHub nei
  //   Secrets di Supabase si apre la pagina del workflow (li' "Run workflow")
@@ -160,7 +172,7 @@
   riga();});
  window.addEventListener("eb-controlli",()=>{if(admin())riga();});
  // v9.420 "Segna come vista" / "Segna tutte come viste" / "Riattiva": un clic, poi il registro si ricarica
- document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;if(b.dataset.lez){insegna(b);return;}
   const k=b.dataset.si=="*"?"*":SK[+b.dataset.si],h=+b.dataset.ore;if(!k||!window.ebAccount)return;
   b.disabled=true;b.textContent=T("salvo…");
   ebAccount.rpc("registro_anomalie_silenzia",{p_k:k,p_ore:h}).then(j=>{console.info("[EdgeValor] anomalie: vista",k,h,j);carica();})
@@ -177,7 +189,7 @@
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
-  corpo(box);carica();}
+  corpo(box);carica();leggiVoti();}
  btn.onclick=apri;
  // l'account si legge dopo: si parte quando compare la classe eb-admin, poi ogni 10 minuti
  let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();setInterval(carica,OGNI);};

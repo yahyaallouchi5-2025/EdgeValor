@@ -72,8 +72,8 @@ li=Va letto sempre accanto al drawdown: due rendimenti uguali con rischi diversi
 le=Always read it next to the drawdown: two equal returns with different risks are not the same thing.
 r=drawdown,simulato,sharpe
 @crisi|port||o|
-it=Crisi storiche;come si è comportato nelle crisi;2008;covid;lehman;crollo dei mercati;crisi del 2022
-en=Historic crises;how it behaved in crises;2008;covid;lehman;market crash;2022 crisis
+it=Crisi storiche;come si è comportato nelle crisi;2008;covid;lehman;crollo dei mercati;crisi del 2022;nelle crisi;durante le crisi;nel 2008;nel 2020
+en=Historic crises;how it behaved in crises;2008;covid;lehman;market crash;2022 crisis;in crises;in 2008;in 2020
 di=Il drawdown di ogni profilo nelle grandi crisi dal 2006, a confronto con l'S&P 500.
 de=Each profile's drawdown in the major crises since 2006, compared with the S&P 500.
 li=Le crisi non sono tutte uguali: nel 2008 hanno difeso Treasury e oro, nel 2022 materie prime e liquidità.
@@ -328,8 +328,8 @@ li=Il livello più scambiato attira spesso il prezzo; i livelli vuoti si attrave
 le=The most traded level often attracts the price; empty levels are crossed quickly.
 r=grafico,indicatori,disegni
 @alert|mercati||mfct|P
-it=Alert di prezzo;alert;avviso sul prezzo;notifica di prezzo;allarme;creare un alert;avvisami quando
-en=Price alert;alert;price notification;alarm;create an alert;notify me when
+it=Alert di prezzo;alert;avviso sul prezzo;notifica di prezzo;allarme;creare un alert;avvisami quando;avvisami;avvertimi;sveglia sul prezzo
+en=Price alert;alert;price notification;alarm;create an alert;notify me when;notify me;ping me;alert me;let me know when
 di=Un avviso che arriva quando un mercato supera un prezzo o si muove di una certa percentuale nel giorno.
 de=A notice that arrives when a market crosses a price or moves by a given percentage in the day.
 li=Apri il grafico del mercato, tocca «Alert», scrivi il livello e scegli come riceverlo: campanella, email o telefono. Il controllo lo fa il server, anche a terminale chiuso.

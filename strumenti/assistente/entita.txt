@@ -1,0 +1,169 @@
+# OGGETTI CHE L'AGENTE RICONOSCE. tipo|codice|nomi italiani|nomi inglesi   (m = mercato COT, i = indice di borsa, c = crypto, p = paese, o = profilo, d = dato in calendario)
+m|EUR|euro;moneta unica|euro;single currency
+m|GBP|sterlina;sterlina inglese;pound|pound;sterling;british pound
+m|JPY|yen;yen giapponese|yen;japanese yen
+m|CHF|franco svizzero;franco|swiss franc;swissy
+m|CAD|dollaro canadese|canadian dollar;loonie
+m|AUD|dollaro australiano;aussie|australian dollar;aussie
+m|NZD|dollaro neozelandese;kiwi|new zealand dollar;kiwi dollar
+m|MXN|peso messicano;peso|mexican peso;peso
+m|BRL|real brasiliano|brazilian real
+m|ZAR|rand sudafricano;rand|south african rand;rand
+m|USD|dollaro;dollaro americano;dollaro usa;biglietto verde|dollar;us dollar;greenback
+m|SP500|s&p 500;s&p500;sp500;s&p;sp 500;s and p 500;s e p 500;spx;spy;borsa americana;borsa usa;wall street;azionario americano;azioni americane;azioni usa;azionario usa|s&p 500;s&p;sp500;spx;spy;us stock market;wall street;american stocks;us stocks;us equities
+m|NASDAQ|nasdaq;nasdaq 100;nasdaq100;ndx;nas100;qqq|nasdaq;nasdaq 100;ndx;nas100;qqq
+m|DOW|dow jones;dow;djia;us30|dow jones;dow;djia;us30
+m|RUSSELL|russell 2000;russell;small cap;small cap americane;piccole aziende americane|russell 2000;russell;small caps;us small caps
+m|EAFE|msci eafe;eafe;azioni europa e asia|msci eafe;eafe;developed markets ex us
+m|EM|azioni emergenti;msci emergenti;borse emergenti|emerging market stocks;msci emerging markets;emerging stocks
+m|NIKKEI|nikkei;nikkei 225;borsa giapponese;borsa di tokyo|nikkei;nikkei 225;japanese stocks;tokyo stock exchange
+m|US5Y|treasury 5 anni;treasury a 5 anni|5-year treasury;5 year treasury
+m|US10Y|treasury 10 anni;treasury a 10 anni;decennale americano;decennale usa|10-year treasury;10 year treasury;us 10 year
+m|USBOND|treasury 30 anni;treasury a 30 anni;trentennale americano|30-year treasury;30 year treasury
+m|FEDFUNDS|fed funds;fed fund|fed funds;fed fund futures
+m|WTI|petrolio;petrolio wti;wti;greggio;crude;barile;prezzo del petrolio|oil;crude oil;wti;crude;oil price
+m|BRENT|brent;petrolio brent|brent;brent oil
+m|NATGAS|gas naturale;natural gas;natgas|natural gas;natgas
+m|HEATOIL|gasolio da riscaldamento;ulsd|heating oil;ulsd
+m|GASOLINE|benzina rbob;rbob|rbob gasoline;rbob
+m|GOLD|oro;xauusd;xau/usd;xau;gold;lingotti d'oro;prezzo dell'oro|gold;xauusd;xau/usd;xau;bullion;gold price
+m|SILVER|argento;xagusd;xag/usd;xag;silver|silver;xagusd;xag/usd;xag
+m|COPPER|rame|copper
+m|PLATINUM|platino|platinum
+m|PALLADIUM|palladio|palladium
+m|CORN|mais;granoturco|corn;maize
+m|SOY|soia;semi di soia|soybeans;soybean;soy
+m|SOYOIL|olio di soia|soybean oil;soy oil
+m|SOYMEAL|farina di soia|soybean meal;soy meal
+m|WHEAT|grano;frumento|wheat;chicago wheat
+m|KCWHEAT|grano duro;grano rosso duro|hard red wheat;kansas wheat
+m|RICE|riso|rice
+m|SUGAR|zucchero|sugar
+m|COFFEE|caffè;caffe;arabica|coffee;arabica
+m|COCOA|cacao|cocoa
+m|COTTON|cotone|cotton
+m|OJ|succo d'arancia;succo di arancia;arancia|orange juice
+m|CATTLE|bovini;bovini vivi|live cattle;cattle
+m|FEEDER|vitelli;bovini da ingrasso|feeder cattle
+m|HOGS|suini;maiali;suini magri|lean hogs;hogs
+m|MILK|latte|milk
+c|BTC|bitcoin;btc;btcusd;btc/usd|bitcoin;btc;btcusd;btc/usd
+c|ETH|ethereum;ether;eth;ethusd|ethereum;ether;eth;ethusd
+c|SOL|solana;sol|solana;sol
+c|XRP|xrp;ripple|xrp;ripple
+c|BNB|bnb;binance coin|bnb;binance coin
+c|NEAR|near protocol|near protocol
+c|DOGE|dogecoin;doge|dogecoin;doge
+c|TRX|tron;trx|tron;trx
+c|UNI|uniswap|uniswap
+c|SUI|sui crypto;sui coin|sui crypto;sui coin
+c|LTC|litecoin;ltc|litecoin;ltc
+c|ADA|cardano;ada|cardano;ada
+c|LINK|chainlink|chainlink
+c|AVAX|avalanche;avax|avalanche;avax
+c|BCH|bitcoin cash;bch|bitcoin cash;bch
+c|XLM|stellar;xlm|stellar;xlm
+c|DOT|polkadot|polkadot
+c|HBAR|hedera;hbar|hedera;hbar
+c|FIL|filecoin|filecoin
+c|TON|toncoin|toncoin
+c|XMR|monero;xmr|monero;xmr
+c|SHIB|shiba inu;shiba;shib|shiba inu;shiba;shib
+c|ICP|internet computer;icp|internet computer;icp
+c|ETC|ethereum classic|ethereum classic
+c|ATOM|cosmos|cosmos
+c|APT|aptos|aptos
+i|FTSEMIB.MI|ftse mib;ftsemib;borsa italiana;borsa di milano;piazza affari;mib|ftse mib;ftsemib;italian stock market;milan stock exchange
+i|^GDAXI|dax;dax 40;borsa tedesca;borsa di francoforte|dax;dax 40;german stock market
+i|^STOXX50E|euro stoxx 50;eurostoxx;euro stoxx;eurostoxx 50;borsa europea;borse europee|euro stoxx 50;eurostoxx;european stocks;european stock market
+i|^FTSE|ftse 100;borsa di londra;borsa inglese|ftse 100;london stock exchange;uk stocks
+i|^HSI|hang seng;borsa di hong kong|hang seng;hong kong stocks
+i|000001.SS|shanghai;shanghai composite;borsa cinese|shanghai composite;chinese stocks
+i|^NSEI|nifty;nifty 50;borsa indiana|nifty;nifty 50;indian stocks
+i|^GSPTSE|tsx;borsa canadese|tsx;canadian stocks
+i|^AXJO|asx;asx 200;borsa australiana|asx;asx 200;australian stocks
+o|conservativo|conservativo;profilo conservativo;portafoglio conservativo;prudente|conservative;conservative profile;conservative portfolio
+o|moderato|moderato;profilo moderato;portafoglio moderato;bilanciato|moderate;moderate profile;moderate portfolio;balanced
+o|aggressivo|aggressivo;profilo aggressivo;portafoglio aggressivo|aggressive;aggressive profile;aggressive portfolio
+p|TWN|taiwan|taiwan
+p|VNM|vietnam|vietnam
+p|IND|india|india
+p|CIV|costa d'avorio|ivory coast
+p|MYS|malesia|malaysia
+p|IDN|indonesia|indonesia
+p|EGY|egitto|egypt
+p|SGP|singapore|singapore
+p|ISR|israele|israel
+p|CHN|cina;economia cinese|china
+p|MAR|marocco|morocco
+p|KEN|kenya|kenya
+p|KAZ|kazakistan|kazakhstan
+p|NGA|nigeria|nigeria
+p|HKG|hong kong|hong kong
+p|DZA|algeria|algeria
+p|DNK|danimarca|denmark
+p|PAK|pakistan|pakistan
+p|BGD|bangladesh|bangladesh
+p|PHL|filippine|philippines
+p|POL|polonia|poland
+p|KOR|corea del sud;corea|south korea;korea
+p|PER|perù|peru
+p|TUR|turchia|turkey
+p|JOR|giordania|jordan
+p|ESP|spagna|spain
+p|SWE|svezia|sweden
+p|TUN|tunisia|tunisia
+p|USA|stati uniti;america;usa;economia americana|united states;america;us economy;usa
+p|BRA|brasile|brazil
+p|COL|colombia|colombia
+p|PRT|portogallo|portugal
+p|THA|thailandia|thailand
+p|ARG|argentina|argentina
+p|NZL|nuova zelanda|new zealand
+p|CHE|svizzera|switzerland
+p|AUS|australia|australia
+p|HUN|ungheria|hungary
+p|CZE|repubblica ceca;cechia|czech republic;czechia
+p|GRC|grecia|greece
+p|FIN|finlandia|finland
+p|NLD|paesi bassi;olanda|netherlands;holland
+p|NOR|norvegia|norway
+p|MEX|messico|mexico
+p|GBR|regno unito;inghilterra;gran bretagna|united kingdom;england;great britain;uk
+p|DEU|germania;economia tedesca|germany
+p|CAN|canada|canada
+p|ZAF|sudafrica;sud africa|south africa
+p|ITA|italia;economia italiana|italy
+p|BEL|belgio|belgium
+p|JPN|giappone|japan
+p|AUT|austria|austria
+p|CHL|cile|chile
+p|FRA|francia|france
+p|ROU|romania|romania
+p|IRL|irlanda|ireland
+p|SAU|arabia saudita|saudi arabia
+p|ARE|emirati arabi;emirati;dubai|united arab emirates;uae;dubai
+p|QAT|qatar|qatar
+p|KWT|kuwait|kuwait
+p|LUX|lussemburgo|luxembourg
+p|SVK|slovacchia|slovakia
+p|SVN|slovenia|slovenia
+p|EST|estonia|estonia
+p|LVA|lettonia|latvia
+p|LTU|lituania|lithuania
+p|HRV|croazia|croatia
+p|MLT|malta|malta
+p|CYP|cipro|cyprus
+p|BGR|bulgaria|bulgaria
+p|EUR|eurozona;area euro;zona euro;economia europea|eurozone;euro area
+p|JPN|economia giapponese;giapponese;giapponesi|japanese economy;japanese
+p|IND|economia indiana;indiana;indiano|indian economy;indian
+p|DEU|economia tedesca;tedesca;tedesco;tedeschi|german economy;german
+p|FRA|economia francese;francese;francesi|french economy;french
+p|ESP|economia spagnola;spagnola;spagnolo|spanish economy;spanish
+p|ITA|italiana;italiano;italiani|italian economy;italians
+p|GBR|economia inglese;britannica;britannico|british economy;british
+p|CHN|cinese;cinesi|chinese economy;chinese
+p|BRA|brasiliana;brasiliano|brazilian economy;brazilian
+p|USA|americana;americano;americani;statunitense|american economy;american;americans
+p|EUR|europea;europeo;europei|european economy;european

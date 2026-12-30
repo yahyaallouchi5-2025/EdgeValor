@@ -32,24 +32,24 @@ li=Resta attivo senza scadenza e senza carta. Le parti con il lucchetto si apron
 le=It stays active with no expiry and no card. The parts with a padlock open with Premium.
 r=premium,prova,prezzo_abb
 @prezzo_abb|port|||
-it=Prezzo dell'abbonamento;quanto costa premium;costo dell'abbonamento;prezzo;piano mensile o annuale;quanto costa edgevalor;abbonamento
-en=Subscription price;how much does premium cost;subscription cost;pricing;monthly or annual plan;how much is edgevalor;subscription
+it=Prezzo dell'abbonamento;quanto costa premium;costo dell'abbonamento;prezzo;piano mensile o annuale;quanto costa edgevalor;abbonamento;mensile;annuale;al mese;tariffa
+en=Subscription price;how much does premium cost;subscription cost;pricing;monthly or annual plan;how much is edgevalor;subscription;monthly;yearly;per month;fee
 di=Premium costa {MENSILE} al mese, oppure {ANNUALE} all'anno in un solo pagamento, cioè {ANNUALE_MESE} al mese.
 de=Premium costs {MENSILE} a month, or {ANNUALE} a year in a single payment, that is {ANNUALE_MESE} a month.
 li=Paghi con PayPal o carta. Si rinnova da solo e lo disdici quando vuoi dal profilo.
 le=You pay with PayPal or card. It renews automatically and you cancel whenever you want from your profile.
 r=premium,prova,disdetta
 @prova|port|||
-it=Prova di Premium;periodo di prova;prova di 7 giorni;quanto dura la prova;provare premium;scadenza della prova
-en=Premium trial;trial period;7-day trial;how long is the trial;try premium;trial expiry
+it=Prova di Premium;periodo di prova;prova di 7 giorni;quanto dura la prova;provare premium;scadenza della prova;periodo gratuito;giorni di prova;provarlo
+en=Premium trial;trial period;7-day trial;how long is the trial;try premium;trial expiry;free trial;trial;try it
 di=Chi si registra ha 7 giorni di Premium completo, senza inserire la carta.
 de=When you register you get 7 days of full Premium, without entering a card.
 li=Alla fine passi al Basic senza addebiti. Se vuoi continuare scegli il piano dal profilo.
 le=At the end you move to Basic with no charge. If you want to continue, choose the plan from your profile.
 r=premium,prezzo_abb,basic
 @disdetta|port|||
-it=Disdire l'abbonamento;disdetta;annullare premium;cancellare l'abbonamento;come disdico;rinnovo automatico;fermare il rinnovo
-en=Cancel the subscription;cancellation;cancel premium;how do i cancel;automatic renewal;stop the renewal;unsubscribe
+it=Disdire l'abbonamento;disdetta;annullare premium;cancellare l'abbonamento;come disdico;rinnovo automatico;fermare il rinnovo;disdire;disdico;annullo;non rinnovo;smettere di pagare;non rinnovare
+en=Cancel the subscription;cancellation;cancel premium;how do i cancel;automatic renewal;stop the renewal;unsubscribe;cancel;stop paying;don't renew;not renew
 di=Dal Profilo apri «Gestisci abbonamento» e premi «Disdici abbonamento».
 de=From your Profile open “Manage subscription” and press “Cancel subscription”.
 li=Premium resta attivo fino alla fine del periodo già pagato, senza altri addebiti. Ricevi una email di conferma.
@@ -64,8 +64,8 @@ li=Se il pagamento si blocca nessun importo viene addebitato. Scrivi ad Assisten
 le=If the payment stops, nothing is charged. Write to Support and we will sort it out.
 r=prezzo_abb,assistenza,disdetta
 @account|sig|||
-it=Account e accesso;registrarsi;accedere;non riesco ad accedere;entrare;login;link via email;password dimenticata;creare un account
-en=Account and login;sign up;log in;i cannot log in;sign in;login;email link;forgot password;create an account
+it=Account e accesso;registrarsi;accedere;non riesco ad accedere;entrare;login;link via email;password dimenticata;creare un account;email per entrare;link di accesso;non mi arriva l'email
+en=Account and login;sign up;log in;i cannot log in;sign in;login;email link;forgot password;create an account;login email;login link
 di=Si entra con la tua email, senza password: ricevi un link e lo apri. Oppure con Google.
 de=You sign in with your email, with no password: you receive a link and open it. Or with Google.
 li=Se il link non arriva guarda nello spam, poi richiedilo: vale solo l'ultimo ricevuto.
@@ -88,8 +88,8 @@ li=A me puoi scrivere in entrambe le lingue: rispondo in quella che usi.
 le=You can write to me in both languages: I answer in the one you use.
 r=inizio,app,account
 @app|sig|||
-it=Installare l'app;app;app per iphone;app per android;app per mac;app per windows;icona sul telefono;scaricare l'app
-en=Install the app;app;iphone app;android app;mac app;windows app;icon on the phone;download the app
+it=Installare l'app;app;app per iphone;app per android;app per mac;app per windows;icona sul telefono;scaricare l'app;sul telefono;sull'iphone;schermata home
+en=Install the app;app;iphone app;android app;mac app;windows app;icon on the phone;download the app;on my phone;on my iphone;home screen
 di=EdgeValor si installa come app su iPhone, Android, Mac e Windows, senza passare dallo store.
 de=EdgeValor installs as an app on iPhone, Android, Mac and Windows, without going through a store.
 li=Apri «Installa l'app» e segui i passi per il tuo dispositivo: servono 2 tocchi.
@@ -136,8 +136,8 @@ li=Le trovi nella campanella «Novità».
 le=You find them under the “What's new” bell.
 r=notifiche,calendario,edgevalor
 @assistenza|sig|||
-it=Assistenza;contatti;scrivere a edgevalor;segnalare un problema;parlare con una persona;aiuto da una persona;errore nel sito
-en=Support;contacts;write to edgevalor;report a problem;talk to a person;human help;site error
+it=Assistenza;contatti;scrivere a edgevalor;segnalare un problema;parlare con una persona;aiuto da una persona;errore nel sito;umano;persona vera;operatore;parlare con qualcuno;servizio clienti
+en=Support;contacts;write to edgevalor;report a problem;talk to a person;human help;site error;human;real person;customer service;talk to someone
 di=Scrivi dal pulsante «Assistenza» o a info@edgevalor.com: ti risponde una persona.
 de=Write from the “Support” button or to info@edgevalor.com: a person answers you.
 li=Se segnali un problema, scrivi in quale scheda eri e cosa hai premuto.
@@ -160,8 +160,8 @@ li=Un dato che non passa i controlli non viene mostrato. Nel Profilo vedi l'ulti
 le=A figure that fails the checks is not shown. In your Profile you see the latest update of each source.
 r=aggiornamento,ritardo,impronta
 @aggiornamento|sig|||
-it=Aggiornamento dei dati;ogni quanto si aggiorna;quando si aggiornano i dati;ultimo aggiornamento;dati aggiornati
-en=Data updates;how often is it updated;when is data updated;latest update;is the data up to date
+it=Aggiornamento dei dati;ogni quanto si aggiorna;quando si aggiornano i dati;ultimo aggiornamento;dati aggiornati;aggiornati;aggiornate i dati
+en=Data updates;how often is it updated;when is data updated;latest update;is the data up to date;refreshed;last refreshed
 di=I prezzi si aggiornano durante la giornata, macro e azioni ogni sera, il COT una volta a settimana, i portafogli una volta al mese.
 de=Prices update during the day, macro and stocks every evening, the COT once a week, portfolios once a month.
 li=Accanto a ogni dato c'è la sua data: se una fonte ritarda resta l'ultimo valore valido.
@@ -208,16 +208,16 @@ li=Rispondo solo con i dati che vedi qui: se un dato non c'è te lo dico.
 le=I answer only with the data you see here: if a figure is not there I tell you.
 r=inizio,privacy,edgevalor
 @rischio|port|||
-it=Rischio;quanto è rischioso;rischio di perdere soldi;gestione del rischio;risk management;posso perdere tutto
-en=Risk;how risky is it;risk of losing money;risk management;can i lose everything
+it=Rischio;quanto è rischioso;rischio di perdere soldi;gestione del rischio;risk management;posso perdere tutto;sto perdendo soldi;perdo soldi
+en=Risk;how risky is it;risk of losing money;risk management;can i lose everything;losing money
 di=La possibilità di perdere una parte del capitale. Si misura con drawdown e volatilità, non con le sensazioni.
 de=The chance of losing part of your capital. It is measured with drawdown and volatility, not feelings.
 li=Decidi prima quanto puoi perdere, poi quanto investire. Il contrario è l'errore più comune.
 le=Decide first how much you can lose, then how much to invest. The opposite is the most common mistake.
 r=drawdown,leva,dimensione
 @leva|pairs|||
-it=Leva;leva finanziaria;leverage;leva 30;margine del broker;margin call
-en=Leverage;financial leverage;leverage 30;broker margin;margin call
+it=Leva;leva finanziaria;leverage;leva 30;margine del broker;margin call;perdere più di quanto investo
+en=Leverage;financial leverage;leverage 30;broker margin;margin call;lose more than i invest
 di=Muovere una cifra più grande di quella che hai versato. Con leva 30, mille euro muovono trentamila.
 de=Moving an amount larger than what you deposited. With 30x leverage, one thousand euro moves thirty thousand.
 li=Moltiplica guadagni e perdite: con leva 30 un movimento contrario del 3,3% azzera il capitale impegnato.

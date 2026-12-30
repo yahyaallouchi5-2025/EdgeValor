@@ -1,0 +1,89 @@
+/* ---------- AGENTE EDGEVALOR · 6. LA VOCE: parlare invece di scrivere, e la conversazione dal vivo (v9.700) ----------
+   PERCHE' (Ya, 30/12/2026): "la possibilita' di registrare audio dal mio microfono, non voglio sempre scrivere", "renderlo LIVE
+   mentre parlo e lui sa ascoltare e rispondere".
+   DETTATURA (tasto microfono): si parla, il testo compare mentre si parla, la domanda parte da sola alla fine della frase.
+   DAL VIVO (tasto con le onde, al posto di Invia quando il campo e' vuoto): ascolta -> ragiona -> risponde a voce -> torna in ascolto.
+     A voce dice il succo in una o due frasi; numeri e grafici restano nella conversazione. Un tocco sul cerchio lo interrompe,
+     "basta" o la X chiudono. "Si'" accetta la proposta che ha appena fatto.
+   COME FUNZIONA: trascrizione e voce sono quelle del browser (Web Speech API: Google su Chrome, Apple su Safari, Microsoft su Edge):
+     nessun costo, nessun limite nostro. L'audio NON passa da EdgeValor: qui arriva solo il testo. Dove il browser sa trascrivere sul
+     dispositivo si usa quello.
+   DOVE NON C'E' (Firefox; app installata su iPhone vecchi): il tasto porta sul campo e ricorda il microfono della tastiera.
+   GUARDIANO: se il microfono non parte entro 3 secondi, o il browser lo rifiuta, si torna alla scrittura con un messaggio chiaro.
+   DEBUG (F12): ebAgente.voce.stato(); ebAgente.voce.parlato(ultimaRisposta) = la frase che direbbe */
+(function(){
+ const EA=window.ebAgente,S=EA.sa,A=window.EB_AGENTE,SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
+ const EN=()=>typeof EB_LANG!="undefined"&&EB_LANG=="en",T=(i,e)=>EN()?e:i,$1=(q,r=document)=>r.querySelector(q),telefono=()=>!matchMedia("(min-width:901px)").matches;
+ // ================================================================= DAL PARLATO AL TESTO: le parole di finanza che i microfoni sbagliano
+ const CORR=[[/\b(edge|edgie|eg|ex|agg?e|edj) ?(valor|valore|valori|value|velor|balor)\b/g,"EdgeValor"],[/\b(report|rapporto|indice|index) (cotto|cote|cot|coat|cod|code|cotte)\b/g,"$1 COT"],[/\b(cotto|cote|coat|cod|cotte|c\.? ?o\.? ?t\.?) (report|index)\b/g,"COT $2"],[/\b(il|del|nel|dal|sul|the) (cotto|cote|coat|cotte|c\.? o\.? t\.?)(?= |$|\?)/g,"$1 COT"],
+  [/\b(draw|drone|drow|dro|drau) ?(down|dawn|daun)\b/g,"drawdown"],[/\besse ?(?:e|&|and|end)? ?(?:p|pi)\b(?: ?(?:500|cinquecento|cinque cento))?/g,"S&P 500"],[/\b(?:s|es) ?(?:&|and|e|n|end) ?p\b(?: ?(?:500|five hundred|cinquecento))?/g,"S&P 500"],[/\bnas ?(?:dac|dak|daq|dacche|deck|duck)\b/g,"Nasdaq"],[/\be ?ti ?effe\b|\be\.? t\.? f\.?\b/g,"ETF"],[/\bbit ?co(?:in|ins|i)\b/g,"bitcoin"],[/\b(?:vics|vicks|vix|v i x|vi ics)\b/g,"VIX"],
+  [/\b(?:emme vu erre vu|m v r v|em vi ar vi)\b/g,"MVRV"],[/\b(?:pi i elle|p i l|p\.i\.l\.)\b/g,"PIL"],[/\b(?:cherry|cheri|kerry|carri|chery) ?(trade|sulle|delle|sul|del)?\b/g,"carry $1"],[/\bfutur[ei]s?\b/g,"future"],[/\b(\d+) ?(?:per cento|percento|percent)\b/g,"$1%"],[/\b(\d+)[.,]?000 (?:euro|euros)\b/g,"$1000 euro"]];
+ const correggi=t=>{let s=" "+String(t||"").trim()+" ";const m=s.toLowerCase();s=m;CORR.forEach(([r,x])=>{s=s.replace(r,x);});s=s.replace(/\b(dell|sull|all|nell|dall|quell|cos|com|dov|un|l) (?=[aeiouèh]\S)/g,"$1'").replace(/\b(cos|com|dov|c) (?=è)/g,"$1'").replace(/\s+/g," ").trim();return s.charAt(0).toUpperCase()+s.slice(1);};
+ // ================================================================= DALLA RISPOSTA ALLA VOCE: una o due frasi, con i simboli detti a parole
+ const VOCI={it:/siri|premium|enhanced|natural|isabella|elsa|diego|google italiano|federica|alice|emma/i,en:/siri|premium|enhanced|natural|aria|jenny|google uk english female|google us|samantha|daniel/i};
+ function dici(t,l){const en=l=="en";let s=" "+String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&[a-z]+;/g," ")+" ";
+  s=s.replace(/[«»“”"]/g,"").replace(/\bS&P 500\b/g,en?"S and P 500":"S e P 500").replace(/([A-Z]{3})\/([A-Z]{3})/g,(m,a,b)=>valuta(a,en)+" "+valuta(b,en)).replace(/\bCOT\b/g,"cot").replace(/\bETF\b/g,en?"E T F":"e ti effe").replace(/\bMVRV\b/g,en?"M V R V":"emme vu erre vu").replace(/\bGDP\b/g,"G D P").replace(/\bPIL\b/g,"pil").replace(/\bUSA\b/g,en?"U S":"Stati Uniti");
+  s=en?s.replace(/(\d),(\d{3})\b/g,"$1$2"):s.replace(/(\d)\.(\d{3})\b/g,"$1$2");                                                  // 4.224 -> 4224
+  s=s.replace(/([−–-])(?=\d)/g,en?" minus ":" meno ").replace(/\+(?=\d)/g,en?" plus ":" più ").replace(/±/g,en?" plus or minus ":" più o meno ").replace(/(\d) ?%/g,en?"$1 percent":"$1 per cento").replace(/\$ ?([\d.,]+)/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?\$/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?€/g,en?"$1 euros":"$1 euro").replace(/€ ?([\d.,]+)/g,en?"$1 euros":"$1 euro").replace(/(\d)×/g,en?"$1 times":"$1 volte").replace(/[()]/g,", ").replace(/\s*[·|/]\s*/g,", ").replace(/ ,/g,",").replace(/,\s*,/g,",").replace(/,\s*\./g,".");
+  return s.replace(/\s+/g," ").trim();}
+ const valuta=(k,en)=>({EUR:["euro","euro"],USD:["dollaro","dollar"],GBP:["sterlina","pound"],JPY:["yen","yen"],CHF:["franco svizzero","swiss franc"],CAD:["dollaro canadese","canadian dollar"],AUD:["dollaro australiano","aussie dollar"],NZD:["dollaro neozelandese","kiwi dollar"],MXN:["peso messicano","mexican peso"],BRL:["real","real"],ZAR:["rand","rand"]}[k]||[k,k])[en?1:0];
+ // le prime frasi della risposta (al massimo 300 caratteri), la proposta che la segue e l'avvertenza quando serve
+ function parlato(r,primo){const l=r.lingua||(EN()?"en":"it"),en=l=="en",F=(r.p||[]).map(p=>dici(p,l)).filter(Boolean);let t="";for(const f of F){if(t&&(t+" "+f).length>300)break;t+=(t?" ":"")+f;if(t.length>170)break;}t=t.replace(/:$/,".");
+  if(t.length>420)t=t.slice(0,t.lastIndexOf(". ",420)+1)||t.slice(0,400);
+  const v=r.v&&r.v[0];if(v&&v.k=="idee")t+=" "+v.r.slice(0,3).map((x,i)=>(en?["First: ","Second: ","Third: "]:["Primo: ","Secondo: ","Terzo: "])[i]+dici(x.n.replace(/: /,", "),l)+".").join(" ");
+  const pr=proposta(r);if(pr)t+=" "+dici(invito(pr,en),l);
+  if(primo)t+=" "+(en?"Remember, these are data, not financial advice.":"Ricorda: sono dati, non un consiglio finanziario.");return t;}
+ // "Spiegami il contrasto sull'oro" -> "Vuoi che ti spieghi il contrasto sull'oro?"
+ const INV=[[[/^Spiegami /,"Vuoi che ti spieghi "],[/^Mostrami /,"Vuoi che ti mostri "],[/^Analizza /,"Vuoi che analizzi "],[/^Confronta /,"Vuoi che confronti "],[/^Ultimi dati usciti su /,"Vuoi sentire gli ultimi dati su "],[/^Fammi /,"Vuoi che ti faccia "],[/^(?=(Cos|Com|Quand|Quant|Qual|Perch|Dove|Chi|Che|Con ))/,"Vuoi sapere "]],
+  [[/^Explain /,"Shall I explain "],[/^Show me /,"Shall I show you "],[/^Analyse /,"Shall I analyse "],[/^Compare /,"Shall I compare "],[/^Latest data on /,"Would you like the latest data on "],[/^Give me /,"Shall I give you "],[/^(?=(What|How|When|Which|Why|Where|Who))/,"Would you like to know "]]];
+ const invito=(q,en)=>{const s=q.replace(/[.?!]+$/,""),x=INV[en?1:0].find(z=>z[0].test(s));if(!x)return (en?"Shall we look at this: ":"Vuoi approfondire: ")+s+"?";const c=s.replace(x[0],"");return x[1]+c.charAt(0).toLowerCase()+c.slice(1).replace(/^([ce]os'e)/i,m=>m)+"?";};
+ const proposta=r=>r&&(r.idea&&r.idea.s[0]||(!r.fai&&!r.incerto&&(r.s||[])[0]))||"";
+ let voce=null;const scegliVoce=l=>{const V=(TTS&&TTS.getVoices()||[]).filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(l));return V.find(v=>VOCI[l].test(v.name)&&v.localService)||V.find(v=>VOCI[l].test(v.name))||V.find(v=>v.default)||V[0]||null;};
+ if(TTS&&TTS.addEventListener)TTS.addEventListener("voiceschanged",()=>{voce=null;});
+ function pronuncia(t,l){return new Promise(fine=>{if(!TTS||!t){fine(false);return;}TTS.cancel();const L=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean);let i=0,vivo=true,g=0;     // frase per frase: Chrome taglia i testi lunghi
+   const chiudi=v=>{if(!vivo)return;vivo=false;clearTimeout(g);zitto=null;fine(v);};zitto=()=>{chiudi(false);TTS.cancel();};
+   const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}const u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=1.04;u.onend=vai;u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3000+u.text.length*140);TTS.speak(u);};vai();});}
+ let zitto=null;                                                 // interrompe la voce in corso
+ // ================================================================= ASCOLTARE: una frase -> testo (null = niente detto, oppure errore gia' spiegato)
+ let rec=null;
+ const errore=e=>({"not-allowed":T("Il microfono è bloccato: consentilo dalle impostazioni del browser, poi riprova.","The microphone is blocked: allow it in the browser settings, then try again."),"service-not-allowed":TASTIERA(),"audio-capture":T("Non trovo un microfono collegato.","I can't find a connected microphone."),network:T("La trascrizione non è raggiungibile: controlla la connessione.","Transcription can't be reached: check your connection."),"language-not-supported":TASTIERA()})[e]||"";
+ const TASTIERA=()=>telefono()?T("Qui l'ascolto non è disponibile: tocca il microfono della tastiera e detta la domanda.","Listening is not available here: tap the microphone on your keyboard and dictate the question."):T("Questo browser non sa trascrivere la voce. Funziona con Chrome, Edge e Safari.","This browser cannot transcribe speech. It works in Chrome, Edge and Safari.");
+ function ascolta(lingua,{parziale=()=>{},partito=()=>{},suono=()=>{}}={}){return new Promise(async fine=>{
+   if(!SR){fine({err:TASTIERA()});return;}fermaAscolto();let finale="",ultimo="",chiuso=false,sil=0,g=0;const r=rec=new SR();r.lang=lingua=="en"?"en-US":"it-IT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+   try{if(SR.available&&await SR.available({langs:[r.lang],processLocally:true})=="available")r.processLocally=true;}catch(e){}            // sul dispositivo, dove il browser lo sa fare
+   const chiudi=x=>{if(chiuso)return;chiuso=true;clearTimeout(sil);clearTimeout(g);if(rec==r)rec=null;try{r.onend=r.onresult=r.onerror=null;r.abort();}catch(e){}fine(x);};r._chiudi=chiudi;r._testo=()=>correggi(finale||ultimo);
+   r.onstart=()=>{clearTimeout(g);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
+   r.onresult=e=>{let f="",p="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else p+=x[0].transcript;}finale=f.trim();ultimo=(f+p).trim();parziale(correggi(ultimo));clearTimeout(sil);sil=setTimeout(()=>chiudi({t:correggi(finale||ultimo)}),finale&&!p?700:1700);};
+   r.onerror=e=>{console.info("[EdgeValor] agente: ascolto",e.error);if(e.error=="no-speech"||e.error=="aborted")chiudi({t:""});else chiudi({err:errore(e.error)||T("L'ascolto si è interrotto: riprova.","Listening stopped: try again.")});};r.onend=()=>chiudi({t:correggi(finale||ultimo)});
+   g=setTimeout(()=>chiudi({err:TASTIERA()}),3000);
+   try{r.start();}catch(e){console.warn("[EdgeValor] agente: microfono",e);chiudi({err:TASTIERA()});}});}
+ function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
+ // ================================================================= DETTATURA: il tasto microfono dentro il campo
+ let detta=false;
+ async function dettatura(){const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
+  if(!SR){avviso(TASTIERA());C.focus();return;}detta=true;F.classList.add("ascolta");const prima=C.value,ph=C.placeholder;C.placeholder=T("Ti ascolto…","Listening…");C.readOnly=true;
+  const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;P._alta();
+  if(x.err){avviso(x.err);C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima){C.focus();return;}EA.manda(q);}
+ function avviso(t){const P=document.getElementById("ag"),v=$1(".agvoce-n",P);if(v)v.remove();const d=document.createElement("p");d.className="agvoce-n";d.setAttribute("role","status");d.textContent=t;$1(".agx-f",P).before(d);setTimeout(()=>d.remove(),7000);}
+ // ================================================================= DAL VIVO
+ let LV=null;                                                    // {el, vuoti, prop, primo, l, vivo}
+ function barra(){const P=document.getElementById("ag"),d=document.createElement("div");d.className="aglive";d.innerHTML=`<button type="button" class="agl-o" aria-label="${T("Interrompi o parla","Interrupt or speak")}"><i></i><i></i>${EA.VOLTO}</button><div class="agl-t"><b></b><span></span></div><button type="button" class="agx-b agl-x" aria-label="${T("Chiudi la conversazione a voce","End the voice conversation")}" title="${T("Chiudi","Close")}"><svg class="agi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  $1(".agx-f",P).before(d);P.classList.add("agvivo");$1(".agl-o",d).onclick=()=>{if(!LV)return;if(zitto)zitto();else if(LV.fermo){LV.fermo=false;giro();}};$1(".agl-x",d).onclick=chiudi;return d;}
+ const mostra=(s,t,x)=>{if(!LV)return;LV.el.dataset.s=s;$1("b",LV.el).textContent=t;$1(".agl-t span",LV.el).textContent=x||"";};
+ async function avvia(){if(LV){chiudi();return;}if(!SR){avviso(TASTIERA());const c=$1("#ag .agx-f textarea");if(c)c.focus();return;}
+  if(TTS){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;TTS.speak(u);}catch(e){}}                                                     // iPhone: la voce si sblocca solo dentro un tocco
+  LV={el:barra(),vuoti:0,prop:"",primo:true,l:EN()?"en":"it",fermo:false};console.log("[EdgeValor] agente: conversazione dal vivo");giro();}
+ function chiudi(){if(!LV)return;const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
+ const SI=/^(s[iì]|certo|ok|okay|vai|va bene|volentieri|perché no|dai|procedi|yes|yeah|sure|go ahead|please|go on|continue)[ .!,]*(grazie|thanks|vai|pure)?[ .!]*$/i,NO=/^(no|no grazie|non ora|no thanks|not now)[ .!]*$/i,BASTA=/^(basta|stop|fermati|chiudi|esci|ciao|a dopo|grazie basta|enough|close|bye|goodbye|quit)[ .!]*$/i;
+ async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
+   const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
+   if(x.err){avviso(x.err);chiudi();return;}
+   if(!x.t){if(++v.vuoti>=2){v.fermo=true;mostra("fermo",T("Tocca il cerchio per parlare","Tap the circle to speak"),"");return;}continue;}v.vuoti=0;
+   if(BASTA.test(x.t)){await parla(T("A presto.","See you soon."),v.l);chiudi();return;}
+   let q=x.t;if(v.prop&&SI.test(q))q=v.prop;else if(NO.test(q)){v.prop="";await parla(T("Va bene. Dimmi pure.","All right. Go ahead."),v.l);continue;}
+   mostra("penso",T("Ci penso","Thinking"),q);const r=await EA.manda(q);if(LV!=v)return;if(!r){continue;}v.l=r.lingua||v.l;v.prop=proposta(r);
+   await parla(parlato(r,v.primo),v.l);v.primo=false;}}
+ async function parla(t,l){const v=LV;if(!v)return;mostra("parlo",T("Rispondo","Answering"),T("Tocca per interrompere","Tap to interrupt"));await pronuncia(t,l);if(LV==v)await new Promise(f=>setTimeout(f,250));}       // 250 ms: il microfono non sente l'ultima parola
+ addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden&&LV)chiudi();});
+ EA.voce={dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
+})();

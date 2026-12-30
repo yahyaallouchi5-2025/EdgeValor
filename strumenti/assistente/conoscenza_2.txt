@@ -112,8 +112,8 @@ li=Dicono se il prezzo è caro o sottovalutato rispetto alla storia di Bitcoin. 
 le=They tell whether the price is expensive or undervalued versus Bitcoin's own history. They work over months and years, not days.
 r=mvrv,nupl,puell
 @mvrv|btc|||
-it=MVRV;market value to realized value;prezzo su costo medio;mvrv di bitcoin
-en=MVRV;market value to realized value;price over average cost;bitcoin mvrv
+it=MVRV;market value to realized value;prezzo su costo medio;mvrv di bitcoin;sopravvalutato;sottovalutato
+en=MVRV;market value to realized value;price over average cost;bitcoin mvrv;overpriced;overvalued;undervalued
 di=Il prezzo di Bitcoin diviso per il costo medio pagato da chi lo possiede.
 de=Bitcoin's price divided by the average cost paid by its holders.
 li=Sotto 1 il prezzo è inferiore a quel costo: zona sottovalutata. Sopra 2,4 è caro, sopra 3,5 molto caro.
@@ -304,16 +304,16 @@ li=Un rendimento molto alto spesso significa che il prezzo è sceso e il mercato
 le=A very high yield often means the price has fallen and the market fears a cut.
 r=fcf,utili,tasse
 @insider|azioni||t|
-it=Acquisti degli insider;insider;dirigenti che comprano;acquisti dei dirigenti;insider di gruppo;form 4
-en=Insider buying;insiders;executives buying;directors purchases;cluster insider buying;form 4
+it=Acquisti degli insider;insider;dirigenti che comprano;acquisti dei dirigenti;insider di gruppo;form 4;dirigenti;manager;amministratori
+en=Insider buying;insiders;executives buying;directors purchases;cluster insider buying;form 4;executives;directors;management
 di=Aziende dove almeno 2 dirigenti o consiglieri hanno comprato azioni sul mercato con soldi propri negli ultimi 90 giorni.
 de=Companies where at least 2 executives or directors bought shares on the market with their own money in the last 90 days.
 li=Chi conosce l'azienda può vendere per mille motivi, ma compra di solito per uno solo. Resta un indizio, non una garanzia.
 le=People who know the company may sell for many reasons, but usually buy for just one. It remains a clue, not a guarantee.
 r=grandi_inv,utili,azionario
 @grandi_inv|azioni||t|
-it=Portafogli dei grandi investitori;miliardari;warren buffett;13f;cosa comprano i miliardari;posizioni di buffett;fondi famosi
-en=Major investors' portfolios;billionaires;warren buffett;13f;what billionaires buy;buffett holdings;famous funds
+it=Portafogli dei grandi investitori;miliardari;warren buffett;13f;cosa comprano i miliardari;posizioni di buffett;fondi famosi;buffett;burry;soros;ackman;dalio
+en=Major investors' portfolios;billionaires;warren buffett;13f;what billionaires buy;buffett holdings;famous funds;buffett;burry;soros;ackman;dalio
 di=Le azioni americane dichiarate alla SEC da 13 grandi investitori, con le mosse più recenti.
 de=The US stocks reported to the SEC by 13 major investors, with their most recent moves.
 li=Il modulo esce fino a 45 giorni dopo la fine del trimestre: serve a capire le idee di fondo, non a copiare il momento.
@@ -344,8 +344,8 @@ li=Quando guidano i settori difensivi (prima necessità, salute, utility) gli in
 le=When defensive sectors lead (staples, health care, utilities) investors are cautious.
 r=ampiezza,forza,azionario
 @selezione|azioni||t|P
-it=Selezione dei titoli;azioni selezionate;migliori azioni;titoli scelti dal modello;top 5;opportunità;azioni da guardare
-en=Stock selection;selected stocks;best stocks;stocks picked by the model;top 5;opportunities;stocks to watch
+it=Selezione dei titoli;azioni selezionate;migliori azioni;titoli scelti dal modello;top 5;opportunità;azioni da guardare;dritta;dritte
+en=Stock selection;selected stocks;best stocks;stocks picked by the model;top 5;opportunities;stocks to watch;tip;tips
 di=I titoli che ogni sera superano tutti i filtri: in trend, vicini ai massimi e con il mese favorevole negli anni passati, al massimo uno per settore.
 de=The stocks that pass every filter each evening: in an uptrend, near their highs and with a favourable month in past years, at most one per sector.
 li=È un elenco da cui partire: apri ogni scheda e guarda anche bilanci e data degli utili.
