@@ -16,7 +16,7 @@ const A=global.EB_AGENTE,EA=global.ebAgente,S=EA.sa;A.conoscenza(JSON.parse(fs.r
 const nudo=s=>String(s).replace(/<[^>]+>/g,""),testo=r=>(r&&r.p||[]).map(nudo).join(" ")+" "+(r&&r.sez||[]).flatMap(s=>s.p).map(nudo).join(" "),chiedi=async(q,l="it")=>{global.EB_LANG=l;EA.azzera();return EA.chiedi(q);};
 (async()=>{
  // 1. un periodo prima dell'inizio dei prezzi non da' un numero inventato
- for(const [q,re] of [["quanto ha reso bitcoin nel 2005?",/non ho i prezzi.*2014/],["quanto ha reso l'oro nel 1995?",/non ho i prezzi/],["quanto ha reso l'oro negli ultimi 50 anni?",/primo giorno con i prezzi/],["confronta oro e Nasdaq nel 2008",/2008/]]){const t=testo(await chiedi(q));ok(re.test(t),"storia",q+" -> "+t.slice(0,140));}
+ for(const [q,re] of [["quanto ha reso bitcoin nel 2005?",/non esisteva ancora.*2009/],["quanto ha reso l'oro nel 1995?",/non ho i prezzi/],["quanto ha reso l'oro negli ultimi 50 anni?",/primo giorno con i prezzi/],["confronta oro e Nasdaq nel 2008",/2008/]]){const t=testo(await chiedi(q));ok(re.test(t),"storia",q+" -> "+t.slice(0,140));}
  // 2. numeri all'italiana e all'inglese
  for(const [l,q,re] of [["it","quanto investo con 10.000 € e rischio 1% stop 2%?",/Rischi 100 €.*5\.000 €/],["it","quanto investo con €10,000 e rischio 1% stop 2%?",/Rischi 100 €.*5\.000 €/],["it","rischio 0.125% stop 2% con 10000 euro",/Rischi 12,50 €.*0,125%/],["it","1.500 euro al 5% per 10 anni",/2\.443 €/],["en","How much with €10,000, 1% risk and a 2% stop?",/€100.*€5,000/],["en","200000 euro at 4.125% for 30 years",/€672,482/],["it","10000 euro al 5% per 100000000 anni",/da 1 mese a 60 anni/]]){const t=testo(await chiedi(q,l));ok(re.test(t),"numeri",q+" -> "+t.slice(0,140));}
  // 3. dati riservati: si fermano quelli veri, passano le domande normali

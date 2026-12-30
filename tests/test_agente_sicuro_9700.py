@@ -30,6 +30,7 @@ COLLEGAMENTI = {
     "3g_laboratorio.js": ["u,"],                                                                 # una sola funzione, file(u): indirizzi controllati in test_agente_9700
     "3q_notizie.js": ["BASE()"],                                                                 # reazioni dei prezzi ai dati macro (ramo pubblico)
     "3t_tavola.js": ["u)"],                                                                      # la tavola delle azioni della sera
+    "3y2_banco.js": ["BR()+"],                                                                   # portafogli pubblici, date delle uscite, tasso Fed
     "3y_analista.js": ["b)"],                                                                    # storia del tasso della Fed (ramo pubblico)
 }
 CASELLE = {"ebAgente", "ebAgenteLezioni", "ebAgenteVisto", "ebSide", "ebAgenteChat"}

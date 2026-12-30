@@ -16,6 +16,11 @@
  const NB=1<<15;                                              // caselle delle tracce (deve essere uguale in addestra.py)
  // --- parole ---
  const MILA={due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,dieci:10,venti:20,trenta:30,cinquanta:50,cento:100};
+ // v9.703 L'ORECCHIO (Ya, 30/12/2026: a voce "analizza l'oro" arrivava scritto "analizza loro"): il riconoscimento vocale scrive il pronome al posto del metallo.
+ // Si corregge solo dove il pronome non avrebbe senso: dopo un verbo o una preposizione da mercato e senza un verbo al plurale dopo ("cosa fanno loro" resta).
+ const LORO=/(^|[\s,.;:!?])(analizz\w*|analisi|prezz\w*|quota\w*|vale|valore|valgono|compr\w*|vend\w*|investi\w*|invest\w*|mett\w*|mess[oi]|su|sul|sull|nel|nell|del|dell|dall|va|sta|andra|andrà|andato|sale|salira|salirà|salito|scende|scendera|scenderà|sceso|grafico|mostra\w*|mostrami|apri|parlami|dimmi|quanto|come|cosa fa|cosa farà|perche|perché|e|o|oppure|tra|fra|oggi|adesso|confronta|meglio|argento|dollaro|bitcoin|euro) loro(?=$|[\s,.;:!?])(?! (?:due|tre|quattro|stess\w*|sono|hanno|fanno|dicono|stanno|vanno|che|clienti|soldi|conti|dati|volta|parte|posizion\w*|portafogl\w*|azion\w*|titol\w*))/gi,
+  LORO2=/(^|\s)(di|con|per|contro) loro(?=$|[\s,.;:!?])/gi,TEMA=/\b(?:prezz\w*|grafico|quotazion\w*|stagional\w*|posizion\w*|analisi|prevision\w*|drawdown|storia|andamento|rendiment\w*|mes[ei] miglior\w*|volatil\w*|correlazion\w*)\b/i;
+ const orecchio=q=>{let s=String(q==null?"":q);if(!/\bloro\b/i.test(s)||/l'oro/i.test(s))return s;const x=s.replace(LORO,(m,a,b)=>`${a}${b} l'oro`);if(x!=s)return x;if(/^\s*loro\s*[?!.]*\s*$/i.test(s)||/^\s*loro (?:oggi|adesso|ora|sale|scende|quanto|come|in )/i.test(s))return s.replace(/loro/i,"l'oro");return TEMA.test(s)?s.replace(LORO2,(m,a,b)=>a+({di:"dell'oro",con:"con l'oro",per:"per l'oro",contro:"contro l'oro"})[b.toLowerCase()]):s;};A.orecchio=orecchio;
  const norma=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘`´]/g,"'").replace(/×/g,"x")
   .replace(/(\d)\s*(?:€|eur\b|euro\b|dollari\b|dollars?\b|\$|usd\b)/g,"$1 xsx ").replace(/(?:€|\$)\s*(\d[\d.,]*)/g,"$1 xsx ").replace(/€/g," euro ").replace(/(\d)[ .](?=\d{3}\b)/g,"$1").replace(/(\d),(\d)/g,"$1.$2").replace(/(\d+)\s*(?:k|mila|thousand)\b/g,"$1000")
   .replace(/\b(due|tre|quattro|cinque|sei|sette|otto|dieci|venti|trenta|cinquanta|cento)mila\b/g,(m,n)=>MILA[n]+"000").replace(/\b(?:mille|a thousand|one thousand)\b/g,"1000");
@@ -114,7 +119,7 @@
   if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
    if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
    MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
-   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}BU=caricaBussola(m.bussola)||BU;GU=caricaBussola(m.guardia)||GU;if(m.porta)PO=m.porta;}
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}BU=caricaBussola(m.bussola)||BU;GU=caricaBussola(m.guardia)||GU;CA=caricaBussola(m.calcoli)||CA;if(m.porta)PO=m.porta;}
  const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
  const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
  const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
@@ -146,6 +151,7 @@
   return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.map(x=>[x[1],x[0]])};}
  // la stessa rete, con altri pesi, serve al Guardiano (3x_guardiano.js): riconosce i messaggi delicati scritti in modo indiretto
  let GU=null;const guardia=q=>GU?bussola(q,GU):null;
+ let CA=null;const calcoli=q=>CA?bussola(q,CA):null;                    // quale calcolo generale viene chiesto (3y5_vita.js), v9.703
  function caricaBussola(m){let N=null;if(!m||m.v!=2)return N;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
   N={dm:m.dm,te:m.te,dw:m.dw,d:m.d,dz:m.dz,classi:m.classi,bl:[]};["Ps","Ew","Pw","Po","E","Pe","gf","bf","Uz","bz","V","vb"].forEach(k=>N[k]=f(k));for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));N.bl.push(o);}return N;}
  // --- LA PORTA: chi scrive si sta sfogando, chiede un metodo o fa una domanda normale? Decide mettendo insieme la bussola, la sicurezza della
@@ -215,6 +221,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola:q=>bussola(q),guardia,bussolaTracce,caricaBussola:m=>{BU=caricaBussola(m)||BU;},caricaGuardia:m=>{GU=caricaBussola(m)||GU;},porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola:q=>bussola(q),guardia,bussolaTracce,caricaBussola:m=>{BU=caricaBussola(m)||BU;},caricaGuardia:m=>{GU=caricaBussola(m)||GU;},calcoli,caricaCalcoli:m=>{CA=caricaBussola(m)||CA;},porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
