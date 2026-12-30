@@ -8768,16 +8768,4 @@ body:has(.tginv) .agbolla,body:has(.ebvoto) .agbolla,body:has(.cmodal) .agbolla,
 @media (prefers-reduced-motion:reduce){.agnota{transition:none}}
 @media (min-width:901px){.agnota{top:82px;right:24px}}
 @media (max-width:900px){.agnota{right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateY(10px)}}
-/* v9.705 (Ya, 30/12/2026: "una retro illuminazione sul EV") luce dietro il marchio, su computer e telefono: due colori del logo, respiro lento */
-.agapri .agv,.agbolla .agv{position:relative;isolation:isolate}
-.agapri .agv::before,.agbolla .agv::before{content:"";position:absolute;inset:-24%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 36% 34%,rgba(53,224,200,.85),transparent 58%),radial-gradient(circle at 68% 70%,rgba(91,140,255,.85),transparent 60%);filter:blur(5px);opacity:.62;animation:agluce 4.8s ease-in-out infinite}
-.agbolla .agv::before{inset:-16%;filter:blur(8px)}
-.agapri .agv svg,.agbolla .agv svg{filter:drop-shadow(0 0 2.5px rgba(70,205,225,.75))}
-.agapri:hover .agv::before,.agbolla:active .agv::before{opacity:.95;animation:none}
-@keyframes agluce{0%,100%{opacity:.5}50%{opacity:.8}}
-@media (prefers-reduced-motion:reduce){.agapri .agv::before,.agbolla .agv::before{animation:none}}
 @media print{.agbolla,.agapri,.agnota{display:none!important}}
-/* v9.705 telefono in "Sito desktop": avviso con le misure in em, cosi' cresce insieme al testo */
-.sdavv{position:fixed;left:1em;right:1em;bottom:1.6em;z-index:1500;display:flex;align-items:center;gap:.9em;padding:1em 1.1em;border-radius:1.1em;background:#12161f;border:.08em solid var(--acc,#35e0c8);box-shadow:0 .8em 2.4em rgba(0,0,0,.55);color:#fff;line-height:1.35}
-.sdavv svg{flex:none;width:2em;height:2em;fill:none;stroke:var(--acc,#35e0c8);stroke-width:1.7;stroke-linecap:round}.sdavv p{margin:0;flex:1;font-size:1em}.sdavv b{display:block;font-size:1.08em}.sdavv span{display:block;margin-top:.2em;color:#c4cad6;font-size:.94em}
-.sdavv button{flex:none;width:2.6em;height:2.6em;font-size:1em;border:0;border-radius:.8em;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
