@@ -123,11 +123,12 @@
   return {a:[...per(y,MO.A,MO.atti.length,MO.ab)],t:[...per(y,MO.T,MO.arg.length,MO.tb)],l:[...per(y,MO.L,2,MO.lb)]};}
  // --- nomi degli argomenti trovati nel testo (il piu' lungo vince) ---
  let NOMI=[];
- function preparaNomi(C){NOMI=[];C.forEach(c=>[...c.it,...c.en].forEach((n,i)=>{const p=parole(n);if(p.length)NOMI.push({id:c.id,p,s:p.join(" ")});}));}
- function cercaNomi(P){const s=" "+P.join(" ")+" ",R={};
-  NOMI.forEach(n=>{if(s.includes(" "+n.s+" ")){const v=n.p.length+n.s.length/14;if(!(R[n.id]>=v))R[n.id]=v;}});
-  if(!Object.keys(R).length)P.forEach(w=>{if(w.length<6||PAROLE.has(w))return;const mx=w.length>=9?2:1;                 // nome scritto male ("volatilta")
-   NOMI.forEach(n=>{if(n.p.length==1&&n.s.length>=6&&distanza(w,n.s,mx)<=mx)R[n.id]=Math.max(R[n.id]||0,1);});});
+ // w = quanto il nome e' affidabile (0-9, strumenti/assistente/pesa_nomi.js): "prezzo" in una frase quasi mai vuol dire abbonamento, "euribor" sempre
+ function preparaNomi(C){NOMI=[];C.forEach(c=>[...c.it,...c.en].forEach((n,i)=>{const p=parole(n);if(p.length)NOMI.push({id:c.id,p,s:p.join(" "),w:c.w?+c.w[i]/10:.2});}));}
+ function cercaNomi(P){const s=" "+P.join(" ")+" ",R={},V={};                       // R = nomi sicuri (decidono da soli), V = spinta alla rete
+  NOMI.forEach(n=>{if(!s.includes(" "+n.s+" "))return;const solo=s==" "+n.s+" ",w=solo?1:n.w,v=(n.p.length+n.s.length/14)*w;if(!w)return;if(!(V[n.id]>=v))V[n.id]=v;if(w>=.3&&!(R[n.id]>=v))R[n.id]=v;});
+  R.__V=V;if(!Object.keys(V).length)P.forEach(w=>{if(w.length<6||PAROLE.has(w))return;const mx=w.length>=9?2:1;                 // nome scritto male ("volatilta")
+   NOMI.forEach(n=>{if(n.p.length==1&&n.s.length>=6&&n.w>=.3&&distanza(w,n.s,mx)<=mx){R[n.id]=Math.max(R[n.id]||0,1);V[n.id]=1;}});});
   return R;}
  // --- LINGUA: prima le paroline che esistono in una lingua sola ("sul", "che" / "the", "what"); se non bastano decide la rete, e se
  //     anche la rete e' incerta (un nome da solo, "Apple") resta la lingua della conversazione o del terminale (lingua = null) ---
@@ -144,8 +145,8 @@
    if(/^\d{1,3},\d{3}$/.test(n))return !perc&&n[0]!="0"&&(l=="en"||soldi)?n.replace(",",""):n;                          // 10,000 euro
    if(/^\d{1,3}\.\d{3}$/.test(n))return perc||n[0]=="0"||!soldi&&(l=="en"||prezzi)?n.replace(".",","):n;                // 1.500 euro = mille; 4.125%, 1.085 = decimali
    return /^\d+\.\d+$/.test(n)?n.replace(".",","):n;});};
- function capisci(q){const {O,tok,num}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P);
-  const T=R.t.slice();MO.arg.forEach((id,i)=>{if(nomi[id])T[i]+=2.2*nomi[id];});
+ function capisci(q){const {O,tok,num}=oggetti(q),P=parole(q),R=rete(tracce(tok),MO.dm?gettoni(tok):null),nomi=cercaNomi(P),V=nomi.__V;delete nomi.__V;
+  const T=R.t.slice();MO.arg.forEach((id,i)=>{if(V[id])T[i]+=1.5*V[id];});
   const pa=morbido(R.a),pt=morbido(T),ia=pa.map((v,i)=>[v,MO.atti[i]]).sort((a,b)=>b[0]-a[0]),it=pt.map((v,i)=>[v,MO.arg[i]]).sort((a,b)=>b[0]-a[0]);
   return {q,tok,oggetti:O,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
  Object.assign(A,{NB,norma,parole,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});

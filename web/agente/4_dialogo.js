@@ -84,7 +84,7 @@
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
   if(!O.length&&A.dv){const z=A.dv.qui(q);if(z){O=[z];if(!c||!(c.t||"").includes("p"))c=null;if(["fuori","ciao"].includes(atto))atto="stato";}}                      // "com'e' messa l'economia qui?"
-  const o=O[0]||null,P=R.periodo(q),fine=r=>{const z=chiudi(r,q0,o,c,atto,x);if(z)z.prima=M0;return z;};
+  const o=O[0]||null,P=R.periodo(q),fine=r=>{x.dubbio=!!c&&!forte&&!lz&&x.argomento==c.id&&x.pt<.9;const z=chiudi(r,q0,o,c,atto,x);if(z)z.prima=M0;return z;};
   // --- parole che non lasciano dubbi: correggono l'argomento scelto dalla rete ---
   if(o&&/\b(insieme (a|al|all|allo|alla|ai|agli|alle|con)|together with|correlat\w*|correlazion\w*|correlation)\b/.test(t.replace(/'/g," "))){c=C.corr;forte=true;}
   if(atto=="quando"&&c&&["cot","punteggio","segnali","speculatori"].includes(c.id)){c=C.uscita_cot;forte=true;}
@@ -188,9 +188,12 @@
   if(!x)return null;x=Object.assign({p:[],v:[],b:[],s:[]},x);x.capito=r.capito;x.lingua=r.lingua;x.b=(x.b||[]).slice(0,3);return x;}
  const NV={tema:[["Normale","Standard"],["Più semplice","Simpler"],["Più tecnica","More technical"]],ogg:[["Rapida","Quick"],["Completa","Full"]]};
  const versioni=r=>r.ver?NV[r.ver.tipo].map(v=>tx(v[0],v[1])):[];
+ // --- LETTURA NON SICURA: l'agente risponde con cio' che ha capito e offre le altre due letture, a un tocco. Misura del 30/12/2026 su 260 domande
+ //     scritte da chi non conosceva il motore: sotto 90 di sicurezza la prima lettura e' giusta 6 volte su 10, una delle prime tre 9 su 10.
+ function altroModo(r,c,x){if(!x||!x.dubbio||!c||r.incerto||r.fai||r.lab||r.chiuso)return;const L=x.argomenti.filter(a=>a[1]!="-"&&a[1]!=c.id&&a[0]>.015&&C[a[1]]).slice(0,2).map(a=>dq(a[1])).filter(Boolean);if(!L.length)return;r.altri=true;r.s=L;r.idea=null;r.invito=tx("Cercavi altro?","Were you looking for something else?");}
  // --- chiude la risposta: memoria e pulizia ---
  function chiudi(r,q,o,c,atto,x){r=Object.assign({p:[],v:[],b:[],s:[]},r);if(!r.legame)M.l=null;if(o)M.o=o;if(c)M.t=c.id;else if(o)M.t=null;if(!["facile","altro","esempio"].includes(atto))M.tono=tonoDi(A.norma(q))||"";M.r=r;M.x=x;M.n++;
-  r.p=r.p.filter(Boolean);r.s=[...new Set(r.s||[])].filter(s=>s&&A.norma(s)!=A.norma(q)).slice(0,3);r.b=(r.b||[]).filter((b,i,L)=>b&&L.findIndex(y=>y.n==b.n)==i).slice(0,3);if(!r.s.length&&c)r.s=seguito(c).slice(0,3);proponi(r,o,c);senzaDoppioni(r);r.idea=A.id?A.id.spunto(r,o,c):null;if(r.idea){r.idea.s=r.idea.s.filter(s=>A.norma(s)!=A.norma(q)).slice(0,2);r.invito="";}r.s=[...new Set(r.s)].filter(s=>s&&A.norma(s)!=A.norma(q)&&!(r.idea&&r.idea.s.includes(s))).slice(0,r.idea?2:3);r.lingua=S.lingua();r.capito={atto,argomento:c&&c.id,oggetti:x&&x.oggetti};return A.co?A.co.verifica(r,o,c):r;}
+  r.p=r.p.filter(Boolean);r.s=[...new Set(r.s||[])].filter(s=>s&&A.norma(s)!=A.norma(q)).slice(0,3);r.b=(r.b||[]).filter((b,i,L)=>b&&L.findIndex(y=>y.n==b.n)==i).slice(0,3);if(!r.s.length&&c)r.s=seguito(c).slice(0,3);proponi(r,o,c);senzaDoppioni(r);r.idea=A.id?A.id.spunto(r,o,c):null;if(r.idea){r.idea.s=r.idea.s.filter(s=>A.norma(s)!=A.norma(q)).slice(0,2);r.invito="";}r.s=[...new Set(r.s)].filter(s=>s&&A.norma(s)!=A.norma(q)&&!(r.idea&&r.idea.s.includes(s))).slice(0,r.idea?2:3);altroModo(r,c,x);r.lingua=S.lingua();r.capito={atto,argomento:c&&c.id,oggetti:x&&x.oggetti};return A.co?A.co.verifica(r,o,c):r;}
  // ================================================================= IL PADRONE DI CASA: parla per primo
  // nota(scheda) = una riga sui dati di oggi + un'azione; null se non c'e' niente di utile da dire
  function note(s){const prova=f=>{try{return f();}catch(e){return null;}};
