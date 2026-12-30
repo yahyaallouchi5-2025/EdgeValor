@@ -3,7 +3,7 @@
 Domanda: quando il terminale dice "affidabile" su una finestra stagionale, l'anno dopo succede davvero?
 
 ## Metodo
-- 75 mercati con almeno 10 anni di storia (senza crypto e VIX), ogni primo del mese dal 2010 a settembre 2026.
+- 78 mercati con almeno 10 anni di storia (senza crypto e VIX), ogni primo del mese dal 2010 a settembre 2026.
 - A ogni data si usano SOLO i prezzi fino a quel giorno e si applicano le regole vere di `cot_radar/stagionale_curva.py`
   (il calcolo veloce di `studio.py` e' stato confrontato col modulo su 12 casi: identico in tutti).
 - Poi si guarda che cosa ha fatto il prezzo nella finestra scelta, contro una data a caso dei 30 giorni con la stessa durata.
@@ -23,7 +23,8 @@ Domanda: quando il terminale dice "affidabile" su una finestra stagionale, l'ann
 - L'etichetta "affidabile" compare nel **91%** dei casi: provando 527 finestre una bella si trova quasi sempre.
 - Il vantaggio esiste ma e' circa un ottavo di quello che la scheda lascia capire. Piu' serio su obbligazioni e settori USA, nullo sulle agricole.
 - Tendenza (`tendenza.js`): in **0 mercati su 89** la tendenza di oggi cambia in modo netto la probabilita' di salire nelle 4 settimane dopo.
-  Cambia pero' il rischio: sotto la media a 200 giorni il drawdown di 1 caso su 10 e' spesso piu' ampio del 30-60%.
+  (contando tutte le giornate in salita e tutte quelle in discesa: 1 mercato su 89 per parte, meno di quanti ne darebbe il caso).
+  Cambia pero' il rischio: in discesa il drawdown di 1 caso su 10 e' piu' ampio del 14% nel mercato tipico e di oltre il 25% in 1 mercato su 3.
 
 ## Dove si usa
 L'Agente (`S.provaStag` in `web/agente/2_sapere.js`, `dopo` in `3_ragiona.js`) accompagna ogni effetto stagionale con questi numeri e ogni analisi con

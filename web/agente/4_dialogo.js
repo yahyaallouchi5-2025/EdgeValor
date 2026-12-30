@@ -81,6 +81,8 @@
    ["spread","def",t=>/\b(apro|aperta|aperto|open\w*|entro|enter\w*|compro|buy)\b/.test(t)&&reSPR.test(t)&&!/\b(minus|segno|sign)\b/.test(t)],
    ["pac","def",t=>/\b(ogni mese|al mese|every month|monthly|each month|a month|fiss[oa]|fixed amount)\b/.test(t)&&/\b(tutto (?:subito|insieme|dentro|in una volta)|in one go|lump|all at once|at once|all in one)\b/.test(t)],
    ["speculatori","stato",(t,x)=>!x.oggetti.length&&/\b(fondi|grandi|mani forti|istituzional\w*|big (?:guys|players|money|funds)|smart money|speculator\w*|hedge funds?|large investors)\b[^?]{0,40}\b(compra\w*|comprando|vend\w*|accumul\w*|buy\w*|sell\w*|accumulating)\b/.test(t)&&/\b(settiman\w*|adesso|ora|oggi|questo mese|week|now|today|currently|stanno|are)\b/.test(t)&&!/\b(cosa|quali|che cosa|what|which|perche|why|quando|when|se|if|chi sono|who are)\b/.test(t)],
+   ["risultato_cot","val",t=>/\b(funzion\w*|works?|worked|edge|vantaggio|win ?rate|hit ?rate|percentuale di (?:successo|riuscita)|azzecc\w*|indovin\w*|ci prend\w*|accurat[ei]|accurate|successful)\b/.test(t)&&/\b(segnal\w*|signals?|cot|fondi|speculator\w*|hedge funds?|large investors)\b/.test(t)&&!/\b(come (?:si |ci )?funzion\w*|come lavor\w*|how (?:do|does)|what (?:is|are|does)|cos'e|cosa sono|indicator\w*|rsi|macd|alert\w*|notific\w*)\b/.test(t)],
+   ["risultato_cot","val",t=>/\b(?:conviene|ha senso|vale la pena|utile|serve|should i|worth|does it (?:pay|make sense))\b/.test(t)&&/\b(?:seguire|seguo|follow(?:ing)?)\b.{0,20}\b(?:fondi|cot|speculator\w*|hedge|funds|smart money|big players)\b/.test(t)],
    ["vix_mossa","val",t=>/\bvix\b/.test(t)&&/\b(al giorno|giornalier\w*|daily|a day|per day|in a day|swing\w*)\b/.test(t)],
    ["macro","stato",t=>/\brisk[- ]?on\b.*\brisk[- ]?off\b|\brisk[- ]?(?:on|off) (?:environment|mood|mode|regime|fase|clima|market|mercato|adesso|ora|now|today|oggi)\b/.test(t)],
    ["bilancio_fed","val",t=>/\b(balance sheet|bilancio)\b/.test(t)&&/\b(fed|federal reserve|central bank|banca centrale)\b/.test(t)],
@@ -203,7 +205,7 @@
   if(c){const verso=atto=="basso"?"basso":"alto",dato=()=>{try{return S.F[c.id]?S.F[c.id](o,c,q,O,verso):null;}catch(e){console.warn("[Agente] dato",c.id,e);return null;}};
    if(["val","alto","basso","stato","prezzo","quando","perche","confronto","previsione"].includes(atto)){const r=dato();if(r){r.s=r.s&&r.s.length?r.s:seguito(c);if(atto=="perche"&&!r.chiuso)r.p.push(S.fraseC(c,"l"));return fine(r);}if(atto=="quando"){const u=(S.F.calendario(null,C.calendario)||{}).v;const e=spiega(c,tono||M.tono,false);return fine(e);}}
    if(atto=="fonte"){const f=C.fonti,r=spiega(c,"tecnico",false);if(!c.ti&&c.id!="fonti"&&c.id!="aggiornamento")r.p.push(S.fraseC(f,"d"));return fine(c.id=="aggiornamento"?dato()||r:r);}
-   if(atto=="affidabile"){const e={cot:"risultato_cot",punteggio:"risultato_cot",segnali:"risultato_cot",stag:"affidabile",simulato:"fuori_campione",port:"fuori_campione",edgevalor:"fonti"}[c.id];return fine(spiega(C[e]||c,tono,false));}
+   if(atto=="affidabile"){const e={cot:"risultato_cot",punteggio:"risultato_cot",segnali:"risultato_cot",stag:"affidabile",simulato:"fuori_campione",port:"fuori_campione",edgevalor:"fonti"}[c.id];if(e=="risultato_cot"||c.id=="risultato_cot"){const r=S.F.risultato_cot(o);if(r)return fine(r);}return fine(spiega(C[e]||c,tono,false));}
    if(["prezzo_abb","prova","premium"].includes(c.id))return fine(dato()||spiega(c,tono));
    if(o&&c.t&&!["def","leggi"].includes(atto)){const r=dato();if(r)return fine(r);}
    return fine(spiega(c,tono||M.tono));}
