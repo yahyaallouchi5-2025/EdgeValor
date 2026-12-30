@@ -4,7 +4,6 @@ import json
 import math
 from datetime import date, timedelta
 
-import pytest
 
 from cot_radar import agente_quadro as Q
 
@@ -27,12 +26,12 @@ def serie(n=600, p0=100.0, passo=0.001, fine=date(2026, 12, 29), onda=0.0):
 def test_riga_con_i_numeri_giusti():
     r = Q.riga(serie())
     assert r["g"] == "2026-12-29" and r["p"] > 100
-    assert r["a5"] == pytest.approx((1.001 ** 5 - 1) * 100, abs=0.01)
-    assert r["a20"] == pytest.approx((1.001 ** 22 - 1) * 100, abs=0.01)       # un mese di calendario: 30 giorni prima e' domenica 29/11, vale la chiusura di venerdi' 27
+    assert abs(r["a5"] - ((1.001 ** 5 - 1) * 100)) <= 0.01
+    assert abs(r["a20"] - ((1.001 ** 22 - 1) * 100)) <= 0.01       # un mese di calendario: 30 giorni prima e' domenica 29/11, vale la chiusura di venerdi' 27
     media = sum(1.001 ** -k for k in range(200)) / 200                       # media a 200 giorni di una salita costante
-    assert r["d"] == pytest.approx((1 / media - 1) * 100, abs=0.1)
+    assert abs(r["d"] - ((1 / media - 1) * 100)) <= 0.1
     assert r["hi"] == r["p"] and r["lo"] < r["p"] and len(r["l"]) == 30 and r["l"][0] == 100
-    assert r["v"] == pytest.approx(0, abs=0.01)
+    assert abs(r["v"] - (0)) <= 0.01
 
 
 def test_storia_corta_o_rotta_non_entra():
@@ -50,7 +49,7 @@ def test_mercato_fermo_scartato_e_correlazione():
     assert set(q["m"]) == {"XAUUSD.FOREX", "XAGUSD.FOREX"}                   # l'S&P 500 e' fermo da 28 giorni: non si mostra
     assert q["al"] == "2026-12-29"
     legame = [c for c in q["c"] if c[:2] == ["XAUUSD.FOREX", "XAGUSD.FOREX"]][0]
-    assert legame[2] == pytest.approx(1, abs=0.01) and legame[3] == pytest.approx(1, abs=0.01)
+    assert abs(legame[2] - (1)) <= 0.01 and abs(legame[3] - (1)) <= 0.01
     assert Q.calcola({"GSPC.INDX": serie(100)}) is None
 
 

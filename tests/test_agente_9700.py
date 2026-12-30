@@ -14,7 +14,7 @@ import re
 import shutil
 import subprocess
 
-import pytest
+import unittest
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AG = os.path.join(R, "web", "agente")
@@ -129,7 +129,7 @@ def test_le_formule_non_sono_codice():
         assert not re.search(r"\beval\(|new Function\(|setTimeout\(\s*[\"'`]", t), f
 
 
-NODE = pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
+NODE = unittest.skipIf(not shutil.which("node"), "serve Node")
 
 
 def node(nome, *arg):
