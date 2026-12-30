@@ -67,6 +67,7 @@
   (D.sources||[]).forEach(s=>{if(s.st=="late"||s.st=="err")out.push({area:"Terminale",testo:`${s.name}: ${s.st=="late"?T("in ritardo"):T("errore")}${s.msg?" · "+s.msg:""}`});});
   // v9.589 metriche rotte in questa pagina (50_controlli.js): dato arrivato ma mostrato male
   try{(window.ebControlli?ebControlli.rotte():[]).forEach(r=>out.push({area:"Metrica",testo:`${r.nome}: ${T("atteso")} ${r.atteso}, ${T("mostrato")} ${r.mostrato}`}));}catch(e){}
+  if(LT&&(LT.fermo||+LT.dollari>=+LT.tetto))out.push({area:"Agente",fisso:1,testo:LT.fermo?T("Risposte avanzate ferme")+": "+motivo(LT.ultimo_errore)+". "+T("Controlla crediti e chiave su platform.claude.com. Intanto risponde l'agente interno."):T("Risposte avanzate: raggiunto il tetto di spesa del mese. Risponde l'agente interno.")});
   if(errore)out.push({area:"Registro",testo:T("Registro anomalie non raggiungibile.")});
   else if(R&&R.agg&&ore(R.agg)>ORE_FERMA)out.push({area:"Sorveglianza",testo:T("Sorveglianza ferma: ultimo controllo")+" "+gm(R.agg)+"."});
   return out;}
@@ -100,6 +101,13 @@
  let AG=null;
  const MOT={capito:"Non ha capito la domanda",dato:"Dato sbagliato",incompleta:"Risposta incompleta",difficile:"Difficile da capire",altro:"Altro"};
  function leggiVoti(){if(!admin()||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("admin_agente_voti").then(j=>{AG=j&&typeof j=="object"?j:null;riga();}).catch(e=>console.info("[EdgeValor] anomalie: voti dell'agente non letti",e.message));}
+ // v9.704 IL CONTATORE delle risposte avanzate (Ya, 30/12/2026: "quindi esiste un contatore?"): domande, spesa e tetto del mese, dal database
+ //   (rpc admin_agente_lettore, solo fondatore). "fermo" = l'ultima chiamata e' fallita: crediti finiti o chiave non valida, risponde l'agente interno.
+ let LT=null;
+ function leggiLettore(){if(!admin()||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("admin_agente_lettore").then(j=>{LT=j&&typeof j=="object"?j:null;riga();}).catch(e=>console.info("[EdgeValor] anomalie: contatore dell'agente non letto",e.message));}
+ const motivo=e=>{e=String(e||"");return T(/credit|billing/i.test(e)?"crediti finiti":/HTTP 401|authentication|api.key/i.test(e)?"chiave non valida":/HTTP 429|usage limit|spend/i.test(e)?"limite di spesa o di velocità raggiunto su Anthropic":/tempo scaduto|rete/.test(e)?"il servizio non ha risposto in tempo":/programma/.test(e)?"risposta incompleta":"errore del servizio");};
+ const contatore=()=>{if(!LT)return "";const d=x=>(+x||0).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2}),n=x=>(+x||0).toLocaleString(EB_LOC),q=Math.min(100,100*(+LT.dollari||0)/(+LT.tetto||1));
+  return `<h4>${T("Agente: risposte avanzate")}</h4><p class="agvn"><b>${n(LT.oggi)}</b> ${T("oggi")} <b style="margin-left:10px">${n(LT.mese)}</b> ${T("mese")}<span>${d(LT.dollari)} $ ${T("su")} ${n(LT.tetto)} $</span></p><i class="agbar" role="img" aria-label="${Math.round(q)}%"><i style="width:${q.toFixed(1)}%"${q>80?' class="alto"':""}></i></i><p class="anmet">${T("Riprese dalla libreria, senza costo")}: <b>${n(LT.libreria)}</b> · ${T("calcoli conservati")}: <b>${n(LT.calcoli)}</b></p><p class="anmet">${T("Limite al giorno")}: Premium <b>${n(LT.premium)}</b>, Basic <b>${n(LT.basic)}</b></p>`;};
  const voti=()=>{if(!AG||!(AG.su+AG.giu))return "";const t=AG.su+AG.giu,L=AG.ultime||[];
   return `<h4>${T("Agente: risposte votate in 30 giorni")}</h4><p class="agvn"><b class="su">${AG.su}</b> ${T("utili")} <b class="giu">${AG.giu}</b> ${T("da migliorare")}<span>${Math.round(100*AG.su/t)}% ${T("utili")}</span></p>`+
    (L.length?`<button type="button" class="anvista agvp" data-ponte="1">${T(PO=="ok"?"Copiato: incolla in Claude":PO=="no"?"Il browser non permette la copia":"Analizza con Claude")}</button><ul class="anl chiuse">${L.slice(0,20).map(x=>`<li class="anv"><span class="antag">${esc(T(MOT[x.motivo]||"Altro"))}</span><details class="agvd"><summary>${esc(x.domanda)}<small>${new Date(x.quando).toLocaleString(EB_LOC,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.nota?" · "+esc(x.nota):""}</small></summary><p>${esc(x.risposta||"")}</p></details>${x.giusto?`<div class="agvl"><small>${T("Intendeva")}: <b>${esc(x.giusto_nome||x.giusto)}</b> (${esc(x.giusto)})${x.chiave?" · "+T("parole")+": "+esc(x.chiave.join(", ")):""}</small>${x.lezione==null?`<span><button type="button" class="anvista" data-lez="${+x.id}" data-ok="1">${T("Insegna a tutti")}</button><button type="button" class="anvista" data-lez="${+x.id}" data-ok="0">${T("Scarta")}</button></span>`:`<small class="${x.lezione?"su":""}">${T(x.lezione?"Lezione attiva":"Scartata")}</small>${x.lezione?`<button type="button" class="anvista" data-lez="${+x.id}" data-ok="0">${T("Disattiva")}</button>`:""}`}</div>`:""}</li>`).join("")}</ul>`:"");};
@@ -121,7 +129,7 @@
   SK=[];const vs=viste();
   // v9.671 rm = true: anomalia aperta, con la riga "Soluzione" e il tasto del suo rimedio (uno solo, un click)
   RL=[];
-  const voce=(a,dove,tb,rm)=>{const r=rm?rimedio(a.testo):null,fatto=r&&RM[a.testo];if(r)RL.push(a.testo);
+  const voce=(a,dove,tb,rm)=>{const r=rm&&!a.fisso?rimedio(a.testo):null,fatto=r&&RM[a.testo];if(r)RL.push(a.testo);
    return `<li class="anv${r?" anvrim":""}"><span class="antag">${esc(T(a.area||"Altro"))}</span><div><p>${esc(a.testo).replace(/https:\/\/\S+?(?=\.?$|\s)/g,u=>GIRO_OK.test(u)?`<a href="${u}" target="_blank" rel="noopener noreferrer">${T("apri il giro")} ↗</a>`:u)}</p>${dove?`<small>${dove}</small>`:""}${r?`<small class="ansol"><b>${T("Soluzione")}</b> ${esc(fatto||T(r.x))}</small>`:""}</div>${r||tb?`<div class="antasti">${r?`<button type="button" class="anvista anrim" data-rm="${RL.length-1}"${fatto||RV=="via"?" disabled":""}>${T(fatto?"Avviato":r.t)}</button>`:""}${tb||""}</div>`:""}</li>`;};
   const stato=tutte.length?`<div class="anstato ko"><b>${tutte.length}</b><span>${tutte.length==1?T("anomalia aperta"):T("anomalie aperte")}</span></div>`
    :`<div class="anstato ok"><b>OK</b><span>${vs.length?T("Nessuna anomalia nuova")+" · "+vs.length+" "+T(vs.length==1?"vista":"viste"):R&&R.ok_dal?T("Tutto regolare dal")+" "+gm(R.ok_dal):T("Tutto regolare")}</span></div>`;
@@ -141,7 +149,7 @@
    // v9.31 riparazioni automatiche (riavvio dei prezzi live, giro fallito rilanciato): il problema si e' sistemato da solo
    (((R&&R.azioni)||[]).length?`<h4>${T("Riparate da sole")}</h4><ul class="anl chiuse">${R.azioni.slice(0,8).map(x=>voce({area:/^Prezzi live/.test(x.testo)?"Prezzi live":/tolto dalla borsa/.test(x.testo)?"Azionario":"Workflow",testo:x.testo},gm(x.t))).join("")}</ul>`:"")+
    (ch.length?`<h4>${T("Risolte")}</h4><ul class="anl chiuse">${ch.slice(0,12).map(a=>voce(a,`${gm(a.dal)} → ${gm(a.al)} · ${durata(ore(a.dal,a.al))}`)).join("")}</ul>`:"")+
-   voti()+(!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
+   contatore()+voti()+(!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
   if(aperti.length)box.querySelectorAll(".agvd>summary").forEach(s=>{if(aperti.includes(s.firstChild.textContent))s.parentElement.open=true;});
   box.querySelector(".ansott").textContent=R?T("Ultimo controllo")+" "+gm(R.agg)+" · "+T("ogni ora"):T("Controllo ogni ora");}
  // v9.336 tasto Riavvia: funzione riavvia (solo admin) -> GitHub avvia sorveglianza.yml. Senza chiave GitHub nei
@@ -200,10 +208,10 @@
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
-  corpo(box);carica();leggiVoti();}
+  corpo(box);carica();leggiVoti();leggiLettore();}
  btn.onclick=apri;
  // l'account si legge dopo: si parte quando compare la classe eb-admin, poi ogni 10 minuti
- let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();setInterval(carica,OGNI);};
+ let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();leggiLettore();setInterval(()=>{carica();leggiLettore();},OGNI);};
  parti();new MutationObserver(parti).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  window.ebAnomalie=Object.assign(window.ebAnomalie||{},{rimedio});
 }catch(e){console.warn("[EdgeValor] anomalie",e);}})();

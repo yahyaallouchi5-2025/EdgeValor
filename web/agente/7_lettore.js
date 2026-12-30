@@ -1,0 +1,93 @@
+/* ============================================================================================================
+   7_lettore.js - v9.704 AGENTE EDGEVALOR: LE RISPOSTE AVANZATE
+
+   Ya, 30/12/2026: "Integra quello piu' economico"; "se finiscono i token dovrebbe tornare in switch senza problemi"; "dopo switcha a risposte in casa".
+   PERCHE'   sulle domande lunghe e mai viste l'agente interno ne capiva 10 su 80; un modello esterno che legge la domanda e scrive il calcolo ne fa 57 su 80.
+   COME      1) l'agente interno risponde per primo, sempre (cosi' c'e' sempre una risposta pronta);
+             2) se la domanda e' lunga o non l'ha capita, la domanda va alla funzione "agente-lettore" (Supabase), che restituisce un PROGRAMMA, non una risposta;
+             3) il programma gira qui, in una scatola chiusa, sui dati del terminale: i numeri sono sempre i nostri;
+             4) se qualcosa non va (crediti finiti, limite, rete, programma rotto) resta la risposta dell'agente interno, senza errori a schermo.
+   SCATOLA   un riquadro nascosto senza rete, senza memoria e senza accesso alla pagina (iframe sandbox + regole CSP), con dentro un processo separato che si
+             ferma dopo 12 secondi. Riceve le tabelle di mercato e chiede le storie dei prezzi per nome: non vede account, email, pagamenti, conversazioni.
+   PARTE     domanda, al massimo le due precedenti, lingua. Mai email, nome o numeri di carta (il Guardiano li ferma prima, e il server li cancella di nuovo).
+   LIMITI    decisi dal server: Premium 40 al giorno, Basic 5. Finiti quelli: una riga sola, una volta al giorno.
+   DEBUG (F12): EB_AGENTE.lt.stato()   EB_AGENTE.lt.prova('return {p:[ev.mercato("GOLD").nome]}')
+   ============================================================================================================ */
+(function(radice){
+ "use strict";
+ const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa;if(!S||!A.banco||!A.calcoliPuri)return;
+ const {tx,B,es}=S;
+ const leggi=()=>{try{return JSON.parse(localStorage.getItem("ebAgenteAvanzate"))||{};}catch(e){return {};}},scrivi=o=>{try{localStorage.setItem("ebAgenteAvanzate",JSON.stringify(Object.assign(leggi(),o)));}catch(e){}},oggi=()=>new Date().toLocaleDateString("en-CA");
+ let STORIA=[],ULT=null,fermoFino=0,SCATOLA=null;
+ // ================================================================= 1. LA SCATOLA
+ // cio' che gira dentro il processo separato: ricostruisce "ev" con le tabelle ricevute, chiede le storie per nome e restituisce la risposta
+ const DENTRO=function(){
+  let n=0;const att={};
+  onmessage=async m=>{const d=m.data;if(d.k!=null&&att[d.k]){const [si,no]=att[d.k];delete att[d.k];d.e?no(new Error(d.e)):si(d.v);return;}if(!d.programma)return;
+   const T=d.T,IT=d.lin!="en",ev={},num=x=>typeof x=="number"&&isFinite(x),chiedi=(f,a)=>new Promise((si,no)=>{const k=++n;att[k]=[si,no];postMessage({k,f,a});});
+   const loc=IT?"it-IT":"en-US",nu=(x,c)=>{const s=Math.abs(x).toLocaleString(loc,{minimumFractionDigits:c||0,maximumFractionDigits:c||0,useGrouping:true});return (x<0&&/[1-9]/.test(s)?"\u2212":"")+s;},pc=(x,c)=>{const v=nu(x,c);return (x>0&&/[1-9]/.test(v)?"+":"")+v+"%";};
+   const giorno=s=>{try{return new Date(String(s).slice(0,10)+"T12:00:00Z").toLocaleDateString(IT?"it-IT":"en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}catch(e){return String(s);}};
+   ev.oggi=T.oggi;for(const k of ["mercati","azioni","economie","paesi","tassi","fasi","calendario","onchain","portafogli","segnali"])ev[k]=()=>T[k];
+   ev.mercato=id=>T.mercati.find(x=>x.id==id)||null;ev.azione=id=>T.azioni.find(x=>x.id==id)||null;ev.eventi=t=>t?T.eventi.filter(x=>x.tipo==t):T.eventi;ev.frazionamenti=id=>T.split[id]||[];
+   ev.trova=t=>{if(T.trova[t])return T.trova[t];const w=String(t).toLowerCase();return T.mercati.concat(T.azioni).filter(x=>x.nome.toLowerCase().includes(w)||x.id.toLowerCase()==w).slice(0,6).map(x=>({id:x.id,tipo:x.tipo||"azione",nome:x.nome}));};
+   for(const f of ["prezzi","cot","bilanci","conti","dirigenti","dividendi","grandi","uscite","tipiUscite","fedStoria"])ev[f]=(...a)=>chiedi(f,a);
+   try{(0,eval)("("+d.calcoli+")")(ev,{num,IT,nu,pc,data:giorno,costo:id=>T.costi[id]==null?.1:T.costi[id]});
+    const F=Object.getPrototypeOf(async function(){}).constructor,r=await new F("ev",d.programma)(ev);postMessage({fine:JSON.parse(JSON.stringify(r===undefined?null:r))});}
+   catch(e){postMessage({guasto:String(e&&e.message||e).slice(0,200)});}};
+ };
+ const PAGINA=()=>`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob: data:"><script>
+let w=null;const su=x=>parent.postMessage(x,"*");
+addEventListener("message",e=>{if(e.source!==parent)return;const d=e.data;if(d.programma){const c="("+d.dentro+")()";try{try{w=new Worker(URL.createObjectURL(new Blob([c],{type:"text/javascript"})));}catch(x){w=new Worker("data:text/javascript;charset=utf-8,"+encodeURIComponent(c));}w.onmessage=m=>su(m.data);w.onerror=x=>su({guasto:"processo: "+(x.message||"").slice(0,120)});w.postMessage(d);}catch(x){su({guasto:"processo non avviato"});}}else if(d.stop){w&&w.terminate();}else w&&w.postMessage(d);});
+su({pronta:1});<\/script>`;
+ // le tabelle che il programma puo' leggere: dati di mercato, mai dati dell'account
+ function tabelle(ev,prog){const T={oggi:ev.oggi,mercati:ev.mercati(),azioni:ev.azioni(),economie:prova(ev.economie,[]),paesi:prova(ev.paesi,[]),tassi:prova(ev.tassi,null),fasi:prova(ev.fasi,[]),calendario:prova(ev.calendario,[]),onchain:/onchain/.test(prog)?prova(ev.onchain,null):null,portafogli:/portafogli/.test(prog)?prova(ev.portafogli,[]):[],segnali:prova(ev.segnali,null),eventi:prova(ev.eventi,[]),split:{},trova:{},costi:{}};
+  for(const m of prog.matchAll(/ev\.trova\(\s*(["'`])([^"'`$]{1,80})\1/g))T.trova[m[2]]=prova(()=>ev.trova(m[2]),[]);for(const a of T.azioni){const f=ev.frazionamenti(a.id);if(f.length)T.split[a.id]=f;}for(const m of T.mercati)T.costi[m.id]=prova(()=>ev.costo(m.id),.1);return T;}
+ const prova=(f,x)=>{try{const v=f();return v===undefined?x:v;}catch(e){return x;}},PUOI=new Set(["prezzi","cot","bilanci","conti","dirigenti","dividendi","grandi","uscite","tipiUscite","fedStoria"]);
+ async function esegui(programma,lin){if(typeof document=="undefined")throw new Error("solo nel browser");await A.ta.carica();const ev=A.banco(radice.D||(typeof D!="undefined"?D:{}),lin),T=S.prem()?tabelle(ev,programma):pulite(tabelle(ev,programma));
+  return await new Promise((si,no)=>{const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:0;height:0;border:0;left:-9px;top:-9px";let chiuso=false;
+   const via=()=>{if(chiuso)return;chiuso=true;clearTimeout(t);removeEventListener("message",sente);try{f.contentWindow.postMessage({stop:1},"*");}catch(e){}setTimeout(()=>f.remove(),30);},t=setTimeout(()=>{via();no(new Error("tempo scaduto"));},12000);
+   const sente=async e=>{if(e.source!==f.contentWindow||chiuso)return;const d=e.data||{};if(d.pronta){try{f.contentWindow.postMessage(JSON.parse(JSON.stringify({programma,lin,T,calcoli:A.calcoliPuri.toString(),dentro:DENTRO.toString()})),"*");}catch(x){via();no(x);}return;}
+    if(d.fine!==undefined){via();return si({r:d.fine,usati:ev._usati()});}if(d.guasto){via();return no(new Error(d.guasto));}
+    if(d.k!=null&&PUOI.has(d.f)){let v=null,er="";try{v=await ev[d.f](...(d.a||[]).slice(0,2).map(x=>typeof x=="string"?x.slice(0,40):x));}catch(x){er=String(x&&x.message||x).slice(0,120)||"dato non disponibile";}if(!chiuso)f.contentWindow.postMessage(er?{k:d.k,e:er}:{k:d.k,v},"*");}};
+   addEventListener("message",sente);f.srcdoc=PAGINA();document.body.appendChild(f);});}
+ // ================================================================= 2. DALLA RISPOSTA DEL PROGRAMMA ALLA CHAT
+ // nota e domande proposte le ripulisce gia' la chat (5_volto.js): qui restano testo semplice, altrimenti "S&P" diventa "S&amp;P"
+ const liscio=(s,n)=>String(s==null?"":s).replace(/\*\*/g,"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,n);
+ const testo=(s,n)=>es(String(s==null?"":s).replace(/\s+/g," ").trim().slice(0,n||900)).replace(/\*\*(.+?)\*\*/g,(m,x)=>B(x)).replace(/\*\*/g,"").replace(/\b([Dd]e|[Aa]|[Dd]a|[Nn]e|[Ss]u)l (?=(?:<b>)?(?:1|8|11|8\d|8\d\d)(?:,\d+)?\s?%)/g,"$1ll'"),num=x=>typeof x=="number"&&isFinite(x);
+ const GUAI=/undefined|\bNaN\b|\[object|Infinity|\$\{|https?:|\bwww\.|\bt\.me\b|@\w{3}/;
+ function componi(r){if(!r||typeof r!="object")return null;const p=(Array.isArray(r.p)?r.p:[]).filter(x=>typeof x=="string"&&x.trim()).slice(0,5);if(!p.length||GUAI.test(p.join(" ")))return null;
+  // risposta nella lingua sbagliata: non si mostra
+  const L0=S.lingua()=="en"?"en":"it",altra=x=>{const l=A.linguaParole(String(x).replace(/[*\d%.,]+/g," "));return !!l&&l!=L0;};if(altra(p[0]))return null;for(let i=p.length-1;i>0;i--)if(altra(p[i]))p.splice(i,1);const v=[];
+  const t=r.tabella;if(t&&Array.isArray(t.r)&&t.r.length&&Array.isArray(t.h)){const n=Math.min(5,t.h.length),R=t.r.filter(Array.isArray).slice(0,16).map(x=>Array.from({length:n},(_,i)=>testo(x[i]==null||x[i]===""?"–":x[i],60)));if(R.length&&!GUAI.test(JSON.stringify(R)))v.push({k:"tab",h:t.h.slice(0,n).map(x=>testo(x,40)),r:R});}
+  const g=r.grafico;if(g&&Array.isArray(g.x)&&Array.isArray(g.serie)&&g.serie.length&&g.x.length>1){const L=g.x.length,passo=Math.max(1,Math.ceil(L/260)),qui=i=>i%passo==0||i==L-1,s=g.serie.slice(0,3).filter(z=>Array.isArray(z.valori)&&z.valori.length==L).map((z,i)=>({n:testo(z.nome,30),v:z.valori.map(x=>num(x)?x:null).filter((_,j)=>qui(j)),c:["p","s","t"][i]}));
+   if(s.length){if(g.tipo=="barre"&&s.length==1&&L<=24)v.unshift({k:"barre",r:g.x.map((x,i)=>[testo(x,24),num(g.serie[0].valori[i])?g.serie[0].valori[i]:0,num(g.serie[0].valori[i])?S.nu(g.serie[0].valori[i],Math.abs(g.serie[0].valori[i])<100?1:0):"–"]),et:testo(g.titolo,70)});else v.unshift({k:"linea",x:g.x.filter((_,j)=>qui(j)).map(x=>String(x).slice(0,20)),s,et:testo(g.titolo,70)});}}
+  return {p:p.map(x=>testo(x)),v,b:[],s:(Array.isArray(r.s)?r.s:[]).filter(x=>typeof x=="string").slice(0,3).map(x=>liscio(x,110)).filter(x=>x&&!altra(x)),nota:r.limiti&&!altra(r.limiti)?liscio(r.limiti,360):"",solo:1,certo:1,misurato:1,calc:1,lettore:1,onesta:1};}
+ // BASIC: 5 risposte avanzate al giorno sui prezzi e sui dati aperti; posizioni dei fondi, segnali, stagionalita', dirigenti e grandi investitori restano Premium
+ const RIS=/\.(?:fondi|fondiPrima|indiceCot|segnale|dataCot|stagione|dirigentiCompratori|dirigentiVenditori|grandiCheHanno|grandiCheComprano|grandiCheVendono)\b|\bev\.(?:cot|grandi|segnali|dirigenti)\b/;
+ const pulite=T=>{T.mercati.forEach(m=>{m.fondi=m.fondiPrima=m.indiceCot=m.dataCot=m.stagione=null;m.segnale=0;});T.azioni.forEach(a=>{a.dirigentiCompratori=a.dirigentiVenditori=a.grandiCheHanno=a.grandiCheComprano=a.grandiCheVendono=null;});T.segnali=null;return T;};
+ // ================================================================= 3. QUANDO CHIEDERE
+ // dopo la risposta interna: se la domanda era lunga o l'agente interno non e' sicuro. Mai per messaggi delicati, comandi, conferme
+ const spento=()=>leggi().no===1,PRONTO=()=>typeof radice.ebAgenteAvanzate=="function"&&typeof document!="undefined";
+ function serve(q,r){if(!r||r.guardia||r.umano||r.fai||r.conferma&&!r.incerto||r.chiede||r.nascondi||r.lab||r.premessa&&r.solo||r.forn||r.lettore)return false;const n=A.norma(q).trim().split(" ").filter(w=>/[a-z0-9]/.test(w)).length;if(n<3)return false;if(r.incerto||r.prudente||r.parziale)return true;if(n>=14)return true;if(r.calcolo||r.certo||r.chiuso)return false;return n>=8&&A.capisci(q).pt<.9;}
+ // il collegamento lo fa il terminale (web/js/51_agente.js): questo file non vede mai l'accesso dell'utente
+ const chiama=async(corpo,ms)=>(await radice.ebAgenteAvanzate(corpo,ms))||{no:"guasto"};
+ const esito=(g,e)=>{if(g)chiama({gettone:g,esito:e},8000).catch(()=>{});};
+ // una riga sola, una volta al giorno, quando le risposte avanzate sono finite
+ function avviso(j){const g=oggi();if(leggi().av==g)return "";scrivi({av:g});return j.premium?tx(`Hai usato le ${j.limite} risposte avanzate di oggi: tornano domani. Intanto continuo io con quelle essenziali.`,`You have used today's ${j.limite} advanced answers: they are back tomorrow. Meanwhile I carry on with the essential ones.`):tx(`Hai usato le ${j.limite} risposte avanzate di oggi: tornano domani. Con Premium sono ${j.altri} al giorno.`,`You have used today's ${j.limite} advanced answers: they are back tomorrow. With Premium you get ${j.altri} a day.`);}
+  // "solo risposte interne" / "riattiva le risposte avanzate": si decide parlando, vale per questo dispositivo
+ function comando(q){const t=A.norma(q);if(t.split(" ").length>9)return null;const no=/\b(?:solo|usa solo|only|use only)\b.{0,20}\b(?:risposte interne|internal answers)\b|\b(?:spegni|disattiva|togli|niente|turn off|disable|no)\b.{0,14}\b(?:risposte avanzate|advanced answers)\b/.test(t),si=!no&&/\b(?:attiva|riattiva|accendi|turn on|enable)\b.{0,14}\b(?:risposte avanzate|advanced answers)\b/.test(t);if(!no&&!si)return null;scrivi({no:no?1:0});
+  return {p:[no?tx("Fatto: da qui in poi rispondo solo con i calcoli del terminale e le tue domande restano su questo dispositivo.","Done: from now on I answer only with the terminal's own calculations and your questions stay on this device."):tx("Fatto: le risposte avanzate sono attive.","Done: advanced answers are on.")],v:[],b:[],s:[no?tx("Riattiva le risposte avanzate","Turn on advanced answers"):tx("Analizza l'oro","Analyse gold")],solo:1,certo:1};}
+ async function migliora(q,r,passo=()=>{}){try{const c=STORIA.slice(-2);STORIA=STORIA.concat(String(q).slice(0,400)).slice(-4);if(!PRONTO()||spento()||Date.now()<fermoFino||!serve(q,r))return r;
+   // la scatola funziona su questo browser? si prova una volta sola, prima di consumare una domanda dell'utente
+   if(!await(SCATOLA=SCATOLA||esegui("return {p:['ok']}","it").then(()=>true,e=>{console.warn("[EdgeValor] agente: scatola non disponibile",e.message);try{radice.ebErrore&&ebErrore("Agente, scatola",e);}catch(_){}return false;})))return r;
+   passo(tx("Leggo meglio la domanda","Reading the question more closely"));const j=await chiama({d:String(q).slice(0,600),l:S.lingua()=="en"?"en":"it",c},24000);ULT={quando:Date.now(),no:j.no||"",libreria:!!j.libreria,restano:j.restano};
+   if(!j.programma){if(j.no=="limite"){fermoFino=Date.now()+6e5;const a=avviso(j);if(a)r.p=(r.p||[]).concat(a);}else if(j.no)fermoFino=Date.now()+(j.no=="guasto"||j.no=="rete"?6e4:6e5);return r;}
+   if(!S.prem()&&RIS.test(j.programma)){esito(j.gettone,"riuscito");const c=S.chiuso(null,tx("Per questa domanda servono posizioni degli investitori, segnali o stagionalità.","This question needs investor positions, signals or seasonality."));return r.incerto||r.prudente?Object.assign({v:[],s:r.s||[]},c,{capito:r.capito,lingua:r.lingua}):r;}
+   passo(tx("Faccio il calcolo sui dati del terminale","Running the calculation on the terminal's data"));let z=null;try{z=await esegui(j.programma,S.lingua()=="en"?"en":"it");}catch(e){esito(j.gettone,"rotto");console.warn("[EdgeValor] agente: calcolo avanzato",e.message);try{radice.ebErrore&&ebErrore("Agente, calcolo avanzato",new Error(String(e.message).slice(0,80)));}catch(_){}return r;}
+   if(z.r&&z.r.guardia&&A.gd.per){const g=A.gd.per(z.r.guardia,q);return g?Object.assign({v:[],b:[],s:[]},g,{capito:r.capito}):r;}
+   const w=componi(z.r);if(!w){esito(j.gettone,"rotto");return r;}esito(j.gettone,"riuscito");w.gettone=j.gettone||null;
+   // la prima volta su questo dispositivo si dice chi legge la domanda, e come tenerla in casa
+   if(!leggi().detto){scrivi({detto:1});w.nota=(w.nota?w.nota+" ":"")+tx("Per le domande più complesse il testo, senza i tuoi dati, è letto da un servizio esterno. Se preferisci, scrivi «solo risposte interne».","For harder questions the text, without your data, is read by an external service. If you prefer, write “only internal answers”.");}w.capito=r.capito;w.lingua=r.lingua;w.fonti=(z.usati||[]).filter(u=>u[1]).slice(0,4).map(u=>es(u[0])+" "+S.data(u[1]));return A.co&&A.co.verifica?A.co.verifica(w,null,null):w;
+  }catch(e){console.warn("[EdgeValor] agente: risposte avanzate",e);return r;}}
+ A.lt={DENTRO,RIS,comando,migliora,serve,esegui,componi,voto:(r,v)=>{if(r&&r.gettone)esito(r.gettone,v>0?"su":"giu");},azzera:()=>{STORIA=[];},riparti:()=>{fermoFino=0;},accese:x=>{if(x==null)return !spento();scrivi({no:x?0:1});return x;},stato:()=>({accese:!spento(),ultima:ULT,fermoFino}),prova:(p,l)=>esegui(p,l||"it").then(z=>componi(z.r))};
+})(typeof globalThis!="undefined"?globalThis:window);

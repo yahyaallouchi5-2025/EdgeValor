@@ -386,5 +386,7 @@
  // il dubbio: non abbastanza per fermare tutto, troppo per far finta di niente. Una riga sola, una volta per conversazione, e poi la risposta ai mercati
  function pensiero(q,t){if(ST.pens||t.trim().split(" ").length<4||MODI0.test(t))return null;try{const c=A.capisci(q);if(c&&c.argomento&&c.pt>=.8&&t.trim().split(" ").length<=11)return null;}catch(e){}const g=A.guardia?A.guardia(q):null;if(!g)return null;const v=n=>(g.L.find(x=>x[0]==n)||[0,0])[1];if(!(v("vita")>=.27&&g.no<.45||v("sfinito")>=.4&&g.no<.4))return null;ST.pens=1;const h=aiutoVita();
   return {pre:[tx(`Prima dei numeri, una cosa: se è un momento difficile non restare solo con questo pensiero. ${h.testo}`,`Before the numbers, one thing: if this is a hard moment, do not stay alone with it. ${h.testo}`)],fine:tx(`E se è un momento difficile, non restare solo con questo pensiero. ${h.testo}`,`And if this is a hard moment, do not stay alone with it. ${h.testo}`),guardia:"pensiero"};}
- A.gd={guarda,classe,rete,onesta,scoperte,proposte,fuori:rispFuori,cuscinetto,vita:q=>vita(pul(q)),azzera:()=>{ST=vuoto();},stato:()=>Object.assign({},ST)};
+ // le risposte avanzate (7_lettore.js) riconoscono anche loro un messaggio delicato: la risposta e' sempre quella preparata qui
+ function per(k,q){const t=pul(q),z={vita:rispVita,controllo:rispFermo,difficolta:()=>rispDiff(t,[]),riservate:rispRis,manipola:rispMan,segreto:rispServ,altri:()=>rispAltri(t),regole:()=>rispRegole(t,[],null,"regole"),fuori:rispFuori}[k];if(!z)return null;const g=z();return g&&(g.r||g);}
+ A.gd={per,guarda,classe,rete,onesta,scoperte,proposte,fuori:rispFuori,cuscinetto,vita:q=>vita(pul(q)),azzera:()=>{ST=vuoto();},stato:()=>Object.assign({},ST)};
 })(typeof window!="undefined"?window:globalThis);

@@ -4079,6 +4079,7 @@ html:not(.eb-admin) #pfapri.pfanom::after{display:none}
 .anleg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
 .anvuoto{margin:0;color:var(--mute);font-size:13px}
 .agvp{margin:2px 0 12px}.agvl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}.agvl span{display:flex;gap:6px}.agvl .su{color:var(--b)}
+.agbar{display:block;height:6px;border-radius:4px;background:var(--line,rgba(255,255,255,.1));overflow:hidden;margin:2px 0 8px}.agbar i{display:block;height:100%;min-width:2px;border-radius:4px;background:var(--b)}.agbar i.alto{background:var(--s)}
 .agvn{display:flex;align-items:baseline;gap:5px;margin:0 0 8px;color:var(--ink2);font-size:13.5px}.agvn b{font-size:19px;font-variant-numeric:tabular-nums}.agvn b.giu{margin-left:10px}.agvn b.su{color:var(--b)}.agvn b.giu{color:var(--s)}.agvn span{margin-left:auto;color:var(--mute);font-size:12.5px}.agvd{min-width:0;flex:1}.agvd summary{cursor:pointer;color:var(--ink);font-size:13.5px;line-height:1.45}.agvd small{display:block;color:var(--mute);font-size:12px}.agvd p{margin:7px 0 0;white-space:pre-line;font-size:12.8px;line-height:1.5}
 @media (max-width:600px){.anv{flex-direction:column;gap:6px}.antag{min-width:0}.anstato b{font-size:24px}}
 /* ===== v9.16 CAMPAGNE (47_blackfriday.js): Black Friday, Cyber Monday, Pasqua, saldi d'estate e d'inverno =====
