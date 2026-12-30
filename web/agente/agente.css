@@ -13,7 +13,9 @@
  .agx-man{display:none}
 }
 @media (min-width:901px){html.agp #tvmodal{right:432px;width:auto}html.agp .nvchat,html.agp .pfpop{z-index:1110}html.agp .ptmod{right:432px}}.agfig:has(.agtip:not([hidden])){position:relative;z-index:3}
-@media (min-width:1240px){html.agp .wrap{margin-right:432px;transition:margin .26s cubic-bezier(.2,.8,.2,1)}}
+@media (min-width:1240px){html.agp .wrap{margin-right:432px;transition:margin .26s cubic-bezier(.2,.8,.2,1)}html.agp .azpan{right:432px}}
+/* scheda del titolo accanto all'agente: stessa soglia di sempre (1100 px di spazio vero) per passare a una colonna sola */
+@media (min-width:1240px) and (max-width:1532px){html.agp .azgrid{grid-template-columns:1fr}html.agp .azgrid .azmini{grid-template-columns:repeat(3,minmax(0,1fr))}html.agp .azgrid>.azdx{margin-top:0}}
 /* portatili piccoli con l'agente accanto: la tabella dei Paesi lascia la volatilita' a un anno (resta quella a un mese) e stringe le intestazioni */
 @media (min-width:1240px) and (max-width:1365px){html.agp .per .pec-vl{display:none}html.agp .per{grid-template-columns:minmax(158px,1.7fr) repeat(7,minmax(0,1fr));gap:0 7px;padding-left:13px;padding-right:13px}html.agp .per .pen span{overflow:hidden;text-overflow:ellipsis}html.agp .pegr em:nth-of-type(3){grid-column:7/9}html.agp .peth .pen,html.agp .peth button.pec{letter-spacing:0;font-size:10.6px}html.agp .per .pec{font-size:13.2px}html.agp .per .pec-su{font-size:12.4px}html.agp .per .pereg{padding:3px 8px}}
 @media (max-width:900px){
@@ -187,6 +189,8 @@
 @media print{.ag,.agnota,.agvisita,.agfaro{display:none!important}}
 /* --- finestre del terminale aperte accanto all'agente (computer): restano nello spazio della pagina */
 @media (min-width:901px){html.agp .cmodal{right:432px}}
+/* grafico o scheda del titolo a tutta altezza: l'agente prende tutta la colonna, senza un pezzo della barra in alto che spunta tagliato */
+@media (min-width:901px){html.azaperto .ag,html:has(#tvmodal:not([hidden])) .ag{top:0}}
 /* --- messaggio breve sopra il campo ("Note spente", "Testo lungo...") */
 .agdetto{align-self:center;margin:6px 16px 0;padding:7px 13px;border-radius:99px;background:#1b212c;color:#cfd6e2;font-size:12.6px;line-height:1.35;text-align:center;flex:none;animation:agsu .2s both}
 /* --- poco spazio in altezza (telefono girato, tastiera aperta): restano conversazione e campo; l'avvertenza passa nella testata */
