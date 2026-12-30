@@ -7275,6 +7275,13 @@ html.ridotta .blogo b{display:none}html.ridotta .blogo{justify-content:center;fl
 .vfc-fr input,.vfc-fr select{box-sizing:border-box;width:108px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px system-ui;text-align:center;padding:0 8px;appearance:textfield;-moz-appearance:textfield}
 .vfc-fr select{width:164px;appearance:auto;text-align:left}
 .vfc-fr input:focus,.vfc-fr select:focus{outline:none;border-color:var(--acc)}
+/* v9.700 indicatore creato dall'utente: nome e formula modificabili, controllo mentre si scrive */
+.vfc-fr.col{flex-direction:column;align-items:stretch;gap:7px}
+.vfc-fr.col input,.vfc-fr.col textarea{width:100%;text-align:left;padding:0 12px;box-sizing:border-box}
+.vfc-fr.col textarea{height:auto;min-height:118px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.vfc-fr.col textarea:focus{outline:none;border-color:var(--acc)}
+.vfc-fre{font:600 13px/1.4 system-ui;color:var(--s);font-style:normal}
+.vfc-fip .ok:disabled{opacity:.45;cursor:not-allowed}
 .vfc-fco{display:flex;gap:9px}
 .vfc-fin .vfc-fco button{all:unset;box-sizing:border-box;width:26px;height:26px;border-radius:50%;cursor:pointer}
 .vfc-fin .vfc-fco button.on{box-shadow:0 0 0 2px var(--card2,#0f1319),0 0 0 4px #fff}

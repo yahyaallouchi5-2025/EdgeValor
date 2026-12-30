@@ -279,6 +279,7 @@ const EB_IND=(function(){
  // valori di un indicatore: quelli scelti, riportati dentro i limiti; mancanti o non validi = predefiniti
  function valori(id,v){const d=per[id],o={};if(!d)return o;for(const p of d.par){let x=v&&v[p.k];
    if(p.scelte)o[p.k]=p.scelte.includes(x)?x:p.def;else{x=typeof x=="number"&&isFinite(x)?x:p.def;o[p.k]=Math.min(p.max,Math.max(p.min,x));}}
+  if(d.tuo){o.f=String(v&&v.f||"").slice(0,900);o.n=String(v&&v.n||"").replace(/[<>"]/g,"").slice(0,48);if(v&&v.d)o.d=String(v.d).replace(/[<>]/g,"").slice(0,300);}   // v9.700 indicatore creato dall'utente: formula del laboratorio, nome, spiegazione
   if(v){if(v.da!=null)o.da=v.da;if(v.sess)o.sess=v.sess;}return o;}
  function calcola(id,K,v){const d=per[id];if(!d||!K||!K.c||!K.c.length)return null;if(d.vol&&!(K.v&&K.v.some(x=>x>0)))return null;
   if(d.btc&&!ocDati())return null;   // senza volume vero l'indicatore non si calcola
