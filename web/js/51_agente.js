@@ -8,7 +8,7 @@
    DOVE SI APRE: computer = pulsante "Agente" accanto alla ricerca, e la voce "Chiedi all'Agente" sotto i risultati della
    ricerca; telefono = bolla in basso a destra, che si nasconde mentre si scorre verso il basso e torna scorrendo verso l'alto.
    Sul telefono la bolla prende il posto della stellina delle Novita' (il numero resta sulla bolla; le Novita' sono nel menu).
-   CHI LO VEDE: AGENTE_TUTTI=false = solo l'account fondatore (html.eb-admin, 36_account.js), per provarlo dal vivo prima degli altri
+   CHI LO VEDE: AGENTE_TUTTI=true = tutti, dal 30/12/2026 (Ya, 20:33: "Rendilo pubblico per tutti"); false = solo l'account fondatore (html.eb-admin, 36_account.js), per provarlo dal vivo prima degli altri
    (Ya, 30/12/2026); la classe arriva dopo la lettura dell'account, quindi si aspetta. Per aprirlo a tutti: AGENTE_TUTTI=true.
    DEBUG (F12): ebAgenteApri("com'è messo l'oro?") */
 /* ---------- LA SCATOLA NERA DELL'AGENTE (Ya, 30/12/2026: "al primo tentativo ha crashato... mi piacerebbe che i log registrassero queste anomalie") ----------
@@ -35,7 +35,7 @@ window.ebNero=(function(){
  setInterval(()=>{ferma();if(st&&st.vivo&&!document.hidden&&st.p!="fermo"){st.b=Date.now();scrivi(st);}},1000);
  return {passo,leggi:()=>({ora:st,storia:(()=>{try{return JSON.parse(localStorage.getItem(K+"Storia"))||[];}catch(e){return [];}})()}),prova:()=>{passo("prova");removeEventListener("pagehide",pausa);st.b=Date.now();scrivi(st);st=null;}};
 })();
-const AGENTE_TUTTI=false;
+const AGENTE_TUTTI=true;
 try{(function(){
  const h=document.documentElement,tag=document.getElementById("ebapp"),V=tag&&tag.getAttribute("data-agente");if(!V)return;         // versione senza i file dell'agente (PC, prove)
  // 30/12/2026 (Ya: "dopo qualche secondo si trasforma in agente"): il riconoscimento dell'account arriva dopo un paio di secondi e intanto si vedeva la stellina delle Novita'.

@@ -273,7 +273,7 @@
  // se la prima lettura non e' sicura e nella frase ci sono parole scritte male, si rilegge con le parole corrette: vale solo se cosi' diventa chiara
  // ogni risposta passa dal controllo di onesta' (3x_guardiano.js): le cifre della domanda che non sono entrate nella risposta si dichiarano
  async function chiedi(q,opz={}){const r=await chiedi0(q,opz);try{return A.gd&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg?A.gd.onesta(q,r):r;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
- async function chiedi0(q,opz={}){
+ async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
   if(A.qu&&!opz.pm&&!opz.forza&&!opz.seg&&!opz.corr){let z=null;try{await S.aggiorna();const u=String(q||"").trim().slice(0,600);S.lingua(A.linguaParole(u)||(M.n?S.lingua():typeof EB_LANG!="undefined"?EB_LANG:"it"));const OG=u?A.oggetti(u).O:[];z=u?(A.gd&&A.gd.guarda(u,OG,M))||A.qu.premesse(u,OG):null;}catch(e){console.warn("[EdgeValor] agente: premesse",e);try{radice.ebErrore&&ebErrore("Agente, premesse",e);}catch(_){}}
    if(z){if(z.r&&z.r.guardia||z.guardia)console.info("[EdgeValor] agente: guardiano",z.guardia||z.r.guardia);let r=z.solo?chiudi({p:z.pre,v:[],b:[],s:z.s||[],solo:1,premessa:1},q,null,null,"def",A.capisci(q)):z.r?chiudi(Object.assign({v:[],b:[],s:[]},z.r),q,null,null,"def",A.capisci(q)):await chiedi(z.q2||q,Object.assign({},opz,{pm:1}));
     if(z.fine&&r&&!r.incerto){if(r.umano||r.mente||r.metodo||r.calcolo)r.p=(r.p||[]).concat(z.fine);else r.p=z.pre.concat(r.p||[]);r.guardia=z.guardia;M.r=r;}   // il caso dubbio: a chi racconta una perdita la riga va in fondo, dopo la risposta umana
@@ -309,7 +309,7 @@
   if(chiaro){const w=await spezza();if(w)return w;}
   // piu' condizioni nella stessa domanda ("i mercati dove i fondi sono carichi ma stanno gia' riducendo"): si calcola sulla tavola di tutti i dati (3t_tavola.js)
   if(!opz.forza&&!opz.seg&&A.ta&&!truffa(t)){let r=null;try{if(A.id)await A.id.pronto(opz.attesa||1600);// chi ha risposto per ultimo (A.filo) tiene il filo: "e con 3 deviazioni?" va a lui, non a un altro modulo
-   const GIRO=[["pv",A.pv&&(()=>A.pv.domanda(qg,x.oggetti,passo,M))],["cn",A.cn&&(()=>A.cn.domanda(q,x.oggetti,passo,M))],["an",A.an&&(()=>A.an.domanda(q,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.domanda(q,x.oggetti,passo,M))],["nt",A.nt&&(()=>A.nt.reazione(q,x.oggetti,passo,M))],["qu",A.qu&&(()=>A.qu.domanda(q,x.oggetti,passo,M))],["ta",()=>A.ta.domanda(q,x.oggetti,passo,M)]];
+   const GIRO=[["pv",A.pv&&(()=>A.pv.domanda(qg,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.forte(q,x.oggetti)?A.gc.domanda(q,x.oggetti,passo,M):null)],["cn",A.cn&&(()=>A.cn.domanda(q,x.oggetti,passo,M))],["an",A.an&&(()=>A.an.domanda(q,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.domanda(q,x.oggetti,passo,M))],["nt",A.nt&&(()=>A.nt.reazione(q,x.oggetti,passo,M))],["qu",A.qu&&(()=>A.qu.domanda(q,x.oggetti,passo,M))],["ta",()=>A.ta.domanda(q,x.oggetti,passo,M)]];
    if(A.filo){const k=GIRO.findIndex(g=>g[0]==A.filo);if(k>0)GIRO.unshift(...GIRO.splice(k,1));}
    for(const [n,f] of GIRO){if(!f)continue;r=await f();if(r){A.filo=n;break;}}}catch(e){console.warn("[EdgeValor] agente: tavola",e);try{radice.ebErrore&&ebErrore("Agente, tavola",e);}catch(_){}}if(r){const w=chiudi(r,q0,r.mercato||null,null,"confronto",x);if(w)w.prima=M0;return w;}}
   {const w=await spezza();if(w)return w;}

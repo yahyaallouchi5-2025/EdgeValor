@@ -38,5 +38,7 @@ const TRAPPOLE=[
  // Basic: la stessa domanda chiusa riceve la spiegazione, mai i numeri e mai una porta chiusa e basta
  global.EB_PREMIUM=false;lin("it");for(const h of chiusi.slice(0,40)){const b=A.an.basic[h.n];if(b)ok(b[0].split(" ").length>=12,h.n+": spiegazione troppo corta");}global.EB_PREMIUM=true;
  // 4) solo fondatore finche' non si apre a tutti
+ // v9.703 a voce "l'oro" arriva scritto "loro" (foto di Ya, 30/12/2026)
+ {const f=global.EB_AGENTE.orecchio;for(const [a,b] of [["Analizza loro","Analizza l'oro"],["quanto vale loro oggi","quanto vale l'oro oggi"],["prezzo di loro","prezzo dell'oro"],["cosa fanno loro","cosa fanno loro"],["i fondi e le loro posizioni","i fondi e le loro posizioni"],["come vanno loro due","come vanno loro due"]])ok(f(a)===b,"orecchio "+a);}
  ok(/AGENTE_TUTTI=(?:false|true)/.test(fs.readFileSync(path.join(R,"web/js/51_agente.js"),"utf8")),"interruttore dell'agente");ok(/LAB_TUTTI=(?:false|true)/.test(fs.readFileSync(path.join(R,"web/js/13c_candele.js"),"utf8")),"interruttore del laboratorio");
  for(const a of avvisi)errori.push("avviso: "+a);log(n+" prove, "+errori.length+" problemi");errori.slice(0,40).forEach(e=>log(" - "+e));process.exit(errori.length?1:0);})();

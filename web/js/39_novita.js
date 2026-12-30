@@ -16,6 +16,7 @@
     che ci fossero errori gravi. Correzioni e difetti si spiegano a Ya, non qui. Il test test_novita_tono_9658 lo verifica
     sulle voci dal 25/12/2026 in poi. */
  const NOVITA=[
+  {d:"2026-12-30T21:00",t:"Agente EdgeValor: chiedi ai dati del terminale",x:"Scrivi o parla: l'Agente risponde con i dati del terminale su mercati, portafogli, aziende e conti pratici, e ti porta alla scheda giusta. Lo trovi in alto accanto alla ricerca; su telefono nel pulsante in basso."},
   {d:"2026-12-27T20:20",t:"Azionario: ampiezza USA e concentrazione delle Magnifiche 7",x:"Due righe che compaiono solo quando il dato è informativo: la quota di titoli USA sopra la media a 200 giorni quando scende sotto il 50%, e il distacco delle Magnifiche 7 dall'S&P 500 quando supera 10 punti in 3 mesi. Nel fumetto (i) la frequenza storica."},
   {d:"2026-12-27T19:50",t:"Alert di prezzo a mercato chiuso",x:"Gli alert su oro e argento si creano anche a mercato chiuso: la finestra mostra l'ultimo prezzo del grafico."},
   {d:"2026-12-27T13:30",t:"Segnali: nuova regola sul punteggio Mercato",x:"Il punteggio Mercato entra nel punteggio finale quando il modello spiega almeno il 30% dei movimenti dello strumento. Negli altri casi il segnale usa il COT. La regola si applica dal prossimo report COT.",s:"pairs",cambio:true},
