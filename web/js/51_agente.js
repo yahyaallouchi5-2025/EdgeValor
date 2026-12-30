@@ -48,9 +48,9 @@ try{(function(){
  oss.observe(h,{attributes:true,attributeFilter:["class"]});
  function parte(){
  const EN=EB_LANG=="en",L=(i,e)=>EN?e:i,pc=matchMedia("(min-width:901px)");
- const EV='<span class="agv" aria-hidden="true"><svg viewBox="0 0 40 40"><g style="stroke:url(#agvg)"><circle class="agr" cx="20" cy="20" r="18.2"/><path d="M11 13.2h8M11 20h6.6M11 26.8h8M11 13.2v13.6M20.6 13.2l5.2 13.6 5-13.6"/></g></svg></span>';
+ const EV='<span class="agv" aria-hidden="true"><i class="aglu"><b></b></i><svg viewBox="0 0 32 32"><rect class="agq" x="1" y="1" width="30" height="30" rx="9"/><path d="M14 8.5H7.5V23.5H13M7.5 16H11.5M14 8.5L19 23.5L24.5 8.5"/></svg></span>';
  // la sfumatura del marchio sta in un disegno sempre presente: dentro un elemento nascosto il browser non la userebbe
- document.body.insertAdjacentHTML("beforeend",'<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="agvg" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="38" y2="38"><stop offset="0" stop-color="#35e0c8"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs></svg>');
+ document.body.insertAdjacentHTML("beforeend",'<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="agvg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="26" y2="26"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#5b9bff"/></linearGradient></defs></svg>');
  const u=n=>n+"?v="+V;
  let base=null,rete=null;
  let cod=null,sti=null,ko=0;const script=src=>cod||(cod=new Promise((si,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>{if(window.ebAgente&&ebAgente.apri)return si();cod=null;s.remove();no(new Error("agente.js non letto da questo browser"));};s.onerror=()=>{cod=null;s.remove();no(new Error("file non scaricato: "+src));};document.head.appendChild(s);}));
