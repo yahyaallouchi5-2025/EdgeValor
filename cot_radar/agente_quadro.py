@@ -17,10 +17,14 @@ COSA SCRIVE: <sito>/orari/agente_quadro.json
                           v: volatilita' annua a 20 sedute, vp: su 100 giorni dell'archivio, quanti erano piu' calmi,
                           s: movimento normale di una settimana in %, g60: movimento medio di un giorno (60 sedute, %),
                           l: 30 punti per il mini grafico (partenza 100),
+                          dd: drawdown massimo degli ultimi 5 anni in %,
+                          st: 12 mesi [anni, anni in rialzo, risultato tipico %] sugli ultimi 25 anni, come la risposta "come va di solito a gennaio?",
+                          k: {guida: [correlazione 63 sedute, 252 sedute, quanto si muove per ogni +1% della guida, anni con lo stesso segno, anni]}
+                             verso dollaro, S&P 500, petrolio, oro e Treasury a 10 anni ("se il dollaro perde il 3%", "slegato dal dollaro"),
                           f: prossima finestra stagionale, SOLO se affidabile {dal, al, su, n, med, verso}}},
    "c": [[simbolo A, simbolo B, correlazione a 63 sedute, a 252 sedute, segno abituale]]}
 
-PREMIUM: la tendenza e la stagionalita' dei mercati sono dati Premium. Il file completo e' protetto (premium.file_premium);
+PREMIUM: la tendenza, la stagionalita' (f, st) e i legami (k) dei mercati sono dati Premium. Il file completo e' protetto (premium.file_premium);
   il Basic riceve in chiaro solo le righe degli strumenti gia' aperti a lui (APERTI) e senza finestre stagionali,
   tranne EUR/USD che ha anche quella (assaggio aperto a tutti dalla v9.650).
 MAI BLOCCANTE: senza questo file l'agente funziona lo stesso, con le idee che nascono dalle sole posizioni COT.
@@ -53,6 +57,11 @@ LEGAMI = (("XAUUSD.FOREX", "DXY.INDX", -1), ("XAUUSD.FOREX", "IEF.US", 1), ("XAU
           ("GSPC.INDX", "VIX.INDX", -1), ("GSPC.INDX", "IEF.US", 0), ("USO.US", "USDCAD.FOREX", -1), ("CPER.US", "AUDUSD.FOREX", 1),
           ("N225.INDX", "USDJPY.FOREX", 1), ("BTC-USD.CC", "NDX.INDX", 1), ("EURUSD.FOREX", "GBPUSD.FOREX", 1),
           ("GDAXI.INDX", "GSPC.INDX", 1), ("EEM.US", "DXY.INDX", -1))
+
+
+# le guide: chi muove gli altri. Il legame si misura anno per anno: vale solo se il segno si ripete
+GUIDE = {"DXY": "DXY.INDX", "SP500": "GSPC.INDX", "WTI": "USO.US", "GOLD": "XAUUSD.FOREX", "US10Y": "IEF.US"}
+ANNI_MESI = 25                      # la stessa finestra della risposta sulla stagionalita' (web/agente/3_ragiona.js, stagPeriodo)
 
 
 def _pulisci(d):
@@ -111,7 +120,57 @@ def riga(d):
             "y": round((p[j] / p[max(0, i - 1)] - 1) * 100, 2), "m": round(m, 6 if m < 10 else 2), "d": round((p[j] / m - 1) * 100, 1),
             "hi": round(max(p[un_anno:]), 6 if p[j] < 10 else 2), "lo": round(min(p[un_anno:]), 6 if p[j] < 10 else 2),
             "g60": round(_vol(p, 60, j) / math.sqrt(252), 3), "v": round(v, 1), "vp": round(100 * sum(1 for x in storia if x < v) / len(storia)), "s": round(v / math.sqrt(52), 2),
-            "l": [round(100 * p[k] / p[passo[0]], 1) for k in passo]}
+            "l": [round(100 * p[k] / p[passo[0]], 1) for k in passo], "dd": drawdown5(p, q), "st": mesi_soliti(s)}
+
+
+def mesi_soliti(s):
+    """12 righe [anni, anni in rialzo, risultato tipico %]: ultima chiusura del mese contro l'ultima del mese prima, sui 25 anni CHIUSI prima di
+    quello in corso, come la scheda Stagionalita' (10c_stag_smart.js, finestraScelta); None sotto 8 anni."""
+    from statistics import median
+    fine = {}
+    for g, c in s:
+        fine[g[:7]] = c
+    k, anno = sorted(fine), int(s[-1][0][:4])
+    mesi = [[] for _ in range(12)]
+    for a, b in zip(k, k[1:]):
+        if anno - ANNI_MESI <= int(b[:4]) < anno:
+            mesi[int(b[5:7]) - 1].append((fine[b] / fine[a] - 1) * 100)
+    out = []
+    for m in mesi:
+        out.append([len(m), sum(1 for x in m if x > 0), round(median(m), 2)] if len(m) >= 8 else None)
+    return out if any(out) else None
+
+
+def drawdown5(p, q):
+    """Drawdown massimo % sugli ultimi 5 anni di chiusure (q = chiusure in un anno)."""
+    alto, dd = 0, 0
+    for x in p[-5 * q:]:
+        alto = max(alto, x)
+        dd = max(dd, 1 - x / alto)
+    return round(100 * dd, 1)
+
+
+def guida(a, b):
+    """Legame tra un mercato e la sua guida: [corr 63, corr 252, mossa per ogni +1% della guida, anni con lo stesso segno, anni misurati], None se corto."""
+    A, B = dict(a), dict(b)
+    g = sorted(set(A) & set(B))
+    if len(g) < 260:
+        return None
+    x = [math.log(A[g[i]] / A[g[i - 1]]) for i in range(1, len(g))]
+    y = [math.log(B[g[i]] / B[g[i - 1]]) for i in range(1, len(g))]
+
+    def misura(u, w):
+        n = len(u)
+        mu, mw = sum(u) / n, sum(w) / n
+        su, sw = sum((v - mu) ** 2 for v in u), sum((v - mw) ** 2 for v in w)
+        c = sum((v - mu) * (z - mw) for v, z in zip(u, w))
+        return (c / math.sqrt(su * sw), c / sw) if su and sw else (0, 0)
+    anno, beta = misura(x[-252:], y[-252:])
+    per = {}
+    for i in range(1, len(g)):
+        per.setdefault(g[i][:4], []).append(i - 1)
+    segni = [misura([x[i] for i in v], [y[i] for i in v])[0] for a_, v in sorted(per.items())[-10:] if len(v) >= 120]
+    return [round(misura(x[-63:], y[-63:])[0], 2), round(anno, 2), round(beta, 2), sum(1 for c in segni if c * anno > 0), len(segni)]
 
 
 def correlazione(a, b, n):
@@ -137,11 +196,18 @@ def finestra(smart):
     return None
 
 
-def calcola(d1, smart=None, forn=None):
-    """d1 = {simbolo: [[giorno, o, h, l, c], ...]}, smart = {simbolo: blocco "smart" della Stagionalita'} -> il quadro.
+def _unisci(d, x):
+    """La storia lunga (d1x) davanti al giornaliero (d1), come fa il grafico: solo i giorni piu' vecchi del primo di d1."""
+    return [r for r in x if r and r[0] < d[0][0]] + d if x and d else d
+
+
+def calcola(d1, smart=None, forn=None, lunghe=None):
+    """d1 = {simbolo: [[giorno, o, h, l, c], ...]}, smart = {simbolo: blocco "smart" della Stagionalita'}, lunghe = {simbolo: storia dal 2000} -> il quadro.
     forn = schede dei nuovi fornitori (forniture.py): i loro mercati entrano nel quadro senza toccare l'elenco MERCATI."""
     from . import forniture
     m, nuovi = {}, forniture.simboli(forn) if forn else set()
+    if lunghe:
+        d1 = {s: _unisci(sorted(d or [], key=lambda r: r[0]), lunghe.get(s)) for s, d in d1.items()}
     for sym, d in sorted(d1.items()):
         if sym not in MERCATI and sym not in nuovi:
             continue
@@ -167,6 +233,12 @@ def calcola(d1, smart=None, forn=None):
             v = correlazione(d1[a], d1[b], 63), correlazione(d1[a], d1[b], 252)
             if None not in v:
                 c.append([a, b, v[0], v[1], segno])
+    puliti = {s: _pulisci(d) for s, d in d1.items()}
+    for s, r in m.items():                                                  # i legami con le guide, misurati anno per anno
+        k = {n: guida(puliti[s], puliti[g]) for n, g in GUIDE.items() if g in puliti and g != s}
+        k = {n: v for n, v in k.items() if v}
+        if k:
+            r["k"] = k
     q = {"al": al, "v": 1, "m": m, "c": c}
     if forn and (forn["mercati"] or forn["dati"]):
         # un mercato nuovo senza candele nel ramo non si promette: resta fuori finche' non arrivano
@@ -187,14 +259,15 @@ def parte_basic(q):
     from . import forniture
     f = q.get("forn")
     ap = set(APERTI) | ({x["s"] for x in f["mercati"] if not x["p"]} if f else set())
-    m = {s: ({k: v for k, v in r.items() if k != "f"} if s != "EURUSD.FOREX" else r) for s, r in q["m"].items() if s in ap}
+    chiusi = ("f", "st", "k")
+    m = {s: {k: v for k, v in r.items() if k not in chiusi or k != "k" and s == "EURUSD.FOREX"} for s, r in q["m"].items() if s in ap}
     b = {"al": q["al"], "v": q["v"], "m": m, "c": [x for x in q["c"] if x[0] in APERTI and x[1] in APERTI]}
     if f:
         b["forn"] = forniture.parte_basic(f)
     return b
 
 
-def nel_sito(d1, smart, dest):
+def nel_sito(d1, smart, dest, lunghe=None):
     """Scrive <dest>/agente_quadro.json: completo e protetto per Premium, con in chiaro la sola parte Basic. -> n. mercati."""
     from . import forniture, premium
     try:
@@ -202,7 +275,7 @@ def nel_sito(d1, smart, dest):
     except Exception as e:                                               # noqa: BLE001  una scheda sbagliata non ferma il quadro
         log.warning("forniture non lette (%s: %s)", type(e).__name__, e)
         forn = None
-    q = calcola(d1, smart, forn)
+    q = calcola(d1, smart, forn, lunghe)
     if not q:
         log.warning("quadro dell'agente: nessuna storia giornaliera, file non scritto")
         return 0
@@ -220,7 +293,12 @@ if __name__ == "__main__":
         if n.endswith(".json"):
             with open(os.path.join(sys.argv[1], n), encoding="utf-8") as fh:
                 D1[n[:-5]] = json.load(fh).get("d")
-    Q = calcola(D1)
+    X, DX = {}, os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "d1x")
+    for n in sorted(os.listdir(DX)) if os.path.isdir(DX) else []:
+        if n.endswith(".json"):
+            with open(os.path.join(DX, n), encoding="utf-8") as fh:
+                X[n[:-5]] = json.load(fh).get("d")
+    Q = calcola(D1, lunghe=X)
     if len(sys.argv) > 2:
         with open(sys.argv[2], "w", encoding="utf-8") as fh:
             json.dump(Q, fh, separators=(",", ":"))
