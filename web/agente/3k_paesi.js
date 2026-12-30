@@ -18,7 +18,7 @@
  // codice a 3 lettere (oggetti dell'agente) -> codice a 2 lettere delle tabelle europee (la Grecia e' EL)
  const DUE={ITA:"IT",DEU:"DE",FRA:"FR",ESP:"ES",PRT:"PT",NLD:"NL",BEL:"BE",LUX:"LU",AUT:"AT",IRL:"IE",FIN:"FI",GRC:"EL",SVK:"SK",SVN:"SI",EST:"EE",LVA:"LV",LTU:"LT",HRV:"HR",MLT:"MT",CYP:"CY",BGR:"BG",POL:"PL",CZE:"CZ",HUN:"HU",ROU:"RO",SWE:"SE",DNK:"DK",CHE:"CH",NOR:"NO"},TRE={};Object.keys(DUE).forEach(k=>TRE[DUE[k]]=k);
  const P=iso=>({t:"p",k:iso}),nome=iso=>S.nomeOgg(P(iso)),mese=p=>/^\d{4}-\d{2}$/.test(p||"")?new Date(p+"-15T12:00:00").toLocaleDateString(tx("it-IT","en-US"),{month:"long",year:"numeric"}):String(p||"").replace(/^(\d{4})-?[TQ](\d)$/,tx("$2° trimestre $1","Q$2 $1"));
- const bot=()=>vai(tx("Apri Potere d'acquisto","Open Purchasing power"),"costo"),botP=()=>vai(tx("Apri Paesi","Open Countries"),"paesi","#pegrid"),uscita=r=>Object.assign({v:[],b:[],s:[],solo:1},r);
+ const bot=()=>S.dove("costo")||vai(tx("Apri Potere d'acquisto","Open Purchasing power"),"costo"),botP=()=>vai(tx("Apri Paesi","Open Countries"),"paesi","#pegrid"),uscita=r=>Object.assign({v:[],b:[],s:[],solo:1},r);
  // paese di cui parlare: quello nominato, altrimenti quello di chi scrive, altrimenti l'Italia (e lo si scrive sempre nella frase)
  const qui=O=>{const o=O.find(x=>x.t=="p");if(o)return {iso:o.k,detto:1};try{const d=A.dv&&A.dv.dove();if(d&&d.iso&&DUE[d.iso])return {iso:d.iso};}catch(e){}return {iso:"ITA"};};
  const EUR=/\b(europ\w*|eurozon\w*|zona euro|euro area|ue|eu)\b/;

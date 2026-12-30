@@ -17,21 +17,50 @@
  const tit=c=>S.lingua()=="en"?c.en[0]:c.it[0];
  const min=s=>s.charAt(0).toLowerCase()+s.slice(1);const dopoOggi=s=>/^(?:<b>)?(?:In|Il|Lo|La|I|Gli|Le|L'|Nel|Nella|Nelle|Nei|Nello|Negli|Nell'|Sul|Sulla|Sulle|Sui|Sull'|Dal|Dalla|Tra|Su|Un|Una|Uno|Per|Con|A|The|On|Over|Since|Among|Today|For|With)\b/.test(s)?s.replace(/[A-ZÀ-Ý]/,c=>c.toLowerCase()):comune(s)?s.replace(/[A-ZÀ-Ý]/,c=>c.toLowerCase()):s,
   // la prima parola e' un nome comune ("Inflazione piu' alta: ...") e non un nome proprio ("Bitcoin", "Argentina", "BCE")?
-  comune=s=>{const w=(s.replace(/<[^>]+>/g,"").match(/^[A-Za-zÀ-ÿ]+/)||[""])[0];return w.length>2&&w!=w.toUpperCase()&&!A.oggetti(w).O.length&&!/^(?:Wall|Fed|Moderato|Aggressivo|Conservativo|Buffett|Basic|Premium|EdgeValor)$/.test(w);};
+  comune=s=>{const w=(s.replace(/<[^>]+>/g,"").match(/^[A-Za-zÀ-ÿ]+/)||[""])[0];return w.length>2&&w!=w.toUpperCase()&&!A.oggetti(w).O.length&&!/^(?:Wall|Fed|Euribor|Eurostat|Brent|Moderato|Aggressivo|Conservativo|Buffett|Basic|Premium|EdgeValor)$/.test(w);};
  // --- domande che continuano il discorso, sull'argomento o sull'oggetto ---
  const seguito=c=>[c.r.map(i=>C[i]).filter(Boolean).slice(0,2).map(x=>dq(x.id)),c.fi?tx("Spiegalo più semplice","Explain it more simply"):null].flat().filter(Boolean);
- const bottone=c=>S.vai(tx("Mostrami dov'è","Show me where it is"),c.s,c.q||null,tit(c));
+ // --- IL PUNTO PRECISO di un argomento (conoscenza_*.txt, terzo campo della riga @): un selettore della pagina, "@scheda selettore" se sta in
+ //     un'altra scheda, "!azione" se si mostra in un altro modo (il titolo di esempio, l'indicatore sul grafico, la finestra del Profilo),
+ //     "-" se non ha un posto. "selettore>>testo it/testo en" sceglie la riga con quel testo; ";;" separa le alternative (5_volto.js, vista).
+ //     Se il punto non c'e' il pulsante dice "Apri <scheda>", mai "Mostrami dov'e'"; nelle schede chiuse del Basic diventa "Vedi Premium".
+ const NOMI_S={sig:["Dashboard","Dashboard"],port:["Portafogli","Portfolios"],azioni:["Azionario","Stocks"],mercati:["Mercati","Markets"],mkt:["Macro","Macro"],notizie:["Notizie","News"],assets:["Report COT","COT report"],verifica:["Live","Live"],stag:["Stagionalità","Seasonality"],volat:["Volatilità","Volatility"],corr:["Correlazioni","Correlations"],btc:["Crypto","Crypto"],paesi:["Paesi","Countries"],costo:["Potere d'acquisto","Purchasing power"],pairs:["Forex","Forex"],idee:["Community","Community"]},
+  CHIUSE=new Set(["mkt","notizie","verifica","pairs","corr"]),nomeS=s=>NOMI_S[s]?tx(...NOMI_S[s]):"Dashboard",
+  piuNetto=()=>{const L=S.mercatiCot?S.mercatiCot():[];return L.length?L.slice().sort((a,b)=>Math.abs(b.score)-Math.abs(a.score))[0].key:"GOLD";};
+ function bottone(c){const q=c.q||"",pr=S.prem(),mostra=tx("Mostrami dov'è","Show me where it is"),lab=tit(c);if(q=="-")return null;
+  const m=q.match(/^!(\w+)(?::([\s\S]*))?$/);
+  if(m){const a=m[2]||"";switch(m[1]){
+   case "cot":return {n:mostra,f:"cot",a:{k:piuNetto(),q:a?"#alist .mz-num dl>div>>"+a:"#alist .mz-num",lab}};
+   case "costo":return {n:mostra,f:"costo",a:{q:a,lab}};
+   case "titolo":return pr?{n:tx("Vedilo su Apple","See it on Apple"),f:"titolo",a:"AAPL"}:S.bPrem();
+   case "indic":return pr?{n:tx("Vedilo sul grafico","See it on the chart"),f:"indic",a:{id:a,v:{},spec:"a:SP500"}}:S.bPrem();
+   case "grafico":return pr?{n:tx("Apri un grafico","Open a chart"),f:"scegliGrafico"}:S.bPrem();
+   case "chiedi":{const t=tx(...a.split("//"));return {n:t,f:"chiedi",a:t};}
+   case "premium":return pr?{n:tx("Gestisci abbonamento","Manage subscription"),f:"premium"}:S.bPrem();
+   case "profilo":return {n:tx("Apri il Profilo","Open your Profile"),f:"profiloUtente"};
+   case "app":return {n:tx("Installa l'app","Install the app"),f:"app"};
+   case "novita":return {n:tx("Apri le Novità","Open What's new"),f:"novita"};
+   case "invita":return {n:tx("Invita un amico","Invite a friend"),f:"invita"};
+   case "assistenza":return {n:tx("Scrivi all'Assistenza","Write to Support"),f:"assistenza"};
+   case "questionario":return {n:tx("Fai il questionario (1 minuto)","Take the questionnaire (1 minute)"),f:"questionario"};
+   case "link":return {n:tx("Leggi il testo completo","Read the full text"),f:"link",a};}
+   return null;}
+  const z=q.match(/^@(\w+) ([\s\S]+)$/),s=z?z[1]:c.s,sel=z?z[2]:q;if(!pr&&CHIUSE.has(s))return S.bPrem();
+  return sel?S.vai(mostra,s,sel,lab):S.vai(tx("Apri ","Open ")+nomeS(s),s);}
+ S.dove=id=>C[id]?bottone(C[id]):null;
  // --- spiegazione di un argomento nel tono giusto ---
  function spiega(c,tono,conDato=true){const p=[],en=S.lingua()=="en"?"e":"i";
   if(tono=="facile"&&c["f"+en])p.push(es(c["f"+en]));
   else if(tono=="tecnico"&&c["t"+en])p.push(S.fraseC(c,"d"),`<i>${es(c["t"+en])}</i>`);
   else{p.push(S.fraseC(c,"d"));if(tono!="breve")p.push(S.fraseC(c,"l"));}
-  const r={p,v:[],b:[bottone(c)],s:seguito(c)};
+  const r={p,v:[],b:[bottone(c)].filter(Boolean),s:seguito(c)};
   if(conDato&&tono!="breve"&&S.F[c.id]&&!["prezzo_abb","premium","prova","aggiornamento","costo"].includes(c.id)){let d=null;try{d=S.F[c.id](null,c,"",[]);}catch(e){}
    // un solo esempio dal vivo: se c'e' quello della lampadina (3c_idee.js) il dato della scheda non si ripete; una frase che finisce con i
    // due punti presenta una tabella, quindi o compaiono insieme o non compare nessuna delle due
-   if(d&&!d.chiuso&&d.p&&d.p.length){const f=(d.v||[])[0],due=/:$/.test(d.p[0].replace(/<[^>]+>/g,"").trim()),es2=tono!="tecnico"&&A.id&&A.id.haEsempio(c.id);if(!es2&&!(due&&!f)){r.p.push(`<span class="agora">${tx("Oggi","Today")}</span> `+dopoOggi(d.p[0]));if(f&&(due||f.k!="tab"))r.v=[f];}r.b=(d.b||[]).slice(0,2);if(!r.b.length)r.b=[bottone(c)];}}
-  if(c.p&&!S.prem())r.b=[S.bPrem()].concat(r.b.filter(x=>x.f!="premium")).slice(0,2);
+   if(d&&!d.chiuso&&d.p&&d.p.length){const f=(d.v||[])[0],due=/:$/.test(d.p[0].replace(/<[^>]+>/g,"").trim()),es2=tono!="tecnico"&&A.id&&A.id.haEsempio(c.id);if(!es2&&!(due&&!f)){r.p.push(`<span class="agora">${tx("Oggi","Today")}</span> `+dopoOggi(d.p[0]));if(f&&(due||f.k!="tab"))r.v=[f];}r.b=(d.b||[]).slice(0,2);if(!r.b.length)r.b=[bottone(c)].filter(Boolean);}}
+  if(c.p&&!S.prem())r.b=[S.bPrem()].concat(r.b.filter(x=>x.f!="premium"&&!(x.f=="vai"&&CHIUSE.has(x.a.s)))).slice(0,2);
+  // "da dove inizio?": tre strade, ognuna con la sua visita guidata
+  if(c.id=="inizio")r.b=[["port",1],["assets",0],["paesi",0]].map(([k,p])=>Object.assign({n:nomeS(k),f:"visita",a:k},p?{cls:"pr"}:{}));
   if(c.fi&&!tono)r.ver={tipo:"tema"};return r;}
  // --- toni: "piu' semplice", "tecnicamente", "in breve" ---
  function tonoDi(t){return /\b(semplic|facil|principiant|bambin|parole povere|terra terra|simple|simply|easy|beginner|like i ?m five|plain)/.test(t)?"facile":/\b(tecnic|nel dettaglio|formula|esatt|precis|avanzat|technical|detail|exact|advanced|formula)/.test(t)?"tecnico":/\b(in breve|breve|due parole|veloce|sintesi|riassum|short|brief|quick|nutshell)/.test(t)?"breve":"";}
@@ -57,7 +86,7 @@
  // --- comandi: "apri...", "portami..." ---
  function apri(x,o,c){if(o&&(!c||["grafico","alert","cot","stag","finestra","vol","regime_vol"].includes(c.id))){if(c&&/^(stag|finestra)$/.test(c.id))return azione({f:"stag",a:o},tx("Ti apro la Stagionalità ","Opening the seasonality ")+con(o,"di"));if(c&&/vol/.test(c.id)&&(o.t=="m"||o.t=="f"))return azione({f:"volat",a:o.k},tx("Ti apro la Volatilità ","Opening the volatility ")+con(o,"di"));if(c&&c.id=="cot"&&o.t=="m")return azione({f:"cot",a:o.k},tx("Ti apro nel Report COT: ","Opening in the COT report: ")+S.nomeOgg(o));if(c&&c.id=="alert")return azione({f:"alert",a:o},tx("Ti apro l'alert ","Opening the alert ")+con(o,"su"));
     const a=o.t=="t"?{f:"titolo",a:o.k}:o.t=="p"?{f:"paese",a:o.k}:o.t=="o"?{f:"profilo",a:o.k}:o.t=="i"?{f:"vai",a:{s:"azioni",q:".azidx"}}:o.t=="c"&&!/grafico|chart/.test(A.norma(x.q))?{f:"moneta",a:o.k}:{f:"grafico",a:R.spec(o)};return azione(a,tx("Ti apro ","Opening ")+(o.t=="t"||o.t=="o"||o.t=="p"?tx("la pagina ","the page ")+con(o,"di"):o.t=="i"?con(o):tx("il grafico ","the chart ")+con(o,"di")));}
-  if(c){const sp={premium:{f:"premium"},prezzo_abb:{f:"premium"},disdetta:{f:"premium"},app:{f:"app"},assistenza:{f:"assistenza"},scelta_profilo:{f:"questionario"},novita:{f:"novita"},account:{f:"profiloUtente"},lista:{f:"profiloUtente"},collabora:{f:"link",a:"../legale/#collabora"},privacy:{f:"link",a:"../legale/#privacy"},grafico:{f:"scegliGrafico"}}[c.id];return azione(sp||{f:"vai",a:{s:c.s,q:c.q||null,lab:tit(c)}},tx("Ecco: ","Here it is: ")+tit(c));}
+  if(c){const sp={premium:{f:"premium"},prezzo_abb:{f:"premium"},disdetta:{f:"premium"},app:{f:"app"},assistenza:{f:"assistenza"},scelta_profilo:{f:"questionario"},novita:{f:"novita"},account:{f:"profiloUtente"},lista:{f:"profiloUtente"},collabora:{f:"link",a:"../legale/#collabora"},privacy:{f:"link",a:"../legale/#privacy"},grafico:{f:"scegliGrafico"}}[c.id];const b=bottone(c);return azione(sp||(b&&["vai","cot","costo"].includes(b.f)?{f:b.f,a:b.a}:{f:"vai",a:{s:c.s}}),tx("Ecco: ","Here it is: ")+tit(c));}
   return null;}
  const azione=(a,t)=>({p:[es(t)+"."],v:[],b:[Object.assign({n:tx("Aprilo di nuovo","Open it again")},a)],s:[tx("Spiegami questa pagina","Explain this page")],fai:a});
  // --- istruzioni passo per passo per le funzioni del terminale ---
@@ -205,7 +234,7 @@
    const g=A.sg.riscrivi(q0,M,x);if(g&&g.q){const prima=Object.assign({},M),w=await chiedi(g.q,Object.assign({},opz,{seg:1,dei2:g.dei2}));if(w&&!w.incerto&&!w.altri){w.letta=g.q;w.prima=M0;return w;}M=prima;S.lingua(x.lingua||(M.n?S.lingua():ui));}}
   let O=x.oggetti.slice(),c=C[x.argomento]||null,atto=x.atto,tono=tonoDi(t);fuoriServizio(x,O,t);c=C[x.argomento]||null;
   // --- un'azienda famosa che il terminale non segue: lo dice, invece di rispondere su un'altra cosa
-  const manca=A.assente&&!/^(?:ma |e |but )?(?:sei|are you|sei come|you'?re|funzioni)\b|\b(?:come|like) (?:chatgpt|chat gpt|openai)\b/.test(t)?A.assente(q):null;if(manca&&!O.length)return chiudi({p:[tx(`${B(manca)} non è tra i titoli che il terminale segue, quindi non ho i suoi dati.`,`${B(manca)} is not among the stocks the terminal follows, so I have no data on it.`),tx("Seguo le aziende di S&P 500, Nasdaq-100, FTSE MIB, DAX, Euro Stoxx 50, FTSE 100, Nikkei, Hang Seng e altri listini, più quelle in mano ai grandi investitori.","I follow the companies in the S&P 500, Nasdaq-100, FTSE MIB, DAX, Euro Stoxx 50, FTSE 100, Nikkei, Hang Seng and other indices, plus those held by large investors.")],b:[S.vai(tx("Cerca un titolo","Search for a stock"),"azioni")],s:[tx("Quali azioni sono salite di più questo mese?","Which stocks rose the most this month?"),dq("settori"),dq("forza")],solo:1},q0,null,null,atto,x);
+  const manca=A.assente&&!/^(?:ma |e |but )?(?:sei|are you|sei come|you'?re|funzioni)\b|\b(?:come|like) (?:chatgpt|chat gpt|openai)\b/.test(t)?A.assente(q):null;if(manca&&!O.length)return chiudi({p:[tx(`${B(manca)} non è tra i titoli che il terminale segue, quindi non ho i suoi dati.`,`${B(manca)} is not among the stocks the terminal follows, so I have no data on it.`),tx("Seguo le aziende di S&P 500, Nasdaq-100, FTSE MIB, DAX, Euro Stoxx 50, FTSE 100, Nikkei, Hang Seng e altri listini, più quelle in mano ai grandi investitori.","I follow the companies in the S&P 500, Nasdaq-100, FTSE MIB, DAX, Euro Stoxx 50, FTSE 100, Nikkei, Hang Seng and other indices, plus those held by large investors.")],b:[S.vai(tx("Cerca un titolo","Search for a stock"),"azioni",".azbar")],s:[tx("Quali azioni sono salite di più questo mese?","Which stocks rose the most this month?"),dq("settori"),dq("forza")],solo:1},q0,null,null,atto,x);
   let forte=!!c&&(x.nomi[c.id]||0)>0;
   // la rete e' indecisa fra argomenti della stessa scheda ("i fondi comprano o vendono?": speculatori, flussi, netto): insieme sono una risposta
   if(c&&!forte&&x.pt<.32&&!(c.s&&x.pt>=.12&&x.argomenti.reduce((a,b)=>a+(C[b[1]]&&C[b[1]].s==c.s?b[0]:0),0)>=.5))c=null;
@@ -300,7 +329,7 @@
    if(o.t=="t"){const z=S.oggetto(o);if(z){z.p=[tx(`${S.Con(o,"di",1)} non ho una storia dei prezzi abbastanza lunga per misurare rendimento e drawdown.`,`I do not have a long enough price history ${con(o,"di",1)} to measure return and drawdown.`)].concat(z.p.slice(0,2));z.certo=1;return fine(z);}}}
   // --- grafico dentro la conversazione ---
   if(vuoleGrafico(t)&&atto!="def"&&atto!="fai"&&(o||c)){let v=R.andamento(c?c.id:"",o);if(!v&&o&&R.simbolo(o)&&R.aperto(o)){const r=await R.resa(o,{tipo:"indietro",giorni:366,n:1,u:365.25});if(r)return fine(r);}
-   if(v){const base=o?S.oggetto(o,{corto:1}):S.F[c.id]&&S.F[c.id](null,c,q,[]);return fine({p:base?base.p.slice(0,2):[S.fraseC(c,"d")],v:[v],b:base?base.b:[bottone(c)],s:base?base.s:[]});}}
+   if(v){const base=o?S.oggetto(o,{corto:1}):S.F[c.id]&&S.F[c.id](null,c,q,[]);return fine({p:base?base.p.slice(0,2):[S.fraseC(c,"d")],v:[v],b:base?base.b:[bottone(c)].filter(Boolean),s:base?base.s:[]});}}
   // --- un titolo: conti usciti, attese, prossima data, notizie ---
   if(o&&o.t=="t"&&(c&&c.id=="utili"||atto=="perche"||vuoleAnalisi(t)||/\b(ultim\w* dat\w*|dati usciti|ultim\w* cont\w*|trimestral\w*|risultat\w*|bilanc\w*|notizi\w*|novita|latest|results?|earnings|reported|news|last quarter)\b/.test(t))){const r=await S.ultimiDati(o.k,passo);if(r){const pr=A.lv&&A.lv.premessa(t,o);if(pr)r.p.unshift(pr);if(atto=="perche"&&!r.chiuso)r.nota=tx("Non attribuisco il movimento a una causa sola: qui vedi conti e notizie recenti.","I don't pin the move on a single cause: here you see recent results and news.");return fine(r);}}
   // --- solo un oggetto: quadro rapido oppure analisi completa ---
@@ -370,6 +399,8 @@
  // --- chiude la risposta: memoria e pulizia ---
  function chiudi(r,q,o,c,atto,x){r=Object.assign({p:[],v:[],b:[],s:[]},r);if(!r.legame)M.l=null;if(o)M.o=o;if(c)M.t=c.id;else if(o)M.t=null;if(!["facile","altro","esempio"].includes(atto))M.tono=tonoDi(A.norma(q))||"";M.r=r;M.x=x;M.n++;
   const mn=A.assente&&x&&x.oggetti&&x.oggetti.length?A.assente(q):null;if(mn&&!r.solo)r.p=[tx(`${B(mn)} non è tra i titoli che il terminale segue: rispondo sul resto.`,`${B(mn)} is not among the stocks the terminal follows: I answer on the rest.`)].concat(r.p||[]);
+  // piano Basic: un pulsante che porta a una scheda chiusa mostrerebbe solo il lucchetto, quindi diventa "Vedi Premium"
+  if(!S.prem()&&r.b&&r.b.some(b=>b&&b.f=="vai"&&CHIUSE.has(b.a.s))){r.b=r.b.filter(b=>b&&!(b.f=="vai"&&CHIUSE.has(b.a.s)));if(!r.b.some(b=>b.f=="premium"))r.b.push(S.bPrem());}
   r.p=r.p.filter(Boolean);r.s=[...new Set(r.s||[])].filter(s=>s&&A.norma(s)!=A.norma(q)).slice(0,3);r.b=(r.b||[]).filter((b,i,L)=>b&&L.findIndex(y=>y.n==b.n)==i).slice(0,3);if(!r.s.length&&c)r.s=seguito(c).slice(0,3);proponi(r,o,c,x);senzaDoppioni(r);r.idea=A.id?A.id.spunto(r,o,r.daOgg?null:c):null;if(r.idea){r.idea.s=r.idea.s.filter(s=>A.norma(s)!=A.norma(q)).slice(0,2);r.invito="";}const dueO=((x||{}).oggetti||[]).slice(0,2).map(S.nomeOgg),stesso=z=>dueO.length==2&&/^(Confronta|Compare) /.test(z)&&dueO.every(n=>z.includes(n));      // dopo un confronto non si ripropone lo stesso
   r.s=[...new Set(r.s)].filter(s=>s&&A.norma(s)!=A.norma(q)&&!stesso(s)&&!(r.idea&&r.idea.s.includes(s))).slice(0,r.idea?2:3);altroModo(r,c,x);S.pulisci(r);ricordo(r,q,o,c,atto,x);r.lingua=S.lingua();r.capito={atto,argomento:c&&c.id,oggetti:x&&x.oggetti};return A.co?A.co.verifica(r,o,c):r;}
  // ================================================================= IL PADRONE DI CASA: parla per primo

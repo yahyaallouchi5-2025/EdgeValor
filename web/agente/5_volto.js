@@ -177,10 +177,14 @@
  function maniglia(){let y0=null,dy=0;const zona=[$1(".agx-man",P),$1(".agx-h",P)];zona.forEach(z=>{z.addEventListener("pointerdown",e=>{if(pc.matches||e.target.closest("button"))return;y0=e.clientY;dy=0;P.style.transition="none";z.setPointerCapture(e.pointerId);});
    z.addEventListener("pointermove",e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);P.style.transform=`translateY(${dy}px)`;});const fine=()=>{if(y0==null)return;y0=null;P.style.transition="";P.style.transform="";if(dy>110)chiudi();};z.addEventListener("pointerup",fine);z.addEventListener("pointercancel",fine);});}
  const aperto=()=>!!P&&!P.hidden;
- function apri(q){crea();notaVia();if(P.hidden||!P.classList.contains("on")){P.hidden=false;const h=document.documentElement;h.classList.add("agon");if(pc.matches)h.classList.add("agp");void P.offsetWidth;P.classList.add("on");dispatchEvent(new Event("resize"));}
+ // sui portatili (sotto i 1600 px) il menu a sinistra si riduce a icone finche' l'agente e' aperto: la pagina accanto resta larga e leggibile.
+ // Non cambia la scelta salvata dall'utente (localStorage "ebSide"): se intanto lo riallarga lui, resta come vuole lui.
+ let piegato=false;const piega=si=>{const h=document.documentElement;if(si){if(innerWidth<1600&&!h.classList.contains("ridotta")){h.classList.add("ridotta");piegato=true;}return;}
+  if(piegato&&h.classList.contains("ridotta")){let v="";try{v=localStorage.getItem("ebSide");}catch(e){}if(v!="ridotta")h.classList.remove("ridotta");}piegato=false;};
+ function apri(q){crea();notaVia();if(P.hidden||!P.classList.contains("on")){P.hidden=false;const h=document.documentElement;h.classList.add("agon");if(pc.matches){h.classList.add("agp");piega(true);}void P.offsetWidth;P.classList.add("on");dispatchEvent(new Event("resize"));}
   EA.id.pronto();if(!storia.length&&!$1(".aga",P)){if(!ripristina())benvenuto(!!q);}{const n=$1(".nvfab .nvnum"),e=$1(".agx-nov em",P);e.hidden=!n||n.hidden;e.textContent=n?n.textContent:"";}   // telefono: le novita' si aprono da qui
   consigli();if(q)manda(q);else setTimeout(()=>{const n=$1(".agnome input",P);if(pc.matches)(n||CAMPO).focus({preventScroll:true});else CORPO.focus({preventScroll:true});},250);console.log("[EdgeValor] agente aperto su",EA.schedaOra());}
- function chiudi(){if(!P||P.hidden)return;if(EA.voce)EA.voce.chiudi();P.classList.remove("on");const h=document.documentElement;h.classList.remove("agon","agp");setTimeout(()=>{if(!P.classList.contains("on"))P.hidden=true;dispatchEvent(new Event("resize"));},calmo.matches?0:260);const b=$1(".agapri");if(b&&pc.matches)b.focus({preventScroll:true});}
+ function chiudi(){if(!P||P.hidden)return;if(EA.voce)EA.voce.chiudi();P.classList.remove("on");const h=document.documentElement;h.classList.remove("agon","agp");piega(false);setTimeout(()=>{if(!P.classList.contains("on"))P.hidden=true;dispatchEvent(new Event("resize"));},calmo.matches?0:260);const b=$1(".agapri");if(b&&pc.matches)b.focus({preventScroll:true});}
  // sul telefono, quando l'agente ti porta in una scheda il foglio si chiude; sul computer resta accanto
  const lascia=()=>{if(!pc.matches)chiudi();};
  // --- messaggi
@@ -268,13 +272,19 @@
   return null;}
  // ================================================================= LE AZIONI: portare l'utente nel punto giusto
  const aspetta=(f,ms=4000)=>new Promise(ok=>{const t=Date.now(),g=()=>{let v=null;try{v=f();}catch(e){}if(v)ok(v);else if(Date.now()-t>ms)ok(null);else setTimeout(g,120);};g();});
- const vista=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&e.getBoundingClientRect().height>0)||null;
+ // "selettore" oppure "selettore>>testo it/testo en": il primo elemento visibile (con quel testo)
+ const vista=q=>{const [s,t]=String(q).split(">>"),L=[...document.querySelectorAll(s)].filter(e=>e.offsetParent!==null&&e.getBoundingClientRect().height>0);if(!t)return L[0]||null;const N=t.split("/").map(x=>x.trim().toLowerCase()).filter(Boolean);return L.find(e=>{const x=(e.innerText||e.textContent||"").toLowerCase();return N.some(n=>x.includes(n));})||null;};
+ // piu' alternative separate da ";;": si aspetta la prima, poi si provano le altre
+ const trova=async(q,ms=3000)=>{const L=String(q||"").split(";;").filter(Boolean),t0=Date.now();return aspetta(()=>{const e=vista(L[0]);if(e||L.length<2||Date.now()-t0<Math.min(1700,ms))return e;for(const z of L.slice(1)){const x=vista(z);if(x)return x;}return null;},ms);};
  const clicca=id=>{const b=document.getElementById(id);if(b)b.click();return !!b;};
  const chiudiMenu=()=>{const h=document.documentElement;if(h.classList.contains("sideon")){h.classList.remove("sideon");const o=document.getElementById("sombra");if(o)o.hidden=true;}try{const m=document.getElementById("tvmodal");if(m&&!m.hidden&&typeof chiudiGrafico=="function")chiudiGrafico();}catch(e){}};
  async function azione(b){const a=b.a;console.log("[EdgeValor] agente: azione",b.f,JSON.stringify(a||""));
   try{switch(b.f){
    case "chiedi":return manda(a);
-   case "vai":lascia();chiudiMenu();go(a.s);if(a.q){const e=await aspetta(()=>vista(a.q),3000);if(e)illumina(e,a.lab);}else scrollTo({top:0,behavior:"smooth"});return;
+   case "vai":lascia();chiudiMenu();go(a.s);if(a.q){const e=await trova(a.q);if(e){illumina(e,a.lab,a.q);return;}console.info("[EdgeValor] agente: punto non trovato",a.s,a.q);}scrollTo({top:0,behavior:calmo.matches?"auto":"smooth"});return;
+   // Potere d'acquisto: si apre il Paese proposto, poi si cerca il riquadro (a.q)
+   case "costo":{lascia();chiudiMenu();go("costo");await aspetta(()=>vista("#costo .pap-s")||vista("#costo .pa-k"),3000);if(!vista("#costo .pa-k")){const p=vista("#costo .pap-s");if(p)p.click();}const q=a.q.split(";;").map(x=>"#costo "+x).join(";;"),e=await trova(q);if(e)illumina(e,a.lab,q);return;}
+   case "invita":lascia();return clicca("invita");
    case "grafico":lascia();return apriGrafico(a);
    // indicatore dal laboratorio (3g_laboratorio.js): se e' inventato si salva tra "I tuoi", poi si accende sul grafico di quel mercato
    case "indic":{if(!window.ebIndTuoi)return;let id=a.id,v=a.v||{};if(a.tuo){ebIndTuoi.salva(a.tuo);id=a.tuo.dove=="prezzo"?"labp":"lab";v={f:a.tuo.f,n:a.tuo.n,d:a.tuo.d};}const qui=typeof TV!="undefined"&&TV.spec==a.spec&&!document.getElementById("tvmodal").hidden;if(!ebIndTuoi.metti(id,v))return;lascia();
@@ -282,7 +292,7 @@
    case "livello":return window.ebAllerte&&ebAllerte.apri({simbolo:a.sym,nome:S.nomeOgg(a.o)},a.liv);   // finestra degli alert con il livello gia' scritto
    case "titolo":lascia();chiudiMenu();go("azioni");{const f=await aspetta(()=>window.ebApriTitolo);return f&&f(a);}
    case "premium":lascia();if(window.ebBlackFriday&&ebBlackFriday.intercetta&&ebBlackFriday.intercetta())return;return window.ebAbbonamento&&ebAbbonamento.apri();
-   case "cot":lascia();chiudiMenu();go("assets");{const x=(D.assets||{})[a],g=x&&(x.gruppo||x.group);if(window.ebCot&&g){const st=ebCot.stato();st.settori=new Set([g]);st.mercato=a;drawAssets();}const e=await aspetta(()=>vista(`#alist [data-mer="${a}"]`)||vista("#alist"),2500);return e&&illumina(e,S.nomeM(a));}
+   case "cot":lascia();chiudiMenu();go("assets");{const k=a&&a.k||a,x=(D.assets||{})[k],g=x&&(x.gruppo||x.group);if(window.ebCot&&g){const st=ebCot.stato();st.settori=new Set([g]);st.mercato=k;drawAssets();}const e=await trova((a.q?a.q+";;":"")+`#alist [data-mer="${k}"];;#alist`,2500);return e&&illumina(e,a.q?a.lab+" · "+S.nomeM(k):S.nomeM(k));}
    case "stag":lascia();chiudiMenu();go("stag");return strumento("#srsel",a);
    case "volat":lascia();chiudiMenu();go("volat");return strumento("#vfasset",{k:a});
    case "moneta":lascia();chiudiMenu();go("btc");{const r=await aspetta(()=>vista(`.mz-rc[data-s="${a}"]`));if(r){illumina(r,a);}return;}
@@ -305,7 +315,17 @@
  // --- illumina un elemento: la pagina si scurisce intorno per qualche secondo
  let FA=null;const spegni=()=>{if(!FA)return;const f=FA;FA=null;f.classList.remove("on");setTimeout(()=>f.remove(),260);};
  function centra(el){const r=el.getBoundingClientRect(),h=innerHeight,y=r.top+scrollY-(r.height>h*.5?110:Math.max(110,(h-r.height)*.34));scrollTo({top:Math.max(0,y),behavior:calmo.matches?"auto":"smooth"});}
- function illumina(el,lab){spegni();centra(el);const posa=()=>{if(!el.isConnected||!el.getClientRects().length)return;const r=el.getBoundingClientRect(),p=8,f=document.createElement("div");f.className="agfaro";f.style.cssText=`left:${Math.max(4,r.left-p)}px;top:${r.top-p}px;width:${Math.min(innerWidth-8,r.width+2*p)}px;height:${Math.min(r.height+2*p,innerHeight*.6)}px`;if(lab)f.innerHTML=`<span${r.top<90?' class="sotto"':""}>${esc(lab)}</span>`;document.body.appendChild(f);FA=f;requestAnimationFrame(()=>f.classList.add("on"));const via=()=>{removeEventListener("scroll",via,true);removeEventListener("pointerdown",via,true);spegni();};setTimeout(()=>{addEventListener("scroll",via,true);addEventListener("pointerdown",via,true);},900);setTimeout(via,5200);};let y=null,n=0;const fermo=()=>{const k=el.getBoundingClientRect().top;if(k!==y&&n++<30){y=k;setTimeout(fermo,100);}else posa();};setTimeout(fermo,calmo.matches?40:180);}
+ // il cerchio segue il suo riquadro: se arrivano altri dati e la pagina cresce, lo riporta in vista. Si spegne dopo 5 secondi o al primo gesto.
+ function illumina(el,lab,q,giri=0){spegni();centra(el);
+  const posa=()=>{   // riquadro ridisegnato dalla scheda mentre si aspettava: si cerca di nuovo; pagina cresciuta sopra di lui: si riporta in vista
+   if(!el.isConnected||!el.getClientRects().length){if(q&&giri<4)trova(q).then(e=>e&&illumina(e,lab,q,giri+1));return;}{const r=el.getBoundingClientRect();if(giri<4&&(r.top>innerHeight*.75||r.bottom<80)){illumina(el,lab,q,giri+1);return;}}
+   const f=document.createElement("div"),p=8;f.className="agfaro";let y=0,t=0;
+   const metti=()=>{const r=el.getBoundingClientRect();y=r.top;f.style.cssText=`left:${Math.max(4,r.left-p)}px;top:${r.top-p}px;width:${Math.min(innerWidth-8,r.width+2*p)}px;height:${Math.min(r.height+2*p,innerHeight*.6)}px`;const e=f.firstElementChild;if(e)e.classList.toggle("sotto",r.top<90);};
+   if(lab)f.innerHTML=`<span>${esc(lab)}</span>`;metti();document.body.appendChild(f);FA=f;requestAnimationFrame(()=>f.classList.add("on"));
+   const E=["wheel","touchmove","pointerdown","keydown"],via=()=>{clearInterval(t);E.forEach(k=>removeEventListener(k,via,true));if(FA==f)spegni();};
+   t=setInterval(()=>{if(FA!=f||!el.isConnected||!el.getClientRects().length){via();return;}const r=el.getBoundingClientRect();if(Math.abs(r.top-y)<2)return;const mosso=r.top-y;metti();if(Math.abs(mosso)>24&&(r.top<72||r.top>innerHeight*.72))centra(el);},70);
+   setTimeout(()=>{if(FA==f)E.forEach(k=>addEventListener(k,via,{capture:true,passive:true}));},700);setTimeout(via,5200);};
+  let y=null,n=0;const fermo=()=>{const k=el.getBoundingClientRect().top;if(k!==y&&n++<30){y=k;setTimeout(fermo,100);}else posa();};setTimeout(fermo,calmo.matches?40:180);}
  // ================================================================= LA VISITA GUIDATA di una scheda
  let VI=null;
  async function visita(s){const V=EA.visite()||{},v=V[s];if(!v)return;const ap=aperto();if(ap)chiudi();chiudiMenu();if(typeof go=="function")go(s);await aspetta(()=>vista(v.passi[0][0]),3500);const passi=v.passi.filter(p=>vista(p[0]));if(!passi.length){if(ap)apri();else crea();{const pr=typeof EB_PREMIUM!="undefined"&&EB_PREMIUM;agente({p:[pr?T2("In questo momento qui non c'è un punto da mostrarti: riprova quando la scheda ha finito di caricare.","There is nothing to point at here right now: try again when the tab has finished loading."):T2("In questa scheda non ho punti da mostrarti con il tuo piano: i dati si aprono con Premium.","On this tab I have nothing to point at with your plan: the data opens with Premium.")],b:pr?[]:[{n:T2("Vedi Premium","See Premium"),f:"premium",cls:"pr"}]});}giu();if(!aperto())apri();return;}
