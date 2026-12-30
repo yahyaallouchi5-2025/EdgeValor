@@ -1,8 +1,10 @@
 /* ---------- 51_agente.js - v9.700 AGENTE EDGEVALOR: il pulsante, la bolla e il caricamento ----------
    Nella pagina c'e' SOLO questo file: il resto (conversazione, conoscenza, rete neurale) sta in file separati che si
    scaricano quando servono (cot_radar/agente.py), cosi' il terminale si apre veloce come prima.
-     1) a pagina pronta e ferma: conversazione + conoscenza (circa 250 KB compressi; la rete neurale, piu' pesante, si scarica alla prima domanda) -> l'agente puo' dare la sua nota;
-     2) alla prima apertura: la rete neurale che capisce le domande.
+     1) chi non ha mai aperto l'agente non scarica niente: la nota (una al giorno, al massimo 4 volte) e' scritta qui con un dato gia' nella pagina;
+     2) al primo tocco, o quando il dito o il mouse si avvicina: conversazione + conoscenza (circa 330 KB compressi);
+     3) subito dopo l'apertura: la rete neurale che capisce le domande (3 MB, poi resta sul dispositivo);
+     4) chi l'ha gia' usato trova conversazione e note complete a pagina ferma, dalla copia locale.
    DOVE SI APRE: computer = pulsante "Agente" accanto alla ricerca, e la voce "Chiedi all'Agente" sotto i risultati della
    ricerca; telefono = bolla in basso a destra, che si nasconde mentre si scorre verso il basso e torna scorrendo verso l'alto.
    Sul telefono la bolla prende il posto della stellina delle Novita' (il numero resta sulla bolla; le Novita' sono nel menu).
@@ -24,7 +26,7 @@ try{(function(){
  function lezioni(){const K="ebAgenteLezTutti",g=new Date().toLocaleDateString("en-CA");let v=null;try{v=JSON.parse(localStorage.getItem(K));}catch(e){}if(v&&Array.isArray(v.L))EB_AGENTE.co.impara(v.L);
   if(v&&v.g==g||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("agente_lezioni").then(L=>{if(!Array.isArray(L))return;EB_AGENTE.co.impara(L);try{localStorage.setItem(K,JSON.stringify({g,L}));}catch(e){}}).catch(e=>console.info("[EdgeValor] agente: lezioni non lette",e.message));}
  function capire(){return rete||(rete=prepara().then(()=>json("agente_rete.json")).then(m=>{EB_AGENTE.carica(m);return true;}).catch(e=>{rete=null;throw e;}));}
- async function apri(q){[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await prepara();ebAgente.apri(typeof q=="string"?q:undefined);capire().catch(e=>console.info("[EdgeValor] agente: rete neurale alla prossima domanda",e.message));}
+ async function apri(q){document.querySelectorAll(".agnota").forEach(e=>e.remove());[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await prepara();ebAgente.apri(typeof q=="string"?q:undefined);capire().catch(e=>console.info("[EdgeValor] agente: rete neurale alla prossima domanda",e.message));}
   catch(e){console.error("[EdgeValor] agente non caricato:",e);try{window.ebErrore&&ebErrore("Agente non caricato",e);}catch(_){}
    avviso(L("L'Agente non si è caricato: controlla la connessione e riprova","The Agent did not load: check your connection and try again"));}
   finally{[btn,bolla].forEach(b=>b&&b.classList.remove("pensa"));}}
@@ -39,11 +41,18 @@ try{(function(){
   const q=document.getElementById("hdq"),ris=document.getElementById("hdris");
   if(q&&ris){const voce=()=>{const t=q.value.trim();let b=ris.querySelector(".hdag");if(t.length<3||ris.hidden){if(b)b.remove();return;}if(!b){b=document.createElement("button");b.type="button";b.className="hdag";b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const x=q.value.trim();q.value="";ris.hidden=true;q.blur();apri(x);};ris.appendChild(b);}
     const w=EV+`<span>${L("Chiedi all'Agente","Ask the Agent")}: <b></b></span>`;if(b.dataset.t!=t){b.dataset.t=t;b.innerHTML=w;b.querySelector("b").textContent=t;}};
-   new MutationObserver(voce).observe(ris,{childList:true,attributes:true,attributeFilter:["hidden"]});}}
+   new MutationObserver(voce).observe(ris,{childList:true,attributes:true,attributeFilter:["hidden"]});
+   // tastiera: freccia giu' dopo l'ultimo risultato = "Chiedi all'Agente"; Invio li' sopra, o senza nessun risultato, manda la domanda
+   q.addEventListener("keydown",e=>{const b=ris.querySelector(".hdag");if(!b||ris.hidden)return;const R=[...ris.querySelectorAll(".hdr-r")],su=b.classList.contains("sel"),fine=()=>{e.preventDefault();e.stopImmediatePropagation();};
+    if(e.key=="Enter"&&(su||!R.length)){fine();b.click();}
+    else if(e.key=="ArrowDown"&&!su&&R.length&&R[R.length-1].classList.contains("sel")){fine();b.classList.add("sel");R.forEach(r=>r.classList.remove("sel"));}
+    else if(su&&(e.key=="ArrowUp"||e.key=="ArrowDown")){b.classList.remove("sel");if(e.key=="ArrowUp"&&R.length){fine();R[R.length-1].classList.add("sel");}}},true);}}
  // --- telefono: la bolla, con il numero delle novita'; scorrendo verso il basso si toglie di mezzo
  const bolla=document.createElement("button");bolla.type="button";bolla.className="agbolla";bolla.innerHTML=EV+"<em hidden></em>";bolla.setAttribute("aria-label",L("Apri l'Agente EdgeValor","Open the EdgeValor Agent"));bolla.onclick=()=>apri();document.body.appendChild(bolla);h.classList.add("conagente");
+ // il dito o il mouse si avvicina: si comincia a scaricare, cosi' al tocco e' pronto
+ [btn,bolla].forEach(b=>b&&["pointerenter","pointerdown","focus"].forEach(k=>b.addEventListener(k,()=>prepara().catch(()=>{}),{once:true,passive:true})));
  let y=scrollY,su=0;addEventListener("scroll",()=>{const d=scrollY-y;y=scrollY;if(pc.matches)return;if(d>0){su=0;if(scrollY>160)bolla.classList.add("giu");}else{su-=d;if(su>36||scrollY<120)bolla.classList.remove("giu");}},{passive:true});
- const conta=()=>{const n=document.querySelector(".nvfab .nvnum"),e=bolla.querySelector("em");e.hidden=!n||n.hidden;e.textContent=n?n.textContent:"";};conta();{const n=document.querySelector(".nvfab .nvnum");if(n)new MutationObserver(conta).observe(n,{childList:true,attributes:true});}
+ const conta=()=>{const n=document.querySelector(".nvfab .nvnum"),e=bolla.querySelector("em");e.hidden=!n||n.hidden;};conta();{const n=document.querySelector(".nvfab .nvnum");if(n)new MutationObserver(conta).observe(n,{childList:true,attributes:true});}
  // --- VOTI ALLE RISPOSTE (Ya, 30/12/2026: "quello negativo e le segnalazioni mi arrivano"): partono solo quando l'utente preme il pollice.
  //     Si inviano domanda e risposta, mai i dati dell'account: il server riconosce la sessione e ne tiene un'impronta che cambia ogni
  //     giorno (supabase/sql/2026-12-30_agente_voti.sql). Senza rete restano in coda su questo dispositivo e ripartono alla prossima apertura.
@@ -54,8 +63,22 @@ try{(function(){
  setTimeout(async()=>{const n0=coda().length;if(!n0)return;const resto=[];for(let k=0;k<n0;k++){const L0=coda(),d=L0.shift();if(!d)break;coda(L0);await spedisci(d).catch(e=>{if(!/HTTP 4(00|09|22)/.test(e.message))resto.push(d);});}if(resto.length)coda(resto.concat(coda()));console.info("[EdgeValor] agente: voti in coda",n0,"rimasti",resto.length);},15000);
  // --- la nota del padrone di casa: a pagina ferma, poi a ogni cambio di scheda
  const ferma=f=>("requestIdleCallback" in window?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1200));
- const muto=()=>{try{return !!(JSON.parse(localStorage.getItem("ebAgente"))||{}).muto;}catch(e){return false;}};
- let att=0;const parla=(ms)=>{clearTimeout(att);if(muto())return;att=setTimeout(()=>ferma(()=>{if(document.hidden||ko>=3||document.documentElement.classList.contains("senzaccesso"))return;prepara().then(()=>window.ebAgente&&ebAgente.scheda&&ebAgente.scheda()).catch(e=>console.info("[EdgeValor] agente: nota non pronta",e.message));}),ms);};
+ const mem=()=>{try{return JSON.parse(localStorage.getItem("ebAgente"))||{};}catch(e){return {};}},ricorda=o=>{try{localStorage.setItem("ebAgente",JSON.stringify(Object.assign(mem(),o)));}catch(e){}};
+ // --- LA NOTA LEGGERA per chi non ha mai aperto l'agente. La prima volta si presenta; nei giorni dopo dice chi comprano e chi vendono di piu'
+ //     i grandi investitori (D.assets, dato aperto a tutti). Una al giorno, al massimo 4: poi silenzio.
+ const oggi=()=>new Date().toLocaleDateString("en-CA"),x5=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+ function leggera(){const m=mem();if(m.nd==oggi()||(m.nq||0)>=4||document.querySelector(".cmodal:not([hidden]),.tginv,.ebvoto,.nvchat,.nvguida,.agnota,.ptmod")||h.classList.contains("sideon"))return;
+  let t=L("Benvenuto. Sono l'<b>Agente EdgeValor</b>: ti spiego ogni dato e ti porto dove serve.","Welcome. I am the <b>EdgeValor Agent</b>: I explain every figure and take you where you need to go."),S=[L("Da dove inizio?","Where do I start?"),L("Spiegami questa pagina","Explain this page")];
+  if(m.nq){const A=Object.values(D.assets||{}).filter(a=>a&&a.score!=null&&!a.composite&&a.key!="USD").sort((a,b)=>b.score-a.score),a=A[0],z=A[A.length-1];if(!a||!z||a.score<15||z.score>-15)return;const na=x5(nomeS(a)),nz=x5(nomeS(z));
+   t=L(`I grandi investitori comprano soprattutto <b class="su">${na}</b> e vendono <b class="giu">${nz}</b>.`,`Large investors are mostly buying <b class="su">${na}</b> and selling <b class="giu">${nz}</b>.`);S=[L("Cosa comprano i grandi investitori?","What are large investors buying?"),L("Quali mercati hanno posizioni estreme?","Which markets have extreme positions?")];}
+  ricorda({nd:oggi(),nq:(m.nq||0)+1});const d=document.createElement("div");d.className="agnota";d.setAttribute("role","status");
+  d.innerHTML=`${EV}<div><p>${t}</p><div class="agnb">${S.map(s=>`<button type="button">${x5(s)}</button>`).join("")}</div></div><button type="button" class="agx-b" data-x aria-label="${L("Chiudi","Close")}"><svg class="agi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  let fine=0;const via=()=>{clearTimeout(fine);d.classList.remove("on");setTimeout(()=>d.remove(),240);},conto=ms=>{clearTimeout(fine);fine=setTimeout(via,ms);};
+  d.onclick=e=>{if(e.target.closest("[data-x]")){via();return;}const b=e.target.closest(".agnb button");apri(b?b.textContent:undefined);};d.onpointerenter=()=>{clearTimeout(fine);prepara().catch(()=>{});};d.onpointerleave=()=>conto(6000);
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));conto(14000);console.info("[EdgeValor] agente: nota leggera",(m.nq||0)+1);}
+ let att=0;const parla=(ms)=>{clearTimeout(att);if(mem().muto)return;att=setTimeout(()=>ferma(()=>{if(document.hidden||ko>=3||h.classList.contains("senzaccesso")||window.ebAgente&&ebAgente.aperto&&ebAgente.aperto())return;const m=mem();
+  if(!m.v&&!m.ap){leggera();return;}                                                       // mai aperto: nessun file scaricato
+  prepara().then(()=>window.ebAgente&&ebAgente.scheda&&ebAgente.scheda()).catch(e=>console.info("[EdgeValor] agente: nota non pronta",e.message));}),ms);};
  parla(5000);const nav=document.querySelector(".wrap")||document.body;
  new MutationObserver(M=>{if(M.some(m=>m.target.tagName=="SECTION"&&m.target.parentElement==nav))parla(2500);}).observe(nav,{attributes:true,attributeFilter:["class"],subtree:true});
 })();}catch(e){console.warn("[EdgeValor] agente:",e);}

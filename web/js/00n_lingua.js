@@ -80,7 +80,7 @@ Object.assign(EB_EN,{
 "scommettono su tassi in calo":"betting on falling rates","scommettono su tassi in rialzo":"betting on rising rates",
 "si aspettano più volatilità":"expecting more volatility","si aspettano mercati calmi":"expecting calm markets","nessuna direzione netta":"no clear direction",
 "più acquisti nel mese":"more buying this month","più vendite nel mese":"more selling this month",
-"Tocca per i numeri":"Tap for the numbers","I numeri":"The numbers","Grafico a candele":"Candlestick chart",
+"Tocca per i numeri":"Tap for the numbers","I numeri":"The numbers","Grafico a candele":"Candlestick chart","Prezzo in tempo reale, posizionamento COT, indicatori, disegni e alert.":"Live price, COT positioning, indicators, drawings and alerts.",
 "Livello sui 3 anni":"3-year level","Netto":"Net","In 4 settimane":"In 4 weeks","Produttori e banche":"Producers and banks","Segnali giusti":"Right signals",
 "#% su #":"#% of #",
 "Quasi tutti già dalla stessa parte: spesso è lì che il prezzo gira":"Almost everyone already on the same side: that is often where the price turns",

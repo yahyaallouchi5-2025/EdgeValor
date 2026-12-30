@@ -207,7 +207,7 @@ de=Prices, jobs and growth in the country you live in, with fuel, electricity, g
 li=Rosso = in aumento, verde = in calo. Scegli il Paese una volta sola e resta salvato.
 le=Red = rising, green = falling. Choose the country once and it stays saved.
 r=carburanti,mutuo,inflazione
-@carburanti|costo|!costo:.cvspia>>benzina/gasoline;;.pa-t>>energia/energy|p|
+@carburanti|costo|!costo:.cvspia>>benzina/petrol;;.pa-t>>energia/energy|p|
 it=Prezzo della benzina;benzina;gasolio;diesel;carburanti;quanto costa la benzina
 en=Fuel prices;petrol;gasoline price;diesel;fuel;how much is petrol
 di=Il prezzo medio settimanale di benzina e gasolio, diviso tra petrolio, tasse e margine.

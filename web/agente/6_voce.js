@@ -70,10 +70,12 @@
  function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
  // ================================================================= DETTATURA: il tasto microfono dentro il campo
  let detta=false,annulla=false;
+ // frase rimasta a meta' ("analizza l'", "confronta oro e"): non parte, resta nel campo da completare
+ const tronca=t=>/(?:['’]|\b(?:di|del|dello|della|dell|dei|delle|il|lo|la|i|gli|le|l|un|una|e|o|con|su|sul|sulla|per|tra|the|of|a|an|and|or|with|on|for|to|between))\s*$/i.test(String(t).replace(/[.?!…\s]+$/,""));
  async function dettatura(){const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
   if(!SR){avviso(TASTIERA());C.focus();return;}detta=true;F.classList.add("ascolta");const prima=C.value,ph=C.placeholder;C.placeholder=T("Ti ascolto…","Listening…");C.readOnly=true;
   const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;if(annulla){annulla=false;C.value=prima;P._alta();return;}P._alta();
-  if(x.err){avviso(x.err,x.passi,dettatura);if(!x.passi)C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima){C.focus();return;}EA.manda(q);}
+  if(x.err){avviso(x.err,x.passi,dettatura);if(!x.passi)C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima||tronca(q)){C.focus();return;}EA.manda(q);}
  // messaggio sopra il campo; con i passi resta finche' l'utente non lo chiude o riprova, da solo sparisce dopo 7 secondi
  function avviso(t,passi,riprova){const P=document.getElementById("ag"),v=$1(".agvoce-n",P);if(v)v.remove();const d=document.createElement("div");d.className="agvoce-n";d.setAttribute("role","status");d.innerHTML=`<p>${S.es(t)}</p>${passi&&passi.length?`<ol>${passi.map(x=>`<li>${S.es(x)}</li>`).join("")}</ol>`:""}${passi?`<div><button type="button" class="agb pr" data-riprova>${T("Riprova","Try again")}</button><button type="button" class="agb" data-no>${T("Scrivo io","I'll type")}</button></div>`:""}`;$1(".agx-f",P).before(d);
   d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();if("riprova" in b.dataset)riprova();else $1(".agx-f textarea",P).focus();};if(!passi)setTimeout(()=>d.remove(),7000);}
@@ -90,11 +92,12 @@
  async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
    const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
    if(x.err){chiudi();avviso(x.err,x.passi,avvia);return;}
+   if(x.t&&tronca(x.t)&&x.t.split(/\s+/).length<7){await parla(T("Non ho sentito la fine: puoi ripetere?","I missed the end: could you say it again?"),v.l);continue;}
    if(!x.t){if(++v.vuoti>=2){v.fermo=true;mostra("fermo",T("Tocca il cerchio per parlare","Tap the circle to speak"),"");return;}continue;}v.vuoti=0;
    if(BASTA.test(x.t)){await parla(T("A presto.","See you soon."),v.l);chiudi();return;}
    let q=x.t;if(v.prop&&SI.test(q))q=v.prop;else if(NO.test(q)){v.prop="";await parla(T("Va bene. Dimmi pure.","All right. Go ahead."),v.l);continue;}
    mostra("penso",T("Ci penso","Thinking"),q);const r=await EA.manda(q);if(LV!=v)return;if(!r){continue;}v.l=r.lingua||v.l;v.prop=proposta(r);
-   await parla(parlato(r,v.primo),v.l);v.primo=false;}}
+   await parla(parlato(r,v.primo),v.l);v.primo=false;if(r.dopoVoce&&LV==v)EA.azione(r.fai);}}
  async function parla(t,l){const v=LV;if(!v)return;mostra("parlo",T("Rispondo","Answering"),T("Tocca per interrompere","Tap to interrupt"));await pronuncia(t,l);if(LV==v)await new Promise(f=>setTimeout(f,250));}       // 250 ms: il microfono non sente l'ultima parola
  addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden)chiudi();});
  EA.voce={dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};

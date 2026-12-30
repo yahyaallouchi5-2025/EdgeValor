@@ -199,13 +199,16 @@ const SIMT=()=>true||FOND();
   console.log("[EdgeValor] idea: stato dell'autore caricato",sym,(st.tec||[]).length,"indicatori",dis.length-(I.t>0?1:0),"disegni");
   return {getItem:k=>M.has(k)?M.get(k):null,setItem:(k,v)=>{M.set(k,String(v));},removeItem:k=>{M.delete(k);}};}
  /* box = contenitore; z = riga del registro (strumento, generato, m.ingresso.utc, m.A.fine.utc, nt.ev) */
- // v9.700 INDICATORI TUOI salvati in questo browser: [{k, n nome, f formula, d spiegazione, dove}] (massimo 40, il piu' recente in cima)
+ // v9.700 INDICATORI TUOI salvati in questo browser: [{k, n nome, f formula, d spiegazione, dove}] (massimo 40, il piu' recente in cima).
+ //   Finito lo spazio non si cancella niente in silenzio: salva() e metti() tornano "pieno" e chi chiama lo dice all'utente.
  const tuoiSalvati=()=>{try{const z=JSON.parse(localStorage.getItem("ebIndTuoi")||"[]");return Array.isArray(z)?z.filter(x=>x&&typeof x.f=="string"&&typeof x.k=="string"&&!EB_LAB.compila(x.f).err):[];}catch(_){return [];}};
  const tuoiScrivi=l=>{try{localStorage.setItem("ebIndTuoi",JSON.stringify(l.slice(0,40)));return true;}catch(_){return false;}};
- window.ebIndTuoi={elenco:tuoiSalvati,salva:x=>{const p={k:Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:String(x.n||"").slice(0,48),f:String(x.f||"").slice(0,900),d:String(x.d||"").slice(0,300),dove:x.dove=="prezzo"?"prezzo":"sotto"};if(EB_LAB.compila(p.f).err)return null;tuoiScrivi([p].concat(tuoiSalvati().filter(z=>z.f!=p.f)));return p.k;},togli:k=>tuoiScrivi(tuoiSalvati().filter(x=>x.k!=k)),
+ // lo stesso indicatore: valori uguali, o la stessa formula con un altro nome ("chiamalo..." lo rinomina invece di aggiungerne un secondo)
+ const stessi=(id,a,b)=>JSON.stringify(a)==JSON.stringify(b)||(id=="lab"||id=="labp")&&!!a&&!!b&&a.f==b.f;
+ window.ebIndTuoi={elenco:tuoiSalvati,max:40,salva:x=>{const p={k:Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:String(x.n||"").slice(0,48),f:String(x.f||"").slice(0,900),d:String(x.d||"").slice(0,300),dove:x.dove=="prezzo"?"prezzo":"sotto"};if(EB_LAB.compila(p.f).err)return null;const L=tuoiSalvati().filter(z=>z.f!=p.f);if(L.length>=40)return "pieno";return tuoiScrivi([p].concat(L))?p.k:null;},togli:k=>tuoiScrivi(tuoiSalvati().filter(x=>x.k!=k)),
   // grafico aperto: subito; altrimenti si scrive tra gli indicatori salvati e compare alla prossima apertura di un grafico
-  metti:(id,v)=>{if(typeof EB_IND=="undefined"||!EB_IND.per[id])return false;try{if(window.ebCandele&&window.ebCandele.metti&&window.ebCandele.metti(id,v))return "ora";}catch(e){console.warn("[EdgeValor] indicatore:",e);}
-   try{const z=JSON.parse(localStorage.getItem("ebTec1")||"null")||{},l=Array.isArray(z.l)?z.l:[],d=EB_IND.per[id],w=EB_IND.valori(id,v),i=l.findIndex(t=>t&&t.id==id&&(!d.multi||JSON.stringify(t.v)==JSON.stringify(w)));if(i>=0)l[i]=Object.assign({},l[i],{v:w,vis:true});else l.push({u:Date.now().toString(36),id,v:w,vis:true,zone:true});z.l=l.slice(-10);localStorage.setItem("ebTec1",JSON.stringify(z));return "dopo";}catch(_){return false;}}};
+  metti:(id,v)=>{if(typeof EB_IND=="undefined"||!EB_IND.per[id])return false;try{const r=window.ebCandele&&window.ebCandele.metti&&window.ebCandele.metti(id,v);if(r)return r=="pieno"?r:"ora";}catch(e){console.warn("[EdgeValor] indicatore:",e);}
+   try{const z=JSON.parse(localStorage.getItem("ebTec1")||"null")||{},l=Array.isArray(z.l)?z.l:[],d=EB_IND.per[id],w=EB_IND.valori(id,v),i=l.findIndex(t=>t&&t.id==id&&(!d.multi||stessi(id,t.v,w)));if(i<0&&l.length>=10)return "pieno";if(i>=0)l[i]=Object.assign({},l[i],{v:w,vis:true});else l.push({u:Date.now().toString(36),id,v:w,vis:true,zone:true});z.l=l;localStorage.setItem("ebTec1",JSON.stringify(z));return "dopo";}catch(_){return false;}}};
  window.ebCandele=function(box,z){try{
   // v8.86 z.opz = modalita' "notizie macro" (44b_notizie.js): {sym, nota, ann:[[ora UTC, driver, r1, r4, r24, x, dopo]], dal}
   // -> niente segnale, niente COT, niente fasce: solo candele e traccia di ogni notizia con la mossa della prima ora
@@ -1115,14 +1118,15 @@ const SIMT=()=>true||FOND();
    return d.par.map(p=>n(v[p.k])).join(" · ")||TEC_D[t.id]||"";}
   // riquadri sotto le candele: al massimo 2 da telefono e 4 su schermi larghi; oltre, quello acceso da piu' tempo si nasconde
   function tecLim(w){const lim=w<600?2:4;while(S.ord.length>lim){const k=S.ord.shift();if(k[1]==":"){const t=S.tec.find(z=>"t:"+z.u==k);if(t)t.vis=false;}else S.ind[k]=false;}}
+  const PIENO=()=>EB_LANG=="en"?"At most "+TEC_MAX+" indicators on the chart: remove one to add another.":"Massimo "+TEC_MAX+" indicatori sul grafico: togline uno per aggiungerne un altro.";
   function tecCambia(){tecSalva();tecAgg();tecLeg();tecFin();try{pfAuto();}catch(_){}ridisegna();}
-  function tecAggiungi(id){const d=EB_IND.per[id];if(!d)return;if(tecQui().length>=TEC_MAX){S.fin.msg="Massimo "+TEC_MAX+" indicatori sul grafico: togline uno per aggiungerne un altro.";tecFin();return;}
+  function tecAggiungi(id){const d=EB_IND.per[id];if(!d)return;if(tecQui().length>=TEC_MAX){S.fin.msg=PIENO();tecFin();return;}
    if(!d.multi&&S.tec.some(t=>t.id==id))return;const t=tecNuovo(id,id=="darvas"&&ORA_CC.has(s[0])?DV_CC:undefined);S.tec.push(t);if(d.dove=="sotto"){S.ord.push("t:"+t.u);tecLim(g.clientWidth||innerWidth);}S.fin.msg="";
    console.info("[EdgeValor] indicatore aggiunto:",id,JSON.stringify(t.v));tecCambia();}
-  // v9.700 mette un indicatore con i suoi valori: usata dall'elenco "I tuoi" e dall'Agente (window.ebCandele.metti). Torna false se non c'e' posto
-  function tecMetti(id,v){const d=EB_IND.per[id];if(!d)return false;const gia=d.multi?S.tec.find(t=>t.id==id&&JSON.stringify(t.v)==JSON.stringify(EB_IND.valori(id,v))):S.tec.find(t=>t.id==id);
+  // v9.700 mette un indicatore con i suoi valori: usata dall'elenco "I tuoi" e dall'Agente (window.ebCandele.metti). Torna "pieno" se non c'e' posto
+  function tecMetti(id,v){const d=EB_IND.per[id];if(!d)return false;const gia=d.multi?S.tec.find(t=>t.id==id&&stessi(id,t.v,EB_IND.valori(id,v))):S.tec.find(t=>t.id==id);
    if(gia){gia.v=EB_IND.valori(id,Object.assign({},gia.v,v));gia.vis=true;if(d.dove=="sotto"&&!S.ord.includes("t:"+gia.u))S.ord.push("t:"+gia.u);}
-   else{if(tecQui().length>=TEC_MAX){S.fin.msg=T("Massimo "+TEC_MAX+" indicatori sul grafico: togline uno per aggiungerne un altro.","At most "+TEC_MAX+" indicators on the chart: remove one to add another.");tecFin();return false;}const t=tecNuovo(id,v);S.tec.push(t);if(d.dove=="sotto")S.ord.push("t:"+t.u);}
+   else{if(tecQui().length>=TEC_MAX){S.fin.msg=PIENO();tecFin();return "pieno";}const t=tecNuovo(id,v);S.tec.push(t);if(d.dove=="sotto")S.ord.push("t:"+t.u);}
    tecLim(g.clientWidth||innerWidth);S.fin.msg="";console.info("[EdgeValor] indicatore messo sul grafico:",id,JSON.stringify(v));tecCambia();return true;}
   function tecTogli(u){S.tec=S.tec.filter(t=>t.u!=u);S.ord=S.ord.filter(k=>k!="t:"+u);if(S.TC)delete S.TC[u];if(S.fin.imp==u)S.fin.imp=null;S.fin.msg="";tecCambia();}
   function tecApri(u){const pop=W0.querySelector(".vfc-fin"),bI=W0.querySelector(".vfc-indb");if(!pop||!bI)return;S.fin.poi=u||null;if(pop.hidden)bI.click();else tecFin(true);}

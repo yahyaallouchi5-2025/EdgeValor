@@ -499,7 +499,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
 function graficoChiuso(spec){if(document.querySelector(".tvlock"))return;let nome="";try{nome=tvInfo(spec).nome||"";}catch(_){}
  const box=document.createElement("div");box.className="cmodal tvlock";
  box.innerHTML=`<div class="cmodal-box tvlock-b" role="dialog" aria-modal="true" aria-label="Grafico Premium"><button type="button" class="fbx tvlock-x" aria-label="Chiudi">&#x2715;</button>
-  ${ebBlocco("Grafico a candele"+(nome?" · "+esc(nome):""),"Prezzo in tempo reale, posizionamento COT, indicatori, disegni e alert.")}</div>`;
+  ${ebBlocco(T("Grafico a candele")+(nome?" · "+esc(T(nome)):""),T("Prezzo in tempo reale, posizionamento COT, indicatori, disegni e alert."))}</div>`;
  document.body.appendChild(box);requestAnimationFrame(()=>box.classList.add("on"));
  const via=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
  const tasto=e=>{if(e.key=="Escape")via();};document.addEventListener("keydown",tasto);
