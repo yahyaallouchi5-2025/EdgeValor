@@ -10,7 +10,10 @@
    DEBUG (F12): ebAgente.apri("com'è messo l'oro?") · ebAgente.visita("sig") · localStorage.removeItem("ebAgente") = primo incontro */
 (function(){
  const A=window.EB_AGENTE,S=A.sa,R=A.ra,EA=window.ebAgente,$1=(s,e=document)=>e.querySelector(s);
- const UI=()=>typeof EB_LANG!="undefined"&&EB_LANG=="en",T2=(i,e)=>UI()?e:i,esc=S.es;
+ const UI=()=>typeof EB_LANG!="undefined"&&EB_LANG=="en",T2=(i,e)=>UI()?e:i;
+ // v9.706 (foto di Ya, 30/12/2026: in una tabella si leggeva <b class="su">+29,3%</b>) un valore gia' colorato entra pulito in ogni figura: prima si toglie il
+ //   segno di colore, poi si ripulisce il testo; il colore della cella resta (colore). Vale per tabelle, barre, passi e tutte le figure.
+ const piano=x=>String(x==null?"":x).replace(/<\/?(?:b|i|em|u|small|span|strong)(?:\s[^<>]*)?>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&"),esc=x=>S.es(piano(x)),colore=x=>{const m=/<b class="(su|giu)">/.exec(String(x));return m?" "+m[1]:"";};
  const pc=matchMedia("(min-width:901px)"),calmo=matchMedia("(prefers-reduced-motion:reduce)");
  // --- memoria di questo browser: nome, interesse, note gia' dette, silenzio
  const leggi=()=>{try{return JSON.parse(localStorage.getItem("ebAgente"))||{};}catch(e){return {};}},scrivi=o=>{try{localStorage.setItem("ebAgente",JSON.stringify(o));}catch(e){}};
@@ -39,7 +42,7 @@
   // righe con barra: se ci sono valori sotto zero la barra parte dal centro
   barre:f=>{const V=f.r.map(r=>+r[1]||0),mn=Math.min(0,...V),mx=Math.max(0,...V),sp=(mx-mn)||1,z=100*(0-mn)/sp,due=mn<0&&mx>0;
    return `${f.et?`<div class="agleg"><em>${esc(f.et)}</em></div>`:""}<div class="agbarre${due?" due":""}">${f.r.map((r,i)=>{const v=V[i],w=100*Math.abs(v)/sp,l=v<0?z-w:z,c=due||mn<0?(v>=0?"su":"giu"):f.on==null?"p":f.on==i?"on":"n";return `<div class="agba"${f.t?` data-tit="${esc(f.t[i])}" role="button" tabindex="0"`:f.q?` data-q="${esc(f.q[i])}" role="button" tabindex="0"`:""}><span class="agba-n">${esc(r[0])}</span><span class="agba-b">${due?`<u style="left:${z}%"></u>`:""}<i class="${c}" style="left:${l}%;width:${Math.max(1.2,w)}%"></i></span><b class="agba-v${due?segno(String(r[2])):""}">${esc(r[2])}</b></div>`;}).join("")}</div>`;},
-  tab:f=>`<div class="agtabw"><table class="agtab">${f.h?`<thead><tr>${f.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${f.r.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n${f.neutro?"":segno(String(c))}">${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+  tab:f=>`<div class="agtabw"><table class="agtab">${f.h?`<thead><tr>${f.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${f.r.map(r=>`<tr>${r.map((c,i)=>i?`<td class="n${colore(c)||(f.neutro?"":segno(piano(c)))}">${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`,
   pila:f=>{const R0=f.r.filter(r=>r[1]>0),t=R0.reduce((a,r)=>a+r[1],0)||1;return `<div class="agpila"><div class="agp-b">${R0.map((r,i)=>`<i style="width:${100*r[1]/t}%;background:${SER[i%SER.length]}"></i>`).join("")}</div><div class="agp-l">${R0.map((r,i)=>`<span><i style="background:${SER[i%SER.length]}"></i><em>${esc(r[0])}</em><b>${nf(r[1],Math.abs(r[1]-Math.round(r[1]))<.05?0:1)}%</b></span>`).join("")}</div></div>`;},
   lista:f=>`<ul class="aglista">${f.r.map(x=>`<li>${x}</li>`).join("")}</ul>`,
   passi:f=>`<ol class="agpassi">${f.r.map((x,i)=>`<li><span>${i+1}</span><p>${esc(x)}</p></li>`).join("")}</ol>`,
