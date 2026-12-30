@@ -1,0 +1,514 @@
+{
+"it": [
+"crea un RSI a 9 periodi",
+"aggiungi una media mobile esponenziale a 20 giorni sull'oro",
+"voglio tre medie a 20, 50 e 200",
+"un indicatore che faccia la differenza tra la media a 20 e la media a 50",
+"RSI della media a 10",
+"RSI e la sua media a 9",
+"media a 9 dell'ATR",
+"bande di Bollinger sull'RSI",
+"un RSI adattivo che si adatta alla volatilità",
+"RSI che si adatta al ciclo dominante",
+"combina RSI, stocastico e MACD in un solo indicatore da 0 a 100",
+"combina 60% RSI e 40% volume",
+"voglio un indicatore con la correlazione tra oro e dollaro a 60 giorni",
+"correlazione con il nasdaq a 30 giorni",
+"forza relativa contro l'S&P 500",
+"compra quando l'RSI scende sotto 30 e il prezzo è sopra la media a 200",
+"compra quando la media a 20 incrocia al rialzo la media a 50, vendi quando succede il contrario",
+"freccia verde quando il prezzo supera il massimo a 55 giorni e freccia rossa quando scende sotto il minimo a 20 giorni",
+"RSI con filtro: solo quando il prezzo è sopra la media a 200",
+"MACD solo quando ADX sopra 25",
+"segnala quando il volume è il doppio della media",
+"divergenza tra prezzo e RSI",
+"compra quando c'è una divergenza rialzista sul MACD",
+"posizioni dei fondi in percentile a 250",
+"prezzo contro posizioni dei fondi",
+"z-score del prezzo a 50 giorni con livelli -2 e 2",
+"distanza percentuale del prezzo dalla media a 100",
+"volatilità a 10 giorni diviso volatilità a 100 giorni",
+"istogramma della differenza tra EMA 12 e EMA 26",
+"stocastico 14 3 3 con soglie 20 e 80",
+"supertrend 10 3",
+"compra quando il prezzo supera il supertrend",
+"media di Hull a 55 sul prezzo",
+"un indicatore che mi dica quando il mercato è compresso",
+"percentile della volatilità",
+"RSI lisciato con una media a 5",
+"RSI medio tra 7, 14 e 21",
+"la media tra RSI e stocastico",
+"drawdown dal massimo a un anno",
+"compra dopo 3 giorni di fila in ribasso se il prezzo è sopra la media a 200",
+"crea un indicatore chiamato Bussola che unisce RSI, momentum a 20 giorni e posizioni dei fondi",
+"voglio un indicatore di momentum a 3 mesi sul nasdaq",
+"compra quando il prezzo rompe il massimo della settimana scorsa e vendi quando rompe il minimo della settimana scorsa",
+"pendenza della media a 50 come istogramma",
+"TRIX e la sua media a 9",
+"combina TRIX e RSI",
+"squeeze momentum con filtro stagionalità positiva",
+"Bitcoin: RSI a 14 e la sua media a 14",
+"compra quando RSI è in ipervenduto e i fondi comprano",
+"media esponenziale del volume a 20",
+"accelerazione del prezzo a 10 giorni",
+"rapporto tra oro e argento",
+"an indicator showing the difference between the 20 and 50 moving averages",
+"buy when the 20 EMA crosses above the 50 EMA, sell when the opposite happens",
+"green arrow when price breaks above the 55-day high and red arrow when it breaks below the 20-day low",
+"signal when volume is twice its average",
+"RSI divergence",
+"ratio of gold to silver",
+"smoothed RSI with a 5-period average",
+"fund positions as a percentile over 250 bars",
+"squeeze momentum filtered by positive seasonality",
+"RSI(14) < 30 e prezzo > SMA(200)",
+"compra se RSI 2 sotto 10 e prezzo sopra media 200, vendi se RSI 2 sopra 90 e prezzo sotto media 200",
+"due medie a 9 e 21 che si incrociano",
+"incrocio tra EMA 9 e EMA 21 con filtro ADX sopra 20",
+"indicatore ciclico con filtro di tendenza rialzista",
+"vorrei vedere quanto il prezzo è lontano dalla media a 200 in percentuale",
+"massimo a 20 giorni e minimo a 20 giorni",
+"RSI di Bitcoin rispetto alla sua media a 21",
+"volume in rapporto alla media a 50",
+"ATR in percentuale del prezzo",
+"corpo della candela diviso range",
+"differenza tra RSI a 7 e RSI a 21",
+"stocastico dell'RSI",
+"RSI del volume",
+"combina momentum a 1 mese, 3 mesi e 6 mesi",
+"media a 200 e bande a 2 deviazioni",
+"compra quando il prezzo chiude sopra la banda superiore di Bollinger e il volume è alto",
+"compra quando la volatilità è bassa e il prezzo rompe il massimo a 20 giorni",
+"WaveTrend solo se i fondi sono in acquisto",
+"kst e coppock insieme",
+"MACD dell'RSI",
+"indicatore che segnala i minimi quando RSI fa divergenza e il prezzo è vicino al minimo a 50 giorni",
+"tasso di variazione del dollaro",
+"compra quando il dollaro scende e il prezzo sale",
+"RSI adattivo, compra quando esce da 30 solo se il prezzo è sopra la media a 200",
+"RSI, compra quando supera 30",
+"CCI a 20, vendi quando scende sotto 100",
+"z-score a 50, compra quando rientra sopra -2",
+"momentum a 20 come istogramma, compra quando supera zero"
+],
+"en": [
+"create a 9-period RSI",
+"add a 20-day exponential moving average on gold",
+"I want three moving averages at 20, 50 and 200",
+"an indicator showing the difference between the 20 and 50 moving averages",
+"RSI and its 9-period average",
+"Bollinger bands on RSI",
+"an adaptive RSI that adapts to volatility",
+"combine RSI, stochastic and MACD into a single indicator from 0 to 100",
+"60-day correlation between gold and the dollar",
+"relative strength vs the S&P 500",
+"buy when RSI drops below 30 and price is above the 200-day moving average",
+"buy when the 20 EMA crosses above the 50 EMA, sell when the opposite happens",
+"green arrow when price breaks above the 55-day high and red arrow when it breaks below the 20-day low",
+"MACD only when ADX is above 25",
+"signal when volume is twice its average",
+"RSI divergence",
+"fund positions as a percentile over 250 bars",
+"price versus fund positions",
+"z-score of price over 50 days with levels -2 and 2",
+"distance of price from the 100-day average",
+"10-day volatility divided by 100-day volatility",
+"Hull average 55 on the chart",
+"buy after 3 consecutive down days if price is above the 200-day average",
+"ratio of gold to silver",
+"average of RSI and stochastic called \"Compass\"",
+"smoothed RSI with a 5-period average",
+"buy when price breaks last week's high and sell when it breaks last week's low",
+"slope of the 50-day average as a histogram",
+"RSI on bitcoin with levels 20 and 80",
+"market compression",
+"combine 70% momentum over 3 months and 30% fund positions",
+"squeeze momentum filtered by positive seasonality",
+"adaptive RSI, buy when it leaves 30 only if price is above the 200 average",
+"CCI 20, buy when it crosses above -100"
+],
+"conv": {
+"it": [
+[
+[
+"aggiungi RSI 21 al grafico dell'oro",
+"vai"
+],
+[
+"i segnali funzionano?",
+"numeri"
+],
+[
+"rendilo adattivo",
+"figura"
+],
+[
+"e sull'argento?",
+"figura"
+]
+],
+[
+[
+"crea un indicatore che combina RSI, momentum e volatilità sul Nasdaq",
+"figura"
+],
+[
+"questi segnali funzionano?",
+"numeri"
+],
+[
+"più lento",
+"figura"
+],
+[
+"aggiungi la stagionalità come filtro",
+"figura"
+],
+[
+"chiamalo Bussola di Yahya",
+"figura"
+],
+[
+"mostrami la formula",
+""
+],
+[
+"mettilo sul grafico",
+"vai"
+]
+],
+[
+[
+"crea un RSI che compra quando esce da 30 solo se il prezzo è sopra la media a 200, su euro dollaro",
+"figura"
+],
+[
+"trova i parametri migliori",
+""
+],
+[
+"con 21 invece di 14",
+""
+]
+],
+[
+[
+"quale indicatore è più adatto a Bitcoin?",
+""
+],
+[
+"perché gli oscillatori qui non vanno?",
+""
+],
+[
+"come avete fatto lo studio?",
+""
+]
+],
+[
+[
+"qual è il miglior indicatore per l'oro: ciclo, momentum, divergenza o volumi?",
+""
+]
+],
+[
+[
+"quale indicatore è più adatto a euro sterlina?",
+""
+]
+],
+[
+[
+"quale indicatore funziona meglio sulle azioni?",
+""
+]
+],
+[
+[
+"meglio trend o oscillatori sulle crypto?",
+""
+]
+],
+[
+[
+"quali indicatori ci sono?",
+""
+],
+[
+"quali indicatori di ciclo ci sono?",
+""
+],
+[
+"quali indicatori non avete e perché?",
+""
+],
+[
+"avete lo zigzag?",
+""
+]
+],
+[
+[
+"meglio RSI o MACD sull'S&P 500?",
+"numeri"
+]
+],
+[
+[
+"che differenza c'è tra stocastico e williams?",
+"numeri"
+]
+],
+[
+[
+"cos'è l'Aroon?",
+"figura"
+],
+[
+"i segnali di Aroon funzionano?",
+"numeri"
+]
+],
+[
+[
+"inventa un indicatore nuovo per l'oro",
+"figura"
+],
+[
+"un altro",
+"figura"
+],
+[
+"proponimi un altro indicatore",
+"figura"
+]
+],
+[
+[
+"inventa un indicatore per Bitcoin",
+"figura"
+],
+[
+"questi segnali funzionano?",
+"numeri"
+]
+],
+[
+[
+"mettimi ichimoku sul grafico di bitcoin",
+"vai"
+]
+],
+[
+[
+"aggiungi il VWAP al grafico dell'oro",
+""
+]
+],
+[
+[
+"quanto vale l'RSI dell'oro?",
+"figura"
+]
+],
+[
+[
+"crea un indicatore",
+""
+]
+],
+[
+[
+"indicatore con la correlazione tra l'oro e il dollaro",
+"figura"
+]
+],
+[
+[
+"compra quando la media a 20 incrocia al rialzo la media a 50 sull'S&P 500",
+"figura"
+],
+[
+"funziona?",
+"numeri"
+]
+]
+],
+"en": [
+[
+[
+"add a 21-period RSI to the gold chart",
+"vai"
+],
+[
+"do the signals work?",
+"numeri"
+],
+[
+"make it adaptive",
+"figura"
+]
+],
+[
+[
+"create an indicator that combines RSI, momentum and volatility on gold",
+"figura"
+],
+[
+"do these signals work?",
+"numeri"
+],
+[
+"make it slower",
+"figura"
+],
+[
+"add seasonality as a filter",
+"figura"
+],
+[
+"call it Yahya Pulse",
+"figura"
+],
+[
+"show me the formula",
+""
+],
+[
+"put it on the chart",
+"vai"
+]
+],
+[
+[
+"which indicator works best on Bitcoin?",
+""
+],
+[
+"why do oscillators fail here?",
+""
+],
+[
+"how was the study done?",
+""
+]
+],
+[
+[
+"which indicator suits gold best: cycle, momentum, divergence or volume?",
+""
+]
+],
+[
+[
+"which indicator works best on stocks?",
+""
+]
+],
+[
+[
+"which indicators are there?",
+""
+],
+[
+"which cycle indicators are there?",
+""
+],
+[
+"do you have zigzag?",
+""
+]
+],
+[
+[
+"RSI or MACD, which is better on gold?",
+"numeri"
+]
+],
+[
+[
+"what is the Aroon?",
+"figura"
+]
+],
+[
+[
+"invent a new indicator for silver",
+"figura"
+],
+[
+"another one",
+"figura"
+]
+],
+[
+[
+"buy when the 20 EMA crosses above the 50 EMA on euro dollar",
+"figura"
+],
+[
+"find the best settings",
+""
+]
+]
+]
+},
+"altro": {
+"it": [
+"Cos'è l'RSI?",
+"cos'è il drawdown?",
+"crea un alert sull'oro a 4000",
+"analizza l'oro",
+"quanto ha reso Bitcoin nel 2024?",
+"che ore sono?",
+"quale portafoglio fa per me?",
+"come aggiungo un indicatore?",
+"gli speculatori comprano oro?",
+"cos'è una divergenza tra due valute?",
+"quando esce il report COT?",
+"qual è la liquidità netta della Fed?",
+"l'inflazione in Italia",
+"compro oro?",
+"dammi un'idea",
+"confronta oro e argento",
+"cosa succede all'oro se il dollaro sale?",
+"dove metto lo stop sull'euro dollaro?",
+"come si legge il grafico?",
+"quanto è volatile il Nasdaq?",
+"crea un post",
+"fammi il punto di oggi",
+"mostrami la mappa dei mercati",
+"che differenza c'è tra conservativo e aggressivo?",
+"quale azione è più forte?",
+"quali mercati hanno posizioni estreme?",
+"vorrei un portafoglio più prudente",
+"il VIX è alto?",
+"cos'è la media a 200 settimane?",
+"mi serve l'assistenza"
+],
+"en": [
+"What is RSI?",
+"what is drawdown?",
+"create an alert on gold at 4000",
+"analyse gold",
+"what did bitcoin return in 2024?",
+"what time is it?",
+"how do I set an alert?",
+"what is a divergence?",
+"when is the next COT report?",
+"what is Fed net liquidity?",
+"book a restaurant",
+"should I buy gold?",
+"give me an idea",
+"compare gold and silver",
+"what happens to gold if the dollar rises?",
+"where do I put the stop on euro dollar?",
+"how do I read the chart?",
+"which stocks are strongest?",
+"is the VIX high?",
+"what are fund positions?",
+"how do I set the chart to 1 hour?",
+"which country has the highest inflation?"
+]
+}
+}

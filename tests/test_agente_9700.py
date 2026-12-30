@@ -64,6 +64,10 @@ def test_l_agente_non_legge_i_dati_dell_account():
             trovate = [v for v in VIETATE if v.lower() in t.lower()]
             assert trovate == [], n
             for u in re.findall(r"fetch\(\s*([^,)]+)", t):                 # solo file del terminale stesso
+                if n == "3g_laboratorio.js" and u.strip() == "u":            # una sola funzione, "file(u)": si controllano i suoi indirizzi
+                    ind = re.findall(r"\bfile\(\s*([^)]{0,40})", t)
+                    assert ind and all(re.match(r"\"\.\./azioni/titoli/\"|\"agente_indicatori\.json\"|EB_RAW\+\"azioni/lunghi/\"|ORARI\(", x) for x in ind), ind
+                    continue
                 assert re.match(r"[\"'`]\.\./", u.strip()), (n, u)
 
 
@@ -71,8 +75,9 @@ def test_file_montati_sul_sito(tmp_path):
     from cot_radar import agente
     pagina = agente.monta("<html>" + agente.TAG + ">x</script></html>", str(tmp_path))
     assert re.search(r'data-agente="[0-9a-f]{10}"', pagina)
-    for n in ("agente.js", "agente.css", "agente_sapere.json", "agente_rete.json"):
+    for n in ("agente.js", "agente.css", "agente_sapere.json", "agente_rete.json", "agente_indicatori.json"):
         assert (tmp_path / n).stat().st_size > 1000, n
+    json.loads((tmp_path / "agente_indicatori.json").read_text(encoding="utf-8"))
     json.loads((tmp_path / "agente_sapere.json").read_text(encoding="utf-8"))
     json.loads((tmp_path / "agente_rete.json").read_text(encoding="utf-8"))
 
@@ -84,7 +89,7 @@ def test_l_avvertenza_c_e_ed_e_una_sola():
     for frase in ("Dati a scopo informativo, non consulenza finanziaria. Decisioni e responsabilità restano tue.",
                   "Data for information only, not financial advice. Decisions and responsibility remain yours."):
         assert volto.count(frase) == 1
-    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "4_dialogo.js"):
+    for n in ("2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3g_laboratorio.js", "4_dialogo.js"):
         t = re.sub(r"^\s*//.*$", "", senza_commenti(leggi("web", "agente", n)), flags=re.M)
         assert not re.search(r"consulenza finanziaria|consiglio di investimento|investment advice|financial advice", t), n
 
@@ -103,7 +108,43 @@ def test_conoscenza_coerente():
             assert x[0] in V and x[1] in V, x
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
-def test_risposte_senza_buchi():
-    esito = subprocess.run(["node", os.path.join(R, "tests", "agente_9700.js")], capture_output=True, text=True, timeout=180)
+def test_si_legge_anche_sui_telefoni_non_aggiornati():
+    """Safari prima della 16.4 rifiuta l'intero file se trova (?<= o (?<!: agente morto e riquadro rosso sul terminale (collaudo 30/12/2026)."""
+    for cartella in ("js", "agente"):
+        for n in sorted(os.listdir(os.path.join(R, "web", cartella))):
+            if n.endswith(".js"):
+                assert not re.search(r"\(\?<[=!]", leggi("web", cartella, n)), n
+
+
+def test_le_formule_non_sono_codice():
+    """Laboratorio: la formula scritta dall'utente (o dall'agente) passa da un linguaggio chiuso, mai da eval."""
+    for f in (("web", "js", "13e_laboratorio.js"), ("web", "agente", "3g_laboratorio.js"), ("web", "js", "13c_candele.js")):
+        t = re.sub(r"//.*$", "", senza_commenti(leggi(*f)), flags=re.M)
+        assert not re.search(r"\beval\(|new Function\(|setTimeout\(\s*[\"'`]", t), f
+
+
+NODE = pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
+
+
+def node(nome, *arg):
+    esito = subprocess.run(["node", os.path.join(R, "tests", nome), *arg], capture_output=True, text=True, timeout=400)
     assert esito.returncode == 0, esito.stdout[-3000:] + esito.stderr[-3000:]
+
+
+@NODE
+def test_risposte_senza_buchi():
+    node("agente_9700.js")
+
+
+@NODE
+def test_laboratorio_degli_indicatori():
+    node("agente_laboratorio_9700.js")
+
+
+@NODE
+def test_robustezza_dal_collaudo(tmp_path):
+    from cot_radar import premium
+    basic, _ = premium.separa(json.loads(leggi("tests", "dati_agente.json"))["D"])
+    f = tmp_path / "basic.json"
+    f.write_text(json.dumps(basic), encoding="utf-8")
+    node("agente_robusto_9700.js", str(f))
