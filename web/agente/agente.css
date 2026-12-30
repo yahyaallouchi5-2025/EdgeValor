@@ -121,8 +121,10 @@
 .agba-n{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agba-b{position:relative;height:9px;border-radius:6px;background:#1a1f29}
 .agba-b i{position:absolute;top:0;bottom:0;border-radius:6px}.agba-b u{position:absolute;top:-3px;bottom:-3px;width:1px;background:#434b5a}
 .agba-b i.su{background:#3ddc97}.agba-b i.giu{background:#ff7a70}.agba-b i.p,.agba-b i.on{background:linear-gradient(90deg,#2ed3c0,#4fa9f0)}.agba-b i.n{background:#454e5e}
+/* nomi, barre e valori sulla stessa linea in tutte le righe: la colonna dei nomi si allarga quanto serve (al massimo 42%) */
+@supports (grid-template-columns:subgrid){.agbarre{grid-template-columns:fit-content(42%) minmax(64px,1fr) auto;column-gap:11px}.agba{grid-column:1/-1;grid-template-columns:subgrid}}
 .agba-v{min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
-.agba[data-tit]{cursor:pointer;border-radius:8px}.agba[data-tit]:hover .agba-n{color:#5fe3d2}
+.agba[data-tit],.agba[data-q]{cursor:pointer;border-radius:8px}.agba[data-tit]:hover .agba-n,.agba[data-q]:hover .agba-n{color:#5fe3d2}
 .agtabw{overflow-x:auto;margin:-4px 0}.agtab{width:100%;border-collapse:collapse;font-size:13.2px;font-variant-numeric:tabular-nums}
 .agtab th,.agtab td{position:static;background:none;text-transform:none;letter-spacing:0;padding:8px 0 8px 12px;border-bottom:1px solid #1e232d;text-align:right;color:var(--ink);font-weight:620;white-space:nowrap}
 .agtab tr:last-child th,.agtab tr:last-child td{border-bottom:0}.agtab th:first-child{padding-left:0;text-align:left;font-weight:500;color:var(--ink2);white-space:normal}.agtab thead th{color:var(--mute);font-size:11.8px;font-weight:600;white-space:normal;vertical-align:bottom}
