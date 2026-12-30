@@ -9,7 +9,8 @@ del sito, che ha gia' in mano il ramo "orari", prepara UN file piccolo con una r
 
 COSA SCRIVE: <sito>/orari/agente_quadro.json
   {"al": "2026-12-29", "v": 1,
-   "m": {"XAUUSD.FOREX": {g: ultimo giorno, p: chiusura, a5/a20/a60/y: variazioni % a 5, 20, 60 sedute e da inizio anno,
+   "m": {"XAUUSD.FOREX": {g: ultimo giorno, p: chiusura, a1/a5/a20/a60/a252/y: variazioni % a 1, 5, 20, 60, 252 sedute e da inizio anno,
+                          r: RSI a 14 sedute (le classifiche "quali mercati sono in ipercomprato", web/agente/3h_classifiche.js),
                           m: media a 200 giorni, d: distanza % dalla media, hi/lo: massimo e minimo di 52 settimane,
                           v: volatilita' annua a 20 sedute, vp: su 100 giorni dell'archivio, quanti erano piu' calmi,
                           s: movimento normale di una settimana in %, g60: movimento medio di un giorno (60 sedute, %),
@@ -64,6 +65,18 @@ def _vol(p, n, fine):
     return math.sqrt(sum((x - m) ** 2 for x in r) / (n - 1)) * math.sqrt(252) * 100
 
 
+def rsi(p, n=14):
+    """RSI di Wilder sulle chiusure `p` (lo stesso dell'indicatore del grafico), None se la storia e' corta o il prezzo e' fermo."""
+    if len(p) < n * 5:
+        return None
+    su = sum(max(0, p[i] - p[i - 1]) for i in range(1, n + 1)) / n
+    giu = sum(max(0, p[i - 1] - p[i]) for i in range(1, n + 1)) / n
+    for i in range(n + 1, len(p)):
+        x = p[i] - p[i - 1]
+        su, giu = (su * (n - 1) + max(0, x)) / n, (giu * (n - 1) + max(0, -x)) / n
+    return round(100 * su / (su + giu), 1) if su + giu else None
+
+
 def riga(d):
     """Una riga del quadro dalle chiusure giornaliere, None se la storia e' troppo corta."""
     s = _pulisci(d)
@@ -79,7 +92,7 @@ def riga(d):
     v = _vol(p, 20, j)
     storia = [_vol(p, 20, q) for q in range(j, max(21, j - 1260), -5)]
     passo = [round(j - 125 + 125 * k / 29) for k in range(30)]              # ultimi 6 mesi in 30 punti
-    return {"g": s[j][0], "p": round(p[j], 6 if p[j] < 10 else 2), "a5": var(5), "a20": var(20), "a60": var(60),
+    return {"g": s[j][0], "p": round(p[j], 6 if p[j] < 10 else 2), "a1": var(1), "a5": var(5), "a20": var(20), "a60": var(60), "a252": var(252), "r": rsi(p),
             "y": round((p[j] / p[max(0, i - 1)] - 1) * 100, 2), "m": round(m, 6 if m < 10 else 2), "d": round((p[j] / m - 1) * 100, 1),
             "hi": round(max(p[-252:]), 6 if p[j] < 10 else 2), "lo": round(min(p[-252:]), 6 if p[j] < 10 else 2),
             "g60": round(_vol(p, 60, j) / math.sqrt(252), 3), "v": round(v, 1), "vp": round(100 * sum(1 for x in storia if x < v) / len(storia)), "s": round(v / math.sqrt(52), 2),

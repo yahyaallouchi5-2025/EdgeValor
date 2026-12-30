@@ -155,10 +155,10 @@
   if(c&&ESEMPI[c.id])return prova(ESEMPI[c.id]);return null;}
  // ------------------------------------------------------------------ riconosce le domande sulle idee
  function trova(q){const n=A.norma(q);return tutte().find(i=>A.norma(i.dom)==n)||null;}
- const CERCA=/\b(idea|idee|spunt\w*|opportunit\w*|occasion\w*|interessant\w*|ideas?|opportunit\w*|insights?|worth (watching|studying)|cosa (guardare|osservare|studiare)|what (to|should i) (watch|study))\b/,MAPPA=/\b(mappa|map)\b/,DOVEC=/\b(contrast\w*|dove .*(non vanno d'accordo|vanno contro)|disagree\w*)\b/;
+ const CERCA=/\b(idea|idee|spunt\w*|opportunit\w*|occasion\w*|interessant\w*|ideas?|opportunit\w*|insights?|worth (watching|studying)|cosa (?:mi conviene |devo |dovrei |posso |c'e da )?(?:guardare|osservare|studiare|seguire|tenere d'occhio)|what (?:to|should i|can i) (?:watch|study|look at|follow))\b/,MAPPA=/\b(mappa|map)\b/,DOVEC=/\b(contrast\w*|dove .*(non vanno d'accordo|vanno contro)|disagree\w*)\b/;
  async function domandaIdee(q,int,passo){const n=A.norma(q),i=trova(q);if(i)return mostra(i,passo);if(MAPPA.test(n)&&/\b(mercat\w*|markets?|fondi|funds|tutti|all)\b/.test(n))return mappa();
   if(/^(quali altri spunti|what other ideas)/.test(n)){const G=scelte(int,3).map(x=>x.id),L=scelte(int,4,x=>!G.includes(x.id));return L.length?Object.assign(oggi(int,L),{p:[tx("Eccone altri, dal più netto al meno netto.","Here are more, from the clearest to the least clear.")]}):oggi(int);}
   return null;}
- A.id={pronto,quadro:()=>Q,metti:q=>{Q=q;TT=null;},ricarica:()=>{Q=null;ATT=null;TT=null;},tutte,scelte,mostra,oggi,mappa,spunto,haEsempio,trova,domandaIdee,riga,del,tocco,CERCA,MAPPA,DOVEC,tipo};
+ A.id={pronto,quadro:()=>Q,metti:q=>{Q=q;TT=null;},ricarica:()=>{Q=null;ATT=null;TT=null;},tutte,scelte,mostra,oggi,mappa,spunto,haEsempio,trova,domandaIdee,riga,del,tocco,CERCA,MAPPA,DOVEC,tipo,SET};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
