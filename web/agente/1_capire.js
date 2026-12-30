@@ -113,7 +113,7 @@
   if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
    if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
    MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
-   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}caricaBussola(m.bussola);}
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}caricaBussola(m.bussola);if(m.porta)PO=m.porta;}
  const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
  const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
  const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
@@ -131,7 +131,7 @@
  // --- LA BUSSOLA: che cosa vuole DAVVERO chi scrive (strategia, costi, guida per chi comincia... oppure: ha appena perso, ha paura, e' arrabbiato).
  //     Una seconda rete, piccola, addestrata su circa 5 mila messaggi scritti come li scrive la gente e su un maestro molto piu' grande che resta
  //     fuori dal browser (strumenti/assistente/intenti_tracce.js e intenti_addestra.py). Usa la stessa tabella dei significati della rete principale.
- //     Risposta: {k: intenzione, p: quanto e' sicura fra le intenzioni, alt/pa: la seconda, no: probabilita' che sia una domanda normale, L: le prime 4}
+ //     Risposta: {k: intenzione, p: quanto e' sicura fra le intenzioni, alt/pa: la seconda, no: probabilita' che sia una domanda normale, L: tutte, dalla piu' probabile}
  const NBU=8192;let BU=null;
  function bussolaTracce(q){const {tok}=oggetti(q);return {x:[],f:tracce(tok).map(f=>f&(NBU-1)),s:[]};}
  function bussola(q){if(!BU||!MO||!MO.S)return null;const {tok}=oggetti(q),D=BU.dm,te=BU.te,dt=D/te,ds=MO.ds,G=gettoni(tok,48),n=G.length;if(!n)return null;
@@ -142,9 +142,27 @@
     const u=per(o,Z.Wo,D),r=new Float32Array(D);for(let j=0;j<D;j++)r[j]=h[j]+u[j];const g=per(norm_(r,Z.g2,Z.b2),Z.F1,Z.f1.length,Z.f1);for(let j=0;j<g.length;j++)if(g[j]<0)g[j]=0;const m=per(g,Z.F2,D,Z.f2);for(let j=0;j<D;j++)r[j]+=m[j];return r;});}
   const m=new Float32Array(D);H.forEach(h=>{const x=norm_(h,BU.gf,BU.bf);for(let j=0;j<D;j++)m[j]+=x[j]/n;});const z=per(m,BU.Uz,BU.dz,BU.bz),z2=per(e,BU.Pe,BU.dz);for(let j=0;j<BU.dz;j++)z[j]+=z2[j];
   const p=morbido([...per(z,BU.V,BU.classi.length,BU.vb)]),i0=BU.classi.indexOf("no"),L=p.map((x,i)=>[x,BU.classi[i]]).filter((_,i)=>i!=i0).sort((a,b)=>b[0]-a[0]),r=Math.max(1e-9,1-p[i0]);
-  return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.slice(0,4).map(x=>[x[1],x[0]])};}
+  return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.map(x=>[x[1],x[0]])};}
  function caricaBussola(m){if(!m||m.v!=2)return;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
   BU={dm:m.dm,te:m.te,dw:m.dw,d:m.d,dz:m.dz,classi:m.classi,bl:[]};["Ps","Ew","Pw","Po","E","Pe","gf","bf","Uz","bz","V","vb"].forEach(k=>BU[k]=f(k));for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));BU.bl.push(o);}}
+ // --- LA PORTA: chi scrive si sta sfogando, chiede un metodo o fa una domanda normale? Decide mettendo insieme la bussola, la sicurezza della
+ //     rete principale e pochi segni scritti (prima persona, perdita, emozione, richiesta di un sistema, terza persona). I pesi stanno in
+ //     rete.json, chiave "porta" (strumenti/assistente/porta_addestra.py): stessi segni qui e in addestramento, perche' li calcola questa funzione.
+ //     Risposta: {n,m,c: probabilita' delle tre famiglie, M,C: [[stato o richiesta, quota dentro la famiglia]] dalla piu' probabile, no}
+ const FAM={m:new Set("vivere rincorsa caldo aperta errore ripete insulto rientro serie euforia fomo incasso schermo colpa causa leva nascosta recupero stop impulso".split(" ")),c:new Set("azionario strategia costi lavoro inizio prop componi tattico adatto".split(" "))};
+ const RP={io:/\b(?:io|mi|me|mio|mia|miei|mie|ho|abbiamo|avevo|sto|sono|ero|faccio|voglio|vorrei|devo|posso|riesco|i|i'?m|i'?ve|i'?d|my|we|our|im|ive)\b/,
+  dol:/\b(?:pers[oiea]|perd\w*|perdit\w*|bruciat\w*|sotto|rosso|lost|los[ei]\w*|loss\w*|blew|blown|down|gone|stop\w*|margin call|azzerat\w*|fuso|saltat\w*|buttat\w*|mangiat\w*)\b/,
+  ter:/\b(?:fondi|hedge funds?|speculator\w*|commercial\w*|istituzional\w*|buffett|soros|dalio|burry|ackman|tesi|tesina|thesis|essay|gli investitori|investors|i trader|la gente|people|cot|report)\b/,
+  emo:/\b(?:rabbia|arrabbiat\w*|incazzat\w*|paura|ansia|vergogn\w*|stupid\w*|idiota|fallit\w*|schifo|piang\w*|dorm\w*|sonno|dispera\w*|nervos\w*|tremo|cazz\w*|merda|angry|furious|scared|afraid|ashamed|idiot|failure|sick|cry\w*|sleep|panic\w*|wtf|fuck\w*|shit|hate|odio|colpa|fault|rigged|truccat\w*)\b/,
+  chi:/\b(?:strateg\w*|sistem\w*|system|setup|metodo|method|indicator\w*|indicatore|regol[ae]|rules?|piano|plan|segnale|signal|criterio|tecnica|technique|semaforo|oscillat\w*|approccio|approach|broker|spread|commission\w*|swap|costa|cost[is]?|cheap\w*|fees?|prop|challenge|valutazione|funded|studiare|imparare|learn|begin\w*|start|comincia\w*|inizi\w*|investire|invest\w*)\b/,
+  dom:/^(?:e |ma |ok |senti |scusa |ciao |hey |hi |so )*(?:come|cosa|che|chi|quale|quali|quant\w*|quando|dove|perche|what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|would|mi (?:dici|spieghi|mostri|fai)|spiegami|dimmi|fammi|dammi|mostrami|tell|show|give|explain)\b/};
+ let PO=null,UP=null;
+ function segni(q,x,reg={}){const b=bussola(q);if(!b)return null;const t=norma(q),n=t.split(/\s+/).filter(Boolean).length,e=1e-3,g=re=>re.test(t)?1:0,v=x.argomento=="-"?1:0,M=[],Z=[];let m=0,c=0;
+  for(const [k,p] of b.L){if(FAM.m.has(k)){m+=p;M.push([k,p]);}else if(FAM.c.has(k)){c+=p;Z.push([k,p]);}}
+  return {no:b.no,m,c,M:M.map(z=>[z[0],z[1]/Math.max(m,1e-9)]),C:Z.map(z=>[z[0],z[1]/Math.max(c,1e-9)]),
+   f:[Math.log(m+e),Math.log(c+e),Math.log(b.no+e),M.length?M[0][1]/Math.max(m,e):0,Z.length?Z[0][1]/Math.max(c,e):0,g(RP.io),g(RP.dol),g(RP.ter),g(RP.emo),g(RP.chi),g(RP.dom),Math.min(n,40)/10,n<=3?1:0,reg.c?1:0,x.pt*(1-v),x.pt*v,x.pt>=.8&&!v?1:0,Math.min(Object.keys(x.nomi).length,3)/3,x.oggetti.length?1:0,reg.m?1:0]};}
+ function porta(q,x,reg={}){const u=q+"|"+(reg.c||"")+"|"+(reg.m||"");if(UP&&UP.u==u)return UP.r;if(!BU||!PO)return null;const s=segni(q,x||capisci(q),reg);if(!s)return null;
+  const p=morbido(PO.w.map((w,i)=>w.reduce((a,v,j)=>a+v*(s.f[j]-PO.mu[j])/PO.sd[j],PO.b[i]))),z={n:p[0],m:p[1],c:p[2],M:s.M,C:s.C,no:s.no};UP={u,r:z};return z;}
  // --- nomi degli argomenti trovati nel testo (il piu' lungo vince) ---
  let NOMI=[];
  // w = quanto il nome e' affidabile (0-9, strumenti/assistente/pesa_nomi.js): "prezzo" in una frase quasi mai vuol dire abbonamento, "euribor" sempre
@@ -192,6 +210,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

@@ -137,11 +137,13 @@ def finestra(smart):
     return None
 
 
-def calcola(d1, smart=None):
-    """d1 = {simbolo: [[giorno, o, h, l, c], ...]}, smart = {simbolo: blocco "smart" della Stagionalita'} -> il quadro."""
-    m = {}
+def calcola(d1, smart=None, forn=None):
+    """d1 = {simbolo: [[giorno, o, h, l, c], ...]}, smart = {simbolo: blocco "smart" della Stagionalita'} -> il quadro.
+    forn = schede dei nuovi fornitori (forniture.py): i loro mercati entrano nel quadro senza toccare l'elenco MERCATI."""
+    from . import forniture
+    m, nuovi = {}, forniture.simboli(forn) if forn else set()
     for sym, d in sorted(d1.items()):
-        if sym not in MERCATI:
+        if sym not in MERCATI and sym not in nuovi:
             continue
         try:
             r = riga(d)
@@ -165,7 +167,14 @@ def calcola(d1, smart=None):
             v = correlazione(d1[a], d1[b], 63), correlazione(d1[a], d1[b], 252)
             if None not in v:
                 c.append([a, b, v[0], v[1], segno])
-    return {"al": al, "v": 1, "m": m, "c": c}
+    q = {"al": al, "v": 1, "m": m, "c": c}
+    if forn and (forn["mercati"] or forn["dati"]):
+        # un mercato nuovo senza candele nel ramo non si promette: resta fuori finche' non arrivano
+        q["forn"] = {"mercati": [x for x in forn["mercati"] if x["s"] in m], "dati": forn["dati"]}
+        for x in forn["mercati"]:
+            if x["s"] not in m:
+                log.warning("forniture: %s senza candele (%s), non mostrato", x["k"], x["s"])
+    return q
 
 
 def _giorni(a, b):
@@ -175,14 +184,25 @@ def _giorni(a, b):
 
 def parte_basic(q):
     """Le sole righe aperte al Basic, senza stagionalita' (tranne EUR/USD) e senza legami con mercati chiusi."""
-    m = {s: ({k: v for k, v in r.items() if k != "f"} if s != "EURUSD.FOREX" else r) for s, r in q["m"].items() if s in APERTI}
-    return {"al": q["al"], "v": q["v"], "m": m, "c": [x for x in q["c"] if x[0] in APERTI and x[1] in APERTI]}
+    from . import forniture
+    f = q.get("forn")
+    ap = set(APERTI) | ({x["s"] for x in f["mercati"] if not x["p"]} if f else set())
+    m = {s: ({k: v for k, v in r.items() if k != "f"} if s != "EURUSD.FOREX" else r) for s, r in q["m"].items() if s in ap}
+    b = {"al": q["al"], "v": q["v"], "m": m, "c": [x for x in q["c"] if x[0] in APERTI and x[1] in APERTI]}
+    if f:
+        b["forn"] = forniture.parte_basic(f)
+    return b
 
 
 def nel_sito(d1, smart, dest):
     """Scrive <dest>/agente_quadro.json: completo e protetto per Premium, con in chiaro la sola parte Basic. -> n. mercati."""
-    from . import premium
-    q = calcola(d1, smart)
+    from . import forniture, premium
+    try:
+        forn = forniture.leggi()
+    except Exception as e:                                               # noqa: BLE001  una scheda sbagliata non ferma il quadro
+        log.warning("forniture non lette (%s: %s)", type(e).__name__, e)
+        forn = None
+    q = calcola(d1, smart, forn)
     if not q:
         log.warning("quadro dell'agente: nessuna storia giornaliera, file non scritto")
         return 0

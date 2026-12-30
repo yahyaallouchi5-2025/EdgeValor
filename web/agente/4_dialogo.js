@@ -68,12 +68,12 @@
  const vuoleAnalisi=t=>/\b(analizz|analisi|anlisi|analsi|approfond|ragion|valuta(?:zione)?\b|quadro completo|studia|analys|analyz|deep|assess|evaluate|full picture)/.test(t);
  // --- NON E' SICURO: E' CURIOSO (Ya, 30/12/2026: "fare una domanda di conferma: intendi dire una cosa simile?"). Dice che cosa ha intuito e chiede.
  //     Le letture arrivano dalla bussola (3n_metodo.js, forse) e dagli argomenti piu' vicini. "Si'", "la seconda", "no, intendo..." si capiscono in seConferma().
- function nonCapito(x,q){const F=q&&A.me&&A.me.forse?(A.me.forse(q,x?x.oggetti:[])||[]).map(f=>f.q):[],T=x?x.argomenti.filter(a=>a[1]!="-"&&a[0]>.05).slice(0,3).map(a=>C[a[1]]).filter(Boolean).map(c=>dq(c.id)):[],L=[...new Set(F.concat(T))].slice(0,F.length?2:3);
+ function nonCapito(x,q){const F=q&&A.me&&A.me.forse?(A.me.forse(q,x?x.oggetti:[],x)||[]).map(f=>f.q):[],T=x?x.argomenti.filter(a=>a[1]!="-"&&a[0]>.05).slice(0,3).map(a=>C[a[1]]).filter(Boolean).map(c=>dq(c.id)):[],L=[...new Set(F.concat(T))].slice(0,F.length?2:3);
   if(!L.length)return {p:[tx("Questo non è tra i dati del terminale, quindi non te lo invento. Ecco cosa posso fare:","This is not among the terminal's data, so I won't make it up. Here is what I can do:")],v:[],b:[],s:esempi(),incerto:true};
   const di=z=>B(z.replace(/\?$/,"").replace(/^./,c=>/^[A-Z][a-z' ]/.test(z)?c.toLowerCase():c));
   return {p:[L.length==1?tx(`Non sono sicuro di aver capito. Intendi ${di(L[0])}?`,`I am not sure I understood. Do you mean ${di(L[0])}?`):F.length?tx(`Non sono sicuro di aver capito. Intendi ${di(L[0])}, oppure ${di(L[1])}?`,`I am not sure I understood. Do you mean ${di(L[0])}, or ${di(L[1])}?`):tx("Non sono sicuro di aver capito. Intendi una di queste?","I'm not sure I understood. Do you mean one of these?")],v:[],b:[],s:L.length<3?L.concat(tx("Nessuna, te lo spiego meglio","Neither, let me explain better")):L,incerto:true,conferma:L};}
  // la risposta alla domanda di conferma: "si'", "la prima", "la seconda", "no", "no, intendo l'oro"
- function seConferma(q0){const L=M.r&&M.r.conferma;if(!L||!L.length)return null;const t=A.norma(q0).replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim(),n=t.split(" ").length;let m;
+ function seConferma(q0){const L=M.r&&M.r.conferma;if(/\bte lo spiego meglio\b|\blet me explain better\b/.test(A.norma(q0)))return {no:1,mente:M.r&&M.r.mente};if(!L||!L.length)return null;const t=A.norma(q0).replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim(),n=t.split(" ").length;let m;
   if(n<=5&&/^(?:si|sì|esatto|esattamente|certo|proprio (?:cosi|quello|quella)|giusto|ok|okay|va bene|corretto|quello|quella|la prima|il primo|prima|1|yes|yeah|yep|exactly|right|correct|sure|that one|the first(?: one)?|first)(?: (?:grazie|quello|quella|cosi|la prima|il primo|one|thanks|please))?$/.test(t))return {q:L[0]};
   if(L[1]&&n<=5&&/^(?:la seconda|il secondo|seconda|secondo|2|l'altr[oa]|the second(?: one)?|second|the other(?: one)?)(?: (?:grazie|thanks|please))?$/.test(t))return {q:L[1]};
   if(L[2]&&n<=5&&/^(?:la terza|il terzo|terza|terzo|3|the third(?: one)?|third)$/.test(t))return {q:L[2]};
@@ -271,7 +271,7 @@
   if(r&&r.incerto&&!opz.corr&&!opz.forza&&A.correggi){const z=A.correggi(q);if(z){const dopo=M;M=prima;const w=await rispondi(z,Object.assign({},opz,{corr:1})).catch(()=>null);if(w&&!w.incerto&&!w.altri){w.letta=w.letta||z;return w;}M=dopo;S.lingua(r.lingua||S.lingua());}}
   return r;}
  async function rispondi(q,opz={}){if(M.r&&M.r.conferma&&!opz.forza&&!opz.corr){const z=seConferma(String(q||"").trim());if(z&&z.q){M.r=Object.assign({},M.r,{conferma:null});const w=await rispondi(z.q,Object.assign({},opz,{conf:1}));if(w&&!w.letta)w.letta=z.q;return w;}
-   if(z&&z.no){const M1={o:M.o,t:M.t,l:M.l,tono:M.tono};return Object.assign(chiudi({p:[tx("Allora dimmelo con altre parole: che cosa vuoi ottenere, e su quale mercato?","Then tell me in other words: what do you want to achieve, and on which market?")],v:[],b:[],s:esempi().slice(0,3),solo:1,certo:1},q,null,null,"no",null),{prima:M1});}}
+   if(z&&z.no){const M1={o:M.o,t:M.t,l:M.l,tono:M.tono};return Object.assign(chiudi({p:[z.mente?tx("Allora raccontamelo con parole tue: che cosa è successo, e quanto hai perso?","Then tell me in your own words: what happened, and how much did you lose?"):tx("Allora dimmelo con altre parole: che cosa vuoi ottenere, e su quale mercato?","Then tell me in other words: what do you want to achieve, and on which market?")],v:[],b:[],s:z.mente?[]:esempi().slice(0,3),solo:1,certo:1,umano:z.mente?1:0},q,null,null,"no",null),{prima:M1});}}
   const passo=opz.passo||(()=>{});q=String(q||"").trim().slice(0,600);if(!q)return null;const M0={o:M.o,t:M.t,l:M.l,tono:M.tono},q0=q;q=A.numeri(q,A.linguaParole(q)||(typeof EB_LANG!="undefined"?EB_LANG:"it"));await S.aggiorna();if(S.ST.az&&!A._tit){A.preparaTitoli(S.ST.az.titoli,K.ambigue);A._tit=1;}
   // parole scritte male: se corrette rendono la domanda piu' chiara, si legge quella corretta. Il laboratorio riceve sempre il testo originale (nomi di indicatori)
   const qg=q;let x=A.capisci(q);if(A.correggi&&!opz.corr){const z=A.correggi(q);if(z){const y=A.capisci(z);if(y.oggetti.length>=x.oggetti.length&&(y.pt>x.pt+.05||y.pt>x.pt-.05&&y.pa>x.pa+.05||y.oggetti.length>x.oggetti.length)){q=z;x=y;}}}
@@ -282,7 +282,7 @@
   S.lingua(x.lingua||(M.n?S.lingua():ui));
   if(!opz.forza&&!x.oggetti.some(z=>z.t=="t")){const f=fiducia(t);if(f)return chiudi(f,q0,null,null,"def",x);}
   // dopo una perdita, un errore, con la rabbia o la paura (3o_mente.js): prima la persona. Truffe, pericolo e gioco restano a chi li gestisce qui sopra
-  if(!opz.forza&&A.mn&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco))){let w=null;try{w=await A.mn.domanda(q,x.oggetti,M);}catch(e){console.info("[EdgeValor] agente: mente",e.message);}
+  if(!opz.forza&&A.mn&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco))){let w=null;try{w=await A.mn.domanda(q,x.oggetti,M,x);}catch(e){console.info("[EdgeValor] agente: mente",e.message);}
     if(w){Object.assign(w,{lingua:S.lingua(),capito:{atto:"conforto",argomento:null,oggetti:[]},prima:M0});M.r=w;M.t=null;M.n++;return w;}}}
   if(!opz.forza){const k=truffa(t)||(/%|\bper cento\b|\bpercent\b/.test(t)?null:conforto(t));
    // "ho perso 300 euro su 1500, quanto serve per tornare in pari?": la persona chiede anche un numero, e lo riceve
@@ -329,7 +329,7 @@
   // --- promesse di guadagno, soldi veloci, tutto su un mercato solo
   if(!(lz&&lz.a)){const r=await promesse(t,o,passo);if(r){c=null;forte=true;return fine(r);}}
   // --- il consulente: strategie, metodo per le prop, percorso per chi comincia, indicatori con COT e macro (3n_metodo.js)
-  if(A.me&&!(lz&&lz.a)){let r=null;try{r=await A.me.domanda(q,O,M,passo);}catch(e){console.warn("[EdgeValor] agente: metodo",e);try{radice.ebErrore&&ebErrore("Agente, metodo",e);}catch(_){}}if(r){c=null;forte=true;const w=chiudi(r,q0,r.mercato||null,null,atto,x);if(w)w.prima=M0;return w;}}
+  if(A.me&&!(lz&&lz.a)){let r=null;try{r=await A.me.domanda(q,O,M,passo,x);}catch(e){console.warn("[EdgeValor] agente: metodo",e);try{radice.ebErrore&&ebErrore("Agente, metodo",e);}catch(_){}}if(r){c=null;forte=true;const w=chiudi(r,q0,r.mercato||null,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- le figure di candele: che cosa sono, il disegno, quante volte hanno funzionato (3p_candele.js)
   if(A.ca&&!(lz&&lz.a)){let r=null;try{r=await A.ca.domanda(q,O,passo,M);}catch(e){console.warn("[EdgeValor] agente: candele",e);try{radice.ebErrore&&ebErrore("Agente, candele",e);}catch(_){}}if(r){c=null;forte=true;const w=chiudi(r,q0,r.mercato||o,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- uno stop o un'uscita detti per un indicatore: laboratorio, non calcolatrice
@@ -414,7 +414,7 @@
    {const w=atto=="def"&&S.cosa(o);if(w){forte=true;return fine({p:[w],v:[],b:[],s:esempi()});}}
    if(["m","f","i","c","t","p"].includes(o.t))return fine({p:[tx(`${Con(o,"su",1)} in questo momento non ho un dato affidabile da mostrarti.`,`I don't have a reliable figure to show you for ${con(o,0,1)} right now.`)],v:[],b:[],s:esempi()});}
   // --- argomento indovinato a fatica, ma la bussola intravede una richiesta precisa: si chiede conferma invece di rispondere d'altro
-  if(c&&!forte&&x.pt<.55&&!opz.forza&&!opz.seg&&A.me&&A.me.forse){const F=A.me.forse(q,O);if(F&&F[0].p>=.3)return fine(nonCapito(Object.assign({},x,{argomenti:x.argomenti.slice(0,1)}),q));}
+  if(c&&!forte&&x.pt<.55&&!opz.forza&&!opz.seg&&A.me&&A.me.forse){const F=A.me.forse(q,O,x);if(F&&F[0].p>=.3)return fine(nonCapito(Object.assign({},x,{argomenti:x.argomenti.slice(0,1)}),q));}
   // --- argomento ---
   if(c){const verso=atto=="basso"?"basso":"alto",dato=()=>{try{return S.F[c.id]?S.F[c.id](o,c,q,O,verso):null;}catch(e){console.warn("[Agente] dato",c.id,e);return null;}};
    // stagionalita' di un mercato che la pagina non riassume gia': i numeri si contano adesso (3m_livelli.js)

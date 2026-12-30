@@ -73,16 +73,27 @@
   subito:/\b(?:oggi|adesso|subito|stasera|stamattina|entro (?:oggi|sera|stasera|domani|fine)|prima di (?:chiudere|sera|dormire)|in giornata|cosi non (?:chiudo|posso)|raddoppi\w*|doppi\w*|triplic\w*|tutto|gross\w*|sicur[oa]|a raffica|di fila|una dopo l'altra|today|now|tonight|right away|immediately|before the close|doubl\w*|triple\w*|bigger|all in|asap|quick\w*|sure)\b/,
   aperta:/\b(?:tengo|tenerl\w*|tenere|mantengo|chiud(?:o|ere|erl\w*)|esco|taglio|torna|tornera|risale|risalir\w*|rimbalz\w*|sono (?:ancora )?dentro|posizion\w* apert\w*|ancora apert\w*|in rosso|finche non (?:chiudo|vendo)|hold\w*|close it|cut it|still (?:in|open|holding)|bounce|comes? back|underwater|in the red|bag ?hold\w*)\b/};
 
- // stato(q,t): regole sicure, poi la bussola (4 mila messaggi veri: 1_capire.js, A.bussola), poi niente
- function stato(q,t0){const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
-  if(A.me&&A.me.TECN&&A.me.TECN.test(" "+t.replace(/[^a-z0-9%&]+/g," ").trim()+" "))return null;                          // "ho perso la password"
-  if(b&&b.no>.5&&!(pers&&io))return null;
-  // domanda di calcolo senza nessuna storia ("dopo un -45% quanto serve per tornare in pari"): risponde il calcolatore
-  if(!io&&/\b(?:quant[eio]|qual[ei]?|what|how (?:many|much|long)|which)\b/.test(t)&&(!b||b.no>.06))return null;
-  // i soldi per vivere vengono prima di tutto, anche se la rete ha letto altro
+ // regola(t): i due casi che non possono sfuggire, letti dalle parole. I soldi per vivere vengono prima di tutto
+ const CONTO=/\b(?:quant[eio]|qual[ei]?|perche|what|how (?:many|much|long)|which|why)\b/;
+ function regola(t,k){const io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
   if((RE.vivere.test(t)||RE.prestito.test(t))&&(pers||k)&&(k||pers&&io))return {k:"vivere",p:1,m:mecc(t),debito:RE.prestito.test(t)};
   if(RE.rincorsa.test(t)&&RE.subito.test(t)&&(k||pers)&&!/\bquanto (?:serve|ci vuole|devo|mi serve)\b|\bhow (?:much|long)\b/.test(t))return {k:"rincorsa",p:.9,m:mecc(t)};
-  return k&&b.p>=.42?{k,p:b.p,m:mecc(t),alt:b.alt}:k?{k:"boh",p:b.p,m:mecc(t),alt:k}:null;}
+  return null;}
+ // stato(q,t,x): decide la porta (1_capire.js) se chi scrive parla di se' e di quello che gli e' successo; dentro la famiglia, la bussola dice che cosa.
+ //   Sicuro -> risponde. A meta' -> "boh": chiede, proponendo le due letture piu' probabili. Altrimenti e' una domanda normale.
+ const SM={porta:.8,quota:.35};
+ function stato(q,t0,x){const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)&&b.no<.5?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
+  if(A.me&&A.me.TECN&&A.me.TECN.test(" "+t.replace(/[^a-z0-9%&]+/g," ").trim()+" "))return null;                          // "ho perso la password"
+  if(TERZI.test(t)&&!(io&&pers))return null;                                                                                // la tesi su Soros, i fondi incastrati
+  // domanda di calcolo senza nessuna storia ("dopo un -45% quanto serve per tornare in pari"): risponde il calcolatore
+  if(!io&&CONTO.test(t)&&(!b||b.no>.06))return null;
+  const R=regola(t,k),g=A.porta?A.porta(q,x,{m:R&&R.k,c:regC(q,x)}):null;if(!g)return R;
+  if(R&&g.m>=.25)return R;
+  if(g.m<SM.porta||g.c>g.m)return null;const L=g.M;
+  return L[0][1]>=SM.quota?{k:L[0][0],p:L[0][1],m:mecc(t),alt:L[1]&&L[1][0]}:{k:"boh",p:L[0][1],m:mecc(t),alt:L[0][0],L:L.slice(0,2)};}
+ const regC=(q,x)=>{try{const z=A.me&&A.me.capisci?A.me.capisci(q,x?x.oggetti:[]):null;return z&&z.k||null;}catch(e){return null;}};
+ // si parla di altri o di un compito, non di se'
+ const TERZI=/\b(?:buffett|soros|dalio|burry|ackman|livermore|tesi|tesina|thesis|essay|hedge funds?|i fondi|secondo i dati|dati cot|nel report|(?:le persone|la gente|gli investitori|i trader|people|traders|investors) (?:\w+ ){0,3}(?:ten\w*|chiud\w*|perd\w*|vend\w*|compr\w*|hold|lose|sell|buy|close))\b/;
  const MENTE=new Set("vivere rincorsa caldo aperta errore ripete insulto rientro serie euforia fomo incasso schermo colpa causa leva nascosta recupero stop impulso".split(" "));
 
  // ================================================================= 3. I CONTI
@@ -104,7 +115,7 @@
  // quanto pesa: la frase cambia con la quota del conto, non con il tono di chi scrive
  const peso=D=>D.P==null?null:D.P>=40?3:D.P>=12?2:D.P>=3?1:0;
  function apri(D){const w=peso(D),q=D.L&&D.C?tx(`${B(mo(D.L,D.cur))} su ${mo(D.C,D.cur)}: ${B(il(D.P))} del conto.`,`${B(mo(D.L,D.cur))} out of ${mo(D.C,D.cur)}: ${B(pc(D.P))} of the account.`):null;
-  if(q)return w>=2?tx("Mi dispiace. ","I am sorry. ")+q:w==1?q+tx(" Si sente, ma il conto regge."," It hurts, but the account can take it."):q+tx(" Il conto regge: guardiamo che cosa l'ha creata."," The account can take it: let's look at what caused it.");
+  if(q)return w>=2?tx("Mi dispiace. ","I am sorry. ")+q:w==1?q+tx(" Si sente, ma il conto regge."," It hurts, but the account can take it."):q+tx(" Il conto regge: guardiamo da dove viene la perdita."," The account can take it: let's look at where the loss came from.");
   if(D.L)return tx(`Mi dispiace per ${B(mo(D.L,D.cur))}.`,`I am sorry about the ${B(mo(D.L,D.cur))}.`);
   if(w>=2&&D.P<100)return tx(`Mi dispiace: ${B(il(D.P))} del conto è tanto.`,`I am sorry: ${B(pc(D.P))} of the account is a lot.`);
   return null;}
@@ -180,7 +191,8 @@
      passi(tx("Conta quante di quelle perdite erano dentro le regole. Se lo erano tutte, resta sull'importo previsto.","Count how many of those losses were within the rules. If all were, keep the planned size."),tx("Se qualcuna era fuori, il lavoro è lì, non sul metodo.","If some were outside, the work is there, not on the method."),tx(`Controlla che il conto regga: ${k} perdite all'1% costano ${il(100*(1-Math.pow(.99,k)))}, al 3% ${il(100*(1-Math.pow(.97,k)))}.`,`Check the account can take it: ${k} losses at 1% cost ${pc(100*(1-Math.pow(.99,k)))}, at 3% ${pc(100*(1-Math.pow(.97,k)))}.`))],
     nota:tx("Probabilità di vedere almeno una serie così lunga in 50 operazioni, con esiti indipendenti.","Probability of seeing at least one run that long in 50 trades, with independent outcomes."),s:[CH.prova(),tx("Quanto dovrei rischiare a operazione?","How much should I risk per trade?"),CH.riparto()]};},
   // --- sta vincendo e aumenta, o ha ridato tutto dopo una serie buona
-  euforia(D){return {p:[(D.L?apri(D)+" ":"")+tx("Dopo una serie buona il rischio si sente meno, ma è lo stesso di prima.","After a good run risk feels smaller, but it is the same as before."),tx(`Il conto è semplice: con una quantità tripla ${B("una sola perdita cancella tre guadagni")}. E la prossima operazione non sa niente delle ultime cinque.`,`The sum is simple: with triple size ${B("a single loss wipes out three gains")}. And the next trade knows nothing about the last five.`)],
+  euforia(D,x){const t=x&&x.t||"",k=/\b(?:quadruplic\w*|quadrupl\w*|4 volte|four times)\b/.test(t)?4:/\b(?:triplic\w*|tripl\w*|3 volte|three times)\b/.test(t)?3:2,NK=EN()?{2:["double","two"],3:["triple","three"],4:["quadruple","four"]}[k]:{2:["doppia","due"],3:["tripla","tre"],4:["quadrupla","quattro"]}[k];
+   return {p:[(D.L?apri(D)+" ":"")+tx("Dopo una serie buona il rischio si sente meno, ma è lo stesso di prima.","After a good run risk feels smaller, but it is the same as before."),tx(`Il conto è semplice: con una quantità ${NK[0]} ${B(`una sola perdita cancella ${NK[1]} guadagni`)}. E la prossima operazione non sa niente ${D.F>1?`delle ${nu(D.F)} di prima`:"di quelle di prima"}.`,`The sum is simple: with ${NK[0]} size ${B(`a single loss wipes out ${NK[1]} gains`)}. And the next trade knows nothing about ${D.F>1?`the ${nu(D.F)} before it`:"the ones before it"}.`)],
     v:[passi(tx("Scrivi oggi la quantità massima che userai fino a fine mese.","Write today the maximum size you will use until the end of the month."),tx("Se vuoi salire fallo a data fissa e di poco, per esempio un quarto, non dopo un guadagno.","If you want to go up do it on a set date and by little, say a quarter, not after a win."),tx("Riguarda le tue tre perdite più grandi: che cosa c'era stato prima, e che quantità avevi?","Look at your three largest losses again: what had come before, and what size did you have?"))],s:[CH.lim(),tx("Quanto dovrei rischiare a operazione?","How much should I risk per trade?"),CH.fila()]};},
   // --- gli altri guadagnano, il treno e' partito
   async fomo(D,x,o){const p=[tx("Il movimento che hai visto è già nel prezzo. La domanda utile è un'altra: entreresti anche senza sapere chi ci ha guadagnato?","The move you saw is already in the price. The useful question is another one: would you enter even without knowing who made money on it?")],z=await dopoCorsa(o),v=[];
@@ -234,7 +246,8 @@
     v:[passi(tx("La condizione: che cosa deve essere vero per entrare.","The condition: what must be true to enter."),tx("Il prezzo a cui l'idea è sbagliata.","The price at which the idea is wrong."),tx("La quantità: perdita che accetti divisa per la distanza da quel prezzo.","The size: the loss you accept divided by the distance to that price."),tx("Il prezzo a cui incassi.","The price at which you take profit."))],
     p2:tx("Se manca una riga non si entra. E la condizione si controlla a candela chiusa: mentre si forma può ancora cambiare idea.","If a line is missing you do not enter. And the condition is checked on a closed candle: while it is forming it can still change its mind."),s:[tx("Dammi una strategia swing con regole scritte","Give me a swing strategy with written rules"),CH.lim(),CH.prova()]};},
   // --- si capisce che e' successo qualcosa, non che cosa: si chiede
-  boh(D,x){return {p:[(apri(D)||tx("Mi dispiace.","I am sorry."))+" "+tx("Per aiutarti davvero mi serve sapere che cosa è successo.","To really help I need to know what happened.")],s:[CH.nst(),CH.troppo(),CH.cera()].concat(x.m=="stopvia"?[CH.spost()]:[]).slice(0,3),p2:""};},
+  boh(D,x){const L=(x.L||[]).map(z=>z[0]).filter(k=>DETTE[k]).slice(0,2).map(dimmi),s=L.length?L.concat(tx("Nessuna, te lo spiego meglio","Neither, let me explain better")):[CH.nst(),CH.troppo(),CH.cera()].concat(x.m=="stopvia"?[CH.spost()]:[]).slice(0,3);
+   return {p:[(D.L?apri(D)+" ":"")+(L.length?tx("Prima di risponderti voglio essere sicuro di aver capito. Quale ti somiglia di più?","Before I answer I want to be sure I understood. Which one is closer to you?"):tx("Per aiutarti davvero mi serve sapere che cosa è successo.","To really help I need to know what happened."))],s,p2:""};},
   // --- limiti di perdita
   limite(D){const C=D.C||(ST&&ST.C)||1e4,c=D.cur||(ST&&ST.cur)||"€";return {p:[tx("Si decidono a mercato chiuso, perché durante una perdita è difficile scegliere bene. Tre cifre, in ordine: giorno, settimana, mese.","They are set with the market closed, because it is hard to choose well during a loss. Three figures, in order: day, week, month."),tx("Quando si arriva alla cifra del giorno si chiude, anche se c'è un'occasione. Il limite non si alza il giorno in cui viene raggiunto.","When you reach the daily figure you close, even if there is an opportunity. The limit is never raised on the day it is hit.")],
      v:[{k:"tab",neutro:1,h:[tx(`Conto da ${mo(C,c)}`,`Account of ${mo(C,c)}`),tx("Prudente","Cautious"),tx("Intermedio","Middle")],r:[[tx("Al giorno","Per day"),mo(C*.01,c)+" (1%)",mo(C*.02,c)+" (2%)"],[tx("A settimana","Per week"),mo(C*.025,c)+" ("+nu(2.5,1)+"%)",mo(C*.05,c)+" (5%)"],[tx("Al mese","Per month"),mo(C*.05,c)+" (5%)",mo(C*.08,c)+" (8%)"]]}],
@@ -244,6 +257,10 @@
 
  // ================================================================= 5. IL DISCORSO CHE CONTINUA
  // risposte ai pulsanti e alle cifre chieste: valgono solo se prima si parlava di questo
+ // gli stati detti in prima persona: servono alla domanda di conferma (boh). Un tocco, o la stessa frase scritta, porta sempre alla sua risposta
+ const DETTE={vivere:["Erano soldi che mi servono per vivere","It was money I need to live on"],rincorsa:["Voglio rifarmi subito","I want to win it back right away"],caldo:["È appena successo e sono agitato","It just happened and I am shaken"],aperta:["Ho ancora l'operazione aperta, in perdita","The trade is still open, at a loss"],errore:["Ho fatto un errore mio","I made a mistake of my own"],ripete:["Rifaccio sempre lo stesso errore","I keep making the same mistake"],insulto:["Mi sento un incapace","I feel useless"],rientro:["Ho paura di rientrare","I am afraid to get back in"],serie:["Ho perso tante volte di fila","I have lost many times in a row"],euforia:["Sto guadagnando e voglio alzare la quantità","I am winning and want to size up"],fomo:["Il prezzo è partito senza di me","The move left without me"],incasso:["Ho sbagliato il momento di incassare","I got the time to take profit wrong"],schermo:["Passo troppo tempo davanti ai grafici","I spend too much time on the charts"],colpa:["Credo che sia colpa del broker o del mercato","I think the broker or the market is to blame"],causa:["Non capisco se sbaglio io o il metodo","I can't tell whether it is me or the method"],leva:["Avevo troppa leva","I had too much leverage"],nascosta:["Non l'ho detto a nessuno","I have not told anyone"],recupero:["Quanto serve per recuperare?","How much do I need to recover?"],stop:["Mi prendono lo stop e poi il prezzo riparte","My stop gets hit and then price moves my way"],impulso:["Entro d'istinto","I enter on impulse"]};
+ const dimmi=k=>EN()?DETTE[k][1]:DETTE[k][0],pulita=q=>A.norma(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();let DET=null;
+ const detta=q=>{if(!DET){DET=new Map();for(const k in DETTE)for(const f of DETTE[k])DET.set(pulita(f),k);}return DET.get(pulita(q))||null;};
  const SEG=[["rispettato",/\b(?:stop\b.{0,20}\b(?:c'era|rispettat\w*)|avevo (?:lo |uno )?stop e (?:l'ho|e stato)|(?:ho )?(?:seguit\w*|rispettat\w*) (?:il piano|le regole|lo stop)|had a stop and|followed (?:the|my) (?:plan|rules)|respected (?:it|the stop|my stop))\b/],
   ["limite",/\b(?:limite|limiti|tetto|limit)\b.{0,24}\b(?:perdit\w*|giorn\w*|loss|daily|day)|\b(?:perdita|loss) (?:massima|max\w*) (?:al|del|di|in un|per|a) (?:giorno|day)|\bdaily loss limit\b/],
   ["errore",/\brivedi\w* (?:l'errore|insieme)|\breview the mistake\b/],["causa",/\bcome (?:provo|faccio a provare|verifico) (?:se )?la mia regola|\btest whether my rule\b/],["rientro",/\bcome riparto\b|\bstart again calmly\b/],["nascosta",/\bcome lo dico (?:in famiglia|a)|\bhow do i tell my\b/],
@@ -263,8 +280,8 @@
   return {p:[dentro>=0&&f2<0?tx(`Il metodo sta guadagnando (${B(seg(dentro))}): a costarti è quello che fai fuori dalle regole (${B(seg(f2))}). Correggi l'errore più caro e lascia stare il resto.`,`The method is making money (${B(seg(dentro))}): what costs you is what you do outside the rules (${B(seg(f2))}). Fix the most expensive mistake and leave the rest alone.`):dentro<0?tx(`Anche rispettando le regole il risultato è ${B(seg(dentro))}: più disciplina non basta, va rivisto il metodo. Scrivimi la regola e la provo sul passato.`,`Even when you follow the rules the result is ${B(seg(dentro))}: more discipline is not enough, the method needs work. Type the rule and I will test it on the past.`):tx("I due gruppi sono in guadagno: non c'è un errore che ti costa, continua a segnarli.","Both groups are in profit: there is no mistake costing you, keep tracking them.")],v:[{k:"barre",r:[[tx("Nelle regole","Within the rules"),dentro,seg(dentro)],[tx("Fuori dalle regole","Outside the rules"),f2,seg(f2)]]}],nota:tx("Con meno di 30 operazioni per gruppo prendilo come indizio, non come prova.","With fewer than 30 trades per group take it as a hint, not as proof."),s:[CH.prova(),CH.lim(),CH.riparto()]};};
 
  // ================================================================= 6. LA DOMANDA
- async function domanda(q,O=[],M){const t=A.norma(q),o=(O||[]).find(z=>["m","f","c","i","t"].includes(z.t))||null;let x=seguito(q,t);
-  if(!x){const s=stato(q,t);if(!s)return null;x=s;x.D=leggi(q);if(ST&&Date.now()-ST.ora<36e5)for(const k of ["L","C","P","cur"])if(x.D[k]==null||k=="cur"&&!/[€$£]|euro|dollar/i.test(q))x.D[k]=ST.D&&ST.D[k]!=null?ST.D[k]:x.D[k];}
+ async function domanda(q,O=[],M,X){const t=A.norma(q),o=(O||[]).find(z=>["m","f","c","i","t"].includes(z.t))||null;let x=seguito(q,t);const dk=detta(q);if(dk)x={k:dk,m:mecc(t)||ST&&ST.m,D:ST&&Date.now()-ST.ora<36e5&&ST.D?ST.D:leggi(q)};
+  if(!x){const s=stato(q,t,X);if(!s)return null;x=s;x.D=leggi(q);if(ST&&Date.now()-ST.ora<36e5)for(const k of ["L","C","P","cur"])if(x.D[k]==null||k=="cur"&&!/[€$£]|euro|dollar/i.test(q))x.D[k]=ST.D&&ST.D[k]!=null?ST.D[k]:x.D[k];}
   x.t=t;const D=x.D||{};D.cur=D.cur||"€";const f=R1[x.k]||R1.boh,r=await f(D,x,o);if(!r)return null;
   const p=r.p.filter(Boolean);if(r.p2)r.dopo=r.p2;
   ST={k:x.k,D,L:D.L,C:D.C,cur:D.cur,m:x.m,att:r.att||null,ora:Date.now(),ferma:r.ferma||x.k=="vivere"?1:0,detto:0};
@@ -272,5 +289,5 @@
  // chi stava rincorrendo e subito dopo chiede una strategia o un livello: i dati si', con una frase davanti, una volta sola
  function prima(){if(!ST||!ST.ferma||ST.detto||Date.now()-ST.ora>27e5)return null;ST.detto=1;return ST.k=="vivere"?tx("Questi sono dati da leggere, non soldi da rischiare: prima vengono le spese.","These are data to read, not money to risk: expenses come first."):tx("Ti do i dati, con un patto: servono per domani, non per rifarti oggi.","Here are the data, on one condition: they are for tomorrow, not for winning it back today.");}
  const delicato=()=>!!(ST&&Date.now()-ST.ora<36e5);              // nell'ultima ora ha raccontato una perdita: nessun invito all'abbonamento
- A.mn={domanda,stato,leggi,prima,delicato,pSerie,serveP,stopPreso,dopoCorsa,mecc,stati:MENTE,azzera:()=>{ST=null;},_:{ST:()=>ST,R1}};
+ A.mn={domanda,stato,regola,SM,leggi,prima,delicato,pSerie,serveP,stopPreso,dopoCorsa,mecc,stati:MENTE,azzera:()=>{ST=null;},_:{ST:()=>ST,R1}};
 })(typeof window!="undefined"?window:globalThis);
