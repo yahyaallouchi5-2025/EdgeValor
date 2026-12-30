@@ -306,10 +306,10 @@ r=grafico,indicatori,trend
 @indicatori|mercati||mfct|P
 it=Indicatori del grafico;indicatori;macd;bande di bollinger;bollinger;volumi;aggiungere un indicatore
 en=Chart indicators;indicators;macd;bollinger bands;bollinger;volume;add an indicator
-di=Calcoli fatti sul prezzo e disegnati sul grafico: medie mobili, RSI, MACD, Bollinger, ATR, volumi.
-de=Calculations made on the price and drawn on the chart: moving averages, RSI, MACD, Bollinger, ATR, volume.
-li=Si aggiungono dal pulsante «Indicatori» in alto nel grafico. Due bastano: di più dicono quasi sempre la stessa cosa.
-le=You add them from the “Indicators” button at the top of the chart. Two are enough: more almost always say the same thing.
+di=Calcoli fatti sul prezzo e disegnati sul grafico: medie, RSI, MACD, Bollinger, cicli, divergenze e quelli che crei tu a parole.
+de=Calculations made on the price and drawn on the chart: averages, RSI, MACD, Bollinger, cycles, divergences and the ones you create in words.
+li=Si aggiungono dal pulsante «Indicatori» in alto nel grafico, oppure chiedendoli qui: «aggiungi un RSI a 21 sull'oro». Due bastano: di più dicono quasi sempre la stessa cosa.
+le=You add them from the “Indicators” button at the top of the chart, or by asking here: “add a 21 RSI to gold”. Two are enough: more almost always say the same thing.
 r=sma,rsi,grafico
 @disegni|mercati||mfct|P
 it=Disegnare sul grafico;linee di tendenza;supporti e resistenze;fibonacci;disegni;rettangolo;trendline
