@@ -612,7 +612,8 @@
  // le STESSE candele del grafico (12_grafico.js, chiaveCandele): oro = ETF GLD, valute del COT = coppia col dollaro anche rovesciata. Cosi' le frecce
  //   viste in chat sono quelle che poi si vedono sul grafico. {s simbolo, inv rovesciata, n nota "ETF GLD sull'oro"}
  const RIP={GOLD:"GLD.US",SILVER:"SLV.US",USD:"DXY.INDX",DXY:"DXY.INDX"},CKM={};
- function chiaveC(o){if(!o||o.t=="t")return null;const q=o.t+o.k;if(CKM[q])return CKM[q];let c=null;try{c=typeof chiaveCandele=="function"&&radice.ebCandele&&ebCandele.simbolo?chiaveCandele(R.spec(o)):null;}catch(e){}if(c){const s=c.sym?[c.sym]:ebCandele.simbolo(c.k)||[];return CKM[q]=s[0]?{s:s[0],inv:!!c.inv,n:s[1]||""}:null;}const z=o.t=="m"&&RIP[o.k]||R.simbolo(o)||R.breve&&R.breve(o);return z?{s:z,inv:false,n:""}:null;}
+ function chiaveC(o){if(!o||o.t=="t")return null;if(o.t=="s")return {s:o.k,inv:false,n:""};      // simbolo diretto (3p_candele.js: ETF al posto di un indice senza aperture vere)
+  const q=o.t+o.k;if(CKM[q])return CKM[q];let c=null;try{c=typeof chiaveCandele=="function"&&radice.ebCandele&&ebCandele.simbolo?chiaveCandele(R.spec(o)):null;}catch(e){}if(c){const s=c.sym?[c.sym]:ebCandele.simbolo(c.k)||[];return CKM[q]=s[0]?{s:s[0],inv:!!c.inv,n:s[1]||""}:null;}const z=o.t=="m"&&RIP[o.k]||R.simbolo(o)||R.breve&&R.breve(o);return z?{s:z,inv:false,n:""}:null;}
  const simbolo=o=>(chiaveC(o)||{}).s||null;
  function candele(o){const k=o.t+o.k;if(RAM[k])return RAM[k];return RAM[k]=(async()=>{
    // titolo: 2 anni di candele vere con i volumi (scheda del titolo) + la storia lunga del grafico (ramo azioni, senza volumi), sulla stessa scala

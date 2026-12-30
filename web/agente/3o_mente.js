@@ -75,7 +75,10 @@
 
  // stato(q,t): regole sicure, poi la bussola (4 mila messaggi veri: 1_capire.js, A.bussola), poi niente
  function stato(q,t0){const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
+  if(A.me&&A.me.TECN&&A.me.TECN.test(" "+t.replace(/[^a-z0-9%&]+/g," ").trim()+" "))return null;                          // "ho perso la password"
   if(b&&b.no>.5&&!(pers&&io))return null;
+  // domanda di calcolo senza nessuna storia ("dopo un -45% quanto serve per tornare in pari"): risponde il calcolatore
+  if(!io&&/\b(?:quant[eio]|qual[ei]?|what|how (?:many|much|long)|which)\b/.test(t)&&(!b||b.no>.06))return null;
   // i soldi per vivere vengono prima di tutto, anche se la rete ha letto altro
   if((RE.vivere.test(t)||RE.prestito.test(t))&&(pers||k)&&(k||pers&&io))return {k:"vivere",p:1,m:mecc(t),debito:RE.prestito.test(t)};
   if(RE.rincorsa.test(t)&&RE.subito.test(t)&&(k||pers)&&!/\bquanto (?:serve|ci vuole|devo|mi serve)\b|\bhow (?:much|long)\b/.test(t))return {k:"rincorsa",p:.9,m:mecc(t)};
@@ -88,7 +91,7 @@
  function pSerie(k,n,q){let s=new Array(k).fill(0),f=0;s[0]=1;for(let i=0;i<n;i++){const z=new Array(k).fill(0);let v=0;for(let j=0;j<k;j++){v+=s[j]*(1-q);if(j+1<k)z[j+1]+=s[j]*q;else f+=s[j]*q;}z[0]+=v;s=z;}return f;}
  const su=x=>x>=99.5?tx("quasi sempre","almost always"):x<.5?tx("meno di 1 volta su 100","less than 1 time out of 100"):tx(`${nu(x)} volte su 100`,`${nu(x)} times out of 100`);
  // quante volte lo stop viene preso anche quando la direzione era giusta: candele vere, ingresso a ogni chiusura
- async function stopPreso(o){const L=A.la&&A.la.x;if(!L||!L.prepara||!o||!R.aperto(o))return null;let K=null;try{K=await L.prepara({serve:[]},o,()=>{});}catch(e){return null;}if(!K||!K.c||!K.h||K.c.length<900)return null;
+ async function stopPreso(o){const L=A.la&&A.la.x;if(!L||!L.prepara||!o||!R.aperto(o))return null;let K=null;try{K=(await L.prepara({serve:[],f:"linea=c"},o,()=>{})||{}).K;}catch(e){return null;}if(!K||!K.c||!K.h||K.c.length<900)return null;
   const {c,h,l}=K,n=c.length,G=5;let a=null;const T=[];for(let i=1;i<n;i++){const z=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));a=a==null?z:a+(z-a)/14;T[i]=a;}
   const da=Math.max(250,n-2600),r=[.5,1,1.5,2,3].map(k=>({k,s:0,t:0}));for(let i=da;i+G<n;i++){if(!(T[i]>0)||c[i+G]<=c[i])continue;let mn=1e99;for(let j=1;j<=G;j++)if(l[i+j]<mn)mn=l[i+j];for(const x of r){x.t++;if(mn<=c[i]-x.k*T[i])x.s++;}}
   if(r[0].t<300)return null;return {r:r.map(x=>[x.k,100*x.s/x.t]),atr:100*T[n-1]/c[n-1],anni:Math.round((n-da)/252)};}

@@ -71,6 +71,22 @@
   if(h("strat")&&(cons||n<=9&&(o||cl)||n<=5&&h("swing"))&&!def&&!TEC.test(t)&&(o||cl||h("swing")||h("profitto")||/\b(?:trading|operare|trade)\b/.test(t))&&!/\b(?:lo studio|the study|portafogl\w*|portfolio|copi\w*|buffett|investitor[ei]|cot funziona|ordini|abbonament\w*|premium|terminale)\b/.test(t))return {k:o&&!["SP500","NASDAQ","DOW","RUSSELL"].includes(o.k)?"strategia":cl&&cl!="azioni"?"strategia":"azionario",o,cl,gr,t};
   if(h("swing")&&cons&&(h("indic")||h("mercato")||h("profitto")||cl||o)&&!TEC.test(t)&&!def)return {k:o&&!["SP500","NASDAQ","DOW","RUSSELL"].includes(o.k)?"strategia":cl&&cl!="azioni"?"strategia":"azionario",o,cl,gr,t};
   return null;}
+ // problemi con il terminale ("ho perso la password", "non si chiude il riquadro"): non sono richieste di metodo ne' sfoghi
+ const TECN=/\b(?:password|log ?in|accedere|accesso|registrar\w*|e ?mail|notific\w*|pop ?up|riquadro|finestra|scheda|pagina|schermata|screen|tab|page|app|browser|pdf|abbonament\w*|subscription|rimbors\w*|refund|fattura|invoice)\b.{0,40}\b(?:non|nn|can t|cannot|cant|won t|bloccat\w*|persa|perso|lost|close|open|chiud\w*|apr\w*|funziona|works?|carica|load\w*|disdi\w*|cancel\w*|dove|where)\b|\b(?:non|nn|can t|cannot|cant|won t|bloccat\w*|perso|persa|lost|dove|where|disdi\w*|cancel\w*)\b.{0,40}\b(?:password|log ?in|e ?mail|notific\w*|pop ?up|riquadro|finestra|scheda|pagina|schermata|tab|page|browser|pdf|abbonament\w*|subscription|account(?! (?:drop|is|was|blew))|alert\w*|avvis[oi]|preferit\w*|heatmap)\b/;
+ // LA RICHIESTA: prima i segni scritti qui sopra, poi la bussola (1_capire.js), che riconosce anche chi la dice a modo suo.
+ // Sotto il 50% di sicurezza non si risponde: se nessun altro sa farlo, 4_dialogo.js chiede conferma con forse()
+ const CONS=new Set("azionario strategia costi lavoro inizio prop componi tattico adatto".split(" ")),USA=new Set(["SP500","NASDAQ","DOW","RUSSELL"]);
+ function intento(q,O=[]){const r=capisci(q,O),b=A.bussola?A.bussola(q):null,t=pul(q);if(TECN.test(t))return null;if(!b)return r;const P=(1-b.no)*b.p,sicura=CONS.has(b.k)&&P>=.5;
+  if(r&&!(sicura&&b.k!=r.k&&P>=.85&&r.k!="prop"&&!(r.k=="componi"&&b.k!="adatto")))return r;
+  if(!sicura||COND.test(t)&&(TEC.test(t)||/\d/.test(t)))return r;
+  const o=O.find(mer)||null,cl=(CLASSI.find(([,re])=>re.test(t))||[])[0]||null,ing=ingredienti(t,o),mio=ing.filter(k=>!["prezzo","borsa"].includes(k)),gr=/\b(?:grafico|chart)\b/.test(t)&&/\b(?:applic\w*|mett\w*|aggiung\w*|port\w*|apply|put|add)\b/.test(t);let k=b.k;
+  if((k=="tattico"||k=="strategia")&&mio.length&&b.p<.9)k="componi";
+  if(k=="strategia"||k=="azionario")k=o&&!USA.has(o.k)||cl&&cl!="azioni"?"strategia":"azionario";
+  return {k,o,cl,ing,gr,intra:W.intra.test(t),trading:/\b(?:trading|trader|tradare|swing|forex|trade|scalping)\b/.test(t)&&!W.invest.test(t),def:false,t,P,rete:1};}
+ // che cosa potrebbe voler dire: le due letture piu' probabili, scritte come domande vere. Serve alla domanda di conferma
+ function forse(q,O=[]){const b=A.bussola?A.bussola(q):null,t=pul(q);if(!b||b.no>.8||TECN.test(t))return null;const o=O.find(mer)||null,cl=(CLASSI.find(([,re])=>re.test(t))||[])[0]||null,su=o?" "+con(o,"su"):cl=="crypto"?tx(" sulle crypto"," on crypto"):cl=="forex"?tx(" sui cambi"," on currencies"):cl=="materie"?tx(" sulle materie prime"," on commodities"):"",
+   F={azionario:()=>tx("Una strategia swing sull'azionario","A swing strategy on stocks"),strategia:()=>su?tx("Una strategia swing"+su,"A swing strategy"+su):tx("Una strategia swing sull'azionario","A swing strategy on stocks"),costi:()=>tx("Il mercato dove costa meno operare","The market that costs least to trade"),lavoro:()=>tx("Una strategia per chi lavora a tempo pieno","A strategy for someone who works full time"),inizio:()=>tx("Da dove inizio a investire, passo per passo","Where to start investing, step by step"),prop:()=>tx("Un metodo per superare una prop","A method to pass a prop challenge"),componi:()=>tx(`Un indicatore${su} con fondi, dollaro e tassi`,`An indicator${su} with funds, dollar and rates`),tattico:()=>tx(`Un indicatore su misura${su}`,`A tailored indicator${su}`),adatto:()=>tx(`Quale indicatore è più adatto${o?" "+con(o,"a"):""}?`,`Which indicator suits ${o?con(o):"this market"} best?`)};
+  const L=b.L.filter(([k,p])=>F[k]&&p>=.08).map(([k,p])=>({k,p,q:F[k]().replace(/<[^>]+>/g,"")}));return L.length?L.filter((x,i)=>L.findIndex(y=>y.q==x.q)==i).slice(0,2):null;}
  const elenco=v=>v.length<2?v.join(""):v.slice(0,-1).join(", ")+tx(" e "," and ")+v[v.length-1];
 
  // ================================================================= 2. AZIONARIO: due regole che hanno retto in due periodi separati
@@ -242,10 +258,11 @@
  async function domanda(q,O=[],M=null,passo=()=>{}){if(!A.la||!A.la.x||typeof EB_LAB=="undefined")return null;const t=pul(q);if(ULT||/\b(?:rimbalz\w*|rebound|rotazione|rotation|singol[ei] azion\w*|single stocks?)\b/.test(t)){const r=await seguito(q,t,O,M,passo);if(r){r.certo=1;r.metodo=1;return r;}}
   // "e col 35% di vinte?", "con rischio 1%?": stessi conti della prop con il numero cambiato
   if(ULT&&ULT.k=="prop"&&ULT.D&&M&&M.r&&M.r.metodo&&parole(t)<=10&&!COND.test(t)){const d=leggiProp(q);if(["p","b","r","T","M","C"].some(k=>d[k]!=null)){const r=await prop({k:"prop",t,o:O.find(mer)||null},q,ULT.D);r.certo=1;r.metodo=1;r.calc=1;return r;}}
-  const x=capisci(q,O);if(!x)return null;let r=null;
+  const x=intento(q,O);if(!x)return null;let r=null;
   if(x.k=="prop")r=await prop(x,q);else if(x.k=="inizio")r=inizio(x);else if(x.k=="costi")r=await costi(x);else if(x.k=="lavoro")r=await lavoro(x);else if(x.k=="azionario")r=x.o&&US.includes(x.o.k)?await rimbalzoSu(x.o,passo,x.gr):await azionario();else if(x.k=="strategia")r=await strategia(x,M,passo);else if(x.k=="tattico")r=await tattico(x,M,passo);
+  else if(x.k=="adatto")r=await L().adatto(x.o?{o:x.o,detto:1}:L().mercato(q,M),A.norma(q),passo);
   else if(x.k=="componi"){const z0=x.o?{o:x.o,detto:1}:x.cl=="crypto"?{o:{t:"m",k:"BTC"},detto:1}:L().mercato(null,M);let o0=z0.o;if(z0.serie)o0=S.prem()?{t:"m",k:"GOLD"}:{t:"f",k:"EURUSD"};const z=L().permesso(Object.assign({},z0,{o:o0})),nb=L().notaBasic(z);if(z.o.t=="t"||z.o.t=="i")return null;r=await componi(z.o,x.ing,passo,{t:x.t,gr:x.gr});if(r&&nb)r.p.unshift(nb);}
   if(r){r.certo=1;r.metodo=1;if(x.k=="prop")r.calc=1;r.mercato=x.o||(ULT&&ULT.o)||null;}return r;}
- A.me={domanda,capisci,esame,serie,leggiProp,componi,ingrediente,azzera:()=>{ULT=null;}};
+ A.me={domanda,capisci,intento,forse,TECN,esame,serie,leggiProp,componi,ingrediente,azzera:()=>{ULT=null;}};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
