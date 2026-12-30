@@ -266,6 +266,6 @@
   else if(x.k=="adatto")r=await L().adatto(x.o?{o:x.o,detto:1}:L().mercato(q,M),A.norma(q),passo);
   else if(x.k=="componi"){const z0=x.o?{o:x.o,detto:1}:x.cl=="crypto"?{o:{t:"m",k:"BTC"},detto:1}:L().mercato(null,M);let o0=z0.o;if(z0.serie)o0=S.prem()?{t:"m",k:"GOLD"}:{t:"f",k:"EURUSD"};const z=L().permesso(Object.assign({},z0,{o:o0})),nb=L().notaBasic(z);if(z.o.t=="t"||z.o.t=="i")return null;r=await componi(z.o,x.ing,passo,{t:x.t,gr:x.gr});if(r&&nb)r.p.unshift(nb);}
   if(r){r.certo=1;r.metodo=1;if(x.k=="prop")r.calc=1;r.mercato=x.o||(ULT&&ULT.o)||null;}return r;}
- A.me={domanda,capisci,intento,forse,TECN,esame,serie,leggiProp,componi,ingrediente,azzera:()=>{ULT=null;}};
+ A.me={domanda,RIM,capisci,intento,forse,TECN,esame,serie,leggiProp,componi,ingrediente,azzera:()=>{ULT=null;}};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

@@ -281,6 +281,9 @@
   if(!/[a-z0-9]/.test(t)){S.lingua(ui);return chiudi({p:[/\p{L}/u.test(q)?tx("Rispondo in italiano e in inglese. Prova con una di queste:","I answer in English and Italian. Try one of these:"):tx("Scrivimi una domanda o il nome di un mercato. Per esempio:","Type a question or the name of a market. For example:")],s:esempi().slice(0,3),solo:1,umano:1},q0,null,null,"def",x);}
   S.lingua(x.lingua||(M.n?S.lingua():ui));
   if(!opz.forza&&!x.oggetti.some(z=>z.t=="t")){const f=fiducia(t);if(f)return chiudi(f,q0,null,null,"def",x);}
+  // i conti dello Statistico (3r_statistica.js): fortuna o bravura, esame di robustezza, Monte Carlo. Riconosce solo domande precise
+  if(!opz.forza&&!opz.seg&&A.st&&A.st.domanda&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco))){let w=null;try{w=await A.st.domanda(q,x.oggetti,M,passo);}catch(e){console.warn("[EdgeValor] agente: statistico",e);try{radice.ebErrore&&ebErrore("Agente, statistico",e);}catch(_){}}
+    if(w){const z=chiudi(w,q0,w.mercato||null,null,"def",x);if(z)z.prima=M0;return z;}}}
   // dopo una perdita, un errore, con la rabbia o la paura (3o_mente.js): prima la persona. Truffe, pericolo e gioco restano a chi li gestisce qui sopra
   if(!opz.forza&&A.mn&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco))){let w=null;try{w=await A.mn.domanda(q,x.oggetti,M,x);}catch(e){console.info("[EdgeValor] agente: mente",e.message);}
     if(w){Object.assign(w,{lingua:S.lingua(),capito:{atto:"conforto",argomento:null,oggetti:[]},prima:M0});M.r=w;M.t=null;M.n++;return w;}}}
@@ -481,7 +484,7 @@
   // piano Basic: un pulsante che porta a una scheda chiusa mostrerebbe solo il lucchetto, quindi diventa "Vedi Premium"
   if(!S.prem()&&r.b&&r.b.some(b=>b&&b.f=="vai"&&CHIUSE.has(b.a.s))){r.b=r.b.filter(b=>b&&!(b.f=="vai"&&CHIUSE.has(b.a.s)));if(!r.b.some(b=>b.f=="premium"))r.b.push(S.bPrem());}
   if(A.mn&&(r.metodo||r.lab||r.analisi||r.idee||r.calc)&&r.p&&r.p.length){const z=A.mn.prima();if(z)r.p.unshift(z);}
-  r.p=r.p.filter(Boolean);r.s=[...new Set(r.s||[])].filter(s=>s&&A.norma(s)!=A.norma(q)).slice(0,3);r.b=(r.b||[]).filter((b,i,L)=>b&&L.findIndex(y=>y.n==b.n)==i).slice(0,3);if(!r.s.length&&c)r.s=seguito(c).slice(0,3);proponi(r,o,c,x);senzaDoppioni(r);r.idea=A.id?A.id.spunto(r,o,r.daOgg?null:c):null;if(r.idea){r.idea.s=r.idea.s.filter(s=>A.norma(s)!=A.norma(q)).slice(0,2);r.invito="";}const dueO=((x||{}).oggetti||[]).slice(0,2).map(S.nomeOgg),stesso=z=>dueO.length==2&&/^(Confronta|Compare) /.test(z)&&dueO.every(n=>z.includes(n));      // dopo un confronto non si ripropone lo stesso
+  r.p=r.p.filter(Boolean);r.s=[...new Set(r.s||[])].filter(s=>s&&A.norma(s)!=A.norma(q)).slice(0,3);r.b=(r.b||[]).filter((b,i,L)=>b&&L.findIndex(y=>y.n==b.n)==i).slice(0,3);if(!r.s.length&&c)r.s=seguito(c).slice(0,3);proponi(r,o,c,x);senzaDoppioni(r);r.idea=A.id&&!r.secca?A.id.spunto(r,o,r.daOgg?null:c):null;if(r.idea){r.idea.s=r.idea.s.filter(s=>A.norma(s)!=A.norma(q)).slice(0,2);r.invito="";}const dueO=((x||{}).oggetti||[]).slice(0,2).map(S.nomeOgg),stesso=z=>dueO.length==2&&/^(Confronta|Compare) /.test(z)&&dueO.every(n=>z.includes(n));      // dopo un confronto non si ripropone lo stesso
   r.s=[...new Set(r.s)].filter(s=>s&&A.norma(s)!=A.norma(q)&&!stesso(s)&&!(r.idea&&r.idea.s.includes(s))).slice(0,r.idea?2:3);altroModo(r,c,x);S.pulisci(r);ricordo(r,q,o,c,atto,x);r.lingua=S.lingua();r.capito={atto,argomento:c&&c.id,oggetti:x&&x.oggetti};return A.co?A.co.verifica(r,o,c):r;}
  // ================================================================= IL PADRONE DI CASA: parla per primo
  // nota(scheda) = una riga sui dati di oggi + un'azione; null se non c'e' niente di utile da dire
