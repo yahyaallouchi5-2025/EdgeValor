@@ -13,13 +13,13 @@
      uscite   linea linea2 ... linea6 = linee; isto = istogramma verde/rosso; compra, vendi = segnali; livelli = righe orizzontali
      numeri   i periodi possono essere numeri o SERIE: ema(c,adatta(10,40)) e' una media che si adatta da sola
      vuoto    un valore che non c'e' (inizio serie) resta null in tutta la formula: mai uno zero inventato
-   FUNZIONI: elenco in FN qui sotto. Finestre al massimo di 400 candele; formula al massimo di 900 caratteri e 400 passaggi.
+   FUNZIONI: elenco in FN qui sotto. Finestre al massimo di 1300 candele (5 anni di borsa); formula al massimo di 900 caratteri e 400 passaggi.
    collauda(K,sig,o) = prova dei segnali sulla storia (ingresso all'apertura dopo il segnale, mai sulla candela stessa).
    CHI LO USA: 13f_biblioteca.js (indicatori pronti nel catalogo del grafico), l'Agente (web/agente/7_laboratorio.js) per crearne di
      nuovi parlando, lo studio studi/indicatori (stesse formule: i numeri dichiarati nascono da cio' che si vede sul grafico).
    DEBUG (F12): EB_LAB.prova("rsi(c,14)",{o:[],h:[],l:[],c:[...],v:null}) */
 const EB_LAB=(function(){
- const MAXN=400,MAXF=900,MAXP=400,USC=/^(linea[2-6]?|isto|compra|vendi|livelli)$/;
+ const MAXN=1300,MAXF=900,MAXP=400,USC=/^(linea[2-6]?|isto|compra|vendi|livelli)$/;
  const N=n=>new Array(n).fill(null),num=x=>typeof x=="number",ok=v=>v!=null&&v===v&&v!==Infinity&&v!==-Infinity;
  class Err extends Error{}
  // ================================================================= LETTURA: testo -> pezzi -> albero
@@ -107,6 +107,11 @@ const EB_LAB=(function(){
   se:F1(2,3,"se la condizione è vera","if the condition is true",(X,q,a,b)=>{const o=N(X.L);for(let i=0;i<X.L;i++){const v=at(q,i);if(!ok(v))continue;const r=v?at(a,i):b===undefined?null:at(b,i);if(ok(r))o[i]=r;}return o;}),
   su:F1(2,2,"incrocia verso l'alto","crosses above",(X,a,b)=>incrocia(X.L,a,b,1)),giu:F1(2,2,"incrocia verso il basso","crosses below",(X,a,b)=>incrocia(X.L,a,b,-1)),
   conta:F1(2,2,"quante volte è vero in n candele","how often it is true in n bars",(X,q,n)=>mappa(X.L,(m,k)=>Math.round(m*Math.max(1,Math.round(k))),sma(X.L,mappa(X.L,v=>v?1:0,q),n),n)),
+  // USCITA DA UNA POSIZIONE: segue l'operazione dall'ingresso (prima freccia di acquisto) fino all'uscita, poi aspetta il prossimo ingresso.
+  //   uscita(compra, altra condizione o 0, dopo n candele o 0, guadagno, perdita, distanza dal massimo toccato): le distanze sono in prezzo e si
+  //   fissano all'ingresso; quella dal massimo si rifissa a ogni nuovo massimo. Un secondo segnale di acquisto a posizione aperta non cambia niente.
+  uscita:F1(2,6,"uscita dalla posizione aperta con l'acquisto","exit from the position opened by the buy",(X,q,v,n=0,su=0,giu=0,tr=0)=>{const o=new Array(X.L).fill(0),C=X.K.c;let i0=-1,px=0,a=0,b=0,t=0,mx=0;for(let i=0;i<X.L;i++){const p=C[i];if(!ok(p))continue;if(i0>=0){if(p>mx){mx=p;t=at(tr,i)||0;}const k=at(n,i)||0;if(k>0&&i-i0>=k||a>0&&p>=px+a||b>0&&p<=px-b||t>0&&p<=mx-t||at(v,i)>0){o[i]=1;i0=-1;continue;}}
+   if(i0<0&&at(q,i)>0&&!(at(v,i)>0)){i0=i;px=mx=p;a=at(su,i)||0;b=at(giu,i)||0;t=at(tr,i)||0;}}return o;}),
   da:F1(1,1,"candele dall'ultima volta che era vero","bars since it was last true",(X,q)=>{let k=null;return ric(X.L,q,v=>k=v?0:k==null?null:k+1);}),neg:F1(1,1,"","",(X,x)=>mappa(X.L,v=>-v,x)),non:F1(1,1,"","",(X,x)=>mappa(X.L,v=>v?0:1,x))};
  const mappaN=(n,f)=>num(n)?f(n):n.map(v=>v==null?null:f(v));
  function dm(X,n){const L=X.L,K=X.K,p=N(L),m=N(L);for(let i=1;i<L;i++){const u=K.h[i]-K.h[i-1],d=K.l[i-1]-K.l[i];if(!ok(u)||!ok(d))continue;p[i]=u>d&&u>0?u:0;m[i]=d>u&&d>0?d:0;}const t=tr(L,K);t[0]=null;const a=rma(L,t,n),r=x=>mappa(L,(v,b)=>b?v/b*100:null,rma(L,x,n),a);return [r(p),r(m)];}
