@@ -39,8 +39,8 @@
   let g=(RE_G.find(r=>r[1].test(t))||[])[0]||null,m=x;
   // "chi sta perdendo di piu' oggi?", "what is up the most this week?": nessun gruppo detto = tutti i mercati
   if(!g&&/\b(chi|cosa|what|whats|who)\b.{0,30}\b(salit\w*|sal(?:e|endo)|sces\w*|scend\w*|perd\w*|pers[oa]|guadagn\w*|croll\w*|up|down|gain\w*|los\w*|ris\w*|fall\w*|fell|rose|drop\w*)\b.{0,20}\b(di piu|piu di tutt\w*|the most|most)\b/.test(t))g="tutti";
-  if(!m&&/\b(?:a[il]?|ai loro|sui|sul|vicin\w* a[il]?|nuov[io]|near(?: their| the)?|at(?: their| the| a| its)?|new|close to(?: their| the)?|on)\b.{0,16}\b(massim[oi]|highs?|record)\b/.test(t)&&!/\b(drawdown|perdit\w*|loss|rischi\w*|risk)\b/.test(t))m=["alti",1];
-  if(!m&&/\b(?:a[il]?|ai loro|sui|sul|vicin\w* a[il]?|nuov[io]|near(?: their| the)?|at(?: their| the| a| its)?|new|close to(?: their| the)?|on)\b.{0,16}\b(minim[oi]|lows?)\b/.test(t)&&!/\b(volatil\w*|low (?:risk|volatility))\b/.test(t))m=["alti",-1];
+  if(!m&&/\b(?:a[il]?|ai loro|sui|sul|vicin\w* a[il]?|nuov[io]|near(?: their| the)?|at(?: their| the| a| its)?|new|close to(?: their| the)?|on)\b.{0,16}\b(massimi|massimo (?:dell'(?:anno|ultimo)|annual\w*|di (?:un anno|52|sempre)|storico|assoluto)|highs?|record)\b/.test(t)&&!/\b(tirat\w*|stretched)\b/.test(t)&&!/\b(drawdown|perdit\w*|loss|rischi\w*|risk)\b/.test(t))m=["alti",1];
+  if(!m&&/\b(?:a[il]?|ai loro|sui|sul|vicin\w* a[il]?|nuov[io]|near(?: their| the)?|at(?: their| the| a| its)?|new|close to(?: their| the)?|on)\b.{0,16}\b(minimi|minimo (?:dell'(?:anno|ultimo)|annual\w*|di (?:un anno|52|sempre)|storico|assoluto)|lows?)\b/.test(t)&&!/\b(volatil\w*|low (?:risk|volatility))\b/.test(t))m=["alti",-1];
   if(!m&&/\b(sopra|sotto|above|below|over|under)\b.{0,24}\b(medi[ae]|averages?|200|sma)\b/.test(t))m=["media",/\b(sotto|below|under)\b/.test(t)?-1:1];
   if(!m&&/\b(trend|tendenza)\b.{0,16}\b(rialz\w*|positiv\w*|bullish|up|salita|crescente)\b|\b(uptrends?|up trend|bullish trend|trend up)\b|\btrend al rialzo\b/.test(t))m=["media",1];
   if(!m&&/\b(trend|tendenza)\b.{0,16}\b(ribass\w*|negativ\w*|bearish|down|discesa|calante)\b|\b(downtrends?|down trend|bearish trend|trend down)\b/.test(t))m=["media",-1];
