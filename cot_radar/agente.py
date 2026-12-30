@@ -30,7 +30,7 @@ from . import leggero
 
 log = logging.getLogger(__name__)
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "agente")
-CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "3h_classifiche.js", "4_dialogo.js", "5_volto.js",
+CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "3h_classifiche.js", "3i_conti.js", "4_dialogo.js", "5_volto.js",
           "6_voce.js")
 TAG = '<script id="ebapp" type="text/plain"'
 
