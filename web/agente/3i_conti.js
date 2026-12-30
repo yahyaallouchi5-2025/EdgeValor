@@ -89,6 +89,9 @@
    v:[{k:"barre",r:[-5,0,5].map(z=>[tx(`${nu(W*100+z,0)}% giuste`,`${nu(W*100+z,0)}% right`),Math.max(0,100*k(W+z/100,Bk)),nu(Math.max(0,100*k(W+z/100,Bk)),1)+"%"]),on:1,et:tx("quota di Kelly","Kelly share")}],b:[],s:[dq("dimensione"),tx("Quale probabilità serve con 2 a 1?","What win rate do I need at 2 to 1?")],calc:true,solo:1};}
  // ------------------------------------------------------------------ dalla domanda alla risposta
  async function domanda(q,O=[],N=[],passo=()=>{}){const t=A.norma(q),P=N.filter(x=>x.p),E=N.filter(x=>!x.p),o=O.find(haS)||null;const k=kelly(t,P);if(k)return k;const pp=pip(t,O);if(pp)return pp;const z=await insieme(t,O,passo);if(z)return z;if(!o)return null;
-  return await quanteVolte(t,o,P,passo)||await recupero(t,o,passo)||await fila(t,o,passo)||await var_(t,o,E,passo);}
+  const conto=async o=>await quanteVolte(t,o,P,passo)||await recupero(t,o,passo)||await fila(t,o,passo)||await var_(t,o,E,passo);
+  // piano Basic, mercato chiuso: lo stesso conto su Bitcoin (aperto a tutti), cosi' si vede che cosa fa, e la strada per il mercato chiesto
+  if(!S.prem()&&!R.aperto(o)&&o.t!="t"){const e={t:"m",k:"BTC"},r=await conto(e);if(!r)return null;r.p.unshift(tx(`La storia dei prezzi ${con(o,"di",1)} è in Premium. Ecco lo stesso conto su Bitcoin, aperto a tutti.`,`The price history ${con(o,"di",1)} is in Premium. Here is the same count on Bitcoin, open to everyone.`));r.b=[S.bPrem()].concat(r.b||[]);r.s=[tx("Quanto ci mette Bitcoin a recuperare un drawdown?","How long does Bitcoin take to recover from a drawdown?"),dq("premium")];r.solo=1;return r;}
+  return conto(o);}
  A.ct={domanda,conta,episodi,durata};
 })(typeof window!="undefined"?window:globalThis);

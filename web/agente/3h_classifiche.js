@@ -108,7 +108,7 @@
   passo(tx("Metto in fila i mercati","Ranking the markets"));
   if(x.g=="cambi"&&x.m=="perf"&&(/\bvalut[ae]\b|\bcurrenc\w*\b/.test(t)&&!/\bcoppi\w*|\bpairs?\b/.test(t))){const r=valute(x);if(r)return r;}
   const L=righe(x.g);
-  if(L.length<2){if(S.prem())return null;return {chiuso:true,p:[tx(`La classifica ${/^i|^e/.test(NOMI[x.g][0])?"degli":FEM.has(x.g)?"delle":"dei"} ${B(NOMI[x.g][0])} è in Premium, insieme agli altri 81 mercati.`,`The ranking of ${B(NOMI[x.g][1])} is in Premium, together with the other 81 markets.`)],v:[],b:[S.bPrem()],s:[tx("Quali indici sono ai massimi dell'anno?","Which indices are at their yearly highs?"),ALTRE.media()]};}
+  if(L.length<2){if(S.prem())return null;return {chiuso:true,p:[tx(`La classifica ${/^i|^e/.test(NOMI[x.g][0])?"degli":FEM.has(x.g)?"delle":"dei"} ${B(NOMI[x.g][0])} è in Premium, con tutti gli 81 mercati.`,`The ranking of ${B(NOMI[x.g][1])} is in Premium, with all 81 markets.`)],v:[],b:[S.bPrem()],s:[tx("Quali indici sono ai massimi dell'anno?","Which indices are at their yearly highs?"),ALTRE.media()]};}
   const r=F[x.m](L,x);if(!r)return null;const p=r.p.filter(Boolean),z=fondo(r.G,x.g,r.s,p);return {p,v:r.v,b:z.b,s:z.s,nota:nota(),classifica:1};}
  A.cl={leggi,domanda,forza,righe};
 })(typeof window!="undefined"?window:globalThis);

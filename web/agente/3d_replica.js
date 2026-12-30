@@ -85,6 +85,8 @@
   if(C.length==1){if(/\b(analizz\w*|analys\w*|analyz\w*|cop[iy]\w*|replic\w*|clon\w*|convien\w*|worth|imit\w*|segu\w*|follow|ritardo|delay|rend\w*|return|proiezion\w*|projection|risch\w*|risk)\b/.test(t))return analizza(C[0],passo);return dentro(C[0],passo);}
   if(GRANDI.test(t)&&/\b(accordo|agree|comune|common|condivi\w*|shared|tutti insieme|piu presenti|most held)\b/.test(t))return accordo(passo);
   if(GRANDI.test(t)&&COPIA.test(t)&&!/\b(cot|cftc|future|speculator\w*|oro|gold|euro|dollar\w*)\b/.test(t))return analizza(ordine()[0],passo,true);
+  // "quale investitore conviene copiare?", "which investor should i copy?", "chi e' il miglior gestore?"
+  if(/\b(cop[iy]\w*|replic\w*|clon\w*|imit\w*|mirror|mimic|segu(?:o|ire))\b.*\b(investitor[ei]|investors?|gestor[ei]|fund managers?|money managers?)\b|\b(investitor[ei]|investors?|gestor[ei]|fund managers?|money managers?)\b.*\b(cop[iy]\w*|replic\w*|clon\w*|imit\w*|mirror|mimic|segu(?:o|ire))\b|\b(miglior[ei]?|best|top) (gestor[ei]|fund managers?|money managers?)\b/.test(t)&&!/\b(cot|cftc|future|speculator\w*|oro|gold|euro|dollar\w*|segnal\w*|signals?)\b/.test(t))return analizza(ordine()[0],passo,true);
   if(/\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b.*\b(portafogl\w*|portfolio)\b|\b(portafogl\w*|portfolio)\b.*\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b/.test(t)&&!/\b(modello|model|edgevalor|conservativ\w*|moderat\w*|aggressiv\w*|conservative|aggressive)\b/.test(t))return analizza(ordine()[0],passo,true);
   return null;}
  A.re={metti:x=>{K=x||null;},ricarica:()=>{MI=null;NQ=null;for(const t in TI)delete TI[t];},studio,domanda,analizza,dentro,confronta,accordo,adesso,quali};
