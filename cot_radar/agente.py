@@ -30,7 +30,7 @@ from . import leggero
 
 log = logging.getLogger(__name__)
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "agente")
-CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "3g2_grammatica.js", "3g3_discorso.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js", "3n_metodo.js", "3o_mente.js", "3p_candele.js", "3q_notizie.js", "3r_statistica.js", "3s_fornitori.js", "3t_tavola.js", "3u_quadro.js", "3v_conti.js", "3w_prova.js", "3x_guardiano.js", "3y_analista.js", "3z_casi.js", "3z2_casi.js", "3z3_casi.js", "3z4_basic.js", "4_dialogo.js", "5_volto.js",
+CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "3g2_grammatica.js", "3g3_discorso.js", "3h_classifiche.js", "3i_conti.js", "3j_calcoli.js", "3k_paesi.js", "3l_seguito.js", "3m_livelli.js", "3n_metodo.js", "3o_mente.js", "3p_candele.js", "3q_notizie.js", "3r_statistica.js", "3s_fornitori.js", "3t_tavola.js", "3u_quadro.js", "3v_conti.js", "3w_prova.js", "3x_guardiano.js", "3y_analista.js", "3z_casi.js", "3z2_casi.js", "3z3_casi.js", "3z4_basic.js", "3z5_temi.js", "3z6_seguiti.js", "4_dialogo.js", "5_volto.js",
           "6_voce.js")
 TAG = '<script id="ebapp" type="text/plain"'
 

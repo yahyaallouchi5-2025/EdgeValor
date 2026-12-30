@@ -208,7 +208,7 @@
   if(o&&o.t=="c"){const m=((X.crypto||{}).monete||[]).find(q=>q.s==o.k);if(m&&m.sett)return f(m.sett.map((_,i,a)=>new Date(Date.now()-(a.length-1-i)*7*864e5).toISOString().slice(0,10)),m.sett,m.n,tx("ultimi 3 anni","last 3 years"));}
   return null;}
  // ==================================================== CALCOLI
- function calcolo(q,N,o){const t=A.norma(q),E=N.filter(x=>!x.p),cap=(E.find(x=>x.s)||E.sort((a,b)=>b.v-a.v)[0]||{}).v;
+ function calcolo(q,N,o){const t=A.norma(q),E=N.filter(x=>!x.p&&(x.s||!(Number.isInteger(x.v)&&x.v>=1990&&x.v<=2045))),cap=(E.find(x=>x.s)||E.sort((a,b)=>b.v-a.v)[0]||{}).v;
   const pr=o&&o.t=="o"?S.profilo(o.k):null;
   if(cap&&(pr||/portafogl|portfolio|profil/.test(t))){const p=pr||S.profilo("moderato"),s=S.statP(p),dd=Math.abs(s.maxdd);const R=[tx(`${B(eur(cap))} nel ${S.nomeO(p.id)}: nel momento peggiore dal ${s.dal.slice(0,4)} sarebbero stati ${B(eur(cap*(1-dd/100)))} (−${nu(dd,1)}% dal picco).`,`${B(eur(cap))} in the ${S.nomeO(p.id)}: at the worst moment since ${s.dal.slice(0,4)} they would have been ${B(eur(cap*(1-dd/100)))} (−${nu(dd,1)}% from the peak).`)];
    if(p.composizione)return {p:R.concat(tx("Divisi con i pesi di questo mese:","Split with this month's weights:")),v:[{k:"tab",r:p.composizione.map(x=>[EN()&&typeof ebTr=="function"?ebTr(x.nome):x.nome,nu(x.peso,1)+"%",eur(cap*x.peso/100)])}],b:[S.vai(tx("Apri i Portafogli","Open Portfolios"),"port",".np-allq;;#port .plk")],s:[dq("costi"),dq("rotazione"),dq("mio_conto")],calc:true};
