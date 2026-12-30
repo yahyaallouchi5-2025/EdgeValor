@@ -93,6 +93,7 @@
    ["breakeven","val",t=>/\binfla\w*/.test(t)&&/\b(bonds?|obbligaz\w*|mercat\w*|markets?|investitor\w*|investors?)\b[^?]{0,24}\b(pric\w*|scont\w*|aspett\w*|expect\w*|preved\w*)\b/.test(t)],
    ["reazione","val",t=>/\b(nell'ora|in quell'ora|entro un'ora|un'ora dopo|first hour|within the hour|within an hour|(?:an? |one |the )?hour after|(?:nei|in|the) (?:primi |first )?60 minut\w*)\b/.test(t)&&/\b(esce|escono|uscit\w*|dat[oi]|cpi|nfp|fed|release\w*|data|number|report|print|notizi\w*|news|payrolls?|inflaz\w*|inflation)\b/.test(t)],
    ["edgevalor","def",t=>/\b(?:sta|questa|quest'|sto|questo|this|the|l')\s?(?:app|applicazione|sito|site|website|terminale|terminal|programma|piattaforma|platform)\b/.test(t)&&/\b(a (?:che|cosa) serve|cosa fa|che fa|cos'e|what (?:is|does)|what's|what is it for)\b/.test(t)&&!/\b(install\w*|scaric\w*|download\w*)\b/.test(t)],
+   ["borse_orari","val",(t,x)=>x.argomento=="borse_orari"&&/\b(?:apert[aeio]|chius[aeio]|apr\w+|chiud\w+|open\w*|clos\w+|orar\w+|hours?)\b/.test(t)],
    ["basic","def",t=>/\bgratis\b|\bgratuit\w*\b|\bis (?:it|this|edgevalor) (?:really )?free\b|\bfor free\b|\bfree (?:plan|version|tier|account)\b/.test(t)&&!/\b(commission\w*|api|broker|prelev\w*|withdraw\w*|corso|libro|soldi|money|azion\w*|shares?)\b/.test(t)],
    ["pagamento","def",(t,x)=>/\b(?:cart[ae](?: di (?:credito|debito))?|credit cards?|debit cards?|bancomat|prepagat\w*|postepay|paypal|satispay|bonific\w*|apple pay|google pay|visa|mastercard|amex)\b/.test(t)&&/\b(?:pag\w*|accett\w*|pay\w*|accept\w*|take|prendete|abbon\w*|subscri\w*)\b/.test(t)&&!x.oggetti.some(o=>o.t=="t")],
    ["premium","def",t=>/\b(?:cosa|che cosa|che|what|what's)\b.{0,24}\b(?:otteng\w*|ho in piu|avrei|cambia|in piu|do i get|i get|extra|different)\b.{0,24}\b(?:pag\w*|pay\w*|abbon\w*|premium|subscri\w*)\b/.test(t)],
@@ -161,7 +162,10 @@
  // ================================================================= LA DOMANDA
  async function chiedi(q,opz={}){const passo=opz.passo||(()=>{});q=String(q||"").trim().slice(0,400);if(!q)return null;const M0={o:M.o,t:M.t,l:M.l,tono:M.tono},q0=q;q=A.numeri(q,A.linguaParole(q)||(typeof EB_LANG!="undefined"?EB_LANG:"it"));await S.aggiorna();if(S.ST.az&&!A._tit){A.preparaTitoli(S.ST.az.titoli,K.ambigue);A._tit=1;}
   const x=A.capisci(q),t=A.norma(q),ui=typeof EB_LANG!="undefined"?EB_LANG:"it";S.lingua(x.lingua||(M.n?S.lingua():ui));
-  if(!opz.forza){const k=truffa(t)||(/%|\bper cento\b|\bpercent\b/.test(t)?null:conforto(t));if(k){const w=Object.assign({v:[],b:[],s:[]},k,{lingua:S.lingua(),umano:1,capito:{atto:"conforto",argomento:null,oggetti:[]},prima:M0});M.r=w;M.o=null;M.t=null;M.n++;return w;}}
+  if(!opz.forza){const k=truffa(t)||(/%|\bper cento\b|\bpercent\b/.test(t)?null:conforto(t));
+   // "ho perso 300 euro su 1500, quanto serve per tornare in pari?": la persona chiede anche un numero, e lo riceve
+   if(k&&!k.grave&&A.cc&&A.cc.PARI.test(t)){const r=await A.cc.domanda(q,[],passo).catch(()=>null);if(r&&r.pari){k.p=[tx("Mi dispiace per la perdita.","I am sorry about the loss.")+" "+r.p[0],k.p[1]];k.v=r.v;k.s=[dq("dimensione"),dq("stop")];}}
+   if(k){const w=Object.assign({v:[],b:[],s:[]},k,{lingua:S.lingua(),umano:1,capito:{atto:"conforto",argomento:null,oggetti:[]},prima:M0});M.r=w;M.o=null;M.t=null;M.n++;return w;}}
   // --- domanda proposta dall'agente: si sa gia' di che cosa parla
   const ric=S.ricordato(q0);if(ric)x.oggetti=ric.slice();
   // --- il discorso continua (3l_seguito.js): "e l'argento?", "e nel 2022?", "e con leva 5?", "confrontali", "in breve". La domanda riscritta passa da qui
@@ -190,7 +194,8 @@
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
   if(!O.length&&A.dv){const z=A.dv.qui(q);if(z){O=[z];if(!c||!(c.t||"").includes("p"))c=null;if(["fuori","ciao"].includes(atto))atto="stato";}}                      // "com'e' messa l'economia qui?"
-  const o=O[0]||null,P=R.periodo(q),fine=r=>{x.dubbio=!!c&&!forte&&!lz&&x.argomento==c.id&&x.pt<.9;const z=chiudi(r,q0,o,c,atto,x);if(z)z.prima=M0;return z;};
+  const o=O[0]||null,P=R.periodo(q),detto=c=>[c.it,c.en].some(n=>n&&n[0]&&(" "+t.replace(/[^a-z0-9]+/g," ")+" ").includes(" "+A.norma(n[0]).replace(/[^a-z0-9]+/g," ").trim()+" ")),        // l'argomento e' scritto nella domanda: niente "Cercavi altro?"
+   fine=r=>{x.dubbio=!!c&&!forte&&!lz&&x.argomento==c.id&&x.pt<.9&&!detto(c)&&!(r&&r.certo);const z=chiudi(r,q0,o,c,atto,x);if(z)z.prima=M0;return z;};
   // --- parole che non lasciano dubbi: correggono l'argomento scelto dalla rete ---
   if(o&&/\b(insieme (a|al|all|allo|alla|ai|agli|alle|con)|together with|correlat\w*|correlazion\w*|correlation)\b/.test(t.replace(/'/g," "))){c=C.corr;forte=true;}
   if(atto=="quando"&&c&&["cot","punteggio","segnali","speculatori"].includes(c.id)){c=C.uscita_cot;forte=true;}
@@ -203,6 +208,8 @@
   if(A.ct&&!(lz&&lz.a)){const r=await A.ct.domanda(q,O,x.numeri,passo);if(r){c=null;forte=true;return fine(r);}}
   // --- ora, data, posto dell'utente e "qui" (3f_dove.js)
   if(A.dv&&!(lz&&lz.a)){const r=A.dv.domanda(q);if(r)return fine(r);}
+  // --- le altre banche centrali: "quando decide la BoJ?"
+  if(!(lz&&lz.a)){const r=S.altraBanca(t);if(r){c=null;forte=true;return fine(r);}}
   // --- prezzi, lavoro e tassi paese per paese; dati che il terminale non ha (3k_paesi.js)
   if(A.pa&&!(lz&&lz.a)){const r=A.pa.domanda(q,O);if(r){c=null;forte=true;return fine(r);}}
   // --- livelli, medie, massimi e minimi, volatilita', mesi migliori, anni in negativo, recuperi (3m_livelli.js)
@@ -214,9 +221,10 @@
   // --- classifiche dei mercati: massimi, piu' saliti, ipervenduto, piu' tranquilli, valute forti (3h_classifiche.js)
   if(A.cl&&!(lz&&lz.a)){const r=await A.cl.domanda(q,passo,O);if(r){c=null;const w=chiudi(r,q0,null,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- bilancio e dividendo di un titolo (prima dei grandi investitori: "Berkshire paga il dividendo?" parla dell'azienda, non di Buffett)
+  {const T1t=O.filter(z=>z.t=="t"),k=T1t.length==1&&!P&&(/\b(?:debit[oi]\w*|indebitat\w*|debts?|indebted|solid[oaie]|solidita|fallir\w*|fallimento|bankrupt\w*)\b/.test(t)?"debito":/\b(?:in (?:perdita|rosso|utile|attivo)|perde soldi|quanto (?:guadagna|perde)|fa util[ei]|profittevol\w*|utile netto|utili netti|net (?:income|profit)|profitable|(?:making|losing) money|how much (?:does|do) .{0,24}(?:earn|make)|at a loss)\b/.test(t)&&!/\b(?:ieri|oggi|settimana|mese|yesterday|today|week|month|prezzo|price|per azione|per share|eps)\b/.test(t)?"utile":null);if(k){const r=await S.bilancioDi(T1t[0].k,k,passo,t);if(r){c=null;return fine(r);}}}
   {const oT=O.find(z=>z.t=="t"),T2t=O.filter(z=>z.t=="t");if(T2t.length==2&&c&&["ricavi","margine","roe","pe","fcf","fondamentali"].includes(c.id)){const r=await S.contiADue(T2t[0].k,T2t[1].k,c.id,passo);if(r)return fine(r);}if(oT&&c&&!(O.length>1&&O.filter(z=>z.t=="t").length>1)&&(!M.o||O.length)){if(c.id=="dividendo"&&atto!="def"){const r=await S.dividendoDi(oT.k,passo);if(r)return fine(r);}if(["ricavi","margine","roe","pe","fcf","fondamentali"].includes(c.id)){const r=await S.bilancioDi(oT.k,c.id,passo);if(r)return fine(r);}}}
   // --- idee e spunti: prima le domande proposte (alla lettera), poi "dammi un'idea", "mappa dei mercati", "idee sull'oro" ---
-  if(A.re&&!(lz&&lz.a)){const r=await A.re.domanda(q,passo);if(r)return fine(r);}
+  if(A.re&&!(lz&&lz.a)){const r=await A.re.domanda(q,passo);if(r){r.certo=1;return fine(r);}}
   if(A.id&&!(lz&&lz.a)){const r=await A.id.domandaIdee(q,opz.interesse,passo);if(r)return fine(r);
    if((A.id.CERCA.test(t)||A.id.DOVEC.test(t)&&!O.length)&&!/\b(pubblic\w*|publish|post(are|o)?|condivid\w*|share|commun\w*|elimin\w*|modific\w*|delete|edit|scriv\w*|write|pagin\w*|crea\w*|create|nuova|new)\b/.test(t)&&!/^(cos'e|cosa vuol|cosa sono|che cos|what (is|are|does)) /.test(t)){
     const g=GRUPPI_I.find(z=>z[0].test(t));if(o&&["m","f"].includes(o.t)&&!g){const i=A.id.del(o);if(i)return fine(await A.id.mostra(i,passo));}
@@ -238,7 +246,9 @@
   {const inE=/\b(?:in|into) (?:euros?|eur)\b/.test(t),OP=inE?O.filter(z=>!(z.t=="m"&&z.k=="EUR")):O,oP=OP[0];if(OP.length==1&&["m","f","c","i","t"].includes(oP.t)&&!P&&(rePREZZO.test(t)||atto=="prezzo"&&!forte)&&!(c&&forte&&!["grafico","azionario","crypto","forex","materie","dollaro","indice","carburanti"].includes(c.id))&&!["def","consiglio","previsione","fai","vai"].includes(atto)){const r=R.aperto(oP)||oP.t=="t"?S.prezzoDi(oP,inE):null;if(r){c=null;x.oggetti=[oP];const w=chiudi(r,q0,oP,null,"prezzo",x);if(w)w.prima=M0;return w;}}}
   // --- cause ed effetti: "cosa muove l'oro?", "se la Fed taglia i tassi?", "perché le azioni scendono?" ---
   const VC={euro:"EUR",dollaro:"USD",yen:"JPY",franco:"CHF",aud:"AUD",cad:"CAD"};let LL=R.leggiLegame?R.leggiLegame(q,M.l):null;if(LL&&LL.tipo=="legame"&&o&&o.t=="f"&&VC[LL.causa]&&VC[LL.effetto]&&o.k.includes(VC[LL.causa])&&o.k.includes(VC[LL.effetto]))LL=null;   // le due valute della stessa coppia: ovvio, non e' una causa
-  if(LL&&!vuoleAnalisi(t)&&(LL.tipo=="legame"||!(c&&forte&&["def","leggi"].includes(atto)&&!/\b(se|quando|if|when)\b/.test(t)))){const r=await R.legame(q,M.l,passo);if(r){M.l=r.legame;return fine(r);}}
+  if(LL&&!vuoleAnalisi(t)&&(LL.tipo=="legame"||!(c&&forte&&["def","leggi"].includes(atto)&&!/\b(se|quando|if|when)\b/.test(t)))){const r=await R.legame(q,M.l,passo);if(r){M.l=r.legame;const f=S.tassoFalso(t);if(f)r.p.unshift(f);return fine(r);}}
+  // "la Fed ha alzato i tassi al 9%, cosa succede?": prima il dato vero, poi l'effetto di un rialzo o di un taglio
+  {const f=S.tassoFalso(t);if(f){const su=/\b(alz\w*|rialz\w*|rais\w*|hik\w*|port\w*|aument\w*)\b/.test(t)&&!/\b(tagli\w*|abbass\w*|cut\w*|lower\w*)\b/.test(t),e=/\b(bce|ecb)\b/.test(t),r=await R.legame(tx(`cosa succede se la ${e?"BCE":"Fed"} ${su?"alza":"taglia"} i tassi?`,`what happens if the ${e?"ECB":"Fed"} ${su?"raises":"cuts"} rates?`),null,passo);c=null;forte=true;if(r){M.l=r.legame;r.p.unshift(f);return fine(r);}return fine({p:[f],v:[],b:[],s:[S.dq("fed"),S.dq("bce")]});}}
   // --- calcoli con i numeri scritti dall'utente ---
   if(x.numeri.some(n=>n.s||!n.p&&n.v>=100)&&(o&&o.t=="o"||/portafogl|portfolio|profil/.test(t))){const r=R.calcolo(q,x.numeri,o);if(r)return fine(r);}
   // --- tre o piu' oggetti: una tabella sola ---
