@@ -151,5 +151,5 @@
    x.storici=ok.length?tx(`${ok.length==1?"Anche nella storia dal 2000 è":"Anche nella storia dal 2000 sono"} ${x.v>0?"ai massimi":"ai minimi"}: ${lista(ok)}.`,`Also at ${x.v>0?"highs":"lows"} over the history since 2000: ${lista(ok)}.`):tx(`Sulla storia dal 2000 nessuno di questi è ${x.v>0?"ai massimi":"ai minimi"}: qui la misura è di un anno.`,`Over the history since 2000 none of these is at its ${x.v>0?"high":"low"}: the measure here is one year.`);}
   if(x.g=="crypto"&&/\b(sicur[aeio]|safest|safe)\b/.test(t))x.sicura=1;
   const r=F[x.m](L,x);if(!r)return null;if(x.sicura||x.m=="vol"&&/\b(sicur[aeio]|safest|safe)\b/.test(t))r.p.unshift(tx("Sicuro non è nessuno: qui vedi chi oscilla di meno, che è un'altra cosa.","None is safe: here you see which one swings the least, which is a different thing."));const p=r.p.filter(Boolean),z=fondo(r.G,x.g,r.s,p);return {p,v:r.v,b:z.b,s:z.s,nota:nota(),classifica:1};}
- A.cl={impara,leggi,domanda,forza,righe,azioni,comprare,borse};
+ A.cl={oggetto,impara,leggi,domanda,forza,righe,azioni,comprare,borse};
 })(typeof window!="undefined"?window:globalThis);

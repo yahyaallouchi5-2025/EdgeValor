@@ -67,6 +67,7 @@
   while(i<P.length){let preso=null;
    for(let n=Math.min(MAXN,P.length-i);n>0&&!preso;n--){const k=P.slice(i,i+n).join(" ");let r=cerca(k);
     if(!r&&n==1&&/s$/.test(k)&&k.length>4&&TITOLI&&TITOLI.has(k.slice(0,-1)))r=[{t:"t",k:TITOLI.get(k.slice(0,-1))}];   // "apple s", "nvidias"
+    if(r&&k=="e on"&&!/\be\.\s?on\b/i.test(q))r=null;
     if(r)preso={r,n};}
    if(!preso&&COMUNI.has(P[i])&&i&&/^(azion|titol|stock|share|ticker|societ|aziend|compan)/.test(P[i-1]))preso={r:[{t:"t",k:COMUNI.get(P[i])}],n:1};
    if(!preso&&TICK){const g=grezze.find(x=>x.toLowerCase()==P[i]);                                             // sigla del titolo: AAPL, ENI.MI
@@ -202,6 +203,8 @@
   return {q,tok,oggetti:O,nominati,numeri:num,atto:ia[0][1],pa:ia[0][0],atti:ia.slice(0,4),argomento:it[0][1],pt:it[0][0],argomenti:it.slice(0,5),nomi,lingua:linguaDi(O.some(o=>o.t=="t"&&o.k=="DELL")?P.filter(w=>w!="dell"):P,R.l),conosciute:P.filter(w=>PAROLE.has(w)).length/Math.max(1,P.length)};}
  // --- PAROLE SCRITTE MALE ("azinede", "oscila"): la piu' vicina del vocabolario, con una lettera sbagliata, mancante, in piu' o scambiata
  //     (due nelle parole lunghe). Serve solo quando la prima lettura non basta (4_dialogo.js): nomi, sigle, numeri e parole vere restano come sono.
+ // imperativi e forme parlate che il correttore scambiava per errori ("trovami" diventava "trovati")
+ const IMPER="trovami trovamene trovameli elencami elencameli cercami cercameli dammeli dammene dammela dammelo mostramelo mostrameli fammela fammelo fammeli dimmela dimmelo spiegamelo spiegamela spiegameli confermami confermamelo calcolami calcolamelo simulami provalo provala provali applicalo applicala applicali togline toglila toglilo togli aggiungine invertila invertilo rifallo rifalla ripetilo ripetimelo cambialo cambiala raddoppio raddoppia confrontali confrontameli incrocia incrociami incrociali filtrami filtrali ordinali escludendo escludi escluso escluse esclusi tranne eccetto screen filter exclude excluding".split(" ");
  const CORR=new Map();
  function vicina(w){if(CORR.has(w))return CORR.get(w);const mx=w.length>=9?2:1;let b=null;
   for(const v of PAROLE){if(v.length<4||Math.abs(v.length-w.length)>mx||!/^[a-z]+$/.test(v))continue;const d=distanza(w,v,mx);if(d>mx||d>1&&v[0]!=w[0])continue;const p=d*10+(v[0]==w[0]?0:4)+(v.length>=w.length?0:1);if(!b||p<b.p)b={v,p};}
@@ -210,6 +213,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

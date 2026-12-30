@@ -81,7 +81,7 @@
   return null;}
  // stato(q,t,x): decide la porta (1_capire.js) se chi scrive parla di se' e di quello che gli e' successo; dentro la famiglia, la bussola dice che cosa.
  //   Sicuro -> risponde. A meta' -> "boh": chiede, proponendo le due letture piu' probabili. Altrimenti e' una domanda normale.
- const SM={porta:.8,quota:.35};
+ const SM={porta:.7,quota:.35};
  function stato(q,t0,x){const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)&&b.no<.5?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
   if(A.me&&A.me.TECN&&A.me.TECN.test(" "+t.replace(/[^a-z0-9%&]+/g," ").trim()+" "))return null;                          // "ho perso la password"
   if(TERZI.test(t)&&!(io&&pers))return null;                                                                                // la tesi su Soros, i fondi incastrati
