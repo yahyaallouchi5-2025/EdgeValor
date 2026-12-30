@@ -172,7 +172,9 @@
   for(const v of PAROLE){if(v.length<4||Math.abs(v.length-w.length)>mx||!/^[a-z]+$/.test(v))continue;const d=distanza(w,v,mx);if(d>mx||d>1&&v[0]!=w[0])continue;const p=d*10+(v[0]==w[0]?0:4)+(v.length>=w.length?0:1);if(!b||p<b.p)b={v,p};}
   const r=b?b.v:null;if(CORR.size>400)CORR.clear();CORR.set(w,r);return r;}
  function correggi(q){const nomi=new Set(oggetti(q).T.flatMap(z=>z.w.split(" ")));let n=0;
-  const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;const v=vicina(k);if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
+  const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
+   if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
+   if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
  Object.assign(A,{NB,correggi,norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,dizionario,imp32,capisci,carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v);},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

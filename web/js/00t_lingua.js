@@ -607,3 +607,7 @@ EB_RX.unshift(
  [/^Variazione dell'ultima seduta \((.+?)\)(.*)$/,(m,d,c)=>"Change in the last session ("+d+")"+c.replace(/ pip\b/," pips")],
  [/^Volatilità annua media in quel mese del calendario, in %, dal (\S+)\.$/,(m,d)=>"Average annual volatility in that calendar month, in %, since "+d+"."],
  [/^Inflazione su 12 mesi, (\d)° trim\. (\d{4}) · 3 mesi prima (.+)$/,(m,q,y,v)=>"12-month inflation, Q"+q+" "+y+" · 3 months earlier "+v]);}
+
+// v9.700 coppie di valute e metalli nel menu della Stagionalita' ("Euro / Sterlina", anche con " · Premium"): i nomi arrivano dai dati in italiano
+{const V={"Euro":"Euro","Sterlina":"Pound","Dollaro australiano":"Australian dollar","Dollaro neozelandese":"New Zealand dollar","Dollaro USA":"US dollar","Dollaro canadese":"Canadian dollar","Franco svizzero":"Swiss franc","Yen":"Yen","Oro":"Gold","Argento":"Silver","Platino":"Platinum","Palladio":"Palladium"},K=Object.keys(V).join("|");
+ EB_RX.unshift([new RegExp("^("+K+") / ("+K+")( · Premium)?$"),(m,a,b,c)=>V[a]+" / "+V[b]+(c||"")]);}

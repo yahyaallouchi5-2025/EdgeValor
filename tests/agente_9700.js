@@ -20,6 +20,12 @@ async function prova(q,dove){n++;let r;try{r=await EA.chiedi(q);}catch(e){errori
  for(const t of testi(r)){const s=String(t).replace(/<[^>]+>/g,"");if(BUCHI.test(s))errori.push(dove+" | "+q+" | BUCO: "+s.slice(0,160));if(VIETATE.test(s))errori.push(dove+" | "+q+" | PAROLA: "+s.slice(0,160));}
  if(r.s.length>3)errori.push(dove+" | "+q+" | troppe proposte");if(new Set(r.s).size!=r.s.length)errori.push(dove+" | "+q+" | proposte doppie");
  for(const v of r.v||[])if(v.k=="bivio"&&(!v.a.r.length||!v.b.r.length))errori.push(dove+" | "+q+" | bivio senza conferma o smentita");return r;}
+// COMPRENSIONE CONGELATA (tests/dati_comprensione.json): domande vere, riviste una per una il 30/12/2026, con l'argomento e gli oggetti che devono uscire.
+// node tests/agente_9700.js --scrivi rifa' il file: solo dopo aver riletto le risposte cambiate.
+async function comprensione(){const f=path.join(__dirname,"dati_comprensione.json"),L=JSON.parse(fs.readFileSync(f,"utf8")),scrivi=process.argv.includes("--scrivi");global.EB_PREMIUM=true;
+ for(const x of L){n++;const l=x.l;global.EB_LANG=l;S.lingua(l);EA.azzera();const r=await EA.chiedi(x.q).catch(e=>({capito:{},p:[e.message]})),a=(r.capito&&r.capito.argomento)||null,o=((r.capito&&r.capito.oggetti)||[]).map(z=>z.k).join(",");if(scrivi){x.a=a;x.o=o;x.i=!!r.incerto;continue;}
+  if(a!==x.a||o!==x.o||!!r.incerto!==x.i)errori.push("comprensione | "+x.q+" | "+a+" ["+o+"]"+(r.incerto?" incerta":"")+" invece di "+x.a+" ["+x.o+"]"+(x.i?" incerta":""));}
+ if(scrivi){fs.writeFileSync(f,"[\n"+L.map(x=>JSON.stringify(x)).join(",\n")+"\n]\n");console.log("scritto",f);}}
 (async()=>{
  for(const premium of [true,false])for(const l of ["it","en"]){global.EB_PREMIUM=premium;global.EB_LANG=l;EA.azzera();A.id.metti(premium?F.quadro:Object.assign({},F.quadro,{m:Object.fromEntries(["EURUSD.FOREX","GSPC.INDX","NDX.INDX","BTC-USD.CC","ETH-USD.CC"].map(k=>[k,F.quadro.m[k]])),c:[]}));const dove=(premium?"Premium ":"Basic ")+l;
   for(const c of K.concetti){const q=l=="it"?c.qi:c.qe;if(q)await prova(q,dove);}
@@ -38,6 +44,7 @@ async function prova(q,dove){n++;let r;try{r=await EA.chiedi(q);}catch(e){errori
  {const c=A.co.verifica({p:["Rialzo in <b>12 anni su 10</b>.","Vale NaN%.","Vale 12%, in <b>7 anni su 10</b>."],v:[{k:"barre",r:[["a",NaN,"x"]]},{k:"barre",r:[["a",1,"1"]]}],b:[{n:"Apri"}],s:["ok","undefined"]},null,null);if(c.p.length!=1||c.v.length!=1||c.s.length!=1)errori.push("controllore: "+JSON.stringify(c));const d=A.co.verifica({p:["null"],v:[],b:[],s:[]},null,null);if(!/affidabile|reliable/.test(d.p[0]))errori.push("controllore: risposta vuota non spiegata");}
  // mentre non c'eri: due giorni dopo, con prezzi cambiati, l'elenco nomina i mercati giusti
  {global.EB_PREMIUM=true;global.EB_LANG="it";S.lingua("it");A.id.metti(F.quadro);localStorage.removeItem("ebAgenteVisto");A.co.visita();const v=JSON.parse(localStorage.getItem("ebAgenteVisto")),k=Object.keys(v.o)[0];v.g="2026-12-27";v.al="2026-12-26";v.o[k][0]*=.8;v.o[k][1]*=-1;localStorage.setItem("ebAgenteVisto",JSON.stringify(v));const x=A.co.novita(3);if(!x||x.r[0].o.t+x.r[0].o.k!=k||Math.abs(x.r[0].r-25)>.5)errori.push("mentre non c'eri: "+JSON.stringify(x));if(!A.co.novita(3))errori.push("mentre non c'eri: sparisce alla seconda apertura del giorno");}
+ await comprensione();
  const rotti=avvisi.filter(a=>/TypeError|ReferenceError|is not a function/.test(a));if(rotti.length)errori.push("avvisi in console: "+[...new Set(rotti)].slice(0,6).join(" || "));
  console.log(n+" domande, "+errori.length+" problemi");errori.slice(0,60).forEach(e=>console.log(" - "+e));process.exit(errori.length?1:0);
 })();
