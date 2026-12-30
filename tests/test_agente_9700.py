@@ -179,3 +179,18 @@ def test_le_frasi_del_guardiano_stanno_solo_compresse():
         t = leggi(*f)
         assert re.fullmatch(r"[A-Za-z0-9+/=\n]+", t), f
     assert not [n for n in os.listdir(os.path.join(R, "strumenti", "assistente")) if re.match(r"guardia.*\.(txt|json|tsv)$", n)]
+
+
+def test_scatola_nera_dell_agente():
+    """Un'app che si pianta deve lasciare traccia (Ya, 30/12/2026): passi annotati prima, segnalazione alla riapertura, mai il testo delle domande."""
+    from cot_radar import sorveglianza as V
+    un = [{"sezione": "Agente: app interrotta", "messaggio": 'passo "voce: ascolto" da 6 s; iPhone 26, app', "n": 1}]
+    assert len(V.problemi_terminale(un)) == 1 and "voce: ascolto" in V.problemi_terminale(un)[0]
+    assert V.problemi_terminale([{"sezione": "Grafico candele", "messaggio": "x", "n": 1}]) == []
+    t = leggi("web", "js", "51_agente.js")
+    i = t.index("window.ebNero=")
+    assert "ebAgenteNero" in t[i:i + 200] and "pagehide" in t
+    for n in ("5_volto.js", "6_voce.js"):
+        for x in re.findall(r"\bnero\(([^)]*)\)", leggi("web", "agente", n)):                  # solo nomi di passi, mai la domanda
+            assert not re.search(r"\b(?:q|testo|t|NOME)\b", x) or x.startswith('"'), x
+

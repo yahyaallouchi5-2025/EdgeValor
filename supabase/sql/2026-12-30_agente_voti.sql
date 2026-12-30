@@ -10,7 +10,7 @@
 -- FLUSSO: terminale (web/js/51_agente.js) -> rpc agente_voto -> privato.agente_voti -> se negativo, email al fondatore con la coda
 --   gia' esistente (privato.email_admin_coda, al massimo 12 al giorno: le altre si leggono nel Registro, riquadro "Agente").
 -- CONSERVAZIONE: i voti si cancellano dopo 12 mesi (restano solo le lezioni confermate: parole e argomento).
--- STATO: DA APPLICARE insieme alla pubblicazione della v9.700 (migrazione "agente_voti"). Provato sul database vero il 30/12/2026
+-- STATO: APPLICATO il 30/12/2026 alle 18:50 (migrazione "agente_voti"), voto positivo provato dal vivo. Prima, provato sul database vero il 30/12/2026
 --   in una transazione annullata: voto positivo senza email, voto negativo con una email, email/carta/IBAN tolti dal testo, voto non
 --   valido, domanda vuota, utente non collegato e utente normale nel riepilogo respinti, 41esimo voto del giorno respinto, 12 email al
 --   massimo.

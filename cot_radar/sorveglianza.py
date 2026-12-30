@@ -703,6 +703,8 @@ AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fo
 # visitatore la pagina lo segnala (public.segnala_errore). Diventa un'anomalia solo se si ripete: un errore isolato
 # (rete del visitatore, estensione del browser) non fa partire email.
 SOGLIA_ERRORI = 3          # volte nelle ultime 2 ore, per sezione
+# v9.702 la scatola nera dell'agente (51_agente.js): un'app che si interrompe si segnala anche una volta sola
+SUBITO_ERRORI = ("Agente: app interrotta", "Agente: schermo fermo")
 
 
 def _stato_o_file(url, adesso):
@@ -881,7 +883,7 @@ def problemi_terminale(errori, soglia=SOGLIA_ERRORI):
     if recuperi:
         print("copia di riserva usata %d volte nelle ultime 2 ore (il visitatore ha avuto i dati: non e' un'anomalia)" % recuperi)
     return ["Terminale: sezione \"%s\" non disponibile per i visitatori (%d volte nelle ultime 2 ore): %s"
-            % (sez, x["n"], x["msg"][:140] or "errore senza testo") for sez, x in sorted(per.items()) if x["n"] >= soglia]
+            % (sez, x["n"], x["msg"][:260 if sez.startswith(SUBITO_ERRORI) else 140] or "errore senza testo") for sez, x in sorted(per.items()) if x["n"] >= (1 if sez.startswith(SUBITO_ERRORI) else soglia)]
 
 
 def area(testo):

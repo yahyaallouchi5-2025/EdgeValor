@@ -11,11 +11,40 @@
    CHI LO VEDE: AGENTE_TUTTI=false = solo l'account fondatore (html.eb-admin, 36_account.js), per provarlo dal vivo prima degli altri
    (Ya, 30/12/2026); la classe arriva dopo la lettura dell'account, quindi si aspetta. Per aprirlo a tutti: AGENTE_TUTTI=true.
    DEBUG (F12): ebAgenteApri("com'è messo l'oro?") */
+/* ---------- LA SCATOLA NERA DELL'AGENTE (Ya, 30/12/2026: "al primo tentativo ha crashato... mi piacerebbe che i log registrassero queste anomalie") ----------
+   Un'app che si pianta di colpo non fa in tempo a scrivere niente. Quindi l'agente annota PRIMA ogni passo su questo dispositivo (localStorage "ebAgenteNero"):
+   apro, conoscenza, rete, domanda, voce... Alla riapertura, se l'ultimo passo non si era chiuso bene, parte una segnalazione al Registro anomalie:
+     "Agente: app interrotta" = passo, da quanti secondi, ultimi passi, dispositivo.   "Agente: schermo fermo" = la pagina e' rimasta bloccata piu' di 4 secondi.
+   MAI il testo delle domande, ne' il nome. Uscire dall'app, cambiare app o chiudere la pagina = chiusura normale (pagehide/visibilitychange): non si segnala.
+   DEBUG (F12): ebNero.leggi(); ebNero.prova() simula un'interruzione alla prossima apertura */
+window.ebNero=(function(){
+ const K="ebAgenteNero",T0=Date.now(),leggi=()=>{try{return JSON.parse(localStorage.getItem(K))||null;}catch(e){return null;}},scrivi=o=>{try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}};
+ const disp=()=>{const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1,v=(/(?:OS|Version|Chrome)[ \/](\d+[._]?\d*)/.exec(u)||[])[1]||"";
+  return (ios?"iPhone/iPad":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"altro")+" "+v.replace("_",".")+(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?", app":", browser");};
+ let st=null,ult=T0;
+ const vecchio=leggi();
+ if(vecchio&&vecchio.vivo&&vecchio.p!="fermo"){const s=Math.round(((vecchio.b||vecchio.t)-vecchio.t)/1000),m=`passo "${vecchio.p}" da ${s} s; prima: ${(vecchio.f||[]).join(" > ")||"-"}; ${vecchio.d}; v ${vecchio.v}`;
+  console.warn("[EdgeValor] agente: l'ultima volta l'app si e' interrotta -",m);try{window.ebErrore&&ebErrore("Agente: app interrotta",m);}catch(e){}try{const L=JSON.parse(localStorage.getItem(K+"Storia"))||[];L.unshift({q:vecchio.b||vecchio.t,m});localStorage.setItem(K+"Storia",JSON.stringify(L.slice(0,10)));}catch(e){}}
+ scrivi(null);
+ // il passo in corso; "fermo" = niente in corso
+ // schermo bloccato: il conteggio di ogni secondo e' rimasto indietro. Si controlla anche quando il passo cambia, altrimenti il passo colpevole si perde
+ const ferma=()=>{const o=Date.now(),g=o-ult;ult=o;if(!st||document.hidden||!st.vivo||st.p=="fermo"||g<4500||g>120000)return;try{window.ebErrore&&ebErrore("Agente: schermo fermo",`${Math.round((g-1000)/1000)} s al passo "${st.p}"; ${st.d}; v ${st.v}`);}catch(e){}};
+ const passo=p=>{ferma();const f=(st&&st.f||[]).concat(st?[st.p]:[]).slice(-6);st={vivo:1,p,t:Date.now(),b:Date.now(),f,d:disp(),v:(document.getElementById("ebapp")||{getAttribute(){}}).getAttribute("data-agente")||""};scrivi(st);};
+ const pausa=()=>{if(st){st.vivo=0;scrivi(st);}},torna=()=>{ult=Date.now();if(st&&!st.vivo){st.vivo=1;st.b=Date.now();scrivi(st);}};
+ addEventListener("pagehide",pausa);document.addEventListener("visibilitychange",()=>document.hidden?pausa():torna());
+ setInterval(()=>{ferma();if(st&&st.vivo&&!document.hidden&&st.p!="fermo"){st.b=Date.now();scrivi(st);}},1000);
+ return {passo,leggi:()=>({ora:st,storia:(()=>{try{return JSON.parse(localStorage.getItem(K+"Storia"))||[];}catch(e){return [];}})()}),prova:()=>{passo("prova");removeEventListener("pagehide",pausa);st.b=Date.now();scrivi(st);st=null;}};
+})();
 const AGENTE_TUTTI=false;
 try{(function(){
  const h=document.documentElement,tag=document.getElementById("ebapp"),V=tag&&tag.getAttribute("data-agente");if(!V)return;         // versione senza i file dell'agente (PC, prove)
- if(AGENTE_TUTTI||h.classList.contains("eb-admin"))return parte();
- const oss=new MutationObserver(()=>{if(!h.classList.contains("eb-admin"))return;oss.disconnect();console.info("[EdgeValor] agente: acceso per il fondatore");try{parte();}catch(e){console.error("[EdgeValor] agente non avviato:",e);try{window.ebErrore&&ebErrore("Agente non avviato",e);}catch(_){}}});
+ // 30/12/2026 (Ya: "dopo qualche secondo si trasforma in agente"): il riconoscimento dell'account arriva dopo un paio di secondi e intanto si vedeva la stellina delle Novita'.
+ // Il dispositivo ricorda che qui c'e' il fondatore e l'agente appare subito; se entra un altro account, dopo 20 secondi si toglie e si dimentica.
+ // (e' solo l'aspetto: i dati li protegge il server, come sempre)
+ const RIC="ebAgenteQui",ric=()=>{try{return localStorage.getItem(RIC)=="1";}catch(e){return false;}},segna=v=>{try{v?localStorage.setItem(RIC,"1"):localStorage.removeItem(RIC);}catch(e){}};
+ if(AGENTE_TUTTI||h.classList.contains("eb-admin")){if(!AGENTE_TUTTI)segna(1);return parte();}
+ if(ric()){parte();setTimeout(()=>{if(h.classList.contains("eb-admin"))return;segna(0);h.classList.remove("conagente");document.querySelectorAll(".agapri,.agbolla,.agnota").forEach(e=>e.remove());document.querySelectorAll(".conag").forEach(e=>e.classList.remove("conag"));console.info("[EdgeValor] agente: account diverso, tolto da questo dispositivo");},20000);return;}
+ const oss=new MutationObserver(()=>{if(!h.classList.contains("eb-admin"))return;oss.disconnect();segna(1);console.info("[EdgeValor] agente: acceso per il fondatore");try{parte();}catch(e){console.error("[EdgeValor] agente non avviato:",e);try{window.ebErrore&&ebErrore("Agente non avviato",e);}catch(_){}}});
  oss.observe(h,{attributes:true,attributeFilter:["class"]});
  function parte(){
  const EN=EB_LANG=="en",L=(i,e)=>EN?e:i,pc=matchMedia("(min-width:901px)");
@@ -32,8 +61,8 @@ try{(function(){
  // le lezioni confermate dal fondatore (Registro, riquadro "Agente"): una lettura al giorno, tenuta su questo dispositivo
  function lezioni(){const K="ebAgenteLezTutti",g=new Date().toLocaleDateString("en-CA");let v=null;try{v=JSON.parse(localStorage.getItem(K));}catch(e){}if(v&&Array.isArray(v.L))EB_AGENTE.co.impara(v.L);
   if(v&&v.g==g||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("agente_lezioni").then(L=>{if(!Array.isArray(L))return;EB_AGENTE.co.impara(L);try{localStorage.setItem(K,JSON.stringify({g,L}));}catch(e){}}).catch(e=>console.info("[EdgeValor] agente: lezioni non lette",e.message));}
- function capire(){return rete||(rete=prepara().then(()=>json("agente_rete.json")).then(m=>{EB_AGENTE.carica(m);return true;}).catch(e=>{rete=null;throw e;}));}
- async function apri(q){document.querySelectorAll(".agnota").forEach(e=>e.remove());[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await prepara();ebAgente.apri(typeof q=="string"?q:undefined);capire().catch(e=>console.info("[EdgeValor] agente: rete neurale alla prossima domanda",e.message));}
+ function capire(){return rete||(rete=prepara().then(()=>{ebNero.passo("scarico la rete");return json("agente_rete.json");}).then(m=>{ebNero.passo("preparo la rete");EB_AGENTE.carica(m);ebNero.passo("fermo");return true;}).catch(e=>{rete=null;throw e;}));}
+ async function apri(q){ebNero.passo("apro");document.querySelectorAll(".agnota").forEach(e=>e.remove());[btn,bolla].forEach(b=>b&&b.classList.add("pensa"));try{await prepara();ebAgente.apri(typeof q=="string"?q:undefined);capire().catch(e=>console.info("[EdgeValor] agente: rete neurale alla prossima domanda",e.message));}
   catch(e){console.error("[EdgeValor] agente non caricato:",e);try{window.ebErrore&&ebErrore("Agente non caricato",e);}catch(_){}
    avviso(L("L'Agente non si è caricato: controlla la connessione e riprova","The Agent did not load: check your connection and try again"));}
   finally{[btn,bolla].forEach(b=>b&&b.classList.remove("pensa"));}}
