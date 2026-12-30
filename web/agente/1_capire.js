@@ -114,7 +114,7 @@
   if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
    if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
    MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
-   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}BU=caricaBussola(m.bussola)||BU;GU=caricaBussola(m.guardia)||GU;if(m.porta)PO=m.porta;}
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}BU=caricaBussola(m.bussola)||BU;GU=caricaBussola(m.guardia)||GU;CA=caricaBussola(m.calcoli)||CA;if(m.porta)PO=m.porta;}
  const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
  const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
  const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
@@ -146,6 +146,7 @@
   return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.map(x=>[x[1],x[0]])};}
  // la stessa rete, con altri pesi, serve al Guardiano (3x_guardiano.js): riconosce i messaggi delicati scritti in modo indiretto
  let GU=null;const guardia=q=>GU?bussola(q,GU):null;
+ let CA=null;const calcoli=q=>CA?bussola(q,CA):null;                    // quale calcolo generale viene chiesto (3y5_vita.js), v9.703
  function caricaBussola(m){let N=null;if(!m||m.v!=2)return N;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
   N={dm:m.dm,te:m.te,dw:m.dw,d:m.d,dz:m.dz,classi:m.classi,bl:[]};["Ps","Ew","Pw","Po","E","Pe","gf","bf","Uz","bz","V","vb"].forEach(k=>N[k]=f(k));for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));N.bl.push(o);}return N;}
  // --- LA PORTA: chi scrive si sta sfogando, chiede un metodo o fa una domanda normale? Decide mettendo insieme la bussola, la sicurezza della
@@ -215,6 +216,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola:q=>bussola(q),guardia,bussolaTracce,caricaBussola:m=>{BU=caricaBussola(m)||BU;},caricaGuardia:m=>{GU=caricaBussola(m)||GU;},porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola:q=>bussola(q),guardia,bussolaTracce,caricaBussola:m=>{BU=caricaBussola(m)||BU;},caricaGuardia:m=>{GU=caricaBussola(m)||GU;},calcoli,caricaCalcoli:m=>{CA=caricaBussola(m)||CA;},porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
