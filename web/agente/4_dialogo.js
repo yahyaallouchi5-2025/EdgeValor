@@ -312,6 +312,8 @@
   if(atto=="quando"&&c&&["port","simulato","confronto_profili"].includes(c.id)){c=C.rotazione;forte=true;}
   // --- promesse di guadagno, soldi veloci, tutto su un mercato solo
   if(!(lz&&lz.a)){const r=await promesse(t,o,passo);if(r){c=null;forte=true;return fine(r);}}
+  // --- il consulente: strategie, metodo per le prop, percorso per chi comincia, indicatori con COT e macro (3n_metodo.js)
+  if(A.me&&!(lz&&lz.a)){let r=null;try{r=await A.me.domanda(q,O,M,passo);}catch(e){console.warn("[EdgeValor] agente: metodo",e);try{radice.ebErrore&&ebErrore("Agente, metodo",e);}catch(_){}}if(r){c=null;forte=true;const w=chiudi(r,q0,r.mercato||null,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- uno stop o un'uscita detti per un indicatore: laboratorio, non calcolatrice
   if(A.la&&A.la.prima&&!(lz&&lz.a)&&A.la.prima(qg,M)){let r=null;try{r=await A.la.domanda(qg,passo,M)||await A.la.domanda(tx("crea un indicatore: ","create an indicator: ")+qg,passo,M);}catch(e){console.warn("[EdgeValor] agente: laboratorio",e);try{radice.ebErrore&&ebErrore("Agente, laboratorio",e);}catch(_){}}if(r){c=null;const w=chiudi(r,q0,r.mercato||o,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- il calcolatore: posizione, lotti, azioni, margine, rapporto, recupero, risparmio nel tempo, mutuo, cambio, serie di perdite (3j_calcoli.js)
@@ -428,7 +430,7 @@
  // --- NIENTE DOPPIONI: se il dato e' gia' nella scheda che l'utente ha davanti, l'agente non lo ridisegna in chat. Ne dice il
  //     significato e, col pulsante, illumina il punto della pagina. Le figure che la pagina non ha (analisi, confronti, calcoli) restano.
  function senzaDoppioni(r){const qui=schedaOra(),v=(r.b||[]).find(b=>b.f=="vai"&&b.a&&b.a.s==qui),m=(r.b||[]).find(b=>({cot:"assets",moneta:"btc",paese:"paesi",profilo:"port",stag:"stag",volat:"volat"})[b.f]==qui),b=v||m;
-  if(!b||r.analisi||r.calc||r.legame||r.fai)return;const via=["scala","barre","tab","pila","mesi"];if(!(r.v||[]).length||!r.v.every(f=>via.includes(f.k)))return;
+  if(!b||r.analisi||r.calc||r.metodo||r.legame||r.fai)return;const via=["scala","barre","tab","pila","mesi"];if(!(r.v||[]).length||!r.v.every(f=>via.includes(f.k)))return;
   if(r.p.length==1&&/:$/.test(r.p[0].replace(/<[^>]+>/g,"").trim()))return;                    // la frase introduce proprio quella tabella
   r.v=[];r.qui=true;r.b=[Object.assign({},b,{n:tx("Mostramelo nella pagina","Show me on the page")})].concat(r.b.filter(x=>x!=b));}
  // --- PROPOSTE DOPO LA RISPOSTA: una domanda che invita ad andare avanti e 2-3 scelte pronte, legate a cio' che si e' appena visto

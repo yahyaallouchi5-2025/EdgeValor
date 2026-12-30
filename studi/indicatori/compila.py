@@ -294,6 +294,10 @@ def uscite(G, Mo, C, dopo, ntit, nm):
             continue
         out["m"][k] = x
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "agente", "indicatori.json")
+    try:                                              # i numeri delle strategie (studi/strategie/compila.py) restano dove sono
+        out["str"] = json.load(open(p, encoding="utf-8"))["str"]
+    except (OSError, ValueError, KeyError):
+        pass
     json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("scritto", os.path.getsize(p) // 1024, "KB")
 
