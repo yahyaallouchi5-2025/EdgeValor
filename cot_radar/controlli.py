@@ -39,6 +39,45 @@ def _eta(mese, oggi):
         return None
 
 
+# v9.695 PLAUSIBILITA' (30/12/2026): un numero puo' arrivare intero, recente e sbagliato (una virgola spostata alla
+#   fonte: benzina a 18,680 euro). Nessun controllo di freschezza se ne accorge: si guarda quando il dato entra.
+#   Intervalli larghi: dentro ci stanno tutti i valori visti dal 1970 a oggi. Fuori = anomalia ERROR nel Registro, con numero e intervallo.
+PLAUSIBILI = [                                               # (nome, percorso nei dati della pagina, minimo, massimo, unita')
+    ("Benzina", "cv.carb.b.p", .8, 3.5, "euro al litro"), ("Gasolio", "cv.carb.g.p", .7, 3.5, "euro al litro"), ("Brent", "cv.carb.brent_usd", 8, 250, "$"),
+    ("Bolletta della luce", "cv.boll.luce.v", 30, 700, "(indice, 2015 = 100)"), ("Bolletta del gas", "cv.boll.gas.v", 30, 700, "(indice, 2015 = 100)"),
+    ("Tasso USA 2 anni", "market.drivers[us2y].value", -1, 18, "%"), ("Rendimento reale USA 10 anni", "market.drivers[real].value", -3, 10, "%"), ("VIX", "market.drivers[vix].value", 8, 100, ""),
+    ("Inflazione attesa USA", "market.drivers[be].value", -3, 8, "%"), ("Tassi USA meno Europa", "market.drivers[diff].value", -6, 9, "%"),
+    ("Spread high yield", "market.drivers[hy].value", 1, 25, "%"), ("Clima del mercato", "market.risk", -100, 100, ""),
+    ("Inflazione", "quadro.economie[*].infl", -8, 60, "%"), ("Disoccupazione", "quadro.economie[*].disoc", .5, 35, "%"), ("Bilancio della Fed", "fed.bs", 5e5, 2e7, "milioni di $")]
+
+
+def _valori(dati, percorso):
+    """Percorso "a.b[chiave].c" (chiave = campo "key" o "id" di una lista, * = tutti) -> [(etichetta, valore)] dei valori presenti."""
+    nodi = [("", dati)]
+    for pezzo in percorso.split("."):
+        nome, _, sel = pezzo.partition("[")
+        nodi = [(e, n.get(nome)) for e, n in nodi if isinstance(n, dict)]
+        if sel:
+            sel = sel.rstrip("]")
+            nodi = [((x.get("nome") or x.get("name") or "").strip() if sel == "*" else e, x) for e, n in nodi if isinstance(n, list) for x in n
+                    if isinstance(x, dict) and (sel == "*" or sel in (x.get("key"), x.get("id")))]
+    return [(e, n) for e, n in nodi if _ok(n)]
+
+
+def plausibili(dati):
+    """v9.695 numeri della pagina fuori da ogni intervallo possibile -> [{"livello", "fonte", "messaggio"}]. Non cambia i dati."""
+    trovati = []
+    for nome, percorso, mi, ma, unita in PLAUSIBILI:
+        try:
+            for eti, v in _valori(dati, percorso):
+                if not mi <= v <= ma:
+                    trovati.append({"livello": "ERROR", "fonte": "Dato fuori scala", "messaggio": f"{nome}{' ' + eti if eti else ''} = {v:g} {unita}".strip() + f": valori possibili da {mi:g} a {ma:g}. Verificare la fonte"})
+                    log.error("[controllo fuori scala] %s", trovati[-1]["messaggio"])
+        except Exception as e:                               # un controllo rotto non ferma gli altri
+            log.warning("controllo di plausibilita' non eseguito su %s: %s", nome, e)
+    return trovati
+
+
 def schede(quadro, oggi=None):
     """v9.71 (Ya, 28/11/2026: "non voglio piu' vedere n/d in nessuna scheda, al massimo mi arriva l'anomalia").
     Controlla i numeri che il Quadro economico mostra in pagina: uno vuoto diventa un'anomalia per l'amministratore

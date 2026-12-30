@@ -41,6 +41,7 @@ PORT_PREMIUM = ("composizione", "base", "ammessi", "esclusi", "rischio_quote", "
 # campi Premium della stagionalita' di ogni strumento: "Adesso" (finestra, settimana) e dettaglio (mesi, giorni).
 # La mappa (mappa, da, al) resta in Basic.
 STAG_PREMIUM = ("finestra", "sett", "mesi", "giorni")
+ASSET_PREMIUM = ("mkt", "macro")                    # v9.695 per ogni mercato: prezzo contro i driver macro (scheda Macro, Premium)
 
 # v8.07 blocchi di dati interamente Premium -> valore vuoto lasciato al Basic (stessa forma, nessun dato)
 # v9.148 (Ya, 02/12/2026: "cio' che e' gratis altrove ed e' pubblico non va chiuso"): APERTI AL BASIC il report COT
@@ -174,6 +175,11 @@ def separa(data):
     for k, s in (d.get("stag") or {}).items():
         for c in STAG_PREMIUM:
             togli(s, ["stag", k], c)
+    # v9.695 "Prezzo e macro a confronto" (assets[k].mkt e .macro) e' della scheda Macro, chiusa al Basic: fino alla v9.694 non si vedeva
+    #   a schermo ma restava leggibile nel codice della pagina. Il report COT di ogni mercato resta aperto (v9.148).
+    for k, x in (d.get("assets") or {}).items():
+        for c in ASSET_PREMIUM:
+            togli(x, ["assets", k], c)
     # v9.148 Paesi (tabella completa) e Crypto (tutte le monete) aperti al Basic: niente tagli qui
     # v8.07 SCHEDE CHIUSE AL BASIC (Ya, 18/11/2026): COT, Forex, Crypto, Volatilita', Stagionalita' e Correlazioni sono
     # Premium per intero. I loro dati escono dalla pagina e al loro posto resta un contenitore VUOTO della stessa forma

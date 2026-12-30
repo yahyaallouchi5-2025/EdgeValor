@@ -474,6 +474,8 @@ def build(data_source=load_all, demo=False, sito=False):
     if not demo:
         from .controlli import schede as _schede
         controlli += _schede(quadro_pag)                         # v9.71 numeri vuoti nelle schede del Quadro economico
+        from .controlli import plausibili as _plausibili
+        controlli += _plausibili({"cv": cv, "market": market, "fed": fed, "quadro": quadro_pag})   # v9.695 numeri fuori da ogni intervallo possibile
     if sito and not demo and EODHD_COMPLETO:                    # v9.143 solo col piano completo
         try:                                                     # v9.85 calendario economico EODHD (linee sui grafici)
             from . import calendario_eco

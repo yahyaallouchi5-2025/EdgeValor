@@ -455,6 +455,8 @@ def ripulisci_lunga(sym, righe):
          livello nuovo con il rapporto esatto tra le due chiusure.
     Solo simboli .US: indici di volatilita' e cripto fanno davvero questi movimenti. Ogni correzione va nel log.
     -> righe nuove (l'elenco ricevuto non viene toccato)."""
+    if sym.endswith(".FOREX") and len(righe) > 250:
+        return candele_staccate(sym, righe)
     if not sym.endswith(".US") or len(righe) < 10:
         return righe
     out, tolte = [], []
@@ -476,6 +478,30 @@ def ripulisci_lunga(sym, righe):
                     r[1:5] = [float(f"{x * k:.6g}") for x in r[1:5]]
                 log.warning("storia lunga di %s: cambio di livello %.4g il %s (da %.6g a %.6g), storico precedente riportato al livello nuovo",
                             sym, k, out[i][0], out[i - 1][4] / k, out[i][4])
+    return out
+
+
+STACCO_VOLTE, STACCO_MIN = 5, 0.01         # candela staccata: oltre 5 volte il movimento giornaliero tipico, comunque oltre l'1%
+
+
+def candele_staccate(sym, righe):
+    """v9.695 CAMBI E METALLI A PRONTI (trovato il 30/12/2026): una candela che non tocca ne' quella prima ne' quella dopo. Un cambio e' aperto
+    24 ore: non puo' saltare a un altro prezzo, restarci tutto il giorno e tornare senza passare in mezzo. EUR/USD aveva 5 giorni cosi' nel 2008
+    (8 gennaio, 8 febbraio, 8 settembre, 8 ottobre, 8 dicembre: 1,50-1,56 mentre il cambio era 1,27-1,47) e l'argento uno nel 2000: falsavano
+    grafico e Stagionalita' delle finestre che cominciano o finiscono li'. Il prezzo sbagliato si toglie, il giorno manca.
+    La soglia si adatta al mercato (movimento giornaliero mediano): sugli altri 40 cambi non toglie nulla."""
+    mossi = sorted(abs(b[4] / a[4] - 1) for a, b in zip(righe, righe[1:]) if a[4] > 0)
+    m = max(STACCO_MIN, STACCO_VOLTE * mossi[len(mossi) // 2])
+    out, tolte = [], []
+    for i, r in enumerate(righe):
+        if 0 < i < len(righe) - 1:
+            a, b = righe[i - 1], righe[i + 1]
+            if r[3] > max(a[2], b[2]) * (1 + m) or r[2] < min(a[3], b[3]) * (1 - m):
+                tolte.append("%s %.6g" % (r[0], r[4]))
+                continue
+        out.append(r)
+    if tolte:
+        log.warning("storia lunga di %s: %d candele staccate da quelle vicine, tolte (%s)", sym, len(tolte), ", ".join(tolte[:8]))
     return out
 
 
