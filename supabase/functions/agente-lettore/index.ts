@@ -8,7 +8,7 @@
 //   {"gettone":"...","esito":"riuscito"|"rotto"|"su"|"giu"}  -> com'e' andata (libreria)
 //   {"d","l","n","cura":1} e poi {"d","l","n","cura":{"programma","risposta"}}  -> solo per il fondatore: prima scrive con calma, poi rilegge la risposta
 //   VERA uscita dal suo programma e la corregge. Serve a riempire la libreria con risposte rilette, non al volo (Ya, 31/12/2026).
-//   {"d","l","c","dossier":"fatti misurati dal terminale"}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
+//   {"d","l","c","dossier":"fatti misurati dal terminale","dialogo":[{"u":"domanda","a":"risposta nostra"}]}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
 // Se manca la chiave, i crediti sono finiti o il modello non risponde entro 20 secondi: {no:"guasto"} e risponde l'agente interno.
 // SEGRETI (nei Secret delle Edge Functions, mai nel codice): ANTHROPIC_API_KEY, SUPABASE_SERVICE_ROLE_KEY.
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
@@ -59,6 +59,7 @@ const PREP: [RegExp, string][] = [[/\b(?:dell|del|dello|della|dei|degli|delle|di
   [/\b(?:dall|dal|dallo|dalla|da) (?=@)/g, "da "], [/\b(?:nell|nel|nello|nella|in) (?=@)/g, "in "], [/\b(?:l|il|lo|la|i|gli|le|the) (?=@)/g, ""], [/\b(salit|sces|andat|cresciut|rimast|stat|arrivat|pers|chius)[oaie]\b/g, "$1"]];
 const VERSI = /\b(?:sopra|sotto|above|below|compr\w*|vend\w*|buy\w*|sell\w*|prima|dopo|before|after|meglio|peggio|better|worse|piu|meno|more|less|se|if|contro|versus|vs|poi|then)\b/;
 const DEBOLI = new Set("un uno una mi ti si ci e ed o a an and of to me you please per favore dimmi puoi sai vorrei sapere tell can could ciao hi ma che".split(" "));
+const leggi = (s: string): unknown => { try { const x = JSON.parse(s); return x && (Array.isArray(x.p) || x.guardia) ? x : null; } catch { return null; } };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function sagoma(n: string, nomi: { w: string; k: string }[]): { s: string; k: string[] } | null {
   const L = nomi.map((x) => ({ w: norma(String(x?.w || "")), k: String(x?.k || "") })).filter((x) => x.w && /^[\^A-Z0-9][\^A-Z0-9.=-]{0,14}$/.test(x.k))
@@ -115,7 +116,8 @@ Deno.serve(async (req) => {
     // L'ANALISTA (v9.715): il terminale manda i fatti gia' misurati, il modello ragiona e scrive. Niente libreria: i numeri cambiano ogni giorno
     if (b.dossier) {
       const fatti = String(b.dossier).slice(0, 16000), sbaglio = String(b.sbaglio || "").slice(0, 600);
-      const testo = [c.length ? "Earlier messages of the same conversation, oldest first:\n" + c.map((x) => "- " + x).join("\n") : "",
+      const dia = (Array.isArray(b.dialogo) ? b.dialogo : []).slice(-6).map((x: Record<string, unknown>) => ({ u: pulisci(x?.u, 300), a: String(x?.a || "").replace(/[<>]/g, " ").slice(0, 900) }));
+      const testo = [dia.length ? "The conversation so far, oldest first:\n" + dia.map((x) => (x.u ? "User: " + x.u + "\n" : "") + "You: " + x.a).join("\n") : "",
         `today: ${new Date().toISOString().slice(0, 10)}\nlanguage of every word you write: ${l == "en" ? "English" : "Italian"}\n<dossier>\n${fatti.replace(/<\/?(?:dossier|message)>/g, " ")}\n</dossier>\n<message>\n${d.replace(/[<>]/g, " ")}\n</message>`,
         sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : ""].filter(Boolean).join("\n\n");
       let j: Record<string, any> = {}, errore = "", risposta: unknown = null; const t0 = Date.now();
@@ -124,7 +126,10 @@ Deno.serve(async (req) => {
           body: JSON.stringify({ model: MODELLO, max_tokens: 7000, thinking: { type: "adaptive" }, output_config: { effort: "medium" }, system: [{ type: "text", text: ANALISTA, cache_control: { type: "ephemeral", ttl: "1h" } }], messages: [{ role: "user", content: testo }] }) });
         j = await r.json().catch(() => ({}));
         if (!r.ok) errore = `HTTP ${r.status} ${j?.error?.type || ""} ${String(j?.error?.message || "").slice(0, 120)}`;
-        else { const s = ((j.content || []) as { type: string; text?: string }[]).filter((x) => x.type == "text").map((x) => x.text).join(""), a = s.indexOf("{"), z = s.lastIndexOf("}"); try { risposta = JSON.parse(s.slice(a, z + 1)); } catch { errore = "analista: risposta non leggibile (" + (j.stop_reason || "") + ")"; } }
+        else { const s = ((j.content || []) as { type: string; text?: string }[]).filter((x) => x.type == "text").map((x) => x.text).join(""), a = s.indexOf("{"), z = s.lastIndexOf("}"); risposta = leggi(s.slice(a, z + 1)) || leggi(s.slice(a, z + 1).replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"));
+          // virgolette non protette o testo libero: si tengono comunque i paragrafi, senza tabella e grafici
+          if (!risposta) { const p = (/"p"\s*:\s*\[([\s\S]*?)\]\s*,\s*"(?:tabella|grafici|s|guardia)"/.exec(s) || [])[1], L = p ? p.split(/"\s*,\s*"/).map((x) => x.replace(/^\s*"|"\s*$/g, "").replace(/\\"/g, '"').replace(/\\n/g, " ").trim()) : a < 0 ? s.replace(/```\w*/g, "").split(/\n{2,}/) : []; const b2 = L.map((x) => x.trim()).filter((x) => x.length > 20).slice(0, 5); if (b2.length) risposta = { p: b2, tabella: null, grafici: [], s: [], guardia: null }; }
+          if (!risposta) { errore = "analista: risposta non leggibile (" + (j.stop_reason || "") + ")"; console.error("[agente-lettore] testo", s.slice(0, 300)); } }
       } catch (e) { errore = e instanceof Error && e.name == "TimeoutError" ? "tempo scaduto" : "rete: " + String(e).slice(0, 80); }
       const us = j.usage || {}, t = { t_in: us.input_tokens || 0, t_cache: us.cache_read_input_tokens || 0, t_scritti: us.cache_creation_input_tokens || 0, t_out: us.output_tokens || 0 };
       const dollari = (t.t_in * PREZZI.in + t.t_cache * PREZZI.cache + t.t_scritti * PREZZI.scritti + t.t_out * PREZZI.out) / 1e6;
