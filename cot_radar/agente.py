@@ -9,6 +9,7 @@ I sorgenti stanno in web/agente/ (uno per compito, letti in ordine di nome):
   3c_idee.js      gli spunti di oggi: contrasti, accordi, legami insoliti, ognuno con cosa lo conferma e cosa lo smentisce
   3d_replica.js   copiare i grandi investitori: chi ha funzionato, con che ritardo e con che rischio
   3e_controllo.js il controllore: verifica ogni risposta, copre quelle segnalate, ricorda le lezioni, "mentre non c'eri"
+  3f_dove.js      dove e quando: ora esatta, paese dell'utente dal fuso del dispositivo, borse aperte
   4_dialogo.js    la conversazione, la memoria, i toni, la nota proattiva
   5_volto.js      la chat, i grafici, la visita guidata
   6_voce.js       parlare invece di scrivere e la conversazione dal vivo (trascrizione e voce del browser)
@@ -27,7 +28,7 @@ from . import leggero
 
 log = logging.getLogger(__name__)
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "agente")
-CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "4_dialogo.js", "5_volto.js",
+CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "4_dialogo.js", "5_volto.js",
           "6_voce.js")
 TAG = '<script id="ebapp" type="text/plain"'
 

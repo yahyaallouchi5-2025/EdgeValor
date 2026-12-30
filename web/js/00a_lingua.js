@@ -4,8 +4,8 @@
    PRIMO FILE della pagina (00_ = prima di tutti gli altri): decide la lingua prima che le schede si disegnino.
    COME FUNZIONA:
      - EB_LANG = "it" o "en": scelta dall'utente nel Profilo (riquadro "Lingua"), salvata nel browser (ebLang).
-       Per ora chi non ha scelto resta in italiano: il rilevamento automatico dalla lingua del browser si accende
-       quando tutte le schede saranno tradotte (AUTO = true), per non mostrare pagine mezze e mezze.
+       Chi non ha scelto: v9.700 la regola sta in web/index.html (fuoriItalia): in Italia o con il dispositivo in italiano
+       parte in italiano, altrove in inglese (window.__ebEN).
      - EB_LOC = "it-IT" o "en-US": formato di numeri e date (1.234,5 contro 1,234.5) usato da fx() e da tutte le schede.
      - In inglese un TRADUTTORE guarda la pagina (MutationObserver) e sostituisce ogni testo italiano che trova nel
        dizionario EN (testo identico) o nelle regole RX (testi con numeri e date). Vale anche per title, aria-label e
@@ -14,8 +14,8 @@
    AGGIUNGERE UNA TRADUZIONE: una riga in EN ("italiano esatto": "inglese"). Il testo deve essere quello del nodo
    (spazi iniziali/finali ignorati, spazi multipli contati come uno).
    DEBUG: ebLingua.mancanti() -> testi italiani visibili ancora senza traduzione (solo con la pagina in inglese). */
-const EB_LANG=(()=>{const AUTO=false;try{const v=localStorage.getItem("ebLang");if(v=="it"||v=="en")return v;}catch(e){}
- return AUTO&&!/^it\b/i.test(navigator.language||"it")?"en":"it";})();
+const EB_LANG=(()=>{try{const v=localStorage.getItem("ebLang");if(v=="it"||v=="en")return v;}catch(e){}
+ return typeof window!="undefined"&&window.__ebEN?"en":"it";})();
 const EB_LOC=EB_LANG=="en"?"en-US":"it-IT";
 document.documentElement.lang=EB_LANG;
 const EB_EN={

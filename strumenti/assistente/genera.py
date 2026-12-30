@@ -1,6 +1,6 @@
 """AGENTE EDGEVALOR - 2) genera le domande di addestramento (italiano e inglese) da: nomi degli argomenti x forme di domanda,
 domande vere, frasi di dialogo. Aggiunge saluti, errori di battitura, abbreviazioni da messaggio, articoli e preposizioni.
-Uso: python3 genera.py <quante> <seme> [--tieni]  ->  lavoro/frasi.tsv  (domanda, atto, argomento, lingua)
+Uso: python3 genera.py <quante> <seme> [--tieni]  ->  lavoro/frasi.tsv  (domanda, atto, argomento, lingua, numero della domanda vera o -1)
 --tieni: il 15% delle domande vere resta fuori dall'addestramento e va in lavoro/tenute.txt, per misurare onestamente le scelte."""
 import json
 import os
@@ -42,6 +42,7 @@ for nf in ("domande_vive.txt", "domande_vive2.txt", "domande_vive3.txt"):
             continue
         i, atto, a, b = r.rstrip("\n").split("|")
         VIVE += [(x.strip(), atto, i, 0) for x in a.split(";") if x.strip()] + [(x.strip(), atto, i, 1) for x in b.split(";") if x.strip()]
+NUM = {(v[0], v[1], v[2]): j for j, v in enumerate(VIVE)}                       # numero della domanda vera: lega ogni variante al vettore dell'insegnante
 if "--tieni" in sys.argv:                                                      # esame interno: queste domande la rete non le vede
     R0 = random.Random(1)
     fuori_ = set(R0.sample(range(len(VIVE)), int(len(VIVE) * .12)))
@@ -260,9 +261,10 @@ visti = set()
 with open(os.path.join(LAV, "frasi.tsv"), "w", encoding="utf-8") as f:
     while len(visti) < N:
         q, a, t, lg = una()
+        v = NUM.get((q, a, t), -1)
         q = sporca(q, lg).replace("\t", " ").strip()
         if (q, a, t) in visti or not q:
             continue
         visti.add((q, a, t))
-        f.write(f"{q}\t{a}\t{t}\t{lg}\n")
+        f.write(f"{q}\t{a}\t{t}\t{lg}\t{v}\n")
 print("frasi", len(visti), "parole", sum(len(q.split()) for q, _, _ in visti))

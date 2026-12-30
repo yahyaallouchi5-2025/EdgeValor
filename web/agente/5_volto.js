@@ -55,6 +55,8 @@
   // --- le figure delle idee (3c_idee.js): elenco di spunti, bivio "conferma / smentisce", prezzo colorato sulla media, mappa dei mercati
   idee:f=>`<div class="agidee">${f.r.map(r=>`<button type="button" data-q="${esc(r.q)}"><span class="agi-t c-${r.c}">${esc(r.t)}</span><b>${esc(r.n)}</b>${r.l?mini(r.l):"<i></i>"}${ico("fr")}</button>`).join("")}</div>`,
   novita:f=>`<div class="agnovi">${f.r.map(r=>`<button type="button" data-q="${esc(r.q)}"><b>${esc(r.n)}</b><em class="${r.v>=0?"su":"giu"}">${S.pc(r.v)}</em>${r.t?`<small>${esc(r.t)}</small>`:""}</button>`).join("")}</div>`,
+  // borse: pallino acceso se aperta, altrimenti tra quanto apre (nell'ora dell'utente)
+  orologio:f=>`<div class="agorol">${f.r.map(r=>`<div class="${r[1]?"on":""}"><i></i><b>${esc(r[0])}</b><span>${esc(r[2])}</span><em>${esc(r[3])}</em></div>`).join("")}</div>`,
   bivio:f=>`<div class="agbivio">${[f.a,f.b].map(x=>`<div class="c-${x.c}"><b>${esc(x.t)}</b>${x.r.map(r=>`<p>${r.t}</p>${r.n?`<small>${esc(r.n)}</small>`:""}`).join("")}</div>`).join("")}</div>`,
   // --- copiare i grandi investitori (3d_replica.js): classifica con la linea dell'indice, ritardo titolo per titolo, casi passati, proiezione
   classe:f=>{const mn=Math.min(0,...f.r.map(r=>r.v)),mx=Math.max(...f.ix.map(r=>r.v),...f.r.map(r=>r.v)),k=100/(mx-mn),X=v=>(v-mn)*k,R0=f.r.concat(f.ix.map(x=>Object.assign({ix:1},x))).sort((a,b)=>b.v-a.v);

@@ -256,7 +256,12 @@ D.premium=!!window.__ebP||document.getElementById("ebprem").textContent.trim()==
  //   piu') e si rimette al suo posto, tra i due segni, prima di avviare. Se non arriva entro 8 secondi o non e' il
  //   dizionario, il terminale parte in italiano e lo segnala al Registro anomalie (window.__ebDizKo).
  const APP=document.getElementById("ebapp"),DZ=APP.getAttribute("data-diz"),INI="/*EB_LINGUA_"+"INIZIO*/",FIN="/*EB_LINGUA_"+"FINE*/";
- let EN=false;try{EN=localStorage.getItem("ebLang")=="en";}catch(e){}
+ // v9.700 LINGUA DI PARTENZA (Ya, 30/12/2026: "il terminale passa all'inglese se l'utente si trova in un paese fuori dall'Italia").
+ //   Chi ha scelto IT o EN ritrova sempre la sua scelta. Chi non ha mai scelto: italiano se il dispositivo e' in Italia (lo dice il fuso
+ //   orario, senza chiedere permessi) oppure e' impostato in italiano (un italiano all'estero), altrimenti inglese.
+ const fuoriItalia=()=>{let z="";try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}const l=String(navigator.languages&&navigator.languages[0]||navigator.language||"it").toLowerCase();
+  return !!z&&!/^Europe\/(Rome|Vatican|San_Marino)$/.test(z)&&!/^it\b/.test(l);};
+ let EN=false;try{const v=localStorage.getItem("ebLang");EN=v=="en"||v!="it"&&fuoriItalia();}catch(e){}if(EN)window.__ebEN=1;
  const DIZ=DZ&&EN?Promise.race([fetch(DZ).then(r=>r.ok?r.text():null),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);
  function avvia(toppe){if(fatto)return;fatto=true;window.__ebP=toppe||null;
   DIZ.then(d=>{let t=APP.textContent;

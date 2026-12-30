@@ -9,7 +9,7 @@ const chiusure=t=>{let h=7;for(const c of t)h=h*31+c.charCodeAt(0)|0;const d=[];
 const RIP={};global.localStorage={getItem:k=>k in RIP?RIP[k]:null,setItem:(k,v)=>{RIP[k]=String(v);},removeItem:k=>{delete RIP[k];}};
 global.fetch=async u=>{const j=/agente_quadro/.test(u)?F.quadro:/indice\.json/.test(u)?F.indice:/miliardari/.test(u)?F.miliardari:/titoli\//.test(u)?chiusure(decodeURIComponent(u.split("/").pop().replace(".json",""))):null;return {ok:!!j,status:j?200:404,json:async()=>j};};
 global.ebElencoAz=async()=>F.indice;console.info=()=>{};const avvisi=[];const w0=console.warn;console.warn=(...a)=>avvisi.push(a.map(String).join(" ").slice(0,200));
-for(const f of ["1_capire","2_sapere","3_ragiona","3b_legami","3c_idee","3d_replica","3e_controllo","4_dialogo"])require(path.join(R,"web","agente",f+".js"));
+for(const f of ["1_capire","2_sapere","3_ragiona","3b_legami","3c_idee","3d_replica","3e_controllo","3f_dove","4_dialogo"])require(path.join(R,"web","agente",f+".js"));
 const A=global.EB_AGENTE;A.conoscenza(JSON.parse(fs.readFileSync(path.join(R,"web","agente","sapere.json"),"utf8")));A.carica(JSON.parse(fs.readFileSync(path.join(R,"web","agente","rete.json"),"utf8")));
 const EA=global.ebAgente,S=EA.sa,K=JSON.parse(fs.readFileSync(path.join(R,"web","agente","sapere.json"),"utf8")),errori=[];let n=0;
 const BUCHI=/undefined|\bNaN\b|\bnull\b|\[object|\$\{|Infinity|\{|\}|(^|\s)(il l'|la l'|del il|dell' |l' |di il |a il |in il |su il |sull' )|  /,VIETATE=/\bcaduta\b|surriscaldament|comprano forte|vendono forte|non è un consiglio finanziario\b(?!.)/i;

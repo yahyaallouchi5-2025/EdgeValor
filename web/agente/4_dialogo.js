@@ -83,11 +83,14 @@
   if(eCont&&O.length&&!c&&M.t&&corta)c=C[M.t];
   if(!O.length&&M.o&&(corta||eCont)&&(c?(c.t||"").includes(M.o.t)&&!["scelta_profilo","confronto_profili","port"].includes(c.id):R.periodo(q)||/perche|lo |ne |quello|questo|\bit\b|that|this/.test(t))&&!["def","leggi","vai","fai","alto","basso"].includes(atto))O=[M.o];
   if(A.id)await A.id.pronto(opz.attesa||1600);if(O[0]&&["m","f"].includes(O[0].t))await Promise.all([S.storia(O[0]),O[0].t=="m"&&S.SIMB[O[0].k]?S.chiusure(S.SIMB[O[0].k]):null]);
+  if(!O.length&&A.dv){const z=A.dv.qui(q);if(z){O=[z];if(!c||!(c.t||"").includes("p"))c=null;if(["fuori","ciao"].includes(atto))atto="stato";}}                      // "com'e' messa l'economia qui?"
   const o=O[0]||null,P=R.periodo(q),fine=r=>chiudi(r,q,o,c,atto,x);
   // --- parole che non lasciano dubbi: correggono l'argomento scelto dalla rete ---
   if(o&&/\b(insieme (a|al|all|allo|alla|ai|agli|alle|con)|together with|correlat\w*|correlazion\w*|correlation)\b/.test(t.replace(/'/g," "))){c=C.corr;forte=true;}
   if(atto=="quando"&&c&&["cot","punteggio","segnali","speculatori"].includes(c.id)){c=C.uscita_cot;forte=true;}
   if(atto=="quando"&&c&&["port","simulato","confronto_profili"].includes(c.id)){c=C.rotazione;forte=true;}
+  // --- ora, data, posto dell'utente e "qui" (3f_dove.js)
+  if(A.dv&&!(lz&&lz.a)){const r=A.dv.domanda(q);if(r)return fine(r);}
   // --- idee e spunti: prima le domande proposte (alla lettera), poi "dammi un'idea", "mappa dei mercati", "idee sull'oro" ---
   if(A.re&&!(lz&&lz.a)){const r=await A.re.domanda(q,passo);if(r)return fine(r);}
   if(A.id&&!(lz&&lz.a)){const r=await A.id.domandaIdee(q,opz.interesse,passo);if(r)return fine(r);
@@ -212,7 +215,7 @@
  const NOTA_I={assets:i=>i.m,mercati:i=>true,sig:i=>true,pairs:i=>i.m&&/Valut|Forex/.test(i.m.g||""),mkt:i=>i.tipo=="legame"||i.tipo=="settori",corr:i=>i.tipo=="legame",volat:i=>i.tipo=="calma",azioni:i=>i.tipo=="settori"};
  const benvenuto=()=>({p:[tx("Ciao, sono l'<b>Agente EdgeValor</b>. Leggo i dati del terminale, te li spiego e ti porto dove serve.","Hi, I'm the <b>EdgeValor Agent</b>. I read the terminal's data, explain it and take you where you need to go."),tx("Per cominciare bene: cosa ti interessa di più?","To start well: what interests you most?")],v:[],b:[],
   scelte:[["inv",tx("Investire nel lungo periodo","Long-term investing"),"port"],["trad",tx("Fare trading","Trading"),"assets"],["eco",tx("Capire l'economia","Understanding the economy"),"paesi"],["cry",tx("Crypto","Crypto"),"btc"]],s:[]});
- radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:()=>M,azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
+ radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,dv:A.dv,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:()=>M,azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
  A.dialogo={chiedi,note};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
