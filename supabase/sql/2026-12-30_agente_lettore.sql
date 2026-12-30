@@ -34,7 +34,9 @@ create table if not exists privato.agente_libreria (
   usi int not null default 0, su int not null default 0, giu int not null default 0,
   sagoma text, nomi text[] not null default '{}'                      -- la domanda con i mercati in bianco ("quanti anni @1 ha chiuso in rialzo") e i mercati di partenza
 );
-create unique index if not exists agente_libreria_attivi on privato.agente_libreria (lingua, impronta) where stato = 'attivo';
+-- fino a 4 versioni della stessa risposta (30/12/2026: "e' monotono"): se ne sceglie una a caso, le piu' votate piu' spesso
+drop index if exists privato.agente_libreria_attivi;
+create index if not exists agente_libreria_impronta on privato.agente_libreria (lingua, impronta) where stato = 'attivo';
 create index if not exists agente_libreria_sagoma on privato.agente_libreria (lingua, sagoma) where stato = 'attivo' and sagoma is not null;
 create index if not exists agente_libreria_parole on privato.agente_libreria using gin (parole) where stato = 'attivo';
 alter table privato.agente_regole enable row level security; alter table privato.agente_uso enable row level security;
@@ -57,19 +59,19 @@ begin
     or ultimo < now() - interval '12 months';
   -- la stessa domanda, gia' risolta: costo zero, non conta nel limite
   if p_libreria then
-    select id, gettone, programma into v from privato.agente_libreria where stato = 'attivo' and lingua = p_lingua and impronta = p_impronta;
+    select id, gettone, programma, count(*) over () quante into v from privato.agente_libreria where stato = 'attivo' and lingua = p_lingua and impronta = p_impronta order by random() * (1 + greatest(su - giu, 0)) desc limit 1;
     if found then
       update privato.agente_libreria set usi = usi + 1, ultimo = now() where id = v.id;
       insert into privato.agente_spesa (giorno, libreria) values (oggi, 1) on conflict (giorno) do update set libreria = privato.agente_spesa.libreria + 1;
-      return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone);
+      return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone, 'varianti', v.quante);
     end if;
     -- la stessa domanda su un altro mercato: stesso calcolo, stessa frase, numeri nuovi
     if p_sagoma is not null then
-      select id, gettone, programma, nomi into v from privato.agente_libreria where stato = 'attivo' and lingua = p_lingua and sagoma = p_sagoma order by su - giu desc, usi desc, id desc limit 1;
+      select id, gettone, programma, nomi, count(*) over () quante into v from privato.agente_libreria where stato = 'attivo' and lingua = p_lingua and sagoma = p_sagoma order by random() * (1 + greatest(su - giu, 0)) desc limit 1;
       if found then
         update privato.agente_libreria set usi = usi + 1, ultimo = now() where id = v.id;
         insert into privato.agente_spesa (giorno, libreria) values (oggi, 1) on conflict (giorno) do update set libreria = privato.agente_spesa.libreria + 1;
-        return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone, 'nomi', v.nomi);
+        return jsonb_build_object('ok', true, 'programma', v.programma, 'gettone', v.gettone, 'nomi', v.nomi, 'varianti', v.quante);
       end if;
     end if;
   end if;
@@ -77,7 +79,8 @@ begin
   if not r.acceso then return jsonb_build_object('ok', false, 'motivo', 'spento'); end if;
   select coalesce(sum(dollari), 0) into speso from privato.agente_spesa where giorno >= date_trunc('month', oggi)::date;
   if speso >= r.tetto_mese then return jsonb_build_object('ok', false, 'motivo', 'tetto'); end if;
-  lim := case when v_prem then r.al_giorno_premium else r.al_giorno_basic end;
+  lim := case when exists (select 1 from auth.users a join privato.admin b on lower(b.email) = lower(a.email) where a.id = p_utente) then 1000        -- il fondatore prova senza limite; il tetto di spesa vale anche per lui
+              when v_prem then r.al_giorno_premium else r.al_giorno_basic end;
   perform pg_advisory_xact_lock(hashtextextended('agente_lettore' || v_chi, 0));
   select n into quanti from privato.agente_uso where giorno = oggi and chi = v_chi;
   if coalesce(quanti, 0) >= lim then return jsonb_build_object('ok', false, 'motivo', 'limite', 'limite', lim, 'premium', v_prem, 'altri', r.al_giorno_premium); end if;
@@ -119,7 +122,7 @@ begin
   select * into v from privato.agente_libreria where gettone = p_gettone for update;
   if not found then return; end if;
   if p_esito = 'riuscito' and v.stato = 'attesa' then
-    if exists (select 1 from privato.agente_libreria where stato = 'attivo' and lingua = v.lingua and impronta = v.impronta) then delete from privato.agente_libreria where id = v.id;
+    if (select count(*) from privato.agente_libreria where stato = 'attivo' and lingua = v.lingua and (impronta = v.impronta or sagoma = v.sagoma)) >= 4 then delete from privato.agente_libreria where id = v.id;
     else update privato.agente_libreria set stato = 'attivo' where id = v.id; end if;
   elsif p_esito = 'rotto' then update privato.agente_libreria set stato = 'sospeso' where id = v.id and usi < 3;
   elsif p_esito = 'su' then update privato.agente_libreria set su = su + 1 where id = v.id;
