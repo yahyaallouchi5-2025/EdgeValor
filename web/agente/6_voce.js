@@ -63,6 +63,10 @@
    :[INAPP?T("Apri il menu dell'app (tre puntini in alto) e scegli le autorizzazioni","Open the app menu (three dots at the top) and choose permissions"):SAFARI?T("Safari, Impostazioni, Siti web, Microfono: scegli Consenti per edgevalor.com","Safari, Settings, Websites, Microphone: choose Allow for edgevalor.com"):T("Fai clic sull'icona a sinistra dell'indirizzo e consenti il microfono","Click the icon to the left of the address and allow the microphone"),MAC?T("Se non basta: Impostazioni di Sistema, Privacy e sicurezza, Microfono, e attiva il browser","If that is not enough: System Settings, Privacy & Security, Microphone, and turn on the browser"):T("Se non basta: Impostazioni di Windows, Privacy, Microfono, e attiva il browser","If that is not enough: Windows Settings, Privacy, Microphone, and turn on the browser")],
   dettatura:()=>IOS?[T("Apri Impostazioni, Generali, Tastiera","Open Settings, General, Keyboard"),T("Accendi Abilita Dettatura","Turn on Enable Dictation")]:MAC&&SAFARI?[T("Apri Impostazioni di Sistema, Tastiera","Open System Settings, Keyboard"),T("Accendi Dettatura","Turn on Dictation")]:null};
  const errore=e=>{const d=PASSI.dettatura();return {"not-allowed":{err:T("Il microfono è bloccato. Lo sblocchi così:","The microphone is blocked. Here is how to unblock it:"),passi:PASSI.mic()},"service-not-allowed":d?{err:T("La Dettatura del dispositivo è spenta. La accendi così:","Dictation is off on this device. Here is how to turn it on:"),passi:d}:{err:TASTIERA()},"audio-capture":{err:T("Non trovo un microfono collegato.","I can't find a connected microphone.")},network:{err:T("La trascrizione non è raggiungibile: controlla la connessione.","Transcription can't be reached: check your connection."),passi:[]},"language-not-supported":{err:TASTIERA()}}[e]||{err:T("L'ascolto si è interrotto.","Listening stopped."),passi:[]};};
+ // v9.713 (Ya, 31/12/2026: "devo acconsentire ogni volta per parlare"): Safari richiede il microfono a ogni apertura, finche' non lo si consente per sempre dalle sue
+ // impostazioni. La richiesta non si puo' evitare dal sito: quando si vede comparire per la seconda volta (l'ascolto parte in ritardo) si spiega una volta sola come toglierla
+ let CHIESTO=0;const attesa=ms=>{if(!SAFARI&&!IOS||ms<1100||CHIESTO)return;CHIESTO=1;try{const n=+localStorage.getItem("ebMicChiesto")||0;localStorage.setItem("ebMicChiesto",n+1);}catch(e){}},
+  consiglio=()=>{try{if(+localStorage.getItem("ebMicChiesto")!=2)return;localStorage.setItem("ebMicChiesto",3);}catch(e){return;}avviso(T("Per non dover acconsentire ogni volta:","To avoid giving permission every time:"),PASSI.mic());};
  function ascolta(lingua,{parziale=()=>{},partito=()=>{},suono=()=>{}}={}){return new Promise(async fine=>{try{
    if(!SR){fine({err:TASTIERA()});return;}fermaAscolto();let finale="",ultimo="",chiuso=false,sil=0,g=0;const r=rec=new SR();r.lang=lingua=="en"?"en-US":"it-IT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
    nero("voce: preparo il microfono");
@@ -71,10 +75,10 @@
    // iPhone: voce e microfono insieme possono piantare l'app. La voce si ferma prima e si aspetta che liberi l'audio
    if(IOS&&TTS&&(TTS.speaking||TTS.pending)){TTS.cancel();await new Promise(f=>setTimeout(f,220));}if(rec!==r){fine({t:"",via:1});return;}            // sul dispositivo, dove il browser lo sa fare
    const chiudi=x=>{if(chiuso)return;chiuso=true;clearTimeout(sil);clearTimeout(g);if(rec==r)rec=null;try{r.onend=r.onresult=r.onerror=null;r.abort();}catch(e){}fine(x);};r._chiudi=chiudi;r._testo=()=>correggi(finale||ultimo);
-   r.onstart=()=>{clearTimeout(g);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
+   r.onstart=()=>{clearTimeout(g);attesa(Date.now()-t0);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
    r.onresult=e=>{let f="",p="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else p+=x[0].transcript;}finale=f.trim();ultimo=(f+p).trim();parziale(correggi(ultimo));clearTimeout(sil);sil=setTimeout(()=>chiudi({t:correggi(finale||ultimo)}),finale&&!p?700:1700);};
    r.onerror=e=>{console.info("[EdgeValor] agente: ascolto",e.error);if(e.error=="no-speech"||e.error=="aborted")chiudi({t:""});else chiudi(errore(e.error));};r.onend=()=>chiudi({t:correggi(finale||ultimo)});
-   g=setTimeout(()=>chiudi({err:TASTIERA()}),3000);
+   const t0=Date.now();g=setTimeout(()=>chiudi({err:TASTIERA()}),IOS||SAFARI?20000:8000);   // il tempo di leggere e accettare la richiesta del microfono
    try{r.start();}catch(e){console.warn("[EdgeValor] agente: microfono",e);chiudi({err:TASTIERA()});}
   }catch(e){console.warn("[EdgeValor] agente: ascolto",e);rec=null;fine({err:TASTIERA()});}});}
  function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
@@ -98,7 +102,7 @@
  async function avvia(){if(LV){chiudi();return;}if(!SR){avviso(TASTIERA());const c=$1("#ag .agx-f textarea");if(c)c.focus();return;}
   if(TTS){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;TTS.speak(u);if(IOS)setTimeout(()=>{try{TTS.cancel();}catch(e){}},60);}catch(e){}}                                                     // iPhone: la voce si sblocca solo dentro un tocco
   LV={el:barra(),vuoti:0,prop:"",l:EN()?"en":"it",fermo:false};console.log("[EdgeValor] agente: conversazione dal vivo");giro();}
- function chiudi(){nero("fermo");if(detta)annulla=true;if(!LV){fermaAscolto();return;}const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
+ function chiudi(){nero("fermo");if(detta)annulla=true;if(!LV){fermaAscolto();return;}const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");consiglio();}
  const SI=/^(s[iì]|certo|ok|okay|vai|va bene|volentieri|perché no|dai|procedi|yes|yeah|sure|go ahead|please|go on|continue)[ .!,]*(grazie|thanks|vai|pure)?[ .!]*$/i,NO=/^(no|no grazie|non ora|no thanks|not now)[ .!]*$/i,BASTA=/^(basta|stop|fermati|chiudi|esci|ciao|a dopo|grazie basta|enough|close|bye|goodbye|quit)[ .!]*$/i;
  async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
    const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
