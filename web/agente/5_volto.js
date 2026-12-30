@@ -287,6 +287,7 @@
   $1(".agpoi",P)&&$1(".agpoi",P).remove();const u=utente(opz.testo||q);storia.push({u:opz.testo||q});SUG.innerHTML="";occupato=true;P._tasto();const t0=performance.now(),pe=pensa();u.scrollIntoView({block:"nearest"});giu();
   let r;const cv=CONV;try{if(!A.pronto()&&window.ebAgenteCapire){pe.passo(T2("Mi preparo a risponderti","Getting ready to answer"));await S.entro(window.ebAgenteCapire(),60000);if(!A.pronto())throw new Error("rete neurale non arrivata entro 60 secondi");}r=!opz.forza&&nomeDetto(q)||await S.entro(EA.chiedi(q,{passo:pe.passo,interesse:leggi().i,forza:opz.forza}),45000);if(!r)throw new Error("nessuna risposta entro 45 secondi");}catch(e){console.error("[EdgeValor] agente:",e);try{window.ebErrore&&ebErrore("Agente",e);}catch(_){}r={p:[T2("Questa risposta non è arrivata: riprova tra poco. Se succede ancora, scrivici.","This answer did not come through: try again shortly. If it happens again, write to us.")],b:[{n:T2("Scrivi all'Assistenza","Write to Support"),f:"assistenza"}],s:[]};}
   if(cv!=CONV)return null;r=r||{p:[],s:[]};r.passi=pe.fatti;pe.via();occupato=false;P._tasto();
+  if(r.nascondi){const z=T2("(messaggio nascosto)","(message hidden)");u.textContent=z;storia.forEach(x=>{if(x.u&&x.u==(opz.testo||q))x.u=z;});}   // parole di recupero, password: spariscono dalla chat e dalla memoria della finestra
   if(r.capito)EA.co.segui(r.capito.oggetti);const d=agente(r);storia.push({r});poi(r.s,r.invito);salva();console.log("[EdgeValor] agente:",r.capito&&(r.capito.atto+"/"+r.capito.argomento),Math.round(performance.now()-t0)+" ms");
   // la risposta lunga si legge dall'inizio: si porta in alto la domanda, non la fine del testo
   requestAnimationFrame(()=>{const alto=u.offsetHeight+d.offsetHeight;if(alto>CORPO.clientHeight*.86)CORPO.scrollTo({top:u.offsetTop-CORPO.offsetTop-12,behavior:calmo.matches?"auto":"smooth"});else giu();});
@@ -354,6 +355,7 @@
    case "scegliGrafico":lascia();return window.ebSelettore?ebSelettore.apri():apriGrafico("a:SP500");
    case "app":lascia();return clicca("appapri");
    case "assistenza":lascia();return clicca("fbapri");
+   case "tel":return /^\d{3,12}$/.test(String(a))?void(location.href="tel:"+a):undefined;                 // numeri di ascolto e di emergenza
    case "novita":lascia();if(!pc.matches&&EA.schedaOra()!="sig")go("sig");{const n=document.querySelector(".nvfab");return n&&setTimeout(()=>n.click(),pc.matches?0:320);}
    case "profiloUtente":lascia();return window.ebAccount&&ebAccount.mostra&&setTimeout(()=>ebAccount.mostra(true),200);
    case "lingua":{const l=UI()?"it":"en",x=document.querySelector(`.pflingua [data-lang="${l}"]`);return x&&x.click();}

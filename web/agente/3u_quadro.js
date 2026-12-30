@@ -1,7 +1,7 @@
 /* ============================================================================================================
    3u_quadro.js - v9.700 AGENTE EDGEVALOR: IL QUADRO COMPLETO E IL CONTROLLO DELLE PREMESSE
 
-   1) QUADRO COMPLETO (Ya, 30/12/2026: "crea il palantir in EdgeValor"): "quadro completo dell'oro". Tutte le fonti in una mappa sola: chi spinge su, chi
+   1) QUADRO COMPLETO (chiesto da Ya il 30/12/2026): "quadro completo dell'oro". Tutte le fonti in una mappa sola: chi spinge su, chi
       spinge giu', che cosa e' in contrasto, in che cosa quel mercato e' fuori dal comune rispetto a TUTTI gli altri e che cosa farebbe cambiare idea.
    2) PREMESSE: nel collaudo con 300 domande la risposta peggiore era quella che accettava una premessa falsa ("la Fed ieri ha alzato di 300 punti",
       "la correlazione e' -1,4", "mi hai detto ieri che l'oro era a 1.200"). Prima si controlla la premessa, poi si risponde con il dato vero.

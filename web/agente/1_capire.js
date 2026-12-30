@@ -114,7 +114,7 @@
   if(m.dm){const S=m.sign,v=b64(S.v),n=v.length*2,V=new Float32Array(n);for(let i=0;i<v.length;i++){V[2*i]=((v[i]>>4)-8)*S.scala;V[2*i+1]=((v[i]&15)-8)*S.scala;}
    if(S.h)dizionario(Array.from(new Uint32Array(b64(S.h).buffer)));
    MO.dm=m.dm;MO.te=m.te;MO.ds=S.d;MO.S=V;["Ps","Ew","Po","g3","b3"].forEach(k=>MO[k]=f(k));MO.bl=[];
-   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}caricaBussola(m.bussola);if(m.porta)PO=m.porta;}
+   for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));MO.bl.push(o);}}BU=caricaBussola(m.bussola)||BU;GU=caricaBussola(m.guardia)||GU;if(m.porta)PO=m.porta;}
  const morbido=(v,t=1)=>{let mx=-1e9;for(const x of v)if(x>mx)mx=x;let s=0;const o=v.map(x=>{const e=Math.exp((x-mx)/t);s+=e;return e;});return o.map(x=>x/s);};
  const norm_=(x,g,b)=>{const n=x.length;let m=0,v=0;for(let i=0;i<n;i++)m+=x[i];m/=n;for(let i=0;i<n;i++)v+=(x[i]-m)*(x[i]-m);const k=1/Math.sqrt(v/n+1e-5),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(x[i]-m)*k*g[i]+b[i];return o;};
  const per=(x,M,c,b)=>{const r=x.length,o=new Float32Array(c);if(b)o.set(b);for(let i=0;i<r;i++){const v=x[i];if(!v)continue;const k=i*c;for(let j=0;j<c;j++)o[j]+=v*M[k+j];}return o;};
@@ -135,17 +135,19 @@
  //     Risposta: {k: intenzione, p: quanto e' sicura fra le intenzioni, alt/pa: la seconda, no: probabilita' che sia una domanda normale, L: tutte, dalla piu' probabile}
  const NBU=8192;let BU=null;
  function bussolaTracce(q){const {tok}=oggetti(q);return {x:[],f:tracce(tok).map(f=>f&(NBU-1)),s:[]};}
- function bussola(q){if(!BU||!MO||!MO.S)return null;const {tok}=oggetti(q),D=BU.dm,te=BU.te,dt=D/te,ds=MO.ds,G=gettoni(tok,48),n=G.length;if(!n)return null;
-  const f=tracce(tok).slice(0,220),e=new Float32Array(BU.d);for(const y of f){const r=(y&(NBU-1))*BU.d;for(let i=0;i<BU.d;i++)e[i]+=BU.E[r+i];}const ke=1/Math.sqrt(Math.max(1,f.length));for(let i=0;i<BU.d;i++)e[i]*=ke;
-  let H=G.map(([s,w],i)=>{const o=per(BU.Ew.subarray(w*BU.dw,(w+1)*BU.dw),BU.Pw,D);if(s>=0){const x=per(MO.S.subarray(s*ds,(s+1)*ds),BU.Ps,D);for(let j=0;j<D;j++)o[j]+=x[j];}for(let j=0;j<D;j++)o[j]+=BU.Po[i*D+j];return o;});
-  for(const Z of BU.bl){const a=H.map(h=>norm_(h,Z.g1,Z.b1)),qq=a.map(x=>per(x,Z.Wq,D)),kk=a.map(x=>per(x,Z.Wk,D)),vv=a.map(x=>per(x,Z.Wv,D));
+ function bussola(q,N=BU){if(!N||!MO||!MO.S)return null;const {tok}=oggetti(q),D=N.dm,te=N.te,dt=D/te,ds=MO.ds,G=gettoni(tok,48),n=G.length;if(!n)return null;
+  const f=tracce(tok).slice(0,220),e=new Float32Array(N.d);for(const y of f){const r=(y&(NBU-1))*N.d;for(let i=0;i<N.d;i++)e[i]+=N.E[r+i];}const ke=1/Math.sqrt(Math.max(1,f.length));for(let i=0;i<N.d;i++)e[i]*=ke;
+  let H=G.map(([s,w],i)=>{const o=per(N.Ew.subarray(w*N.dw,(w+1)*N.dw),N.Pw,D);if(s>=0){const x=per(MO.S.subarray(s*ds,(s+1)*ds),N.Ps,D);for(let j=0;j<D;j++)o[j]+=x[j];}for(let j=0;j<D;j++)o[j]+=N.Po[i*D+j];return o;});
+  for(const Z of N.bl){const a=H.map(h=>norm_(h,Z.g1,Z.b1)),qq=a.map(x=>per(x,Z.Wq,D)),kk=a.map(x=>per(x,Z.Wk,D)),vv=a.map(x=>per(x,Z.Wv,D));
    H=H.map((h,i)=>{const o=new Float32Array(D);for(let t=0;t<te;t++){const s=[];for(let j=0;j<n;j++){let z=0;for(let c=t*dt;c<(t+1)*dt;c++)z+=qq[i][c]*kk[j][c];s.push(z/Math.sqrt(dt));}const p=morbido(s);for(let j=0;j<n;j++)for(let c=t*dt;c<(t+1)*dt;c++)o[c]+=p[j]*vv[j][c];}
     const u=per(o,Z.Wo,D),r=new Float32Array(D);for(let j=0;j<D;j++)r[j]=h[j]+u[j];const g=per(norm_(r,Z.g2,Z.b2),Z.F1,Z.f1.length,Z.f1);for(let j=0;j<g.length;j++)if(g[j]<0)g[j]=0;const m=per(g,Z.F2,D,Z.f2);for(let j=0;j<D;j++)r[j]+=m[j];return r;});}
-  const m=new Float32Array(D);H.forEach(h=>{const x=norm_(h,BU.gf,BU.bf);for(let j=0;j<D;j++)m[j]+=x[j]/n;});const z=per(m,BU.Uz,BU.dz,BU.bz),z2=per(e,BU.Pe,BU.dz);for(let j=0;j<BU.dz;j++)z[j]+=z2[j];
-  const p=morbido([...per(z,BU.V,BU.classi.length,BU.vb)]),i0=BU.classi.indexOf("no"),L=p.map((x,i)=>[x,BU.classi[i]]).filter((_,i)=>i!=i0).sort((a,b)=>b[0]-a[0]),r=Math.max(1e-9,1-p[i0]);
+  const m=new Float32Array(D);H.forEach(h=>{const x=norm_(h,N.gf,N.bf);for(let j=0;j<D;j++)m[j]+=x[j]/n;});const z=per(m,N.Uz,N.dz,N.bz),z2=per(e,N.Pe,N.dz);for(let j=0;j<N.dz;j++)z[j]+=z2[j];
+  const p=morbido([...per(z,N.V,N.classi.length,N.vb)]),i0=N.classi.indexOf("no"),L=p.map((x,i)=>[x,N.classi[i]]).filter((_,i)=>i!=i0).sort((a,b)=>b[0]-a[0]),r=Math.max(1e-9,1-p[i0]);
   return {k:L[0][1],p:L[0][0]/r,alt:L[1][1],pa:L[1][0]/r,no:p[i0],L:L.map(x=>[x[1],x[0]])};}
- function caricaBussola(m){if(!m||m.v!=2)return;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
-  BU={dm:m.dm,te:m.te,dw:m.dw,d:m.d,dz:m.dz,classi:m.classi,bl:[]};["Ps","Ew","Pw","Po","E","Pe","gf","bf","Uz","bz","V","vb"].forEach(k=>BU[k]=f(k));for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));BU.bl.push(o);}}
+ // la stessa rete, con altri pesi, serve al Guardiano (3x_guardiano.js): riconosce i messaggi delicati scritti in modo indiretto
+ let GU=null;const guardia=q=>GU?bussola(q,GU):null;
+ function caricaBussola(m){let N=null;if(!m||m.v!=2)return N;const f=k=>{const q=new Int8Array(b64(m[k].d).buffer),o=new Float32Array(q.length),s=m[k].s;for(let i=0;i<q.length;i++)o[i]=q[i]*s;return o;};
+  N={dm:m.dm,te:m.te,dw:m.dw,d:m.d,dz:m.dz,classi:m.classi,bl:[]};["Ps","Ew","Pw","Po","E","Pe","gf","bf","Uz","bz","V","vb"].forEach(k=>N[k]=f(k));for(let j=0;j<m.strati;j++){const o={};["Wq","Wk","Wv","Wo","F1","f1","F2","f2","g1","b1","g2","b2"].forEach(k=>o[k]=f(k+j));N.bl.push(o);}return N;}
  // --- LA PORTA: chi scrive si sta sfogando, chiede un metodo o fa una domanda normale? Decide mettendo insieme la bussola, la sicurezza della
  //     rete principale e pochi segni scritti (prima persona, perdita, emozione, richiesta di un sistema, terza persona). I pesi stanno in
  //     rete.json, chiave "porta" (strumenti/assistente/porta_addestra.py): stessi segni qui e in addestramento, perche' li calcola questa funzione.
@@ -213,6 +215,6 @@
   const t=String(q||"").replace(/[A-Za-z\u00c0-\u024f]{4,}/g,w=>{const k=norma(w);if(PAROLE.has(k)||nomi.has(k)||TITOLI&&TITOLI.has(k)||SIGN&&SIGN.has(imp32(k))||A.la&&A.la.tecnica&&A.la.tecnica(k))return w;let v=vicina(k);
    if(!v&&/^[ld][aeiou]/.test(k)&&k.length>6){const r=k.slice(1),z=PAROLE.has(r)?r:vicina(r);if(z&&z.length>4)v=k[0]+"'"+z;}      // "linflazzione" = l'inflazione
    if(!v)return w;n++;return v;});return n&&n<=4?t:null;}
- Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola,bussolaTracce,caricaBussola,porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
+ Object.assign(A,{nome:(n,o)=>aggiungi(n,o),NB,correggi,conosce:w=>PAROLE.has(w),norma,parole,noti,assente,linguaParole,numeri,distanza,oggetti,tracce,gettoni,gettoni48:t=>gettoni(t,48),dizionario,imp32,capisci,bussola:q=>bussola(q),guardia,bussolaTracce,caricaBussola:m=>{BU=caricaBussola(m)||BU;},caricaGuardia:m=>{GU=caricaBussola(m)||GU;},porta,segni,caricaPorta:p=>{PO=p;UP=null;},carica,preparaOggetti,preparaTitoli,preparaNomi,vocabolario:v=>{PAROLE=new Set(v.concat(IMPER));},pronto:()=>!!MO,_:{DZ:()=>DZ,TITOLI:()=>TITOLI}});
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
