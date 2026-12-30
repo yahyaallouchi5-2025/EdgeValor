@@ -23,7 +23,7 @@ m|USBOND|treasury 30 anni;treasury a 30 anni;trentennale americano|30-year treas
 m|FEDFUNDS|fed funds;fed fund|fed funds;fed fund futures
 m|WTI|petrolio;petrolio wti;wti;greggio;crude;barile;prezzo del petrolio|oil;crude oil;wti;crude;oil price
 m|BRENT|brent;petrolio brent|brent;brent oil
-m|NATGAS|gas naturale;natural gas;natgas|natural gas;natgas
+m|NATGAS|gas naturale;natural gas;natgas;gas|natural gas;natgas;gas
 m|HEATOIL|gasolio da riscaldamento;ulsd|heating oil;ulsd
 m|GASOLINE|benzina rbob;rbob|rbob gasoline;rbob
 m|GOLD|oro;xauusd;xau/usd;xau;gold;lingotti d'oro;prezzo dell'oro|gold;xauusd;xau/usd;xau;bullion;gold price
@@ -82,7 +82,7 @@ i|000001.SS|shanghai;shanghai composite;borsa cinese|shanghai composite;chinese 
 i|^NSEI|nifty;nifty 50;borsa indiana|nifty;nifty 50;indian stocks
 i|^GSPTSE|tsx;borsa canadese|tsx;canadian stocks
 i|^AXJO|asx;asx 200;borsa australiana|asx;asx 200;australian stocks
-o|conservativo|conservativo;profilo conservativo;portafoglio conservativo;prudente|conservative;conservative profile;conservative portfolio
+o|conservativo|conservativo;profilo conservativo;portafoglio conservativo;prudente;profilo prudente;il piu prudente;il piu cauto;quello prudente;quello cauto|conservative;conservative profile;conservative portfolio;cautious;prudent;the cautious one;the safest one;safest profile
 o|moderato|moderato;profilo moderato;portafoglio moderato;bilanciato|moderate;moderate profile;moderate portfolio;balanced
 o|aggressivo|aggressivo;profilo aggressivo;portafoglio aggressivo|aggressive;aggressive profile;aggressive portfolio
 p|TWN|taiwan|taiwan

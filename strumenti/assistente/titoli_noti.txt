@@ -56,7 +56,7 @@ MMM|3m
 CVS|cvs
 YUM|kfc;pizza hut
 WMT|walmart;wal mart
-META|facebook;instagram;whatsapp
+META|facebook;instagram
 GOOGL|google;alphabet;youtube
 BRK-B|berkshire;berkshire hathaway
 SCHW|charles schwab;schwab
@@ -169,3 +169,4 @@ PBR|petrobras
 -|Puma|puma se;azioni puma
 -|Rolex|rolex
 -|Foxconn|foxconn;hon hai
+PYPL|paypal
