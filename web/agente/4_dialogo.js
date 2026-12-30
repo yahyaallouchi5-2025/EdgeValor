@@ -91,6 +91,8 @@
   if(atto=="quando"&&c&&["port","simulato","confronto_profili"].includes(c.id)){c=C.rotazione;forte=true;}
   // --- ora, data, posto dell'utente e "qui" (3f_dove.js)
   if(A.dv&&!(lz&&lz.a)){const r=A.dv.domanda(q);if(r)return fine(r);}
+  // --- laboratorio: creare indicatori parlando, provarne i segnali, quale e' piu' adatto (3g_laboratorio.js)
+  if(A.la&&!(lz&&lz.a)){let r=null;try{r=await A.la.domanda(q,passo,M);}catch(e){console.warn("[EdgeValor] agente: laboratorio",e);try{radice.ebErrore&&ebErrore("Agente, laboratorio",e);}catch(_){}}if(r){c=null;const w=chiudi(r,q0,r.mercato||o,null,atto,x);if(w)w.prima=M0;return w;}}
   // --- idee e spunti: prima le domande proposte (alla lettera), poi "dammi un'idea", "mappa dei mercati", "idee sull'oro" ---
   if(A.re&&!(lz&&lz.a)){const r=await A.re.domanda(q,passo);if(r)return fine(r);}
   if(A.id&&!(lz&&lz.a)){const r=await A.id.domandaIdee(q,opz.interesse,passo);if(r)return fine(r);
@@ -215,7 +217,7 @@
  const NOTA_I={assets:i=>i.m,mercati:i=>true,sig:i=>true,pairs:i=>i.m&&/Valut|Forex/.test(i.m.g||""),mkt:i=>i.tipo=="legame"||i.tipo=="settori",corr:i=>i.tipo=="legame",volat:i=>i.tipo=="calma",azioni:i=>i.tipo=="settori"};
  const benvenuto=()=>({p:[tx("Ciao, sono l'<b>Agente EdgeValor</b>. Leggo i dati del terminale, te li spiego e ti porto dove serve.","Hi, I'm the <b>EdgeValor Agent</b>. I read the terminal's data, explain it and take you where you need to go."),tx("Per cominciare bene: cosa ti interessa di più?","To start well: what interests you most?")],v:[],b:[],
   scelte:[["inv",tx("Investire nel lungo periodo","Long-term investing"),"port"],["trad",tx("Fare trading","Trading"),"assets"],["eco",tx("Capire l'economia","Understanding the economy"),"paesi"],["cry",tx("Crypto","Crypto"),"btc"]],s:[]});
- radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,dv:A.dv,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:x=>x?(M=Object.assign({o:null,t:null,r:null,l:null,tono:"",n:1},x)):Object.assign({},M),azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
+ radice.ebAgente=Object.assign(radice.ebAgente||{},{chiedi,altra,versioni,id:A.id,re:A.re,co:A.co,dv:A.dv,la:A.la,capisci:q=>A.capisci(q),nota:s=>note(s||schedaOra()),benvenuto,schedaOra,visite:()=>K&&K.visite,memoria:x=>x?(M=Object.assign({o:null,t:null,r:null,l:null,tono:"",n:1},x)):Object.assign({},M),azzera:()=>{M={o:null,t:null,r:null,l:null,tono:"",n:0};},sa:S,ra:R,punto});
  A.dialogo={chiedi,note};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

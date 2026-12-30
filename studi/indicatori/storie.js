@@ -20,5 +20,11 @@ const gruppo=s=>{if(/\.CC$/.test(s))return "crypto";const k=s.split(".")[0];if(/
 const G={};for(const f of fs.readdirSync(B+"pubblico/d1")){const s=f.slice(0,-5);if(["VIX.INDX","DFF.FRED","SOFR.FRED"].includes(s))continue;const g=gruppo(s),x1=leggi("pubblico/d1x/"+f),d1=leggi("pubblico/d1/"+f);let d=unisci(x1,d1),da=null;
  if(["forex","cross"].includes(g)){if(s!="NZDUSD.FOREX")d=unisci(x1,unisci(scala(leggi("lunghe/"+f)||[],.2),d1));}   // NZD/USD: orarie vere solo dal 2024, ma d1x ha le aperture giuste
  let err;[d,err]=togli(pulisci(d||[],g=="crypto"),g=="crypto"?25:5);if(d.length<1200)continue;G[s]={k:s,g,costo:COSTO[g],nome:s,da,d,err};}
-const K=x=>({t:x.d.map(r=>Date.parse(r[0])),o:x.d.map(r=>r[1]),h:x.d.map(r=>r[2]),l:x.d.map(r=>r[3]),c:x.d.map(r=>r[4]),v:x.v||null});
+// PREZZO DI INGRESSO (controllo del 30/12/2026): su alcuni mercati l'apertura della fonte non si puo' comprare. Argento a pronti e alcuni cambi:
+//   e' presa PRIMA della chiusura di ieri (chi segue la tendenza "compra" un prezzo passato: +0,6 l'anno di guadagno finto, che su SLV non c'e').
+//   Indici: spesso e' uguale alla chiusura di ieri. Quindi: mercati aperti 24 ore = chiusura di ieri (stesso istante); aperture ripetute o
+//   incollate alla chiusura = si entra alla chiusura del giorno dopo (piu' prudente); altrimenti l'apertura vera.
+const ore24=new Set(["forex","cross","emergenti","dollaro","crypto"]);
+const ingresso=(d,g,k)=>{if(ore24.has(g)&&!/\.US$/.test(k)||/^X..(USD|EUR)\.FOREX$/.test(k))return d.map((r,i)=>i?d[i-1][4]:r[4]);const n=d.length;let u=0,z=0,a=[],b=[];for(let i=1;i<n;i++){const q=Math.abs(Math.log(d[i][1]/d[i-1][4])),m=Math.abs(Math.log(d[i][4]/d[i][1]));if(q<1e-5)u++;if(m<1e-6)z++;a.push(q);b.push(m);}const M=v=>v.sort((x,y)=>x-y)[v.length>>1];return u/n>.08||z/n>.08||M(a)<.15*M(b)?d.map(r=>r[4]):d.map(r=>r[1]);};
+const K=x=>({t:x.d.map(r=>Date.parse(r[0])),o:x.d.map(r=>r[1]),h:x.d.map(r=>r[2]),l:x.d.map(r=>r[3]),c:x.d.map(r=>r[4]),v:x.v||null,ing:ingresso(x.d,x.g,x.k)});
 module.exports={G,K,gruppo};

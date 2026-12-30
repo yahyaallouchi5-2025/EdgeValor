@@ -59,7 +59,7 @@
  const inEN=o=>o.t=="m"?FR_EN[o.k]||nomeM(o.k):o.t=="i"?"the "+nomeOgg(o):o.t=="o"?"the "+nomeO(o.k)+" profile":o.t=="p"?(/^(USA|GBR|NLD|PHL|ARE|EUR)$/.test(o.k)?"the ":"")+nomeP(o.k):nomeOgg(o);
  // con(o,preposizione,grassetto)   Con(...) = la stessa cosa a inizio frase
  function con(o,pr,b){if(L=="en"){const e=inEN(o),m=e.match(/^the /);return (pr?PEN[pr]:"")+(b?(m?"the ":"")+B(e.replace(/^the /,"")):e);}
-  const {a,n}=parti(o),i=ARTI.indexOf(a);let q=pr?PREP[pr][i]:a;if(pr=="in"&&o.t=="p"){const s=/^(GBR|ARE)$/.test(o.k)||/^(gli |i |le )$/.test(a);q=s?PREP.in[i]:/^(TWN|SGP|HKG)$/.test(o.k)?"a ":"in ";}return q+(b?B(n):n);}
+  const {a,n}=parti(o),i=ARTI.indexOf(a);let q=pr?PREP[pr][i]:a;if(pr=="in"&&o.t=="p"){const s=/^(GBR|ARE)$/.test(o.k)||/^(gli |i |le )$/.test(a);q=s?PREP.in[i]:/^(TWN|SGP|HKG)$/.test(o.k)?"a ":"in ";}if(q=="a "&&/^a/i.test(n))q="ad ";return q+(b?B(n):n);}
  const Con=(o,pr,b)=>{const t=con(o,pr,b);return t.replace(/^(<b>)?(.)/,(_,x,y)=>(x||"")+y.toUpperCase());};
  const plur=o=>L=="en"?/^(EAFE|EM|SOY|HOGS|FEDFUNDS)$/.test(o.k)&&o.t=="m":parti(o).pl;            // "hanno reso" invece di "ha reso"
  const vb=(o,s,p)=>plur(o)?p:s;

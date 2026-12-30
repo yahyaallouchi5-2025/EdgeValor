@@ -1,7 +1,7 @@
 /* studi/indicatori/studio.js - v9.700 STUDIO: quale indicatore e' piu' adatto a ogni mercato, misurato e non raccontato.
    USO: node studio.js <parte> <parti> <cartella uscita>        (es. node studio.js 0 2 /tmp/ind)
    METODO
-   1. 344 regole (regole.js) su 106 mercati (storie.js, dal 2000), candele giornaliere vere, segnale alla chiusura e ingresso all'apertura del giorno dopo.
+   1. 344 regole (regole.js) su 106 mercati (storie.js, dal 2000), candele giornaliere vere, segnale alla chiusura e ingresso al primo prezzo davvero comprabile (storie.js, ingresso).
    2. La storia si taglia in due: il primo 60% SCEGLIE (regola, uscita e verso), l'ultimo 40% CONTROLLA. Nessun valore si ritocca dopo.
    3. Vantaggio = risultato dell'operazione, tolti i costi, meno quello di una posizione uguale tenuta per lo stesso tempo in un giorno qualsiasi:
       cosi' un mercato che sale sempre non fa sembrare bravo un indicatore.
@@ -25,7 +25,7 @@ const conti=(X,ops,da,a)=>{const n=ops.length;if(!n)return {n:0};const r=ops.map
 // vantaggio giornaliero di un insieme di posizioni: rapporto annuo e t con errore corretto per la dipendenza (Newey-West, 5 ritardi)
 function giorni(P,X,da,a){const n=a-da;let mp=0,mr=0;for(let j=da;j<a;j++){mp+=P[j];mr+=X.r[j];}mp/=n;mr/=n;const z=new Float64Array(n);let m=0;for(let j=da;j<a;j++){z[j-da]=(P[j]-mp)*(X.r[j]-mr)-Math.abs(P[j]-(j?P[j-1]:0))*X.co/2;m+=z[j-da];}m/=n;let g0=0;for(const v of z)g0+=(v-m)**2;g0/=n;let nw=g0;for(let l=1;l<=5;l++){let g=0;for(let j=l;j<n;j++)g+=(z[j]-m)*(z[j-l]-m);nw+=2*(1-l/6)*g/n;}nw=Math.max(nw,g0*.2);return g0>0?{ir:+(m/Math.sqrt(g0)*Math.sqrt(X.anno)).toFixed(2),t:+(m/Math.sqrt(nw/n)).toFixed(2),an:+(m*X.anno*100).toFixed(2)}:{ir:0,t:0,an:0};}
 const chiavi=Object.keys(G).filter((_,i)=>i%+parti==+parte);
-for(const k of chiavi){const f=dove+"/"+k+".json";if(fs.existsSync(f))continue;const t0=Date.now(),g=G[k],K=serie(g),L=K.c.length,O=Float64Array.from(K.o),LO=O.map(Math.log),C=Float64Array.from(K.c),atr=EB_LAB.prova("atr(14)",K).linea,A=Float64Array.from(atr,v=>v==null?NaN:v),r=new Float64Array(L);for(let j=0;j<L-1;j++)r[j]=LO[j+1]-LO[j];
+for(const k of chiavi){const f=dove+"/"+k+".json";if(fs.existsSync(f))continue;const t0=Date.now(),g=G[k],K=serie(g),L=K.c.length,O=Float64Array.from(K.ing),LO=O.map(Math.log),C=Float64Array.from(K.c),atr=EB_LAB.prova("atr(14)",K).linea,A=Float64Array.from(atr,v=>v==null?NaN:v),r=new Float64Array(L);for(let j=0;j<L-1;j++)r[j]=LO[j+1]-LO[j];
  const gg=(K.t[L-1]-K.t[0])/864e5/(L-1),X={LO,C,A,r,co:g.costo/100,anno:gg<1.1?365:252},da=260,mez=Math.round(da+(L-da)*.6),fine=L-1,med=(LO[mez]-LO[da])/(mez-da),med2=(LO[fine]-LO[mez])/(fine-mez);
  const versi=["azionario","settori","crypto","obbligazioni"].includes(g.g)?[0,1]:[0],EV=[];
  for(const q of R){if(q.vol||q.fam=="volumi")continue;const s=segnale(q,K);if(!s)continue;const ei=[],ed=[];for(let i=0;i<L-1;i++)if(s[i]){ei.push(i);ed.push(s[i]);}if(ei.length>=8)EV.push({q,ei:Int32Array.from(ei),ed:Int8Array.from(ed)});}

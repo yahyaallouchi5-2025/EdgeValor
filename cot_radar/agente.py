@@ -10,13 +10,15 @@ I sorgenti stanno in web/agente/ (uno per compito, letti in ordine di nome):
   3d_replica.js   copiare i grandi investitori: chi ha funzionato, con che ritardo e con che rischio
   3e_controllo.js il controllore: verifica ogni risposta, copre quelle segnalate, ricorda le lezioni, "mentre non c'eri"
   3f_dove.js      dove e quando: ora esatta, paese dell'utente dal fuso del dispositivo, borse aperte
+  3g_laboratorio.js indicatori creati parlando, "c'e' gia'", prova dei segnali, quale indicatore e' piu' adatto a un mercato
   4_dialogo.js    la conversazione, la memoria, i toni, la nota proattiva
   5_volto.js      la chat, i grafici, la visita guidata
   6_voce.js       parlare invece di scrivere e la conversazione dal vivo (trascrizione e voce del browser)
   agente.css      lo stile
   sapere.json     la conoscenza (strumenti/assistente/compila.py)   rete.json  i pesi della rete (strumenti/assistente/addestra.py)
+  indicatori.json lo studio degli indicatori (studi/indicatori/compila.py), scaricato solo alla prima domanda che lo usa
 
-Sul sito diventano quattro file accanto al terminale: agente.js, agente.css, agente_sapere.json, agente_rete.json. La pagina
+Sul sito diventano cinque file accanto al terminale: agente.js, agente.css, agente_sapere.json, agente_rete.json, agente_indicatori.json. La pagina
 principale contiene solo il pulsante (web/js/51_agente.js) e l'impronta dei file (data-agente="..." sul tag del terminale):
 chi non apre l'agente non scarica nulla di pesante, e una versione nuova si scarica da sola perche' cambia l'impronta.
 Se manca qualcosa la pagina resta com'e' e il pulsante non compare."""
@@ -28,7 +30,7 @@ from . import leggero
 
 log = logging.getLogger(__name__)
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "agente")
-CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "4_dialogo.js", "5_volto.js",
+CODICE = ("1_capire.js", "2_sapere.js", "3_ragiona.js", "3b_legami.js", "3c_idee.js", "3d_replica.js", "3e_controllo.js", "3f_dove.js", "3g_laboratorio.js", "4_dialogo.js", "5_volto.js",
           "6_voce.js")
 TAG = '<script id="ebapp" type="text/plain"'
 
@@ -44,7 +46,8 @@ def componi():
     js = "".join((_leggi(n) if con else leggero.senza_commenti_js(_leggi(n), n)).rstrip() + "\n" for n in CODICE)
     css = _leggi("agente.css")
     return {"agente.js": js, "agente.css": css if con else leggero.senza_commenti_css(css),
-            "agente_sapere.json": _leggi("sapere.json"), "agente_rete.json": _leggi("rete.json")}
+            "agente_sapere.json": _leggi("sapere.json"), "agente_rete.json": _leggi("rete.json"),
+            "agente_indicatori.json": _leggi("indicatori.json")}
 
 
 def impronta(files):
