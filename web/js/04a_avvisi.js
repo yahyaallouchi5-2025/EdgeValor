@@ -53,6 +53,7 @@ try{(function(){const sig=$("sig");if(!sig)return;
  function sfasata(){const ora=new Date();if(scarto(ora)==6)return null;
   for(let k=1;k<=40;k++){const d=new Date(ora.getTime()+k*864e5);if(scarto(d)==6)return d;}return ora;}
  function disegna(){const righe=[],chiavi=[],oggi=romaYmd(new Date());
+  // (Ya, 31/12/2026: il grafico mostrava gia' il report del 30/12 e l'avviso diceva "di questa settimana") dal 16/12/2026 il COT esce due volte a settimana: "prossimo"
   // 1) dati rinviati da una festivita' USA (COT, bilancio Fed). v8.60: l'avviso compare solo da 4 giorni prima
   //    dell'uscita NORMALE (prima l'ultimo report era appena uscito e la frase confondeva) e resta fino all'uscita
   //    rinviata. Dopo l'ora normale si dice che restano i segnali dell'ultimo report pubblicato.
@@ -61,7 +62,7 @@ try{(function(){const sig=$("sig");if(!sig)return;
    const cot=/^COT/.test(f.name||""),passata=f.nominale_ms&&Date.now()>=f.nominale_ms,nome=cot?"Report COT":esc(f.name);
    const quando=f.nominale?` invece di ${esc(f.nominale.replace(/ ore .*/,""))}`:"";
    chiavi.push((cot?"cot-":"fed-")+(f.next_ms||""));righe.push(passata?`<b>${nome} rinviato</b> a ${esc(f.next||"")} per festivit&agrave; USA (${esc(f.rinvio)})${cot?": fino ad allora restano i segnali dell'ultimo report":""}.`
-    :`<b>${nome} di questa settimana</b>: esce ${esc(f.next||"")}${quando} per festivit&agrave; USA (${esc(f.rinvio)}).`);});
+    :`<b>${cot?"Prossimo report COT":nome+" di questa settimana"}</b>: esce ${esc(f.next||"")}${quando} per festivit&agrave; USA (${esc(f.rinvio)}).`);});
   // 2) borse chiuse per festivita' (oggi e i prossimi 3 giorni)
   const chiuse=window.ebMercati&&ebMercati.feste?ebMercati.feste(3):[];
   // v9.546 non piu' nell'avviso in cima: una riga nella card "Prossimi dati ad alto impatto" (04i_benvenuto.js)

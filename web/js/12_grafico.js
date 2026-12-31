@@ -156,8 +156,8 @@ function lettura(spec,f,p,k,inv){
  // v9.55 SCHEDA VERTICALE: ogni pezzo e' {t: titolo, v: valore breve a destra, h: testo completo}. I pezzi principali
  //   diventano le 4 card "Lettura di oggi", gli altri righe richiudibili (chiuse all'apertura). Ogni dato compare una volta.
  const dett=[],metti=(t,v,h)=>{dett.push({t,v,h});};
- metti("Speculatori in dettaglio",`${pc1(uv)} ultima sett.`,`<b>Speculatori</b> (grandi fondi): nell'ultima settimana hanno <b style="color:${uv>=0?verde:rosso}">${uv>=0?"comprato":"venduto"}</b> (${pc1(uv)} dei contratti aperti).
-  Nelle ultime 3 settimane ${n3<2?"la direzione &egrave; mista":`hanno ${compra?"comprato":"venduto"} ${n3==3?"tutte e 3 le settimane":"2 settimane su 3"} (<b style="color:${compra?verde:rosso}">${pc1(t.tot)}</b> in totale)`}.
+ metti("Speculatori in dettaglio",`${pc1(uv)} ultimo report`,`<b>Speculatori</b> (grandi fondi): nell'ultimo report hanno <b style="color:${uv>=0?verde:rosso}">${uv>=0?"comprato":"venduto"}</b> (${pc1(uv)} dei contratti aperti).
+  Negli ultimi 3 report ${n3<2?"la direzione &egrave; mista":`hanno ${compra?"comprato":"venduto"} ${n3==3?"in tutti e 3":"in 2 su 3"} (<b style="color:${compra?verde:rosso}">${pc1(t.tot)}</b> in totale)`}.
   ${pos?`Oggi: ${pos}.`:""} <span class="small">Dato di ${cotGiorno(ud)} ${fd(ud)}, uscito ${cotGiorno(cotUscita(ud))} ${fd(cotUscita(ud))}.</span>`);
  // --- Commercials (chi produce o usa davvero il sottostante e si copre)
  const acc=o.comm_acc,cm=gambe.map(g=>{const c=(D.assets[g]||{}).comm;return c&&(c.idx>=80||c.idx<=20)?`COT Index ${c.idx>=80?"da 80 in su":"fino a 20"} su ${esc(g)}`:null;}).filter(Boolean);
@@ -258,7 +258,7 @@ function sintesiFlussi(f){const n=f.length,su=f.filter(x=>x[1]>0).length,giu=f.f
  const media=a=>a.reduce((x,y)=>x+Math.abs(y[1]),0)/(a.length||1),m1=media(f.slice(-3)),m0=media(f.slice(-6,-3));
  const spinta=m1>m0*1.25?"spinta in aumento":m1<m0*0.8?"spinta in calo":"spinta stabile";
  const col=ult>0?"var(--sb)":ult<0?"var(--ss)":"var(--ink)";
- return `<b>${n} settimane:</b> ${su} in acquisto &middot; ${giu} in vendita &middot; <b style="color:${col}">${ult>0?"acquisti":ult<0?"vendite":"fermi"} da ${fila} ${fila==1?"settimana":"settimane di fila"}</b> &middot; ${spinta}`;}
+ return `<b>${n} report:</b> ${su} in acquisto &middot; ${giu} in vendita &middot; <b style="color:${col}">${ult>0?"acquisti":ult<0?"vendite":"fermi"} da ${fila} report${fila==1?"":" di fila"}</b> &middot; ${spinta}`;}
 /* v9.55 PANNELLO DI LETTURA della scheda (colonna a destra su PC, sotto il grafico da telefono):
    1) "Lettura di oggi": 4 card (speculatori, Commercials, stagionalita', storico);
    2) "Flussi 26 settimane": riga di sintesi e barre SEMPRE visibili (le ultime 3 piene);
@@ -362,7 +362,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
   ${L.cot?`<div class="sk-sez" data-sez="cot"><h3>COT (speculatori)</h3><div class="sk-sb">${L.cot.html}</div></div>`:""}
   ${VAL.length?`<div class="sk-sez" data-sez="notizie"><h3>Notizie per valuta &middot; 4 settimane</h3><div class="sk-sb sk-nv"><p class="sk-vuoto">${T("Lettura delle notizie in corso...")}</p></div></div>`:""}
   ${L.carte.length?`<div class="sk-sez" data-sez="altre"><h3>${titAltre}</h3><div class="sk-sb"><div class="sk-carte">${L.carte.map(carta).join("")}</div></div></div>`:""}
-  <div class="sk-sez" data-sez="flussi"><h3>Flussi 26 settimane <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = una settimana: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dato del marted&igrave;, pubblicato il venerd&igrave;.</div></details></h3>
+  <div class="sk-sez" data-sez="flussi"><h3>Flussi, ultimi 26 report <details class="info"><summary title="Come leggerli" aria-label="Informazioni">i</summary><div>Ogni barra = un report COT: variazione della posizione netta degli speculatori in % dei contratti aperti${p?" (valuta base meno valuta quotata)":""}. Verde comprano, rosso vendono. Dal 16 dicembre 2026 il report esce due volte a settimana: il mercoled&igrave; con i dati del luned&igrave;, il venerd&igrave; con i dati del mercoled&igrave;.</div></details></h3>
    <div class="sk-sb"><div class="sk-fl"><p>${sintesiFlussi(f)}</p>
     <div class="sk-flg"><div class="sk-fly" style="min-width:${(fx(top,decS).length+2.6).toFixed(1)}ch">${[top,sc,0,-sc,-top].map(q=>`<span style="top:${(Yf(q)/H*100).toFixed(2)}%">${q?(q>0?"+":"−")+fx(Math.abs(q),decS)+"%":"0"}</span>`).join("")}</div>
      <div class="sk-flp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Flussi COT settimanali">${fascia}${griglia}<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="sk-fl0"/>${barre}</svg>

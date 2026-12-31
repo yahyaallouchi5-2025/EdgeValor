@@ -417,7 +417,9 @@
  // una volta al giorno per scheda, mai due note nello stesso minuto, mai se l'utente ha chiesto silenzio
  let ultima=0;const oggi=()=>new Date().toLocaleDateString("en-CA");
  function scheda(){const m=leggi(),s=EA.schedaOra();if(document.documentElement.classList.contains("senzaccesso")||m.muto||aperto()||VI||!s||s=="grafico")return;const D0=m.g==oggi()?m.d||[]:[];if(D0.includes(s)||Date.now()-ultima<45000)return;
-  S.aggiorna(s!="azioni").then(()=>{if(EA.schedaOra()!=s||aperto()||VI)return;S.lingua(UI()?"en":"it");let x=EA.nota(s);const n=NOME();if(n&&!D0.length&&x&&x.t)x=Object.assign({},x,{t:esc(n)+", "+x.t.replace(/^([A-ZÀ-Ý])(?=[a-zà-ÿ])/,c=>c.toLowerCase())});
+  S.aggiorna(s!="azioni").then(async()=>{if(EA.schedaOra()!=s||aperto()||VI)return;S.lingua(UI()?"en":"it");
+   // l'occhiata (7d_occhiata.js): prima un'osservazione da analista su questa scheda, diversa dalle ultime dette; se oggi non c'e' nulla di notevole, la riga di sempre
+   let x=null;const O=EB_AGENTE.oc,G=(m.oc||[]).slice(-24);if(O){const [y]=await Promise.all([O.guarda(s,G).catch(()=>null),new Promise(f=>setTimeout(f,3500))]);if(EA.schedaOra()!=s||aperto()||VI)return;if(y){x={t:y.t,s:y.s};ricorda({oc:G.concat(y.id)});}}if(!x)x=EA.nota(s);const n=NOME();if(n&&!D0.length&&x&&x.t)x=Object.assign({},x,{t:esc(n)+", "+x.t.replace(/^([A-ZÀ-Ý])(?=[a-zà-ÿ])/,c=>c.toLowerCase())});
    if(!x||!x.t)return;ultima=Date.now();ricorda({g:oggi(),d:D0.concat(s)});nota(x);}).catch(e=>console.warn("[EdgeValor] agente: nota",e));}
  // --- LA VEGLIA (Ya, 30/12/2026: "vivo e intelligente, non dorme mai"): a pagina visibile, ogni 5 minuti guarda se sta per uscire un dato
  //     importante e ogni mezz'ora se il giro dei dati ha portato un'idea nuova. Una nota alla volta, mai due volte la stessa.

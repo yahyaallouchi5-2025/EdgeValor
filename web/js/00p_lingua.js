@@ -16,7 +16,9 @@ Object.assign(EB_EN,{
 // --- avvisi in alto
 "DATI DIMOSTRATIVI:":"DEMO DATA:",
 "pagina creata con --demo, i numeri sono finti.":"page built with --demo, the numbers are not real.",
-"Report COT di questa settimana":"This week's COT report",
+"Report COT di questa settimana":"This week's COT report","Prossimo report COT":"Next COT report","Flussi, ultimi 26 report":"Flows, last 26 reports","Flussi, ultimi # report":"Flows, last # reports","# report:":"# reports:","acquisti da # report":"buying for # report","vendite da # report":"selling for # report","acquisti da # report di fila":"buying for # reports in a row","vendite da # report di fila":"selling for # reports in a row","(grandi fondi): nell'ultimo report hanno":"(large funds): in the last report they",
+"Ogni barra = un report COT: variazione della posizione netta degli speculatori in % dei contratti aperti. Verde comprano, rosso vendono. Dal 16 dicembre 2026 il report esce due volte a settimana: il mercoledì con i dati del lunedì, il venerdì con i dati del mercoledì.":"Each bar = one COT report: change in speculators' net position as % of open contracts. Green = buying, red = selling. Since 16 December 2026 the report comes out twice a week: on Wednesday with Monday's data, on Friday with Wednesday's data.",
+
 "Continua con Google":"Continue with Google",
 // --- Paesi
 "= di quanto sono saliti i prezzi al consumo negli ultimi 12 mesi, ultimo dato mensile dell'istituto di statistica del paese (raccolto dal FMI, di solito con 1-3 mesi di ritardo): anche con la stessa banca centrale, come la BCE, ogni paese ha la sua. Freccia rossa = in salita rispetto a 3 mesi prima, verde = in discesa; in ambra se da 6% in su.":"= how much consumer prices rose over the last 12 months, latest monthly figure from the country's statistics office (collected by the IMF, usually 1-3 months late): even with the same central bank, like the ECB, each country has its own. Red arrow = rising versus 3 months earlier, green = falling; amber from 6% up.",
