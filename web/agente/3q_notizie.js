@@ -81,6 +81,6 @@
   if(K.length&&!L.length)return reQUALI.test(t)&&/\b(?:mercat\w*|markets?|cosa|what|chi|quali|asset\w*|strument\w*)\b/.test(t)&&K.length==1?mercati(K[0]):null;
   const X=await voce(L[0]);if(!X)return null;passo(tx("Misuro la prima ora contro un'ora normale","Measuring the first hour against a normal one"));
   return !K.length?classifica(X):K.length>1?sfida(X,K,/\b(?:ultimo anno|past year|last year|quest anno|this year|12 mesi|12 months)\b/.test(t)):uno(X,K[0]);}
- A.nt={reazione,conE:(k,z)=>EV[k]?conE(k,z):"",azzera:()=>{ULT=null;},voce,misura};
+ A.nt={leggi,reazione,conE:(k,z)=>EV[k]?conE(k,z):"",azzera:()=>{ULT=null;},voce,misura};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);
