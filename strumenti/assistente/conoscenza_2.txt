@@ -16,7 +16,7 @@ li=Guarda tre cose: quanti anni su dieci, il rendimento medio e il drawdown tocc
 le=Look at three things: how many years out of ten, the average return and the drawdown reached along the way.
 r=stag,affidabile,drawdown
 @affidabile|stag|.sgs-c2;;#srsel||P
-it=Finestra affidabile;criteri di affidabilità;etichetta affidabile;test statistico;quando un dato stagionale conta
+it=Finestra regolare;Finestra affidabile;criteri di affidabilità;etichetta affidabile;test statistico;quando un dato stagionale conta
 en=Reliable window;reliability criteria;reliable label;statistical test;when a seasonal figure counts
 di=L'etichetta compare solo con almeno 10 anni di dati, stesso verso in almeno 7 anni su 10 e un risultato migliore di un periodo qualsiasi della stessa durata.
 de=The label appears only with at least 10 years of data, the same direction in at least 7 years out of 10 and a result better than any period of the same length.
@@ -186,7 +186,7 @@ r=forza,trend,selezione
 @forza|azioni|.aztab th>>forza/strength;;.aztab|t|P
 it=Forza di un titolo;forza relativa;forza da 0 a 100;classifica delle azioni;titoli più forti;voto del titolo
 en=Stock strength;relative strength;strength from 0 to 100;stock ranking;strongest stocks;stock rating
-di=Un voto da 0 a 100 calcolato ogni sera confrontando il titolo con tutti gli altri: rendimento a 12 e 3 mesi, trend e stagionalità del mese.
+di=Un punteggio da 0 a 100 calcolato ogni sera confrontando il titolo con tutti gli altri: rendimento a 12 e 3 mesi, trend e stagionalità del mese.
 de=A score from 0 to 100 computed every evening by comparing the stock with all the others: 12- and 3-month return, trend and the month's seasonality.
 li=Forte da 65 in su, Debole sotto 35, Neutro in mezzo. Misura quanto è andato bene finora, non quanto vale l'azienda.
 le=Strong from 65 up, Weak below 35, Neutral in between. It measures how well it has done so far, not what the company is worth.

@@ -46,7 +46,7 @@ it=Open interest;contratti aperti;interesse aperto;oi
 en=Open interest;open contracts;oi
 di=Il numero totale di contratti future aperti su un mercato.
 de=The total number of open futures contracts on a market.
-li=Se gli speculatori comprano e l'open interest sale, entrano nuove puntate. Se scende, stanno solo chiudendo quelle vecchie e la spinta è più debole.
+li=Se gli speculatori comprano e l'open interest sale, entrano posizioni nuove. Se scende, si stanno chiudendo quelle vecchie e la spinta è più debole.
 le=If speculators buy and open interest rises, new bets are coming in. If it falls, they are only closing old ones and the push is weaker.
 r=netto,flussi,commercials
 @netto|assets|!cot:netto/net|m|
