@@ -362,7 +362,7 @@ const SIMT=()=>true||FOND();
      <div class="vfc-setw"><button type="button" class="vfc-setb" aria-haspopup="true" aria-expanded="false" title="Impostazioni del grafico" aria-label="Impostazioni del grafico">${ico("set")}</button>
      <div class="vfc-pop vfc-setp" hidden role="dialog" aria-label="Impostazioni del grafico"></div></div>
      ${"" /* v9.223 (Ya, 05/12/2026) tolta la (i) degli indicatori: medie mobili, RSI e ATR sono nozioni di base */}`:""}
-    <div class="vfc-btn">${SK?`<button type="button" data-rp class="vfc-rpb" title="Replay e simulatore" aria-label="Replay e simulatore">${ico("replay")}</button>`:""}${SK&&SIMT()?`<button type="button" data-carta class="vfc-rpb" title="${EB_LANG=="en"?"Live paper trading":"Paper trading dal vivo"}" aria-label="${EB_LANG=="en"?"Live paper trading":"Paper trading dal vivo"}">${ico("carta")}</button>`:""}<button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${ADM()?`<button type="button" data-auto class="vfc-auto on" title="Scala automatica" aria-label="Scala automatica" aria-pressed="true">A</button>`:""}${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}${SK?`<button type="button" data-pub class="vfc-pubb" title="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}" aria-label="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
+    <div class="vfc-btn">${SK?`<button type="button" data-rp class="vfc-rpb" title="Replay e simulatore" aria-label="Replay e simulatore">${ico("replay")}</button>`:""}${SK&&SIMT()?`<button type="button" data-carta class="vfc-rpb" title="${EB_LANG=="en"?"Live paper trading":"Paper trading dal vivo"}" aria-label="${EB_LANG=="en"?"Live paper trading":"Paper trading dal vivo"}">${ico("carta")}</button>`:""}<button type="button" data-z="-1" title="Riduci" aria-label="Riduci">${ico("meno")}</button><button type="button" data-z="1" title="Ingrandisci" aria-label="Ingrandisci">${ico("piu")}</button><button type="button" data-r title="Ripristina la vista" aria-label="Ripristina la vista">${ico("reset")}</button>${O.pop&&!window.EB_FIN&&typeof EB_PREMIUM!="undefined"&&EB_PREMIUM?`<button type="button" data-pop title="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}" aria-label="${EB_LANG=="en"?"Open in a window":"Apri in una finestra"}">${ico("fin")}</button>`:""}${SK?`<button type="button" data-pub class="vfc-pubb" title="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}" aria-label="${EB_LANG=="en"?"Publish to the Community":"Pubblica nella Community"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`:""}<button type="button" data-f title="Schermo intero" aria-label="Schermo intero"${window.EB_FIN?" hidden":""}>${ico("full")}</button></div></div>
    <div class="vfc-leg"></div>${SK?`<div class="vfc-gw"><div class="vfc-dt" role="toolbar" aria-label="Strumenti di disegno"><span class="vfc-dtgrip" title="Trascina per spostare, tocca per chiudere o aprire" aria-label="Sposta la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>${DTV.map(([k,t])=>`<button type="button" data-dt="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}<i class="vfc-dtsep"></i>${[["magn","Magnete: aggancia i punti ad apertura, massimo, minimo e chiusura"],["occhio","Mostra o nascondi i disegni"],["cestino","Cancella il disegno scelto (senza scelta: tutti)"]].map(([k,t])=>`<button type="button" data-dx="${k}" title="${t}" aria-label="${t}">${ico(k)}</button>`).join("")}</div>`:""}<div class="vfc-g"><i class="sk vfc-v" style="width:100%;height:100%;min-height:240px;border-radius:12px" aria-label="Caricamento"></i></div>
    ${SK?"</div>":""}<div class="vfc-tip"><span>${matchMedia("(pointer:coarse)").matches?"Trascina per spostarti, due dita per lo zoom, dito fermo per il mirino":"Trascina per spostarti, rotella o due dita per lo zoom"}</span></div></div>`;
   const W0=box.querySelector(".vfc-w"),g=box.querySelector(".vfc-g"),tip=box.querySelector(".vfc-tip"),leg=box.querySelector(".vfc-leg");
@@ -641,7 +641,7 @@ const SIMT=()=>true||FOND();
    const tel=(S.full?innerWidth:g.clientWidth)<560,RGD=tf=="d"&&SK&&S.ind&&S.ind.rng,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):RGD?(tel?34:60):tel?66:130),   /* v9.403 giornaliero col Range: meno candele, i 5 giorni si leggono */dx0=SK&&!NM?Math.round(n*.14):2,
     kg=SK&&S.ind&&S.ind.rng?candeleGiorno(tf):0,dx=kg?Math.max(dx0,5*kg+3):dx0;   // v9.403 col Range 5G acceso lo spazio a destra contiene i 5 giorni
    return {i0:N-n+dx,i1:N+dx};}
-  function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;{const b=W0.querySelector("[data-auto]");if(b){b.classList.add("on");b.setAttribute("aria-pressed",true);}}
+  function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];const t2=W0.querySelector(".vfc-ttf");if(t2)t2.textContent=TTL(tf);}            // v9.165 nome sul pulsante del menu
    leg.innerHTML=SK?legSK(tf):NM?(GIOR(tf)?`<span><i class="lg-ev"></i>Notizie</span>`:`<span><i class="lg-lev"></i>Notizie</span><span><i class="lg-rz"></i>Reazione a 60 minuti</span>`)
@@ -1054,7 +1054,7 @@ const SIMT=()=>true||FOND();
     // v9.407 (Ya, 15/12/2026: "l'ho inserito su un'azione e non e' apparso") se la vista era spostata a mano il ventaglio
     //   restava fuori schermo, e se era stato nascosto dalla legenda restava nascosto: accendendolo si vede SEMPRE
     if(k=="rng"&&S.ind.rng){try{localStorage.setItem("ebRngVis","1");}catch(_){}
-     if(S.B[S.tf]){S.v[S.tf]=vistaIniziale(S.tf);S.man=null;S.yz=1;S.yo=0;if(typeof autoBtn=="function")autoBtn();}console.log("[EdgeValor] Range 5G acceso: vista con i 5 giorni a destra");}
+     if(S.B[S.tf]){S.v[S.tf]=vistaIniziale(S.tf);S.man=null;S.yz=1;S.yo=0;}console.log("[EdgeValor] Range 5G acceso: vista con i 5 giorni a destra");}
     aggiorna();tecLeg();tecFin();
     try{localStorage.setItem("ebInd2",JSON.stringify(S.ind));}catch(_){}pfAuto();leg.innerHTML=legSK(S.tf);ridisegna();});
    // il pulsante COT si nasconde se per lo strumento non c'e' la serie del COT
@@ -3343,13 +3343,13 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    //   allunga o la stringe attorno al centro; poi il grafico si sposta libero anche in verticale. "A" o doppio clic
    //   sulla scala = di nuovo automatica.
    if(gesto.tipo=="asse"&&ADM()){const c=(gesto.m0.lo+gesto.m0.hi)/2,h=(gesto.m0.hi-gesto.m0.lo)/2*Math.max(.05,Math.min(40,Math.exp(dy*.006)));
-    S.man={lo:c-h,hi:c+h};autoBtn();ridisegna();return;}
+    S.man={lo:c-h,hi:c+h};ridisegna();return;}
    if(gesto.tipo=="asse"){S.yz=Math.max(.1,Math.min(20,gesto.yz*Math.exp(dy*.006)));ridisegna();return;}
    if(gesto.tipo=="tempo"){const v=S.v[S.tf],f=Math.exp(-dx*.006),dst=gesto.v.i1,n0=gesto.v.i1-gesto.v.i0;   // ancorato a destra
     v.i1=dst;v.i0=dst-n0*f;ridisegna();return;}
    const v=S.v[S.tf];v.i0=gesto.v.i0-dx/G.cw;v.i1=gesto.v.i1-dx/G.cw;
    if(ADM()&&(!gesto.touch||S.full)){                                  // v9.178 come TradingView: trascinando in verticale la scala diventa manuale
-    if(!S.man&&Math.abs(p.y-gesto.y0)>6){S.man={...gesto.m0};gesto.m0b={...gesto.m0};autoBtn();}
+    if(!S.man&&Math.abs(p.y-gesto.y0)>6){S.man={...gesto.m0};gesto.m0b={...gesto.m0};}
     if(S.man&&gesto.m0b){const sh=dy*(gesto.m0b.hi-gesto.m0b.lo)/G.PH;S.man={lo:gesto.m0b.lo+sh,hi:gesto.m0b.hi+sh};}}
    else if(S.yz!=1||gesto.yo)S.yo=gesto.yo+dy*(G.hi-G.lo)/G.PH;        // scala manuale: si sposta anche in verticale
    ridisegna();if(e.pointerType=="mouse")leggiCandela(p.x,p.y);});
@@ -3377,10 +3377,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    mostraFl(`<b>${DATA.format(q.e.t)}${q.e.f=="conti"?"":` · ${String(qq.getHours()).padStart(2,"0")}:${String(qq.getMinutes()).padStart(2,"0")}`}</b>`+descr(q.e),(q.x0+q.x1)/2);});
   g.addEventListener("dblclick",e=>{const p=pos(e);
    if(inRiga(p)){S.phU=null;try{localStorage.removeItem("ebPanH");}catch(_){}ridisegna();return;}   // doppio clic sulla riga = altezza automatica
-   if(p.x>G.W-G.pr){S.yz=1;S.yo=0;S.man=null;autoBtn();ridisegna();}});
-  // v9.178 pulsante "A": acceso = scala automatica; un clic con la scala manuale la riporta automatica
-  function autoBtn(){const b=W0.querySelector("[data-auto]");if(!b)return;const on=!S.man;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);}
-  {const b=W0.querySelector("[data-auto]");if(b)b.onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.man=S.man?null:{lo:G.lo,hi:G.hi};S.yz=1;S.yo=0;S.ys=null;autoBtn();ridisegna();};}
+   if(p.x>G.W-G.pr){S.yz=1;S.yo=0;S.man=null;ridisegna();}});
   g.addEventListener("wheel",e=>{if(!S.v[S.tf]||G.W==null)return;e.preventDefault();const p=pos(e);
    // v9.383 (Ya, 13/12/2026: "come su TradingView") rotellina sulla scala dei prezzi: allunga o accorcia le candele in verticale
    //   (stessa regola del trascinamento sulla scala; doppio clic sulla scala = di nuovo automatica). Dal telefono resta il trascinamento.
@@ -3389,7 +3386,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    //   evento evita i salti con le rotelline a scorrimento libero. RZ e' l'unico numero da toccare per regolarla.
    const RZ=.0026,dz=Math.max(-240,Math.min(240,e.deltaY));
    if(p.x>G.W-G.pr&&p.y<G.pt+G.PH&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){const f=Math.exp(dz*RZ);
-    if(ADM()){const c=(G.lo+G.hi)/2,h=(G.hi-G.lo)/2*f;if(h>0&&isFinite(h)){S.man={lo:c-h,hi:c+h};autoBtn();}}
+    if(ADM()){const c=(G.lo+G.hi)/2,h=(G.hi-G.lo)/2*f;if(h>0&&isFinite(h)){S.man={lo:c-h,hi:c+h};}}
     else S.yz=Math.max(.1,Math.min(20,S.yz*f));
     ridisegna();return;}
    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const v=S.v[S.tf],sh=e.deltaX/G.cw*.6;v.i0+=sh;v.i1+=sh;ridisegna();}
@@ -3398,7 +3395,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   //   resta al suo posto e lo spazio vuoto non cresce); senza l'ultima candela in vista lo zoom resta sul centro
   W0.querySelectorAll("[data-z]").forEach(b=>b.onclick=e=>{e.stopPropagation();const v=S.v[S.tf],N=(S.B[S.tf]||[]).length;
    let px=null;if(v&&G.cw!=null&&N&&N-1>=v.i0&&N-1<=v.i1)px=G.pl+(N-.5-v.i0)*G.cw;zoom(b.dataset.z>0?.7:1/.7,px);});
-  W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.man=null;autoBtn();S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
+  W0.querySelector("[data-r]").onclick=e=>{e.stopPropagation();if(!S.B[S.tf])return;S.yz=1;S.yo=0;S.ys=null;S.man=null;S.ci=null;S.v[S.tf]=vistaIniziale(S.tf);ridisegna();};
 
   // ---------- schermo intero (Esc, tasto indietro o lo stesso pulsante per uscire)
   const bf=W0.querySelector("[data-f]");

@@ -178,7 +178,7 @@
  //   toglie. Solo il Mi piace con il numero (niente voto negativo sui commenti: il dissenso si scrive, l'abuso si segnala).
  //   Vale anche sul proprio commento. Dati: c.piace (quanti) e c.mio_piace, dalla funzione idee_apri; il tocco chiama
  //   idee_commento_piace e aggiorna solo quel tasto. DEBUG: console "[EdgeValor] community: mi piace al commento".
- const piaceCm=c=>`<button type="button" class="idcmp${c.mio_piace?" on":""}" data-cmpiace="${c.id}" aria-pressed="${!!c.mio_piace}" title="${L("Mi piace","Like")}" aria-label="${L("Mi piace","Like")}">${ICO.su}<span>${c.piace?num(c.piace):""}</span></button>`;
+ const piaceCm=c=>`<button type="button" class="idmipiace${c.mio_piace?" on":""}" data-cmpiace="${c.id}" aria-pressed="${!!c.mio_piace}" title="${L("Mi piace","Like")}" aria-label="${L("Mi piace","Like")}">${ICO.su}<span>${c.piace?num(c.piace):""}</span></button>`;
  const votiHtml=x=>`<button type="button" class="idbtn${x.voto>0?" on":""}" data-voto="1" aria-pressed="${x.voto>0}" title="${L("Mi piace","Like")}">${ICO.su}<span>${num(x.su)}</span></button>
    <button type="button" class="idbtn giu${x.voto<0?" on":""}" data-voto="-1" aria-pressed="${x.voto<0}" title="${L("Non mi piace","Dislike")}">${ICO.giu}<span>${num(x.giu)}</span></button>`;
  const salvaHtml=x=>`<button type="button" class="idbtn sal${x.salvata?" on":""}" data-salva aria-pressed="${!!x.salvata}">${ICO.salva}<span>${x.salvata?L("Salvata","Saved"):L("Salva","Save")}</span></button>`;
@@ -387,7 +387,7 @@
   S.sost=null;
   const f=finestra(`<h2>${L("Pubblica un'idea","Publish an idea")}<button type="button" class="idx" data-chiudi aria-label="${L("Chiudi","Close")}">${ICO.x}</button></h2>
    <div class="idrg"><div><label>${L("Il tuo grafico, com'è adesso","Your chart, as it is now")}</label><img src="${url}" alt=""><p class="idnota"><b>${ex(nome)}</b> · ${ex(TF()[o.tf]||o.tf)}<br>${L("Disegni, indicatori e posizioni compresi.","Drawings, indicators and positions included.")}</p></div>
-    <div><label for="idtit">${L("Titolo","Title")}</label><input id="idtit" class="idcmp" type="text" maxlength="80" autocomplete="off" placeholder="${L("Es. EUR/USD: massimi decrescenti da settembre","E.g. EUR/USD: lower highs since September")}">
+    <div><label for="idtit">${L("Titolo","Title")}</label><input id="idtit" class="idcmp" type="text" maxlength="80" autocomplete="off" placeholder="${L("Es. EUR/USD: massimi in calo","E.g. EUR/USD: lower highs")}">
      <label>${L("Direzione","Direction")}</label><div class="idseg" role="group"><button type="button" data-d="1">▲ Long</button><button type="button" data-d="-1">▼ Short</button><button type="button" data-d="0" class="on">→ ${L("Neutro","Neutral")}</button></div>
      <label for="idtes">${L("La tua analisi","Your analysis")}</label><textarea id="idtes" class="idcmp" maxlength="2000" rows="5" placeholder="${L("Cosa vedi sul grafico e perché.","What you see on the chart and why.")}"></textarea>
      <label>${L("Chi la vede","Who sees it")}</label><div class="idseg idvis" role="group"><button type="button" data-v="1" class="on">${L("Pubblica","Public")}</button><button type="button" data-v="0">${ICO.lucc}${L("Privata","Private")}</button></div>
@@ -421,7 +421,10 @@
      m.querySelector(".iddlg").innerHTML=`<h2>${pub?L("Idea pubblicata","Idea published"):L("Idea salvata come privata","Idea saved as private")}</h2><p class="idnota">${pub?L("La trovi nella Community e nel tuo profilo. Condividi il link: si apre anche senza account.","You find it in the Community and on your profile. Share the link: it opens even without an account."):L("La vedi solo tu, nel tuo profilo.","Only you see it, on your profile.")}</p>
       <div class="idfi">${pub?`<button type="button" class="idbtn" data-condividi>${ICO.link}${L("Copia il link","Copy the link")}</button>`:""}<button type="button" class="idbtn" data-chiudi>${L("Resta sul grafico","Stay on the chart")}</button><button type="button" class="idbtn p" data-vedi>${L("Vai alla Community","Go to the Community")}</button></div>`;
      const cd=m.querySelector("[data-condividi]");if(cd)cd.onclick=()=>copiaLink(linkPubblico(r.id));
-     m.querySelector("[data-vedi]").onclick=()=>{f.chiudi();try{if(typeof chiudiGrafico=="function"&&!document.getElementById("tvmodal").hidden)chiudiGrafico();}catch(_){}
+     m.querySelector("[data-vedi]").onclick=()=>{f.chiudi();
+      // v9.747 dalla finestra separata del grafico si torna al terminale sull'idea appena pubblicata; da schermo intero prima si chiude il grafico (restava davanti alla Community)
+      if(window.EB_FIN){location.href=location.pathname+"?idea="+(+r.id);return;}
+      try{document.querySelectorAll(".vfc-w.vfc-full").forEach(w=>w._chiudiPieno&&w._chiudiPieno());if(typeof chiudiGrafico=="function"&&!document.getElementById("tvmodal").hidden)chiudiGrafico();}catch(_){}
       S.tab="recenti";if(typeof go=="function")go("idee");apri(r.id);};})
     .catch(e=>{console.warn("[EdgeValor] community: pubblicazione non riuscita",e);ripristina(L("Pubblicazione non riuscita, riprova.","Publishing failed, try again."));});};}
 

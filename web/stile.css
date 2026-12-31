@@ -5343,8 +5343,6 @@ html.eb-admin .rsk{display:none}
 .vfc-leg .vfc-fb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .vfc-leg .vfc-fb.off{opacity:.45;text-decoration:line-through}
 /* v9.178 pulsante "A" della scala automatica (fondatore) */
-.vfc-btn .vfc-auto{font:700 12px/1 "Inter",system-ui;min-width:28px;opacity:.55}
-.vfc-btn .vfc-auto.on{opacity:1;color:var(--acc)}
 /* v9.179 Lettura di oggi: ciambelle a destra, testi allineati come nelle altre card (fondatore) */
 .sk-carte .sk-c.sk-don,.sk-carte .sk-c.sk-don:last-child:nth-child(odd){grid-column:1/-1;order:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start;padding:9px 11px}
 .sk-carte .sk-c.sk-don:last-child:nth-child(odd) small{margin:0 0 3px}.sk-carte .sk-c.sk-don:last-child:nth-child(odd) em{margin:2px 0 0}
@@ -7848,6 +7846,8 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .idmod{margin-top:26px}.idmod h3{font:800 11px system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin:0 0 8px}
 .idmr{display:flex;gap:9px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}.idmr>span{flex:1;min-width:0}.idmr small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* finestre */
+/* v9.747 (Ya, 31/12/2026: "e' un tasto finto") con il grafico a tutto schermo (z 9500) la finestra "Pubblica un'idea" si apriva DIETRO: qui sta davanti. Lo stesso per gli avvisi brevi */
+html.vfcaperto .idov,html.eb-fin .idov{z-index:9800}html.vfcaperto .vfc-toast,html.eb-fin .vfc-toast{z-index:9990}html.vfcaperto .cmodal,html.eb-fin .cmodal{z-index:9750}
 .idov{position:fixed;inset:0;z-index:1500;background:rgba(4,6,10,.66);display:grid;place-items:center;padding:16px;animation:idin .15s ease-out}
 @keyframes idin{from{opacity:0}}
 .iddlg{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--card);border:1px solid #333a46;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:18px 20px;color:var(--ink);font:14px/1.45 system-ui}
@@ -7866,7 +7866,7 @@ html.eb-fin .vfc-w [data-f]{display:none!important}   /* v9.435 nella finestra s
 .idmot{display:grid;gap:8px}.idmot button{all:unset;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:600 13.5px system-ui;color:var(--ink2);cursor:pointer;transition:border-color .15s,background .15s}
 .idmot button:hover{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:var(--soft);color:var(--ink)}
 @media (max-width:1100px){.idgr{grid-template-columns:repeat(2,minmax(0,1fr))}.iddet{grid-template-columns:1fr}.idcom{position:static}}
-@media (max-width:640px){.idgr{grid-template-columns:1fr;gap:14px}#idee .idtop .p{padding:0 12px}.idrg{grid-template-columns:1fr}.idrg img{max-height:150px;object-fit:cover;object-position:right center}
+@media (max-width:640px){.idgr{grid-template-columns:1fr;gap:14px}#idee .idtop .p{padding:0 12px}.idrg{grid-template-columns:1fr}.idrg img{height:auto}.idcmp{font-size:16px}
  .idpro{padding:16px;gap:14px}.ida.g{width:64px;height:64px;font-size:24px}.idst{width:100%;justify-content:space-between;gap:10px}#idee .iddet h1{font-size:20px}.idgb .idbtn{margin-left:0;width:100%;justify-content:center}
  .idcml{max-height:none}.idfi .idbtn{flex:1;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.idc,.idbtn{transition:none}.idc:hover{transform:none}.vfc-btn .vfc-pubb.idluce{animation:none}}
@@ -8673,12 +8673,12 @@ html.ridotta .side.v2 .spiede::before{display:none}
 @media (max-width:760px){.mz-rc[aria-expanded="true"]{padding:8px 10px;margin:6px -10px 0;width:calc(100% + 20px)}.mz-rc[aria-expanded="true"]+.cyprof{margin:0 -10px 10px;padding:14px 14px 16px}}
 
 /* v9.677 Community: Mi piace sotto il commento (tasto piccolo con il numero; acceso quando l'ho messo io) */
-.idcmp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:30px;margin-top:6px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 12.5px system-ui;cursor:pointer;transition:color .15s,border-color .15s,background .15s,transform .1s;font-variant-numeric:tabular-nums}
-.idcmp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.idcmp span:empty{display:none}
-.idcmp.on{color:var(--b);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 12%,transparent)}
-.idcmp:active{transform:scale(.94)}.idcmp:disabled{opacity:.6;cursor:progress}.idcmp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media (hover:hover){.idcmp:hover{color:var(--ink);border-color:color-mix(in srgb,var(--b) 55%,transparent)}}
-@media (max-width:600px){.idcmp{min-height:34px;padding:0 12px 0 10px}}
+.idmipiace{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:30px;margin-top:6px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 12.5px system-ui;cursor:pointer;transition:color .15s,border-color .15s,background .15s,transform .1s;font-variant-numeric:tabular-nums}
+.idmipiace svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.idmipiace span:empty{display:none}
+.idmipiace.on{color:var(--b);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 12%,transparent)}
+.idmipiace:active{transform:scale(.94)}.idmipiace:disabled{opacity:.6;cursor:progress}.idmipiace:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (hover:hover){.idmipiace:hover{color:var(--ink);border-color:color-mix(in srgb,var(--b) 55%,transparent)}}
+@media (max-width:600px){.idmipiace{min-height:34px;padding:0 12px 0 10px}}
 
 /* v9.679 Macro, card "Ultime 4 settimane" da telefono: la barra "Ha fatto / Doveva" stava attaccata alla frase sopra
    (l'etichetta "Ha fatto" finiva a ridosso dell'ultima riga). Ora ha il suo spazio. */

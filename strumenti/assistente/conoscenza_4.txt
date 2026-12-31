@@ -198,7 +198,7 @@ di=La stellina accanto a un titolo, un mercato o un paese lo salva nella tua lis
 de=The star next to a stock, a market or a country saves it to your list.
 li=La lista è nella barra laterale: un tocco apre la scheda, e da lì puoi mettere un alert.
 le=The list is in the sidebar: one tap opens the page, and from there you can set an alert.
-r=alert,azionario,notifiche
+r=alert,notifiche,selezione
 @spazio_agente|sig|-||
 it=Agente EdgeValor;chi sei;sei un'intelligenza artificiale;sei chatgpt;come funzioni;sei un robot;sei umano
 en=EdgeValor Agent;who are you;are you an ai;are you chatgpt;how do you work;are you a robot;are you human

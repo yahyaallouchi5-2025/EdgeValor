@@ -54,6 +54,8 @@
    let nome="";try{nome=az?(document.querySelector(".azdett h3")||{}).textContent||"":(typeof tvInfo=="function"&&tvInfo(F).nome)||"";}catch(_){}nome=(nome||F.split(":")[1]).split("\n")[0];
    bar.querySelector(".ebfin-nome").textContent=" · "+nome.trim().slice(0,40)+" · "+(EN?"window linked to the terminal":"finestra collegata al terminale");
    document.title=nome.trim().slice(0,40)+" · EdgeValor";
+   // v9.747 se il grafico si ridisegna (profilo riletto, mercato cambiato) torna da solo a tutta pagina: prima restava la scheda normale dentro la finestra
+   setInterval(()=>{if(pausa||document.querySelector(".vfc-w.vfc-full"))return;const x=document.querySelector(dove+" .vfc-w .vfc-btn [data-f]");if(x){console.log("[EdgeValor] finestra: di nuovo a tutta pagina");x.click();}},1200);
    vel.hidden=true;console.log("[EdgeValor] finestra: grafico aperto",F,TF||"(timeframe iniziale)");
    controlla();timer=setInterval(controlla,60000);});}
  st(true,"");

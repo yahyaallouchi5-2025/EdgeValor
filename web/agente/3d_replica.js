@@ -99,6 +99,7 @@
   if(/\b(cop[iy]\w*|replic\w*|clon\w*|imit\w*|mirror|mimic|segu(?:o|ire))\b.*\b(investitor[ei]|investors?|gestor[ei]|fund managers?|money managers?)\b|\b(investitor[ei]|investors?|gestor[ei]|fund managers?|money managers?)\b.*\b(cop[iy]\w*|replic\w*|clon\w*|imit\w*|mirror|mimic|segu(?:o|ire))\b|\b(miglior[ei]?|best|top) (gestor[ei]|fund managers?|money managers?)\b/.test(t)&&!/\b(cot|cftc|future|speculator\w*|oro|gold|euro|dollar\w*|segnal\w*|signals?)\b/.test(t))return analizza(ordine()[0],passo,true);
   if(/\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b.*\b(portafogl\w*|portfolio)\b|\b(portafogl\w*|portfolio)\b.*\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b/.test(t)&&!/\b(modello|model|edgevalor|conservativ\w*|moderat\w*|aggressiv\w*|conservative|aggressive)\b/.test(t))return analizza(ordine()[0],passo,true);
   return null;}
- A.re={portafogli,metti:x=>{K=x||null;},ricarica:()=>{MI=null;NQ=null;for(const t in TI)delete TI[t];},studio,domanda,analizza,dentro,chiHa,confronta,accordo,adesso,quali};
+ // v9.747 sette: il file delle Magnifiche 7 della scheda Azionario (indirizzo fisso, stesso lettore dei portafogli)
+ A.re={sette:()=>file("mag7.json"),portafogli,metti:x=>{K=x||null;},ricarica:()=>{MI=null;NQ=null;for(const t in TI)delete TI[t];},studio,domanda,analizza,dentro,chiHa,confronta,accordo,adesso,quali};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

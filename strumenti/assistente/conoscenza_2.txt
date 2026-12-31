@@ -318,7 +318,7 @@ di=Le azioni americane dichiarate alla SEC da 13 grandi investitori, con le moss
 de=The US stocks reported to the SEC by 13 major investors, with their most recent moves.
 li=Il modulo esce fino a 45 giorni dopo la fine del trimestre: serve a capire le idee di fondo, non a copiare il momento.
 le=The filing comes out up to 45 days after the quarter ends: it helps understand the long-term ideas, not copy the timing.
-r=insider,azionario,fondamentali
+r=insider,fondamentali,selezione
 @mag7|azioni|.m7|t|P
 it=Magnifiche 7;le sette magnifiche;big tech;magnificent seven;peso delle magnifiche 7;concentrazione dell'indice
 en=Magnificent 7;magnificent seven;big tech;mag 7;index concentration;weight of the magnificent 7
@@ -326,7 +326,7 @@ di=Apple, Microsoft, Nvidia, Amazon, Alphabet, Meta e Tesla: da sole pesano circ
 de=Apple, Microsoft, Nvidia, Amazon, Alphabet, Meta and Tesla: on their own they weigh about a third of the S&P 500.
 li=Si vede quanto del movimento dell'indice viene da loro. Se spingono solo loro, il rialzo ha basi più strette.
 le=You can see how much of the index move comes from them. If only they push, the rise has a narrower base.
-r=ampiezza,azionario,fondamentali
+r=fondamentali,ampiezza,capit
 @ampiezza|azioni|.azset||P
 it=Ampiezza del mercato;quanti titoli sono in rialzo;partecipazione al rialzo;breadth;titoli sopra la media a 200
 en=Market breadth;how many stocks are rising;participation;breadth;stocks above the 200-day average
@@ -358,7 +358,7 @@ di=Le aziende entrate in borsa da poco.
 de=The companies that recently went public.
 li=Hanno poca storia: trend e stagionalità non si possono ancora misurare e i prezzi oscillano di più.
 le=They have little history: trend and seasonality cannot be measured yet and prices swing more.
-r=azionario,vol,fondamentali
+r=capit,vol,selezione
 @capit|azioni|!titolo|tc|
 it=Capitalizzazione;valore di mercato;quanto vale l'azienda in borsa;market cap
 en=Market capitalisation;market cap;market value;how much the company is worth
@@ -366,4 +366,4 @@ di=Il valore di tutta l'azienda in borsa: prezzo per numero di azioni.
 de=The value of the whole company on the market: price times number of shares.
 li=Le aziende grandi oscillano meno e si scambiano facilmente; le piccole si muovono di più in entrambe le direzioni.
 le=Large companies swing less and are easy to trade; small ones move more in both directions.
-r=azionario,mag7,vol
+r=mag7,indice,fondamentali
