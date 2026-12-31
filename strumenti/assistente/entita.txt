@@ -73,7 +73,7 @@ c|ICP|internet computer;icp|internet computer;icp
 c|ETC|ethereum classic|ethereum classic
 c|ATOM|cosmos|cosmos
 c|APT|aptos|aptos
-i|FTSEMIB.MI|ftse mib;ftsemib;borsa italiana;borsa di milano;piazza affari;mib|ftse mib;ftsemib;italian stock market;milan stock exchange
+i|FTSEMIB.MI|ftse mib;ftsemib;borsa italiana;borsa di milano;piazza affari;mib;indice italiano|ftse mib;ftsemib;italian stock market;milan stock exchange;italian index;italian stocks
 i|^GDAXI|dax;dax 40;borsa tedesca;borsa di francoforte|dax;dax 40;german stock market
 i|^STOXX50E|euro stoxx 50;eurostoxx;euro stoxx;eurostoxx 50;borsa europea;borse europee|euro stoxx 50;eurostoxx;european stocks;european stock market
 i|^FTSE|ftse 100;borsa di londra;borsa inglese|ftse 100;london stock exchange;uk stocks
