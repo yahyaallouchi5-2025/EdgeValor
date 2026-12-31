@@ -408,6 +408,20 @@ def registratore_ore(adesso, prova=None):
     return None
 
 
+AVVISI_AZIONI = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/allerte-mercato?prova=1"
+
+
+def avvisi_azioni(prova=None):
+    """v9.725 (31/12/2026) gli avvisi sulla watchlist (Forza, acquisti di gruppo, grossi investitori) leggono davvero i dati? La funzione risponde con quanti
+    titoli e fondi ha letto, senza mandare niente. Prima leggeva file spostati e nessuno se ne accorgeva. None = funziona."""
+    try:
+        js = prova() if prova else _json(AVVISI_AZIONI)
+    except Exception as e:
+        return "Avvisi azioni: la funzione allerte-mercato non legge i dati delle azioni (%s)." % type(e).__name__
+    vuoti = [n for k, n in (("forza", "Forza"), ("investitori", "grossi investitori")) if not (js or {}).get(k)]
+    return "Avvisi azioni: nessun dato letto per %s, quegli avvisi non partono." % " e ".join(vuoti) if vuoti else None
+
+
 # v9.241 CANDELE GIORNALIERE DEL GRAFICO (ramo orari, pubblico/d1): controllo di Ya del 05/12/2026 dopo la candela
 #   di Bitcoin "di lunedi'" vista il sabato. Un mercato per tipo: cripto (tutti i giorni di calendario UTC), forex e
 #   azioni USA (giorni di borsa). Anomalia se: una data e' nel futuro, mancano giorni recenti, il file e' fermo.
@@ -688,7 +702,7 @@ def eventi_automatici(eventi):
 # --------------------------------------------------------------------------- registro anomalie (v9.13)
 AREE = (("Sito", ("Sito ", "stato.json", "Ultimo aggiornamento del sito")), ("Fonti", ("Fonte ",)),
         ("COT", ("Report COT", "Data dell'ultimo COT")), ("Telegram", ("Riepilogo COT", "Opportunità Telegram")),
-        ("Azionario", ("Azionario", "azioni/indice", "Titoli tolti", "Prezzi fermi da")),
+        ("Azionario", ("Azionario", "Avvisi azioni:", "azioni/indice", "Titoli tolti", "Prezzi fermi da")),
         ("Prezzi live", ("Prezzi live", "live.json")), ("Workflow", ("Ultimo giro",)), ("Archivio", ("Archivio",)),
         ("Stagionalità", ("Stagionalita'", "Indice della stagionalita'")), ("Accesso", ("Accesso con Google",)),
         ("Terminale", ("Terminale: ",)), ("Portafogli", ("Portafogli:",)),
@@ -1348,7 +1362,7 @@ def main(argv):
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google(), az_stato=az_stato,
-                    ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso)] + candele_d1(adesso) if x) or None,
+                    ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso), avvisi_azioni()] + candele_d1(adesso) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
                     gi=_stato_o_file(MILIARDARI, adesso),   # v9.578 prima il riassunto pubblico, poi il file intero
                     m7=_stato_o_file(MAG7, adesso),
