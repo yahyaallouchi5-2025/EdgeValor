@@ -175,6 +175,12 @@ def test_le_risposte_avanzate():
 
 
 @NODE
+def test_le_formule_fisse():
+    """v9.720: stessa definizione e stessi numeri in italiano e in inglese, nessuna domanda presa per sbaglio."""
+    node("agente_formule_9720.js")
+
+
+@NODE
 def test_i_conti_dello_statistico():
     node("agente_statistica_9700.js")
 

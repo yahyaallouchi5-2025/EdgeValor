@@ -25,6 +25,7 @@
   GIU0=["2001-01-03","2001-01-31","2001-03-20","2001-04-18","2001-05-15","2001-06-27","2001-08-21","2001-09-17","2001-10-02","2001-11-06","2001-12-11","2002-11-06","2003-06-25","2007-09-18","2007-10-31","2007-12-11","2008-01-22","2008-01-30","2008-03-18","2008-04-30","2008-10-08","2008-10-29","2008-12-16","2019-07-31","2019-09-18","2019-10-30","2020-03-03","2020-03-16"];
  let FED=null;async function mosseFed(){if(FED)return FED;const L=SU0.map(d=>[d,1]).concat(GIU0.map(d=>[d,-1]));try{const b=(typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/")+"orari/pubblico/d1/DFF.FRED.json",j=await fetch(b).then(r=>r.ok?r.json():null),x=j&&j.d||[];for(let i=1;i<x.length;i++){const v=x[i][4]-x[i-1][4];if(Math.abs(v)>=.15&&x[i][0]>"2021-06-30"&&(i+3>=x.length||Math.abs(x[i+3][4]-x[i][4])<.1))L.push([x[i-1][0],Math.sign(v)]);}}catch(e){}
   L.sort((a,b)=>a[0]<b[0]?-1:1);L.forEach((m,i)=>{const p=L[i-1];m[2]=!p||p[1]!=m[1]||Date.parse(m[0])-Date.parse(p[0])>400*864e5?1:0;});return FED=L;}
+ A.mosseFed=mosseFed;                                                             // le usa anche 7e_formule.js
  // che cosa stava facendo la Fed in un mese: 1 alzava, -1 tagliava, 0 ferma (nessuna mossa da 9 mesi)
  const statoFed=(L,ym)=>{const m=L.filter(x=>x[0].slice(0,7)<=ym).pop();return m&&Date.parse(ym+"-28")-Date.parse(m[0])<275*864e5?m[1]:0;};
 
