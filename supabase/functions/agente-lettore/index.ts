@@ -8,12 +8,10 @@
 //   {"gettone":"...","esito":"riuscito"|"rotto"|"su"|"giu"}  -> com'e' andata (libreria)
 //   {"d","l","n","cura":1} e poi {"d","l","n","cura":{"programma","risposta"}}  -> solo per il fondatore: prima scrive con calma, poi rilegge la risposta
 //   VERA uscita dal suo programma e la corregge. Serve a riempire la libreria con risposte rilette, non al volo (Ya, 31/12/2026).
-//   {"d","l","c","dossier":"fatti misurati dal terminale","dialogo":[{"u":"domanda","a":"risposta nostra"}]}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
 // Se manca la chiave, i crediti sono finiti o il modello non risponde entro 20 secondi: {no:"guasto"} e risponde l'agente interno.
 // SEGRETI (nei Secret delle Edge Functions, mai nel codice): ANTHROPIC_API_KEY, SUPABASE_SERVICE_ROLE_KEY.
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
-import { ANALISTA } from "./analista.ts";
 
 const URL_DB = Deno.env.get("SUPABASE_URL")!, CHIAVE_DB = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const MODELLO = "claude-haiku-5-5";
@@ -59,7 +57,6 @@ const PREP: [RegExp, string][] = [[/\b(?:dell|del|dello|della|dei|degli|delle|di
   [/\b(?:dall|dal|dallo|dalla|da) (?=@)/g, "da "], [/\b(?:nell|nel|nello|nella|in) (?=@)/g, "in "], [/\b(?:l|il|lo|la|i|gli|le|the) (?=@)/g, ""], [/\b(salit|sces|andat|cresciut|rimast|stat|arrivat|pers|chius)[oaie]\b/g, "$1"]];
 const VERSI = /\b(?:sopra|sotto|above|below|compr\w*|vend\w*|buy\w*|sell\w*|prima|dopo|before|after|meglio|peggio|better|worse|piu|meno|more|less|se|if|contro|versus|vs|poi|then)\b/;
 const DEBOLI = new Set("un uno una mi ti si ci e ed o a an and of to me you please per favore dimmi puoi sai vorrei sapere tell can could ciao hi ma che".split(" "));
-const leggi = (s: string): unknown => { try { const x = JSON.parse(s); return x && (Array.isArray(x.p) || x.guardia) ? x : null; } catch { return null; } };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function sagoma(n: string, nomi: { w: string; k: string }[]): { s: string; k: string[] } | null {
   const L = nomi.map((x) => ({ w: norma(String(x?.w || "")), k: String(x?.k || "") })).filter((x) => x.w && /^[\^A-Z0-9][\^A-Z0-9.=-]{0,14}$/.test(x.k))
@@ -89,7 +86,7 @@ Deno.serve(async (req) => {
   const u = await utenteDa(req);
   if (!u) return esci({ no: "accesso" }, 401);
   let b: Record<string, unknown>;
-  try { const t = await req.text(); if (t.length > 26000) return esci({ errore: "troppo lungo" }, 413); b = JSON.parse(t); } catch { return esci({ errore: "json" }, 400); }
+  try { const t = await req.text(); if (t.length > 16000) return esci({ errore: "troppo lungo" }, 413); b = JSON.parse(t); } catch { return esci({ errore: "json" }, 400); }
   try {
     if (b.gettone) {
       if (/^[0-9a-f-]{36}$/.test(String(b.gettone)) && ["riuscito", "rotto", "su", "giu"].includes(String(b.esito))) await rpc("agente_lettore_esito", { p_gettone: b.gettone, p_esito: b.esito });
@@ -100,7 +97,7 @@ Deno.serve(async (req) => {
     const chiave = Deno.env.get("ANTHROPIC_API_KEY") || "", n = norma(d), impronta = n.slice(0, 600), parole = [...new Set(n.split(" ").filter((w) => w.length > 2 && !VUOTE.has(w)))].slice(0, 40);
     const lib = !c.length && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
     const nomi = (Array.isArray(b.n) ? b.n : []).slice(0, 4) as { w: string; k: string }[], sg = lib ? sagoma(n, nomi) : null;
-    let p = await rpc("agente_lettore_prendi", { p_utente: u, p_impronta: impronta, p_parole: parole, p_lingua: l, p_libreria: lib && !b.nuovo && !b.cura && !b.dossier, p_sagoma: sg?.s || null, p_solo: !!b.solo || !chiave });
+    let p = await rpc("agente_lettore_prendi", { p_utente: u, p_impronta: impronta, p_parole: parole, p_lingua: l, p_libreria: lib && !b.nuovo && !b.cura, p_sagoma: sg?.s || null, p_solo: !!b.solo || !chiave });
     if (!p.ok) return esci({ no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
     // dalla libreria; finche' le versioni sono meno di 3, una volta su tre se ne chiede una nuova, cosi' la stessa domanda non ha sempre le stesse parole
     let pronta: Record<string, unknown> | null = null;
@@ -113,30 +110,6 @@ Deno.serve(async (req) => {
       if (!p.ok) return esci(pronta || { no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
     }
     if (b.solo || !chiave) return esci({ no: "spento" });
-    // L'ANALISTA (v9.715): il terminale manda i fatti gia' misurati, il modello ragiona e scrive. Niente libreria: i numeri cambiano ogni giorno
-    if (b.dossier) {
-      const fatti = String(b.dossier).slice(0, 16000), sbaglio = String(b.sbaglio || "").slice(0, 600);
-      const dia = (Array.isArray(b.dialogo) ? b.dialogo : []).slice(-6).map((x: Record<string, unknown>) => ({ u: pulisci(x?.u, 300), a: String(x?.a || "").replace(/[<>]/g, " ").slice(0, 900) }));
-      const testo = [dia.length ? "The conversation so far, oldest first:\n" + dia.map((x) => (x.u ? "User: " + x.u + "\n" : "") + "You: " + x.a).join("\n") : "",
-        `today: ${new Date().toISOString().slice(0, 10)}\nlanguage of every word you write: ${l == "en" ? "English" : "Italian"}\n<dossier>\n${fatti.replace(/<\/?(?:dossier|message)>/g, " ")}\n</dossier>\n<message>\n${d.replace(/[<>]/g, " ")}\n</message>`,
-        sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : ""].filter(Boolean).join("\n\n");
-      let j: Record<string, any> = {}, errore = "", risposta: unknown = null; const t0 = Date.now();
-      try {
-        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(32000), headers: { "x-api-key": chiave, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: MODELLO, max_tokens: 7000, thinking: { type: "adaptive" }, output_config: { effort: "medium" }, system: [{ type: "text", text: ANALISTA, cache_control: { type: "ephemeral", ttl: "1h" } }], messages: [{ role: "user", content: testo }] }) });
-        j = await r.json().catch(() => ({}));
-        if (!r.ok) errore = `HTTP ${r.status} ${j?.error?.type || ""} ${String(j?.error?.message || "").slice(0, 120)}`;
-        else { const s = ((j.content || []) as { type: string; text?: string }[]).filter((x) => x.type == "text").map((x) => x.text).join(""), a = s.indexOf("{"), z = s.lastIndexOf("}"); risposta = leggi(s.slice(a, z + 1)) || leggi(s.slice(a, z + 1).replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"));
-          // virgolette non protette o testo libero: si tengono comunque i paragrafi, senza tabella e grafici
-          if (!risposta) { const p = (/"p"\s*:\s*\[([\s\S]*?)\]\s*,\s*"(?:tabella|grafici|s|guardia)"/.exec(s) || [])[1], L = p ? p.split(/"\s*,\s*"/).map((x) => x.replace(/^\s*"|"\s*$/g, "").replace(/\\"/g, '"').replace(/\\n/g, " ").trim()) : a < 0 ? s.replace(/```\w*/g, "").split(/\n{2,}/) : []; const b2 = L.map((x) => x.trim()).filter((x) => x.length > 20).slice(0, 5); if (b2.length) risposta = { p: b2, tabella: null, grafici: [], s: [], guardia: null }; }
-          if (!risposta) { errore = "analista: risposta non leggibile (" + (j.stop_reason || "") + ")"; console.error("[agente-lettore] testo", s.slice(0, 300)); } }
-      } catch (e) { errore = e instanceof Error && e.name == "TimeoutError" ? "tempo scaduto" : "rete: " + String(e).slice(0, 80); }
-      const us = j.usage || {}, t = { t_in: us.input_tokens || 0, t_cache: us.cache_read_input_tokens || 0, t_scritti: us.cache_creation_input_tokens || 0, t_out: us.output_tokens || 0 };
-      const dollari = (t.t_in * PREZZI.in + t.t_cache * PREZZI.cache + t.t_scritti * PREZZI.scritti + t.t_out * PREZZI.out) / 1e6;
-      await rpc("agente_lettore_registra", { p: { ...t, dollari, errore: errore || null, libreria: false, domanda: d, impronta, parole, lingua: l, programma: "" } }).catch((e) => console.error("[agente-lettore] conto", e));
-      if (errore) { console.error("[agente-lettore]", errore); await rpc("agente_lettore_restituisci", { p_utente: u }).catch(() => {}); return esci({ no: "guasto" }); }
-      return esci({ risposta, restano: p.restano, premium: p.premium, ms: Date.now() - t0, costo: dollari });
-    }
     const cura = b.cura && (p.restano || 0) > 200 ? (b.cura as Record<string, unknown>) : null;       // piu' di 200 al giorno: solo il fondatore
     if (b.cura && !cura) return esci({ no: "accesso" });
     const bozza = cura && typeof cura == "object" && cura.programma ? { p: String(cura.programma).slice(0, 9000), r: String(cura.risposta || "").slice(0, 3000) } : null;

@@ -66,7 +66,7 @@
  // v9.713 (Ya, 31/12/2026: "devo acconsentire ogni volta per parlare"): Safari richiede il microfono a ogni apertura, finche' non lo si consente per sempre dalle sue
  // impostazioni. La richiesta non si puo' evitare dal sito: quando si vede comparire per la seconda volta (l'ascolto parte in ritardo) si spiega una volta sola come toglierla
  let CHIESTO=0;const attesa=ms=>{if(!SAFARI&&!IOS||ms<1100||CHIESTO)return;CHIESTO=1;try{const n=+localStorage.getItem("ebMicChiesto")||0;localStorage.setItem("ebMicChiesto",n+1);}catch(e){}},
-  consiglio=()=>{try{if(+localStorage.getItem("ebMicChiesto")!=2)return;localStorage.setItem("ebMicChiesto",3);}catch(e){return;}avviso(T("Per non dover acconsentire ogni volta:","To avoid giving permission every time:"),PASSI.mic());};
+  consiglio=()=>{if(INAPP)return;try{if(+localStorage.getItem("ebMicChiesto")!=2)return;localStorage.setItem("ebMicChiesto",3);}catch(e){return;}avviso(T("Per non dover acconsentire ogni volta:","To avoid giving permission every time:"),PASSI.mic());};
  function ascolta(lingua,{parziale=()=>{},partito=()=>{},suono=()=>{}}={}){return new Promise(async fine=>{try{
    if(!SR){fine({err:TASTIERA()});return;}fermaAscolto();let finale="",ultimo="",chiuso=false,sil=0,g=0;const r=rec=new SR();r.lang=lingua=="en"?"en-US":"it-IT";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
    nero("voce: preparo il microfono");

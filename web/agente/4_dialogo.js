@@ -303,11 +303,11 @@
   // "quanto e' salito nell'ultimo mese?" subito dopo aver parlato dell'oro: si intende l'oro
   else if(M.o&&["m","c","f","i","t"].includes(M.o.t)&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!A.oggetti(q).O.length&&NUDA.test(A.norma(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()))q=String(q).replace(/[?.!\s]+$/,"")+" "+con(M.o,0,1).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&")+"?";const k=A.lt.comando(q)||(!opz.pm&&!opz.corr&&!opz.una&&!opz.seg?aMe(q):null);if(k)return M.r=k;}const q1=!opz.pm&&!opz.corr&&!opz.una&&!opz.seg?variazione(q):q;const fuori=!opz.pm&&!opz.corr&&!opz.una&&!opz.seg;
   // "analisi a 360 gradi" (7b_disegni.js): di tutti i mercati, oppure del mercato di cui si stava parlando
-  const gi=A.di&&fuori?A.di.giro(q,M.o):null;if(gi&&gi.tutti){await S.aggiorna();const w=await A.di.tutto(null);if(w){M.o=null;M.n=(M.n||0)+1;const x=A.lt&&!opz.interno?await A.lt.migliora(q,w,opz.passo):w;return M.r=x||w;}}if(gi&&gi.q)q=gi.q;let r=await chiedi0(gi&&gi.q||q1,opz);if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
+  const gi=A.di&&fuori?A.di.giro(q,M.o):null;if(gi&&gi.tutti){await S.aggiorna();const w=await A.di.tutto(null);if(w){M.o=null;return M.r=w;}}if(gi&&gi.q)q=gi.q;let r=await chiedi0(gi&&gi.q||q1,opz);if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return w;}}
-  if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
+  if(A.lt&&fuori&&!opz.interno&&!gi){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   try{return A.gd&&fuori?A.gd.onesta(q,r):r;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
   if(A.qu&&!opz.pm&&!opz.forza&&!opz.seg&&!opz.corr){let z=null;try{await S.aggiorna();const u=String(q||"").trim().slice(0,600);S.lingua(A.linguaParole(u)||(M.n?S.lingua():typeof EB_LANG!="undefined"?EB_LANG:"it"));const OG=u?A.oggetti(u).O:[];z=u?(A.gd&&A.gd.guarda(u,OG,M))||A.qu.premesse(u,OG):null;}catch(e){console.warn("[EdgeValor] agente: premesse",e);try{radice.ebErrore&&ebErrore("Agente, premesse",e);}catch(_){}}
