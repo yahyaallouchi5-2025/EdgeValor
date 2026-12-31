@@ -58,8 +58,8 @@ function ebFrasi(s){for(const [a,b] of EB_FR)s=s.split(a).join(b);return s;}
   let o=EB_EN[k];if(o!=null)return o;
   const nn=k.match(NUM);
   if(nn){const sc=k.replace(NUM,"#"),v=EB_EN[sc];if(v!=null){let i=0;return v.replace(/#/g,()=>nn[i++]??"");}}
-  for(const [r,s] of EB_RX){if(r.test(k))return k.replace(r,s);}
   for(const [r,v] of FISSE){const m=r.exec(k);if(m){let i=1;return v.replace(/#/g,()=>m[i++]??"");}}
+  for(const [r,s] of EB_RX){if(r.test(k))return k.replace(r,s);}
   if(prof<3)for(const sp of SEP){if(k.includes(sp)){const p=k.split(sp);let cambia=false;
     const t=p.map(x=>{const y=cerca(x.trim(),prof+1);if(y!=null&&y!=x.trim()){cambia=true;return x.replace(x.trim(),y);}return x;});
     if(cambia)return t.join(sp);}}
