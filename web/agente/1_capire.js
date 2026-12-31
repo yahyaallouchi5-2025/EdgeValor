@@ -76,7 +76,7 @@
     if(!r&&n==1&&/s$/.test(k)&&k.length>4&&TITOLI&&TITOLI.has(k.slice(0,-1)))r=[{t:"t",k:TITOLI.get(k.slice(0,-1))}];   // "apple s", "nvidias"
     if(r&&k=="e on"&&!/\be\.\s?on\b/i.test(q))r=null;
     if(r)preso={r,n};}
-   if(!preso&&COMUNI.has(P[i])&&i&&/^(azion|titol|stock|share|ticker|societ|aziend|compan)/.test(P[i-1]))preso={r:[{t:"t",k:COMUNI.get(P[i])}],n:1};
+   if(!preso&&COMUNI.has(P[i])&&!falso(P[i],testo,q)&&i&&/^(azion|titol|stock|share|ticker|societ|aziend|compan)/.test(P[i-1]))preso={r:[{t:"t",k:COMUNI.get(P[i])}],n:1};
    if(!preso&&TICK){const g=grezze.find(x=>x.toLowerCase()==P[i]);                                             // sigla del titolo: AAPL, ENI.MI
     if(g){const G=g.toUpperCase();if(TICK.has(G)&&!/^\d+$/.test(G)&&!SIGLE.has(G)&&((g==G&&!tutteMaiuscole&&G.length>1)||(G.length>=4&&!PAROLE.has(P[i]))))preso={r:[{t:"t",k:TICK.get(G)}],n:1};}}
    if(!preso&&P[i].length>=5&&!PAROLE.has(P[i])){let best=null;const mx=P[i].length>=9?2:1;                      // errore di battitura
@@ -189,7 +189,7 @@
   L_EN=new Set("the an is are was were what how when which who why where of on at for with from to do does did can my your you it this that today now mean means show tell explain open give take more less should would will if and or than about buy sell work works better worse best worst have has i'm got get lost lose losing scam scammed been had not there they we some any please help need want into out much many make up down same week weeks month months year years every because then instead really just only took day days trades revenge time high fee when goes".split(" ")),
   DOPPIE=new Set(["all","per","come"]);                                     // v9.735 parole che esistono in tutte e due: valgono mezzo voto
  function linguaDi(P,l){let i=0,e=0;P.filter((w,k)=>!(w=="on"&&P[k+1]=="chain"||w=="chain"&&P[k-1]=="on")).forEach(w=>{if(L_IT.has(w))i+=DOPPIE.has(w)?.5:1;if(L_EN.has(w))e++;});if(i!=e)return i>e?"it":"en";const d=l[1]-l[0];return Math.abs(d)>2.5&&P.length>1?(d>0?"en":"it"):null;}
- const linguaParole=q=>{let i=0,e=0;parole(q).forEach(w=>{if(L_IT.has(w))i+=DOPPIE.has(w)?.5:1;if(L_EN.has(w))e++;});return i==e||i==.5&&!e?null:i>e?"it":"en";};
+ const linguaParole=q=>{let i=0,e=0;parole(q).forEach(w=>{if(L_IT.has(w))i+=DOPPIE.has(w)?.5:1;if(L_EN.has(w))e++;});return i==e||i==.5&&!e?(/[àèìòùé]/i.test(String(q||""))?"it":null):i>e?"it":"en";};   // "Nvidia è sopravvalutata?": nessuna parola comune, ma l'accento e' italiano
  // i numeri come li scrive chi chiede: 10,000 · 1,500.50 · 4.125% (inglese) e 10.000 · 1.500,50 · 4,125% (italiano) -> formato italiano, quello che norma() legge
  const ACC=/^\s*(?:€|\$|£|euros?\b|eur\b|usd\b|dollar[io]?s?\b)(?!\s*(?:al|a|per|\/)\s*l(?:itr|iter|\b))/i,DAV=/(?:€|\$|£|\beur|\busd)\s*$/i;
  // numeri detti a parole (chi detta a voce): "l'uno per cento", "twenty thousand", "quindicimila", "cinquecento euro", "s and p five hundred"

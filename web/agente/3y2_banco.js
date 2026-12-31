@@ -75,7 +75,7 @@ A.banco=function(D,lin){
  ev.mercato=id=>ev.mercati().find(m=>m.id==id)||null;ev.azione=id=>ev.azioni().find(m=>m.id==id)||null;
  const TIPI={m:"mercato",c:"crypto",f:"cambio",i:"indice",t:"azione",p:"paese"};
  ev.trova=testo=>{let L=A.oggetti(String(testo)).O.filter(o=>TIPI[o.t]).map(o=>({id:o.k,tipo:TIPI[o.t],nome:nome(o)}));if(!L.length){const k=A.norma(testo).trim().split(" ").filter(w=>w.length>2);if(k.length)L=A.ta.righe("t").filter(w=>k.every(z=>(" "+A.norma(w.n)+" ").includes(" "+z))).slice(0,6).map(w=>({id:w.o.k,tipo:"azione",nome:w.n}));}return L;};
- const ogg=id=>{const m=A.ta.righe("m").find(w=>w.o.k==id);if(m)return m.o;const t=A.ta.righe("t").find(w=>w.o.k==id);if(t)return t.o;const x=A.oggetti(String(id)).O[0];return x||null;};
+ const ogg=id=>{const m=A.ta.righe("m").find(w=>w.o.k==id);if(m)return m.o;const t=A.ta.righe("t").find(w=>w.o.k==id);if(t)return t.o;if(S.titolo&&S.titolo(id))return {t:"t",k:id};const x=A.oggetti(String(id)).O[0];return x||null;};
  // le forme del nome: una risposta scritta per l'oro vale per ogni mercato ("l'oro", "dell'oro", "sull'oro"...)
  ev.forme=id=>{const o=ogg(id);if(!o)return null;const c=p=>nudo(S.con(o,p));return {n:nome(o),il:c(0),di:c("di"),a:c("a"),su:c("su"),da:c("da"),in:c("in")};};
  ev.nome=(id,f,g)=>{const x=ev.forme(id);if(!x)return String(id);const s=x[f||"n"]||x.n;return g?s.charAt(0).toUpperCase()+s.slice(1):s;};
