@@ -334,13 +334,13 @@ D1_GIORNI = 2190   # v9.433 ~6 anni (Ya: indicatori corretti anche sul settimana
 NY = ZoneInfo("America/New_York")
 
 
-def giornaliere(ore, oggi=None, cripto=False):
+def giornaliere(ore, oggi=None, cripto=False, giorni=None):
     """{ts UTC: [o, h, l, c, ...]} orarie -> [[giorno, o, h, l, c]] giornaliere degli ultimi D1_GIORNI giorni.
     v9.221 cripto=True (Ya, sabato 05/12/2026: candela di Bitcoin datata "lunedi' 7 dicembre" mentre era sabato): le cripto
     si scambiano tutti i giorni, quindi il giorno e' quello di calendario UTC (00:00-24:00, come i grafici crypto e come la
     chiusura di ieri di EODHD) e sabato e domenica restano giorni veri. Per tutti gli altri mercati nulla cambia."""
     oggi = oggi or datetime.now(timezone.utc).date()
-    dal = oggi - timedelta(days=D1_GIORNI)
+    dal = oggi - timedelta(days=giorni or D1_GIORNI)     # v9.739 giorni: storia piu' lunga di quella del grafico (candele_dalle_ore)
     g = {}
     for ts in sorted(ore):
         if cripto:
@@ -444,7 +444,7 @@ PUNTA_SALTO, PUNTA_VICINI = 0.25, 0.08     # punta isolata: oltre il 25% dai due
 LIVELLO_SALTO, LIVELLO_TENUTA = 1.4, 0.15  # cambio di livello: rapporto oltre 1,4 che nei 5 giorni dopo resta entro il 15%
 
 
-def ripulisci_lunga(sym, righe):
+def ripulisci_lunga(sym, righe, dalle_ore=None):
     """v9.618 ERRORI DELLA FONTE nella storia lunga di ETF e azioni USA (trovati il 25/12/2026 dalla Stagionalita'
     semplice: EWG prima del 07/05/2014 valeva 60 volte tanto, CPER aveva due giorni con un prezzo sbagliato).
       1) PUNTA ISOLATA: un giorno lontano oltre il 25% sia dal giorno prima sia dal giorno dopo, mentre quei due giorni
@@ -456,7 +456,7 @@ def ripulisci_lunga(sym, righe):
     Solo simboli .US: indici di volatilita' e cripto fanno davvero questi movimenti. Ogni correzione va nel log.
     -> righe nuove (l'elenco ricevuto non viene toccato)."""
     if sym.endswith(".FOREX") and len(righe) > 250:
-        return prezzi_fuori_posto(sym, candele_staccate(sym, righe))
+        return prezzi_fuori_posto(sym, chiusure_copiate(sym, candele_staccate(sym, righe), dalle_ore))
     if not sym.endswith(".US") or len(righe) < 10:
         return righe
     out, tolte = [], []
@@ -505,6 +505,56 @@ def candele_staccate(sym, righe):
     return out
 
 
+COPIA_FINESTRA, COPIA_CORPO = 41, 0.12     # chiusura copiata: corpo tipico (mediana di 41 candele) sotto il 12% dell'escursione; un cambio normale sta tra 0,40 e 0,50
+
+
+def candele_dalle_ore(sym, cartella):
+    """v9.739 {giorno: [o, h, l, c]} costruite dalle candele orarie, con il giorno che chiude alle 17 di New York come nel giornaliero d1. Solo i giorni con
+    almeno 18 ore: un giorno a meta' sarebbe peggio della candela da correggere. {} se le ore mancano."""
+    try:
+        ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))
+    except (OSError, ValueError) as e:
+        log.warning("candele dalle ore di %s non lette (%s)", sym, e)
+        return {}
+    quante = {}
+    for ts in ore or ():
+        g = _giorno_ny(ts)
+        quante[g] = quante.get(g, 0) + 1
+    return {r[0]: r[1:5] for r in giornaliere(ore or {}, giorni=40 * 366) if quante.get(r[0], 0) >= 18}
+
+
+def chiusure_copiate(sym, righe, dalle_ore=None):
+    """v9.739 CAMBI (trovato il 31/12/2026: l'Agente contava 50 "martelli" l'anno su EUR/USD tra il 2010 e il 2020 e 10 negli altri anni).
+    Per anni interi la fonte scrive come CHIUSURA l'apertura dello stesso giorno: EUR/USD 2010-2022, EUR/CHF 2010-2025, AUD/NZD 2011-2026. Il confronto con
+    le candele orarie lo conferma: apertura, massimo e minimo giusti, chiusura fuori di 30 punti base. Tutto quello che usa le chiusure era in ritardo di un giorno.
+    COME SI CORREGGE: 1) dove ci sono le candele orarie (dalla fine del 2009) la candela si rifa' da quelle (`dalle_ore`, funzione chiamata solo se serve):
+    AUD/NZD ha sbagliati anche massimo e minimo. 2) altrimenti: un cambio e' aperto 24 ore, quindi la chiusura vera e' l'apertura della candela dopo. Se dopo il fine settimana il prezzo riapre fuori
+    dalla candela, si usa l'estremo piu' vicino (la chiusura non puo' stare fuori dal massimo e dal minimo del suo giorno).
+    Si tocca solo la candela senza corpo dentro un periodo in cui sono quasi tutte senza corpo: un doji vero in un periodo normale resta com'e'.
+    Metalli a pronti esclusi (aperture non affidabili). L'ultima candela non ha una candela dopo: resta com'e'."""
+    if sym[:3] in ("XAU", "XAG", "XPT", "XPD") or len(righe) < 250:
+        return righe
+    corpo = [abs(r[4] - r[1]) / (r[2] - r[3]) if r[2] > r[3] else None for r in righe]
+    m, n, out, quante, ore, rifatte = COPIA_FINESTRA // 2, len(righe), [list(r) for r in righe], [], None, 0
+    for i in range(n):
+        if corpo[i] is None or corpo[i] >= COPIA_CORPO:
+            continue
+        v = sorted(x for x in corpo[max(0, i - m):i + m + 1] if x is not None)
+        if v[len(v) // 2] >= COPIA_CORPO:
+            continue
+        if ore is None:
+            ore = (dalle_ore() if dalle_ore else None) or {}
+        if righe[i][0] in ore:
+            out[i][1:5] = ore[righe[i][0]]
+            rifatte += 1
+        elif i + 1 < n:
+            out[i][4] = min(max(righe[i + 1][1], righe[i][3]), righe[i][2])
+        quante.append(righe[i][0])
+    if quante:
+        log.warning("storia lunga di %s: %d chiusure copiate dall'apertura (dal %s al %s), %d candele rifatte dalle ore", sym, len(quante), quante[0], quante[-1], rifatte)
+    return out
+
+
 FUORI_VOLTE, FUORI_MIN = 8, 0.03           # prezzo fuori posto: oltre 8 volte il movimento giornaliero tipico, comunque oltre il 3%
 
 
@@ -542,7 +592,7 @@ def storia_lunga(sym, cartella):
     """[[giorno, o, h, l, c]] salvati da salva_storia_lunga ([] se non ci sono), ripuliti dagli errori della fonte
     (ripulisci_lunga): la correzione vale subito per il grafico a storia lunga e per la Stagionalita' semplice,
     senza aspettare il prossimo scarico completo (ogni 30 giorni)."""
-    return ripulisci_lunga(sym, _lunga_salvata(sym, cartella).get("d") or [])
+    return ripulisci_lunga(sym, _lunga_salvata(sym, cartella).get("d") or [], lambda: candele_dalle_ore(sym, cartella))
 
 
 def storia_lunga_da_scaricare(sym, cartella, oggi=None):
