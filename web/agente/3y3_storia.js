@@ -56,7 +56,7 @@
  // seguito: frase breve, dopo un calcolo della stessa famiglia
  const ctx=(k,r,O)=>U&&U.k==k&&(SEG.test(r.t)||r.parole<9)?U:null;
  const agAn=(a,b)=>(Date.parse(b)-Date.parse(a))/31557600000,annuo=(a,b,y)=>y>.95?banco().annuo(a,b,y):null;
- const fuori=(P,o)=>P?"":tx(`${maiu(nome(o))}: nel terminale non c'è una storia di prezzi giornaliera, quindi questo conto non lo posso fare.`,`${maiu(nome(o))}: the terminal has no daily price history for it, so I cannot do this calculation.`);
+ const fuori=(P,o)=>P?"":!S.prem()?tx(`Con la storia dei prezzi ${S.con(o,"di",1)} lo calcolo giorno per giorno: è nel piano Premium.`,`With the price history of ${S.con(o,0,1)} I work it out day by day: it is in the Premium plan.`):tx(`${maiu(nome(o))}: nel terminale non c'è una storia di prezzi giornaliera, quindi questo conto non lo posso fare.`,`${maiu(nome(o))}: the terminal has no daily price history for it, so I cannot do this calculation.`);
  const H={},ag=(k,b,f)=>{H[k]={b,f};};
 
  // ================================================================= QUANTO HA RESO TRA DUE DATE

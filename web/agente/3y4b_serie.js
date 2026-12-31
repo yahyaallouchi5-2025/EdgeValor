@@ -15,7 +15,7 @@
 (function(radice){
  "use strict";
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa;if(!A.gc)return;
- const {tx,nu,pc,B,data,esci,unisci,maiu,num,z1,P1,volte,banco,mercati,M1,nome,su,il,Il,di,prz,tieni,ctx}=A.gc.x,ag=A.gc.ag,fuori=o=>tx(`${maiu(nome(o))}: nel terminale non c'è una storia di prezzi giornaliera, quindi questo conto non lo posso fare.`,`${maiu(nome(o))}: the terminal has no daily price history for it, so I cannot do this calculation.`),oggi=()=>new Date().toISOString().slice(0,10);
+ const {tx,nu,pc,B,data,esci,unisci,maiu,num,z1,P1,volte,banco,mercati,M1,nome,su,il,Il,di,prz,tieni,ctx}=A.gc.x,ag=A.gc.ag,fuori=o=>!S.prem()?tx(`Con la storia dei prezzi ${S.con(o,"di",1)} lo calcolo giorno per giorno: è nel piano Premium.`,`With the price history of ${S.con(o,0,1)} I work it out day by day: it is in the Premium plan.`):tx(`${maiu(nome(o))}: nel terminale non c'è una storia di prezzi giornaliera, quindi questo conto non lo posso fare.`,`${maiu(nome(o))}: the terminal has no daily price history for it, so I cannot do this calculation.`),oggi=()=>new Date().toISOString().slice(0,10);
  const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
 
  // rendimento di ogni anno solare, dalla chiusura di fine anno a quella dopo; l'anno in corso e' segnato
