@@ -308,6 +308,7 @@
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return w;}}
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
+  if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
   try{return A.gd&&fuori?A.gd.onesta(q,r):r;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
   if(A.qu&&!opz.pm&&!opz.forza&&!opz.seg&&!opz.corr){let z=null;try{await S.aggiorna();const u=String(q||"").trim().slice(0,600);S.lingua(A.linguaParole(u)||(M.n?S.lingua():typeof EB_LANG!="undefined"?EB_LANG:"it"));const OG=u?A.oggetti(u).O:[];z=u?(A.gd&&A.gd.guarda(u,OG,M))||A.qu.premesse(u,OG):null;}catch(e){console.warn("[EdgeValor] agente: premesse",e);try{radice.ebErrore&&ebErrore("Agente, premesse",e);}catch(_){}}
