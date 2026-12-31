@@ -13,7 +13,7 @@
  let C={},K=null,M=VUOTA();
  A.concetto=id=>Object.prototype.hasOwnProperty.call(C,id)?C[id]:undefined;
  let QE=new Map();                                             // domanda proposta dall'agente -> argomento: qui non si sbaglia mai
- A.conoscenza=k=>{K=k;QE=new Map();k.concetti.forEach(c=>[c.qi,c.qe].forEach(q=>QE.set(A.parole(q).join(" "),c.id)));C={};k.concetti.forEach(c=>C[c.id]=c);A.preparaOggetti(k.entita);A.noti(k.noti,k.assenti);A.vocabolario(k.vocabolario);A.preparaNomi(k.concetti);if(A.legami)A.legami(k.legami);if(A.re)A.re.metti(k.replica);};
+ A.conoscenza=k=>{K=k;A.K=k;QE=new Map();k.concetti.forEach(c=>[c.qi,c.qe].forEach(q=>QE.set(A.parole(q).join(" "),c.id)));C={};k.concetti.forEach(c=>C[c.id]=c);A.preparaOggetti(k.entita);A.noti(k.noti,k.assenti);A.vocabolario(k.vocabolario);A.preparaNomi(k.concetti);if(A.legami)A.legami(k.legami);if(A.re)A.re.metti(k.replica);};
  const tit=c=>S.lingua()=="en"?c.en[0]:c.it[0];
  // v9.747 l'etichetta "Oggi" non si mette davanti a una frase che ha gia' il suo tempo ("Oggi nell'ultimo mese la migliore...": foto di Ya, 31/12/2026)
  const conOggi=s=>/^(?:<b>)?(?:Oggi|Adesso|Nell'ultim|Nelle ultime|Negli ultimi|Da inizio anno|Dal \d|Ieri|Questa settimana|Questo mese|In un mese|Today|Now|In the last|Over the last|Year to date|Since|Yesterday|This (?:week|month))/i.test(s)?s:`<span class="agora">${tx("Oggi","Today")}</span> `+dopoOggi(s);
