@@ -23,8 +23,10 @@ principale contiene solo il pulsante (web/js/51_agente.js) e l'impronta dei file
 chi non apre l'agente non scarica nulla di pesante, e una versione nuova si scarica da sola perche' cambia l'impronta.
 Se manca qualcosa la pagina resta com'e' e il pulsante non compare."""
 import hashlib
+import json
 import logging
 import os
+import urllib.request
 
 from . import leggero
 
@@ -40,6 +42,29 @@ def _leggi(nome):
         return f.read()
 
 
+STUDIO_MESE = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/orari/pubblico/studio_mese.json"
+
+
+def _indicatori(rete=None):
+    """Lo studio degli indicatori: quello rifatto da solo questo mese (studio_mese.py, ramo "orari") se e' piu' recente e completo, altrimenti quello del
+    progetto. Si legge dalla rete solo durante la costruzione vera del sito su GitHub: in prova e in locale vale sempre il file del progetto."""
+    mio = _leggi("indicatori.json")
+    try:
+        if rete is None:
+            if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("PYTEST_CURRENT_TEST"):
+                return mio
+            with urllib.request.urlopen(STUDIO_MESE, timeout=20) as r:
+                rete = r.read().decode("utf-8")
+        d, m = json.loads(rete)["dati"], json.loads(mio)
+        if d.get("v") == m.get("v") and d.get("al", "") > m.get("al", "") and set(d["g"]) == set(m["g"]):
+            d.update({k: m[k] for k in ("str", "cand") if k in m})       # strategie e candele vengono da altri studi
+            log.info("agente: studio degli indicatori aggiornato al %s", d["al"])
+            return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:                                           # noqa: BLE001  senza rete o al primo mese il file non c'e'
+        log.info("agente: studio del mese non letto (%s), uso quello del progetto", type(e).__name__)
+    return mio
+
+
 def componi():
     """{nome del file sul sito: contenuto}. I commenti restano nel progetto (EB_COMMENTI=1 li tiene)."""
     con = os.environ.get("EB_COMMENTI") == "1"
@@ -47,7 +72,7 @@ def componi():
     css = _leggi("agente.css")
     return {"agente.js": js, "agente.css": css if con else leggero.senza_commenti_css(css),
             "agente_sapere.json": _leggi("sapere.json"), "agente_rete.json": _leggi("rete.json"),
-            "agente_indicatori.json": _leggi("indicatori.json")}
+            "agente_indicatori.json": _indicatori()}
 
 
 def impronta(files):

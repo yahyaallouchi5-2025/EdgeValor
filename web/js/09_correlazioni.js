@@ -55,7 +55,7 @@ try{(function(){const C=D.corr_px,el=$("cpx");if(!el)return;
   // i due nomi su due righe (il secondo preceduto dal simbolo: frecce parallele = insieme, opposte = al contrario)
   return `<div class="crow"><span class="cpair"><span><span class="ce" aria-hidden="true" style="visibility:hidden">&#8644;</span>${pall(grp(x.a))}<b>${esc(nome(x.a))}</b></span><span><span class="ce">${tipo=="giu"?"&#8646;":"&#8644;"}</span>${pall(grp(x.b))}<b>${esc(nome(x.b))}</b></span></span>
    <span class="cval ${x.c63>=0?"up":"down"}">${cv(x.c63)}${pdiv(x.c63,x.s63)}</span>${barra(x.c63)}
-   <em>${del?`un anno fa ${cv(x.c252)} &rarr; oggi ${cv(x.c63)}`:`ultimo anno ${cv(x.c252)}`}</em></div>`;}
+   <em>${del?`ultimo anno ${cv(x.c252)} &rarr; ultimi 3 mesi ${cv(x.c63)}`:`ultimo anno ${cv(x.c252)}`}</em></div>`;}
  function heat(){const g=vista=="gruppi",K=g?C.gruppi:A.map(a=>a.k),M=g?C["g"+fin]:C[fin];
   const et=k=>g?k:nome(k);
   return `<table class="heat cheat${g?" cgr":""}"><tr><th></th>${K.map(k=>`<th title="${esc(et(k))}">${esc(et(k))}</th>`).join("")}</tr>${K.map((r,i)=>`<tr><th class="r">${g?pall(r):pall(grp(r))}${esc(et(r))}</th>${K.map((c,j)=>{const v=M[i][j];const diag=!g&&i==j;

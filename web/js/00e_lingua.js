@@ -4,7 +4,7 @@
 Object.assign(EB_EN,{
 "quando uno sale l'altro scende":"when one rises the other falls",
 "legami di oggi diversi dall'ultimo anno":"today's links different from the last year",
-"un anno fa # → oggi #":"a year ago # → today #",
+"ultimo anno # → ultimi 3 mesi #":"last year # → last 3 months #",
 "Ultimi # mesi · la mini linea mostra il legame a # mesi negli ultimi ~# anni: sopra la riga tratteggiata si muove con la borsa USA, sotto va al contrario.":"Last # months · the mini line shows the # month link over the last ~# years: above the dashed line it moves with the US stock market, below it moves opposite.",
 
 "Mappa di calore":"Heat map",

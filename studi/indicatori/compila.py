@@ -287,15 +287,16 @@ def uscite(G, Mo, C, dopo, ntit, nm):
         cop = [(SO[k]["b"], SO[k[:-1] + "1"]["b"]) for k in SO if k.startswith(g + "|") and k.endswith("|0") and SO[k]["b"] and (SO.get(k[:-1] + "1") or {}).get("b")]
         me = lambda v: sorted(v)[len(v) // 2]
         lun = [len(cop)] + [round(me([f(z[i]) for z in cop]), 1) for f in (lambda z: z["anno"], lambda z: z["dd"], lambda z: 100 * z["su"] / z["n"]) for i in (0, 1)] if len(cop) >= 5 else None
-        out["g"][g] = {"lun": lun, "n": x["n"], "taglio": x["taglio"], "per": [f"{PRIMO.get(g, 2001)}–{str(int(t) - 1)[2:]}", f"{t}–{ULTIMO.get(g, '26')}"], "f": x["f"], "st": x["st"], "mem": mem, "top": top}
+        out["g"][g] = {"lun": lun, "n": x["n"], "taglio": x["taglio"], "per": [f"{PRIMO.get(g, 2001)}–{str(int(t) - 1)[2:]}", f"{t}–{ULTIMO.get(g, out['al'][2:4])}"], "f": x["f"], "st": x["st"], "mem": mem, "top": top}
         print("  %-13s memoria %s  %s  %s %s" % (g, mem, [(z["id"], z["v"], z["u"], z["vs"], "%d/%d" % (z["pa"], z["na"]), "%d/%d" % (z["pb"], z["nb"]), z["tb"], z["sa"], z["sb"]) for z in top], "solo acquisti", lun))
     for k, x in Mo.items():
         if k in COME:
             continue
         out["m"][k] = x
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "agente", "indicatori.json")
+    p0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "web", "agente", "indicatori.json")
+    p = os.environ.get("INDICATORI_USCITA") or p0            # il giro mensile (cot_radar/studio_mese.py) scrive altrove e controlla prima di sostituire
     try:                                              # strategie (studi/strategie) e candele (studi/candele) restano dove sono
-        vecchio = json.load(open(p, encoding="utf-8"))
+        vecchio = json.load(open(p0, encoding="utf-8"))
         out.update({k: vecchio[k] for k in ("str", "cand") if k in vecchio})
     except (OSError, ValueError):
         pass

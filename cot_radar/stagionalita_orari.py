@@ -1027,4 +1027,10 @@ def calcola(cartella, uscita):
 if __name__ == "__main__":
     from .log import setup                              # messaggi a schermo (log di GitHub Actions)
     setup()
-    sys.exit(0 if calcola(sys.argv[1], sys.argv[2]) is not None else 2)   # 2 = ora legale sbagliata -> job fallito
+    fatto = calcola(sys.argv[1], sys.argv[2]) is not None
+    try:                                                # v9.724 una volta al mese si rifa' lo studio degli indicatori (studio_mese.py): mai bloccante
+        from . import studio_mese
+        studio_mese.aggiorna(sys.argv[1])
+    except Exception as e:                              # noqa: BLE001
+        log.warning("studio del mese non partito (%s: %s)", type(e).__name__, str(e)[:120])
+    sys.exit(0 if fatto else 2)                         # 2 = ora legale sbagliata -> job fallito

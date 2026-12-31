@@ -1,8 +1,8 @@
 # candele giornaliere lunghe dalle orarie vere (ramo "orari"): valute e metalli chiudono alle 17 di New York, ETF e indici al giorno di borsa, crypto in UTC
 import gzip,glob,os,json,datetime as dt
 from zoneinfo import ZoneInfo
-NY=ZoneInfo("America/New_York"); out="/home/claude/ai/studio_ind/lunghe"; os.makedirs(out,exist_ok=True); rap=[]
-for f in sorted(glob.glob("h1/**/*.csv.gz",recursive=True)):
+NY=ZoneInfo("America/New_York"); B=os.environ.get("STORIE","/home/claude/ai/studio_ind/"); out=B+"lunghe"; os.makedirs(out,exist_ok=True); rap=[]
+for f in sorted(glob.glob(B+"h1/**/*.csv.gz",recursive=True)):
     s=os.path.basename(f)[:-7]; G={}
     with gzip.open(f,"rt") as g:
         next(g)
