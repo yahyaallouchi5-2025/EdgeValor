@@ -78,6 +78,9 @@
  const CONTO=/\b(?:quant[eio]|qual[ei]?|perche|what|how (?:many|much|long)|which|why)\b/;
  function regola(t,k){const io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
   if((RE.vivere.test(t)||RE.prestito.test(t))&&(pers||k)&&(k||pers&&io))return {k:"vivere",p:1,m:mecc(t),debito:RE.prestito.test(t)};
+  // v9.735 "ho perso il movimento": non sono soldi persi, e' un'occasione mancata. "Operazioni di vendetta": fermarsi, qualunque sia la cifra
+  if(A.mn&&A.mn.TRENO.test(t))return {k:"fomo",p:1,m:null,forte:1};
+  if(/\b(?:operazion\w*|trades?|trading|posizion\w*)\b/.test(t)&&/\b(?:di vendetta|per vendetta|revenge)\b/.test(t)&&!/\b(?:cos e|cosa e|what is|significa|mean|evit\w*|avoid|how (?:do|can)|come (?:faccio|si|posso))\b/.test(t))return {k:"rincorsa",p:1,m:mecc(t),forte:1};
   if(RE.rincorsa.test(t)&&RE.subito.test(t)&&(k||pers)&&!/\bquanto (?:serve|ci vuole|devo|mi serve)\b|\bhow (?:much|long)\b/.test(t))return {k:"rincorsa",p:.9,m:mecc(t)};
   return null;}
  // stato(q,t,x): decide la porta (1_capire.js) se chi scrive parla di se' e di quello che gli e' successo; dentro la famiglia, la bussola dice che cosa.
@@ -90,8 +93,8 @@
   if(!io&&CONTO.test(t)&&(!b||b.no>.06))return null;
   // "se perdo il 30% quanto devo guadagnare per tornare in pari?": un'ipotesi con la percentuale e' un conto, non un racconto
   if(/^(?:e |and )?(?:se|if|quando|when)\b/.test(t)&&/\d+(?:[.,]\d+)? ?%/.test(t)&&/\b(?:quanto|quanti|how much|how many|what)\b/.test(t)&&/\b(?:pari|break ?even|recuper\w*|recover\w*)\b/.test(t)&&!/\b(?:ho perso|sto perdendo|i lost|i am losing|i m losing)\b/.test(t))return null;
-  const R=regola(t,k),g=A.porta?A.porta(q,x,{m:R&&R.k,c:regC(q,x)}):null;if(!g)return R;
-  if(R&&g.m>=.25)return R;
+  const R=regola(t,k),g=A.porta?A.porta(q,x,{m:R&&R.k,c:regC(q,x)}):null;if(!g||R&&R.forte)return R;
+  if(R&&(R.forte||g.m>=.25))return R;
   if(g.m<SM.porta||g.c>g.m)return null;const L=g.M;
   return L[0][1]>=SM.quota?{k:L[0][0],p:L[0][1],m:mecc(t),alt:L[1]&&L[1][0]}:{k:"boh",p:L[0][1],m:mecc(t),alt:L[0][0],L:L.slice(0,2)};}
  const regC=(q,x)=>{try{const z=A.me&&A.me.capisci?A.me.capisci(q,x?x.oggetti:[]):null;return z&&z.k||null;}catch(e){return null;}};
@@ -292,5 +295,6 @@
  // chi stava rincorrendo e subito dopo chiede una strategia o un livello: i dati si', con una frase davanti, una volta sola
  function prima(){if(!ST||!ST.ferma||ST.detto||Date.now()-ST.ora>27e5)return null;ST.detto=1;return ST.k=="vivere"?tx("Questi sono dati da leggere, non soldi da rischiare: prima vengono le spese.","These are data to read, not money to risk: expenses come first."):tx("Ti do i dati, con un patto: servono per domani, non per rifarti oggi.","Here are the data, on one condition: they are for tomorrow, not for winning it back today.");}
  const delicato=()=>!!(ST&&Date.now()-ST.ora<36e5);              // nell'ultima ora ha raccontato una perdita: nessun invito all'abbonamento
- A.mn={domanda,stato,regola,SM,leggi,prima,delicato,pSerie,serveP,stopPreso,dopoCorsa,mecc,stati:MENTE,azzera:()=>{ST=null;},_:{ST:()=>ST,R1}};
+ const TRENO=/\b(?:perso|persa|mancat\w*|saltat\w*|missed|miss)\b (?:\w+ ){0,3}?(?:movimento|rialzo|salita|treno(?! per)|rally|occasione|corsa|move|run|boat|train|opportunity|rise|pump)\b/;
+ A.mn={TRENO,domanda,stato,regola,SM,leggi,prima,delicato,pSerie,serveP,stopPreso,dopoCorsa,mecc,stati:MENTE,azzera:()=>{ST=null;},_:{ST:()=>ST,R1}};
 })(typeof window!="undefined"?window:globalThis);

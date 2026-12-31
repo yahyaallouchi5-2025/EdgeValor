@@ -357,7 +357,7 @@
   if(!opz.forza&&!opz.seg&&A.st&&A.st.domanda&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco))){let w=null;try{w=await A.st.domanda(q,x.oggetti,M,passo);}catch(e){console.warn("[EdgeValor] agente: statistico",e);try{radice.ebErrore&&ebErrore("Agente, statistico",e);}catch(_){}}
     if(w){const z=chiudi(w,q0,w.mercato||null,null,"def",x);if(z)z.prima=M0;return z;}}}
   // dopo una perdita, un errore, con la rabbia o la paura (3o_mente.js): prima la persona. Truffe, pericolo e gioco restano a chi li gestisce qui sopra
-  if(!opz.forza&&A.mn&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco||g.persona))){let w=null;try{w=await A.mn.domanda(q,x.oggetti,M,x);}catch(e){console.info("[EdgeValor] agente: mente",e.message);}
+  if(!opz.forza&&A.mn&&!truffa(t)){const g=conforto(t);if(!(g&&(g.grave||g.gioco||g.persona&&!A.mn.TRENO.test(A.norma(q))))){let w=null;try{w=await A.mn.domanda(q,x.oggetti,M,x);}catch(e){console.info("[EdgeValor] agente: mente",e.message);}
     if(w){Object.assign(w,{lingua:S.lingua(),capito:{atto:"conforto",argomento:null,oggetti:[]},prima:M0});M.r=w;M.t=null;M.n++;return w;}}}
   if(!opz.forza){const k=truffa(t)||(/%|\bper cento\b|\bpercent\b/.test(t)?null:conforto(t));
    // "ho perso 300 euro su 1500, quanto serve per tornare in pari?": la persona chiede anche un numero, e lo riceve
