@@ -95,7 +95,7 @@ su({pronta:1});<\/script>`;
  // i pulsanti portano alla scheda del mercato di cui si parla, non a quella capitata nella risposta di casa
  const tasti=(r,O)=>{const o=(O.length?O:M9())[0];if(o)try{const z=S.oggetto(o);if(z&&z.b&&z.b.length)return z.b.slice(0,2);}catch(e){}return (r.b||[]).slice(0,2);};
  const disegna=async(z,d,l)=>{const G=[];for(const n of z.grafici||[]){const f=A.di&&A.di.script[n];if(!f||!d.O.length)continue;try{const x=await f(d.ev,{O:[d.O[0]],P:null,N:[],fette:[]});if(x&&x.grafici)G.push(...x.grafici);}catch(e){}}return componi({p:z.p,grafici:G,s:z.s});};
- async function migliora(q,r,passo=()=>{}){try{const n0=A.norma(q).trim(),G=A.oggetti(q),
+ async function migliora(q,r,passo=()=>{}){try{if(!S.ST.az&&typeof ebElencoAz=="function")await S.aggiorna();const n0=A.norma(q).trim(),G=A.oggetti(q),
     // le domande prima partono solo se questa da sola non si capisce ("e l'argento?", "e nel 2008?"): meno testo in viaggio, e la libreria serve anche a conversazione avviata
     dipende=n0.split(" ").length<=7||!G.O.length||/^(?:e|ed|ma|ok|allora|poi|anche|invece|and|but|then|so|what about)\b/.test(n0),c=dipende?STORIA.slice(-2):[];STORIA=STORIA.concat(String(q).slice(0,400)).slice(-4);const an=A.ds&&!(r&&(r.guardia||r.umano||r.fai||r.aMe||r.chiede||r.nascondi||r.forn||r.premessa&&r.solo))&&A.ds.vuole(q,G.O.length?G.O:M9());
    // L'ANALISTA DI CASA: stessi fatti, nessun costo. Parla lui quando le risposte avanzate sono finite, spente o irraggiungibili
