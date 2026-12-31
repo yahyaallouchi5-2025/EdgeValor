@@ -67,7 +67,8 @@
   (D.sources||[]).forEach(s=>{if(s.st=="late"||s.st=="err")out.push({area:"Terminale",testo:`${s.name}: ${s.st=="late"?T("in ritardo"):T("errore")}${s.msg?" · "+s.msg:""}`});});
   // v9.589 metriche rotte in questa pagina (50_controlli.js): dato arrivato ma mostrato male
   try{(window.ebControlli?ebControlli.rotte():[]).forEach(r=>out.push({area:"Metrica",testo:`${r.nome}: ${T("atteso")} ${r.atteso}, ${T("mostrato")} ${r.mostrato}`}));}catch(e){}
-  if(LT&&(LT.fermo||+LT.dollari>=+LT.tetto))out.push({area:"Agente",fisso:1,testo:LT.fermo?T("Risposte avanzate ferme")+": "+motivo(LT.ultimo_errore)+". "+T("Controlla crediti e chiave su platform.claude.com. Intanto risponde l'agente interno."):T("Risposte avanzate: raggiunto il tetto di spesa del mese. Risponde l'agente interno.")});
+  // v9.746 (Ya, 31/12/2026) i crediti finiti sono una sua scelta, non un guasto: niente rosso, una riga sotto il contatore. Chiave non valida o servizio fermo restano anomalie
+  if(LT&&!senzaCrediti()&&(LT.fermo||+LT.dollari>=+LT.tetto))out.push({area:"Agente",fisso:1,testo:LT.fermo?T("Risposte avanzate ferme")+": "+motivo(LT.ultimo_errore)+". "+T("Controlla crediti e chiave su platform.claude.com. Intanto risponde l'agente interno."):T("Risposte avanzate: raggiunto il tetto di spesa del mese. Risponde l'agente interno.")});
   if(errore)out.push({area:"Registro",testo:T("Registro anomalie non raggiungibile.")});
   else if(R&&R.agg&&ore(R.agg)>ORE_FERMA)out.push({area:"Sorveglianza",testo:T("Sorveglianza ferma: ultimo controllo")+" "+gm(R.agg)+"."});
   return out;}
@@ -106,8 +107,24 @@
  let LT=null;
  function leggiLettore(){if(!admin()||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("admin_agente_lettore").then(j=>{LT=j&&typeof j=="object"?j:null;riga();}).catch(e=>console.info("[EdgeValor] anomalie: contatore dell'agente non letto",e.message));}
  const motivo=e=>{e=String(e||"");return T(/credit|billing/i.test(e)?"crediti finiti":/HTTP 401|authentication|api.key/i.test(e)?"chiave non valida":/HTTP 429|usage limit|spend/i.test(e)?"limite di spesa o di velocità raggiunto su Anthropic":/tempo scaduto|rete/.test(e)?"il servizio non ha risposto in tempo":/programma/.test(e)?"risposta incompleta":"errore del servizio");};
+ const senzaCrediti=()=>!!(LT&&LT.fermo&&/credit|billing/i.test(String(LT.ultimo_errore||"")));
  const contatore=()=>{if(!LT)return "";const d=x=>(+x||0).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2}),n=x=>(+x||0).toLocaleString(EB_LOC),q=Math.min(100,100*(+LT.dollari||0)/(+LT.tetto||1));
-  return `<h4>${T("Agente: risposte avanzate")}</h4><p class="agvn"><b>${n(LT.oggi)}</b> ${T("oggi")} <b style="margin-left:10px">${n(LT.mese)}</b> ${T("mese")}<span>${d(LT.dollari)} $ ${T("su")} ${n(LT.tetto)} $</span></p><i class="agbar" role="img" aria-label="${Math.round(q)}%"><i style="width:${q.toFixed(1)}%"${q>80?' class="alto"':""}></i></i><p class="anmet">${T("Riprese dalla libreria, senza costo")}: <b>${n(LT.libreria)}</b> · ${T("calcoli conservati")}: <b>${n(LT.calcoli)}</b></p><p class="anmet">${T("Limite al giorno")}: Premium <b>${n(LT.premium)}</b>, Basic <b>${n(LT.basic)}</b></p>`;};
+  return `<h4>${T("Agente: risposte avanzate")}</h4><p class="agvn"><b>${n(LT.oggi)}</b> ${T("oggi")} <b style="margin-left:10px">${n(LT.mese)}</b> ${T("mese")}<span>${d(LT.dollari)} $ ${T("su")} ${n(LT.tetto)} $</span></p><i class="agbar" role="img" aria-label="${Math.round(q)}%"><i style="width:${q.toFixed(1)}%"${q>80?' class="alto"':""}></i></i><p class="anmet">${T("Riprese dalla libreria, senza costo")}: <b>${n(LT.libreria)}</b> · ${T("calcoli conservati")}: <b>${n(LT.calcoli)}</b></p><p class="anmet">${T("Limite al giorno")}: Premium <b>${n(LT.premium)}</b>, Basic <b>${n(LT.basic)}</b></p>${senzaCrediti()?`<p class="anmet">${T("Crediti finiti: rispondono la libreria e l'agente interno")}</p>`:""}`;};
+ // v9.746 (Ya, 31/12/2026) LE CORREZIONI DEL CORRETTORE: ogni frase di casa riscritta da Haiku, con la frase di prima e un tasto per toglierla o rimetterla.
+ //   Dati: rpc admin_agente_frasi (solo fondatore), tasto: rpc admin_agente_frasi_stato. "corretta" = in uso, "dubbia" = scartata dai controlli o da vedere, "sospesa" = tolta da lui.
+ //   Dentro ci sono solo frasi nostre: mai domande ne' utenti. DEBUG (F12): ebAccount.rpc("admin_agente_frasi").then(console.log)
+ let CR=null;
+ function leggiFrasi(){if(!admin()||!window.ebAccount||!ebAccount.rpc)return;ebAccount.rpc("admin_agente_frasi").then(j=>{CR=j&&typeof j=="object"?j:null;riga();}).catch(e=>console.info("[EdgeValor] anomalie: correzioni non lette",e.message));}
+ // i segnaposto ({1}, {A}, {m1}) si leggono come "…": la frase vale per qualunque numero o mercato
+ const pulitaF=t=>String(t||"").replace(/\{\/?b[0+-]?\}/g,"").replace(/\{[^{}]*\}/g,"…");
+ const correzioni=()=>{const L=((CR&&CR.ultime)||[]).filter(x=>x.stato!="dubbia"||x.modello);if(!CR||!L.length)return "";
+  const n=s=>L.filter(x=>x.stato==s).length,TAG={corretta:"In uso",dubbia:"Da vedere",sospesa:"Tolta"},ord={dubbia:0,corretta:1,sospesa:2};
+  const tasto=x=>x.stato=="corretta"?["sospesa","Togli"]:x.stato=="sospesa"?(x.nuova?["corretta","Rimetti"]:null):["ok","Va bene così"];
+  return `<h4>${T("Agente: correzioni alle frasi")}</h4><p class="agvn"><b class="su">${n("corretta")}</b> ${T("in uso")} <b style="margin-left:10px">${n("dubbia")}</b> ${T("da vedere")}<span>${n("sospesa")} ${T(n("sospesa")==1?"tolta":"tolte")}</span></p><ul class="anl chiuse">${L.slice().sort((a,b)=>ord[a.stato]-ord[b.stato]||b.id-a.id).slice(0,20).map(x=>{const k=tasto(x);
+   return `<li class="anv"><span class="antag">${T(TAG[x.stato]||"Altro")}</span><div class="anfr"><p>${esc(pulitaF(x.stato=="dubbia"?x.modello:x.nuova||x.modello))}</p><small>${x.stato=="dubbia"?esc(String(x.motivo||"").replace(/^(?:da vedere|scartata): /,"")):T("Prima")+": "+esc(pulitaF(x.modello))}</small></div>${k?`<button type="button" class="anvista" data-frase="${+x.id}" data-stato="${k[0]}">${T(k[1])}</button>`:""}</li>`;}).join("")}</ul>`;};
+ function cambiaFrase(b){const id=+b.dataset.frase,st=b.dataset.stato,x=((CR&&CR.ultime)||[]).find(y=>+y.id==id);if(!x)return;b.disabled=true;b.textContent=T("salvo…");
+  ebAccount.rpc("admin_agente_frasi_stato",{p_id:id,p_stato:st}).then(ok=>{if(ok===false)throw new Error("frase non trovata");console.info("[EdgeValor] anomalie: correzione",id,st);if(st=="ok")CR.ultime=CR.ultime.filter(y=>y!==x);else x.stato=st;riga();})
+   .catch(e=>{b.disabled=false;b.textContent=T("Non riuscito: riprova");console.warn("[EdgeValor] anomalie: correzione non salvata",e.message);});}
  const voti=()=>{if(!AG||!(AG.su+AG.giu))return "";const t=AG.su+AG.giu,L=AG.ultime||[];
   return `<h4>${T("Agente: risposte votate in 30 giorni")}</h4><p class="agvn"><b class="su">${AG.su}</b> ${T("utili")} <b class="giu">${AG.giu}</b> ${T("da migliorare")}<span>${Math.round(100*AG.su/t)}% ${T("utili")}</span></p>`+
    (L.length?`<button type="button" class="anvista agvp" data-ponte="1">${T(PO=="ok"?"Copiato: incolla in Claude":PO=="no"?"Il browser non permette la copia":"Analizza con Claude")}</button><ul class="anl chiuse">${L.slice(0,20).map(x=>`<li class="anv"><span class="antag">${esc(T(MOT[x.motivo]||"Altro"))}</span><details class="agvd"><summary>${esc(x.domanda)}<small>${new Date(x.quando).toLocaleString(EB_LOC,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.nota?" · "+esc(x.nota):""}</small></summary><p>${esc(x.risposta||"")}</p></details>${x.giusto?`<div class="agvl"><small>${T("Intendeva")}: <b>${esc(x.giusto_nome||x.giusto)}</b> (${esc(x.giusto)})${x.chiave?" · "+T("parole")+": "+esc(x.chiave.join(", ")):""}</small>${x.lezione==null?`<span><button type="button" class="anvista" data-lez="${+x.id}" data-ok="1">${T("Insegna a tutti")}</button><button type="button" class="anvista" data-lez="${+x.id}" data-ok="0">${T("Scarta")}</button></span>`:`<small class="${x.lezione?"su":""}">${T(x.lezione?"Lezione attiva":"Scartata")}</small>${x.lezione?`<button type="button" class="anvista" data-lez="${+x.id}" data-ok="0">${T("Disattiva")}</button>`:""}`}</div>`:""}</li>`).join("")}</ul>`:"");};
@@ -149,7 +166,7 @@
    // v9.31 riparazioni automatiche (riavvio dei prezzi live, giro fallito rilanciato): il problema si e' sistemato da solo
    (((R&&R.azioni)||[]).length?`<h4>${T("Riparate da sole")}</h4><ul class="anl chiuse">${R.azioni.slice(0,8).map(x=>voce({area:/^Prezzi live/.test(x.testo)?"Prezzi live":/tolto dalla borsa/.test(x.testo)?"Azionario":"Workflow",testo:x.testo},gm(x.t))).join("")}</ul>`:"")+
    (ch.length?`<h4>${T("Risolte")}</h4><ul class="anl chiuse">${ch.slice(0,12).map(a=>voce(a,`${gm(a.dal)} → ${gm(a.al)} · ${durata(ore(a.dal,a.al))}`)).join("")}</ul>`:"")+
-   contatore()+voti()+(!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
+   contatore()+correzioni()+voti()+(!R&&!errore?`<p class="anvuoto">${T("carico…")}</p>`:"");
   if(aperti.length)box.querySelectorAll(".agvd>summary").forEach(s=>{if(aperti.includes(s.firstChild.textContent))s.parentElement.open=true;});
   box.querySelector(".ansott").textContent=R?T("Ultimo controllo")+" "+gm(R.agg)+" · "+T("ogni ora"):T("Controllo ogni ora");}
  // v9.336 tasto Riavvia: funzione riavvia (solo admin) -> GitHub avvia sorveglianza.yml. Senza chiave GitHub nei
@@ -191,7 +208,7 @@
   riga();});
  window.addEventListener("eb-controlli",()=>{if(admin())riga();});
  // v9.420 "Segna come vista" / "Segna tutte come viste" / "Riattiva": un clic, poi il registro si ricarica
- document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;if(b.dataset.ponte){ponte();return;}if(b.dataset.lez){insegna(b);return;}
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".anmodal .anvista");if(!b||b.disabled)return;if(b.dataset.ponte){ponte();return;}if(b.dataset.lez){insegna(b);return;}if(b.dataset.frase){cambiaFrase(b);return;}
   const k=b.dataset.si=="*"?"*":SK[+b.dataset.si],h=+b.dataset.ore;if(!k||!window.ebAccount)return;
   b.disabled=true;b.textContent=T("salvo…");
   ebAccount.rpc("registro_anomalie_silenzia",{p_k:k,p_ore:h}).then(j=>{console.info("[EdgeValor] anomalie: vista",k,h,j);carica();})
@@ -208,7 +225,7 @@
   const chiudi=()=>{box.classList.remove("on");setTimeout(()=>box.remove(),220);document.removeEventListener("keydown",tasto);};
   const tasto=e=>{if(e.key=="Escape")chiudi();};document.addEventListener("keydown",tasto);
   box.addEventListener("mousedown",e=>{if(e.target==box)chiudi();});box.querySelector(".fbx").onclick=chiudi;
-  corpo(box);carica();leggiVoti();leggiLettore();}
+  corpo(box);carica();leggiVoti();leggiLettore();leggiFrasi();}
  btn.onclick=apri;
  // l'account si legge dopo: si parte quando compare la classe eb-admin, poi ogni 10 minuti
  let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();leggiLettore();setInterval(()=>{carica();leggiLettore();},OGNI);};
