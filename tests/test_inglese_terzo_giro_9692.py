@@ -17,7 +17,7 @@ CASI = {
     "Oro (XAU/USD) (fino al 2020)": "Gold (XAU/USD) (until 2020)",
     "Cina (FXI)": "China (FXI)",
     "score stagionale +52": "seasonal score +52",
-    "Variazione dell'ultima seduta (28/12/2026) · ≈ 14,762 pip.": "Change in the last session (28/12/2026) · ≈ 14,762 pips.",
+    "Variazione dell'ultima seduta (28 Dec 2026) · ≈ 14,762 pip.": "Change in the last session (28/12/2026) · ≈ 14,762 pips.",
     ": confronto serale con tutti i titoli (rendimento a 12 e 3 mesi, trend, stagionalità di dicembre).":
         ": nightly comparison with all stocks (12- and 3-month return, trend, December seasonality).",
 }

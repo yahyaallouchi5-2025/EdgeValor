@@ -46,6 +46,11 @@ function ebFrasi(s){for(const [a,b] of EB_FR)s=s.split(a).join(b);return s;}
  window.ebTr=s=>s;                                     // v9.10 testi fuori dalla pagina (PDF, avvisi): in italiano restano come sono
  if(EB_LANG!="en"){window.ebLingua={lang:EB_LANG};return;}
  const SALTA=/^(SCRIPT|STYLE|TEXTAREA|CODE)$/,ATTR=["title","aria-label","placeholder"],manca=new Set();
+ // v9.736 frasi con un numero fisso accanto a quelli variabili ("ultimo anno # → ultimi 3 mesi #"): nel dizionario non venivano mai trovate, perche' anche il 3 diventava #
+ let FISSE=[];const fisse=()=>{FISSE=Object.keys(EB_EN).filter(k=>k.includes("#")&&/\d/.test(k)).map(k=>{const p=k.replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n));return [new RegExp("^"+p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/#/g,"([+\\-−]?\\d[\\d.,/:]*)")+"$"),EB_EN[k]];});};
+ // v9.736 DATE IN INGLESE: 10/12/2026 per un americano e' il 12 ottobre. Il mese si scrive a lettere: 10 Dec 2026, 28 Dec. Vale per ogni scheda, finestra e PDF
+ const MESE=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DATAL=/(^|[^\d/.,])(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(20\d\d|19\d\d))?(?![\d/]|[.,]\d)/g,
+  dateEn=s=>s.indexOf("/")<0?s:s.replace(DATAL,(m,a,g,me,an)=>a+(+g)+" "+MESE[me-1]+(an?" "+an:""));
  const NUM=/[+\-−]?\d[\d.,/:]*/g,SEP=[" · "," / ",": "," → "];
  // traduce un testo gia' normalizzato; null = nessuna traduzione
  function cerca(k,prof){
@@ -54,11 +59,13 @@ function ebFrasi(s){for(const [a,b] of EB_FR)s=s.split(a).join(b);return s;}
   const nn=k.match(NUM);
   if(nn){const sc=k.replace(NUM,"#"),v=EB_EN[sc];if(v!=null){let i=0;return v.replace(/#/g,()=>nn[i++]??"");}}
   for(const [r,s] of EB_RX){if(r.test(k))return k.replace(r,s);}
+  for(const [r,v] of FISSE){const m=r.exec(k);if(m){let i=1;return v.replace(/#/g,()=>m[i++]??"");}}
   if(prof<3)for(const sp of SEP){if(k.includes(sp)){const p=k.split(sp);let cambia=false;
     const t=p.map(x=>{const y=cerca(x.trim(),prof+1);if(y!=null&&y!=x.trim()){cambia=true;return x.replace(x.trim(),y);}return x;});
     if(cambia)return t.join(sp);}}
   return null;}
- function tr(v){const k=v.replace(/\s+/g," ").trim();if(!k||!/[A-Za-zÀ-ù]/.test(k))return null;
+ function tr(v){const o=tr0(v),d=dateEn(o==null?v:o);return d==v?null:d;}
+ function tr0(v){const k=v.replace(/\s+/g," ").trim();if(!k||!/[A-Za-zÀ-ù]/.test(k))return null;
   const o=cerca(k,0);
   if(o==null){if(/[àèéìòù]|\b(il|la|di|che|per|non|con|dal|della|del)\b/i.test(k))manca.add(k);return null;}
   if(o==k)return null;
@@ -77,6 +84,7 @@ function ebFrasi(s){for(const [a,b] of EB_FR)s=s.split(a).join(b);return s;}
  //   arrivavano ai testi scritti direttamente nella pagina (web/index.html), gia' passati al primo giro: nella scheda Paesi
  //   restavano in italiano "Inflazione", "Tendenza" e "Volatilita'" dentro la (i). Il secondo giro parte quando tutti i
  //   dizionari sono stati letti, quindi vale anche per le voci che si aggiungeranno in futuro.
+ setTimeout(()=>{try{fisse();}catch(e){}},0);
  setTimeout(()=>{try{giro(document.body);console.info("[EdgeValor] lingua: secondo passaggio fatto");}catch(e){console.warn("[EdgeValor] lingua: secondo passaggio",e);}},0);
  giro(document.body);document.title=document.title.replace("Terminale di analisi dei mercati","Market analysis terminal");
  // ogni cosa disegnata dopo (schede, popup, tabelle) passa dal traduttore prima di essere mostrata
@@ -613,3 +621,4 @@ EB_RX.unshift(
  EB_RX.unshift([new RegExp("^("+K+") / ("+K+")( · Premium)?$"),(m,a,b,c)=>V[a]+" / "+V[b]+(c||"")]);}
 Object.assign(EB_EN,{"Agente EdgeValor: analisi e risposte sui mercati":"EdgeValor Agent: market analysis and answers","Fai una domanda, a voce o per iscritto: l'Agente analizza mercati, portafogli e aziende con i dati aggiornati del terminale e calcola rate, piani di accumulo e rischio. Su computer è accanto alla ricerca, su telefono nel pulsante in basso.":"Ask a question, by voice or in writing: the Agent analyses markets, portfolios and companies with the terminal's latest data and works out loan payments, regular savings plans and risk. On a computer it sits next to the search box, on a phone it is the button at the bottom."});
 Object.assign(EB_EN,{"Agente EdgeValor: analisi più profonde, grafici e download":"EdgeValor Agent: deeper analysis, charts and downloads","L'Agente collega prezzi, economia, posizioni dei fondi e notizie, ricorda la conversazione e mostra il grafico adatto. In ogni scheda ti segnala un'osservazione sui dati del giorno. Ogni risposta si scarica come immagine, PDF o tabella.":"The Agent connects prices, the economy, funds' positions and news, remembers the conversation and shows the right chart. On every tab it points out one observation on the day's data. Every answer can be downloaded as an image, PDF or table."});
+Object.assign(EB_EN,{"→ ultimi 3 mesi": "→ last 3 months"});   // v9.736 Correlazioni: la freccia sta nello stesso testo
