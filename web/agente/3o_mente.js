@@ -37,6 +37,7 @@
   if(!D.L){m=cerca("\\b"+PERD+"\\b\\D{0,30}?"+N,"(?:^| )-\\s?"+N,"\\b"+N+"\\D{0,14}\\b(?:pers[oi]|bruciat\\w*|in meno|di perdita|di rosso|che ho lasciat\\w*|lost|gone|down the drain|loss)\\b","\\b(?:recuper\\w*|riprend\\w*|riaver\\w*|rientr\\w* (?:di|dei)|recover\\w*|win back|make back|get back|costat\\w*|mi deve|mi serv\\w*|cost me)\\D{0,16}"+N);
    if(m&&+m[1]>=5&&!(+m[1]<100&&!/xsx/.test(m[0])&&/\b(?:il|del|circa il)\s*$/.test(t.slice(0,m.index+m[0].lastIndexOf(m[1])))))D.L=+m[1];}
   if(D.L&&D.L<100&&!new RegExp("\\b"+D.L+"(?:\\.\\d+)? xsx").test(t))delete D.L;                      // "-20" senza valuta: potrebbero essere pip o percento
+  if(D.L>=1990&&D.L<=2039&&D.L%1==0&&new RegExp("\\b(?:nel|dal|del|in|since|from|anno|year) "+D.L+"\\b(?! ?(?:xsx|euro|dollar))").test(t))delete D.L;   // "ho perso tutto nel 2022": e' un anno, non una cifra
   if(D.L&&!D.C){m=cerca("\\b"+D.L+"(?:\\.\\d+)?"+X+" (?:su|dei|di|sui|on|of|out of|from) (?:un conto (?:da|di) |un totale di |i |my |a |an |miei |conto (?:da|di) )?"+N,"\\b(?:conto|capitale|account)\\s(?:da|di|of|with)?\\s?"+N,"\\b(?:avevo|partivo da|partit\\w* (?:da|con)|had|started with|su|out of) "+N);if(m&&+m[1]>D.L)D.C=+m[1];}
   if(D.L&&!D.C){m=cerca("\\b(?:restano|rimangono|rimasti|rimast[oa] con|ne ho ancora|left(?: with)?|remaining)\\D{0,12}"+N,"\\b"+N+" (?:che )?(?:mi )?(?:restano|rimangono|rimasti|left)\\b");if(m&&+m[1]>0&&+m[1]!=D.L)D.C=D.L+ +m[1];}
   // percentuale del conto
