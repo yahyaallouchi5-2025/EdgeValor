@@ -70,6 +70,8 @@
    e:()=>["Spesso c'è una terza causa in comune: oro e titoli di Stato possono salire insieme perché scendono i tassi reali. Se quella causa cambia, il legame si rompe.","Often there is a common third cause: gold and government bonds can rise together because real yields fall. If that cause changes, the link breaks."]}
  };
  const trova=t=>{if(!CHIEDE.test(t)||t.split(" ").length>13)return null;const id=Object.keys(V).find(k=>V[k].r.test(t)&&!(V[k].no&&V[k].no.test(t)));return id||null;};
- async function rispondi(ev,id){const v=V[id],b=v.e.length>1||v.g||v.e===casi?await base(ev):null,e=v.e(ev,b),r={p:[tx(v.d[0],v.d[1]),tx(e[0],e[1])],s:v.s?[tx(v.s[0],v.s[1])]:[]};if(v.l)r.p.push(tx(v.l[0],v.l[1]));if(v.g||v.e===casi)r.grafici=[(id=="code"||id=="outlier"||id=="curtosi"?estreme:campana)(ev,b)];return r;}
+ async function rispondi(ev,id){const v=V[id],serve=v.e.length>1||v.g||v.e===casi;let b=null;
+  if(serve)try{b=await base(ev);}catch(e){console.info("[EdgeValor] glossario: storia dei prezzi non aperta in questo piano, definizione senza esempio");}   // Basic: la definizione resta giusta, manca solo il conto
+  const e=serve&&!b?null:v.e(ev,b),r={p:[tx(v.d[0],v.d[1])].concat(e?[tx(e[0],e[1])]:[]),s:v.s?[tx(v.s[0],v.s[1])]:[]};if(v.l)r.p.push(tx(v.l[0],v.l[1]));if(b&&(v.g||v.e===casi))r.grafici=[(id=="code"||id=="outlier"||id=="curtosi"?estreme:campana)(ev,b)];return r;}
  A.glossa={trova,rispondi,elenco:Object.keys(V)};
 })(typeof globalThis!="undefined"?globalThis:window);
