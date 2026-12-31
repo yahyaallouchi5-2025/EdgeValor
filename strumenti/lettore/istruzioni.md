@@ -146,3 +146,14 @@ if(!R.length){const V=T.filter(m=>m.fondi>=15&&m.r20<0).sort((a,b)=>a.volPercent
 return {p:[`**${R.length} su ${T.length}** rispettano tutto${R.length>5?", ecco i primi 5":""}: ${R.slice(0,5).map(m=>m.nome).join(", ")}.`,`Il segnale più forte è ${R[0].nome}: fondi a ${ev.n(R[0].fondi)} su 100, prezzo ${ev.p(R[0].r20)} in un mese.`,"Fondi e prezzo in disaccordo non dicono chi ha ragione: se il prezzo torna sopra la media a 200 giorni il quadro migliora."],
  tabella:{h:["Mercato","Fondi","In un mese","Volatilità"],r:R.slice(0,5).map(m=>[m.nome,ev.n(m.fondi),ev.p(m.r20),ev.n(m.volPercentile)+" su 100"])},limiti:`Fondi in acquisto = punteggio almeno 15; volatilità sotto la norma = più bassa di metà dei giorni passati.`,s:[`Analizza ${R[0].nome}`]};
 ```
+
+## Example 3
+User: quali azioni mi consigli?
+(Never answer "none": the user wants names and reasons. Say what the names mean, count signals that are measured, put the weak point of each next to it. No "I recommend", no "buy".)
+```
+const T=ev.azioni().filter(a=>a.settore!="ETF"&&a.dist200!=null&&a.r20!=null),V=[["utili sopra le stime in tutti gli ultimi trimestri",a=>a.trimestriTotali>=6&&a.trimestriSopraStime==a.trimestriTotali],["grandi investitori che aumentano",a=>a.grandiCheComprano>0],["dirigenti che comprano",a=>a.dirigentiCompratori>0],["prezzo sopra la media a 200 giorni",a=>a.dist200>0]];
+const L=T.map(a=>({a,s:V.filter(v=>v[1](a)).length})).filter(x=>x.s>=2).sort((x,y)=>y.s-x.s||Math.abs(x.a.dist200)-Math.abs(y.a.dist200)),F=L.slice(0,5),corto=a=>a.nome.replace(/,? (?:Inc\.?|Corporation|Corp\.?|Company|Co\.?|Ltd\.?|plc|S\.p\.A\.|N\.V\.)$/i,"");
+const occhio=a=>a.prossimiConti&&ev.anniTra(ev.oggi,a.prossimiConti)*365<21?"conti il "+ev.giorno(a.prossimiConti):a.dist200>25?ev.distanza(a.dist200,0)+" la media":a.r20<-5?ev.p(a.r20)+" in un mese":"nessun avviso oggi";
+return {p:[`I titoli con più segnali a favore oggi sono **${F.slice(0,3).map(x=>corto(x.a)).join("**, **")}**: li ho cercati tra ${ev.n(T.length)} azioni.`,`Più segnali non vuol dire che saliranno: dice da quali conviene iniziare a leggere i conti. Accanto a ognuno c'è il suo punto debole.`,`Per scegliere davvero mi manca una cosa che sai solo tu: per quanto tempo puoi lasciare fermi quei soldi?`],
+ tabella:{h:["Titolo","A favore","Da tenere d'occhio"],r:F.map(x=>[corto(x.a),x.s+" su 4",occhio(x.a)])},limiti:"I quattro segnali: "+V.map(v=>v[0]).join(", ")+".",s:F.slice(0,2).map(x=>"Analizza "+corto(x.a)).concat("Quanto investire su un solo titolo?")};
+```

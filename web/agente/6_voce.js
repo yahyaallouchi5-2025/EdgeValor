@@ -74,7 +74,7 @@
    r.onstart=()=>{clearTimeout(g);partito();};r.onspeechstart=()=>suono(true);r.onspeechend=()=>suono(false);
    r.onresult=e=>{let f="",p="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else p+=x[0].transcript;}finale=f.trim();ultimo=(f+p).trim();parziale(correggi(ultimo));clearTimeout(sil);sil=setTimeout(()=>chiudi({t:correggi(finale||ultimo)}),finale&&!p?700:1700);};
    r.onerror=e=>{console.info("[EdgeValor] agente: ascolto",e.error);if(e.error=="no-speech"||e.error=="aborted")chiudi({t:""});else chiudi(errore(e.error));};r.onend=()=>chiudi({t:correggi(finale||ultimo)});
-   g=setTimeout(()=>chiudi({err:TASTIERA()}),3000);
+   g=setTimeout(()=>chiudi({err:TASTIERA()}),IOS||SAFARI?20000:8000);   // il tempo di leggere e accettare la richiesta del microfono
    try{r.start();}catch(e){console.warn("[EdgeValor] agente: microfono",e);chiudi({err:TASTIERA()});}
   }catch(e){console.warn("[EdgeValor] agente: ascolto",e);rec=null;fine({err:TASTIERA()});}});}
  function fermaAscolto(){if(rec&&rec._chiudi)rec._chiudi({t:""});rec=null;}
