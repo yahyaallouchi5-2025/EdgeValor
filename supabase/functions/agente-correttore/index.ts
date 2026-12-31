@@ -27,6 +27,10 @@ What the figures mean:
 - A price cannot be above its high or below its low: it is "sotto il massimo" / "below its high", or "sopra il minimo" / "above its low".
 - VIX and volatility rising means more fear, not a better market. A drawdown is always a loss from the previous peak.
 - "Su 10 / su 100" is a frequency in the past, not a forecast.
+What is NOT a mistake:
+- Articles and prepositions in front of {A} {B} {C}, or their absence: the engine writes the right one for each market and makes a separate template for each case. Judge only the EXAMPLE.
+- A dry or repetitive style, a missing context, a figure you cannot verify.
+Use "doubt" only when the EXAMPLE read alone is wrong or contradicts itself.
 Rules for a fix:
 - Keep every placeholder exactly as it is and exactly once: {1} {2} are figures, {m1} months, {g1} weekdays, {A} {B} markets, {b} {b+} {b-} {b0} {/b} highlighting. Keep the sign before a figure and the %, $ or € after it.
 - Never write a digit, a new market, a new fact, a forecast, a promise or advice. Do not change negations or words such as "quasi", "circa", "molto", "poco", "almeno".

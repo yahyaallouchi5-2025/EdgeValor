@@ -28,7 +28,10 @@
  // grassetto: il testo si protegge qui una volta sola, anche se chi chiama lo ha gia' fatto ("S&P veloce" restava "S&amp;P")
  const B=t=>`<b>${es(String(t==null?"":t).replace(/&(amp|lt|gt|quot);/g,(m,k)=>({amp:"&",lt:"<",gt:">",quot:'"'})[k]))}</b>`;
  const zero=t=>/^[+−-]?0([.,]0+)?%?$/.test(String(t).trim());                        // "0,0%" non e' ne' verde ne' rosso
- const col=(n,t)=>`<b class="${zero(t)?"":n>0?"su":n<0?"giu":""}">${es(t)}</b>`;
+ // v9.743 (foto di Ya, 31/12/2026: "+10,6%" in rosso) IL COLORE SEGUE SEMPRE IL SEGNO SCRITTO: verde con il piu', rosso con il meno. Un confronto perso ("meno dell'S&P 500")
+ //   si dice a parole, mai con il colore. n serve solo quando il testo non ha un segno ("6% sotto il massimo")
+ const segnoDi=t=>/^\s*\+/.test(t)?1:/^\s*[\u2212-]\s*[$€]?\d/.test(t)?-1:0;
+ const col=(n,t)=>{const s=segnoDi(String(t))||n;return `<b class="${zero(t)?"":s>0?"su":s<0?"giu":""}">${es(t)}</b>`;};
  const prem=()=>typeof EB_PREMIUM!="undefined"&&EB_PREMIUM;
  const DD=()=>typeof D!="undefined"?D:{};
  const ce=x=>x!=null&&(typeof x!="object"||Object.keys(x).length>0);
