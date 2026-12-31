@@ -55,11 +55,14 @@
  const parole=t=>(t.replace(/\{[^{}]*\}/g," ").toLowerCase().match(/[\p{L}]+/gu)||[]),conta=(L,f)=>L.filter(f).sort().join(" "),segni=t=>(t.match(/\{[^{}]*\}/g)||[]).sort().join("");
  // cio' che sta attaccato a ogni numero: segno prima, unita' dopo
  const attorno=t=>[...t.matchAll(/([+\u2212±-]?)\{(\d)\}(?:\{\/b\})?\s?(%|\$|€)?/g)].map(m=>m[2]+m[1]+(m[3]||"")).sort().join(" ");
+ // v9.745: l'articolo davanti a un valore lo decide la casa, che il valore lo conosce ("l'85%", "il 52%", "lo 0,5%", "dell'S&P 500"). Chi rilegge vede solo {1} o {A} e non puo' saperlo:
+ // il 31/12 due correzioni avevano trasformato "l'{3}%" in "il {3}%" e "meno dell'{A}" in "meno di {A}"
+ const articoli=t=>[...t.replace(/\{\/?b[0+-]?\}/g,"").replace(/’/g,"'").matchAll(/(?:(?:^|[^\p{L}])((?:d|a|n|s|da)?(?:e?ll|ull|all|l)'|(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|al|allo|alla|ai|agli|alle|dal|dallo|dalla|dai|dagli|dalle|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle|a|an|the)\s))?[+\u2212±-]?\{([1-9A-D])\}/giu)].map(m=>m[2]+(m[1]||"").trim().toLowerCase()).sort().join(" ");
  // un prezzo non puo' stare sopra il suo massimo ne' sotto il suo minimo: e' l'unico verso che si puo' raddrizzare da soli, perche' qui l'errore e' certo
  const T_="((?:\\{[^{}]*\\}|\\s|il|lo|dal|al|del|suo|the|its|from|one|year|week|all|time|-)*)";
  const raddrizza=t=>t.replace(new RegExp("\\bsopra\\b"+T_+"\\bmassimo\\b","g"),"sotto$1massimo").replace(new RegExp("\\bsotto\\b"+T_+"\\bminimo\\b","g"),"sopra$1minimo").replace(new RegExp("\\babove\\b"+T_+"\\bhigh\\b","g"),"below$1high").replace(new RegExp("\\bbelow\\b"+T_+"\\blow\\b","g"),"above$1low");
  function controlla(l,t,n){if(typeof n!="string")return "correzione non leggibile";n=n.replace(/\s+/g," ").trim();if(n===t)return "";
-  if(segni(t)!==segni(n))return "numeri, nomi o date diversi";if(/\d/.test(n.replace(/\{[^{}]*\}/g,"")))return "numero nuovo";if(attorno(t)!==attorno(n))return "segno o unità diversi";if(VIETATE.test(n))return "parola non ammessa";
+  if(segni(t)!==segni(n))return "numeri, nomi o date diversi";if(/\d/.test(n.replace(/\{[^{}]*\}/g,"")))return "numero nuovo";if(attorno(t)!==attorno(n))return "segno o unità diversi";if(articoli(t)!==articoli(n))return "articolo davanti a un valore";if(VIETATE.test(n))return "parola non ammessa";
   {let a=0;for(const m of n.match(/\{\/?b[0+-]?\}/g)||[]){a+=m=="{/b}"?-1:1;if(a<0||a>1)return "evidenziazione rotta";}if(a)return "evidenziazione rotta";}
   const nudo=s=>s.replace(/\{\/?b[0+-]?\}/g,""),A=nudo(t),B=nudo(n);if(B.length<A.length*.55||B.length>A.length*1.5+12)return "lunghezza diversa";if((/[.!?:;]$/.exec(A)||[""])[0]!==(/[.!?:;]$/.exec(B)||[""])[0])return "finale diverso";
   const P=parole(t),Q=parole(n),K=parole(raddrizza(t));if(conta(P,w=>FERME.has(w))!==conta(Q,w=>FERME.has(w)))return "negazione, quantità o consiglio diversi";
