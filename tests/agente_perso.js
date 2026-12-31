@@ -15,7 +15,7 @@ const A=global.EB_AGENTE,J=f=>JSON.parse(fs.readFileSync(path.join(R,"web","agen
   ["i'm lost",/Portfolios/],["can you draw a chart",/chart appears here/],["what is the personal plan",/browser/],["open the dashboard",/Dashboard/],["nothing works",/Support/]];
  for(const [q,re] of PERSO){EA.azzera&&EA.azzera();const r=await EA.chiedi(q),t=(r.p||[]).concat((r.v||[]).filter(v=>v.k=="lista").flatMap(v=>v.r)).map(nudo).join(" ");if(V)log("\n"+q+"\n  "+t.slice(0,240));ok(re.test(t),q+": "+t.slice(0,240));ok(!MALE.test(t)&&!r.incerto,q+": non capita: "+t.slice(0,160));}
  // ogni esempio di "Cosa sai fare?" riceve una risposta
- for(const [q,l] of [["Cosa sai fare?","it"],["What can you do?","en"]]){EA.azzera&&EA.azzera();const r=await EA.chiedi(q),L=((r.v||[])[0]||{}).r||[];ok(L.length==8,q+": "+L.length+" temi");
+ for(const [q,l] of [["Cosa sai fare?","it"],["What can you do?","en"]]){EA.azzera&&EA.azzera();const r=await EA.chiedi(q),L=((r.v||[])[0]||{}).r||[];ok(L.length==10,q+": "+L.length+" temi");
   for(const x of L){const d=(/[«“](.+)[»”]/.exec(nudo(x).replace(/&#39;/g,"'"))||[])[1];ok(!!d,"esempio mancante: "+x);if(!d)continue;EA.azzera&&EA.azzera();const w=await EA.chiedi(d),t=(w.p||[]).map(nudo).join(" ");if(V)log("\n["+l+"] "+d+"\n  "+t.slice(0,200));ok(!MALE.test(t)&&!w.incerto&&t.length>20,"esempio senza risposta: "+d+" -> "+t.slice(0,160));}}
  // dopo un messaggio delicato "sono perso" non e' una domanda sul terminale, e dentro una domanda vera la guida non scatta
  EA.azzera&&EA.azzera();await EA.chiedi("ho perso tutto e non dormo più");ok(!A.guida("sono perso"),"guida dopo un messaggio delicato");

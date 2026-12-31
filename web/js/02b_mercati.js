@@ -53,6 +53,6 @@ try{(function(){
    GRUPPI.forEach(([g,bb])=>{const I=bb.map(info);if(!I.every(i=>i.giorni.includes(wd)&&i.festivi[ymd]))return;
     if(!r){r={ymd,mercati:[],nome:I[0].festivi[ymd]};out.push(r);}r.mercati.push(g);});}
   return out;}
- window.ebMercati={html,stato,oraIt,aperta:apertaB,allaChiusura,feste};
+ window.ebMercati={html,stato,oraIt,aperta:apertaB,allaChiusura,feste,orari:info};   // orari("MI"): apre, chiude, fuso e festivita' di una borsa (agente, v9.754)
  fetch("../azioni/calendario.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.borse){CAL=c;window.dispatchEvent(new Event("eb-mercati"));}}).catch(()=>{});
 })();}catch(e){console.warn("mercati",e);}

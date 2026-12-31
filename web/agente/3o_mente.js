@@ -79,14 +79,15 @@
  function regola(t,k){const io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
   if((RE.vivere.test(t)||RE.prestito.test(t))&&(pers||k)&&(k||pers&&io))return {k:"vivere",p:1,m:mecc(t),debito:RE.prestito.test(t)};
   // v9.735 "ho perso il movimento": non sono soldi persi, e' un'occasione mancata. "Operazioni di vendetta": fermarsi, qualunque sia la cifra
-  if(A.mn&&A.mn.TRENO.test(t))return {k:"fomo",p:1,m:null,forte:1};
+  if(A.mn&&A.mn.TRENO.test(t)&&!/\b(?:ha|hanno|have|has|is there|c e) (?:ancora |still |more )?(?:spazio|margine|room)\b/.test(t))return {k:"fomo",p:1,m:null,forte:1};
   if(/\b(?:operazion\w*|trades?|trading|posizion\w*)\b/.test(t)&&/\b(?:di vendetta|per vendetta|revenge)\b/.test(t)&&!/\b(?:cos e|cosa e|what is|significa|mean|evit\w*|avoid|how (?:do|can)|come (?:faccio|si|posso))\b/.test(t))return {k:"rincorsa",p:1,m:mecc(t),forte:1};
   if(RE.rincorsa.test(t)&&RE.subito.test(t)&&(k||pers)&&!/\bquanto (?:serve|ci vuole|devo|mi serve)\b|\bhow (?:much|long)\b/.test(t))return {k:"rincorsa",p:.9,m:mecc(t)};
   return null;}
  // stato(q,t,x): decide la porta (1_capire.js) se chi scrive parla di se' e di quello che gli e' successo; dentro la famiglia, la bussola dice che cosa.
  //   Sicuro -> risponde. A meta' -> "boh": chiede, proponendo le due letture piu' probabili. Altrimenti e' una domanda normale.
  const SM={porta:.7,quota:.35};
- function stato(q,t0,x){const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)&&b.no<.5?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
+ function stato(q,t0,x){if(/^ ?(?:l |il |lo |la |the )?[\w& ]{2,24} (?:ha|have|has) (?:ancora |still |more )?(?:spazio|margine|room)\b/.test(String(t0||A.norma(q)).replace(/['’]/g," ")))return null;   // "il dollaro ha ancora spazio per salire?" chiede un'analisi, non parla di chi ha perso il treno
+  const t=t0||A.norma(q),b=A.bussola?A.bussola(q):null,k=b&&MENTE.has(b.k)&&b.no<.5?b.k:null,io=new RegExp("\\b"+IO+"\\b").test(t),pers=new RegExp("\\b"+PERD+"\\b").test(t);
   if(A.me&&A.me.TECN&&A.me.TECN.test(" "+t.replace(/[^a-z0-9%&]+/g," ").trim()+" "))return null;                          // "ho perso la password"
   if(TERZI.test(t)&&!(io&&pers))return null;                                                                                // la tesi su Soros, i fondi incastrati
   // domanda di calcolo senza nessuna storia ("dopo un -45% quanto serve per tornare in pari"): risponde il calcolatore

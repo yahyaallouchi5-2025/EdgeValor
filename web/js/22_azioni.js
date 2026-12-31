@@ -436,6 +436,7 @@ try{(function(){const el=$("azioni");if(!el)return;
   // v9.555 a capo: queste istruzioni erano finite dentro il commento qui sopra e Esc non chiudeva la pagina
   document.removeEventListener("keydown",ov._tasto||(()=>{}));ov._tasto=tasto;document.addEventListener("keydown",tasto);
   document.documentElement.classList.add("azaperto");                                  // blocca lo scorrimento della pagina sotto
+  try{dispatchEvent(new CustomEvent("eb-titolo",{detail:tk}));}catch(e){}   // v9.753 l'agente racconta la notizia recente che ha mosso il titolo (web/agente/5_volto.js)
   ov.dataset.tit=tk;                                    // v9.363 il selettore dei mercati (13e_selettore.js) sa quale azione e' aperta
   // v9.300 (Ya, 08/12/2026: "piu' spazio, piu' pulizia") testata Premium: nome, ticker e stellina; sotto i prossimi conti
   //   e il PDF sulla stessa riga. Prezzo e orario sono gia' sul grafico; la Forza scende sopra i rendimenti.

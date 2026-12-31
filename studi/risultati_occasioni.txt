@@ -1,0 +1,94 @@
+LE OCCASIONI PER SETTORE (31/12/2026). 610 aziende americane, prezzi giornalieri dal 2011, comunicati ufficiali 8-K.
+Mossa enorme: almeno 12% in una seduta, 5 volte il movimento normale dei 120 giorni prima e almeno 10 punti oltre la media delle altre aziende. Rendimenti in eccesso sulla media delle altre.
+Limite: solo aziende ancora esistenti (chi e' fallito manca): i risultati veri sono un po' peggiori.
+
+titoli 610 con settore 503
+mosse enormi 3040 su 1764 giu 1276
+
+ RIALZI ENORMI 1764
+[('nessun comunicato', 851), ('conti', 816), ('altro', 48), ('debito_nuovo', 9), ('fusione_compra', 5), ('causa', 5), ('riacquisto', 4), ('fusione_passi', 4), ('ceo_via', 3), ('azioni_nuove', 2), ('ceo_nuovo', 2), ('farmaco_no', 2), ('farmaco_ok', 2), ('studio_no', 2)]
+tutti                mossa med  +16.3 | 1 mese 1748 med   -0.0 media   +0.8 su  50% | 6 mesi 1650 med   -0.6 media   +7.3 su  49% | 12 mesi 1572 med   +0.6 media  +22.0 su  51%
+nessun comunicato    mossa med  +17.0 | 1 mese  849 med   -1.2 media   -0.1 su  46% | 6 mesi  805 med   -2.9 media   +6.1 su  45% | 12 mesi  776 med   +0.5 media  +23.7 su  50%
+conti                mossa med  +15.2 | 1 mese  802 med   +1.0 media   +1.8 su  55% | 6 mesi  755 med   +1.8 media   +7.4 su  54% | 12 mesi  711 med   +1.6 media  +18.4 su  51%
+altro                mossa med  +17.8 | 1 mese   48 med   -4.7 media   -0.4 su  35% | 6 mesi   46 med   +0.2 media  +38.6 su  50% | 12 mesi   44 med   -6.6 media  +58.2 su  45%
+debito_nuovo         mossa med  +17.9 | 1 mese    9  - | 6 mesi    8  - | 12 mesi    8  -
+fusione_compra       mossa med  +16.2 | 1 mese    5  - | 6 mesi    5  - | 12 mesi    5  -
+causa                mossa med  +15.8 | 1 mese    5  - | 6 mesi    4  - | 12 mesi    4  -
+riacquisto           mossa med  +17.2 | 1 mese    4  - | 6 mesi    3  - | 12 mesi    3  -
+fusione_passi        mossa med  +17.1 | 1 mese    4  - | 6 mesi    4  - | 12 mesi    4  -
+ceo_via              mossa med  +21.1 | 1 mese    3  - | 6 mesi    3  - | 12 mesi    2  -
+ per settore
+?                        [('nessun comunicato', 285), ('conti', 160), ('altro', 18)] | 6 mesi  447 med   -5.0 media   +5.1 su  43% | 12 mesi  424 med   -4.0 media  +24.4 su  47%
+tech                     [('conti', 256), ('nessun comunicato', 100), ('altro', 5)] | 6 mesi  345 med   +2.6 media   +5.7 su  53% | 12 mesi  330 med   +1.9 media  +19.9 su  52%
+cdis                     [('conti', 141), ('nessun comunicato', 93), ('altro', 5)] | 6 mesi  226 med   +0.5 media  +16.2 su  52% | 12 mesi  217 med  +14.1 media  +38.9 su  59%
+salute                   [('conti', 78), ('nessun comunicato', 70), ('altro', 3)] | 6 mesi  151 med   -3.1 media   +2.4 su  43% | 12 mesi  145 med   -5.7 media  +13.7 su  45%
+ind                      [('conti', 71), ('nessun comunicato', 65), ('altro', 4)] | 6 mesi  137 med   +3.1 media  +18.9 su  55% | 12 mesi  124 med   +2.5 media  +18.8 su  53%
+tlc                      [('conti', 50), ('nessun comunicato', 34), ('altro', 2)] | 6 mesi   82 med   +4.7 media  +13.3 su  61% | 12 mesi   77 med  +13.8 media  +35.0 su  56%
+fin                      [('nessun comunicato', 63), ('conti', 14), ('azioni_nuove', 1)] | 6 mesi   68 med   -8.5 media   -5.7 su  40% | 12 mesi   66 med   -8.8 media   +1.2 su  44%
+ener                     [('nessun comunicato', 50), ('conti', 5), ('altro', 3)] | 6 mesi   61 med   +4.5 media   +9.6 su  56% | 12 mesi   60 med  +22.8 media  +45.8 su  68%
+cstap                    [('nessun comunicato', 21), ('conti', 21), ('riacquisto', 1)] | 6 mesi   44 med   -1.8 media   -1.2 su  43% | 12 mesi   43 med  -14.3 media   -9.1 su  30%
+mat                      [('nessun comunicato', 33), ('conti', 8), ('altro', 1)] | 6 mesi   38 med   -4.0 media   +3.0 su  42% | 12 mesi   37 med   -4.4 media  +16.4 su  41%
+imm                      [('nessun comunicato', 16), ('conti', 10), ('altro', 2)] | 6 mesi   28 med   -1.2 media   +2.9 su  46% | 12 mesi   28 med   +0.6 media   +1.3 su  54%
+util                     [('nessun comunicato', 21), ('altro', 4), ('conti', 2)] | 6 mesi   23 med  -30.7 media  -10.7 su  43% | 12 mesi   21 med  -85.2 media  -42.2 su  33%
+
+ RIBASSI ENORMI 1276
+[('conti', 618), ('nessun comunicato', 584), ('altro', 29), ('debito_nuovo', 10), ('fusione_compra', 4), ('fusione_passi', 4), ('cfo_nuovo', 3), ('causa', 3), ('ceo_nuovo', 3), ('studio_ok', 3), ('via_improvvisa', 2), ('tagli', 2), ('farmaco_no', 2), ('studio_no', 1)]
+tutti                mossa med  -16.2 | 1 mese 1255 med   +0.3 media   +2.4 su  51% | 6 mesi 1187 med   +1.5 media  +10.6 su  52% | 12 mesi 1128 med   +6.2 media  +28.9 su  56%
+conti                mossa med  -15.6 | 1 mese  605 med   -0.8 media   -0.1 su  47% | 6 mesi  573 med   +0.4 media   +3.0 su  51% | 12 mesi  534 med   +1.1 media   +9.3 su  52%
+nessun comunicato    mossa med  -17.0 | 1 mese  576 med   +1.1 media   +4.0 su  54% | 6 mesi  543 med   +1.5 media  +14.4 su  52% | 12 mesi  527 med  +10.9 media  +42.5 su  58%
+altro                mossa med  -14.7 | 1 mese   29 med   +2.4 media  +14.2 su  59% | 6 mesi   28 med  +15.1 media  +41.8 su  71% | 12 mesi   25 med  +28.5 media  +57.6 su  72%
+debito_nuovo         mossa med  -25.8 | 1 mese   10  - | 6 mesi   10  - | 12 mesi    9  -
+fusione_compra       mossa med  -14.1 | 1 mese    4  - | 6 mesi    4  - | 12 mesi    4  -
+fusione_passi        mossa med  -14.6 | 1 mese    4  - | 6 mesi    4  - | 12 mesi    4  -
+cfo_nuovo            mossa med  -20.8 | 1 mese    3  - | 6 mesi    3  - | 12 mesi    3  -
+causa                mossa med  -25.4 | 1 mese    3  - | 6 mesi    3  - | 12 mesi    3  -
+ceo_nuovo            mossa med  -17.5 | 1 mese    3  - | 6 mesi    3  - | 12 mesi    3  -
+ per settore
+?                        [('nessun comunicato', 200), ('conti', 130), ('altro', 11)] | 6 mesi  334 med   -2.4 media  +13.8 su  48% | 12 mesi  320 med   +0.6 media  +41.0 su  51%
+tech                     [('conti', 174), ('nessun comunicato', 69), ('fusione_compra', 3)] | 6 mesi  227 med   +2.0 media   +4.2 su  52% | 12 mesi  211 med   +7.4 media  +11.0 su  56%
+cdis                     [('conti', 85), ('nessun comunicato', 53), ('altro', 4)] | 6 mesi  140 med  +10.1 media  +24.8 su  63% | 12 mesi  129 med  +11.0 media  +58.2 su  61%
+salute                   [('conti', 64), ('nessun comunicato', 40), ('altro', 4)] | 6 mesi  108 med   -0.5 media   +3.0 su  49% | 12 mesi  100 med   +2.8 media   +9.5 su  56%
+ind                      [('conti', 55), ('nessun comunicato', 47), ('debito_nuovo', 2)] | 6 mesi   94 med   +6.4 media   +9.5 su  59% | 12 mesi   92 med   +9.5 media  +26.9 su  63%
+fin                      [('conti', 32), ('nessun comunicato', 31), ('cfo_nuovo', 1)] | 6 mesi   61 med   -0.1 media   +4.1 su  49% | 12 mesi   58 med   +3.3 media  +20.3 su  55%
+
+CHE COSA SI VEDEVA PRIMA
+rialzi 1727 ribassi 1257 caso 20000
+due o piu dirigenti compratori nei 90 giorni prima   prima di un rialzo   6.2%  prima di un ribasso   6.0%  a caso   3.1%  volte  2.0 /  2.0
+almeno un dirigente compratore                       prima di un rialzo  15.1%  prima di un ribasso  15.7%  a caso  12.5%  volte  1.2 /  1.3
+titolo oltre il 40% sotto il massimo                 prima di un rialzo  31.1%  prima di un ribasso  26.5%  a caso   4.5%  volte  6.9 /  5.9
+titolo oltre il 20% sotto il massimo                 prima di un rialzo  56.2%  prima di un ribasso  54.7%  a caso  20.6%  volte  2.7 /  2.7
+titolo entro il 5% dal massimo                       prima di un rialzo  17.8%  prima di un ribasso  15.8%  a caso  38.1%  volte  0.5 /  0.4
+gia salito oltre il 20% in 60 sedute                 prima di un rialzo  17.1%  prima di un ribasso  12.3%  a caso  11.2%  volte  1.5 /  1.1
+sceso oltre il 20% in 60 sedute                      prima di un rialzo  26.3%  prima di un ribasso  26.4%  a caso   4.6%  volte  5.7 /  5.7
+volatile (oltre 2,5% al giorno)                      prima di un rialzo  32.8%  prima di un ribasso  24.2%  a caso   7.4%  volte  4.4 /  3.3
+giorno dei conti                                     prima di un rialzo  48.5%  prima di un ribasso  50.1%  a caso   4.6%  volte 10.5 / 10.9
+
+entro 60 sedute, su 100 casi:
+sempre                                               n 19634 rialzo enorme  4.8  ribasso enorme  3.1 | 60g med -0.7 su 48% | 240g med -3.8 su 44%
+due o piu dirigenti compratori nei 90 giorni prima   n   612 rialzo enorme  7.4  ribasso enorme  4.9 | 60g med +0.1 su 50% | 240g med -1.7 su 48%
+almeno un dirigente compratore                       n  2447 rialzo enorme  5.4  ribasso enorme  3.4 | 60g med -0.3 su 49% | 240g med -2.5 su 46%
+titolo oltre il 40% sotto il massimo                 n   881 rialzo enorme 20.4  ribasso enorme  8.3 | 60g med +2.2 su 54% | 240g med +3.8 su 53%
+titolo oltre il 20% sotto il massimo                 n  4017 rialzo enorme 11.1  ribasso enorme  6.0 | 60g med -0.8 su 48% | 240g med -3.8 su 46%
+titolo entro il 5% dal massimo                       n  7544 rialzo enorme  2.7  ribasso enorme  1.7 | 60g med -0.6 su 48% | 240g med -3.6 su 43%
+gia salito oltre il 20% in 60 sedute                 n  2204 rialzo enorme  8.3  ribasso enorme  4.8 | 60g med -0.9 su 48% | 240g med -1.8 su 48%
+sceso oltre il 20% in 60 sedute                      n   907 rialzo enorme 13.7  ribasso enorme  8.6 | 60g med -0.6 su 49% | 240g med -3.0 su 47%
+volatile (oltre 2,5% al giorno)                      n  1454 rialzo enorme 14.8  ribasso enorme  5.7 | 60g med +0.2 su 50% | 240g med -1.3 su 49%
+
+PER SETTORE
+titoli 610 anni titolo 8440
+?        titoli 107 anni   1265 rialzi  482 =  38.1 ogni 100 anni-titolo | ribassi  28.1 | conti  33% | 6m su  43% | 12m su  47% med -4.0 n 424
+ind      titoli  83 anni   1157 rialzi  147 =  12.7 ogni 100 anni-titolo | ribassi   9.2 | conti  48% | 6m su  55% | 12m su  53% med +2.5 n 124
+fin      titoli  76 anni   1101 rialzi   78 =   7.1 ogni 100 anni-titolo | ribassi   6.0 | conti  18% | 6m su  40% | 12m su  44% med -8.8 n 66
+tech     titoli  77 anni   1062 rialzi  367 =  34.6 ogni 100 anni-titolo | ribassi  24.0 | conti  70% | 6m su  53% | 12m su  52% med +1.9 n 330
+salute   titoli  59 anni    858 rialzi  157 =  18.3 ogni 100 anni-titolo | ribassi  13.0 | conti  50% | 6m su  43% | 12m su  45% med -5.7 n 145
+cdis     titoli  49 anni    695 rialzi  243 =  35.0 ogni 100 anni-titolo | ribassi  21.1 | conti  58% | 6m su  52% | 12m su  59% med +14.1 n 217
+cstap    titoli  33 anni    495 rialzi   44 =   8.9 ogni 100 anni-titolo | ribassi   8.7 | conti  48% | 6m su  43% | 12m su  30% med -14.3 n 43
+imm      titoli  30 anni    440 rialzi   28 =   6.4 ogni 100 anni-titolo | ribassi   5.2 | conti  36% | 6m su  46% | 12m su  54% med +0.6 n 28
+util     titoli  30 anni    436 rialzi   27 =   6.2 ogni 100 anni-titolo | ribassi   7.3 | conti   7% | 6m su  43% | 12m su  33% med -85.2 n 21
+mat      titoli  24 anni    352 rialzi   42 =  11.9 ogni 100 anni-titolo | ribassi  10.8 | conti  19% | 6m su  42% | 12m su  41% med -4.4 n 37
+ener     titoli  21 anni    299 rialzi   62 =  20.8 ogni 100 anni-titolo | ribassi  18.1 | conti   8% | 6m su  56% | 12m su  68% med +22.8 n 60
+tlc      titoli  21 anni    280 rialzi   87 =  31.1 ogni 100 anni-titolo | ribassi  15.7 | conti  57% | 6m su  61% | 12m su  56% med +13.8 n 77
+12 mesi: media 22.0 mediana 0.6 media senza il 5% migliore 5.6 oltre +100%: 0.11 sotto -50%: 0.099 1572
+tiene la prima settimana 824 12m su 53 med 3.2 media 22.9
+perde nella prima settimana 746 12m su 47 med -3.7 media 21.1
+{'fino al 2018': (570, 51), 'dal 2018': (1002, 50)}

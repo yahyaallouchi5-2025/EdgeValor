@@ -90,7 +90,12 @@ def test_le_risposte_avanzate_girano_in_una_scatola_chiusa():
     corpo = s[i:i + 1500]
     assert "/functions/v1/agente-lettore" in corpo and "email" not in corpo
     f1 = open(os.path.join(R, "supabase", "functions", "agente-lettore", "index.ts"), encoding="utf-8").read()
-    assert 'Deno.env.get("ANTHROPIC_API_KEY")' in f1 and not re.search(r"sk-ant-", f1)
+    # v9.753 le chiavi le legge modelli.ts (Haiku, Gemini, Grok), sempre e solo dai Secret; nel codice non ce n'e' nessuna
+    f2 = open(os.path.join(R, "supabase", "functions", "agente-lettore", "modelli.ts"), encoding="utf-8").read()
+    assert "Deno.env.get(m.chiave)" in f2 and all('"%s"' % k in f2 for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY"))
+    assert not re.search(r"sk-ant-|AIza[0-9A-Za-z_-]{20}|xai-[0-9A-Za-z]{20}", f1 + f2)
+    # al modello non arriva mai chi scrive: nei corpi delle richieste non c'e' l'utente
+    assert not re.search(r"JSON\.stringify\([^)]*(?:utente|email|p_utente)", f2)
     assert re.search(r"agente_lettore_prendi\(uuid.*from public, anon, authenticated", open(os.path.join(R, "supabase", "sql", "2026-12-30_agente_lettore.sql"), encoding="utf-8").read())
 
 

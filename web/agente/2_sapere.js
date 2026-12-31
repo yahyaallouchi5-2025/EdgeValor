@@ -338,7 +338,7 @@
  // ====================================================================== CALENDARIO
  const EV_EN={"Fed":"Fed","BCE":"ECB","BoE":"BoE","BoJ":"BoJ"};
  const nomeE=e=>L=="en"&&typeof ebTr=="function"&&typeof EB_LANG!="undefined"&&EB_LANG=="en"?ebTr(e.nomeL||e.nome):(L=="en"?({"us-claims":"US jobless claims","us-nfp":"US jobs report (NFP)","us-cpi":"US inflation (CPI)","us-fomc":"Fed decision","us-pce":"US PCE inflation","us-gdp":"US GDP","us-retail-sales":"US retail sales","us-ppi":"US producer prices","us-jolts":"US job openings (JOLTS)"})[e.codice]||String(e.nomeL||e.nome).replace(/Inflazione/,"Inflation").replace(/Svizzera/,"Switzerland").replace(/Eurozona/,"Eurozone").replace(/Germania/,"Germany"):e.nomeL||e.nome);
- function prossimi(n){const a=DD().agenda||{},v={};[...(a.eventi||[]),...(a.settimana||[])].filter(e=>e.utc&&Date.parse(e.utc)>Date.now()).forEach(e=>{const k=(e.codice||e.nome)+e.utc.slice(0,10);if(!v[k])v[k]=e;});
+ function prossimi(n){const a=DD().agenda||{},v={};[...(a.eventi||[]),...(a.settimana||[])].filter(e=>e.utc&&Date.parse(e.utc)>Date.now()&&!/-(?:01-01|12-25)T/.test(e.utc)).forEach(e=>{const k=(e.codice||e.nome)+e.utc.slice(0,10);if(!v[k])v[k]=e;});
   return Object.values(v).sort((x,y)=>x.utc<y.utc?-1:1).slice(0,n);}
  const CHIAVI={fed:["Fed"],bce:["BCE"],cpi:["CPI USA"],nfp:["NFP USA"]},COD={cpi:"us-cpi",nfp:"us-nfp",pce:"us-pce",ppi:"us-ppi",jolts:"us-jolts",retail:"us-retail-sales",claims:"us-claims",ism:"us-ism-manufacturing",fed:"us-fomc"};
  function dataEvento(id){const k=CHIAVI[id]&&CHIAVI[id][0],a=DD().annunci_pros||{};if(k&&a[k]&&Date.parse(a[k])>Date.now())return a[k];const e=prossimi(60).find(x=>x.codice==COD[id]);return e?e.utc:null;}

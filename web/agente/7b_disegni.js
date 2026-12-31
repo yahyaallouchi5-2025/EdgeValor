@@ -131,6 +131,7 @@
  const esempio=(ev,o,tipo,f)=>{const n=ev.nome(o.k,"il"),nudo=f.replace(/&amp;/g,"&").replace(/<[^>]+>/g,""),corto=ev.nome(o.k),t=f.replace(/^(<b>)?([A-ZÈ])(?=[a-zèà ])/,(m,b,c)=>(b||"")+c.toLowerCase());
   return nudo.includes(corto)?tx("Un esempio: ","An example: ")+(/^[A-Z]{2}/.test(nudo)?f:t):tx(`Un esempio, ${n}${tipo=="legame"?" e i titoli di Stato USA":""}: `,`An example, ${n}${tipo=="legame"?" and US government bonds":""}: `)+t;};
  async function accompagna(q,r){try{if(!r||r.guardia||r.umano||r.fai||r.aMe||r.chiede||r.chiuso||r.nascondi||r.incerto||r.conferma||r.idee||r.lab||!r.capito||r.capito.atto=="fuori"||(r.v||[]).some(v=>FIG.has(v.k)))return r;
+   if(r.capito.argomento=="debito")return r;                          // chi chiede dei debiti non cerca il grafico del prezzo
    const c=String(r.capito.argomento||""),O=(r.capito.oggetti||[]).concat(A.oggetti(q).O||[]).filter(o=>["m","c","f","i","t"].includes(o.t)&&o.k&&!["VIX","DXY"].includes(o.k)),z=MISURA.find(x=>x[0].test(c));if(!z&&!O.length||r.formula&&!O.length)return r;   // v9.722: una formula che non parla di un mercato non riceve l'esempio (acquisti dei dirigenti con l'oro in fondo)
   
    let tipo=z?z[1]:(r.v||[]).some(v=>v.k=="scala")?"volatilita":"prezzo",o=O[0]||(z&&z[2]?{t:"m",k:z[2]}:{t:"m",k:tipo=="fondi"?"GOLD":"SP500"});if(!S.prem()&&(tipo=="fondi"||tipo=="calore"||o.t=="m"&&!A.ra.aperto(o)))return r;

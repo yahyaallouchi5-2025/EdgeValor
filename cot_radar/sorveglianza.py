@@ -78,6 +78,7 @@ WORKFLOW = {"sito.yml": "Sito", "azioni.yml": "Azioni", "prezzi-live-continuo.ym
             "notifiche.yml": "Notifiche Telegram",
             "dati-cot.yml": "Dati COT"}                         # v9.150 archivio COT del sabato e del martedi
 ORARI = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/indice.json"
+FEED_NOTIZIE = "https://raw.githubusercontent.com/" + REPO + "/anomalie/feed.json"      # v9.753 notizie dell'agente (feed.py), un giro ogni ora
 SMART_MIN = 50           # v9.617 strumenti minimi con la Stagionalita' semplice (oggi 71 su 75)
 ORE_ORARI = 54           # la stagionalita' oraria si ricalcola ogni notte (anche nel fine settimana)
 MARGINE_ARCHIVIO = 11    # giorni: i cambi della Fed escono una volta a settimana (fino a 11 giorni di distanza)
@@ -1344,6 +1345,21 @@ def avvisa(prob, adesso, token, env):
         telegram("Tutto di nuovo regolare.", env)
 
 
+def notizie(adesso, uscita, prima=None):
+    """v9.753 IL FEED DELLE NOTIZIE dell'agente (feed.py): un giro ogni ora, nello stesso ramo "anomalie". Mai bloccante per i controlli:
+    se qualcosa va storto si riscrive il file del giro prima, cosi' l'agente non resta senza notizie."""
+    prima = prima if prima is not None else _prova(lambda: _json(FEED_NOTIZIE + "?t=%d" % adesso.timestamp())) or {}
+    try:
+        from . import feed
+        return feed.aggiorna(uscita, adesso, prima=prima)
+    except Exception as e:                                           # noqa: BLE001
+        print("feed delle notizie non aggiornato (%s: %s)" % (type(e).__name__, str(e)[:120]))
+        if prima.get("L"):
+            with open(os.path.join(uscita, "feed.json"), "w", encoding="utf-8", newline="\n") as f:
+                json.dump(prima, f, ensure_ascii=False)
+        return prima
+
+
 def main(argv):
     adesso = datetime.now(timezone.utc)
     env = os.environ
@@ -1372,6 +1388,10 @@ def main(argv):
     letti = {u: _prova(lambda u=u: _json(u + "?t=%d" % adesso.timestamp())) for u in {r[1] for r in FRESCHEZZA}}
     prob += problemi_freschezza(adesso, letti)
     prob += problemi_copertura(adesso, _prova(lambda: _json(COPERTURA + "?t=%d" % adesso.timestamp())))   # v9.524
+    # v9.753 il feed dell'agente: se nessun giro lo aggiorna da un giorno finisce nel Registro (assente = non ancora partito, non e' un'anomalia)
+    notizie_prima = _prova(lambda: _json(FEED_NOTIZIE + "?t=%d" % adesso.timestamp()))
+    if notizie_prima:
+        prob += problemi_freschezza(adesso, {FEED_NOTIZIE: notizie_prima}, [("Notizie dell'agente (feed)", FEED_NOTIZIE, lambda j: j["agg"], 1)])
     remoto = registro_remoto(env, completo=True) or {}
     prob += problemi_terminale(remoto.get("errori"))
     print("\n".join(prob) if prob else "Tutto regolare.")
@@ -1421,6 +1441,7 @@ def main(argv):
     uscita = env.get("ANOMALIE_OUT")
     if uscita:
         scrivi_registro({"v": 1, "privato": True, "agg": quando}, uscita)
+        notizie(adesso, uscita, notizie_prima)
     return 0
 
 
