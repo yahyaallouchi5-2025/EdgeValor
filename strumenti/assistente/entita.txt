@@ -2,7 +2,7 @@
 m|EUR|euro;moneta unica|euro;single currency
 m|GBP|sterlina;sterlina inglese;pound|pound;sterling;british pound
 m|JPY|yen;yen giapponese|yen;japanese yen
-m|CHF|franco svizzero;franco|swiss franc;swissy
+m|CHF|franco svizzero;franco;franchi svizzeri;franchi|swiss franc;swissy
 m|CAD|dollaro canadese|canadian dollar;loonie
 m|AUD|dollaro australiano;aussie|australian dollar;aussie
 m|NZD|dollaro neozelandese;kiwi|new zealand dollar;kiwi dollar
@@ -74,9 +74,9 @@ c|ETC|ethereum classic|ethereum classic
 c|ATOM|cosmos|cosmos
 c|APT|aptos|aptos
 i|FTSEMIB.MI|ftse mib;ftsemib;borsa italiana;borsa di milano;piazza affari;mib;indice italiano|ftse mib;ftsemib;italian stock market;milan stock exchange;italian index;italian stocks
-i|^GDAXI|dax;dax 40;borsa tedesca;borsa di francoforte|dax;dax 40;german stock market
+i|^GDAXI|dax;dax 40;borsa tedesca;borsa di francoforte;indice tedesco|dax;dax 40;german stock market;german index;german stocks
 i|^STOXX50E|euro stoxx 50;eurostoxx;euro stoxx;eurostoxx 50;borsa europea;borse europee|euro stoxx 50;eurostoxx;european stocks;european stock market
-i|^FTSE|ftse 100;borsa di londra;borsa inglese|ftse 100;london stock exchange;uk stocks
+i|^FTSE|ftse 100;borsa di londra;borsa inglese;indice inglese|ftse 100;london stock exchange;uk stocks;uk index;british stocks;ftse
 i|^HSI|hang seng;borsa di hong kong|hang seng;hong kong stocks
 i|000001.SS|shanghai;shanghai composite;borsa cinese|shanghai composite;chinese stocks
 i|^NSEI|nifty;nifty 50;borsa indiana|nifty;nifty 50;indian stocks
