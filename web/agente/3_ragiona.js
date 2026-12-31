@@ -109,8 +109,8 @@
  const spec=o=>o.t=="f"?"p:"+o.k:o.t=="c"&&!["BTC","ETH"].includes(o.k)?"c:"+o.k:"a:"+o.k;
  // quante misure vanno in una direzione: una su molte non basta per dire "orientato al rialzo". Vale per i mercati e per i titoli
  function sintesi(voti){const su=voti.filter(v=>v>0).length,giu=voti.filter(v=>v<0).length,N=voti.length,lieve=Math.max(su,giu)==1,quante=(k,i,e)=>k==1?tx(`una misura su ${N} è ${i[0]}`,`one measure out of ${N} is ${e}`):tx(`${k} misure su ${N} sono ${i[1]}`,`${k} measures out of ${N} are ${e}`),POS=[["positiva","positive"],"positive"],NEG=[["negativa","negative"],"negative"];
-  return su&&!giu?tx(`Quadro ${B(lieve?"leggermente positivo":"orientato al rialzo")}: ${quante(su,...POS)} e nessuna è contraria.`,`${B(lieve?"Slightly positive":"Upward-leaning")} picture: ${quante(su,...POS)} and none is against.`)
-   :giu&&!su?tx(`Quadro ${B(lieve?"leggermente negativo":"orientato al ribasso")}: ${quante(giu,...NEG)} e nessuna è contraria.`,`${B(lieve?"Slightly negative":"Downward-leaning")} picture: ${quante(giu,...NEG)} and none is against.`)
+  return su&&!giu?tx(`Quadro ${B(lieve?"leggermente positivo":"orientato al rialzo")}: ${quante(su,...POS)} e nessuna è negativa.`,`${B(lieve?"Slightly positive":"Upward-leaning")} picture: ${quante(su,...POS)} and none is negative.`)
+   :giu&&!su?tx(`Quadro ${B(lieve?"leggermente negativo":"orientato al ribasso")}: ${quante(giu,...NEG)} e nessuna è positiva.`,`${B(lieve?"Slightly negative":"Downward-leaning")} picture: ${quante(giu,...NEG)} and none is positive.`)
    :su&&giu?tx(`Quadro ${B("misto")}: ${quante(su,...POS)}, ${giu==1?"una è negativa":giu+" sono negative"}. Le fonti non vanno d'accordo.`,`${B("Mixed")} picture: ${quante(su,...POS)}, ${giu==1?"one is negative":giu+" are negative"}. The sources disagree.`)
    :tx(`Quadro ${B("neutro")}: nessuna delle ${N} misure prende una direzione.`,`${B("Neutral")} picture: none of the ${N} measures takes a direction.`);}
  // ==================================================== ANALISI COMPLETA (il "ragionamento")

@@ -355,6 +355,14 @@ def esegui(cartella, scarica=scarica, adesso=None, pausa=0.3):
 def main(argv):
     cartella = argv[1] if len(argv) > 1 else "dati_pattern"
     out = esegui(cartella)
+    # v9.722 LE MOSSE DELLE AZIENDE (mosse.py): dalle 5 UTC in poi l'indice SEC della sera prima e' completo. Se il giro delle 5 salta ci pensa uno
+    #   dei successivi: un giorno gia' letto non si rilegge. Mai bloccante per i pattern.
+    if datetime.now(timezone.utc).hour >= 5:
+        try:
+            from . import mosse
+            mosse.aggiorna(cartella)
+        except Exception as e:                                       # noqa: BLE001
+            log.warning("mosse delle aziende non aggiornate (%s: %s)", type(e).__name__, str(e)[:120])
     print(json.dumps({"strumenti": len(out["strumenti"]), "anomalia": out["anomalia"]}))
     return 1 if out["anomalia"] else 0
 
