@@ -139,7 +139,7 @@ function testo(a: Allerta, x: Prezzo, v: number | null) {
 }
 
 // ---------- canali
-async function email(a: { email: string }, titolo: string, corpo: string, chiave: string) {
+async function email(a: { email: string }, titolo: string, corpo: string, chiave: string, tipo = "") {
   if (!RESEND || !a.email) return false;
   const html = `<!doctype html><html lang="it"><body style="margin:0;background:#040b1a;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#040b1a;padding:24px 12px"><tr><td align="center">
@@ -148,7 +148,7 @@ async function email(a: { email: string }, titolo: string, corpo: string, chiave
 <tr><td style="padding:6px 24px 4px"><h1 style="margin:0 0 10px;font-size:20px;color:#f1f5fb">${esc(titolo)}</h1>
 <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#d6e0ee">${esc(corpo)}</p>
 <a href="${TERMINALE}" style="display:inline-block;background:#2ec4b6;color:#04211e;font-weight:700;font-size:14px;padding:11px 20px;border-radius:10px;text-decoration:none">Apri il terminale</a></td></tr>
-<tr><td style="padding:18px 24px 22px;font-size:12px;color:#7d8ba5">Gestisci o disattiva gli alert dal terminale (campanella in alto). Ricevi questa email perché hai creato un alert su EdgeValor.</td></tr>
+<tr><td style="padding:18px 24px 22px;font-size:12px;color:#7d8ba5">${tipo == "evento" ? "Ricevi questa email perché segui questo titolo nella tua watchlist." : "Ricevi questa email perché hai creato questo alert."} Scegli quali avvisi ricevere dalla campanella, in alto nel terminale.</td></tr>
 </table></td></tr></table></body></html>`;
   const r = await fetch("https://api.resend.com/emails", { method: "POST",
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json", "Idempotency-Key": chiave },
@@ -207,7 +207,7 @@ async function notifica(utente: string, tipo: string, chiave: string, titolo: st
     { utente, tipo, chiave, titolo, testo: corpo, asset, link: TERMINALE }, "return=representation,resolution=ignore-duplicates") as { id: number }[];
   if (!r || !r.length) return false;
   const id = r[0].id, agg: Record<string, string> = {};
-  if (canali.pe && canali.email && await email({ email: canali.email }, titolo, corpo, chiave).catch(() => false)) agg.email_inviata = new Date().toISOString();
+  if (canali.pe && canali.email && await email({ email: canali.email }, titolo, corpo, chiave, tipo).catch(() => false)) agg.email_inviata = new Date().toISOString();
   if (canali.pp && await push(utente, titolo, corpo, chiave).catch((e) => { console.error("[allerte] push", String(e).slice(0, 120)); return false; }))
     agg.push_inviata = new Date().toISOString();
   if (Object.keys(agg).length) await rest("PATCH", `notifiche?id=eq.${id}`, agg, "return=minimal").catch(() => {});

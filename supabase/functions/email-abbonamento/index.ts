@@ -13,6 +13,7 @@
 //   premio_invito     -> (v8.29) un amico invitato si e abbonato: 1 mese di Premium regalato
 //   benvenuto         -> (v8.93) dopo la conferma dell'email: grazie, 14 giorni di prova e, in allegato, il PDF
 //                        delle condizioni d'uso in vigore con i dati della registrazione (copia da conservare)
+//   pagamento_sospeso -> (v9.691) ha aperto il pagamento su PayPal e non lo ha concluso: 2 ore dopo l'ultimo tentativo
 //   regalo            -> (v8.93) l'admin ha aggiunto +1 mese / +1 anno di Premium
 //   revoca            -> (v8.93) l'admin ha revocato l'accesso, con il motivo (condizioni d'uso, sezione #revoca)
 // TESTI di "attivo", "promemoria" (rinnovo) e "basic" scritti da Ya (19/11/2026). Il nome ("Ciao Mario,") arriva da PayPal.
@@ -31,6 +32,7 @@ const RESEND = Deno.env.get("RESEND_API_KEY") || "";
 const MITTENTE = "Yahya di EdgeValor <info@edgevalor.com>";
 const TERMINALE = "https://edgevalor.com/terminale/";
 const TRUSTPILOT = "https://www.trustpilot.com/evaluate/edgevalor.com";   // v8.29 pagina per scrivere la recensione
+const PORTAFOGLI = TERMINALE + "#port";              // v9.740 apre direttamente la scheda Portafogli
 const PREMIUM = TERMINALE + "?premium=1";            // apre la finestra dell'abbonamento (46_abbonamento.js)
 const PRIVACY = "https://edgevalor.com/legale/#privacy", CONDIZIONI = "https://edgevalor.com/legale/#termini";
 // v9.14 importi: listino fino al 30/11/2026 e dal 1/12/2026 (chi si e' abbonato prima tiene il suo prezzo)
@@ -51,8 +53,8 @@ type Riga = { utente: string; email: string; numero: number | null; tipo: string
               rinnovo: boolean; piano: string | null; nome: string | null;
               motivo?: string | null; creato?: string | null; prova_fino?: string | null;   // v8.93
               abbonato_il?: string | null; importo?: number | null };   // v9.14 data dell'abbonamento, v9.18 importo pagato
-// contenuto di un'email: oggetto, riga in evidenza, paragrafi, riepilogo, sezioni con elenco, pulsante, chiusura, piede
-type Mail = { oggetto: string; testa: string; par: string[]; riep?: [string, string][]; riepT?: string; sez?: [string, string[]][];
+// contenuto di un'email: oggetto, anteprima (la riga accanto all'oggetto nella posta), riga in evidenza, paragrafi, riepilogo, sezioni con elenco, pulsante, chiusura, piede
+type Mail = { oggetto: string; antep: string; testa: string; par: string[]; riep?: [string, string][]; riepT?: string; sez?: [string, string[]][];
               dopo?: string[]; btn?: [string, string]; fine?: string; piede: string };
 const idEV = (n: number | null) => n ? "EV-" + String(n).padStart(4, "0") : "—";
 // v8.93 motivi della revoca (stessi valori di public.admin_revoca)
@@ -89,169 +91,211 @@ function quando(d: string) {
 const giorniProva = (x: Riga) => x.creato && x.prova_fino
   ? (Math.round((Date.parse(x.prova_fino) - Date.parse(x.creato)) / 864e5) > 10 ? 14 : 7) : (Date.now() >= Date.parse("2026-11-24T20:40:00+01:00") ? 7 : 14);   // v9.20 prova di 7 giorni da oggi
 
+// v9.740 TESTI RIVISTI (Ya, 31/12/2026: "Se preferisci aspettare va bene così" e "scrivici cosa hai visto" non vanno). REGOLE PER OGNI EMAIL:
+//   1) l'oggetto dice il fatto, corto: sul telefono si leggono circa 36 caratteri, il mittente dice gia' "EdgeValor";
+//   2) l'anteprima (antep) aggiunge una cosa, non ripete l'oggetto; 3) un solo compito per email, detto dal pulsante;
+//   4) che cosa NON succede (addebiti, scadenze) sta PRIMA del pulsante; 5) dopo il pulsante solo un aiuto, mai un invito a rimandare;
+//   6) si nominano le cose vere del piano, mai "funzionalita'"; 7) niente fretta inventata: date e prezzi sono quelli del database.
 // x = riga del database. Con PayPal la scadenza salvata e' "prossimo addebito + 1 giorno": il rinnovo e' il giorno prima.
+const AIUTO = "Hai un dubbio? Rispondi a questa email: ti aiutiamo noi.";
+const DENTRO: string[] = ["<b>Portafogli</b>: pesi, ISIN e quante quote comprare", "<b>Azionario</b>: la scheda completa di ogni azienda",
+                          "<b>Alert</b>: prezzi, conti delle aziende e acquisti dei dirigenti"];
+const BASIC_HA: string[] = ["Quadro economico e clima di mercato", "Report COT, Crypto e Paesi", "Andamento dei portafogli, senza i pesi", "Community"];
 function testi(x: Riga): Mail {
   const d = lunga(x.scadenza), rinnovo = breve(Date.parse(x.scadenza) - 864e5), pagato = !!x.piano;
   const giorno = new Date(Date.parse(x.scadenza) - 864e5).toLocaleDateString("it-IT", { day: "numeric", month: "long", ...TZ });
+  const fino = new Date(x.scadenza).toLocaleDateString("it-IT", { day: "numeric", month: "long", ...TZ });
   const P = '<b class="eg" style="color:#f3c75f">Premium</b>';
+  const L = listinoDi(), PREZZI = `Premium costa <b>${L.mensile} al mese</b>. Con l'annuale paghi <b>${L.annuale} in un'unica volta</b>.`;
   switch (x.tipo) {
     case "attivo": {
       const riep: [string, string][] = [["Piano", x.piano ? NOME_PIANO[x.piano] || "Premium" : "Premium"]];
       // v9.18 importo VERO dell'ultimo pagamento PayPal (offerte stagionali: il primo anno costa meno); se manca, il listino
       const pagatoEur = x.importo && x.importo > 0 ? "€" + x.importo.toFixed(2).replace(".", ",") : null;
-      if (pagato) riep.push(["Importo", pagatoEur || listinoDi(x.abbonato_il)[x.piano!] || "—"], ["Pagamento", "completato"]);
-      riep.push(["Data di attivazione", breve(Date.now())]);
-      riep.push(x.rinnovo ? ["Prossimo rinnovo", rinnovo] : ["Scadenza", breve(x.scadenza)]);
-      return {
-        oggetto: "Premium attivo – Benvenuto su EdgeValor",
-        testa: "Il tuo accesso Premium è attivo.",
-        par: [pagato ? "il tuo pagamento è stato elaborato correttamente. Il tuo account EdgeValor è ora attivo con il piano Premium."
-                     : "il tuo account EdgeValor è ora attivo con il piano Premium."],
+      if (pagato) riep.push(["Pagato", pagatoEur || listinoDi(x.abbonato_il)[x.piano!] || "—"]);
+      // v9.740 RINNOVO: questa email parte a ogni pagamento. Dal secondo in poi "Benvenuto" non ha senso
+      const dinuovo = pagato && !!x.abbonato_il && Date.now() - Date.parse(x.abbonato_il) > 5 * 864e5;
+      riep.push([dinuovo ? "Rinnovato il" : "Attivo dal", breve(Date.now())]);
+      riep.push(x.rinnovo ? ["Prossimo rinnovo", rinnovo] : ["Attivo fino al", breve(x.scadenza)]);
+      return dinuovo ? {
+        oggetto: "Premium è rinnovato", antep: `Pagamento ricevuto. Prossimo rinnovo: ${giorno}.`,
+        testa: "Il tuo Premium è rinnovato.",
+        par: ["il pagamento è andato a buon fine: Premium continua senza interruzioni."],
+        riep, btn: ["Apri il terminale", TERMINALE],
+        fine: "Grazie di essere ancora con noi.",
+        piede: "Ricevi questa email perché hai rinnovato un abbonamento EdgeValor.",
+      } : {
+        oggetto: "Premium è attivo", antep: "Tutto il terminale è aperto. Ecco da dove cominciare.",
+        testa: "Premium è attivo. Grazie per la fiducia.",
+        par: [pagato ? "il pagamento è andato a buon fine e tutto il terminale è aperto." : "tutto il terminale è aperto sul tuo account."],
         riep,
-        dopo: ["Potrai continuare a utilizzare le funzionalità Premium fino alla prossima scadenza prevista.",
-               "Grazie per aver scelto EdgeValor e per sostenere il progetto.", "Buona analisi!"],
-        piede: "Hai ricevuto questa email perché hai effettuato un pagamento o rinnovato un abbonamento EdgeValor.",
+        sez: [["Due cose da fare adesso", ["In <b>Portafogli</b> scegli il profilo e scrivi il tuo capitale: vedi quante quote comprare.",
+                                          "Aggiungi alla <b>watchlist</b> le aziende che segui: ti avvisiamo sui conti e sugli acquisti dei dirigenti."]]],
+        btn: ["Apri i portafogli", PORTAFOGLI],
+        fine: AIUTO,
+        piede: "Ricevi questa email perché Premium è stato attivato sul tuo account EdgeValor.",
       };
     }
     case "promemoria":
       return x.rinnovo ? {
-        oggetto: `Il tuo Premium si rinnova il ${giorno} · EdgeValor`,
+        oggetto: `Premium si rinnova il ${giorno}`, antep: "Non devi fare nulla: Premium continua da solo.",
         testa: `Il tuo Premium si rinnova il ${giorno}.`,
-        par: [`ti ricordiamo che il tuo abbonamento ${P} si rinnoverà automaticamente il <b>${rinnovo}</b>.`,
-              "Non devi fare nulla: il rinnovo avverrà automaticamente e potrai continuare a utilizzare tutte le funzionalità Premium senza interruzioni."],
-        sez: [["Preferisci non rinnovare?", []]],
-        dopo: ["Puoi disattivare il rinnovo automatico in qualsiasi momento prima della data prevista, dalla sezione <b>Gestisci abbonamento</b>.",
-               "In questo caso, manterrai l'accesso Premium fino alla fine del periodo già pagato, senza ulteriori addebiti."],
+        par: [`il tuo abbonamento si rinnova da solo il <b>${rinnovo}</b>: non devi fare nulla.`,
+              "Puoi spegnere il rinnovo prima di quel giorno da <b>Gestisci abbonamento</b>. Il periodo che hai già pagato resta tuo fino alla fine."],
         btn: ["Gestisci abbonamento", PREMIUM],
-        fine: "Grazie per aver scelto EdgeValor.",
+        fine: AIUTO,
         piede: "Ricevi questa email perché hai un abbonamento Premium attivo su EdgeValor.",
       } : {
-        oggetto: `Il tuo Premium scade il ${d} · EdgeValor`,
-        testa: "Il tuo Premium sta per scadere.",
-        par: [`il tuo abbonamento ${P} scade il <b>${d}</b>.`,
-              "Per continuare scegli il piano e attivi in un minuto. Se non rinnovi, il tuo account passerà al piano <b>Basic</b>, senza addebiti."],
-        btn: ["Rinnova Premium", PREMIUM],
-        piede: "Ricevi questa email perché hai un account EdgeValor.",
-      };
-    case "promemoria_prova":
-      return {
-        oggetto: `La tua prova Premium finisce il ${d} · EdgeValor`,
-        testa: "La tua prova Premium sta per finire.",
-        par: [`la tua prova di ${P} finisce il <b>${d}</b>.`,
-              "Poi il tuo account passerà al piano <b>Basic</b>, senza addebiti. Per continuare con Premium scegli il piano e attivi in un minuto."],
-        btn: ["Scopri i piani Premium", PREMIUM],
-        piede: "Ricevi questa email perché hai un account EdgeValor.",
-      };
-    case "ultimo_prova":  // v9.239 ultimo giorno della prova (ultime 24 ore), una volta sola
-      return {
-        oggetto: `La tua prova Premium finisce ${quando(x.scadenza)} · EdgeValor`,
-        testa: `La tua prova Premium finisce ${quando(x.scadenza)}.`,
-        par: [`la tua prova di ${P} finisce il <b>${lunga(x.scadenza)}</b> alle <b>${ore(x.scadenza)}</b>.`,
-              "Poi il terminale passa al piano <b>Basic</b>: grafico in diretta, alert e dati completi si bloccano. Nessun pagamento automatico."],
-        sez: [["Con Premium tieni", ["Grafico con prezzo in diretta, disegni e profili", "Alert sul telefono e via email",
-                                     "Segnali COT completi, Azionario e portafogli"]]],
+        oggetto: `Premium finisce il ${fino}`, antep: "Fino a quel giorno resta tutto aperto. Ecco che cosa si chiude dopo.",
+        testa: `Il tuo Premium finisce il ${fino}.`,
+        par: ["fino a quel giorno resta tutto aperto. Poi il tuo account passa al piano <b>Basic</b>, senza addebiti."],
+        sez: [["Che cosa tieni con Premium", DENTRO]],
+        dopo: [PREZZI],
         btn: ["Continua con Premium", PREMIUM],
-        piede: "Ricevi questa email una sola volta, nell'ultimo giorno della tua prova EdgeValor.",
+        fine: AIUTO,
+        piede: "Ricevi questa email perché hai un account EdgeValor.",
       };
-    case "disdetta": {  // v8.18 conferma della disdetta: Premium resta fino alla fine del periodo pagato (decisione di Ya)
-      const riep: [string, string][] = [["Piano", x.piano ? NOME_PIANO[x.piano] || "Premium" : "Premium"], ["Stato", "Disdetto"],
-        ["Data della disdetta", breve(Date.now())], ["Premium attivo fino al", breve(x.scadenza)]];
+    case "promemoria_prova": {
+      const g = Math.max(1, Math.ceil((Date.parse(x.scadenza) - Date.now()) / 864e5));
       return {
-        oggetto: "Conferma disdetta abbonamento – EdgeValor",
-        testa: "La disdetta del tuo abbonamento è confermata.",
-        par: ["ti confermiamo che la richiesta di disdetta del tuo abbonamento Premium è stata registrata correttamente. Il rinnovo automatico è stato disattivato e non verranno effettuati ulteriori addebiti."],
-        riep,
-        sez: [["Cosa succede ora?", [`Potrai continuare a utilizzare tutte le funzionalità Premium fino al ${breve(x.scadenza)}.`,
-                                     "Alla scadenza, il tuo account passerà automaticamente al piano Basic.",
-                                     "Non sono previsti ulteriori addebiti."]],
-              ["Hai cambiato idea?", []]],
-        dopo: ["Puoi riattivare il tuo abbonamento in qualsiasi momento dalla sezione <b>Gestisci abbonamento</b>. Il nuovo addebito partirà solo alla fine del periodo già pagato."],
-        btn: ["Gestisci abbonamento", PREMIUM],
-        fine: "Grazie per aver scelto EdgeValor. Speriamo di rivederti presto tra i nostri utenti Premium.",
-        piede: "Hai ricevuto questa email perché hai richiesto la disdetta del tuo abbonamento EdgeValor.",
+        oggetto: g == 1 ? "Ti resta 1 giorno di Premium" : `Ti restano ${g} giorni di Premium`, antep: "Tre cose da provare prima che finiscano.",
+        testa: g == 1 ? "Ti resta 1 giorno di Premium." : `Ti restano ${g} giorni di Premium.`,
+        par: [`la tua prova finisce il <b>${d}</b>. Usa questi giorni per le tre cose che il piano Basic non ha:`],
+        sez: [["Da provare adesso", DENTRO]],
+        dopo: [`Alla fine passi al <b>Basic</b> senza pagare nulla. ${PREZZI}`],
+        btn: ["Apri i portafogli", PORTAFOGLI],
+        fine: AIUTO,
+        piede: "Ricevi questa email perché hai un account EdgeValor.",
       };
     }
+    case "ultimo_prova":  // v9.239 ultimo giorno della prova (ultime 24 ore), una volta sola
+      return {
+        oggetto: `Premium finisce ${quando(x.scadenza)}`, antep: `Alle ${ore(x.scadenza)}. Ecco che cosa si chiude.`,
+        testa: `La tua prova Premium finisce ${quando(x.scadenza)} alle ${ore(x.scadenza)}.`,
+        par: ["dopo quell'ora il tuo account passa al piano <b>Basic</b>. Non parte nessun pagamento da solo."],
+        sez: [["Che cosa si chiude", DENTRO]],
+        dopo: [PREZZI],
+        btn: ["Continua con Premium", PREMIUM],
+        fine: AIUTO,
+        piede: "Ricevi questa email una sola volta, nell'ultimo giorno della tua prova EdgeValor.",
+      };
+    case "pagamento_sospeso": {  // v9.691 ha aperto il pagamento su PayPal e non lo ha concluso (2 ore dopo, una volta ogni 30 giorni)
+      const pian = x.piano == "annuale" ? "annuale" : "mensile";
+      // chi e' ancora in prova ha gia' Premium aperto: glielo si dice, cosi' "non attivo" non sembra un blocco
+      const inProva = x.prova_fino && Date.parse(x.prova_fino) > Date.now() ? ` La tua prova resta aperta fino al ${lunga(x.prova_fino)}.` : "";
+      return {
+        oggetto: "Abbonamento non ancora attivo", antep: "Nessun addebito. Ti manca un solo passo.",
+        testa: "Ti manca un passo per attivare l'abbonamento.",
+        par: [`hai scelto ${P}, ma il pagamento su PayPal non si è concluso. Non ti è stato addebitato nulla.${inProva}`],
+        riep: [["Piano", NOME_PIANO[pian]], ["Prezzo", listinoDi()[pian] + (pian == "annuale" ? " all'anno" : " al mese")], ["Disdetta", "quando vuoi"]],
+        riepT: "La tua scelta",
+        btn: ["Completa il pagamento", PREMIUM],
+        fine: "Qualcosa non ha funzionato? Rispondi a questa email e raccontaci che cosa è successo: lo risolviamo insieme.",
+        piede: "Ricevi questa email perché hai aperto il pagamento di Premium dal tuo account EdgeValor.",
+      };
+    }
+    case "disdetta":  // v8.18 conferma della disdetta: Premium resta fino alla fine del periodo pagato (decisione di Ya)
+      return {
+        oggetto: "Disdetta confermata", antep: `Premium resta aperto fino al ${breve(x.scadenza)}. Nessun altro addebito.`,
+        testa: "La disdetta è confermata.",
+        par: [`il rinnovo automatico è spento e non ci saranno altri addebiti. Premium resta aperto fino al <b>${d}</b>, poi il tuo account passa al piano Basic.`],
+        riep: [["Piano", x.piano ? NOME_PIANO[x.piano] || "Premium" : "Premium"], ["Disdetto il", breve(Date.now())], ["Premium attivo fino al", breve(x.scadenza)]],
+        dopo: ["Se cambi idea, riattivi da <b>Gestisci abbonamento</b>: il nuovo addebito parte solo alla fine del periodo già pagato."],
+        btn: ["Gestisci abbonamento", PREMIUM],
+        fine: "Che cosa ti è mancato? Rispondi a questa email, bastano due parole: ci aiuta a migliorare.",
+        piede: "Ricevi questa email perché hai disdetto il tuo abbonamento EdgeValor.",
+      };
     case "recensione":  // v8.29 7 giorni dopo il primo pagamento, a TUTTI i paganti, una volta sola, nessun premio in cambio
       return {
-        oggetto: "Come ti trovi con EdgeValor?",
-        testa: "La tua opinione conta.",
-        par: ["è passata una settimana da quando hai attivato Premium: ci piacerebbe sapere come ti trovi.",
-              "Se hai due minuti, lascia una recensione su Trustpilot: positiva o negativa, purché sincera. Aiuta altri trader a conoscerci e noi a migliorare."],
-        btn: ["Lascia una recensione", TRUSTPILOT],
-        dopo: ["Se qualcosa non va, puoi anche rispondere a questa email: ti leggiamo noi, direttamente."],
-        fine: "Grazie per il tuo tempo.",
+        oggetto: "Com'è andata con Premium?", antep: "Il tuo parere sincero, in due minuti.",
+        testa: "Com'è andata la prima settimana?",
+        par: ["usi Premium da una settimana. Ci interessa il tuo parere sincero, positivo o negativo.",
+              "Una recensione su Trustpilot richiede due minuti e aiuta chi non ci conosce a farsi un'idea."],
+        btn: ["Scrivi la recensione", TRUSTPILOT],
+        fine: "Se qualcosa non funziona puoi anche rispondere a questa email: leggiamo ogni messaggio.",
         piede: "Ricevi questa email una sola volta, perché hai attivato un abbonamento EdgeValor.",
       };
     case "benvenuto": {  // v8.93 una volta sola, dopo la conferma dell'email
       const prova = x.prova_fino && Date.parse(x.prova_fino) > Date.now();
-      const riep: [string, string][] = [["Account", idEV(x.numero)], ["Registrazione", breve(x.creato || Date.now())]];
-      riep.push(prova ? ["Prova Premium fino al", breve(x.prova_fino!)] : ["Piano", "Basic"]);
-      return {
-        oggetto: prova ? "Benvenuto su EdgeValor: la tua prova Premium è attiva" : "Benvenuto su EdgeValor",
+      const riep: [string, string][] = [["Account", idEV(x.numero)], prova ? ["Premium fino al", breve(x.prova_fino!)] : ["Piano", "Basic"]];
+      const COPIA = "In allegato c'è la copia delle <b>condizioni d'uso</b> che hai accettato: conservala.";
+      return prova ? {
+        oggetto: "Premium è attivo: comincia da qui", antep: "Un minuto di domande e trovi il profilo da cui partire.",
         testa: "Benvenuto su EdgeValor.",
-        par: ["grazie per esserti registrato e per aver confermato la tua email: il tuo account è attivo.",
-              prova ? `Hai <b>${giorniProva(x)} giorni di ${P}</b> per provare tutto il terminale, fino al <b>${lunga(x.prova_fino!)}</b>. Alla fine della prova il tuo account passa al piano <b>Basic</b>, senza addebiti: non serve nessuna carta.`
-                    : "Il tuo account è nel piano <b>Basic</b>: puoi passare a Premium quando vuoi dal terminale."],
+        par: [`il tuo account è attivo e hai <b>${giorniProva(x)} giorni di ${P}</b>. Alla fine passi al piano Basic: nessuna carta richiesta, nessun addebito.`,
+              "Il modo più rapido per cominciare è il questionario dei portafogli: dura un minuto e ti mostra il profilo che esce dalle tue risposte."],
         riep, riepT: "Il tuo account",
-        sez: [["Da dove iniziare", ["<b>Dashboard</b>: il quadro dei mercati in una pagina.",
-                                    "<b>Report COT</b>: dove scommettono i grandi investitori.",
-                                    "<b>Notizie</b>: come reagiscono i mercati a NFP, CPI e Fed."]]],
-        dopo: ["In allegato trovi la copia in PDF delle <b>condizioni d'uso</b> che hai accettato con la registrazione: ti consigliamo di conservarla."],
+        sez: [["Poi prova anche", ["<b>Azionario</b>: cerca un'azienda che conosci e apri la sua scheda.",
+                                   "<b>Stagionalità</b>: guarda in quali mesi un mercato è salito più spesso.",
+                                   "<b>Agente EdgeValor</b>: fai una domanda, risponde con i dati del terminale."]]],
+        dopo: [COPIA],
+        btn: ["Trova il tuo profilo", PORTAFOGLI],
+        fine: AIUTO,
+        piede: "Ricevi questa email una sola volta, dopo la conferma della tua registrazione a EdgeValor.",
+      } : {
+        oggetto: "Il tuo account EdgeValor è attivo", antep: "Che cosa puoi vedere da subito con il piano Basic.",
+        testa: "Benvenuto su EdgeValor.",
+        par: ["il tuo account è attivo con il piano <b>Basic</b>."],
+        riep, riepT: "Il tuo account",
+        sez: [["Aperto da subito", BASIC_HA]],
+        dopo: [COPIA],
         btn: ["Apri il terminale", TERMINALE],
-        fine: "Buona analisi!",
+        fine: AIUTO,
         piede: "Ricevi questa email una sola volta, dopo la conferma della tua registrazione a EdgeValor.",
       };
     }
     case "regalo": {  // v8.93 l'admin ha aggiunto Premium (piano = "mese" | "anno" | "data")
-      const durata = x.piano == "anno" ? "1 anno" : x.piano == "mese" ? "1 mese" : "un periodo";
+      const durata = x.piano == "anno" ? "1 anno" : x.piano == "mese" ? "1 mese" : "";
+      const T = durata ? `Hai ${durata} di Premium in più` : "Il tuo Premium dura di più";
       return {
-        oggetto: x.piano == "data" ? "Abbiamo esteso il tuo Premium · EdgeValor" : `Hai ricevuto ${durata} di Premium · EdgeValor`,
-        testa: "Abbiamo aggiunto Premium al tuo account.",
-        par: [`ti abbiamo aggiunto <b>${durata} di ${P}</b>. Non devi fare nulla: è già attivo sul tuo account.`],
-        riep: [["Aggiunto", durata == "un periodo" ? "Premium" : durata], ["Premium attivo fino al", breve(x.scadenza)], ["Addebito", "nessuno"]],
+        oggetto: T, antep: `È già attivo, fino al ${breve(x.scadenza)}.`,
+        testa: T + ".",
+        par: ["lo abbiamo aggiunto noi al tuo account. È già attivo e non c'è nessun addebito."],
+        riep: [["Premium attivo fino al", breve(x.scadenza)]],
         riepT: "Il tuo Premium",
-        btn: ["Apri EdgeValor", TERMINALE],
-        fine: "Grazie per far parte di EdgeValor.",
+        btn: ["Apri il terminale", TERMINALE],
+        fine: "Grazie di far parte di EdgeValor.",
         piede: "Ricevi questa email perché EdgeValor ha aggiunto un periodo Premium al tuo account.",
       };
     }
     case "revoca": {  // v8.93 revoca decisa dall'admin, con il motivo (condizioni d'uso, sezione #revoca)
       const m = MOTIVO[x.motivo || ""] || "violazione delle condizioni d'uso";
       return {
-        oggetto: "Il tuo accesso Premium è stato revocato · EdgeValor",
+        oggetto: "Accesso Premium revocato", antep: "Il motivo, che cosa cambia e come risponderci.",
         testa: "Il tuo accesso Premium è stato revocato.",
-        par: ["ti informiamo che il tuo accesso Premium è stato revocato e il tuo account è passato al piano <b>Basic</b>.",
-              `Motivo: <b>${m}</b>, in violazione delle condizioni d'uso accettate con la registrazione (sezione «Comportamento verso EdgeValor e revoca dell'accesso»).`],
+        par: [`il tuo account è passato al piano <b>Basic</b>. Il motivo è: <b>${m}</b>.`,
+              "È previsto dalle condizioni d'uso accettate con la registrazione, sezione «Comportamento verso EdgeValor e revoca dell'accesso»."],
         riep: [["Account", idEV(x.numero)], ["Data della revoca", breve(x.scadenza)], ["Piano attuale", "Basic"]],
         riepT: "Dettagli",
-        dopo: ["Come previsto dalle condizioni d'uso, il periodo residuo non viene rimborsato, salvo i diritti che la legge non consente di escludere.",
-               "Per chiarimenti puoi rispondere a questa email."],
+        dopo: ["Come previsto dalle condizioni d'uso, il periodo residuo non viene rimborsato, salvo i diritti che la legge non consente di escludere."],
         btn: ["Leggi le condizioni d'uso", "https://edgevalor.com/legale/#revoca"],
+        fine: "Se pensi che sia un errore, rispondi a questa email e spiegaci perché: lo ricontrolliamo.",
         piede: "Ricevi questa email perché il tuo account EdgeValor è stato modificato.",
       };
     }
     case "premio_invito":  // v8.29 porta un amico: l'amico invitato si e' abbonato
       return {
-        oggetto: "Hai ricevuto 1 mese di Premium in regalo · EdgeValor",
-        testa: "Un amico che hai invitato si è abbonato.",
-        par: [`grazie per aver fatto conoscere EdgeValor: come promesso, ti abbiamo regalato <b>1 mese di ${P}</b>.`],
-        riep: [["Premio", "1 mese di Premium"], ["Premium attivo fino al", breve(x.scadenza)]],
-        dopo: ["Non devi fare nulla: è già attivo sul tuo account. Puoi continuare a invitare amici dal pulsante <b>Invita amici</b>."],
-        btn: ["Apri EdgeValor", TERMINALE],
+        oggetto: "Il tuo invito vale 1 mese di Premium", antep: "Un amico si è abbonato: il tuo mese è già attivo.",
+        testa: "Hai guadagnato 1 mese di Premium.",
+        par: ["un amico che hai invitato si è abbonato. Come promesso, il tuo mese è già attivo. Grazie per aver parlato di noi."],
+        riep: [["Premium attivo fino al", breve(x.scadenza)]],
+        riepT: "Il tuo Premium",
+        btn: ["Apri il terminale", TERMINALE],
+        fine: "Ogni amico che si abbona ti porta un altro mese: il tuo link è in <b>Invita amici</b>.",
         piede: "Ricevi questa email perché un amico si è abbonato con il tuo link di invito.",
       };
     default: // basic
       return {
-        oggetto: "Il tuo account EdgeValor è ora nel piano Basic",
-        testa: "Il tuo accesso Premium è terminato.",
-        par: [pagato ? `il tuo abbonamento Premium è terminato il ${d}.` : `la tua prova Premium è terminata il ${d}.`,
-              "Come previsto, il tuo account è passato automaticamente al piano Basic."],
-        sez: [["Cosa cambia?", ["Il piano Basic resta attivo.", "Non verranno effettuati ulteriori addebiti.",
-                                "Le funzionalità riservate a Premium non saranno più disponibili."]],
-              ["Vuoi tornare a Premium?", []]],
-        dopo: ["Puoi riattivare il tuo abbonamento quando vuoi, direttamente dal tuo account."],
-        btn: ["Scopri i piani Premium", PREMIUM],
-        fine: "Grazie per aver utilizzato EdgeValor. Saremo felici di averti nuovamente tra i nostri utenti Premium.",
+        oggetto: pagato ? "Premium è finito: che cosa resta" : "La prova è finita: che cosa resta",
+        antep: "Il tuo account è attivo con il piano Basic.",
+        testa: "Da oggi hai il piano Basic.",
+        par: [pagato ? `il tuo abbonamento Premium è finito il ${d}. Non ci saranno altri addebiti.`
+                     : `la tua prova Premium è finita il ${d}. Non hai pagato nulla e il tuo account resta attivo.`],
+        sez: [["Che cosa continui a vedere", BASIC_HA], ["Che cosa riapri con Premium", DENTRO]],
+        dopo: [PREZZI],
+        btn: [pagato ? "Riattiva Premium" : "Passa a Premium", PREMIUM],
+        fine: pagato ? "Che cosa ti farebbe tornare? Rispondi a questa email: leggiamo ogni messaggio."
+                     : "Che cosa ti è mancato durante la prova? Rispondi a questa email: leggiamo ogni messaggio.",
         piede: "Ricevi questa email perché hai un account EdgeValor.",
       };
   }
@@ -288,11 +332,12 @@ ${t.riep.map(([k, v]) => `<tr><td style="padding:8px 18px;font-size:14px;color:#
 u + .body .eg{color:#5d87f3!important}u + .body .et{color:#c12f3c!important}
 u + .body .eb{background-color:#d13b49!important;background-image:linear-gradient(#d13b49,#d13b49)!important}</style></head>
 <body class="body" style="margin:0;padding:0;${sf(BG)};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(t.antep)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BG}" style="${sf(BG)};padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CARD}" style="max-width:560px;${sf(CARD)};border:1px solid ${LINEA};border-radius:16px">
 <tr><td style="padding:26px 28px 6px"><img src="cid:logo" width="185" height="44" alt="EdgeValor" style="display:block;border:0;width:185px;height:auto"></td></tr>
 <tr><td style="padding:14px 28px 4px">${gm(`<h1 style="margin:0 0 18px;font-size:21px;line-height:1.35;color:#f1f5fb">${t.testa}</h1>
-${P(nome ? `Ciao ${esc(nome)},` : "Ciao,")}${t.par.map(P).join("")}${riep}${sez}${(t.dopo || []).map(P).join("")}${btn}${t.fine ? P(t.fine) : ""}`)}</td></tr>
+${P(nome ? `Ciao ${esc(nome)},` : "Ciao,")}${t.par.map(P).join("")}${riep}${sez}${sez && t.dopo ? '<div style="height:12px;line-height:12px">&nbsp;</div>' : ""}${(t.dopo || []).map(P).join("")}${btn}${t.fine ? P(t.fine) : ""}`)}</td></tr>
 <tr><td style="padding:0 28px 24px;border-top:1px solid ${LINEA}">${gm(`<p style="margin:16px 0 0;font-size:15px;color:#f1f5fb"><b>Yahya Allouchi</b></p>
 <p style="margin:2px 0 0;font-size:13px;color:#a9b8d0">Fondatore di EdgeValor</p>`)}</td></tr>
 </table>

@@ -34,25 +34,30 @@ type Testi = { oggetto: string; antep: string; par: string[]; cta: string; fine:
 // saldi -23% (119,88 il primo anno, 9,99 al mese), Black Friday e Cyber Monday -31% (107,88, 8,99 al mese), poi 155,88.
 const N = { saldi: { perc: "23%", mese: "9,99 €", anno: "119,88 €", meta: "la metà del mensile" },
             black: { perc: "31%", mese: "8,99 €", anno: "107,88 €", meta: "meno della metà del mensile" } };
-const offerta = (n: typeof N.saldi) => `<b>${n.mese} al mese</b> il primo anno invece di 12,99 €: il <b>${n.perc} in meno</b>`;
-const poi = (n: typeof N.saldi) => `Il primo anno paghi ${n.anno} invece di 155,88 €. Dal secondo anno si rinnova a 155,88 €. Disdici quando vuoi dal Profilo.`;
-const antep = (n: typeof N.saldi) => `Il primo anno a ${n.mese} al mese, ${n.meta}.`;
+// v9.740 TESTI RIVISTI: prima il prezzo vero e che cosa si riceve, poi il rinnovo detto chiaro, poi la scadenza con la data. Una sola urgenza, quella reale.
+const prezzo = (n: typeof N.saldi) => `il primo anno di Premium costa <b>${n.anno}</b> invece di 155,88 €: sono ${n.mese} al mese.`;
+const DENTRO = "Dentro trovi i portafogli con pesi, ISIN e quote da comprare, la scheda completa di ogni azienda e gli alert su prezzi, conti e dirigenti.";
+const RINNOVO = "Dal secondo anno si rinnova a 155,88 €. Puoi disdire quando vuoi dal Profilo.";
+const antep = (n: typeof N.saldi, fine: string) => `Premium, invece di 155,88 €. ${fine}`;
+// saldi d'estate: primo sabato di luglio + 8 giorni (come 47_blackfriday.js), scritto con la data vera
+const fineEstate = () => { const y = new Date().getFullYear(), p = new Date(Date.UTC(y, 6, 1)); while (p.getUTCDay() != 6) p.setUTCDate(p.getUTCDate() + 1);
+  p.setUTCDate(p.getUTCDate() + 8); return `${p.getUTCDate()} luglio`; };
 const CAMPAGNE: Record<string, Testi> = {
-  black: { oggetto: "Black Friday: Premium annuale −31%", antep: antep(N.black),
-    par: [`per il Black Friday Premium annuale costa ${offerta(N.black)}.`, poi(N.black)],
-    cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì del Cyber Monday alle 23:59 (ora italiana).", colore: "#ff5a3c" },
-  cyber: { oggetto: "Cyber Monday: ultimo giorno per Premium annuale −31%", antep: "Oggi è l'ultimo giorno: 8,99 € al mese invece di 12,99 €.",
-    par: [`oggi è l'ultimo giorno: Premium annuale costa ${offerta(N.black)}.`, poi(N.black)],
-    cta: "Attiva l'offerta", fine: "L'offerta termina stasera alle 23:59 (ora italiana).", colore: "#3d7bff" },
-  pasqua: { oggetto: "Offerta di Pasqua: Premium annuale −23%", antep: antep(N.saldi),
-    par: [`per qualche giorno Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
-    cta: "Attiva l'offerta", fine: "L'offerta termina il lunedì di Pasquetta alle 23:59 (ora italiana).", colore: "#34d399" },
-  estate: { oggetto: "Saldi d'estate: Premium annuale −23%", antep: antep(N.saldi),
-    par: [`per i saldi d'estate Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
-    cta: "Attiva l'offerta", fine: "L'offerta dura 9 giorni, fino alle 23:59 dell'ultimo giorno (ora italiana).", colore: "#fb923c" },
-  inverno: { oggetto: "Saldi d'inverno: Premium annuale −23%", antep: antep(N.saldi),
-    par: [`per i saldi d'inverno Premium annuale costa ${offerta(N.saldi)}.`, poi(N.saldi)],
-    cta: "Attiva l'offerta", fine: "L'offerta termina il 7 febbraio alle 23:59 (ora italiana).", colore: "#818cf8" },
+  black: { oggetto: `Black Friday: un anno a ${N.black.anno}`, antep: antep(N.black, "Fino al lunedì del Cyber Monday."),
+    par: [`per il Black Friday ${prezzo(N.black)}`, DENTRO, RINNOVO],
+    cta: "Attiva il primo anno", fine: "Fino alle 23:59 del Cyber Monday (ora italiana).", colore: "#ff5a3c" },
+  cyber: { oggetto: `Ultimo giorno: un anno a ${N.black.anno}`, antep: "Premium, da domani torna a 155,88 €.",
+    par: [`oggi è l'ultimo giorno: ${prezzo(N.black)}`, DENTRO, RINNOVO],
+    cta: "Attiva il primo anno", fine: "Fino alle 23:59 di stasera (ora italiana).", colore: "#3d7bff" },
+  pasqua: { oggetto: `Pasqua: un anno a ${N.saldi.anno}`, antep: antep(N.saldi, "Fino a Pasquetta."),
+    par: [`per Pasqua ${prezzo(N.saldi)}`, DENTRO, RINNOVO],
+    cta: "Attiva il primo anno", fine: "Fino alle 23:59 di Pasquetta (ora italiana).", colore: "#34d399" },
+  estate: { oggetto: `Saldi d'estate: un anno a ${N.saldi.anno}`, antep: antep(N.saldi, `Fino al ${fineEstate()}.`),
+    par: [`per i saldi d'estate ${prezzo(N.saldi)}`, DENTRO, RINNOVO],
+    cta: "Attiva il primo anno", fine: `Fino alle 23:59 del ${fineEstate()} (ora italiana).`, colore: "#fb923c" },
+  inverno: { oggetto: `Saldi d'inverno: un anno a ${N.saldi.anno}`, antep: antep(N.saldi, "Fino al 7 febbraio."),
+    par: [`per i saldi d'inverno ${prezzo(N.saldi)}`, DENTRO, RINNOVO],
+    cta: "Attiva il primo anno", fine: "Fino alle 23:59 del 7 febbraio (ora italiana).", colore: "#818cf8" },
 };
 
 async function rpc(nome: string, corpo: Record<string, unknown> = {}) {
