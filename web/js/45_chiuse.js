@@ -16,7 +16,7 @@
  const CHIUSE={
   pairs:["Forex","Tutte le coppie di valute ordinate per punteggio, con carry e divergenze."],
   volat:["Volatilità e correlazioni","Quanto si muove ogni strumento e chi si muove insieme o al contrario, tra prezzi e flussi."],   // v9.397 una sola scheda
-  stag:["Stagionalità","Gli effetti stagionali affidabili, strumento per strumento."],
+  stag:["Stagionalità","Gli effetti stagionali regolari, strumento per strumento."],
   corr:["Correlazioni","Chi si muove insieme e chi al contrario, tra prezzi e flussi."],
   mkt:["Macro","I driver del mercato, quanto è già scontato nei prezzi e la liquidità della Fed."],
   verifica:["Live","Il registro dei segnali veri e cosa fa il prezzo quando gli speculatori spingono."],

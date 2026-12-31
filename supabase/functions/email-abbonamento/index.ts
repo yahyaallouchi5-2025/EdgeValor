@@ -246,9 +246,9 @@ function testi(x: Riga): Mail {
     }
     case "regalo": {  // v8.93 l'admin ha aggiunto Premium (piano = "mese" | "anno" | "data")
       const durata = x.piano == "anno" ? "1 anno" : x.piano == "mese" ? "1 mese" : "";
-      const T = durata ? `Hai ${durata} di Premium in più` : "Il tuo Premium dura di più";
+      const T = durata ? `Hai ${durata} di Premium in più` : `Hai Premium fino al ${lunga(x.scadenza)}`;   // v9.741 vero anche per chi era tornato al Basic
       return {
-        oggetto: T, antep: `È già attivo, fino al ${breve(x.scadenza)}.`,
+        oggetto: T, antep: durata ? `È già attivo, fino al ${breve(x.scadenza)}.` : "È già attivo, senza nessun addebito.",
         testa: T + ".",
         par: ["lo abbiamo aggiunto noi al tuo account. È già attivo e non c'è nessun addebito."],
         riep: [["Premium attivo fino al", breve(x.scadenza)]],

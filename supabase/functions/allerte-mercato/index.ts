@@ -427,6 +427,43 @@ async function daEsito(U: Utente[]): Promise<Avviso[]> {
   return out;
 }
 
+// ---------- 8) MOSSE DELLE AZIENDE (v9.741, si' di Ya del 31/12/2026): acquisti dei dirigenti con i loro soldi e fatti importanti
+//   sulle azioni seguite, dai depositi SEC (ramo "pattern", mosse.json, scritto ogni mattina verso le 6). Solo Premium, preferenza "cot".
+//   Una notifica per azienda e giorno: gli acquisti dello stesso giorno si sommano. Prima delle 7 resta in campanella e parte col riepilogo delle 7.
+const AVVIO4 = "2026-12-30";                            // niente arretrati prima dell'accensione
+const MIN_MOSSA = 100_000;                              // dollari: sotto non vale una notifica (nel terminale si vede comunque da 25 mila)
+const FATTI: Record<string, string> = { conti_da_rifare: "deve correggere bilanci già pubblicati", attacco: "ha subito un attacco informatico",
+  fusione: "firmato un accordo di fusione o acquisizione", attivista: "accordo con un fondo che chiede cambiamenti", farmaco_ok: "farmaco approvato negli Stati Uniti",
+  ceo_via: "il CEO lascia", ceo_nuovo: "nuovo CEO", riacquisto: "ricompra azioni proprie", dividendo_extra: "dividendo straordinario", dividendo_su: "alza il dividendo",
+  acquisto_chiuso: "completata un'acquisizione o una vendita", tagli: "avvia una ristrutturazione", cfo_via: "il direttore finanziario lascia", cfo_nuovo: "nuovo direttore finanziario" };
+type Mossa = { d: string; t: string; n: string; ruolo?: string; tit?: string; val?: number; tipi?: string[] };
+const dollari = (v: number) => v >= 1e9 ? `${num(v / 1e9)} miliardi di dollari` : v >= 1e6 ? `${num(v / 1e6)} milioni di dollari` : `${Math.round(v / 1e3)} mila dollari`;
+const chiCompra = (r: Mossa) => { const t = `${r.tit || ""} ${r.ruolo || ""}`;
+  return /\b(CEO|Chief Executive)\b/i.test(t) ? "il CEO" : /\b(CFO|Chief Financial)\b/i.test(t) ? "il direttore finanziario" : /direttor|director|consigliere/i.test(t) && !/officer|dirigente/i.test(t) ? "un consigliere"
+    : /azionista|owner/i.test(r.ruolo || "") && !/officer|dirigente/i.test(t) ? "un grande azionista" : "un dirigente"; };
+async function daMosse(U: Utente[]): Promise<Avviso[]> {
+  const seguiti = new Set(U.flatMap(listaAz));
+  if (!seguiti.size) return [];
+  const j = await (await leggi(RAW + "pattern/mosse.json")).json() as { acq?: Mossa[]; fatti?: Mossa[] };
+  // 4 giorni e non 2: i depositi del venerdi' sera si leggono il lunedi' o il martedi'. La chiave unica evita i doppioni
+  const limite = [new Date(Date.now() - 2 * FRESCO).toISOString().slice(0, 10), AVVIO4].sort().pop()!, out: Avviso[] = [], G: Record<string, Mossa[]> = {};
+  for (const r of j.acq || []) if (seguiti.has(r.t) && r.d >= limite && (r.val || 0) > 0) (G[r.t + "|" + r.d] ||= []).push(r);
+  for (const L of Object.values(G)) {
+    const tot = L.reduce((s, r) => s + (r.val || 0), 0), { t, d } = L[0], nome = await nomeAz(t, breve(L[0].n));
+    if (tot < MIN_MOSSA) continue;
+    out.push({ tipo: "cot", chiave: `mk-mo-${t}-${d}-acq`.slice(0, 120), titolo: `${nome}: ${L.length > 1 ? `${L.length} acquisti dei vertici` : `${chiCompra(L[0])} ha comprato azioni`}`,
+      corpo: `${L.length > 1 ? "In tutto " : ""}${dollari(tot)}, con soldi propri.`.replace(/^./, (c) => c.toUpperCase()), asset: t.slice(0, 6), per: (u) => listaAz(u).includes(t) });
+  }
+  for (const r of j.fatti || []) {
+    const k = Object.keys(FATTI).find((x) => (r.tipi || []).includes(x));
+    if (!k || !seguiti.has(r.t) || r.d < limite) continue;
+    const t = r.t;
+    out.push({ tipo: "cot", chiave: `mk-mo-${t}-${r.d}-${k}`.slice(0, 120), titolo: `${await nomeAz(t, breve(r.n))}: ${FATTI[k]}`,
+      corpo: "Comunicato ufficiale alla SEC. Apri EdgeValor per i dettagli.", asset: t.slice(0, 6), per: (u) => listaAz(u).includes(t) });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
   const esito: Record<string, unknown> = { avvisi: 0, inviati: 0, errori: 0 };
@@ -448,6 +485,7 @@ Deno.serve(async (req) => {
     const UB = await rpc("allerte_utenti_basic").catch((e) => { console.error("[mercato] basic", String(e).slice(0, 120)); return []; }) as Utente[] || [];
     try { A.push(...await daConti(U, UB)); } catch (e) { (esito.errori as number)++; console.error("[mercato] conti", String(e).slice(0, 160)); }
     try { A.push(...await daGrossi(U)); } catch (e) { (esito.errori as number)++; console.error("[mercato] 13F", String(e).slice(0, 160)); }
+    try { A.push(...await daMosse(U)); } catch (e) { (esito.errori as number)++; console.error("[mercato] mosse", String(e).slice(0, 160)); }
     try { A.push(...await daEsito(U)); } catch (e) { (esito.errori as number)++; console.error("[mercato] esito conti", String(e).slice(0, 160)); }
     esito.avvisi = A.length;
     if (!A.length) return Response.json(esito);

@@ -16,6 +16,9 @@
     che ci fossero errori gravi. Correzioni e difetti si spiegano a Ya, non qui. Il test test_novita_tono_9658 lo verifica
     sulle voci dal 25/12/2026 in poi. */
  const NOVITA=[
+  {d:"2026-12-31T13:30",t:"Notizie: le mosse delle aziende",x:"Chi compra le azioni della propria azienda e i fatti annunciati dalle società: nuovi CEO, riacquisti, dividendi, acquisizioni. Dai depositi ufficiali presso la SEC, ogni mattina.",s:"notizie",p:true},
+  {d:"2026-12-31T13:20",t:"Piano personale",x:"Scrivi stipendio, spese, risparmi e debiti: vedi quanto resta ogni mese, in che ordine usarlo e dove può arrivare negli anni. I dati restano sul tuo dispositivo. Lo trovi in Portafogli.",s:"port"},
+  {d:"2026-12-31T13:10",t:"Stagionalità: quante volte si è confermata",x:"Accanto a ogni finestra regolare vedi quante volte, dal 2010, finestre simili hanno ripetuto il verso l'anno seguente, a confronto con una data a caso.",s:"stag"},
   {d:"2026-12-31T12:00",t:"Agente EdgeValor: analisi più profonde, grafici e download",x:"L'Agente collega prezzi, economia, posizioni dei fondi e notizie, ricorda la conversazione e mostra il grafico adatto. In ogni scheda ti segnala un'osservazione sui dati del giorno. Ogni risposta si scarica come immagine, PDF o tabella."},
   {d:"2026-12-30T21:00",t:"Agente EdgeValor: analisi e risposte sui mercati",x:"Fai una domanda, a voce o per iscritto: l'Agente analizza mercati, portafogli e aziende con i dati aggiornati del terminale e calcola rate, piani di accumulo e rischio. Su computer è accanto alla ricerca, su telefono nel pulsante in basso."},
   {d:"2026-12-27T20:20",t:"Azionario: ampiezza USA e concentrazione delle Magnifiche 7",x:"Due righe che compaiono solo quando il dato è informativo: la quota di titoli USA sopra la media a 200 giorni quando scende sotto il 50%, e il distacco delle Magnifiche 7 dall'S&P 500 quando supera 10 punti in 3 mesi. Nel fumetto (i) la frequenza storica."},

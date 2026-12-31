@@ -29,3 +29,12 @@ Domanda: quando il terminale dice "affidabile" su una finestra stagionale, l'ann
 ## Dove si usa
 L'Agente (`S.provaStag` in `web/agente/2_sapere.js`, `dopo` in `3_ragiona.js`) accompagna ogni effetto stagionale con questi numeri e ogni analisi con
 "che cosa e' successo dopo" e il drawdown di 1 caso su 10. La scheda Stagionalita' del sito NON e' stata cambiata: la proposta e' nella relazione a Ya.
+
+## Ricalcolo del 31/12/2026 (v9.741): perche' l'etichetta e' "Regolare" e non piu' "Affidabile"
+- Regole piu' severe non bastano: con t oltre 3, 3,5, 4 o 5, quota oltre l'80-90% o accordo tra 10, 15 e 20 anni, il vantaggio su una data a caso resta
+  tra 2 e 4 punti in entrambe le meta' (2010-2018 e 2019-2026). Nessuna soglia separa finestre buone e meno buone.
+- Le obbligazioni sembravano l'eccezione (+12,8 e +9,0 punti): era la CEDOLA. I prezzi degli ETF non la contengono e scendono il primo giorno di ogni mese
+  (SHY -0,12%, LQD -0,27%, HYG -0,37%). Con la cedola stimata riaggiunta (`cedole.py`) il vantaggio scende a +6,0 e +2,8. Stessa correzione ai dividendi dei settori.
+- Numeri mostrati nella scheda, "Confermata l'anno dopo" (riuscite su 100 / data a caso): cambi 52/50, borse 58/55, settori USA 60/56, obbligazioni 56/52,
+  materie prime 51/51. In tutto 54/52 su 21.910 finestre e 78 mercati. Crypto e VIX: fuori dallo studio, nessun numero.
+- APERTO: gli ETF obbligazionari nella scheda usano prezzi senza cedole; per averli servono le date di stacco dal fornitore.

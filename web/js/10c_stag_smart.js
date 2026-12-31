@@ -191,11 +191,16 @@ try{(function(){
    x.fillText((f.scelta&&!f.eredita?"Finestra":"Prossima finestra")+": "+gm(f.entrata)+" → "+gm(f.uscita)+"   ·   "+f.a_favore+" su "+f.n+" anni in "+(su?"rialzo":"ribasso")+"   ·   media "+segno(f.media),88,577);
    c.toBlob(b=>fatto(b),"image/png");
   }catch(e){console.warn("[EdgeValor] stagionalita semplice: immagine della finestra non disegnata",e);fatto(null);}}
- function pannello(f,Rk,attesa){
+ // v9.741 (Ya, 31/12/2026: "ricalcolo di affidabile") l'etichetta dice cio' che si puo' dimostrare: "Regolare" = il passato e' stato regolare; accanto,
+ //   quante volte l'anno dopo il verso si e' confermato davvero. Misura: 21.910 finestre su 78 mercati, 2010-2026, scelte con i soli dati di allora;
+ //   per obbligazioni e settori con cedole e dividendi stimati riaggiunti (studi/stagionalita/LEGGIMI.md). [riuscite su 100, data a caso su 100].
+ const DOPO={cambi:[52,50],borse:[58,55],settori:[60,56],obbl:[56,52],materie:[51,51]};
+ const gruppo=s=>{s=String(s||"");return /\.CC$|^VIX/.test(s)?null:/^X(?:AU|AG)[A-Z]{3}\.FOREX$/.test(s)?"materie":/\.FOREX$|^DXY|^UUP/.test(s)?"cambi":/^(?:SHY|IEF|TLT|LQD|HYG)\.US$/.test(s)?"obbl":/^XL[A-Z]+\.US$/.test(s)?"settori":/^(?:GLD|SLV|CPER|USO|BNO|UGA|UNG|CORN|WEAT|SOYB|DBA|CANE)\.US$/.test(s)?"materie":"borse";};
+ function pannello(f,Rk,attesa,sym){
   if(!f)return `<div class="sgs-vuoto">${T("Dati insufficienti per questo periodo.")}</div>`;
   const su=f.verso=="rialzo",k=su?"su":"giu";
-  return `<div class="sgs-ft"><span class="sgs-et">${f.scelta&&!f.eredita?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Affidabile"):T("Non affidabile")}</span>
-    ${info(T("Quando è affidabile"),`<b>${T("Affidabile")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}`)}</div>
+  return `<div class="sgs-ft"><span class="sgs-et">${f.scelta&&!f.eredita?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Regolare"):T("Non regolare")}</span>
+    ${info(T("Quando è regolare"),`<b>${T("Regolare")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}`)}</div>
    <div class="sgs-date ${k}"><b>${gm(f.entrata)}</b><span class="fr">→</span><b>${gm(f.uscita)}</b></div>
    <p class="sgs-sub">${f.giorni} ${T("giorni")} · ${dicitura(f)}</p>
    <dl class="sgs-num">
@@ -203,7 +208,8 @@ try{(function(){
     <div><dt>${T("Rendimento medio")}</dt><dd class="${cl(f.media)}">${segno(f.media)}</dd></div>
     <div><dt>${T("Periodo qualsiasi")} ${info(T("Periodo qualsiasi"),T("Rendimento medio di un periodo qualsiasi della stessa durata, negli stessi anni. Serve da confronto: la finestra vale solo se fa meglio."))}</dt><dd class="${cl(f.tipico)}">${segno(f.tipico)}</dd></div>
     <div><dt>${su?T("Anno peggiore"):T("Anno più contrario")}</dt><dd class="${cl(f.peggiore)}">${segno(f.peggiore)}</dd></div>
-    <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>
+    <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>${f.affidabile&&(!f.scelta||f.eredita)&&DOPO[gruppo(sym)]?`
+    <div><dt>${T("Confermata l'anno dopo")} ${info(T("Confermata l'anno dopo"),T("Quante volte una finestra regolare di questo gruppo di mercati ha ripetuto il verso l'anno seguente, dal 2010. Accanto, la stessa misura con una data a caso."))}</dt><dd>${DOPO[gruppo(sym)][0]} ${T("su")} 100<small>${T("a caso")} ${DOPO[gruppo(sym)][1]}</small></dd></div>`:""}
     ${Rk?`<div><dt>${T("Drawdown medio")} ${info(T("Drawdown nella finestra"),su?T("Discesa più profonda dal massimo toccato dentro la finestra, in ogni anno. Qui la media degli anni scelti."):T("Finestra al ribasso: salita più alta dal minimo toccato dentro la finestra, cioè il movimento contro il verso. Qui la media degli anni scelti."))}</dt><dd class="down">${segno(Rk.medio)}</dd></div>
     <div><dt>${T("Drawdown massimo")}</dt><dd class="down">${segno(Rk.max)}<small>${Rk.maxAnno}</small></dd></div>
     ${Rk.vol!=null?`<div><dt>${T("Volatilità annua")} ${info(T("Volatilità nella finestra"),T("Ampiezza delle variazioni giornaliere dentro la finestra, riportata a un anno. Accanto, la stessa misura su tutto l'anno: sopra = periodo più mosso del solito."))}</dt><dd>${fx(Rk.vol,1)}%${Rk.norma!=null?`<small>${T("anno")} ${fx(Rk.norma,1)}%</small>`:""}</dd></div>`:""}`
@@ -273,7 +279,7 @@ try{(function(){
   if(semplice){const spec=f?specGrafico(sym):null,d=document.createElement("div");d.className="sgs";
    d.innerHTML=`<div class="sgs-griglia">
     <div class="card sgs-c1"><div class="sgs-h"><h3>${T("Prossimi 12 mesi, in media")}</h3>${info(T("Come si legge"),T("Come si è mosso in media lo strumento da questa data in avanti, negli anni scelti. Parte da 100 oggi. La fascia colorata è la prossima finestra."))}<span class="sgs-per">${a.dal}–${a.al}</span></div>${per.length>1?`<div class="sgs-cfr" role="group" aria-label="${T("Confronta con altri periodi")}"><span>${T("Confronta")}</span>${per.filter(p=>p!=S.anni).map(p=>`<button type="button" data-cfr="${p}" aria-pressed="${S.cfr.includes(p)}" class="${S.cfr.includes(p)?"on":""}" style="--c:${COLP[p]||"#9aa4b2"}"><i></i>${p} ${T("anni")}</button>`).join("")}${S.cfr.some(p=>p!=S.anni&&sm.anni[p])?`<em><i></i>${S.anni} ${T("anni")}</em>`:""}</div>`:""}${grafico(a,sm.oggi,stretto,f,S.cfr.filter(p=>p!=S.anni&&sm.anni[p]).map(p=>[p,sm.anni[p].curva]))}<p class="sgs-hint">${T("Trascina sul grafico per scegliere un periodo.")}</p></div>
-    <div class="card sgs-c2">${pannello(f,Rk,!Rk&&!PRONTA[sym]&&!mancata(sym))}${spec?`<button type="button" class="sgs-gra" data-spec="${spec}">${T("Apri il grafico")}<span aria-hidden="true">→</span></button>`:""}</div>
+    <div class="card sgs-c2">${pannello(f,Rk,!Rk&&!PRONTA[sym]&&!mancata(sym),sym)}${spec?`<button type="button" class="sgs-gra" data-spec="${spec}">${T("Apri il grafico")}<span aria-hidden="true">→</span></button>`:""}</div>
     ${f?`<div class="card sgs-c3"><div class="sgs-h sgs-h3"><div class="sgs-seg sgs-tab" role="group" aria-label="${T("Dettaglio del periodo")}">${[["anni",T("Anni")],["dd","Drawdown"],["mesi",T("Mesi")],["giorni",T("Giorni")],["ore",T("Ore")]].map(([k,n])=>`<button type="button" data-tab="${k}" class="${k==tab?"on":""}" aria-pressed="${k==tab}">${n}</button>`).join("")}</div><span class="sgs-per">${tab=="mesi"?a.dal+"–"+a.al:tab=="ore"&&!oreFin?T("tutto lo storico"):gm(f.entrata)+" → "+gm(f.uscita)}</span></div><div class="sgs-corpo3">${corpo3}</div></div>`:""}
    </div>`;
    const com=box.querySelector(".vfcomandi");com.after(d);

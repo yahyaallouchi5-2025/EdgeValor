@@ -21,7 +21,8 @@ class Soglia(unittest.TestCase):
     def test_interfaccia(self):
         self.assertNotIn("p.macro==null?'n/d'", leggi("web/js/05_forex.js"))              # niente "n/d" in tabella
         self.assertIn("FX_MKT=D.pairs.some(p=>p.macro!=null)", leggi("web/js/05_forex.js"))   # v9.657 colonna Mercato solo se serve
-        self.assertIn("""${FX_MKT?'<th class="num">Mercato</th>':""}""", leggi("web/js/05_forex.js"))
+        # v9.690 anche la colonna COT si mostra solo con il mercato: senza, COT e Finale sono lo stesso numero
+        self.assertIn("""${FX_MKT?'<th class="num">COT</th><th class="num">Mercato</th>':""}""", leggi("web/js/05_forex.js"))
         self.assertIn("Conta solo dove è affidabile", leggi("web/js/11_guida.js"))
         self.assertIn("Segnali: nuova regola sul punteggio Mercato", leggi("web/js/39_novita.js"))
 if __name__ == "__main__":

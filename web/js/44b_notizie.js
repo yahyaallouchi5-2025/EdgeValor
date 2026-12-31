@@ -44,12 +44,15 @@
  const quando=u=>{const t=Date.parse(u);return `${GG.format(t)} · ${HH.format(t)}`;};
 
  function struttura(){
-  el.innerHTML=`<div class="nz-h"><h2>Notizie</h2>
+  // v9.723 due viste: i dati economici (questo file) e le mosse delle aziende (44f_mosse.js)
+  el.innerHTML=`<div class="nz-vs" role="group" aria-label="Notizie"><button type="button" class="on" data-nz="eco">Economia</button><button type="button" data-nz="az">${EB_LANG=="en"?"Companies":"Aziende"}</button></div><div class="nz-az" hidden></div><div class="nz-eco"><div class="nz-h"><h2>Notizie</h2>
     <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>Moltiplicatore</b> (es. 2×): variazione del prezzo nell'ora dell'annuncio divisa per la variazione mediana della stessa ora nei 30 giorni precedenti; valore mediano su tutte le uscite registrate. <b>Mediana</b>: variazione assoluta mediana nell'ora dell'annuncio. Ora dell'annuncio: candela oraria che contiene l'uscita; per gli annunci alle :30 comprende i 30 minuti prima. In elenco le notizie da 1,4×. Orari italiani.</div></details></div>
    <p class="sub nz-sub">Le notizie che muovono di più ogni mercato e quando escono.</p>
    <div class="nz-mw"><div class="nm-mk" role="group" aria-label="Mercato"></div><span class="nz-sw"></span></div>
    <div class="card nz-list"></div>
-   <p class="nz-alt"></p>`;
+   <p class="nz-alt"></p></div>`;
+  el.querySelector(".nz-vs").addEventListener("click",e=>{const b=e.target.closest("button[data-nz]");if(!b)return;const az=b.dataset.nz=="az";el.querySelectorAll(".nz-vs button").forEach(x=>x.classList.toggle("on",x==b));
+   el.querySelector(".nz-eco").hidden=az;el.querySelector(".nz-az").hidden=!az;if(az&&window.ebMosse)ebMosse.monta(el.querySelector(".nz-az"));});
   const cambia=s=>{if(!s)return;S.s=s;bottoni();strumento();};
   el.querySelector(".nm-mk").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)cambia(b.dataset.s);});
   el.addEventListener("change",e=>{if(e.target.matches(".nm-sel"))cambia(e.target.value);});}

@@ -1756,8 +1756,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm ${npCl(dd)}">${npPc(dd)}</b></span></div>
    <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><small></small>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
  // --- 4) pulsanti e pannelli: le sezioni di prima, con le stesse funzioni
- const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
- const NP_VOCI=[["rotazioni","Rotazioni"],["rischio","Rischio del mese"],["crisi","Crisi storiche"],["confronto","Confronto profili"],["conto","Il mio conto"],["pdf","Scarica PDF"]];
+ const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",piano:"M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
+ const NP_VOCI=[["rotazioni","Rotazioni"],["rischio","Rischio del mese"],["crisi","Crisi storiche"],["confronto","Confronto profili"],["conto","Il mio conto"],["piano","Piano personale"],["pdf","Scarica PDF"]];
  const NP_TIT={rotazioni:"Rotazioni",rischio:"Rischio del mese",crisi:"Crisi storiche",confronto:"Confronto profili",conto:"Il mio conto",registro:"Dal vivo",storico:"Simulato"};
  function npCorpo(p,k){
   if(k=="rotazioni")return PREM?`<div class="pbasso">${rotazioni(p)}</div>`:ebBlocco("Rotazioni del portafoglio","Mercati entrati, usciti e tenuti a ogni controllo mensile.",{velo:true,righe:5});
@@ -1789,7 +1789,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function npApri(k){if(k=="pdf")return;npScorri=scrollY;npPan=k;console.info("[EdgeValor] portafogli: aperto",k);ridisegna();}
  function npChiudi(){if(!npPan)return;npPan=null;ridisegna();scrollTo({top:npScorri,behavior:"instant"});}
  function npLega(p){
-  el.querySelectorAll("[data-npan]").forEach(b=>b.onclick=()=>{if(b.dataset.npan=="pdf"){const l=b.querySelector("b");if(window.ebPdf&&!b.disabled){b.disabled=true;l.textContent="Preparo il PDF…";Promise.resolve().then(pdfPort).catch(e=>{console.warn("[EdgeValor] portafogli: PDF",e);try{ebErrore("Portafogli: PDF",e);}catch(_){}}).finally(()=>{b.disabled=false;l.textContent="Scarica PDF";});}return;}npApri(b.dataset.npan);});
+  el.querySelectorAll("[data-npan]").forEach(b=>b.onclick=()=>{if(b.dataset.npan=="piano"){if(window.ebPiano)ebPiano.apri();return;}if(b.dataset.npan=="pdf"){const l=b.querySelector("b");if(window.ebPdf&&!b.disabled){b.disabled=true;l.textContent="Preparo il PDF…";Promise.resolve().then(pdfPort).catch(e=>{console.warn("[EdgeValor] portafogli: PDF",e);try{ebErrore("Portafogli: PDF",e);}catch(_){}}).finally(()=>{b.disabled=false;l.textContent="Scarica PDF";});}return;}npApri(b.dataset.npan);});
   const v=el.querySelector(".np-velo"),x=el.querySelector(".np-x-ch");if(v)v.onclick=npChiudi;if(x)x.onclick=npChiudi;
   npLegaR(p);
   // capitale: le righe e il grafico si ricalcolano mentre si scrive; sotto il minimo restano sull'ultimo valore valido
