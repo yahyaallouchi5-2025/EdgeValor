@@ -31,9 +31,9 @@ from . import insider_sec as I
 from . import tipi_fatti as TF
 from .log import log
 
-VERSIONE, FILE = 1, "mosse.json"
+VERSIONE, FILE = 2, "mosse.json"
 GIORNI = 30                   # quanto resta nel file
-INDIETRO = 7                  # giorni di calendario da recuperare se manca qualcosa
+INDIETRO, AVVIO = 7, 30       # giorni di calendario da recuperare se manca qualcosa; AVVIO finche' in archivio ci sono meno di 12 giorni
 TEMPO_MAX = 420               # secondi per giro
 MIN_ACQ = 25_000              # dollari: sotto e' quasi sempre un piano automatico
 CONTATTO = "info@edgevalor.com"   # indirizzo pubblico del sito: la SEC chiede un contatto a chi legge i suoi archivi
@@ -44,7 +44,7 @@ VOCI = {"5.02", "8.01", "7.01", "1.01", "2.01", "2.05", "2.06", "3.01", "3.02", 
 # volontari), cambi di controllo, previsioni, nuove azioni (anche vendite di soci), svalutazioni. Si contano nel log e basta.
 TIPI = {"ceo_via", "ceo_nuovo", "cfo_via", "cfo_nuovo", "fusione", "riacquisto", "dividendo_su", "dividendo_extra",
         "tagli", "conti_da_rifare", "attacco", "farmaco_ok", "attivista", "acquisto_chiuso"}
-_ritmo, _ultimo = Lock(), [0.0]
+_ritmo, _ultimo, CODICI = Lock(), [0.0], {}      # CODICI: risposte negative della SEC, per il log
 
 
 def _piano():
@@ -65,8 +65,9 @@ def _leggi(url, ua, massimo=600_000):
             with urllib.request.urlopen(r, timeout=40) as x:
                 return x.read(massimo).decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
-            if e.code in (403, 404):
-                return ""
+            CODICI[e.code] = CODICI.get(e.code, 0) + 1
+            if e.code == 404 or e.code == 403 and "daily-index" in url:   # per un indice che non c'e' (festivo, giorno non ancora chiuso) la SEC risponde 403
+                return ""                                                  # v9.731 un DOCUMENTO con 403 invece esiste: la SEC sta frenando, si riprova al giro dopo
         except Exception as e:                                       # noqa: BLE001
             log.info("mosse: %s, %s", url.rsplit("/", 1)[-1], type(e).__name__)
         time.sleep(1.5 * (n + 1))
@@ -215,6 +216,7 @@ def giorno(g, ua, di, scadenza):
     d = date.fromisoformat(g)
     testo = _leggi(URL_IDX.format(a=d.year, t=(d.month - 1) // 3 + 1, g=d.strftime("%Y%m%d")), ua, 30_000_000)
     if testo is None or testo == "":                                  # non risponde, oppure indice non ancora pubblicato
+        log.warning("mosse %s: indice della SEC %s", g, "assente (festivo o non ancora pubblicato)" if testo == "" else "non arrivato")
         return [], [], False
     L, visti = [], set()
     for modulo, cik, p in indice(testo):
@@ -259,7 +261,7 @@ def aggiorna(cartella, oggi=None, el=None):
     if v.get("v") != VERSIONE:
         v = {"v": VERSIONE, "giorni": [], "acq": [], "fatti": []}
     ua = "EdgeValor (analisi di mercato) " + (os.environ.get("SEC_CONTATTO", "").strip() or CONTATTO)
-    fare = [g for g in ((oggi - timedelta(days=i)).isoformat() for i in range(1, INDIETRO + 1)) if g not in v["giorni"] and date.fromisoformat(g).weekday() < 5]
+    fare = [g for g in ((oggi - timedelta(days=i)).isoformat() for i in range(1, (INDIETRO if len(v["giorni"]) >= 12 else AVVIO) + 1)) if g not in v["giorni"] and date.fromisoformat(g).weekday() < 5]
     if not fare:
         return None
     mappa, di = F._cik(cartella, ua, oggi), {}
@@ -287,7 +289,7 @@ def aggiorna(cartella, oggi=None, el=None):
     v["giorni"] = sorted(g for g in v["giorni"] if g >= da)
     v["agg"] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     A._scrivi(f, v)
-    log.warning("mosse: %d giorni letti, %d acquisti e %d fatti negli ultimi %d giorni, %.0f secondi", len(v["giorni"]), len(v["acq"]), len(v["fatti"]), GIORNI, time.time() - inizio)
+    log.warning("mosse: %d giorni letti, %d acquisti e %d fatti negli ultimi %d giorni, %.0f secondi; risposte negative SEC %s", len(v["giorni"]), len(v["acq"]), len(v["fatti"]), GIORNI, time.time() - inizio, CODICI or "nessuna")
     return v
 
 

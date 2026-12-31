@@ -120,3 +120,16 @@ def test_secondo_controllo_su_ceo_e_acquisizioni():
     assert M.confermato("fusione", {"1.01": "On October 26, 2020, Advanced Micro Devices entered into an Agreement and Plan of Merger with Xilinx, Inc."})
     assert not M.confermato("dividendo_su", {"8.01": "the Company increased the regular dividend rate per annum on the Variable Rate Series A Perpetual Preferred Stock"})
     assert not M.confermato("conti_da_rifare", {"4.02": "with Marcum LLP, the independent registered public accounting firm. This Current Report relates to a proposed business combination"})
+
+
+def test_403_su_un_documento_non_e_un_giorno_vuoto(monkeypatch):
+    """v9.731 la SEC risponde 403 quando frena: un documento cosi' manca e il giorno resta da rifare; un indice con 403 invece non esiste (festivo)."""
+    import io
+    import urllib.error
+
+    def no(r, timeout=0):
+        raise urllib.error.HTTPError(r.full_url, 403, "no", {}, io.BytesIO(b""))
+    monkeypatch.setattr(M.urllib.request, "urlopen", no)
+    monkeypatch.setattr(M.time, "sleep", lambda s: None)
+    assert M._leggi("https://www.sec.gov/Archives/edgar/data/1/a.txt", "x") is None
+    assert M._leggi(M.URL_IDX.format(a=2026, t=4, g="20261225"), "x") == ""
