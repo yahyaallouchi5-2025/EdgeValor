@@ -113,7 +113,7 @@
    ${f.base?`<path d="M${pl} ${Y(f.base).toFixed(1)}H${W-pr}" stroke="#8b95a7" stroke-dasharray="2 4" opacity=".7"/>`:""}
    ${f.s.length<2||f.s[1].c=="m"?`<path d="${strada(pr1)}L${X(n-1).toFixed(1)} ${H-pb}L${X(0).toFixed(1)} ${H-pb}Z" fill="url(#${id})"/>`:""}
    ${f.s.slice().reverse().map(s=>`<path d="${strada(s.v)}" fill="none" stroke="${cc(s)}" stroke-width="${s.c=="m"?1.4:2}" stroke-linejoin="round" stroke-linecap="round"${s.c=="m"?' stroke-dasharray="4 4"':""}/>`).join("")}
-   <circle cx="${X(n-1).toFixed(1)}" cy="${Y(ult).toFixed(1)}" r="3.4" fill="${cc(f.s[0])}" stroke="#11141a" stroke-width="1.6"/>
+   <circle cx="${X(n-1).toFixed(1)}" cy="${Y(ult).toFixed(1)}" r="3.4" fill="${cc(f.s[0])}"/>
    ${et.map((i,k)=>`<text x="${(k==0?X(i):k==1?X(i):X(i)).toFixed(1)}" y="${H-6}" class="agt" text-anchor="${k==0?"start":k==1?"middle":"end"}">${dt(f.x[i],1)}</text>`).join("")}
    <g class="agcr" hidden><path d="M0 ${pt}V${H-pb}"/>${f.s.map(s=>`<circle r="4" fill="${cc(s)}"/>`).join("")}</g></svg><div class="agtip" hidden></div>`;
   segui(el,W,pl,pr,n,i=>({x:X(i),y:f.s.map(s=>s.v[i]==null?null:Y(s.v[i])),t:`<small>${dt(f.x[i])}</small>`+f.s.map(s=>s.v[i]==null?"":`<span><i style="background:${cc(s)}"></i>${s.n&&f.s.length>1?esc(s.n)+" ":""}<b>${nf(s.v[i],cifre(s.v[i]))}</b></span>`).join("")}));}
@@ -164,7 +164,7 @@
   const u=V[n-1],d=M?(u/M[n-1]-1)*100:null,cu=bene(n-1)?COL.su:COL.giu,yb=Math.max(pt+8,Math.min(H-pb-6,Y(u)));
   el.innerHTML=`<div class="agleg">${M?`<span><i style="background:${COL.su}"></i>${f.inv?T2("sotto la media","below average"):T2("sopra la media","above average")}</span><span><i style="background:${COL.giu}"></i>${f.inv?T2("sopra la media","above average"):T2("sotto la media","below average")}</span>`:""}<em>${esc(f.n)}, ${esc(f.et)}</em></div>
    <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(f.n)}: ${esc(f.et)}">${tic.map(v=>`<path d="M${pl} ${Y(v).toFixed(1)}H${W-pr}" class="agg"/>${Math.abs(Y(v)-yb)<13?"":`<text x="${W-pr+7}" y="${(Y(v)+3.6).toFixed(1)}" class="agt">${nf(v,dec)}</text>`}`).join("")}
-   ${seg}${pm?`<path d="M${pm.join("L")}" fill="none" stroke="#aab4c5" stroke-width="1.3" stroke-dasharray="4 4"/>`:""}<circle cx="${X(n-1).toFixed(1)}" cy="${Y(u).toFixed(1)}" r="3.6" fill="${cu}" stroke="#11141a" stroke-width="1.6"/>
+   ${seg}${pm?`<path d="M${pm.join("L")}" fill="none" stroke="#aab4c5" stroke-width="1.3" stroke-dasharray="4 4"/>`:""}<circle cx="${X(n-1).toFixed(1)}" cy="${Y(u).toFixed(1)}" r="3.6" fill="${cu}"/>
    <rect x="${W-pr+3}" y="${(yb-9).toFixed(1)}" width="${pr-3}" height="18" rx="5" fill="${cu}"/><text x="${W-pr/2+1.5}" y="${(yb+3.8).toFixed(1)}" class="agtp" text-anchor="middle">${d==null?nf(u,dec):S.pc(d,0)}</text>${str}
    ${[0,Math.floor((n-1)/2),n-1].map((i,k)=>`<text x="${X(i).toFixed(1)}" y="${H-5}" class="agt" text-anchor="${["start","middle","end"][k]}">${dt(f.x[i],1)}</text>`).join("")}
    <g class="agcr" hidden><path d="M0 ${pt}V${H-pb+(st?33:0)}"/><circle r="4" fill="#fff"/></g></svg><div class="agtip" hidden></div>`;
