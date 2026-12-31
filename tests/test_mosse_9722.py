@@ -98,3 +98,25 @@ def test_non_blocca_i_pattern(monkeypatch, tmp_path):
     monkeypatch.setattr(P, "esegui", lambda c: {"strumenti": [1], "anomalia": None})
     monkeypatch.setattr(M, "aggiorna", lambda c: 1 / 0)
     assert P.main(["x", str(tmp_path)]) == 0
+
+
+def test_secondo_controllo_su_ceo_e_acquisizioni():
+    """frasi vere (accorciate) rilette il 31/12/2026: il fatto deve riguardare l'azienda, non una controllata, un consigliere o uno stipendio"""
+    V = lambda t: {"5.02": t}
+    si = [("ceo_nuovo", 'On January 19, 2023, the Company\u2019s Board of Directors appointed Haviv Ilan to the position of President and Chief Executive Officer succeeding Richard K. Templeton.'),
+          ("ceo_via", 'Kevin A. Lobo will resign from his role as Chief Executive Officer (\u201cCEO\u201d) of the Company on December 31, 2026'),
+          ("cfo_nuovo", 'The Board appointed Peter Walker as the Company\u2019s Executive Vice President and Chief Financial Officer, effective January 18, 2027.'),
+          ("cfo_via", 'Travis Marquette resigned as Executive Vice President, Chief Financial Officer and Principal Accounting Officer of Ross Stores, Inc.')]
+    no = [("ceo_nuovo", 'On December 23, 2026, the Company amended the employment agreements with each of its named executive officers, Craig S. Billings, Chief Executive Officer, and Craig Fullalove, Chief Financial Officer.'),
+          ("ceo_via", 'Donald F. Colleran informed FedEx of his intention to step down as President and Chief Executive Officer of FedEx Express effective August 31, 2022.'),
+          ("ceo_via", 'Martine Ferland informed Marsh of her intention to retire as Mercer\u2019s President and Chief Executive Officer on March 31, 2024'),
+          ("ceo_nuovo", 'As previously disclosed, the Board appointed Anthony J. Melone as interim President and Chief Executive Officer of the Company.'),
+          ("cfo_nuovo", 'the Committee approved a one-time award of restricted stock units to Laurie R. Thomson, who has served as the Company\u2019s Interim Chief Financial Officer since September 5, 2026')]
+    for k, t in si:
+        assert M.confermato(k, V(t), "Acme"), t
+    for k, t in no:
+        assert not M.confermato(k, V(t), "Acme"), t
+    assert not M.confermato("fusione", {"1.01": "Trimble entered into definitive agreements to sell the entirety of its Transportation business."})
+    assert M.confermato("fusione", {"1.01": "On October 26, 2020, Advanced Micro Devices entered into an Agreement and Plan of Merger with Xilinx, Inc."})
+    assert not M.confermato("dividendo_su", {"8.01": "the Company increased the regular dividend rate per annum on the Variable Rate Series A Perpetual Preferred Stock"})
+    assert not M.confermato("conti_da_rifare", {"4.02": "with Marcum LLP, the independent registered public accounting firm. This Current Report relates to a proposed business combination"})

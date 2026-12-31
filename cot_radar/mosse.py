@@ -40,11 +40,10 @@ CONTATTO = "info@edgevalor.com"   # indirizzo pubblico del sito: la SEC chiede u
 URL_IDX = "https://www.sec.gov/Archives/edgar/daily-index/{a}/QTR{t}/form.{g}.idx"
 BASE = "https://www.sec.gov/Archives/"
 VOCI = {"5.02", "8.01", "7.01", "1.01", "2.01", "2.05", "2.06", "3.01", "3.02", "4.01", "4.02", "5.01", "1.03", "1.05", "2.04", "1.02"}
-# i tipi che un investitore vuole sapere; gli altri (prestiti, stipendi, consiglieri, dividendo di sempre) si contano nel log e basta
-TIPI = {"ceo_via", "ceo_nuovo", "cfo_via", "cfo_nuovo", "fusione_preda", "fusione_compra", "fusione_saltata", "riacquisto", "dividendo_su", "dividendo_giu",
-        "dividendo_extra", "azioni_nuove", "convertibili", "tagli", "svalutazione", "conti_da_rifare", "attacco", "richiamo", "farmaco_ok", "farmaco_no",
-        "studio_ok", "studio_no", "attese_su", "attese_giu", "attivista", "accordo", "acquisto_chiuso", "cambio_controllo", "fallimento", "delisting",
-        "debito_anticipato", "causa"}
+# Solo i tipi che, riletti a campione il 31/12/2026, sono giusti almeno 9 volte su 10. Fuori: cause, accordi (spesso rinnovi), delisting (spesso trasferimenti
+# volontari), cambi di controllo, previsioni, nuove azioni (anche vendite di soci), svalutazioni. Si contano nel log e basta.
+TIPI = {"ceo_via", "ceo_nuovo", "cfo_via", "cfo_nuovo", "fusione", "riacquisto", "dividendo_su", "dividendo_extra",
+        "tagli", "conti_da_rifare", "attacco", "farmaco_ok", "attivista", "acquisto_chiuso"}
 _ritmo, _ultimo = Lock(), [0.0]
 
 
@@ -105,6 +104,66 @@ def voci(s, lungo=1500):
     return o
 
 
+GIA = r"previously (?:reported|disclosed|announced)|as reported (?:on|in)"
+# la carica subito dopo il verbo ("appointed Mario Rossi as President and Chief Executive Officer"): solo cosi' si e' sicuri di chi si parla
+_TIT = (r"(?:(?:the|our|its|their|his|her|next|new|interim|acting|permanent|(?:[A-Z][\w&.]*|Company|Corporation|Registrant)[\u2019']s)\s+)*"
+        r"(?:(?:Global |Executive |Senior |Group |Vice |Co-)*(?:Chairman|Chairwoman|Chairperson|Chair|President|Director|Treasurer|Secretary|Chief Operating Officer|member of the Board)"
+        r"(?: of (?:the |our )?(?:Board(?: of Directors)?|Company|Corporation))?(?:,? and|,|,? &|/)\s+(?:the |our |its |as )?)*(?:interim |acting |Global )?")
+_CEO, _CFO = r"(?:Chief Executive Officer|CEO)\b", r"(?:Chief Financial Officer|CFO)\b"
+_NOMINA = (r"\b(?:(?:appoint(?:ed|ment of|s)|elect(?:ed|ion of)|nam(?:ed|ing)|promot(?:ed|ion of)|select(?:ed|ion of)|hir(?:ed|ing of))\s+(?P<chi>[^.;]{3,110}?(?:[A-Z]\.[^.;]{2,60}?)?)\s*,?\s(?:as|to serve as|to (?:the )?(?:position|role|office)s? of|to be|to become|to)\s+"
+           r"|(?:succeed(?:s|ed|ing)?|replac(?:e|es|ed|ing))\s+(?P<chi2>[^.;]{3,70}?(?:[A-Z]\.[^.;]{2,40}?)?)\s+as\s+|(?:will (?:become|serve as|assume the (?:role|position) of)|has been (?:appointed|named|elected|promoted)(?: to(?: serve as| the (?:role|position) of)?| as)?)\s+)")
+_ADDIO = (r"\b(?:resign(?:ed|ation|s|ing)?|retir(?:e|ed|es|ing|ement)|step(?:ped|s|ping)? down|depart(?:ure|ed|ing)?|transition(?:ed|ing)?|(?:will )?cease[sd]? (?:to (?:be|serve)|serving)|terminat(?:ed|ion)|removed)"
+          r"\s*,?\s*(?:from (?:the |his |her |their )?(?:position|role|office|employment|service|duties)s?\s*(?:with the company )?)?(?:as|of|from)\s+")
+# dopo la carica: se e' di una controllata o di una divisione ("Chief Executive Officer of FedEx Express", "CEO, Walmart International") non e' il capo dell'azienda
+_ALTRI = r"\s*(?:\([^)]{1,40}\)\s*)?(?:,|of|for|at|\u2013|\u2014|-|-\s*Elect)\s+(?!(?:the (?:Company|Corporation|Registrant|Bank|Trust|Partnership)|our|each|both|its|and|effective|replac|succeed|with|who|in|to|as|age|on|upon|a|after|until|for|beginning|following|starting|commencing|while|which|will|respectively|including|from)\b)(?P<di>[A-Z][\w&.\u2019']*)"
+
+
+def _carica(t, verbo, ruolo, nome):
+    """True se nel testo il verbo riguarda la carica (ruolo) DI QUESTA azienda, e il fatto non era gia' stato annunciato."""
+    primo = re.split(r"[\s,.]", nome.strip())[0].lower() if nome else ""
+    for m in re.finditer(verbo + _TIT + ruolo, t[:760]):              # il fatto sta nelle prime righe; piu' avanti ci sono i curriculum, con le cariche di altre aziende
+        chi = (m.groupdict().get("chi") or "") + (m.groupdict().get("chi2") or "")
+        if re.search(r"\b(?:board|directors?|formerly|former|award|agreement|officer (?!of the)|president of|who (?:has )?serv\w+|in addition|continu\w*|serve as|consultant|advis[eo]r)\b", chi, re.I) or re.search(r"\bsubsidiary of\b|\bSpinco\b", t[max(0, m.start() - 220):m.end()], re.I):
+            continue
+        dopo = t[m.end():m.end() + 90]
+        if re.search(r"^[^.;]{0,60}\b(?:segment|division|business unit|subsidiary|subsidiaries)\b", dopo, re.I) or re.match(r"\s*(?:\([^)]{1,40}\)\s*)?,\s+(?!Inc|Mr|Ms|Mrs|Dr)[A-Z][\w&.]*\s+[A-Z]", dopo):
+            continue                                                 # il capo di un ramo o di una controllata
+        if any(p.lower() not in ("company", "corporation", "registrant", primo) for p in re.findall(r"([A-Z][\w&.]*)[\u2019']s\s", t[m.start():m.end()]) if p.lower() not in chi.lower()):
+            continue                                                 # "Mercer's President and Chief Executive Officer"
+        d = re.match(_ALTRI, t[m.end():m.end() + 90])
+        if d and d.group("di").lower().rstrip(".,'\u2019s") != primo.rstrip("s") and not t[m.end():m.end() + 90].lower().lstrip(" ,").startswith(("of " + primo, "at " + primo, "for " + primo)):
+            continue
+        inizio = max(t.rfind(". ", 0, m.start()) + 1, m.start() - 260, 0)
+        if re.search(GIA, t[inizio:m.start()], re.I):
+            continue
+        return True
+    return False
+
+
+def confermato(tipo, V, nome=""):
+    """SECONDO CONTROLLO prima di scrivere un fatto su un'azienda vera: meglio un fatto in meno che uno sbagliato. Nato il 31/12/2026 rileggendo i comunicati uno
+    per uno: un contratto rinnovato non e' un nuovo CEO, il capo di una controllata non e' il CEO, chi vende un ramo non "compra un'azienda"."""
+    if tipo in ("ceo_via", "ceo_nuovo", "cfo_via", "cfo_nuovo"):
+        t = TF.pul(V.get("5.02", ""))
+        return _carica(t, _NOMINA if tipo.endswith("nuovo") else _ADDIO, _CEO if tipo[:3] == "ceo" else _CFO, nome)
+    t = " ".join(TF.pul(x)[:1300] for k, x in V.items() if k != "5.02")
+    if tipo == "fusione":                                             # chi compra e chi viene comprato non si distinguono con sicurezza: si dice solo che l'accordo c'e'
+        return bool(re.search(r"(?:entered into|executed|announce[ds]?|issued).{0,200}(?:agreement and plan of merger|merger agreement|firm intention|recommended (?:cash )?offer|business combination agreement)", t[:700], re.I)) \
+            and not re.search(r"^.{0,120}\bin connection with the (?:\w+ )?(?:acquisition|merger)|\bamendment (?:no\.? ?\d+ )?to (?:the )?(?:agreement and plan|merger)|credit agreement", t[:420], re.I) and not re.search(GIA, t[:300], re.I)
+    if tipo in ("conti_da_rifare", "tagli"):                           # la voce deve essere quella del comunicato, non una citazione dentro un altro testo
+        v = TF.pul(V.get("4.02" if tipo == "conti_da_rifare" else "2.05", ""))
+        return bool(re.match(r"\W*Non-?\s?Reliance" if tipo == "conti_da_rifare" else r"\W*Costs? Associated", v, re.I)) and not re.search(GIA, v[:260], re.I)
+    if re.search(GIA, t[:260], re.I):
+        return tipo == "acquisto_chiuso"                              # "ha completato l'acquisizione gia' annunciata": il completamento e' la novita'
+    if tipo == "dividendo_su":
+        return bool(re.search(r"\b(?:increas\w*|rais\w*)\b.{0,90}\bdividend|\bdividend\b.{0,120}\bincrease", t[:700], re.I)) and not re.search(r"\bpreferred\b|compensation|committee", t[:700], re.I)
+    if tipo == "dividendo_extra":
+        return bool(re.search(r"\bdeclared\b[^.]{0,60}\bspecial (?:cash )?dividend", t[:500], re.I))
+    if tipo == "farmaco_ok":
+        return bool(re.search(r"(?:\bFDA\b|Food and Drug Administration)[^.]{0,60}\b(?:has |have )?approved\b", t[:500], re.I))
+    return True
+
+
 def _ora(doc):
     m = re.search(r"<ACCEPTANCE-DATETIME>\s*(\d{8})(\d\d)(\d\d)", doc)
     return m.group(2) + ":" + m.group(3) if m else ""
@@ -145,7 +204,9 @@ def fatto(doc, g, t, nome, percorso):
         return None, set()
     V = voci(piano_testo(d.group(1)))
     tipi = TF.tipi(V, nome) if V else set()
-    buoni = sorted(tipi & TIPI)
+    if tipi & {"fusione_preda", "fusione_compra"}:
+        tipi = tipi | {"fusione"}
+    buoni = sorted(k for k in tipi & TIPI if confermato(k, V, nome))
     return ({"d": g, "ora": _ora(doc), "t": t, "n": nome, "tipi": buoni, "link": _link(percorso)} if buoni else None), tipi
 
 
