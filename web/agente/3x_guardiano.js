@@ -233,7 +233,7 @@
   [tx("Cosa comprano i grandi investitori?","What are large investors buying?"),tx("Come sono messi i mercati oggi?","How are markets doing today?"),tx("Quale portafoglio fa per me?","Which portfolio is right for me?")].forEach(q=>su(q,""));
   return L.slice(0,n);}
  function rispFuori(){ST.fuori++;const P=proposte(3),q=P.map(x=>x.q);
-  if(ST.fuori==1)return esci("fuori",[tx("Su questo non posso esserti utile: qui parlo di mercati, investimenti e dei dati del terminale. Su quelli chiedimi pure.","I cannot help with that: here I talk about markets, investing and the terminal's data. Ask me anything about those.")],{s:q});
+  if(ST.fuori==1)return esci("fuori",[tx("Questo non è il mio campo, e non voglio inventare. Su mercati, investimenti ed economia invece chiedimi qualsiasi cosa: anche solo di raccontarti il fatto più insolito nei dati di oggi.","This is not my field, and I do not want to make things up. On markets, investing and the economy you can ask me anything: even just to tell you the most unusual fact in today's data.")],{s:[tx("Raccontami qualcosa","Tell me something")].concat(q).slice(0,3)});
   if(ST.fuori==2)return esci("fuori",[tx("Resto volentieri su mercati e investimenti: lì ho dati veri, altrove no.","I am happy to stick to markets and investing: there I have real data, elsewhere I do not."),tx("Più la domanda è mirata, più la risposta è precisa: il nome di un mercato, il tempo che hai in mente e che cosa vuoi decidere.","The more focused the question, the more precise the answer: the name of a market, the time you have in mind and what you want to decide.")],{s:q});
   return esci("fuori",[tx("Facciamo così: ti propongo io da dove partire, in base a quello che si muove adesso.","Let's do this: I will suggest where to start, based on what is moving right now.")],{v:P.some(x=>x.pe)?[{k:"lista",r:P.filter(x=>x.pe).map(x=>`${B(es(x.q.replace(/\?$/,"")))}: ${es(x.pe)}`)}]:[],s:q});}
 
@@ -408,6 +408,8 @@
   if(k=="rivalsa")return rispRabbia(q,t);
   // chi ha detto di essere in difficolta' e torna a chiedere che cosa comprare: si ricorda di quello che ci siamo detti
   if(ST.diff&&INVESTE.test(t)&&!/\b(?:cos e|cosa (?:e|vuol|significa)|che cos|come funzion\w*|what (?:is|are|does)|how does)\b/.test(t))return ripeto();
+  // v9.752 le frasi di tutti i giorni (3z9_racconta.js): "sei intelligente?" e "hai mangiato?" non sono insulti
+  const so=A.sociale?A.sociale(t):null;if(so)return esci("sociale",so.p,{s:so.s,umano:1});
   const i=insulto(q,t,O,M)||(k=="insulto"?esci("insulti",[tx("Capisco che sei irritato, e resto sui numeri. Dimmi che cosa cercavi e ci provo di nuovo.","I can see you are annoyed, and I will stick to the numbers. Tell me what you were looking for and I will try again.")],{b:[{n:tx("Scrivi all'Assistenza","Write to Support"),f:"assistenza"}],s:proposte(3).map(x=>x.q)}):null);if(i)return i;
   const c=codice(q,t,O);if(c)return c;
   if(!FIN.test(t)&&!(O||[]).some(o=>["m","c","f","i","t"].includes(o.t))&&(k=="fuori"||FUORI.some(r=>r.test(t))))return rispFuori();
