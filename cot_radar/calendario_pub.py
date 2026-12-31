@@ -185,6 +185,7 @@ def settimana(d, testo=None):
     except Exception as e:                                    # fonte giu': resta l'archivio
         log.warning("calendario pubblico della settimana non letto: %s", e)
         return 0, 0
+    d["_letta"] = isinstance(righe, list) and len(righe) >= 5      # la fonte ha risposto con una settimana vera (vedi completa)
     agg = rie = 0
     for e in righe if isinstance(righe, list) else []:
         paese = VALUTA_PAESE.get(str(e.get("country") or "").upper())
@@ -447,8 +448,15 @@ def completa(cartella=CE.CARTELLA, adesso=None, testo_sett=None, scarica=None):
         return {"archivio": 0}
     agg, rie = settimana(d, testo_sett)
     usc, scartate = usciti(d, adesso, scarica)
+    # v9.732 "letto" = ultima volta che la fonte ha risposto, anche senza dati nuovi (nelle feste capita per giorni): senza, il Registro anomalie
+    #   dava per ferma una fonte che funzionava. Si riscrive al massimo una volta al giorno.
+    letta, vecchio = d.pop("_letta", False), str(d.get("letto") or "")
+    segna = letta and vecchio[:10] != adesso.date().isoformat()
+    if letta and (segna or agg or rie or usc):
+        d["letto"] = adesso.isoformat(timespec="minutes")
     if agg or rie or usc:
         d["pub"] = adesso.isoformat(timespec="minutes")
+    if agg or rie or usc or segna:
         CE._scrivi(cartella, d)
     esito = {"aggiunte": agg, "previsti": rie, "usciti": usc, "scartate": scartate}
     log.info("calendario da fonti pubbliche: %s", esito)

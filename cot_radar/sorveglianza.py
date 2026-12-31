@@ -790,7 +790,7 @@ FRESCHEZZA = [
      "/azioni/pubblico/strategy_btc.json", lambda j: j["p"][-1][0], 75),   # fermo oltre 75 giorni = lettura da rivedere
     # v9.486 calendario economico: "pub" = ultimo giro riuscito delle fonti pubbliche (settimana + valori usciti)
     ("Calendario economico (fonti pubbliche)", "https://raw.githubusercontent.com/" + REPO + "/storico/calendario_eco.json",
-     lambda j: j["pub"], 4),        # "pub" avanza solo quando arriva qualcosa di nuovo: 4 giorni coprono il fine settimana
+     lambda j: max(j["pub"], j.get("letto") or ""), 4),   # v9.732 "letto" = la fonte ha risposto, anche senza novita' (feste)
     # v9.503 (in fondo: gli indici delle righe precedenti restano uguali) Sharpe, Sortino e Calmar di Bitcoin: il calcolo gira ogni sera con l'area USA delle azioni
     ("Bitcoin: Sharpe, Sortino e Calmar", "https://raw.githubusercontent.com/" + REPO +
      "/azioni/pubblico/btc_rischio.json", lambda j: j["d"][-1][0], 4),

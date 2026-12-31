@@ -180,3 +180,24 @@ class TestFontiAltreValute(unittest.TestCase):
         t = datetime(2026, 6, 11, 12, tzinfo=timezone.utc)
         self.assertEqual(P._calcola(serie, "g7", None, t), 2.4)    # in vigore dal mercoledi' dopo
         self.assertEqual(P._calcola(serie, "g", None, t), 2.15)    # 2 giorni dopo valeva ancora il vecchio
+
+
+class FonteLettaNelleFeste(unittest.TestCase):
+    """v9.732 (31/12/2026): tra Natale e Capodanno non usciva niente di nuovo e il Registro anomalie dava la fonte per ferma."""
+
+    def test_letto_avanza_senza_novita(self):
+        import tempfile
+        from cot_radar import sorveglianza as S
+        cart = tempfile.mkdtemp()
+        riga = ["2026-12-01T13:30Z", "US", "inf", "CPI", "nov 2026", 1.0, 1.0, 1.0, "%"]
+        P.CE._scrivi(cart, {"v": 4, "ev": {"2026-12-01T13:30Z|US|CPI": riga}, "mesi": [], "agg": "2026-12-01", "pub": "2026-12-26T12:46+00:00"})
+        vuota = json.dumps([{"country": "XX", "title": "niente", "date": "2026-12-30T10:00:00+00:00"}] * 6)
+        P.completa(cart, adesso=datetime(2026, 12, 31, 7, tzinfo=U), testo_sett=vuota, scarica=lambda *a: None)
+        d = P.CE._leggi(cart)
+        self.assertEqual(d["pub"], "2026-12-26T12:46+00:00")
+        self.assertTrue(d["letto"].startswith("2026-12-31"))
+        self.assertNotIn("_letta", d)
+        riga_c = [r for r in S.FRESCHEZZA if r[0].startswith("Calendario economico")]
+        self.assertEqual(S.problemi_freschezza(datetime(2026, 12, 31, 8, tzinfo=U), {riga_c[0][1]: d}, riga_c), [])
+        P.completa(cart, adesso=datetime(2027, 1, 6, 7, tzinfo=U), testo_sett="non json", scarica=lambda *a: None)      # fonte giu': l'anomalia deve uscire
+        self.assertTrue(S.problemi_freschezza(datetime(2027, 1, 6, 8, tzinfo=U), {riga_c[0][1]: P.CE._leggi(cart)}, riga_c))
