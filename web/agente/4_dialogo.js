@@ -80,6 +80,8 @@
   if(L[1]&&n<=5&&/^(?:la seconda|il secondo|seconda|secondo|2|l'altr[oa]|the second(?: one)?|second|the other(?: one)?)(?: (?:grazie|thanks|please))?$/.test(t))return {q:L[1]};
   if(L[2]&&n<=5&&/^(?:la terza|il terzo|terza|terzo|3|the third(?: one)?|third)$/.test(t))return {q:L[2]};
   if(/^(?:no|nessun[ao]|neither|none)\b/.test(t)&&(n<=3||/\bte lo spiego meglio\b|\blet me explain better\b/.test(t)))return {no:1};
+  // v9.748 "Su quale mercato?" / "Intendi Bitcoin?": basta scrivere il nome ("l'oro", "no, l'S&P 500") e la domanda di prima si rifa' su quello
+  if(M.r&&M.r.vuole&&n<=6){const O=A.oggetti(q0.replace(/^\s*(?:no|nah)\b[,.!; ]*/i,"")).O.filter(o=>["m","c","f","i","t"].includes(o.t));if(O.length==1)return {q:M.r.vuole.replace(/[,;: ]*$/,"")+(S.lingua()=="en"?" on ":" su ")+q0.replace(/^\s*(?:no|nah)\b[,.!; ]*/i,"").replace(/^(?:su(?:l|ll[ao'])?|per|on|for|intendo|intendevo|i mean)\s+/i,"").replace(/[.?!]+$/,"")+"?"};}
   if((m=q0.match(/^\s*(?:no|nah|macch[eé])[,.!; ]+(?:(?:io )?(?:intend\w*|vole\w*|dicev\w*|cerc\w*|parl\w*)(?: dire| di)?|i mean(?:t)?|i want(?:ed)?)?\s*[:,]?\s*(.{4,})$/i)))return {q:m[1]};
   return null;}
  const esempi=()=>[tx("Analizza l'oro","Analyse gold"),tx("Cosa comprano i grandi investitori?","What are large investors buying?"),tx("Confronta S&P 500 e Nasdaq","Compare S&P 500 and Nasdaq"),tx("Quale portafoglio fa per me?","Which portfolio is right for me?")];
@@ -332,7 +334,11 @@
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return A.cr?A.cr.applica(q,w):w;}}
+  // v9.748 HAI RISPOSTO A QUESTA DOMANDA? (3z7_misure.js) Se manca cio' che e' stato chiesto (data, conteggio, durata, mercato) la domanda va al modello esterno;
+  //   se non c'e' o non basta, la risposta resta ma dice con chiarezza che e' il dato piu' vicino, non quello chiesto
+  const fb=fuori&&A.bersaglio?A.bersaglio(q,r):"";if(fb){console.info("[EdgeValor] agente: risposta fuori bersaglio,",fb);r.prudente=1;}
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
+  if(fb&&r&&r.prudente&&!r.via&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
   if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
   // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
   try{const w=A.gd&&fuori?A.gd.onesta(q,r):r;return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
@@ -372,8 +378,8 @@
   if(chiaro){const w=await spezza();if(w)return w;}
   // piu' condizioni nella stessa domanda ("i mercati dove i fondi sono carichi ma stanno gia' riducendo"): si calcola sulla tavola di tutti i dati (3t_tavola.js)
   if(!opz.forza&&!opz.seg&&A.ta&&!truffa(t)){let r=null;try{if(A.id)await A.id.pronto(opz.attesa||1600);// chi ha risposto per ultimo (A.filo) tiene il filo: "e con 3 deviazioni?" va a lui, non a un altro modulo
-   const GIRO=[["pv",A.pv&&(()=>A.pv.domanda(qg,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.forte(q,x.oggetti)?A.gc.domanda(q,x.oggetti,passo,M):null)],["cn",A.cn&&(()=>A.cn.domanda(q,x.oggetti,passo,M))],["an",A.an&&(()=>A.an.domanda(q,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.domanda(q,x.oggetti,passo,M))],["nt",A.nt&&(()=>A.nt.reazione(q,x.oggetti,passo,M))],["qu",A.qu&&(()=>A.qu.domanda(q,x.oggetti,passo,M))],["ta",()=>A.ta.domanda(q,x.oggetti,passo,M)]];
-   if(A.filo){const k=GIRO.findIndex(g=>g[0]==A.filo);if(k>0)GIRO.unshift(...GIRO.splice(k,1));}
+   const GIRO=[["an",A.misura9&&(()=>A.misura9(q,x.oggetti,M)?A.an.domanda(q,x.oggetti,passo,M).catch(()=>null).then(async w=>{if(!w&&S.prem())w=await A.misuraVuota(q,x.oggetti,M);if(w&&!w.chiuso)w.misura=1;return w;}):null)],["pv",A.pv&&(()=>A.pv.domanda(qg,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.forte(q,x.oggetti)?A.gc.domanda(q,x.oggetti,passo,M):null)],["cn",A.cn&&(()=>A.cn.domanda(q,x.oggetti,passo,M))],["an",A.an&&(()=>A.an.domanda(q,x.oggetti,passo,M))],["gc",A.gc&&(()=>A.gc.domanda(q,x.oggetti,passo,M))],["nt",A.nt&&(()=>A.nt.reazione(q,x.oggetti,passo,M))],["qu",A.qu&&(()=>A.qu.domanda(q,x.oggetti,passo,M))],["ta",()=>A.ta.domanda(q,x.oggetti,passo,M)]];
+   if(A.filo){const k=GIRO.findIndex((g,i)=>i&&g[0]==A.filo);if(k>1)GIRO.splice(1,0,...GIRO.splice(k,1));}   // le misure precise (posto 0) restano sempre le prime
    for(const [n,f] of GIRO){if(!f)continue;r=await f();if(r){A.filo=n;break;}}}catch(e){console.warn("[EdgeValor] agente: tavola",e);try{radice.ebErrore&&ebErrore("Agente, tavola",e);}catch(_){}}if(r){const w=chiudi(r,q0,r.mercato||null,null,"confronto",x);if(w)w.prima=M0;return w;}}
   {const w=await spezza();if(w)return w;}
   // una regola di acquisto o vendita detta a parole sue: la grammatica del laboratorio la legge per intero, quindi non e' uno sfogo ne' una definizione
@@ -552,7 +558,10 @@
    // v9.744 (foto di Ya, 31/12/2026: l'esempio finiva con "di stasera:" e nessun titolo) i primi 3 della figura si scrivono nella frase: la risposta si regge da sola
    corto=x=>String(x).replace(/,?\s+(?:Inc?\.?|Corp(?:oration|\.)?|Company|Co\.|Holdings?|Group|plc|Ltd\.?|N\.V\.|S\.p\.A\.|S\.?A\.|AG|SE)$/i,"").replace(/,$/,""),
    L3=due&&f&&f.k=="barre"&&(f.r||[]).length?f.r.slice(0,3).map(x=>`${B(corto(x[0]))} ${x[2]}`):null,frase=due?L3?d.p[0]+" "+(L3.length>1?L3.slice(0,-1).join(", ")+tx(" e "," and ")+L3[L3.length-1]:L3[0])+".":null:d.p[0].replace(/^(?:Oggi|Today),? /,"");
-   if(frase)r.p.push(conOggi(frase));}if(!c.fi&&r.p.length<2)r.p.unshift(S.fraseC(c,"d"));r.s=[tx("Fammi un esempio con i numeri","Give me an example with numbers"),tx("E in modo tecnico?","And in technical terms?")];return r;}
+   if(frase)r.p.push(conOggi(frase));}
+   // v9.748 (foto di Ya, 31/12/2026: "la valuti piu' semplice?") anche l'RSI chiude con il valore di oggi, sul mercato di cui si parla o sull'S&P 500
+   if(c.id=="rsi"&&typeof D!="undefined"&&A.banco){try{const ev=A.banco(D,S.lingua()=="en"?"en":"it"),z=M.o&&ev.mercato(M.o.k)||ev.mercato("SP500"),v=z&&z.rsi14;if(typeof v=="number")r.p.push(tx(`Oggi ${ev.nome(z.id,"il")} è a ${B(ev.n(v))}: ${v>70?"il rialzo è stato rapido":v<30?"il ribasso è stato rapido":"movimento normale"}.`,`Today ${ev.nome(z.id,"il")} is at ${B(ev.n(v))}: ${v>70?"the rise has been fast":v<30?"the fall has been fast":"a normal move"}.`));}catch(e){}}
+   if(!c.fi&&r.p.length<2)r.p.unshift(S.fraseC(c,"d"));r.s=[tx("Fammi un esempio con i numeri","Give me an example with numbers"),tx("E in modo tecnico?","And in technical terms?")];return r;}
   if(atto=="esempio"){let d=null;const pr={cot:"GOLD",cot_index:"GOLD",punteggio:"GOLD",commercials:"GOLD",netto:"GOLD",flussi:"GOLD",oi:"GOLD",carry:"USDJPY",stag:"SP500",vol:"SP500",settimana_media:"SP500",ath:"BTC"}[c.id];const o=M.o||(pr?{t:pr.length==6&&/[A-Z]{6}/.test(pr)&&!["NASDAQ"].includes(pr)?"f":pr=="BTC"?"c":"m",k:pr}:null);try{d=S.F[c.id]&&S.F[c.id](o,c,"",[]);}catch(e){}
    if(d)return Object.assign(d,{p:[tx("Con i numeri di adesso:","With today's numbers:")].concat(d.p)});const r=spiega(c,"facile",false);r.p.push(S.fraseC(c,"l"));return r;}
   const r=spiega(c,"tecnico",true);r.p=r.p.slice(-2);const n=C[c.r[0]];if(n)r.p.push(tx(`È legato a ${B(tit(n))}: ${min(S.fraseC(n,"d"))}`,`It is linked to ${B(tit(n))}: ${min(S.fraseC(n,"d"))}`));return r;}

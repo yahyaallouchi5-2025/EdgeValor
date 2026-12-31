@@ -232,7 +232,7 @@
  // una frase sola, scelta fra le cautele che contano per QUESTE misure
  function osserva(Z,top){const m=new Set(Z.buone.map(c=>c.m)),n=top.length;if(!n)return "";
   if(m.has("dpun")||m.has("idx")&&m.has("pun"))return tx("Quando i fondi sono molto carichi e iniziano a ridurre, il movimento può accelerare: non dice quando, dice dove guardare.","When funds are heavily positioned and start trimming, the move can accelerate: it does not say when, it says where to look.");
-  if(m.has("contr"))return tx("Il contrasto si chiude in due modi: i fondi cambiano idea oppure il prezzo torna verso di loro. Da solo non dice quale.","The gap closes in two ways: funds change their mind or price moves back towards them. On its own it does not say which.");
+  if(m.has("contr"))return tx("La divergenza si chiude quando i fondi riducono la posizione o quando il prezzo li segue. Da sola non indica quale delle due.","The divergence closes when funds cut the position or when price follows them. On its own it does not tell which.");
   if(m.has("stag"))return tx("Con meno di 15 anni di storia basta un caso per spostare la frequenza: conta anche quanto rende, non solo quante volte sale.","With fewer than 15 years of history one case can shift the frequency: how much it returns matters too, not just how often it rises.");
   if(m.has("cor"))return tx("I legami cambiano: nello stress molti mercati lontani tra loro si muovono insieme.","Links change: under stress many unrelated markets move together.");
   if(m.has("volp"))return tx("La volatilità compressa prima o poi si allarga, ma non dice in che direzione.","Compressed volatility widens sooner or later, but it does not say in which direction.");

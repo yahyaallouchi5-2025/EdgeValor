@@ -108,7 +108,10 @@ su({pronta:1});<\/script>`;
  // domande a cui la casa risponde gia' con una misura sua, precisa e sempre uguale: non serve chiederle a nessuno
  const MISURATE=/\b(?:quanto si muove|how much does)\b.{0,60}\b(?:dato|data|decisione|decision|report|fed|bce|ecb|cpi|nfp|lavoro|jobs|inflazione|inflation)\b|\b(?:on chain|onchain|mvrv)\b|\b(?:affidabil\w*|reliable)\b.{0,30}\bcot\b|\bcot\b.{0,30}\b(?:affidabil\w*|reliable)\b/;
  let ULTO=[];const CONFR=/\b(?:rispetto|confront\w*|contro|meglio|peggio|invece|versus|vs|compared?|better|worse|against)\b/;
- async function migliora(q,r,passo=()=>{}){try{if(!S.ST.az&&typeof ebElencoAz=="function")await S.aggiorna();const n0=A.norma(q).trim(),G=A.oggetti(q),OGG=G.O.length==1&&ULTO.length&&ULTO[0].k!=G.O[0].k&&CONFR.test(n0)?[G.O[0],ULTO[0]]:G.O.length?G.O:ELENCO.test(n0)?[]:M9(),
+ async function migliora(q,r,passo=()=>{}){try{
+    // v9.748 una misura di casa fatta apposta per questa domanda (3z7_misure.js) non si sostituisce: numeri nostri, sempre uguali, nessun credito
+    if(r&&r.misura){STORIA=STORIA.concat(String(q).slice(0,400)).slice(-4);if(A.ds)A.ds.nota(q,r.p);return r;}
+    if(!S.ST.az&&typeof ebElencoAz=="function")await S.aggiorna();const n0=A.norma(q).trim(),G=A.oggetti(q),OGG=G.O.length==1&&ULTO.length&&ULTO[0].k!=G.O[0].k&&CONFR.test(n0)?[G.O[0],ULTO[0]]:G.O.length?G.O:ELENCO.test(n0)?[]:M9(),
     // le domande prima partono solo se questa da sola non si capisce ("e l'argento?", "e nel 2008?"): meno testo in viaggio, e la libreria serve anche a conversazione avviata
     dipende=n0.split(" ").length<=7||!G.O.length||/^(?:e|ed|ma|ok|allora|poi|anche|invece|and|but|then|so|what about)\b/.test(n0),c=dipende?STORIA.slice(-2):[];STORIA=STORIA.concat(String(q).slice(0,400)).slice(-4);const an=A.ds&&!(r&&(r.guardia||r.umano||r.fai||r.aMe||r.chiede||r.nascondi||r.forn||r.premessa&&r.solo))&&A.ds.vuole(q,OGG);
    // L'ANALISTA DI CASA: stessi fatti, nessun costo. Parla lui quando le risposte avanzate sono finite, spente o irraggiungibili
