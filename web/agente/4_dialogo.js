@@ -306,10 +306,11 @@
   const gi=A.di&&fuori?A.di.giro(q,M.o):null;if(gi&&gi.tutti){await S.aggiorna();const w=await A.di.tutto(null);if(w){M.o=null;M.n=(M.n||0)+1;const x=A.lt&&!opz.interno?await A.lt.migliora(q,w,opz.passo):w;return M.r=x||w;}}if(gi&&gi.q)q=gi.q;let r=await chiedi0(gi&&gi.q||q1,opz);if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
-  if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return w;}}
+  if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return A.cr?A.cr.applica(q,w):w;}}
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
-  try{return A.gd&&fuori?A.gd.onesta(q,r):r;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
+  // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
+  try{const w=A.gd&&fuori?A.gd.onesta(q,r):r;return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
   if(A.qu&&!opz.pm&&!opz.forza&&!opz.seg&&!opz.corr){let z=null;try{await S.aggiorna();const u=String(q||"").trim().slice(0,600);S.lingua(A.linguaParole(u)||(M.n?S.lingua():typeof EB_LANG!="undefined"?EB_LANG:"it"));const OG=u?A.oggetti(u).O:[];z=u?(A.gd&&A.gd.guarda(u,OG,M))||A.qu.premesse(u,OG):null;}catch(e){console.warn("[EdgeValor] agente: premesse",e);try{radice.ebErrore&&ebErrore("Agente, premesse",e);}catch(_){}}
    if(z){if(z.r&&z.r.guardia||z.guardia)console.info("[EdgeValor] agente: guardiano",z.guardia||z.r.guardia);let r=z.solo?chiudi({p:z.pre,v:[],b:[],s:z.s||[],solo:1,premessa:1},q,null,null,"def",A.capisci(q)):z.r?chiudi(Object.assign({v:[],b:[],s:[]},z.r),q,null,null,"def",A.capisci(q)):await chiedi(z.q2||q,Object.assign({},opz,{pm:1}));
