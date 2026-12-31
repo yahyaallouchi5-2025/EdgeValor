@@ -87,6 +87,8 @@
   if(TERZI.test(t)&&!(io&&pers))return null;                                                                                // la tesi su Soros, i fondi incastrati
   // domanda di calcolo senza nessuna storia ("dopo un -45% quanto serve per tornare in pari"): risponde il calcolatore
   if(!io&&CONTO.test(t)&&(!b||b.no>.06))return null;
+  // "se perdo il 30% quanto devo guadagnare per tornare in pari?": un'ipotesi con la percentuale e' un conto, non un racconto
+  if(/^(?:e |and )?(?:se|if|quando|when)\b/.test(t)&&/\d+(?:[.,]\d+)? ?%/.test(t)&&/\b(?:quanto|quanti|how much|how many|what)\b/.test(t)&&/\b(?:pari|break ?even|recuper\w*|recover\w*)\b/.test(t)&&!/\b(?:ho perso|sto perdendo|i lost|i am losing|i m losing)\b/.test(t))return null;
   const R=regola(t,k),g=A.porta?A.porta(q,x,{m:R&&R.k,c:regC(q,x)}):null;if(!g)return R;
   if(R&&g.m>=.25)return R;
   if(g.m<SM.porta||g.c>g.m)return null;const L=g.M;
