@@ -122,7 +122,9 @@
 @keyframes agrespira{0%,100%{transform:scale(.86) rotate(0)}50%{transform:scale(1.2) rotate(40deg)}}
 .agl-t{min-width:0}.agl-t b{display:block;color:var(--ink);font-size:15.5px;font-weight:680;line-height:1.35}.agl-t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#aeb8c8;font-size:13.4px;line-height:1.42;min-height:19px}.agl-t span:empty{display:none}.agl-t b{font-size:16px}
 @media (prefers-reduced-motion:reduce){.agq-s .lu{animation:none!important;opacity:0}.agonde i,.agl-o i{animation:none!important}}
-.agx-n{margin:0;padding:8px 18px calc(11px + env(safe-area-inset-bottom,0px));color:#7f899a;font-size:11.3px;line-height:1.4;text-align:center;flex:none}
+.agx-n{margin:0;padding:8px 18px calc(11px + env(safe-area-inset-bottom,0px));color:#7f899a;font-size:11.3px;line-height:1.4;text-align:center;flex:none;position:relative}
+.aginfo{display:inline-block;margin-left:5px;vertical-align:-1px}.aginfo summary{list-style:none;cursor:pointer;width:15px;height:15px;border-radius:50%;border:1px solid #596377;color:#9aa5b8;font:600 9.5px/13px inherit;font-size:9.5px;line-height:13px;text-align:center;transition:.16s;position:relative}.aginfo summary::-webkit-details-marker{display:none}.aginfo summary::after{content:"";position:absolute;inset:-12px}
+.aginfo summary:hover,.aginfo[open] summary{color:#fff;border-color:#2e8dff;background:rgba(46,141,255,.22)}.aginfo p{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);margin:0;padding:12px 14px;border-radius:14px;background:#171d2a;border:1px solid rgba(140,160,200,.24);box-shadow:0 14px 40px rgba(0,0,0,.5);color:#dbe3ef;font-size:13px;line-height:1.5;text-align:left;z-index:6}.aginfo a{color:#7db6ff;white-space:nowrap}
 /* nome e interessi (primo incontro) */
 .agnome{display:flex;flex-wrap:wrap;gap:8px}.agnome input{flex:1 1 150px;min-width:0;height:40px;padding:0 13px;border:1px solid #2c3341;border-radius:11px;background:#12161e;color:var(--ink);font-family:inherit;font-size:15px;outline:0}.agnome input:focus{border-color:#2ed3c0}
 @media (max-width:900px){.agnome input{font-size:16px}}

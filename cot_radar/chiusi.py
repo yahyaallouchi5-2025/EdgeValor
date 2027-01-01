@@ -35,7 +35,10 @@ PREMIUM = {
     "azioni": ["grezzi", "satellite_registro.json", "satellite_sfidante.json"] + ["pubblico/" + x for x in (
         "titoli", "bilanci", "bilanci_storia", "dividendi", "notizie", "intraday", "profili", "indice.json", "top.json",
         "satellite.json", "bilanci.json", "mag7.json", "miliardari.json", "insider_gruppo.json", "agente_azioni.json")],
-    "storico": ["portafogli/*.json", "segnali/dati_notifiche.json", "segnali/fotografia.json"],
+    # v9.794 (ispezione del 1/1/2027) anche i registri: dentro ci sono i segnali Forex, le azioni del Forecaster e gli ingressi della card Opportunita', tutti Premium.
+    #   Li leggono solo i giri di GitHub, che aprono l'archivio prima (sito.yml, notifiche.yml); gli avvisi sul telefono leggono verifica.json del sito, gia' cifrato
+    "storico": ["portafogli/*.json", "segnali/dati_notifiche.json", "segnali/fotografia.json", "segnali/registro.jsonl", "segnali/prova_contro.jsonl",
+                "forecaster/registro.jsonl", "ritracciamenti/*.json"],
     # v9.669 Stagionalita' oraria: tabelle di ogni strumento e ore per settimana (orari_sito.py le porta nel sito)
     "orari": ["pubblico/*.json", "pubblico/oresett"],
 }

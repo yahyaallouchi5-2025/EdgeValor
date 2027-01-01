@@ -237,7 +237,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    Solo sul sito (http/https), non sul file aperto dal PC. DEBUG: F12 -> Console: window.__nuovaVersione */
 let fermoDa=Date.now();
 ["pointerdown","keydown","scroll","touchstart"].forEach(e=>addEventListener(e,()=>{fermoDa=Date.now();},{passive:true}));
-function occupato(){const a=document.activeElement;
+function occupato(){const a=document.activeElement,ag=document.getElementById("ag");
+ // v9.794 (ispezione 1/1/2027) l'Agente: mentre prepara una risposta non si ricarica mai, nemmeno a pagina nascosta. Con la chat aperta si aspetta che sia ferma da 15 minuti
+ if(ag&&(ag.classList.contains("pensa")||!ag.hidden&&Date.now()-fermoDa<9e5))return true;
  // v9.423 (Ya: "se sto analizzando un asset e il refresh mi porta alla Dashboard perdo l'analisi") anche il grafico aperto
  //   (finestra o schermo intero) e il grafico on-chain a schermo intero contano come "sta lavorando"
  return !!(document.querySelector(".cmodal.on,.fbmodal,#porta:not([hidden]),.azdett.on,#tvmodal:not([hidden])")||
@@ -279,7 +281,8 @@ ricarica=function(){if(window.__nuovaVersione&&rientro&&Date.now()-rientro<10000
   try{const b=document.querySelector("#nav button.on");sessionStorage.setItem("ebRitorno",JSON.stringify({t:b&&b.dataset.t,y:scrollY}));}catch(e){}
   location.reload();return;}ricaricaBase();};
 controllaVersione();controllaPagina();setInterval(()=>{controllaVersione();controllaPagina();},5*60*1000);
-let ultimoCtl=Date.now();document.addEventListener("click",e=>{if(Date.now()-ultimoCtl<60000||!(e.target.closest&&e.target.closest("#nav button,.tabs button,[data-t]")))return;ultimoCtl=Date.now();controllaPagina();},true);   // v9.633setInterval(()=>ricarica(),30000);
+let ultimoCtl=Date.now();document.addEventListener("click",e=>{if(Date.now()-ultimoCtl<60000||!(e.target.closest&&e.target.closest("#nav button,.tabs button,[data-t]")))return;ultimoCtl=Date.now();controllaPagina();},true);   // v9.633
+setInterval(()=>ricarica(),30000);   // v9.794 questa riga era finita dentro il commento qui sopra: il controllo ogni 30 secondi era spento
 document.addEventListener("visibilitychange",()=>{if(document.hidden){nascostaDa=Date.now();ricarica();return;}
  if(nascostaDa&&Date.now()-nascostaDa>20000){rientro=Date.now();controllaVersione();controllaPagina();}});
 // ritorno dopo la ricarica automatica: stessa scheda e stessa altezza (dopo che le schede sono pronte)

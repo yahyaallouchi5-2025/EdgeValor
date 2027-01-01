@@ -1676,7 +1676,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const col=(k,q,fig,v,cl,s)=>`<div class="np-col" data-np="${k}"><span class="np-q">${q}</span><span class="np-fig">${fig}</span><b class="${cl}">${v}</b><small>${s}</small></div>`;
   const S=npSerie(p.id,c.dal),spm=c.sp&&c.sp.r!=null?c.sp.r:S?S.sp[S.sp.length-1]:null;
   const cu=(p.curva||[]).filter((_,i,a)=>i%8==0||i==a.length-1).map(x=>Math.log(x[1])),lim=p.dd_rif||20,pos=c.dd==null?100:Math.max(0,Math.min(100,(1-Math.abs(c.dd)/lim)*100));
-  const mese=c.attesa?col("mese",npMai(c.mese),"",gg(c.dal),"",partita(c.dal)?"in corso":"giorno di ingresso")
+  const mese=c.attesa?col("mese",npMai(c.mese),"",new Date(c.dal+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"}),"",partita(c.dal)?"in corso":"giorno di ingresso")   /* v9.794 "4 gen": la data intera usciva dalla colonna a 390 px */
    :col("mese",npMai(c.mese),S&&S.p.length>2?`<span class="np-l">${npLinee([[S.sp,"b"],[S.p,"p"]],62)}</span>`:"",npPc(m),npCl(m),fermi(c.al)?`prezzi al ${gg(c.al)}`:spm!=null?`S&amp;P 500 ${npPc(spm)}`:"da inizio mese");
   return mese+col("dd","Drawdown",`<span class="np-dd"><i style="left:${pos.toFixed(1)}%"></i><u>−${lim}%</u><u>0%</u></span>`,c.attesa||c.dd==null?"—":npPc(c.dd),c.attesa||c.dd==null?"":npCl(c.dd),`limite −${lim}%`)   /* v9.644 color coding: il drawdown del mese e' un numero negativo, in rosso come gli altri */
    +col("anno",`Dal ${anno}`,cu.length>2?`<span class="np-l">${npLinee([[cu,"p",1]],62)}</span>`:"",npPc(t.cagr),npCl(t.cagr),"l'anno, costi inclusi");}

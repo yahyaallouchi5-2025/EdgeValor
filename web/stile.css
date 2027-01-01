@@ -8776,7 +8776,7 @@ body:has(.tginv) .agbolla,body:has(.ebvoto) .agbolla,body:has(.cmodal) .agbolla,
 .agnota button:focus-visible{outline:2px solid #2ed3c0;outline-offset:2px}.agnota b.su{color:var(--b)}.agnota b.giu{color:var(--s)}
 @media (pointer:coarse){.agnota .agx-b{width:44px;height:44px;margin:-7px -4px -7px 0}.agnb{margin:8px -40px 0 -39px}.agnb button{min-height:44px;padding:10px 13px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.agnota{transition:none}}
-@media (min-width:901px){.agnota{top:82px;right:24px}}
+@media (min-width:901px){.agnota{bottom:24px;right:24px;transform:translateY(8px)}}   /* v9.794 in alto a destra copriva la scelta del profilo in Portafogli */
 @media (max-width:900px){.agnota{right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateY(10px)}}
 /* v9.712 RETROILLUMINAZIONE (Ya, 31/12/2026: "mantenere il logo normale e retro illuminazione come una tastiera, lento, intorno, evidenziando EV").
    Il logo non cambia: dietro, una luce segue il bordo del quadrato e gira lenta (14 s) nei colori del marchio, acqua, blu e viola. Quando l'agente

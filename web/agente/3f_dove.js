@@ -57,6 +57,37 @@
  // "qui", "nel mio paese": il paese dell'utente diventa l'oggetto della domanda
  const QUI=/\b(qui da (me|noi)|da (me|noi)|nel mio paese|nella mia nazione|dove (vivo|abito)|in my country|where i live|back home|over here)\b|\b(economia|inflazione|pil|debito|disoccupazione|crescita|tassi|economy|inflation|gdp|debt|unemployment|growth|rates)\b.*\b(qui|qua|here)\b/;
  const qui=q=>{const d=dove();return d.iso&&QUI.test(A.norma(q).replace(/[?!.]+$/,""))?{t:"p",k:d.iso}:null;};
- A.dv={dove,domanda,qui,daTe,borse,rispostaBorse,tra,citta,stesso,paeseDi,fuso};
+ // ================= SALUTI E MESSAGGI PARTITI PER SBAGLIO (v9.794, Ya 1/1/2027, foto di "Uh.": "ho solo sbagliato a digitare... avrebbe dovuto interagire piu' umanamente: di cosa hai bisogno oggi,
+ //   Yahya? ... deve avere anche la padronanza dell'orario e della data"). Un verso, tasti a caso, una sola lettera: si saluta con l'ora giusta e il nome, e si chiede che cosa serve.
+ //   A conversazione avviata non si saluta di nuovo: si propone di continuare. Il nome sta solo su questo dispositivo e non parte mai.
+ const nome=()=>{const n=leggi().n;return typeof n=="string"&&/^[\p{L}][\p{L} '’-]{0,23}$/u.test(n)?n:"";},ore=()=>new Date().getHours(),parte=h=>h<5||h>=18?"sera":h<13?"mattina":"pomeriggio";
+ // "Buon pomeriggio, Yahya" - a Capodanno e a Natale anche gli auguri
+ let VISTO=0;const gia=()=>Date.now()-VISTO<18e5;   // il saluto intero una volta sola: chi e' gia' stato salutato da poco riceve una risposta, non un altro "Buon pomeriggio"
+ function buon(){VISTO=Date.now();const d=new Date(),p=parte(ore()),g=(d.getMonth()+1)*100+d.getDate(),f=g==101||g==102?tx("Buon anno","Happy New Year"):g==1225?tx("Buon Natale","Merry Christmas"):"",b={mattina:tx("Buongiorno","Good morning"),pomeriggio:tx("Buon pomeriggio","Good afternoon"),sera:tx("Buonasera","Good evening")}[p],n=nome();
+  return (f?f+tx(" e "," and ")+b.charAt(0).toLowerCase()+b.slice(1):b)+(n?", "+es(n):"");}
+ let GIRA=0;const serve=()=>{const p=parte(ore()),L=p=="mattina"?[tx("Di cosa hai bisogno stamattina?","What do you need this morning?"),tx("Cosa ti piacerebbe sapere oggi?","What would you like to know today?")]:p=="sera"?[tx("Cosa ti piacerebbe sapere stasera?","What would you like to know this evening?"),tx("Di cosa hai bisogno?","What do you need?")]:[tx("Di cosa hai bisogno oggi?","What do you need today?"),tx("Cosa ti piacerebbe sapere oggi?","What would you like to know today?")];return L[GIRA++%L.length];};
+ // com'e' la giornata in borsa, in una frase: festa, fine settimana, aperta, tra quanto apre
+ function giornata(){const R=borse();if(!R)return "";const us=R.find(r=>r.g=="USA"),eu=R.find(r=>r.g=="Europa"),w=new Date().getDay(),ap=x=>new Date(x.p).toLocaleDateString(LOC(),{weekday:"long",timeZone:fuso()});if(!us||!eu)return "";
+  if(us.on&&eu.on)return tx("Le borse in Europa e a Wall Street sono aperte.","Stock markets in Europe and on Wall Street are open.");if(us.on)return tx("Wall Street è aperta, l'Europa ha chiuso.","Wall Street is open, Europe has closed.");
+  if(eu.on)return tx("Le borse europee sono aperte","European stock markets are open")+(us.f?tx(", Wall Street oggi è chiusa per festa.",", Wall Street is closed for a holiday today."):us.p?tx(`, Wall Street apre tra ${tra(us.p-Date.now())}.`,`, Wall Street opens in ${tra(us.p-Date.now())}.`):".");
+  const lontano=us.p&&eu.p&&Math.min(us.p,eu.p)-Date.now()>864e5;if(us.f&&eu.f)return tx("Oggi è festa e le borse sono chiuse","Today is a holiday and stock markets are closed")+(eu.p?tx(`: riaprono ${ap(eu)}.`,`: they reopen on ${ap(eu)}.`):".");
+  if(w==0||w==6||lontano)return eu.p?tx(`Le borse sono chiuse e riaprono ${ap(eu)}.`,`Stock markets are closed and reopen on ${ap(eu)}.`):"";return eu.p&&parte(ore())=="mattina"?tx(`Le borse europee aprono tra ${tra(eu.p-Date.now())}.`,`European stock markets open in ${tra(eu.p-Date.now())}.`):"";}
+ const spunti=()=>{const R=borse()||[],ferme=!R.some(r=>r.on&&(r.g=="USA"||r.g=="Europa")),p=parte(ore());return [p=="sera"||ferme?tx("Com'è andata questa settimana?","How did this week go?"):tx("Cosa succede oggi?","What is happening today?"),tx("Mi racconti le ultime news?","What is the latest news?"),ferme?tx("Che dati escono la prossima settimana?","What data comes out next week?"):tx("Analizza l'oro","Analyse gold")];};
+ const saluta=()=>({saluto:1,p:[(gia()?tx("Ciao","Hello")+(nome()?", "+es(nome()):""):buon())+". "+[giornata(),serve()].filter(Boolean).join(" ")],s:spunti()});
+ const VERSO=/^(?:u+h*m*|e+h*m*|m{2,}h*|h+m+|a+h*|o+h*|i+|be+h+|m[abe]h+|ops+|oops+|whoops|ehi+|hey+|e?he+h?e*|(?:ah){2,}a*|(?:ha){2,}h*|lo+l|xd+|wow+|u+a+u+|argh+|uff+a?|tsk|d?oh+|erm+|huh|meh|ehila|yo|olla|ola)$/,
+  SIGLE=/^(?:btps?|bots?|cct|ctz|etfs?|etc|etn|cot|rsi|pil|cpi|ppi|pce|gdp|nfp|pmi|spx|ndx|dxy|vwap|tfr|mvrv|nvt|sma|wma|ftse|cfds?|fx|nft|sgr|dcf|qqq|spy|htf|ltf|smc|fvg|mss|ath|atl|ytd|yoy|mom|qoq|bps|pct|chf|gbp|jpy|hkd|sbf|dj|h\d|m\d+|tp|sl|sp|ok)$/,
+  TASTI=/^(?:(.)\1{2,}|[^aeiouy\W\d]{4,}|\w*[^aeiouy\W\d]{6,}\w*|(?:asd|qwe|zxc|sdf|dfg|jkl|hjk|fgh|lkj|poi|wer)[a-z]*(?:asd|qwe|zxc|sdf|dfg|jkl|hjk|fgh|lkj|wer)?[a-z]{0,3}|qwerty\w*|[a-z]|\d{1,2})$/,
+  SCUSA=/^(?:(?:scusa(?:mi)?|ops|oops|sorry) )?(?:ho sbagliato (?:a (?:scrivere|digitare|premere|mandare|inviare)|(?:tasto|messaggio|chat))|mi (?:e|si e) (?:partit[oa]|scappat[oa]|inviat[oa])(?: (?:il messaggio|per sbaglio|il dito|un messaggio))*|(?:messaggio )?(?:partito|inviato|mandato|scritto|premuto) per (?:sbaglio|errore)|(?:per )?(?:sbaglio|errore) (?:mio|di (?:battitura|digitazione))|e partito da solo|non volevo (?:scrivere|mandare|inviare)(?: (?:nulla|niente|questo|il messaggio))?|wrong (?:button|message|chat|key)|(?:sent|pressed|typed) (?:it )?by mistake|typo|my mistake|i (?:typed|pressed|sent) (?:that|it|this) by (?:mistake|accident))$/,
+  BENE=/^[\s\u{1F44D}\u{1F64F}\u{2764}\u{1F44F}\u{1F525}\u{1F4AA}\u{1F600}-\u{1F60D}\u{1F642}\u{1F44C}\u{1F680}\u{2705}\u{FE0F}\u{1F3FB}-\u{1F3FF}]+$/u;
+ // torna la risposta, oppure null. M = la conversazione; x = la domanda letta (se nomina un mercato non e' uno sbaglio)
+ function sbaglio(q,x,M){const t=A.norma(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(),W=t?t.split(" "):[],avviata=!!(M&&M.r&&M.r.p&&M.r.p.length&&!M.r.sbaglio&&!M.r.saluto),muto=!t&&!/\p{L}/u.test(q);
+  if(W.length>9||x&&x.oggetti&&x.oggetti.length)return null;
+  const verso=W.length&&W.length<=3&&W.every(w=>VERSO.test(w)),tasti=W.length&&W.length<=4&&W.every(w=>!SIGLE.test(w)&&(TASTI.test(w)||VERSO.test(w)||/^[^aeiouy\W\d]{2,}$/.test(w)))&&W.some(w=>TASTI.test(w)),scusa=SCUSA.test(t);if(!muto&&!verso&&!tasti&&!scusa)return null;
+  // dopo un messaggio di chi sta male un "mmm" non e' un tasto sbagliato: si resta su quella risposta
+  if(M&&M.r&&(M.r.guardia||M.r.umano&&!M.r.sbaglio))return null;if(/^\d/.test(t)&&M&&M.r&&(M.r.chiede||M.r.conferma||M.r.idee))return null;
+  const n=nome(),chi=n?", "+es(n):"",o=avviata&&M.o&&M.o.k?S.con(M.o,EN()?undefined:"su",0).replace(/<[^>]+>/g,""):"";
+  if(avviata)return {sbaglio:1,umano:1,aMe:1,solo:1,certo:1,p:[(muto&&BENE.test(q)?tx("Bene","Good"):scusa?tx("Nessun problema","No problem"):tx("Sono qui","I am here"))+chi+". "+(o?tx(`Continuiamo ${o} o passiamo ad altro?`,`Shall we go on with ${o} or move on to something else?`):serve())],s:(M.r.s||[]).slice(0,2)};
+  return {sbaglio:1,umano:1,aMe:1,solo:1,certo:1,p:[(scusa?tx("Nessun problema","No problem")+chi:gia()?tx("Sono qui","I am here")+chi:buon())+". "+serve()],s:spunti()};}
+ A.dv={dove,domanda,qui,daTe,borse,rispostaBorse,tra,citta,stesso,paeseDi,fuso,nome,buon,giornata,saluta,sbaglio,parte};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

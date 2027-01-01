@@ -5,7 +5,7 @@
 //   vix   v9.464 CLIMA DEL MERCATO: cambio confermato Paura / Neutro / Fiducia (stati.json, "clima"), lo stesso del cruscotto.
 //         Il VIX (sopra 25 / sotto 20, privato.stato_mercato "vix") resta solo come stato, senza avviso.
 //   cot   NOVITA' SULLA WATCHLIST (v9.241, Ya: "la watchlist ha anche azioni"): nuovo segnale COT su valute e mercati
-//         (storico/segnali/registro.jsonl, "apertura"); azioni: Forza che entra in Forte (da 65) o Debole (sotto 35)
+//         (terminale/verifica.json del sito, il registro della scheda Live: v9.794, nel ramo "storico" e' cifrato); azioni: Forza che entra in Forte (da 65) o Debole (sotto 35)
 //         (azioni/indice.json del sito, stato precedente in privato.stato_mercato "forza"); nuovo acquisto di gruppo
 //         degli insider (azioni/insider_gruppo.json del sito). La chiave della preferenza resta "cot".
 //   rot   rotazione dei portafogli (cambio "rotazione" del registro degli stati)
@@ -35,7 +35,7 @@ const RAW = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/";
 // v9.725 (31/12/2026) i file delle azioni si leggono dal SITO: nel ramo "azioni" non ci sono piu' (parti Premium cifrate), quindi Forza, acquisti di gruppo
 //   e grossi investitori non mandavano piu' nessun avviso. La parte Premium si apre con la chiave della pubblicazione (solo service_role).
 const AZ = "https://edgevalor.com/azioni/";
-const STATI = RAW + "storico/stati.json", REGISTRO = RAW + "storico/segnali/registro.jsonl", LIVE = RAW + "live/live.json";
+const STATI = RAW + "storico/stati.json", LIVE = RAW + "live/live.json";
 const VIX_SU = 25, VIX_GIU = 20, FRESCO = 2 * 864e5;
 const CLIMA_DAL = "2026-12-19";    // v9.464 il cambio del 18/12 (Paura -> Neutro) e' gia' arrivato come avviso del VIX
 const AVVIO = Date.parse("2026-12-05T19:00:00Z");      // niente avvisi per cambi precedenti all'accensione
@@ -60,9 +60,9 @@ const leggi = async (u: string) => { const r = await fetch(u + "?t=" + Date.now(
 
 const daB64 = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 const FILE_AZ: Record<string, unknown> = {};                // una lettura per giro
-async function azFile<T>(nome: string): Promise<T | null> {
+async function azFile<T>(nome: string): Promise<T | null> {      // nome di un file di azioni/, oppure un indirizzo intero del sito
   if (nome in FILE_AZ) return FILE_AZ[nome] as T;
-  const r = await fetch(AZ + nome + "?t=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
+  const r = await fetch((/^https:/.test(nome) ? nome : AZ + nome) + "?t=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
   if (!r.ok) throw new Error(`${nome}: HTTP ${r.status}`);
   let o = await r.json();
   if (o && o.__p) {
@@ -180,13 +180,14 @@ async function daVix(prova = false): Promise<{ avvisi: Avviso[]; vix: number | n
 const NOMI: Record<string, string> = { GOLD: "Oro", SILVER: "Argento", SP500: "S&P 500", NASDAQ: "Nasdaq 100", DOW: "Dow Jones",
   BTC: "Bitcoin", ETH: "Ether", NIKKEI: "Nikkei 225", WTI: "Petrolio WTI", RUSSELL: "Russell 2000", COPPER: "Rame", NATGAS: "Gas naturale" };
 async function daCot(): Promise<Avviso[]> {
-  const righe = (await (await leggi(REGISTRO)).text()).split("\n").slice(-300);
+  // v9.794 il registro esce cifrato: si legge quello della scheda Live (stessi segnali, stessi numeri di evento), aperto con la chiave della pubblicazione
+  type Segnale = { id?: string; strumento?: string; etichetta?: string; punteggio?: number; generato?: string; quando?: string; iniziale?: boolean };
+  const R = (await azFile<{ reg?: { aperti?: Segnale[]; chiusi?: Segnale[] } }>(TERMINALE + "verifica.json"))?.reg;
+  if (!R || !Array.isArray(R.aperti)) throw new Error("registro dei segnali non leggibile (verifica.json)");
   const out: Avviso[] = [], limite = Math.max(Date.now() - FRESCO, AVVIO);
-  for (const r of righe) {
-    let e: { tipo?: string; id?: string; strumento?: string; etichetta?: string; punteggio?: number; generato?: string; quando?: string };
-    try { e = JSON.parse(r); } catch (_) { continue; }
+  for (const e of R.aperti.concat(R.chiusi || [])) {
     const quando = Date.parse(String(e.generato || e.quando || "").replace(/Z$/, ":00Z"));
-    if (e.tipo != "apertura" || !e.strumento || !e.id || !(quando >= limite)) continue;
+    if (e.iniziale || !e.strumento || !e.id || !(quando >= limite)) continue;
     const s = e.strumento, coppia = /^[A-Z]{6}$/.test(s), nome = coppia ? s.slice(0, 3) + "/" + s.slice(3) : NOMI[s] || s;
     const su = (e.etichetta || "").includes("BUY"), marcata = (e.etichetta || "").includes("STRONG");
     out.push({ tipo: "cot", chiave: `mk-cot-${e.id}`.slice(0, 120), titolo: `Nuovo segnale COT: ${nome}`,
@@ -471,7 +472,8 @@ Deno.serve(async (req) => {
   try {
     if (q.get("prova")) {                               // controllo senza invii: quanti titoli si leggono davvero (nessun dato personale)
       const i = await azFile<{ titoli?: { pt?: number }[] }>("indice.json"), g = await azFile<{ titoli?: unknown[] }>("insider_gruppo.json"), m = await azFile<{ investitori?: { pos?: unknown[] }[] }>("miliardari.json");
-      return Response.json({ ok: true, forza: (i?.titoli || []).filter((x) => typeof x.pt == "number").length, gruppi: (g?.titoli || []).length, investitori: (m?.investitori || []).length, posizioni: (m?.investitori || []).reduce((s, x) => s + (x.pos || []).length, 0) });
+      const v = await azFile<{ reg?: { aperti?: unknown[]; chiusi?: unknown[] } }>(TERMINALE + "verifica.json");   // v9.794 il registro dei segnali (scheda Live)
+      return Response.json({ ok: true, segnali: (v?.reg?.aperti || []).length, segnali_chiusi: (v?.reg?.chiusi || []).length, forza: (i?.titoli || []).filter((x) => typeof x.pt == "number").length, gruppi: (g?.titoli || []).length, investitori: (m?.investitori || []).length, posizioni: (m?.investitori || []).reduce((s, x) => s + (x.pos || []).length, 0) });
     }
     if (q.get("stato")) { const v = await daVix(true).catch(() => null); return Response.json({ ok: true, vix: v?.vix ?? null, stato: v?.stato ?? null }); }
     const A: Avviso[] = [];
