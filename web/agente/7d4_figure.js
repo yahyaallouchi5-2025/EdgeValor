@@ -32,7 +32,7 @@
  const DOMANDE=[[/\binteress[ei] compost[oi]\b|\bcompound(?:ing)? interest\b/,"interessecomposto"],[/\bcambio\b.*\betf\b|\betf\b.*\bcambio\b|\bcurrency\b.*\betf\b/,"spesecambio"]];
  const MEM={};async function serie(nome){if(MEM[nome]!==undefined)return MEM[nome];try{const j=radice.ebSerieTassi?await radice.ebSerieTassi(nome):null;MEM[nome]=j&&Array.isArray(j.d)&&j.d.length>60?j.d:null;}catch(e){MEM[nome]=null;}return MEM[nome];}
  // un punto per settimana: i tassi cambiano poche volte l'anno, e il grafico resta leggero
- async function tassi(){const F=await serie("DFF.FRED"),E=await serie("ECBDFR.FRED");if(!F&&!E)return null;const R=F||E,x=R.filter((_,i)=>i%5==0||i==R.length-1).map(r=>r[0]),al=(L,d)=>{let v=null;for(const r of L){if(r[0]>d)break;v=r[4];}return v;},strati=[];
+ async function tassi(){const F=await serie("DFF.FRED"),E0=await serie("ECBDFR.FRED"),E=E0&&E0.filter(r=>r[0]>="2021-06");if(!F&&!E)return null;const R=F||E,x=R.filter((_,i)=>i%5==0||i==R.length-1).map(r=>r[0]),al=(L,d)=>{let v=null;for(const r of L){if(r[0]>d)break;v=r[4];}return v;},strati=[];
   const punti=L=>{let i=0,v=null;return x.map(d=>{while(i<L.length&&L[i][0]<=d)v=L[i++][4];return v;});};if(F)strati.push({tipo:"linea",nome:tx("Fed (tasso effettivo)","Fed (effective rate)"),y:punti(F),colore:"blu"});if(E)strati.push({tipo:"linea",nome:tx("BCE (depositi)","ECB (deposit rate)"),y:punti(E),colore:"oro"});
   return {titolo:E&&F?tx("Tassi di Fed e BCE dal 2021","Fed and ECB rates since 2021"):tx("Tasso della Fed dal 2021","Fed rate since 2021"),unita:"%",x,strati};}
  function inflazione(){const L=(((DD().economie||{}).economie)||[]).filter(e=>ok(e.infl)),N={usa:tx("USA","US"),eur:tx("Eurozona","Eurozone"),jpn:tx("Giappone","Japan"),gbr:tx("Regno Unito","UK"),aus:"Australia",can:"Canada"},V=L.filter(e=>N[e.id]);if(V.length<3)return null;
@@ -66,5 +66,5 @@
   const v=w&&(w.v||[]).filter(x=>x.k!="tab")[0],esito=w&&w.nessuna?{nessuna:1,g:"nessuno"}:v?{v,g:j.g,o:j.o,m:j.m}:null;console.info("[EdgeValor] agente: figura dal contesto,",j.g,(j.o||[]).join("+"),j.m||"",esito?"":"(scartata)");
   if(esito){SCELTE.set(chiave,esito);if(SCELTE.size>40)SCELTE.delete(SCELTE.keys().next().value);}return esito;}
  // ACCESO: interruttore dei grafici nuovi, acceso con l'OK di Ya del 1/1/2027. false = le risposte restano senza figura
- A.figure={acceso:true,contesto,barreDaTesto,cifre,scelte:SCELTE,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
+ A.figure={acceso:true,serieTassi:serie,contesto,barreDaTesto,cifre,scelte:SCELTE,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
 })(typeof globalThis!="undefined"?globalThis:window);

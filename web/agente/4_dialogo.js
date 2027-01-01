@@ -364,10 +364,12 @@
   const fb=fuori&&A.bersaglio?A.bersaglio(q,r):"";if(fb){console.info("[EdgeValor] agente: risposta fuori bersaglio,",fb);r.prudente=1;}
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   // v9.753 IL GIUDICE (7_lettore.js): la risposta che sta per uscire risponde alla domanda? Se no se ne prepara un'altra
-  if(A.lt&&A.lt.secondo&&fuori&&!opz.interno&&!opz.pm&&!opz.una&&!opz.seg&&!(fb&&r&&r.prudente)){const w=await A.lt.secondo(q,r,opz.passo);if(w){r=w;M.r=w;}}
+  // v9.790 il grafico si sceglie MENTRE il giudice legge: due attese insieme invece che una dopo l'altra. Se la risposta cambia, la scelta si butta e si rifa' sulla risposta nuova
+  const FP=A.di&&A.di.accompagna&&fuori&&!opz.interno&&r&&!r.dipende&&Array.isArray(r.p)?{r,n:r.p.length}:null;
+  if(A.lt&&A.lt.secondo&&fuori&&!opz.interno&&!opz.pm&&!opz.una&&!opz.seg&&!(fb&&r&&r.prudente)){if(FP)FP.f=A.di.accompagna(q,r).catch(()=>null);const w=await A.lt.secondo(q,r,opz.passo);if(w){r=w;M.r=w;}}
   if(r&&r.dipende&&!r.via){r.vicina=1;r.solo=1;r.v=[];r.b=[];r.s=[];r.p=[tx("Da sola questa domanda non mi basta per capire a cosa ti riferisci, e non voglio rispondere su un'altra cosa. Scrivila per intero, con il nome del mercato o dell'argomento.","On its own this question does not tell me what you are referring to, and I do not want to answer about something else. Write it in full, with the name of the market or topic.")];if(M.o&&["m","c","f","i","t"].includes(M.o.t))r.s=[String(cAnalizza(M.o)).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&")].concat(r.s||[]).slice(0,3);}
   else if((fb&&r&&r.prudente&&!r.via&&!r.prezzo||r&&r.fuoriTema&&r.formula!="manuale")&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
-  if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
+  if(A.di&&A.di.accompagna&&fuori&&!opz.interno){let w=null;if(FP&&FP.f&&FP.r===r&&!r.vicina){const z=await FP.f;w=z&&z!==r?Object.assign({},r,{v:z.v,figura:z.figura,p:r.p.concat((z.p||[]).slice(FP.n))}):r;}else w=await A.di.accompagna(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
   try{let w=A.gd&&fuori?A.gd.onesta(q,r):r;if(A.notaFondo)w=A.notaFondo(q,w);return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;

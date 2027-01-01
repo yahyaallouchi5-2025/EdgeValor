@@ -54,6 +54,22 @@
    const chiudi=v=>{if(!vivo)return;vivo=false;clearTimeout(g);zitto=null;fine(v);};zitto=()=>{chiudi(false);TTS.cancel();};
    const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}const T0=tono(L[i],i,L.length,L[i+1]),u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=T0.rate;u.pitch=T0.pitch;u.onend=()=>setTimeout(vai,T0.pausa);u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3500+u.text.length*180);TTS.speak(u);};vai();});}
  let zitto=null;                                                 // interrompe la voce in corso
+ // ================================================================= ASCOLTA: LA RISPOSTA INTERA LETTA AD ALTA VOCE (v9.791, Ya 1/1/2027: "far ripetere la voce... per chi guida o ha poco tempo")
+ // FLUSSO   pulsante "Ascolta" sotto la risposta (5_volto.js, riga) -> leggi(scheda) -> un paragrafo alla volta: quello in lettura si illumina -> alla fine, o al secondo tocco, torna "Ascolta"
+ // REGOLE   1) una lettura sola alla volta. 2) lo schermo resta acceso mentre legge (se si spegne, il telefono interrompe la voce). 3) si ferma se si chiude la chat, si fa un'altra domanda o si apre la conversazione a voce
+ //          4) tutto sul dispositivo: nessun testo parte e nessun costo. 5) tabelle e grafici non si leggono: se la risposta e' quasi solo un elenco o delle notizie, si leggono le righe
+ // DEBUG    (F12) ebAgente.voce.testo(document.querySelector(".aga:last-child")._r)   ebAgente.voce.lettura
+ const lettura={acceso:false,puo:!!TTS,letti:0};let LEG=null;   // acceso: interruttore, si apre dopo l'anteprima approvata
+ const testo=r=>{const l=r.lingua||(EN()?"en":"it"),P=(r.p||[]).map(x=>dici(x,l)),n=P.join(" ").length,S1=(r.sez||[]).flatMap(z=>[z.t?dici(z.t,l)+".":""].concat((z.p||[]).map(x=>dici(x,l))));
+  const righe=n>220?[]:(r.v||[]).flatMap(v=>v.k=="lista"?(v.r||[]).slice(0,6).map(x=>dici(Array.isArray(x)?x.filter(z=>typeof z=="string").join(": "):x,l)+"."):v.k=="notizie"?(v.r||[]).slice(0,6).map(x=>dici(x[2]||x[0],l)+"."):v.k=="idee"?(v.r||[]).slice(0,4).map(x=>dici(x.n.replace(/: /,", "),l)+"."):[]);
+  return {l,P:P.map(x=>x.replace(/([^.!?:;])$/,"$1.")),dopo:S1.concat(righe,r.dopo?[dici(r.dopo,l)]:[]).filter(x=>x.replace(/[^\p{L}\d]/gu,"").length>1)};};
+ const tastoL=(d,si)=>{const b=d&&$1('[data-r="leggi"]',d);if(!b)return;b.classList.toggle("parla",si);b.setAttribute("aria-pressed",si);const t=si?T("Ferma","Stop"):T("Ascolta","Listen"),s0=$1("span",b);if(s0)s0.textContent=t;b.title=t;};
+ function smetti(){const x=LEG;if(!x)return false;LEG=null;if(zitto)zitto();x.d.querySelectorAll(".aglegge").forEach(e=>e.classList.remove("aglegge"));tastoL(x.d,false);if(x.luce)x.luce.then(w=>w&&w.release()).catch(()=>{});return true;}
+ async function leggi(d){const r=d&&d._r;if(!TTS||!r)return;if(LEG&&LEG.d==d){smetti();return;}smetti();if(zitto)zitto();if(LV)chiudi();const X=testo(r),io=LEG={d,luce:navigator.wakeLock?navigator.wakeLock.request("screen").catch(()=>null):null},E=[...d.children].filter(e=>e.tagName=="P"&&!e.classList.contains("agnota2"));tastoL(d,true);lettura.letti++;
+  const L=X.P.map((t,i)=>[t,E[i]]).concat(X.dopo.map(t=>[t,null])).filter(z=>z[0]);console.info("[EdgeValor] agente: lettura ad alta voce,",L.length,"parti");
+  for(const [t,e] of L){if(LEG!=io)return;if(e){d.querySelectorAll(".aglegge").forEach(z=>z.classList.remove("aglegge"));e.classList.add("aglegge");}await pronuncia(t,X.l);if(LEG!=io)return;await new Promise(f=>setTimeout(f,260));}
+  if(LEG==io)smetti();}
+ addEventListener("pagehide",()=>smetti());
  // ================================================================= ASCOLTARE: una frase -> testo (null = niente detto, oppure errore gia' spiegato)
  let rec=null;
  const TASTIERA=()=>telefono()?T("Qui l'ascolto non è disponibile: tocca il microfono della tastiera e detta la domanda.","Listening is not available here: tap the microphone on your keyboard and dictate the question."):T("Questo browser non sa trascrivere la voce. Funziona con Chrome, Edge e Safari.","This browser cannot transcribe speech. It works in Chrome, Edge and Safari.");
@@ -82,7 +98,7 @@
  let detta=false,annulla=false;
  // frase rimasta a meta' ("analizza l'", "confronta oro e"): non parte, resta nel campo da completare
  const tronca=t=>/(?:['’]|\b(?:di|del|dello|della|dell|dei|delle|il|lo|la|i|gli|le|l|un|una|e|o|con|su|sul|sulla|per|tra|the|of|a|an|and|or|with|on|for|to|between))\s*$/i.test(String(t).replace(/[.?!…\s]+$/,""));
- async function dettatura(){const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
+ async function dettatura(){smetti();const P=document.getElementById("ag"),F=$1(".agx-f",P),C=$1("textarea",F);if(detta){const t=rec&&rec._testo?rec._testo():"";const r=rec;if(r&&r._chiudi)r._chiudi({t});return;}
   if(!SR){avviso(TASTIERA());C.focus();return;}detta=true;nero("dettatura");F.classList.add("ascolta");const prima=C.value,ph=C.placeholder;C.placeholder=T("Ti ascolto…","Listening…");C.readOnly=true;
   const x=await ascolta(EN()?"en":"it",{parziale:t=>{C.value=(prima?prima+" ":"")+t;P._alta();},suono:v=>F.classList.toggle("sente",v)});detta=false;nero("fermo");F.classList.remove("ascolta","sente");C.placeholder=ph;C.readOnly=false;if(annulla){annulla=false;C.value=prima;P._alta();return;}P._alta();
   if(x.err){avviso(x.err,x.passi,dettatura);if(!x.passi)C.focus();return;}const q=C.value.trim();if(!q){return;}if(prima||tronca(q)){C.focus();return;}EA.manda(q);}
@@ -95,10 +111,10 @@
   $1(".agx-f",P).before(d);P.classList.add("agvivo");$1(".agl-o",d).onclick=()=>{if(!LV)return;if(zitto)zitto();else if(LV.fermo){LV.fermo=false;giro();}};$1(".agl-x",d).onclick=chiudi;return d;}
  const nero=x=>{try{window.ebNero&&ebNero.passo(x);}catch(e){}};
  const mostra=(s,t,x)=>{if(!LV)return;if(LV.el.dataset.s!=s)nero("voce: "+s);LV.el.dataset.s=s;$1("b",LV.el).textContent=t;$1(".agl-t span",LV.el).textContent=x||"";};
- async function avvia(){if(LV){chiudi();return;}if(!SR){avviso(TASTIERA());const c=$1("#ag .agx-f textarea");if(c)c.focus();return;}
+ async function avvia(){if(LV){chiudi();return;}smetti();if(!SR){avviso(TASTIERA());const c=$1("#ag .agx-f textarea");if(c)c.focus();return;}
   if(TTS){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;TTS.speak(u);if(IOS)setTimeout(()=>{try{TTS.cancel();}catch(e){}},60);}catch(e){}}                                                     // iPhone: la voce si sblocca solo dentro un tocco
   LV={el:barra(),vuoti:0,prop:"",l:EN()?"en":"it",fermo:false};console.log("[EdgeValor] agente: conversazione dal vivo");giro();}
- function chiudi(){nero("fermo");if(detta)annulla=true;if(!LV){fermaAscolto();return;}const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
+ function chiudi(){nero("fermo");smetti();if(detta)annulla=true;if(!LV){fermaAscolto();return;}const e=LV.el;LV=null;if(zitto)zitto();fermaAscolto();e.remove();document.getElementById("ag").classList.remove("agvivo");}
  const SI=/^(s[iì]|certo|ok|okay|vai|va bene|volentieri|perché no|dai|procedi|yes|yeah|sure|go ahead|please|go on|continue)[ .!,]*(grazie|thanks|vai|pure)?[ .!]*$/i,NO=/^(no|no grazie|non ora|no thanks|not now)[ .!]*$/i,BASTA=/^(basta|stop|fermati|chiudi|esci|ciao|a dopo|grazie basta|enough|close|bye|goodbye|quit)[ .!]*$/i;
  async function giro(){while(LV&&!LV.fermo){const v=LV;mostra("ascolto",T("Ti ascolto","Listening"),"");
    const x=await ascolta(v.l,{parziale:t=>LV==v&&mostra("ascolto",T("Ti ascolto","Listening"),t),suono:s=>v.el.classList.toggle("sente",s)});if(LV!=v)return;v.el.classList.remove("sente");
@@ -111,5 +127,5 @@
    await parla(parlato(r),v.l);if(r.dopoVoce&&LV==v)EA.azione(r.fai);}}
  async function parla(t,l){const v=LV;if(!v)return;mostra("parlo",T("Rispondo","Answering"),T("Tocca per interrompere","Tap to interrupt"));await pronuncia(t,l);if(LV==v)await new Promise(f=>setTimeout(f,250));}       // 250 ms: il microfono non sente l'ultima parola
  addEventListener("pagehide",chiudi);document.addEventListener("visibilitychange",()=>{if(document.hidden)chiudi();});
- EA.voce={tono,dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
+ EA.voce={lettura,leggi,smetti,testo,tono,dettatura,avvia,chiudi,correggi,parlato,dici,ascolta,puo:()=>!!SR,stato:()=>({ascolto:!!rec,vivo:!!LV,trascrizione:!!SR,voce:!!TTS&&(TTS.getVoices()||[]).length})};
 })();
