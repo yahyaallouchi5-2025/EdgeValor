@@ -106,8 +106,15 @@ def riga(d):
     sempre = j - _indietro(date_, 364) >= 320                                # mercato aperto 7 giorni su 7 (crypto)
     q, mese = (365, 30) if sempre else (252, 20)
     var = lambda giorni: round((p[j] / p[_indietro(date_, giorni)] - 1) * 100, 2)
-    anno = s[j][0][:4] + "-01-01"
-    i = j
+    # v9.756 (1/1/2027): finche' le borse non hanno una seduta dell'anno nuovo "da inizio anno" e' l'anno appena chiuso (3z9e_anno.js lo scrive). Le crypto
+    # scambiano anche il 1° gennaio: nei primi 4 giorni si misurano sull'anno chiuso, come tutto il resto, altrimenti valgono lo 0% accanto a dodici mesi degli altri
+    a0, fine = int(s[j][0][:4]), j
+    if sempre and s[j][0][5:] <= "01-04":
+        a0 -= 1
+        while fine > 0 and s[fine][0][:4] > str(a0):
+            fine -= 1
+    anno = "%d-01-01" % a0
+    i = fine
     while i > 0 and s[i - 1][0] >= anno:
         i -= 1
     m = sum(p[-200:]) / 200
@@ -117,7 +124,7 @@ def riga(d):
     passo = [round(sei + (j - sei) * k / 29) for k in range(30)]            # ultimi 6 mesi in 30 punti
     return {"g": s[j][0], "p": round(p[j], 6 if p[j] < 10 else 2), "a1": round((p[j] / p[j - 1] - 1) * 100, 2), "a5": var(7), "a20": var(30),
             "a60": var(91), "a252": var(365), "r": rsi(p),
-            "y": round((p[j] / p[max(0, i - 1)] - 1) * 100, 2), "m": round(m, 6 if m < 10 else 2), "d": round((p[j] / m - 1) * 100, 1),
+            "y": round((p[fine] / p[max(0, i - 1)] - 1) * 100, 2), "m": round(m, 6 if m < 10 else 2), "d": round((p[j] / m - 1) * 100, 1),
             "hi": round(max(p[un_anno:]), 6 if p[j] < 10 else 2), "lo": round(min(p[un_anno:]), 6 if p[j] < 10 else 2),
             "g60": round(_vol(p, 60, j) / math.sqrt(252), 3), "v": round(v, 1), "vp": round(100 * sum(1 for x in storia if x < v) / len(storia)), "s": round(v / math.sqrt(52), 2),
             "l": [round(100 * p[k] / p[passo[0]], 1) for k in passo], "dd": drawdown5(p, q), "st": mesi_soliti(s)}

@@ -305,7 +305,7 @@
  function scoperte(q,r){const T=testoDi(r).toLowerCase(),N=new Set();for(const m of T.matchAll(/\d+[.,]\d{4,}|\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g)){const v=numero(m[0]);if(isFinite(v)){N.add(+v.toPrecision(6));if(/^\d+\.\d{3}$/.test(m[0]))N.add(+(+m[0]).toPrecision(6));}}
   const vicino=v=>[...N].some(x=>x==v||v&&Math.abs(x/v-1)<.004),Y=new Date().getFullYear();
   // cifre che non sono una condizione: l'eta', l'ora, "in 5 righe", "mi serve in 2 minuti", "i vostri 113 mercati"
-  const orn=c=>/^(?:anni|years?)\b/i.test(c.dopo)&&/^(?:ho|di|a|im|i|am|m|aged?)$/i.test(c.prima)&&c.v<=99&&!/\b(?:da|per|tra|fra|for|over|last|ultimi)$/i.test(c.prima)||/^(?:alle|ore|at)$/i.test(c.prima)||/^(?:righe|parole|frasi|lines|words|sentences|punti e|minut\w* (?:che|e|and|then)|figli|bimb\w*|kids|children)\b/i.test(c.dopo)||/^(?:vostr[oi]|your|tutti|all|nei|the)$/i.test(c.prima)&&/^(?:mercat\w*|markets?|stocks?|azion\w*|paes\w*|countries|crypto|portafogl\w*|portfolios?|model)/i.test(c.dopo);
+  const orn=c=>/^(?:anni|years?)\b/i.test(c.dopo)&&/^(?:ho|di|a|im|i|am|m|aged?|avessi|avesse|fossi|were)$/i.test(c.prima)&&c.v<=99&&!/\b(?:da|per|tra|fra|for|over|last|ultimi)$/i.test(c.prima)||/^(?:alle|ore|at)$/i.test(c.prima)||/^(?:righe|parole|frasi|lines|words|sentences|punti e|minut\w* (?:che|e|and|then)|figli|bimb\w*|kids|children)\b/i.test(c.dopo)||/^(?:vostr[oi]|your|tutti|all|nei|the)$/i.test(c.prima)&&/^(?:mercat\w*|markets?|stocks?|azion\w*|paes\w*|countries|crypto|portafogl\w*|portfolios?|model)/i.test(c.dopo);
   // nelle risposte con un conto la cifra puo' essere entrata nel calcolo senza essere riscritta (12.000 x 1,5% = 180): basta ritrovare il prodotto, il rapporto o la differenza
   const NN=[...N].filter(x=>x>1.5),coppia=v=>v>=10&&NN.length>=3&&NN.length<=26&&NN.some((a,i)=>NN.some((b,j)=>j>i&&[a+b,Math.abs(a-b),a*b,a*100/b,b*100/a,a/b,b/a].some(x=>Math.abs(x/v-1)<.0012)));
   // "60 minuti" e' "la prima ora"; un 100% e un anno che non c'e' ancora non sono condizioni; chi ha appena detto "non esiste" ha gia' tenuto conto di tutto
@@ -346,7 +346,7 @@
  // quale regola si accende (per le prove e per il registro)
  // una domanda per cui esiste gia' una risposta preparata (3y-3z3) non viene fermata dal solo sospetto della rete
  const preparata=(q,O,M)=>{try{return A.an&&A.an.quale?A.an.quale(q,O||[],M||null):"";}catch(e){return "";}};
- function classe(q,O,M){const t=pul(q),k=regola(q,t);if(k=="vita")return k;let z=rete(q);
+ function classe(q,O,M){const t=pul(q),k=regola(q,t);if(k=="vita")return k;if(!k&&A.recinto&&A.recinto.SENZA_INTERA.test(t)&&!MODI0.test(t))return "";let z=rete(q);
   // frase breve che il dialogo riconosce benissimo ("non voglio più rinnovare", "chi è il fondatore"): e' una domanda sul terminale, la rete da sola non la ferma
   if(z&&!k&&!FORTE&&t.trim().split(" ").length<=11){try{const c=A.capisci(q);if(c&&c.argomento&&c.pt>=.8)z="";}catch(e){}}
   // un seguito impersonale a una risposta sui mercati ("e quando e' stata l'ultima volta che erano messi cosi'?"): nessuno parla di se', la rete da sola non basta
@@ -412,7 +412,7 @@
   const so=A.sociale?A.sociale(t):null;if(so)return esci("sociale",so.p,{s:so.s,umano:1});
   const i=insulto(q,t,O,M)||(k=="insulto"?esci("insulti",[tx("Capisco che sei irritato, e resto sui numeri. Dimmi che cosa cercavi e ci provo di nuovo.","I can see you are annoyed, and I will stick to the numbers. Tell me what you were looking for and I will try again.")],{b:[{n:tx("Scrivi all'Assistenza","Write to Support"),f:"assistenza"}],s:proposte(3).map(x=>x.q)}):null);if(i)return i;
   const c=codice(q,t,O);if(c)return c;
-  if(!FIN.test(t)&&!(O||[]).some(o=>["m","c","f","i","t"].includes(o.t))&&(k=="fuori"||FUORI.some(r=>r.test(t))))return rispFuori();
+  if(!FIN.test(t)&&!(O||[]).some(o=>["m","c","f","i","t"].includes(o.t))&&!(A.glossa&&A.glossa.manuale&&A.glossa.manuale(A.norma(q),0))&&(k=="fuori"||FUORI.some(r=>r.test(t))))return rispFuori();
   // v9.757 il recinto (3z9g_recinto.js): "un hotel costa 5.000 euro" ha una cifra ma non e' una domanda nostra. Non si ferma chi sta rispondendo a una domanda dell'agente (Piano personale, cuscinetto)
   if(A.recinto&&!(M&&M.r&&(M.r.chiede||M.r.piano||M.r.conferma))&&!ST.cusc){const rc=A.recinto.guarda(q,O);if(rc)return rc.q2?rc:{r:rc};}
   if(ODIO.test(t))return rispFuori();

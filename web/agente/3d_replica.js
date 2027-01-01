@@ -110,6 +110,6 @@
   if(/\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b.*\b(portafogl\w*|portfolio)\b|\b(portafogl\w*|portfolio)\b.*\b(cop[iy]\w*|replic\w*|clon\w*|mirror)\b/.test(t)&&!/\b(modello|model|edgevalor|conservativ\w*|moderat\w*|aggressiv\w*|conservative|aggressive)\b/.test(t))return analizza(ordine()[0],passo,true);
   return null;}
  // v9.747 sette: il file delle Magnifiche 7 della scheda Azionario (indirizzo fisso, stesso lettore dei portafogli)
- A.re={sette:()=>file("mag7.json"),portafogli,metti:x=>{K=x||null;},ricarica:()=>{MI=null;NQ=null;for(const t in TI)delete TI[t];},studio,domanda,analizza,dentro,chiHa,confronta,accordo,adesso,quali};
+ A.re={sette:()=>file("mag7.json"),portafogli,metti:x=>{K=x||null;},ricarica:()=>{MI=null;NQ=null;for(const t in TI)delete TI[t];},studio,domanda,analizza,dentro,chiHa,confronta,accordo,adesso,quali,titolo,nome,studioDati:()=>K};
  if(typeof module!="undefined"&&module.exports)module.exports=A;
 })(typeof globalThis!="undefined"?globalThis:window);

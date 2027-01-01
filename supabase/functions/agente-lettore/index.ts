@@ -104,7 +104,8 @@ Deno.serve(async (req) => {
       const g = await rpc("agente_giudice_prendi", { p_utente: u });
       if (!g?.ok) return esci({ no: g?.motivo || "limite" });
       const a = String(b.giudica).replace(/[<>]/g, " ").replace(/\s+/g, " ").slice(0, 2600);
-      const x = await chiedi(GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: 120, ms: 7000 }), z = verdetto(x.testo);
+      const x = await chiedi(GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: 400, ms: 7000 }), z = verdetto(x.testo);
+      if (!z) console.error("[agente-lettore] giudice non letto", x.errore || x.stop, String(x.testo || "").slice(0, 160));
       const salva = z?.v === 0 && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l, ...(salva ? { domanda: d, risposta: a.slice(0, 700), motivo: z?.m || "" } : {}) } }).catch((e) => console.error("[agente-lettore] giudice", e));
       return esci(z || { no: "guasto" });
