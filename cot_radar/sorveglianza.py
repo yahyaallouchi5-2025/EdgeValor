@@ -1351,7 +1351,7 @@ def notizie(adesso, uscita, prima=None):
     prima = prima if prima is not None else _prova(lambda: _json(FEED_NOTIZIE + "?t=%d" % adesso.timestamp())) or {}
     try:
         from . import feed
-        return feed.aggiorna(uscita, adesso, prima=prima)
+        return feed.aggiorna(uscita, adesso, prima=prima, parole=feed.parole_nostre(_prova(lambda: _oidc(os.environ))))
     except Exception as e:                                           # noqa: BLE001
         print("feed delle notizie non aggiornato (%s: %s)" % (type(e).__name__, str(e)[:120]))
         if prima.get("L"):

@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """v9.753 IL FEED DELLE NOTIZIE dell'agente (cot_radar/feed.py): raccolta, scarto dei comunicati di servizio, turni di lettura.
 Ya, 31/12/2026: "devono essere curiosi e interessanti", "la chiamata alle news deve essere strategica per non stressare i loro portali", "basta uno off se non ti do lo screen"."""
+import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, R)
@@ -45,6 +49,54 @@ class Feed(unittest.TestCase):
         F.aggiorna(tempfile.mkdtemp(), ORA, lambda u, s=None: (lette.append(u), ("", None))[1], prima={})
         self.assertFalse([u for u in lette if "yahoo" in u or "investing" in u])
 
+    # --- v9.758: "solo se le prendiamo e le contestualizziamo, non vogliono copia incolla" (Ya, 1/1/2027). Le regole dei giornali, provate su un giornale inventato
+    TITOLO = "Apple shares drop after iPhone sales miss Wall Street estimates in China"
+    PROVA = {"prova": ("Giornale di prova", "Test paper", "https://giornale.example/rss", "en", [], 2, True, False)}
+
+    def giro(self, parole, prima=None, ora=ORA, altro=""):
+        x = rss((self.TITOLO, "https://giornale.example/1", "Thu, 31 Dec 2026 13:00:00 GMT", "Testo del giornale da non copiare mai"),
+                ("3 stocks to buy now and hold forever", "https://giornale.example/2", "Thu, 31 Dec 2026 13:10:00 GMT", ""))
+        with mock.patch.dict(F.FONTI, self.PROVA):
+            return F.aggiorna(tempfile.mkdtemp(), ora, lambda u, s=None: (x, ["segno", None]) if "giornale" in u else (altro, None) if "todayinenergy" in u else ("<rss></rss>", None), prima=prima or {}, parole=parole)
+
+    @staticmethod
+    def risposta(**k):
+        return dict({"n": 1, "k": 1, "d": 0, "g": 4, "it": "In Cina Apple ha venduto meno iPhone del previsto e in Borsa il titolo è in calo.", "en": "Demand for the iPhone in China came in below forecasts, and Apple stock is lower.", "m": ["NASDAQ", "BOH"], "a": ["AAPL"]}, **k)
+
+    def test_un_giornale_esce_solo_con_parole_nostre(self):
+        chieste = []
+        r = self.giro(lambda c: (chieste.append(c), {"v": [self.risposta()] if "note" in c else []})[1])
+        self.assertEqual(len(r["L"]), 1)
+        v = r["L"][0]
+        self.assertEqual((v["m"], v["a"], v["n"], v["r"], v["t"]), (["NASDAQ"], ["AAPL"], 5, "", v["en"]))
+        self.assertEqual(len(chieste[0]["note"]), 1)                  # i consigli ("3 stocks to buy") non si mandano nemmeno
+        tutto = json.dumps(r, ensure_ascii=False)
+        self.assertNotIn(self.TITOLO, tutto)                          # ne' titolo ne' testo originali, da nessuna parte del file pubblico
+        self.assertNotIn("da non copiare", tutto)
+        chieste.clear()                                               # al giro dopo non si richiede e non si perde
+        d = self.giro(lambda c: (chieste.append(c), None)[1], prima=r, ora=ORA + timedelta(hours=1))
+        self.assertEqual([x["it"] for x in d["L"]], [v["it"]])
+        self.assertFalse([c for c in chieste if "note" in c])
+
+    def test_senza_parole_nostre_il_giornale_resta_fuori(self):
+        copia = self.risposta(en="Apple shares drop after iPhone sales miss Wall Street estimates, in China.")
+        for parole in (None, lambda c: None, lambda c: {"v": [copia]}, lambda c: {"v": [self.risposta(k=0)]}, lambda c: {"v": [self.risposta(g=1)]}):
+            self.assertEqual(self.giro(parole)["L"], [])
+        self.assertNotIn("prova", self.giro(lambda c: None)["segni"])  # senza risposta si rilegge tutto al giro dopo
+
+    def test_niente_doppioni(self):
+        uff = rss(("Crude oil exports hit record high", "https://a.gov/1", "Thu, 31 Dec 2026 12:00:00 GMT", "Exports doubled this year"))
+        # il modello dice: la notizia 2 (giornale, ore 13) e' lo stesso fatto della 1 (ufficiale, ore 12). Resta quella uscita prima
+        r = self.giro(lambda c: {"v": [self.risposta(a=[], m=["WTI"], it="Gli Stati Uniti non hanno mai esportato tanto petrolio: volumi raddoppiati.", en="US oil sales abroad reached an all-time peak, twice as much."), self.risposta(n=2, d=1)]} if "note" in c else None, altro=uff)
+        self.assertEqual([v["f"] for v in r["L"]], ["eia"])
+        self.assertEqual(len(r["via"]), 1)
+        # senza modello restano le parole: stesso fatto, verso opposto, fatto diverso
+        self.assertTrue(F.stessa("Trump raises tariffs on Canadian cars to 35%", "US: Raises Tariffs on Canadian Automobiles and Parts"))
+        self.assertFalse(F.stessa("Oil prices rise as OPEC cuts output", "Oil prices fall as OPEC raises output"))
+        self.assertFalse(F.stessa("Gold hits record high", "Copper hits record high"))
+        self.assertTrue(F.copiata("Gold rises to a record high on Fed bets", "On Friday gold rises to a record high on Fed bets"))
+        self.assertFalse(F.copiata("Gold rises to a record high on Fed bets", "Con le attese sulla Fed l'oro tocca un nuovo massimo storico"))
+
     def test_turni_di_lettura(self):
         fa = lambda h: (ORA - timedelta(hours=h)).isoformat()          # noqa: E731
         self.assertTrue(F.tocca("fed", ORA, None))
@@ -53,14 +105,15 @@ class Feed(unittest.TestCase):
         self.assertTrue(F.tocca("istat", ORA, fa(6)))
         dom = datetime(2027, 1, 3, 14, 23, tzinfo=timezone.utc)
         self.assertFalse(F.tocca("fed", dom, (dom - timedelta(hours=2)).isoformat()))      # la domenica no
-        # in un giorno feriale nessun portale riceve piu' di 12 richieste
+        self.assertTrue(F.tocca("casabianca", dom, (dom - timedelta(hours=1)).isoformat()))      # chi governa ogni ora, sempre
+        # nessun portale riceve piu' di una richiesta all'ora (Ya, 1/1/2027: "ogni 1h aggiornamenti")
         letto, n, o0 = {}, {}, datetime(2027, 1, 4, 0, 23, tzinfo=timezone.utc)
         for i in range(24):
             o = o0 + timedelta(hours=i)
             for k in F.FONTI:
                 if F.tocca(k, o, letto.get(k)):
                     letto[k], n[k] = o.isoformat(), n.get(k, 0) + 1
-        self.assertLessEqual(max(n.values()), 12, n)
+        self.assertLessEqual(max(n.values()), 24, n)
 
     def test_niente_di_nuovo_e_fonte_ferma_tengono_le_notizie_di_prima(self):
         d = tempfile.mkdtemp()
@@ -85,6 +138,13 @@ class Feed(unittest.TestCase):
             F.aggiorna = vero
         self.assertEqual(r["L"], [1])
         self.assertTrue(os.path.exists(os.path.join(d, "feed.json")))
+
+    def test_la_funzione_delle_parole_nostre(self):
+        nodo = shutil.which("node")
+        if not nodo:
+            self.skipTest("node non installato")
+        r = subprocess.run([nodo, os.path.join(R, "tests", "notizie_parole_9758.js")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-2000:])
 
 
 if __name__ == "__main__":

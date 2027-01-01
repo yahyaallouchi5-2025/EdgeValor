@@ -7,7 +7,12 @@ PERCHE' (Ya, 31/12/2026): "e' lui stesso agente che dovrebbe correlare e proporr
 FLUSSO    sorveglianza.py (ogni ora) -> aggiorna(cartella) -> <cartella>/feed.json sul ramo "anomalie" -> web/js/44g_feed.js -> agente (3z9_racconta.js):
           l'agente sceglie, misura che cosa hanno fatto i mercati toccati e racconta. Qui non si scrive nessun commento: solo raccolta, scarto e collegamento.
 FONTI     tabella FONTI. "acceso": False = pronta ma spenta. Le fonti ufficiali (Fed, BCE, energia USA, Istat, Banca d'Inghilterra, Banca del Giappone, Census,
-          BEA, FDA, WTO) sono pubbliche. I GIORNALI restano spenti finche' non c'e' il consenso scritto dell'editore: per accenderne uno basta True.
+          BEA, FDA, WTO, Casa Bianca, Commissione UE...) sono pubbliche. I GIORNALI (ultimo campo False = testo non riusabile) si accendono uno per uno. Condizione di Yahoo, riferita
+          da Ya il 1/1/2027: "solo se le prendiamo e le contestualizziamo, non vogliono copia incolla". Per adesso sono spenti tutti e due.
+PAROLE    v9.758: ogni notizia nuova passa dalla funzione notizie-parole, che scrive il fatto in italiano e in inglese CON PAROLE NOSTRE (campi "it" e "en"). Il titolo originale di un giornale non si
+          scrive mai: ne' qui ne' nei log. Se la funzione non risponde o il testo somiglia troppo all'originale (copiata), la notizia del giornale non esce; quelle ufficiali escono com'erano.
+DOPPIONI  (Ya, 1/1/2027: "non voglio duplicati... quella che arriva prima, fresca e recente, si prende") lo stesso fatto da due fonti resta una volta sola: vince l'ora di pubblicazione piu' vecchia, e cio'
+          che e' gia' online non si sostituisce. Lo riconosce il modello (anche in lingue diverse) e, se manca, il confronto delle parole (stessa).
 SCARTO    comunicati di servizio (nomine, gare, sanzioni a ex dipendenti, verbali di comitati tecnici...): VIA. Quello che resta prende un voto: quanto tocca un
           mercato, quanto e' insolito (record, minimo dal..., prima volta), quanto pesa la fonte. Sotto SOGLIA non entra.
 PORTALI   (Ya, 31/12/2026: "la chiamata alle news deve essere strategica per non stressare i loro portali") gli utenti non chiamano mai le fonti: leggono la nostra copia.
@@ -37,6 +42,8 @@ except Exception:                                                    # noqa: BLE
     ROMA = timezone(timedelta(hours=1))
 
 VERSIONE, FILE, GIORNI, MASSIMO, SOGLIA = 1, "feed.json", 6, 60, 3
+GIORNI_GIORNALI, MAX_GIORNALI, A_VOLTA = 2, 36, 40                   # un giornale ne pubblica decine al giorno: contano solo le ultime 48 ore, mai piu' di 36, al massimo 40 per chiamata
+MERCATI = set("EUR GBP JPY CHF CAD AUD NZD MXN DXY SP500 NASDAQ DOW RUSSELL NIKKEI EM VIX GOLD SILVER COPPER PLATINUM PALLADIUM WTI BRENT NATGAS GASOLINE CORN WHEAT SOY COFFEE SUGAR COCOA COTTON US10Y BTC ETH FTSEMIB".split())
 CONTATTO = "EdgeValor/1.0 (+https://edgevalor.com; info@edgevalor.com)"
 # id: (nome IT, nome EN, indirizzo, lingua, mercati se il titolo non ne nomina, peso, acceso, testo riusabile)
 FONTI = {
@@ -52,17 +59,27 @@ FONTI = {
     "wto": ("WTO", "WTO", "https://www.wto.org/library/rss/latest_news_e.xml", "en", [], 1, True, True),
     "sec": ("SEC", "SEC", "https://www.sec.gov/news/pressreleases.rss", "en", ["SP500"], 1, True, True),
     "bea": ("Ufficio statistico USA (BEA)", "US Bureau of Economic Analysis", "https://www.bea.gov/rss/rss.xml", "en", ["SP500", "DXY"], 1, True, True),
+    # --- v9.758 (Ya, 1/1/2027: "che fine hanno fatto le news fresche?"): nei giorni di festa gli uffici di statistica tacciono, chi governa no. Il 31/12 alle 22:36 la Casa Bianca alzava i dazi
+    #     sulle auto canadesi e qui non c'era. Atti pubblici, riusabili (Casa Bianca: pubblico dominio; Commissione UE e banca centrale australiana: CC BY 4.0). Entrano solo se toccano un mercato
+    "casabianca": ("Casa Bianca", "White House", "https://www.whitehouse.gov/news/feed/", "en", [], 2, True, True),
+    "ue": ("Commissione europea", "European Commission", "https://ec.europa.eu/commission/presscorner/api/rss?language=en", "en", [], 1, True, True),
+    "boc": ("Banca del Canada", "Bank of Canada", "https://www.bankofcanada.ca/content_type/press-releases/feed/", "en", ["CAD"], 1, True, True),
+    "rba": ("Banca centrale australiana", "Reserve Bank of Australia", "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", "en", ["AUD"], 1, True, True),
     # --- GIORNALI: pronti e spenti. Ya, 31/12/2026: "mi hanno confermato e autorizzato... ti mando lo screen; basta un off se non te lo do"
     "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "en", [], 2, False, False),
+    "benzinga": ("Benzinga", "Benzinga", "", "en", [], 2, True, False),                                  # indirizzo vuoto: la legge notizie-parole, e solo se c'e' la chiave BENZINGA_API_KEY
     "investing": ("Investing.com", "Investing.com", "https://it.investing.com/rss/news.rss", "it", [], 2, False, False),
 }
-# QUANDO SI LEGGE (Ya, 31/12/2026: "ogni ora un campione"): (dalle, alle, ogni quante ore) in ora di Roma, attorno all'ora in cui la fonte pubblica di solito.
-# Fuori fascia, di notte e nel fine settimana: una volta ogni FUORI ore. I giornali: ogni 2 ore, meta' alle ore pari e meta' alle dispari.
-FASCE = {"fed": (15, 22, 1), "bce": (9, 18, 2), "eia": (15, 18, 1), "eia2": (17, 20, 2), "istat": (10, 13, 1), "boe": (8, 14, 2), "boj": (1, 9, 2), "census": (14, 17, 1),
-         "fda": (15, 23, 3), "wto": (9, 18, 4), "sec": (15, 23, 3), "bea": (14, 17, 1), "yahoo": (7, 23, 2), "investing": (7, 23, 2)}
+# QUANDO SI LEGGE (Ya, 1/1/2027: "fonti ufficiali, ogni 1h aggiornamenti"): (dalle, alle) in ora di Roma, attorno all'ora in cui la fonte pubblica di solito: li' una volta ogni ora.
+# Fuori fascia, di notte e nel fine settimana: una volta ogni FUORI ore. True = ogni ora sempre, anche di notte e nei giorni di festa: chi governa e i giornali non chiudono.
+FASCE = {"fed": (15, 22), "bce": (9, 18), "eia": (15, 18), "eia2": (17, 20), "istat": (10, 13), "boe": (8, 14), "boj": (1, 9), "census": (14, 17), "fda": (15, 23), "wto": (9, 18),
+         "sec": (15, 23), "bea": (14, 17), "ue": (9, 20), "boc": (14, 18), "rba": (1, 9), "casabianca": (0, 23, True), "yahoo": (0, 23, True), "benzinga": (0, 23, True), "investing": (0, 23, True)}
+SOLO_MERCATI = {"casabianca", "ue"}                                  # chi parla di tutto: senza un mercato toccato la notizia non entra, qualunque sia il resto
+RUBRICHE = {"casabianca": re.compile(r"presidential actions|fact sheets", re.I)}                                  # della Casa Bianca solo gli atti firmati e le loro schede: mai i comunicati di parte
 FUORI = 6
 # parola -> mercati toccati (sigle del terminale). Il primo della lista e' quello di cui si parla
 TEMI = [
+    (r"\b(?:canad\w*)\b", ["CAD"]), (r"\b(?:mexic\w*|messic\w*)\b", ["EM"]),
     (r"\b(?:crude|oil|petroleum|brent|wti|opec|hormuz|tankers?|petrolio|greggio|barili?)\b", ["WTI", "BRENT"]),
     (r"\b(?:diesel|gasoline|jet fuel|refiner\w*|benzina|gasolio|raffineri\w*)\b", ["GASOLINE", "WTI"]),
     (r"\b(?:natural gas|lng|gas storage|gas inventor\w*|gas naturale|stoccagg\w*)\b", ["NATGAS"]),
@@ -70,7 +87,7 @@ TEMI = [
     (r"\b(?:wheat|corn|soy\w*|grain|grano|mais|soia)\b", ["WHEAT", "CORN"]), (r"\b(?:bitcoin|crypto\w*|stablecoins?|digital euro|euro digitale)\b", ["BTC"]),
     (r"\b(?:federal open market|fomc|federal funds)\b", ["US10Y", "DXY", "SP500"]),
     (r"\b(?:monetary policy|interest rates?|rate decision|politica monetaria|tassi)\b", []),
-    (r"\b(?:tariffs?|duties|trade war|dazi)\b", ["SP500", "EM"]), (r"\b(?:trade deficit|international trade|trade in goods)\b", ["DXY", "SP500"]),
+    (r"\b(?:tariffs?|duties|trade war|dazi|adjust\w* imports|section 232|section 301)\b", ["SP500", "EM"]), (r"\b(?:semiconductor\w*|chips?|semiconduttor\w*)\b", ["NASDAQ"]), (r"\b(?:federal reserve|fed chair\w*|policy rate)\b", ["US10Y", "DXY"]), (r"\b(?:trade deficit|international trade|trade in goods)\b", ["DXY", "SP500"]),
     (r"\b(?:inflation|consumer prices?|wage\w*|inflazione|prezzi al consumo|retribuzion\w*|salari)\b", []),
     (r"\b(?:housing|home sales|residential|construction)\b", ["SP500", "US10Y"]), (r"\b(?:durable goods|retail sales|manufactur\w*|gdp|pil|employment|occupa\w*|disoccupa\w*|fiducia|confidence)\b", []),
     (r"\b(?:nasdaq|wall street|s&p 500|stocks?|azionari\w*)\b", ["SP500", "NASDAQ"]), (r"\b(?:china|cina|chinese|cines\w*)\b", ["EM"]),
@@ -80,8 +97,45 @@ VIA = re.compile(r"\b(?:enforcement action|terminat\w+ of enforcement|former emp
                  r"charg\w+|settle\w*|obtains?|whistleblower|names? |to host|roundtable|small business|state(?:s)? personal|by county|metropolitan|puerto rico|trust fund|chairs programme|trade capacity|capacity building|concors[oi]|gar[ae]|procedur[ae]|bando|cig\b|affidament\w*|delibera\w*|certificat\w*|avvis[oi]|presidenti|volume|convegn\w*|seminari\w*|"
                  r"rilevazion\w*|questionari\w*|collateral|account(?:s)? \(|market operations|list of|monthly report of|outright purchases|t-bill|loans by|principal figures|standards advisory|decisions taken by the governing council|lloyd.s)\b", re.I)
 FORTE = re.compile(r"\b(?:record|highest|lowest|since (?:19|20)\d\d|first time|for the first time|surg\w*|plung\w*|soar\w*|tumbl\w*|shortage\w*|disrupt\w*|bypass\w*|hormuz|unexpected\w*|minutes of the federal open market|"
-                   r"halt\w*|ban(?:s|ned)?|crisis|war\b|sanctions?|massim[oi]|minim[oi] (?:dal|storic\w*)|croll\w*|balz\w*|flett\w*|record storic\w*|prima volta|approves? first|first treatment|double\w*|half)\b", re.I)
+                   r"increasing tariffs|(?:raises?|new|imposes?|higher|additional) (?:tariffs?|duties)|tariffs? on|section 232|adjust\w* imports|halt\w*|ban(?:s|ned)?|crisis|war\b|sanctions?|massim[oi]|minim[oi] (?:dal|storic\w*)|croll\w*|balz\w*|flett\w*|record storic\w*|prima volta|approves? first|first treatment|double\w*|half)\b", re.I)
 MEDIO = re.compile(r"\b(?:increas\w*|decreas\w*|rais\w*|cut\w*|lower\w*|higher|expects?|forecast\w*|grow\w*|fell|rose|declin\w*|recover\w*|deficit|minutes|decision|aument\w*|calo|cresc\w*|sale|scende|rallent\w*|acceler\w*|fiducia|inflazione|stima)\b", re.I)
+
+
+# titoli dei giornali che non sono un fatto: consigli, classifiche, risparmio personale, domande. Si scartano prima, senza spendere una chiamata
+FUFFA = re.compile(r"\b(?:stocks? to (?:buy|watch|own|sell)|best (?:stocks?|cards?|rates?|etfs?|savings|cds?|mortgage|credit|high-yield)|should (?:you|i)|how (?:to|much|i|you)|here(?:'|’)?s (?:why|what|how)|what to (?:know|expect|watch)|"
+                   r"jim cramer|cramer|zacks|motley fool|millionaire|retire\w*|social security|i(?:'|’)?m (?:\d+|a )|my (?:husband|wife|mother|father|son|daughter)|horoscope|mortgage rates? today|savings (?:account|rate)s? today|"
+                   r"\d+ (?:stocks|reasons|things|ways|etfs|dividend)|top \d+|price prediction|is it time to|why i |opinion|podcast|watch live|live updates?)\b|\?\s*$", re.I)
+COMUNI = set("the and for with from that this into over after before amid says said will would could than more most have has had its their about year years week month today quarter percent "
+             "del della delle degli dei dal dalla con per che sono alla allo agli nel nella anno anni oggi mese settimana dopo prima contro tra fra una uno sul sulla president donald record high low hits new shares stock stocks price prices market markets massimo minimo storico prezzi prezzo titolo azioni borsa mercato mercati".split())
+SALE = re.compile(r"\b(?:ris\w+|rais\w+|rose|gain\w*|jump\w*|climb\w*|surg\w*|soar\w*|increas\w*|higher|up|sal\w+|aument\w*|cresc\w*|rialz\w*|alz\w+)\b", re.I)
+SCENDE = re.compile(r"\b(?:fall\w*|fell|drop\w*|declin\w*|cut\w*|slip\w*|slid\w*|tumbl\w*|plung\w*|lower\w*|down|scend\w*|sces\w+|cal[aoi]\w*|ribass\w*|tagli\w*|riduc\w*)\b", re.I)
+
+
+def _chiavi(t):
+    """Le parole che contano di un titolo: radice di 5 lettere, cifre intere, senza le parole comuni."""
+    return {w if w[0].isdigit() else w[:5] for w in re.findall(r"[a-zà-ù]{3,}|\d+(?:[.,]\d+)?", (t or "").lower()) if w not in COMUNI}
+
+
+def stessa(a, b, quota=.6, minimo=3):
+    """True se due testi raccontano lo stesso fatto. Riserva per quando il modello non c'e': molte parole in comune e nessun verso opposto ("sale" contro "scende")."""
+    x, y = _chiavi(a), _chiavi(b)
+    n = len(x & y)
+    if n < minimo or n / max(1, min(len(x), len(y))) < quota:
+        return False
+    def verso(t):                                                    # il primo verbo di verso: "sale ... tagli" = +1, "scende ... alza" = -1
+        su, giu = SALE.search(t), SCENDE.search(t)
+        return 0 if not su and not giu else 1 if su and (not giu or su.start() < giu.start()) else -1
+    return verso(a) * verso(b) >= 0
+
+
+def copiata(originale, nostro, fila=6):
+    """True se il nostro testo riprende l'originale: `fila` parole uguali di seguito (nomi e cifre compresi), oppure tutte le parole del titolo nello stesso ordine."""
+    a, b = re.findall(r"\w+", (originale or "").lower()), re.findall(r"\w+", (nostro or "").lower())
+    if not a or not b:
+        return False
+    k = min(fila, max(4, len(a)))
+    gruppi = {tuple(a[i:i + k]) for i in range(len(a) - k + 1)}
+    return any(tuple(b[i:i + k]) in gruppi for i in range(len(b) - k + 1))
 
 
 def _pulito(s, n):
@@ -111,6 +165,10 @@ def _data(s):
     return None
 
 
+def _ore(d):
+    return datetime.fromisoformat(d.replace("Z", "+00:00")).timestamp() / 3600
+
+
 def voto(titolo, testo, fonte):
     """(punti, mercati, motivo dello scarto). Punti sotto SOGLIA = comunicato di routine."""
     if VIA.search(titolo):
@@ -123,6 +181,8 @@ def voto(titolo, testo, fonte):
         for r, m in TEMI:
             if m and re.search(r, testo[:260], re.I):
                 mercati += [k for k in m if k not in mercati]
+    if fonte in SOLO_MERCATI and not mercati:
+        return 0, [], "nessun mercato toccato"
     n = (2 if mercati else 0) + (3 if FORTE.search(titolo) else 2 if FORTE.search(testo[:260]) else 1 if MEDIO.search(titolo + " " + testo[:160]) else 0) + peso - 1
     return n, mercati[:3], "" if n >= SOGLIA else "poco rilevante"
 
@@ -133,11 +193,22 @@ def leggi(xml, fonte, ora=None):
     for x in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", xml or "")[:60]:
         t, d = _pulito(_campo(x, "title"), 220), _data(_pulito(_campo(x, "pubDate", "dc:date", "published", "updated"), 60))
         u = _pulito(_campo(x, "link", "guid"), 400) or (re.search(r'<link[^>]+href="([^"]+)"', x) or [None, ""])[1]
-        if not t or not d or not re.match(r"https?://", u) or not (ora - timedelta(days=GIORNI) <= d <= ora + timedelta(hours=2)):
+        giornale = not FONTI[fonte][7]
+        if not t or not d or not re.match(r"https?://", u) or not (ora - timedelta(days=GIORNI_GIORNALI if giornale else GIORNI) <= d <= ora + timedelta(hours=2)):
+            continue
+        rub = RUBRICHE.get(fonte)
+        if rub and not rub.search(" ".join(re.findall(r"(?is)<category\b[^>]*>(.*?)</category>", x))):
             continue
         r = _pulito(_campo(x, "description", "summary", "content:encoded"), 900) if FONTI[fonte][7] else ""
+        if fonte == "casabianca":                                    # il testo intero parte dal menu della pagina: si comincia da "Today, President..." e si leva il nome dal titolo
+            i = _pulito(_campo(x, "content:encoded"), 30_000)
+            k = re.search(r"Today, (?:the )?President\b", i)
+            r = _pulito(i[k.start():], 1500) if k else r
+            t = re.sub(r"^Fact Sheet: (?:President )?(?:Donald J\. )?Trump ", "US: ", t)
         r = "" if r.lower().startswith(t.lower()[:60]) and len(r) < len(t) + 30 else r
         n, m, no = voto(t, r, fonte)
+        if giornale:                                                 # il voto vero lo da' chi la riscrive: qui si leva solo cio' che non e' una notizia
+            no = "non e' un fatto" if FUFFA.search(t) else no if no == "routine" else ""
         v = {"id": hashlib.sha1((fonte + u).encode()).hexdigest()[:12], "d": d.isoformat(timespec="minutes").replace("+00:00", "Z"), "f": fonte, "t": t, "r": r, "u": u, "l": FONTI[fonte][3], "m": m, "n": n}
         (giu if no else su).append(dict(v, no=no) if no else v)
     return su, giu
@@ -191,47 +262,162 @@ def tocca(fonte, ora, letto):
     if not letto:
         return True
     passate, qui = (ora - datetime.fromisoformat(letto.replace("Z", "+00:00"))).total_seconds() / 3600 + .5, ora.astimezone(ROMA)
-    da, a, ogni = FASCE.get(fonte, (8, 20, 2))
-    if qui.weekday() < 5 and da <= qui.hour <= a:
-        if not FONTI[fonte][7] and passate < 6:                      # giornali: a turno, pari e dispari
-            return passate >= ogni and qui.hour % 2 == sorted(k for k, x in FONTI.items() if not x[7]).index(fonte) % 2
-        return passate >= ogni
-    return passate >= FUORI
+    da, a, sempre = (tuple(FASCE.get(fonte, (8, 20))) + (False,))[:3]
+    return passate >= (1 if sempre or qui.weekday() < 5 and da <= qui.hour <= a else FUORI)
 
 
-def aggiorna(cartella, ora=None, scarica=_scarica, prima=None):
-    """Aggiorna <cartella>/feed.json. Ritorna il contenuto (anche se una fonte non ha risposto: restano le sue notizie di prima)."""
+PAROLE = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/notizie-parole"
+
+
+def parole_nostre(oidc):
+    """Ritorna la funzione che manda le notizie a notizie-parole con il token del workflow. None = nessun token (prova in locale): i giornali restano fuori."""
+    if not oidc:
+        return None
+
+    def chiedi(corpo):
+        try:
+            q = urllib.request.Request(PAROLE, data=json.dumps(corpo, ensure_ascii=False).encode("utf-8"), method="POST", headers={"Authorization": "Bearer " + oidc, "Content-Type": "application/json", "User-Agent": CONTATTO})
+            with urllib.request.urlopen(q, timeout=130) as r:
+                j = json.load(r)
+            if j.get("ok"):
+                return j
+            log.warning("feed: parole nostre, la funzione dice %s", str(j.get("errore"))[:80])
+        except Exception as e:                                       # noqa: BLE001  mai il token nei log
+            log.warning("feed: parole nostre non raggiunte (%s)", type(e).__name__)
+        return None
+    return chiedi
+
+
+def _riscrivi(nuove, online, parole):
+    """Le notizie nuove con parole nostre e senza doppioni. `nuove` dalla piu' vecchia; `online` = quelle gia' pubblicate. Ritorna (tenute, id da non rileggere piu', giornali rimasti senza risposta)."""
+    tenute, via, mute = [], [], []
+    def vicina(a, b): return abs(_ore(a["d"]) - _ore(b["d"])) <= 48   # noqa: E704
+    def dice(v): return [x for x in (v["t"], v.get("en"), v.get("it")) if x]   # noqa: E704
+    # 1) doppioni evidenti: le stesse parole. Vince chi e' uscita prima
+    da_fare = []
+    for v in nuove:
+        if any(vicina(v, w) and any(stessa(a, b, .75, 4) for a in dice(v) for b in dice(w)) for w in online + da_fare):
+            via.append(v["id"])
+        else:
+            da_fare.append(v)
+    for g in range(0, len(da_fare), A_VOLTA):
+        L = da_fare[g:g + A_VOLTA]
+        G = {1001 + i: w for i, w in enumerate((online + tenute)[-60:])}
+        r = parole({"note": [{"n": i + 1, "t": v["t"], "r": v["r"][:400], "q": v["d"]} for i, v in enumerate(L)], "gia": [{"n": n, "t": (w.get("en") or w["t"])[:260]} for n, w in G.items()]}) if parole else None
+        R = {x["n"]: x for x in (r or {}).get("v") or []}
+        for i, v in enumerate(L):
+            x, giornale = R.get(i + 1), not FONTI[v["f"]][7]
+            if not x:                                                # senza risposta: l'ufficiale esce com'era (se non e' un doppione), il giornale aspetta il giro dopo
+                if giornale:
+                    mute.append(v)
+                elif any(w["f"] != v["f"] and vicina(v, w) and any(stessa(a, b) for a in dice(v) for b in dice(w)) for w in online + tenute):
+                    via.append(v["id"])
+                else:
+                    tenute.append(v)
+                continue
+            if x["d"] or giornale and (not x["k"] or x["g"] < 3):     # stesso fatto gia' preso, oppure non e' un fatto che conta
+                via.append(v["id"])
+                continue
+            buona = len(x["it"]) > 20 and len(x["en"]) > 20 and not copiata(v["t"], x["en"]) and not copiata(v["t"], x["it"])
+            if buona:
+                v.update(it=x["it"], en=x["en"])
+            elif giornale:
+                via.append(v["id"])
+                continue
+            v["p"] = 1
+            m = [k for k in x["m"] if k in MERCATI]
+            v["m"] = (m or v["m"] if giornale else v["m"] or m)[:3]
+            if x["a"]:
+                v["a"] = x["a"]
+            if giornale:
+                v.update(t=v["en"], r="", l="en", n=x["g"] + (1 if v["m"] or x["a"] else 0))
+            tenute.append(v)
+    return tenute, via, mute
+
+
+def _da_benzinga(r, ora):
+    """Le voci che la funzione ha letto da Benzinga, gia' riscritte: stesse regole degli altri giornali."""
+    out = []
+    for x in (r or {}).get("v") or []:
+        d = _data(x.get("q"))
+        if not d or x["d"] or not x["k"] or x["g"] < 3 or len(x["it"]) <= 20 or len(x["en"]) <= 20 or not re.match(r"https://", x.get("u") or "") or copiata(x.get("o"), x["en"]) or d < ora - timedelta(days=GIORNI_GIORNALI):
+            continue
+        m = [k for k in x["m"] if k in MERCATI]
+        out.append(dict({"id": hashlib.sha1(("benzinga" + x["u"]).encode()).hexdigest()[:12], "d": d.isoformat(timespec="minutes").replace("+00:00", "Z"), "f": "benzinga", "t": x["en"], "r": "", "u": x["u"], "l": "en", "m": m,
+                         "n": x["g"] + (1 if m or x["a"] else 0), "it": x["it"], "en": x["en"], "p": 1}, **({"a": x["a"]} if x["a"] else {})))
+    return out
+
+
+def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
+    """Aggiorna <cartella>/feed.json. Ritorna il contenuto (anche se una fonte non ha risposto: restano le sue notizie di prima). `parole` = vedi parole_nostre()."""
     ora, f = ora or datetime.now(timezone.utc), os.path.join(cartella, FILE)
+    adesso = ora.isoformat(timespec="minutes").replace("+00:00", "Z")
     prima = prima if prima is not None else A._leggi(f) or {}
-    vecchie, accese = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in FONTI} if prima.get("v") == VERSIONE else {}, [k for k, x in FONTI.items() if x[6]]
-    vs, letto = prima.get("segni") or {}, dict(prima.get("letto") or {}) if prima.get("v") == VERSIONE else {}
-    turno = [k for k in accese if tocca(k, ora, letto.get(k))]
+    buona = prima.get("v") == VERSIONE
+    accese = [k for k, x in FONTI.items() if x[6]]
+    giornali = {k for k in accese if not FONTI[k][7]}
+    vecchie = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in accese} if buona else {}
+    vs, letto = prima.get("segni") or {}, dict(prima.get("letto") or {}) if buona else {}
+    limite = (ora - timedelta(days=GIORNI)).isoformat()
+    viste = {k: d for k, d in (prima.get("via") or {}).items() if d >= limite} if buona else {}      # gia' valutate e non pubblicate: non si rileggono
+    turno = [k for k in accese if FONTI[k][2] and tocca(k, ora, letto.get(k))]
     with ThreadPoolExecutor(6) as ex:
         esiti = dict(zip(turno, ex.map(lambda k: scarica(FONTI[k][2], vs.get(k) if letto.get(k) else None), turno)))
     segni = {k: (esiti[k][1] if k in esiti else vs.get(k)) for k in accese if (esiti[k][1] if k in esiti else vs.get(k))}
-    letto.update({k: ora.isoformat(timespec="minutes").replace("+00:00", "Z") for k in turno})
-    L, stato, visti = [], {}, set()
+    letto.update({k: adesso for k in turno})
+    L, stato = {}, {}
     for k in accese:
         testo = esiti[k][0] if k in esiti else ""
+        mie = {i: v for i, v in vecchie.items() if v["f"] == k}
         if not testo:                                                # "" = niente di nuovo o non e' il suo turno, None = non risponde: restano le notizie di prima
-            L += [v for v in vecchie.values() if v["f"] == k]
+            L.update(mie)
             stato[k] = "non e' il suo turno" if k not in esiti else "ferma" if testo is None else "niente di nuovo"
             continue
         su, giu = leggi(testo, k, ora)
         stato[k] = f"{len(su)} tenute, {len(giu)} scartate"
-        L += su
-    da = (ora - timedelta(days=GIORNI)).isoformat()
-    out = []
-    for v in sorted(L, key=lambda v: (v["d"], v["n"]), reverse=True):
+        if k in giornali:                                            # un giornale toglie dall'elenco dopo poche ore: cio' che e' online resta fino alla sua scadenza
+            L.update(mie)
+        for v in su:
+            if v["id"] in mie and mie[v["id"]].get("p"):             # gia' riscritta: restano le nostre parole, si aggiornano solo voto e mercati delle fonti ufficiali
+                L[v["id"]] = mie[v["id"]] if k in giornali else dict(v, **{c: mie[v["id"]][c] for c in ("it", "en", "a", "p") if c in mie[v["id"]]}, m=v["m"] or mie[v["id"]]["m"])
+            elif v["id"] not in viste:
+                L[v["id"]] = v
+    L = sorted((v for v in L.values() if v["d"] >= ((ora - timedelta(days=GIORNI_GIORNALI)).isoformat() if v["f"] in giornali else limite)), key=lambda v: (v["d"], -v["n"]))
+    visti, una = set(), []
+    for v in reversed(L):                                            # la stessa fonte che ripubblica lo stesso titolo: resta l'ultima versione
         chiave = re.sub(r"\W+", " ", v["t"].lower())[:70]
-        if v["d"] < da or chiave in visti:
+        if chiave in visti:
             continue
         visti.add(chiave)
         if v["f"] == "fed" and re.search(r"minutes of the federal open market", v["t"], re.I):
             v["r"] = (vecchie.get(v["id"]) or {}).get("r") or (_verbali(v) if scarica is _scarica else "")
+        una.append(v)
+    schede = [v for v in una if v["f"] == "casabianca" and v["t"].startswith("US: ")]
+    una = [v for v in una if not (v["f"] == "casabianca" and v not in schede and any(abs(_ore(v["d"]) - _ore(s["d"])) < .75 and set(v["m"]) & set(s["m"]) for s in schede))]
+    # parole nostre e doppioni: prima chi e' uscita prima
+    online, nuove = [v for v in reversed(una) if v.get("p")], [v for v in reversed(una) if not v.get("p")]
+    tenute, via, mute = _riscrivi(nuove, online, parole)
+    viste.update({i: adesso for i in via})
+    for k in {v["f"] for v in mute}:                                 # il giornale senza risposta si rilegge per intero al giro dopo
+        segni.pop(k, None)
+    if "benzinga" in accese and parole and tocca("benzinga", ora, letto.get("benzinga")):
+        r = parole({"benzinga": letto.get("benzinga") or (ora - timedelta(hours=24)).isoformat(), "gia": [{"n": 1001 + i, "t": (w.get("en") or w["t"])[:260]} for i, w in enumerate((online + tenute)[-60:])]})
+        letto["benzinga"] = adesso
+        nuovi = [v for v in _da_benzinga(r, ora) if v["id"] not in {w["id"] for w in online}]
+        tenute += nuovi
+        stato["benzinga"] = f"{len(nuovi)} tenute" if nuovi or (r or {}).get("benzinga") else "senza chiave"
+    tutte = sorted(online + tenute, key=lambda v: (v["d"], v["n"]), reverse=True)
+    tetto, out = MAX_GIORNALI, []
+    for v in tutte:
+        if v["f"] in giornali:
+            tetto -= 1
+            if tetto < 0:
+                continue
         out.append(v)
     out = out[:MASSIMO]
-    r = {"v": VERSIONE, "agg": ora.isoformat(timespec="minutes").replace("+00:00", "Z"), "fonti": {k: [FONTI[k][0], FONTI[k][1]] for k in accese}, "segni": segni, "letto": letto, "L": out}
+    if nuove:
+        stato["parole nostre"] = f"{sum(1 for v in tenute if v.get('en'))} scritte, {len(via)} scartate o doppie, {len(mute)} in attesa"
+    r = {"v": VERSIONE, "agg": adesso, "fonti": {k: [FONTI[k][0], FONTI[k][1]] for k in accese}, "segni": segni, "letto": letto, "via": viste, "stato": stato, "L": out}
     if not out and vecchie and turno and all(esiti[k][0] is None for k in turno):      # nessun portale raggiungibile: problema nostro di rete, si tiene tutto com'era
         log.warning("feed: nessuna notizia raccolta, resta il file di prima (%s)", json.dumps(stato))
         return prima
