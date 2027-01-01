@@ -30,7 +30,8 @@
   lista:f=>f.r.length>0&&f.r.every(x=>!difetto(x)),passi:f=>f.r.length>0&&f.r.every(x=>!difetto(x)),notizie:f=>f.r.length>0&&f.r.every(r=>!difetto(r[0])),novita:f=>f.r.length>0&&f.r.every(r=>ok(r.v)&&!difetto(r.n)),orologio:f=>f.r.length>0&&f.r.every(r=>!difetto(r[0])&&!difetto(r[2]))};
  let tolte=0,viste=0;
  function verifica(r,o,c){const via=[],tieni=(h,d)=>{const e=difetto(h);if(e)via.push(d+" "+e+": "+nudo(h).slice(0,80));return !e;};viste++;
-  r.p=(r.p||[]).filter(p=>tieni(p,"frase"));r.v=(r.v||[]).map(f=>{let b=false;try{b=!!f&&(!FIGURE[f.k]||!!FIGURE[f.k](f));}catch(e){}if(!b)via.push("figura "+(f&&f.k));return b?f:null;});
+  r.p=(r.p||[]).filter(p=>tieni(p,"frase"));(r.v||[]).forEach(f=>{if(f&&f.k=="barre"&&Array.isArray(f.r))f.r.forEach(x=>{if(Array.isArray(x)&&x.length==2&&ok(+x[1]))x.push(S.nu(+x[1],Math.abs(x[1])<100?1:0)+(/%/.test(f.et||"")?"%":""));});});   // barre senza la scritta del valore: la si aggiunge, prima la figura spariva
+  r.v=(r.v||[]).map(f=>{let b=false;try{b=!!f&&(!FIGURE[f.k]||!!FIGURE[f.k](f));}catch(e){}if(!b)via.push("figura "+(f&&f.k));return b?f:null;});
   if(r.sez)r.sez=r.sez.map(s=>({t:s.t,p:(s.p||[]).filter(p=>tieni(p,"frase")),v:(s.v||[]).filter(i=>r.v[i])})).filter(s=>s.p.length||s.v.length);else r.v=r.v.filter(Boolean);
   if(r.idea&&!tieni(r.idea.t,"idea"))r.idea=null;["nota","invito"].forEach(k=>{if(r[k]&&difetto(r[k])){via.push(k);r[k]="";}});r.s=(r.s||[]).filter(s=>!difetto(s));r.b=(r.b||[]).filter(b=>b&&!difetto(b.n));
   if(!r.p.length&&!(r.v||[]).some(Boolean)&&!(r.sez||[]).length&&!r.fai)r.p=[tx("Su questo punto oggi non ho un dato affidabile, quindi non te lo mostro.","I have no reliable figure on this today, so I am not showing one.")];else if(!r.p.length&&!r.fai)r.p=[tx("Ecco i dati.","Here is the data.")];

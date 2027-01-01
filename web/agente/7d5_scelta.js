@@ -29,5 +29,5 @@
  function scegli(q,r,M){try{const V=voti(q,r,M);if(!V)return null;const [g,p]=V[0],so=A.PESI_SCELTA.soglie[g]||A.PESI_SCELTA.soglia;if(p<so||g=="barre"){CONTA.incerte++;return null;}CONTA.sicure++;
   const chiesti=A.oggetti(q).O.filter(o=>TIPI.includes(o.t)).map(o=>o.k),serve={base100:4,legame:2}[g]||1,lista=(chiesti.length?M.filter(o=>chiesti.includes(o.k)).concat(M.filter(o=>!chiesti.includes(o.k))):M).map(o=>o.k),solo=/^(?:nessuno|tassi|inflazione|curva)$/.test(g);
   const o=solo?[]:g=="base100"?(chiesti.length>1?chiesti.slice(0,4):lista.slice(0,2)):lista.slice(0,serve);if(!solo&&(g=="base100"||g=="legame")&&o.length<2)return null;return {g,o,m:periodo(q,g),p:Math.round(p*100)/100};}catch(e){console.info("[EdgeValor] agente: scelta del grafico,",e.message);return null;}}
- A.scelta={scegli,voti,tratti,periodo,N,stato:()=>Object.assign({pronta:!!A.PESI_SCELTA},CONTA)};
+ A.scelta={tutti:false,scegli,voti,tratti,periodo,N,stato:()=>Object.assign({pronta:!!A.PESI_SCELTA},CONTA)};
 })(typeof globalThis!="undefined"?globalThis:window);

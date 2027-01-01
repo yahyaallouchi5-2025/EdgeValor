@@ -21,6 +21,15 @@ class ContiVeri(unittest.TestCase):
         self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
 
 
+class Grafici(unittest.TestCase):
+    def test_rete(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node non installato")
+        r = subprocess.run([node, os.path.join(R, "tests", "agente_grafici_9795.js")], capture_output=True, text=True, timeout=240)
+        self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
+
+
 class RegistriChiusi(unittest.TestCase):
     """Nel ramo storico (pubblico) nessun file con segnali, azioni o ingressi Premium resta in chiaro."""
 
