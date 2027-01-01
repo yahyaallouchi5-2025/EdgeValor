@@ -92,7 +92,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  const LV={p:{},quando:0};
  const lv=t=>{const v=LV.p[t.t];if(!v||!v[0])return null;
   if(t.data&&v[2]&&new Date(v[2]*1000).toISOString().slice(0,10)<t.data)return null;   // piu' vecchio della chiusura
-  return {p:v[0],g:v[1]?(v[0]/v[1]-1)*100:null,ora:v[2]?new Date(v[2]*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):""};};
+  return {p:v[0],g:v[1]?(v[0]/v[1]-1)*100:null,ora:v[2]?new Date(v[2]*1000).toLocaleTimeString(EB_LOC,{hour:"2-digit",minute:"2-digit"}):"",gg:v[2]?new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date(v[2]*1000)):""};};
  const prezzoCella=t=>{const l=lv(t);return l?`<span class="azlv" title="Prezzo con ~15 min di ritardo, ore ${l.ora}"><i></i>${prezzo(l.p,t.val)}</span>`:prezzo(t.p,t.val);};
  const varCella=t=>{const l=lv(t);return pc(l&&l.g!=null?l.g:t.v1g,2);};
  // v9.110 CARD DEGLI INDICI: valore e "oggi" dal prezzo live (live_az.json) quando c'e', altrimenti dalla chiusura
@@ -102,7 +102,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  //   (prezzo live o chiusura con la data di oggi a Roma); a mercato chiuso o in un festivo dice il giorno vero ("24 dic")
  const MESI_B=T("gen feb mar apr mag giu lug ago set ott nov dic").split(" ");
  const giornoIdx=i=>{const l=lv(i),og=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
-  if((l&&l.g!=null)||!i.data||i.data==og)return T("Oggi");const q=i.data.split("-");return (+q[2])+" "+MESI_B[+q[1]-1];};
+  const gd=l&&l.g!=null?l.gg||og:i.data;if(!gd||gd==og)return T("Oggi");const q=gd.split("-");   /* v9.798 anche il prezzo live porta il suo giorno: l'1 gennaio, a borsa chiusa, scriveva "Oggi" sul dato del 31 dicembre */return (+q[2])+" "+MESI_B[+q[1]-1];};
  function aggiornaLive(){document.querySelectorAll("[data-lvi]").forEach(c=>{const i=ST.dati&&(ST.dati.indici||[]).find(x=>x.t==c.dataset.lvi);if(!i)return;
    const nuovo=c.dataset.k=="g"?varIdx(i):c.dataset.k=="e"?giornoIdx(i):valIdx(i);if(c.innerHTML!==nuovo)c.innerHTML=nuovo;});
   document.querySelectorAll("[data-lv]").forEach(c=>{const t=ST.dati&&ST.dati.titoli.find(x=>x.t==c.dataset.lv);if(!t)return;

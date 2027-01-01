@@ -17,7 +17,7 @@
 
  // --- il cancello: due mercati nella domanda, due mercati nella risposta
  const radici=o=>{const n=[S.nomeOgg(o),o.k,pul(S.con(o))].concat(({GOLD:["oro","gold"],DXY:["dollaro","dollar"],US10Y:["treasury","titoli di stato","obbligazion","bond"],USBOND:["treasury","titoli di stato","obbligazion","bond"],SP500:["s&p","borsa","azioni","stocks"],BTC:["bitcoin"],ETH:["ether"],WTI:["petrolio","oil"],BRENT:["petrolio","brent","oil"]})[o.k]||[]);return n.map(x=>A.norma(String(x)).trim()).filter(x=>x.length>=2);};
- A.copre=(q,r)=>{try{const O=A.oggetti(q).O.filter(o=>["m","c","t","f","i","p"].includes(o.t)).filter((o,i,L)=>L.findIndex(z=>z.k==o.k)==i);if(O.length<2||O.length>3)return true;
+ A.copre=(q,r)=>{try{const soloValuta=/\b(?:in euros?|in eur|in €|per chi ha euro|in dollar[is]?|in dollars)(?![a-z])/i.test(String(q)),O=A.oggetti(q).O.filter(o=>["m","c","t","f","i","p"].includes(o.t)&&!(soloValuta&&/^(?:EUR|USD|DXY)$/.test(o.k))).filter((o,i,L)=>L.findIndex(z=>z.k==o.k)==i);if(O.length<2||O.length>3)return true;
   const t=" "+A.norma([...(r.p||[]),...(r.v||[]).slice(0,4).map(v=>JSON.stringify([v.h,v.r,v.et,(v.s||[]).map(z=>z&&z.n)]))].join(" ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&"))+" ";return O.every(o=>radici(o).some(n=>t.includes(n)||t.includes(n.split(" ")[0])&&n.split(" ")[0].length>3));}catch(e){return true;}};
 
  // --- "i fondi sono rialzisti o ribassisti sul petrolio?": il verso, in chiaro, poi la prova

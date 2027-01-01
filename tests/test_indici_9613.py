@@ -22,7 +22,7 @@ class CardIndici(unittest.TestCase):
 
     def test_oggi_solo_se_il_dato_e_di_oggi(self):
         s = leggi("js", "22_azioni.js")
-        self.assertIn('if((l&&l.g!=null)||!i.data||i.data==og)return T("Oggi");', s)
+        self.assertIn('const gd=l&&l.g!=null?l.gg||og:i.data;if(!gd||gd==og)return T("Oggi");', s)   # v9.798 anche il prezzo live ha il suo giorno
         self.assertIn('timeZone:"Europe/Rome"', s[s.index("const giornoIdx"):s.index("const giornoIdx") + 200])
 
     def test_aggiornamento_live_non_riscrive_l_etichetta_nel_numero(self):

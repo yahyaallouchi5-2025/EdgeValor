@@ -89,6 +89,44 @@ def split(righe, nomi):
     return sorted(out, key=lambda r: (r["d"], not r["nostro"]))
 
 
+# v9.798 (quarta ispezione, punto 10) I DATI CERTI DEL MESE: la fonte delle stime copre pochi giorni, e sul sito restava una voce sola (PPI),
+#   senza occupazione, inflazione e Fed che l'agenda conosce. Si completa con il calendario ufficiale: date di uscita FRED e riunioni
+#   delle banche centrali (agenda.py). Dove la stima c'e' vince la riga con la stima.
+DALL_AGENDA = {"fomc": "Fed, decisione sui tassi", "ecb": "BCE, decisione sui tassi", "us-nfp": "Occupazione (NFP) USA", "us-cpi": "Inflazione (CPI) USA",
+               "us-pce": "Inflazione (PCE) USA", "us-ppi": "Prezzi alla produzione (PPI) USA", "us-gdp": "PIL USA",
+               "us-retail-sales": "Vendite al dettaglio USA", "boe": "Bank of England, decisione sui tassi",
+               "boj": "Bank of Japan, decisione sui tassi", "boc": "Bank of Canada, decisione sui tassi",
+               "rba": "RBA (Australia), decisione sui tassi", "rbnz": "RBNZ (Nuova Zelanda), decisione sui tassi",
+               "snb": "SNB (Svizzera), decisione sui tassi"}
+MINIMO_30 = 3                   # sotto queste voci nei prossimi 30 giorni qualcosa non va: lo sa solo l'admin
+
+
+def completa_macro(macro, adesso, eventi=None):
+    """Aggiunge a macro le uscite dell'agenda ufficiale entro GIORNI che mancano (stesso codice, entro 4 giorni = gia' presente)."""
+    if eventi is None:
+        from . import agenda
+        eventi = agenda.ULTIMI or agenda.carica(adesso.replace(tzinfo=None), scarica_fn=lambda: None)[0]
+    da, a = adesso.strftime("%Y-%m-%dT%H:%MZ"), (adesso + timedelta(days=GIORNI)).strftime("%Y-%m-%dT%H:%MZ")
+    giorno = lambda t: datetime.fromisoformat(t[:10])
+    out = list(macro)
+    for e in eventi or []:
+        c, t = e.get("codice"), e.get("utc") or ((e.get("data") or "") + "T12:00Z")
+        if c not in DALL_AGENDA or not (da <= t < a):
+            continue
+        if any(m["codice"] == c and abs((giorno(m["utc"]) - giorno(t)).days) <= 4 for m in out):
+            continue
+        out.append({"utc": t, "valuta": e.get("valuta"), "codice": c, "nome": e.get("nome"), "nomeL": DALL_AGENDA[c], "periodo": "",
+                    "stima": None, "prec": None, "unita": "", "att": None, **({} if e.get("utc") else {"senzaOra": 1})})
+    return sorted(out, key=lambda m: m["utc"])
+
+
+def pochi(macro, adesso):
+    """Messaggio per l'admin se nei prossimi 30 giorni ci sono meno di MINIMO_30 dati macro, altrimenti None."""
+    fino = (adesso + timedelta(days=30)).strftime("%Y-%m-%dT%H:%MZ")
+    n = sum(1 for m in macro if m["utc"] < fino)
+    return None if n >= MINIMO_30 else "Calendario: solo %d dati macro nei prossimi 30 giorni (attesi almeno %d)." % (n, MINIMO_30)
+
+
 def _cache(cartella, adesso):
     try:
         with open(os.path.join(cartella, FILE), encoding="utf-8") as f:
@@ -137,6 +175,13 @@ def pubblica(cartella_sito, cartella=CARTELLA, adesso=None):
         macro = calendario_eco.settimana(adesso=adesso, giorni=GIORNI)
     except Exception:
         macro = []
+    try:
+        macro = completa_macro(macro, adesso)
+    except Exception as e:
+        log.warning("calendario unico: agenda ufficiale non unita (%s)", type(e).__name__)
+    avviso = pochi(macro, adesso)
+    if avviso:
+        log.warning("%s", avviso)
     try:                                                   # v9.334 dati usciti nelle ultime 40 ore (previsto e
         usciti = calendario_eco.settimana(adesso=adesso - timedelta(hours=38), giorni=38 / 24)   # precedente per l'esito)
     except Exception as e:

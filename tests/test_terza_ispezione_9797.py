@@ -5,7 +5,7 @@ import pathlib
 import shutil
 import subprocess
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 R = pathlib.Path(__file__).resolve().parent.parent
 leggi = lambda *p: (R.joinpath(*p)).read_text(encoding="utf-8")
@@ -80,6 +80,50 @@ class Pagina(unittest.TestCase):
         self.assertIn('if (q.get("prova") && !(await ammesso(', f)
         self.assertNotIn('esci({ esito: "ok", p })', f)
         self.assertLess(f.index('if (q.get("prova") && !(await ammesso('), f.index('if (q.get("prova") == "ore"'))
+
+
+class QuartaIspezione(unittest.TestCase):
+    ORA = datetime(2027, 1, 1, 18, 0, tzinfo=timezone.utc)
+
+    def test_calendario_completato_dalle_date_ufficiali(self):
+        from cot_radar import agenda as A, calendario_unico as U
+        usa = [A._evento(c, g, g + "T13:30Z") for c, g in (("us-nfp", "2027-01-08"), ("us-cpi", "2027-01-13"), ("us-ppi", "2027-01-14"), ("us-claims", "2027-01-07"))]
+        solo = [{"utc": "2027-01-14T13:30Z", "valuta": "USD", "codice": "us-ppi", "nome": "PPI USA", "stima": 0.2}]
+        m = U.completa_macro(solo, self.ORA, A.gratuito(self.ORA.date(), lambda o: usa))
+        codici = [x["codice"] for x in m]
+        self.assertEqual(codici.count("us-ppi"), 1)                                   # la riga con la stima resta
+        self.assertEqual([x for x in m if x["codice"] == "us-ppi"][0]["stima"], 0.2)
+        for c in ("us-nfp", "us-cpi", "fomc"):
+            self.assertIn(c, codici)
+        self.assertNotIn("us-claims", codici)                                         # settimanale: rumore
+        self.assertEqual(m, sorted(m, key=lambda x: x["utc"]))
+        self.assertIsNone(U.pochi(m, self.ORA))
+        self.assertIn("solo 1", U.pochi(solo, self.ORA))
+
+    def test_il_precedente_e_una_variazione(self):
+        from cot_radar import calendario_eco as E
+        righe = [["2026-12-11T13:30Z", "US", "inf", "PPI", "nov 2026", 0.2, 0.3, 0.1, "%"], ["2027-01-14T13:30Z", "US", "inf", "PPI", "dic 2026", None, None, 160.254, ""]]
+        self.assertEqual(E._percento(160.254, "US", "PPI", "2027-01-14T13:30Z", righe), 0.3)
+        self.assertIsNone(E._percento(160.254, "US", "PPI", "2026-12-01T13:30Z", righe))
+        self.assertEqual(E._percento(2.9, "US", "CPI", "2027-01-14T13:30Z", righe), 2.9)
+        self.assertEqual(E._percento(160, "US", "NFP", "2027-01-14T13:30Z", righe), 160)
+
+    def test_quadro_petrolio_sul_barile(self):
+        from cot_radar import agente_quadro as Q
+        etf = [["2026-01-%02d" % i, 10, 11, 9, 10 + i / 10] for i in range(1, 29)]
+        spot = {"2026-01-%02d" % i: 60 + i for i in range(1, 26)}
+        spot.update({"2025-%02d-%02d" % (m, g): 60 for m in range(1, 13) for g in range(1, 28)})
+        o = Q.barile("USO.US", etf, spot)
+        self.assertEqual(round(o[24][4], 6), 85)
+        self.assertAlmostEqual(o[27][4] / o[24][4], etf[27][4] / etf[24][4])         # dopo l'ultimo dato ufficiale: le variazioni dell'ETF
+        self.assertIs(Q.barile("UNG.US", etf, spot), etf)
+        self.assertIs(Q.barile("USO.US", etf, {}), etf)
+
+    def test_pagina(self):
+        a, s, c = leggi("web", "js", "22_azioni.js"), leggi("web", "js", "10c_stag_smart.js"), leggi("web", "stile.css")
+        self.assertIn("const gd=l&&l.g!=null?l.gg||og:i.data", a)
+        self.assertIn("passo<.15?2:passo<1.5?1:0", s)
+        self.assertIn("@media (min-width:1320px){#stag .vfcomandi .vfriga{flex-wrap:nowrap}", c)
 
 
 if __name__ == "__main__":

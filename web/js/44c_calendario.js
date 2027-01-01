@@ -21,7 +21,7 @@
  const num=(v,u)=>v==null?"":Number(v).toLocaleString(EB_LOC,{maximumFractionDigits:2})+(u=="K"?(EB_LANG=="en"?"K":" mila"):esc(u||""));
  // eventi di tutti i tipi in una lista sola: {g giorno, o ordinamento, ora, tipo, et etichetta, nome, sotto, dx, vai}
  function eventi(D){const out=[];
-  (D.macro||[]).forEach(e=>{const [g,h]=roma(e.utc);out.push({g,o:h,ora:h,tipo:"macro",et:e.valuta,nome:e.nomeL||e.nome,sotto:e.periodo||"",
+  (D.macro||[]).forEach(e=>{const [g,h]=roma(e.utc);out.push({g,o:e.senzaOra?"":h,ora:e.senzaOra?"":h,tipo:"macro",et:e.valuta,nome:e.nomeL||e.nome,sotto:e.periodo||"",
    dx:[e.stima!=null?`Stima <b>${num(e.stima,e.unita)}</b>`:"",e.prec!=null?`Prec. ${num(e.prec,e.unita)}`:""].filter(Boolean).join(" &middot; ")});});
   (D.utili||[]).forEach(e=>out.push({g:e.d,o:e.quando=="prima"?"00:00":e.quando=="dopo"?"23:58":"23:59",ora:e.quando=="prima"?"Prima":e.quando=="dopo"?"Dopo":"&ndash;",
    tipo:"utili",et:"Conti",nome:e.n,sotto:e.t,   // "prima"/"dopo" sono gia' nella colonna dell'ora: niente doppione

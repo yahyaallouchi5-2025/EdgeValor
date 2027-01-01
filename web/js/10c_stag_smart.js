@@ -107,7 +107,8 @@ try{(function(){
   const linea=(da,a_)=>c.slice(da,a_+1).map((v,k)=>`${X(da+k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
   // griglia: il 100 di oggi (tratteggiato) e due livelli intermedi
   const passo=(hi-lo)/3,liv=[lo+passo,lo+2*passo,100].filter(v=>v>lo&&v<hi).filter((v,i,A)=>A.every((u,j)=>j==i||u!=100||Math.abs(v-100)>passo*0.3));
-  let g=liv.map(v=>`<line class="sgs-gr${v==100?" z":""}" x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="sgs-ax" x="${L-7}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${fx(v,0)}</text>`).join("");
+  const DEC=passo<.15?2:passo<1.5?1:0;   // v9.798 su EUR/GBP la curva si muove di pochi decimi: con zero decimali l'asse scriveva "100, 100, 100"
+  let g=liv.map(v=>`<line class="sgs-gr${v==100?" z":""}" x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="sgs-ax" x="${L-7}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${fx(v,v==100?0:DEC)}</text>`).join("");
   // mesi: tacca a ogni inizio mese dopo oggi, nome breve al centro del mese (solo se c'e' spazio)
   const inizi=[0,31,59,90,120,151,181,212,243,273,304,334];
   for(let m=0;m<12;m++){const d=(inizi[m]-o+365)%365,fine=(inizi[(m+1)%12]-o+365)%365||365;

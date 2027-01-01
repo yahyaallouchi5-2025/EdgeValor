@@ -64,6 +64,46 @@ GUIDE = {"DXY": "DXY.INDX", "SP500": "GSPC.INDX", "WTI": "USO.US", "GOLD": "XAUU
 ANNI_MESI = 25                      # la stessa finestra della risposta sulla stagionalita' (web/agente/3_ragiona.js, stagPeriodo)
 
 
+# v9.798 (quarta ispezione, punto 8) IL PETROLIO E' IL BARILE, NON L'ETF: nel 2026 USO ha fatto +97% e il barile +41%, perche' l'ETF tiene future che
+#   si rinnovano ogni mese. Nel quadro le candele di USO e BNO si riportano sul prezzo ufficiale (FRED/EIA, ramo storico), come nell'agente (3_ragiona.js)
+BARILE = {"USO.US": "DCOILWTICO.csv", "BNO.US": "DCOILBRENTEU.csv"}
+
+
+def _spot(nome):
+    """{giorno: prezzo del barile} dall'archivio storico, {} se il file manca."""
+    import csv
+    from . import storico
+    f = os.path.join(storico.CARTELLA, nome)
+    if not os.path.exists(f):
+        return {}
+    out = {}
+    with open(f, encoding="utf-8") as fh:
+        for x in csv.reader(fh):
+            try:
+                v = float(x[1])
+            except (ValueError, IndexError):
+                continue
+            if v > 0:
+                out[x[0]] = v
+    return out
+
+
+def barile(sim, d, spot=None):
+    """Le righe [giorno, o, h, l, c] dell'ETF riportate sul prezzo del barile; dopo l'ultimo dato ufficiale valgono le variazioni dell'ETF."""
+    if sim not in BARILE:
+        return d
+    s = _spot(BARILE[sim]) if spot is None else spot
+    if len(s) < 300:
+        return d
+    f, out = None, []
+    for r in sorted((r for r in d or [] if r and len(r) > 4 and r[4] and r[4] > 0), key=lambda r: r[0]):
+        if r[0] in s:
+            f = s[r[0]] / r[4]
+        if f:
+            out.append([r[0]] + [x * f if x else x for x in r[1:5]] + list(r[5:]))
+    return out or d
+
+
 def _pulisci(d):
     """[[giorno, o, h, l, c], ...] -> [(giorno, chiusura)] in ordine, senza valori mancanti o a zero."""
     return sorted((r[0], float(r[4])) for r in d or [] if r and len(r) > 4 and r[4] and r[4] > 0)
@@ -215,6 +255,7 @@ def calcola(d1, smart=None, forn=None, lunghe=None):
     m, nuovi = {}, forniture.simboli(forn) if forn else set()
     if lunghe:
         d1 = {s: _unisci(sorted(d or [], key=lambda r: r[0]), lunghe.get(s)) for s, d in d1.items()}
+    d1 = {s: barile(s, d) for s, d in d1.items()}
     for sym, d in sorted(d1.items()):
         if sym not in MERCATI and sym not in nuovi:
             continue

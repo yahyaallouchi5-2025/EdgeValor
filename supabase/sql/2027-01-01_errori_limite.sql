@@ -1,0 +1,6 @@
+-- 1/1/2027, quarta ispezione (punto 5): segnala_errore accettava 500 righe l'ora da chiunque, quindi un solo visitatore poteva riempire il registro
+-- e nascondere gli errori veri. Ora c'e' un massimo per visitatore (utente, oppure impronta dell'indirizzo di rete: l'indirizzo non si salva).
+-- Applicata come migrazione "errori_limite_per_visitatore". Le soglie stanno solo nel database.
+--   privato.errori_limite (chi, ora, n)    una riga per visitatore
+--   privato.ip_chiamante()                 indirizzo di chi chiama, prima quello scritto da Cloudflare
+--   public.segnala_errore(sezione, testo)  conta, poi scrive in privato.errori_terminale

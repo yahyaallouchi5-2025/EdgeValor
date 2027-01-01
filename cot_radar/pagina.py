@@ -491,6 +491,11 @@ def build(data_source=load_all, demo=False, sito=False):
             from . import calendario_eco
             agenda_out["settimana"] = calendario_eco.settimana()
             log.info("agenda: %d dati macro della settimana con stima e precedente", len(agenda_out["settimana"]))
+            from . import calendario_unico as CU                 # v9.798 pochi dati nel mese = calendario rotto: lo sa solo l'admin
+            _ora = datetime.now(timezone.utc)
+            _pochi = CU.pochi(CU.completa_macro(calendario_eco.settimana(giorni=CU.GIORNI), _ora), _ora)
+            if _pochi:
+                controlli.append({"livello": "WARNING", "fonte": "Calendario economico", "messaggio": _pochi})
         except Exception:
             log.warning("dati della settimana non letti:\n%s", traceback.format_exc())
     log.info("Calcolo fatto: %d strumenti, %d coppie, mercato %s", len(assets), len(pairs), "si" if market else "no")

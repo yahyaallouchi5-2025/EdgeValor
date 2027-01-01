@@ -334,13 +334,27 @@ GIORNI_NASTRO = 8
 PAESI_NASTRO = dict(NOMI_PAESI, UK="Regno Unito", GB="Regno Unito")   # nel nastro come nell'agenda ("CPI Regno Unito")
 
 
+PERCENTI = {"CPI", "CPI core", "PCE", "PCE core", "PPI", "PIL", "Vendite"}     # si leggono in percento: un valore sopra LIVELLO e' il livello di un indice
+LIVELLO = 40.0
+
+
+def _percento(v, paese, sigla, prima, righe):
+    """v9.798 (quarta ispezione, punto 11): il precedente del PPI era 160,254, cioe' l'indice e non la variazione. Se v e' un livello si usa
+    l'ultimo valore uscito in percento della stessa serie, altrimenti None (meglio nessun numero che uno sbagliato)."""
+    if sigla not in PERCENTI or v is None or abs(v) < LIVELLO:
+        return v
+    usciti = [r for r in righe if r[1] == paese and r[3] == sigla and r[0] < prima and r[6] is not None and abs(r[6]) < LIVELLO]
+    return max(usciti, key=lambda r: r[0])[6] if usciti else None
+
+
 def settimana(cartella=CARTELLA, adesso=None, giorni=GIORNI_NASTRO):
     """Dati ad alto impatto da adesso a +giorni: [{"utc", "valuta", "codice", "nome", "nomeL", "periodo", "stima", "prec", "unita"}].
     Una sola uscita per (paese, dato, periodo): la stima flash, quella che muove il mercato. Mai bloccante: [] se vuoto."""
     adesso = adesso or datetime.now(timezone.utc)
     da, a = (adesso - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%MZ"), (adesso + timedelta(days=giorni)).strftime("%Y-%m-%dT%H:%MZ")
     out, visti = [], set()
-    for r in sorted(_leggi(cartella)["ev"].values()):
+    righe = sorted(_leggi(cartella)["ev"].values())
+    for r in righe:
         t, paese, _fam, sigla, periodo, est, _act, prev, unita = r[:9]
         if not (da <= t < a) or paese not in PAESI:
             continue
@@ -350,6 +364,8 @@ def settimana(cartella=CARTELLA, adesso=None, giorni=GIORNI_NASTRO):
         if k in visti:
             continue
         visti.add(k)
+        est, prev, _act = (_percento(x, paese, sigla, t, righe) for x in (est, prev, _act))
+        unita = unita or ("%" if sigla in PERCENTI else "")
         out.append({"utc": t, "valuta": PAESI[paese], "codice": CODICI.get((paese, sigla), "eo-%s-%s" % (paese.lower(), sigla)),
                     "nome": "%s %s" % (CORTI.get(sigla, NOMI_NASTRO.get(sigla, sigla)), PAESI_NASTRO.get(paese, paese)),
                     "nomeL": "%s %s" % (NOMI_NASTRO.get(sigla, sigla), PAESI_NASTRO.get(paese, paese)),

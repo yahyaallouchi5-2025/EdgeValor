@@ -9,7 +9,9 @@
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{};
  let L="it";const tx=(i,e)=>L=="en"?e:i;                       // lingua della RISPOSTA (quella in cui scrive l'utente)
  const loc=()=>L=="en"?"en-US":"it-IT";
- const nu=(n,d=0)=>n==null||isNaN(n)?"–":(+(+n).toFixed(d)||0).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"}).replace("-","−");
+ // v9.798 arrotonda come a mano, anche sui negativi: -1,65 e' -1,7 (toFixed dava -1,6, e la scheda Portafogli -1,7)
+ const tondo=(n,d)=>{const k=10**(d||0);return Math.sign(n)*Math.round(Math.abs(n)*k*(1+1e-12)+1e-9)/k;};
+ const nu=(n,d=0)=>n==null||isNaN(n)?"–":(tondo(+n,d)||0).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"}).replace("-","−");
  const nz=(n,d=1)=>nu(n,Math.abs(n-Math.round(n))<.05?0:d);          // 2 e non 2,0
  // "il 2%", "l'1%", "l'8%", "dell'11%": pcA("di",1) -> "dell'1%"
  const pcA=(pr,t)=>{t=String(t);if(L=="en")return t+"%";if(t[0]=="0")return ({"":"lo ",di:"dello ",a:"allo ",da:"dallo ",su:"sullo ",in:"nello "})[pr||""]+t+"%";const e=/^(1|11)(,\d+)?$/.test(t)||/^8/.test(t);return ({"":["l'","il "],di:["dell'","del "],a:["all'","al "],da:["dall'","dal "],su:["sull'","sul "],in:["nell'","nel "]})[pr||""][e?0:1]+t+"%";};

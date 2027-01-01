@@ -216,6 +216,9 @@ def interno():
     return out
 
 
+ULTIMI = []                     # v9.798 gli eventi letti in questo giro: li riusa calendario_unico senza richiamare la FRED
+
+
 def carica(adesso=None, scarica_fn=scarica, cache=CACHE, fred_fn=None):
     """(eventi normalizzati, fonte): financecalendar (se torna a rispondere) -> calendario gratuito + copia salvata."""
     grezzi = scarica_fn()
@@ -232,6 +235,7 @@ def carica(adesso=None, scarica_fn=scarica, cache=CACHE, fred_fn=None):
                 json.dump(eventi, f, ensure_ascii=False)
         except OSError as e:
             log.warning("copia dell'agenda non salvata (%s)", e)
+        ULTIMI[:] = eventi
         return eventi, "financecalendar"
     # v7.31 fonte giu' (da novembre 2026 financecalendar chiede un abbonamento: risposta 401): calendario GRATUITO
     # (FRED + banche centrali + eventi principali), piu' gli eventi della copia salvata che quello non ha.
@@ -243,6 +247,7 @@ def carica(adesso=None, scarica_fn=scarica, cache=CACHE, fred_fn=None):
         copia = []
     presenti = {(e["codice"], e["data"]) for e in eventi}
     eventi += [e for e in copia if (e.get("codice"), e.get("data")) not in presenti]
+    ULTIMI[:] = eventi
     return eventi, "FRED e banche centrali"
 
 

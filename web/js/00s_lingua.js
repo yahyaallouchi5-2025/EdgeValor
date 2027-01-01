@@ -30,6 +30,7 @@ Object.assign(EB_EN,{
 "filtro di mercato: S&P # #% sopra la media a # giorni.":"market filter: S&P # #% above the #-day average.",
 "filtro di mercato: S&P # #% sotto la media a # giorni":"market filter: S&P # #% below the #-day average",
 "filtro di mercato: S&P # #% sotto la media a # giorni.":"market filter: S&P # #% below the #-day average.",
+"Fed, decisione sui tassi":"Fed, rate decision","BCE, decisione sui tassi":"ECB, rate decision","Bank of England, decisione sui tassi":"Bank of England, rate decision","Bank of Japan, decisione sui tassi":"Bank of Japan, rate decision","Bank of Canada, decisione sui tassi":"Bank of Canada, rate decision","RBA (Australia), decisione sui tassi":"RBA (Australia), rate decision","RBNZ (Nuova Zelanda), decisione sui tassi":"RBNZ (New Zealand), rate decision","SNB (Svizzera), decisione sui tassi":"SNB (Switzerland), rate decision","Occupazione (NFP) USA":"US jobs report (NFP)","Inflazione (CPI) USA":"US inflation (CPI)","Inflazione (PCE) USA":"US inflation (PCE)","Vendite al dettaglio USA":"US retail sales",
 "nel #":"in #","Nel #":"In #",
 "Trend #% sopra la media a # giorni · volatilità #% · COT # (informativo)":"Trend #% above the #-day average · volatility #% · COT # (informative)",
 "trend #% sopra la media a # giorni · volatilità #% · COT # (informativo)":"trend #% above the #-day average · volatility #% · COT # (informative)",
