@@ -349,7 +349,7 @@
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   // v9.753 IL GIUDICE (7_lettore.js): la risposta che sta per uscire risponde alla domanda? Se no se ne prepara un'altra
   if(A.lt&&A.lt.secondo&&fuori&&!opz.interno&&!opz.pm&&!opz.una&&!opz.seg&&!(fb&&r&&r.prudente)){const w=await A.lt.secondo(q,r,opz.passo);if(w){r=w;M.r=w;}}
-  if((fb&&r&&r.prudente&&!r.via||r&&r.fuoriTema)&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
+  if((fb&&r&&r.prudente&&!r.via&&!r.prezzo||r&&r.fuoriTema)&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
   if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
   // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
   try{const w=A.gd&&fuori?A.gd.onesta(q,r):r;return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}

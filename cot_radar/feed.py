@@ -67,7 +67,9 @@ FONTI = {
     "rba": ("Banca centrale australiana", "Reserve Bank of Australia", "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", "en", ["AUD"], 1, True, True),
     # --- GIORNALI. Yahoo: acceso da Ya il 1/1/2027, solo con parole nostre (vedi _riscrivi e copiata). Investing: spento finche' non c'e' il consenso
     # v9.763 il flusso generale di Yahoo (news/rssindex) e' stato chiuso da loro il 6/10/2026 e risponde 404: questo e' quello pubblico per simboli, con indici, grandi titoli, oro, petrolio, Bitcoin e cambio
-    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,NVDA,AAPL,MSFT,TSLA,AMZN,GC%3DF,CL%3DF,BTC-USD,EURUSD%3DX&region=US&lang=en-US", "en", [], 2, True, False),
+    # v9.769 ogni indirizzo da' solo le ultime 20 e i grandi titoli coprivano tutto: tre elenchi (borse e aziende, materie prime, cambi e crypto), tre richieste l'ora in tutto. "|" separa gli indirizzi
+    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "|".join("https://feeds.finance.yahoo.com/rss/2.0/headline?s=" + s + "&region=US&lang=en-US" for s in (
+        "%5EGSPC,%5EIXIC,%5EDJI,%5ETNX,NVDA,AAPL,MSFT,TSLA,AMZN", "GC%3DF,SI%3DF,CL%3DF,BZ%3DF,NG%3DF,HG%3DF", "EURUSD%3DX,JPY%3DX,DX-Y.NYB,BTC-USD,ETH-USD")), "en", [], 2, True, False),
     "benzinga": ("Benzinga", "Benzinga", "", "en", [], 2, True, False),                                  # indirizzo vuoto: la legge notizie-parole, e solo se c'e' la chiave BENZINGA_API_KEY
     "investing": ("Investing.com", "Investing.com", "https://it.investing.com/rss/news.rss", "it", [], 2, False, False),
 }
@@ -241,6 +243,15 @@ def _scarica(url, segno=None):
     return None, segno
 
 
+def _tutti(scarica, url, segno):
+    """Una fonte con piu' indirizzi ("a|b|c"): si leggono uno alla volta e si uniscono. None solo se non risponde nessuno."""
+    if "|" not in url:
+        return scarica(url, segno)
+    esiti = [scarica(u, None) for u in url.split("|")]
+    testi = [t for t, _ in esiti if t]
+    return ("\n".join(testi), None) if testi else esiti[0]
+
+
 def _verbali(v):
     """Verbali della Fed: il titolo dice solo la data. Dal documento (pubblico dominio) si prendono le frasi su rischi, inflazione e tassi: l'agente ragiona su quelle."""
     doc = _scarica(v["u"])[0]
@@ -293,7 +304,7 @@ def parole_nostre(oidc):
 
 def _riscrivi(nuove, online, parole):
     """Le notizie nuove con parole nostre e senza doppioni. `nuove` dalla piu' vecchia; `online` = quelle gia' pubblicate. Ritorna (tenute, id da non rileggere piu', giornali rimasti senza risposta)."""
-    tenute, via, mute = [], [], []
+    tenute, via, mute, perche = [], [], [], {"doppie": 0, "non un fatto": 0, "poco importanti": 0, "troppo simili": 0}      # perche' una notizia non esce: solo i conti, mai i titoli
     def vicina(a, b): return abs(_ore(a["d"]) - _ore(b["d"])) <= 48   # noqa: E704
     def dice(v): return [x for x in (v["t"], v.get("en"), v.get("it")) if x]   # noqa: E704
     # 1) doppioni evidenti: le stesse parole. Vince chi e' uscita prima
@@ -301,6 +312,7 @@ def _riscrivi(nuove, online, parole):
     for v in nuove:
         if any(vicina(v, w) and any(stessa(a, b, .75, 4) for a in dice(v) for b in dice(w)) for w in online + da_fare):
             via.append(v["id"])
+            perche["doppie"] += 1
         else:
             da_fare.append(v)
     for g in range(0, len(da_fare), A_VOLTA):
@@ -315,17 +327,20 @@ def _riscrivi(nuove, online, parole):
                     mute.append(v)
                 elif any(w["f"] != v["f"] and vicina(v, w) and any(stessa(a, b) for a in dice(v) for b in dice(w)) for w in online + tenute):
                     via.append(v["id"])
+                    perche["doppie"] += 1
                 else:
                     tenute.append(v)
                 continue
             if x["d"] or giornale and (not x["k"] or x["g"] < 3):     # stesso fatto gia' preso, oppure non e' un fatto che conta
                 via.append(v["id"])
+                perche["doppie" if x["d"] else "non un fatto" if not x["k"] else "poco importanti"] += 1
                 continue
             buona = len(x["it"]) > 20 and len(x["en"]) > 20 and not copiata(v["t"], x["en"]) and not copiata(v["t"], x["it"])
             if buona:
                 v.update(it=x["it"], en=x["en"])
             elif giornale:
                 via.append(v["id"])
+                perche["troppo simili"] += 1
                 continue
             v["p"] = 1
             m = [k for k in x["m"] if k in MERCATI]
@@ -335,7 +350,7 @@ def _riscrivi(nuove, online, parole):
             if giornale:
                 v.update(t=v["en"], r="", l="en", n=x["g"] + (1 if v["m"] or x["a"] else 0))
             tenute.append(v)
-    return tenute, via, mute
+    return tenute, via, mute, perche
 
 
 def _da_benzinga(r, ora):
@@ -365,7 +380,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     viste = {k: d for k, d in (prima.get("via") or {}).items() if d >= limite} if buona else {}      # gia' valutate e non pubblicate: non si rileggono
     turno = [k for k in accese if FONTI[k][2] and tocca(k, ora, letto.get(k))]
     with ThreadPoolExecutor(6) as ex:
-        esiti = dict(zip(turno, ex.map(lambda k: scarica(FONTI[k][2], vs.get(k) if letto.get(k) else None), turno)))
+        esiti = dict(zip(turno, ex.map(lambda k: _tutti(scarica, FONTI[k][2], vs.get(k) if letto.get(k) else None), turno)))
     perche = {k: esiti[k][1][1] for k in esiti if esiti[k][0] is None and isinstance(esiti[k][1], list) and len(esiti[k][1]) == 2 and isinstance(esiti[k][1][1], str) and not isinstance(esiti[k][1][0], str)}
     segni = {k: (esiti[k][1] if k in esiti and k not in perche else vs.get(k)) for k in accese if (esiti[k][1] if k in esiti and k not in perche else vs.get(k))}
     letto.update({k: adesso for k in turno})
@@ -400,7 +415,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     una = [v for v in una if not (v["f"] == "casabianca" and v not in schede and any(abs(_ore(v["d"]) - _ore(s["d"])) < .75 and set(v["m"]) & set(s["m"]) for s in schede))]
     # parole nostre e doppioni: prima chi e' uscita prima
     online, nuove = [v for v in reversed(una) if v.get("p")], [v for v in reversed(una) if not v.get("p")]
-    tenute, via, mute = _riscrivi(nuove, online, parole)
+    tenute, via, mute, motivi = _riscrivi(nuove, online, parole)
     viste.update({i: adesso for i in via})
     for k in {v["f"] for v in mute}:                                 # il giornale senza risposta si rilegge per intero al giro dopo
         segni.pop(k, None)
@@ -420,7 +435,9 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
         out.append(v)
     out = out[:MASSIMO]
     if nuove:
-        stato["parole nostre"] = f"{sum(1 for v in tenute if v.get('en'))} scritte, {len(via)} scartate o doppie, {len(mute)} in attesa"
+        stato["parole nostre"] = f"{sum(1 for v in tenute if v.get('en'))} scritte, {len(via)} scartate, {len(mute)} in attesa"
+        if via:
+            stato["scartate perche'"] = ", ".join(f"{n} {k}" for k, n in motivi.items() if n)
     r = {"v": VERSIONE, "agg": adesso, "fonti": {k: [FONTI[k][0], FONTI[k][1]] for k in accese}, "segni": segni, "letto": letto, "via": viste, "stato": stato, "L": out}
     if not out and vecchie and turno and all(esiti[k][0] is None for k in turno):      # nessun portale raggiungibile: problema nostro di rete, si tiene tutto com'era
         log.warning("feed: nessuna notizia raccolta, resta il file di prima (%s)", json.dumps(stato))

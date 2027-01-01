@@ -145,6 +145,20 @@ class Feed(unittest.TestCase):
         self.assertEqual(r["L"], [1])
         self.assertTrue(os.path.exists(os.path.join(d, "feed.json")))
 
+    def test_piu_indirizzi_e_motivi_degli_scarti(self):
+        # v9.769: Yahoo si legge in tre elenchi; se uno non risponde valgono gli altri, e per ogni scarto si sa il motivo (mai il titolo)
+        self.assertEqual(len(F.FONTI["yahoo"][2].split("|")), 3)
+        letti = []
+        def scarica(u, s=None):
+            letti.append(u)
+            return (None, [s, "risponde 500"]) if u.endswith("b") else (u, None)
+        self.assertEqual(F._tutti(scarica, "https://x/a|https://x/b|https://x/c", None)[0], "https://x/a\nhttps://x/c")
+        self.assertEqual(len(letti), 3)
+        self.assertIsNone(F._tutti(lambda u, s=None: (None, [s, "risponde 500"]), "https://x/a|https://x/b", None)[0])
+        r = self.giro(lambda c: {"v": [{"n": n["n"], "k": 0, "d": 0, "g": 1, "it": "", "en": "", "m": [], "a": []} for n in c.get("note", [])]})
+        self.assertEqual(r["stato"]["scartate perche'"], "1 non un fatto")
+        self.assertNotIn("iPhone", str(r["stato"]))
+
     def test_la_funzione_delle_parole_nostre(self):
         nodo = shutil.which("node")
         if not nodo:
