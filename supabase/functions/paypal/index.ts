@@ -56,7 +56,7 @@ const pp = async (t: string, percorso: string, metodo = "GET", corpo?: unknown) 
 
 // v8.18 fa partire subito il giro delle email (conferma attivazione / annullamento) senza aspettare l'ora piena.
 // Il giro e' protetto dal database (al massimo uno ogni 5 minuti, mai doppioni): se non parte ora, parte al giro orario.
-const giroEmail = () => fetch(`${URL_DB}/functions/v1/email-abbonamento`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+const giroEmail = () => fetch(`${URL_DB}/functions/v1/email-abbonamento`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${CHIAVE_DB}` }, body: "{}" })
   .then((r) => r.body?.cancel()).catch(() => {});
 
 // utente loggato (dal gettone Supabase mandato dal terminale); null se non valido
@@ -82,6 +82,13 @@ async function allinea(t: string, id: string, chi: string | null) {
   if (chi && chi != proprietario) throw new Error("abbonamento di un altro utente");
   if (noto?.stato == "RIMBORSATO") return { stato: "RIMBORSATO", fino: null };          // rimborsato/contestato: non si riattiva
   const stato = String(s.status || "");                                                  // ACTIVE, CANCELLED, SUSPENDED, EXPIRED, APPROVAL_PENDING
+  // v9.799 (quarta ispezione, punto 6) ACTIVE vuol dire "abbonamento approvato", non "pagato": se il primo addebito e' gia' fallito (carta rifiutata) PayPal lascia lo stato ACTIVE
+  //   con un importo in sospeso. In quel solo caso Premium aspetta: quando il pagamento riesce arriva PAYMENT.SALE.COMPLETED, che ripassa di qui. Chi ha pagato non aspetta mai.
+  const bi = s.billing_info || {};
+  if (stato == "ACTIVE" && !bi.last_payment && !noto && (Number(bi.failed_payments_count || 0) > 0 || Number(bi.outstanding_balance?.value || 0) > 0)) {
+    console.warn(`paypal: ${id} approvato ma primo pagamento non riuscito, Premium in attesa`);
+    return { stato: "IN_ATTESA", piano, fino: null };
+  }
   const fino = await rpc("paypal_registra", { p_id: id, p_utente: proprietario, p_piano: piano, p_stato: stato,
     p_fino: s.billing_info?.next_billing_time || null });
   // v9.18 importo dell'ultimo pagamento (per le email: con l'offerta stagionale il primo anno costa meno)

@@ -1,0 +1,2 @@
+-- 1/1/2027, quarta ispezione (punto 4): il limite di tentativi di public.email_stato contava l'indirizzo scritto dal visitatore (x-forwarded-for), che si puo' inventare.
+-- Ora usa privato.ip_chiamante() (indirizzo scritto dalla rete) e ne salva solo l'impronta. Applicata come "email_stato_indirizzo_non_falsificabile". Le soglie stanno solo nel database.

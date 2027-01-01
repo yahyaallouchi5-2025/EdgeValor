@@ -262,6 +262,11 @@ def proteggi_azioni(dest):
     if not os.path.isdir(dest):
         return 0
     n = 0
+    try:                                    # v9.800 che cosa fa ogni azienda: un file aperto a tutti, creato prima di proteggere i profili
+        from . import chi_sono
+        chi_sono.crea(dest)
+    except Exception as e:                  # noqa: BLE001 - mai bloccante
+        log.warning("chi sono non creato: %s", type(e).__name__)
     for nome in AZ_VIA:
         try:
             os.remove(os.path.join(dest, nome))

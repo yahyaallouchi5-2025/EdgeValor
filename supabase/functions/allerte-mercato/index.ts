@@ -26,6 +26,7 @@
 // MAI ARRETRATI: si avvisa solo di cambi degli ultimi 2 giorni; il VIX alla prima lettura scrive lo stato senza avvisare.
 // Interruttore generale: privato.interruttori 'allerte' (spento = nessun utente). SEGRETI solo nei secret di Supabase.
 // PROVA: GET ?stato=1 -> {ok, vix}; GET ?prova=1 -> quanti dati delle azioni si leggono (nessun invio).
+import { chiuso, nostro } from "../_comune/giro.ts";   // v9.799 chi puo' far partire un giro
 import webpush from "npm:web-push@3.6.7";
 
 const URL_DB = Deno.env.get("SUPABASE_URL")!;
@@ -476,6 +477,7 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true, segnali: (v?.reg?.aperti || []).length, segnali_chiusi: (v?.reg?.chiusi || []).length, forza: (i?.titoli || []).filter((x) => typeof x.pt == "number").length, gruppi: (g?.titoli || []).length, investitori: (m?.investitori || []).length, posizioni: (m?.investitori || []).reduce((s, x) => s + (x.pos || []).length, 0) });
     }
     if (q.get("stato")) { const v = await daVix(true).catch(() => null); return Response.json({ ok: true, vix: v?.vix ?? null, stato: v?.stato ?? null }); }
+    if (!(await nostro(req))) return chiuso();           // v9.799 il giro completo lo fa solo l'orologio del database; ?prova e ?stato leggono e basta
     const A: Avviso[] = [];
     for (const [nome, f] of [["stati", daStati], ["cot", daCot], ["vix", async () => { await daVix(); return []; }]   /* v9.464 il VIX resta solo come stato: l'avviso e' quello del Clima */] as [string, () => Promise<Avviso[]>][]) {
       try { A.push(...await f()); } catch (e) { (esito.errori as number)++; console.error("[mercato]", nome, String(e).slice(0, 160)); }

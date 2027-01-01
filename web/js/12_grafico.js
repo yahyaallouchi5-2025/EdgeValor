@@ -444,7 +444,23 @@ function chiaveCandele(spec){
 function giornoUscitaCot(d){return new Date(Date.parse(d+"T12:00Z")+(d>="2026-12-14"?2:3)*864e5).toISOString().slice(0,10);}
 // v9.62 posizione VERA settimana per settimana (D.pos, 3 anni, dal file a richiesta; sul PC anche D.assets[k].pos).
 //   Coppia = base meno quotata (stessa regola del punteggio), strumenti invertiti col segno cambiato. Data = venerdi' d'uscita.
-function storicoPos(spec){const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null;
+// v9.799 (Ya, 1/1/2027: "come mai l'indicatore non copre a parita' del prezzo presente?") LA STORIA PRIMA DEL 2020.
+//   D.posL = {mercato: [[data, fondi, commerciali]]} dei report prima di quelli del file generale, dal 1992 (euro dal 1999).
+//   ebStoriaCot(spec) scarica solo i mercati del grafico aperto (coppia = due file, circa 15 KB l'uno, protetti come il
+//   resto) -> true se e' arrivato qualcosa di nuovo. Un file mancante non blocca niente: resta la storia dal 2020.
+//   DEBUG (F12): await ebStoriaCot("a:GOLD"); D.posL.GOLD[0]
+window.ebStoriaCot=(function(){const Q={};
+ const uno=k=>{if(Q[k])return Q[k];if(!/^[A-Z0-9]{2,12}$/.test(k))return Promise.resolve(false);
+  return Q[k]=fetch("storia_cot/"+k+".json").then(r=>{if(r.status==404)return null;if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(premJ)
+   .then(j=>{if(!j||!j.d0||!Array.isArray(j.g)||!j.g.length||j.s.length!=j.g.length)return false;const L=[];let t=Date.parse(j.d0+"T12:00Z");
+     for(let i=0;i<j.g.length;i++){t+=j.g[i]*864e5;const r=[new Date(t).toISOString().slice(0,10),j.s[i]/10];if(j.c&&j.c[i]!=null)r.push(j.c[i]/10);L.push(r);}
+     (D.posL=D.posL||{})[k]=L;return true;})
+   .catch(e=>{delete Q[k];console.warn("[EdgeValor] storia COT:",k,String(e&&e.message||e));return false;});};
+ return async spec=>{try{if(!D.pos||typeof EB_PREMIUM=="undefined"||!EB_PREMIUM)return false;const k=String(spec).slice(2),p=spec[0]=="p"?(D.pairs||[]).find(x=>x.pair==k):null,K=(p?[p.base,p.quote]:[k]).filter(x=>D.pos[x]);
+   return (await Promise.all(K.map(uno))).some(Boolean);}catch(e){console.warn("[EdgeValor] storia COT",e);return false;}};})();
+// la serie completa di un mercato: prima i report vecchi (se scaricati), poi quelli del file generale
+function posTutte(g){const P=(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null,V=P&&P.length&&D.posL&&D.posL[g];return V?V.filter(r=>r[0]<P[0][0]).concat(P):P;}
+function storicoPos(spec){const k=spec.slice(2),P=posTutte;
  const ven=giornoUscitaCot;
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
   const mq=new Map(q);const o=b.filter(x=>mq.has(x[0])).map(x=>[ven(x[0]),+(x[1]-mq.get(x[0])).toFixed(2)]);return o.length?o:null;}
@@ -452,7 +468,7 @@ function storicoPos(spec){const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.asset
 // v9.441 (Ya, 17/12/2026: "commercials e non commercials, l'incrocio come lettura") netto dei Commercial in % OI per
 //   settimana (terzo valore di D.pos, cot_radar/analisi.posizioni), con le stesse regole della linea degli speculatori:
 //   cambia al venerdi' dell'uscita, coppie = valuta base meno valuta quotata, strumenti invertiti col segno opposto.
-function storicoComm(spec){try{const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null;
+function storicoComm(spec){try{const k=spec.slice(2),P=posTutte;
  const ven=giornoUscitaCot;let o;
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
   const mq=new Map(q.filter(x=>x[2]!=null).map(x=>[x[0],x[2]]));o=b.filter(x=>x[2]!=null&&mq.has(x[0])).map(x=>[ven(x[0]),+(x[2]-mq.get(x[0])).toFixed(2)]);}
@@ -481,7 +497,7 @@ function disegnaNostro(spec,ck){const box=$("tvchart"),pan=$("tvpannello");pan.c
  let fatto=false;
  const parti=()=>{if(fatto)return;fatto=true;if(TV.spec!==spec||$("tvmodal").hidden)return;box.innerHTML="";
   ebCandele(box,{id:"sk",strumento:ck.k,generato:new Date().toISOString(),
-   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),cotc:storicoComm(spec),manca:()=>{if(TV.spec!==spec||$("tvmodal").hidden)return;
+   opz:{scheda:true,pop:spec,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:livelliCOT(spec),cotc:storicoComm(spec),storia:()=>ebStoriaCot(spec).then(ok=>ok?{cot:livelliCOT(spec),cotc:storicoComm(spec)}:null),manca:()=>{if(TV.spec!==spec||$("tvmodal").hidden)return;
      // v9.629 (Ya, 25/12/2026: "cerco l'oro e mi esce di nuovo TradingView"; 03/12: "non voglio piu' dipendere da
      //   TradingView") uno strumento che HA il nostro grafico non passa piu' a TradingView quando le candele non
      //   arrivano (dopo i 2 nuovi tentativi di 13c_candele.js): resta il nostro riquadro con il pulsante Riprova.

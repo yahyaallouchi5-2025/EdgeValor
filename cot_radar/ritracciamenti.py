@@ -447,8 +447,7 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
             p = os.path.join(cartella, "ritracciamenti", "oggi.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p + ".tmp", "w", encoding="utf-8") as f:
-                json.dump({"al": al, "etf": [{k: x.get(k) for k in ("t", "n", "stato", "c", "pe", "px", "isin", "etf", "dal", "prezzo_in", "r")}
-                                             for x in etf if x["stato"] != "neutro"]}, f, ensure_ascii=False, separators=(",", ":"))
+                json.dump(per_avvisi({"al": al, "etf": etf}), f, ensure_ascii=False, separators=(",", ":"))
             os.replace(p + ".tmp", p)
         except OSError:
             log.warning("ritracciamenti: livelli per le notifiche non salvati")
@@ -460,6 +459,16 @@ def calcola(cartella=CARTELLA, scrivi=False, adesso=None):
             "n_etf": sum(1 for t in serie if t in USA),
             "studio": {"1": sintesi(st[1])}, "anno": a12, "registro": rie, "stato": stato,
             "min_chiuse": MIN_CHIUSE, "mancanti": mancanti}
+
+
+def per_avvisi(d):
+    """Livelli del giorno per gli avvisi: solo i campi che servono, solo gli ETF con un segnale. None senza dati.
+    v9.799 la funzione "opportunita" li legge da <sito>/livelli_opp.json, protetto come gli altri file Premium: dalla v9.794 la copia nel
+    ramo "storico" e' cifrata con la chiave dell'archivio, che gli avvisi non hanno (e non devono avere)."""
+    if not d:
+        return None
+    return {"al": d["al"], "etf": [{k: x.get(k) for k in ("t", "n", "stato", "c", "pe", "px", "isin", "etf", "dal", "prezzo_in", "r")}
+                                   for x in d["etf"] if x["stato"] != "neutro"]}
 
 
 def per_stato(d):

@@ -225,6 +225,26 @@ def main(argv):
                 from cot_radar import premium
                 ver = premium.file_premium(ver)
             json.dump(ver, f, ensure_ascii=False, separators=(",", ":"))
+    # v9.799 livelli della card Opportunita' per gli avvisi sul telefono (funzione edge "opportunita"): sempre e solo protetti
+    if site and ULTIMI.get("livelli"):
+        try:
+            from cot_radar import premium
+            with open(os.path.join(os.path.dirname(out), "livelli_opp.json"), "w", encoding="utf-8") as f:
+                json.dump(premium.file_premium(ULTIMI["livelli"]), f, separators=(",", ":"))
+        except Exception as e:                          # noqa: BLE001 - mai bloccante
+            log.warning("livelli_opp.json non scritto: %s", type(e).__name__)
+    # v9.799 la storia dei fondi prima del 2020, un file protetto per mercato: la chiede il grafico (web/js/12_grafico.js)
+    if site and ULTIMI.get("storia_cot"):
+        try:
+            from cot_radar import premium
+            cart = os.path.join(os.path.dirname(out), "storia_cot")
+            os.makedirs(cart, exist_ok=True)
+            for k, st in ULTIMI["storia_cot"].items():
+                with open(os.path.join(cart, k + ".json"), "w", encoding="utf-8") as f:
+                    json.dump(premium.file_premium(st), f, separators=(",", ":"))
+            log.info("storia COT per il grafico: %d mercati, dal %s", len(ULTIMI["storia_cot"]), min(s["d0"] for s in ULTIMI["storia_cot"].values()))
+        except Exception as e:                          # noqa: BLE001 - mai bloccante
+            log.warning("storia COT non scritta: %s", type(e).__name__)
     log.info("Pagina creata: %s  |  registro: %s", out, REGISTRO)
     if site:
         # SCHEDA AZIONI: dati del ramo "azioni" (workflow azioni.yml) copiati in <sito>/azioni/.

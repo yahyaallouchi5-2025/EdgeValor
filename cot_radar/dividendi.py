@@ -10,7 +10,9 @@ FLUSSO (giro USA della sera, dopo le notizie):
    "cagr5" (crescita annua del dividendo in 5 anni, %), "anni" (anni solari consecutivi con dividendo),
    "storia": [[anno, totale]] ultimi 10 anni (l'anno in corso e' parziale), "ultimi": [{"d" stacco, "pag", "v"}]}
   Il rendimento da dividendo (u12 / prezzo) lo calcola azioni.pubblica con il prezzo del giorno (colonna "Div.").
-Milano e Asia non sono coperti da EODHD: niente file, la scheda non mostra il riquadro.
+Milano, Londra, Tokyo, Hong Kong, India e Shanghai non sono coperti da EODHD: dalla v9.799 i loro dividendi arrivano insieme ai prezzi
+  (azioni.dividendi_risposta, campo "div" della copia grezza) e qui diventano lo stesso file. Senza nessuno stacco in archivio non si scrive
+  nulla: la colonna resta vuota, mai uno 0% che non sappiamo.
 Importi "value" di EODHD = rettificati per i frazionamenti (cosi' la storia e' confrontabile).
 """
 import logging
@@ -94,10 +96,21 @@ def rendimento(cartella, t, prezzo, valuta=None):
     return r if r <= 25 else None                     # v7.23 oltre il 25% e' quasi sempre un errore di unita' (pence)
 
 
+def da_prezzi(cartella, t, f, oggi, adesso):
+    """v9.799 file dei dividendi dal campo "div" della copia grezza (vedi azioni.dividendi_risposta). 1 se il file e' cambiato, 0 altrimenti."""
+    rec = A._leggi(os.path.join(cartella, "grezzi", A._nome_file(t) + ".json")) or {}
+    if not rec.get("div"):
+        return 0
+    r = riassunto([{"date": g, "value": v, "currency": rec.get("valuta")} for g, v in rec["div"]], oggi)
+    vecchio = A._leggi(f) or {}
+    if vecchio.get("v") == VERSIONE and all(vecchio.get(k) == r[k] for k in r):
+        return 0
+    A._scrivi(f, dict({"t": t, "v": VERSIONE, "agg": adesso.isoformat(timespec="minutes")}, **r))
+    return 1
+
+
 def aggiorna(cartella, el=None, oggi=None):
     """Aggiorna pubblico/dividendi/ per i titoli coperti da EODHD. Restituisce {"aggiornati", "saltati"}."""
-    if not fonte.puo("dividendi"):
-        return {"aggiornati": 0, "saltati": 0}
     oggi = oggi or date.today()
     elenco = el if el is not None else A.elenco()
     adesso, inizio, fatti, saltati = datetime.now(timezone.utc), time.time(), 0, 0
@@ -105,9 +118,15 @@ def aggiorna(cartella, el=None, oggi=None):
     for x in elenco:
         t = x["t"]
         sym = fonte.simbolo(t)
-        if not sym:
-            continue
         f = file_titolo(cartella, t)
+        if not sym:                                 # v9.799 dai dividendi arrivati con i prezzi: nessuna richiesta
+            try:
+                fatti += da_prezzi(cartella, t, f, oggi, adesso)
+            except Exception as e:                  # noqa: BLE001
+                log.warning("dividendi di %s dai prezzi: %s", t, e)
+            continue
+        if not fonte.puo("dividendi"):
+            continue
         vecchio = A._leggi(f) or {}
         try:
             fresco = adesso - datetime.fromisoformat(vecchio.get("agg", "")) < timedelta(days=RIFAI_GIORNI)

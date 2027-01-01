@@ -74,6 +74,9 @@
   while(i<P.length){let preso=null;
    for(let n=Math.min(MAXN,P.length-i);n>0&&!preso;n--){const k=P.slice(i,i+n).join(" ");let r=cerca(k);
     if(!r&&n==1&&/s$/.test(k)&&k.length>4&&TITOLI&&TITOLI.has(k.slice(0,-1)))r=[{t:"t",k:TITOLI.get(k.slice(0,-1))}];   // "apple s", "nvidias"
+    if(r&&/^franc(?:o|hi)$/.test(k)&&/\b(?:parer[ei]|giudizi[oi]|opinion[ei]|rispost[ae]|sii|sia|siate|esser[ei]?|parl\w*|dimmi|detto|molto|piu) franc(?:o|hi)\b|\bfranco (?:parere|giudizio|e (?:diretto|sincero|onesto|chiaro))\b|\bporto franco\b/.test(testo))r=null;   // v9.799 "mi dica un parere franco" non parla del franco svizzero
+    if(r&&k=="peso"&&!/\b(?:messic\w*|mexic\w*|mxn|valut\w*|currenc\w*|forex|cambio|(?:usd|dollar\w*|euro|eur) (?:contro |vs |e |and )?peso|peso (?:contro|vs|e dollaro|dollaro))\b/.test(testo))r=null;   // "peso" da solo e' quanto pesa qualcosa, non la valuta del Messico
+    if(r&&i&&/^(?:euro|euros|dollari|dollars)$/.test(k)&&P[i-1]=="in"&&(r[0]||{}).t=="m"&&!/^(?:investir\w*|credere|fiducia)$/.test(P[i-2]||""))r=null;   // v9.799 "quanto aumenta la spesa in euro?": e' l'unita' di misura, non il mercato (giro 44: rispondeva con l'analisi del cambio)
     if(r&&k=="e on"&&!/\be\.\s?on\b/i.test(q))r=null;
     if(r)preso={r,n};}
    if(!preso&&COMUNI.has(P[i])&&!falso(P[i],testo,q)&&i&&/^(azion|titol|stock|share|ticker|societ|aziend|compan)/.test(P[i-1]))preso={r:[{t:"t",k:COMUNI.get(P[i])}],n:1};

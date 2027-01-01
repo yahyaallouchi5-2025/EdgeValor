@@ -44,7 +44,11 @@ const EB_RISERVA="https://cdn.jsdelivr.net/gh/yahyaallouchi5-2025/"+EB_REPO+"@";
  const vera=window.fetch.bind(window),detto={};
  window.fetch=function(u,o){const s=typeof u=="string"?u:(u&&u.url)||"";
   if(!s.startsWith(EB_RAW)||(o&&o.method&&o.method!="GET"))return vera(u,o);
-  const resto=s.slice(EB_RAW.length),ramo=resto.split("/")[0];if(!/^(orari|azioni|storico|pattern)$/.test(ramo))return vera(u,o);   // v9.635 anche "pattern" (calcolato una volta al giorno)
+  const resto=s.slice(EB_RAW.length),ramo=resto.split("/")[0];
+  // v9.800 (quarta ispezione, punto 13) "troppe richieste" (HTTP 429) sui rami senza copia di riserva (prezzi e notizie di adesso): una sola
+  //   seconda lettura dopo 4 secondi. Se e' ancora occupato la scheda tiene l'ultimo dato e riprova al suo giro, come prima
+  if(/^(live|anomalie)$/.test(ramo))return vera(u,o).then(r=>r.status!=429?r:new Promise(f=>setTimeout(f,4000)).then(()=>vera(u,o)));
+  if(!/^(orari|azioni|storico|pattern)$/.test(ramo))return vera(u,o);   // v9.635 anche "pattern" (calcolato una volta al giorno)
   const riserva=mot=>{const f=resto.split("?")[0];console.warn("[EdgeValor] dati: lettura mancata ("+mot+"), provo la copia di riserva:",f);
    if(!detto[ramo]&&mot!="HTTP 404"){detto[ramo]=1;try{window.ebErrore&&ebErrore("Dati: usata la copia di riserva",ramo+" - "+mot+" - "+f);}catch(_){}}
    // la riserva dice al browser di tenere il file 7 giorni: con l'ora nel nome ogni ora e' una lettura nuova (mai un file di giorni fa)
@@ -67,6 +71,8 @@ const ebLeggi=(()=>{const M={},C={};
   return p.then(JSON.parse);};
  f.stato=()=>JSON.parse(JSON.stringify(C));return f;})();
 const ebVivo=()=>ebLeggi(EB_RAW+"live/live.json",EB_TEMPI.vivo),ebElencoAz=()=>ebLeggi("../azioni/indice.json",EB_TEMPI.elenco);
+// v9.800 che cosa fa ogni azienda, in una o due frasi ({ticker: testo}, cot_radar/chi_sono.py): aperto a tutti, lo legge l'Agente (3z9t_identita.js)
+window.ebChiSono=l=>ebLeggi("../azioni/chi_sono_"+(l=="en"?"en":"it")+".json",EB_TEMPI.elenco);
 /* v9.568 RISULTATO DEL MESE: UN SOLO CALCOLO. La Dashboard mostrava l'ultima chiusura (+0,9%), Portafogli ci sommava la
    giornata di oggi (+0,7%). Ora entrambe chiamano questa funzione. p = profilo di D.port; rende null se il mese non e'
    partito, altrimenti {v: risultato del mese in %, oggi: variazione di oggi o null, t: ora dell'ultimo prezzo}.

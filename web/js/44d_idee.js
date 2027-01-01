@@ -229,7 +229,7 @@
     if(stato=="prima"){stato="gira";etic();API.avvia(()=>{stato="dopo";etic();console.log("[EdgeValor] idea: play finito",x.id);});}
     else{API.prima();stato="prima";etic();}};
    ebCandele(g,{id:"idea",strumento:ck.k,generato:new Date().toISOString(),
-    opz:{scheda:true,pop:sp,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:typeof livelliCOT=="function"?livelliCOT(sp):null,cotc:typeof storicoComm=="function"?storicoComm(sp):null,
+    opz:{scheda:true,pop:sp,sym:ck.sym,inv:ck.inv,valute:ck.valute,cot:typeof livelliCOT=="function"?livelliCOT(sp):null,cotc:typeof storicoComm=="function"?storicoComm(sp):null,storia:window.ebStoriaCot?()=>ebStoriaCot(sp).then(ok=>ok?{cot:livelliCOT(sp),cotc:storicoComm(sp)}:null):null,
      idea:{st,t,tf:x.tf,play:api=>{API=api;if(api.dopo>0){bp.hidden=false;etic();}}},manca:()=>{console.warn("[EdgeValor] idea: candele non disponibili, torno all'immagine",sp);box.innerHTML="";rivediImmagine(box,x);}}});
    if(se&&window.ebRivedi&&ebRivedi.numeri)ebRivedi.numeri({serie:se,tf:x.tf,t,prezzo:+x.prezzo||0,en}).then(h=>{if(nu.isConnected&&h){nu.innerHTML=h;nu.hidden=stato!="dopo";}});
    console.log("[EdgeValor] idea: grafico dell'autore",x.id,sp,x.tf);return true;}

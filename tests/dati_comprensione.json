@@ -112,7 +112,7 @@
 {"q":"how many poeple filed for benefits last week?","l":"en","a":"claims","o":"","i":false},
 {"q":"number came out way above forecast, what do you call that and where do i see it","l":"en","a":"sorpresa","o":"","i":false},
 {"q":"is new york open on good friday","l":"en","a":"borse_orari","o":"","i":false},
-{"q":"does cofee usually go up this time of year?","l":"en","a":null,"o":"COFFEE","i":false},
+{"q":"does cofee usually go up this time of year?","l":"en","a":"stag","o":"COFFEE","i":false},
 {"q":"what time of day does the pound move the most?","l":"en","a":null,"o":"GBP","i":false},
 {"q":"is bitcoin calmer or wilder than usual at the moment?","l":"en","a":"regime_vol","o":"BTC","i":false},
 {"q":"how much could the s&p swing today?","l":"en","a":"vol","o":"SP500","i":false},

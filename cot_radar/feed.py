@@ -41,8 +41,8 @@ try:
 except Exception:                                                    # noqa: BLE001  senza archivio dei fusi: ora solare
     ROMA = timezone(timedelta(hours=1))
 
-VERSIONE, FILE, GIORNI, MASSIMO, SOGLIA = 1, "feed.json", 6, 60, 3
-GIORNI_GIORNALI, MAX_GIORNALI, A_VOLTA = 2, 36, 40                   # un giornale ne pubblica decine al giorno: contano solo le ultime 48 ore, mai piu' di 36, al massimo 40 per chiamata
+VERSIONE, FILE, GIORNI, MASSIMO, SOGLIA = 1, "feed.json", 6, 90, 3
+GIORNI_GIORNALI, MAX_GIORNALI, A_VOLTA = 2, 60, 40                   # un giornale ne pubblica decine al giorno: contano solo le ultime 48 ore, mai piu' di 60, al massimo 40 per chiamata
 MERCATI = set("EUR GBP JPY CHF CAD AUD NZD MXN DXY SP500 NASDAQ DOW RUSSELL NIKKEI EM VIX GOLD SILVER COPPER PLATINUM PALLADIUM WTI BRENT NATGAS GASOLINE CORN WHEAT SOY COFFEE SUGAR COCOA COTTON US10Y BTC ETH FTSEMIB".split())
 CONTATTO = "EdgeValor/1.0 (+https://edgevalor.com; info@edgevalor.com)"
 # id: (nome IT, nome EN, indirizzo, lingua, mercati se il titolo non ne nomina, peso, acceso, testo riusabile)
@@ -69,7 +69,9 @@ FONTI = {
     # v9.763 il flusso generale di Yahoo (news/rssindex) e' stato chiuso da loro il 6/10/2026 e risponde 404: questo e' quello pubblico per simboli, con indici, grandi titoli, oro, petrolio, Bitcoin e cambio
     # v9.769 ogni indirizzo da' solo le ultime 20 e i grandi titoli coprivano tutto: tre elenchi (borse e aziende, materie prime, cambi e crypto), tre richieste l'ora in tutto. "|" separa gli indirizzi
     "yahoo": ("Yahoo Finanza", "Yahoo Finance", "|".join("https://feeds.finance.yahoo.com/rss/2.0/headline?s=" + s + "&region=US&lang=en-US" for s in (
-        "%5EGSPC,%5EIXIC,%5EDJI,%5ETNX,NVDA,AAPL,MSFT,TSLA,AMZN", "GC%3DF,SI%3DF,CL%3DF,BZ%3DF,NG%3DF,HG%3DF", "EURUSD%3DX,JPY%3DX,DX-Y.NYB,BTC-USD,ETH-USD")), "en", [], 2, True, False),
+        "%5EGSPC,%5EIXIC,%5EDJI,%5ETNX,NVDA,AAPL,MSFT,TSLA,AMZN", "GC%3DF,SI%3DF,CL%3DF,BZ%3DF,NG%3DF,HG%3DF", "EURUSD%3DX,JPY%3DX,DX-Y.NYB,BTC-USD,ETH-USD",
+        # v9.799 (Ya, 1/1/2027: "non vedo l'agente che mi propone notizie inerenti a settori o aziende") cinque elenchi per settore: chip e software, finanza, salute, energia e industria, consumi
+        "GOOGL,META,AVGO,AMD,MU,PLTR,ORCL,NFLX", "JPM,BAC,GS,V,BRK-B", "LLY,UNH,PFE,MRNA,NVO", "XOM,CVX,BA,CAT,GE", "WMT,COST,NKE,MCD,DIS")), "en", [], 2, True, False),
     "benzinga": ("Benzinga", "Benzinga", "", "en", [], 2, True, False),                                  # indirizzo vuoto: la legge notizie-parole, e solo se c'e' la chiave BENZINGA_API_KEY
     "investing": ("Investing.com", "Investing.com", "https://it.investing.com/rss/news.rss", "it", [], 2, False, False),
 }
@@ -311,9 +313,54 @@ def periodo_incerto(testo):
     return bool(CHIUDE.search(testo or "")) and not re.search(r"\d\s?%|\bper ?cent\b", testo or "", re.I)
 
 
+# v9.798 (quarta ispezione, punto 9) LE PERCENTUALI DELL'ANNO SI CONTROLLANO. Il 31/12/2026 una notizia diceva "Brent finishes 2026 up 7%": il barile aveva fatto
+#   circa +44%. La cifra di una notizia che parla di un anno intero si confronta con le serie ufficiali del ramo storico (FRED): se non torna, la notizia non esce.
+STORICO = "https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/storico/%s.csv"
+SERIE_ANNO = (("DCOILBRENTEU", r"\bbrent\b"), ("DCOILWTICO", r"\b(?:wti|u\.?s\.? crude|west texas|nymex crude)\b"), ("SP500", r"\bs&(?:amp;)?p ?500\b"), ("NASDAQCOM", r"\bnasdaq(?: composite)?\b(?!.{0,2}-?100)"),
+              ("DJIA", r"\bdow(?: jones)?\b"), ("NIKKEI225", r"\bnikkei\b"), ("CBBTCUSD", r"\bbitcoin\b"), ("CBETHUSD", r"\b(?:ether|ethereum)\b"), ("DEXUSEU", r"\beuro\b(?! ?(?:zone|area|stoxx))"))
+ANNUALE = re.compile(r"\b(?:20\d\d|(?:the|this|last) year|annual|yearly|year[- ]end|12 months)\b", re.I)
+SALE, CALA = re.compile(r"\b(?:up|gain\w*|rose|rise\w*|higher|climb\w*|jump\w*|surg\w*|rall\w*|advance\w*)\b", re.I), re.compile(r"\b(?:down|loss\w*|fell|fall\w*|lower|drop\w*|declin\w*|slid\w*|plung\w*|tumbl\w*|lost)\b", re.I)
+BREVE = re.compile(r"\b(?:sessions?|today|yesterday|overnight|(?:mon|tues|wednes|thurs|fri)day|(?:this|last|the) (?:day|week|month|quarter)|weekly|monthly|quarter\w*|hour\w*|since|from (?:its|the) (?:high|low|peak|record))\b", re.I)     # parla di un periodo piu' corto: niente confronto con l'anno
+_SERIE = {}
+
+
+def _serie_ufficiale(nome):
+    """{giorno: valore} dal ramo storico (una lettura per giro), {} se non risponde: senza riferimento non si scarta niente."""
+    if nome not in _SERIE:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(STORICO % nome, headers={"User-Agent": "edgevalor-feed"}), timeout=20) as r:
+                righe = [x.split(",") for x in r.read().decode("utf-8", "replace").splitlines()[1:]]
+            _SERIE[nome] = {x[0]: float(x[1]) for x in righe if len(x) > 1 and re.match(r"-?\d", x[1])}
+        except (OSError, ValueError) as e:
+            log.warning("feed: serie %s non letta (%s)", nome, type(e).__name__)
+            _SERIE[nome] = {}
+    return _SERIE[nome]
+
+
+def non_torna(testo, quando, serie=_serie_ufficiale):
+    """Frase del log se la percentuale annuale scritta nella notizia e' lontana da quella vera, altrimenti "".
+    Solo casi chiari: un mercato solo, una percentuale sola, un anno intero. Tolleranza larga (future e prezzo a pronti non coincidono)."""
+    t = testo or ""
+    pc = re.findall(r"(\d{1,3}(?:\.\d+)?)\s?(?:%|per ?cent\b)", t, re.I)
+    chi = [n for n, rx in SERIE_ANNO if re.search(rx, t, re.I)]
+    if len(pc) != 1 or len(chi) != 1 or not ANNUALE.search(t) or BREVE.search(t):
+        return ""
+    su, giu = bool(SALE.search(t)), bool(CALA.search(t))
+    if su == giu:
+        return ""
+    y = re.search(r"\b(20\d\d)\b", t)
+    anno = int(y.group(1)) if y else int(quando[:4]) - (1 if quando[5:10] <= "01-15" or re.search(r"\blast year\b", t, re.I) else 0)
+    s = serie(chi[0])
+    a, b = [max((g for g in s if g[:4] == str(k)), default="") for k in (anno - 1, anno)]
+    if not a or not b or b[5:] < "12-01" or s[a] <= 0:             # l'anno non e' finito nei nostri dati: non si puo' dire
+        return ""
+    vero, detto = (s[b] / s[a] - 1) * 100, float(pc[0]) * (1 if su else -1)
+    return "" if abs(vero - detto) <= max(4, abs(vero) * .25) else "%s %d: scritto %+.1f%%, vero %+.1f%%" % (chi[0], anno, detto, vero)
+
+
 def _riscrivi(nuove, online, parole):
     """Le notizie nuove con parole nostre e senza doppioni. `nuove` dalla piu' vecchia; `online` = quelle gia' pubblicate. Ritorna (tenute, id da non rileggere piu', giornali rimasti senza risposta)."""
-    tenute, via, mute, perche = [], [], [], {"doppie": 0, "non un fatto": 0, "poco importanti": 0, "troppo simili": 0, "periodo senza cifra": 0}      # perche' una notizia non esce: solo i conti, mai i titoli
+    tenute, via, mute, perche = [], [], [], {"doppie": 0, "non un fatto": 0, "poco importanti": 0, "troppo simili": 0, "periodo senza cifra": 0, "percentuale che non torna": 0}      # perche' una notizia non esce: solo i conti, mai i titoli
     def vicina(a, b): return abs(_ore(a["d"]) - _ore(b["d"])) <= 48   # noqa: E704
     def dice(v): return [x for x in (v["t"], v.get("en"), v.get("it")) if x]   # noqa: E704
     # 1) doppioni evidenti: le stesse parole. Vince chi e' uscita prima
@@ -348,6 +395,12 @@ def _riscrivi(nuove, online, parole):
                 via.append(v["id"])
                 perche["periodo senza cifra"] += 1
                 continue
+            errata = non_torna(x["en"] or v["t"], v["d"])
+            if errata:
+                log.warning("feed: notizia scartata, %s", errata)     # solo i numeri, mai il titolo
+                via.append(v["id"])
+                perche["percentuale che non torna"] += 1
+                continue
             buona = len(x["it"]) > 20 and len(x["en"]) > 20 and not copiata(v["t"], x["en"]) and not copiata(v["t"], x["it"])
             if buona:
                 v.update(it=x["it"], en=x["en"])
@@ -371,7 +424,7 @@ def _da_benzinga(r, ora):
     out = []
     for x in (r or {}).get("v") or []:
         d = _data(x.get("q"))
-        if not d or x["d"] or not x["k"] or x["g"] < 3 or len(x["it"]) <= 20 or len(x["en"]) <= 20 or periodo_incerto(x["en"]) or not re.match(r"https://", x.get("u") or "") or copiata(x.get("o"), x["en"]) or d < ora - timedelta(days=GIORNI_GIORNALI):
+        if not d or x["d"] or not x["k"] or x["g"] < 3 or len(x["it"]) <= 20 or len(x["en"]) <= 20 or periodo_incerto(x["en"]) or non_torna(x["en"], d.isoformat()) or not re.match(r"https://", x.get("u") or "") or copiata(x.get("o"), x["en"]) or d < ora - timedelta(days=GIORNI_GIORNALI):
             continue
         m = [k for k in x["m"] if k in MERCATI]
         out.append(dict({"id": hashlib.sha1(("benzinga" + x["u"]).encode()).hexdigest()[:12], "d": d.isoformat(timespec="minutes").replace("+00:00", "Z"), "f": "benzinga", "t": x["en"], "r": "", "u": x["u"], "l": "en", "m": m,
@@ -387,7 +440,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     buona = prima.get("v") == VERSIONE
     accese = [k for k, x in FONTI.items() if x[6]]
     giornali = {k for k in accese if not FONTI[k][7]}
-    vecchie = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in accese and not (v["f"] in giornali and periodo_incerto(v.get("en")))} if buona else {}
+    vecchie = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in accese and not (v["f"] in giornali and (periodo_incerto(v.get("en")) or non_torna(v.get("en"), v["d"])))} if buona else {}
     vs, letto = prima.get("segni") or {}, dict(prima.get("letto") or {}) if buona else {}
     limite = (ora - timedelta(days=GIORNI)).isoformat()
     viste = {k: d for k, d in (prima.get("via") or {}).items() if d >= limite} if buona else {}      # gia' valutate e non pubblicate: non si rileggono
@@ -414,7 +467,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
                 L[v["id"]] = mie[v["id"]] if k in giornali else dict(v, **{c: mie[v["id"]][c] for c in ("it", "en", "a", "p") if c in mie[v["id"]]}, m=v["m"] or mie[v["id"]]["m"])
             elif v["id"] not in viste:
                 L[v["id"]] = v
-    L = sorted((v for v in L.values() if v["d"] >= ((ora - timedelta(days=GIORNI_GIORNALI)).isoformat() if v["f"] in giornali else limite)), key=lambda v: (v["d"], -v["n"]))
+    L = sorted((v for v in L.values() if v["d"] >= ((ora - timedelta(days=GIORNI_GIORNALI)).isoformat() if v["f"] in giornali and not v.get("a") else limite)), key=lambda v: (v["d"], -v["n"]))   # v9.799 le notizie su un'azienda restano 6 giorni: di un'azienda se ne parla meno spesso che dei mercati
     visti, una = set(), []
     for v in reversed(L):                                            # la stessa fonte che ripubblica lo stesso titolo: resta l'ultima versione
         chiave = re.sub(r"\W+", " ", v["t"].lower())[:70]

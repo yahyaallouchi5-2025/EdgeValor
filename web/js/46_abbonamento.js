@@ -135,7 +135,7 @@
       if(parte)o.start_time=new Date(Math.max(Date.parse(parte),Date.now()+3600e3)).toISOString();
       return a.subscription.create(o);},
      onApprove:async d=>{passo("pagato");pp.hidden=true;es.className="abesito";es.textContent="Attivo Premium sul tuo account…";
-      try{const r=await chiama("attiva",{id:d.subscriptionID});vistaFatto(r.fino);}
+      try{const r=await chiama("attiva",{id:d.subscriptionID});if(r.stato=="IN_ATTESA"){es.className="abesito ko";es.textContent="PayPal non ha ancora confermato il pagamento. Premium si attiva da solo appena lo conferma: controlla la carta o il saldo nel tuo conto PayPal.";return;}vistaFatto(r.fino);}
       catch(e){console.warn("[EdgeValor] abbonamento: attivazione",e);es.className="abesito ko";
        es.textContent="Pagamento ricevuto. L'attivazione arriva entro pochi minuti: riceverai un'email.";}},
      onError:e=>{passo("errore");console.warn("[EdgeValor] abbonamento: PayPal",e);es.className="abesito ko";es.textContent="Pagamento non riuscito. Riprova tra poco.";}

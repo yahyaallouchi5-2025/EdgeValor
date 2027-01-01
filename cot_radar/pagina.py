@@ -402,6 +402,7 @@ def build(data_source=load_all, demo=False, sito=False):
         paesi_pag = paesi.carica(scarica=not demo)
         if not demo:      # v7.67 borsa di ogni paese (ETF): prezzi gia' scaricati oggi da portafogli.prezzi()
             paesi_pag = paesi.aggiungi_borse(paesi_pag, lambda t: portafogli._leggi(portafogli.CARTELLA, t))
+            paesi_pag = paesi.armonizza(paesi_pag, cv)         # v9.798 una sola inflazione per paese
     except Exception:
         log.error("paesi emergenti non calcolati:\n%s", traceback.format_exc())
     # v7.20-21 QUADRO ECONOMICO (economie.py + quadro.py): fase di 6 economie, solo informativa. Isolato.
@@ -564,7 +565,7 @@ def build(data_source=load_all, demo=False, sito=False):
     # JSON compatto (senza spazi dopo virgole e due punti): stessa informazione, pagina piu' leggera
     # SUL SITO registro live + backtest (oltre meta' della pagina) vanno in un file a parte, letto dalla scheda
     # "Backtest storico" solo quando la si apre (web/js/13_verifica.js). main.py lo scrive accanto alla pagina.
-    verifica = None
+    verifica, storia_cot = None, {}
     if sito:
         # v8.71 il backtest simulato non si mostra piu' (sostituito da "Comportamento COT"): fuori dal file, piu' leggero
         data.pop("bt")
@@ -574,7 +575,7 @@ def build(data_source=load_all, demo=False, sito=False):
         # serve ai punteggi e non si tocca); la posizione per il grafico si prende dall'ARCHIVIO COT (storico/), piu'
         # lungo: cosi' il COT Index (3 anni prima di ogni candela) c'e' dalla prima candela. Mai bloccante.
         try:
-            from .analisi import posizioni
+            from .analisi import posizioni, storia_lunga
             from .calcoli import una_per_settimana
             from .config import ASSETS as _AS
             # v9.146 niente "from .cot import cot_series" qui: l'import dentro build() rendeva cot_series una variabile
@@ -588,6 +589,16 @@ def build(data_source=load_all, demo=False, sito=False):
                 pl = posizioni(lunghe.get(code_) or [])
                 if len(pl) > len(pos.get(k_) or []):
                     pos[k_] = pl
+                if pos.get(k_):                                # v9.799 i report prima di quelli del file generale
+                    st_ = storia_lunga(k_, lunghe.get(code_) or [], pos[k_][0][0])
+                    if st_:
+                        storia_cot[k_] = st_
+            # v9.799 il Dollaro composito usa la posizione dell'indice del dollaro (analisi.py, punto 3), ma restava con i soli
+            #   3 anni del download del giro: per questo USD/CHF, EUR/USD e tutte le coppie col dollaro si fermavano al 2023.
+            if "USD" in pos and len(pos.get("DXY") or []) > len(pos["USD"] or []):
+                pos["USD"] = pos["DXY"]
+                if "DXY" in storia_cot:
+                    storia_cot["USD"] = storia_cot["DXY"]
         except Exception:
             log.warning("posizioni lunghe del COT non lette:\n%s", traceback.format_exc())
         verifica = clean({"reg": data.pop("reg"), "cmp": data.pop("cmp"), "carry_st": data.pop("carry_st"), "pos": pos,
@@ -605,7 +616,7 @@ def build(data_source=load_all, demo=False, sito=False):
     payload = json.dumps(clean(data), ensure_ascii=False, separators=(",", ":"))
     ULTIMI.clear()
     ULTIMI.update(data=clean({"assets": assets, "pairs": pairs}), bt_dal=(bt or {}).get("dal"), bt_n=(bt or {}).get("n"),
-                  demo=demo, verifica=verifica, pc=pc_pag,
+                  demo=demo, verifica=verifica, storia_cot=storia_cot, pc=pc_pag, livelli=clean(ritracciamenti.per_avvisi(ritr)),
                   # v7.69 per le anteprime VERE della landing (vetrina.dentro): gli stessi oggetti della pagina
                   extra={"port": port, "paesi": paesi_pag, "economie": quadro_pag, "market": market, "agenda": agenda_out,
                          "cv": cv})                                  # v9.315 carburanti per la home

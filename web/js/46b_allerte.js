@@ -94,11 +94,16 @@ try{(function(){
   if(!nb)return;let e=nb.querySelector(".alnum");if(!e){e=document.createElement("em");e.className="alnum";nb.appendChild(e);}
   const n=ST.notifiche.filter(x=>!x.letta).length;e.textContent=n>9?"9+":n;e.hidden=!n;}
 
+ // v9.799 l'Agente apre questa finestra da qualunque scheda (web/agente/3z9s_avvisi.js): senza un grafico aperto e a mercato chiuso il prezzo
+ //   di oro e argento spot non arrivava, e l'alert non si poteva salvare. Ultima risorsa: l'ultima chiusura del nostro archivio
+ async function ultimaChiusura(sym){try{const r=await fetch(EB_RAW+"orari/pubblico/d1/"+sym+".json"),j=r.ok?await r.json():null,x=((j&&j.d)||[]).slice(-1)[0];return x&&x[4]>0?{p:x[4],prev:null,fermo:true}:null;}catch(e){return null;}}
+ const prezzoDi=async sym=>(await prezzo(sym))||ultimoGrafico(sym)||await ultimaChiusura(sym);
+
  // ---------- finestra "Nuovo alert"
  let FIN=null;
  // v9.210 "liv" (facoltativo): livello scelto dal "+" del mirino sul grafico (sopra o sotto il prezzo di adesso)
  async function apri(S,liv,tipo0){if(!S)return;if(!ok()){avvisoPremium();return;}
-  const px=(await prezzo(S.simbolo))||ultimoGrafico(S.simbolo),d=px?cifre(px.p):4;
+  const px=await prezzoDi(S.simbolo),d=px?cifre(px.p):4;
   FIN&&FIN.remove();FIN=document.createElement("div");FIN.className="alw";FIN.setAttribute("role","dialog");FIN.setAttribute("aria-modal","true");
   // v9.215 (Ya, 05/12/2026: "dov'e' l'incrocio? semplifica") due soli tipi, senza righe descrittive:
   //   INCROCIO = il prezzo tocca il livello scelto, da sopra o da sotto (la direzione la decide il prezzo di adesso:
@@ -359,5 +364,5 @@ try{(function(){
  window.ebNovMercato=()=>{if(!ok()||!window.ebAccount)return null;if(window.ebApriRicerca)ebApriRicerca();   // telefono: apre la barra laterale
   ebAccount.mostra(true);const el=document.querySelector("#pfbox .pfmk");if(!el)return null;profilo(el,true);
   setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"});}catch(_){}},80);return el;};
- window.ebAllerte={apri,carica,pannello,iscrivi,profilo,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
+ window.ebAllerte={apri,carica,pannello,iscrivi,profilo,attive,ok,sposta,elimina,controlla,strumentoAttivo:()=>window.TV?strumento(TV.spec):null,strumentoDi:strumento,prezzoDi,stato:()=>({ok:ok(),notifiche:ST.notifiche.length,allerte:ST.allerte.length,push:statoPush()})};
 })();}catch(e){console.warn("[EdgeValor] allerte",e);}

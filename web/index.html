@@ -4,8 +4,26 @@
   Python (cot_radar/pagina.py) sostituisce i segnaposto CSS, JS e DATA (tra doppie graffe)
   con web/stile.css, web/js/*.js e i dati in formato JSON. Ogni id (es. id="kpis") viene riempito da web/js.
 -->
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="it"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EdgeValor</title>
+<script>
+/* v9.799 (quarta ispezione, punto 3) DA DOVE PUO' CARICARE E A CHI PUO' PARLARE LA PAGINA. Un codice estraneo entrato per sbaglio non potrebbe spedire fuori la sessione: le destinazioni sono solo queste.
+   PROVA A GRADINI: prima solo sul dispositivo del fondatore (ebCsp=1, lo scrive 14b_anomalie.js quando entra il fondatore), ogni blocco finisce nel Registro anomalie; quando per qualche giorno non blocca niente di nostro si accende per tutti
+   mettendo EB_CSP_TUTTI=true. SPEGNERE SUBITO: F12 -> localStorage.ebCsp="0" e ricaricare. Nuovo servizio esterno = aggiungere qui il suo indirizzo. */
+(function(){var EB_CSP_TUTTI=false,v=null;try{v=localStorage.getItem("ebCsp");}catch(e){}if(v==="0"||!EB_CSP_TUTTI&&v!=="1")return;
+ var SB="cwwmqujccwzmqougtedh.supabase.co",PP="https://www.paypal.com https://*.paypal.com https://www.paypalobjects.com",TV="https://s3.tradingview.com https://*.tradingview.com https://*.tradingview-widget.com",GG="https://accounts.google.com",R={
+  "default-src":"'self'","script-src":"'self' 'unsafe-inline' 'unsafe-eval' blob: data: "+PP+" "+TV+" "+GG+" https://cdn.jsdelivr.net https://cloud.umami.is","worker-src":"'self' blob: data:",
+  "connect-src":"'self' blob: data: https://"+SB+" wss://"+SB+" https://raw.githubusercontent.com https://api.web3forms.com https://translate.googleapis.com https://api.mymemory.translated.net https://link.edgevalor.com https://*.umami.is https://*.umami.dev "+PP+" "+TV+" "+GG,
+  "img-src":"'self' data: blob: https:","style-src":"'self' 'unsafe-inline' https:","font-src":"'self' data: https:","media-src":"'self' blob: data:","frame-src":"'self' blob: data: "+PP+" "+TV+" "+GG,
+  "form-action":"'self' "+PP,"object-src":"'none'","base-uri":"'self'"},m=document.createElement("meta");
+ m.httpEquiv="Content-Security-Policy";m.content=Object.keys(R).map(function(k){return k+" "+R[k];}).join("; ");document.head.appendChild(m);window.EB_CSP=1;
+ var visti={};addEventListener("securitypolicyviolation",function(e){var d="";try{d=new URL(e.blockedURI).origin;}catch(x){d=String(e.blockedURI||"").slice(0,40);}var k=(e.effectiveDirective||e.violatedDirective)+" "+d;if(visti[k])return;visti[k]=1;console.warn("[EdgeValor] protezione del browser: bloccato",k);(window.EB_CSP_BLOCCHI=window.EB_CSP_BLOCCHI||[]).push(k);});})();
+/* v9.799 (quarta ispezione, punto 3) IL TERMINALE NON SI APRE DENTRO UN ALTRO SITO: una pagina estranea poteva mostrarlo in un riquadro e far toccare pulsanti che non si vedono.
+   GitHub Pages non permette intestazioni proprie, quindi lo controlla la pagina: se il riquadro non e' del nostro sito si va a tutto schermo; se il browser lo vieta resta solo un collegamento. */
+(function(){if(window.top===window.self)return;var nostro=false;try{nostro=window.top.location.origin===location.origin;}catch(e){}if(nostro)return;
+ window.EB_RIQUADRO=1;document.documentElement.style.visibility="hidden";try{window.top.location.href=location.href;}catch(e){}
+ addEventListener("DOMContentLoaded",function(){setTimeout(function(){var a=document.createElement("a");a.href=location.href;a.target="_top";a.textContent="EdgeValor";a.style.cssText="visibility:visible;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0d11;color:#14c8b4;font:700 20px system-ui;z-index:2147483647";document.body.appendChild(a);},700);});})();
+</script>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0d11">
 <link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EdgeValor"><link rel="apple-touch-icon" href="/icona-mask-512.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='6' y1='6' x2='26' y2='26'%3E%3Cstop offset='0' stop-color='%233ee0cf'/%3E%3Cstop offset='1' stop-color='%235b9bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%230b1426' stroke='url(%23g)' stroke-width='2'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8.5H7.5V23.5H13'/%3E%3Cpath d='M7.5 16H11.5'/%3E%3Cpath d='M14 8.5L19 23.5L24.5 8.5'/%3E%3C/g%3E%3C/svg%3E">
@@ -150,7 +168,7 @@
 <section id="mkt"><div id="mtop"></div></section>
 <section id="paesi">   <!-- v9.289 Paesi spostati dalla Dashboard (31_paesi.js) -->
  <!-- v6.72: PAESI (paesi.py + 31_paesi.js; v8.69 tre gruppi): crescita del PIL secondo il FMI, con filtri -->
- <div id="peblocco"><h2 class="peh">Paesi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>PIL</b>: crescita dell'economia quest'anno (stima FMI); la freccia indica se l'anno prossimo accelera o rallenta.<br><b>Inflazione</b>: variazione dei prezzi al consumo in 12 mesi; freccia rossa = in salita, verde = in calo.<br><b>Borsa</b>: ETF del paese in dollari, ultimo mese e ultimi 12 mesi. <b>Tendenza</b>: rialzo se il prezzo &egrave; sopra la media a 200 giorni.<br><b>Volatilit&agrave;</b>: oscillazione annua del prezzo, ultimo mese (breve) e ultimo anno (lunga). <b>Regime</b>: volatilit&agrave; delle ultime 20 sedute confrontata con gli ultimi 5 anni: calmo sotto il 33&deg; percentile, agitato sopra il 67&deg;.</div></details></h2>
+ <div id="peblocco"><h2 class="peh">Paesi <details class="info"><summary title="Come si legge" aria-label="Come si legge">i</summary><div><b>PIL</b>: crescita dell'economia quest'anno (stima FMI); la freccia indica se l'anno prossimo accelera o rallenta.<br><b>Inflazione</b>: variazione dei prezzi al consumo in 12 mesi; freccia rossa = in salita, verde = in calo. Nei Paesi dell'Unione Europea è l'indice armonizzato Eurostat.<br><b>Borsa</b>: ETF del paese in dollari, ultimo mese e ultimi 12 mesi. <b>Tendenza</b>: rialzo se il prezzo &egrave; sopra la media a 200 giorni.<br><b>Volatilit&agrave;</b>: oscillazione annua del prezzo, ultimo mese (breve) e ultimo anno (lunga). <b>Regime</b>: volatilit&agrave; delle ultime 20 sedute confrontata con gli ultimi 5 anni: calmo sotto il 33&deg; percentile, agitato sopra il 67&deg;.</div></details></h2>
  <div class="filters" id="pefiltri"></div><div class="petab" id="pegrid"></div><div class="small pefonte" id="pefonte"></div></div>
 </section>
 <!-- v7.94 scheda BITCOIN (menu Mercati): Bussola macro (38_bussola_btc.js, Premium); in futuro anche il sentiment retail -->

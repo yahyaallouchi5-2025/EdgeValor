@@ -8,7 +8,8 @@ S = (JS / "46b_allerte.js").read_text(encoding="utf-8")
 
 def test_ultima_risorsa_il_grafico():
     assert "function ultimoGrafico(sim)" in S
-    assert "(await prezzo(S.simbolo))||ultimoGrafico(S.simbolo)" in S          # prima il fornitore, poi il grafico
+    assert "await prezzoDi(S.simbolo)" in S          # v9.799 prima il fornitore, poi il grafico, poi l'ultima chiusura (prezzoDi)
+    assert re.search(r"prezzoDi=async[\s\S]{0,400}ultimoGrafico\(", S) or re.search(r"function prezzoDi[\s\S]{0,400}ultimoGrafico\(", S)
 
 
 def test_grafico_di_un_altro_strumento_non_si_usa():

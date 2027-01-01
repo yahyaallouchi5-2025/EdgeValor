@@ -13,6 +13,7 @@
 //        edgevalor.com/offerte/ e pulsante "Annulla iscrizione" di Gmail, intestazioni List-Unsubscribe).
 // k: black (Black Friday), cyber (Cyber Monday, ultimo giorno), pasqua, estate, inverno.
 // SEGRETI (mai nel codice): RESEND_API_KEY nei secret delle Edge Functions.
+import { chiuso, nostro } from "../_comune/giro.ts";   // v9.799 chi puo' far partire un giro
 import { LOGO } from "./logo.ts";   // stesso logo delle email di servizio
 
 const URL_DB = Deno.env.get("SUPABASE_URL")!;
@@ -159,6 +160,7 @@ Deno.serve(async (req) => {
       return Response.json(esito);
     }
 
+    if (!(await nostro(req))) return chiuso();      // v9.799 la prova al fondatore parte solo dal database: select privato.giro('email-campagne', '{"prova": true, "k": "black"}'::jsonb)
     if (!(corpo as { prova?: boolean }).prova) return Response.json({ errore: "indica prova oppure tutti" }, { status: 400 });
     // PROVA: solo all'email del fondatore, al massimo una volta ogni 10 minuti per campagna
     const admin = await rpc("email_admin") as string, ora = new Date(Math.floor(Date.now() / 6e5) * 6e5).toISOString();

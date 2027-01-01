@@ -423,6 +423,19 @@ def avvisi_azioni(prova=None):
     return "Avvisi azioni: nessun dato letto per %s, quegli avvisi non partono." % " e ".join(vuoti) if vuoti else None
 
 
+AVVISI_OPP = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/opportunita?stato=1"
+
+
+def avvisi_opportunita(prova=None):
+    """v9.799 gli avvisi della card Opportunita' leggono i livelli del giorno? Il 1/1/2027 la copia che leggevano era stata cifrata e la
+    funzione taceva senza errori. La risposta dice solo la data dei livelli e quanti sono. None = funziona."""
+    try:
+        js = prova() if prova else _json(AVVISI_OPP)
+    except Exception as e:
+        return "Avvisi Opportunità: la funzione opportunita non risponde (%s)." % type(e).__name__
+    return None if (js or {}).get("ok") else "Avvisi Opportunità: i livelli del giorno non si leggono, quegli avvisi non partono."
+
+
 # v9.241 CANDELE GIORNALIERE DEL GRAFICO (ramo orari, pubblico/d1): controllo di Ya del 05/12/2026 dopo la candela
 #   di Bitcoin "di lunedi'" vista il sabato. Un mercato per tipo: cripto (tutti i giorni di calendario UTC), forex e
 #   azioni USA (giorni di borsa). Anomalia se: una data e' nel futuro, mancano giorni recenti, il file e' fermo.
@@ -1378,7 +1391,7 @@ def main(argv):
     az_stato = _prova(lambda: _json("https://raw.githubusercontent.com/%s/azioni/stato.json?t=%d" % (REPO, adesso.timestamp())))
     prob = problemi(adesso, stato, indice, live, giri, orari_borse.leggi_remoto(), eventi, archivio, orari, cursore,
                     accesso=accesso_google(), az_stato=az_stato,
-                    ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso), avvisi_azioni()] + candele_d1(adesso) if x) or None,
+                    ponte=" ".join(x for x in [ponte_tempo_reale(), registratore_ore(adesso), avvisi_azioni(), avvisi_opportunita()] + candele_d1(adesso) if x) or None,
                     opp=_prova(lambda: _json(CURSORE_OPP + "?t=%d" % adesso.timestamp())),
                     gi=_stato_o_file(MILIARDARI, adesso),   # v9.578 prima il riassunto pubblico, poi il file intero
                     m7=_stato_o_file(MAG7, adesso),

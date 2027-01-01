@@ -31,6 +31,7 @@ Object.assign(EB_EN,{
 "filtro di mercato: S&P # #% sotto la media a # giorni":"market filter: S&P # #% below the #-day average",
 "filtro di mercato: S&P # #% sotto la media a # giorni.":"market filter: S&P # #% below the #-day average.",
 "Fed, decisione sui tassi":"Fed, rate decision","BCE, decisione sui tassi":"ECB, rate decision","Bank of England, decisione sui tassi":"Bank of England, rate decision","Bank of Japan, decisione sui tassi":"Bank of Japan, rate decision","Bank of Canada, decisione sui tassi":"Bank of Canada, rate decision","RBA (Australia), decisione sui tassi":"RBA (Australia), rate decision","RBNZ (Nuova Zelanda), decisione sui tassi":"RBNZ (New Zealand), rate decision","SNB (Svizzera), decisione sui tassi":"SNB (Switzerland), rate decision","Occupazione (NFP) USA":"US jobs report (NFP)","Inflazione (CPI) USA":"US inflation (CPI)","Inflazione (PCE) USA":"US inflation (PCE)","Vendite al dettaglio USA":"US retail sales",
+"PayPal non ha ancora confermato il pagamento. Premium si attiva da solo appena lo conferma: controlla la carta o il saldo nel tuo conto PayPal.":"PayPal has not confirmed the payment yet. Premium activates by itself as soon as it does: check the card or the balance in your PayPal account.",
 "nel #":"in #","Nel #":"In #",
 "Trend #% sopra la media a # giorni · volatilità #% · COT # (informativo)":"Trend #% above the #-day average · volatility #% · COT # (informative)",
 "trend #% sopra la media a # giorni · volatilità #% · COT # (informativo)":"trend #% above the #-day average · volatility #% · COT # (informative)",

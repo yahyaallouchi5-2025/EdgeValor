@@ -9,6 +9,8 @@ Flusso:
   finali delle valute -> coppie (EURUSD, ...) -> etichette con regola della divergenza
   flussi settimanali  -> matrice delle correlazioni
 """
+from datetime import date
+
 from .calcoli import clip, pearson
 from .config import ASSETS, EXTRA_PAIRS, FX_ORDER, MACRO_R2_MIN, MACRO_WEIGHT, NOMI_EN, PAIR_NAMES
 from . import conferme
@@ -51,6 +53,32 @@ def posizioni(ser, settimane=350):
         if x.get("comm") is not None:
             r.append(round(x["comm"] / x["oi"] * 100, 1))
         out.append(r)
+    return out
+
+
+# v9.799 (Ya, 1/1/2027, foto di USD/CHF: "come mai l'indicatore non copre a parita' del prezzo presente?") LA STORIA PRIMA
+#   DEL 2020. L'archivio COT parte dal 1986, ma al grafico arrivavano solo gli ultimi 350 report. Qui ci sono tutti quelli
+#   prima, in un file per mercato (<sito>/storia_cot/<MERCATO>.json) che il grafico chiede quando si apre quel mercato:
+#   il file generale resta leggero e chi non apre il grafico non scarica niente.
+#   Si parte da ottobre 1992, quando la CFTC ha iniziato a pubblicarli ogni settimana: prima erano due al mese e il COT Index
+#   (3 anni di report) non avrebbe lo stesso significato. L'euro parte dal 1999, quando nasce.
+STORIA_DAL, STORIA_DAL_K = "1992-10-06", {"EUR": "1999-01-05"}
+
+
+def storia_lunga(chiave, ser, prima):
+    """Report con data < prima, compatti: {d0: prima data, g: giorni dal report precedente, s: fondi x10, c: commerciali x10
+    (None se mancano)}. None se non c'e' niente da aggiungere."""
+    dal = STORIA_DAL_K.get(chiave, STORIA_DAL)
+    righe = [r for r in posizioni(ser, len(ser) or 1) if dal <= r[0] < prima]
+    if len(righe) < 26:
+        return None
+    out, ieri = {"d0": righe[0][0], "g": [], "s": [], "c": []}, date.fromisoformat(righe[0][0])
+    for r in righe:
+        oggi = date.fromisoformat(r[0])
+        out["g"].append((oggi - ieri).days)
+        out["s"].append(round(r[1] * 10))
+        out["c"].append(round(r[2] * 10) if len(r) > 2 else None)
+        ieri = oggi
     return out
 
 

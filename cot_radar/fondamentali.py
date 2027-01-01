@@ -67,6 +67,13 @@ DEBITO_LUNGO = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligation
 DEBITO_BREVE = ["LongTermDebtCurrent", "DebtCurrent"]
 CASSA = ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
          "CashAndDueFromBanks"]
+# v9.799 TITOLI IN PORTAFOGLIO (obbligazioni e fondi comprati con la cassa che avanza). "Apple ha piu' debiti che soldi in banca?":
+#   con i soli contanti si', contando i titoli no. Il debito netto e il giudizio restano calcolati come prima (solo contanti):
+#   questo e' un dato in piu', "tit", che l'agente nomina accanto. LongTermInvestments resta fuori: dentro ci sono quote di altre aziende.
+TITOLI_BREVE = ["MarketableSecuritiesCurrent", "ShortTermInvestments", "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+                "AvailableForSaleSecuritiesCurrent", "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent"]
+TITOLI_LUNGO = ["MarketableSecuritiesNoncurrent", "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent", "AvailableForSaleSecuritiesNoncurrent",
+                "DebtSecuritiesAvailableForSaleExcludingAccruedInterestNoncurrent"]
 PN = ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
 ATTIVO = ["Assets"]             # v8.43 totale attivo: serve alla scomposizione del ROE (libro CFA Vol. 4, DuPont)
 EPS = ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"]
@@ -192,6 +199,7 @@ def estrai(fatti, settore=None):
         return None
     dt, dl, db = _annuali(fatti, DEBITO_TOT, False), _annuali(fatti, DEBITO_LUNGO, False), _annuali(fatti, DEBITO_BREVE, False)
     cs, pn = _annuali(fatti, CASSA, False), _annuali(fatti, PN, False)
+    tb, tl = _annuali(fatti, TITOLI_BREVE, False), _annuali(fatti, TITOLI_LUNGO, False)
     fco, cpx = _annuali(fatti, FCO), _annuali(fatti, CAPEX)        # v8.04 flusso di cassa libero (stato del titolo)
     att = _annuali(fatti, ATTIVO, False)                           # v8.43 attivo totale (scomposizione del ROE)
     azd = _azioni_anno(fatti)                                      # v9.356 azioni in circolazione (Quadro a 3 mesi)
@@ -206,6 +214,8 @@ def estrai(fatti, settore=None):
                      "pn": pn.get(f), "dn": (deb or 0) - (cassa or 0) if deb is not None or cassa is not None else None,
                      "fcf": fco[f] - abs(cpx.get(f) or 0) if fco.get(f) is not None else None,
                      "attivo": att.get(f), "azd": azd.get(f)})
+        if f in tb or f in tl:
+            anni[-1]["tit"] = (tb.get(f) or 0) + (tl.get(f) or 0)
     if len(anni) < 2:
         return None
     perdite = sum(1 for x in anni if x["utile"] < 0)

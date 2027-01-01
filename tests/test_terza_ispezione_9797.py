@@ -119,6 +119,27 @@ class QuartaIspezione(unittest.TestCase):
         self.assertIs(Q.barile("UNG.US", etf, spot), etf)
         self.assertIs(Q.barile("USO.US", etf, {}), etf)
 
+    def test_una_sola_inflazione_per_paese(self):
+        from cot_radar import paesi as P
+        p = {"paesi": [{"iso": "ITA", "im": {"v": 5.5, "p": "2026-10", "v3": 2.9}}, {"iso": "USA", "im": {"v": 3.7, "p": "2026-11", "v3": 3.4}}, {"iso": "FRA", "im": {"v": 3.4, "p": "2026-12", "v3": 2}}]}
+        cv = {"paesi": {"IT": {"k": {"TOTAL": {"al": "2026-11", "v": 5.6, "spark": [2.9, 4.2, 5.6, 5.6]}}}, "FR": {"k": {"TOTAL": {"al": "2026-11", "v": 3.1, "spark": []}}}}}
+        r = {x["iso"]: x["im"] for x in P.armonizza(p, cv)["paesi"]}
+        self.assertEqual((r["ITA"]["v"], r["ITA"]["p"], r["ITA"]["v3"]), (5.6, "2026-11", 2.9))
+        self.assertEqual(r["USA"]["v"], 3.7)
+        self.assertEqual(r["FRA"]["p"], "2026-12")                                    # il dato piu' recente non si sostituisce con uno vecchio
+        self.assertIsNone(P.armonizza(None, cv))
+
+    def test_percentuale_annuale_che_non_torna(self):
+        from cot_radar import feed as F
+        serie = {"DCOILBRENTEU": {"2025-12-31": 61.35, "2026-12-29": 88.09}, "SP500": {"2025-12-31": 6845, "2026-12-31": 7266}}
+        g = lambda n: serie.get(n, {})
+        self.assertIn("DCOILBRENTEU 2026", F.non_torna("Brent finishes 2026 up 7% as inventories stay low", "2026-12-31T20:00Z", g))
+        self.assertTrue(F.non_torna("S&P 500 ends the year down 4%", "2027-01-01T01:00Z", g))
+        for t in ("Brent ends 2026 with a 45% gain", "S&P 500 closes the year up 6.1%", "S&P 500 falls 0.9% on the last session of the year", "Brent rises 3% today",
+                  "Brent and WTI gain 7% in 2026", "Gold ends 2026 down 17%", "US inflation at 3.7% in 2026"):
+            self.assertEqual(F.non_torna(t, "2026-12-31T20:00Z", g), "", t)
+        self.assertEqual(F.non_torna("Brent finishes 2026 up 7%", "2026-12-31T20:00Z", lambda n: {}), "")     # senza riferimento non si scarta
+
     def test_pagina(self):
         a, s, c = leggi("web", "js", "22_azioni.js"), leggi("web", "js", "10c_stag_smart.js"), leggi("web", "stile.css")
         self.assertIn("const gd=l&&l.g!=null?l.gg||og:i.data", a)

@@ -282,6 +282,73 @@ def atr_vero(d, hl, n=14):
     return round(a / d[-1][1] * 100, 2) if d[-1][1] else None
 
 
+def dividendi_risposta(res, m):
+    """v9.799 (quinta ispezione) [[data di stacco, importo]] dai dividendi gia' presenti nella risposta dei prezzi: la richiesta li
+    chiede da sempre (events=div) ma si buttavano via. Servono per i listini senza dividendi dal fornitore (Milano, Londra, Tokyo,
+    Hong Kong, India, Shanghai): nessuna richiesta in piu'. Londra: importi in pence -> sterline, come i prezzi."""
+    out = {}
+    for x in ((res.get("events") or {}).get("dividends") or {}).values():
+        try:
+            v, g = float(x["amount"]), data_yahoo(int(x["date"]), m)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if v > 0:
+            out[g] = out.get(g, 0) + v
+    R = [[g, out[g]] for g in sorted(out)]
+    if m.get("currency") in ("GBp", "GBX") and R:
+        # a Londra qualche importo arriva in sterline e non in pence (cento volte piu' piccolo): si riconosce dagli altri dello stesso titolo
+        med = sorted(v for _, v in R[-12:])[len(R[-12:]) // 2]
+        R = [[g, v * 100 if 1 / 160 < v / med < 1 / 60 else v / 100 if 60 < v / med < 160 else v] for g, v in R]
+        R = [[g, v / 100] for g, v in R]
+    return [[g, round(v, 6)] for g, v in R]
+
+
+def unisci_div(vecchi, nuovi, tutto=False):
+    """v9.799 storia dei dividendi aggiornata. tutto=True: la storia intera appena letta sostituisce quella di prima. Altrimenti si aggiungono
+    solo gli stacchi dopo l'ultimo gia' scritto (almeno 20 giorni dopo: lo stesso stacco puo' arrivare con una data diversa di pochi giorni)."""
+    if tutto or not vecchi:
+        return [list(x) for x in nuovi or []]
+    R = [list(x) for x in vecchi]
+    for g, v in nuovi or []:
+        if (date.fromisoformat(g) - date.fromisoformat(R[-1][0])).days > 20:
+            R.append([g, v])
+    return R
+
+
+def chiudi_mesi(m, d, n=3):
+    """v9.799 (quinta ispezione: dicembre di MRNA a 250,86 con la chiusura del 31/12 a 255,01) LA SERIE MENSILE CHIUDE CON L'ULTIMA SEDUTA.
+    Lo storico mensile si riscarica una volta a settimana: il mese appena finito restava fermo al giorno dello scarico. Qui gli ultimi n mesi
+    si prendono dalle chiusure giornaliere, che sono sempre aggiornate. Se nel frattempo un dividendo o un frazionamento ha cambiato la scala
+    delle giornaliere, si riportano sulla scala della mensile con il rapporto del mese di confronto (il quarto dalla fine)."""
+    if not m or not d:
+        return m
+    G = {}
+    for g, v in d:
+        if v:
+            G[g[:7]] = v
+    mesi = sorted(G)
+    M = {x[0]: x[1] for x in m}
+    rif = [x for x in mesi[1:-n] if M.get(x)]              # il primo mese delle giornaliere puo' essere incompleto: non si usa
+    if not rif:
+        return m
+    k = M[rif[-1]] / G[rif[-1]]
+    if not 0.01 < k < 100:
+        return m
+    for x in mesi[-n:]:
+        if x > rif[-1]:
+            M[x] = round(G[x] * k, 4)
+    return [[x, M[x]] for x in sorted(M)]
+
+
+def _scoperto(t):
+    """True se il fornitore principale non copre il titolo: prezzi e dividendi arrivano dalla riserva."""
+    from . import fonte
+    return not fonte.simbolo(t)
+
+
+DIV_EXTRA = 120            # v9.799 titoli per giro a cui si chiede subito la storia intera (i dividendi), senza aspettare il loro giorno
+
+
 def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATIVI, attesa=2):
     """({meta}, [(data, prezzo rettificato)]) da Yahoo, oppure None dopo `tentativi` prove fallite.
     meta = nome, valuta, borsa (dal grafico: nessun cookie o crumb richiesto)."""
@@ -325,7 +392,8 @@ def scarica(ticker, intervallo="1d", periodo="2y", timeout=20, tentativi=TENTATI
                 pts, valuta = [(d, round(v / 100, 4)) for d, v in pts], "GBP"
             if pts:
                 return {"nome": m.get("longName") or m.get("shortName"), "valuta": valuta,
-                        "borsa": m.get("fullExchangeName") or m.get("exchangeName"), "hl": hl[-HL_N:], "vo": vo[-HL_N:]}, pts
+                        "borsa": m.get("fullExchangeName") or m.get("exchangeName"), "hl": hl[-HL_N:], "vo": vo[-HL_N:],
+                        "div": dividendi_risposta(res, m)}, pts
             # Risposta arrivata ma inutilizzabile: per lo storico MENSILE e' sempre la stessa (titolo quotato da poco o con
             # buchi), quindi riprovare e' solo tempo perso -> ci si ferma subito e aggiorna() usa i prezzi giornalieri.
             if intervallo == "1mo":
@@ -619,6 +687,7 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
             meta = dict(nuovo[0])
             hl = meta.pop("hl", None)                 # v9.131 massimi/minimi: uniti alla copia (5 giorni nuovi + vecchi)
             vo = meta.pop("vo", None)                 # v9.388 volumi: stessa regola
+            div = meta.pop("div", None)               # v9.799 dividendi: solo dove il fornitore non li da' (Milano, Londra, Asia)
             rec = dict(vecchio, t=t, agg=oggi.isoformat(), agg_ora=datetime.now(timezone.utc).strftime("%H:%M"), d=d,
                        **{k: v for k, v in meta.items() if v})
             if completo or hl:                         # dopo uno scarico completo "hl" c'e' sempre (anche vuoto):
@@ -632,10 +701,19 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
             # Se Yahoo non da' uno storico mensile valido, si ricava dai prezzi giornalieri (ultimo prezzo di ogni mese)
             # e si segna la data lo stesso: cosi' NON si richiede di nuovo ogni sera (prima ~3 tentativi a vuoto al giorno).
             vecchio_m = vecchio.get("agg_m", "")
-            if (oggi.weekday() == giorno_mensile(t) and vecchio_m < (oggi - timedelta(days=3)).isoformat()) \
+            if div and "div" in vecchio:
+                rec["div"] = unisci_div(vecchio["div"], div)
+            subito = div is not None and "div" not in vecchio and not t.startswith("^") and stato.get("div", 0) < DIV_EXTRA and _scoperto(t)
+            if subito:
+                stato["div"] = stato.get("div", 0) + 1
+            if subito or (oggi.weekday() == giorno_mensile(t) and vecchio_m < (oggi - timedelta(days=3)).isoformat()) \
                     or vecchio_m < (oggi - timedelta(days=10)).isoformat():
                 mm = scarica(t, "1mo", "max")
                 _dormi(pausa_per(t, pausa))
+                if mm and mm[0].get("div") is not None:             # v9.799 la storia intera dei dividendi
+                    rec["div"] = unisci_div(None, mm[0]["div"], True)
+                elif subito:
+                    rec["div"] = unisci_div(None, div, True)        # storia lunga non disponibile: restano gli ultimi due anni
                 if mm:
                     rec["m"], rec["agg_m"] = mm[1], oggi.isoformat()
                 else:
@@ -650,6 +728,7 @@ def aggiorna(cartella, titoli=None, oggi=None, scarica=scarica_auto, pausa=PAUSA
                         _dormi(pausa)
                 except Exception as e:                      # noqa: BLE001
                     log.warning("storia lunga di %s non aggiornata (%s)", t, e)
+            rec["m"] = chiudi_mesi(rec.get("m"), rec.get("d"))      # v9.799 il mese appena finito chiude con l'ultima seduta
             _scrivi(f, rec)
             stato["ok"] += 1
         else:
@@ -863,6 +942,7 @@ def pubblica(cartella, stato=None, titoli=None):
         r = riassunto(rec) if rec else None
         if not r:
             continue
+        rec["m"] = chiudi_mesi(rec.get("m"), rec.get("d"))      # v9.799 anche per i titoli gia' aggiornati oggi
         stag = stagionalita(rec.get("m"))
         mese = (stag or {}).get("mesi", [None] * 12)[ora_italia().month - 1] if stag else None
         righe.append(dict({"t": x["t"], "n": rec.get("nome") or x["nome"], "s": x["s"], "l": x["l"],

@@ -147,7 +147,7 @@ class Feed(unittest.TestCase):
 
     def test_piu_indirizzi_e_motivi_degli_scarti(self):
         # v9.769: Yahoo si legge in tre elenchi; se uno non risponde valgono gli altri, e per ogni scarto si sa il motivo (mai il titolo)
-        self.assertEqual(len(F.FONTI["yahoo"][2].split("|")), 3)
+        self.assertEqual(len(F.FONTI["yahoo"][2].split("|")), 8)      # v9.799: tre elenchi dei mercati e cinque dei settori
         letti = []
         def scarica(u, s=None):
             letti.append(u)

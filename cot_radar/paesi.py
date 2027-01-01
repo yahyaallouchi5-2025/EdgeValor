@@ -287,6 +287,25 @@ def _cpi(isos, adesso, scarica):
         return {}
 
 
+# v9.798 (quarta ispezione, punto 14) UNA SOLA INFLAZIONE PER PAESE: Paesi e Agente davano l'Italia al 5,5% (indice nazionale, ottobre), Potere d'acquisto al 5,6%
+#   (indice armonizzato Eurostat, novembre). Per i paesi dell'Unione vale l'armonizzato, lo stesso che guarda la BCE, quando e' almeno altrettanto recente.
+DUE = {"AT": "AUT", "BE": "BEL", "BG": "BGR", "CY": "CYP", "CZ": "CZE", "DE": "DEU", "DK": "DNK", "EE": "EST", "EL": "GRC", "ES": "ESP", "FI": "FIN", "FR": "FRA",
+       "HR": "HRV", "HU": "HUN", "IE": "IRL", "IT": "ITA", "LT": "LTU", "LU": "LUX", "LV": "LVA", "MT": "MLT", "NL": "NLD", "PL": "POL", "PT": "PRT", "RO": "ROU",
+       "SE": "SWE", "SI": "SVN", "SK": "SVK"}
+
+
+def armonizza(pagina, cv):
+    """Mette in ogni paese dell'Unione l'inflazione armonizzata Eurostat della scheda Potere d'acquisto (cv["paesi"][..]["k"]["TOTAL"])."""
+    righe = {r["iso"]: r for r in (pagina or {}).get("paesi") or []}
+    for c, x in ((cv or {}).get("paesi") or {}).items():
+        t, r = ((x or {}).get("k") or {}).get("TOTAL") or {}, righe.get(DUE.get(c))
+        if not r or t.get("v") is None or not t.get("al") or t["al"] < ((r.get("im") or {}).get("p") or ""):
+            continue
+        s = t.get("spark") or []
+        r["im"] = dict({"v": t["v"], "p": t["al"], "v3": s[-4] if len(s) >= 4 else None}, **{"f": "eurostat"})
+    return pagina
+
+
 def _leggi_copia():
     """Ultima copia scaricata (dati/), altrimenti la riserva nel codice; None se mancano entrambe."""
     for f_ in (COPIA, RISERVA):

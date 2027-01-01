@@ -41,6 +41,17 @@ class Bilanci(unittest.TestCase):
         self.assertEqual(s["anni"][-1]["dn"], 50)
         self.assertAlmostEqual(s["crescita"], 8.8, places=1)
 
+    def test_titoli_in_portafoglio_9799(self):
+        # "Apple ha piu' debiti che soldi in banca?": i titoli comprati con la liquidita' sono un dato in piu', il giudizio non cambia
+        a = azienda([50, 60, 70, 80, 90])
+        g = a["facts"]["us-gaap"]
+        g["MarketableSecuritiesCurrent"] = {"units": {"USD": [fatto(2024, 30, False)]}}
+        g["MarketableSecuritiesNoncurrent"] = {"units": {"USD": [fatto(2024, 90, False)]}}
+        s, prima = F.estrai(a), F.estrai(azienda([50, 60, 70, 80, 90]))
+        self.assertEqual(s["anni"][-1]["tit"], 120)
+        self.assertNotIn("tit", s["anni"][0])
+        self.assertEqual((s["anni"][-1]["dn"], s["giudizio"]), (prima["anni"][-1]["dn"], prima["giudizio"]))
+
     def test_solida_senza_debito_dichiarato(self):
         # bug del primo giro live: debito e cassa assenti (dn = None) facevano crollare tutto il giro dei bilanci
         a = azienda([50, 60, 70, 80, 90])

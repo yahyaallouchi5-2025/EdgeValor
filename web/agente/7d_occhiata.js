@@ -84,5 +84,5 @@
   const ind=!K&&ri!=null?tx(`${S.Con({t:"m",k:I})} quel giorno: ${C(ri)}.`,`${S.Con({t:"m",k:I})} that day: ${C(ri)}.`):"",chi=S.con(o).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&");
   const chiedimi=[K&&K.tipo=="conti"?tx(`Come reagisce di solito ${chi} ai conti?`,`How does ${chi} usually react to results?`):tx(`Perché ${chi} ha fatto ${S.pc(m.v,1)} il ${gg}?`,`Why did ${chi} move ${S.pc(m.v,1)} on ${gg}?`),tx(`Analizza ${chi}`,`Analyse ${chi}`)];
   return {id:"impatto:"+T+g,f:90,tipo:K?K.tipo:"mossa",g,v:m.v,z:m.z,t:`${tx(`${nome} ${C(m.v)} il ${gg}: ${B(ev.n(m.z,m.z<10?1:0)+" volte")} il suo movimento normale.`,`${nome} ${C(m.v)} on ${gg}: ${B(ev.n(m.z,m.z<10?1:0)+" times")} its normal move.`)} ${[K&&K.t,ind,dopo].filter(Boolean).join(" ")}`,s:chiedimi};}
- A.oc={guarda,tutte,titolo,causa:async(T,g,pr,v,conIndice)=>{const z=await causaTitolo(T,g,pr,v,0,conIndice);return z?z.t:"";},DOVE};
+ A.oc={guarda,tutte,titolo,O,causa:async(T,g,pr,v,conIndice)=>{const z=await causaTitolo(T,g,pr,v,0,conIndice);return z?z.t:"";},DOVE};
 })(typeof globalThis!="undefined"?globalThis:window);

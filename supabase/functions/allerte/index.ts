@@ -15,6 +15,7 @@
 // PROVA: POST {"prova": true} manda una notifica di prova (campanella, email, push) agli utenti sempre Premium
 //   (fondatore), al massimo una volta ogni 10 minuti. POST {"prova_conti": "AAPL"}: i due avvisi dei conti di quel
 //   titolo, con i dati veri del suo file, agli utenti sempre Premium (al massimo una volta ogni 10 minuti).
+import { chiuso, nostro } from "../_comune/giro.ts";   // v9.799 chi puo' far partire un giro
 import webpush from "npm:web-push@3.6.7";
 
 const URL_DB = Deno.env.get("SUPABASE_URL")!;
@@ -387,10 +388,18 @@ async function riepilogo(esito: { riepilogo: number }) {
   }
 }
 
+let ultimoDaFuori = 0;   // v9.799
 Deno.serve(async (req) => {
   const esito = { controllate: 0, scattate: 0, errori: 0, eventi: 0, mosse: 0, conti: 0, riepilogo: 0, prova: false };
   try {
     const corpo = req.method == "POST" ? await req.json().catch(() => ({})) : {};
+    // v9.799 da fuori resta aperto solo {"veloce": true}, chiesto dal grafico quando il prezzo tocca un alert: controlla gli alert di prezzo e basta
+    if (!(corpo as { veloce?: boolean }).veloce || (corpo as { prova?: boolean }).prova || (corpo as { prova_conti?: string }).prova_conti) {
+      if (!(await nostro(req))) return chiuso();
+    } else if (!req.headers.get("x-eb-giro")) {          // chiesto da un grafico: al massimo uno ogni 8 secondi, l'orologio ne fa comunque uno ogni 20
+      if (Date.now() - ultimoDaFuori < 8000) return Response.json({ ...esito, nota: "appena controllato" });
+      ultimoDaFuori = Date.now();
+    }
     if ((corpo as { prova?: boolean }).prova) {      // prova dei canali per gli utenti sempre Premium
       esito.prova = true;
       const fond = await rest("GET", "profili?select=id&sempre_premium=is.true") as { id: string }[] || [];

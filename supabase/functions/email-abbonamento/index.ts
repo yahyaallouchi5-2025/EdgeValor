@@ -23,6 +23,7 @@
 // Il giro parte anche subito dopo un'attivazione o una disdetta (funzione "paypal"), non solo ogni ora.
 // PROVA DEI MODELLI: POST con {"prova":true} manda i modelli all'email dell'admin (al massimo una volta ogni 10 minuti).
 
+import { chiuso, nostro } from "../_comune/giro.ts";   // v9.799 chi puo' far partire un giro
 import { LOGO } from "./logo.ts";   // logo come immagine (allegato in linea, cid:logo): Gmail non lo ricolora
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";   // v8.93 PDF delle condizioni accettate
 
@@ -437,11 +438,17 @@ async function spedisci(a: string, x: Riga, chiaveIdem: string) {
   return (j as { id?: string }).id || "";
 }
 
+let ultimoDaFuori = 0;   // v9.799
 Deno.serve(async (req) => {
   const esito = { inviate: 0, errori: 0, prova: false };
   try {
     if (!RESEND) return Response.json({ errore: "RESEND_API_KEY mancante nei secret" }, { status: 500 });
     const corpo = req.method == "POST" ? await req.json().catch(() => ({})) : {};
+    // v9.799 la prova parte solo dal database. Il giro normale resta raggiungibile (lo chiama "paypal" subito dopo un pagamento): manda soltanto
+    // le email gia' dovute, una volta sola; da fuori al massimo uno ogni 20 secondi
+    const suo = await nostro(req);
+    if ((corpo as { prova?: boolean }).prova && !suo) return chiuso();
+    if (!suo) { if (Date.now() - ultimoDaFuori < 20000) return Response.json({ ...esito, nota: "appena fatto" }); ultimoDaFuori = Date.now(); }
     if ((corpo as { prova?: boolean }).prova) {
       esito.prova = true;
       const admin = await rpc("email_admin") as string, ora = new Date(Math.floor(Date.now() / 6e5) * 6e5).toISOString();

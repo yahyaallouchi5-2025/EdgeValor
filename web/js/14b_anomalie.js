@@ -228,7 +228,9 @@
   corpo(box);carica();leggiVoti();leggiLettore();leggiFrasi();}
  btn.onclick=apri;
  // l'account si legge dopo: si parte quando compare la classe eb-admin, poi ogni 10 minuti
- let via=false;const parti=()=>{if(via||!admin())return;via=true;carica();leggiLettore();setInterval(()=>{carica();leggiLettore();},OGNI);};
+ // v9.799 PROTEZIONE DEL BROWSER IN PROVA (web/index.html, in alto): sul dispositivo del fondatore si accende dalla prossima apertura; ogni indirizzo bloccato arriva al registro. "0" = spenta a mano, non si tocca
+ const protezione=()=>{try{if(localStorage.getItem("ebCsp")===null)localStorage.setItem("ebCsp","1");}catch(e){}const dillo=()=>{for(const k of (window.EB_CSP_BLOCCHI||[]).splice(0))try{window.ebErrore&&ebErrore("Protezione del browser: bloccato",k);}catch(e){}};dillo();addEventListener("securitypolicyviolation",()=>setTimeout(dillo,50));console.info("[EdgeValor] protezione del browser:",window.EB_CSP?"accesa":"dalla prossima apertura");};
+ let via=false;const parti=()=>{if(via||!admin())return;via=true;protezione();carica();leggiLettore();setInterval(()=>{carica();leggiLettore();},OGNI);};
  parti();new MutationObserver(parti).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  window.ebAnomalie=Object.assign(window.ebAnomalie||{},{rimedio});
 }catch(e){console.warn("[EdgeValor] anomalie",e);}})();

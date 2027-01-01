@@ -82,6 +82,16 @@
     hi.push(st.length>=120?st[Math.floor(st.length*.9)]:null);lo.push(st.length>=120?st[Math.floor(st.length*.1)]:null);}
    return {g,e,hi,lo,v};}).catch(()=>null);
   return DXYm;}
+ // v9.799 (Ya, 1/1/2027: "come mai l'indicatore non copre a parita' del prezzo presente?") TUTTA LA STORIA DI UN MERCATO DI
+ //   CONFRONTO: file lungo (d1x, dal 2000) davanti a quello recente (d1). Gli indicatori che leggono un altro mercato e le
+ //   correlazioni usavano solo d1 e partivano dal 2021. L'indice del dollaro non ha il file lungo: prima della sua prima
+ //   seduta si usa quello ricostruito dai cambi (dxyDati), portato allo stesso livello nel giorno in cui si incontrano.
+ //   -> [[data, o, h, l, c]] oppure null. DEBUG (F12): (await ebCandele.tutta("DXY.INDX"))[0]
+ function tutta(sym){return Promise.all([leggi(BASE_D+encodeURIComponent(sym)+".json"),sym=="DXY.INDX"?dxyDati():leggi(BASE_D.replace("/d1/","/d1x/")+encodeURIComponent(sym)+".json")]).then(([d,x])=>{
+   const R=(d&&d.d||[]).filter(r=>r&&r[4]>0);if(!R.length)return null;const g0=R[0][0];let V=[];
+   if(x&&x.v){const i=x.g.indexOf(g0);if(i>0){const m=R[0][4]/x.v[i];V=x.g.slice(0,i).map((g,j)=>[g,...Array(4).fill(x.v[j]*m)]);}}
+   else if(x&&x.d){const M=new Map(x.d.map(r=>[r[0],r[4]])),z=R.find(r=>M.get(r[0])>0),m=z?z[4]/M.get(z[0]):1;V=x.d.filter(r=>r[0]<g0&&r[4]>0).map(r=>[r[0],r[1]*m,r[2]*m,r[3]*m,r[4]*m]);}
+   return V.concat(R);});}
  // v9.172 DXY DI ADESSO (Ya, 03/12/2026: "come mai il DXY non si muove?"): le candele giornaliere dei cambi arrivano
  //   una volta per notte; durante il giorno il valore di oggi si ricalcola dai 5 cambi del giro live (live.json "graf",
  //   ogni ~15 minuti), contro la media delle 50 sedute chiuse PRIMA di oggi. Fascia normale = quella dell'ultimo giorno.
@@ -293,7 +303,7 @@ const SIMT=()=>true||FOND();
    for(const n of EB_LAB.altri)if(sv.has(n)){const D1=S.ALT&&S.ALT[n];if(!D1){tecAltro(n);continue;}const gg=GIOR(S.tf),pass=S.tf=="w"?6:S.tf=="m"?30:0;let j=-1;(o.altri=o.altri||{})[n]=F.map((b,i)=>{const g=b.g||giornoDi(b.t),fino=gg?(pass?new Date(Date.parse(g)+pass*864e5).toISOString().slice(0,10):g):null;
      while(j+1<D1.g.length&&(fino!=null?D1.g[j+1]<=fino:D1.g[j+1]<g))j++;return j>=0?D1.c[j]:null;});}   // sui grafici orari vale la chiusura del giorno PRIMA: mai un dato non ancora uscito
    return o;}
-  function tecAltro(n){S.ALT=S.ALT||{};if(S.ALT["_"+n])return;S.ALT["_"+n]=1;fetch(BASE_D+encodeURIComponent(LABSIM[n])+".json").then(r=>{if(!r.ok)throw new Error("risposta "+r.status);return r.json();}).then(j=>{const d=(j.d||[]).filter(x=>x&&x[4]>0);S.ALT[n]={g:d.map(x=>x[0]),c:d.map(x=>+x[4])};S.TC={};console.log("[EdgeValor] laboratorio: chiusure di",n,d.length);ridisegna();}).catch(e=>console.warn("[EdgeValor] laboratorio:",n,e.message));}
+  function tecAltro(n){S.ALT=S.ALT||{};if(S.ALT["_"+n])return;S.ALT["_"+n]=1;tutta(LABSIM[n]).then(d=>{if(!d)throw new Error("file non arrivato");S.ALT[n]={g:d.map(x=>x[0]),c:d.map(x=>+x[4])};S.TC={};console.log("[EdgeValor] laboratorio: chiusure di",n,d.length);ridisegna();}).catch(e=>console.warn("[EdgeValor] laboratorio:",n,e.message));}
   // v9.533 Box di Darvas sulle cripto: valori misurati su Bitcoin dal 2014 (box fino al 15%, 5 sedute, perdita massima 15%):
   //   positivi in tutti e due i periodi; con i valori delle azioni (10%, 15 sedute) su Bitcoin non nasce nessuna operazione
   const DV_CC={conf:3,alt:15,dur:5,mass:"sì",perd:15,picco:30};
@@ -653,6 +663,15 @@ const SIMT=()=>true||FOND();
    const tel=(S.full?innerWidth:g.clientWidth)<560,RGD=tf=="d"&&SK&&S.ind&&S.ind.rng,n=Math.min(N,tf=="w"?(tel?52:104):tf=="m"?(tel?36:72):RGD?(tel?34:60):tel?66:130),   /* v9.403 giornaliero col Range: meno candele, i 5 giorni si leggono */dx0=SK&&!NM?Math.round(n*.14):2,
     kg=SK&&S.ind&&S.ind.rng?candeleGiorno(tf):0,dx=kg?Math.max(dx0,5*kg+3):dx0;   // v9.403 col Range 5G acceso lo spazio a destra contiene i 5 giorni
    return {i0:N-n+dx,i1:N+dx};}
+  // indicatori calcolati su tutta la storia, senza le prime k candele (quelle che non si mostrano)
+  function tagliaI(I,k){const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));return J;}
+  // v9.799 arriva la storia dei fondi prima del 2020: si rifanno i conti dei timeframe gia' aperti, con le candele di
+  //   riscaldamento davanti (S.Bt) cosi' medie e RSI non cambiano. Con il replay acceso si aspetta che finisca.
+  function storiaFondi(x){if(!W0.isConnected)return;if(RP&&RP.on){setTimeout(()=>storiaFondi(x),4000);return;}
+   O.cot=x.cot;if(x.cotc)O.cotc=x.cotc;
+   for(const tf of Object.keys(S.I)){const cur=S.B[tf];if(!S.I[tf])continue;if(!cur||!cur.length){S.I[tf]=null;continue;}const T=S.Bt&&S.Bt[tf],k=T?T.k:0;
+    try{S.B[tf]=k?T.B.slice(0,k).concat(cur):cur;S.I[tf]=null;const I=indicatori(tf);S.I[tf]=k?tagliaI(I,k):I;}finally{S.B[tf]=cur;}}
+   S.TC={};console.log("[EdgeValor] grafico: storia dei fondi dal",O.cot[0][0]);ridisegna();tecLeg();}
   function mostra(tf){S.tf=tf;S.yz=1;S.yo=0;S.ys=null;S.ci=null;S.man=null;
    W0.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("on",b.dataset.tf==tf));
    {const t=W0.querySelector(".vfc-tfb span");if(t)t.textContent=TFN[tf];const t2=W0.querySelector(".vfc-ttf");if(t2)t2.textContent=TTL(tf);}            // v9.165 nome sul pulsante del menu
@@ -689,7 +708,7 @@ const SIMT=()=>true||FOND();
      //   quotazione. Nel giornaliero il taglio vale solo se costa al massimo un quarto delle candele (storie di 3 anni o
      //   piu'); per i titoli giovani si mostra TUTTA la storia e le medie lunghe partono quando hanno abbastanza dati.
      if(k>0&&GIOR(tf)&&k>B.length*.25){console.log("[EdgeValor] candele: storia corta ("+B.length+" sedute), si mostra tutta: nessun taglio delle prime "+k);}
-     else if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */const J={};Object.keys(I).forEach(x=>J[x]=x=="sv"?I.sv.filter(e=>e.i>=k).map(e=>({i:e.i-k,t:e.t})):x=="inc"?I.inc.filter(e=>e.i>=k).map(e=>({i:e.i-k,v:e.v})):I[x].slice(k));S.I[tf]=J;}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
+     else if(k>0){(S.tag=S.tag||{})[tf]=true;(S.Bt=S.Bt||{})[tf]={B,k};S.B[tf]=B.slice(k);/* v9.136 S.Bt: tutte le candele restano per la correlazione */S.I[tf]=tagliaI(I,k);}}   /* v9.441 "inc" = incroci {i,v}: si spostano come "sv" */
     rpDopoCarica(tf);                                              // v9.453 replay acceso: taglia anche questo timeframe
     candelaViva();                                                 // v9.166 candela in corso anche cambiando timeframe
     if(!S.v[tf])S.v[tf]=vistaIniziale(tf);ideaAvvia(tf);disegna();});}
@@ -766,8 +785,10 @@ const SIMT=()=>true||FOND();
    const USC=MON&&MON.cot?MON.cot.map(t=>String(t).slice(0,10)).sort():[];
    const reale=v=>{if(!USC.length)return v;const mar=addGiorni(v,2);for(const u of USC)if(u>=mar&&u<=addGiorni(v,9))return u;return v;};   // v9.483 prima uscita da 2 giorni dopo il dato (lun->mer, mer->ven, mar->ven)
    const cot=new Array(N).fill(null),C=(O.cot||[]).map(x=>[reale(x[0]),x[1]]).sort((p,q)=>p[0]<q[0]?-1:1);
+   // v9.799 dove i report mancano per piu' di 5 settimane (mercati sospesi negli anni 2000) la linea si interrompe: mai un valore vecchio trascinato
+   const buco=(L,k,g0)=>k<L.length-1&&g0>addGiorni(L[k][0],40);
    if(C.length){let k=-1;for(let i=0;i<N;i++){const g0=FINE(i);
-     while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10))cot[i]=C[k][1];}}
+     while(k+1<C.length&&C[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(C[C.length-1][0],10)&&!buco(C,k,g0))cot[i]=C[k][1];}}
    // v9.91 COT INDEX (Ya, 29/11/2026: al posto dell'ATR, "ipercomprato / ipervenduto degli speculatori"): per ogni report,
    //   (posizione - minimo) / (massimo - minimo) x 100 sui report degli ultimi 3 anni (almeno 26 report, mezzo anno).
    //   0 = gli speculatori vendono come mai negli ultimi 3 anni, 100 = comprano come mai. Cambia il giorno di uscita.
@@ -775,7 +796,7 @@ const SIMT=()=>true||FOND();
     if(w.length<26)return [d0,null];const lo=Math.min(...w),hi=Math.max(...w);return [d0,hi>lo?(v-lo)/(hi-lo)*100:50];});
    const cotx=new Array(N).fill(null);
    if(CX.length){let k=-1;for(let i=0;i<N;i++){const g0=FINE(i);
-     while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10))cotx[i]=CX[k][1];}}
+     while(k+1<CX.length&&CX[k+1][0]<=g0)k++;if(k>=0&&g0<=addGiorni(CX[CX.length-1][0],10)&&!buco(CX,k,g0))cotx[i]=CX[k][1];}}
    // v9.124 SVOLTA CONFERMATA (studio del 01/12/2026, 27 mercati 2006-2026): il COT Index entra sopra 80 (o sotto 20) e
    //   entro 8 settimane una chiusura SETTIMANALE passa sotto (o sopra) la media delle ultime 10 chiusure settimanali.
    //   Segno sulla candela dell'ultimo giorno di quella settimana. Solo giornaliero (il COT e' settimanale).
@@ -799,7 +820,7 @@ const SIMT=()=>true||FOND();
    if(CC.length&&C.length){const mc=new Map(CC),ult=C[C.length-1][0];let k=-1,kc=-1,seg=0,kv=-1;
     for(let i=0;i<N;i++){const g0=FINE(i);
      while(k+1<C.length&&C[k+1][0]<=g0)k++;while(kc+1<CC.length&&CC[kc+1][0]<=g0)kc++;
-     if(kc<0||g0>addGiorni(ult,10))continue;cmc[i]=CC[kc][1];
+     if(kc<0||g0>addGiorni(ult,10)||buco(CC,kc,g0))continue;cmc[i]=CC[kc][1];
      if(k>=0&&k!=kv&&mc.has(C[k][0])){const d0=C[k][1]-mc.get(C[k][0]),sg=d0>0?1:d0<0?-1:0;
       if(sg&&seg&&sg!=seg)inc.push({i,v:sg});if(sg)seg=sg;kv=k;}}}
    return S.I[tf]={m50:ma(50),m200:ma(200),rsi,atr,reg,cot,cotx,sv,cmc,inc};}
@@ -874,8 +895,8 @@ const SIMT=()=>true||FOND();
   function correlazioni(){if(S.COR!==undefined||S.CORc)return;if(!S.B.d||!S.B.d.length)return;S.CORc=true;
    // v9.136 calcolo su TUTTE le candele del file (anche quelle tolte a sinistra), poi si taglia: la correlazione parte
    //   dalla prima candela a schermo invece che 40 sedute dopo
-   Promise.all(RIF.map(r=>r[1]==s[0]?Promise.resolve(null):leggi(BASE_D+r[1]+".json"))).then(L=>{const T=(S.Bt||{}).d,B=T?T.B:S.B.d,K=T?T.k:0,N=B.length,out={};
-    RIF.forEach(([k],j)=>{const d=L[j];if(!d||!d.d){out[k]=null;return;}const M=new Map(d.d.map(r=>[r[0],r[4]])),c=new Array(N).fill(null),xs=[],ys=[];
+   Promise.all(RIF.map(r=>r[1]==s[0]?Promise.resolve(null):tutta(r[1]))).then(L=>{const T=(S.Bt||{}).d,B=T?T.B:S.B.d,K=T?T.k:0,N=B.length,out={};
+    RIF.forEach(([k],j)=>{const d=L[j];if(!d){out[k]=null;return;}const M=new Map(d.map(r=>[r[0],r[4]])),c=new Array(N).fill(null),xs=[],ys=[];
      for(let i=1;i<N;i++){const a=M.get(B[i].g),b=M.get(B[i-1].g);
       if(a&&b&&B[i-1].c){xs.push(B[i].c/B[i-1].c-1);ys.push(a/b-1);}else{c[i]=c[i-1];continue;}   // giorno senza dato: resta l'ultimo valore
       if(xs.length>60){xs.shift();ys.shift();}
@@ -1073,7 +1094,10 @@ const SIMT=()=>true||FOND();
    if(!(O.cot&&O.cot.length)){W0.querySelectorAll('[data-i="cot"],[data-i="cotx"],[data-i="svolta"]').forEach(b=>b.hidden=true);S.ind.cot=false;S.ind.cotx=false;S.ind.svolta=false;}
    // v9.441 senza i Commercial (crypto senza report legacy, azioni) niente "COT: speculatori e commerciali"
    if(!(O.cot&&O.cot.length&&O.cotc&&O.cotc.length)){W0.querySelectorAll('[data-i="coti"]').forEach(b=>b.hidden=true);S.ind.coti=false;}
-   aggiorna();tecAvvia();}
+   aggiorna();tecAvvia();
+   // v9.799 la storia dei fondi prima del 2020 arriva dopo il grafico: si aggiunge ai dati e si ridisegna sul posto (vista e
+   //   zoom restano dove sono). Gli indicatori sui fondi coprono cosi' tutti gli anni del prezzo, in ogni timeframe.
+   if(O.storia&&O.cot&&O.cot.length)O.storia().then(x=>{if(x&&x.cot&&x.cot.length>O.cot.length)storiaFondi(x);}).catch(e=>console.warn("[EdgeValor] grafico: storia dei fondi",e));}
   // ===== v9.382 INDICATORI TECNICI: serie, etichette, elenco sul grafico, finestra =====
   // FLUSSO: 1) S.tec (scelte) -> 2) tecSerie (calcolo, in memoria finche' candele e valori non cambiano) -> 3) disegna
   //   (sopra le candele o riquadro sotto) -> 4) elenco sul grafico (tecLeg) e finestra (tecFin) leggono lo stesso S.tec.
@@ -1366,6 +1390,13 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
    pop.querySelector(".vfc-fi").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("input")){e.preventDefault();const b=pop.querySelector("[data-ok]");if(b)b.click();}});
    window.ebCandele=window.ebCandele||{};window.ebCandele.metti=(id,v)=>W0.isConnected&&!IDEA?tecMetti(id,v):false;
    window.ebCandele.tec=()=>S.tec.map(t=>{const R=tecSerie(t,S.tf),o={};if(R)for(const k in R)if(Array.isArray(R[k]))o[k]=R[k][R[k].length-1];return {id:t.id,et:tecEt(t),v:t.v,vis:t.vis,ultimo:o};});
+   // v9.799 DEBUG: COPERTURA. Per ogni indicatore del catalogo, da quale giorno ha valori rispetto al prezzo sul grafico.
+   //   F12 -> ebCandele.copertura() -> [{id, prezzo: primo giorno, dal: primo giorno con un valore, vuote: % di candele senza}]
+   window.ebCandele.copertura=()=>{const B=S.B[S.tf]||[],n=B.length,o=[];if(!n)return o;const g=i=>GIOR(S.tf)?B[i].g:new Date(B[i].t).toISOString().slice(0,10);
+    for(const d of EB_IND.catalogo){let R=null;try{R=tecSerie({id:d.id,v:EB_IND.valori(d.id,{}),u:"cop_"+d.id,vis:true},S.tf);}catch(e){o.push({id:d.id,errore:String(e.message||e)});continue;}
+     if(!R)continue;let a=n;for(const k in R)if(Array.isArray(R[k])&&R[k].length==n){const i=R[k].findIndex(v=>v!=null&&typeof v!="object");if(i>=0&&i<a)a=i;}o.push({id:d.id,prezzo:g(0),dal:a<n?g(a):null,vuote:Math.round(a/n*100)});}
+    const I=indicatori(S.tf);for(const k of ["m50","m200","rsi","atr","cot","cotx","cmc"]){const i=I[k].findIndex(v=>v!=null);if(i>=0||O.cot&&O.cot.length)o.push({id:"_"+k,prezzo:g(0),dal:i>=0?g(i):null,vuote:i>=0?Math.round(i/n*100):100});}
+    return o;};
    // v9.433 DEBUG / prova automatica (ind/tftutti.js): per ogni indicatore sul timeframe aperto controlla che la serie sia
    //   lunga quanto le candele, che abbia il valore dell'ultima candela, da che candela parte e che coincida con un
    //   ricalcolo da zero sulle candele di QUESTO timeframe (niente valori rimasti dal timeframe di prima).
@@ -3483,6 +3514,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
  }catch(e){console.warn("[EdgeValor] grafico",e);box.innerHTML="";try{window.ebErrore&&ebErrore("Grafico candele",e);}catch(_){}}};
  window.ebCandele.cache=cache;
  window.ebCandele.ini4h=ini4h;               // v9.230 DEBUG: inizio della candela a 4 ore (simbolo, ms)
+ window.ebCandele.tutta=tutta;              // v9.799 tutta la storia di un mercato di confronto (la usa anche il laboratorio dell'agente per il dollaro)
  window.ebCandele.simbolo=simbolo;          // v9.55 la scheda chiede se abbiamo le candele di uno strumento
  // v9.169 ultimo valore del DXY per la "Lettura di oggi" (12_grafico.js): {e, hi, lo, g} | null
  window.ebCandele.dxy=()=>dxyDati().then(X=>{if(!X||!X.g.length)return null;
