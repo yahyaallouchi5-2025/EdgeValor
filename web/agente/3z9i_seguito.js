@@ -267,5 +267,13 @@
    if(MO){const N=nome(MO);L.push(v+" "+nome(MO,"di"),v+" "+nome(MO,"su"),v+" "+nome(MO,"in"),v+" "+N);}
    const h0=firma(PIENA);for(const c of L){const h=firma(c+"?");if(h&&h!=h0&&h!=ULTH){ULTH=h;return su(c)+"?";}}return null;}catch(e){return null;}finally{S.lingua(l0);}}
  let ULTH="";A.unisci=unisci;
- A.seguito=(q,M)=>{const z=seguito(q,M);if(z||!M||!M.q){ULTH="";return z;}const w=unisci(q,M);if(w)console.info("[EdgeValor] agente: seguito unito,",w);return w;};
+ // le ultime domande con l'inizio della risposta: servono a chi riscrive la domanda per intero (A.lt.intera)
+ const TURNI=[];A.turni=()=>TURNI.slice(-3);
+ // vale la pena di chiedere la domanda intera? corta, a conversazione avviata, senza un argomento riconosciuto; mai dopo una risposta di protezione o personale
+ A.forseSeguito=(q,M)=>{const r=(M&&M.r)||{};if(!PIENA||!TURNI.length||r.guardia||r.umano||r.forn||r.conferma||r.lab)return false;const t=A.norma(q).replace(/[^a-z0-9% ]+/g," ").replace(/ +/g," ").trim(),n=t.split(" ").length,O=A.oggetti(q).O.filter(o=>TIPI.includes(o.t));
+  if(n<2&&!/^(?:perche|why|quando|when|quanto|dove|where|chi|who|cioe)$/.test(t)||n>12||/^(?:ciao|salve|buon\w*|grazie|prego|ok|okay|basta|aiuto|help|hi|hello|hey|thanks|thank|annulla|stop|apri|vai|portami|mostrami|open|show|go to|torna|cancella|chiudi|analizza|analyse|analyze|parlami|tell me about)\b/.test(t))return false;
+  if(A.dipendente(q)||/^(?:e|ed|and|ma|but|quindi|allora|so|then|invece|anche)\b/.test(t))return true;if(firma(q))return false;
+  return O.length?n<=5&&/^(?:compared|rispetto|meglio|peggio|better|worse|piu|meno|more|less|contro|versus|vs|come|like|anche|also|con|with|senza|without)\b/.test(t):n<=7;};
+ A.seguito=(q,M)=>{if(!M||!M.q)TURNI.length=0;else if(!TURNI.length||TURNI[TURNI.length-1].q!=M.q){TURNI.push({q:String(M.q).slice(0,300),r:((M.r&&M.r.p)||[]).join(" ").replace(/<[^>]+>|\*\*/g,"").replace(/&amp;/g,"&").slice(0,360)});if(TURNI.length>6)TURNI.shift();}
+  const z=seguito(q,M);if(z||!M||!M.q){ULTH="";return z;}const w=unisci(q,M);if(w)console.info("[EdgeValor] agente: seguito unito,",w);return w;};
 })(typeof globalThis!="undefined"?globalThis:window);

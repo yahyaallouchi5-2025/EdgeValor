@@ -9,6 +9,7 @@
 //   {"d","l","n","cura":1} e poi {"d","l","n","cura":{"programma","risposta"}}  -> solo per il fondatore: prima scrive con calma, poi rilegge la risposta
 //   VERA uscita dal suo programma e la corregge. Serve a riempire la libreria con risposte rilette, non al volo (Ya, 31/12/2026).
 //   {"d","l","c","dossier":"fatti misurati dal terminale","dialogo":[{"u":"domanda","a":"risposta nostra"}]}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
+//   {"d","l","intera":1,"s":[{q,r}]}  -> {q:"domanda completa"}: un seguito riscritto con l'argomento di prima (v9.783, modelli.ts)
 //   {"d","l","c","giudica":"risposta preparata dal terminale"}  -> {v:1|0|2, m:"motivo"}: la risposta risponde alla domanda? (v9.753, modelli.ts)   con "redigi":1 anche {v:3, p:[testo riscritto]} (v9.760)
 //   {"d":"titoli","l","traduci":["headline", ...]}  -> {t:[...]}: titoli di notizie nella lingua dell'utente, al massimo 8 (stesso limite del controllo)
 //   {"modello":"gemini"} insieme a una domanda  -> solo per il fondatore: fa rispondere quel modello (esame prima di metterlo in servizio)
@@ -18,7 +19,7 @@
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
-import { chiedi, controllo, GIUDICE, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, domandaIntera, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
@@ -113,6 +114,16 @@ const servi = async (req: Request): Promise<Response> => {
     const d = pulisci(b.d, 600), l = b.l == "en" ? "en" : "it", c = (Array.isArray(b.c) ? b.c : []).slice(-2).map((x) => pulisci(x, 400)).filter(Boolean);
     if (d.length < 3) return esci({ errore: "domanda" }, 400);
     const chiave = qualcuno(), n = norma(d), impronta = n.slice(0, 600), parole = [...new Set(n.split(" ").filter((w) => w.length > 2 && !VUOTE.has(w)))].slice(0, 40);
+    // LA DOMANDA INTERA (v9.783): "e il rischio qual e'?" -> "Qual e' il rischio delle banche europee?". Limite del giudice, niente resta salvato
+    if (b.intera) {
+      const S = (Array.isArray(b.s) ? b.s : []).slice(-3).map((x) => ({ q: pulisci((x as Record<string, unknown>)?.q, 300), r: pulisci((x as Record<string, unknown>)?.r, 360) })).filter((x) => x.q);
+      if (!chiave || !S.length) return esci({ no: "spento" });
+      const g = await rpc("agente_giudice_prendi", { p_utente: u });
+      if (!g?.ok) return esci({ no: g?.motivo || "limite" });
+      const puo = (y: string) => y.replace(/[<>]/g, " "), x = await chiedi(INTERA, `<chat>\n${S.map((y) => `Question: ${puo(y.q)}\nAnswer: ${puo(y.r)}`).join("\n")}\n</chat>\n<last_message>\n${puo(d)}\n</last_message>`, { max: 160, ms: 6000 }), t = domandaIntera(x.testo);
+      await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: false, lingua: l } }).catch((e) => console.error("[agente-lettore] domanda intera", e));
+      return esci(t ? { q: t } : { no: "guasto" });
+    }
     // IL GIUDICE (v9.753): limite suo, a parte da quello delle risposte avanzate. Se non puo' giudicare la risposta passa: mai bloccare per un dubbio nostro
     if (b.giudica) {
       if (!chiave) return esci({ no: "spento" });

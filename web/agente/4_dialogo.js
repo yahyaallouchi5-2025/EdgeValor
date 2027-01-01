@@ -336,7 +336,9 @@
  async function chiedi(q,opz={}){
   const q0=q;let sola=1;
   // v9.772 "e l'argento?", "e nel 2022?", "e adesso?" dopo una risposta con un numero: e' la stessa domanda su un'altra cosa (3z9i_seguito.js)
-  if(A.seguito&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){const z=A.seguito(String(q||""),M);if(z){console.info("[EdgeValor] agente: seguito,",z);q=z;sola=0;}}
+  if(A.seguito&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){const z=A.seguito(String(q||""),M);if(z){console.info("[EdgeValor] agente: seguito,",z);q=z;sola=0;}
+   // v9.783 nessuna regola lo conosce: la domanda si riscrive per intero con l'argomento di prima, poi fa la strada di tutte. Se il servizio non risponde si va avanti come prima
+   else if(A.lt&&A.lt.intera&&A.forseSeguito&&A.forseSeguito(String(q||""),M)){if(opz.passo)opz.passo(tx("Collego la domanda a quella di prima","Linking the question to the previous one"));const w=await A.lt.intera(q,A.turni()).catch(()=>null);if(w){console.info("[EdgeValor] agente: domanda intera,",w);q=w;sola=0;}}}
   if(A.riformula&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){S.lingua(A.linguaParole(String(q||""))||S.lingua());q=A.riformula(q,A.oggetti(String(q||"")).O);}   // v9.751 la stessa domanda detta in un altro modo (3z8_domande.js)
   // v9.757 (Ya, 1/1/2027, foto: "Tutto qui?" apriva la visita della Dashboard, "qui" letto come "questa pagina"). Chi chiede "tutto qui?", "nient'altro?", "e quindi?" vuole che si vada avanti:
   //   sul mercato di cui si parlava, oppure sulla prima domanda proposta sotto l'ultima risposta
