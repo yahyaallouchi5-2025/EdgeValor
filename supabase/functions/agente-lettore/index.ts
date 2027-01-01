@@ -120,7 +120,7 @@ const servi = async (req: Request): Promise<Response> => {
       if (!g?.ok) return esci({ no: g?.motivo || "limite" });
       const a = String(b.giudica).replace(/[<>]/g, " ").replace(/\s+/g, " ").slice(0, 2600);
       const redige = b.redigi === 1 && (REDATTORE_PER_TUTTI || (g.restano || 0) > 800);              // finche' non ha passato l'esame riscrive solo per il fondatore (limite 3000 al giorno)
-      const x = await chiedi(redige ? REDATTORE : GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: redige ? 700 : 400, ms: redige ? 10000 : 7000 }), z = verdetto(x.testo);
+      const x = await chiedi(redige ? REDATTORE : GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: redige ? 3000 : 2000, sforzo: "low", ms: redige ? 12000 : 8000 }), z = verdetto(x.testo);
       if (!z) console.error("[agente-lettore] giudice non letto", x.errore || x.stop, String(x.testo || "").slice(0, 160));
       const salva = z?.v === 0 && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l, ...(salva ? { domanda: d, risposta: a.slice(0, 700), motivo: z?.m || "" } : {}) } }).catch((e) => console.error("[agente-lettore] giudice", e));

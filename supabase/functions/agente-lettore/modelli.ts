@@ -18,12 +18,13 @@ const accesi = () => MODELLI.filter((m) => (Deno.env.get(m.chiave) || "").length
 export const qualcuno = () => accesi().some((m) => m.servizio);
 const vuoto = (): Uso => ({ t_in: 0, t_cache: 0, t_scritti: 0, t_out: 0 });
 
+// v9.761 Haiku 5.5 ragiona anche se non glielo si chiede, e il ragionamento consuma max_tokens: il giudice (400) restava senza parole proprio sui casi dubbi e la risposta passava. Ora "" spegne davvero il ragionamento
 // una chiamata a un modello. `sforzo`: "" = nessun ragionamento, "low" / "medium" = quanto ragiona prima di scrivere
 async function una(m: Modello, sistema: string, testo: string, max: number, sforzo: string, ms: number): Promise<{ testo: string; uso: Uso; stop: string; errore: string; riposo: number }> {
   const k = Deno.env.get(m.chiave) || "", uso = vuoto();
   const claude = m.id == "haiku";
   const corpo = claude
-    ? { model: m.nome(), max_tokens: max, ...(sforzo ? { thinking: { type: "adaptive" }, output_config: { effort: sforzo } } : {}), system: [{ type: "text", text: sistema, ...(sistema.length > 6000 ? { cache_control: { type: "ephemeral", ttl: "1h" } } : {}) }], messages: [{ role: "user", content: testo }] }
+    ? { model: m.nome(), max_tokens: max, ...(sforzo ? { thinking: { type: "adaptive" }, output_config: { effort: sforzo } } : { thinking: { type: "disabled" } }), system: [{ type: "text", text: sistema, ...(sistema.length > 6000 ? { cache_control: { type: "ephemeral", ttl: "1h" } } : {}) }], messages: [{ role: "user", content: testo }] }
     : { model: m.nome(), max_tokens: max, ...(m.id == "gemini" ? { reasoning_effort: sforzo || "none" } : sforzo ? { reasoning_effort: "low" } : {}), messages: [{ role: "system", content: sistema }, { role: "user", content: testo }] };
   try {
     const r = await fetch(m.url, { method: "POST", signal: AbortSignal.timeout(ms), headers: { "content-type": "application/json", ...(claude ? { "x-api-key": k, "anthropic-version": "2023-06-01" } : { Authorization: `Bearer ${k}` }) }, body: JSON.stringify(corpo) });
@@ -97,7 +98,7 @@ How to rewrite, all mandatory:
 - never tell the person to buy or sell; never write that it is not advice; no flattery, no metaphors, no lists, no headings
 - plain professional Italian or English. In Italian never "caduta" (use "calo" or "discesa"), never "comprano forte" or "vendono forte"
 - **bold** only on the key words of the reply
-If the text is already clear, v=1: do not rewrite for taste. If the facts do not answer the question, v=0.
+An answer that already opens with the reply is v=1 even if you would phrase it better: do not rewrite for taste. If the facts do not answer the question, v=0.
 
 When in doubt between 1 and 3, 1. When in doubt between 1 and 0`).replace(`or {"v":2}`, `or {"v":2} or {"v":3,"p":["first paragraph","second paragraph"]}`);
 // ---------- I TITOLI NELLA LINGUA DELL'UTENTE (Ya, 31/12/2026: "la domanda resta se siamo capaci a tradurlo in italiano") ----------
