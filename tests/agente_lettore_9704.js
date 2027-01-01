@@ -66,6 +66,12 @@ const chiedi=async q=>{accendi();try{return await A.lt.migliora(q,Object.assign(
    r=await R1(["I ricavi di AMD fanno +3,1%, quelli di NVIDIA di meno."]);ok(!r.riscritta,"il segno cambiato non passa");
    r=await R1(["I ricavi di NVIDIA sono scesi del 114,2%."]);ok(!r.riscritta,"il verso cambiato non passa");
    r=await R1(["<b>NVIDIA</b> ha i conti migliori."]);ok(!/<b>NVIDIA<\/b> ha/.test(JSON.stringify(r.p))||r.riscritta==1,"niente codice nel testo riscritto");}
+  // 3d. PRIMA LA RISPOSTA DI CASA (v9.762): se il giudice dice che basta non si chiede nessun calcolo; se dice di no si chiede; le risposte del modello si rileggono
+  {const QC="quanto conta davvero la stagionalita per chi compra il rame in primavera",CS=()=>({p:["Il rame a marzo sale 9 volte su 15."],v:[],b:[],s:[]}),mig=async(srv,r)=>{accendi();A.lt.azzera();A.lt.riparti();PARTITE=[];SERVER=srv;try{return await A.lt.migliora(QC,r,()=>{});}finally{spegni();}};
+   r=await mig(async c=>c.giudica?{v:1}:{programma:'return {p:["Rifatta"]};',gettone:"r"},CS());ok(/9 volte su 15/.test(nudo(r))&&r.giudicata==1&&!PARTITE.some(x=>!x.giudica),"basta quella di casa: nessun calcolo chiesto "+JSON.stringify(PARTITE).slice(0,200));
+   r=await mig(async c=>c.giudica?{v:0,m:"altro"}:{programma:'return {p:["Il rame in primavera non ha un vantaggio."]};',gettone:"r"},Object.assign(CS(),{p:["Il rame a marzo sale 9 volte su 16."]}));ok(/non ha un vantaggio/.test(nudo(r)),"respinta: si chiede il calcolo nuovo "+nudo(r));
+   r=await mig(async c=>c.giudica?{v:3,p:["**Poco**: a marzo il rame sale 9 volte su 17."]}:{no:"guasto"},Object.assign(CS(),{p:["Il rame a marzo sale 9 volte su 17."]}));ok(r.riscritta==1&&/^Poco/.test(nudo(r)),"riscritta senza chiedere il calcolo");
+   accendi();A.lt.azzera();A.lt.riparti();SERVER=async c=>c.giudica?{v:3,p:["No, il rame non anticipa la borsa."]}:{no:"guasto"};r=await A.lt.secondo(QC+" allora",{p:["Dipende. Il rame non anticipa la borsa."],v:[],b:[],s:[],lettore:1,via:"avanzata",certo:1},()=>{});spegni();ok(/^No, il rame/.test(nudo(r)),"anche la risposta del modello si rilegge: "+nudo(r));}
  // 4. messaggi delicati: non partono, e se li riconosce il modello risponde il Guardiano
  for(const g of [{guardia:"vita"},{umano:1},{nascondi:1},{fai:{}},{conferma:["x"]},{lab:{}}])ok(!A.lt.serve(LUNGA,Object.assign({p:["x"]},g)),"partirebbe: "+JSON.stringify(g));
  ok(A.lt.serve(LUNGA,{p:["Intendi?"],conferma:["x"],incerto:true}),"\"non sono sicuro di aver capito\" deve chiedere alla lettura avanzata");

@@ -75,7 +75,8 @@ You cannot verify current figures: they come from the terminal's data, assume th
 v=1 the core of the question is answered. Being short, dry, or adding extra context is fine. A definition is right when a definition was asked. If the question is ambiguous, an answer to its most natural reading is right. If the terminal says "it does not cover this", names the reason and gives the closest useful thing, that is v=2.
 v=0 the person would say "you did not answer my question". Typical cases, all real:
 - another question: asked "can I buy shares by linking my broker's API?", got two trading strategies; asked "why do shares fall after good results?", got a list of shares that fell
-- another measure, period, market, company or country: asked the worst quarter, got the worst months; asked who has more debt, got who rose more this year; asked which month is most volatile, got today's volatility; asked currencies, got petrol and crude oil
+- another measure, period, market, company or country: asked the worst quarter, got the worst months; asked who has more debt, got who rose more this year; asked which month is most volatile, got today's volatility; asked currencies, got petrol and crude oil; asked which company GROWS more, got which share price rose more; asked whether funds are RIGHT when they buy, got how many contracts they hold; asked about a company's dividend, got its price
+- a part for the whole or the whole for a part: asked why TECHNOLOGY shares suffer when rates rise, got why shares in general fall
 - "latest news" answered with something weeks old
 - a yes/no question with no yes or no, or a yes/no word that does not fit the question ("is it above or below?" answered "No:")
 - a definition when a figure, a date, a duration or a reason was asked; a generic market analysis when a precise thing was asked ("should I hedge the currency?", "is it a good time?" with no verdict at all)
