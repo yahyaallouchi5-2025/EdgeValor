@@ -133,7 +133,9 @@ su({pronta:1});<\/script>`;
    if(z===nuda&&z.p.length>r.p.length)r.p=r.p.concat(z.p.slice(r.p.length));      // la riga "hai usato le risposte avanzate di oggi"
    if(v===0)r.fuoriTema=1;return r;}catch(e){console.warn("[EdgeValor] agente: giudice",e);return r;}}
  let ULTO=[];const CONFR=/\b(?:rispetto|confront\w*|contro|meglio|peggio|invece|versus|vs|compared?|better|worse|against)\b/;
- async function migliora(q,r,passo=()=>{}){try{const dritto=!!(r&&r.dritto);if(dritto)STORIA=STORIA.slice(0,-1);
+ // v9.757 IL CANCELLO IN USCITA (3z9g_recinto.js): una sola porta per tutte le risposte scritte dal modello esterno. Se parla di se stesso o non parla del nostro campo, non si mostra
+ async function migliora(q,r,passo){const z=await migliora0(q,r,passo);if(!A.recinto||!z||z===r||!/^(?:avanzata|libreria|analista)$/.test(z.via||""))return z;let L=null;try{L=A.recinto.esce(z.p,q,A.oggetti(q).O);}catch(e){return z;}if(L){z.p=L;return z;}console.info("[EdgeValor] agente: risposta fuori dal recinto, non mostrata");return Object.assign(A.recinto.risposta(q),{capito:r&&r.capito,lingua:r&&r.lingua});}
+ async function migliora0(q,r,passo=()=>{}){try{const dritto=!!(r&&r.dritto);if(dritto)STORIA=STORIA.slice(0,-1);
     // v9.748 una misura di casa fatta apposta per questa domanda (3z7_misure.js) non si sostituisce: numeri nostri, sempre uguali, nessun credito
     if(r&&r.misura){STORIA=STORIA.concat(String(q).slice(0,400)).slice(-4);if(A.ds)A.ds.nota(q,r.p);return r;}
     if(!S.ST.az&&typeof ebElencoAz=="function")await S.aggiorna();const n0=A.norma(q).trim(),G=A.oggetti(q),OGG=G.O.length==1&&ULTO.length&&ULTO[0].k!=G.O[0].k&&CONFR.test(n0)?[G.O[0],ULTO[0]]:G.O.length?G.O:ELENCO.test(n0)?[]:M9(),

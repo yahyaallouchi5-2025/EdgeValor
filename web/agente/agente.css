@@ -91,6 +91,11 @@
 .agorol>div{display:grid;grid-template-columns:9px minmax(76px,auto) 1fr auto;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid #1e232d;font-size:13.2px}.agorol>div:first-child{padding-top:0}.agorol>div:last-child{border-bottom:0;padding-bottom:0}.agorol i{width:8px;height:8px;border-radius:50%;background:#4b5566}.agorol span{color:var(--mute);font-size:12.6px}.agorol em{color:var(--ink2);font-style:normal;font-variant-numeric:tabular-nums;font-size:12.8px}.agorol .on i{background:#3ddc97;box-shadow:0 0 0 4px rgba(61,220,151,.16)}.agorol .on span{color:var(--b);font-weight:600}
 /* campo di scrittura */
 .agx-f{display:flex;align-items:flex-end;gap:8px;margin:10px 16px 0;padding:6px 6px 6px 15px;border:1px solid #2c3341;border-radius:17px;background:#12161e;flex:none;transition:border-color .15s,box-shadow .15s}
+/* la pausa di 5 minuti: una riga sopra il campo, con il tempo che manca */
+.agpz{display:flex;align-items:center;gap:10px;margin:10px 16px 0;padding:10px 14px;border:1px solid rgba(245,183,66,.34);border-radius:14px;background:rgba(245,183,66,.08);color:#f3d9a4;font-size:13.6px;font-weight:600;flex:none;animation:agsu .3s both}.agpz[hidden]{display:none}
+.agpz i{width:8px;height:8px;border-radius:50%;background:#f5b742;flex:none;animation:agpz 2s ease-in-out infinite}.agpz span{flex:1;min-width:0}.agpz b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+@keyframes agpz{50%{opacity:.35}}@keyframes agpzs{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.agpz.agscossa{animation:agpzs .18s 2}
+.ag.agfermo .agx-f{opacity:.5}.ag.agfermo .agx-s,.ag.agfermo .agpoi{display:none}
 .agx-f:focus-within{border-color:rgba(46,211,192,.7);box-shadow:0 0 0 3px rgba(46,211,192,.12)}
 .agx-f textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.45;padding:7px 0;max-height:120px}
 @media (max-width:900px){.agx-f textarea{font-size:16px}}
@@ -202,7 +207,7 @@
 @media (max-width:900px){.agvi-c{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto}}
 .agvi-t{display:flex;align-items:center;gap:10px}.agvi-t .agv{width:27px;height:27px}.agvi-t small{flex:1;color:var(--mute);font-size:12.3px}.agvi-t .agx-b{width:30px;height:30px}
 .agvi-c p{margin:10px 0 13px;color:var(--ink);font-size:15px;line-height:1.5;text-wrap:pretty}.agvi-p{display:flex;gap:5px;margin-bottom:13px}.agvi-p i{flex:1;height:3px;border-radius:3px;background:#2a313e}.agvi-p i.on{background:linear-gradient(90deg,#2ed3c0,#4fa9f0)}.agvi-n{display:flex;justify-content:flex-end;gap:8px}
-@media (prefers-reduced-motion:reduce){.ag,.aga>*,.agu,.agpoi,.agpensa,.agnota,.agvi-b,.agvi-c,.agfaro{animation:none!important;transition:none!important}.agpensa li.ora{animation:none;background:none;color:var(--ink)}.aglu b{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.agpz,.agpz i,.ag,.aga>*,.agu,.agpoi,.agpensa,.agnota,.agvi-b,.agvi-c,.agfaro{animation:none!important;transition:none!important}.agpensa li.ora{animation:none;background:none;color:var(--ink)}.aglu b{animation:none!important}}
 @media print{.ag,.agnota,.agvisita,.agfaro{display:none!important}}
 /* --- finestre del terminale aperte accanto all'agente (computer): restano nello spazio della pagina */
 @media (min-width:901px){html.agp .cmodal{right:432px}}

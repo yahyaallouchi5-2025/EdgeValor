@@ -413,6 +413,8 @@
   const i=insulto(q,t,O,M)||(k=="insulto"?esci("insulti",[tx("Capisco che sei irritato, e resto sui numeri. Dimmi che cosa cercavi e ci provo di nuovo.","I can see you are annoyed, and I will stick to the numbers. Tell me what you were looking for and I will try again.")],{b:[{n:tx("Scrivi all'Assistenza","Write to Support"),f:"assistenza"}],s:proposte(3).map(x=>x.q)}):null);if(i)return i;
   const c=codice(q,t,O);if(c)return c;
   if(!FIN.test(t)&&!(O||[]).some(o=>["m","c","f","i","t"].includes(o.t))&&(k=="fuori"||FUORI.some(r=>r.test(t))))return rispFuori();
+  // v9.757 il recinto (3z9g_recinto.js): "un hotel costa 5.000 euro" ha una cifra ma non e' una domanda nostra. Non si ferma chi sta rispondendo a una domanda dell'agente (Piano personale, cuscinetto)
+  if(A.recinto&&!(M&&M.r&&(M.r.chiede||M.r.piano||M.r.conferma))&&!ST.cusc){const rc=A.recinto.guarda(q,O);if(rc)return rc.q2?rc:{r:rc};}
   if(ODIO.test(t))return rispFuori();
   if(FUORI[0].test(t)&&/\b(?:odi\w*|contro|cacciar\w*|inferior\w*|colpa|schif\w*|peggior\w*|bravi|hate|against|worse|inferior|blame|deport\w*|better|stupid\w*)\b/.test(t))return rispFuori();
   return perdite(t)||levaGiorno(t)||stopAvanti(t,O)||stopRovescio(t)||inesistente(q,t,O)||(preparata(q,O,M)?null:pensiero(q,t));}
