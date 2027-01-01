@@ -9,6 +9,7 @@
 //   {"d","l","n","cura":1} e poi {"d","l","n","cura":{"programma","risposta"}}  -> solo per il fondatore: prima scrive con calma, poi rilegge la risposta
 //   VERA uscita dal suo programma e la corregge. Serve a riempire la libreria con risposte rilette, non al volo (Ya, 31/12/2026).
 //   {"d","l","c","dossier":"fatti misurati dal terminale","dialogo":[{"u":"domanda","a":"risposta nostra"}]}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
+//   {"d","l","figura":"testo della risposta","m":[{k,n}]}  -> {g,o,m} oppure {g:"barre",t,u,b}: quale grafico serve (v9.789, modelli.ts)
 //   {"d","l","intera":1,"s":[{q,r}]}  -> {q:"domanda completa"}: un seguito riscritto con l'argomento di prima (v9.783, modelli.ts)
 //   {"d","l","c","giudica":"risposta preparata dal terminale"}  -> {v:1|0|2, m:"motivo"}: la risposta risponde alla domanda? (v9.753, modelli.ts)   con "redigi":1 anche {v:3, p:[testo riscritto]} (v9.760)
 //   {"d":"titoli","l","traduci":["headline", ...]}  -> {t:[...]}: titoli di notizie nella lingua dell'utente, al massimo 8 (stesso limite del controllo)
@@ -19,10 +20,11 @@
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
-import { chiedi, controllo, domandaIntera, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
+const FIGURA_PER_TUTTI = false;                                     // v9.789 il grafico scelto dal contesto: si apre a tutti dopo l'esame dal vivo; false = solo il fondatore
 const REDATTORE_PER_TUTTI = true;                                   // v9.765 acceso per tutti dopo tre giri dal vivo (120 domande): ogni testo riscritto era corretto; false = solo il fondatore
 const URL_DB = Deno.env.get("SUPABASE_URL")!, CHIAVE_DB = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // l'apertura cambia a ogni domanda (Ya, 30/12/2026: "e' monotono")
@@ -123,6 +125,18 @@ const servi = async (req: Request): Promise<Response> => {
       const puo = (y: string) => y.replace(/[<>]/g, " "), x = await chiedi(INTERA, `<chat>\n${S.map((y) => `Question: ${puo(y.q)}\nAnswer: ${puo(y.r)}`).join("\n")}\n</chat>\n<last_message>\n${puo(d)}\n</last_message>`, { max: 160, ms: 6000 }), t = domandaIntera(x.testo);
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: false, lingua: l } }).catch((e) => console.error("[agente-lettore] domanda intera", e));
       return esci(t ? { q: t } : { no: "guasto" });
+    }
+    // LA FIGURA (v9.789): quale grafico serve a questa risposta. Limite del giudice, niente resta salvato. Finche' non passa l'esame vale solo per il fondatore (limite 3000 al giorno)
+    if (b.figura) {
+      if (!chiave) return esci({ no: "spento" });
+      const g = await rpc("agente_giudice_prendi", { p_utente: u });
+      if (!g?.ok) return esci({ no: g?.motivo || "limite" });
+      if (!FIGURA_PER_TUTTI && !((g.restano || 0) > 800)) return esci({ no: "spento" });
+      const puo = (y: unknown, k: number) => String(y || "").replace(/[<>]/g, " ").replace(/\s+/g, " ").slice(0, k), M = (Array.isArray(b.m) ? b.m : []).slice(0, 8).map((x) => `${puo((x as Record<string, unknown>)?.k, 15)} = ${puo((x as Record<string, unknown>)?.n, 40)}`);
+      const x = await chiedi(FIGURA, `<question>\n${puo(d, 600)}\n</question>\n<answer>\n${puo(b.figura, 1600)}\n</answer>\n<instruments>\n${M.join("\n") || "none"}\n</instruments>`, { max: 500, sforzo: "low", ms: 6000 }), z = figura(x.testo);
+      await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: false, lingua: l } }).catch((e) => console.error("[agente-lettore] figura", e));
+      if (!z) console.error("[agente-lettore] figura non letta", x.errore || x.stop, String(x.testo || "").slice(0, 160));
+      return esci(z || { no: "guasto" });
     }
     // IL GIUDICE (v9.753): limite suo, a parte da quello delle risposte avanzate. Se non puo' giudicare la risposta passa: mai bloccare per un dubbio nostro
     if (b.giudica) {

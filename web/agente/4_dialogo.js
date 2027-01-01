@@ -333,12 +333,15 @@
  const PIU=/^(?:ma |e |ed |ok |dai |allora |quindi )*(?:tutto qui|tutto qua|tutto questo|solo questo|solo quello|nient altro|niente altro|qualcos altro|c e altro|non c e altro|basta|poi|dopo|dimmi di piu|dimmi altro|raccontami di piu|quindi|allora|continua|vai avanti|vai piu a fondo|approfondisci|is that all|that s all|that is all|anything else|nothing else|go on|tell me more|so what|and then|continue)$/;
  // "e' un problema?", "e' grave?" dopo un dato: si parla del dato, non dello stato d'animo di chi scrive
  const BREVE=/^(?:ma |e |and )?(?:è|e'|sono|is it|is that) (?:sempre così|sempre cosi|sempre vero|always (?:so|true|like that)|un problema|grave|preoccupante|normale|tanto|troppo|a problem|serious|normal|a lot)\s*\?*$/i;
+ const SOGGETTO=/^(?:e |ma |and |but )?(?:(?:il|un|the) (?:settore|mercato|sector|market) (?!e\b|ha\b|sta\b|is\b|has\b|sale|scende|oggi|adesso|ora\b|in\b|va\b)\w{3,}|(?:the )?(?!this|that|il|un)\w{4,} (?:sector|stocks|market|shares)\b|(?:i|le|dei|delle) (?:titoli|azioni|aziende|societa) (?!sono|e\b|hanno|stanno|oggi|adesso)\w{3,})/;
  async function chiedi(q,opz={}){
   const q0=q;let sola=1;
   // v9.772 "e l'argento?", "e nel 2022?", "e adesso?" dopo una risposta con un numero: e' la stessa domanda su un'altra cosa (3z9i_seguito.js)
   if(A.seguito&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){const z=A.seguito(String(q||""),M);if(z){console.info("[EdgeValor] agente: seguito,",z);q=z;sola=0;}
    // v9.783 nessuna regola lo conosce: la domanda si riscrive per intero con l'argomento di prima, poi fa la strada di tutte. Se il servizio non risponde si va avanti come prima
-   else if(A.lt&&A.lt.intera&&A.forseSeguito&&A.forseSeguito(String(q||""),M)){if(opz.passo)opz.passo(tx("Collego la domanda a quella di prima","Linking the question to the previous one"));const w=await A.lt.intera(q,A.turni()).catch(()=>null);if(w){console.info("[EdgeValor] agente: domanda intera,",w);q=w;sola=0;}}}
+   else if(A.lt&&A.lt.intera&&A.forseSeguito&&A.forseSeguito(String(q||""),M)){if(opz.passo)opz.passo(tx("Collego la domanda a quella di prima","Linking the question to the previous one"));const w=await A.lt.intera(q,A.turni()).catch(()=>null);if(w){console.info("[EdgeValor] agente: domanda intera,",w);q=w;sola=0;}else if(w===""&&String(q).trim().split(/\s+/).length>=5&&!A.oggetti(String(q)).O.length){console.info("[EdgeValor] agente: argomento nuovo");M.o=null;}}
+   // v9.789 "il settore tecnologico e' caro?" dopo l'argento rispondeva sull'argento: chi nomina un settore, dei titoli o un mercato suo ha cambiato argomento
+   if(M.o&&SOGGETTO.test(A.norma(String(q||"")).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim())&&!A.oggetti(String(q)).O.length){console.info("[EdgeValor] agente: argomento nuovo, di casa");M.o=null;}}
   if(A.riformula&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){S.lingua(A.linguaParole(String(q||""))||S.lingua());q=A.riformula(q,A.oggetti(String(q||"")).O);}   // v9.751 la stessa domanda detta in un altro modo (3z8_domande.js)
   // v9.757 (Ya, 1/1/2027, foto: "Tutto qui?" apriva la visita della Dashboard, "qui" letto come "questa pagina"). Chi chiede "tutto qui?", "nient'altro?", "e quindi?" vuole che si vada avanti:
   //   sul mercato di cui si parlava, oppure sulla prima domanda proposta sotto l'ultima risposta
@@ -364,7 +367,7 @@
   if(A.lt&&A.lt.secondo&&fuori&&!opz.interno&&!opz.pm&&!opz.una&&!opz.seg&&!(fb&&r&&r.prudente)){const w=await A.lt.secondo(q,r,opz.passo);if(w){r=w;M.r=w;}}
   if(r&&r.dipende&&!r.via){r.vicina=1;r.solo=1;r.v=[];r.b=[];r.s=[];r.p=[tx("Da sola questa domanda non mi basta per capire a cosa ti riferisci, e non voglio rispondere su un'altra cosa. Scrivila per intero, con il nome del mercato o dell'argomento.","On its own this question does not tell me what you are referring to, and I do not want to answer about something else. Write it in full, with the name of the market or topic.")];if(M.o&&["m","c","f","i","t"].includes(M.o.t))r.s=[String(cAnalizza(M.o)).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&")].concat(r.s||[]).slice(0,3);}
   else if((fb&&r&&r.prudente&&!r.via&&!r.prezzo||r&&r.fuoriTema&&r.formula!="manuale")&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
-  if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
+  if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
   try{let w=A.gd&&fuori?A.gd.onesta(q,r):r;if(A.notaFondo)w=A.notaFondo(q,w);return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
  async function chiedi0(q,opz={}){q=A.orecchio?A.orecchio(q):q;
