@@ -73,6 +73,7 @@ su({pronta:1});<\/script>`;
    if(s.length){if(g.tipo=="barre"&&s.length==1&&L<=24)v.unshift({k:"barre",r:g.x.map((x,i)=>[testo(x,24),num(g.serie[0].valori[i])?g.serie[0].valori[i]:0,num(g.serie[0].valori[i])?S.nu(g.serie[0].valori[i],Math.abs(g.serie[0].valori[i])<100?1:0):"–"]),et:testo(g.titolo,70)});else v.unshift({k:"linea",x:g.x.filter((_,j)=>qui(j)).map(x=>String(x).slice(0,20)),s,et:testo(g.titolo,70)});}}
   // grafici composti dal programma: descritti a strati, controllati e disegnati da 5b_grafici.js
   if(A.tela){const G=A.tela.prepara([].concat(r.grafico||[],r.grafici||[]).filter(z=>z&&(z.strati||["calore","distribuzione","dispersione","torta"].includes(z.tipo))));if(G.length&&!GUAI.test(G.map(z=>z.et||"").join(" ")))v.unshift(...G);}
+  if(L0=="en")p.forEach((x,i)=>{p[i]=x.replace(/(\d),(\d{1,2})(?!\d)/g,"$1.$2");});   // v9.764 "2,75%" in una risposta inglese
   return {p:p.map(x=>testo(x)),v,b:[],s:(Array.isArray(r.s)?r.s:[]).filter(x=>typeof x=="string").slice(0,3).map(x=>liscio(x,110)).filter(x=>x&&!altra(x)),nota:r.limiti&&!altra(r.limiti)?liscio(r.limiti,360):"",solo:1,certo:1,misurato:1,calc:1,lettore:1,onesta:1};}
  // BASIC: 5 risposte avanzate al giorno sui prezzi e sui dati aperti; posizioni dei fondi, segnali, stagionalita', dirigenti e grandi investitori restano Premium
  const RIS=/\.(?:fondi|fondiPrima|indiceCot|segnale|dataCot|stagione|dirigentiCompratori|dirigentiAcquistiDollari|grandiCheHanno|grandiCheComprano|grandiCheVendono)\b|\bev\.(?:cot|grandi|segnali|dirigenti)\b/;
@@ -133,17 +134,20 @@ su({pronta:1});<\/script>`;
   const w=componi({p});return w&&w.p.length?w.p:null;}let giuFermo=0;const riposa=no=>{giuFermo=Date.now()+(no=="limite"||no=="spento"?18e5:2e4);console.info("[EdgeValor] agente: controllo in pausa,",no||"");};   // v9.756 (1/1/2027): all'apertura la traduzione dei titoli partiva prima dell'accesso e spegneva il giudice per mezz'ora
  const leggibile=r=>{const n=s=>String(s==null?"":s).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/\s+/g," ").trim();return ((r.p||[]).map(n).join(" ")+" "+(r.v||[]).slice(0,3).map(v=>v.k=="tab"?"[table: "+[(v.h||[]).map(n).join(" | ")].concat((v.r||[]).slice(0,6).map(x=>x.map(n).join(" | "))).join(" / ")+"]":v.k=="lista"?"[list: "+(v.r||[]).slice(0,8).map(n).join(" / ")+"]":v.k=="notizie"?"[news: "+(v.r||[]).slice(0,6).map(x=>n(x[0])+" "+n(x[2])).join(" / ")+"]":"[chart"+(v.et?": "+n(v.et):"")+"]").join(" ")).slice(0,2500);};
  const giudicabile=r=>!!r&&Array.isArray(r.p)&&r.p.length>0&&!(r.guardia||r.umano||r.fai||r.aMe||r.chiede||r.nascondi||r.forn||r.premessa||r.lab||r.piano||r.conferma||r.chiuso||r.incerto||r.lettore&&r.via!="formula");
- let VERO=0;   // 1 = il giudice ha letto davvero la risposta; 0 = non c'era, e la risposta passa per non bloccare
+ let VERO=0,MOTIVO="";   // 1 = il giudice ha letto davvero la risposta; 0 = non c'era, e la risposta passa per non bloccare
  async function giudica(q,r,anche){VERO=0;if(!PRONTO()||spento()||!giudicabile(anche?Object.assign({},r,{lettore:0}):r)||Date.now()<Math.max(giuFermo,reteFino))return 1;const t=A.norma(q).replace(/[^a-z0-9%]+/g," ").trim();if(t.split(" ").length<3||COMANDI.test(t)&&t.split(" ").length<=6)return 1;
   const a=leggibile(r),k=t+"|"+a+"|"+S.lingua();if(GIU.has(k)){VERO=1;return GIU.get(k);}const j=await chiama({d:String(q).slice(0,600),l:S.lingua()=="en"?"en":"it",c:STORIA.slice(0,-1).slice(-2),giudica:a,redigi:r.intatta?0:1},13000);
-  if(j.v==null){if(j.no!="guasto")riposa(j.no);return 1;}VERO=1;if(j.v===3){const w=riscritta(j.p,a+" "+q,q);CONTA[w?"riscritte":"si"]++;const z=w?{v:3,p:w}:1;GIU.set(k,z);if(GIU.size>200)GIU.delete(GIU.keys().next().value);return z;}CONTA[j.v?"si":"no"]++;GIU.set(k,j.v);if(GIU.size>200)GIU.delete(GIU.keys().next().value);if(!j.v)console.info("[EdgeValor] agente: risposta respinta,",j.m||"");return j.v;}
+  if(j.v==null){if(j.no!="guasto")riposa(j.no);return 1;}VERO=1;if(j.v===3){const w=riscritta(j.p,a+" "+q,q);CONTA[w?"riscritte":"si"]++;const z=w?{v:3,p:w}:1;GIU.set(k,z);if(GIU.size>200)GIU.delete(GIU.keys().next().value);return z;}CONTA[j.v?"si":"no"]++;GIU.set(k,j.v);MOTIVO=j.v?"":String(j.m||"");if(GIU.size>200)GIU.delete(GIU.keys().next().value);if(!j.v)console.info("[EdgeValor] agente: risposta respinta,",j.m||"");return j.v;}
  // chiamata da 4_dialogo.js con la risposta pronta: torna quella buona, oppure la stessa con "fuoriTema" (la chat lo dice)
  // il testo riscritto prende il posto delle parole; numeri, tabelle e grafici restano quelli di partenza
  function metti(q,r,p){if(A.recinto){let L=null;try{L=A.recinto.esce(p,q,[{t:"m"}]);}catch(e){}if(!L)return r;p=L;}   /* la risposta di partenza e' nostra, quindi e' gia' nel nostro campo: qui si toglie solo chi parla di se' */
   r.p=p.slice();r.riscritta=1;if(A.ds)A.ds.nota(q,r.p);return r;}
  async function secondo(q,r,passo=()=>{}){try{if(r&&r.giudicata)return r;
    // v9.762 anche le risposte del modello esterno passano dalla rilettura: se girano intorno alla domanda si riscrivono, se vanno bene restano
-   if(r&&r.lettore&&/^(?:avanzata|libreria|analista)$/.test(r.via||"")){const v=await giudica(q,r,1);return v&&v.p?metti(q,r,v.p):r;}
+   if(r&&r.lettore&&/^(?:avanzata|libreria|analista)$/.test(r.via||"")){const v=await giudica(q,r,1);if(v&&v.p)return metti(q,r,v.p);
+    // v9.764 respinta anche quella del modello: l'analista la riscrive una volta sola, sapendo perche' e' tornata indietro
+    if(v===0&&VERO&&A.ds){passo(tx("Non mi convince, la riscrivo","Not convincing, rewriting it"));const O=A.oggetti(q).O,l=S.lingua()=="en"?"en":"it",x=await A.ds.rispondi(q,O.length?O:M9(),STORIA.slice(0,-1).slice(-2),l,chiama,passo,MOTIVO||"it does not answer the question").catch(()=>null),w=x&&x.r&&componi(x.r);if(w&&(!A.recinto||A.recinto.esce(w.p,q,O))){CONTA.rifatte++;w.via="analista";w.b=r.b;w.capito=r.capito;w.lingua=r.lingua;w.fonti=r.fonti;if(!w.v.length)w.v=r.v||[];return w;}}
+    return r;}
    if(!giudicabile(r))return r;const v=A.copre&&!A.copre(q,r)?0:await giudica(q,r);   // v9.760 chi nomina due mercati riceve una risposta su tutti e due (3z9h_diretto.js)
    if(v===1)return r;if(v&&v.p)return metti(q,r,v.p);
    passo(tx("Controllo la risposta e la rifaccio","Checking the answer and redoing it"));

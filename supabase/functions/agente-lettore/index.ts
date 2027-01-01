@@ -183,7 +183,8 @@ const servi = async (req: Request): Promise<Response> => {
       const dia = (Array.isArray(b.dialogo) ? b.dialogo : []).slice(-6).map((x: Record<string, unknown>) => ({ u: pulisci(x?.u, 300), a: String(x?.a || "").replace(/[<>]/g, " ").slice(0, 900) }));
       const testo = [dia.length ? "The conversation so far, oldest first:\n" + dia.map((x) => (x.u ? "User: " + x.u + "\n" : "") + "You: " + x.a).join("\n") : "",
         `today: ${new Date().toISOString().slice(0, 10)}\nlanguage of every word you write: ${l == "en" ? "English" : "Italian"}\n<dossier>\n${fatti.replace(/<\/?(?:dossier|message)>/g, " ")}\n</dossier>\n<message>\n${d.replace(/[<>]/g, " ")}\n</message>`,
-        sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : ""].filter(Boolean).join("\n\n");
+        sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : "",
+        b.rifai ? `Your previous answer was sent back by the editor: "${pulisci(b.rifai, 200)}". The person asked something else or wanted a clear reply. Write a new one: the first sentence answers the question, the rest proves it. Do not mention this note.` : ""].filter(Boolean).join("\n\n");
       const solo = (p.restano || 0) > 200 && typeof b.modello == "string" ? b.modello : undefined;             // esame di un modello: solo il fondatore
       let risposta: unknown = null; const t0 = Date.now(), x = await chiedi(ANALISTA, testo, { max: 7000, sforzo: b.svelto === 1 ? "low" : "medium", ms: 40000, solo });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
       let errore = x.errore;

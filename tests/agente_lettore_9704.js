@@ -79,6 +79,11 @@ const chiedi=async q=>{accendi();try{return await A.lt.migliora(q,Object.assign(
    t=await A.ds.conferma(Z,"oggi: 2026","","it",async()=>{throw new Error("rete");});ok(t==="","controllo assente: la cifra non passa");
    v=[];t=await A.ds.conferma({p:["Il rame fa +3,2%."],noti:["Il rame fa +3,2%."]},"rame +3,2%","","it",ch([1]));ok(t===""&&!v.length,"una cifra gia' nei dati non si controlla due volte");
    const w=A.lt.componi({p:['Costa poco. | s: ["Come si copre il cambio?","E poi?"]']});ok(w&&/^Costa poco\.$/.test(w.p[0]),"avanzi del formato dentro il testo: "+(w&&w.p[0]));}
+  // 3f. RESPINTA ANCHE QUELLA DEL MODELLO (v9.764): l'analista la riscrive una volta, sapendo perche'; se non ci riesce resta la prima
+  {const RM=()=>({p:["I fondi sono short sul cacao."],v:[],b:[],s:[],lettore:1,via:"avanzata",certo:1}),vai2=async srv=>{accendi();A.lt.azzera();A.lt.riparti();PARTITE=[];SERVER=srv;try{return await A.lt.secondo("perche il cacao e crollato dopo i massimi "+Math.random().toString(36).slice(2,5),RM(),()=>{});}finally{spegni();}};
+   r=await vai2(async c=>c.giudica?{v:0,m:"manca la causa"}:c.dossier?{risposta:{p:["Il cacao e' sceso perche' i raccolti sono migliorati."],s:[]}}:{no:"guasto"});ok(/raccolti sono migliorati/.test(nudo(r))&&PARTITE.some(x=>x.dossier&&x.rifai=="manca la causa"),"riscritta sapendo il motivo: "+nudo(r)+JSON.stringify(PARTITE.map(x=>x.rifai)));
+   r=await vai2(async c=>c.giudica?{v:0,m:"manca la causa"}:{no:"guasto"});ok(/short sul cacao/.test(nudo(r)),"se la seconda non arriva resta la prima");
+   ok(!A.ds.pulisci({p:["Correggo una frase del quadro: due su tre perdono. Il rame sale."]},"rame","").p.join(" ").includes("Correggo"),"le note di lavoro non si mostrano");}
  // 4. messaggi delicati: non partono, e se li riconosce il modello risponde il Guardiano
  for(const g of [{guardia:"vita"},{umano:1},{nascondi:1},{fai:{}},{conferma:["x"]},{lab:{}}])ok(!A.lt.serve(LUNGA,Object.assign({p:["x"]},g)),"partirebbe: "+JSON.stringify(g));
  ok(A.lt.serve(LUNGA,{p:["Intendi?"],conferma:["x"],incerto:true}),"\"non sono sicuro di aver capito\" deve chiedere alla lettura avanzata");
