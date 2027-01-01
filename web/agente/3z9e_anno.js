@@ -10,8 +10,9 @@
 (function(radice){"use strict";
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa;if(!S||!A.riformula)return;
  let finto=null;const ora=()=>finto?new Date(finto):new Date();
- function borsa(){const h=ora(),y=h.getFullYear();if(h.getMonth()>0||h.getDate()>12)return y;let u="";try{for(const x of ((S.ST.az&&S.ST.az.titoli)||[]).slice(0,600))if(x.data&&x.data>u)u=x.data;}catch(e){}
-  if(u&&+u.slice(0,4)>=y-1)return Math.min(y,+u.slice(0,4));const p=new Date(y,0,2);while(!(p.getDay()%6))p.setDate(p.getDate()+1);p.setDate(p.getDate()+1);return h<p?y-1:y;}
+ function borsa(){const h=ora(),y=h.getFullYear();if(h.getMonth()>0||h.getDate()>12)return y;let n=0,tot=0;try{for(const x of ((S.ST.az&&S.ST.az.titoli)||[]))if(x.data&&+x.data.slice(0,4)>=y-1){tot++;if(+x.data.slice(0,4)>=y)n++;}}catch(e){}
+  if(tot>50)return n>tot/2?y:y-1;   // v9.792 (1/1/2027): l'India scambia anche il 1° gennaio e da sola faceva scattare l'anno nuovo per tutti. Vale la maggioranza dei titoli
+  const p=new Date(y,0,2);while(!(p.getDay()%6))p.setDate(p.getDate()+1);p.setDate(p.getDate()+1);return h<p?y-1:y;}
  const nuovo=()=>borsa()<ora().getFullYear();
  const PASSATO=/\b(?:ha|hanno|e|sono|era|erano|aveva\w*|fatto|salit\w*|sces\w*|reso|resa|pers[oaie]|guadagnat\w*|andat\w*|miglior\w*|peggior\w*|comprat\w*|venut\w*|cambiat\w*|has|have|did|was|were|gained|lost|risen|fallen|rose|fell|returned|done|best|worst|performed|bought)\b/,FUTURO=/\b(?:sara\w*|salira\w*|scendera\w*|andra\w*|fara\w*|chiudera\w*|arrivera\w*|tornera\w*|potra\w*|conviene|previsi\w*|aspett\w*|succedera|will|going to|forecast\w*|expect\w*|should|could|next)\b/;
  function domanda(q){try{const s=String(q||""),Y=ora().getFullYear();let t=A.norma(s);

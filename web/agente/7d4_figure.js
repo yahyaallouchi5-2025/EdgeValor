@@ -58,12 +58,14 @@
   return {titolo:j.t+(j.u&&!u&&!j.t.toLowerCase().includes(j.u.toLowerCase())?", "+j.u:""),unita:u,x:B.map(x=>/^\d/.test(x[0])&&!/^(?:19|20)\d\d$/.test(x[0])?tx("a ","at ")+x[0]:x[0]),strati:[{tipo:"barre",nome:j.t||tx("valore","value"),y:B.map(x=>x[1]),colore:neg?"segno":"blu"}]};}
  async function contesto(q,r){if(r.piano||r.premessa||r.forn)return null;   // niente che riguardi la persona parte per il servizio
   const testo=nudo((r.p||[]).join(" ")),chiave=A.norma(q).replace(/[^a-z0-9]+/g," ").trim()+"|"+testo.slice(0,80);if(SCELTE.has(chiave))return SCELTE.get(chiave);
-  const L=[];for(const o of A.oggetti(q).O.concat(A.oggetti(testo.slice(0,900)).O,[{t:"m",k:"SP500"}]))if(["m","c","i","f","t"].includes(o.t)&&!/^(?:FEDFUNDS|SOFR)$/.test(o.k)&&!L.some(x=>x.k==o.k))L.push(o);const M=L.slice(0,8),j=A.lt.scegli?await A.lt.scegli(q,testo,M.map(o=>({k:o.k,n:nudo(S.nomeOgg(o))}))):null;if(!j)return null;
+  const L=[];for(const o of A.oggetti(q).O.concat(A.oggetti(testo.slice(0,900)).O,[{t:"m",k:"SP500"}]))if(["m","c","i","f","t"].includes(o.t)&&!/^(?:FEDFUNDS|SOFR)$/.test(o.k)&&!L.some(x=>x.k==o.k))L.push(o);const M=L.slice(0,8),
+   // v9.793 prima la rete di casa (7d5_scelta.js): gira sul dispositivo, subito e senza costo. Se non e' sicura, il modello esterno
+   casa=A.scelta?A.scelta.scegli(q,r,M):null,j=casa||(A.lt.scegli?await A.lt.scegli(q,testo,M.map(o=>({k:o.k,n:nudo(S.nomeOgg(o))}))):null);if(!j)return null;
   let w=null;try{if(j.g=="nessuno")w={nessuna:1};else if(j.g=="barre"){const g=barreDaTesto(j,testo);w=g&&A.lt.componi({p:["-"],grafici:[g]});}
    else if(j.g=="tassi"||j.g=="inflazione"||j.g=="curva"){const g=await {tassi,inflazione,curva}[j.g]();w=g&&A.lt.componi({p:["-"],grafici:[g]});}
    else if(DISEGNI.has(j.g)&&A.di&&A.di.script[j.g]){const O=(j.o||[]).map(k=>M.find(o=>o.k==k)).filter(Boolean),serve={legame:2,base100:2}[j.g]||1;if(O.length>=serve&&!((j.g=="fondi"||j.g=="calore")&&!S.prem())&&(S.prem()||!A.ra||O.every(o=>o.t!="m"||A.ra.aperto(o)))){await A.ta.carica();const og=new Date(),dal=j.m?new Date(Date.UTC(og.getUTCFullYear(),og.getUTCMonth()-j.m,og.getUTCDate())).toISOString().slice(0,10):null,ev=A.banco(DD(),S.lingua()=="en"?"en":"it");w=A.lt.componi(await A.di.script[j.g](ev,{O:O.slice(0,j.g=="base100"?4:serve),P:dal?{dal}:null,N:[],fette:[]}));}}
   }catch(e){console.info("[EdgeValor] agente: figura dal contesto non disegnata,",j.g,e.message);w=null;}
-  const v=w&&(w.v||[]).filter(x=>x.k!="tab")[0],esito=w&&w.nessuna?{nessuna:1,g:"nessuno"}:v?{v,g:j.g,o:j.o,m:j.m}:null;console.info("[EdgeValor] agente: figura dal contesto,",j.g,(j.o||[]).join("+"),j.m||"",esito?"":"(scartata)");
+  const v=w&&(w.v||[]).filter(x=>x.k!="tab")[0],esito=w&&w.nessuna?{nessuna:1,g:"nessuno"}:v?{v,g:j.g,o:j.o,m:j.m}:null;console.info("[EdgeValor] agente: figura dal contesto,",casa?"rete di casa":"modello",j.g,(j.o||[]).join("+"),j.m||"",esito?"":"(scartata)");
   if(esito){SCELTE.set(chiave,esito);if(SCELTE.size>40)SCELTE.delete(SCELTE.keys().next().value);}return esito;}
  // ACCESO: interruttore dei grafici nuovi, acceso con l'OK di Ya del 1/1/2027. false = le risposte restano senza figura
  A.figure={acceso:true,serieTassi:serie,contesto,barreDaTesto,cifre,scelte:SCELTE,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
