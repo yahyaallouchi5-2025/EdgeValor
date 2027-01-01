@@ -26,9 +26,10 @@
  // ================================================================= DALLA RISPOSTA ALLA VOCE: una o due frasi, con i simboli detti a parole
  // 30/12/2026 (Ya: "voce rigida, tono da macchina, sembra a velocita' doppia... lenta, bassa, rassicurante, elegante"): prima le voci di qualita' alta scaricate sul dispositivo
  const VOCI={it:[/premium/i,/enhanced|ottimizzata|avanzata|migliorata/i,/natural|neural/i,/siri/i,/isabella|elsa|diego|giuseppe/i,/google/i,/federica|emma|luca|paola/i,/alice/i],en:[/premium/i,/enhanced/i,/natural|neural/i,/siri/i,/aria|jenny|sonia|ryan/i,/google uk/i,/serena|daniel|samantha|kate/i]};
- function dici(t,l){const en=l=="en";let s=" "+String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,"").replace(/&[a-z]+;/g," ")+" ";
+ function dici(t,l){const en=l=="en";let s=" "+String(t).replace(/<[^>]+>/g,"").replace(/\*\*/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,"").replace(/&[a-z]+;/g," ")+" ";
   s=s.replace(/[«»“”"]/g,"").replace(/\bS&P 500\b/g,en?"S and P 500":"S e P 500").replace(/([A-Z]{3})\/([A-Z]{3})/g,(m,a,b)=>valuta(a,en)+" "+valuta(b,en)).replace(/\bCOT\b/g,"cot").replace(/\bETF\b/g,en?"E T F":"e ti effe").replace(/\bMVRV\b/g,en?"M V R V":"emme vu erre vu").replace(/\bGDP\b/g,"G D P").replace(/\bPIL\b/g,"pil").replace(/\bUSA\b/g,en?"U S":"Stati Uniti");
   s=en?s.replace(/(\d),(\d{3})\b/g,"$1$2"):s.replace(/(\d)\.(\d{3})\b/g,"$1$2");                                                  // 4.224 -> 4224
+  s=s.replace(/(\d%?)\s?[–-]\s?(?=\d)/g,en?"$1 to ":"$1, ");   // v9.791 "0,1-0,3%", "5-7 anni": un intervallo, non una sottrazione
   s=s.replace(/([−–-])(?=\d)/g,en?" minus ":" meno ").replace(/\+(?=\d)/g,en?" plus ":" più ").replace(/±/g,en?" plus or minus ":" più o meno ").replace(/(\d) ?%/g,en?"$1 percent":"$1 per cento").replace(/\$ ?([\d.,]+)/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?\$/g,en?"$1 dollars":"$1 dollari").replace(/([\d.,]+) ?€/g,en?"$1 euros":"$1 euro").replace(/€ ?([\d.,]+)/g,en?"$1 euros":"$1 euro").replace(/(\d)×/g,en?"$1 times":"$1 volte").replace(/[()]/g,", ").replace(/\s*[·|/]\s*/g,", ").replace(/ ,/g,",").replace(/,\s*,/g,",").replace(/,\s*\./g,".");
   return s.replace(/\s+/g," ").trim();}
  const valuta=(k,en)=>({EUR:["euro","euro"],USD:["dollaro","dollar"],GBP:["sterlina","pound"],JPY:["yen","yen"],CHF:["franco svizzero","swiss franc"],CAD:["dollaro canadese","canadian dollar"],AUD:["dollaro australiano","aussie dollar"],NZD:["dollaro neozelandese","kiwi dollar"],MXN:["peso messicano","mexican peso"],BRL:["real","real"],ZAR:["rand","rand"]}[k]||[k,k])[en?1:0];
@@ -50,25 +51,31 @@
  function tono(f,i,n,dopo){const chiede=/\?\s*$/.test(f),cifre=(f.match(/\d/g)||[]).length>=2,elenco=/[:;]\s*$/.test(f);
   const [rate,pitch]=chiede?[1.02,1.14]:i==0?[1.03,1.06]:elenco?[1.04,1.08]:cifre?[.98,1]:i==n-1?[.99,.94]:i%2?[1.05,1.03]:[1.02,.97];
   return {rate,pitch,pausa:i>=n-1?0:elenco?130:dopo&&/\?\s*$/.test(dopo)?380:cifre?260:190};}
- function pronuncia(t,l){return new Promise(fine=>{if(!TTS||!t){fine(false);return;}TTS.cancel();const L=(t.match(/[^.!?;:]+(?:[.!?;:](?=\d)[^.!?;:]*)*[.!?;:]*/g)||[t]).map(x=>x.trim()).filter(Boolean);let i=0,vivo=true,g=0;     // frase per frase: Chrome taglia i testi lunghi
+ function pronuncia(t,l,da=0,segna=()=>{}){return new Promise(fine=>{if(!TTS||!t){fine(false);return;}TTS.cancel();const L=(t.match(/[^.!?;:]+(?:[.!?;:](?=\d)[^.!?;:]*)*[.!?;:]*/g)||[t]).map(x=>x.trim()).filter(Boolean);let i=da,vivo=true,g=0;     // frase per frase: Chrome taglia i testi lunghi
    const chiudi=v=>{if(!vivo)return;vivo=false;clearTimeout(g);zitto=null;fine(v);};zitto=()=>{chiudi(false);TTS.cancel();};
-   const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}const T0=tono(L[i],i,L.length,L[i+1]),u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=T0.rate;u.pitch=T0.pitch;u.onend=()=>setTimeout(vai,T0.pausa);u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3500+u.text.length*180);TTS.speak(u);};vai();});}
+   const vai=()=>{if(!vivo)return;if(i>=L.length){chiudi(true);return;}segna(i);const T0=tono(L[i],i,L.length,L[i+1]),u=new SpeechSynthesisUtterance(L[i++]);u.lang=l=="en"?"en-US":"it-IT";const v=scegliVoce(l);if(v)u.voice=v;u.rate=T0.rate;u.pitch=T0.pitch;u.onend=()=>setTimeout(vai,T0.pausa);u.onerror=e=>{if(e.error=="interrupted"||e.error=="canceled")chiudi(false);else vai();};clearTimeout(g);g=setTimeout(()=>chiudi(false),3500+u.text.length*180);TTS.speak(u);};vai();});}
  let zitto=null;                                                 // interrompe la voce in corso
- // ================================================================= ASCOLTA: LA RISPOSTA INTERA LETTA AD ALTA VOCE (v9.791, Ya 1/1/2027: "far ripetere la voce... per chi guida o ha poco tempo")
- // FLUSSO   pulsante "Ascolta" sotto la risposta (5_volto.js, riga) -> leggi(scheda) -> un paragrafo alla volta: quello in lettura si illumina -> alla fine, o al secondo tocco, torna "Ascolta"
+ // ================================================================= LA RISPOSTA INTERA LETTA AD ALTA VOCE (v9.791, Ya 1/1/2027: "far ripetere la voce... per chi guida o ha poco tempo")
+ // FLUSSO   icona dell'altoparlante sotto la risposta (5_volto.js, riga): tocco = legge, tocco = PAUSA, tocco = riprende dalla frase in cui era. Alla fine torna l'altoparlante
  // REGOLE   1) una lettura sola alla volta. 2) lo schermo resta acceso mentre legge (se si spegne, il telefono interrompe la voce). 3) si ferma se si chiude la chat, si fa un'altra domanda o si apre la conversazione a voce
  //          4) tutto sul dispositivo: nessun testo parte e nessun costo. 5) tabelle e grafici non si leggono: se la risposta e' quasi solo un elenco o delle notizie, si leggono le righe
- // DEBUG    (F12) ebAgente.voce.testo(document.querySelector(".aga:last-child")._r)   ebAgente.voce.lettura
- const lettura={acceso:false,puo:!!TTS,letti:0};let LEG=null;   // acceso: interruttore, si apre dopo l'anteprima approvata
+ //          6) la pausa e' nostra (si annulla e si riparte dalla frase): quella del browser su Android chiude la voce e non riprende
+ // DEBUG    (F12) ebAgente.voce.testo(document.querySelector(".aga:last-child")._r)   ebAgente.voce.lettura   (stato: "", "legge", "pausa")
+ const lettura={acceso:true,puo:!!TTS,letti:0,stato:""};let LEG=null;   // acceso: interruttore, acceso dalla v9.791
  const testo=r=>{const l=r.lingua||(EN()?"en":"it"),P=(r.p||[]).map(x=>dici(x,l)),n=P.join(" ").length,S1=(r.sez||[]).flatMap(z=>[z.t?dici(z.t,l)+".":""].concat((z.p||[]).map(x=>dici(x,l))));
   const righe=n>220?[]:(r.v||[]).flatMap(v=>v.k=="lista"?(v.r||[]).slice(0,6).map(x=>dici(Array.isArray(x)?x.filter(z=>typeof z=="string").join(": "):x,l)+"."):v.k=="notizie"?(v.r||[]).slice(0,6).map(x=>dici(x[2]||x[0],l)+"."):v.k=="idee"?(v.r||[]).slice(0,4).map(x=>dici(x.n.replace(/: /,", "),l)+"."):[]);
   return {l,P:P.map(x=>x.replace(/([^.!?:;])$/,"$1.")),dopo:S1.concat(righe,r.dopo?[dici(r.dopo,l)]:[]).filter(x=>x.replace(/[^\p{L}\d]/gu,"").length>1)};};
- const tastoL=(d,si)=>{const b=d&&$1('[data-r="leggi"]',d);if(!b)return;b.classList.toggle("parla",si);b.setAttribute("aria-pressed",si);const t=si?T("Ferma","Stop"):T("Ascolta","Listen"),s0=$1("span",b);if(s0)s0.textContent=t;b.title=t;};
- function smetti(){const x=LEG;if(!x)return false;LEG=null;if(zitto)zitto();x.d.querySelectorAll(".aglegge").forEach(e=>e.classList.remove("aglegge"));tastoL(x.d,false);if(x.luce)x.luce.then(w=>w&&w.release()).catch(()=>{});return true;}
- async function leggi(d){const r=d&&d._r;if(!TTS||!r)return;if(LEG&&LEG.d==d){smetti();return;}smetti();if(zitto)zitto();if(LV)chiudi();const X=testo(r),io=LEG={d,luce:navigator.wakeLock?navigator.wakeLock.request("screen").catch(()=>null):null},E=[...d.children].filter(e=>e.tagName=="P"&&!e.classList.contains("agnota2"));tastoL(d,true);lettura.letti++;
-  const L=X.P.map((t,i)=>[t,E[i]]).concat(X.dopo.map(t=>[t,null])).filter(z=>z[0]);console.info("[EdgeValor] agente: lettura ad alta voce,",L.length,"parti");
-  for(const [t,e] of L){if(LEG!=io)return;if(e){d.querySelectorAll(".aglegge").forEach(z=>z.classList.remove("aglegge"));e.classList.add("aglegge");}await pronuncia(t,X.l);if(LEG!=io)return;await new Promise(f=>setTimeout(f,260));}
-  if(LEG==io)smetti();}
+ // l'icona dice da sola a che punto siamo: altoparlante, pausa, riprendi
+ const tastoL=(d,st)=>{lettura.stato=st;const b=d&&$1('[data-r="leggi"]',d);if(!b)return;const t=st=="legge"?T("Pausa","Pause"):st=="pausa"?T("Riprendi","Resume"):T("Ascolta","Listen");b.classList.toggle("on",!!st);b.classList.toggle("parla",st=="legge");b.innerHTML=EA.icona(st=="legge"?"pausa":st=="pausa"?"riprendi":"voce");b.title=t;b.setAttribute("aria-label",t);};
+ const spegni=x=>{if(x.luce)x.luce.then(w=>w&&w.release()).catch(()=>{});x.luce=null;};
+ function smetti(){const x=LEG;if(!x)return false;LEG=null;x.vivo=0;if(zitto)zitto();x.d.querySelectorAll(".aglegge").forEach(e=>e.classList.remove("aglegge"));tastoL(x.d,"");spegni(x);return true;}
+ async function leggi(d){const r=d&&d._r;if(!TTS||!r)return;
+  if(LEG&&LEG.d==d){const x=LEG;if(x.vivo){x.vivo=0;if(zitto)zitto();tastoL(d,"pausa");spegni(x);return;}return corri(x);}
+  smetti();if(zitto)zitto();if(LV)chiudi();const X=testo(r),E=[...d.children].filter(e=>e.tagName=="P"&&!e.classList.contains("agnota2"));LEG={d,l:X.l,L:X.P.map((t,i)=>[t,E[i]]).concat(X.dopo.map(t=>[t,null])).filter(z=>z[0]),i:0,f:0,vivo:0};lettura.letti++;console.info("[EdgeValor] agente: lettura ad alta voce,",LEG.L.length,"parti");return corri(LEG);}
+ // da dove era rimasta: parte i, frase f. Ogni ripresa ha il suo numero, cosi' una voce vecchia che finisce in ritardo non manda avanti quella nuova
+ async function corri(x){const n=x.vivo=(x.n=(x.n||0)+1);tastoL(x.d,"legge");x.luce=navigator.wakeLock?navigator.wakeLock.request("screen").catch(()=>null):null;const mia=()=>LEG==x&&x.vivo==n;
+  for(;x.i<x.L.length;x.i++,x.f=0){const [t,e]=x.L[x.i];x.d.querySelectorAll(".aglegge").forEach(z=>z.classList.remove("aglegge"));if(e)e.classList.add("aglegge");await pronuncia(t,x.l,x.f,f=>{if(mia())x.f=f;});if(!mia())return;await new Promise(f=>setTimeout(f,260));if(!mia())return;}
+  smetti();}
  addEventListener("pagehide",()=>smetti());
  // ================================================================= ASCOLTARE: una frase -> testo (null = niente detto, oppure errore gia' spiegato)
  let rec=null;

@@ -24,7 +24,7 @@ class Attesa(unittest.TestCase):
 
     def test_nuova_chat_si_legge(self):
         v = (R / "web/agente/5_volto.js").read_text(encoding="utf-8")
-        self.assertIn('class="agnuova" data-ag="nuova"', v)
+        self.assertIn('data-ag="nuova"', v)                              # v9.791 l'icona in alto: sotto la risposta era un doppione
         self.assertIn("Riprendi la chat di prima", v)
 
 
