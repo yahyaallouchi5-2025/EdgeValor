@@ -55,7 +55,10 @@ class OraTronca(unittest.TestCase):
     def test_cinque_minuti(self):
         ore = seduta()
         ts = min(ore) + 5 * 3600                                              # l'ora interrotta del primo giorno
-        barre = [{"timestamp": ts + 300 * i, "open": 100 + i, "high": 101 + i, "low": 99 + i, "close": 100.5 + i} for i in range(12)]
+        o, c = ore[ts][0], ore[ts + 3600][0]                                  # l'ora vera: parte dalla chiusura di prima e arriva all'apertura dopo
+        barre = [{"timestamp": ts + 300 * i, "open": o + (c - o) * i / 12, "high": c * 1.002, "low": o * 0.999, "close": o + (c - o) * (i + 1) / 12} for i in range(12)]
+        sfasata = [{"timestamp": ts + 2 * 86400 + 300 * i, "open": 90.0, "high": 120.0, "low": 80.0, "close": 95.0} for i in range(12)]      # si stacca dalle vicine: non si usa
+        barre += sfasata
         barre += [{"timestamp": ts + 86400 + 300 * i, "open": 50, "high": 51, "low": 50, "close": 50} for i in range(2)]      # ora incompleta: non si usa
         st = {}
         with tempfile.TemporaryDirectory() as d:
@@ -67,7 +70,9 @@ class OraTronca(unittest.TestCase):
                 orari.da_cinque_minuti(d, "GDAXI.INDX", st, ts + 60 * 86400)
                 self.assertEqual(pz.call_count, 1)                            # gia' provate: non si richiedono a ogni giro
         self.assertEqual((chiesti, n), (40, 1))
-        self.assertEqual(x[ts][:4], [100, 112, 99, 111.5])
+        self.assertAlmostEqual(x[ts][3] / c, 1, places=4)
+        self.assertAlmostEqual(x[ts][1] / (c * 1.002), 1, places=4)
+        self.assertNotEqual(x[ts + 2 * 86400][0], 90.0)
         self.assertNotEqual(x[ts + 86400][0], 50)
 
     def cambi(self, ora=2, giorni=30, quante=10):

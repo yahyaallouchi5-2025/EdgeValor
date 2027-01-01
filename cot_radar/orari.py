@@ -237,6 +237,12 @@ def ultimo_mese_piatto(sym, grezze, rimaste):
     return [[h, via[h], tot[h]] for h in sorted(via) if tot[h] >= 8 and via[h] / tot[h] > 0.2]
 
 
+def _attacca(v, prima, dopo):
+    """Quanto l'ora v si stacca dalle vicine (somma dei due salti). v9.802 le barre da 5 minuti si usano solo se l'ora rifatta si attacca almeno come quella di prima:
+    sugli indici USA la fonte le da' sfasate e l'apertura peggiorava."""
+    return (abs(v[0] / prima[3] - 1) if prima else 0) + (abs(dopo[0] / v[3] - 1) if dopo else 0)
+
+
 def da_cinque_minuti(cartella, sym, st, ora):
     """v9.801 rifa' dalle barre da 5 minuti della stessa fonte le ore sbagliate: interrotte (ora_tronca) e piatte (piatte). Si chiedono solo i periodi che ne
     contengono, e ogni ora si prova una volta sola (st["viste_5m"]). Si sostituisce solo con almeno ORA_5M barre su 12 e con un'ora che si muove.
@@ -263,7 +269,7 @@ def da_cinque_minuti(cartella, sym, st, ora):
         nuove = a_ore(b)
         for k in [x for x in vuole if t <= x < fine]:
             v = nuove.get(k)
-            if v and v[4] >= ORA_5M and (v[1] / v[2] - 1) * 100 >= PIATTA:
+            if v and v[4] >= ORA_5M and (v[1] / v[2] - 1) * 100 >= PIATTA and _attacca(v, ore.get(k - 3600), ore.get(k + 3600)) <= _attacca(ore[k], ore.get(k - 3600), ore.get(k + 3600)) + 1e-9:
                 ore[k], fatte = v[:4] + [60], fatte + 1
             else:
                 corte += 1
@@ -351,6 +357,10 @@ def scarica_simbolo(cartella, sym, usa_1m, st, scadenza, ora=None):
             st["fino_1m"], st["vuoti"] = t, vuoti
         if t >= SOGLIA_1H:
             st["fatto_1m"] = True
+    # v9.802 una volta sola: le ore degli indici USA rifatte il 02/01/2027 con barre da 5 minuti sfasate si riscaricano dalla fonte
+    if sym in ("GSPC.INDX", "NDX.INDX", "DJI.INDX") and st.get("viste_5m") and not st.get("rifatte_9802"):
+        st["fino_1h"], st["rifatte_9802"] = SOGLIA_1H, True
+        ore = {}
     # 2) barre orarie da ottobre 2020 (o dall'ultima ora salvata) a oggi
     if (st.get("fatto_1m") or not usa_1m) and time.time() < scadenza:
         t = max(st.get("fino_1h", SOGLIA_1H), SOGLIA_1H)

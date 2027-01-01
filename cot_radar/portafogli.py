@@ -182,7 +182,7 @@ PROFILI = [
                   "di Bitcoin e il 15% in azioni scelte ogni mese (fino a 20). Drawdown più ampi, ripagati da un rendimento più alto.",
      # v9.419 da gennaio 2027 la quota delle azioni scelte passa all'S&P 500
      "descr_gen": "Massima crescita: indici azionari con tecnologia, emergenti, un 5% di rame e petrolio e una piccola "
-                  "quota di Bitcoin. Drawdown più ampi, ripagati da un rendimento più alto."},
+                  "quota di Bitcoin, mai oltre il 5%. Drawdown più ampi, ripagati da un rendimento più alto."},
 ]
 # Mercati SENZA filtro di trend: la difesa resta sempre in portafoglio (il filtro li faceva entrare e uscire di
 # continuo: tanti scambi, tasse e costi per un beneficio che nello studio non c'era).
@@ -907,7 +907,43 @@ def _ticker(k):
     return TUTTI[k][1] if k in TUTTI else k
 
 
+# v9.802 TETTO VERO (deciso da Ya il 02/01/2027: "Bitcoin non deve superare il 5% dell'esposizione presente"). La quota base resta 5% x 85% = 4,2% e la regola di
+#   entrata e uscita non cambia. Prima il 5% era solo la partenza: tra un ribilanciamento e l'altro (soglia di 2 punti, controllo trimestrale) il Bitcoin e' arrivato al
+#   20,5% nel 2013 e al 15,6% dopo il 2016. Adesso, il giorno dopo averlo superato, si vende l'eccesso e si torna alla quota base; gli altri mercati lo ricevono in proporzione.
+#   PROVA  studi/studio_bitcoin_quota.py (fuori campione dal 2016): 12,1% l'anno invece di 13,7%, drawdown -9,8% invece di -10,5%, danno con Bitcoin a -90% 4,6 punti invece di 14.
+#          Circa 2 vendite l'anno dal 2021. Provati anche hold, quote piu' piccole e 20 mercati al suo posto (studio_bitcoin_sostituto.py): nessuno meglio.
+TETTO = {"BTC": 0.05}
+
+
+class Ritaglio(dict):
+    """Piano del giorno che corregge SOLO i mercati sopra il tetto: {mercato: peso a cui tornare}. con_soglia lo riconosce e lascia gli altri come sono."""
+
+
+def sotto_tetto(pesi, obiettivo):
+    """Pesi senza nessun mercato sopra il suo tetto: chi lo supera torna all'obiettivo, l'eccesso va agli altri in proporzione."""
+    for k, m in TETTO.items():
+        w = pesi.get(k, 0)
+        if w > m + 1e-9:
+            nuovo = min(m, obiettivo.get(k, m))
+            resto = sum(v for h, v in pesi.items() if h != k) or 1.0
+            pesi = {h: nuovo if h == k else v * (1 - nuovo) / resto for h, v in pesi.items()}
+    return pesi
+
+
+def controlla_tetto(piani, i, quote, base):
+    """Alla chiusura del giorno i: se un mercato ha superato il tetto, domani si vende l'eccesso (piani[i + 1], modificato sul posto). base = ultimi pesi decisi."""
+    tot = sum(quote.values())
+    fuori = {k: base.get(k, m) for k, m in TETTO.items() if tot > 0 and quote.get(k, 0) / tot > m + 1e-9}
+    if fuori and i + 1 not in piani:                     # se domani c'e' gia' un ribilanciamento ci pensa con_soglia
+        piani[i + 1] = Ritaglio(fuori)
+
+
 def con_soglia(vecchi, obiettivo, soglia=SOGLIA):
+    """Pesi dopo il ribilanciamento: soglia di ribilanciamento (_con_soglia) e poi tetto (sotto_tetto)."""
+    return sotto_tetto(dict(vecchi) if isinstance(obiettivo, Ritaglio) else _con_soglia(vecchi, obiettivo, soglia), obiettivo)
+
+
+def _con_soglia(vecchi, obiettivo, soglia=SOGLIA):
     """v8.33 Pesi DOPO il ribilanciamento con la soglia. vecchi = pesi attuali (somma 1), obiettivo = pesi del modello.
     Gli strumenti gia' tenuti e lontani meno della soglia restano come sono; la differenza si distribuisce tra quelli
     da correggere (in proporzione al loro obiettivo). Se esce un mercato e tutti gli altri sono vicini, si ribilancia
@@ -961,6 +997,7 @@ def simula_prudente(g, pianificati, dal_i, al_i=None, sostituisci=None, fx=None,
         cambio.append(ult_fx)
         tasso.append(ult_t)
     valore, curva, quote = 100.0, [], {}
+    pianificati, base = dict(pianificati), {}            # v9.802 copia: il tetto aggiunge i suoi giorni senza toccare il calendario di chi chiama
     for i in range(dal_i, al_i + 1):
         if quote:
             f = cambio[i - 1] / cambio[i] if fx and cambio[i] and cambio[i - 1] else 1.0
@@ -987,7 +1024,9 @@ def simula_prudente(g, pianificati, dal_i, al_i=None, sostituisci=None, fx=None,
                                # commissione fissa conta il numero di ordini, non solo il capitale scambiato)
                                # la LIQUIDITA' resta sul conto del broker (nessun ETF da comprare): non e' un ordine
                                sum(1 for k in set(nuo) | set(vec) if k != "CASH" and abs(nuo.get(k, 0) - vec.get(k, 0)) >= ORDINE_MIN)))
+            base = base if isinstance(pianificati[i], Ritaglio) else pianificati[i]
             valore, quote = _ribilancia(valore, quote, pianificati[i])
+        controlla_tetto(pianificati, i, quote, base)
         curva.append((g.date[i], valore))
     return curva
 
@@ -1161,7 +1200,12 @@ def simula_tasse(g, pianificati, dal_i, sostituisci=None, fx=None, tassi=None):
                     guadagno -= usa
         return guadagno * ALIQUOTA
 
+    pianificati, base = dict(pianificati), {}            # v9.802 tetto
     for i in range(dal_i, len(g.date)):
+        if i - 1 >= dal_i:
+            controlla_tetto(pianificati, i - 1, quote, base)
+        if i in pianificati and not isinstance(pianificati[i], Ritaglio):
+            base = pianificati[i]
         anno = int(g.date[i][:4])
         if quote:
             f = cambio[i - 1] / cambio[i] if fx and cambio[i] and cambio[i - 1] else 1.0
@@ -1531,8 +1575,10 @@ def simula(g, pianificati, dal_i, al_i=None):
     # rendimento di quel giorno non veniva contato a nessuno (spariva un giorno di borsa a ogni ribilanciamento).
     al_i = len(g.date) - 1 if al_i is None else al_i
     valore, curva, quote = 100.0, [], {}
+    pianificati, base = dict(pianificati), {}            # v9.802 tetto
     for i in range(dal_i, al_i + 1):
         if i in pianificati:
+            base = base if isinstance(pianificati[i], Ritaglio) else pianificati[i]
             tot = sum(quote.values()) or 1.0
             vecchi = {k: v / tot for k, v in quote.items()}
             nuovi = con_soglia(vecchi, pianificati[i])          # v8.33 soglia di ribilanciamento
@@ -1542,6 +1588,7 @@ def simula(g, pianificati, dal_i, al_i=None):
         if quote:
             quote = {k: v * (1 + g.rend(_ticker(k), i)) for k, v in quote.items()}
             valore = sum(quote.values())
+        controlla_tetto(pianificati, i, quote, base)
         curva.append((g.date[i], valore))
     return curva
 
@@ -1709,8 +1756,10 @@ def simula_eur(g, piani, dal_i, fx, tassi):
         ult_t = tassi.get(d, ult_t)
         cambio.append(ult_fx)
         tasso.append(ult_t)
+    piani, base = dict(piani), {}                        # v9.802 tetto
     for i in range(dal_i, len(g.date)):
         if i in piani:
+            base = base if isinstance(piani[i], Ritaglio) else piani[i]
             tot = sum(quote.values()) or 1.0
             vecchi = {k: v / tot for k, v in quote.items()}
             nuovi = con_soglia(vecchi, piani[i])                # v8.33 soglia di ribilanciamento
@@ -1724,6 +1773,7 @@ def simula_eur(g, piani, dal_i, fx, tassi):
             quote = {k: v * (1 + r_eur) if k == "CASH" else v * (1 + g.rend(_ticker(k), i)) * f
                      for k, v in quote.items()}
             valore = sum(quote.values())
+        controlla_tetto(piani, i, quote, base)
         curva.append((g.date[i], valore))
     return curva
 
@@ -1979,7 +2029,10 @@ def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None, sp_e
     (peso x rendimento, in punti %) e drawdown dentro il mese. Per la quota "Azioni scelte" anche i singoli titoli.
     I pesi sono quelli REALI a inizio mese (le quote derivano tra un ribilanciamento e l'altro, come in simula)."""
     tutti_g, quote, pesi = set(giorni), {}, {}
+    piani, base = dict(piani), {}        # v9.802 tetto
     for i in range(giorni[0], len(g.date)):
+        if i in piani:
+            base = base if isinstance(piani[i], Ritaglio) else piani[i]
         if i in piani:                       # v8.33 con la soglia di ribilanciamento (pesi veri, come in simula)
             _t = sum(quote.values()) or 1.0
             quote = con_soglia({k: v / _t for k, v in quote.items()}, piani[i]) if quote else dict(piani[i])
@@ -1988,6 +2041,7 @@ def dettaglio_mesi(g, piani, giorni, curva, sat=None, n=12, curva_eur=None, sp_e
             pesi[i] = {k: v / tot for k, v in quote.items()}
         if quote:
             quote = {k: v * (1 + g.rend(_ticker(k), i)) for k, v in quote.items()}
+        controlla_tetto(piani, i, quote, base)
     st = {m[0]: m for m in (sat or {}).get("storico") or []}
     # mesi in cui la quota "Azioni scelte" ha DATI VERI (storico mensile o indice live): negli altri il prezzo
     # sintetico resta fermo e mostrerebbe un falso 0%, quindi il dettaglio dice "dati in arrivo"

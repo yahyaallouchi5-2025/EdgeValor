@@ -29,6 +29,7 @@ def profilo(q):
     return a
 
 
+P.TETTO = {}                          # lo studio misura da se' con e senza tetto: quello del motore (v9.802) resta spento
 VERA = P.base_di
 P.base_di = lambda prof, giorno: prof["base"] if prof.get("_mia") else VERA(prof, giorno)      # la base dello studio vale per tutta la storia
 
