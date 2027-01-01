@@ -38,7 +38,7 @@ Object.assign(EB_EN,{
 "# Conferme del segnale":"# Signal confirmations",
 "# Stagionalità":"# Seasonality",
 "# Verifica dei segnali":"# Signal verification",
-"(venerdi' # italiane, dati del martedi'): quanti contratti hanno in acquisto e in vendita i grandi speculatori.":"(Friday # Italian time, Tuesday data): how many contracts large speculators hold long and short.",
+"(mercoledi' e venerdi' # italiane, dati di due giorni prima): quanti contratti hanno in acquisto e in vendita i grandi speculatori.":"(Wednesday and Friday # Italian time, data from two days earlier): how many contracts large speculators hold long and short.",
 ", Fed di St. Louis (ogni giorno): tassi, rendimenti reali, inflazione attesa, VIX, spread high yield, cambi, indici, petrolio, bilancio Fed. Se FRED e' fermo, le serie principali arrivano dalle fonti originali (Tesoro USA, NY Fed, CBOE, BCE, Coinbase).":", St. Louis Fed (daily): rates, real yields, expected inflation, VIX, high-yield spreads, exchange rates, indices, oil, Fed balance sheet. If FRED is down, the main series come from the original sources (US Treasury, NY Fed, CBOE, ECB, Coinbase).",
 "(ogni giorno): Euribor, ESTR, curva dei rendimenti. Ogni fonte ha il suo stato in alto: verde aggiornato, giallo dati salvati, rosso in ritardo.":"(daily): Euribor, ESTR, yield curve. Each source has its status at the top: green updated, yellow saved data, red late.",
 "#% posizione":"#% position",

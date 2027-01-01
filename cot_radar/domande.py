@@ -30,7 +30,7 @@ DOMANDE = [
      "grandi speculatori, tassi, dollaro, dati macro, stagionalità del mese e notizie in arrivo, riassunti in un "
      "punteggio di forza. In più ci sono le schede Azionario, Macro, Volatilità, Stagionalità, Correlazioni, Live e Crypto."),
     ("Che cos'è il report COT e come lo usa EdgeValor?",
-     "Il report COT (Commitments of Traders) esce ogni venerdì dalla CFTC, l'autorità statunitense dei futures, e mostra "
+     "Il report COT (Commitments of Traders) esce il mercoledì e il venerdì dalla CFTC, l'autorità statunitense dei futures, e mostra "
      "come sono posizionati gli operatori. EdgeValor segue i grandi speculatori (<b>non commercial</b>: hedge fund e "
      "gestori) e mostra su ogni mercato se comprano o vendono, con quanta forza e se il movimento si conferma settimana "
      "dopo settimana."),

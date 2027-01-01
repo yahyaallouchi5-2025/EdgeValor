@@ -92,8 +92,8 @@ r=live,punteggio,cot
 @uscita_cot|assets|#ctesta .mz-h||
 it=Uscita del report COT;prossimo cot;prossimo report;uscita del cot;nuovi dati cot;aggiornamento del cot;ultimo cot
 en=COT report release;next cot;next report;cot release;new cot data;cot update;latest cot
-di=Il report esce di norma il venerdì alle 21:30 ora italiana, con le posizioni del martedì precedente. Nelle settimane con festività americane può spostarsi.
-de=The report is normally released on Friday at 21:30 Italian time, with the previous Tuesday's positions. In weeks with US holidays it can move.
+di=Il report esce il mercoledì, con le posizioni del lunedì, e il venerdì, con quelle del mercoledì. Sempre alle 21:30 ora italiana. Nelle settimane con festività americane può spostarsi.
+de=The report comes out on Wednesday and Friday at 21:30 Italian time: the first with Monday's positions, the second with Wednesday's. In weeks with US holidays it can move.
 li=Fino alla nuova uscita punteggi e segnali restano quelli dell'ultimo report.
 le=Until the new release, scores and signals stay those of the latest report.
 r=cot,flussi,segnali

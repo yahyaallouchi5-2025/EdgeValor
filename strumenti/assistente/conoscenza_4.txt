@@ -162,8 +162,8 @@ r=aggiornamento,ritardo,impronta
 @aggiornamento|sig|-||
 it=Aggiornamento dei dati;ogni quanto si aggiorna;quando si aggiornano i dati;ultimo aggiornamento;dati aggiornati;aggiornati;aggiornate i dati
 en=Data updates;how often is it updated;when is data updated;latest update;is the data up to date;refreshed;last refreshed
-di=I prezzi si aggiornano durante la giornata, macro e azioni ogni sera, il COT una volta a settimana, i portafogli una volta al mese.
-de=Prices update during the day, macro and stocks every evening, the COT once a week, portfolios once a month.
+di=I prezzi si aggiornano durante la giornata, macro e azioni ogni sera, il COT due volte a settimana, i portafogli una volta al mese.
+de=Prices update during the day, macro and stocks every evening, the COT twice a week, portfolios once a month.
 li=Accanto a ogni dato c'è la sua data: se una fonte ritarda resta l'ultimo valore valido.
 le=Next to every figure is its date: if a source is late the last valid value stays.
 r=fonti,ritardo,uscita_cot
