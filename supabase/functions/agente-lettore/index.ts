@@ -20,7 +20,7 @@
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
-import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, TRADOMANDA, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
@@ -167,7 +167,7 @@ const servi = async (req: Request): Promise<Response> => {
       if (!chiave || !T.length) return esci({ no: "spento" });
       const g = await rpc("agente_giudice_prendi", { p_utente: u });
       if (!g?.ok) return esci({ no: g?.motivo || "limite" });
-      const x = await chiedi(TITOLI, `target language: ${l == "en" ? "English" : "Italian"}\n${T.map((y, i) => `${i + 1}. ${y}`).join("\n")}`, { max: 900, ms: 12000 }), t = titoli(x.testo, T.length);
+      const x = await chiedi(b.domanda === 1 ? TRADOMANDA : TITOLI, `target language: ${l == "en" ? "English" : "Italian"}\n${T.map((y, i) => `${i + 1}. ${y}`).join("\n")}`, { max: 900, ms: 12000 }), t = titoli(x.testo, T.length);
       await rpc("agente_lettore_registra", { p: { ...x.uso, dollari: x.dollari, errore: x.errore || null, libreria: false, domanda: "titoli", impronta: "", parole: [], lingua: l, programma: "" } }).catch((e) => console.error("[agente-lettore] titoli", e));
       return esci(t ? { t } : { no: "guasto" });
     }

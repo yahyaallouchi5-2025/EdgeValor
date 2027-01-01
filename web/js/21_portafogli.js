@@ -147,10 +147,12 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  const AZ_MIN=250;   // v9.270 euro minimi per azione scelta (sotto: la quota va nell'S&P 500, vedi piano)
  const quoteTxt=r=>!r?"":r.cash?`<b>${eur(r.obi)}</b> restano sul conto`:r.inSp?"nell'S&amp;P 500":r.q==null?"prezzo in arrivo":r.q===0?(r.az?"non acquistabile":"1 quota costa di pi&ugrave;"):`<b>${r.q} ${r.az?(r.q==1?"azione":"azioni"):(r.q==1?"quota":"quote")}</b> &middot; ${eur(r.q*r.prezzo)}${r.conAz?`<small class="pq-az">con le azioni scelte</small>`:""}`;
  const rigaPiano=k=>PIANO&&PIANO.righe.find(r=>!r.az&&r.k==k);
+ // v9.797 distanza dalla media a 200 giorni: la parola dice il verso, il numero non ha segno ("15,7% sotto", mai "-15,7% sopra la media")
+ const su200=v=>v==null?"n/d":fx(Math.abs(v),1)+"% "+(v<0?"sotto":"sopra")+" la media a 200 giorni";
  function riga(c,p){const col=CL[c.classe]||"var(--c3)";
   const mot=c.k=="CASH"?"Liquidit&agrave; fissa del profilo + pesi dei mercati in pausa."
-   :c.k=="AZ"?`filtro di mercato: S&amp;P 500 ${pc(c.trend)} sopra la media a 200 giorni`
-   :`trend ${pc(c.trend)} sopra la media a 200 giorni · volatilit&agrave; ${fx(c.vol,0)}% · COT ${c.score!=null?sg(c.score,0):"n/d"} (informativo)`;
+   :c.k=="AZ"?`filtro di mercato: S&amp;P 500 ${su200(c.trend)}`
+   :`prezzo ${su200(c.trend)} · volatilit&agrave; ${fx(c.vol,0)}% · COT ${c.score!=null?sg(c.score,0):"n/d"} (informativo)`;
   // v8.46 rischio tassi (per tutti dal 21/11/2026): di quanto si muove l'ETF se il rendimento sale di 1 punto, dai dati degli
   //   ultimi 3 anni (portafogli.duration_empirica, libro CFA Vol. 6)
   const du=(P.duration||{})[c.k];
@@ -1068,7 +1070,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const vol=a=>{const r=[];for(let i=1;i<a.length;i++)r.push(Math.log(a[i][1]/a[i-1][1]));if(r.length<4)return null;
    const gg=(new Date(a[a.length-1][0])-new Date(a[0][0]))/864e5/r.length,mu=r.reduce((s,x)=>s+x,0)/r.length;
    return Math.sqrt(r.reduce((s,x)=>s+(x-mu)**2,0)/(r.length-1)*365.25/gg)*100;};
-  const mesi=a=>{const fm={};a.forEach(x=>{fm[x[0].slice(0,7)]=x[1];});const v=Object.values(fm);let n=0,pos=0;
+  const mesi=a=>{const fm={};a.forEach(x=>{fm[x[0].slice(0,7)]=x[1];});const v=Object.values(fm),m0=a[0][0].slice(0,7);let n=0,pos=0;if(a.filter(x=>x[0].slice(0,7)==m0).length>1){n++;if(v[0]>a[0][1])pos++;}   // v9.797 conta anche il primo mese, dal primo valore (come portafogli.statistiche)
    for(let i=1;i<v.length;i++){n++;if(v[i]>v[i-1])pos++;}return n?{n,pos:Math.round(pos/n*100)}:null;};
   const b=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
   return {f,r:(f-1)*100,da:c[0][0],anni,cagr:(Math.pow(f,1/Math.max(anni,.01))-1)*100,dd:dd(c),vol:vol(c),m:mesi(c),
@@ -1149,8 +1151,8 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  const COLP={azioni:"#3b7de0","azioni singole":"#1a9e93",obbligazioni:"#12a874",metalli:"#c98a14","materie prime":"#e0820f",crypto:"#9b59d0",liquidita:"#8793a6"};
  const txt=s=>String(s==null?"":s).replace(/&middot;/g,"·").replace(/&amp;/g,"&").replace(/&[a-z]+;/g,"").replace(/<[^>]+>/g,"");
  const motivo=c=>c.k=="CASH"?"Liquidità fissa del profilo + pesi dei mercati in pausa."
-  :c.k=="AZ"?`Filtro di mercato: S&P 500 ${pc(c.trend)} sopra la media a 200 giorni.`
-  :`Trend ${pc(c.trend)} sopra la media a 200 giorni · volatilità ${fx(c.vol,0)}% · COT ${c.score!=null?sg(c.score,0):"n/d"} (informativo)`;
+  :c.k=="AZ"?`Filtro di mercato: S&P 500 ${su200(c.trend)}.`
+  :`Prezzo ${su200(c.trend)} · volatilità ${fx(c.vol,0)}% · COT ${c.score!=null?sg(c.score,0):"n/d"} (informativo)`;
  async function pdfPort(){const E=window.ebPdf;if(!E)return;const p=P.profili.find(x=>x.id==sel),C=E.C;
   const az=p.composizione.find(c=>c.k=="AZ"),reg=!!(az&&az.titoli&&az.titoli.length),lista=az?((reg?az.titoli:(az.anteprima||{}).titoli)||[]):[];
   // ISIN delle azioni scelte: stessi file della pagina; massimo 5 secondi di attesa, poi il PDF esce comunque
@@ -1162,6 +1164,9 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const rc={r1:C.up,r2:C.warn,r3:C.down}[rk[1]]||C.mute,rt="Rischio "+rk[0].toLowerCase(),rw=d.larghezza(rt,9,true)+22;
   d.rett(M,y-12,rw,18,{f:E.chiaro(rc,.12),s:rc,r:9});d.testo(M+rw/2,y+1,rt,{s:9,b:true,c:rc,a:"c"});
   y+=22;y+=d.paragrafo(M,y,txt(p.descr),LW,{s:9.5})+6;
+  // v9.797 la descrizione dice che cosa il profilo PUO' tenere; questa riga dice che cosa tiene adesso, e perche' (regola dei 200 giorni)
+  {const liq=p.composizione.find(c=>c.k=="CASH"),att=p.composizione.filter(c=>c.k!="CASH"&&c.peso>0).sort((a,b)=>b.peso-a.peso),en=EB_LANG=="en",tr=x=>window.ebTr?ebTr(x):x,aa=P.rotazione.slice(0,4),l=liq?fx(liq.peso,1)+"%":"0%",nomi=att.map(c=>`${tr(txt(c.nome))} ${fx(c.peso,1)}%`).join(", ");
+   y+=d.paragrafo(M,y,en?`In ${new Date(P.rotazione+"T12:00:00Z").toLocaleDateString("en-GB",{month:"long"})} ${aa} cash is at ${l}${nomi?`, the rest is in ${nomi}`:""}. 200-day rule: a market enters only when its price is above its 200-day average; otherwise its share stays in cash until the next rotation.`:`A ${mese.toLowerCase()} ${aa} la liquidità è al ${l}${nomi?`, il resto in ${nomi}`:""}. Regola dei 200 giorni: un mercato entra solo se il prezzo è sopra la sua media a 200 giorni; altrimenti la sua quota resta in liquidità fino alla rotazione successiva.`,LW,{s:9.5,b:true})+6;}
   // v9.257 (Ya, 05/12/2026: "nel PDF voglio vedere la bellezza del grafico, stesse metriche: monitoro mese per mese")
   //   la testata del PDF e' la stessa della pagina: capitale -> valore di oggi, grafico in euro con il riferimento
   //   (periodo scelto nella pagina: 1 anno, 5 anni, dal 2016, tutto), 4 numeri con l'S&P 500, ultimi 12 mesi, mese in corso.

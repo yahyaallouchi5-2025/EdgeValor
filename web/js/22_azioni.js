@@ -190,9 +190,11 @@ try{(function(){const el=$("azioni");if(!el)return;
   // v9.674 (revisione dei PDF, 28/12/2026) il PDF dell'elenco usciva di 66 pagine e 5 MB con tutti i 1.900 titoli: nessuno
   //   lo legge e sul telefono pesa. Ora porta i primi PDF_MAX titoli dell'ordine e dei filtri scelti (6 pagine) e lo dice
   //   nel sottotitolo: per vederne altri si filtra per listino o settore prima di scaricare. tutte = quanti erano.
+  // v9.797 "da gennaio" senza l'anno, scaricato il 1° gennaio, sembrava il rendimento dell'anno nuovo: l'anno e' quello dell'ultima chiusura
+  const ANNOD=String(d0.aggiornato||"").slice(0,4),DAG=/^20\d\d$/.test(ANNOD)?"nel "+ANNOD:"da gennaio";
   const PDF_MAX=200,base=filtrati(false),tutteR=ordinati(filtrati(true)),righe=tutteR.slice(0,PDF_MAX),T="Azionario";
   console.info("[EdgeValor] pdf azionario:",righe.length,"titoli su",tutteR.length);   // v9.408 (Ya: "Azionario per settore diventa Azionario")
-  const NOMI_ORD={rk:"posizione",n:"nome",pt:"forza",sdo:"sconto dal massimo",p:"prezzo",v1g:"1 giorno",v1m:"1 mese",v3m:"3 mesi",vytd:"da gennaio",v1a:"1 anno",st_pos:"stagionalità",t200:"media 200 giorni"};
+  const NOMI_ORD={rk:"posizione",n:"nome",pt:"forza",sdo:"sconto dal massimo",p:"prezzo",v1g:"1 giorno",v1m:"1 mese",v3m:"3 mesi",vytd:DAG,v1a:"1 anno",st_pos:"stagionalità",t200:"media 200 giorni"};
   const filtri=[ST.list!="tutti"?"Listino: "+nomeList(ST.list):"Tutti i listini",ST.set!="tutti"?"Settore: "+nomeSet(ST.set):"Tutti i settori",
    ST.cerca?`Ricerca: «${ST.cerca.trim()}»`:"",...FILTRI.filter(g=>ST.f[g[0]]).map(([k,n,op])=>n+": "+(op.find(x=>x[0]==ST.f[k])||[,""])[1]),`ordinati per ${NOMI_ORD[ST.ord]||ST.ord} (${ST.dir>0?"crescente":"decrescente"})`].filter(Boolean).join(" · ");
   const d=E.Doc({land:true});d.pagina();const {M,PW}=d,LW=PW-2*M;
@@ -207,14 +209,14 @@ try{(function(){const el=$("azioni");if(!el)return;
    I.forEach((i,k)=>{const x=M+(k%perR)*(iw+8),on=ST.list==i.l;y=y00+Math.floor(k/perR)*66;const r=(et,v,yy)=>{d.testo(x+9,yy,et,{s:6.8,c:C.mute});d.testo(x+iw-9,yy,pct(v),{s:6.8,b:true,c:colV(v),a:"r"});};
     d.rett(x,y,iw,58,{f:on?E.chiaro(C.acc,.12):C.soft,s:on?C.acc:null,r:7});
     d.testo(x+9,y+13,d.taglia(i.n,iw-18,7.8),{s:7.8,c:C.mute});d.testo(x+9,y+29,Number(i.p).toLocaleString(EB_LOC,{maximumFractionDigits:0}),{s:12,b:true});
-    r("oggi",i.v1g,y+41);r("da gennaio",i.vytd,y+51);});y+=58;}
+    r("oggi",i.v1g,y+41);r(DAG,i.vytd,y+51);});y+=58;}
   // settori: media dei titoli del listino scelto (rendimento da gennaio, ultimo mese, quota sopra la media a 200 giorni)
   const S=d0.settori.map(s=>{const t=base.filter(x=>x.s==s.id);if(!t.length)return null;const md=a=>{const q=a.filter(v=>v!=null);return q.length?q.reduce((u,v)=>u+v,0)/q.length:null;};
    const n2=t.filter(x=>x.t200!=null).length;return {s,n:t.length,y:md(t.map(x=>x.vytd)),m:md(t.map(x=>x.v1m)),sopra:Math.round(100*t.filter(x=>x.t200!=null&&x.t200>0).length/Math.max(1,n2))};}).filter(Boolean);
   if(S.length){y=E.sezione(d,y+28,"Settori",ST.list!="tutti"?"media dei titoli del "+nomeList(ST.list):"media dei titoli");
    const cw=(LW-12)/2,rh=17,meta=Math.ceil(S.length/2);
    [0,1].forEach(cc=>{const x=M+cc*(cw+12);let yy=y;d.rett(x,yy,cw,17,{f:C.navy,r:4});
-    [["Settore",x+8,"l"],["Titoli",x+cw*.42,"r"],["Da gennaio",x+cw*.56,"r"],["1 mese",x+cw*.68,"r"],["Sopra media 200g",x+cw-8,"r"]].forEach(h=>d.testo(h[1],yy+11.5,h[0],{s:7.4,b:true,c:C.bianco,a:h[2]}));
+    [["Settore",x+8,"l"],["Titoli",x+cw*.42,"r"],[DAG[0].toUpperCase()+DAG.slice(1),x+cw*.56,"r"],["1 mese",x+cw*.68,"r"],["Sopra media 200g",x+cw-8,"r"]].forEach(h=>d.testo(h[1],yy+11.5,h[0],{s:7.4,b:true,c:C.bianco,a:h[2]}));
     yy+=17;S.slice(cc*meta,cc*meta+meta).forEach((q,j)=>{const on=ST.set==q.s.id;if(on||j%2)d.rett(x,yy,cw,rh,{f:on?E.chiaro(C.acc,.14):C.soft});
      d.testo(x+8,yy+11.5,d.taglia(q.s.nome,cw*.32,8),{s:8,b:on});d.testo(x+cw*.42,yy+11.5,String(q.n),{s:8,a:"r"});
      d.testo(x+cw*.56,yy+11.5,pct(q.y),{s:8,b:true,c:colV(q.y),a:"r"});d.testo(x+cw*.68,yy+11.5,pct(q.m),{s:8,c:colV(q.m),a:"r"});
@@ -223,7 +225,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    y+=17+meta*rh;}
   // classifica: tutte le righe filtrate, intestazione ripetuta a ogni pagina
   const COL=[["#",22,"r"],["Titolo",150,"l"],["Ticker",58,"l"],["Forza",66,"l"],["Dal massimo",50,"r"],["Prezzo",64,"r"],["1G",40,"r"],["1M",40,"r"],["3M",40,"r"],
-   ["Da gen.",44,"r"],["1 anno",44,"r"],[Mz,58,"r"],["vs 200g",46,"r"],["12 mesi",0,"l"]];
+   [ANNOD&&DAG!="da gennaio"?ANNOD:"Da gen.",44,"r"],["1 anno",44,"r"],[Mz,58,"r"],["vs 200g",46,"r"],["12 mesi",0,"l"]];
   const fisso=COL.reduce((u,c)=>u+c[1],0);COL[COL.length-1][1]=LW-fisso;const xs=[];let xx=M;COL.forEach(c=>{xs.push(xx);xx+=c[1];});
   const ax=(i)=>COL[i][2]=="r"?xs[i]+COL[i][1]-5:xs[i]+5;
   const testaT=()=>{d.rett(M,y,LW,18,{f:C.navy,r:4});COL.forEach((c,i)=>d.testo(ax(i),y+12,c[0],{s:7.4,b:true,c:C.bianco,a:c[2]}));y+=18;};
@@ -267,7 +269,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span title="${esc(i.n)}">${esc(i.n.replace(/ Composite$/,i.n.length>16?"":" Composite"))}</span>
     <b><span data-lvi="${esc(i.t)}">${valIdx(i)}</span><small>${T("punti")}</small></b>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}
     <dl><div><dt data-lvi="${esc(i.t)}" data-k="e">${giornoIdx(i)}</dt><dd data-lvi="${esc(i.t)}" data-k="g">${varIdx(i)}</dd></div>
-     <div><dt>${T("Da gennaio")}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
+     <div><dt>${/^20\d\d/.test(d.aggiornato||"")&&d.aggiornato.slice(0,4)<String(new Date().getFullYear())?(EB_LANG=="en"?"In ":"Nel ")+d.aggiornato.slice(0,4):T("Da gennaio")}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
    ${ampiezzaHTML(d.titoli)}
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%. <b>Utili sopra stima</b>: quota delle aziende del settore che nell'ultimo trimestre (conti degli ultimi 100 giorni) hanno superato la stima degli analisti sull'utile per azione; con almeno 3 aziende.<br><b>Beni voluttuari</b>: spese che si possono rimandare (auto, viaggi, lusso, ristoranti). <b>Prima necessità</b>: spese di tutti i giorni (cibo, bevande, igiene, supermercati).</div></details></h3>

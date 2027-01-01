@@ -37,7 +37,7 @@ class ScalaSensata(unittest.TestCase):
 class CostoErrori(unittest.TestCase):
     def test_pillola_e_riga(self):
         s = leggi("js", "13c_candele.js")
-        for t in ("data-fp=", "Costo degli errori", 'x.fp?"fuori":"dentro"', "Cost of mistakes"):
+        for t in ("data-fp=", "Costo degli errori", 'x.fp?(EN?"off":"fuori"):(EN?"in":"dentro")', "Cost of mistakes"):
             self.assertIn(t, s)
 
     def test_tabella_mai_schiacciata(self):

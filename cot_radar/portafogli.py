@@ -1576,6 +1576,10 @@ def statistiche(curva, liq=None):
         fine_mese[d[:7]] = x
     mesi = list(fine_mese.items())
     rm = [(mesi[i][0], mesi[i][1] / mesi[i - 1][1] - 1) for i in range(1, len(mesi))]
+    # v9.797 anche il PRIMO mese conta: la sua base e' il primo valore della curva. Prima si partiva dal secondo, e nel registro dal vivo novembre spariva:
+    #   "peggior mese +1,2%, mesi positivi 100%" con il totale a -1,7%. Un mese con una sola chiusura e' il punto di partenza, non un mese
+    if mesi and sum(1 for d, _ in curva if d[:7] == mesi[0][0]) > 1:
+        rm.insert(0, (mesi[0][0], mesi[0][1] / v[0] - 1))
     pm = min(rm, key=lambda x: x[1]) if rm else None
     cagr = round(((v[-1] / v[0]) ** (1 / anni) - 1) * 100, 1) if anni > 0.5 else None
     oltre = liq_cagr = None
