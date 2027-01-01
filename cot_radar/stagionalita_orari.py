@@ -825,7 +825,7 @@ SOLO_EOD = ["XAUUSD.FOREX", "XAGUSD.FOREX", "XAUEUR.FOREX",
 
 # v9.348 TASSI A BREVE (Fed Funds e SOFR): il future vale 100 meno il tasso, il grafico mostra il tasso ufficiale
 #   pubblicato dalla Fed (file CSV pubblico di FRED, senza chiave). simbolo del file d1 -> serie FRED
-FRED_TASSI = {"DFF.FRED": "DFF", "SOFR.FRED": "SOFR"}
+FRED_TASSI = {"DFF.FRED": "DFF", "SOFR.FRED": "SOFR", "ECBDFR.FRED": "ECBDFR"}   # 1/1/2027 tasso BCE sui depositi: il grafico dei tassi dell'agente
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s"
 
 

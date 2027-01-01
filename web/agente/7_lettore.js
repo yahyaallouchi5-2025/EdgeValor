@@ -33,6 +33,8 @@
    ev.nome=(id,f,g)=>{const x=T.nomi[id];if(!x)return String(id);const s=x[f||"n"]||x.n;return g?s.charAt(0).toUpperCase()+s.slice(1):s;};
    for(const f of ["prezzi","cot","bilanci","conti","dirigenti","dividendi","grandi","uscite","tipiUscite","fedStoria"])ev[f]=(...a)=>chiedi(f,a);
    try{(0,eval)("("+d.calcoli+")")(ev,{num,IT,nu,pc,data:giorno,costo:id=>T.costi[id]==null?.1:T.costi[id]});
+    // v9.785 chi scrive il programma dimentica spesso i decimali: ev.n(2.75) diventava "3" e il tasso della BCE usciva sbagliato. Senza indicazione un numero piccolo tiene i suoi (al massimo due)
+    const n0=ev.n,intero=x=>Math.abs(x-Math.round(x))<1e-6;ev.n=(x,d)=>d!=null||!num(x)||intero(x)||Math.abs(x)>=20?n0(x,d||0):n0(x,intero(x*10)?1:intero(x*100)?2:1);
     const F=Object.getPrototypeOf(async function(){}).constructor,r=await new F("ev",d.programma)(ev);postMessage({fine:JSON.parse(JSON.stringify(r===undefined?null:r))});}
    catch(e){postMessage({guasto:String(e&&e.message||e).slice(0,200)});}};
  };
