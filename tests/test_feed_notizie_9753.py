@@ -159,6 +159,13 @@ class Feed(unittest.TestCase):
         self.assertEqual(r["stato"]["scartate perche'"], "1 non un fatto")
         self.assertNotIn("iPhone", str(r["stato"]))
 
+    def test_anno_in_calo_senza_cifra(self):
+        # v9.772: l'ultima seduta dell'anno in calo non e' un anno in calo. Senza una cifra la frase resta fuori; con la cifra passa
+        for t in ("Stock markets closed the year lower, while oil jumped on fears of a war involving Iran.", "Wall Street ended 2026 down as tech stocks slid.", "Gold posts an annual gain on rate hopes."):
+            self.assertTrue(F.periodo_incerto(t), t)
+        for t in ("The Canadian dollar ended 2026 lower, losing about 5% over the year.", "The US dollar rose as crude oil gained strength.", "Oil inventories fell for the third week in a row."):
+            self.assertFalse(F.periodo_incerto(t), t)
+
     def test_la_funzione_delle_parole_nostre(self):
         nodo = shutil.which("node")
         if not nodo:

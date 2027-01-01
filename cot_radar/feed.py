@@ -302,9 +302,18 @@ def parole_nostre(oidc):
     return chiedi
 
 
+CHIUDE = re.compile(r"\b(?:clos|end|finish|wrap|conclud)\w*\b.{0,30}\b(?:the year|20\d\d|the quarter|the month)\b.{0,40}\b(?:lower|higher|down|up|loss\w*|gain\w*|fell|rose|decline\w*|drop\w*)\b|\b(?:annual|yearly) (?:loss|gain|decline|rise)\w*\b", re.I)
+
+
+def periodo_incerto(testo):
+    """True se il testo dice che un mercato ha chiuso l'anno (o il mese) in calo o in rialzo senza una cifra.
+    Dal vivo, 31/12/2026: un titolo sull'ULTIMA SEDUTA dell'anno in calo era diventato "i mercati hanno chiuso l'anno in ribasso", mentre l'S&P 500 nel 2026 ha fatto +6%. Senza il numero non si puo' sapere: fuori."""
+    return bool(CHIUDE.search(testo or "")) and not re.search(r"\d\s?%|\bper ?cent\b", testo or "", re.I)
+
+
 def _riscrivi(nuove, online, parole):
     """Le notizie nuove con parole nostre e senza doppioni. `nuove` dalla piu' vecchia; `online` = quelle gia' pubblicate. Ritorna (tenute, id da non rileggere piu', giornali rimasti senza risposta)."""
-    tenute, via, mute, perche = [], [], [], {"doppie": 0, "non un fatto": 0, "poco importanti": 0, "troppo simili": 0}      # perche' una notizia non esce: solo i conti, mai i titoli
+    tenute, via, mute, perche = [], [], [], {"doppie": 0, "non un fatto": 0, "poco importanti": 0, "troppo simili": 0, "periodo senza cifra": 0}      # perche' una notizia non esce: solo i conti, mai i titoli
     def vicina(a, b): return abs(_ore(a["d"]) - _ore(b["d"])) <= 48   # noqa: E704
     def dice(v): return [x for x in (v["t"], v.get("en"), v.get("it")) if x]   # noqa: E704
     # 1) doppioni evidenti: le stesse parole. Vince chi e' uscita prima
@@ -335,6 +344,10 @@ def _riscrivi(nuove, online, parole):
                 via.append(v["id"])
                 perche["doppie" if x["d"] else "non un fatto" if not x["k"] else "poco importanti"] += 1
                 continue
+            if giornale and periodo_incerto(x["en"]):
+                via.append(v["id"])
+                perche["periodo senza cifra"] += 1
+                continue
             buona = len(x["it"]) > 20 and len(x["en"]) > 20 and not copiata(v["t"], x["en"]) and not copiata(v["t"], x["it"])
             if buona:
                 v.update(it=x["it"], en=x["en"])
@@ -358,7 +371,7 @@ def _da_benzinga(r, ora):
     out = []
     for x in (r or {}).get("v") or []:
         d = _data(x.get("q"))
-        if not d or x["d"] or not x["k"] or x["g"] < 3 or len(x["it"]) <= 20 or len(x["en"]) <= 20 or not re.match(r"https://", x.get("u") or "") or copiata(x.get("o"), x["en"]) or d < ora - timedelta(days=GIORNI_GIORNALI):
+        if not d or x["d"] or not x["k"] or x["g"] < 3 or len(x["it"]) <= 20 or len(x["en"]) <= 20 or periodo_incerto(x["en"]) or not re.match(r"https://", x.get("u") or "") or copiata(x.get("o"), x["en"]) or d < ora - timedelta(days=GIORNI_GIORNALI):
             continue
         m = [k for k in x["m"] if k in MERCATI]
         out.append(dict({"id": hashlib.sha1(("benzinga" + x["u"]).encode()).hexdigest()[:12], "d": d.isoformat(timespec="minutes").replace("+00:00", "Z"), "f": "benzinga", "t": x["en"], "r": "", "u": x["u"], "l": "en", "m": m,
@@ -374,7 +387,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     buona = prima.get("v") == VERSIONE
     accese = [k for k, x in FONTI.items() if x[6]]
     giornali = {k for k in accese if not FONTI[k][7]}
-    vecchie = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in accese} if buona else {}
+    vecchie = {v["id"]: v for v in (prima.get("L") or []) if v.get("f") in accese and not (v["f"] in giornali and periodo_incerto(v.get("en")))} if buona else {}
     vs, letto = prima.get("segni") or {}, dict(prima.get("letto") or {}) if buona else {}
     limite = (ora - timedelta(days=GIORNI)).isoformat()
     viste = {k: d for k, d in (prima.get("via") or {}).items() if d >= limite} if buona else {}      # gia' valutate e non pubblicate: non si rileggono
