@@ -995,6 +995,7 @@ def calcola(cartella, uscita):
         return None
     os.makedirs(uscita, exist_ok=True)
     indice = []
+    salti = {}                                          # v9.801 ore interrotte alla fonte negli indici europei: ricostruite e salti rimasti (sorveglianza.py)
     n_smart = 0                                         # v9.617 strumenti con la Stagionalita' semplice in questo giro
     righe_imp = []
     try:                                                # v8.87 date nuove dei dati USA da ALFRED (una volta, in cache)
@@ -1003,7 +1004,17 @@ def calcola(cartella, uscita):
         log.warning("annunci per l'impatto delle notizie non letti (%s)", e)
     # v9.107c le candele EOD di oro/argento (SOLO_EOD) ora le scrive orari.main, il passo che ha la chiave EODHD
     for sym, fase, _ in orari.universo():
-        ore = orari.utc_vero(sym, orari.leggi(orari.nome_file(cartella, sym)))   # v7.65 forex vecchio: da ora di New York a UTC
+        grezze = orari.leggi(orari.nome_file(cartella, sym))
+        ore = orari.utc_vero(sym, grezze)               # v7.65 forex vecchio: da ora di New York a UTC
+        try:                                            # v9.801 ore sbagliate alla fonte: quante ne restano dopo la ricostruzione (mai bloccante)
+            via = orari.piatte(sym, grezze)
+            r = {"piatte": len(via), "mese": orari.ultimo_mese_piatto(sym, grezze, via)} if via else {}
+            if sym in orari.CONTINUI:
+                r.update(orari.ora_tronca(sym, grezze)[1])
+            if r:
+                salti[sym] = r
+        except Exception as e:                          # noqa: BLE001
+            log.warning("controllo delle ore di %s non riuscito (%s)", sym, type(e).__name__)
         try:                                            # v8.75 candele per la scheda Live (mai bloccante)
             extra = ultimi_eod(sym, cartella)
             rettifica_frazionamenti(sym, ore, extra)    # v9.438 storico riproporzionato ai frazionamenti (ETF USA)
@@ -1064,7 +1075,7 @@ def calcola(cartella, uscita):
         # v9.617 "smart": quanti strumenti hanno la Stagionalita' semplice e di che giorno (lo legge la sorveglianza)
         json.dump({"agg": datetime.now(ROMA).strftime("%Y-%m-%d %H:%M"), "fuso": "Europe/Rome",
                    "smart": {"n": n_smart, "oggi": datetime.now(ROMA).date().isoformat()},
-                   "simboli": indice}, fh, separators=(",", ":"))
+                   "salti": salti, "simboli": indice}, fh, separators=(",", ":"))
     log.info("stagionalita' semplice: %d strumenti su %d", n_smart, len(indice))
     try:
         impatto.chiudi(righe_imp, uscita)

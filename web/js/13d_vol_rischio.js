@@ -9,8 +9,9 @@
    Si calcola nel browser all'apertura della scheda (6 file + VIX), sempre sugli ultimi dati pubblicati.
    DEBUG: F12 -> Console -> ebVolRischio.dati() */
 (function(){try{
- const MERCATI=[["GSPC.INDX","S&P 500",252],["NDX.INDX","Nasdaq 100",252],["GLD.US","Oro (ETF GLD)",252],["BTC-USD.CC","Bitcoin",365],
-  ["TLT.US","Treasury 20+ anni (TLT)",252],["EEM.US","Mercati emergenti (EEM)",252]];
+ // v9.801 quarto valore = ETF da cui prendere le chiusure con dividendi e cedole compresi (ebRett, 01_base.js): senza, il Treasury lungo perdeva 3 punti l'anno in piu' del vero
+ const MERCATI=[["GSPC.INDX","S&P 500",252,"SPY"],["NDX.INDX","Nasdaq 100",252,"QQQ"],["GLD.US","Oro (ETF GLD)",252],["BTC-USD.CC","Bitcoin",365],
+  ["TLT.US","Treasury 20+ anni (TLT)",252,"TLT"],["EEM.US","Mercati emergenti (EEM)",252,"EEM"]];
  const BASE=EB_RAW+"orari/pubblico/d1/";
  const S={dati:null,vix:null,prom:null};
  const leggi=s=>fetch(BASE+s+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -31,15 +32,17 @@
   const mesi=iRec<0?null:(Date.parse(L[iRec][0])-Date.parse(L[iPic][0]))/(30.44*864e5);   // dal massimo al ritorno sul massimo
   return {cagr,costo,vol:Math.sqrt(va*per)*100,dd:dd*100,mesi,dal:L[0][0],al:L[L.length-1][0],anni};}
  function carica(){if(S.prom)return S.prom;
-  return S.prom=Promise.all(MERCATI.map(m=>leggi(m[0])).concat([leggi("VIX.INDX")])).then(R=>{
-   S.dati=MERCATI.map((m,i)=>({s:m[0],n:m[1],r:calcola(serie(R[i]),m[2])})).filter(x=>x.r);
+  // stesso periodo delle candele: della serie con dividendi si prendono i giorni dalla prima all'ultima candela
+  const tot=(L,r)=>{if(!r||!L.length)return null;const a=L[0][0],b=L[L.length-1][0],T=[];r.data.forEach((d,i)=>{if(d>=a&&d<=b)T.push([d,0,0,0,r.chiusura[i]]);});return T.length>250&&T.length>L.length*.95?T:null;};
+  return S.prom=Promise.all([Promise.all(MERCATI.map(m=>leggi(m[0])).concat([leggi("VIX.INDX")])),Promise.all(MERCATI.map(m=>m[3]?ebRett(m[3]):null))]).then(([R,T])=>{
+   S.dati=MERCATI.map((m,i)=>{const L=serie(R[i]),t=tot(L,T[i]);return {s:m[0],n:m[1],tot:!!t,r:calcola(t||L,m[2])};}).filter(x=>x.r);
    const v=serie(R[MERCATI.length]);S.vix=v.length?{v:v[v.length-1][4],g:v[v.length-1][0]}:null;return S;});}
  const sg=(v,d)=>{v=ebZ(v,d==null?1:d);return (v>0?"+":v<0?"−":"")+fx(Math.abs(v),d==null?1:d)+"%";};
  const gg=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
  function disegna(box){const D=S.dati;if(!D||!D.length){box.innerHTML="";return;}
   const anni=Math.round(D[0].r.anni);
   box.innerHTML=`<div class="card vr">
-   <h3 class="vr-tit">Volatilit&agrave; e rischio <span class="small">ultimi ${anni} anni &middot; dati reali</span><details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Rendimento composto</b>: quello ottenuto davvero anno dopo anno. <b>Costo della volatilit&agrave;</b>: media aritmetica annua dei rendimenti meno rendimento composto, circa &sigma;&sup2;/2 (&sigma; = volatilit&agrave; annua). <b>Drawdown massimo</b>: la discesa pi&ugrave; ampia da un massimo e il tempo per tornare a quel massimo. Dati dal ${gg(D[0].r.dal)} al ${gg(D[0].r.al)}.</div></details></h3>
+   <h3 class="vr-tit">Volatilit&agrave; e rischio <span class="small">ultimi ${anni} anni &middot; dati reali</span><details class="info"><summary title="Come leggere" aria-label="Informazioni">i</summary><div><b>Rendimento composto</b>: quello ottenuto davvero anno dopo anno. <b>Costo della volatilit&agrave;</b>: media aritmetica annua dei rendimenti meno rendimento composto, circa &sigma;&sup2;/2 (&sigma; = volatilit&agrave; annua). <b>Drawdown massimo</b>: la discesa pi&ugrave; ampia da un massimo e il tempo per tornare a quel massimo. Dati dal ${gg(D[0].r.dal)} al ${gg(D[0].r.al)}.${D.every(x=>x.tot||/GLD|BTC/.test(x.s))?" Dividendi e cedole compresi.":""}</div></details></h3>
    <!-- v9.637 meno rumore (Ya, 26/12/2026): l'unita' di misura sta una volta sola qui nell'intestazione, non sotto ogni numero -->
    <div class="vr-h" aria-hidden="true"><span>Mercato</span><span><i class="vr-l">Rendimento composto</i><i class="vr-s">Composto</i><em class="vr-u">l'anno</em></span><span><i class="vr-l">Costo della volatilit&agrave;</i><i class="vr-s">Costo vol.</i><em class="vr-u">punti l'anno</em></span><span><i class="vr-l">Drawdown massimo</i><i class="vr-s">Drawdown</i></span></div>
    ${D.map(x=>{const r=x.r;return `<div class="vr-r"><b class="vr-n">${esc(x.n)}</b>

@@ -25,8 +25,8 @@ class Stagione(unittest.TestCase):
     def test_etichetta_e_numeri(self):
         s = leggi("web", "js", "10c_stag_smart.js")
         self.assertIn('T("Regolare"):T("Non regolare")', s)
-        g = dict(re.findall(r"(\w+):\[(\d+),\d+\]", re.search(r"const DOPO=\{(.+?)\};", s).group(1)))
-        self.assertEqual(g, {"cambi": "52", "borse": "58", "settori": "60", "obbl": "56", "materie": "51"})
+        g = dict(re.findall(r"(\w+):\[(\d+),\d+,(?:true|false)\]", re.search(r"const DOPO=\{(.+?)\};", s).group(1)))
+        self.assertEqual(g, {"cambi": "53", "borse": "62", "settori": "67", "obbl": "49", "materie": "39"})
         self.assertNotIn('"Affidabile"', leggi("cot_radar", "pagine_pubbliche.py"))
 
 

@@ -16,9 +16,9 @@
  // "il 2%", "l'1%", "l'8%", "dell'11%": pcA("di",1) -> "dell'1%"
  const pcA=(pr,t)=>{t=String(t);if(L=="en")return t+"%";if(t[0]=="0")return ({"":"lo ",di:"dello ",a:"allo ",da:"dallo ",su:"sullo ",in:"nello "})[pr||""]+t+"%";const e=/^(1|11)(,\d+)?$/.test(t)||/^8/.test(t);return ({"":["l'","il "],di:["dell'","del "],a:["all'","al "],da:["dall'","dal "],su:["sull'","sul "],in:["nell'","nel "]})[pr||""][e?0:1]+t+"%";};
  // STAGIONALITA' FUORI CAMPIONE (studi/stagionalita, 30/12/2026): 78 mercati, ogni mese dal 2010, regole della scheda applicate con i soli dati di allora e
- //   confrontate con l'anno dopo. Finestra scelta dall'utente e giudicata regolare: riuscita 54 volte su 100 (data a caso 45). Finestra migliore cercata tra 527
- //   (quella proposta dal terminale): 54 su 100 (data a caso 52), contro l'81% del passato. La frase accompagna SEMPRE un effetto stagionale citato come buono.
- const provaStag=cercata=>cercata?tx("Nelle prove fuori campione finestre così sono riuscite l'anno dopo 54 volte su 100, una data a caso 52.","In out-of-sample tests windows like this worked the following year 54 times out of 100, a random date 52."):tx("Nelle prove fuori campione effetti così si sono ripetuti l'anno dopo 54 volte su 100, una data a caso 45.","In out-of-sample tests effects like this repeated the following year 54 times out of 100, a random date 45.");
+ //   confrontate con l'anno dopo. Finestra scelta dall'utente e giudicata regolare: riuscita 55 volte su 100 (stesso mercato in un periodo qualsiasi 53; v9.801, 4.528 casi). Finestra migliore cercata tra 527
+ //   (quella proposta dal terminale), con la soglia calibrata sul caso: 57 su 100 (data a caso 55), contro il 92% del passato. La frase accompagna SEMPRE un effetto stagionale citato come buono.
+ const provaStag=cercata=>cercata?tx("Nelle prove fuori campione finestre così sono riuscite l'anno dopo 57 volte su 100, una data a caso 55: la differenza rientra nel caso.","In out-of-sample tests windows like this worked the following year 57 times out of 100, a random date 55: the gap is within chance."):tx("Nelle prove fuori campione effetti così si sono ripetuti l'anno dopo 55 volte su 100, una data a caso 53: la differenza rientra nel caso.","In out-of-sample tests effects like this repeated the following year 55 times out of 100, a random date 53: the gap is within chance.");
  const se=(n,d=0)=>n==null||isNaN(n)?"–":((+(+n).toFixed(d))>0?"+":"")+nu(n,d).replace("-","−");
  const pc=(n,d=1)=>se(n,d)+"%";
  const eur=n=>L=="en"?"€"+nu(n):nu(n)+" €";

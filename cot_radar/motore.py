@@ -143,6 +143,18 @@ def verso(etichetta):
     return 1 if "BUY" in etichetta else -1 if "SELL" in etichetta else 0
 
 
+# v9.801 LA STAGIONALITA' NON VOTA PIU' sull'affidabilita' dei segnali. Prova fuori campione (studi/stagionalita/segnali_cot.py): 5.994 segnali COT su 21
+#   mercati, 2009-2026, stagionalita' calcolata con i soli anni precedenti. A favore 53,7% di riusciti, ma gli stessi mercati nello stesso verso senza
+#   guardare la stagione fanno 53,3% (+0,4 punti, t 0,2); contraria 44,5% contro 44,7%. La differenza apparente veniva dai mercati, non dalla stagione.
+#   Come ogni cambio di metodo vale dal report COT successivo: fino a questo report compreso resta la regola di prima.
+STAG_VOTA_FINO = "2026-12-28"
+
+
+def stag_vota(stag, cot):
+    """La stagionalita' da passare ad affidabilita(): None dai report COT successivi a STAG_VOTA_FINO."""
+    return stag if cot and str(cot)[:10] <= STAG_VOTA_FINO else None
+
+
 def affidabilita(storico, comm_acc, stag, score):
     """Stessa regola del badge AFFIDABILITA' del sito (web/js, affidabilitaSegnale):
     storico >= 60% +1 / < 50% -1; Commercials a favore +1 / contrari -1; stagionalita' robusta a favore +1 /

@@ -48,6 +48,19 @@ class Curva(unittest.TestCase):
         self.assertFalse(f["affidabile"])
         self.assertAlmostEqual(f["media"], f["tipico"], delta=0.6)
 
+    def test_il_caso_non_passa(self):
+        # v9.801: 60 passeggiate casuali senza stagionalita'. Con la regola di prima ne passavano 8 su 10; adesso al massimo 1 su 20 (qui con margine: 7 su 60)
+        import random
+        rnd, passate = random.Random(3), 0
+        for _ in range(60):
+            p, v = [], 100.0
+            for d, _x in prezzi(self.ANNI):
+                v *= math.exp(rnd.gauss(0, 0.012))
+                p.append((d, v))
+            f = S.prossima_finestra(p, date(2026, 3, 1), 10)
+            passate += bool(f and f["affidabile"])
+        self.assertLessEqual(passate, 7)
+
     def test_pochi_anni_niente_finestra(self):
         self.assertIsNone(S.prossima_finestra(prezzi(list(range(2020, 2026))), date(2026, 3, 1), 10))
 

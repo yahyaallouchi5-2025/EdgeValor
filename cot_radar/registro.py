@@ -189,7 +189,7 @@ def strumenti(pairs, assets, prezzi, prov=None):
     for p in pairs:
         pts = prezzo_coppia(prezzi, p["base"], p["quote"])
         if pts:
-            liv, perche = motore.affidabilita(p.get("affid"), p.get("comm_acc"), p.get("stag"), p["score"])
+            liv, perche = motore.affidabilita(p.get("affid"), p.get("comm_acc"), motore.stag_vota(p.get("stag"), p.get("date") or (assets.get(p["base"]) or {}).get("date")), p["score"])
             pv = [x for x in ((prov or {}).get(p["base"]), (prov or {}).get(p["quote"])) if x]
             out[p["pair"]] = {"etichetta": p["label"], "punteggio": p["score"], "affid": liv, "perche": perche,
                               "base": p["base"], "quote": p["quote"], "_pts": pts, "_cls": "fx",
@@ -199,7 +199,7 @@ def strumenti(pairs, assets, prezzi, prov=None):
             continue
         if k in PREZZI_YAHOO and PREZZI_YAHOO[k][1] not in LIVE_YAHOO:   # future continui: solo backtest per ora
             continue
-        liv, perche = motore.affidabilita(a.get("affid"), a.get("comm_acc"), a.get("stag"), a["score"])
+        liv, perche = motore.affidabilita(a.get("affid"), a.get("comm_acc"), motore.stag_vota(a.get("stag"), a.get("date")), a["score"])
         out[k] = {"etichetta": a["label"], "punteggio": a["score"], "affid": liv, "perche": perche,
                   "_pts": prezzi[k], "_cls": motore.classe(k)}
     return out

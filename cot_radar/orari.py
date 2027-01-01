@@ -57,6 +57,13 @@ INDICI = ["GSPC.INDX", "NDX.INDX", "DJI.INDX", "GDAXI.INDX", "FCHI.INDX", "STOXX
 DAL_1M = int(datetime(2004, 1, 1, tzinfo=timezone.utc).timestamp())    # il piu' vecchio dato a 1 minuto (USA)
 SOGLIA_1H = int(datetime(2020, 10, 1, tzinfo=timezone.utc).timestamp())  # da qui esistono le barre orarie
 PEZZO_1M = 119 * 86400          # limite EODHD per l'intervallo 1m: 120 giorni a richiesta
+# v9.801 INDICI EUROPEI: da agosto 2024 la barra oraria della fonte che contiene l'apertura di Wall Street si ferma dopo pochi minuti (ora_tronca).
+#   Si prova a rifarla dalle barre da 5 minuti della stessa fonte: almeno ORA_5M barre su 12, altrimenti resta la chiusura ricavata dall'ora dopo.
+EUROPEI = ("GDAXI.INDX", "FCHI.INDX", "STOXX50E.INDX")
+CONTINUI = EUROPEI + ("GSPC.INDX", "NDX.INDX", "DJI.INDX")     # borse senza pausa a meta' seduta: solo qui un salto tra due ore e' un errore (Tokyo e Hong Kong pausano)
+PEZZO_5M = 590 * 86400          # limite EODHD per l'intervallo 5m: 600 giorni a richiesta
+ORA_5M = 11
+SALTO_VOLTE, SALTO_MIN = 5, 3.0  # salto tra due ore della stessa seduta: anomalia oltre 5 volte il normale del mercato e oltre 3 punti base
 PEZZO_1H = 7000 * 86400         # limite EODHD per l'intervallo 1h: 7.200 giorni a richiesta
 VUOTI_MAX = 3                   # pezzi vuoti di fila prima di saltare avanti di un anno (simbolo nato dopo)
 
@@ -113,7 +120,9 @@ def utc_vero(sym, ore):
     Qui le candele vecchie del forex vengono riportate all'UTC vero (+4 ore d'estate, +5 d'inverno, ora legale USA).
     L'archivio sul ramo "orari" resta com'e' (dato grezzo): la correzione si applica ogni volta che lo si legge."""
     if sym.endswith(".CC"):
-        return mezzanotte_cripto(ore)
+        return mezzanotte_cripto(senza_piatte(sym, ore)[0])
+    if sym.endswith(".INDX"):
+        return ora_tronca(sym, senza_piatte(sym, ore)[0])[0]
     if not sym.endswith(".FOREX"):
         return ore
     from zoneinfo import ZoneInfo
@@ -122,7 +131,153 @@ def utc_vero(sym, ore):
         if ts < SOGLIA_1H:
             ts = int(datetime.fromtimestamp(ts, timezone.utc).replace(tzinfo=ny).timestamp())
         out.setdefault(ts, v)                            # l'ora doppia del cambio d'ora autunnale: resta la prima
+    return senza_piatte(sym, out)[0]                     # v9.801 dopo la correzione del fuso: la fascia ferma dei cambi si riconosce in UTC vero
+
+
+def salti(ore):
+    """{(mese "AAAA-MM", ora di New York): (salto mediano in punti base, casi)} tra la chiusura di un'ora e l'apertura di quella dopo, nella stessa
+    seduta. L'ora e' quella di New York perche' il difetto trovato segue l'apertura di Wall Street, anche quando l'ora legale cambia in date diverse."""
+    from statistics import median
+    from zoneinfo import ZoneInfo
+    ny, g = ZoneInfo("America/New_York"), {}
+    for ts, v in ore.items():
+        d = ore.get(ts + 3600)
+        if d and v[3] > 0:
+            t = datetime.fromtimestamp(ts, ny)
+            g.setdefault((t.strftime("%Y-%m"), t.hour), []).append(abs(d[0] / v[3] - 1) * 1e4)
+    return {k: (median(x), len(x)) for k, x in g.items()}
+
+
+def ore_con_salto(ore):
+    """[(mese, ora di New York, salto, normale)] delle ore il cui salto mediano supera SALTO_VOLTE volte quello delle altre ore dello stesso mese."""
+    from statistics import median
+    s, out = salti(ore), []
+    for (m, h), (x, n) in sorted(s.items()):
+        altre = [y for (m2, h2), (y, n2) in s.items() if m2 == m and h2 != h and n2 >= 8]
+        if n >= 8 and len(altre) >= 3:
+            norm = median(altre)
+            if x > max(SALTO_MIN, SALTO_VOLTE * norm):
+                out.append((m, h, round(x, 1), round(norm, 1)))
     return out
+
+
+def ora_tronca(sym, ore):
+    """v9.801 (Ya, 01/01/2027: "anomalia nei dati orari: la barra delle 15:00 di Roma ha ampiezza 0,3 e c'e' un salto di 13-15 punti base") -> (ore, rapporto).
+    CAUSA   alla fonte: dal 1 agosto 2024 la barra da 1 ora di DAX, CAC 40 ed Euro Stoxx 50 che contiene le 9:30 di New York si ferma dopo pochi minuti.
+    RIMEDIO la borsa e' continua: la chiusura vera di quell'ora e' l'apertura dell'ora dopo. Si mette quella e si allargano massimo e minimo. Cosi' il
+            rendimento dell'ora torna giusto; l'ampiezza resta un minimo certo (il massimo dentro l'ora la fonte non lo da').
+    IN PIU' si tolgono le ore ferme dopo una chiusura anticipata (30/12: tre barre con un prezzo solo, uguale all'ultimo).
+    L'archivio resta com'e' (dato grezzo): si corregge a ogni lettura. rapporto = {"ricostruite", "dal", "ferme", "restano": ore ancora con il salto}."""
+    from zoneinfo import ZoneInfo
+    ny, out, ferme = ZoneInfo("America/New_York"), {}, 0
+    for ts in sorted(ore):
+        v, p = ore[ts], out.get(ts - 3600) or ore.get(ts - 3600)
+        if p and v[0] == v[1] == v[2] == v[3] == p[3]:
+            ferme += 1
+            continue
+        out[ts] = v
+    if sym not in CONTINUI:
+        return out, {"ricostruite": 0, "dal": None, "ferme": ferme, "restano": []}
+    rotte = {(m, h) for m, h, _, _ in ore_con_salto(out)}
+    fatte, dal = 0, None
+    for ts in sorted(out):
+        t, d = datetime.fromtimestamp(ts, ny), out.get(ts + 3600)
+        if (t.strftime("%Y-%m"), t.hour) in rotte and d and d[0] != out[ts][3]:
+            v = out[ts]
+            out[ts] = [v[0], max(v[1], d[0]), min(v[2], d[0]), d[0]] + list(v[4:])
+            fatte, dal = fatte + 1, dal or t.strftime("%Y-%m-%d")
+    restano = [list(x) for x in ore_con_salto(out)]
+    if fatte or ferme or restano:
+        log.info("orari %s: %d ore interrotte ricostruite dal %s, %d ore ferme tolte, salti rimasti %s", sym, fatte, dal, ferme, restano[:3])
+    return out, {"ricostruite": fatte, "dal": dal, "ferme": ferme, "restano": restano}
+
+
+PIATTA, VIVA = 0.002, 0.01           # ampiezza % sotto cui un'ora e' piatta; ampiezza tipica delle ore vicine sopra cui il mercato si stava muovendo
+FERME_FX = (20, 21, 22, 23)          # ore UTC in cui i cambi sono quasi fermi davvero (chiusura di New York e prime ore di Sydney): non si giudicano
+
+
+def piatte(sym, ore):
+    """v9.801 (Ya, 01/01/2027: "EURUSD, la candela delle 02:00 UTC e' piatta in 197 giorni su 315... non e' il mercato fermo: e' il dato") -> insieme delle ore
+    piatte mentre quelle vicine si muovono. CAUSA alla fonte: la barra da 1 ora arriva gia' con un prezzo solo (qui le barre orarie si copiano cosi' come sono);
+    l'ora colpita cambia con gli anni (00 e 01 UTC nel 2021-2024, 02 UTC dal 2025). Solo cambi, crypto e borse europee: gli ETF
+    fuori orario e l'ora dopo la chiusura di Wall Street sono fermi davvero."""
+    from statistics import median
+    fx, cc = sym.endswith(".FOREX"), sym.endswith(".CC")
+    if not (fx or cc or sym in EUROPEI) or sym == "USDBRL.FOREX":      # real brasiliano: fuori dall'orario di San Paolo e' fermo davvero
+        return set()
+    amp, out = {t: (v[1] / v[2] - 1) * 100 for t, v in ore.items() if v[2] > 0}, set()
+    for t, a in amp.items():
+        if a >= PIATTA or t < SOGLIA_1H:                # prima di ottobre 2020 le ore nascono qui dalle barre da 1 minuto: una piatta era un mercato sottile vero
+            continue
+        d = datetime.fromtimestamp(t, timezone.utc)
+        if fx and (d.hour in FERME_FX or d.weekday() > 4):
+            continue
+        vic = [amp[k] for k in (t - 10800, t - 7200, t - 3600, t + 3600, t + 7200, t + 10800) if k in amp]
+        if len(vic) >= 3 and median(vic) > VIVA:
+            out.add(t)
+    return out
+
+
+def senza_piatte(sym, ore):
+    """Le ore senza quelle piatte per errore: un'ora che manca si vede come mancante, un'ora finta sembrerebbe un mercato fermo. -> (ore, quante tolte)"""
+    via = piatte(sym, ore)
+    return ({t: v for t, v in ore.items() if t not in via}, len(via)) if via else (ore, 0)
+
+
+def ultimo_mese_piatto(sym, grezze, rimaste):
+    """[(ora UTC, giorni piatti, giorni)] delle ore piatte in piu' di 2 giorni su 10 negli ultimi 30 giorni dell'archivio (Registro anomalie)."""
+    if not grezze or not rimaste:
+        return []
+    fine, tot, via = max(grezze), {}, {}
+    for t in grezze:
+        if t > fine - 30 * 86400:
+            h = datetime.fromtimestamp(t, timezone.utc).hour
+            tot[h] = tot.get(h, 0) + 1
+            via[h] = via.get(h, 0) + (t in rimaste)
+    return [[h, via[h], tot[h]] for h in sorted(via) if tot[h] >= 8 and via[h] / tot[h] > 0.2]
+
+
+def da_cinque_minuti(cartella, sym, st, ora):
+    """v9.801 rifa' dalle barre da 5 minuti della stessa fonte le ore sbagliate: interrotte (ora_tronca) e piatte (piatte). Si chiedono solo i periodi che ne
+    contengono, e ogni ora si prova una volta sola (st["viste_5m"]). Si sostituisce solo con almeno ORA_5M barre su 12 e con un'ora che si muove.
+    -> (ore da rifare, ore rifatte). Mai bloccante per il giro."""
+    from zoneinfo import ZoneInfo
+    f = nome_file(cartella, sym)
+    ore = leggi(f)
+    vuole = piatte(sym, ore)
+    if sym in CONTINUI:
+        ny, rotte = ZoneInfo("America/New_York"), {(m, h) for m, h, _, _ in ore_con_salto(ore)}
+        for t in ore:
+            d = datetime.fromtimestamp(t, ny)
+            if (d.strftime("%Y-%m"), d.hour) in rotte:
+                vuole.add(t)
+    vuole = {t for t in vuole if t > st.get("viste_5m", 0) - 5 * 86400}
+    if not vuole:
+        return 0, 0
+    fatte, corte, t, ultimo = 0, 0, min(vuole), None
+    while t <= max(vuole):
+        fine = min(t + PEZZO_5M, ora)
+        b = pezzo(sym, "5m", t, fine)
+        if b is None:
+            break
+        nuove = a_ore(b)
+        for k in [x for x in vuole if t <= x < fine]:
+            v = nuove.get(k)
+            if v and v[4] >= ORA_5M and (v[1] / v[2] - 1) * 100 >= PIATTA:
+                ore[k], fatte = v[:4] + [60], fatte + 1
+            else:
+                corte += 1
+        ultimo = fine
+        dopo = [x for x in vuole if x >= fine]
+        if not dopo:
+            break
+        t = min(dopo)                                   # si salta al prossimo periodo che ha ore da rifare
+    if fatte:
+        scrivi(f, ore)
+    if ultimo:
+        st["viste_5m"] = ultimo
+    log.info("orari %s: %d ore da rifare con le barre da 5 minuti, %d rifatte, %d senza barre buone", sym, len(vuole), fatte, corte)
+    return len(vuole), fatte
 
 
 def mezzanotte_cripto(ore):
@@ -240,6 +395,8 @@ def aggiorna(cartella, tempo=18000, fase=None, ora=None):
         err0 = eodhd.CHIAMATE["errori"]
         try:
             scarica_simbolo(cartella, sym, usa_1m, st, scadenza, ora)
+            if time.time() < scadenza:
+                da_cinque_minuti(cartella, sym, st, ora or int(time.time()))
         except Exception as e:                          # un simbolo rotto non ferma gli altri
             log.warning("orari %s: %s", sym, type(e).__name__)
         if eodhd.CHIAMATE["errori"] > err0 and not st.get("candele"):

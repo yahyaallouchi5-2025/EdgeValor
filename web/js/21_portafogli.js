@@ -991,7 +991,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  // --- CARD PRINCIPALE del profilo scelto: rischio, descrizione, numeri chiave, composizione per classe, azioni scelte
  // v7.2 un solo fumetto (i) accanto al nome: descrizione, come si misura, numeri secondari (niente righe tecniche fisse)
  function infoProfilo(p,t){const usd=p.stat_usd&&p.stat_usd.totale;
-  return `<details class="info phi"><summary title="Il profilo" aria-label="Il profilo">i</summary><div>${esc(p.descr)}<br>Numeri in euro, costi 0,10% inclusi.${t.recupero_mesi!=null?` Recupero dal drawdown peggiore: <b>${t.recupero_mesi} mesi</b>.`:""}${p.senza_btc&&p.senza_btc.cagr!=null?` Senza il ${fx(p.senza_btc.quota,1)}% in Bitcoin: <b>${pc(p.senza_btc.cagr)}</b> l'anno.`:""}</div></details>`;}
+  return `<details class="info phi"><summary title="Il profilo" aria-label="Il profilo">i</summary><div>${esc(p.descr)}<br>Numeri in euro, costi 0,10% inclusi.${t.recupero_mesi!=null?` Recupero dal drawdown peggiore: <b>${t.recupero_mesi} mesi</b>.`:""}</div></details>`;}
  // --- v9.249 TESTATA A COLPO D'OCCHIO (Ya, 05/12/2026, anteprima approvata: "a primo impatto mi crea perdita"): prima
  //   la crescita di lungo periodo, poi i numeri chiave e il mese in corso in una riga. Dati: p.curva (curva del capitale),
  //   rifP(p).curva (benchmark del profilo), p.stat.totale, P.sp500.stat.totale, p.cfr_sp (ultimi 12 mesi), p.corrente.
@@ -1215,7 +1215,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   {const S=npSerie(p.id);if(S&&S.p.length>1){const u=a=>a[a.length-1],V=npVerdetto(p,S.d[0]),dp=npDD(S.p),ds=npDD(S.sp),sg=v=>(v>=0?"+":"\u2212")+fx(Math.abs(v),1)+"%";
     y=d.serve(y,190,T);y=E.sezione(d,y+30,"Dal vivo",`rotazioni registrate dal ${gg(S.d[0])} al ${gg(u(S.d))}`);
     const bw3=(LW-16)/3,KV=[[p.nome,sg(u(S.p)),u(S.p)>=0?C.up:C.down,"drawdown "+sg(Math.min(...dp))],["S&P 500",sg(u(S.sp)),u(S.sp)>=0?C.up:C.down,"drawdown "+sg(Math.min(...ds))],
-     ["Rispetto al Simulato",V?{norma:"Nella norma",bassa:"Sotto la norma",fuori:"Fuori intervallo"}[V.st]:"n/d",V?{norma:C.up,bassa:C.warn,fuori:C.down}[V.st]:C.mute,
+     ["Rispetto al Simulato",V?{norma:"Nella norma",limite:"Vicino al limite",bassa:"Sotto la norma",fuori:"Fuori intervallo"}[V.st]:"n/d",V?{norma:C.up,limite:C.warn,bassa:C.warn,fuori:C.down}[V.st]:C.mute,
       V?(V.nd<=V.nr?`drawdown più ampio in ${V.nd} su ${V.n.toLocaleString(EB_LOC)} periodi`:`rendimento più basso in ${V.nr} su ${V.n.toLocaleString(EB_LOC)} periodi`):"registro ancora breve"]];
     KV.forEach((k,i)=>{const x=M+i*(bw3+8);d.rett(x,y,bw3,50,{f:C.soft,r:7});d.testo(x+11,y+15,k[0],{s:7.8,c:C.mute});
      d.testo(x+11,y+33,k[1],{s:i==2?11.5:15,b:true,c:k[2]});d.testo(x+11,y+44,d.taglia(k[3],bw3-18,7),{s:7,c:C.mute});});y+=62;
@@ -1737,29 +1737,32 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  //   Stessa misura sui due lati: la curva settimanale del profilo (p.curva), che contiene sia la storia simulata sia le
  //   settimane dal vivo. Si prendono le L settimane dal vivo e si confrontano con TUTTI i periodi di L settimane della
  //   storia simulata: in quanti il drawdown e' stato uguale o peggiore, in quanti il rendimento uguale o piu' basso.
- //   Soglie: meno dell'1% dei periodi = fuori intervallo; meno del 5% = sotto la norma; altrimenti nella norma.
+ //   Soglie: meno dell'1% dei periodi = fuori intervallo; meno del 5% = sotto la norma; meno del 10% = vicino al limite; altrimenti nella norma.
  //   Servono almeno 4 settimane dal vivo e 100 periodi di storia, altrimenti la riga non compare.
  function npVerdetto(p,dal){const c=p.curva||[];let k0=-1;for(let k=0;k<c.length;k++)if(c[k][0]<dal)k0=k;const L=c.length-1-k0;
   if(k0<0||L<4||k0-L<100)return null;
   const mdd=(a,b)=>{let m=c[a][1],d=0;for(let k=a;k<=b;k++){const v=c[k][1];if(v>m)m=v;if(v/m-1<d)d=v/m-1;}return d;};
   const rl=c[c.length-1][1]/c[k0][1]-1,dl=mdd(k0,c.length-1);let n=0,nd=0,nr=0;
   for(let k=L;k<=k0;k++){n++;if(mdd(k-L,k)<=dl+1e-12)nd++;if(c[k][1]/c[k-L][1]-1<=rl+1e-12)nr++;}
-  const q=Math.min(nd,nr)/n,st=q<.01?"fuori":q<.05?"bassa":"norma";
+  const q=Math.min(nd,nr)/n,st=q<.01?"fuori":q<.05?"bassa":q<.1?"limite":"norma";   // v9.801 (ispezione del 01/01/2027) tra 5 e 10 su 100: 59 su 1078 non e' "nella norma" verde
   console.log("[portafogli] verdetto dal vivo",p.id,{settimane:L,periodi:n,dd_vivo:+(dl*100).toFixed(2),dd_peggiori:nd,rend_vivo:+(rl*100).toFixed(2),rend_inferiori:nr,stato:st});
   return {L,n,nd,nr,dl:dl*100,rl:rl*100,st};}
  function npVerdettoHTML(p,dal){const V=npVerdetto(p,dal);if(!V)return "";
-  const T={norma:["Nella norma","up"],bassa:["Sotto la norma","mid"],fuori:["Fuori intervallo","down"]}[V.st],m=x=>String(x).replace(/\B(?=(\d{3})+$)/g,EB_LOC=="en-US"?",":".");   // 1.079: il separatore delle migliaia anche a 4 cifre
+  const T={norma:["Nella norma","up"],limite:["Vicino al limite","mid"],bassa:["Sotto la norma","mid"],fuori:["Fuori intervallo","down"]}[V.st],m=x=>String(x).replace(/\B(?=(\d{3})+$)/g,EB_LOC=="en-US"?",":".");   // 1.079: il separatore delle migliaia anche a 4 cifre
   const usaDD=V.nd<=V.nr,riga=usaDD?`Drawdown uguale o più ampio in <b>${m(V.nd)} su ${m(V.n)}</b> periodi di ${V.L} settimane`:`Rendimento uguale o più basso in <b>${m(V.nr)} su ${m(V.n)}</b> periodi di ${V.L} settimane`;
-  return `<div class="np-vd ${T[1]}"><span class="np-vdl">Rispetto al Simulato<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Confronta le ${V.L} settimane dal vivo con tutti i periodi di ${V.L} settimane del Simulato, su chiusure settimanali. Nella norma: è successo in almeno 5 periodi su 100. Sotto la norma: tra 1 e 5 su 100. Fuori intervallo: in meno di 1 su 100.</div></details></span><b>${T[0]}</b><small>${riga}</small></div>`;}
+  return `<div class="np-vd ${T[1]}"><span class="np-vdl">Rispetto al Simulato<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>Confronta le ${V.L} settimane dal vivo con tutti i periodi di ${V.L} settimane del Simulato, su chiusure settimanali. Nella norma: è successo in almeno 10 periodi su 100. Vicino al limite: tra 5 e 10 su 100. Sotto la norma: tra 1 e 5 su 100. Fuori intervallo: in meno di 1 su 100.</div></details></span><b>${T[0]}</b><small>${riga}</small></div>`;}
  // --- 3) dal vivo e simulato
  function npVivo(p){const S=npSerie(p.id);if(!S)return "";const u=a=>a[a.length-1],D=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC=="en-US"?"en-GB":EB_LOC,{day:"numeric",month:"short",timeZone:"UTC"});
   return `<div class="np-c np-vivo">${npTesta("Dal vivo",`<em class="np-pil">dal ${D(S.d[0])}</em>`,"registro")}
    <div class="np-num"><span class="p"><small>${esc(p.nome)}</small><b data-npv="p" class="${npCl(u(S.p))}">${npPc(u(S.p))}</b></span><span class="b"><small>S&amp;P 500</small><b data-npv="b" class="${npCl(u(S.sp))}">${npPc(u(S.sp))}</b></span></div>
    <div class="np-g">${npLinee([[S.sp,"b"],[S.p,"p",1]],170,1)}<i hidden></i><b class="np-pt b" hidden></b><b class="np-pt p" hidden></b><div class="np-tip" hidden></div></div>${npVivoDD(S)}<div class="np-x"><span>${D(S.d[0])}</span><span class="np-gi"></span><span>${D(u(S.d))}</span></div>${npVerdettoHTML(p,S.d[0])}</div>`;}
+ // v9.801 quanto pesa il Bitcoin sul passato del profilo: riga visibile (prima stava solo nel fumetto). Dati: p.senza_btc, la stessa storia con quella quota in liquidita'
+ function npBtc(p){const b=p.senza_btc,t=p.stat.totale||{};if(!b||b.cagr==null||t.cagr==null)return "";
+  return `<div class="np-vd np-btc"><span class="np-vdl">Senza Bitcoin<details class="info"><summary title="Come si legge" aria-label="Informazioni">i</summary><div>La stessa storia dal ${(t.dal||"").slice(0,4)} con la quota di Bitcoin (${fx(b.quota,1)}%) lasciata in liquidità. Drawdown massimo ${npPc(b.maxdd)}, contro ${npPc(t.maxdd)} con il Bitcoin.</div></details></span><b class="${npCl(b.cagr)}">${npPc(b.cagr)} l'anno</b><small>Il ${fx(b.quota,1)}% di Bitcoin vale <b>${fx(t.cagr-b.cagr,1)} punti su ${fx(t.cagr,1)}</b> di rendimento annuo</small></div>`;}
  function npSim(p){const t=p.stat.totale||{},anno=(t.dal||"").slice(0,4),F=hFin(p,t,anno),S=hStat(p,hPer),dd=hPer=="tutto"||!S?t.maxdd:S.dd,B=rifP(p);
   return `<div class="np-c np-sim">${npTesta("Simulato",`<div class="phper np-per" role="tablist" aria-label="Periodo">${HPER.map(([k,n])=>`<button type="button" role="tab" data-hp="${k}" aria-selected="${hPer==k}" class="${hPer==k?"on":""}">${n}</button>`).join("")}</div>`,"storico")}
    <div class="np-num"><span class="p"><small><span class="phcap-s">${eur(capitale)}</span> diventano</small><b class="phfin" data-f="${F.f??""}">${F.f!=null?eur(capitale*F.f):"—"}</b></span><span class="d"><small>Drawdown massimo</small><b class="np-ddm ${npCl(dd)}">${npPc(dd)}</b></span></div>
-   <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><small></small>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}</div>`;}
+   <div class="phg">${hGraf(p).svg}</div>${(B.curva||[]).length?`<p class="np-leg"><small></small>${esc(B.nome||B.corto||"Riferimento")}</p>`:""}${npBtc(p)}</div>`;}
  // --- 4) pulsanti e pannelli: le sezioni di prima, con le stesse funzioni
  const NP_ICO={rotazioni:"M4 7h13l-3-3M20 17H7l3 3",rischio:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",crisi:"M3 17l6-6 4 4 8-8",confronto:"M5 20V10M12 20V4M19 20v-7",conto:"M3 7h18v12H3zM3 11h18M16 15h2",piano:"M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",pdf:"M12 4v11M7 11l5 5 5-5M5 20h14"};
  const NP_VOCI=[["rotazioni","Rotazioni"],["rischio","Rischio del mese"],["crisi","Crisi storiche"],["confronto","Confronto profili"],["conto","Il mio conto"],["piano","Piano personale"],["pdf","Scarica PDF"]];

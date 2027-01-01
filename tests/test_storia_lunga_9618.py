@@ -60,7 +60,7 @@ class PeriodiCompleti(unittest.TestCase):
             d += timedelta(days=1)
         r = S.analizza(pts, date(2026, 3, 1))                       # 14 anni completi (2012-2025)
         self.assertEqual(sorted(r["anni"], key=int), ["5", "10"])   # v9.629: c'e' anche il periodo di 5 anni
-        self.assertEqual(S.VERSIONE, 3)
+        self.assertEqual(S.VERSIONE, 4)
 
 
 if __name__ == "__main__":

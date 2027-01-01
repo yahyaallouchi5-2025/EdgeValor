@@ -20,7 +20,8 @@ la pagina (web/js/10c_stag_smart.js) li mostra. Cosi' i conti si provano da soli
      - TENDENZA TOLTA: un mercato che sale sempre (le azioni) e' "in rialzo" in quasi ogni periodo. Per questo il
        rendimento della finestra si confronta con quello di un PERIODO QUALSIASI della stessa durata negli stessi anni
        (campo "tipico"): la finestra deve fare meglio (o peggio, se e' al ribasso) e il test t >= T_MIN si fa sulla
-       differenza, non sul rendimento grezzo;
+       differenza, non sul rendimento grezzo. T_MIN dipende dagli anni (soglia_t): si provano 527 finestre e si
+       tiene la migliore, quindi il t deve superare quello che la migliore di 527 raggiunge PER CASO 1 volta su 20;
      - STABILE NELLE DATE: spostando entrata e uscita di SPOSTA giorni prima e dopo, il verso non cambia;
      - STABILE NEL TEMPO: prima meta' e seconda meta' degli anni nello stesso verso.
    Tra le finestre affidabili si sceglie quella con il test t piu' alto; se nessuna e' affidabile si mostra la
@@ -36,7 +37,7 @@ from statistics import mean, median, pstdev
 
 from .log import log
 
-VERSIONE = 3                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
+VERSIONE = 4                   # cambia quando cambiano le regole: i file gia' scritti si ricalcolano
 ANNI = (5, 10, 15, 20, 25, 30)  # v9.629 (Ya, 26/12/2026: "5-10-15-20-25-30 anni e cosi' via, per il confronto tra breve e lungo
 #                                  termine") periodi offerti nella pagina: ognuno compare solo se lo strumento ha TUTTI i
 #                                  suoi anni. Sotto ANNI_MIN anni (i 5) c'e' la curva ma nessuna finestra automatica: la
@@ -45,7 +46,16 @@ ANNI_MIN = 10
 GIORNI_AVANTI = 30             # l'entrata si cerca da oggi a 30 giorni
 DURATA_MIN, DURATA_MAX, PASSO = 10, 90, 5
 QUOTA_MIN = 0.70               # anni nello stesso verso
-T_MIN = 2.0
+# v9.801 (ispezione del 01/01/2027) SOGLIA CALIBRATA. Con t >= 2 passava l'82% delle serie senza nessuna stagionalita' (10 anni): chi prova 527
+#   finestre ne trova sempre una bella. Qui c'e' il 95o percentile del t della finestra migliore su calendari rimescolati (ogni anno ruotato a caso:
+#   stessa volatilita', stagionalita' cancellata), 78 mercati x 400 prove: studi/stagionalita/permutazioni.py. Falsi positivi: 1 su 20.
+SOGLIE_T = ((25, 3.7), (20, 3.85), (15, 4.2), (0, 5.2))      # (anni da, t minimo)
+
+
+def soglia_t(n):
+    return next(t for da, t in SOGLIE_T if n >= da)
+
+
 SPOSTA = 3                     # giorni di spostamento per il controllo "stabile nelle date"
 
 
@@ -136,7 +146,7 @@ def affidabile(date_iso, prezzi, anni, entrata_mg, giorni, st):
         no.append("quota")
     if (st["media"] > 0) != (v > 0):
         no.append("tendenza")                             # sale, ma meno di un periodo qualsiasi (o il contrario)
-    if abs(st["t"]) < T_MIN:
+    if abs(st["t"]) < soglia_t(st["n"]):
         no.append("t")
     e0 = _giorno(2023, entrata_mg)
     for s in (-SPOSTA, SPOSTA):                           # stabile nelle date

@@ -493,7 +493,7 @@ STAG = """
 CSS_STAG = """
 .spv{max-width:1100px;margin:0 auto}.spvuoto{margin:0;padding:40px 20px;text-align:center;color:var(--mute)}
 .sph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}.sph b{color:var(--ink);font:700 15px "Inter",system-ui}
-.spb{font:700 11.5px "Inter",system-ui;padding:4px 9px;border-radius:7px;white-space:nowrap}.spb.ok{background:rgba(31,196,140,.16);color:#3fe0a6;border:1px solid rgba(31,196,140,.45)}.spb.no{background:rgba(154,163,177,.14);color:var(--ink2);border:1px solid rgba(154,163,177,.4)}
+.spb{font:700 11.5px "Inter",system-ui;padding:4px 9px;border-radius:7px;white-space:nowrap}.spb.ok{background:rgba(31,196,140,.16);color:#3fe0a6;border:1px solid rgba(31,196,140,.45)}.spb.neu{color:#e8eef8;background:rgba(120,170,255,.16)}.spb.no{background:rgba(154,163,177,.14);color:var(--ink2);border:1px solid rgba(154,163,177,.4)}
 .spv h1{margin:10px 0 6px;font:800 clamp(26px,3vw,38px)/1.15 "Inter Display","Inter",system-ui;letter-spacing:-.5px}.spv h1 i{font-style:normal;color:var(--acc);margin:0 10px}
 .spsub{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
 .spg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:stretch}
@@ -546,7 +546,7 @@ JS_STAG = r"""<script>(function(){
       var bar='<div class="spbar" style="--n:'+an.length+'">'+an.map(function(x){return '<div><em class="'+cl(x[1])+'">'+sg(x[1],1)+'</em><i class="'+cl(x[1])+'" style="--h:'+Math.max(4,Math.abs(x[1])/mxa*100).toFixed(0)+'%"></i><span>'+String(x[0]).slice(2)+'</span></div>';}).join("")+'</div>';
       var term="/terminale/?stag="+encodeURIComponent(sym)+"&e="+E+"&g="+G+"&a="+encodeURIComponent(A);
       document.title=(X.n||sym)+": "+gm(f.entrata)+" → "+gm(f.uscita)+" · EdgeValor";
-      art.innerHTML='<div class="sph"><b>'+esc(X.n||sym)+'</b><span>Stagionalità · '+a.dal+'–'+a.al+'</span><span class="spb '+(f.affidabile?"ok":"no")+'">'+(f.affidabile?"Regolare":"Non regolare")+'</span></div>'+
+      art.innerHTML='<div class="sph"><b>'+esc(X.n||sym)+'</b><span>Stagionalità · '+a.dal+'–'+a.al+'</span><span class="spb '+(f.affidabile?"neu":"no")+'">'+(f.affidabile?"Regolare":"Non regolare")+'</span></div>'+
         '<h1>'+gm(f.entrata)+'<i>→</i>'+gm(f.uscita)+'</h1><p class="spsub">'+G+' giorni · storicamente '+((f.media==0||(f.media>0)==su)?(su?"al rialzo":"al ribasso"):(su?"sopra la media":"sotto la media"))+'</p>'+   /* v9.640 stessa regola del terminale (dicitura in 10c_stag_smart.js) */
         '<div class="spg"><section class="spc"><h2>L\'anno medio, da gennaio a dicembre</h2>'+svg+'</section>'+
         '<section class="spc"><h2>La finestra in '+f.n+' anni</h2><dl class="spn"><div><dt>Anni '+(su?"in rialzo":"in ribasso")+'</dt><dd class="'+k+'">'+f.a_favore+' su '+f.n+'</dd></div><div><dt>Rendimento medio</dt><dd class="'+cl(f.media)+'">'+sg(f.media)+'</dd></div>'+

@@ -16,10 +16,11 @@ class PeriodoScelto(unittest.TestCase):
 
     def test_stesse_soglie_del_server(self):
         from cot_radar import stagionale_curva as sc
-        self.assertEqual((sc.ANNI_MIN, sc.QUOTA_MIN, sc.T_MIN, sc.SPOSTA), (10, 0.70, 2.0, 3))
+        self.assertEqual((sc.ANNI_MIN, sc.QUOTA_MIN, [sc.soglia_t(n) for n in (10, 15, 20, 25)], sc.SPOSTA), (10, 0.70, [5.2, 4.2, 3.85, 3.7], 3))
+        self.assertIn('const sogliaT=n=>n>=25?3.7:n>=20?3.85:n>=15?4.2:5.2;', self.js)
         self.assertIn('if(st.n<10)no.push("anni");', self.js)
         self.assertIn("/st.n<0.70)no.push(\"quota\");", self.js)
-        self.assertIn('if(Math.abs(st.t)<2)no.push("t");', self.js)
+        self.assertIn('if(Math.abs(st.t)<(una?3:sogliaT(st.n)))no.push("t");', self.js)
         self.assertIn("for(const sp of [-3,3])", self.js)
         self.assertIn("e=piu(e,5);", self.js)                    # periodo qualsiasi: un'entrata ogni 5 giorni, come il server
         self.assertIn("diffG(e,Z.d[i])>7||diffG(u,Z.d[j])>7", self.js)   # buco nei dati attorno alla finestra

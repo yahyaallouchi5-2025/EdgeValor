@@ -38,7 +38,7 @@ class Verdetto(unittest.TestCase):
         self.assertIsNone(verdetto(base[:60] + [base[59]] * 8, 59))                      # storia troppo corta
     def test_codice_e_testi(self):
         s, css = leggi("web/js/21_portafogli.js"), leggi("web/stile.css")
-        self.assertIn('const q=Math.min(nd,nr)/n,st=q<.01?"fuori":q<.05?"bassa":"norma";', s)
+        self.assertIn('const q=Math.min(nd,nr)/n,st=q<.01?"fuori":q<.05?"bassa":q<.1?"limite":"norma";', s)
         self.assertIn("if(k0<0||L<4||k0-L<100)return null;", s)
         self.assertIn("${npVerdettoHTML(p,S.d[0])}</div>`;}", s)
         self.assertIn('bassa:["Sotto la norma","mid"],fuori:["Fuori intervallo","down"]', s)

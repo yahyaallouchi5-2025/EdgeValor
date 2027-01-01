@@ -150,6 +150,20 @@ def giorni_borsa_persi(adesso, al):
 FESTE_FISSE = ((12, 24), (12, 25), (12, 26), (12, 31), (1, 1))
 
 
+def salti_orari(orari, adesso):
+    """v9.801 (Ya, 01/01/2027: "salto tra ore della stessa seduta oltre 5 volte il normale = anomalia") frasi sugli indici le cui ore hanno ancora un salto
+    dopo la ricostruzione (orari.ora_tronca) e sulle ore piatte in piu' di 2 giorni su 10 nell'ultimo mese (orari.ultimo_mese_piatto). Solo gli ultimi due mesi: un mese vecchio non si puo' piu' aggiustare e l'avviso resterebbe aperto per sempre."""
+    out, mesi = [], {adesso.strftime("%Y-%m"), (adesso.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")}
+    for sym, r in sorted((orari.get("salti") or {}).items()):
+        b = [x for x in (r or {}).get("restano") or [] if len(x) == 4 and x[0] in mesi]
+        if b:
+            m, h, x, n = b[-1]
+            out.append("Candele orarie di %s: salto di %s punti base dopo l'ora %s di New York (%s), di solito %s." % (sym, x, h, m, n))
+        for h, n, t in ((r or {}).get("mese") or [])[:3]:
+            out.append("Candele orarie di %s: l'ora delle %02d UTC e' piatta in %s giorni su %s nell'ultimo mese, mentre le ore vicine si muovono." % (sym, h, n, t))
+    return out
+
+
 def feriali_persi(oggi, ultimo):
     """v9.671 giorni dal lunedi' al venerdi', feste fisse escluse, DOPO 'ultimo' e fino a 'oggi' compreso (date).
     Serve da seconda condizione ai controlli "candele ferme": un dato fermo solo per feste e fine settimana non e' un guasto.
@@ -693,6 +707,7 @@ def problemi(adesso, stato=None, indice=None, live=None, giri=None, cal=None, ev
                            + (" e altre" if len(fermi_h) > 12 else ""))
         except (TypeError, KeyError, ValueError, AttributeError):
             pass
+        out += salti_orari(orari, adesso)
     # 5) v9.39 i titoli TOLTI DALLA BORSA non sono piu' un'anomalia: il terminale li gestisce gia' da solo (etichetta
     #    "tolto dalla borsa", fuori da vetrina, titoli in sconto e portafogli). Finiscono tra le "Riparate da sole"
     #    (eventi_automatici) e Claude li toglie dall'elenco nel suo controllo del registro. Restano anomalia i PREZZI

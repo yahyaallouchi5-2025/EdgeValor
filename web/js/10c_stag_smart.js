@@ -75,13 +75,15 @@ try{(function(){
   if(dd.length<2)return null;const med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,peg=dd.reduce((x,y)=>y[1]<x[1]?y:x);
   return {anni:dd,medio:med(dd.map(x=>x[1])),max:peg[1],maxAnno:peg[0],vol:med(vv),norma:med(vn)};}
  // e0 = giorni da oggi all'entrata, giorni = durata. Ritorna lo stesso oggetto "finestra" del server, con scelta:true
- function finestraScelta(Z,anni,oggi,e0,giorni){const ent=piu(oggi,e0),m=+ent.slice(5,7);let g=+ent.slice(8,10);if(m==2&&g==29)g=28;
+ // v9.801 soglia del test t calibrata sul caso (cot_radar/stagionale_curva.py, soglia_t): chi sceglie tra centinaia di date ne trova sempre una bella. "una" = soglia per chi chiede un periodo preciso (un mese su 12)
+ const sogliaT=n=>n>=25?3.7:n>=20?3.85:n>=15?4.2:5.2;
+ function finestraScelta(Z,anni,oggi,e0,giorni,una){const ent=piu(oggi,e0),m=+ent.slice(5,7);let g=+ent.slice(8,10);if(m==2&&g==29)g=28;
   const tip=tipico(Z,anni,giorni),rr=anniFin(Z,anni,m,g,giorni),st=stat(rr,tip);if(!st)return null;
   const v=verso(st),no=[];
   if(st.n<10)no.push("anni");
   if((v>0?st.su:st.n-st.su)/st.n<0.70)no.push("quota");
   if((st.media>0)!=(v>0))no.push("tendenza");
-  if(Math.abs(st.t)<2)no.push("t");
+  if(Math.abs(st.t)<(una?3:sogliaT(st.n)))no.push("t");
   const base=giornoAnno(2023,m,g);
   for(const sp of [-3,3]){const e=piu(base,sp),s2=stat(anniFin(Z,anni,+e.slice(5,7),+e.slice(8,10),giorni),tip);if(!s2||verso(s2)!=v){no.push("date");break;}}
   const meta=rr.length>>1,a=stat(rr.slice(0,meta),tip),b=stat(rr.slice(meta),tip);if(!a||!b||verso(a)!=v||verso(b)!=v)no.push("tempo");
@@ -195,13 +197,15 @@ try{(function(){
  // v9.741 (Ya, 31/12/2026: "ricalcolo di affidabile") l'etichetta dice cio' che si puo' dimostrare: "Regolare" = il passato e' stato regolare; accanto,
  //   quante volte l'anno dopo il verso si e' confermato davvero. Misura: 21.910 finestre su 78 mercati, 2010-2026, scelte con i soli dati di allora;
  //   per obbligazioni e settori con cedole e dividendi stimati riaggiunti (studi/stagionalita/LEGGIMI.md). [riuscite su 100, data a caso su 100].
- const DOPO={cambi:[52,50],borse:[58,55],settori:[60,56],obbl:[56,52],materie:[51,51]};
+ // v9.801 (ispezione del 01/01/2027) rifatta con la soglia calibrata: 2.192 finestre su 27.700 la superano (prima 21.910). Terzo valore: vero solo se il gruppo
+ //   batte la data a caso oltre l'errore statistico (t per anno >= 2). Oggi nessuno: l'etichetta verde non compare. Rifare con studi/stagionalita/soglia_fuori_campione.py
+ const DOPO={cambi:[53,52,false],borse:[62,60,false],settori:[67,63,false],obbl:[49,45,false],materie:[39,49,false]};
  const gruppo=s=>{s=String(s||"");return /\.CC$|^VIX/.test(s)?null:/^X(?:AU|AG)[A-Z]{3}\.FOREX$/.test(s)?"materie":/\.FOREX$|^DXY|^UUP/.test(s)?"cambi":/^(?:SHY|IEF|TLT|LQD|HYG)\.US$/.test(s)?"obbl":/^XL[A-Z]+\.US$/.test(s)?"settori":/^(?:GLD|SLV|CPER|USO|BNO|UGA|UNG|CORN|WEAT|SOYB|DBA|CANE)\.US$/.test(s)?"materie":"borse";};
  function pannello(f,Rk,attesa,sym){
   if(!f)return `<div class="sgs-vuoto">${T("Dati insufficienti per questo periodo.")}</div>`;
-  const su=f.verso=="rialzo",k=su?"su":"giu";
-  return `<div class="sgs-ft"><span class="sgs-et">${f.scelta&&!f.eredita?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${f.affidabile?"si":"no"}">${f.affidabile?T("Regolare"):T("Non regolare")}</span>
-    ${info(T("Quando è regolare"),`<b>${T("Regolare")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata (test t ≥ 2); stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}`)}</div>
+  const su=f.verso=="rialzo",k=su?"su":"giu",dopo=f.affidabile?DOPO[gruppo(sym)]||null:null;      // v9.801 la conferma sta accanto all'etichetta, non in fondo
+  return `<div class="sgs-ft"><span class="sgs-et">${f.scelta&&!f.eredita?T("Finestra scelta"):T("Prossima finestra")}</span><span class="sgs-aff ${!f.affidabile?"no":dopo&&dopo[2]?"si":"neu"}">${f.affidabile?T("Regolare"):T("Non regolare")}</span>
+    ${info(T("Quando è regolare"),`<b>${T("Regolare")}</b>: ${T("almeno 10 anni di dati; stesso verso in almeno 7 anni su 10; risultato migliore di un periodo qualsiasi della stessa durata , oltre la soglia che il caso supera 1 volta su 20; stesso verso spostando le date di 3 giorni e in entrambe le metà del periodo.")}<br>${T("Verde solo se, l'anno dopo, batte una data a caso.")}`)}</div>${dopo?`<div class="sgs-conf"><span>${T("Confermata l'anno dopo")} ${info(T("Confermata l'anno dopo"),T("Quante volte una finestra regolare di questo gruppo di mercati ha ripetuto il verso l'anno seguente, dal 2010. Accanto, la stessa misura con una data a caso."))}</span><b>${dopo[0]} ${T("su")} 100</b><small>${T("a caso")} ${dopo[1]}</small></div>`:""}
    <div class="sgs-date ${k}"><b>${gm(f.entrata)}</b><span class="fr">→</span><b>${gm(f.uscita)}</b></div>
    <p class="sgs-sub">${f.giorni} ${T("giorni")} · ${dicitura(f)}</p>
    <dl class="sgs-num">
@@ -209,8 +213,7 @@ try{(function(){
     <div><dt>${T("Rendimento medio")}</dt><dd class="${cl(f.media)}">${segno(f.media)}</dd></div>
     <div><dt>${T("Periodo qualsiasi")} ${info(T("Periodo qualsiasi"),T("Rendimento medio di un periodo qualsiasi della stessa durata, negli stessi anni. Serve da confronto: la finestra vale solo se fa meglio."))}</dt><dd class="${cl(f.tipico)}">${segno(f.tipico)}</dd></div>
     <div><dt>${su?T("Anno peggiore"):T("Anno più contrario")}</dt><dd class="${cl(f.peggiore)}">${segno(f.peggiore)}</dd></div>
-    <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>${f.affidabile&&(!f.scelta||f.eredita)&&DOPO[gruppo(sym)]?`
-    <div><dt>${T("Confermata l'anno dopo")} ${info(T("Confermata l'anno dopo"),T("Quante volte una finestra regolare di questo gruppo di mercati ha ripetuto il verso l'anno seguente, dal 2010. Accanto, la stessa misura con una data a caso."))}</dt><dd>${DOPO[gruppo(sym)][0]} ${T("su")} 100<small>${T("a caso")} ${DOPO[gruppo(sym)][1]}</small></dd></div>`:""}
+    <div><dt>${T("Ultimi 5 anni")}</dt><dd>${f.ultimi5} ${T("su")} ${f.ultimi5_n}</dd></div>
     ${Rk?`<div><dt>${T("Drawdown medio")} ${info(T("Drawdown nella finestra"),su?T("Discesa più profonda dal massimo toccato dentro la finestra, in ogni anno. Qui la media degli anni scelti."):T("Finestra al ribasso: salita più alta dal minimo toccato dentro la finestra, cioè il movimento contro il verso. Qui la media degli anni scelti."))}</dt><dd class="down">${segno(Rk.medio)}</dd></div>
     <div><dt>${T("Drawdown massimo")}</dt><dd class="down">${segno(Rk.max)}<small>${Rk.maxAnno}</small></dd></div>
     ${Rk.vol!=null?`<div><dt>${T("Volatilità annua")} ${info(T("Volatilità nella finestra"),T("Ampiezza delle variazioni giornaliere dentro la finestra, riportata a un anno. Accanto, la stessa misura su tutto l'anno: sopra = periodo più mosso del solito."))}</dt><dd>${fx(Rk.vol,1)}%${Rk.norma!=null?`<small>${T("anno")} ${fx(Rk.norma,1)}%</small>`:""}</dd></div>`:""}`

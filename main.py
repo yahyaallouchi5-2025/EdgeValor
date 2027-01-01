@@ -245,6 +245,14 @@ def main(argv):
             log.info("storia COT per il grafico: %d mercati, dal %s", len(ULTIMI["storia_cot"]), min(s["d0"] for s in ULTIMI["storia_cot"].values()))
         except Exception as e:                          # noqa: BLE001 - mai bloccante
             log.warning("storia COT non scritta: %s", type(e).__name__)
+    # v9.801 prezzi con cedole e dividendi degli ETF (cot_radar/rettificate.py): scheda Volatilita' e rischio, 60/40 dell'Agente
+    if site:
+        try:
+            from cot_radar import rettificate, storico as _st
+            if os.path.isdir(_st.CARTELLA):
+                rettificate.scrivi(_st.CARTELLA, os.path.join(os.path.dirname(out), "rett"))
+        except Exception as e:                          # noqa: BLE001 - mai bloccante
+            log.warning("serie rettificate non scritte: %s", type(e).__name__)
     log.info("Pagina creata: %s  |  registro: %s", out, REGISTRO)
     if site:
         # SCHEDA AZIONI: dati del ramo "azioni" (workflow azioni.yml) copiati in <sito>/azioni/.

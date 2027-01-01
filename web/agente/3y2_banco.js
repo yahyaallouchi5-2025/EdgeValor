@@ -81,6 +81,10 @@ A.banco=function(D,lin){
  ev.nome=(id,f,g)=>{const x=ev.forme(id);if(!x)return String(id);const s=x[f||"n"]||x.n;return g?s.charAt(0).toUpperCase()+s.slice(1):s;};
  // ------------------------------------------------ 2. STORIE
  // prezzi giornalieri: {data,apertura,massimo,minimo,chiusura} dal 2000 (azioni: chiusure degli ultimi 2 anni)
+ // v9.801 rendimento totale (dividendi e cedole compresi) quando c'e' la serie rettificata, altrimenti il prezzo: per i confronti tra azioni e obbligazioni
+ const RETT={SP500:"SPY",NASDAQ:"QQQ",DOW:"DIA",RUSSELL:"IWM",EAFE:"EFA",EM:"EEM",US10Y:"IEF",USBOND:"TLT",US30Y:"TLT"};
+ ev.prezziTot=async id=>{const r=RETT[id]&&radice.ebRett?await radice.ebRett(RETT[id]):null;if(RETT[id])ev.tot=!!r;return r?Object.assign({},r):ev.prezzi(id);};
+ ev.comeTot=()=>ev.tot?S.tx("dividendi e cedole compresi, costi esclusi","dividends and coupons included, costs excluded"):S.tx("dividendi, cedole e costi esclusi","dividends, coupons and costs excluded");
  ev.prezzi=async id=>{const o=id&&typeof id=="object"?id:ogg(id);if(id&&typeof id=="object")id=id.k;if(!o)throw new Error("mercato non trovato: "+id);let r=null;const w=await A.la.x.prepara({f:"linea=c",serve:[]},o,()=>{}).catch(()=>null);if(w&&w.K&&w.K.c&&w.K.c.length>200)r={data:w.K.data||w.K.t.map(x=>new Date(x).toISOString().slice(0,10)),apertura:w.K.o,massimo:w.K.h,minimo:w.K.l,chiusura:w.K.c,volume:w.K.v||null};
   // v9.798 petrolio: le candele dell'ETF riportate sul prezzo del barile (3_ragiona.js, barile). Il laboratorio degli indicatori resta sull'ETF, come il grafico
   if(r&&A.ra.barile&&o.t=="m"&&/^(?:WTI|BRENT)$/.test(o.k)){const s=A.ra.simbolo(o),q=await A.ra.barile(s,r.data.map((d,i)=>[d,r.apertura?r.apertura[i]:r.chiusura[i],r.massimo?r.massimo[i]:r.chiusura[i],r.minimo?r.minimo[i]:r.chiusura[i],r.chiusura[i]])).catch(()=>null);if(q&&q.length>200)r={data:q.map(x=>x[0]),apertura:r.apertura&&q.map(x=>x[1]),massimo:r.massimo&&q.map(x=>x[2]),minimo:r.minimo&&q.map(x=>x[3]),chiusura:q.map(x=>x[4])};}

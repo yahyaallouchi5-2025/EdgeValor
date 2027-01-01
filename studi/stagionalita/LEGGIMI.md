@@ -38,3 +38,12 @@ L'Agente (`S.provaStag` in `web/agente/2_sapere.js`, `dopo` in `3_ragiona.js`) a
 - Numeri mostrati nella scheda, "Confermata l'anno dopo" (riuscite su 100 / data a caso): cambi 52/50, borse 58/55, settori USA 60/56, obbligazioni 56/52,
   materie prime 51/51. In tutto 54/52 su 21.910 finestre e 78 mercati. Crypto e VIX: fuori dallo studio, nessun numero.
 - APERTO: gli ETF obbligazionari nella scheda usano prezzi senza cedole; per averli servono le date di stacco dal fornitore.
+
+## Ispezione finanziaria del 01/01/2027 (v9.801): soglia calibrata sul caso
+- Su calendari rimescolati (ogni anno ruotato a caso: stessa volatilita', nessuna stagionalita'; 78 mercati x 400 prove, `permutazioni.py`) la regola con t >= 2 dava "regolare"
+  nell'82% dei casi con 10 anni, 68% con 15, 63% con 20, 51% con 25. Soglia del t che il caso supera 1 volta su 20: **5,2 / 4,2 / 3,85 / 3,7** (`soglia_t` nel modulo).
+- Fuori campione 2010-2026 (`soglia_fuori_campione.py`): con la soglia nuova restano 2.192 finestre su 27.700 (8%, prima 80%). Promesso 92%, riuscite l'anno dopo **57%**, data a caso 55%
+  (t per anno 1,3), guadagno in piu' -0,02%. Nessun gruppo batte il caso oltre l'errore: l'etichetta "Regolare" resta, ma in colore neutro e con la conferma accanto. Verde solo se un gruppo lo dimostra.
+- Regola a 4 settimane della Dashboard (`quattro_settimane.py`): 4.528 casi su 26.121, riuscite 54,5% contro 52,8% dello stesso mercato in un periodo qualsiasi (t per anno 1,2).
+- Segnali COT (`segnali_cot.py`): 5.994 segnali su 21 mercati, 2009-2026. Stagionalita' a favore 53,7%, stessi mercati nello stesso verso senza filtro 53,3%; contraria 44,5% contro 44,7%.
+  Vantaggio nullo: dal report COT successivo al 28/12/2026 la stagionalita' non da' piu' +1/-1 all'affidabilita' dei segnali (`motore.stag_vota`) e il suo peso nel punteggio corretto e' zero.

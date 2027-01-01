@@ -8417,7 +8417,10 @@ html.eb-app .hdapp,html.eb-app #appapri{display:none!important}
 .sgs-ft{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .sgs-et{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
 .sgs-aff{margin-left:auto;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
-.sgs-aff.si{color:var(--b);background:rgba(79,214,163,.13)}.sgs-aff.no{color:var(--mute);background:rgba(255,255,255,.06)}
+.sgs-aff.si{color:var(--b);background:rgba(79,214,163,.13)}.sgs-aff.neu{color:#e8eef8;background:rgba(120,170,255,.16)}
+.sgs-conf{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13px;color:var(--mute)}
+.sgs-conf span{display:flex;align-items:center;gap:6px;margin-right:auto}.sgs-conf b{color:#e8eef8;font-variant-numeric:tabular-nums}.sgs-conf small{font-size:12.5px;white-space:nowrap}
+.sgs-aff.no{color:var(--mute);background:rgba(255,255,255,.06)}
 .sgs-date{display:flex;align-items:baseline;gap:10px;font-size:28px;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sgs-date .fr{font-size:20px;color:var(--mute)}.sgs-date.su .fr{color:var(--b)}.sgs-date.giu .fr{color:var(--s)}
 .sgs-sub{margin:6px 0 14px;font-size:13px;color:var(--mute)}
@@ -8858,3 +8861,6 @@ html.pn-a{overflow:hidden}
 /* v9.743 (Ya, 31/12/2026: "il colore si confonde fra il rosso e il verde") in tutto il terminale un numero con il piu' non e' mai rosso e uno con il meno non e'
    mai verde. Nel costo della vita un aumento non e' una buona notizia: la cifra resta neutra, il colore sta nelle barre e nelle etichette. Prova: tests/test_colori_segno_9743.py */
 #costo .cvvar.su,#costo .cvvar.giu,#costo td.su,#costo td.giu,#costo .cvmeu b.su,#costo .cvmeu b.giu,#costo .pa-v em.su,#costo .pa-v em.giu,#costo .pa-bar b.su,#costo .pa-bar b.giu,#costo .pa-fv em.su,#costo .pa-fv em.giu,#costo .cvue .su:not(.cvtag),#costo .cvue .giu:not(.cvtag),#costo .cvue-k b.su,#costo .cvue-k b.giu,#costo .cvue-k span.su,#costo .cvue-k span.giu,#costo b.su,#costo b.giu,#costo span.su:not(.cvtag),#costo span.giu:not(.cvtag){color:var(--ink)}
+/* v9.801 card Dal vivo e Simulato alte uguali anche quando il Simulato ha la riga "Senza Bitcoin": il grafico Dal vivo prende lo spazio che resta */
+.np-btc>b.up{color:var(--b)}
+@media(min-width:761px){.np-vivo{display:flex;flex-direction:column}.np-vivo .np-g{flex:1 0 138px;height:auto}.np-vivo .np-g>svg{height:100%}}

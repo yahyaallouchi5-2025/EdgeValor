@@ -319,26 +319,38 @@ def backtest(hist, prezzi, pairs, escludi=()):
                         sig[d] = sc
             casi.append((pts, sig))
     conta = {"accordo": [0, 0], "contrasto": [0, 0]}       # [segnali, successi]
+    # v9.801 BASE: gli stessi mercati nello stesso verso senza guardare la stagione. Senza questo confronto il vantaggio era apparente (i mercati che
+    #   salgono sempre finiscono quasi tutti in "a favore" dei segnali di acquisto): studi/stagionalita/segnali_cot.py
+    base = []                                              # una voce per segnale "a favore": % di successi di quel mercato e verso
     for pts, sig in casi:
         if len(pts) < 250 * ANNI_MIN:
             continue
         s = Serie(pts)
+        tutti, a_favore = {1: [0, 0], -1: [0, 0]}, {1: 0, -1: 0}
         for d, sc in sig.items():
             g0 = date.fromisoformat(d) + timedelta(days=3)    # venerdi' di pubblicazione
+            r = _rend(s, _iso(g0))
+            if r is None or not _verso(sc):
+                continue
+            tutti[_verso(sc)][0] += 1
+            tutti[_verso(sc)][1] += (r * _verso(sc)) > 0
             st = finestra(s, g0, prima_di=g0.year, dettagli=False)
             if not st or not st["score"]:
                 continue
-            r = _rend(s, _iso(g0))
-            if r is None:
-                continue
+            a_favore[_verso(sc)] += _verso(st["score"]) == _verso(sc)
             lato = "accordo" if _verso(st["score"]) == _verso(sc) else "contrasto"
             conta[lato][0] += 1
             conta[lato][1] += (r * _verso(sc)) > 0
+        for v in (1, -1):
+            base += [tutti[v][1] / tutti[v][0]] * a_favore[v] if tutti[v][0] else []
     res = {k: {"n": n, "hit": round(100 * h / n) if n else None} for k, (n, h) in conta.items()}
     a, c = res["accordo"], res["contrasto"]
     peso = 0.0
-    if a["n"] >= MIN_BT and c["n"] >= MIN_BT:
-        peso = max(0.0, min(PESO_MAX, (a["hit"] - c["hit"]) / 100))
+    res["base"] = round(100 * sum(base) / len(base)) if base else None
+    if a["n"] >= MIN_BT and c["n"] >= MIN_BT and base:
+        # il peso esiste solo se il vantaggio sulla base supera due volte il suo errore statistico
+        vant = a["hit"] - res["base"]
+        peso = min(PESO_MAX, vant / 100) if vant > 2 * 50 / math.sqrt(a["n"]) else 0.0
     res["peso"] = round(peso, 3)
     return res
 

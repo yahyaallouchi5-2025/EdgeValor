@@ -72,6 +72,8 @@ const ebLeggi=(()=>{const M={},C={};
  f.stato=()=>JSON.parse(JSON.stringify(C));return f;})();
 const ebVivo=()=>ebLeggi(EB_RAW+"live/live.json",EB_TEMPI.vivo),ebElencoAz=()=>ebLeggi("../azioni/indice.json",EB_TEMPI.elenco);
 // v9.800 che cosa fa ogni azienda, in una o due frasi ({ticker: testo}, cot_radar/chi_sono.py): aperto a tutti, lo legge l'Agente (3z9t_identita.js)
+// v9.801 chiusure con cedole e dividendi compresi (cot_radar/rettificate.py): {data:[...], chiusura:[...]} oppure null. Ticker come SPY, TLT, EEM
+window.ebRett=t=>ebLeggi("../rett/"+t+".json",EB_TEMPI.elenco).then(j=>{if(!j||!j.p||!j.p.length)return null;if(!j._r){let g=Date.parse(j.d0+"T00:00:00Z");j._r={data:j.g.map(x=>{g+=x*864e5;return new Date(g).toISOString().slice(0,10);}),chiusura:j.p};}return j._r;}).catch(()=>null);
 window.ebChiSono=(l,che)=>ebLeggi("../azioni/chi_sono_"+(che=="soldi"?"soldi_":"")+(l=="en"?"en":"it")+".json",EB_TEMPI.elenco);   // che="soldi": da dove arrivano gli incassi
 /* v9.568 RISULTATO DEL MESE: UN SOLO CALCOLO. La Dashboard mostrava l'ultima chiusura (+0,9%), Portafogli ci sommava la
    giornata di oggi (+0,7%). Ora entrambe chiamano questa funzione. p = profilo di D.port; rende null se il mese non e'
