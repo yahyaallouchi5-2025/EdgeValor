@@ -1,5 +1,6 @@
 // ---------- agente-scuola (v9.792): Haiku sceglie il grafico per le domande delle nostre prove, la rete di casa impara ----------
 // Ya, 1/1/2027: "lo alleniamo su Haiku, per poi tramandarlo al nostro in locale". Qui passano SOLO domande scritte da noi, mai quelle degli utenti.
+//   {"azione":"testi","url":"...","k":"...","da":1,"quante":2000}    -> testi liberi: domande nuove da scrivere, risposte dell'agente da rileggere (v9.794)
 // AZIONI (POST JSON, intestazione x-scuola con la chiave del database, vedi supabase/sql/2027-01-01_agente_scuola.sql):
 //   {"azione":"carica","url":"https://raw.githubusercontent.com/.../scuola/domande.bin","k":"<chiave in base64>"}  -> porta le domande nel database
 //   {"azione":"invia","giro":1,"da":1,"quante":2000,"sforzo":"low"}  -> un lotto a Haiku (Message Batches: meta' prezzo, non tocca il limite degli utenti)
@@ -15,6 +16,12 @@ async function rpc(chiave: string, azione: string, p: unknown) {
   if (!r.ok) throw new Error(`${azione}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   return await r.json();
 }
+// un file del ramo "scuola", compresso e cifrato (AES-GCM, i primi 12 byte sono l'IV): dentro ci sono risposte con dati Premium e il repository e' pubblico
+async function apri(b: Record<string, any>) {
+  if (!/^https:\/\/raw\.githubusercontent\.com\/yahyaallouchi5-2025\/EdgeValor\/[\w./-]+$/.test(String(b.url || ""))) return null;
+  const f = new Uint8Array(await (await fetch(b.url)).arrayBuffer()), k = await crypto.subtle.importKey("raw", Uint8Array.from(atob(String(b.k || "")), (c) => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+  const g = await crypto.subtle.decrypt({ name: "AES-GCM", iv: f.slice(0, 12) }, k, f.slice(12)); return JSON.parse(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
 const puo = (y: unknown, k: number) => String(y || "").replace(/[<>]/g, " ").replace(/\s+/g, " ").slice(0, k);
 Deno.serve(async (req) => {
   if (req.method != "POST") return esci({ no: "metodo" }, 405);
@@ -22,11 +29,8 @@ Deno.serve(async (req) => {
   try {
     const prova = await rpc(chiave, "righe", { da: 0, quante: 0 }); if (prova?.no) return esci({ no: "chiave" }, 401);
     if (A.length < 11) return esci({ no: "spento" });
-    // le domande arrivano da un file del ramo "scuola", compresso e cifrato (AES-GCM, i primi 12 byte sono l'IV): le risposte contengono dati Premium e il repository e' pubblico
     if (b.azione == "carica") {
-      if (!/^https:\/\/raw\.githubusercontent\.com\/yahyaallouchi5-2025\/EdgeValor\/[\w./-]+$/.test(String(b.url || ""))) return esci({ no: "url" });
-      const f = new Uint8Array(await (await fetch(b.url)).arrayBuffer()), k = await crypto.subtle.importKey("raw", Uint8Array.from(atob(String(b.k || "")), (c) => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
-      const g = await crypto.subtle.decrypt({ name: "AES-GCM", iv: f.slice(0, 12) }, k, f.slice(12)), R = JSON.parse(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) as unknown[];
+      const R = await apri(b) as unknown[] | null; if (!R) return esci({ no: "url" });
       for (let i = 0; i < R.length; i += 400) await rpc(chiave, "carica", { righe: R.slice(i, i + 400) });
       console.info("[agente-scuola] caricate", R.length); return esci({ ok: 1, righe: R.length });
     }
@@ -42,7 +46,8 @@ Deno.serve(async (req) => {
     }
     // DOMANDE NUOVE (Ya, 1/1/2027: "domande mai fatte, o rifatte in maniera totalmente diversa"): Haiku scrive come scriverebbero persone diverse. Servono all'esame della rete e dell'agente
     if (b.azione == "testi") {
-      const requests = ((b.richieste || []) as { id: string; t: string }[]).slice(0, 2500).map((x) => ({ custom_id: String(x.id).replace(/[^\w-]/g, "_").slice(0, 60), params: { model: "claude-haiku-5-5", max_tokens: 2500, thinking: { type: "disabled" }, system: String(b.sistema || "").slice(0, 6000), messages: [{ role: "user", content: String(x.t).slice(0, 2000) }] } }));
+      if (b.url) { const z = await apri(b) as Record<string, any> | null; if (!z) return esci({ no: "url" }); b.sistema = z.sistema; b.richieste = z.richieste.slice((b.da || 1) - 1, (b.da || 1) - 1 + Math.min(2500, b.quante || 2500)); }
+      const requests = ((b.richieste || []) as { id: string; t: string }[]).slice(0, 2500).map((x) => ({ custom_id: String(x.id).replace(/[^\w-]/g, "_").slice(0, 60), params: { model: "claude-haiku-5-5", max_tokens: 2500, thinking: { type: "disabled" }, system: String(b.sistema || "").slice(0, 9000), messages: [{ role: "user", content: String(x.t).slice(0, 4000) }] } }));
       if (!requests.length) return esci({ no: "vuoto" });
       const r = await fetch(API, { method: "POST", headers: TESTA, body: JSON.stringify({ requests }) }), j = await r.json(); if (!r.ok) return esci({ no: "guasto", http: r.status, perche: String(j?.error?.message || "").slice(0, 200) });
       await rpc(chiave, "lotto", { lotto: j.id, giro: 0, quante: requests.length }); return esci({ ok: 1, lotto: j.id, quante: requests.length });
