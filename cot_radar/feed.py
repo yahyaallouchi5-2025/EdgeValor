@@ -7,8 +7,8 @@ PERCHE' (Ya, 31/12/2026): "e' lui stesso agente che dovrebbe correlare e proporr
 FLUSSO    sorveglianza.py (ogni ora) -> aggiorna(cartella) -> <cartella>/feed.json sul ramo "anomalie" -> web/js/44g_feed.js -> agente (3z9_racconta.js):
           l'agente sceglie, misura che cosa hanno fatto i mercati toccati e racconta. Qui non si scrive nessun commento: solo raccolta, scarto e collegamento.
 FONTI     tabella FONTI. "acceso": False = pronta ma spenta. Le fonti ufficiali (Fed, BCE, energia USA, Istat, Banca d'Inghilterra, Banca del Giappone, Census,
-          BEA, FDA, WTO, Casa Bianca, Commissione UE...) sono pubbliche. I GIORNALI (ultimo campo False = testo non riusabile) si accendono uno per uno. Condizione di Yahoo, riferita
-          da Ya il 1/1/2027: "solo se le prendiamo e le contestualizziamo, non vogliono copia incolla". Per adesso sono spenti tutti e due.
+          BEA, FDA, WTO, Casa Bianca, Commissione UE...) sono pubbliche. I GIORNALI (ultimo campo False = testo non riusabile) si accendono uno per uno. YAHOO acceso il 1/1/2027 con il si' esplicito di Ya, che ha
+          il loro consenso e se ne assume la responsabilita'. Condizione: "solo se le prendiamo e le contestualizziamo, non vogliono copia incolla". Investing: nessun consenso, resta spento.
 PAROLE    v9.758: ogni notizia nuova passa dalla funzione notizie-parole, che scrive il fatto in italiano e in inglese CON PAROLE NOSTRE (campi "it" e "en"). Il titolo originale di un giornale non si
           scrive mai: ne' qui ne' nei log. Se la funzione non risponde o il testo somiglia troppo all'originale (copiata), la notizia del giornale non esce; quelle ufficiali escono com'erano.
 DOPPIONI  (Ya, 1/1/2027: "non voglio duplicati... quella che arriva prima, fresca e recente, si prende") lo stesso fatto da due fonti resta una volta sola: vince l'ora di pubblicazione piu' vecchia, e cio'
@@ -65,8 +65,8 @@ FONTI = {
     "ue": ("Commissione europea", "European Commission", "https://ec.europa.eu/commission/presscorner/api/rss?language=en", "en", [], 1, True, True),
     "boc": ("Banca del Canada", "Bank of Canada", "https://www.bankofcanada.ca/content_type/press-releases/feed/", "en", ["CAD"], 1, True, True),
     "rba": ("Banca centrale australiana", "Reserve Bank of Australia", "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", "en", ["AUD"], 1, True, True),
-    # --- GIORNALI: pronti e spenti. Ya, 31/12/2026: "mi hanno confermato e autorizzato... ti mando lo screen; basta un off se non te lo do"
-    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "en", [], 2, False, False),
+    # --- GIORNALI. Yahoo: acceso da Ya il 1/1/2027, solo con parole nostre (vedi _riscrivi e copiata). Investing: spento finche' non c'e' il consenso
+    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "en", [], 2, True, False),
     "benzinga": ("Benzinga", "Benzinga", "", "en", [], 2, True, False),                                  # indirizzo vuoto: la legge notizie-parole, e solo se c'e' la chiave BENZINGA_API_KEY
     "investing": ("Investing.com", "Investing.com", "https://it.investing.com/rss/news.rss", "it", [], 2, False, False),
 }

@@ -7550,6 +7550,16 @@ html.ocnoscroll,html.ocnoscroll body{overflow:hidden}
 .vfc-lb.cmp.on{background:none;border:0}
 .vfc-std{width:9px;height:9px;border-radius:50%;background:#6b7280;flex:none}
 .vfc-std.on{background:#2ec4b6;box-shadow:0 0 0 0 #2ec4b680;animation:azpulse 2s infinite}
+/* v9.759 (Ya, 1/1/2027) stato del mercato accanto al nome: pallino e una parola, colore secondo lo stato */
+.vfc-std.rit{background:#f5a524}
+.vfc-lb.cmp{font:700 12px system-ui,sans-serif;color:var(--mute);white-space:nowrap;vertical-align:middle;cursor:pointer}
+.vfc-lb.cmp.on{color:#2ec4b6}.vfc-lb.cmp.rit{color:#f5a524}
+.vfc-lb.cmp:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+#tvtitolo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}#tvtitolo .pair{margin-right:0}
+#tvtitolo .vfc-lb,.azbarra .vfc-lb{margin-left:0;flex:none}#tvsotto .vfc-lb{margin:0 10px 0 0;vertical-align:baseline}
+.vfc-tt.vuota{min-height:0}
+.vfc-dpop.fuori{position:fixed;z-index:100050}
+@media (max-width:640px){.vfc-tt.vuota{display:none}}
 .vfc-dly{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:800 11px system-ui,sans-serif;color:#f5a524;background:color-mix(in srgb,#f5a524 18%,transparent)}
 .gs-noohlc .vfc-ohlc{display:none}
 @media (max-width:640px){.vfc-ohlc{display:none}}

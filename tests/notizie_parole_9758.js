@@ -5,7 +5,7 @@ const s=fs.readFileSync(f,"utf8");
 ok(/payload\.repository !== REPO/.test(s)&&/jwtVerify/.test(s),"manca il controllo di chi chiama");
 ok(!/verify_jwt|service_role.*console/i.test(s)&&!/console\.\w+\([^)]*\b(?:z\.t|y\.t|x\.title)\b/.test(s),"un titolo originale finisce nei log");
 ok(/Copying is forbidden/.test(s)&&/duplicate/.test(s),"mancano le due regole di Ya: niente copia, niente doppioni");
-if(M.stripTypeScriptTypes){const w=console.warn;process.removeAllListeners("warning");const js=M.stripTypeScriptTypes(s).replace(/^import .*$/gm,"").replace(/import\.meta\.main/g,"false").replace(/^export /gm,""),c=vm.createContext({URL,Set,Map,JSON,console,Deno:{env:{get:()=>"x"}},createRemoteJWKSet:()=>0});vm.runInContext(js+";this.voci=voci;",c);
+if(M.stripTypeScriptTypes){const w=console.warn;process.removeAllListeners("warning");const js=M.stripTypeScriptTypes(s).replace(/^import .*$/gm,"").replace(/^export /gm,""),c=vm.createContext({URL,Set,Map,JSON,console,Deno:{env:{get:()=>"x"},serve:()=>0},createRemoteJWKSet:()=>0});vm.runInContext(js+";this.voci=voci;",c);
  const N=new Set([1,2,3]),T=new Set([1,2,3,1001]),v=t=>JSON.parse(JSON.stringify(c.voci(t,N,T)));
  let r=v('{"v":[{"n":1,"k":1,"d":0,"g":4,"it":"Un fatto <b>vero</b>","en":"A fact","m":["CAD","XXX","SP500"],"a":["GM","general motors"]},{"n":2,"k":1,"d":1001,"g":9,"it":"","en":""},{"n":7,"k":1},{"n":1,"k":0}]}');
  ok(r.length==2&&r[0].it=="Un fatto b vero /b"&&r[0].m.join()=="CAD,SP500"&&r[0].a.join()=="GM"&&r[1].d==1001&&r[1].g==5,"voci: "+JSON.stringify(r));

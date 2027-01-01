@@ -43,11 +43,12 @@ class Feed(unittest.TestCase):
         self.assertNotIn("<", su[0]["t"] + su[0]["r"])
 
     def test_i_giornali_sono_spenti_finche_non_c_e_il_consenso(self):
-        for k in ("yahoo", "investing"):
-            self.assertFalse(F.FONTI[k][6], k)
+        # Yahoo: consenso avuto da Ya e acceso con il suo si' esplicito (1/1/2027), solo con parole nostre. Investing non lo ha dato
+        self.assertFalse(F.FONTI["investing"][6])
+        self.assertFalse(F.FONTI["yahoo"][7])                         # testo NON riusabile: passa per forza da _riscrivi
         lette = []
         F.aggiorna(tempfile.mkdtemp(), ORA, lambda u, s=None: (lette.append(u), ("", None))[1], prima={})
-        self.assertFalse([u for u in lette if "yahoo" in u or "investing" in u])
+        self.assertFalse([u for u in lette if "investing" in u])
 
     # --- v9.758: "solo se le prendiamo e le contestualizziamo, non vogliono copia incolla" (Ya, 1/1/2027). Le regole dei giornali, provate su un giornale inventato
     TITOLO = "Apple shares drop after iPhone sales miss Wall Street estimates in China"

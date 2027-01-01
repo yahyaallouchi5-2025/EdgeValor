@@ -45,15 +45,26 @@ try{(function(){
  const LOK=()=>ADM()||OK===true;
  window.ebLiveOk=()=>{chiedi();return LOK();};
  window.ebLiveOk.rinnova=()=>{OK=null;chiesto=0;chiedi();};      // dopo l'accesso o un nuovo abbonamento (e per i test)
- // ---------- v9.174 orari dei mercati (ora di New York / Tokyo; festivi esclusi): crypto sempre aperte
- const parti=(tz)=>{const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()))o[x.type]=x.value;
-  return {g:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),m:(+o.hour%24)*60+ +o.minute};};
+ // ---------- v9.174 orari dei mercati (ora di New York / Tokyo): crypto sempre aperte
+ // v9.759 FESTE: il 1/1/2027 l'euro risultava aperto. Cambi e metalli fermi a Natale e Capodanno (dalle 17:00 di New York del giorno prima); borsa USA: le dieci feste del NYSE, calcolate per qualunque anno
+ const parti=(tz,piu=0)=>{const o={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(Date.now()+piu)))o[x.type]=x.value;
+  return {g:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday),m:(+o.hour%24)*60+ +o.minute,a:+o.year,me:+o.month,d:+o.day};};
+ function festaUSA(a,me,d){const G=(x,y)=>new Date(Date.UTC(a,x-1,y)).getUTCDay(),n=(x,w,k)=>{let y=1+(w-G(x,1)+7)%7;return y+7*(k-1);},
+   // festa fissa: di domenica si recupera il lunedi', di sabato si anticipa al venerdi' (il Capodanno di sabato no: la borsa resta aperta il 31 dicembre)
+   fissa=(x,y)=>{const g=G(x,y);return me==x&&d==(g==0?y+1:g==6&&x!=1?y-1:y);};
+  if(fissa(1,1)||fissa(6,19)||fissa(7,4)||fissa(12,25))return true;
+  if(me==1&&d==n(1,1,3)||me==2&&d==n(2,1,3)||me==9&&d==n(9,1,1)||me==11&&d==n(11,4,4))return true;
+  if(me==5&&d==31-(G(5,31)+6)%7)return true;
+  // Venerdi' Santo: due giorni prima della Pasqua (formula di Gauss)
+  const c=a%19,b=Math.floor(a/100),e=a%100,f=Math.floor((b+8)/25),h=(19*c+b-Math.floor(b/4)-Math.floor((b-f+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(e/4)-h-e%4)%7,k=Math.floor((c+11*h+22*l)/451),z=h+l-7*k+114,P=new Date(Date.UTC(a,Math.floor(z/31)-1,z%31+1-2));
+  return me==P.getUTCMonth()+1&&d==P.getUTCDate();}
  window.ebMercatoAperto=function(sym){sym=String(sym||"");if(/\.CC$/.test(sym))return true;
-  if(/\.FOREX$/.test(sym)||sym=="DXY.INDX"){const t=parti("America/New_York");      // forex e metalli: domenica 17:00 -> venerdi' 17:00 di New York
-   return !(t.g==6||(t.g==5&&t.m>=1020)||(t.g==0&&t.m<1020));}
-  if(sym=="N225.INDX"){const t=parti("Asia/Tokyo");return t.g>=1&&t.g<=5&&t.m>=540&&t.m<930;}
-  if(/\.(US|INDX)$/.test(sym)){const t=parti("America/New_York");return t.g>=1&&t.g<=5&&t.m>=570&&t.m<960;}
+  if(/\.FOREX$/.test(sym)||sym=="DXY.INDX"){const t=parti("America/New_York"),s=parti("America/New_York",7*36e5);      // forex e metalli: domenica 17:00 -> venerdi' 17:00 di New York; s = la giornata di scambi, che comincia alle 17:00
+   return !(t.g==6||(t.g==5&&t.m>=1020)||(t.g==0&&t.m<1020)||s.me==12&&s.d==25||s.me==1&&s.d==1);}
+  if(sym=="N225.INDX"){const t=parti("Asia/Tokyo");return t.g>=1&&t.g<=5&&t.m>=540&&t.m<930&&!(t.me==1&&t.d<=3||t.me==12&&t.d==31);}
+  if(/\.(US|INDX)$/.test(sym)){const t=parti("America/New_York");return t.g>=1&&t.g<=5&&t.m>=570&&t.m<960&&!festaUSA(t.a,t.me,t.d);}
   return true;};
+ window.ebMercatoAperto.festaUSA=festaUSA;
  const WSOK=s=>/^([A-Z]{6}\.FOREX|[A-Z0-9]{2,10}-USD\.CC|[A-Z]{1,6}\.US)$/.test(s)&&s!="XAUEUR.FOREX";
  const P={};                                       // simbolo -> {p, prev, t, ws}
  const RT={ws:null,lista:"",attesa:5000,stop:false,tm:0};

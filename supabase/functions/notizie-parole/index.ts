@@ -57,7 +57,7 @@ async function benzinga(dal: string): Promise<{ n: number; t: string; r: string;
   } catch (e) { console.error("[notizie-parole] benzinga", String(e).slice(0, 80)); return []; }
 }
 
-if (import.meta.main) Deno.serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method != "POST") return Response.json({ ok: false }, { status: 405 });
   try {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");

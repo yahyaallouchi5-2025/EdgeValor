@@ -418,20 +418,32 @@ const SIMT=()=>true||FOND();
   // v9.409 (Ya, 15/12/2026: "come TradingView, meno rumore possibile; la D sta per delay") STATO COMPATTO: pallino verde
   //   = mercato aperto, grigio = chiuso, "D" arancione = prezzo in ritardo (non in diretta). Il testo completo sta nel
   //   fumetto (title) e per i lettori di schermo (aria-label). Stessi casi di prima, cambia solo come si scrive.
-  function statoLB(ap,ritardo,testo,dett){const h=`<i class="vfc-std${ap?" on":""}"></i>${ritardo?`<b class="vfc-dly">${DLY}</b>`:""}`;
-   if(LB.innerHTML!==h)LB.innerHTML=h;LB.title=testo;LB.setAttribute("aria-label",testo);LB.classList.toggle("on",ap);LB.classList.add("cmp");LB.hidden=false;
+  // v9.759 (Ya, 1/1/2027, foto: "mercato aperto e prezzi in diretta potevi inserirlo vicino al nome del mercato") lo stato sta ACCANTO AL NOME, con una parola: In diretta (verde),
+  //   In ritardo (arancione), Chiuso (grigio). Prima era un pallino da solo in una riga vuota sopra il grafico: quella riga ora e' delle candele.
+  //   postoLB(): nella finestra del grafico dopo il nome (#tvtitolo), nella scheda dell'azione nella barra in alto, a schermo intero e nei grafici delle idee dove era (riga .vfc-tt).
+  function postoLB(){const tt=W0.querySelector(".vfc-tt");if(!tt||!W0.isConnected)return;let casa=null;   // isConnected: il grafico di prima, gia' sostituito, non scrive sul nome di quello nuovo
+   if(!W0.classList.contains("vfc-full")&&!IDEA){const m=box.closest("#tvmodal"),z=box.closest(".azpan");casa=m?m.querySelector("#tvtitolo .pair"):z?z.querySelector(".azbarra .azbt"):null;}
+   if(casa){casa.parentNode.querySelectorAll(".vfc-lb").forEach(x=>{if(x!==LB)x.remove();});
+    const so=document.getElementById("tvsotto"),giu=so&&so.contains(LB);if(!giu&&LB.previousElementSibling!==casa)casa.after(LB);
+    // nome lungo sul telefono: se lo stato va a capo passa nella riga sotto, accanto al tipo di mercato
+    if(!giu&&so&&box.closest("#tvmodal")&&LB.offsetHeight&&LB.offsetTop>casa.offsetTop+casa.offsetHeight*.7){so.querySelectorAll(".vfc-lb").forEach(x=>x.remove());so.prepend(LB);}}
+   else{const nm=tt.querySelector(".vfc-nome");if(nm){if(nm.nextElementSibling!==LB)nm.after(LB);}else if(tt.firstElementChild!==LB)tt.prepend(LB);}
+   tt.classList.toggle("vuota",!!casa);}
+  function statoLB(ap,ritardo,testo,dett){const h=`<i class="vfc-std${ap?ritardo?" rit":" on":""}"></i><span>${!ap?TT("Chiuso","Closed"):ritardo?TT("In ritardo","Delayed"):TT("In diretta","Live")}</span>`;
+   if(LB.innerHTML!==h)LB.innerHTML=h;LB.title=testo;LB.setAttribute("aria-label",testo);LB.classList.toggle("on",ap&&!ritardo);LB.classList.toggle("rit",ap&&ritardo);LB.classList.add("cmp");LB.hidden=false;postoLB();
    LB.setAttribute("role","button");LB.tabIndex=0;LB._st={ap,ritardo,testo,dett:dett||""};}
   const TT=(a,b)=>typeof T=="function"?T(a,b):a;
-  const DLY=EB_LANG=="en"?"D":"R";   // v9.409 (Ya: "R sta per ritardo, D per delay, in base alla lingua")
   // v9.409 (Ya: "cliccando la D appare il messaggio, come TradingView") tocco sul pallino o sulla D = riquadro con lo stato:
   //   "Dati in differita" + da quando e' l'ultimo prezzo; in diretta o a mercato chiuso solo lo stato
   const nomeS=()=>{const e=W0.querySelector(".vfc-nome");return (e&&e.textContent)||String(s[0]).replace(/\.(FOREX|INDX|CC|US)$/,"");};
   const fa=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/6e4));return m<1?TT("adesso","just now"):m<60?m+" "+TT("minuti fa","minutes ago"):Math.round(m/60)+" "+TT("ore fa","hours ago");};
   let LBP=null;const chiudiLBP=()=>{if(LBP){LBP.remove();LBP=null;}};
   function apriLBP(){chiudiLBP();const st=LB._st;if(!st)return;const d=document.createElement("div");d.className="vfc-dpop";d.setAttribute("role","dialog");
-   d.innerHTML=st.ritardo?`<div class="vfc-dph"><b class="vfc-dly">${DLY}</b><b>${esc(TT("Dati in ritardo","Delayed data"))}</b></div><p>${st.dett}</p>`
+   d.innerHTML=st.ritardo?`<div class="vfc-dph"><i class="vfc-std rit"></i><b>${esc(TT("Dati in ritardo","Delayed data"))}</b></div><p>${st.dett}</p>`
     :`<div class="vfc-dph"><i class="vfc-std${st.ap?" on":""}"></i><b>${esc(st.testo)}</b></div>${st.dett?`<p>${st.dett}</p>`:""}`;
-   W0.appendChild(d);const r=LB.getBoundingClientRect(),w0=W0.getBoundingClientRect();
+   const r=LB.getBoundingClientRect();
+   if(!W0.contains(LB)){d.classList.add("fuori");document.body.appendChild(d);d.style.top=Math.round(r.bottom+8)+"px";d.style.left=Math.round(Math.max(8,Math.min(r.left,innerWidth-d.offsetWidth-8)))+"px";LBP=d;console.log("[EdgeValor] stato del prezzo:",st.testo);return;}
+   W0.appendChild(d);const w0=W0.getBoundingClientRect();
    d.style.top=Math.round(r.bottom-w0.top+8)+"px";d.style.left=Math.round(Math.max(4,Math.min(r.left-w0.left,w0.width-d.offsetWidth-4)))+"px";LBP=d;
    console.log("[EdgeValor] stato del prezzo:",st.testo);}
   LB.addEventListener("click",e=>{e.stopPropagation();if(LBP)chiudiLBP();else apriLBP();});
@@ -3406,7 +3418,7 @@ const z=fi.querySelector("[data-zone]");if(z){z.classList.add("on");z.setAttribu
   function portale(on){if(on){if(W0._casa)return;W0._casa={p:W0.parentNode,n:W0.nextSibling};document.body.appendChild(W0);return;}
    const c=W0._casa;if(!c)return;W0._casa=null;
    if(c.p&&c.p.isConnected)c.p.insertBefore(W0,c.n&&c.n.parentNode==c.p?c.n:null);else W0.remove();}
-  function stile(on){S.full=on;portale(on);W0.classList.toggle("vfc-full",on);document.documentElement.classList.toggle("vfcaperto",on);
+  function stile(on){S.full=on;portale(on);W0.classList.toggle("vfc-full",on);document.documentElement.classList.toggle("vfcaperto",on);postoLB();
    requestAnimationFrame(()=>{try{W0._dtMetti&&W0._dtMetti();}catch(_){}});
    bf.innerHTML=ico(on?"esci":"full");bf.title=on?"Esci dallo schermo intero":"Schermo intero";bf.setAttribute("aria-label",bf.title);ridisegna();}
   const tasto=e=>{if(e.key=="Escape")esci(true);};
