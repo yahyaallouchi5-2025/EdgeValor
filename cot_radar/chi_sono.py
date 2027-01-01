@@ -58,7 +58,22 @@ def lingue(profilo):
     return {k: v for k, v in (("it", breve(it) if it else None), ("en", breve(en) if en else None)) if v}
 
 
-def crea(dest):
+FRASI = "https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/chi-sono"
+
+
+def frasi():
+    """Le frasi scritte apposta per chi non conosce l'azienda (funzione chi-sono): {"it": {ticker: frase}, "en": {...}}. {} se non risponde."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(FRASI, headers={"User-Agent": "edgevalor-sito"}), timeout=25) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return {k: {t: s for t, s in (d.get(k) or {}).items() if isinstance(s, str) and len(s) > 25} for k in ("it", "en", "soldi_it", "soldi_en")}
+    except Exception as e:                  # noqa: BLE001 - restano le descrizioni di Wikipedia
+        log.warning("chi sono: frasi non lette (%s)", type(e).__name__)
+        return {}
+
+
+def crea(dest, scritte=None):
     """Legge <dest>/profili/*.json (ancora in chiaro) e scrive i due file. -> numero di aziende con la descrizione italiana."""
     cart = os.path.join(dest, "profili")
     if not os.path.isdir(cart):
@@ -75,6 +90,11 @@ def crea(dest):
         t = (p or {}).get("t") or f[:-5]
         for k, v in lingue(p).items():
             out[k][t] = v
+    scritte = frasi() if scritte is None else scritte
+    for k in out:                           # la frase chiara vince sulla descrizione dell'enciclopedia
+        out[k].update(scritte.get(k) or {})
+    for k in ("soldi_it", "soldi_en"):      # da dove arrivano gli incassi: esiste solo nelle frasi scritte apposta
+        out[k] = scritte.get(k) or {}
     for k, v in out.items():
         with open(os.path.join(dest, f"chi_sono_{k}.json"), "w", encoding="utf-8") as fh:
             json.dump(v, fh, ensure_ascii=False, separators=(",", ":"))

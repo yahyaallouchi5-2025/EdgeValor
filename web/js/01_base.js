@@ -72,7 +72,7 @@ const ebLeggi=(()=>{const M={},C={};
  f.stato=()=>JSON.parse(JSON.stringify(C));return f;})();
 const ebVivo=()=>ebLeggi(EB_RAW+"live/live.json",EB_TEMPI.vivo),ebElencoAz=()=>ebLeggi("../azioni/indice.json",EB_TEMPI.elenco);
 // v9.800 che cosa fa ogni azienda, in una o due frasi ({ticker: testo}, cot_radar/chi_sono.py): aperto a tutti, lo legge l'Agente (3z9t_identita.js)
-window.ebChiSono=l=>ebLeggi("../azioni/chi_sono_"+(l=="en"?"en":"it")+".json",EB_TEMPI.elenco);
+window.ebChiSono=(l,che)=>ebLeggi("../azioni/chi_sono_"+(che=="soldi"?"soldi_":"")+(l=="en"?"en":"it")+".json",EB_TEMPI.elenco);   // che="soldi": da dove arrivano gli incassi
 /* v9.568 RISULTATO DEL MESE: UN SOLO CALCOLO. La Dashboard mostrava l'ultima chiusura (+0,9%), Portafogli ci sommava la
    giornata di oggi (+0,7%). Ora entrambe chiamano questa funzione. p = profilo di D.port; rende null se il mese non e'
    partito, altrimenti {v: risultato del mese in %, oggi: variazione di oggi o null, t: ora dell'ultimo prezzo}.

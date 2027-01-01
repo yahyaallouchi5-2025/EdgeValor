@@ -24,9 +24,10 @@ class ChiSono(unittest.TestCase):
                             ("ENI.MI", {"testo": "Eni estrae, lavora e vende petrolio e gas.", "lingua": "it"}), ("X", None)):
                 with open(os.path.join(d, "profili", t + ".json"), "w", encoding="utf-8") as f:
                     json.dump({"t": t, "desc": desc, "isin": "segreto"}, f)
-            self.assertEqual(C.crea(d), 2)
+            self.assertEqual(C.crea(d, {"it": {"ENI.MI": "Eni cerca e vende petrolio e gas e gestisce distributori di carburante."}}), 2)
             it, en = (json.load(open(os.path.join(d, f"chi_sono_{k}.json"), encoding="utf-8")) for k in ("it", "en"))
             self.assertEqual(set(it), {"CDA.AX", "ENI.MI"})
+            self.assertTrue(it["ENI.MI"].startswith("Eni cerca e vende"))          # la frase scritta apposta vince
             self.assertEqual(en, {"CDA.AX": "Codan Limited is a maker of metal detectors."})
             self.assertNotIn("segreto", json.dumps(it))                 # dal profilo esce solo la descrizione
 

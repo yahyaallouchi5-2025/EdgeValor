@@ -1364,7 +1364,17 @@ def notizie(adesso, uscita, prima=None):
     prima = prima if prima is not None else _prova(lambda: _json(FEED_NOTIZIE + "?t=%d" % adesso.timestamp())) or {}
     try:
         from . import feed
-        return feed.aggiorna(uscita, adesso, prima=prima, parole=feed.parole_nostre(_prova(lambda: _oidc(os.environ))))
+        parole = feed.parole_nostre(_prova(lambda: _oidc(os.environ)))
+        r = feed.aggiorna(uscita, adesso, prima=prima, parole=parole)
+        try:                                                         # v9.800 archivio di 45 giorni e giro delle aziende a rotazione (feed.archivia)
+            vecchio = _prova(lambda: _json(FEED_NOTIZIE.replace("feed.json", feed.ARCHIVIO) + "?t=%d" % adesso.timestamp())) or {}
+            feed.archivia(uscita, r, adesso, prima=vecchio, parole=parole)
+        except Exception as e:                                       # noqa: BLE001  l'archivio non ferma mai le notizie di oggi
+            print("archivio delle notizie non aggiornato (%s: %s)" % (type(e).__name__, str(e)[:120]))
+            if (locals().get("vecchio") or {}).get("L"):
+                with open(os.path.join(uscita, feed.ARCHIVIO), "w", encoding="utf-8", newline="\n") as f:
+                    json.dump(vecchio, f, ensure_ascii=False)
+        return r
     except Exception as e:                                           # noqa: BLE001
         print("feed delle notizie non aggiornato (%s: %s)" % (type(e).__name__, str(e)[:120]))
         if prima.get("L"):

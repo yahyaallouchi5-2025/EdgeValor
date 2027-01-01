@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -387,7 +388,7 @@ def _riscrivi(nuove, online, parole):
                 else:
                     tenute.append(v)
                 continue
-            if x["d"] or giornale and (not x["k"] or x["g"] < 3):     # stesso fatto gia' preso, oppure non e' un fatto che conta
+            if x["d"] or giornale and (not x["k"] or x["g"] < (2 if v.get("di") else 3)):     # stesso fatto gia' preso, oppure non e' un fatto che conta. v9.800: su un'azienda cercata per nome basta un fatto medio
                 via.append(v["id"])
                 perche["doppie" if x["d"] else "non un fatto" if not x["k"] else "poco importanti"] += 1
                 continue
@@ -411,8 +412,8 @@ def _riscrivi(nuove, online, parole):
             v["p"] = 1
             m = [k for k in x["m"] if k in MERCATI]
             v["m"] = (m or v["m"] if giornale else v["m"] or m)[:3]
-            if x["a"]:
-                v["a"] = x["a"]
+            if x["a"] or v.get("di"):                                 # v9.800 "di" = l'azienda per cui la notizia e' stata cercata: si sa gia', non si chiede
+                v["a"] = list(dict.fromkeys(([v.pop("di")] if v.get("di") else []) + x["a"]))[:3]
             if giornale:
                 v.update(t=v["en"], r="", l="en", n=x["g"] + (1 if v["m"] or x["a"] else 0))
             tenute.append(v)
@@ -512,6 +513,93 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     A._scrivi(f, r)
     log.warning("feed: %d notizie; %s", len(out), json.dumps(stato, ensure_ascii=False))
     return r
+
+
+# ============================================================== v9.800 L'ARCHIVIO E IL GIRO DELLE AZIENDE
+# (Ya, 1/1/2027, "Cosa fa Codan?": "non mi ha rilasciato nessuna notizia, anche se non e' recente, magari di una settimana fa o due settimane fa")
+# PERCHE'  feed.json tiene 6 giorni, e i giornali letti finora parlano dei mercati e di una quarantina di grandi aziende: di Codan non c'era niente.
+# COME     1) ARCHIVIO: ogni notizia pubblicata con parole nostre resta 45 giorni in feed_archivio.json (l'agente lo apre solo quando gli chiedi di un'azienda o di un mercato)
+#          2) GIRO: a ogni ora tocca a un gruppo di aziende dell'elenco pubblico (indice.json), a rotazione: in circa due giorni si passano tutte e si ricomincia.
+#             Una notizia entra solo se il titolo nomina l'azienda. Poi le stesse regole di sempre: parole nostre, niente consigli, niente doppioni, niente percentuali che non tornano.
+ARCHIVIO, GIORNI_ARCHIVIO, MASSIMO_ARCHIVIO, GIORNI_AZ = "feed_archivio.json", 45, 1500, 30
+INDICE, GRUPPI, PER_GRUPPO, PAUSA = "https://edgevalor.com/azioni/indice.json", 12, 4, .7
+CAMPI = ("id", "d", "f", "t", "u", "l", "m", "a", "n", "it", "en", "p")
+
+
+def titoli(scarica=_scarica):
+    """[(ticker, nome)] dall'elenco pubblico del sito, senza ETF e indici. [] se non risponde."""
+    try:
+        d = json.loads(scarica(INDICE, None)[0] or "{}")
+        return sorted((x["t"], x.get("n") or x["t"]) for x in d.get("titoli") or [] if x.get("t") and x.get("s") != "ETF" and not x["t"].startswith("^"))
+    except (ValueError, TypeError, AttributeError) as e:
+        log.warning("feed: elenco delle aziende non letto (%s)", type(e).__name__)
+        return []
+
+
+def turno_aziende(elenco, ora):
+    """I gruppi di questa ora. L'ordine e' mescolato una volta per tutte: in ogni gruppo capitano aziende grandi e piccole di borse diverse."""
+    if not elenco:
+        return []
+    L = sorted(elenco, key=lambda x: hashlib.sha1(x[0].encode()).hexdigest())
+    quante = GRUPPI * PER_GRUPPO
+    i = int(ora.timestamp() // 3600) * quante % len(L)
+    giro = (L + L)[i:i + quante]
+    return [giro[k:k + PER_GRUPPO] for k in range(0, len(giro), PER_GRUPPO)]
+
+
+def leggi_aziende(xml, gruppo, ora):
+    """Le notizie che nominano una delle aziende del gruppo, al massimo 3 per azienda, dalla piu' recente."""
+    from .notizie_az import parole_chiave
+    chi = [(t, re.compile(r"(?<![A-Za-z])(?:%s)(?![A-Za-z])" % "|".join(re.escape(w) for w in sorted(parole_chiave(n, t))), re.I)) for t, n in gruppo if parole_chiave(n, t)]
+    out, conta = [], {}
+    for x in re.findall(r"(?is)<item\b.*?</item>", xml or "")[:80]:
+        t, d, u = _pulito(_campo(x, "title"), 220), _data(_pulito(_campo(x, "pubDate"), 60)), _pulito(_campo(x, "link", "guid"), 400)
+        if not t or not d or not re.match(r"https?://", u) or FUFFA.search(t) or not (ora - timedelta(days=GIORNI_AZ) <= d <= ora + timedelta(hours=2)):
+            continue
+        di = next((k for k, rx in chi if rx.search(t)), None)
+        if not di or conta.get(di, 0) >= 3:
+            continue
+        conta[di] = conta.get(di, 0) + 1
+        n, m, no = voto(t, "", "yahoo")
+        if no != "routine":
+            out.append({"id": hashlib.sha1(("yahoo" + u).encode()).hexdigest()[:12], "d": d.isoformat(timespec="minutes").replace("+00:00", "Z"), "f": "yahoo", "t": t, "r": "", "u": u, "l": "en", "m": m, "n": n, "di": di})
+    return out
+
+
+def archivia(cartella, r, ora=None, prima=None, parole=None, scarica=_scarica, elenco=None, dormi=None):
+    """Scrive <cartella>/feed_archivio.json: l'archivio di prima + le notizie di oggi (r = esito di aggiorna) + quelle trovate nel giro delle aziende."""
+    import time
+    ora, dormi = ora or datetime.now(timezone.utc), dormi or time.sleep
+    prima = prima if isinstance(prima, dict) and prima.get("v") == VERSIONE else {}
+    limite, visto = (ora - timedelta(days=GIORNI_ARCHIVIO)).isoformat(), (ora - timedelta(days=GIORNI_AZ + 2)).isoformat()
+    L = {v["id"]: v for v in prima.get("L") or [] if v.get("d", "") >= limite and v.get("it") and not (periodo_incerto(v.get("en")) or non_torna(v.get("en"), v["d"]))}
+    L.update({v["id"]: {k: v[k] for k in CAMPI if k in v} for v in (r or {}).get("L") or [] if v.get("it") and v.get("en")})
+    via = {k: d for k, d in (prima.get("via") or {}).items() if d >= visto}
+    gruppi, stato, trovate, ferme = turno_aziende(titoli(scarica) if elenco is None else elenco, ora) if parole and FONTI["yahoo"][6] else [], "", [], 0
+    for i, g in enumerate(gruppi):
+        if i:
+            dormi(PAUSA)
+        testo = scarica("https://feeds.finance.yahoo.com/rss/2.0/headline?s=" + ",".join(urllib.parse.quote(t) for t, _ in g) + "&region=US&lang=en-US", None)[0]
+        if testo is None:
+            ferme += 1
+            if ferme >= 3:                                           # il portale non risponde: non si insiste
+                break
+            continue
+        trovate += [v for v in leggi_aziende(testo, g, ora) if v["id"] not in L and v["id"] not in via]
+    if trovate:
+        trovate = sorted(trovate, key=lambda v: v["d"], reverse=True)[:A_VOLTA]
+        online = sorted(L.values(), key=lambda v: v["d"])
+        tenute, scartate, mute, motivi = _riscrivi(sorted(trovate, key=lambda v: v["d"]), online, parole)
+        via.update({i: ora.isoformat(timespec="minutes") for i in scartate})
+        L.update({v["id"]: {k: v[k] for k in CAMPI if k in v} for v in tenute if v.get("it") and v.get("en")})
+        stato = f"{len(trovate)} trovate, {len(tenute)} tenute, {len(scartate)} scartate, {len(mute)} in attesa"
+    out = sorted(L.values(), key=lambda v: v["d"], reverse=True)[:MASSIMO_ARCHIVIO]
+    a = {"v": VERSIONE, "agg": ora.isoformat(timespec="minutes").replace("+00:00", "Z"), "fonti": {k: [x[0], x[1]] for k, x in FONTI.items() if x[6]}, "via": via,
+         "giro": {"aziende": sum(len(g) for g in gruppi), "gruppi fermi": ferme, "esito": stato or "niente di nuovo"}, "L": out}
+    os.makedirs(cartella, exist_ok=True)
+    A._scrivi(os.path.join(cartella, ARCHIVIO), a)
+    log.warning("feed: archivio di %d notizie; giro: %s", len(out), json.dumps(a["giro"], ensure_ascii=False))
+    return a
 
 
 if __name__ == "__main__":
