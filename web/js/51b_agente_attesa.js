@@ -8,8 +8,8 @@
    USO      ebAttesa.inizia/fine/annulla li chiama web/agente/5_volto.js; il codice della domanda lo aggiunge ebAgenteAvanzate (51_agente.js).
    DEBUG    (F12) ebAttesa.stato() */
 window.ebAttesa=(function(){
- // 1/1/2027: tabella creata e server pronto. Si accende PRIMA SOLO PER IL FONDATORE (regola di Ya: le funzioni nuove si provano sul suo profilo); dopo la prova sul telefono vero -> const NOTIFICA=()=>true
- const NOTIFICA=()=>document.documentElement.classList.contains("eb-admin"),
+ // 1/1/2027: tabella creata, server pronto e prova riuscita sul telefono vero di Ya ("l'ho testato, funziona"): accesa per tutti gli abbonati Premium. Per spegnerla: const NOTIFICA=()=>false
+ const NOTIFICA=()=>true,
   K="ebAgenteAttesa",SRV="https://cwwmqujccwzmqougtedh.supabase.co/functions/v1/agente-lettore";let A=null,TK="",uscito=false,ISCR=null;const SV=[];
  const leggi=()=>{try{const v=JSON.parse(localStorage.getItem(K));return v&&v.id&&v.q&&Date.now()-v.t<864e5?v:null;}catch(e){return null;}},scrivi=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);}catch(e){try{localStorage.setItem(K,JSON.stringify(Object.assign({},v,{chat:""})));}catch(_){}}};
  const codice=()=>{try{return crypto.randomUUID();}catch(e){return "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));}};

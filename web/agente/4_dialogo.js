@@ -332,7 +332,7 @@
  A.guida=guida;
  const PIU=/^(?:ma |e |ed |ok |dai |allora |quindi )*(?:tutto qui|tutto qua|tutto questo|solo questo|solo quello|nient altro|niente altro|qualcos altro|c e altro|non c e altro|basta|poi|dopo|dimmi di piu|dimmi altro|raccontami di piu|quindi|allora|continua|vai avanti|vai piu a fondo|approfondisci|is that all|that s all|that is all|anything else|nothing else|go on|tell me more|so what|and then|continue)$/;
  // "e' un problema?", "e' grave?" dopo un dato: si parla del dato, non dello stato d'animo di chi scrive
- const BREVE=/^(?:ma |e |and )?(?:è|e'|sono|is it|is that) (?:un problema|grave|preoccupante|normale|tanto|troppo|a problem|serious|normal|a lot)\s*\?*$/i;
+ const BREVE=/^(?:ma |e |and )?(?:è|e'|sono|is it|is that) (?:sempre così|sempre cosi|sempre vero|always (?:so|true|like that)|un problema|grave|preoccupante|normale|tanto|troppo|a problem|serious|normal|a lot)\s*\?*$/i;
  async function chiedi(q,opz={}){
   const q0=q;let sola=1;
   // v9.772 "e l'argento?", "e nel 2022?", "e adesso?" dopo una risposta con un numero: e' la stessa domanda su un'altra cosa (3z9i_seguito.js)
