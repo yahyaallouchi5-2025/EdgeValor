@@ -347,7 +347,7 @@
   // v9.772 "..., e perché?": la classifica o la misura non e' il perche'. La domanda va a chi ragiona; se non c'e', restano i numeri con la riga che lo dice
   if(r&&r.misura&&/(?:,| )\s*(?:e|ma) (?:il )?perch[eé]\W*$|(?:,| )\s*and why\W*$/i.test(String(q)))Object.assign(r,{misura:0,certo:0,calc:0,misurato:0,prudente:1});
   // la domanda che da sola non si capisce (3z9i_seguito.js): la risposta di casa e' sulla parola piu' vicina, quindi decide chi legge anche le domande prima
-  if(r&&sola&&A.dipendente&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!(r.guardia||r.umano||r.fai||r.aMe||r.conferma||r.nascondi||r.forn||r.misura||r.lab||r.mente||r.calc&&r.certo)&&A.dipendente(q0))Object.assign(r,{dipende:1,prudente:1,certo:0,solo:0,calc:0,misurato:0,chiede:0});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
+  if(r&&sola&&A.dipendente&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!(r.guardia&&r.guardia!="fuori"||r.umano||r.fai||r.aMe||r.conferma||r.nascondi||r.forn||r.misura&&!/^(?:e|ed|and|ma) /i.test(q0)||r.lab||r.mente||r.calc&&r.certo&&!r.misura&&!(r.calcolo&&/^(?:e|ed|and|ma) (?:per|in|con|for|with) /i.test(q0)))&&A.dipendente(q0))Object.assign(r,{dipende:1,prudente:1,certo:0,solo:0,calc:0,misurato:0,chiede:0,misura:0,calcolo:"",guardia:""});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return A.cr?A.cr.applica(q,w):w;}}
