@@ -332,8 +332,9 @@
  A.guida=guida;
  const PIU=/^(?:ma |e |ed |ok |dai |allora |quindi )*(?:tutto qui|tutto qua|tutto questo|solo questo|solo quello|nient altro|niente altro|qualcos altro|c e altro|non c e altro|basta|poi|dopo|dimmi di piu|dimmi altro|raccontami di piu|quindi|allora|continua|vai avanti|vai piu a fondo|approfondisci|is that all|that s all|that is all|anything else|nothing else|go on|tell me more|so what|and then|continue)$/;
  async function chiedi(q,opz={}){
+  const q0=q;let sola=1;
   // v9.772 "e l'argento?", "e nel 2022?", "e adesso?" dopo una risposta con un numero: e' la stessa domanda su un'altra cosa (3z9i_seguito.js)
-  if(A.seguito&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){const z=A.seguito(String(q||""),M);if(z){console.info("[EdgeValor] agente: seguito,",z);q=z;}}
+  if(A.seguito&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){const z=A.seguito(String(q||""),M);if(z){console.info("[EdgeValor] agente: seguito,",z);q=z;sola=0;}}
   if(A.riformula&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg){S.lingua(A.linguaParole(String(q||""))||S.lingua());q=A.riformula(q,A.oggetti(String(q||"")).O);}   // v9.751 la stessa domanda detta in un altro modo (3z8_domande.js)
   // v9.757 (Ya, 1/1/2027, foto: "Tutto qui?" apriva la visita della Dashboard, "qui" letto come "questa pagina"). Chi chiede "tutto qui?", "nient'altro?", "e quindi?" vuole che si vada avanti:
   //   sul mercato di cui si parlava, oppure sulla prima domanda proposta sotto l'ultima risposta
@@ -344,7 +345,9 @@
   // "analisi a 360 gradi" (7b_disegni.js): di tutti i mercati, oppure del mercato di cui si stava parlando
   const gi=A.di&&fuori?A.di.giro(q,M.o):null;if(gi&&gi.tutti){await S.aggiorna();const w=await A.di.tutto(null);if(w){M.o=null;M.n=(M.n||0)+1;const x=A.lt&&!opz.interno?await A.lt.migliora(q,w,opz.passo):w;return M.r=x||w;}}if(gi&&gi.q)q=gi.q;let r=await chiedi0(gi&&gi.q||q1,opz);
   // v9.772 "..., e perché?": la classifica o la misura non e' il perche'. La domanda va a chi ragiona; se non c'e', restano i numeri con la riga che lo dice
-  if(r&&r.misura&&/(?:,| )\s*(?:e|ma) (?:il )?perch[eé]\W*$|(?:,| )\s*and why\W*$/i.test(String(q)))Object.assign(r,{misura:0,certo:0,calc:0,misurato:0,prudente:1});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
+  if(r&&r.misura&&/(?:,| )\s*(?:e|ma) (?:il )?perch[eé]\W*$|(?:,| )\s*and why\W*$/i.test(String(q)))Object.assign(r,{misura:0,certo:0,calc:0,misurato:0,prudente:1});
+  // la domanda che da sola non si capisce (3z9i_seguito.js): la risposta di casa e' sulla parola piu' vicina, quindi decide chi legge anche le domande prima
+  if(r&&sola&&A.dipendente&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!(r.guardia||r.umano||r.fai||r.aMe||r.conferma||r.nascondi||r.forn||r.misura||r.lab||r.mente||r.calc&&r.certo)&&A.dipendente(q0))Object.assign(r,{dipende:1,prudente:1,certo:0,solo:0,calc:0,misurato:0,chiede:0});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return A.cr?A.cr.applica(q,w):w;}}
@@ -354,7 +357,8 @@
   if(A.lt&&fuori&&!opz.interno){const w=await A.lt.migliora(q,r,opz.passo);if(w&&w!==r){r=w;M.r=w;}}
   // v9.753 IL GIUDICE (7_lettore.js): la risposta che sta per uscire risponde alla domanda? Se no se ne prepara un'altra
   if(A.lt&&A.lt.secondo&&fuori&&!opz.interno&&!opz.pm&&!opz.una&&!opz.seg&&!(fb&&r&&r.prudente)){const w=await A.lt.secondo(q,r,opz.passo);if(w){r=w;M.r=w;}}
-  if((fb&&r&&r.prudente&&!r.via&&!r.prezzo||r&&r.fuoriTema&&r.formula!="manuale")&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
+  if(r&&r.dipende&&!r.via){r.vicina=1;r.solo=1;r.v=[];r.b=[];r.s=[];r.p=[tx("Da sola questa domanda non mi basta per capire a cosa ti riferisci, e non voglio rispondere su un'altra cosa. Scrivila per intero, con il nome del mercato o dell'argomento.","On its own this question does not tell me what you are referring to, and I do not want to answer about something else. Write it in full, with the name of the market or topic.")];if(M.o&&["m","c","f","i","t"].includes(M.o.t))r.s=[String(cAnalizza(M.o)).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&")].concat(r.s||[]).slice(0,3);}
+  else if((fb&&r&&r.prudente&&!r.via&&!r.prezzo||r&&r.fuoriTema&&r.formula!="manuale")&&Array.isArray(r.p)){r.vicina=1;r.p=[tx("Su questo punto preciso non ho un calcolo pronto. Il dato più vicino che ho:","I do not have a ready calculation on this exact point. The closest figure I have:")].concat(r.p);}
   if(A.di&&A.di.accompagna&&fuori&&!opz.interno){const w=await A.di.accompagna(q,r);if(w&&w!==r){r=w;M.r=w;}}
   // il correttore (7f_correttore.js): mette le frasi gia' corrette e, a risposta mostrata, fa rileggere quelle mai viste
   try{let w=A.gd&&fuori?A.gd.onesta(q,r):r;if(A.notaFondo)w=A.notaFondo(q,w);return A.cr&&fuori&&!opz.interno?A.cr.applica(q,w):w;}catch(e){console.warn("[EdgeValor] agente: onesta",e);try{radice.ebErrore&&ebErrore("Agente, onesta",e);}catch(_){}return r;}}
