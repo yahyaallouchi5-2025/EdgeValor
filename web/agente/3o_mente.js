@@ -44,6 +44,8 @@
   m=cerca("\\b(?:rimane|resta|rimasto|left)\\D{0,10}"+Q);if(m&&+m[1]<100)D.P=100-+m[1];
   if(D.P==null){m=cerca("\\b"+PERD+"\\b(?:(?!risch|lev)[^.%\\d]){0,30}"+Q,"(?:^| )-\\s?"+Q,Q+"\\D{0,16}\\b(?:pers[oi]|bruciat\\w*|in meno|di perdita|drawdown|lost|loss|down)\\b",Q+" (?:del|di|of) (?:mio |my |the )?(?:cont\\w*|capital\\w*|account|soldi|money|savings|risparmi)","\\b(?:pers[oi]|sotto|bruciat\\w*)\\D{0,14}\\bil (\\d{1,2})(?![\\d.]| ?(?:xsx|euro|dicembre|gennaio|marzo|del mese))");if(m&&+m[1]>0&&+m[1]<=100)D.P=+m[1];}
   if(D.P==null){const pe=new RegExp("\\b"+PERD+"\\b").test(t);if(/\b(?:meta|mezzo) (?:del |il |mio |di quello )?(?:conto|capitale|portafoglio|risparmi|che avevo)|\bhalf (?:of )?(?:my|the|it)\b/.test(t)&&pe)D.P=50;else if(/\b(?:un terzo|a third)\b/.test(t)&&pe)D.P=33.3;else if(/\b(?:azzerat\w*|tutto (?:il conto|quello che avevo|il capitale)|conto a zero|perso tutto|bruciat\w* (?:tutto|il conto)|everything|whole account|wiped (?:out)?|all my money|blew (?:up )?(?:my|the) account)\b/.test(t))D.P=100;}
+  // "ho perso il 20% su un titolo": e' la perdita su quel titolo, non sul conto intero
+  D.tit=D.P!=null&&!D.C&&/\b(?:su|con|on|in) (?:un |una |uno |il |quel |questo |l |a |one |this |that |my )?(?:titolo|azion[ei]|stock|share|etf|crypto|moneta|coin)\b/.test(t.replace(/['’]/g," "))&&!/\b(?:conto|capitale|account|portafoglio|portfolio|risparmi|savings)\b/.test(t);
   if(D.L&&D.C)D.P=100*D.L/D.C;else if(D.P&&D.C&&!D.L)D.L=D.C*D.P/100;
   // quanto doveva essere: "doveva essere 100", "previsti 100", "invece di 100 euro"
   if(!D.V){m=cerca("\\b(?:dovev\\w* (?:essere|perdere|costarmi)|previst\\w*|preventivat\\w*|mess[oi] in conto|should have (?:been|lost|cost)|planned|meant to be|supposed to (?:be|lose))\\D{0,22}"+N,"\\b(?:invece (?:di|che)|anziche|instead of)\\D{0,14}(\\d+(?:\\.\\d+)?) xsx");if(m&&+m[1]>0&&(!D.L||+m[1]<D.L))D.V=+m[1];}
@@ -124,6 +126,7 @@
  function apri(D){const w=peso(D),q=D.L&&D.C?tx(`${B(mo(D.L,D.cur))} su ${mo(D.C,D.cur)}: ${B(il(D.P))} del conto.`,`${B(mo(D.L,D.cur))} out of ${mo(D.C,D.cur)}: ${B(pc(D.P))} of the account.`):null;
   if(q)return w>=2?tx("Mi dispiace. ","I am sorry. ")+q:w==1?q+tx(" Si sente, ma il conto regge."," It hurts, but the account can take it."):q+tx(" Il conto regge: guardiamo da dove viene la perdita."," The account can take it: let's look at where the loss came from.");
   if(D.L)return tx(`Mi dispiace per ${B(mo(D.L,D.cur))}.`,`I am sorry about the ${B(mo(D.L,D.cur))}.`);
+  if(D.tit)return tx(`Mi dispiace: −${nu(D.P)}% su un titolo si sente. Conta soprattutto quanto pesa sul conto intero.`,`I am sorry: −${nu(D.P)}% on one position hurts. What matters most is its weight on the whole account.`);
   if(w>=2&&D.P<100)return tx(`Mi dispiace: ${B(il(D.P))} del conto è tanto.`,`I am sorry: ${B(pc(D.P))} of the account is a lot.`);
   return null;}
  const passi=(...L)=>({k:"passi",r:L.filter(Boolean)});
