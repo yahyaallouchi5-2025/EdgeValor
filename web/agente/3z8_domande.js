@@ -195,6 +195,8 @@
   [/^(?:e vero che |davvero |is it true that )?(?:a |in )?(?:maggio|may) (?:si |bisogna |conviene |you )?(?:vend\w*|sell)\b.{0,16}$|^(?:conviene |bisogna )?vendere a maggio.{0,12}$/,"Sell in May funziona?","Does Sell in May work?",6],
   [/^(?:cosa|che cosa|what) (?:pensa|crede|prevede|sconta|does) (?:il mercato|i mercati|the market).{0,48}\b(?:fed|fomc)\b.{0,16}$/,"Cosa si aspetta il mercato dalla Fed?","What does the market expect from the Fed?",6],
   // v9.756 ventunesimo giro
+  // v9.764 "meglio un PAC o un investimento unico?" e' la stessa domanda di "tutto subito o un po' alla volta"
+  [/^(?=.*\b(?:pac|piano di accumulo|dca|dollar cost averaging)\b)(?=.*\b(?:pic|unic[oa]|tutto subito|in una volta|lump sum|all at once)\b).*$/,"Meglio comprare l'S&P 500 tutto subito o un po' alla volta?","Is it better to buy the S&P 500 all at once or a bit at a time?",0],
   // v9.763 "i mercati emergenti sono una buona idea?": si parla delle borse emergenti, che abbiamo; senza questo l'analista diceva di non avere un indice
   [/^(?=.*\b(?:(?:mercati|paesi) emergenti|emerging (?:markets|countries))\b)(?=.*\b(?:buona idea|conv\w*|invest\w*|compr\w*|salir\w*|scender\w*|vanno|andat\w*|analizz\w*|good idea|buy\w*|worth|doing|outlook|analy[sz]e)\b).*$/,q=>/mercati emergenti|paesi emergenti/i.test(q)?q.replace(/(?:mercati|paesi) emergenti/i,"borse emergenti").replace(/\bi borse/i,"le borse").replace(/\bsui borse/i,"sulle borse").replace(/\bnei borse/i,"nelle borse"):q.replace(/emerging (?:markets|countries)/i,"emerging stocks"),null,12],
   // v9.760 "quanto ci ha messo la borsa a recuperare il 2008?": adesso risponde orso_anno (3z9h_diretto.js) con le date di quella discesa

@@ -22,7 +22,7 @@ import { chiedi, controllo, GIUDICE, qualcuno, REDATTORE, TITOLI, titoli, verdet
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
-const REDATTORE_PER_TUTTI = false;                                  // v9.760 diventa true quando passa le domande dell'esame dal vivo
+const REDATTORE_PER_TUTTI = true;                                   // v9.765 acceso per tutti dopo tre giri dal vivo (120 domande): ogni testo riscritto era corretto; false = solo il fondatore
 const URL_DB = Deno.env.get("SUPABASE_URL")!, CHIAVE_DB = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // l'apertura cambia a ogni domanda (Ya, 30/12/2026: "e' monotono")
 const APERTURE = ["open with the number that answers the question, then say what it means", "open with the comparison that matters most (normal, another period, another market), then the number",
