@@ -20,6 +20,8 @@
   tassicase:()=>barre(tx("Rata di 150.000 € a 25 anni","Payment on 150,000 € over 25 years"),[1.5,2.5,3.5,4.5].map(t=>tx("tasso ","rate ")+t.toFixed(1).replace(".",tx(",","."))+"%"),[1.5,2.5,3.5,4.5].map(t=>{const r=t/1200;return Math.round(150000*r/(1-Math.pow(1+r,-300)));}),"€","arancio",tx("al mese","a month")),
   pilpaesi:()=>barre(tx("PIL 2026, migliaia di miliardi di dollari","GDP 2026, trillions of dollars"),[tx("USA","US"),tx("Cina","China"),tx("Germania","Germany"),tx("Giappone","Japan"),tx("Regno Unito","UK"),"India",tx("Francia","France"),tx("Italia","Italy")],[32.6,21.5,5.5,4.3,4.3,4.1,3.6,2.7],"","blu",tx("PIL","GDP")),
   orostati:()=>barre(tx("Oro delle banche centrali, tonnellate","Central bank gold, tonnes"),[tx("Stati Uniti","United States"),tx("Germania","Germany"),tx("Italia","Italy"),tx("Francia","France"),"Russia",tx("Cina","China")],[8133,3350,2452,2437,2330,2300],"","oro",tx("tonnellate","tonnes")),
+  obblunghe:()=>barre(tx("Quanto perde un titolo se i tassi salgono di 1 punto","How much a bond loses if rates rise by 1 point"),[tx("a 2 anni","2 years"),tx("a 10 anni","10 years"),tx("a 30 anni","30 years")],[-2,-8,-17],"%","rosso",tx("perdita","loss")),
+  recuperoperdita:()=>barre(tx("Rialzo che serve per tornare in pari","Rise needed to break even"),[10,20,30,40,50].map(v=>tx("dopo −","after −")+v+"%"),[11,25,43,67,100],"%","arancio",tx("rialzo","rise")),
   debitopaesi:()=>barre(tx("Debito pubblico, % del PIL (stime 2026)","Public debt, % of GDP (2026 estimates)"),[tx("Giappone","Japan"),tx("Italia","Italy"),tx("USA","US"),tx("Francia","France")],[200,138,127,118],"%","arancio",tx("debito","debt")),
   spesecambio:()=>barre(tx("S&P 500 +10%, dollaro −5%","S&P 500 +10%, dollar −5%"),[tx("indice","index"),tx("cambio","currency"),tx("per chi ha euro","for a euro holder")],[10,-5,4.5],"%","segno",tx("risultato","result")),
   perderetrading:()=>barre(tx("Movimento contrario che azzera il capitale impegnato","Adverse move that wipes out the margin"),[tx("leva 2","leverage 2"),tx("leva 5","leverage 5"),tx("leva 10","leverage 10"),tx("leva 20","leverage 20"),tx("leva 30","leverage 30")],[50,20,10,5,3.3],"%","rosso",tx("movimento","move")),
@@ -42,6 +44,6 @@
   if(/\brecession\w*\b/.test(t)&&!/\b(?:cos e|cosa e|what is a)\b/.test(t))return curva();
   if(/\b(?:fed|bce|ecb|fomc|federal reserve)\b|\btass[oi] (?:di interesse|ufficial\w*|della|delle|dei)\b|\bi tassi\b|\binterest rates?\b|\brates\b/.test(t)&&!/\b(?:mutu\w*|mortgage\w*|cambio|disoccup\w*|unemployment|success rate|win rate|btp|bot|deposit\w*|cos e|cosa e|chi e|who is|neutral\w*)\b/.test(t))return tassi();
   if(/\b(?:inflazion\w*|inflation|carovita)\b/.test(t)&&!/\b(?:oro|gold|bitcoin|azion\w*|stocks?|risparmi\w*|savings|sold[oi]|money|attesa|breakeven)\b/.test(t))return inflazione();return null;}
- // ACCESO: i grafici nuovi si mostrano solo dopo l'OK di Ya sull'anteprima. false = la risposta resta com'era. Per provarli: (F12) EB_AGENTE.figure.acceso=true
- A.figure={acceso:false,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
+ // ACCESO: interruttore dei grafici nuovi, acceso con l'OK di Ya del 1/1/2027. false = le risposte restano senza figura
+ A.figure={acceso:true,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
 })(typeof globalThis!="undefined"?globalThis:window);

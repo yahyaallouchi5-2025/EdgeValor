@@ -29,7 +29,7 @@
  // il marchio dell'agente: le lettere EV in un anello turchese-blu che "respira" quando ragiona
  const VOLTO='<span class="agv" aria-hidden="true"><i class="aglu"><b></b></i><svg viewBox="0 0 32 32"><rect class="agq" x="1" y="1" width="30" height="30" rx="9"/><path d="M14 8.5H7.5V23.5H13M7.5 16H11.5M14 8.5L19 23.5L24.5 8.5"/></svg></span>';
  // ================================================================= GRAFICI NELLA CONVERSAZIONE
- const COL={p:"#2ed3c0",q:"#7aa7ff",m:"#8b95a7",su:"#3ddc97",giu:"#ff7a70",av:"#f3b94d",n:"#5c6675"},SER=["#2ed3c0","#7aa7ff","#f3b94d","#b18cff","#ff8f6b","#3ddc97","#ff7aa8","#8bd3ff","#c6d36b","#8b95a7"];
+ const COL={p:"#2ed3c0",q:"#7aa7ff",s:"#7aa7ff",t:"#f3b94d",m:"#8b95a7",su:"#3ddc97",giu:"#ff7a70",av:"#f3b94d",n:"#5c6675"},SER=["#2ed3c0","#7aa7ff","#f3b94d","#b18cff","#ff8f6b","#3ddc97","#ff7aa8","#8bd3ff","#c6d36b","#8b95a7"];
  const nf=(v,d)=>S.nu(v,d),cifre=a=>{a=Math.abs(a);return a>=1000?0:a>=100?1:a>=10?1:a>=1?2:4;};
  // v9.743 sull'asse "set 2013", mai "set 13" (sembra un giorno); sotto gli 8 mesi "12 nov": corto = 1 mese e anno, 2 giorno e mese
  const dt=(s,corto)=>{const d=new Date(String(s).length==10?s+"T12:00:00":s);return isNaN(d)?String(s):d.toLocaleDateString(S.lingua()=="en"?"en-GB":"it-IT",corto==2?{day:"numeric",month:"short"}:corto?{month:"short",year:"numeric"}:{day:"numeric",month:"short",year:"numeric"});};
