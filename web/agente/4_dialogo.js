@@ -331,6 +331,8 @@
   return null;}
  A.guida=guida;
  const PIU=/^(?:ma |e |ed |ok |dai |allora |quindi )*(?:tutto qui|tutto qua|tutto questo|solo questo|solo quello|nient altro|niente altro|qualcos altro|c e altro|non c e altro|basta|poi|dopo|dimmi di piu|dimmi altro|raccontami di piu|quindi|allora|continua|vai avanti|vai piu a fondo|approfondisci|is that all|that s all|that is all|anything else|nothing else|go on|tell me more|so what|and then|continue)$/;
+ // "e' un problema?", "e' grave?" dopo un dato: si parla del dato, non dello stato d'animo di chi scrive
+ const BREVE=/^(?:ma |e |and )?(?:è|e'|sono|is it|is that) (?:un problema|grave|preoccupante|normale|tanto|troppo|a problem|serious|normal|a lot)\s*\?*$/i;
  async function chiedi(q,opz={}){
   const q0=q;let sola=1;
   // v9.772 "e l'argento?", "e nel 2022?", "e adesso?" dopo una risposta con un numero: e' la stessa domanda su un'altra cosa (3z9i_seguito.js)
@@ -348,7 +350,7 @@
   if(r&&r.misura&&/(?:,| )\s*(?:e|ma) (?:il )?perch[eé]\W*$|(?:,| )\s*and why\W*$/i.test(String(q)))Object.assign(r,{misura:0,certo:0,calc:0,misurato:0,prudente:1});
   // la domanda che da sola non si capisce (3z9i_seguito.js): la risposta di casa e' sulla parola piu' vicina, quindi decide chi legge anche le domande prima
   if(r&&!sola)r.intera=1;   // seguito gia' riscritto per intero: chi sceglie tra risposta fatta e analista lo giudica come una domanda nuova
-  if(r&&sola&&A.dipendente&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!(r.guardia&&r.guardia!="fuori"||r.umano||r.fai||r.aMe||r.conferma||r.nascondi||r.forn||r.misura&&!/^(?:e|ed|and|ma) /i.test(q0)||r.lab||r.mente||r.calc&&r.certo&&!r.misura&&!(r.calcolo&&/^(?:e|ed|and|ma) (?:per|in|con|for|with) /i.test(q0)))&&A.dipendente(q0))Object.assign(r,{dipende:1,prudente:1,certo:0,solo:0,calc:0,misurato:0,chiede:0,misura:0,calcolo:"",guardia:""});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
+  if(r&&sola&&A.dipendente&&!opz.pm&&!opz.corr&&!opz.una&&!opz.seg&&!(r.guardia&&r.guardia!="fuori"||r.umano&&!BREVE.test(q0)||r.fai||r.aMe&&!(r.capito&&r.capito.atto=="si"&&/\?/.test(q0))&&!(r.capito&&r.capito.atto=="aiuto"&&!/\b(?:aiut\w*|help|sai|puoi|can you|temi|topics|esempi\w*|examples?|funzion\w*|terminale|qui|here)\b/.test(A.norma(q0)))||r.conferma||r.nascondi||r.forn||r.misura&&!/^(?:e|ed|and|ma) /i.test(q0)||r.lab||r.mente&&!BREVE.test(q0)||r.calc&&r.certo&&!r.misura&&!(r.calcolo&&/^(?:e|ed|and|ma) (?:per|in|con|for|with) /i.test(q0)))&&A.dipendente(q0))Object.assign(r,{dipende:1,prudente:1,aMe:0,umano:0,mente:0,certo:0,solo:0,calc:0,misurato:0,chiede:0,misura:0,calcolo:"",guardia:""});if(gi&&gi.uno)r=M.r=await A.di.figura(gi.uno,r);
   // le risposte avanzate (7_lettore.js): solo se la domanda e' lunga o l'agente interno non e' sicuro; se non arrivano resta r
   // un grafico chiesto in modo chiaro lo disegna subito la casa (7b_disegni.js), senza costi; il resto va avanti come sempre
   if(A.di&&fuori){const w=await A.di.disegno(q,r,M.o);if(w){M.r=w;return A.cr?A.cr.applica(q,w):w;}}

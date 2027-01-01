@@ -182,6 +182,9 @@
  // ================================================================= LE STESSE DOMANDE DETTE IN UN ALTRO MODO
  // [espressione, IT, EN]: si riscrive la domanda con le parole che il terminale sa gia' leggere. {o} = il mercato nominato
  const ALTRO=[
+  [/^(?:come funziona(?:no)?|spiegami|how do(?:es)?) (?:il |i |the )?(?:segnal[ei] cot|segnal[ei] del cot|cot signals?)(?: works?)?$/,"Come funziona il COT?","How does the COT work?",0],
+  [/^(?:che settimana e stata|com e andata (?:la|questa) settimana|come e andata la settimana(?: in borsa| sui mercati)?|how was (?:the|this) week)$/,"Com'è andata la borsa questa settimana?","How did stocks do this week?",0],
+  [/^(?:mi consigli|quali sono|che|quali) (?:le )?notizie contano (?:la prossima settimana|domani|questa settimana)$|^(?:quali|che) (?:notizie|dati|eventi) contano (?:di piu )?(?:la prossima settimana|settimana prossima)$/,"Quali dati escono la prossima settimana?","What data comes out next week?",0],
   [/^(?:what (?:is|s) the (?:current )?(?:fed(?:eral)? funds? rate|fed rate|us interest rate|interest rate in the us)|qual e il tasso (?:della fed|sui fed funds?|dei fed funds?|americano))(?: (?:now|today|oggi|adesso))?$/,()=>tx("A quanto sono i tassi della Fed?","What are Fed rates at?"),"",12],
   [/^(?:che )?(?:cosa|che cosa) (?:muove|sta muovendo|sta succedendo (?:a|sui|nei)|succede (?:a|sui|nei)) (?:i )?(?:mercati|borse)(?: (?:oggi|adesso|ora|in questo momento))?$|^what (?:is|s) (?:moving|happening in|happening on|going on in) (?:the )?markets?(?: (?:today|now|right now))?$/,"Come va la borsa oggi?","What is driving the market today?",0],
   [/^(?:nel|in) (?:19|20)\d\d (?:com e|come e|how did it|how was it)(?: (?:andata|andato|go))?$/,(q,t)=>{const y=/\b(?:19|20)\d\d\b/.exec(t)[0];return tx(`Com'è andata la borsa nel ${y}?`,`How did stocks do in ${y}?`);},"",12],
