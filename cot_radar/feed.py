@@ -66,7 +66,8 @@ FONTI = {
     "boc": ("Banca del Canada", "Bank of Canada", "https://www.bankofcanada.ca/content_type/press-releases/feed/", "en", ["CAD"], 1, True, True),
     "rba": ("Banca centrale australiana", "Reserve Bank of Australia", "https://www.rba.gov.au/rss/rss-cb-media-releases.xml", "en", ["AUD"], 1, True, True),
     # --- GIORNALI. Yahoo: acceso da Ya il 1/1/2027, solo con parole nostre (vedi _riscrivi e copiata). Investing: spento finche' non c'e' il consenso
-    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "en", [], 2, True, False),
+    # v9.763 il flusso generale di Yahoo (news/rssindex) e' stato chiuso da loro il 6/10/2026 e risponde 404: questo e' quello pubblico per simboli, con indici, grandi titoli, oro, petrolio, Bitcoin e cambio
+    "yahoo": ("Yahoo Finanza", "Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,NVDA,AAPL,MSFT,TSLA,AMZN,GC%3DF,CL%3DF,BTC-USD,EURUSD%3DX&region=US&lang=en-US", "en", [], 2, True, False),
     "benzinga": ("Benzinga", "Benzinga", "", "en", [], 2, True, False),                                  # indirizzo vuoto: la legge notizie-parole, e solo se c'e' la chiave BENZINGA_API_KEY
     "investing": ("Investing.com", "Investing.com", "https://it.investing.com/rss/news.rss", "it", [], 2, False, False),
 }

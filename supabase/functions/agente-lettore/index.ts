@@ -18,7 +18,7 @@
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
-import { chiedi, GIUDICE, qualcuno, REDATTORE, TITOLI, titoli, verdetto } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, GIUDICE, qualcuno, REDATTORE, TITOLI, titoli, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
@@ -126,6 +126,17 @@ const servi = async (req: Request): Promise<Response> => {
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l, ...(salva ? { domanda: d, risposta: a.slice(0, 700), motivo: z?.m || "" } : {}) } }).catch((e) => console.error("[agente-lettore] giudice", e));
       return esci(z || { no: "guasto" });
     }
+    // IL CONTROLLO DEI FATTI (v9.763): le cifre che l'analista dice di sapere a memoria. Se il controllo non riesce valgono zero
+    if (Array.isArray(b.verifica)) {
+      const T = b.verifica.slice(0, 5).map((x) => String(x ?? "").replace(/[<>*]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)).filter(Boolean);
+      if (!chiave || !T.length) return esci({ no: "spento" });
+      const g = await rpc("agente_giudice_prendi", { p_utente: u });
+      if (!g?.ok) return esci({ no: g?.motivo || "limite" });
+      const x = await chiedi(VERIFICA, `today: ${new Date().toISOString().slice(0, 10)}\n${T.map((y, i) => `${i + 1}. ${y}`).join("\n")}`, { max: 4000, sforzo: "medium", ms: 15000 }), k = controllo(x.testo, T.length);
+      await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: false, lingua: l } }).catch((e) => console.error("[agente-lettore] controllo dei fatti", e));
+      console.info("[agente-lettore] fatti", JSON.stringify(k), T.join(" | ").slice(0, 300));
+      return esci(k ? { ok: k } : { no: "guasto" });
+    }
     if (Array.isArray(b.traduci)) {
       const T = b.traduci.slice(0, 8).map((x) => String(x ?? "").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 240)).filter(Boolean);
       if (!chiave || !T.length) return esci({ no: "spento" });
@@ -174,7 +185,7 @@ const servi = async (req: Request): Promise<Response> => {
         `today: ${new Date().toISOString().slice(0, 10)}\nlanguage of every word you write: ${l == "en" ? "English" : "Italian"}\n<dossier>\n${fatti.replace(/<\/?(?:dossier|message)>/g, " ")}\n</dossier>\n<message>\n${d.replace(/[<>]/g, " ")}\n</message>`,
         sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : ""].filter(Boolean).join("\n\n");
       const solo = (p.restano || 0) > 200 && typeof b.modello == "string" ? b.modello : undefined;             // esame di un modello: solo il fondatore
-      let risposta: unknown = null; const t0 = Date.now(), x = await chiedi(ANALISTA, testo, { max: 7000, sforzo: "medium", ms: 40000, solo });
+      let risposta: unknown = null; const t0 = Date.now(), x = await chiedi(ANALISTA, testo, { max: 7000, sforzo: b.svelto === 1 ? "low" : "medium", ms: 40000, solo });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
       let errore = x.errore;
       {
         if (!errore) { const s = x.testo, a = s.indexOf("{"), z = s.lastIndexOf("}"); risposta = leggi(s.slice(a, z + 1)) || leggi(s.slice(a, z + 1).replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"));

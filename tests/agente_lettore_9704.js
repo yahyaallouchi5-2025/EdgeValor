@@ -72,6 +72,13 @@ const chiedi=async q=>{accendi();try{return await A.lt.migliora(q,Object.assign(
    r=await mig(async c=>c.giudica?{v:0,m:"altro"}:{programma:'return {p:["Il rame in primavera non ha un vantaggio."]};',gettone:"r"},Object.assign(CS(),{p:["Il rame a marzo sale 9 volte su 16."]}));ok(/non ha un vantaggio/.test(nudo(r)),"respinta: si chiede il calcolo nuovo "+nudo(r));
    r=await mig(async c=>c.giudica?{v:3,p:["**Poco**: a marzo il rame sale 9 volte su 17."]}:{no:"guasto"},Object.assign(CS(),{p:["Il rame a marzo sale 9 volte su 17."]}));ok(r.riscritta==1&&/^Poco/.test(nudo(r)),"riscritta senza chiedere il calcolo");
    accendi();A.lt.azzera();A.lt.riparti();SERVER=async c=>c.giudica?{v:3,p:["No, il rame non anticipa la borsa."]}:{no:"guasto"};r=await A.lt.secondo(QC+" allora",{p:["Dipende. Il rame non anticipa la borsa."],v:[],b:[],s:[],lettore:1,via:"avanzata",certo:1},()=>{});spegni();ok(/^No, il rame/.test(nudo(r)),"anche la risposta del modello si rilegge: "+nudo(r));}
+  // 3e. LE CIFRE SAPUTE A MEMORIA (v9.763): passano solo se dichiarate e confermate dal secondo controllo
+  {const Z={p:["Il 19 ottobre 1987 la borsa ha perso il 20,5%."],noti:["Il 19 ottobre 1987 la borsa ha perso il 20,5%.","Senza cifre."]};let v=[];const ch=ok1=>async c=>{v.push(c);return {ok:ok1};};
+   let t=await A.ds.conferma(Z,"oggi: 2026","",  "it",ch([1]));ok(/20,5/.test(t)&&v[0].verifica.length==1&&A.ds.pulisci(Z,"oggi: 2026"+t,"").buona,"confermata: la cifra entra");
+   t=await A.ds.conferma(Z,"oggi: 2026","","it",ch([0]));ok(t===""&&!A.ds.pulisci(Z,"oggi: 2026"+t,"").p.length,"non confermata: la frase si toglie");
+   t=await A.ds.conferma(Z,"oggi: 2026","","it",async()=>{throw new Error("rete");});ok(t==="","controllo assente: la cifra non passa");
+   v=[];t=await A.ds.conferma({p:["Il rame fa +3,2%."],noti:["Il rame fa +3,2%."]},"rame +3,2%","","it",ch([1]));ok(t===""&&!v.length,"una cifra gia' nei dati non si controlla due volte");
+   const w=A.lt.componi({p:['Costa poco. | s: ["Come si copre il cambio?","E poi?"]']});ok(w&&/^Costa poco\.$/.test(w.p[0]),"avanzi del formato dentro il testo: "+(w&&w.p[0]));}
  // 4. messaggi delicati: non partono, e se li riconosce il modello risponde il Guardiano
  for(const g of [{guardia:"vita"},{umano:1},{nascondi:1},{fai:{}},{conferma:["x"]},{lab:{}}])ok(!A.lt.serve(LUNGA,Object.assign({p:["x"]},g)),"partirebbe: "+JSON.stringify(g));
  ok(A.lt.serve(LUNGA,{p:["Intendi?"],conferma:["x"],incerto:true}),"\"non sono sicuro di aver capito\" deve chiedere alla lettura avanzata");

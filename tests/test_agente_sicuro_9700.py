@@ -87,7 +87,7 @@ def test_le_risposte_avanzate_girano_in_una_scatola_chiusa():
     with open(os.path.join(R, "web", "js", "51_agente.js"), encoding="utf-8") as f:
         s = f.read()
     i = s.index("window.ebAgenteAvanzate=")
-    corpo = s[i:i + 1500]
+    corpo = s[i:s.index("finally{clearTimeout(t);}};", i)]                                          # v9.763 la funzione intera, non i primi 1500 caratteri: il divieto vale fino in fondo
     assert "/functions/v1/agente-lettore" in corpo and "email" not in corpo
     f1 = open(os.path.join(R, "supabase", "functions", "agente-lettore", "index.ts"), encoding="utf-8").read()
     # v9.753 le chiavi le legge modelli.ts (Haiku, Gemini, Grok), sempre e solo dai Secret; nel codice non ce n'e' nessuna
