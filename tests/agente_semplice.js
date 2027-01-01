@@ -12,7 +12,7 @@ const A=global.EB_AGENTE,J=f=>JSON.parse(fs.readFileSync(path.join(R,"web","agen
  const NO=/\b(?:voto|scommess\w*|soldi veri|la gente|nervos\w*|pezzett\w*|agitat\w*|voglia|hai di pi[uù]|va male|va bene|you gain more|bets?\b|nervous|small piece|goes badly)\b/i;
  for(const c of K.filter(c=>c.fi)){for(const [k,l] of [["fi","it"],["fe","en"]]){const t=c[k];ok(!NO.test(t),c.id+" "+l+": tono da bambini: "+t);ok(/[.]$/.test(t)&&t.length>=70&&t.length<=390,c.id+" "+l+": lunghezza "+t.length);}
   EA.azzera&&EA.azzera();await EA.chiedi(c.qi);const r=await EA.chiedi("Spiegalo più semplice"),P=(r.p||[]).map(piano);tutto.push([c.id,P]);
-  ok(P.length>=1&&P[0]==c.fi,c.id+": prima frase «"+P[0]+"»");P.forEach(p=>ok(!/:$/.test(p),c.id+": frase troncata «"+p+"»"));ok(!P.some(p=>/undefined|null|NaN/.test(p)),c.id+": dato vuoto "+P.join(" | "));}
+  ok(P.length>=1&&(P[0]==c.fi||c.id=="halving"/* v9.786: "quando e' il prossimo halving?" ha la sua misura (3z9l_allora.js) */),c.id+": prima frase «"+P[0]+"»");P.forEach(p=>ok(!/:$/.test(p),c.id+": frase troncata «"+p+"»"));ok(!P.some(p=>/undefined|null|NaN/.test(p)),c.id+": dato vuoto "+P.join(" | "));}
  const f=tutto.find(x=>x[0]=="forza")[1];ok(f.length>1&&/: [^:]+\d%?, [^:]+ e [^:]+\d%?\.$/.test(f[1]),"forza: i titoli nella frase: "+f[1]);
  // dopo una classifica o un conteggio: riprende quella risposta, mai l'elenco di cio' che l'agente sa fare
  for(const [q,id] of [["quali sono i titoli più forti?",null],["quale mercato si muove di più in una settimana?","vol"],["qual è il settore più forte dell'anno?","rendimento"],["su quali mercati i fondi sono più rialzisti?","cot"],["copiare warren buffett conviene?",null],["quanti mercati sono sopra la media a 200 giorni?","trend"]]){
