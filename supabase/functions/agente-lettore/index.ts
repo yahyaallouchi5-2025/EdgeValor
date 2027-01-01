@@ -9,16 +9,20 @@
 //   {"d","l","n","cura":1} e poi {"d","l","n","cura":{"programma","risposta"}}  -> solo per il fondatore: prima scrive con calma, poi rilegge la risposta
 //   VERA uscita dal suo programma e la corregge. Serve a riempire la libreria con risposte rilette, non al volo (Ya, 31/12/2026).
 //   {"d","l","c","dossier":"fatti misurati dal terminale","dialogo":[{"u":"domanda","a":"risposta nostra"}]}  -> {risposta:{p,tabella,grafici,s,guardia}, restano}: l'analista (v9.715). Il dossier contiene solo dati di mercato
-//   {"d","l","c","giudica":"risposta preparata dal terminale"}  -> {v:1|0|2, m:"motivo"}: la risposta risponde alla domanda? (v9.753, modelli.ts)
+//   {"d","l","c","giudica":"risposta preparata dal terminale"}  -> {v:1|0|2, m:"motivo"}: la risposta risponde alla domanda? (v9.753, modelli.ts)   con "redigi":1 anche {v:3, p:[testo riscritto]} (v9.760)
 //   {"d":"titoli","l","traduci":["headline", ...]}  -> {t:[...]}: titoli di notizie nella lingua dell'utente, al massimo 8 (stesso limite del controllo)
 //   {"modello":"gemini"} insieme a una domanda  -> solo per il fondatore: fa rispondere quel modello (esame prima di metterlo in servizio)
+//   {"uscito":"<uuid>","tk":"<accesso>"} / {"tornato":...}  -> v9.760: l'utente ha lasciato l'app mentre la risposta era in preparazione, oppure e' tornato (attesa.ts)
 // Se manca la chiave, i crediti sono finiti o il modello non risponde entro 20 secondi: {no:"guasto"} e risponde l'agente interno.
 // SEGRETI (nei Secret delle Edge Functions, mai nel codice): ANTHROPIC_API_KEY, SUPABASE_SERVICE_ROLE_KEY.
 // DEBUG: Supabase -> Edge Functions -> agente-lettore -> Logs; contatore: Registro anomalie, riquadro "Agente".
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
-import { chiedi, GIUDICE, qualcuno, TITOLI, titoli, verdetto } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, GIUDICE, qualcuno, REDATTORE, TITOLI, titoli, verdetto } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
+import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
+
+const REDATTORE_PER_TUTTI = false;                                  // v9.760 diventa true quando passa le domande dell'esame dal vivo
 const URL_DB = Deno.env.get("SUPABASE_URL")!, CHIAVE_DB = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // l'apertura cambia a ogni domanda (Ya, 30/12/2026: "e' monotono")
 const APERTURE = ["open with the number that answers the question, then say what it means", "open with the comparison that matters most (normal, another period, another market), then the number",
@@ -37,6 +41,9 @@ async function rpc(nome: string, corpo: Record<string, unknown>) {
 // utente dall'accesso del terminale (il token lo verifica Supabase Auth)
 async function utenteDa(req: Request): Promise<string | null> {
   const a = req.headers.get("authorization") || "";
+  return utenteDi(a);
+}
+async function utenteDi(a: string): Promise<string | null> {
   if (!/^Bearer\s+\S+/.test(a)) return null;
   const r = await fetch(`${URL_DB}/auth/v1/user`, { headers: { apikey: CHIAVE_DB, Authorization: a } });
   return r.ok ? ((await r.json().catch(() => ({}))) as { id?: string }).id || null : null;
@@ -81,16 +88,24 @@ function generico(programma: string, nomi: { w: string }[], k: string[]): boolea
 }
 const adatta = (programma: string, da: string[], a: string[]) => da.map((_, i) => i).reduce((p, i) => p.split(`\u0001${i}\u0001`).join(`"${a[i]}"`), da.reduce((p, x, i) => p.split(`"${x}"`).join(`\u0001${i}\u0001`), programma));
 
-Deno.serve(async (req) => {
+const servi = async (req: Request): Promise<Response> => {
   const o = req.headers.get("origin") || "", H = { ...CORS, "Access-Control-Allow-Origin": ORIGINI.includes(o) ? o : ORIGINI[0], "Content-Type": "application/json" };
   const esci = (x: unknown, s = 200) => new Response(JSON.stringify(x), { status: s, headers: H });
   if (req.method == "OPTIONS") return new Response("ok", { headers: H });
   if (req.method != "POST") return esci({ errore: "metodo" }, 405);
-  const u = await utenteDa(req);
-  if (!u) return esci({ no: "accesso" }, 401);
   let b: Record<string, unknown>;
   try { const t = await req.text(); if (t.length > 26000) return esci({ errore: "troppo lungo" }, 413); b = JSON.parse(t); } catch { return esci({ errore: "json" }, 400); }
+  // chi esce dall'app spedisce un avviso semplice (sendBeacon non porta intestazioni): l'accesso sta nel corpo
+  const uscita = b && (b.uscito || b.tornato), u = uscita ? await utenteDi("Bearer " + String(b.tk || "")) : await utenteDa(req);
+  if (!u) return esci({ no: "accesso" }, 401);
   try {
+    if (uscita) {
+      const id = String(uscita);
+      if (!UUID.test(id)) return esci({ errore: "id" }, 400);
+      await rpc("agente_attesa", { p_azione: b.uscito ? "esce" : b.chiudi ? "chiudi" : "torna", p_id: id, p_utente: u });
+      if (b.uscito) await avvisa(rpc, id, u, b.l == "en" ? "en" : "it");
+      return esci({ ok: true });
+    }
     if (b.gettone) {
       if (/^[0-9a-f-]{36}$/.test(String(b.gettone)) && ["riuscito", "rotto", "su", "giu"].includes(String(b.esito))) await rpc("agente_lettore_esito", { p_gettone: b.gettone, p_esito: b.esito });
       return esci({ ok: true });
@@ -104,7 +119,8 @@ Deno.serve(async (req) => {
       const g = await rpc("agente_giudice_prendi", { p_utente: u });
       if (!g?.ok) return esci({ no: g?.motivo || "limite" });
       const a = String(b.giudica).replace(/[<>]/g, " ").replace(/\s+/g, " ").slice(0, 2600);
-      const x = await chiedi(GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: 400, ms: 7000 }), z = verdetto(x.testo);
+      const redige = b.redigi === 1 && (REDATTORE_PER_TUTTI || (g.restano || 0) > 800);              // finche' non ha passato l'esame riscrive solo per il fondatore (limite 3000 al giorno)
+      const x = await chiedi(redige ? REDATTORE : GIUDICE, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer>\n${a}\n</answer>`, { max: redige ? 700 : 400, ms: redige ? 10000 : 7000 }), z = verdetto(x.testo);
       if (!z) console.error("[agente-lettore] giudice non letto", x.errore || x.stop, String(x.testo || "").slice(0, 160));
       const salva = z?.v === 0 && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l, ...(salva ? { domanda: d, risposta: a.slice(0, 700), motivo: z?.m || "" } : {}) } }).catch((e) => console.error("[agente-lettore] giudice", e));
@@ -119,19 +135,35 @@ Deno.serve(async (req) => {
       await rpc("agente_lettore_registra", { p: { ...x.uso, dollari: x.dollari, errore: x.errore || null, libreria: false, domanda: "titoli", impronta: "", parole: [], lingua: l, programma: "" } }).catch((e) => console.error("[agente-lettore] titoli", e));
       return esci(t ? { t } : { no: "guasto" });
     }
+    // v9.760 LA RISPOSTA DI CHI E' USCITO: la stessa domanda, ripresa al ritorno, trova qui la risposta gia' scritta (nessun costo in piu'); se il server la sta ancora scrivendo, la si aspetta
+    const att = UUID.test(String(b.attesa || "")) && !b.solo && chiave ? String(b.attesa) : "";
+    if (att) {
+      for (let giro = 0; giro < 28; giro++) {
+        const a = await rpc("agente_attesa", { p_azione: "inizia", p_id: att, p_utente: u }).catch(() => null);
+        if (a?.pronta) return esci(a.pronta);
+        if (!a?.attendi) break;
+        await new Promise((s) => setTimeout(s, 1500));
+      }
+    }
+    const consegna = async (x: Record<string, unknown>) => {
+      if (!att) return esci(x);
+      const buona = !!(x.risposta || x.programma), f = await rpc("agente_attesa", { p_azione: "finisce", p_id: att, p_utente: u, p_dati: buona ? x : null }).catch((e) => { console.error("[agente-lettore] attesa", String(e).slice(0, 120)); return null; });
+      if (f?.avvisa) await avvisa(rpc, att, u, l, PERSONALE.test(n) ? null : (x.risposta as { p?: string[] } | undefined)?.p?.[0] || null, true);
+      return esci(x);
+    };
     const lib = !c.length && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
     const nomi = (Array.isArray(b.n) ? b.n : []).slice(0, 4) as { w: string; k: string }[], sg = lib ? sagoma(n, nomi) : null;
     let p = await rpc("agente_lettore_prendi", { p_utente: u, p_impronta: impronta, p_parole: parole, p_lingua: l, p_libreria: lib && !b.nuovo && !b.cura && !b.dossier, p_sagoma: sg?.s || null, p_solo: !!b.solo || !chiave });
-    if (!p.ok) return esci({ no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
+    if (!p.ok) return consegna({ no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
     // dalla libreria; finche' le versioni sono meno di 3, una volta su tre se ne chiede una nuova, cosi' la stessa domanda non ha sempre le stesse parole
     let pronta: Record<string, unknown> | null = null;
     if (p.programma) {
       const da = (p.nomi || []) as string[];
       if (!da.length) pronta = { programma: p.programma, gettone: p.gettone, libreria: true };
       else if (sg && da.length == sg.k.length) pronta = { programma: adatta(p.programma, da, sg.k), gettone: p.gettone, libreria: true, adattato: da.join() != sg.k.join() };
-      if (pronta && (b.solo || !chiave || (p.varianti || 9) >= 3 || Math.random() > .34)) return esci(pronta);
+      if (pronta && (b.solo || !chiave || (p.varianti || 9) >= 3 || Math.random() > .34)) return consegna(pronta);
       if (chiave && !b.solo) p = await rpc("agente_lettore_prendi", { p_utente: u, p_impronta: impronta, p_parole: parole, p_lingua: l, p_libreria: false, p_sagoma: null, p_solo: false });
-      if (!p.ok) return esci(pronta || { no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
+      if (!p.ok) return consegna(pronta || { no: p.motivo, limite: p.limite, premium: p.premium, altri: p.altri });
     }
     if (b.solo || !chiave) return esci({ no: "spento" });
     // L'ANALISTA (v9.715): il terminale manda i fatti gia' misurati, il modello ragiona e scrive. Niente libreria: i numeri cambiano ogni giorno
@@ -152,8 +184,8 @@ Deno.serve(async (req) => {
       }
       const t = x.uso, dollari = x.dollari;
       await rpc("agente_lettore_registra", { p: { ...t, dollari, errore: errore || null, libreria: false, domanda: d, impronta, parole, lingua: l, programma: "" } }).catch((e) => console.error("[agente-lettore] conto", e));
-      if (errore) { console.error("[agente-lettore]", errore); await rpc("agente_lettore_restituisci", { p_utente: u }).catch(() => {}); return esci({ no: "guasto" }); }
-      return esci({ risposta, restano: p.restano, premium: p.premium, ms: Date.now() - t0, costo: dollari, modello: x.modello, ...(x.ripieghi.length && (p.restano || 0) > 200 ? { ripieghi: x.ripieghi } : {}) });
+      if (errore) { console.error("[agente-lettore]", errore); await rpc("agente_lettore_restituisci", { p_utente: u }).catch(() => {}); return consegna({ no: "guasto" }); }
+      return consegna({ risposta, restano: p.restano, premium: p.premium, ms: Date.now() - t0, costo: dollari, modello: x.modello, ...(x.ripieghi.length && (p.restano || 0) > 200 ? { ripieghi: x.ripieghi } : {}) });
     }
     const cura = b.cura && (p.restano || 0) > 200 ? (b.cura as Record<string, unknown>) : null;       // piu' di 200 al giorno: solo il fondatore
     if (b.cura && !cura) return esci({ no: "accesso" });
@@ -176,7 +208,13 @@ Deno.serve(async (req) => {
     }
     const g = await rpc("agente_lettore_registra", { p: { ...t, dollari, errore: errore || null, libreria: lib && !/guardia\s*:/.test(programma), domanda: d, impronta, parole, lingua: l, programma, ...(sg && generico(programma, nomi, sg.k) ? { sagoma: sg.s, nomi: sg.k } : {}) } });
     if (errore) { console.error("[agente-lettore]", errore); await rpc("agente_lettore_restituisci", { p_utente: u }).catch(() => {});   // una domanda andata a vuoto non conta nel limite
-      return esci(pronta || { no: "guasto" }); }
-    return esci({ programma, gettone: g?.gettone || null, restano: p.restano, premium: p.premium, modello });
+      return consegna(pronta || { no: "guasto" }); }
+    return consegna({ programma, gettone: g?.gettone || null, restano: p.restano, premium: p.premium, modello });
   } catch (e) { console.error("[agente-lettore]", e); return esci({ no: "guasto" }); }
+};
+// v9.760: il lavoro continua anche se il telefono chiude la connessione (app in secondo piano o chiusa)
+Deno.serve((req) => {
+  const p = servi(req);
+  try { (globalThis as unknown as { EdgeRuntime?: { waitUntil: (x: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil(p.catch(() => null)); } catch { /* fuori da Supabase */ }
+  return p;
 });

@@ -13,5 +13,5 @@ self.addEventListener("push",e=>{let d={};
   tag:d.tag||undefined,data:{url:d.url||"/terminale/"}})]));});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||"/terminale/";
  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{
-  for(const c of l)if(c.url.includes("/terminale/")&&"focus" in c){if(c.postMessage)c.postMessage({eb:"notifiche"});return c.focus();}
+  for(const c of l)if(c.url.includes("/terminale/")&&"focus" in c){if(c.postMessage)c.postMessage({eb:u.includes("#agente")?"agente":"notifiche"});return c.focus();}
   return self.clients.openWindow(u);}));});

@@ -232,9 +232,11 @@ def _scarica(url, segno=None):
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return "", segno
-        log.info("feed: %s risponde %s", url.split("/")[2], e.code)
+        log.warning("feed: %s risponde %s", url.split("/")[2], e.code)
+        return None, [segno, f"risponde {e.code}"]                   # il codice finisce in "stato": si vede subito se il portale rifiuta (403), frena (429) o e' guasto (5xx)
     except Exception as e:                                           # noqa: BLE001
-        log.info("feed: %s non risponde (%s)", url.split("/")[2], type(e).__name__)
+        log.warning("feed: %s non risponde (%s)", url.split("/")[2], type(e).__name__)
+        return None, [segno, type(e).__name__]
     return None, segno
 
 
@@ -363,7 +365,8 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
     turno = [k for k in accese if FONTI[k][2] and tocca(k, ora, letto.get(k))]
     with ThreadPoolExecutor(6) as ex:
         esiti = dict(zip(turno, ex.map(lambda k: scarica(FONTI[k][2], vs.get(k) if letto.get(k) else None), turno)))
-    segni = {k: (esiti[k][1] if k in esiti else vs.get(k)) for k in accese if (esiti[k][1] if k in esiti else vs.get(k))}
+    perche = {k: esiti[k][1][1] for k in esiti if esiti[k][0] is None and isinstance(esiti[k][1], list) and len(esiti[k][1]) == 2 and isinstance(esiti[k][1][1], str) and not isinstance(esiti[k][1][0], str)}
+    segni = {k: (esiti[k][1] if k in esiti and k not in perche else vs.get(k)) for k in accese if (esiti[k][1] if k in esiti and k not in perche else vs.get(k))}
     letto.update({k: adesso for k in turno})
     L, stato = {}, {}
     for k in accese:
@@ -371,7 +374,7 @@ def aggiorna(cartella, ora=None, scarica=_scarica, prima=None, parole=None):
         mie = {i: v for i, v in vecchie.items() if v["f"] == k}
         if not testo:                                                # "" = niente di nuovo o non e' il suo turno, None = non risponde: restano le notizie di prima
             L.update(mie)
-            stato[k] = "non e' il suo turno" if k not in esiti else "ferma" if testo is None else "niente di nuovo"
+            stato[k] = "non e' il suo turno" if k not in esiti else "ferma" + (f" ({perche[k]})" if k in perche else "") if testo is None else "niente di nuovo"
             continue
         su, giu = leggi(testo, k, ora)
         stato[k] = f"{len(su)} tenute, {len(giu)} scartate"

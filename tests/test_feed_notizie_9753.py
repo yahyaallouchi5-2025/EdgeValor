@@ -85,6 +85,11 @@ class Feed(unittest.TestCase):
             self.assertEqual(self.giro(parole)["L"], [])
         self.assertNotIn("prova", self.giro(lambda c: None)["segni"])  # senza risposta si rilegge tutto al giro dopo
 
+    def test_il_motivo_di_un_rifiuto_si_vede(self):
+        r = F.aggiorna(tempfile.mkdtemp(), ORA, lambda u, s=None: (None, [s, "risponde 429"]) if "yahoo" in u else ("<rss></rss>", None), prima={"v": 1, "letto": {"eia": (ORA - timedelta(hours=1)).isoformat()}, "segni": {"yahoo": ["x", None]}})
+        self.assertEqual(r["stato"]["yahoo"], "ferma (risponde 429)")
+        self.assertEqual(r["segni"]["yahoo"], ["x", None])             # il segno di prima non si rovina
+
     def test_niente_doppioni(self):
         uff = rss(("Crude oil exports hit record high", "https://a.gov/1", "Thu, 31 Dec 2026 12:00:00 GMT", "Exports doubled this year"))
         # il modello dice: la notizia 2 (giornale, ore 13) e' lo stesso fatto della 1 (ufficiale, ore 12). Resta quella uscita prima

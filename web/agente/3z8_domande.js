@@ -206,7 +206,6 @@
   [/^(?:come|dove|how|where) (?:investono|investe|mettono i soldi|do|does) (?:i |the )?(?:ricchi|miliardari|grandi investitori|rich|billionaires).{0,10}$/,"Quali titoli hanno in comune i grandi investitori?","Which stocks do the major investors share?",6],
   // v9.756 diciottesimo giro
   [/^(?=.*\b(?:quale|quali|che|which|what)\b)(?=.*\b(?:settor[ei]|sectors?)\b)(?=.*\b(?:soffr\w*|perd\w*|penalizzat\w*|danneggiat\w*|suffers?|hurt|loses?)\b)(?=.*\b(?:tass[oi]|rates?)\b).{0,80}$/,"Quali settori soffrono i tassi alti?","Which sectors suffer from high rates?",6],
-  [/^(?:di solito )?(?:quanto (?:dura|durano|tempo dura\w*)|how long (?:does|do)) .{0,18}\b(?:mercat[oi] (?:orso|ribassist\w*|in (?:discesa|ribasso|calo))|bear markets?|falling markets?)\b.{0,16}$/,"Quanto dura in media un ribasso del 20% dell'S&P 500?","How long does a 20% drawdown of the S&P 500 last on average?",0],
   [/^(?:e vero che |davvero |is it true that |is )?(?:a )?(?:gennaio|january) (?:e|is)?.{0,12}\b(?:buon|bel|positiv\w*|migliore|favorevole|good|best|strong)\b.{0,34}$/,"Come va di solito l'S&P 500 a gennaio?","How does the S&P 500 usually do in January?",0],
   [/^(?:il |l |lo )?(?:dax|ftse mib|euro stoxx|cac|ibex|borsa (?:italiana|tedesca|europea)).{0,12}\b(?:car[ao]|convenient\w*|economic\w*|expensive|cheap)\b.{0,16}\b(?:s ?& ?p|nasdaq|wall street|dow|borsa americana|america)\b.{0,8}$/,"Le azioni europee costano meno di quelle americane?","Are European stocks cheaper than American ones?",6],
   // v9.754 sedicesimo giro
