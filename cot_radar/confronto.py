@@ -181,7 +181,8 @@ def esegui(cartella=storico.CARTELLA, log_print=print):
     """Tutto il confronto. Restituisce un dizionario (salvato anche in confronto.json nella cartella)."""
     archivio = {sid: storico.leggi(cartella, sid) for sid in sorted({v[0] for v in PRICES.values()})}
     prezzi = storico.prezzi_usd({k: v for k, v in archivio.items() if v})
-    base = storico.leggi_cot(cartella)
+    from .calcoli import una_per_settimana              # due report a settimana dal 16/12/2026: qui le righe sono settimane
+    base = una_per_settimana(storico.leggi_cot(cartella))
     extra = {n: storico.leggi_extra(n, cartella) for n in ("COMB", "TFF", "DIS")}
     log_print(f"archivi: Legacy {len(base)} righe, " + ", ".join(f"{n} {len(v)}" for n, v in extra.items()))
     if not base or not prezzi:

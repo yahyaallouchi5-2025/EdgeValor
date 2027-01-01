@@ -570,11 +570,15 @@ def build(data_source=load_all, demo=False, sito=False):
         # lungo: cosi' il COT Index (3 anni prima di ogni candela) c'e' dalla prima candela. Mai bloccante.
         try:
             from .analisi import posizioni
+            from .calcoli import una_per_settimana
             from .config import ASSETS as _AS
             # v9.146 niente "from .cot import cot_series" qui: l'import dentro build() rendeva cot_series una variabile
             #   locale e la stagionalita' (riga ~151, prima di qui) falliva con UnboundLocalError dal 29/11. Basta
             #   l'import in cima al file.
-            lunghe = cot_series(storico.leggi_cot()) if os.path.isdir(storico.CARTELLA) else {}
+            # 1/1/2027: l'archivio tiene TUTTE le date e dal 16/12/2026 i report sono due a settimana. Il COT Index del
+            #   grafico (156 righe = 3 anni) e i calcoli dell'agente ("4 settimane") contano le righe come settimane:
+            #   qui si tiene una riga per settimana, come nei punteggi.
+            lunghe = cot_series(una_per_settimana(storico.leggi_cot())) if os.path.isdir(storico.CARTELLA) else {}
             for k_, code_, *_r in _AS:
                 pl = posizioni(lunghe.get(code_) or [])
                 if len(pl) > len(pos.get(k_) or []):

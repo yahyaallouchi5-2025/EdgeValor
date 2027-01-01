@@ -487,7 +487,8 @@ def calcola(cartella=CARTELLA, scarica=True, righe_cot=None, adesso=None):
     if righe_cot is None:
         try:
             from . import storico
-            righe_cot = storico.leggi_cot(cartella)
+            from .calcoli import una_per_settimana          # 1/1/2027: due report a settimana, qui le righe sono settimane
+            righe_cot = una_per_settimana(storico.leggi_cot(cartella))
         except Exception:
             righe_cot = []
     d["cot"] = cot_indici(righe_cot)

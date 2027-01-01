@@ -344,7 +344,7 @@ function disegnaCOT(spec){const box=$("tvcot");try{
  //   massimo, meta', zero, meta', minimo. Nessun elenco fisso da aggiornare.
  const max=Math.max(...f.map(x=>Math.abs(x[1])),0.01),ord=Math.pow(10,Math.floor(Math.log10(max))),mant=max/ord,
   top=+(([1,2,2.5,5,10].find(q=>q>=mant-1e-9)||10)*ord).toPrecision(6),sc=top/2,decS=sc>=1&&sc%1==0?0:(sc*10)%1==0?1:2,W=600,H=200,bw=W/f.length;
- const Yf=v=>H/2-v/top*(H/2-9),ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
+ const Yf=v=>H/2-v/top*(H/2-9),ven=giornoUscitaCot;
  const barre=f.map(([d,v],i)=>{const y0=Yf(Math.max(v,0)),y1=Yf(Math.min(v,0)),recente=i>=f.length-3;
   return `<rect data-i="${i}" x="${(i*bw+bw*.16).toFixed(1)}" y="${y0.toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(y1-y0,1).toFixed(1)}" rx="2"
    fill="${v>=0?"var(--sb)":"var(--ss)"}" opacity="${recente?1:.5}"/>`;}).join("");
@@ -439,10 +439,13 @@ function chiaveCandele(spec){
 /* v9.57 POSIZIONE COT nel tempo per il riquadro "COT" del grafico: la posizione netta di oggi (% open interest, base
    meno quotata per le coppie) e, andando indietro, si tolgono le variazioni settimanali gia' usate dai flussi.
    E' una ricostruzione (la % dell'open interest cambia anche con il totale dei contratti): per la forma, non al decimale. */
+// giorno in cui il report COT diventa pubblico: fino all'8/12/2026 dati del martedi', fuori il venerdi' (+3);
+// dal 14/12/2026 dati del lunedi' fuori il mercoledi' e dati del mercoledi' fuori il venerdi' (+2)
+function giornoUscitaCot(d){return new Date(Date.parse(d+"T12:00Z")+(d>="2026-12-14"?2:3)*864e5).toISOString().slice(0,10);}
 // v9.62 posizione VERA settimana per settimana (D.pos, 3 anni, dal file a richiesta; sul PC anche D.assets[k].pos).
 //   Coppia = base meno quotata (stessa regola del punteggio), strumenti invertiti col segno cambiato. Data = venerdi' d'uscita.
 function storicoPos(spec){const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null;
- const ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
+ const ven=giornoUscitaCot;
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
   const mq=new Map(q);const o=b.filter(x=>mq.has(x[0])).map(x=>[ven(x[0]),+(x[1]-mq.get(x[0])).toFixed(2)]);return o.length?o:null;}
  const s=P(k);if(!s||!s.length)return null;const inv=invDi(k);return s.map(x=>[ven(x[0]),inv?-x[1]:x[1]]);}
@@ -450,7 +453,7 @@ function storicoPos(spec){const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.asset
 //   settimana (terzo valore di D.pos, cot_radar/analisi.posizioni), con le stesse regole della linea degli speculatori:
 //   cambia al venerdi' dell'uscita, coppie = valuta base meno valuta quotata, strumenti invertiti col segno opposto.
 function storicoComm(spec){try{const k=spec.slice(2),P=g=>(D.pos&&D.pos[g])||(D.assets[g]||{}).pos||null;
- const ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);let o;
+ const ven=giornoUscitaCot;let o;
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{},b=P(p.base),q=P(p.quote);if(!b||!q)return null;
   const mq=new Map(q.filter(x=>x[2]!=null).map(x=>[x[0],x[2]]));o=b.filter(x=>x[2]!=null&&mq.has(x[0])).map(x=>[ven(x[0]),+(x[2]-mq.get(x[0])).toFixed(2)]);}
  else{const s=P(k);if(!s)return null;const inv=invDi(k);o=s.filter(x=>x[2]!=null).map(x=>[ven(x[0]),inv?-x[2]:x[2]]);}
@@ -461,7 +464,7 @@ function livelliCOT(spec){try{const st=storicoPos(spec);if(st&&st.length>26)retu
  if(spec[0]=="p"){const p=D.pairs.find(x=>x.pair==k)||{};if(pc(p.base)==null||pc(p.quote)==null)return null;ora=pc(p.base)-pc(p.quote);}
  else{if(pc(k)==null)return null;ora=invDi(k)?-pc(k):pc(k);}
  // il dato e' del MARTEDI' ma si conosce solo il VENERDI' dell'uscita: sul grafico cambia dal venerdi' (niente "senno di poi")
- const ven=d=>new Date(Date.parse(d+"T12:00Z")+3*864e5).toISOString().slice(0,10);
+ const ven=giornoUscitaCot;
  const out=new Array(f.length);let v=ora;for(let i=f.length-1;i>=0;i--){out[i]=[ven(f[i][0]),+v.toFixed(2)];v-=f[i][1];}
  return out;}catch(e){return null;}}
 function usaTV(){const pan=$("tvpannello");pan.classList.add("contv");pan.classList.remove("nostro");$("tvlink").style.display="";
