@@ -101,6 +101,8 @@ try{(function(){const el=$("azioni");if(!el)return;
  // v9.613 (Ya: "non sapevo che erano i prezzi") etichetta della variazione giornaliera: "Oggi" solo se il dato e' di oggi
  //   (prezzo live o chiusura con la data di oggi a Roma); a mercato chiuso o in un festivo dice il giorno vero ("24 dic")
  const MESI_B=T("gen feb mar apr mag giu lug ago set ott nov dic").split(" ");
+ // v9.831 l'anno del rendimento e' quello dell'ultima chiusura DI QUELL'INDICE: il 1° gennaio Mumbai ha scambiato (2027), Wall Street no (2026)
+ const annoIdx=(i,d)=>{const a=String(i.data||d.aggiornato||"").slice(0,4);return /^20\d\d$/.test(a)&&a<String(new Date().getFullYear())?(EB_LANG=="en"?"In ":"Nel ")+a:T("Da gennaio");};
  const giornoIdx=i=>{const l=lv(i),og=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date());
   const gd=l&&l.g!=null?l.gg||og:i.data;if(!gd||gd==og)return T("Oggi");const q=gd.split("-");   /* v9.798 anche il prezzo live porta il suo giorno: l'1 gennaio, a borsa chiusa, scriveva "Oggi" sul dato del 31 dicembre */return (+q[2])+" "+MESI_B[+q[1]-1];};
  function aggiornaLive(){document.querySelectorAll("[data-lvi]").forEach(c=>{const i=ST.dati&&(ST.dati.indici||[]).find(x=>x.t==c.dataset.lvi);if(!i)return;
@@ -269,7 +271,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    <div class="azidx">${d.indici.map(i=>`<div class="card azi${ST.list==i.l?" on":""}" data-l="${i.l}" role="button" tabindex="0"><span title="${esc(i.n)}">${esc(i.n.replace(/ Composite$/,i.n.length>16?"":" Composite"))}</span>
     <b><span data-lvi="${esc(i.t)}">${valIdx(i)}</span><small>${T("punti")}</small></b>${spark(i.sp,(i.v1a||0)>=0?"su":"giu")}
     <dl><div><dt data-lvi="${esc(i.t)}" data-k="e">${giornoIdx(i)}</dt><dd data-lvi="${esc(i.t)}" data-k="g">${varIdx(i)}</dd></div>
-     <div><dt>${/^20\d\d/.test(d.aggiornato||"")&&d.aggiornato.slice(0,4)<String(new Date().getFullYear())?(EB_LANG=="en"?"In ":"Nel ")+d.aggiornato.slice(0,4):T("Da gennaio")}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
+     <div><dt>${annoIdx(i,d)}</dt><dd>${pc(i.vytd)}</dd></div><div><dt>${T("1 anno")}</dt><dd>${pc(i.v1a)}</dd></div></dl></div>`).join("")}</div>
    ${ampiezzaHTML(d.titoli)}
    <div class="m7w" data-m7></div><div class="m7w" data-gi></div><div class="m7w" data-ig></div>${/* v9.01 Magnifiche 7 (22b_mag7.js), prima solo per il fondatore */""}
    <h3 class="vft">Settori${ST.list!="tutti"?` <span class="small">${esc(nomeList(ST.list))}</span>`:""} <details class="info"><summary title="Come leggere i settori" aria-label="Informazioni">i</summary><div><b>Numero grande</b>: rendimento da inizio anno del settore. <b>Barra</b>: quota dei titoli del settore in trend rialzista (prezzo e SMA 50 sopra la SMA 200); piena = 100%. <b>Utili sopra stima</b>: quota delle aziende del settore che nell'ultimo trimestre (conti degli ultimi 100 giorni) hanno superato la stima degli analisti sull'utile per azione; con almeno 3 aziende.<br><b>Beni voluttuari</b>: spese che si possono rimandare (auto, viaggi, lusso, ristoranti). <b>Prima necessità</b>: spese di tutti i giorni (cibo, bevande, igiene, supermercati).</div></details></h3>

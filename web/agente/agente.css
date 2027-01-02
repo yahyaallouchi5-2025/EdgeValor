@@ -46,15 +46,15 @@
 .aga p{margin:0;color:var(--ink2);text-wrap:pretty}.aga p.pri{color:var(--ink);font-size:15px}
 .aga b{color:var(--ink);font-weight:680}.aga b.su,.agnota b.su,.agtip b.su{color:var(--b)}.aga b.giu,.agnota b.giu,.agtip b.giu{color:var(--s)}
 .aga i:not([class]){color:#b8c1cf}
-.agora{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:6px;background:rgba(46,211,192,.13);color:#5fe3d2;font-size:11px;font-weight:700;letter-spacing:.2px;vertical-align:1px}
+.agriga{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:6px;background:rgba(46,211,192,.13);color:#5fe3d2;font-size:11px;font-weight:700;letter-spacing:.2px;vertical-align:1px}
 .aga .agnota2{font-size:12.5px;color:var(--mute)}
 .aga .agdid{font-size:12px;color:var(--mute);margin-top:8px}
 /* passaggi dell'analisi */
 .agpas{font-size:12.5px;color:var(--mute)}.agpas summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none}.agpas summary::-webkit-details-marker{display:none}.agpas .agi{width:14px;height:14px;color:#2ed3c0;stroke-width:2.4}
 .agpas summary:hover{color:var(--ink)}.agpas ol{margin:8px 0 0;padding:0 0 0 7px;list-style:none;border-left:1px solid var(--agl);margin-left:6px}.agpas li{padding:2px 0 2px 12px}
-.agpensa{display:flex;gap:12px;align-items:flex-start;animation:agsu .2s both}.agpensa .agv{width:28px;height:28px}
-.agpensa ol{margin:3px 0 0;padding:0;list-style:none;font-size:13.5px}.agpensa li{color:var(--mute);line-height:1.6}.agpensa li.ok{opacity:.55}
-.agpensa li.ora{background:linear-gradient(90deg,#7f8a9c 20%,#eef1f5 45%,#7f8a9c 70%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:agluce 1.3s linear infinite}
+.agpensa{display:flex;gap:12px;align-items:center;animation:agsu .2s both}.agpensa .agv{width:28px;height:28px}
+.agscorre{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.6}.agscorre span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agscorre span{background:linear-gradient(90deg,#7f8a9c 20%,#eef1f5 45%,#7f8a9c 70%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:agluce 1.3s linear infinite,agpasso .28s ease-out both}
 @keyframes agluce{from{background-position:120% 0}to{background-position:-100% 0}}
 /* pulsanti */
 .agbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
@@ -66,7 +66,7 @@
 .agpoi button:hover,.agx-s button:hover{border-color:#2ed3c0;color:var(--ink);background:rgba(46,211,192,.07)}
 .agx-s{display:flex;flex-wrap:wrap;gap:7px;padding:8px 18px 2px;flex:none}.agx-s:empty{display:none}
 /* v9.760 nuova chat con la scritta, avviso "puoi uscire", proposta delle notifiche, ritorno alla chat di prima */
-.agpensa{flex-wrap:wrap}.agpensa ol{flex:1;min-width:0}.agesci{flex-basis:100%;margin:-6px 0 0;padding-left:40px;box-sizing:border-box;color:var(--mute);font-size:12.8px;line-height:1.45;animation:agsu .3s both}
+@keyframes agpasso{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .agavv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:11px 13px;border:1px solid #29303d;border-radius:14px;color:var(--ink2);font-size:13.4px;line-height:1.45}.agavv .agi{width:18px;height:18px;color:#5fe3d2;flex:none}.agavv span{flex:1;min-width:170px}
 .agprima{display:inline-flex;align-items:center;gap:4px;align-self:center;margin:0 auto 4px;padding:8px 12px;border:0;background:transparent;color:var(--mute);font-family:inherit;font-size:13px;cursor:pointer}.agprima .agi{width:15px;height:15px}.agprima:hover{color:var(--ink)}
 .agpoi p{margin:4px 0 2px;color:var(--ink2);font-size:13.6px}
@@ -217,7 +217,7 @@
 @media (max-width:900px){.agvi-c{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto}}
 .agvi-t{display:flex;align-items:center;gap:10px}.agvi-t .agv{width:27px;height:27px}.agvi-t small{flex:1;color:var(--mute);font-size:12.3px}.agvi-t .agx-b{width:30px;height:30px}
 .agvi-c p{margin:10px 0 13px;color:var(--ink);font-size:15px;line-height:1.5;text-wrap:pretty}.agvi-p{display:flex;gap:5px;margin-bottom:13px}.agvi-p i{flex:1;height:3px;border-radius:3px;background:#2a313e}.agvi-p i.on{background:linear-gradient(90deg,#2ed3c0,#4fa9f0)}.agvi-n{display:flex;justify-content:flex-end;gap:8px}
-@media (prefers-reduced-motion:reduce){.agpz,.agpz i,.ag,.aga>*,.agu,.agpoi,.agpensa,.agnota,.agvi-b,.agvi-c,.agfaro{animation:none!important;transition:none!important}.agpensa li.ora{animation:none;background:none;color:var(--ink)}.aglu b{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.agpz,.agpz i,.ag,.aga>*,.agu,.agpoi,.agpensa,.agnota,.agvi-b,.agvi-c,.agfaro{animation:none!important;transition:none!important}.agscorre span{animation:none!important;background:none;color:var(--ink)}.aglu b{animation:none!important}}
 @media print{.ag,.agnota,.agvisita,.agfaro{display:none!important}}
 /* --- finestre del terminale aperte accanto all'agente (computer): restano nello spazio della pagina */
 @media (min-width:901px){html.agp .cmodal{right:432px}}

@@ -36,6 +36,19 @@ class OraTronca(unittest.TestCase):
         self.assertGreaterEqual(out[ts][1], out[ts][3])
         self.assertNotEqual(ore[ts][3], out[ts][3])                           # l'archivio grezzo non si tocca
 
+    def test_vix(self):
+        """v9.831: il VIX ha lo stesso difetto, ma si muove dieci volte di piu': la soglia minima e' sua."""
+        ore = {}
+        for g in range(40):
+            d = datetime(2026, 6, 1, 8, tzinfo=timezone.utc) + timedelta(days=g)
+            for h in range(8):                                # ogni ora il VIX sale del 2%, quella delle 9 di New York si ferma quasi subito
+                o = 15 * 1.02 ** h
+                c = o * (1.0005 if h == 5 else 1.02)
+                ore[int((d + timedelta(hours=h)).timestamp())] = [o, c, o, c, 60]
+        out, r = orari.ora_tronca("VIX.INDX", ore)
+        self.assertEqual(r["ricostruite"], 40)
+        self.assertEqual(orari.ora_tronca("HSI.INDX", ore)[1]["ricostruite"], 0)          # Tokyo e Hong Kong pausano: non si toccano
+
     def test_dati_buoni_non_si_toccano(self):
         ore = seduta(rotta=False)
         out, r = orari.ora_tronca("GDAXI.INDX", ore)

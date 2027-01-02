@@ -1919,8 +1919,8 @@ def rischio_mese(g, pesi, mese, fino_a):
     """IL MESE DI CALENDARIO della rotazione (es. ottobre) in TUTTI gli anni dello storico, tenendo la composizione
     di oggi: per ogni anno rendimento del mese (dalla chiusura dell'ultimo giorno del mese prima a quella dell'ultimo
     giorno del mese, v6.69) e drawdown massimo
-    DENTRO il mese (dal punto piu' alto al piu' basso). Un mercato non ancora quotato quell'anno conta come
-    liquidita' (o 0 se manca anche quella). fino_a = 'AAAA-MM' della rotazione attuale (esclusa: non e' finita).
+    DENTRO il mese (dal punto piu' alto al piu' basso). v9.831: si parte dal primo anno in cui TUTTI i mercati tenuti
+    hanno un prezzo. Prima un mercato non ancora quotato contava 0: dieci gennai a 0,0% (1993-2002) entravano nella media. fino_a = 'AAAA-MM' della rotazione attuale (esclusa: non e' finita).
     Restituisce {mese, anni: [{a, r, dd}], peggiore, media, positivi, n, dd_max, mercati: [{k, media, pos, n}]}."""
     inizi = {}
     for i, d in enumerate(g.date):
@@ -1934,10 +1934,13 @@ def rischio_mese(g, pesi, mese, fino_a):
         i0, i1 = max(inizi[ym] - 1, 0), inizi[chiavi[j + 1]] - 1
         quote = []                                           # (peso, colonna prezzi) con prezzo noto al via
         for k, w in pesi.items():
-            col = g.p.get(_ticker(k))
-            if not col or col[i0] is None:
-                col = g.p.get(LIQUIDITA[1])
-            quote.append((w, col if col and col[i0] is not None else None))
+            col = g.p.get(_ticker(k)) or g.p.get(LIQUIDITA[1])
+            if col and col[i0] is None:
+                quote = None                                 # mercato non ancora quotato: l'anno non si conta
+                break
+            quote.append((w, col))                           # nessuna serie in archivio (ne' la liquidita'): vale 0
+        if quote is None:
+            continue
         picco, dd, v = 1.0, 0.0, 1.0
         for i in range(i0, i1 + 1):
             v = sum(w * (c[i] / c[i0] if c else 1.0) for w, c in quote) / (sum(pesi.values()) or 1)

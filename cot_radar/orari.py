@@ -60,7 +60,9 @@ PEZZO_1M = 119 * 86400          # limite EODHD per l'intervallo 1m: 120 giorni a
 # v9.801 INDICI EUROPEI: da agosto 2024 la barra oraria della fonte che contiene l'apertura di Wall Street si ferma dopo pochi minuti (ora_tronca).
 #   Si prova a rifarla dalle barre da 5 minuti della stessa fonte: almeno ORA_5M barre su 12, altrimenti resta la chiusura ricavata dall'ora dopo.
 EUROPEI = ("GDAXI.INDX", "FCHI.INDX", "STOXX50E.INDX")
-CONTINUI = EUROPEI + ("GSPC.INDX", "NDX.INDX", "DJI.INDX")     # borse senza pausa a meta' seduta: solo qui un salto tra due ore e' un errore (Tokyo e Hong Kong pausano)
+# v9.831 anche il VIX: la barra delle 9 di New York si ferma (ampiezza 44 punti base contro 320 dell'ora dopo, salto di 94) e cosi' quella delle 14.
+#   Tokyo e Hong Kong restano fuori: misurati gli stessi salti, 1-3 punti base dentro la seduta e 8-16 solo sulla pausa di mezzogiorno, che e' vera
+CONTINUI = EUROPEI + ("GSPC.INDX", "NDX.INDX", "DJI.INDX", "VIX.INDX")     # borse senza pausa a meta' seduta: solo qui un salto tra due ore e' un errore (Tokyo e Hong Kong pausano)
 PEZZO_5M = 590 * 86400          # limite EODHD per l'intervallo 5m: 600 giorni a richiesta
 ORA_5M = 11
 SALTO_VOLTE, SALTO_MIN = 5, 3.0  # salto tra due ore della stessa seduta: anomalia oltre 5 volte il normale del mercato e oltre 3 punti base
@@ -148,7 +150,10 @@ def salti(ore):
     return {k: (median(x), len(x)) for k, x in g.items()}
 
 
-def ore_con_salto(ore):
+MINIMO_SYM = {"VIX.INDX": 25.0}      # v9.831 il VIX si muove dieci volte piu' degli indici: sotto 25 punti base un salto e' normale
+
+
+def ore_con_salto(ore, minimo=SALTO_MIN):
     """[(mese, ora di New York, salto, normale)] delle ore il cui salto mediano supera SALTO_VOLTE volte quello delle altre ore dello stesso mese."""
     from statistics import median
     s, out = salti(ore), []
@@ -156,7 +161,7 @@ def ore_con_salto(ore):
         altre = [y for (m2, h2), (y, n2) in s.items() if m2 == m and h2 != h and n2 >= 8]
         if n >= 8 and len(altre) >= 3:
             norm = median(altre)
-            if x > max(SALTO_MIN, SALTO_VOLTE * norm):
+            if x > max(minimo, SALTO_VOLTE * norm):
                 out.append((m, h, round(x, 1), round(norm, 1)))
     return out
 
@@ -178,7 +183,7 @@ def ora_tronca(sym, ore):
         out[ts] = v
     if sym not in CONTINUI:
         return out, {"ricostruite": 0, "dal": None, "ferme": ferme, "restano": []}
-    rotte = {(m, h) for m, h, _, _ in ore_con_salto(out)}
+    rotte = {(m, h) for m, h, _, _ in ore_con_salto(out, MINIMO_SYM.get(sym, SALTO_MIN))}
     fatte, dal = 0, None
     for ts in sorted(out):
         t, d = datetime.fromtimestamp(ts, ny), out.get(ts + 3600)
@@ -186,7 +191,7 @@ def ora_tronca(sym, ore):
             v = out[ts]
             out[ts] = [v[0], max(v[1], d[0]), min(v[2], d[0]), d[0]] + list(v[4:])
             fatte, dal = fatte + 1, dal or t.strftime("%Y-%m-%d")
-    restano = [list(x) for x in ore_con_salto(out)]
+    restano = [list(x) for x in ore_con_salto(out, MINIMO_SYM.get(sym, SALTO_MIN))]
     if fatte or ferme or restano:
         log.info("orari %s: %d ore interrotte ricostruite dal %s, %d ore ferme tolte, salti rimasti %s", sym, fatte, dal, ferme, restano[:3])
     return out, {"ricostruite": fatte, "dal": dal, "ferme": ferme, "restano": restano}

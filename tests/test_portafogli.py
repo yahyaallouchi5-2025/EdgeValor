@@ -84,6 +84,19 @@ class Portafogli(unittest.TestCase):
         r2 = P.calcola(righe, self.px, cartella=self.dir, scrivi=True, oggi=date(2026, 10, 25))
         self.assertEqual(r2["profili"][0]["live_dal"], rot[0]["data"])
 
+    def test_rischio_del_mese_solo_anni_completi(self):
+        """v9.831: gli anni in cui un mercato tenuto non era ancora quotato non entrano nella media (prima valevano 0,0%)."""
+        giorni, d = [], date(2010, 1, 1)
+        while d < date(2020, 12, 31):
+            if d.weekday() < 5:
+                giorni.append(d.isoformat())
+            d += timedelta(days=1)
+        g = P.Griglia({"SPY": [(x, 100.0 + i * .1) for i, x in enumerate(giorni) if x >= "2014-06-01"],
+                       "SHY": [(x, 100.0) for x in giorni], "GLD": [(x, 100.0 + i * .05) for i, x in enumerate(giorni)]})
+        m = P.rischio_mese(g, {"SP500": 0.5, "GOLD": 0.3, "CASH": 0.2}, "01", "2020-01")
+        self.assertEqual(min(a["a"] for a in m["anni"]), 2015)
+        self.assertTrue(all(a["r"] != 0 for a in m["anni"]))
+
     def test_rischio_del_mese(self):
         # due mercati sintetici: SPY scende del 10% ogni ottobre e risale a novembre, SHY piatto
         giorni, d = [], date(2015, 1, 1)

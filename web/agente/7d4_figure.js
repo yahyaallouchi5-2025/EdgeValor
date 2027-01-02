@@ -60,11 +60,14 @@
   const nomi=new Set(B.map(x=>x[0].toLowerCase()));if(nomi.size!=B.length)return null;const neg=B.some(x=>x[1]<0),u=/^(?:%|€|\$)$/.test(j.u||"")?j.u:"";   // un'unita' in parole sta nel titolo
   return {titolo:j.t+(j.u&&!u&&!j.t.toLowerCase().includes(j.u.toLowerCase())?", "+j.u:""),unita:u,x:B.map(x=>/^\d/.test(x[0])&&!/^(?:19|20)\d\d$/.test(x[0])?tx("a ","at ")+x[0]:x[0]),strati:[{tipo:"barre",nome:j.t||tx("valore","value"),y:B.map(x=>x[1]),colore:neg?"segno":"blu"}]};}
  const fondatore=()=>{try{return document.documentElement.classList.contains("eb-admin");}catch(e){return false;}};   // finche' l'esame dal vivo non e' passato la rete di casa lavora solo per il fondatore (A.scelta.tutti)
+ // i mesi di storia che la domanda chiede per iscritto: "ultimi due anni" = 24, "last 5 years" = 60, "dal 2020". Altrimenti 0
+ const mesiChiesti=q=>{const t=A.norma(q).replace(/['’]/g," "),V={due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,dodici:12,quindici:15,venti:20,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fifteen:15,twenty:20},m=/\b(?:ultim[ie]|last|past)\s+(\d{1,3}|[a-z]+)\s+(ann[io]|mes[ei]|years?|months?)\b/.exec(t),n=m?+m[1]||V[m[1]]||0:0,y=/\b(?:dal|since) ((?:19|20)\d\d)\b/.exec(t);
+  return Math.min(330,n?/^(?:ann|year)/.test(m[2])?n*12:n:y?(new Date().getFullYear()-y[1])*12+new Date().getMonth()+1:0);};
  async function contesto(q,r){if(r.piano||r.premessa||r.forn)return null;   // niente che riguardi la persona parte per il servizio
   const testo=nudo((r.p||[]).join(" ")),chiave=A.norma(q).replace(/[^a-z0-9]+/g," ").trim()+"|"+testo.slice(0,80);if(SCELTE.has(chiave))return SCELTE.get(chiave);
   const L=[];for(const o of A.oggetti(q).O.concat(A.oggetti(testo.slice(0,900)).O,[{t:"m",k:"SP500"}]))if(["m","c","i","f","t"].includes(o.t)&&!/^(?:FEDFUNDS|SOFR)$/.test(o.k)&&!L.some(x=>x.k==o.k))L.push(o);const M=L.slice(0,8),
    // v9.793 prima la rete di casa (7d5_scelta.js): gira sul dispositivo, subito e senza costo. Se non e' sicura, il modello esterno
-   casa=A.scelta&&(A.scelta.tutti||fondatore())?A.scelta.scegli(q,r,M):null,j=casa||(A.lt.scegli?await A.lt.scegli(q,testo,M.map(o=>({k:o.k,n:nudo(S.nomeOgg(o))}))):null);if(!j)return null;
+   casa=A.scelta&&(A.scelta.tutti||fondatore())?A.scelta.scegli(q,r,M):null,j=casa||(A.lt.scegli?await A.lt.scegli(q,testo,M.map(o=>({k:o.k,n:nudo(S.nomeOgg(o))}))):null);if(!j)return null;{const m=mesiChiesti(q);if(m&&j.m!==0)j.m=m;}   // v9.831 "degli ultimi due anni" vale piu' del periodo proposto dal modello
   let w=null;try{if(j.g=="nessuno")w={nessuna:1};else if(j.g=="barre"){const g=barreDaTesto(j,testo);w=g&&A.lt.componi({p:["-"],grafici:[g]});}
    else if(j.g=="tassi"||j.g=="inflazione"||j.g=="curva"){const g=await {tassi,inflazione,curva}[j.g](q);w=g&&A.lt.componi({p:["-"],grafici:[g]});}
    else if(DISEGNI.has(j.g)&&A.di&&A.di.script[j.g]){const O=(j.o||[]).map(k=>M.find(o=>o.k==k)).filter(Boolean),serve={legame:2,base100:2}[j.g]||1;if(O.length>=serve&&!((j.g=="fondi"||j.g=="calore")&&!S.prem())&&(S.prem()||!A.ra||O.every(o=>o.t!="m"||A.ra.aperto(o)))){await A.ta.carica();const og=new Date(),dal=j.m?new Date(Date.UTC(og.getUTCFullYear(),og.getUTCMonth()-j.m,og.getUTCDate())).toISOString().slice(0,10):null,ev=A.banco(DD(),S.lingua()=="en"?"en":"it");w=A.lt.componi(await A.di.script[j.g](ev,{O:O.slice(0,j.g=="base100"?4:serve),P:dal?{dal}:null,N:[],fette:[]}));}}
@@ -72,5 +75,5 @@
   const v=w&&(w.v||[]).filter(x=>x.k!="tab")[0],esito=w&&w.nessuna?{nessuna:1,g:"nessuno"}:v?{v,g:j.g,o:j.o,m:j.m}:null;console.info("[EdgeValor] agente: figura dal contesto,",casa?"rete di casa":"modello",j.g,(j.o||[]).join("+"),j.m||"",esito?"":"(scartata)");
   if(esito){SCELTE.set(chiave,esito);if(SCELTE.size>40)SCELTE.delete(SCELTE.keys().next().value);}return esito;}
  // ACCESO: interruttore dei grafici nuovi, acceso con l'OK di Ya del 1/1/2027. false = le risposte restano senza figura
- A.figure={acceso:true,serieTassi:serie,contesto,barreDaTesto,cifre,scelte:SCELTE,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
+ A.figure={acceso:true,mesiChiesti,serieTassi:serie,contesto,barreDaTesto,cifre,scelte:SCELTE,per,tassi,inflazione,curva,voci:Object.keys(VOCI),VOCI};
 })(typeof globalThis!="undefined"?globalThis:window);
