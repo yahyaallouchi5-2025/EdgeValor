@@ -8883,3 +8883,5 @@ html.pn-a{overflow:hidden}
 .np-stato b{color:var(--ink)}
 .np-rf{display:grid;grid-template-columns:10px minmax(0,1fr) 64px 92px 18px;gap:12px;align-items:center;padding:14px 0}.np-rf>i{width:10px;height:10px;border-radius:3px}.np-rf>b{font-size:15px;font-weight:700}.np-rf>em{font-style:normal;color:var(--mute);font-size:13.5px;text-align:right;font-variant-numeric:tabular-nums}.np-rf>strong{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.np-rf{grid-template-columns:10px minmax(0,1fr) 54px 78px;gap:10px}.np-stato{font-size:13px}}
+.np-num .np-ddq{display:block;margin-top:2px;font-size:12px;color:var(--mute);font-weight:500}
+.np-num .np-ddq:empty{display:none}

@@ -1902,7 +1902,42 @@ def _settimanale(curva):
             sett = s
         else:
             out[-1] = [d, round(x, 2)]
+    if out and out[0][0] != curva[0][0]:                       # v9.840 il primo giorno c'e' sempre: da li' partono rendimento e grafico
+        out.insert(0, [curva[0][0], round(curva[0][1], 2)])
     return out
+
+
+def coerenza(profili, reale_g):
+    """v9.840 LO STESSO NUMERO OVUNQUE: confronta tra loro i valori che la scheda Portafogli mostra in punti diversi. -> elenco delle
+    differenze, vuoto se tutto torna. Gira a ogni aggiornamento: finisce nel log e nel Registro anomalie (50_controlli.js)."""
+    no = []
+
+    def uguali(chi, cosa, a, b, tol=.11):
+        if a is not None and b is not None and abs(a - b) > tol:
+            no.append(f"{chi}: {cosa} {a} / {b}")
+
+    for p in profili:
+        n, t, per, fa = p["id"], p.get("stat") or {}, p.get("periodi") or {}, p.get("fasi") or {}
+        o, tot, anni = t.get("oos") or {}, t.get("totale") or {}, per.get("anni_r") or {}
+        if per.get("oos"):
+            uguali(n, "rendimento dal 2016", round((per["oos"]["f"] - 1) * 100, 1), o.get("totale"))
+            uguali(n, "drawdown dal 2016", per["oos"]["dd"], o.get("maxdd"))
+        c = p.get("curva") or []
+        if c:
+            uguali(n, "rendimento totale", round((c[-1][1] / c[0][1] - 1) * 100, 1), tot.get("totale"), .3)
+        u = per.get("1a")
+        if u and u["dal"][5:] >= "12-29" and p["curva"][-1][0][5:] >= "12-29":      # l'anno solare e "1 anno" coincidono
+            a = p["curva"][-1][0][:4]
+            uguali(n, "1 anno e anno " + a, round((u["f"] - 1) * 100, 1), anni.get(a))
+            uguali(n, "drawdown 1 anno e anno " + a, u["dd"], (per.get("anni") or {}).get(a))
+        scala = [per[k]["dd"] for k in ("1a", "5a", "oos") if per.get(k)] + ([tot["maxdd"]] if tot.get("maxdd") is not None else [])
+        if any(b > a + .11 for a, b in zip(scala, scala[1:])):
+            no.append(f"{n}: un periodo piu' lungo ha un drawdown piu' piccolo {scala}")
+        g = ((reale_g or {}).get("profili") or {}).get(n)
+        if g and fa.get("live"):
+            uguali(n, "live, rendimento", fa["live"]["tot"], round(g["r"][-1], 1))
+            uguali(n, "live, drawdown", fa["live"]["dd"], g["dd"])
+    return no
 
 
 def innesta_live(cp, live):
@@ -1947,7 +1982,10 @@ def rischio_periodi(curva):
     "Simulato", sulle chiusure GIORNALIERE come "Tutto". Prima la pagina li calcolava sulla curva a un punto per settimana e
     perdeva i minimi a meta' settimana (Aggressivo, 5 anni: -8,5% invece di -9,2% dell'8 aprile 2025).
     Le date d'inizio sono le stesse di hDal() in 21_portafogli.js.
-    -> {"1a": {"dd", "vol", "da", "a"}, "5a": ..., "oos": ..., "anni": {"2022": dd dentro l'anno}}"""
+    v9.840 anche il RENDIMENTO: "1 anno" partiva dal primo punto settimanale dentro il periodo (2 gennaio invece del 31 dicembre) e la
+    card diceva +5,7% dove la tabella degli anni diceva +6,9%. Ora ogni periodo parte dall'ultima chiusura fino a quel giorno.
+    -> {"1a": {"f" (valore finale / iniziale), "dal", "base", "dd", "vol", "da", "a"}, "5a": ..., "oos": ..., "anni": {"2022": dd
+    dentro l'anno}, "anni_r": {"2022": rendimento}, "anni_vol": {"2022": volatilita'}}"""
     ult = date.fromisoformat(curva[-1][0])
 
     def indietro(n):
@@ -1968,16 +2006,22 @@ def rischio_periodi(curva):
     out = {}
     for k, dal in (("1a", indietro(1)), ("5a", indietro(5)), ("oos", OOS_DAL)):
         c = [x for x in curva if x[0] >= dal]
+        prima = [x for x in curva if x[0] < dal]
+        if k != "oos" and prima and c and c[0][0] > dal:    # il giorno d'inizio era a mercati chiusi: vale la chiusura prima
+            c = [prima[-1]] + c
         if len(c) < 40:
             continue
         m, da, a = dd(c)
         s = statistiche(c) or {}
-        out[k] = {"dd": round(m * 100, 1), "da": da, "a": a, "vol": s.get("vol")}
-    anni, prima = {}, None
+        out[k] = {"f": round(c[-1][1] / c[0][1], 5), "dal": c[0][0], "base": round(c[0][1], 3), "dd": round(m * 100, 1), "da": da, "a": a, "vol": s.get("vol")}
+    anni, anni_r, anni_vol, prima = {}, {}, {}, None
     for a in sorted({d[:4] for d, _ in curva}):
         c = ([prima] if prima else []) + [x for x in curva if x[0][:4] == a]
-        anni[a], prima = round(dd(c)[0] * 100, 1), c[-1]
-    out["anni"] = anni
+        anni[a], anni_r[a] = round(dd(c)[0] * 100, 1), round((c[-1][1] / c[0][1] - 1) * 100, 1)
+        if len(c) > 40:
+            anni_vol[a] = (statistiche(c) or {}).get("vol")
+        prima = c[-1]
+    out.update(anni=anni, anni_r=anni_r, anni_vol=anni_vol)
     return out
 
 
@@ -2501,7 +2545,7 @@ def serie_reale(lives, sp, dal=None):
     return {"dal": date_[0], "agg": date_[-1], "date": date_, "profili": profili, "sp": s_sp}
 
 
-def allinea_mesi(profili, reale, lives, sp, mostrati):
+def allinea_mesi(profili, reale, lives, sp, mostrati, curve=None):
     """v9.836 UN MESE, UN NUMERO (ispezione del 02/01/2027: dicembre dell'Aggressivo -0,9% nelle Rotazioni, +0,9% nel
     Confronto, +1,2% nel registro). Per i mesi chiusi seguiti dal vivo vale SOLO la traccia reale (rotazioni registrate,
     titoli veri, euro): i mesi chiusi, la tabella per anno, il grafico e il riepilogo contro l'S&P 500 la ricopiano.
@@ -2524,7 +2568,7 @@ def allinea_mesi(profili, reale, lives, sp, mostrati):
             c = confronto_eur(live, sp, base, x["al"])
             if c:
                 x["sp"], x["serie"] = dict(c[1], r=reale["sp"]["r"][i], dd=reale["sp"]["dm"][i]), c[2]
-        p["cfr_sp"] = riepilogo_sp(mostrati.get(p["id"]) or [])
+        p["cfr_sp"] = riepilogo_sp(mostrati.get(p["id"]) or [], (curve or {}).get(p["id"]), sp)
 
 
 def chiusure_in_euro(chiusure, reale):
@@ -2540,10 +2584,12 @@ def chiusure_in_euro(chiusure, reale):
     return out
 
 
-def riepilogo_sp(mesi):
+def riepilogo_sp(mesi, curva=None, sp=None):
     """v8.54 RIEPILOGO in cima alle Rotazioni: i mesi mostrati (chiusi + in corso) messi in fila, portafoglio contro
     S&P 500. Rendimento composto, drawdown peggiore sull'intero tratto (calcolato sulla serie giornaliera concatenata,
-    non il peggiore dei singoli mesi) e quanti mesi il portafoglio ha fatto meglio su rendimento e su drawdown."""
+    non il peggiore dei singoli mesi) e quanti mesi il portafoglio ha fatto meglio su rendimento e su drawdown.
+    v9.840 con le due curve giornaliere in euro il conto e' continuo: novembre 2026 parte dal 2 (prima rotazione registrata) e mettendo in
+    fila i mesi si perdeva la seduta tra il 30 ottobre e il 2 novembre (S&P 500 +19,7% invece di +18,7%)."""
     mesi = [m for m in mesi if m.get("serie") and m.get("sp")]
     if len(mesi) < 2:
         return None
@@ -2558,6 +2604,9 @@ def riepilogo_sp(mesi):
                 dd = min(dd, w / picco - 1)
             v = base * (1 + m["serie"][-1][col] / 100)
         out[k] = {"r": round((v - 1) * 100, 1), "dd": round(dd * 100, 1)}
+    c = confronto_eur(curva, sp, out["dal"], out["al"]) if curva and sp else None
+    if c:
+        out["port"], out["sp"], out["serie"] = {"r": c[0][0], "dd": c[0][1]}, c[1], c[2]
     out["meglio_r"] = sum(1 for m in mesi if m["r"] > m["sp"]["r"])
     out["meglio_dd"] = sum(1 for m in mesi if m["dd"] > m["sp"]["dd"])
     return out
@@ -2824,6 +2873,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     out_prof, composizioni, comp_reg = [], {}, {}
     corrente, chiusi = [], {}
     mostrati_di = {}                                    # v9.836 mesi del riepilogo, da riallineare alla traccia reale
+    curve_di = {}                                       # v9.840 curva giornaliera di ogni profilo (riepilogo contro l'S&P 500)
     lives = {}                                          # v9.41 curve live dei profili (box "Traccia reale")
     # i 5 titoli del mese della rotazione (registrati dal vivo da satellite.py; prima del live: ultima scelta simulata)
     mese_rot = (attesa or g.date[ultimo_rib])[:7]
@@ -2868,7 +2918,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                 q = {k: w for k, w in pp.items() if k != "BTC"}
                 q["CASH"] = round(q.get("CASH", 0) + pp.get("BTC", 0), 4)
                 piani_nb[i_] = q
-            st_nb = statistiche(simula_prudente(g, piani_nb, giorni[0], sostituisci={"AZ": "SPY"}, fx=fxp, tassi=tep), liq)
+            curva_nb = simula_prudente(g, piani_nb, giorni[0], sostituisci={"AZ": "SPY"}, fx=fxp, tassi=tep)
+            st_nb = statistiche(curva_nb, liq)
             senza_btc = {"cagr": st_nb.get("cagr"), "maxdd": st_nb.get("maxdd"), "quota": round(prof["base"]["BTC"] * (1 - prof.get("az", 0)) * 100, 1)} if st_nb else None
         # v7.6 versione compatta: stesso motore con il Nasdaq unito all'S&P 500 (solo se il profilo lo ha)
         compatto = None
@@ -2901,6 +2952,10 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
                 live = simula_prudente(g, pl, min(pl), fx=fxp, tassi=tep)      # live: titoli veri, in euro
         lives[prof["id"]] = live                                               # v9.41 traccia reale (home)
         cp = innesta_live(cp, live)                                            # v9.838 dopo l'avvio vale il registro
+        curve_di[prof["id"]] = cp                                              # v9.840 per il riepilogo contro l'S&P 500
+        if senza_btc and live:                                                 # v9.840 stessa fine (il registro) nei due conti
+            st_nb = statistiche(innesta_live(curva_nb, live), liq) or {}
+            senza_btc.update(cagr=st_nb.get("cagr"), maxdd=st_nb.get("maxdd"))
         # MESE IN CORSO: dal giorno di rotazione (ingresso alla chiusura) a oggi, con i prezzi a fine giornata (EOD).
         # In attesa il mese nuovo non e' ancora iniziato: zero giorni, nessun risultato.
         r_m, dd_m = (0.0, 0.0) if attesa else mese_tratto(curva, giorni[0], ultimo_rib, len(g.date) - 1)
@@ -3057,7 +3112,11 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         chiusure = chiusure + [c for c in chiusi.values() if c["al"] == g.date[-1] and
                                not any(x["dal"] == c["dal"] for x in chiusure)]
     reale_m = traccia_reale(lives, sp_p, LIVE_V3_DAL, oggi)
-    allinea_mesi(out_prof, reale_m, lives, sp_p, mostrati_di)
+    allinea_mesi(out_prof, reale_m, lives, sp_p, mostrati_di, curve_di)
+    reale_gg = serie_reale(lives, sp_p, LIVE_V3_DAL)
+    diversi = coerenza(out_prof, reale_gg)
+    for riga in diversi:
+        log.warning("portafogli: due numeri diversi per lo stesso dato: %s", riga)
     avviso = controlla_prezzi(px, oggi)
     if avviso:          # ERRORE nel registro: l'admin riceve la mail (job "avviso-admin"), l'utente vede l'avviso
         log.error("portafogli: prezzi Yahoo non aggiornati dal %s (%s); falliti in questo giro: %s",
@@ -3069,7 +3128,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         "dal": g.date[giorni[0]], "oos_dal": OOS_DAL, "fonte": "Yahoo Finance (prezzi rettificati)",
         "profili": out_prof, "chiusure": chiusure_in_euro(chiusure, reale_m),
         "reale": reale_m,   # v9.41 mesi chiusi dal vivo, per la home pubblica
-        "reale_g": serie_reale(lives, sp_p, LIVE_V3_DAL),   # v9.191 andamento giornaliero dal registro (Dashboard, Premium)
+        "coerenza": diversi, "reale_g": reale_gg,   # v9.191 andamento giornaliero dal registro (Dashboard, Premium)
         # v6.87: benchmark misurato come i portafogli (euro, acquisto prudente)
         # v8.52 (decisione di Ya): il riferimento del grafico e della tabella e' l'S&P 500, non piu' il 60/40.
         #   E' lo stesso riferimento di beta e alfa in "Rischio e costi": un solo metro di paragone in tutta la pagina.

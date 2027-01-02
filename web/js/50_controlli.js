@@ -61,6 +61,7 @@
   ["Portafogli, righe dell'allocazione",()=>{const s=np();return s&&s.righe!=null?String(s.righe):null;},()=>String(document.querySelectorAll(".np-r").length)],
   ["Portafogli, pesi che sommano 100",()=>{const s=np();return s&&s.righe!=null?"100":null;},()=>{const t=[...document.querySelectorAll("[data-npp]")].reduce((a,e)=>a+ +e.dataset.npp,0);return Math.abs(t-100)<=.5?"100":fx(t,1);}],
   ["Portafogli, importi più avanzo = capitale",()=>{const s=np();return s&&s.righe!=null?String(s.capitale):null;},()=>{const s=np();return Math.abs(s.soldi-s.capitale)<=2?String(s.capitale):fx(s.soldi,0);}],
+  ["Portafogli, stesso numero in ogni punto",()=>D.port&&D.port.coerenza?"0":null,()=>String(D.port.coerenza.length?D.port.coerenza.join(" ; "):0)],   // v9.840 elenco da portafogli.coerenza()
   ["Portafogli, dal vivo",()=>{const s=np();return s&&s.vivo?s.vivo.map(pcN).join(" "):null;},()=>q(".np-g i:not([hidden])")?np().vivo.map(pcN).join(" "):[...document.querySelectorAll("[data-npv]")].map(e=>e.textContent).join(" ")],
   // --- Mercati (41_hub_mercati.js): il numero di ogni card contro il dato. "hx" = numeri della card, null se la pagina non e' aperta
   ["Mercati, card presenti",()=>hub()?"tutte":null,()=>document.querySelectorAll("#mercati .hx-c").length>=7?"tutte":"poche"],

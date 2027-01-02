@@ -952,8 +952,8 @@ Object.assign(EB_EN,{
 ": somma dei mesi positivi divisa per la somma dei mesi negativi (sopra # i guadagni superano le perdite).": ": sum of positive months divided by the sum of negative months (above # gains exceed losses).",
 ": quota tenuta in liquidità al tasso BCE quando un mercato è sotto la sua media a 200 giorni.": ": share held in cash at the ECB rate when a market is below its 200-day average.",
 ": quota tenuta in liquidità al tasso BCE quando un mercato è sotto la sua media a # giorni.": ": share held in cash at the ECB rate when a market is below its #-day average.",
-"Quanto oscilla il portafoglio in un anno, calcolata dai mesi dell'anno.": "How much the portfolio fluctuates in a year, calculated from the year's months.",
-"Il calo più ampio dal punto più alto dell'anno, misurato a fine mese.": "The largest drawdown from the year's high, measured at month end.",
+"Quanto oscilla il portafoglio in un anno, calcolata dalle chiusure giornaliere.": "How much the portfolio fluctuates in a year, calculated from daily closes.",
+"Il calo più ampio dal punto più alto dell'anno, sulle chiusure giornaliere.": "The largest drawdown from the year's high, on daily closes.",
 "Correlazione con Conservativo": "Correlation with Conservative",
 "Correlazione con Aggressivo": "Correlation with Aggressive",
 

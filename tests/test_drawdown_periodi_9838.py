@@ -57,6 +57,43 @@ class Periodi(unittest.TestCase):
         self.assertEqual(f["ver"]["da"][:4], "2016")
         self.assertEqual(P.innesta_live(c, None), c)
 
+    def test_un_anno_parte_dalla_chiusura_giusta(self):
+        """1 anno al 31 dicembre = anno solare: stesso rendimento e stesso drawdown nella card Simulato e nella tabella degli anni."""
+        c = curva()
+        r = P.rischio_periodi(c)
+        self.assertEqual(r["1a"]["dal"], "2025-12-31")
+        self.assertEqual(round((r["1a"]["f"] - 1) * 100, 1), r["anni_r"]["2026"])
+        self.assertEqual(r["1a"]["dd"], r["anni"]["2026"])
+
+    def test_coerenza(self):
+        """Il controllo automatico tace quando i numeri tornano e parla quando uno solo cambia."""
+        c = curva()
+        p = {"id": "x", "stat": {"totale": P.statistiche(c), "oos": P.statistiche(P._tagli(c, dal=P.OOS_DAL))}, "curva": P._settimanale(c),
+             "periodi": P.rischio_periodi(c), "fasi": P.fasi(c, "2026-11-02")}
+        live = [x for x in c if x[0] >= "2026-11-02"]
+        g = P.serie_reale({"x": live}, live, "2026-11-02")
+        self.assertEqual(P.coerenza([p], g), [])
+        p["periodi"]["oos"]["dd"] += 1
+        self.assertTrue(P.coerenza([p], g))
+
+    def test_riepilogo_senza_buchi(self):
+        """Il primo mese dal vivo parte dal giorno della rotazione: il riepilogo non deve perdere la seduta di mezzo."""
+        c = curva()
+        mesi = [{"serie": [[a, 0, 0], [b, 1, 1]], "sp": {"r": 1, "dd": 0}, "r": 1, "dd": 0} for a, b in (("2026-09-30", "2026-10-30"), ("2026-11-02", "2026-11-30"))]
+        d = dict(c)
+        r = P.riepilogo_sp(mesi, c, c)
+        self.assertEqual(r["port"]["r"], round((d["2026-11-30"] / d["2026-09-30"] - 1) * 100, 1))
+
+    def test_ogni_riga_ha_il_suo_isin(self):
+        """Composizione in vigore e composizione nuova: ogni mercato dei profili ha uno strumento con ISIN, e la pagina apre tutte e due le liste."""
+        for p in P.PROFILI:
+            for k in p["base"]:
+                self.assertRegex(P.STRUMENTI_UE[k][1], r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$", k)
+        with open("web/js/21_portafogli.js", encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn("npDettPrima(a,", js)
+        self.assertNotIn("np-ferme", js)
+
 
 if __name__ == "__main__":
     unittest.main()

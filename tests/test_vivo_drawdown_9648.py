@@ -30,8 +30,8 @@ class VivoDrawdown(unittest.TestCase):
         self.assertTrue(all(x <= 0 for x in d))
     def test_striscia_nella_card(self):
         s = leggi("web/js/21_portafogli.js")
-        self.assertIn("function npVivoDD(S){if(S.p.length<5)return \"\";", s)          # registro troppo corto: niente striscia
-        self.assertIn("${npVivoDD(S)}<div class=\"np-x\">", s)                         # tra il grafico e le date
+        self.assertIn("function npVivoDD(S,id){if(S.p.length<5)return \"\";", s)          # registro troppo corto: niente striscia
+        self.assertIn("${npVivoDD(S,p.id)}<div class=\"np-x\">", s)                         # tra il grafico e le date
         self.assertEqual(s.count(">Drawdown</span><span class=\"np-ddn\">"), 1)        # etichetta una volta sola
     def test_mirino_segue_la_striscia(self):
         s = leggi("web/js/21_portafogli.js")
