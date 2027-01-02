@@ -217,6 +217,7 @@ class TestCacheECalcolo(unittest.TestCase):
             def giu():
                 raise OSError("giu'")
             vera_att = E.scarica_attivita                     # v9.374 anche produzione e vendite: mai la rete nei test
+            veri_cambi, E.scarica_cambi = E.scarica_cambi, giu  # v9.827 e i cambi della Fed
             E.scarica_cli = E.scarica_disoccupazione = E.scarica_inflazione = E.scarica_tassi = E.scarica_attivita = giu
             E.scarica_inflazione_ufficiale = lambda: veri[4](g, p, OGGI)
             try:
@@ -224,6 +225,7 @@ class TestCacheECalcolo(unittest.TestCase):
             finally:
                 (E.scarica_cli, E.scarica_disoccupazione, E.scarica_inflazione, E.scarica_tassi, E.scarica_inflazione_ufficiale) = veri
                 E.scarica_attivita = vera_att
+                E.scarica_cambi = veri_cambi
             self.assertEqual(max(c["cpi_uff"]["XM"]), "2026-11")     # Eurostat ha risposto: aggiornata
             self.assertEqual(c["cpi_uff"]["GB"], ieri["GB"])           # ONS caduta: resta la copia di ieri
             self.assertIn("cli", c)                                     # le altre fonti cadute non cancellano nulla
@@ -240,7 +242,7 @@ class TestRecupero(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 completa = {c: {"2026-10": 3.0} for c in ("XM", "GB", "CA", "AU")}
                 base = {"agg": "2026-12-12T10:00+00:00", "cli": {"USA": {}}, "cpi": {"US": {}}, "une": {"EA": {}},
-                        "tassi": {"x": {}}, "cpi_uff": completa, "att": {}}
+                        "tassi": {"x": {}}, "cpi_uff": completa, "att": {}, "cambi": {}}
                 with open(os.path.join(d, E.FILE), "w") as f:
                     json.dump(base, f)
 

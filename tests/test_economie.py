@@ -54,6 +54,7 @@ class Cache(unittest.TestCase):
             with open(os.path.join(d, EC.FILE), "w") as fh:
                 json.dump({"agg": "2020-01-01T00:00+00:00", "cli": {"USA": {"2020-01": 100}}}, fh)
             vero = (EC.scarica_cli, EC.scarica_disoccupazione, EC.scarica_inflazione)
+            vero_c, EC.scarica_cambi = EC.scarica_cambi, lambda: {"CNY": [7.0, "2026-11-06"]}
             EC.scarica_cli = lambda get=None: (_ for _ in ()).throw(OSError("giu"))
             EC.scarica_disoccupazione = lambda get=None, oggi=None: {}
             EC.scarica_inflazione = lambda get=None: {"US": {"2020-01": 2.0}}
@@ -61,8 +62,20 @@ class Cache(unittest.TestCase):
                 c = EC.aggiorna_cache(d, adesso=datetime(2026, 11, 9, tzinfo=timezone.utc))
             finally:
                 EC.scarica_cli, EC.scarica_disoccupazione, EC.scarica_inflazione = vero
+                EC.scarica_cambi = vero_c
             self.assertEqual(c["cli"], {"USA": {"2020-01": 100}})   # CLI giu': resta la copia
             self.assertEqual(c["cpi"], {"US": {"2020-01": 2.0}})
+            self.assertEqual(c["cambi"], {"CNY": [7.0, "2026-11-06"]})
+
+    def test_cambi_della_fed(self):
+        """v9.827 l'ultimo valore vero di ogni serie: il punto dei giorni di festa si salta, una serie muta resta fuori."""
+        def get(url, timeout=60):
+            if "DEXTAUS" in url:
+                raise OSError("giu'")
+            return "observation_date,X\n2026-12-23,7.01\n2026-12-24,7.0234\n2026-12-25,.\n"
+        c = EC.scarica_cambi(get=get, oggi=datetime(2027, 1, 2, tzinfo=timezone.utc))
+        self.assertEqual(c["CNY"], [7.0234, "2026-12-24"])
+        self.assertNotIn("TWD", c)
 
 
 if __name__ == "__main__":

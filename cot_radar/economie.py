@@ -406,6 +406,36 @@ def curva_10_3(lungo, breve, anni=5):
             "serie": [x for x in s if x[0] >= dal], "ult_inv": inv[-1] if inv else None}
 
 
+# v9.827 CAMBI CHE IL TERMINALE NON QUOTA (banca dati ufficiale della Fed, serie H.10, unita' per un dollaro). Servono a una
+#   cosa sola: confrontare il prezzo di un titolo con i conti scritti in un'altra valuta (Tencent e' quotata in dollari
+#   di Hong Kong e pubblica i conti in yuan). Non sono un mercato del terminale e non si mostrano come quotazione.
+CAMBI_FED = {"CNY": "DEXCHUS", "TWD": "DEXTAUS", "HKD": "DEXHKUS", "INR": "DEXINUS", "KRW": "DEXKOUS",
+             "DKK": "DEXDNUS", "SEK": "DEXSDUS", "NOK": "DEXNOUS"}
+
+
+def scarica_cambi(get=_get, oggi=None):
+    """{"CNY": [unita' per un dollaro, "AAAA-MM-GG"]}: l'ultimo valore pubblicato di ogni serie (una che non risponde
+    resta fuori, le altre restano valide)."""
+    da = ((oggi or datetime.now(timezone.utc)) - timedelta(days=45)).strftime("%Y-%m-%d")
+    out = {}
+    for val, serie in CAMBI_FED.items():
+        try:
+            righe = _righe(get(URL_FRED_CSV.format(serie=serie) + "&cosd=" + da, timeout=60))
+        except Exception as e:
+            log.warning("economie: cambio %s non scaricato (%s)", val, e)
+            continue
+        for r in righe:
+            vals = list(r.values())
+            try:
+                v = float(vals[1])
+            except (TypeError, ValueError, IndexError):   # "." = giorno di festa
+                continue
+            if v > 0:
+                out[val] = [round(v, 4), str(vals[0])[:10]]
+    log.info("economie: cambi della Fed letti %d su %d", len(out), len(CAMBI_FED))
+    return out
+
+
 def aggiorna_cache(cartella, scarica=True, adesso=None):
     """Legge storico/economie.json e, se ha piu' di RIFAI_ORE ore, riscarica le fonti (ognuna isolata:
     se una fallisce resta la sua copia precedente). Restituisce il dizionario della cache."""
@@ -427,6 +457,8 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
     if not cache.get("tassi"):                          # v9.259 cache di prima delle curve: si riscarica subito
         fresca = False
     if "cpi_uff" not in cache:                          # v9.372 cache di prima delle fonti ufficiali: si riscarica subito
+        fresca = False
+    if "cambi" not in cache:                          # v9.827 cache di prima dei cambi della Fed: si riscarica subito
         fresca = False
     if "att" not in cache:                              # v9.374 cache di prima di produzione e vendite: si riscarica subito
         fresca = False
@@ -461,10 +493,10 @@ def aggiorna_cache(cartella, scarica=True, adesso=None):
     if scarica and not fresca:
         for chiave, fn in (("cli", scarica_cli), ("une", scarica_disoccupazione), ("cpi", scarica_inflazione),
                            ("tassi", scarica_tassi), ("cpi_uff", scarica_inflazione_ufficiale),
-                           ("att", scarica_attivita)):
+                           ("att", scarica_attivita), ("cambi", scarica_cambi)):
             try:
                 dati = fn()
-                if chiave in ("cpi_uff", "att"):        # v9.372 fonte per fonte: chi non risponde oggi tiene la copia di ieri
+                if chiave in ("cpi_uff", "att", "cambi"):        # v9.372 fonte per fonte: chi non risponde oggi tiene la copia di ieri
                     cache[chiave] = dict(cache.get(chiave) or {}, **(dati or {}))
                 elif dati:
                     cache[chiave] = dati
@@ -769,6 +801,8 @@ def calcola(fred, cartella=None, scarica=True):
     if not out:
         return None
     res = {"economie": out, "agg": cache.get("agg")}
+    if cache.get("cambi"):
+        res["cambi"] = cache["cambi"]                   # v9.827 usati dall'Agente per il P/E delle aziende con conti in altra valuta
     try:                                             # v7.40 ciclo del debito USA (debito.py): riga in piu', mai bloccante
         from . import debito
         deb = debito.calcola(cartella, scarica_ora=scarica)
