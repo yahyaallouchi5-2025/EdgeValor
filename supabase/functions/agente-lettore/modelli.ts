@@ -8,7 +8,7 @@ import { LEGGI_CONTROLLO } from "./leggi.ts";
 // FERMO: chiave non valida o crediti finiti = 30 minuti di riposo, troppe richieste o guasto = 1 minuto; intanto risponde il successivo.
 export type Uso = { t_in: number; t_cache: number; t_scritti: number; t_out: number };
 export type Pagina = { u: string; t: string };
-export type Esito = { testo: string; uso: Uso; dollari: number; stop: string; modello: string; errore: string; ripieghi: string[]; ricerche?: number; pagine?: Pagina[]; citati?: string };
+export type Esito = { testo: string; uso: Uso; dollari: number; stop: string; modello: string; errore: string; ripieghi: string[]; ricerche?: number; pagine?: Pagina[]; citati?: string; trovate?: string[] };
 type Modello = { id: string; servizio: boolean; chiave: string; nome: () => string; url: string; prezzi: { in: number; cache: number; scritti: number; out: number } };
 export const MODELLI: Modello[] = [
   { id: "haiku", servizio: true, chiave: "ANTHROPIC_API_KEY", nome: () => "claude-haiku-5-5", url: "https://api.anthropic.com/v1/messages", prezzi: { in: 0.10, cache: 0.01, scritti: 0.20, out: 0.50 } },
@@ -32,7 +32,7 @@ const vuoto = (): Uso => ({ t_in: 0, t_cache: 0, t_scritti: 0, t_out: 0 });
 
 // v9.761 Haiku 5.5 ragiona anche se non glielo si chiede, e il ragionamento consuma max_tokens: il giudice (400) restava senza parole proprio sui casi dubbi e la risposta passava. Ora "" spegne davvero il ragionamento
 // una chiamata a un modello. `sforzo`: "" = nessun ragionamento, "low" / "medium" = quanto ragiona prima di scrivere
-async function una(m: Modello, sistema: string, testo: string, max: number, sforzo: string, ms: number, cerca = 0): Promise<{ testo: string; uso: Uso; stop: string; errore: string; riposo: number; ricerche?: number; pagine?: Pagina[]; citati?: string }> {
+async function una(m: Modello, sistema: string, testo: string, max: number, sforzo: string, ms: number, cerca = 0): Promise<{ testo: string; uso: Uso; stop: string; errore: string; riposo: number; ricerche?: number; pagine?: Pagina[]; citati?: string; trovate?: string[] }> {
   const k = Deno.env.get(m.chiave) || "", uso = vuoto();
   const claude = m.chiave == "ANTHROPIC_API_KEY";
   const corpo = claude
@@ -54,9 +54,9 @@ async function una(m: Modello, sistema: string, testo: string, max: number, sfor
         const P = new Map<string, string>(), cit = T.flatMap((x) => (x.citations || []) as Record<string, any>[]).filter((c) => ufficiale(String(c.url || "")));
         cit.forEach((c) => P.set(c.url, String(c.title || "").slice(0, 120)));
         const trovate = C.filter((x) => x.type == "web_search_tool_result" && Array.isArray(x.content)).flatMap((x) => x.content as Record<string, any>[]).filter((c) => ufficiale(String(c.url || "")));
-        const testoUnito = T.map((x) => x.text).join(""), dette = new Set([...testoUnito.matchAll(/https:\/\/[^\s"'\\)\]]+/g)].map((m) => m[0]));
-        trovate.filter((c) => dette.has(c.url)).forEach((c) => P.set(c.url, String(c.title || "").slice(0, 120)));
-        return { testo: testoUnito, uso, stop: j.stop_reason || "", errore: j.stop_reason == "pause_turn" ? "ricerca non finita" : "", riposo: 0, ricerche: u.server_tool_use?.web_search_requests || 0, pagine: [...P].slice(0, 4).map(([x, t]) => ({ u: x, t })), citati: cit.map((c) => String(c.cited_text || "")).join("\n").slice(0, 4000) };
+        const nudo = (u: string) => u.replace(/^https?:\/\/(?:www\.)?/, "").replace(/[#?].*$/, "").replace(/\/+$/, "").toLowerCase(), testoUnito = T.map((x) => x.text).join(""), dette = new Set([...testoUnito.replace(/\\\//g, "/").matchAll(/(?:https?:\/\/|www\.)[^\s"'\\)\]]+/g)].map((m) => nudo(m[0].startsWith("www.") ? "https://" + m[0] : m[0])));
+        trovate.filter((c) => dette.has(nudo(String(c.url)))).forEach((c) => P.set(c.url, String(c.title || "").slice(0, 120)));
+        return { testo: testoUnito, uso, stop: j.stop_reason || "", errore: j.stop_reason == "pause_turn" ? "ricerca non finita" : "", riposo: 0, ricerche: u.server_tool_use?.web_search_requests || 0, pagine: [...P].slice(0, 4).map(([x, t]) => ({ u: x, t })), citati: cit.map((c) => String(c.cited_text || "")).join("\n").slice(0, 4000), trovate: trovate.map((c) => String(c.url)).slice(0, 20) };
       }
       return { testo: T.map((x) => x.text).join("\n"), uso, stop: j.stop_reason || "", errore: "", riposo: 0 };
     }
@@ -78,7 +78,7 @@ export async function chiedi(sistema: string, testo: string, o: { max: number; s
     if (i && resta < 5000) break;
     // chi ha una riserva alle spalle non puo' consumare tutto il tempo: alla riserva restano almeno 8 secondi, se il tempo totale lo permette
     const r = await una(m, sistema, testo, o.max, o.sforzo || "", i < L.length - 1 && resta > 20000 ? resta - 8000 : resta, o.cerca || 0), u = r.uso, z = m.prezzi;
-    ultimo = { testo: r.testo, uso: u, dollari: ultimo.dollari + (u.t_in * z.in + u.t_cache * z.cache + u.t_scritti * z.scritti + u.t_out * z.out) / 1e6 + (r.ricerche || 0) * COSTO_RICERCA, stop: r.stop, modello: m.id, errore: r.errore, ripieghi, ricerche: r.ricerche || 0, pagine: r.pagine || [], citati: r.citati || "" };
+    ultimo = { testo: r.testo, uso: u, dollari: ultimo.dollari + (u.t_in * z.in + u.t_cache * z.cache + u.t_scritti * z.scritti + u.t_out * z.out) / 1e6 + (r.ricerche || 0) * COSTO_RICERCA, stop: r.stop, modello: m.id, errore: r.errore, ripieghi, ricerche: r.ricerche || 0, pagine: r.pagine || [], citati: r.citati || "", trovate: r.trovate || [] };
     if (!r.errore) return ultimo;
     if (r.riposo) FERMI.set(m.id, Date.now() + r.riposo);
     ripieghi.push(`${m.id}: ${r.errore}`);

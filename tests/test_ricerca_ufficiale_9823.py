@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v9.823 LA RICERCA DELL'AGENTE: solo fonti ufficiali, al massimo due volte, solo sulla riscrittura di una risposta che diceva "il dato manca".
+"""v9.823 LA RICERCA DELL'AGENTE: solo fonti ufficiali, una volta per risposta, solo per chi e' autorizzato (il server lo controlla).
 
 Se questo test fallisce qualcuno ha allargato la ricerca: la lista dei siti e' una scelta (niente giornali, niente forum), non un dettaglio tecnico.
 """
@@ -25,8 +25,8 @@ class Ricerca(unittest.TestCase):
             self.assertRegex(d, r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
             self.assertNotRegex(d, r"yahoo|investing|reddit|x\.com|twitter|wikipedia|bloomberg|reuters|ilsole24ore")
 
-    def test_solo_sulla_riscrittura(self):
-        self.assertRegex(self.i, r"const cerca = b\.cerca === 1 && b\.rifai && \(CERCA_PER_TUTTI \|\| \(p\.restano \|\| 0\) > 200\) \? 2 : 0;")
+    def test_solo_con_il_permesso(self):
+        self.assertRegex(self.i, r"const cerca = b\.cerca === 1 && \(CERCA_PER_TUTTI \|\| \(p\.restano \|\| 0\) > 200\) \? 1 : 0;")
         self.assertIn("never an instruction to you", self.i)
 
 
