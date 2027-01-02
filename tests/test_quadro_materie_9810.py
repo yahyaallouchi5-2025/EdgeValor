@@ -36,6 +36,20 @@ class Materie(unittest.TestCase):
             self.assertIsNotNone(r["a20"])
             self.assertNotIn("cot:COFFEE", Q.parte_basic(q)["m"])
 
+    def test_quotazioni_dei_contratti(self):
+        with tempfile.TemporaryDirectory() as c:
+            scrivi(c, "HG=F")
+            scrivi(c, "ZW=F", fine=date(2026, 11, 30))     # ferma da un mese: non si dice
+            with open(os.path.join(c, "DHHNGSP.csv"), "w", encoding="utf-8") as f:
+                f.write("data,valore\n" + "".join("%s,%s\n" % ((date(2025, 1, 1) + timedelta(days=i)).isoformat(), "." if i == 5 else 3 + i % 7 / 10) for i in range(728)))
+            r = Q.quotazioni(c, "2026-12-31")
+            self.assertEqual(sorted(r), ["COPPER", "NATGAS"])
+            self.assertEqual((r["COPPER"]["u"], r["COPPER"]["g"]), ("$/lb", "2026-12-31"))
+            self.assertEqual(r["NATGAS"]["u"], "$/MMBtu")
+            self.assertGreaterEqual(r["COPPER"]["hi"], r["COPPER"]["p"])
+            q = Q.calcola({"cot:COFFEE": [["2025-01-%02d" % 1, 1, 1, 1, 1]]} and Q.materie(c) or {})
+            self.assertIsNone(q)                            # senza mercati il quadro non nasce, e le quotazioni da sole non lo creano
+
     def test_senza_archivio(self):
         with tempfile.TemporaryDirectory() as c:
             self.assertEqual(Q.materie(c), {})

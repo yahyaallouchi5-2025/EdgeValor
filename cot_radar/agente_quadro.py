@@ -123,6 +123,43 @@ def materie(cartella=None):
     return out
 
 
+# v9.816 IL PREZZO VERO DI RAME, CEREALI, ZUCCHERO, BENZINA E GAS. Il terminale li segue con un ETF, che da' le variazioni ma non il prezzo: a "quanto costa il rame?" l'agente rispondeva
+# "non ho la quotazione", mentre la chiusura del contratto e' gia' nel nostro archivio (storico/yahoo; per il gas il prezzo ufficiale di Henry Hub, dell'EIA). Solo Premium, come quei mercati
+QUOTE = {"COPPER": ("HG=F", "$/lb"), "WHEAT": ("ZW=F", "\u00a2/bu"), "CORN": ("ZC=F", "\u00a2/bu"), "SOY": ("ZS=F", "\u00a2/bu"), "SUGAR": ("SB=F", "\u00a2/lb"),
+         "GASOLINE": ("RB=F", "$/gal"), "NATGAS": ("DHHNGSP", "$/MMBtu")}
+QUOTE_ETA = 14                      # piu' vecchia di due settimane non si dice
+
+
+def quotazioni(cartella=None, oggi=None):
+    """{"COPPER": {"p": 5.98, "u": "$/lb", "g": "2026-12-31", "a1", "a20", "y", "hi", "lo"}, ...} dalle chiusure in archivio; chi manca o e' vecchio si salta."""
+    from datetime import date
+    from . import portafogli
+    base, out = cartella or portafogli.CARTELLA, {}
+    for k, (t, u) in QUOTE.items():
+        pts = portafogli._leggi(base, t) if "=" in t else _serie(os.path.join(base, t + ".csv"))
+        try:
+            r = riga([[g, c, c, c, c] for g, c in pts]) if len(pts) >= MIN_GIORNI else None
+        except (ArithmeticError, ValueError, TypeError) as e:
+            log.warning("quotazione %s non calcolata (%s: %s)", k, type(e).__name__, e)
+            r = None
+        if r and _giorni(r["g"], oggi or date.today().isoformat()) <= QUOTE_ETA:
+            out[k] = {"p": pts[-1][1], "u": u, "g": r["g"], **{x: r[x] for x in ("a1", "a20", "y", "hi", "lo") if r.get(x) is not None}}
+    log.info("quotazioni dei contratti: %d su %d", len(out), len(QUOTE))
+    return out
+
+
+def _serie(percorso):
+    """Una serie ufficiale dell'archivio (data,valore) -> [(giorno, numero)]; le righe vuote si saltano."""
+    import csv
+    try:
+        with open(percorso, encoding="utf-8") as f:
+            rd = csv.reader(f)
+            next(rd, None)
+            return [(r[0], float(r[1])) for r in rd if len(r) == 2 and r[1] not in ("", ".")]
+    except (OSError, ValueError):
+        return []
+
+
 def _pulisci(d):
     """[[giorno, o, h, l, c], ...] -> [(giorno, chiusura)] in ordine, senza valori mancanti o a zero."""
     return sorted((r[0], float(r[4])) for r in d or [] if r and len(r) > 4 and r[4] and r[4] > 0)
@@ -346,6 +383,10 @@ def nel_sito(d1, smart, dest, lunghe=None):
     if not q:
         log.warning("quadro dell'agente: nessuna storia giornaliera, file non scritto")
         return 0
+    try:
+        q["quo"] = quotazioni()                                          # la parte Basic non la porta: parte_basic copia solo cio' che elenca
+    except Exception as e:                                               # noqa: BLE001  senza quotazioni restano le variazioni degli ETF
+        log.warning("quotazioni dei contratti non lette (%s: %s)", type(e).__name__, e)
     os.makedirs(dest, exist_ok=True)
     with open(os.path.join(dest, NOME), "w", encoding="utf-8") as fh:
         json.dump(premium.file_premium(q, parte_basic(q)), fh, separators=(",", ":"))

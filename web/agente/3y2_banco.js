@@ -74,7 +74,9 @@ A.banco=function(D,lin){
  const riT=w=>({id:w.o.k,nome:w.n,settore:(w.g||[])[0]||null,paese:w.pa,indici:w.li||[],data:w.al,prezzo:w.p,valuta:w.val,r1:w.r1,r20:w.r20,r60:w.r60,r252:w.r252,ytd:w.y,dist200:w.d200,ultimaSorpresaUtili:w.sorp==null?null:w.sorp,trimestriSopraStime:w.sb==null?null:w.sb,trimestriTotali:w.sn==null?null:w.sn,prossimiConti:w.ut||null,dirigentiCompratori:oz(w.ins),dirigentiAcquistiDollari:oz(w.iv),grandiCheHanno:oz(w.gi),grandiCheComprano:oz(w.gp),grandiCheVendono:oz(w.gm)});
  ev.oggi=new Date().toISOString().slice(0,10);
  ev.mercati=()=>{usa("mercati",(A.ta.righe("m")[0]||{}).al);return A.ta.righe("m").map(riM);};ev.azioni=()=>{usa("azioni",(A.ta.righe("t")[0]||{}).al);return A.ta.righe("t").map(riT);};
- ev.mercato=id=>ev.mercati().find(m=>m.id==id)||null;ev.azione=id=>ev.azioni().find(m=>m.id==id)||null;
+ // v9.816 rame, cereali, zucchero, benzina e gas si misurano su un ETF: il prezzo vero del contratto sta qui accanto
+ const conContratto=m=>{const k=m&&S.contratto?S.contratto({t:"m",k:m.id}):null;return k?Object.assign(m,{contratto:{prezzo:k.p,unita:k.u,data:k.g,testo:S.quantoVale(k)}}):m;};
+ ev.mercato=id=>conContratto(ev.mercati().find(m=>m.id==id)||null);ev.quotazione=id=>{const m=ev.mercato(id);return m&&m.contratto||null;};ev.azione=id=>ev.azioni().find(m=>m.id==id)||null;
  const TIPI={m:"mercato",c:"crypto",f:"cambio",i:"indice",t:"azione",p:"paese"};
  ev.trova=testo=>{let L=A.oggetti(String(testo)).O.filter(o=>TIPI[o.t]).map(o=>({id:o.k,tipo:TIPI[o.t],nome:nome(o)}));if(!L.length){const k=A.norma(testo).trim().split(" ").filter(w=>w.length>2);if(k.length)L=A.ta.righe("t").filter(w=>k.every(z=>(" "+A.norma(w.n)+" ").includes(" "+z))).slice(0,6).map(w=>({id:w.o.k,tipo:"azione",nome:w.n}));}return L;};
  const ogg=id=>{const m=A.ta.righe("m").find(w=>w.o.k==id);if(m)return m.o;const t=A.ta.righe("t").find(w=>w.o.k==id);if(t)return t.o;if(S.titolo&&S.titolo(id))return {t:"t",k:id};const x=A.oggetti(String(id)).O[0];return x||null;};
