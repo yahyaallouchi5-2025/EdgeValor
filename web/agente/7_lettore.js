@@ -91,8 +91,8 @@ su({pronta:1});<\/script>`;
   if(L0=="en")p.forEach((x,i)=>{p[i]=x.replace(/(\d),(\d{1,2})(?!\d)/g,"$1.$2");});   // v9.764 "2,75%" in una risposta inglese
   return {p:p.map(x=>testo(x)),v,b:[],s:(Array.isArray(r.s)?r.s:[]).filter(x=>typeof x=="string").slice(0,3).map(x=>liscio(x,110)).filter(x=>x&&!altra(x)),nota:r.limiti&&!altra(r.limiti)?liscio(r.limiti,360):"",solo:1,certo:1,misurato:1,calc:1,lettore:1,onesta:1};}
  // BASIC: 5 risposte avanzate al giorno sui prezzi e sui dati aperti; posizioni dei fondi, segnali, stagionalita', dirigenti e grandi investitori restano Premium
- const RIS=/\.(?:fondi|fondiPrima|indiceCot|segnale|dataCot|stagione|dirigentiCompratori|dirigentiAcquistiDollari|grandiCheHanno|grandiCheComprano|grandiCheVendono)\b|\bev\.(?:cot|grandi|segnali|dirigenti)\b/;
- const pulite=T=>{T.mercati.forEach(m=>{m.fondi=m.fondiPrima=m.indiceCot=m.dataCot=m.stagione=null;m.segnale=0;});T.azioni.forEach(a=>{a.dirigentiCompratori=a.dirigentiAcquistiDollari=a.grandiCheHanno=a.grandiCheComprano=a.grandiCheVendono=null;});T.segnali=null;return T;};
+ const RIS=/\.(?:contrattiNetti|contrattiAperti|fondi|fondiPrima|indiceCot|segnale|dataCot|stagione|dirigentiCompratori|dirigentiAcquistiDollari|grandiCheHanno|grandiCheComprano|grandiCheVendono)\b|\bev\.(?:cot|grandi|segnali|dirigenti)\b/;
+ const pulite=T=>{T.mercati.forEach(m=>{m.fondi=m.fondiPrima=m.indiceCot=m.dataCot=m.stagione=m.contrattiNetti=m.contrattiAperti=null;m.segnale=0;});T.azioni.forEach(a=>{a.dirigentiCompratori=a.dirigentiAcquistiDollari=a.grandiCheHanno=a.grandiCheComprano=a.grandiCheVendono=null;});T.segnali=null;return T;};
  // ================================================================= 3. QUANDO CHIEDERE
  // dopo la risposta interna: se la domanda era lunga o l'agente interno non e' sicuro. Mai per messaggi delicati, comandi, conferme
  const spento=()=>leggi().no===1,PRONTO=()=>typeof radice.ebAgenteAvanzate=="function"&&typeof document!="undefined";
