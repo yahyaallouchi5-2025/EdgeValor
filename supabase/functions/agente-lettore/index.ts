@@ -21,7 +21,7 @@
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
 import { LEGGI } from "./leggi.ts";                 // v9.799 le regole di finanza con il verso scritto: le leggono chi scrive e chi controlla
-import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, TRADOMANDA, verdetto, VERIFICA } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, TRADOMANDA, verdetto, VERIFICA, DUELLO, scelta } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
@@ -150,6 +150,17 @@ const servi = async (req: Request): Promise<Response> => {
       if (!z) console.error("[agente-lettore] giudice non letto", x.errore || x.stop, String(x.testo || "").slice(0, 160));
       const salva = z?.v === 0 && !PERSONALE.test(n) && !SOSPETTA.test(String(b.d));
       await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l, ...(salva ? { domanda: d, risposta: a.slice(0, 700), motivo: z?.m || "" } : {}) } }).catch((e) => console.error("[agente-lettore] giudice", e));
+      return esci(z || { no: "guasto" });
+    }
+    // IL DUELLO (v9.812): due risposte pronte, scritte per strade diverse; si sceglie quella giusta. Limite del giudice, niente resta salvato
+    if (Array.isArray(b.duello)) {
+      const T = b.duello.slice(0, 2).map((x) => String(x ?? "").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 2600)).filter((x) => x.length > 20);
+      if (!chiave || T.length != 2) return esci({ no: "spento" });
+      const g = await rpc("agente_giudice_prendi", { p_utente: u });
+      if (!g?.ok) return esci({ no: g?.motivo || "limite" });
+      const x = await chiedi(DUELLO, `today: ${new Date().toISOString().slice(0, 10)}\n${c.length ? "Questions before, oldest first:\n" + c.map((y) => "- " + y).join("\n") + "\n" : ""}<question>\n${d.replace(/[<>]/g, " ")}\n</question>\n<answer_1>\n${T[0]}\n</answer_1>\n<answer_2>\n${T[1]}\n</answer_2>`, { max: 4000, sforzo: "medium", ms: 14000 }), z = scelta(x.testo);
+      if (!z) console.error("[agente-lettore] duello non letto", x.errore || x.stop, String(x.testo || "").slice(0, 160));
+      await rpc("agente_giudice_registra", { p: { ...x.uso, dollari: x.dollari, respinta: z?.v === 0, lingua: l } }).catch((e) => console.error("[agente-lettore] duello", e));
       return esci(z || { no: "guasto" });
     }
     // IL CONTROLLO DEI FATTI (v9.763): le cifre che l'analista dice di sapere a memoria. Se il controllo non riesce valgono zero
