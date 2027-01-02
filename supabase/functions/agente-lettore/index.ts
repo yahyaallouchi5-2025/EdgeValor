@@ -21,7 +21,8 @@
 import { ISTRUZIONI } from "./istruzioni.ts";
 import { ANALISTA } from "./analista.ts";
 import { LEGGI } from "./leggi.ts";                 // v9.799 le regole di finanza con il verso scritto: le leggono chi scrive e chi controlla
-import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, TRADOMANDA, verdetto, VERIFICA, DUELLO, scelta } from "./modelli.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
+import { chiedi, controllo, domandaIntera, FIGURA, figura, GIUDICE, INTERA, qualcuno, REDATTORE, TITOLI, titoli, TRADOMANDA, verdetto, VERIFICA, DUELLO, scelta } from "./modelli.ts";
+import { senzaCopie } from "./copie.ts";          // v9.753 chi risponde (Haiku, poi Gemini, poi Grok) e il controllo della risposta
 
 import { avvisa, UUID } from "./attesa.ts";                                                     // v9.760 la risposta con notifica a chi e' uscito dall'app
 
@@ -234,9 +235,16 @@ const servi = async (req: Request): Promise<Response> => {
       const solo = (p.restano || 0) > 200 && typeof b.modello == "string" ? b.modello : undefined;             // esame di un modello: solo il fondatore
       // v9.830 anche la rilettura ragiona a "medium": con "low" Haiku passava per buono il numero sbagliato (obbligazioni senza cedole, periodo diverso da quello chiesto)
       const forza = (p.restano || 0) > 200 && /^(?:low|medium|high)$/.test(String(b.sforzo || "")) ? String(b.sforzo) : "";   // v9.809 come sotto: quanto ragiona, solo negli esami del fondatore
-      let risposta: unknown = null; const t0 = Date.now(), opz = { max: forza ? 10000 : 7000, sforzo: forza || "medium", ms: forza ? 60000 : 40000, solo };
+      let risposta: unknown = null; const t0 = Date.now(), tetto = b.svelto ? (b.cerca ? 40500 : 28500) : 44500, opz = { max: forza ? 10000 : 5600, sforzo: forza || "medium", ms: forza ? 60000 : Math.round(tetto * .74), solo };
       let x = await chiedi(ANALISTA + LEGGI, testo + (cerca ? CERCA + (b.cerca === 2 ? "\n\nThis time you must search before writing." : "") : ""), { ...opz, cerca });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
-      if (cerca && x.errore && Date.now() - t0 < 15000) { console.error("[agente-lettore] ricerca:", x.errore); x = await chiedi(ANALISTA + LEGGI, testo, { ...opz, ms: 40000 - (Date.now() - t0) }); }   // senza ricerca: meglio una risposta con quello che si sa   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
+      if (cerca && x.errore && Date.now() - t0 < 15000) { console.error("[agente-lettore] ricerca:", x.errore); x = await chiedi(ANALISTA + LEGGI, testo, { ...opz, ms: tetto - (Date.now() - t0) }); }   // senza ricerca: meglio una risposta con quello che si sa   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
+      // v9.832 il ragionamento a volte consuma tutto lo spazio e la risposta resta senza parole ("max_tokens": 12 volte il 2/1/2027, e l'utente riceveva il quadro generale di casa). Si riprova una volta, piu' svelti
+      if (!forza && (x.errore || x.stop == "max_tokens") && tetto - (Date.now() - t0) > 7000) {
+        console.error("[agente-lettore] analista da rifare:", x.errore || x.stop);
+        const y = await chiedi(ANALISTA + LEGGI, testo, { max: 3600, sforzo: "low", ms: tetto - (Date.now() - t0), solo });
+        for (const k of Object.keys(y.uso) as (keyof typeof y.uso)[]) y.uso[k] += x.uso[k];
+        x = { ...y, dollari: y.dollari + x.dollari };
+      }
       let errore = x.errore;
       {
         if (!errore) { const s = x.testo, a = s.indexOf("{"), z = s.lastIndexOf("}"); risposta = leggi(s.slice(a, z + 1)) || leggi(s.slice(a, z + 1).replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"));
@@ -244,6 +252,7 @@ const servi = async (req: Request): Promise<Response> => {
           if (!risposta) { const p = (/"p"\s*:\s*\[([\s\S]*?)\]\s*,\s*"(?:tabella|grafici|s|guardia)"/.exec(s) || [])[1], L = p ? p.split(/"\s*,\s*"/).map((x) => x.replace(/^\s*"|"\s*$/g, "").replace(/\\"/g, '"').replace(/\\n/g, " ").trim()) : a < 0 ? s.replace(/```\w*/g, "").split(/\n{2,}/) : []; const b2 = L.map((x) => x.trim()).filter((x) => x.length > 20).slice(0, 5); if (b2.length) risposta = { p: b2, tabella: null, grafici: [], s: [], guardia: null }; }
           if (!risposta) { errore = "analista: risposta non leggibile (" + x.stop + ")"; console.error("[agente-lettore] testo", s.slice(0, 300)); } }
       }
+      if (risposta && x.citati) (risposta as Record<string, unknown>).p = senzaCopie((risposta as Record<string, unknown>).p, x.citati);
       const t = x.uso, dollari = x.dollari;
       await rpc("agente_lettore_registra", { p: { ...t, dollari, errore: errore || null, libreria: false, domanda: d, impronta, parole, lingua: l, programma: "" } }).catch((e) => console.error("[agente-lettore] conto", e));
       if (errore) { console.error("[agente-lettore]", errore); await rpc("agente_lettore_restituisci", { p_utente: u }).catch(() => {}); return consegna({ no: "guasto" }); }

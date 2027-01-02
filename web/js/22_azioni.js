@@ -591,7 +591,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  //     DEBUG: se una sezione manca nel PDF, manca anche il suo file (es. bilanci/<T>.json solo per le aziende USA).
  function pdfTit(t){const E=window.ebPdf,x=ST.tit;if(!E||!x||!x.d)return Promise.resolve();
   const nf=encodeURIComponent(t.t.replace("^","_"))+".json",js=u=>fetch(u).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null);
-  return Promise.all([js(BASE+"bilanci/"+nf),js(BASE+"dividendi/"+nf),js(BASE+"profili/"+nf)]).then(([bil,dv,pr])=>{
+  return Promise.all([js(BASE+"bilanci/"+nf),js(BASE+"dividendi/"+nf),js(BASE+"profili/"+nf)]).then(([bil,dv,pr])=>{window.ebBilOk&&ebBilOk(bil);
    const C=E.C,d=E.Doc();d.pagina();const {M,PW}=d,LW=PW-2*M,T=`${t.n} (${t.t})`;
    const SP={USD:"$",EUR:"€",GBP:"£",JPY:"¥",CHF:"CHF ",HKD:"HK$",CNY:"CNY ",INR:"INR ",CAD:"C$",AUD:"A$"};   // simboli che il PDF sa scrivere
    const prz=v=>v==null?"n/d":(SP[t.val]||"")+Number(v).toLocaleString(EB_LOC,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
@@ -806,7 +806,7 @@ try{(function(){const el=$("azioni");if(!el)return;
    bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);bRidisegna(box,()=>bilancioMondo(box,t));
    console.info("[EdgeValor] bilancio non USA:",t.t,val,A.length,"anni, ricavi",haR,"aggiornato",m.agg);});}
  function bilancio(box,t){if(!box)return;
-  fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{
+  fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{window.ebBilOk&&ebBilOk(b);
    if(!box.isConnected)return;
    if(!b||!b.anni||!b.anni.length){bilancioMondo(box,t);return;}   // v9.384 senza bilancio SEC: conti annuali pubblicati dall'azienda nel suo paese
    const A=b.anni,u=A[A.length-1],g=GIU[b.giudizio]||["med",b.giudizio];

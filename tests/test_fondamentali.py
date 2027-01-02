@@ -52,6 +52,13 @@ class Bilanci(unittest.TestCase):
         self.assertNotIn("tit", s["anni"][0])
         self.assertEqual((s["anni"][-1]["dn"], s["giudizio"]), (prima["anni"][-1]["dn"], prima["giudizio"]))
 
+    def test_debito_non_dichiarato_non_e_zero(self):
+        """v9.832 Ford: 150 miliardi di debiti in voci sue, il bilancio diceva "cassa netta"."""
+        self.assertEqual(F.debito_netto(100, 40), 60)
+        self.assertIsNone(F.debito_netto(None, 23, 285, 36))
+        self.assertIsNone(F.debito_netto(None, 23))
+        self.assertEqual(F.debito_netto(None, 30, 60, 40), -30)             # tutte le passivita' stanno nella cassa: piu' cassa che debiti
+
     def test_solida_senza_debito_dichiarato(self):
         # bug del primo giro live: debito e cassa assenti (dn = None) facevano crollare tutto il giro dei bilanci
         a = azienda([50, 60, 70, 80, 90])

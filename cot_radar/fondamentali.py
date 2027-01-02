@@ -62,7 +62,8 @@ UTILE_LORDO_IMPOSTE = ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtra
 #   di prima. ticker -> numero SEC di prima: i due archivi si leggono insieme (unisci_fatti).
 CIK_PRIMA = {"XOM": 34088}
 UTILE = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]
-DEBITO_TOT = ["LongTermDebt", "DebtLongtermAndShorttermCombinedAmount"]
+DEBITO_TOT = ["LongTermDebt", "DebtLongtermAndShorttermCombinedAmount", "DebtAndCapitalLeaseObligations",
+              "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"]
 DEBITO_LUNGO = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
 DEBITO_BREVE = ["LongTermDebtCurrent", "DebtCurrent"]
 CASSA = ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -216,7 +217,7 @@ def estrai(fatti, settore=None):
             deb = (dl.get(f) or 0) + (db.get(f) or 0)
         cassa = cs.get(f)
         anni.append({"a": int(f[:4]), "fine": f, "ricavi": ric[f], "utile": ut[f], "debito": deb, "cassa": cassa,
-                     "pn": pn.get(f), "dn": (deb or 0) - (cassa or 0) if deb is not None or cassa is not None else None,
+                     "pn": pn.get(f), "dn": debito_netto(deb, cassa, att.get(f), pn.get(f)),
                      "fcf": fco[f] - abs(cpx.get(f) or 0) if fco.get(f) is not None else None,
                      "attivo": att.get(f), "azd": azd.get(f)})
         if op.get(f) is not None:
@@ -323,6 +324,16 @@ def copertura_dividendo(fatti, fini, utile, settore=None):
     else:
         return {"anni": righe, "giudizio": None, "motivo": "dati di utile o flusso di cassa non disponibili"}
     return {"anni": righe, "giudizio": g, "motivo": m}
+
+
+def debito_netto(deb, cassa, attivo=None, pn=None):
+    """Debito meno cassa. v9.832 (giro 62: "Ford ha cassa netta", con 150 miliardi di debiti che il bilancio scrive in voci sue): se il debito non e'
+    dichiarato NON vale zero. Resta "piu' cassa che debiti" solo quando tutte le passivita' insieme (attivo - patrimonio) stanno nella cassa."""
+    if deb is not None:
+        return deb - (cassa or 0)
+    if cassa is not None and attivo is not None and pn is not None and attivo - pn <= cassa:
+        return -cassa
+    return None
 
 
 def _giudizio(anni, perdite, settore):
