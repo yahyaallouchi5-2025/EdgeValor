@@ -33,7 +33,10 @@ HOST = ("query1", "query2")
 # ricavi: la fonte riempie quasi sempre "OperatingRevenue"; "TotalRevenue", quando c'e', ha la precedenza (vedi estrai)
 CAMPI = {"annualOperatingRevenue": "ricavi", "annualTotalRevenue": "ricavi", "annualNetIncome": "utile", "annualOrdinarySharesNumber": "az", "annualFreeCashFlow": "fcf",
          "annualTotalDebt": "debito", "annualCashAndCashEquivalents": "cassa", "annualStockholdersEquity": "pn",
-         "annualTotalAssets": "attivo"}
+         "annualTotalAssets": "attivo",
+         # v9.829 reddito operativo ed EBITDA: servono all'Agente per EV/EBITDA e debito/EBITDA. Arrivano con il giro
+         #   settimanale di ogni titolo (nessuna versione nuova: il resto del file non cambia)
+         "annualOperatingIncome": "op", "annualEBITDA": "ebitda"}
 PAUSA = 0.25                  # secondi tra un titolo e l'altro
 MAX_GIRO = 900                # download al massimo in un giro
 MESI_SEC = 18                 # un bilancio SEC piu' vecchio di cosi' non basta: si usa questa fonte

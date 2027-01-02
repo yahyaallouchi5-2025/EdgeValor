@@ -22,7 +22,7 @@ const giorni=(da,a=NATO)=>{const d=[];for(let t=Vera.parse(da+"T12:00:00Z");t<a;
  let r=await c("qual è il P/E di Taiwan Semiconductor Manufacturing?");si(r,/costa 30,0 volte gli utili del 2025/,"P/E: un titolo di New York vale 5 azioni, conti in dollari di Taiwan");
  r=await c("P/E di Tencent");si(r,/costa 22,1 volte gli utili del 2025/,"P/E: prezzo in dollari di Hong Kong, conti in yuan");
  r=await c("quanto vale Taiwan Semiconductor Manufacturing in borsa?");si(r,/vale circa 1,50 mila miliardi.*5,00 miliardi di azioni/,"valore in borsa con il rapporto giusto");
- r=await c("Dammi il multiplo EV/EBITDA di Taiwan Semiconductor Manufacturing rispetto alla media dei 5 anni e dimmi se è caro");si(r,/valore d'impresa \/ cassa libera è 43,5.*L'EBITDA non è tra i conti.*1,50 mila miliardi \$ e ha 50,0 miliardi \$ di liquidità netta/,"EV su cassa");
+ r=await c("Dammi il multiplo EV/EBITDA di Taiwan Semiconductor Manufacturing rispetto alla media dei 5 anni e dimmi se è caro");si(r,/valore d'impresa \/ cassa libera è 43,5.*L'EBITDA di questa azienda non è tra i nostri dati.*1,50 mila miliardi \$ e ha 50,0 miliardi \$ di liquidità netta/,"EV su cassa");
  r=await c("what's the price to sales of Tencent?","en");si(r,/price \/ sales ratio is 6\.3/,"prezzo su ricavi in inglese");
  r=await c("prezzo su patrimonio di Tencent");si(r,/prezzo \/ patrimonio è 4,4/,"prezzo su patrimonio");r=await EA.chiedi("e il P/E?",{attesa:0});si(r,/Tencent costa 22,1 volte/,"seguito: il P/E della stessa azienda");
  r=await c("P/E di Eni");si(r,/2025 in perdita/,"P/E con una perdita");no(r,/con i dati che ho/,"non e' un dato mancante");
@@ -30,6 +30,14 @@ const giorni=(da,a=NATO)=>{const d=[];for(let t=Vera.parse(da+"T12:00:00Z");t<a;
  {const e0=D.economie.cambi;D.economie.cambi={};const S2=await S.conti("TSM");ok(S.peDi(S2,S.titolo("TSM"),"TSM")===null,"senza il cambio non si da' nessun P/E");D.economie.cambi=e0;}
  lin("it");for(const [f,g] of [["Il spreco è di 30 euro, un spread alto pesa sul zucchero.","Lo spreco è di 30 euro, uno spread alto pesa sullo zucchero."],["Il sale e il saldo del SP500","Il sale e il saldo del SP500"],["nel settore","nel settore"]])ok(A.articoli(f)===g,"articolo: "+A.articoli(f));
  r=await c("Dopo la perdita sulle cripto, qual è il modo corretto di rientrare senza rivendicare subito la perdita?");si(r,/Con calma e con meno soldi/,"rientro dopo una perdita, non una domanda sulle tasse");
+ // v9.829 EBITDA e reddito operativo: due aziende, una con il dato e una senza
+ CO["AAPL"]={t:"AAPL",val:"USD",anni:[{a:2024,fine:"2024-09-28",utile:9e10,ricavi:3.9e11,pn:6e10,debito:1.1e11,cassa:3e10,fcf:1e11,az:15e9,op:1.2e11,ebitda:1.33e11},{a:2025,fine:"2025-09-27",utile:1e11,ricavi:4e11,pn:7e10,debito:1e11,cassa:4e10,fcf:1e11,az:15e9,op:1.3e11,ebitda:1.45e11}]};
+ r=await c("qual è l'EBITDA di Apple?");si(r,/EBITDA 2025 145,0 miliardi \$, \+9% sull'anno prima. È il 36,3% dei ricavi, 2,1 punti in più/,"EBITDA");
+ r=await c("margine operativo di Apple");si(r,/utile operativo 2025 130,0 miliardi.*32,5% dei ricavi/,"margine operativo");
+ r=await c("EV/EBITDA di Apple");si(r,/valore d'impresa \/ EBITDA è/,"EV su EBITDA vero");no(r,/non è tra i nostri dati/,"EBITDA presente");
+ r=await c("Apple, debito netto su EBITDA rispetto all'anno scorso?");si(r,/0,4 volte l'EBITDA del 2025, contro 0,6 dell'anno prima/,"debito su EBITDA");
+ r=await c("EBITDA di Eni");si(r,/EBITDA di Eni non è tra i nostri dati. L'utile netto del 2025/,"EBITDA mancante: lo si dice");
+ r=await c("cos'è l'EBITDA?");no(r,/non è tra i nostri dati/,"la definizione resta la definizione");
  // v9.828 giro 61
  r=await c("Ho un BTP con cedola del 3% che scade tra sei anni: se i tassi salgono di un punto, il prezzo scende molto?");si(r,/Scende di circa il 5,2%.*524 €.*mancano 6 anni/,"titolo con cedola e scadenza");
  r=await c("I own a 10-year bond with a 4% coupon, if rates fall by 2 points how much do I gain?","en");si(r,/rises by about 18\.0%/,"titolo inglese, tassi in discesa");

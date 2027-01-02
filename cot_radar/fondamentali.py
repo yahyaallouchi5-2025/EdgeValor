@@ -82,6 +82,10 @@ URL_DEPOSITI = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 # utile e flusso di cassa libero (flusso di cassa operativo meno investimenti in impianti)
 DIVIDENDI = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends", "PaymentsOfOrdinaryDividends"]
 FCO = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+# v9.829 reddito operativo e ammortamenti: insieme fanno l'EBITDA (EV/EBITDA, debito netto/EBITDA nell'Agente). La voce
+#   "Depreciation" da sola non basta: lascia fuori gli ammortamenti dei beni immateriali e l'EBITDA uscirebbe piu' basso
+OPERATIVO = ["OperatingIncomeLoss"]
+AMMORTAMENTI = ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"]
 PAYOUT_ALTO = 75                # % : sopra questa soglia il dividendo ha poco margine (regola del libro)
 SALTO = 25                      # punti: payout salito di colpo rispetto alla media dei 2 anni prima = segnale di allarme
@@ -202,6 +206,7 @@ def estrai(fatti, settore=None):
     tb, tl = _annuali(fatti, TITOLI_BREVE, False), _annuali(fatti, TITOLI_LUNGO, False)
     fco, cpx = _annuali(fatti, FCO), _annuali(fatti, CAPEX)        # v8.04 flusso di cassa libero (stato del titolo)
     att = _annuali(fatti, ATTIVO, False)                           # v8.43 attivo totale (scomposizione del ROE)
+    op, da = _annuali(fatti, OPERATIVO), _annuali(fatti, AMMORTAMENTI)   # v9.829 EBITDA
     azd = _azioni_anno(fatti)                                      # v9.356 azioni in circolazione (Quadro a 3 mesi)
     fini = sorted(set(ric) & set(ut))[-ANNI:]
     anni = []
@@ -214,6 +219,10 @@ def estrai(fatti, settore=None):
                      "pn": pn.get(f), "dn": (deb or 0) - (cassa or 0) if deb is not None or cassa is not None else None,
                      "fcf": fco[f] - abs(cpx.get(f) or 0) if fco.get(f) is not None else None,
                      "attivo": att.get(f), "azd": azd.get(f)})
+        if op.get(f) is not None:
+            anni[-1]["op"] = op[f]
+            if da.get(f):
+                anni[-1]["ebitda"] = op[f] + abs(da[f])
         if f in tb or f in tl:
             anni[-1]["tit"] = (tb.get(f) or 0) + (tl.get(f) or 0)
     if len(anni) < 2:
