@@ -40,10 +40,12 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  // capitale per calcolare gli importi in euro di ogni riga (salvato nel browser)
  // v9.126 (Ya) CAPITALE MINIMO 10.000 EURO in tutta la scheda: sotto, alcuni ETF a quote intere non si comprano nel peso giusto
  const CAP_MIN=10000;
- // v9.191 (Ya: "ok") MESI CHIUSI IN EURO come la Traccia reale della home: registro live in euro (P.reale, titoli veri);
- //   il registro salvato (P.chiusure, curva tecnica in dollari) resta come riserva se il mese non e' nella traccia
+ // v9.191 (Ya: "ok") MESI CHIUSI IN EURO come la Traccia reale della home: registro live in euro (P.reale, titoli veri).
+ // v9.836 (ispezione del 02/01/2027) nessuna riserva in un'altra valuta: P.chiusure e' la curva tecnica in dollari e a
+ //   dicembre dava -0,9% dove il registro in euro dava +1,2%. Un mese che non e' nella traccia non si mostra ancora.
  const mcE=(x,id)=>{const R=P.reale,k=R&&R.mesi?R.mesi.indexOf(x.mese):-1,e=k>=0&&R.profili&&R.profili[id];
-  return e&&e.r[k]!=null?{r:e.r[k],dd:(e.dm||[])[k]!=null?e.dm[k]:x.profili[id].dd}:x.profili[id];};
+  return e&&e.r[k]!=null?{r:e.r[k],dd:(e.dm||[])[k]!=null?e.dm[k]:null}:null;};
+ const chiusiE=id=>(P.chiusure||[]).filter(x=>x.profili&&x.profili[id]&&mcE(x,id));
  // v9.126 (Ya) accanto a "media dal 2006" il rendimento FUORI CAMPIONE (dal 2016, anni non usati per tarare le regole)
  const oosT=(p,testo)=>{const o=((p.stat_eur&&p.stat_eur.oos)||(p.stat&&p.stat.oos)||{}).cagr;if(o==null||!P.oos_dal)return "";
   const s=`fuori campione dal ${P.oos_dal.slice(0,4)}: ${pc(o)}`;return testo?` (${s})`:`<i class="poos">${s}</i>`;};   // v9.188 su una riga sua: sul telefono non esce dalla card
@@ -425,7 +427,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  function corso(p){const c=p.corrente;if(!c)return "";
   const z=v=>v==null?v:(Math.abs(v)<0.05?0:v);                       // niente "-0,0%": sotto 0,05 punti e' zero
   const r=z(c.r),rr=z(c.rr),m=p.mese,cl=r>0?"up":r<0?"down":"flat",MES=x=>x[0].toUpperCase()+x.slice(1);
-  const chiusi=(P.chiusure||[]).filter(x=>x.profili&&x.profili[p.id]).slice(-6).reverse();
+  const chiusi=chiusiE(p.id).slice(-6).reverse();
   // v7.38 riquadro con 3 righe fisse: intestazione (etichetta a sinistra, etichetta di contesto a destra) | valore | piede
   //   stesse altezze e stessa dimensione del valore in tutti e tre, cosi' i testi sono allineati in orizzontale
   const tk=(lab,tag,val,cls,piede)=>`<div class="pk"><div class="pk-h"><span>${lab}</span>${tag?`<em>${tag}</em>`:""}</div><b class="pk-v ${cls||""}">${val}</b><div class="pk-f">${piede||""}</div></div>`;
@@ -463,11 +465,11 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
 //   chiusure del backend); il mese in corso da p.corrente (provvisorio fino a fine mese). In cima il totale composto.
 //   Colonne: mese, risultato, drawdown del mese, S&P 500 nello stesso mese (quando c'e').
 function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
- const righe=(P.chiusure||[]).filter(x=>x.profili&&x.profili[p.id]).map(x=>{const r=x.profili[p.id];
+ const righe=chiusiE(p.id).map(x=>{
   // v9.376 STESSI NUMERI IN EURO di "Mesi chiusi (live)" e della Traccia reale: prima questo registro mostrava la curva
   //   tecnica in dollari (novembre 2026: Aggressivo -6,4% qui e -2,8% nel riquadro accanto). Ora un mese ha un solo numero.
   const e=mcE(x,p.id),R=P.reale,k=R&&R.mesi?R.mesi.indexOf(x.mese):-1,spE=k>=0&&R.sp&&R.sp.r&&R.sp.r[k]!=null?R.sp.r[k]:null;
-  return {nome:MES(MESI[+x.mese.slice(5)-1])+" "+x.mese.slice(0,4),r:e.r,dd:e.dd,sp:spE!=null?spE:(r.sp!=null?r.sp:(x.sp&&x.sp.r!=null?x.sp.r:null)),corso:false};});
+  return {nome:MES(MESI[+x.mese.slice(5)-1])+" "+x.mese.slice(0,4),r:e.r,dd:e.dd,sp:spE,corso:false};});
  const c=p.corrente;
  if(c&&c.live&&!righe.some(x=>x.nome.startsWith(MES(c.mese))&&x.nome.endsWith(c.al.slice(0,4))))
   righe.push({nome:MES(c.mese)+" "+c.al.slice(0,4),r:c.r,dd:c.dd,sp:c.sp&&c.sp.r!=null?c.sp.r:null,corso:true});
@@ -1717,7 +1719,10 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
  function npAlloc(p){const A=npRighe(p);
   return `<div class="np-bar" aria-hidden="true">${A.R.map(x=>`<i style="flex:${x.peso};background:${NP_COL[x.c.classe]||"#566072"}"></i>`).join("")}</div>
    <div class="np-righe">${A.R.map(x=>{const on=npAp==x.c.k;return `<div class="np-r${on?" on":""}"><button type="button" data-npr="${x.c.k}" aria-expanded="${on}"><i style="background:${NP_COL[x.c.classe]||"#566072"}"></i><b>${esc(x.c.nome)}</b><em data-npp="${x.peso}">${fx(x.peso,1)}%</em><strong>${eur(x.eur)}</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${on?npDett(x,p):""}</div>`;}).join("")}</div>
-   <p class="np-no" data-npresto="${Math.round(A.resto)}">${A.resto>=1?`Restano sul conto ${eur(A.resto)}, avanzo delle quote intere. `:""}${npBorsa()}</p>`;}
+   <p class="np-no" data-npresto="${Math.round(A.resto)}">${A.resto>=1?`Restano sul conto ${eur(A.resto)}, avanzo delle quote intere. `:""}${npBorsa()}</p>${npPausa(p)}`;}
+ // v9.836 perche' c'e' tanta liquidita': i mercati in pausa (sotto la media a 200 giorni) e quanto valgono insieme. Sotto il 10% non si scrive
+ function npPausa(p){const X=(p.esclusi||[]).filter(e=>e&&e.base>0),q=X.reduce((a,e)=>a+e.base,0);if(q<10)return "";const en=typeof EB_LANG!="undefined"&&EB_LANG=="en",N=X.map(e=>esc((en?typeof NOMI_EN!="undefined"&&NOMI_EN[e.k]:"")||((p.base||[]).find(b=>b.k==e.k)||{}).nome||e.k)).join(", ");
+  return `<p class="np-ordine" data-npausa="${q.toFixed(1)}">${en?`${N}: below their 200-day average, so their ${fx(q,0)}% stays in cash until the price is back above.`:`${N}: sotto la media a 200 giorni, quindi il loro ${fx(q,0)}% resta in liquidità finché il prezzo non torna sopra.`}</p>`;}
  const npTesta=(t,dx,ap)=>`<header><h3>${t}</h3>${dx||""}${ap?`<button type="button" class="np-ap" data-npan="${ap}" aria-label="Apri il dettaglio: ${t}">›</button>`:""}</header>`;
  // v9.648 (Ya, 26/12/2026: spazio vuoto sotto il grafico "Dal vivo", accanto al Simulato che ha la striscia del drawdown)
  //   DRAWDOWN DAL VIVO: per ogni giorno, quanto il portafoglio (area rossa) e l'S&P 500 (tratteggio) stanno sotto il loro
@@ -1778,7 +1783,12 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   return "";}
  // mese difficile e rischio dal cambio (prima stavano nella card dello storico)
  function npNota(p){const Q=p.rischio_quote;if(!Q)return "";
-  return `<div class="phrk3">${Q.mese95!=null?`<div><em>Mese difficile</em><b class="${Q.mese95<0?"down":""}">${pc(Q.mese95)}</b><span>${eur(Math.round(capitale*Q.mese95/100))} &middot; 1 mese su 20</span></div>`:""}${Q.cambio!=null?`<div><em>Rischio dal cambio</em><b>${Q.cambio}%</b><span>euro / dollaro</span></div>`:""}</div>`;}
+  return `<div class="phrk3">${Q.mese95!=null?`<div><em>Mese difficile</em><b class="${Q.mese95<0?"down":""}">${pc(Q.mese95)}</b><span>${eur(Math.round(capitale*Q.mese95/100))} &middot; 1 mese su 20</span></div>`:""}${Q.cambio!=null?`<div><em>Rischio dal cambio</em><b>${Q.cambio}%</b><span>euro / dollaro</span></div>`:""}</div>`+npOrdine();}
+ // v9.836 (ispezione del 02/01/2027) quando l'Aggressivo oscilla meno del Conservativo la scheda dice il perche': le sue
+ //   azioni sono sotto la media a 200 giorni e quella quota e' in liquidita'. La riga sparisce da sola quando l'ordine torna normale.
+ function npOrdine(){const v=id=>{const p=P.profili.find(x=>x.id==id);return p&&p.rischio_quote&&p.rischio_quote.vol!=null?p.rischio_quote.vol:null;},c=v("conservativo"),m=v("moderato"),a=v("aggressivo");
+  if(c==null||m==null||a==null||a>=c)return "";const en=typeof EB_LANG!="undefined"&&EB_LANG=="en",f=x=>fx(x,1)+"%";
+  return `<p class="np-ordine" data-noT>${en?`Estimated volatility this month: Conservative ${f(c)}, Moderate ${f(m)}, Aggressive ${f(a)}. The order is reversed because the Aggressive stocks are in cash (200-day filter).`:`Volatilità stimata questo mese: Conservativo ${f(c)}, Moderato ${f(m)}, Aggressivo ${f(a)}. L'ordine è invertito perché le azioni dell'Aggressivo sono in liquidità (filtro a 200 giorni).`}</p>`;}
  function disegnaN(p){const pd=$("pdash");if(pd&&el.contains(pd)&&el.parentNode)el.parentNode.insertBefore(pd,el);if(pd)pd.hidden=true;
   if(npPan=="storico"&&per=="live")per="tutto";
   const vp=el.querySelector(".np-pan"),sy=vp&&vp.dataset.k==npPan?vp.scrollTop:0;el.dataset.vista="nuova";

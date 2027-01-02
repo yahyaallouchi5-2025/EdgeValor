@@ -2305,7 +2305,28 @@ def confronto_sp(g, curva, off, i0, i1):
     return {"r": round((ult / b_s - 1) * 100, 1), "dd": round(dd * 100, 1)}, serie
 
 
-def traccia_reale(lives, sp, dal=None):
+def ultima_seduta(ym):
+    """v9.836 ultima seduta di Wall Street del mese 'AAAA-MM' (date): l'ultimo giorno feriale che non sia il Memorial Day
+    (ultimo lunedi' di maggio) o il Venerdi' Santo, le due chiusure che possono cadere a fine mese."""
+    from .calendario import festivi_usa
+    from .campagne import pasqua
+    a, m = int(ym[:4]), int(ym[5:7])
+    d = date(a + (m == 12), m % 12 + 1, 1) - timedelta(days=1)
+    chiuse = {g for g, n in festivi_usa(a).items() if n == "Memorial Day"} | {pasqua(a) - timedelta(days=2)}
+    while d.weekday() >= 5 or d in chiuse:
+        d -= timedelta(days=1)
+    return d
+
+
+def mese_chiuso(ultimo, oggi=None):
+    """v9.836 (ispezione del 02/01/2027) Il mese dell'ultimo prezzo e' CHIUSO quando la sua ultima seduta e' passata, non
+    quando arriva il primo prezzo del mese dopo: con l'ultimo prezzo al 31/12 dicembre restava fuori fino al 4 gennaio
+    e la pagina lo mostrava in dollari. Il giorno stesso dell'ultima seduta il prezzo puo' essere ancora provvisorio."""
+    oggi = oggi or date.today()
+    return ultimo[:10] >= ultima_seduta(ultimo[:7]).isoformat() and oggi.isoformat() > ultimo[:10]
+
+
+def traccia_reale(lives, sp, dal=None, oggi=None):
     """v9.41 TRACCIA REALE per la home pubblica (box "I portafogli, mese per mese"; Ya, 26/11/2026).
     lives = {id profilo: curva live [(data, valore)]} (rotazioni registrate, titoli veri, euro, acquisto prudente);
     sp = curva dell'S&P 500 misurata allo stesso modo. Solo MESI CHIUSI (il mese in corso non si mostra: ancora aperto).
@@ -2332,7 +2353,8 @@ def traccia_reale(lives, sp, dal=None):
             fine[d[:7]] = v
         return base, fine
 
-    mesi = sorted(m for m in mensili(next(iter(lives.values())))[1] if m < corrente)
+    chiuso = mese_chiuso(ultimo, oggi)                     # v9.836 dicembre e' chiuso la sera del 31, non il 4 gennaio
+    mesi = sorted(m for m in mensili(next(iter(lives.values())))[1] if m < corrente or (chiuso and m == corrente))
     if not mesi:
         return None
 
@@ -2401,6 +2423,45 @@ def serie_reale(lives, sp, dal=None):
     if not profili or not s_sp:
         return None
     return {"dal": date_[0], "agg": date_[-1], "date": date_, "profili": profili, "sp": s_sp}
+
+
+def allinea_mesi(profili, reale, lives, sp, mostrati):
+    """v9.836 UN MESE, UN NUMERO (ispezione del 02/01/2027: dicembre dell'Aggressivo -0,9% nelle Rotazioni, +0,9% nel
+    Confronto, +1,2% nel registro). Per i mesi chiusi seguiti dal vivo vale SOLO la traccia reale (rotazioni registrate,
+    titoli veri, euro): i mesi chiusi, la tabella per anno, il grafico e il riepilogo contro l'S&P 500 la ricopiano.
+    Modifica sul posto i profili; mostrati = {id profilo: mesi del riepilogo} (stessi oggetti di "mesi_chiusi")."""
+    if not reale:
+        return
+    for p in profili:
+        t, live = reale["profili"].get(p["id"]), lives.get(p["id"])
+        if not t:
+            continue
+        for i, m in enumerate(reale["mesi"]):
+            riga = (p.get("anni") or {}).get(m[:4])
+            if riga:
+                riga[int(m[5:7]) - 1] = t["r"][i]
+            x = next((z for z in p.get("mesi_chiusi") or [] if z["mese"] == m), None)
+            if x is None:
+                continue
+            x.update({"r": t["r"][i], "dd": t["dm"][i], "re": t["r"][i], "dde": t["dm"][i]})
+            base = max([d for d, _ in live if d[:7] < m] or [reale["dal"]])     # primo mese: il giorno della prima rotazione
+            c = confronto_eur(live, sp, base, x["al"])
+            if c:
+                x["sp"], x["serie"] = dict(c[1], r=reale["sp"]["r"][i], dd=reale["sp"]["dm"][i]), c[2]
+        p["cfr_sp"] = riepilogo_sp(mostrati.get(p["id"]) or [])
+
+
+def chiusure_in_euro(chiusure, reale):
+    """v9.836 registro dei mesi chiusi per la pagina: i numeri della traccia reale (euro). Il file salvato resta com'e'
+    (curva tecnica in dollari, mai riscritta); un mese che non e' ancora nella traccia non si pubblica."""
+    out = []
+    for x in chiusure if reale else []:
+        if x["mese"] not in reale["mesi"]:
+            continue
+        i = reale["mesi"].index(x["mese"])
+        out.append(dict(x, profili={k: {"r": reale["profili"][k]["r"][i], "dd": reale["profili"][k]["dm"][i],
+                                        "sp": reale["sp"]["r"][i]} for k in x["profili"] if k in reale["profili"]}))
+    return out
 
 
 def riepilogo_sp(mesi):
@@ -2661,11 +2722,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     # il mese appena finito va nel registro PERMANENTE delle chiusure solo se i prezzi arrivano all'ultimo giorno
     # feriale del mese (es. venerdi' 30 ottobre): con un ritardo dei dati si vede in pagina ma non si salva, e si
     # salvera' con la rotazione vera (le chiusure salvate non si riscrivono mai).
-    fine_mese = date.fromisoformat(g.date[-1][:8] + "28")
-    while (fine_mese + timedelta(days=1)).month == fine_mese.month:
-        fine_mese += timedelta(days=1)
-    while fine_mese.weekday() >= 5:
-        fine_mese -= timedelta(days=1)
+    fine_mese = ultima_seduta(g.date[-1][:7])
     chiusura_completa = g.date[-1] >= fine_mese.isoformat()
 
     # benchmark 60/40 ribilanciato ogni mese
@@ -2690,6 +2747,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     rotazioni = leggi_rotazioni(cartella)
     out_prof, composizioni, comp_reg = [], {}, {}
     corrente, chiusi = [], {}
+    mostrati_di = {}                                    # v9.836 mesi del riepilogo, da riallineare alla traccia reale
     lives = {}                                          # v9.41 curve live dei profili (box "Traccia reale")
     # i 5 titoli del mese della rotazione (registrati dal vivo da satellite.py; prima del live: ultima scelta simulata)
     mese_rot = (attesa or g.date[ultimo_rib])[:7]
@@ -2771,7 +2829,10 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         r_m, dd_m = (0.0, 0.0) if attesa else mese_tratto(curva, giorni[0], ultimo_rib, len(g.date) - 1)
         cfr = None if attesa else confronto_sp(g, curva, giorni[0], ultimo_rib, len(g.date) - 1)   # v8.54
         # v9.260 mese in corso in euro come i mesi chiusi (cp e sp_p, acquisto prudente)
-        ce_m = None if (attesa or not eur_ok) else confronto_eur(cp, sp_p, g.date[ultimo_rib - 1], g.date[-1])
+        # v9.836 dal registro dal vivo (titoli veri), come il mese avra' da chiuso: niente salto all'ultimo giorno
+        base_m = max(g.date[ultimo_rib - 1], live[0][0]) if live else None
+        ce_m = None if (attesa or not eur_ok) else ((confronto_eur(live, sp_p, base_m, g.date[-1]) if live else None) or
+                                                    confronto_eur(cp, sp_p, g.date[ultimo_rib - 1], g.date[-1]))
         if ce_m:
             (r_m, dd_m), cfr = ce_m[0], (ce_m[1], ce_m[2])
         corrente.append((prof["id"], {"r": round(r_m, 1), "dd": round(dd_m, 1),
@@ -2909,7 +2970,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             #   della sezione "Test fuori campione" in fondo alla tabella. Gli anni prima del 2016 sono serviti a tarare il
             #   modello e non si mostrano mese per mese.
             "anni": anni_mesi(g, giorni_c, cp, int(OOS_DAL[:4])),
-            "cfr_sp": riepilogo_sp(mostrati),        # v8.54 riepilogo contro l'S&P 500 dei mesi mostrati
+            "cfr_sp": riepilogo_sp(mostrati_di.setdefault(prof["id"], mostrati)),        # v8.54 riepilogo contro l'S&P 500 dei mesi mostrati
             "bench_p": bp,                           # v8.55 riferimento del profilo (Storico)
         })
     registra(rotazioni, g.date[ultimo_rib], comp_reg, cartella, scrivi=scrivi)
@@ -2918,6 +2979,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
     if attesa and not chiusura_completa:          # in pagina il mese chiuso si vede lo stesso (provvisorio)
         chiusure = chiusure + [c for c in chiusi.values() if c["al"] == g.date[-1] and
                                not any(x["dal"] == c["dal"] for x in chiusure)]
+    reale_m = traccia_reale(lives, sp_p, LIVE_V3_DAL, oggi)
+    allinea_mesi(out_prof, reale_m, lives, sp_p, mostrati_di)
     avviso = controlla_prezzi(px, oggi)
     if avviso:          # ERRORE nel registro: l'admin riceve la mail (job "avviso-admin"), l'utente vede l'avviso
         log.error("portafogli: prezzi Yahoo non aggiornati dal %s (%s); falliti in questo giro: %s",
@@ -2927,8 +2990,8 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         "az_fino": AZ_FINO,                                   # v7.29 per "Cosa fare oggi" (quota azioni -> S&P 500)
         **({"attesa": True, "decisa_al": g.date[-1]} if attesa else {}), **({"partita": True} if partita else {}),
         "dal": g.date[giorni[0]], "oos_dal": OOS_DAL, "fonte": "Yahoo Finance (prezzi rettificati)",
-        "profili": out_prof, "chiusure": chiusure,
-        "reale": traccia_reale(lives, sp_p, LIVE_V3_DAL),   # v9.41 mesi chiusi dal vivo, per la home pubblica
+        "profili": out_prof, "chiusure": chiusure_in_euro(chiusure, reale_m),
+        "reale": reale_m,   # v9.41 mesi chiusi dal vivo, per la home pubblica
         "reale_g": serie_reale(lives, sp_p, LIVE_V3_DAL),   # v9.191 andamento giornaliero dal registro (Dashboard, Premium)
         # v6.87: benchmark misurato come i portafogli (euro, acquisto prudente)
         # v8.52 (decisione di Ya): il riferimento del grafico e della tabella e' l'S&P 500, non piu' il 60/40.

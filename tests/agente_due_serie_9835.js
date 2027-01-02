@@ -30,5 +30,10 @@ const giorni=(da,a=NATO)=>{const d=[];for(let t=Vera.parse(da+"T12:00:00Z");t<a;
  r=await c("Confronta l'oro e il petrolio nei 30 giorni dopo l'invasione dell'Ucraina, in percentuale.");si(r,/Nei 30 giorni dopo l'invasione.*l'oro.*petrolio/,"due mercati dopo l'evento");no(r,/&lt;|class=/,"niente codice nel testo");
  r=await c("qual è il target del rame nei prossimi 3 mesi");si(r,/Il rame oggi è a .*8 volte su 10/,"target con ampiezza");
  global.ebSerieTassi=async k=>({d:d.filter(x=>x>="2021-06").map(x=>[x,0,0,0,k=="DFF.FRED"?4.25:2.75])});r=await c("Mi fai un grafico del differenziale tra tasso BCE e Fed negli ultimi cinque anni?");si(r,/1,50 punti.*4,25%.*2,75%/,"Fed meno BCE");
+ // v9.836 dentro un ETF
+ const TT=["Nvidia","Apple","Microsoft","Amazon","Broadcom","Alphabet A","Tesla","Alphabet C","Meta","Costco"].map((x,i)=>[x,+(9-i*.7).toFixed(2)]);global.ebEtfDentro=async()=>({e:{QQQ:{n:"Nasdaq 100",data:"2026-09-30",quanti:101,t:TT,p5:38,p10:58.5},IVV:{n:"S&P 500",data:"2026-09-30",quanti:503,t:TT,p5:38,p10:38.5}}});
+ r=await c("quanto pesano i primi cinque titoli di un etf sul nasdaq");si(r,/primi 5 titoli pesano il 38,0%.*Nvidia 9,0%.*101 titoli.*30 settembre 2026/,"primi cinque del Nasdaq");
+ r=await c("What are the top 10 holdings of an S&P 500 ETF?","en");si(r,/top 10 holdings make up/,"top 10 in inglese");
+ for(const q of ["Quali sono i 10 titoli migliori del Nasdaq quest'anno?","Quanto pesa l'inflazione sul Nasdaq?","Quanto ha reso l'S&P 500?"])ok(A.an.quale(q,A.oggetti(q).O)!="etf_dentro",q+" non deve finire su etf_dentro");
  ok(!avvisi.length,"avvisi: "+avvisi.slice(0,2).join(" / "));
  log(errori.length?"ERRORI "+errori.length+" su "+n+"\n"+errori.join("\n"):"OK "+n);process.exit(errori.length?1:0);})().catch(e=>{log("ERRORE "+(e&&e.stack||e));process.exit(1);});

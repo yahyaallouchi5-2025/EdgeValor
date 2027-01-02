@@ -1384,6 +1384,13 @@ def main(argv):
     except Exception:
         import traceback
         log.error("Sharpe/Sortino/Calmar non aggiornati:\n%s", traceback.format_exc())
+    # v9.836 titoli e pesi dentro gli ETF americani (moduli N-PORT della SEC, azioni/etf_dentro.json): mai bloccante
+    try:
+        from . import etf_dentro
+        etf_dentro.aggiorna(cartella)
+    except Exception:
+        import traceback
+        log.error("titoli dentro gli ETF non aggiornati:\n%s", traceback.format_exc())
     # v9.367 i portafogli 13F (miliardari.py) si aggiornano all'inizio del giro, prima dell'elenco aggiuntivo (vedi main)
     # v9.90 utili rispetto alle attese e sentiment delle notizie (EODHD): mai bloccante
     try:

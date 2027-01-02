@@ -414,7 +414,9 @@ function ebVerifica(dove){try{(function(){const solaVol=dove=="vol",el=$(solaVol
     ${R.completi?"":`<span class="small" style="color:var(--warn)">Ultimo aggiornamento con dati incompleti: registro fermo</span>`}</div>
   ${hs?`<p id="vfcatena" class="sub infotesto${infoAperte.has("vfcatena")?" aperta":""}">Ogni segnale &egrave; legato al precedente con un'impronta digitale: se qualcuno cambiasse il passato, il registro risulterebbe non integro. Impronta attuale <code class="vfhash" title="${esc(hs)}">${corto}</code> <button type="button" class="vfcopia" data-hash="${esc(hs)}">Copia</button></p>`:""}`;
   if(!R.eventi)return testa+`<div class="card vfvuoto"><b>Il registro parte con il prossimo aggiornamento completo.</b><p class="small">Da quel momento ogni segnale viene salvato con data e ora, prezzo d'ingresso e risultati. Gli eventi non si possono modificare: ognuno contiene l'impronta del precedente.</p></div>`;
-  if(NUOVA())return testa+comandiLive()+`<div id="vfdati">${datiLiveNuova()}</div>`;   // v8.62 prima solo il fondatore
+  // v9.836 prima il totale di tutti gli strumenti, poi la scelta: un solo mercato con 2 risultati non e' il registro
+  const T0=window.ebTotaleLive(),tot=T0?`<div class="card vftot"><div><small>Segnali chiusi</small><b>${T0.n}</b></div><div><small>In positivo</small><b>${T0.pos} su ${T0.n}</b></div><div><small>Risultato medio</small><b class="${col(T0.media)}">${pc(T0.media)}</b></div><div><small>Ancora aperti</small><b>${T0.aperti}</b></div></div>`:"";
+  if(NUOVA())return testa+tot+comandiLive()+`<div id="vfdati">${datiLiveNuova()}</div>`;   // v8.62 prima solo il fondatore
   return testa+comandi(R.stat)+`<div id="vfdati">${datiLive()}</div>`;}
 
  /* aggiorna SOLO i numeri (non i comandi): cosi' il cursore delle sedute si puo' trascinare senza scatti */
@@ -484,6 +486,11 @@ ebVerifica("vol");                                       // v7.48 scheda Volatil
    un file a parte, terminale/verifica.json (D.verifica = indirizzo), e si scaricano solo la prima volta che si apre
    questa scheda. Cosi' la dashboard si apre molto piu' in fretta, soprattutto da telefono. Sul PC (pagina locale
    aperta da file) i dati restano dentro la pagina: il browser non permette di leggere file vicini. */
+/* v9.836 TOTALE DEL REGISTRO DAL VIVO (ispezione del 02/01/2027): tutti i segnali chiusi con un risultato, quanti in
+   positivo e la media. Un solo conto per la cima della scheda Live e per l'Agente (3z9zg_composizione.js). */
+window.ebTotaleLive=function(){const R=D.reg;if(!R||!Array.isArray(R.chiusi))return null;
+ const r=R.chiusi.map(x=>x.m&&x.m.A&&x.m.A.fine&&x.m.A.fine.res).filter(x=>typeof x=="number"&&isFinite(x)),n=r.length;if(!n)return null;
+ const s=r.slice().sort((a,b)=>a-b);return {n,pos:r.filter(x=>x>0).length,media:r.reduce((a,b)=>a+b,0)/n,migliore:s[n-1],peggiore:s[0],aperti:(R.aperti||[]).length,dal:R.chiusi.map(x=>String(x.generato||"").slice(0,10)).filter(Boolean).sort()[0]||""};};
 /* v9.55 SCARICAMENTO CONDIVISO di verifica.json: Promise(true = dati pronti in D.reg/D.cmp, false = non disponibili).
    Lo usano la scheda Live (qui sotto) e la scheda dello strumento (12_grafico.js). Una sola richiesta alla volta. */
 window.ebCaricaVerifica=(function(){let P=null;return function(){

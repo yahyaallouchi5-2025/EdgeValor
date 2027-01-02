@@ -16,7 +16,7 @@ class Installazione(unittest.TestCase):
     def test_riconosce_il_browser_e_da_i_passi_giusti(self):
         s = leggi("js", "46c_app.js")
         for pezzo in ("const browser=()=>", "function passiMiei(s){", "const legame=s=>", 'if(b=="interno")', '"Firefox non crea app dai siti"',
-                      '"In basso a destra in Samsung Internet"', '"App › Installa EdgeValor"', "Scegli «Apri in Safari»"):
+                      '"In basso a destra in Samsung Internet"', '"Altri strumenti › App › Installa questo sito come app"', "Scegli «Apri in Safari»"):
             self.assertIn(pezzo, s)
 
     def test_avviso_sul_legame_solo_per_i_programmi_che_si_possono_togliere(self):

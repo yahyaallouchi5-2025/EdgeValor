@@ -640,13 +640,13 @@ try{(function(){const el=$("azioni");if(!el)return;
     const wg=d.larghezza(String(bil.giudizio||""),8,true)+14;d.rett(M,y,wg,17,{f:GC,r:8.5});d.testo(M+wg/2,y+11.8,String(bil.giudizio||""),{s:8,b:true,c:C.bianco,a:"c"});
     d.testo(M+wg+8,y+11.8,d.taglia((bil.motivo||"")+(bil.lynch?` · ${bil.lynch.tipo}: ${bil.lynch.motivo||""}`:""),LW-wg-8,8.5),{s:8.5,c:C.mute});y+=25;
     const cw=(LW-3*6)/4;
-    casella(M,y,cw,44,"Ricavi "+u.a,dl(u.ricavi),null,bil.crescita!=null?`${pct(bil.crescita)} l'anno`:"");
+    casella(M,y,cw,44,u.ricavi>0?"Ricavi "+u.a:"Patrimonio netto "+u.a,u.ricavi>0?dl(u.ricavi):u.pn!=null?dl(u.pn):"–",null,bil.crescita!=null?`${pct(bil.crescita)} l'anno`:"");
     casella(M+cw+6,y,cw,44,"Utile netto "+u.a,dl(u.utile),colV(u.utile),u.ricavi?`margine ${fx(u.utile/u.ricavi*100,1)}%`:"");
     casella(M+2*(cw+6),y,cw,44,"Anni in perdita",`${bil.perdite} su ${bil.anni.length}`,bil.perdite?C.down:C.up);
-    casella(M+3*(cw+6),y,cw,44,u.dn!=null&&u.dn<0?"Liquidità netta":"Debito netto",u.dn==null?"n/d":dl(Math.abs(u.dn)),null,u.dn!=null&&u.utile>0&&u.dn>0?fx(u.dn/u.utile,1)+" anni di utile":"");y+=52;
+    casella(M+3*(cw+6),y,cw,44,u.dn!=null&&u.dn<0?"Liquidità netta":"Debito netto",u.dn==null?"n/d":dl(Math.abs(u.dn)),null,"");y+=52;
     d.rett(M,y,LW,16,{f:C.navy,r:4});[["Anno",M+8,"l"],["Ricavi",M+LW*.4,"r"],["Utile netto",M+LW*.7,"r"],["Margine",M+LW-8,"r"]].forEach(h=>d.testo(h[1],y+11,h[0],{s:7.4,b:true,c:C.bianco,a:h[2]}));y+=16;
-    A.forEach((a,j)=>{if(j%2)d.rett(M,y,LW,15,{f:C.soft});d.testo(M+8,y+10.5,String(a.a),{s:8.2});d.testo(M+LW*.4,y+10.5,dl(a.ricavi),{s:8.2,a:"r"});
-     d.testo(M+LW*.7,y+10.5,dl(a.utile),{s:8.2,b:true,c:colV(a.utile),a:"r"});d.testo(M+LW-8,y+10.5,a.ricavi?fx(a.utile/a.ricavi*100,1)+"%":"n/d",{s:8.2,a:"r"});y+=15;});}
+    A.forEach((a,j)=>{if(j%2)d.rett(M,y,LW,15,{f:C.soft});d.testo(M+8,y+10.5,String(a.a),{s:8.2});d.testo(M+LW*.4,y+10.5,a.ricavi>0?dl(a.ricavi):"–",{s:8.2,a:"r"});
+     d.testo(M+LW*.7,y+10.5,dl(a.utile),{s:8.2,b:true,c:colV(a.utile),a:"r"});d.testo(M+LW-8,y+10.5,a.ricavi>0?fx(a.utile/a.ricavi*100,1)+"%":"–",{s:8.2,a:"r"});y+=15;});}
    // --- dividendi
    if(dv&&(dv.u12||dv.anni)){y=d.serve(y,80,T);y=E.sezione(d,y+24,"Dividendi","importi rettificati per i frazionamenti");const cw=(LW-3*6)/4,u0=(dv.ultimi||[])[0];
     const FQ={1:"Annuale",2:"Semestrale",4:"Trimestrale",12:"Mensile"};
@@ -777,11 +777,11 @@ try{(function(){const el=$("azioni");if(!el)return;
  function bRidisegna(box,fn){if(box._ro)box._ro.disconnect();if(typeof ResizeObserver=="undefined")return;bAllinea(box);let w0=box.clientWidth;
   const ro=new ResizeObserver(()=>{const w=box.clientWidth;if(!box.isConnected){ro.disconnect();return;}bAllinea(box);if(w&&Math.abs(w-w0)>30){w0=w;ro.disconnect();console.debug("[EdgeValor] bilancio ridisegnato a",w,"px");fn();}});ro.observe(box);box._ro=ro;}
  function bilancioMondo(box,t){const vuoto=()=>{box.innerHTML=`<h4 class="aztit">Bilancio</h4><p class="small">Conti non disponibili per questa azienda.</p>`;};
-  fetch(EB_RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(e=>{console.warn("[EdgeValor] bilancio non USA non letto:",t.t,e);return null;}).then(m=>{
+  fetch(EB_RAW+"azioni/bilanci_mondo/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(e=>{console.warn("[EdgeValor] bilancio non USA non letto:",t.t,e);return null;}).then(m=>{window.ebRicaviOk&&ebRicaviOk(m);
    if(!box.isConnected)return;const A=((m&&m.anni)||[]).filter(y=>y&&y.utile!=null).slice(-5);if(!A.length){console.info("[EdgeValor] bilancio non USA assente:",t.t);vuoto();return;}
    const val=m.val||"",u=A[A.length-1],S=v=>soldi(v,val),haR=A.some(y=>y.ricavi>0),fin=t.s=="fin"||t.s=="imm",perd=A.filter(y=>y.utile<0).length;
    const dn=u.debito!=null&&u.cassa!=null?u.debito-u.cassa:null,p0=A.find(y=>y.ricavi>0),nA=p0?u.a-p0.a:0;
-   const cres=haR&&p0&&nA>0&&u.ricavi>0?(Math.pow(u.ricavi/p0.ricavi,1/nA)-1)*100:null;
+   const cres=haR&&p0&&nA>0&&A.every(y=>y.ricavi>0)?(Math.pow(u.ricavi/p0.ricavi,1/nA)-1)*100:null;
    const mx=Math.max(1,...A.map(y=>Math.abs(haR?y.ricavi||0:y.utile||0))),W=bLarg(box),H=160,T=10,B=22,bw=W/A.length,K=bBarre(bw,haR);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));
    const barre=A.map((y,i)=>{const x=i*bw,r=Ys(y.ricavi||0),uu=y.utile>=0?Ys(y.utile):Yn(y.utile);
@@ -806,32 +806,33 @@ try{(function(){const el=$("azioni");if(!el)return;
    bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);bRidisegna(box,()=>bilancioMondo(box,t));
    console.info("[EdgeValor] bilancio non USA:",t.t,val,A.length,"anni, ricavi",haR,"aggiornato",m.agg);});}
  function bilancio(box,t){if(!box)return;
-  fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(b=>{window.ebBilOk&&ebBilOk(b);
+  fetch(BASE+"bilanci/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).catch(()=>null).then(async b=>{window.ebBilOk&&ebBilOk(b);await utiliJ(t);   // v9.836 la data dei prossimi conti arriva dal calendario
    if(!box.isConnected)return;
    if(!b||!b.anni||!b.anni.length){bilancioMondo(box,t);return;}   // v9.384 senza bilancio SEC: conti annuali pubblicati dall'azienda nel suo paese
    const A=b.anni,u=A[A.length-1],g=GIU[b.giudizio]||["med",b.giudizio];
-   const mx=Math.max(1,...A.map(y=>Math.abs(y.ricavi||0))),W=bLarg(box),H=160,T=10,B=22,bw=(W/A.length),K=bBarre(bw,true);
+   const haR=A.some(y=>y.ricavi>0);   // v9.836 banche e assicurazioni senza una voce di ricavi coerente: si mostra l'utile
+   const mx=Math.max(1,...A.map(y=>Math.abs(haR?y.ricavi||0:y.utile||0))),W=bLarg(box),H=160,T=10,B=22,bw=(W/A.length),K=bBarre(bw,haR);
    const Y0=T+(H-T-B)*0.78,Ys=v=>Math.min(Y0-T,(Math.abs(v)/mx)*(Y0-T)),Yn=v=>Math.min(H-B-Y0-4,(Math.abs(v)/mx)*(Y0-T));   // zero al 78%: le perdite scendono sotto
    const barre=A.map((y,i)=>{const x=i*bw,r=Ys(y.ricavi||0),uu=y.utile>=0?Ys(y.utile):Yn(y.utile);
-    return `<rect x="${(x+K.a).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${K.w.toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"><title>${y.a}: ricavi ${dollari(y.ricavi).replace("&minus;","-")}</title></rect>
+    return `${y.ricavi>0?`<rect x="${(x+K.a).toFixed(1)}" y="${(Y0-r).toFixed(1)}" width="${K.w.toFixed(1)}" height="${r.toFixed(1)}" rx="3" class="bric"><title>${y.a}: ricavi ${dollari(y.ricavi).replace("&minus;","-")}</title></rect>`:""}
      <rect x="${(x+K.b).toFixed(1)}" y="${(y.utile>=0?Y0-uu:Y0).toFixed(1)}" width="${K.w.toFixed(1)}" height="${Math.max(1,uu).toFixed(1)}" rx="3" class="${y.utile>=0?"butu":"bper"}"><title>${y.a}: utile ${dollari(y.utile).replace("&minus;","-")}</title></rect>
      <text x="${(x+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" class="pax">${y.a}</text>`;}).join("");
    box.innerHTML=`<h4 class="aztit">Bilancio <span class="small">${A.length} anni</span>
      <details class="info"><summary title="Da dove arrivano i dati" aria-label="Informazioni">i</summary><div>Bilanci annuali ufficiali (10-K): arrivano 2-3 mesi dopo la chiusura dell'anno fiscale e qui si aggiornano ogni settimana. I giudizi seguono soglie fisse, indicate nella (i) di ogni riquadro.</div></details></h4>
     <div class="bgiu ${g[0]}"><b>${g[1]}</b><span>${esc(b.motivo||"")}</span></div>${b.lynch?`<div class="blyn"><span class="blynt">${esc(b.lynch.tipo)}</span><span>${esc(b.lynch.motivo||"")}</span>
-     <details class="info"><summary title="I tipi di Peter Lynch" aria-label="Informazioni">i</summary><div>Tipo di azienda secondo Peter Lynch, dalla crescita annua composta dell'utile: <b>Crescita lenta</b> sotto il 10%, <b>Solida</b> dal 10% al 20%, <b>Crescita rapida</b> dal 20%. <b>Ciclica</b>: settori materiali ed energia. <b>In ripresa</b>: utile positivo nell'ultimo anno dopo una perdita in uno dei 2 anni prima.</div></details></div>`:""}
-    <div class="azmini bmini"><div><span>Ricavi ${u.a}</span><b>${dollari(u.ricavi)}</b>${b.crescita!=null?`<em class="${b.crescita>=0?"up":"down"}">${b.crescita>0?"+":""}${fx(b.crescita,1)}% l'anno</em>`:""}</div>
-     <div><span>Utile netto ${u.a}</span><b class="${u.utile>=0?"up":"down"}">${dollari(u.utile)}</b><em>margine ${u.ricavi?fx(u.utile/u.ricavi*100,1)+"%":"n/d"}</em></div>
+     <details class="info"><summary title="I tipi di Peter Lynch" aria-label="Informazioni">i</summary><div>Tipo di azienda secondo Peter Lynch, dalla crescita annua composta dell'utile: <b>In calo</b> sotto zero, <b>Crescita lenta</b> sotto il 10%, <b>Solida</b> dal 10% al 20%, <b>Crescita rapida</b> dal 20%. <b>Ciclica</b>: settori materiali ed energia. <b>In ripresa</b>: utile positivo nell'ultimo anno dopo una perdita in uno dei 2 anni prima.</div></details></div>`:""}
+    <div class="azmini bmini"><div><span>${u.ricavi>0?"Ricavi":"Patrimonio netto"} ${u.a}</span><b>${u.ricavi>0?dollari(u.ricavi):u.pn!=null?dollari(u.pn):"–"}</b>${u.ricavi>0&&b.crescita!=null?`<em class="${b.crescita>=0?"up":"down"}">${b.crescita>0?"+":""}${fx(b.crescita,1)}% l'anno</em>`:""}</div>
+     <div><span>Utile netto ${u.a}</span><b class="${u.utile>=0?"up":"down"}">${dollari(u.utile)}</b>${u.ricavi>0?`<em>margine ${fx(u.utile/u.ricavi*100,1)}%</em>`:""}</div>
      <div><span>Anni in perdita</span><b class="${b.perdite?"down":"up"}">${b.perdite} su ${A.length}</b></div>
-     <div><span>${u.dn!=null&&u.dn<0?"Liquidit&agrave; netta":"Debito netto"}</span><b>${u.dn==null?"n/d":dollari(Math.abs(u.dn))}</b><em>${u.dn!=null&&u.utile>0&&u.dn>0?fx(u.dn/u.utile,1)+" anni di utile":""}</em></div></div>
+     <div><span>${u.dn!=null&&u.dn<0?"Liquidit&agrave; netta":"Debito netto"}</span><b>${u.dn==null?"n/d":dollari(Math.abs(u.dn))}</b>${""/* v9.836 gli anni di utile sono gia' nella riga del giudizio, sulla media: qui facevano un secondo numero */}</div></div>
     <div class="bbox"><svg viewBox="0 0 ${W} ${H}" class="bsvg" preserveAspectRatio="none" role="img" aria-label="Ricavi e utile per anno"><line x1="0" x2="${W}" y1="${Y0}" y2="${Y0}" class="pm0"/>${barre}
      ${A.map((y,i)=>`<rect x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" class="bzona" data-i="${i}"/>`).join("")}</svg><div class="btip" hidden></div></div>
-    <div class="pmasse bleg"><span><i class="bric"></i>ricavi</span><span><i class="butu"></i>utile</span><span><i class="bper"></i>perdita</span></div>${dupont(A,t)}${trimestrali(b)}`;
+    <div class="pmasse bleg">${haR?`<span><i class="bric"></i>ricavi</span>`:""}<span><i class="butu"></i>utile</span><span><i class="bper"></i>perdita</span></div>${dupont(A,t)}${trimestrali(b)}`;
    /* v6.52: tocco (telefono) o passaggio del mouse su un anno = fumetto con ricavi, utile e margine di quell'anno */
    const bb=box.querySelector(".bbox"),tip=bb.querySelector(".btip");
    const mostra=e=>{const z=e.target.closest(".bzona");if(!z)return;const y=A[+z.dataset.i];
     bb.querySelectorAll(".bzona").forEach(q=>q.classList.toggle("on",q===z));
-    tip.innerHTML=`<b>${y.a}</b><span>Ricavi <b>${dollari(y.ricavi)}</b></span><span>${y.utile>=0?"Utile":"Perdita"} <b class="${y.utile>=0?"up":"down"}">${dollari(y.utile)}</b></span>${y.ricavi?`<span>Margine <b>${fx(y.utile/y.ricavi*100,1)}%</b></span>`:""}`;
+    tip.innerHTML=`<b>${y.a}</b>${y.ricavi>0?`<span>Ricavi <b>${dollari(y.ricavi)}</b></span>`:""}<span>${y.utile>=0?"Utile":"Perdita"} <b class="${y.utile>=0?"up":"down"}">${dollari(y.utile)}</b></span>${y.ricavi?`<span>Margine <b>${fx(y.utile/y.ricavi*100,1)}%</b></span>`:""}`;
     tip.hidden=false;const r=bb.getBoundingClientRect(),zr=z.getBoundingClientRect(),w=tip.offsetWidth;
     tip.style.left=Math.max(0,Math.min(r.width-w,zr.left-r.left+zr.width/2-w/2))+"px";};
    bb.addEventListener("pointerover",mostra);bb.addEventListener("click",mostra);bRidisegna(box,()=>bilancio(box,t));
@@ -865,13 +866,16 @@ try{(function(){const el=$("azioni");if(!el)return;
   /* var_: se cambia segno (utile -> perdita) la percentuale non ha senso: si scrive a parole */
   const eps=v=>v==null?"n/d":(v<0?"&minus;":"")+fx(Math.abs(v),2)+" $";
   const righe=T.slice(-4).reverse().map(q=>{const o=prima(q)||{};
-   return `<tr><td>${nomeTrim(q)}${q.r4?"<sup>*</sup>":""}</td><td><b>${dollari(q.ricavi)}</b>${var_(q.ricavi,o.ricavi)}</td>
+   return `<tr><td>${nomeTrim(q)}${q.r4?"<sup>*</sup>":""}</td><td>${q.ricavi>0?`<b>${dollari(q.ricavi)}</b>${var_(q.ricavi,o.ricavi)}`:"–"}</td>
     <td class="tut"><b class="${q.utile>=0?"up":"down"}">${dollari(q.utile)}</b>${var_(q.utile,o.utile)}</td><td><b>${eps(q.eps)}</b>${var_(q.eps,o.eps)}</td></tr>`;}).join("");
   const c=b.conti,oggi=new Date().toISOString().slice(0,10);
-  const pross=c?(c.prossimo<=oggi?`<b>attesi a breve</b>`:`<b>~ ${dataIt(c.prossimo)}</b>`):"";
+  // v9.836 UNA DATA SOLA: quella del calendario dei conti (file utili, la stessa della testata e della card Conti); la stima dalla SEC
+  //   resta solo se il calendario non ha niente, e mai nel passato da piu' di 20 giorni
+  const cal=window.__ebProssimi&&window.__ebProssimi[b.t],ps=cal||(c&&c.prossimo&&(Date.now()-Date.parse(c.prossimo))<20*864e5?c.prossimo:"");
+  const pross=ps?(ps<=oggi?`<b>attesi a breve</b>`:`<b>${cal?"":"~ "}${dataIt(ps)}</b>`):"",recente=c&&c.ultimo&&Date.now()-Date.parse(c.ultimo)<300*864e5;
   return `<h4 class="aztit tritit">Risultati trimestrali
     <details class="info"><summary title="Come leggere la tabella" aria-label="Informazioni">i</summary><div>Ricavi, utile netto ed EPS dai bilanci trimestrali SEC, con la variazione sullo stesso trimestre dell'anno prima. (*) 4&deg; trimestre = anno intero meno i primi tre.</div></details></h4>
-   ${c?`<div class="tconti"><span>Ultimi conti <b>${dataIt(c.ultimo)}</b></span><span class="prox">Prossimi conti (stima) ${pross}</span></div>`:""}
+   ${recente||pross?`<div class="tconti">${recente?`<span>Ultimi conti <b>${dataIt(c.ultimo)}</b></span>`:""}${pross?`<span class="prox" data-prox="${esc(b.t||"")}">Prossimi conti${cal?"":" (stima)"} ${pross}</span>`:""}</div>`:""}
    <div class="ttab"><table><thead><tr><th>Trimestre</th><th>Ricavi</th><th class="tut">Utile netto</th><th>EPS</th></tr></thead><tbody>${righe}</tbody></table></div>`;}
 
  // --- PROFILO DELL'AZIENDA (v6.52, cot_radar/profili.py): cosa fa, fondazione, sede, CEO, dipendenti, borse,
@@ -952,7 +956,7 @@ try{(function(){const el=$("azioni");if(!el)return;
  //   notturno di registrare il risultato. DEBUG: nella Console compare il titolo scartato.
  const contiValidi=j=>{try{if(j&&j.p&&j.p.d&&Date.parse(j.p.d+"T23:59:00Z")<Date.now()-2*864e5){
    console.info("[EdgeValor] conti: prossima data scaduta, non mostrata",j.t,j.p.d);return Object.assign({},j,{p:null});}}catch(e){}return j;};
- const utiliJ=t=>UTC[t.t]||(UTC[t.t]=fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).then(contiValidi).catch(()=>null));
+ const utiliJ=t=>UTC[t.t]||(UTC[t.t]=fetch(BASE+"utili/"+encodeURIComponent(t.t.replace("^","_"))+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(premJ).then(contiValidi).then(j=>{if(j&&j.p&&j.p.d)(window.__ebProssimi=window.__ebProssimi||{})[t.t]=j.p.d;return j;}).catch(()=>null));
  function utili(boxU,boxS,t){if(!boxU&&!boxS)return;
   utiliJ(t).then(x=>{
    if(!x)return;

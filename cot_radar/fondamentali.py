@@ -182,6 +182,40 @@ def unisci_fatti(prima, dopo):
     return out
 
 
+# v9.836 RICAVI DI BANCHE, ASSICURAZIONI E IMMOBILIARI (ispezione del 02/01/2027). La voce "ricavi da contratti con i clienti" per
+#   loro e' solo la parte a commissioni: Regions 2021 = 104 milioni e 2022 = 5,1 miliardi, con l'utile sopra i ricavi. Qui si usa il
+#   TOTALE, e la stessa voce in tutti gli anni mostrati. Ogni riga e' una definizione; due voci insieme si sommano
+#   (interessi netti + altri ricavi = totale di una banca).
+TOTALI = [("Revenues",), ("RevenuesNetOfInterestExpense",), ("InterestIncomeExpenseNet", "NoninterestIncome"),
+          ("InterestAndDividendIncomeOperating", "NoninterestIncome"), ("TotalRevenuesAndOtherIncome",),
+          ("InterestIncomeOperating",), ("RevenueFromContractWithCustomerExcludingAssessedTax",),
+          ("RevenueFromContractWithCustomerIncludingAssessedTax",)]
+A_TOTALE = ("fin", "imm")
+
+
+def torna(ricavi, utile):
+    """v9.836 i ricavi di un periodo hanno senso con il suo utile: positivi e non sotto l'utile."""
+    return ricavi is not None and ricavi > 0 and (utile is None or utile <= ricavi)
+
+
+def _somma(serie):
+    """Serie {chiave: valore} sommate sulle chiavi comuni (una sola serie: resta com'e')."""
+    return {k: sum(x[k] for x in serie) for k in set.intersection(*(set(x) for x in serie))} if all(serie) else {}
+
+
+def _una_voce(leggi, ut, n):
+    """La definizione di ricavi che copre piu' anni (o trimestri) recenti dell'utile con numeri che tornano. leggi(voce) -> serie.
+    Mai due definizioni insieme: se la migliore lascia un buco, quel periodo resta senza ricavi. {} se nessuna arriva all'ultimo."""
+    fini, migliore, punti = sorted(ut)[-n:], {}, 0
+    for voci in TOTALI:
+        r = _somma([leggi(v) for v in voci])
+        ok = sum(1 for f in fini if torna(r.get(f), ut[f]))
+        if fini and torna(r.get(fini[-1]), ut[fini[-1]]) and ok > punti and not any(
+                f in r and not torna(r[f], ut[f]) for f in fini):
+            migliore, punti = r, ok
+    return migliore
+
+
 def _ricavi(fatti, ut):
     """v9.369 ricavi annuali: voci standard; se non arrivano all'ultimo anno dell'utile, costi totali + utile prima
     delle imposte (vedi COSTI_TOT), purche' quella serie arrivi piu' avanti."""
@@ -195,11 +229,26 @@ def _ricavi(fatti, ut):
     return ric
 
 
+def _salto_di_voce(fatti, anni, una_sola):
+    """v9.836 True se tra due anni i ricavi cambiano voce E fanno un salto che un'azienda non fa (oltre 2,5 volte): e' la
+    definizione che cambia, non l'azienda. La crescita su quei numeri non si calcola."""
+    if una_sola:
+        return False
+    per = [_annuali(fatti, [c]) for c in RICAVI]
+
+    def voce(x):
+        return next((i for i, s in enumerate(per) if s.get(x["fine"]) == x["ricavi"]), -1)
+    return any(voce(a) != voce(b) and not 0.4 <= b["ricavi"] / a["ricavi"] <= 2.5 for a, b in zip(anni, anni[1:]))
+
+
 def estrai(fatti, settore=None):
     """Sintesi degli ultimi ANNI anni fiscali: {anni: [{a, fine, ricavi, utile, debito, cassa, pn, dn}], perdite,
     crescita (% annua dei ricavi), giudizio, motivo}. None se mancano ricavi o utile."""
     ut = _annuali(fatti, UTILE)
-    ric = _ricavi(fatti, ut)
+    totale = settore in A_TOTALE
+    ric = _una_voce(lambda v: _annuali(fatti, [v]), ut, ANNI) if totale else _ricavi(fatti, ut)
+    if totale and not ric and _ricavi(fatti, ut):          # nessuna voce coerente: l'utile si mostra, i ricavi no
+        ric = {f: None for f in ut}
     if not ric or not ut:
         return None
     dt, dl, db = _annuali(fatti, DEBITO_TOT, False), _annuali(fatti, DEBITO_LUNGO, False), _annuali(fatti, DEBITO_BREVE, False)
@@ -231,7 +280,7 @@ def estrai(fatti, settore=None):
     perdite = sum(1 for x in anni if x["utile"] < 0)
     n = len(anni) - 1
     crescita = round(((anni[-1]["ricavi"] / anni[0]["ricavi"]) ** (1 / n) - 1) * 100, 1) \
-        if anni[0]["ricavi"] and anni[-1]["ricavi"] and anni[0]["ricavi"] > 0 and anni[-1]["ricavi"] > 0 else None
+        if all(torna(x["ricavi"], x["utile"]) for x in anni) and not _salto_di_voce(fatti, anni, totale) else None
     giudizio, motivo = _giudizio(anni, perdite, settore)
     out = {"anni": anni, "perdite": perdite, "crescita": crescita, "giudizio": giudizio, "motivo": motivo}
     try:                                                   # v7.54 tipo di azienda secondo Lynch (descrittivo)
@@ -259,7 +308,8 @@ def tipo_lynch(anni, settore=None):
       CICLICA         : settori materiali ed energia (utili che seguono il ciclo);
       CRESCITA RAPIDA : utile in crescita di almeno il 20% l'anno;
       SOLIDA          : utile in crescita tra il 10% e il 20% l'anno;
-      CRESCITA LENTA  : utile in crescita sotto il 10% l'anno (o in calo).
+      CRESCITA LENTA  : utile in crescita sotto il 10% l'anno;
+      IN CALO         : v9.836 utile che scende (prima finiva in "crescita lenta" con -4% l'anno).
     None con meno di 3 anni o con l'ultimo anno in perdita."""
     if len(anni) < 3 or anni[-1]["utile"] <= 0:
         return None
@@ -272,7 +322,7 @@ def tipo_lynch(anni, settore=None):
     if n < 2:
         return None
     cr = ((anni[-1]["utile"] / pos[0]["utile"]) ** (1 / n) - 1) * 100
-    tipo = "CRESCITA RAPIDA" if cr >= 20 else "SOLIDA" if cr >= 10 else "CRESCITA LENTA"
+    tipo = "CRESCITA RAPIDA" if cr >= 20 else "SOLIDA" if cr >= 10 else "CRESCITA LENTA" if cr >= 0 else "IN CALO"
     return {"tipo": tipo, "crescita": round(cr, 1), "anni": n,
             "motivo": f"utile {'+' if cr >= 0 else ''}{cr:.0f}% l'anno in {n} anni".replace(".", ",")}
 
@@ -346,14 +396,14 @@ def _giudizio(anni, perdite, settore):
     if not finanza and dn is not None and medio <= 0 and dn > 0:
         return "INDEBITATA", "utile medio negativo e debiti superiori alla liquidita'"
     if not finanza and dn is not None and medio > 0 and dn > 6 * medio:
-        return "INDEBITATA", f"debito netto pari a {dn / medio:.1f} anni di utile medio"
+        return "INDEBITATA", f"debito netto pari a {dn / medio:.1f} anni di utile medio".replace(".", ",")
     if perdite == 0 and len(anni) >= 3 and (finanza or dn is None or dn <= 3 * medio):
         if finanza:
             return "SOLIDA", "utile in tutti gli anni (banca/assicurazione: il debito fa parte dell'attivita')"
         if dn is None:                                  # debito e cassa non dichiarati nel formato standard XBRL
             return "SOLIDA", "utile in tutti gli anni (debito non indicato nel bilancio)"
         return "SOLIDA", "utile in tutti gli anni e " + ("piu' liquidita' che debiti" if dn <= 0
-                                                          else f"debito netto ripagabile in {dn / medio:.1f} anni di utile")
+                                                          else f"debito netto pari a {dn / medio:.1f} anni di utile medio".replace(".", ","))
     return "NELLA MEDIA", ((f"{perdite} anno" if perdite == 1 else f"{perdite} anni") + f" in perdita su {len(anni)}" if perdite else "utile costante ma debito netto superiore a 3 anni di utile")
 
 
@@ -375,7 +425,7 @@ def titoli_usa(el=None):
 
 
 # --------------------------------------------------------------------------- trimestrali (v6.54)
-VERSIONE_TRIM = 4               # v9.356: azioni in circolazione "azd" (rifare tutti i file). v7.51: copertura del dividendo (rifare tutti i file). v7.15: concetto SEC piu' recente per i trimestri (vedi _periodi)
+VERSIONE_TRIM = 5               # v9.836: ricavi totali per banche, assicurazioni e immobiliari (rifare tutti i file). v9.356: azioni in circolazione "azd" (rifare tutti i file). v7.51: copertura del dividendo (rifare tutti i file). v7.15: concetto SEC piu' recente per i trimestri (vedi _periodi)
 
 
 def _periodi(fatti, concetti, unita="USD"):
@@ -423,11 +473,17 @@ def _trimestrali(per):
     return q
 
 
-def trimestri(fatti):
+def trimestri(fatti, settore=None):
     """Ultimi TRIMESTRI trimestri: [{ini, fine, ricavi, utile, eps, r4 (4o trimestre ricavato)}] dal piu' vecchio.
     Le variazioni sull'anno prima le calcola il sito (stesso trimestre di ~1 anno prima)."""
-    ric = _trimestrali(_periodi(fatti, RICAVI))
     ut = _trimestrali(_periodi(fatti, UTILE))
+    if settore in A_TOTALE:                                # v9.836 stessa regola degli anni: il totale, una voce sola
+        def voce(v):
+            return {k: x[1] for k, x in _trimestrali(_periodi(fatti, [v])).items()}
+        r = _una_voce(voce, {k: x[1] for k, x in ut.items()}, TRIMESTRI)
+        ric = {f: (ut[f][0], r.get(f), ut[f][2]) for f in ut}
+    else:
+        ric = _trimestrali(_periodi(fatti, RICAVI))
     if ut and (not ric or max(ric) < max(ut)):            # v9.369 ricavi ricavati (vedi COSTI_TOT), come per gli anni
         c, p = _periodi(fatti, COSTI_TOT), _periodi(fatti, UTILE_LORDO_IMPOSTE)
         der = _trimestrali({k: c[k] + p[k] for k in set(c) & set(p)})
@@ -456,6 +512,8 @@ def conti(depositi, oggi):
     # il prossimo e' a circa un trimestre dall'ultimo (60-120 giorni); se l'anno prima manca, ultimo + 13 settimane
     futuri = [c for c in candidati if 60 <= _giorni(ultimo, c.isoformat()) <= 120]
     prossimo = min(futuri) if futuri else date.fromisoformat(ultimo) + timedelta(days=91)
+    if (oggi - prossimo).days > 20:                       # v9.836 ultimo comunicato vecchio (ECHO: 2016): una stima nel passato non si scrive
+        return {"ultimo": ultimo, "prossimo": None, "stima": True}
     return {"ultimo": ultimo, "prossimo": prossimo.isoformat(), "stima": True}
 
 
@@ -499,7 +557,7 @@ def aggiorna(cartella, oggi=None, el=None, scarica=None, pausa=PAUSA):
                 sintesi = None
             if sintesi:
                 try:                                     # trimestrali e date dei conti: extra, mai bloccanti
-                    sintesi["trim"] = trimestri(fatti)
+                    sintesi["trim"] = trimestri(fatti, x.get("s"))
                     dep = get(URL_DEPOSITI.format(cik=cik))
                     sintesi["conti"] = conti(dep, oggi)
                 except Exception as e:

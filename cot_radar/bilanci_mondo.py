@@ -25,7 +25,7 @@ from datetime import date, timedelta
 
 from .log import log
 
-VERSIONE = 2                  # v9.384: +ricavi (i file della versione 1 si riscaricano da soli, MAX_GIRO per giro)
+VERSIONE = 3                  # v9.836: via i ricavi negativi. v9.384: +ricavi (i file della versione 1 si riscaricano da soli, MAX_GIRO per giro)
 URL = ("https://{h}.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{t}"
        "?type={tipi}&period1=1300000000&period2={ora}")
 HOST = ("query1", "query2")
@@ -73,6 +73,11 @@ def estrai(t, grezzo, oggi):
             riga[CAMPI[k]] = v
             valuta = x.get("currencyCode") or valuta
     righe = [anni[f] for f in sorted(anni) if anni[f].get("utile") is not None]
+    # v9.836 ricavi negativi (assicurazioni e holding: dentro ci sono le variazioni di valore degli investimenti, LGEN 2022): non
+    #   sono vendite, quindi ne' crescita ne' margine hanno senso. Si tolgono da TUTTI gli anni: una serie a meta' ingannerebbe.
+    if any(r.get("ricavi") is not None and r["ricavi"] <= 0 for r in righe):
+        for r in righe:
+            r.pop("ricavi", None)
     if not righe:
         return None
     return {"t": t, "val": valuta, "agg": oggi.isoformat(), "v": VERSIONE, "anni": righe}

@@ -63,14 +63,21 @@
  // passi per il dispositivo in uso quando il browser non offre l'installazione con un clic
  function passiMiei(s){const b=browser();
   if(b=="interno")return {ill:"",righe:[[ICO.menu,"Apri il menu ··· di questa pagina","In alto o in basso a destra"],[ICO.cond,s=="ios"?"Scegli «Apri in Safari»":"Scegli «Apri nel browser»","Poi premi di nuovo «Installa l'app»"]]};
+  // v9.836 iPhone con iOS 26: Condividi sta dentro i tre puntini, a destra dell'indirizzo. iPad: Condividi e' in alto a destra, mai in basso
+  const v=+((/Version\/(\d+)/.exec(UA)||[])[1]||0),pad=/iPad/.test(UA)||ipad();
+  if(s=="ios"&&b=="safari"&&pad)return {ill:"",righe:[[ICO.cond,"Tocca Condividi","In alto a destra in Safari"]].concat(PASSI.ios.slice(1,3))};
+  if(s=="ios"&&b=="safari"&&v>=26)return {ill:"",righe:[[ICO.menu,"Tocca i tre puntini ···","Accanto all'indirizzo, in basso a destra"],[ICO.cond,"Condividi › Aggiungi alla schermata Home","Lascia acceso «Apri come app web»"],PASSI.ios[2]]};
   if(s=="ios")return {ill:ILL.app,righe:b=="safari"?PASSI.ios.slice(0,3):[[ICO.cond,"Tocca Condividi",tn("Nella barra dell'indirizzo di #",NOMEB[b]||T_("questo browser"))]].concat(PASSI.ios.slice(1,3))};
   if(s=="android")return {ill:"",righe:b=="samsung"?[[ICO.menu,"Tocca il menu ☰","In basso a destra in Samsung Internet"],[ICO.piu,"Aggiungi pagina a › Schermata Home","Conferma con «Aggiungi»"],PASSI.android[2]]
     :b=="firefox"?[[ICO.menu,"Tocca il menu ⋮","In alto o in basso a destra in Firefox"],[ICO.scar,"Installa","Oppure «Aggiungi a schermata Home»"],PASSI.android[2]]
     :b=="chrome"?PASSI.android.slice(0,3):[[ICO.menu,"Tocca il menu ⋮",tn("Nel menu di #",NOMEB[b]||T_("questo browser"))],PASSI.android[1],PASSI.android[2]]};
   // computer
+  // v9.836 Firefox su Windows crea le app dalla versione 143 (Mozilla: icona delle app web nella barra dell'indirizzo); su Mac ancora no
+  const ff=+((/Firefox\/(\d+)/.exec(UA)||[])[1]||0);
+  if(b=="firefox"&&s=="win"&&ff>=143)return {ill:"",righe:[[ICO.scar,"Premi l'icona delle app web","Nella barra dell'indirizzo di Firefox, a destra"],[ICO.tel,"Aggiungi alla barra delle applicazioni","EdgeValor si apre in una finestra sua"]]};
   if(b=="firefox")return {ill:"",fermo:true,righe:[[ICO.scar,"Firefox non crea app dai siti",tn("Apri EdgeValor con #, già presente sul tuo computer",s=="mac"?"Safari":"Microsoft Edge")],[ICO.cond,"Copia il link e aprilo lì","Poi premi «Installa l'app» in alto"]]};
   if(s=="mac"&&b=="safari")return {ill:DOCK,righe:PASSI.mac};
-  if(b=="edge")return {ill:"",righe:[[ICO.menu,"Apri il menu ···","In alto a destra in Microsoft Edge"],[ICO.scar,"App › Installa EdgeValor","Scegli la voce e conferma"]]};
+  if(b=="edge")return {ill:"",righe:[[ICO.menu,"Apri il menu ···","In alto a destra in Microsoft Edge"],[ICO.scar,"Altri strumenti › App › Installa questo sito come app","Scegli la voce e conferma"]]};
   if(b=="chrome")return {ill:"",righe:[[ICO.menu,"Apri il menu ⋮","In alto a destra in Chrome"],[ICO.scar,"Trasmetti, salva e condividi › Installa EdgeValor","Scegli la voce e conferma"]]};
   return {ill:"",righe:PASSI.win};}
  // simboli dei dispositivi, stesso tratto delle altre icone del terminale (telefono con tacca, telefono con foro, portatile, monitor)

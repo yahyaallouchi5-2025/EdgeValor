@@ -76,7 +76,12 @@ const ebVivo=()=>ebLeggi(EB_RAW+"live/live.json",EB_TEMPI.vivo),ebElencoAz=()=>e
 // v9.831 la cartella sta accanto alla pagina (terminale/rett/): con "../rett/" il sito rispondeva 404 e si tornava in silenzio ai prezzi senza cedole. Un file che manca ora finisce nel Registro anomalie
 const ebRettNo=(t,e)=>{console.warn("[EdgeValor] chiusure con cedole non lette:",t,e||"");try{window.ebErrore&&ebErrore("Chiusure con cedole e dividendi: "+t,e instanceof Error?e:new Error("file rett/"+t+".json non letto"));}catch(_){}return null;};
 // v9.832 debito non dichiarato non vuol dire zero debiti (Ford, GM, banche): nei file gia' scritti il debito netto era solo la cassa col meno. Stessa regola di fondamentali.debito_netto
-window.ebBilOk=b=>{((b&&b.anni)||[]).forEach(y=>{if(y&&y.debito==null&&y.dn!=null&&!(y.attivo!=null&&y.pn!=null&&y.cassa!=null&&y.attivo-y.pn<=y.cassa))y.dn=null;});return b;};
+window.ebBilOk=b=>{((b&&b.anni)||[]).forEach(y=>{if(y&&y.debito==null&&y.dn!=null&&!(y.attivo!=null&&y.pn!=null&&y.cassa!=null&&y.attivo-y.pn<=y.cassa))y.dn=null;});return window.ebRicaviOk?ebRicaviOk(b):b;};
+// v9.836 (ispezione del 02/01/2027) RICAVI CHE NON TORNANO: negativi o sotto l'utile dello stesso periodo (banche lette dalla sola voce
+//   commissioni, assicurazioni e holding con le variazioni di valore dentro). Quel periodo resta senza ricavi e la crescita non si
+//   calcola: margine e crescita su quei numeri sarebbero inventati. Il motore fa lo stesso controllo (fondamentali.py, torna()).
+window.ebRicaviOk=b=>{if(!b)return b;let no=0;for(const y of ((b.anni||[]).concat(b.trim||[])))if(y&&y.ricavi!=null&&(!(y.ricavi>0)||y.utile!=null&&y.utile>y.ricavi)){y.ricavi=null;no++;}
+ if((b.anni||[]).slice(-5).some(y=>y&&y.ricavi==null))b.crescita=null;if(no)console.info("[EdgeValor] bilancio: ricavi non coerenti in",no,"periodi",b.t||"");return b;};
 window.ebRett=t=>ebLeggi("rett/"+t+".json",EB_TEMPI.elenco).then(j=>{if(!j||!j.p||!j.p.length)return ebRettNo(t);if(!j._r){let g=Date.parse(j.d0+"T00:00:00Z");j._r={data:j.g.map(x=>{g+=x*864e5;return new Date(g).toISOString().slice(0,10);}),chiusura:j.p};}return j._r;}).catch(e=>ebRettNo(t,e));
 window.ebChiSono=(l,che)=>ebLeggi("../azioni/chi_sono_"+(che=="soldi"?"soldi_":"")+(l=="en"?"en":"it")+".json",EB_TEMPI.elenco);   // che="soldi": da dove arrivano gli incassi
 /* v9.568 RISULTATO DEL MESE: UN SOLO CALCOLO. La Dashboard mostrava l'ultima chiusura (+0,9%), Portafogli ci sommava la

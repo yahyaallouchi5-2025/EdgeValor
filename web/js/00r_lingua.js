@@ -45,8 +45,8 @@ Object.assign(EB_EN,{
 "# anni in perdita su #":"# loss years out of #",
 "utile costante ma debito netto superiore a 3 anni di utile":"steady earnings but net debt above 3 years of earnings",
 // --- tipo di Peter Lynch
-"CRESCITA LENTA":"SLOW GROWER","CRESCITA RAPIDA":"FAST GROWER","CICLICA":"CYCLICAL","IN RIPRESA":"TURNAROUND",
-"Crescita lenta":"Slow grower","Crescita rapida":"Fast grower","Ciclica":"Cyclical","In ripresa":"Turnaround",
+"CRESCITA LENTA":"SLOW GROWER","IN CALO":"DECLINING","utile in tutti gli anni e debito netto pari a # anni di utile medio":"profitable every year and net debt equal to # years of average earnings","CRESCITA RAPIDA":"FAST GROWER","CICLICA":"CYCLICAL","IN RIPRESA":"TURNAROUND",
+"Crescita lenta":"Slow grower","In calo":"Declining","Crescita rapida":"Fast grower","Ciclica":"Cyclical","In ripresa":"Turnaround",
 "tornata in utile dopo una perdita negli ultimi anni":"back in profit after a loss in recent years",
 "utili legati al ciclo economico e ai prezzi delle materie prime":"earnings tied to the economic cycle and commodity prices",
 "utile #% l'anno in # anni":"earnings #% a year over # years",

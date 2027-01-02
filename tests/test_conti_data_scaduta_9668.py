@@ -5,7 +5,7 @@ S = (pathlib.Path(__file__).resolve().parents[1] / "web" / "js" / "22_azioni.js"
 
 
 def test_scarto_in_un_punto_solo_al_caricamento():
-    assert ".then(premJ).then(contiValidi).catch(()=>null));" in S
+    assert ".then(premJ).then(contiValidi).then(j=>{" in S                 # v9.836 poi si segna la data unica dei prossimi conti
     assert S.count("contiValidi") == 2                                  # definizione + unico uso nel caricamento
 
 

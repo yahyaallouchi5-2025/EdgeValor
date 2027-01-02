@@ -132,11 +132,13 @@ PAIR_NAMES = {("GOLD", "USD"): "XAUUSD", ("SILVER", "USD"): "XAGUSD"}
 # --------------------------------------------------------------------------- prezzi per il modello di mercato
 # chiave -> (codice FRED, verso). Verso -1 = FRED quota "valuta estera per 1 dollaro" (es. JPY per USD),
 # quindi il prezzo della valuta in dollari e' 1/x. Senza questa inversione il segno del modello sarebbe sbagliato.
+# v9.836 NASDAQ: il contratto COT 209742 e' il future sul Nasdaq-100, quindi il prezzo e' NASDAQ100 (FRED, dal 1986). Prima si usava
+#   NASDAQCOM, il Nasdaq Composite: un altro indice (24.493 contro 27.264 al 31/12/2026), con oltre 2.500 titoli invece di 100.
 PRICES = {
     "EUR": ("DEXUSEU", 1), "GBP": ("DEXUSUK", 1), "AUD": ("DEXUSAL", 1), "NZD": ("DEXUSNZ", 1),
     "JPY": ("DEXJPUS", -1), "CHF": ("DEXSZUS", -1), "CAD": ("DEXCAUS", -1), "MXN": ("DEXMXUS", -1),
     "BRL": ("DEXBZUS", -1), "ZAR": ("DEXSFUS", -1), "DXY": ("DTWEXBGS", 1),
-    "SP500": ("SP500", 1), "NASDAQ": ("NASDAQCOM", 1), "DOW": ("DJIA", 1),
+    "SP500": ("SP500", 1), "NASDAQ": ("NASDAQ100", 1), "DOW": ("DJIA", 1),
     "NIKKEI": ("NIKKEI225", 1),          # v9.44 indice Nikkei 225 in yen (FRED), stesso valore del future in yen
     "WTI": ("DCOILWTICO", 1), "BRENT": ("DCOILBRENTEU", 1), "NATGAS": ("DHHNGSP", 1),
     "BTC": ("CBBTCUSD", 1), "ETH": ("CBETHUSD", 1),

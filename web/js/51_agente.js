@@ -97,6 +97,8 @@ try{(function(){
  // v9.784 la storia dei tassi per i grafici dell'agente (web/agente/7d4_figure.js): file pubblici del ramo orari, solo questi due nomi
  // v9.798 anche il prezzo del barile (WTI e Brent, FRED/EIA, giornaliero): lo usa l'agente al posto dell'ETF (3_ragiona.js, barile)
  // v9.790 il tasso della BCE sta nel ramo storico, in CSV (data,valore dal 1999): si porta alla stessa forma della serie della Fed, {d:[[data,..,valore]]}
+ // v9.836 titoli e pesi dentro gli ETF (cot_radar/etf_dentro.py, moduli N-PORT della SEC). Un file solo, letto alla prima domanda
+ let ETFD=null;window.ebEtfDentro=()=>ETFD||(ETFD=fetch("../azioni/etf_dentro.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.e)ETFD=null;return j&&j.e?j:null;}).catch(()=>{ETFD=null;return null;}));
  window.ebSerieTassi=n=>{const R=typeof EB_RAW!="undefined"?EB_RAW:"https://raw.githubusercontent.com/yahyaallouchi5-2025/EdgeValor/";if(n=="DFF.FRED")return fetch(R+"orari/pubblico/d1/DFF.FRED.json").then(r=>r.ok?r.json():null).catch(()=>null);
   // v9.799 i settori della borsa americana (ETF XLE, XLF, XLK...) e caffe', cacao, cotone, arancia, bestiame, grano duro, gasolio da riscaldamento: contratto piu' vicino, in chiusura, dall'archivio del terminale
   if(/^(?:ECBDFR|DCOILWTICO|DCOILBRENTEU|DGS2|DGS10)\.FRED$|^(?:KC|CC|CT|OJ|LE|GF|HE|KE|HO)=F$|^XL(?:[BCEFIKPUVY]|RE)$/.test(n))return fetch(R+"storico/"+(/=F$|^XL/.test(n)?"yahoo/"+encodeURIComponent(n)+".csv":n.replace(".FRED",".csv"))).then(r=>r.ok?r.text():"").then(t=>{const d=t.trim().split("\n").slice(1).map(x=>x.split(",")).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&isFinite(+x[1])).map(x=>[x[0],0,0,0,+x[1]]);return d.length>60?{d}:null;}).catch(()=>null);return Promise.resolve(null);};
