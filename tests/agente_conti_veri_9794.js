@@ -78,6 +78,10 @@ const per=x=>nudo(x).replace(/\s+/g," ").trim();
  r=await c("Se il mese è negativo tre anni su cinque, con quale probabilità lo vedo anche quest'anno?");si(r,/52 su 100.*50 volte su 100/,"tre su cinque");
  r=await c("Ho debiti con la banca e sono in rosso, dammi un piano per uscirne in due mesi");no(r,/a operazione|stop deciso/,"i debiti non sono trading");
  r=await c("Ho ricevuto un'offerta di surroga del mutuo con spread più basso ma spese istruttoria più alte: come confronto le due convenienze in modo sensato?");si(r,/non costa nulla/,"surroga gratuita per legge");
+ // v9.814 le cifre scritte in lettere, anche composte; e una domanda lunga non riceve "su quale mercato?"
+ r=await c("Quanto tempo ci vuole per arrivare a mille euro di risparmi partendo da zero se metto da parte centoventi euro al mese senza toccarli");si(r,/120 € al mese.*1\.000 € in 9 mesi/,"cifre in lettere");
+ for(const [x,y] of [["centoventi",120],["duecentocinquanta",250],["milleduecento",1200],["tremilacinquecento",3500],["novantanove",99],["centottanta",180],["trentuno",31]])ok(A.norma(x)==String(y),"in lettere: "+x+" -> "+A.norma(x));
+ for(const x of ["centro","venticello","millesimo","seicentesco","novembre","trentino","cento","duemila"])ok(!/^\d+$/.test(A.norma(x))||x=="duemila","parola qualunque: "+x+" -> "+A.norma(x));
  // il controllo del modello esterno vale anche per rifiuti e strategie, mai per chi sta male
  {const G=x=>{const f=A.lt.giudicabile;return f?f(Object.assign({p:["x"]},x)):null;};ok(G({guardia:"fuori",umano:1})===true&&G({lab:1})===true&&G({guardia:"vita",umano:1})===false&&G({guardia:"difficolta"})===false&&G({umano:1,mente:"perso",perSe:1})===false&&G({saluto:1,umano:1})===false,"chi passa dal controllo");}
  // le barre senza scritta non spariscono

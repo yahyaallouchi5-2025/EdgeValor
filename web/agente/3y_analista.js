@@ -12,7 +12,7 @@
  "use strict";
  const A=radice.EB_AGENTE=radice.EB_AGENTE||{},S=A.sa,R=A.ra,{tx,nu,se,pc,B,col,data,con,Con,nomeOgg,cAnalizza,es}=S;
  const DD=()=>typeof D!="undefined"&&D?D:{},num=x=>typeof x=="number"&&isFinite(x),EN=()=>S.lingua()=="en",maiu=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,nudo=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&"),z1=(v,d=1)=>nu(v,Number.isInteger(+(+v).toFixed(d))?0:d);
- const pul=q=>" "+String(q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`´]/g," ").replace(/[?!;:"()]/g," ").replace(/ +/g," ").trim()+" ",unisci=n=>n.length<2?n.join(""):n.slice(0,-1).join(", ")+tx(" e "," and ")+n[n.length-1];
+ const pul=q=>" "+(A.cifre||(x=>x))(String(q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")).replace(/[’'`´]/g," ").replace(/[?!;:"()]/g," ").replace(/ +/g," ").trim()+" ",unisci=n=>n.length<2?n.join(""):n.slice(0,-1).join(", ")+tx(" e "," and ")+n[n.length-1];
  const B0=h=>`<b>${h}</b>`,aM=ym=>(EN()?"in ":/^(?:a|e|i|o|u)/.test(meseN(ym,0))?"ad ":"a ")+meseN(ym),adM=ym=>(EN()?"to ":/^(?:a|e|i|o|u)/.test(meseN(ym,0))?"ad ":"a ")+meseN(ym),mercato=o=>["m","c","f","i"].includes(o.t),M1=(k,t="m")=>({t,k}),mo=(v,c="€",d)=>A.cc.mo(v,c,d),med=v=>{const x=v.slice().sort((a,b)=>a-b),n=x.length;return n?n%2?x[n>>1]:(x[n/2-1]+x[n/2])/2:NaN;},mean=v=>v.reduce((s,x)=>s+x,0)/v.length,sd=v=>{const m=mean(v);return Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1));};
  const serie=async o=>{const Z=await R.serie(o).catch(()=>null);return Z&&Z.p&&Z.p.length>240?Z:null;};
  // l'ultima chiusura disponibile alla data d (ricerca a meta')
