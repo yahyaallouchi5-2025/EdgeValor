@@ -212,7 +212,8 @@ const servi = async (req: Request): Promise<Response> => {
         sbaglio ? `Your previous answer contained figures that are not in the dossier: ${sbaglio}. Write it again without them.` : "",
         b.rifai ? `Your previous answer was sent back by the editor: "${pulisci(b.rifai, 200)}". The person asked something else or wanted a clear reply. Write a new one: the first sentence answers the question, the rest proves it. Do not mention this note.` : ""].filter(Boolean).join("\n\n");
       const solo = (p.restano || 0) > 200 && typeof b.modello == "string" ? b.modello : undefined;             // esame di un modello: solo il fondatore
-      let risposta: unknown = null; const t0 = Date.now(), x = await chiedi(ANALISTA + LEGGI, testo, { max: 7000, sforzo: b.svelto === 1 ? "low" : "medium", ms: 40000, solo });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
+      const forza = (p.restano || 0) > 200 && /^(?:low|medium|high)$/.test(String(b.sforzo || "")) ? String(b.sforzo) : "";   // v9.809 come sotto: quanto ragiona, solo negli esami del fondatore
+      let risposta: unknown = null; const t0 = Date.now(), x = await chiedi(ANALISTA + LEGGI, testo, { max: forza ? 10000 : 7000, sforzo: forza || (b.svelto === 1 ? "low" : "medium"), ms: forza ? 60000 : 40000, solo });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
       let errore = x.errore;
       {
         if (!errore) { const s = x.testo, a = s.indexOf("{"), z = s.lastIndexOf("}"); risposta = leggi(s.slice(a, z + 1)) || leggi(s.slice(a, z + 1).replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"));

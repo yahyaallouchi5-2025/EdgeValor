@@ -406,6 +406,36 @@ def attacca_coda(vecchi, coda, comuni=15, scarto=0.01):
     return _valida(vecchi + [x for x in coda if x[0] > ultimo])
 
 
+# v9.809 i contratti veri dietro la serie continua: radice, borsa, mesi di scadenza (F gennaio, G febbraio, H marzo ... Z dicembre)
+CONTRATTI = {"CC=F": ("CC", ".NYB", "HKNUZ"), "KC=F": ("KC", ".NYB", "HKNUZ"), "SB=F": ("SB", ".NYB", "HKNV"), "CT=F": ("CT", ".NYB", "HKNZ")}
+LETTERE = "FGHJKMNQUVXZ"
+
+
+def contratto_vicino(ticker, oggi=None):
+    """Il simbolo del contratto in scadenza piu' vicino, quello che la serie continua mostra: cacao a gennaio 2027 -> CCH27.NYB.
+    Dal giorno 12 del mese di scadenza si passa al successivo (la borsa smette di scambiarlo verso meta' mese)."""
+    if ticker not in CONTRATTI:
+        return None
+    radice, borsa, mesi = CONTRATTI[ticker]
+    d = oggi or date.today()
+    for k in range(13):
+        anno, mese = d.year + (d.month - 1 + k) // 12, (d.month - 1 + k) % 12 + 1
+        if LETTERE[mese - 1] in mesi and not (k == 0 and d.day >= 12):
+            return "%s%s%02d%s" % (radice, LETTERE[mese - 1], anno % 100, borsa)
+    return None
+
+
+def attacca_contratto(vecchi, pts, scarto=0.01, comuni=2):
+    """La copia salvata + i giorni nuovi del contratto vicino. Gli ultimi `comuni` giorni salvati devono avere lo stesso prezzo del contratto:
+    vuol dire che la serie continua era gia' passata a quella scadenza. Altrimenti None (il prezzo di un'altra scadenza non si mescola)."""
+    if not vecchi or not pts or pts[-1][0] <= vecchi[-1][0]:
+        return None
+    c = dict(pts)
+    if not all(d in c and abs(c[d] / p - 1) <= scarto for d, p in vecchi[-comuni:]):
+        return None
+    return _valida(vecchi + [x for x in pts if x[0] > vecchi[-1][0]])
+
+
 def scarica_coda(ticker, vecchi, giorni=120):
     """v9.808 gli ultimi mesi di un future quando la storia intera non arriva, attaccati alla copia salvata (vedi attacca_coda)."""
     if not ticker.endswith("=F") or not vecchi:
@@ -413,6 +443,11 @@ def scarica_coda(ticker, vecchi, giorni=120):
     da = time.time() - giorni * 86400
     coda = scarica_yahoo(ticker, tentativi=1, da=da)
     pts = attacca_coda(vecchi, coda)
+    simbolo = None if pts else contratto_vicino(ticker)
+    if simbolo:                                    # v9.809 del cacao non arrivano nemmeno gli ultimi mesi (un prezzo solo): si legge il contratto vero
+        coda = scarica_yahoo(simbolo, tentativi=1, da=da)
+        pts = attacca_contratto(vecchi, coda)
+        log.info("Yahoo %s: letto il contratto %s, %s", ticker, simbolo, "unito alla copia" if pts else "non unito (%d prezzi)" % len(coda or []))
     if coda and not pts:
         log.warning("Yahoo %s: gli ultimi %d prezzi non si attaccano alla copia (fino al %s)", ticker, len(coda), vecchi[-1][0])
     elif pts:
