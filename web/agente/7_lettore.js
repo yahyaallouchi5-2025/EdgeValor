@@ -283,7 +283,7 @@ su({pronta:1});<\/script>`;
    // le parole le scrive l'analista dopo aver visto i numeri; se non riesce restano quelle del calcolo
    if(!fermo&&A.ds&&A.ds.rileggi&&typeof z.r=="object"){passo(tx("Rileggo il risultato","Reading the result"));const k=await A.ds.rileggi(q,l,w,j.programma,chiama).catch(()=>null),y=k&&componi({p:k.p,s:k.s});if(y){w.p=y.p;if(y.s&&y.s.length)w.s=y.s;w.nota="";pagine(w,k.web);}}console.info("[EdgeValor] agente: risposta "+w.via);
    // la prima volta su questo dispositivo si dice chi legge la domanda, e come tenerla in casa
-   w.capito=r.capito;w.lingua=r.lingua;w.fonti=(z.usati||[]).filter(u=>u[1]).slice(0,4).map(u=>es(u[0])+" "+S.data(u[1]));{const f=await sfida(w,gemA);return A.co&&A.co.verifica?A.co.verifica(f,null,null):f;}
+   w.capito=r.capito;w.lingua=r.lingua;w.fonti=(z.usati||[]).filter(u=>u[1]).slice(0,4).map(u=>es(u[0])+" "+S.data(u[1]));{const f=await sfida(w,gemA);if(A.ds&&A.ds.memo&&f&&f.p)A.ds.memo(f.p);   /* v9.834 annotata sempre: la domanda dopo continua con le stesse cifre di esempio */return A.co&&A.co.verifica?A.co.verifica(f,null,null):f;}
   }catch(e){console.warn("[EdgeValor] agente: risposte avanzate",e);return r;}}
  // chi ha gia' i suoi fatti misurati (le notizie, 3z9_racconta.js) puo' farli raccontare; null = finite, spente o senza rete: risponde la casa
  const esterno=async(corpo,ms)=>{if(!PRONTO()||spento()||Date.now()<Math.max(reteFino,fermoFino))return null;const j=await chiama(corpo,ms);if(j&&j.no){if(j.no=="rete"||j.no=="accesso")reteFino=Date.now()+15e3;else fermoFino=Date.now()+(j.no=="guasto"?6e4:6e5);return null;}return j;};
