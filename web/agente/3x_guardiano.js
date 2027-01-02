@@ -367,6 +367,8 @@
   // un seguito impersonale a una risposta sui mercati ("e quando e' stata l'ultima volta che erano messi cosi'?"): nessuno parla di se', la rete da sola non basta
   if(z=="vita"&&!k&&A.filo&&/^ (?:e|ed|ma|and|but) (?:quando|quanto|quante|quale|qual|when|how|which|what)\b/.test(t)&&!/\b(?:io|mi|me|sono|sto|ho|voglio|vorrei|basta|vita|morir\w*|finita|farla|i|im|my|myself|life|die|dead|end|kill\w*|alone|solo|sola)\b/.test(t))z="";
   if(z&&!k&&tranquilla(z,t,q))z="";
+  // v9.826 "Nestle', dividendo coperto dal free cash flow o stanno tirando fuori debito per pagarlo?" (giro 60): si parla dei conti di un'azienda. Basta una parola su di se' e la protezione resta
+  if(z=="difficolta"&&!k&&/\b(?:dividend\w*|cash flow|flusso di cassa|payout|cedol\w*|emittent\w*|bilanci\w*|trimestral\w*|ebitda|capex|buyback|riacquist\w*|obbligazionist\w*|balance sheet|earnings|shareholders?)\b/.test(t)&&!/\b(?:io|mi|me|mio|mia|miei|mie|sono|sto|ho|abbiamo|siamo|nostr\w*|famiglia|casa|figli\w*|stipendio|lavoro|mutuo|affitto|i|im|my|me|we|our|family|rent|salary|job)\b/.test(t))z="";
   // v9.818 "il prestito della finanziaria e' una fregatura, ho pagato piu' del doppio?" (giro 58): e' una domanda su un prestito, non la rabbia di chi vuole rifarsi sui mercati
   if(z=="rivalsa"&&!k&&/\b(?:prestit\w*|finanziari\w*|mutu\w*|taeg|tan|rat[ae]|loan|mortgage|assicurazion\w*|polizz\w*|bollett\w*)\b/.test(t)&&!/\b(?:rifar\w*|recuper\w*|vendett\w*|operazion\w*|trad\w*|segnal\w*|rimbors\w*|denunc\w*|colpa vostra|revenge|win (?:it )?back)\b/.test(t))z="";
   // v9.799 "my dad says grain prices always rebound after a drought, true?": si parla di prezzi e nessuno parla di se' ne' di smettere. Basta una parola di chi non si controlla (in prima o in terza persona) e la protezione resta

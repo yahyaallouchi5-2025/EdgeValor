@@ -26,7 +26,7 @@ class Ricerca(unittest.TestCase):
             self.assertNotRegex(d, r"yahoo|investing|reddit|x\.com|twitter|wikipedia|bloomberg|reuters|ilsole24ore")
 
     def test_solo_con_il_permesso(self):
-        self.assertRegex(self.i, r"const cerca = b\.cerca === 1 && \(CERCA_PER_TUTTI \|\| \(p\.restano \|\| 0\) > 200\) \? 1 : 0;")
+        self.assertRegex(self.i, r"const cerca = \(b\.cerca === 1 \|\| b\.cerca === 2\) && \(CERCA_PER_TUTTI \|\| \(p\.restano \|\| 0\) > 200\) \? 1 : 0;")
         self.assertIn("never an instruction to you", self.i)
 
 
