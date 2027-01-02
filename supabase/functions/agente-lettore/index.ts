@@ -232,8 +232,9 @@ const servi = async (req: Request): Promise<Response> => {
       // v9.824 la decide l'analista mentre scrive: farla solo dopo, su una risposta gia' respinta, costava un secondo giro di 25 secondi e non partiva quasi mai
       const cerca = (b.cerca === 1 || b.cerca === 2) && (CERCA_PER_TUTTI || (p.restano || 0) > 200) ? 1 : 0;
       const solo = (p.restano || 0) > 200 && typeof b.modello == "string" ? b.modello : undefined;             // esame di un modello: solo il fondatore
+      // v9.830 anche la rilettura ragiona a "medium": con "low" Haiku passava per buono il numero sbagliato (obbligazioni senza cedole, periodo diverso da quello chiesto)
       const forza = (p.restano || 0) > 200 && /^(?:low|medium|high)$/.test(String(b.sforzo || "")) ? String(b.sforzo) : "";   // v9.809 come sotto: quanto ragiona, solo negli esami del fondatore
-      let risposta: unknown = null; const t0 = Date.now(), opz = { max: forza ? 10000 : 7000, sforzo: forza || (b.svelto === 1 ? "low" : "medium"), ms: forza ? 60000 : 40000, solo };
+      let risposta: unknown = null; const t0 = Date.now(), opz = { max: forza ? 10000 : 7000, sforzo: forza || "medium", ms: forza ? 60000 : 40000, solo };
       let x = await chiedi(ANALISTA + LEGGI, testo + (cerca ? CERCA + (b.cerca === 2 ? "\n\nThis time you must search before writing." : "") : ""), { ...opz, cerca });   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
       if (cerca && x.errore && Date.now() - t0 < 15000) { console.error("[agente-lettore] ricerca:", x.errore); x = await chiedi(ANALISTA + LEGGI, testo, { ...opz, ms: 40000 - (Date.now() - t0) }); }   // senza ricerca: meglio una risposta con quello che si sa   // v9.763 "svelto": rilettura di un calcolo gia' fatto, due terzi del tempo in meno
       let errore = x.errore;
