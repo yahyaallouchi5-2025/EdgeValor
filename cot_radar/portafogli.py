@@ -1905,6 +1905,82 @@ def _settimanale(curva):
     return out
 
 
+def innesta_live(cp, live):
+    """v9.838 UNA STORIA SOLA: simulazione fino al giorno della prima rotazione registrata, poi il REGISTRO dal vivo (titoli veri).
+    Prima la curva della pagina restava simulata anche dopo l'avvio del live e la scheda mostrava due risultati diversi per gli
+    stessi giorni (Aggressivo, novembre e dicembre 2026: -1,4% sulla curva, -1,7% nel registro)."""
+    if not live or len(live) < 2:
+        return cp
+    dal, base = live[0]
+    prima = [x for x in cp if x[0] <= dal]
+    if not prima or prima[-1][0] != dal or not base:
+        return cp
+    k = prima[-1][1] / base
+    return prima + [(d, v * k) for d, v in live[1:]]
+
+
+def fasi(curva, live_dal):
+    """v9.838 BACKTEST, VERIFICA e LIVE della sezione "Andamento del capitale", sulle chiusure giornaliere: la pagina non li ricalcola piu'
+    sulla curva a un punto per settimana (il live partiva dal 6 novembre invece che dal 2). -> {"bt": {"cagr","dd"}, "ver": ...,
+    "live": {"tot", "dd", "da", "a", "base"}}; base = valore della curva il giorno della prima rotazione."""
+    def uno(c, annuo):
+        picco, dd = 0.0, 0.0
+        for _, v in c:
+            picco = max(picco, v)
+            dd = min(dd, v / picco - 1)
+        r = c[-1][1] / c[0][1]
+        anni = (date.fromisoformat(c[-1][0]) - date.fromisoformat(c[0][0])).days / 365.25
+        return dict({"cagr": round((r ** (1 / anni) - 1) * 100, 1)} if annuo and anni >= 1 else {"tot": round((r - 1) * 100, 1)},
+                    dd=round(dd * 100, 1), da=c[0][0], a=c[-1][0])
+
+    fine_sim = live_dal or "9999"
+    pezzi = {"bt": [x for x in curva if x[0] < OOS_DAL], "ver": [x for x in curva if OOS_DAL <= x[0] <= fine_sim],
+             "live": [x for x in curva if live_dal and x[0] >= live_dal]}
+    out = {k: uno(c, k != "live") for k, c in pezzi.items() if len(c) > 1}
+    if "live" in out:
+        out["live"]["base"] = round(pezzi["live"][0][1], 2)
+    return out
+
+
+def rischio_periodi(curva):
+    """v9.838 (Ya, 02/01/2027: "da 1 anno a 5 anni il drawdown non cambia") DRAWDOWN E VOLATILITA' DEI PERIODI DELLA CARD
+    "Simulato", sulle chiusure GIORNALIERE come "Tutto". Prima la pagina li calcolava sulla curva a un punto per settimana e
+    perdeva i minimi a meta' settimana (Aggressivo, 5 anni: -8,5% invece di -9,2% dell'8 aprile 2025).
+    Le date d'inizio sono le stesse di hDal() in 21_portafogli.js.
+    -> {"1a": {"dd", "vol", "da", "a"}, "5a": ..., "oos": ..., "anni": {"2022": dd dentro l'anno}}"""
+    ult = date.fromisoformat(curva[-1][0])
+
+    def indietro(n):
+        try:
+            return ult.replace(year=ult.year - n).isoformat()
+        except ValueError:                                  # 29 febbraio: JavaScript passa al 1 marzo
+            return date(ult.year - n, 3, 1).isoformat()
+
+    def dd(punti):
+        picco, d_picco, peggio = 0.0, "", (0.0, "", "")
+        for d, v in punti:
+            if v > picco:
+                picco, d_picco = v, d
+            if v / picco - 1 < peggio[0]:
+                peggio = (v / picco - 1, d_picco, d)
+        return peggio
+
+    out = {}
+    for k, dal in (("1a", indietro(1)), ("5a", indietro(5)), ("oos", OOS_DAL)):
+        c = [x for x in curva if x[0] >= dal]
+        if len(c) < 40:
+            continue
+        m, da, a = dd(c)
+        s = statistiche(c) or {}
+        out[k] = {"dd": round(m * 100, 1), "da": da, "a": a, "vol": s.get("vol")}
+    anni, prima = {}, None
+    for a in sorted({d[:4] for d, _ in curva}):
+        c = ([prima] if prima else []) + [x for x in curva if x[0][:4] == a]
+        anni[a], prima = round(dd(c)[0] * 100, 1), c[-1]
+    out["anni"] = anni
+    return out
+
+
 def _tagli(curva, dal=None, al=None):
     """Parte della curva tra due date, ribasata a 100."""
     c = [(d, x) for d, x in curva if (dal is None or d >= dal) and (al is None or d <= al)]
@@ -2824,6 +2900,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             if pl:
                 live = simula_prudente(g, pl, min(pl), fx=fxp, tassi=tep)      # live: titoli veri, in euro
         lives[prof["id"]] = live                                               # v9.41 traccia reale (home)
+        cp = innesta_live(cp, live)                                            # v9.838 dopo l'avvio vale il registro
         # MESE IN CORSO: dal giorno di rotazione (ingresso alla chiusura) a oggi, con i prezzi a fine giornata (EOD).
         # In attesa il mese nuovo non e' ancora iniziato: zero giorni, nessun risultato.
         r_m, dd_m = (0.0, 0.0) if attesa else mese_tratto(curva, giorni[0], ultimo_rib, len(g.date) - 1)
@@ -2907,7 +2984,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         if q_az is not None and all(t in px for t, _ in AZ_MONDO) and "IEF" in px:
             c_rif = simula_prudente(g, {i: bench_profilo(q_az) for i in giorni}, giorni[0], fx=fxp, tassi=tep)
             bp = {"nome": f"{round(q_az * 100)}% azioni mondiali e {round((1 - q_az) * 100)}% Treasury",
-                  "corto": f"{round(q_az * 100)}/{round((1 - q_az) * 100)}", "curva": _settimanale(c_rif),
+                  "corto": f"{round(q_az * 100)}/{round((1 - q_az) * 100)}", "curva": _settimanale(c_rif), "periodi": rischio_periodi(c_rif),
                   "stat": {"storico": statistiche(_tagli(c_rif, al=OOS_DAL), liq),
                            "oos": statistiche(_tagli(c_rif, dal=OOS_DAL), liq), "totale": statistiche(c_rif, liq)}}
         # v8.54 mesi delle "Ultime rotazioni" (chiusi + in corso), dal piu' vecchio: base del riepilogo contro l'S&P 500
@@ -2957,7 +3034,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
             "stat_sel": {"totale": statistiche(c_sel, liq), "oos": statistiche(_tagli(c_sel, dal=OOS_DAL), liq)},
             "stat_usd": {"totale": statistiche(c_usd), "oos": statistiche(_tagli(c_usd, dal=OOS_DAL))},
             **({"senza_btc": senza_btc} if senza_btc else {}),        # v7.58
-            "curva": _settimanale(cp), "live_dal": live[0][0] if live else None,
+            "curva": _settimanale(cp), "periodi": rischio_periodi(cp), "fasi": fasi(cp, live[0][0] if live else None), "live_dal": live[0][0] if live else None,
             "sim": simulatore(cp, tep if eur_ok else {}),       # v6.100: simulatore (finestre mobili, leva, prelievo)
             "crisi": crisi_profilo(g, piani, giorni[0], fxp, tep),   # v7.4: stress test sulle crisi storiche
             "compatto": compatto,                                     # v7.6: versione per capitali piccoli
@@ -2996,7 +3073,7 @@ def calcola(righe_cot, px, cartella=CARTELLA, scrivi=True, oggi=None, sat=None, 
         # v6.87: benchmark misurato come i portafogli (euro, acquisto prudente)
         # v8.52 (decisione di Ya): il riferimento del grafico e della tabella e' l'S&P 500, non piu' il 60/40.
         #   E' lo stesso riferimento di beta e alfa in "Rischio e costi": un solo metro di paragone in tutta la pagina.
-        "bench": {"nome": "S&P 500", "curva": _settimanale(sp_p),
+        "bench": {"nome": "S&P 500", "curva": _settimanale(sp_p), "periodi": rischio_periodi(sp_p),
                   "stat": {"storico": statistiche(_tagli(sp_p, al=OOS_DAL), liq),
                            "oos": statistiche(_tagli(sp_p, dal=OOS_DAL), liq), "totale": statistiche(sp_p, liq)},
                   "stat_eur": {"totale": statistiche(sp_p, liq)} if eur_ok else None} if sp_p else None,

@@ -95,15 +95,16 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
  function fasiCurva(s,p){const f=[{k:"bt",n:"Backtest",da:s[0][0],a:P.oos_dal}];
   if(P.oos_dal&&P.oos_dal>s[0][0])f.push({k:"ver",n:"Verifica",da:P.oos_dal,a:p.live_dal||null});else Object.assign(f[0],{n:"Verifica",k:"ver",a:p.live_dal||null});   // vista "Dal 2016": tutta verifica
   if(p.live_dal)f.push({k:"live",n:"Live",da:p.live_dal,a:null});
-  return f.map(x=>{const q=s.filter(v=>v[0]>=x.da&&(!x.a||v[0]<x.a));if(q.length<2)return null;
+  // v9.838 i numeri arrivano dal motore (p.fasi: chiusure giornaliere, live dal registro); qui restano solo le posizioni sul grafico
+  const M=p.fasi||{};return f.map(x=>{const q=s.filter(v=>v[0]>=x.da&&(!x.a||v[0]<x.a));if(q.length<2)return null;
    let pk=q[0],dd=0,pkD=q[0],tr=q[0];for(const v of q){if(v[1]>pk[1])pk=v;const d=v[1]/pk[1]-1;if(d<dd){dd=d;pkD=pk;tr=v;}}
    const anni=(new Date(q[q.length-1][0])-new Date(q[0][0]))/315576e5;
-   return Object.assign(x,{q,cagr:anni>=1?(Math.pow(q[q.length-1][1]/q[0][1],1/anni)-1)*100:null,tot:(q[q.length-1][1]/q[0][1]-1)*100,dd:dd*100,pk:pkD,tr});}).filter(Boolean);}
+   return Object.assign(x,{q,cagr:anni>=1?(Math.pow(q[q.length-1][1]/q[0][1],1/anni)-1)*100:null,tot:(q[q.length-1][1]/q[0][1]-1)*100,dd:dd*100,pk:pkD,tr},M[x.k]?{cagr:M[x.k].cagr!=null?M[x.k].cagr:null,tot:M[x.k].tot!=null?M[x.k].tot:null,dd:M[x.k].dd}:{});}).filter(Boolean);}
  function curva(p){const box=el.querySelector(".pgraf"),W=Math.max(320,Math.round(((box&&box.clientWidth)||el.clientWidth||960)-24)),
    tel=W<600,H=tel?260:330,L=tel?40:50,Rm=tel?10:16,T=14,B=28;
   let pts=p.curva,bench=rifP(p).curva||[];
   const dal=per=="oos"?P.oos_dal:per=="live"?(p.live_dal||P.oos_dal):null;
-  if(dal){pts=pts.filter(x=>x[0]>=dal);bench=bench.filter(x=>x[0]>=dal);}
+  if(dal){pts=pts.filter(x=>x[0]>=dal);if(per=="live"&&p.fasi&&p.fasi.live&&pts[0]&&pts[0][0]>dal)pts.unshift([dal,p.fasi.live.base]);bench=bench.filter(x=>x[0]>=dal);}
   if(pts.length<2)return `<div class="small" style="padding:30px;text-align:center">Dati non ancora sufficienti per questo periodo.</div>`;
   const b0=pts[0][1],bb0=(bench[0]||[0,1])[1];
   const s=pts.map(x=>[x[0],x[1]/b0*100]),sb=bench.map(x=>[x[0],x[1]/bb0*100]);
@@ -126,7 +127,7 @@ try{(function(){const P=D.port,el=$("portc")||$("port");if(!el)return;   // v9.2
     ${i?`<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${T}" y2="${H-B}" class="pfsep"/>`:""}
     ${w>=(tel?64:84)?`<text x="${(x0+8).toFixed(1)}" y="${T+15}" class="pfet ${f.k}">${f.n.toUpperCase()}</text>`:""}`;}).join("");
   const chip=F.map(f=>`<span class="pfchip ${f.k}"><small></small><b>${f.n}</b><em>${f.k=="live"?"dal "+gg(f.da):f.k=="bt"?`${f.da.slice(0,4)}&ndash;${String(+f.a.slice(0,4)-1)}`:"dal "+f.da.slice(0,4)}</em>
-   <span>${f.k=="live"?pc(f.tot):(f.cagr!=null?pc(f.cagr)+" l'anno":pc(f.tot))}${f.k!="live"?` &middot; DD <b class="down">${pc(f.dd)}</b>`:""}</span></span>`).join("");
+   <span>${f.k=="live"?pc(f.tot):(f.cagr!=null?pc(f.cagr)+" l'anno":pc(f.tot))} &middot; DD <b class="down">${pc(f.dd)}</b></span></span>`).join("");
   // drawdown peggiore di ogni fase (solo se almeno -5%, e non per il Live appena nato)
   const dds=F.filter(f=>f.k!="live"&&f.dd<=-5).map(f=>{const xa=X(f.pk[0]),xb=X(f.tr[0]),yb=Y(f.tr[1]);
    return `<rect x="${xa.toFixed(1)}" y="${T}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${H-T-B}" class="pddz"/>
@@ -1075,8 +1076,11 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   const mesi=a=>{const fm={};a.forEach(x=>{fm[x[0].slice(0,7)]=x[1];});const v=Object.values(fm),m0=a[0][0].slice(0,7);let n=0,pos=0;if(a.filter(x=>x[0].slice(0,7)==m0).length>1){n++;if(v[0]>a[0][1])pos++;}   // v9.797 conta anche il primo mese, dal primo valore (come portafogli.statistiche)
    for(let i=1;i<v.length;i++){n++;if(v[i]>v[i-1])pos++;}return n?{n,pos:Math.round(pos/n*100)}:null;};
   const b=(rifP(p).curva||[]).filter(x=>!dal||x[0]>=dal);
-  return {f,r:(f-1)*100,da:c[0][0],anni,cagr:(Math.pow(f,1/Math.max(anni,.01))-1)*100,dd:dd(c),vol:vol(c),m:mesi(c),
-   bdd:b.length>2?dd(b):null,bvol:b.length>4?vol(b):null};}
+  // v9.838 drawdown e volatilita' del periodo arrivano dal motore, sulle chiusure giornaliere (rischio_periodi): la curva ha un punto
+  //   a settimana e non vede i minimi a meta' settimana. Il calcolo sulla curva resta solo se il file e' di una versione precedente.
+  const g=(p.periodi||{})[k]||{},gb=(rifP(p).periodi||{})[k]||{};
+  return {f,r:(f-1)*100,da:c[0][0],anni,cagr:(Math.pow(f,1/Math.max(anni,.01))-1)*100,dd:g.dd!=null?g.dd:dd(c),ddDa:g.da,ddA:g.a,vol:g.vol!=null?g.vol:vol(c),m:mesi(c),
+   bdd:gb.dd!=null?gb.dd:b.length>2?dd(b):null,bvol:gb.vol!=null?gb.vol:b.length>4?vol(b):null};}
  // dicitura del periodo: "in 5 anni", "dal 2016", "dal 2006"
  const hPerTxt=(k,S,anno)=>k=="1a"?"in 1 anno":k=="5a"?"in 5 anni":k=="oos"?"dal "+String(P.oos_dal||"").slice(0,4):"dal "+anno;
  function hNum(p,t,anno){const S=hStat(p,hPer),tutto=hPer=="tutto"||!S,RN=rifP(p).corto||"Riferimento",RB=((rifP(p).stat||{}).totale)||{};
