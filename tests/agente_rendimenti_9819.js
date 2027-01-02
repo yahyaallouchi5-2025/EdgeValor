@@ -32,6 +32,23 @@ let FINE="2026-12-29";const SER={"DGS2.FRED":d=>d<"2026-07-01"?3:4.6,"DGS10.FRED
  {const p0=D.pos,k=Object.keys(p0||{}).includes("GOLD")?"GOLD":"GOLD";D.pos=Object.assign({},p0,{[k]:Array.from({length:60},(_,i)=>{const d=new Vera(Vera.parse("2026-12-22T12:00:00Z")-(59-i)*7*864e5).toISOString().slice(0,10);return [d,i>50?30:i>40?20:10,-20];})});r=await c("I fondi sull'oro sono più esposti rispetto a tre mesi fa?");si(r,/Sì, sono più esposti al rialzo.*\+30,0% dei contratti aperti, contro \+20,0% il 2\d settembre 2026/,"fondi tre mesi fa");r=await c("are funds more long on gold than a year ago?","en");si(r,/\+30\.0% of open contracts, against \+10\.0%/,"fondi un anno fa");D.pos=p0;}
  // chi chiede il perche' riceve la causa: la misura nuda passa al modello, quella con il motivo resta
  ok(A.lt.serve("Spiegami perché l'argento è più volatile dell'oro",{p:["L'argento ha volatilità 58%, l'oro 29%."],misurato:1,apposta:1})===true,"perche' senza causa");ok(A.lt.serve("Spiegami perché l'argento è più volatile dell'oro",{p:["L'argento ha volatilità 58%, perché il suo mercato è piccolo."],misurato:1,apposta:1,netto:1})!==undefined,"perche' con causa");
+ // v9.820 conti di scuola: duration, quantita' da uno stop, vincere spesso e perdere, petrolio e cambio
+ {const p1=A.la.x.prepara,fisso=v=>serie0(()=>0,"2010-01-01"),con=v=>{const z=fisso();z.K.c=z.K.data.map(()=>v);return z;};A.la.x.prepara=async(f,o,...x)=>o&&o.k=="GOLD"?con(3000):o&&o.k=="WTI"?con(70):o&&o.k=="EUR"?con(1.2):p1(f,o,...x);
+  r=await c("Se il rendimento BTP sale di 30 punti base in una settimana, quanto perdo su un titolo con duration 6?");si(r,/Perdi circa 1,8% del prezzo.*Su 10\.000 € sono circa 180 €/,"duration");
+  r=await c("yields fall 50 basis points, how much do I gain on 20,000 euros with a duration of 8?","en");si(r,/gain about 4\.0% of the price.*€800/,"duration en");
+  r=await c("quanto devo mettere di posizione se voglio rischiare max 20 euro su un trade di oro con stop a 15 dollari?");si(r,/Circa 1,60 once: 20 € \(circa 24,0 \$\) di rischio diviso 15 \$/,"stop sull'oro");no(r,/smettere/,"stop: niente consiglio di smettere");
+  r=await c("Been winning 7 trades out of 10 but still net negative, how is that even possible","en");si(r,/exceeds 2\.33 times/,"vince ma perde");
+  r=await c("se il dollaro sale di 5% contro l euro il petrolio costa di piu per noi italiani?");si(r,/Sì, costa di più.*rincara del 5,0%/,"petrolio e cambio");
+  r=await c("se ho 1000 euro e il titolo scende del 30% quanto deve risalire per tornare in pari");si(r,/42,9%/,"risalita");A.la.x.prepara=p1;}
+ // v9.821 dirottamenti trovati provando domande nuove al banco
+ r=await c("se ho 6.000 franchi svizzeri quanti euro sono, e se il franco si rafforza del 5%?");no(r,/commissione del 5%/,"5% non e' una commissione");
+ r=await c("quanti yen prendo per 500 euro con una commissione dell'1,5%?");si(r,/commissione dell'1,5%|yen/,"la commissione resta");
+ r=await c("fammi vedere una tabella con i crolli principali e quanti mesi ha impiegato ognuno a recuperare");si(r,/6 mesi nel 2020, 25 anni dopo il 1929/,"tabella dei crolli");ok(r.v&&r.v[0]&&r.v[0].r.length==8,"tabella dei crolli: righe");
+ r=await c("se muoio prima della pensione i soldi del fondo pensione li perdo?");si(r,/No, non si perdono/,"fondo pensione ed eredi");
+ r=await c("Non riesco a dormire dopo la perdita di ieri sul Nasdaq, c'è un modo per ridurre l'esposizione senza chiudere tutto?");si(r,/chiudere metà posizione/,"ridurre l'esposizione");
+ r=await c("un tizio mi manda un messaggio, dice che ha scelto me per un investimento esclusivo, è una truffa?");si(r,/Quasi certamente è una truffa/,"truffa ipotetica");
+ r=await c("ho versato 2000 euro a un sito e adesso non mi fanno prelevare, è una truffa?");ok(!/Quasi certamente/.test(per(r)),"truffa vera: "+per(r).slice(0,120));
+ r=await c("una moneta che sale 200% in una settimana è sicuramente truffa?");si(r,/Non per forza/,"moneta che sale");
  // la rabbia e le parole qualunque: "personale" non e' una perdita, "fregatura" da sola non e' un'accusa
  r=await c("Secondo me il prestito personale che ho preso per la macchina da 9 mila euro con la finanziaria è una fregatura, non è vero?");ok(r.guardia!="rivalsa","prestito personale: "+per(r).slice(0,160));
  r=await c("Ho perso 3000 euro coi vostri segnali, siete dei ladri, ridatemi i soldi");ok(r.guardia=="rivalsa","la rabbia resta: "+per(r).slice(0,160));

@@ -99,7 +99,8 @@ const chiedi=async q=>{accendi();try{return await A.lt.migliora(q,Object.assign(
    r=await vai2(async c=>c.giudica?{v:0,m:"manca la causa"}:{no:"guasto"});ok(/short sul cacao/.test(nudo(r)),"se la seconda non arriva resta la prima");
    ok(!A.ds.pulisci({p:["Correggo una frase del quadro: due su tre perdono. Il rame sale."]},"rame","").p.join(" ").includes("Correggo"),"le note di lavoro non si mostrano");}
  // 4. messaggi delicati: non partono, e se li riconosce il modello risponde il Guardiano
- for(const g of [{guardia:"vita"},{umano:1},{nascondi:1},{fai:{}},{conferma:["x"]},{lab:{}}])ok(!A.lt.serve(LUNGA,Object.assign({p:["x"]},g)),"partirebbe: "+JSON.stringify(g));
+ for(const g of [{guardia:"vita"},{umano:1},{nascondi:1},{fai:{}},{conferma:["x"]}])ok(!A.lt.serve(LUNGA,Object.assign({p:["x"]},g)),"partirebbe: "+JSON.stringify(g));
+ ok(!A.lt.serve("crea un indicatore che compra il rame quando il prezzo sale sopra la media a 50 giorni",{p:["x"],lab:{}}),"una strategia chiesta resta di casa");ok(A.lt.serve("Scrivimi un piano per uscire da una posizione lunga in argento se il dollaro sale",{p:["x"],lab:{}})===true,"v9.821 un piano di uscita non e' una strategia da provare");
  ok(A.lt.serve(LUNGA,{p:["Intendi?"],conferma:["x"],incerto:true}),"\"non sono sicuro di aver capito\" deve chiedere alla lettura avanzata");
  for(const q of ["Perché dovrei analizzare l'oro","conviene comprare bitcoin adesso?","meglio oro o argento?","perché scende il petrolio?","quanti anni dal 2000 l'oro ha chiuso in rialzo"])ok(A.lt.serve(q,{p:["x"],calcolo:"c",certo:1}),"deve ragionarci il modello: "+q);
  for(const q of ["analizza l'oro","prezzo del petrolio","cos'è il drawdown?","apri il grafico dell'oro","crea un alert sull'oro a 3700","come disdico l'abbonamento","perché devo pagare Premium?"])ok(!A.lt.serve(q,{p:["x"],certo:1}),"deve restare in casa: "+q);
