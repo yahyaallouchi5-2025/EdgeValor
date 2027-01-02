@@ -77,7 +77,9 @@
   const c=new Set((L||[]).map(x=>x.t));Object.keys(FAMOSI).forEach(n=>{if(c.has(FAMOSI[n]))TITOLI.set(chiave(n),FAMOSI[n]);});Object.keys(NOTI).forEach(n=>{if(c.has(NOTI[n]))TITOLI.set(chiave(n),NOTI[n]);});ASSENTI.forEach(x=>TITOLI.delete(x[0].trim()));}
  const SIGLE=new Set("COT VIX ETF ETC PIL GDP CPI NFP PCE PPI ISM PMI RSI ATR SMA EMA USD EUR GBP JPY CHF CAD AUD NZD FED BCE ECB IT EN OK AI IA TV PC PDF API IPO ROE FCF EPS PE PAC BTP SI NO SU GIU AL IL LA LO UN DI DA IN CON PER TRA FRA SE MA HO HA E O A I MI TI CI VI ON OR IS AM PM DD MACD QE QT USA UK UE EU H1 H4 D1 W1 TP SL BUY SELL LONG SHORT NOW ALL ANY ARE CAN SO GO HI BE BY DO WE ME MY HE IT'S KEY BIG LOW".split(" "));
  // --- trova gli oggetti nel testo: prima i nomi piu' lunghi, poi le parole con un errore di battitura ---
- function oggetti(q){const P=parole(q),grezze=(String(q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[A-Za-z0-9&%$]+(?:[.\/\-][A-Za-z0-9]+)*/g)||[]);
+ // v9.820 "rapporto oro/argento": con la barra attaccata nessuno dei due nomi era riconosciuto. I cambi (EUR/USD) restano interi: si stacca solo se una delle due parole ha almeno cinque lettere
+ const STACCA=q=>String(q||"").replace(/([A-Za-z\u00C0-\u00FF]{3,})\/([A-Za-z\u00C0-\u00FF]{3,})/g,(m,a,b)=>a.length>4||b.length>4?a+" / "+b:m);
+ function oggetti(q){q=STACCA(q);const P=parole(q),grezze=(String(q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[A-Za-z0-9&%$]+(?:[.\/\-][A-Za-z0-9]+)*/g)||[]);
   const tutteMaiuscole=!/[a-z]/.test(q),fuori=[],T=[],num=[];let i=0;
   const testo=P.join(" "),cerca=k=>DZ.get(k)||(TITOLI&&TITOLI.has(k)&&!falso(k,testo,q)?[{t:"t",k:TITOLI.get(k)}]:null);
   while(i<P.length){let preso=null;

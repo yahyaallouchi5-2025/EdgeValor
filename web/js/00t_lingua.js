@@ -595,7 +595,7 @@ Object.assign(EB_EN,{"Costa d'Avorio":"Ivory Coast","Malesia":"Malaysia","Egitto
  "Irlanda":"Ireland","Arabia Saudita":"Saudi Arabia","Emirati Arabi":"United Arab Emirates","Lussemburgo":"Luxembourg","Slovacchia":"Slovakia","Lettonia":"Latvia",
  "Lituania":"Lithuania","Croazia":"Croatia","Cipro":"Cyprus","Eurozona":"Eurozone","Europa":"Europe","Londra":"London"});
 Object.assign(EB_EN,{"Medio Oriente":"Middle East","Golfo":"Gulf","Calma":"Calm","Normale":"Normal","Agitata":"Turbulent",
- "Vai al report COT":"Go to the COT report","Attivista":"Activist","Opportunista":"Opportunistic","Qualità":"Quality","Fondazione":"Foundation",
+ "Vai al report COT":"Go to the COT report","Attivista":"Activist","Greg Abel, dopo Warren Buffett":"Greg Abel, after Warren Buffett","Opportunista":"Opportunistic","Qualità":"Quality","Fondazione":"Foundation",
  "S&P 500, oscillazione":"S&P 500, price swing","Nikkei 225 (Giappone)":"Nikkei 225 (Japan)","Mossa sett. mediana":"Median weekly move",
  "effetto affidabile":"reliable effect","Mov. medio":"Avg move","Composto":"Compound","Costo vol.":"Vol. drag","# investitori su #":"# investors out of #"});
 {const t1=x=>EB_EN[x]||x,ETF_IT={"Oro":"Gold","Argento":"Silver","Cina":"China","Giappone":"Japan","Germania":"Germany","Consumi discrezionali":"Consumer discretionary","Comunicazioni":"Communication services"};

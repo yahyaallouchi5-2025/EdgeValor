@@ -68,7 +68,8 @@ CUSIP_NOTA = {"02079K404": "privilegiate convertibili", "02079K602": "privilegia
 # Elenco fisso, scelto per notorieta' e stile diverso. "cik": piu' numeri quando la societa' ha cambiato codice
 # (Pershing Square dal 2026 deposita come "Pershing Square Inc."): vale il 13F piu' recente fra tutti.
 INVESTITORI = [
-    {"id": "buffett", "chi": "Warren Buffett", "fondo": "Berkshire Hathaway", "cik": [1067983], "stile": "Valore"},
+    # v9.820 Warren Buffett ha lasciato la guida a fine 2025 ed e' morto il 1/12/2026: il portafoglio e' della societa', che oggi decide con Greg Abel
+    {"id": "buffett", "chi": "Berkshire Hathaway", "fondo": "Greg Abel, dopo Warren Buffett", "cik": [1067983], "stile": "Valore"},
     {"id": "ackman", "chi": "Bill Ackman", "fondo": "Pershing Square", "cik": [2026053, 1336528], "stile": "Attivista"},
     {"id": "dalio", "chi": "Ray Dalio", "fondo": "Bridgewater Associates", "cik": [1350694], "stile": "Macro"},
     {"id": "tepper", "chi": "David Tepper", "fondo": "Appaloosa", "cik": [1656456], "stile": "Opportunista"},
@@ -491,7 +492,7 @@ def aggiorna(cartella, oggi=None):
         else:
             s = vecchio.get(inv["id"])
             if s:
-                s = dict(s, tutte=[(r["cusip"], r["var"]) for r in s["pos"]])
+                s = dict(s, chi=inv["chi"], fondo=inv["fondo"], tutte=[(r["cusip"], r["var"]) for r in s["pos"]])
         if s:
             schede.append(s)
     if not letti:

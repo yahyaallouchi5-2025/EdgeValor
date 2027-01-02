@@ -16,7 +16,7 @@
  let K=null;const studio=()=>K,EN=()=>S.lingua()=="en";
  // nomi come si scrivono e come li trascrive il microfono
  const CHI=[["buffett",/\b(buf+et+|baf+et+|berkshire|warren)\b/],["ackman",/\b(ackman|akman|pershing)\b/],["dalio",/\b(dalio|bridgewater)\b/],["tepper",/\b(tep+er|appaloosa)\b/],["druckenmiller",/\b(dr[uao]c?[kh]+en ?m[iu]l+er|duquesne)\b/],["lilu",/\b(li ?lu|himalaya)\b/],["klarman",/\b([kc]larman|baupost)\b/],["loeb",/\b(loeb|third point)\b/],["icahn",/\b(icahn|carl icahn)\b/],["smith",/\b(terry smith|fundsmith)\b/],["gates",/\b(bill gates|gates foundation)\b/],["coleman",/\b(chase coleman|tiger global)\b/],["pabrai",/\b(pabrai|dalal street)\b/]];
- const quali=t=>CHI.filter(c=>c[1].test(t)).map(c=>c[0]),nome=id=>K.inv[id].chi,cognome=id=>({lilu:"Li Lu",smith:"Terry Smith",gates:"Bill Gates"})[id]||nome(id).split(" ").pop();
+ const quali=t=>CHI.filter(c=>c[1].test(t)).map(c=>c[0]),nome=id=>K.inv[id].chi,cognome=id=>({lilu:"Li Lu",smith:"Terry Smith",gates:"Bill Gates"})[id]||(/^Berkshire/.test(nome(id))?"Berkshire":"")||nome(id).split(" ").pop();
  const file=(p)=>fetch("../azioni/"+p,{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>j&&typeof premJ=="function"?premJ(j):j).catch(()=>null);
  // nome pulito dal nostro elenco (la SEC scrive "APPLIED MATLS INC"); elenco con la congiunzione giusta; e' un ETF?
  const inElenco=t=>t&&S.titolo(t)||null,nomeT=x=>{const e=inElenco(x.t);return S.corto((e?e.n:String(x.nome||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())).replace(/^The /,""));},etf=t=>(inElenco(t)||{}).s=="ETF";

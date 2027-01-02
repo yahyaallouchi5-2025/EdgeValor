@@ -37,6 +37,7 @@
   if(!nome&&!(VERBO.test(t)&&(z&&/^(?:calore|distribuzione|candele|torta)$/.test(z[0])||/\bdisegna\w*|\bdraw\b|\bbase 100\b|\b(?:settimanal\w*|weekly)\b.{0,30}\b(?:volum\w*|grafic\w*|chart)\b/.test(t))))return null;
   let O=A.oggetti(q).O.filter(o=>["m","c","f","i","t"].includes(o.t)&&o.k);const v={};O=O.filter(o=>!v[o.k]&&(v[o.k]=1)).slice(0,4);if(!O.length&&prima&&["m","c","f","i","t"].includes(prima.t))O=[prima];
   let tipo=z?z[0]:null;const P=periodo(t);if(tipo=="torta"){const f=fette(t);return f?{tipo,fette:f,O,P}:null;}if(!O.length)return null;
+  if(O.length==2&&/\b(?:rapporto|ratio)\b/.test(t)&&!/\bbase 100\b/.test(t))return null;   // v9.820 il rapporto tra due prezzi lo disegna la sua misura (3z9zb_rendimenti.js)
   if(O.length>1)tipo=tipo=="legame"&&!/\bbase 100\b/.test(t)&&O.length==2?"legame":!tipo||confronto?"base100":null;else if(tipo=="legame"||confronto&&!tipo)return null;
   const sett=/\b(?:settimanal\w*|weekly)\b/.test(t),vol=/\bvolum[ei]s?\b/.test(t);
   // v9.799 "SOL weekly chart with volume, last 90 days" (giro 47): usciva la linea giornaliera senza dire niente di settimane e volumi
