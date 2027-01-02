@@ -39,7 +39,7 @@ function torta(g){const r=(g.voci||[]).filter(v=>Array.isArray(v)&&num(v[1])&&v[
 function righe(g){const s=(g.strati||[]).filter(z=>z&&z.tipo!="livello"),x=g.x;if(s.length!=1||s[0].tipo!="barre"||!Array.isArray(x)||x.length<2||x.length>14||x.every(v=>/^\d/.test(String(v))))return null;const y=lista(s[0].y||s[0].valori,x.length);if(!y||!y.some(num))return null;const u=un(g.unita),d=Math.max(...y.filter(num).map(Math.abs))<100&&!y.filter(num).every(Number.isInteger)?1:0,nu=A.sa.nu;return {k:"barre",et:t(g.titolo,80),r:x.map((v,i)=>[t(v,26),num(y[i])?y[i]:0,num(y[i])?(u=="%"&&y[i]>0?"+":"")+nu(y[i],d)+(u=="%"?"%":u?" "+u:""):"–"])};}
 function una(g){if(!g||typeof g!="object")return null;try{return g.strati?righe(g)||strati(g):{calore,distribuzione:isto,dispersione:disp,torta}[g.tipo]?({calore,distribuzione:isto,dispersione:disp,torta})[g.tipo](g):null;}catch(e){return null;}}
 const prepara=g=>(Array.isArray(g)?g:[g]).slice(0,2).map(una).filter(Boolean);
-A.tela={prepara};
+A.tela={prepara};A.gr={una};   // v9.822 A.gr.una: il nome che usano le misure (3z9zb, 3z9zd); mancava, e quei grafici non comparivano
 // ================================================================= 2. DISEGNA (solo nella pagina)
 const Z=A.fig;if(!Z)return;const {FIG,GR,esc,nf,dt,cifre,segui,T2}=Z,leg=(f,v)=>`${f.et?`<p class="agtit">${esc(f.et)}</p>`:""}${v?`<div class="agleg">${v}</div>`:""}`,data=s=>/^\d{4}-\d\d-\d\d$/.test(s)?dt(s,1):s,cc=(f,v,d)=>(f=="$"||f=="£"?(v<0?"−":"")+f+nf(Math.abs(v),d):nf(v,d)+(f&&f!="x"?(f=="%"?"%":" "+f):f||""));
 ["tela","isto","disp"].forEach(k=>FIG[k]=()=>`<div class="aglinea" data-g="${k}"></div>`);
