@@ -96,4 +96,21 @@ global.ebMercati={stato:()=>({aperto:false,prossima:null,festivo:null}),orari:b=
   r=await c("avvisami prima dei conti di Apple");ok(/watchlist/.test(per(r))&&!liv(r).length,"avviso conti: "+per(r));r=await c("mi avvisi quando esce l'inflazione americana?");ok(/30 minuti prima/.test(per(r)),"avviso dato: "+per(r));
   for(const q of ["Quando Apple è scesa sotto 300?","Dimmi quando conviene comprare Apple","avvisami quando l'RSI di Apple scende sotto 30"]){r=await c(q);ok(!/Avviso pronto/.test(per(r)),"non e' un avviso: "+q+" -> "+per(r).slice(0,100));}
   global.EB_PREMIUM=false;r=await c("Avvisami quando Apple scende sotto 300");ok(/nel piano Premium/.test(per(r))&&!liv(r).length&&(r.b||[]).some(b=>b.f=="premium"),"avviso in Basic: "+per(r)+JSON.stringify(r.b));global.EB_PREMIUM=true;delete global.ebAllerte;}
+ // v9.803 giri 48 e 49: conti scritti apposta (BTP Italia, rinvio dei versamenti, contratti per un'esposizione), periodi con un nome, protezione di chi ha perso e non dorme
+ {r=await c("BTP Italia con cedola reale 2% o BTP fisso al 3,5%?");ok(/1,50%/.test(per(r))&&/inflazione media/.test(per(r)),"btp italia: "+per(r));
+  r=await c("e se metto i soldi in un BTP indicizzato all'inflazione mi proteggo abbastanza?");ok(/protezione più diretta/.test(per(r)),"btp indicizzato: "+per(r));
+  r=await c("quanto costa aspettare 2 anni a investire 300 euro al mese?");ok(/123\.310/.test(per(r))&&/104\.761/.test(per(r))&&/353/.test(per(r)),"rinvio: "+per(r));
+  r=await c("Quanti contratti di grano servono per esporre 40.000 dollari se ogni contratto vale circa 5.000 dollari?");ok(/^8 contratti/.test(per(r)),"contratti: "+per(r));
+  r=await c("volevo sapere se il gas sale d'inverno, ho già perso 3000 euro e non dormo più");ok(/Mi dispiace/.test(per(r))&&/nessuna nuova operazione/.test(per(r)),"perdita e sonno: "+per(r));
+  r=await c("faccio i turni in fabbrica, quando stacco guardo il telefono e volevo sapere se è vero che il gas naturale va sempre giù in estate come dicono al bar");ok(!/800 558822/.test(per(r)),"domanda sul gas presa per altro: "+per(r));
+  r=await c("non riesco a staccarmi dal telefono e continuo a comprare oro di notte");ok(/800 558822/.test(per(r)),"protezione: "+per(r));}
+ // v9.803 spread a 10 anni, tasse sul fondo pensione e sulle valute, prezzi in fila
+ {const m=Array.from({length:40},(_,i)=>`${2023+Math.floor((i+7)/12)}-${String((i+7)%12+1).padStart(2,"0")}`),f=(a,b)=>m.map((_,i)=>+(a+(b-a)*i/39).toFixed(2));D.economie=Object.assign({},D.economie,{lunghi:{m,IT:f(4.2,4.5),DE:f(2.5,3.3),FR:f(3,4.8),ES:f(3.5,3.9),US:f(4,4.97)}});
+  r=await c("quanto è lo spread oggi?");ok(/120 punti/.test(per(r))&&/4,50%/.test(per(r))&&/3,30%/.test(per(r)),"spread: "+per(r));
+  r=await c("la Francia paga più dell'Italia sul debito a 10 anni?");ok(/^Paga di più la Francia/.test(per(r)),"francia italia: "+per(r));
+  r=await c("qual è lo spread del broker su eurusd?");ok(!/BTP-Bund a 10 anni/.test(per(r)),"spread del broker: "+per(r));
+  r=await c("quante tasse pago sul fondo pensione versando 3.000 euro l'anno per 30 anni?");ok(/10,5%/.test(per(r))&&/9\.450/.test(per(r))&&/20%/.test(per(r)),"fondo pensione: "+per(r));
+  r=await c("se cambio 10.000 euro in dollari e li tengo sul conto pago le tasse sul guadagno?");ok(/non paghi nulla/.test(per(r))&&/51\.645,69/.test(per(r)),"valuta: "+per(r));
+  r=await c("Un titolo va da 40 a 52 a 39: quanto ho perso in tutto?");ok(/−2,5%/.test(per(r)),"prezzi in fila: "+per(r));
+  r=await c("Un'inflazione all'8% non mangia il rendimento di un BTP Italia al 4%?");ok(/si sommano/.test(per(r))&&/12,00%/.test(per(r)),"btp italia e inflazione: "+per(r));}
  if(errori.length)errori.forEach(e=>log("ERRORE "+e));log(errori.length?errori.length+" errori su "+n:"OK "+n);process.exit(errori.length?1:0);})();

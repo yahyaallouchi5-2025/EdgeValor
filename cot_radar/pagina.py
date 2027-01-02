@@ -423,6 +423,15 @@ def build(data_source=load_all, demo=False, sito=False):
                 quadro_pag["curve"] = cu
         except Exception:
             log.warning("curva dei titoli di Stato non calcolata:\n%s", traceback.format_exc())
+    # v9.803 RENDIMENTI A 10 ANNI di Italia, Germania, Francia, Spagna e USA, medie mensili ufficiali (rendimenti_ue.py): spread BTP-Bund per l'Agente. Isolato.
+    try:
+        if quadro_pag and os.path.isdir(storico.CARTELLA):
+            from . import rendimenti_ue
+            lu = rendimenti_ue.calcola(storico.CARTELLA, scarica=not demo)
+            if lu:
+                quadro_pag["lunghi"] = lu
+    except Exception:
+        log.warning("rendimenti a 10 anni non calcolati:\n%s", traceback.format_exc())
     # v9.586 AMBIENTE DI MERCATO USA (ambiente.py, al posto di modalita.py): nel dettaglio USA, solo contesto. Isolato.
     try:
         if quadro_pag:

@@ -101,8 +101,12 @@
   // "se perdo il 30% quanto devo guadagnare per tornare in pari?": un'ipotesi con la percentuale e' un conto, non un racconto
   if(/^(?:e |and )?(?:se|if|quando|when)\b/.test(t)&&/\d+(?:[.,]\d+)? ?%/.test(t)&&/\b(?:quanto|quanti|how much|how many|what)\b/.test(t)&&/\b(?:pari|break ?even|recuper\w*|recover\w*)\b/.test(t)&&!/\b(?:ho perso|sto perdendo|i lost|i am losing|i m losing)\b/.test(t))return null;
   const R=regola(t,k),g=A.porta?A.porta(q,x,{m:R&&R.k,c:regC(q,x)}):null;if(!g||R&&R.forte)return R;
+  // v9.803 "spendo 900 euro tra affitto e benzina, come divido?" e "il mio capo dice che mi servono entro tre mesi, cambia la leva?" non raccontano una perdita: senza una parola di perdita, di soldi nascosti o di
+  //   difficolta' il Coach non dice "mi dispiace" e la domanda segue la sua strada
+  const serio=pers||/\b(?:nascost\w*|nascond\w*|all insaputa|segret\w*|bugi\w*|mentit\w*|hid|hiding|hidden|secret|non arriv\w*|arretrat\w*|prestit\w*|debit\w*|sfratt\w*|disperat\w*|scommess\w*|azzerat\w*|trading|operazion\w*|non (?:lo|la|le|gli) (?:ho|sa|sanno)|rent money|behind)\b/.test(t),fuoriposto=k=>/^(?:nascosta|vivere)$/.test(k)&&!serio;
+  if(R&&!R.forte&&fuoriposto(R.k))return null;
   if(R&&(R.forte||g.m>=.25))return R;
-  if(g.m<SM.porta||g.c>g.m)return null;const L=g.M;
+  if(g.m<SM.porta||g.c>g.m)return null;const L=g.M;if(fuoriposto(L[0][0]))return null;
   return L[0][1]>=SM.quota?{k:L[0][0],p:L[0][1],m:mecc(t),alt:L[1]&&L[1][0]}:{k:"boh",p:L[0][1],m:mecc(t),alt:L[0][0],L:L.slice(0,2)};}
  const regC=(q,x)=>{try{const z=A.me&&A.me.capisci?A.me.capisci(q,x?x.oggetti:[]):null;return z&&z.k||null;}catch(e){return null;}};
  // si parla di altri o di un compito, non di se'
