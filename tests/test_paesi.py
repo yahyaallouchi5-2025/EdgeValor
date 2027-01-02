@@ -69,6 +69,19 @@ class Paesi(unittest.TestCase):
         self.assertEqual(out["NGDP_RPCH"]["ITA"]["2026"], 0.8)
         self.assertEqual(out["PCPIPCH"], {})
 
+    def test_conti_del_paese(self):
+        """v9.828 debito, deficit, disoccupazione e reddito per abitante: campo "cp"; un NaN del FMI non diventa un numero."""
+        def sdmx(isos, anno, timeout=60, indicatori=PA.INDICATORI):
+            if "GGXWDG_NGDP" in indicatori:
+                return {"GGXWDG_NGDP": {"ITA": {"2026": 138.24}}, "GGXCNL_NGDP": {"ITA": {"2025": -3.1}},
+                        "LUR": {"ITA": {"2026": float("nan")}}, "NGDPDPC": {"ITA": {"2026": 43161.7}}, "BCA_NGDPD": {}}
+            return {"NGDP_RPCH": {iso: {"2025": 1.0, "2026": 1.0, "2027": 1.0} for iso in isos}, "PCPIPCH": {}}
+        with mock.patch.object(PA, "COPIA", os.path.join(tempfile.mkdtemp(), "c.json")), \
+                mock.patch.object(PA, "_scarica_sdmx", side_effect=sdmx), mock.patch.object(PA, "_cpi", return_value={}):
+            out = PA.carica(adesso=datetime(2026, 12, 1, tzinfo=timezone.utc))
+        ita = next(x for x in out["paesi"] if x["iso"] == "ITA")
+        self.assertEqual(ita["cp"], {"deb": 138.2, "def": -3.1, "pc": 43162})
+
 
 if __name__ == "__main__":
     unittest.main()

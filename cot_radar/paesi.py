@@ -167,14 +167,20 @@ def _scarica(ind, timeout=30):
 # v8.69 FONTE NUOVA: dal 19/11/2026 il vecchio "DataMapper" del FMI risponde 403 ai server (portale legacy dismesso).
 #   Si usa l'API ufficiale SDMX del FMI (api.imf.org, dataset IMF.RES:WEO, stessa edizione del World Economic
 #   Outlook). Una richiesta sola per tutti i paesi e i due indicatori; il DataMapper resta come seconda prova.
-API_SDMX = ("https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/{paesi}.NGDP_RPCH+PCPIPCH.A"
+API_SDMX = ("https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/{paesi}.{ind}.A"
             "?startPeriod={da}&endPeriod={a}")
+INDICATORI = ("NGDP_RPCH", "PCPIPCH")
+# v9.828 I CONTI DI OGNI PAESE, stessa pubblicazione del FMI (giro 61 e allenamento 23: "l'India e' piu' rischiosa della
+#   Germania, visti i conti pubblici?", "l'Europa cresce meno a testa?"). Li usa l'Agente, campo "cp" di ogni riga:
+#   deb = debito pubblico % del PIL, def = saldo di bilancio % del PIL (negativo = deficit), dis = disoccupazione %,
+#   pc = PIL per abitante in dollari, ce = saldo con l'estero % del PIL. Richiesta a parte: se non risponde, il resto resta.
+CONTI = {"GGXWDG_NGDP": "deb", "GGXCNL_NGDP": "def", "LUR": "dis", "NGDPDPC": "pc", "BCA_NGDPD": "ce"}
 
 
-def _scarica_sdmx(isos, anno, timeout=60):
+def _scarica_sdmx(isos, anno, timeout=60, indicatori=INDICATORI):
     """{"NGDP_RPCH": {ISO3: {anno: valore}}, "PCPIPCH": {...}} dall'API SDMX del FMI (XML structure-specific)."""
     import xml.etree.ElementTree as ET
-    url = API_SDMX.format(paesi="+".join(sorted(isos)), da=anno - 2, a=anno + 2)
+    url = API_SDMX.format(paesi="+".join(sorted(isos)), ind="+".join(indicatori), da=anno - 2, a=anno + 2)
     req = urllib.request.Request(url, headers={"User-Agent": "edgevalor/paesi", "Accept": "application/xml"})
     for n in range(TENTATIVI):
         try:
@@ -186,7 +192,7 @@ def _scarica_sdmx(isos, anno, timeout=60):
                 raise
             log.info("paesi: FMI SDMX non risponde (%s), nuovo tentativo %d/%d", type(e).__name__, n + 2, TENTATIVI)
             time.sleep(2 * 3 ** n)
-    out = {"NGDP_RPCH": {}, "PCPIPCH": {}}
+    out = {i: {} for i in indicatori}
     for serie in radice.iter():
         if not serie.tag.endswith("Series"):
             continue
@@ -348,6 +354,11 @@ def carica(scarica=True, adesso=None):
                           "agg": adesso.strftime("%Y-%m-%d")}
             if sum(1 for iso, _, _ in PAESI if iso in grezzi["pil"]) < 20:
                 raise ValueError("risposta FMI incompleta")
+            try:                                       # v9.828 conti pubblici e reddito: isolati, mai bloccanti
+                grezzi["conti"] = _scarica_sdmx(tutti, adesso.year, indicatori=tuple(CONTI))
+            except Exception as e:
+                log.warning("paesi: conti del FMI non disponibili (%s), resta la copia", type(e).__name__)
+                grezzi["conti"] = (_leggi_copia() or {}).get("conti") or {}
             os.makedirs(os.path.dirname(COPIA), exist_ok=True)
             with open(COPIA, "w", encoding="utf-8") as f:
                 json.dump(grezzi, f, separators=(",", ":"))
@@ -362,6 +373,15 @@ def carica(scarica=True, adesso=None):
     righe = calcola(grezzi["pil"], grezzi["inf"], adesso.year)
     if not righe:
         return None
+    for r in righe:                                    # v9.828 ultimo anno disponibile fra quello in corso e il precedente
+        cp = {}
+        for ind, k in CONTI.items():
+            x = ((grezzi.get("conti") or {}).get(ind) or {}).get(r["iso"]) or {}
+            v = x.get(str(adesso.year), x.get(str(adesso.year - 1)))
+            if v is not None and v == v:               # v != v: il FMI scrive NaN dove non ha il dato
+                cp[k] = round(v) if k == "pc" else round(v, 1)
+        if cp:
+            r["cp"] = cp
     # v8.98 inflazione di oggi (ultimo dato mensile) accanto a ogni paese: campo "im" = {v, p, v3}
     cpi = _cpi([r["iso"] for r in righe], adesso, scarica)
     for r in righe:
