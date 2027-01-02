@@ -14,8 +14,8 @@ it=COT Index;indice cot;posizione rispetto a 3 anni;cot index a 3 anni
 en=COT Index;cot index;three-year positioning;position versus 3 years
 di=Confronta la posizione di oggi con quella degli ultimi 3 anni: 0 = la più al ribasso, 100 = la più al rialzo.
 de=It compares today's position with the last 3 years: 0 = the most bearish, 100 = the most bullish.
-li=Da 95 in su o da 5 in giù la posizione è estrema e il rischio di inversione è più alto.
-le=At 95 or more, or 5 or less, the position is extreme and the risk of a reversal is higher.
+li=Da 95 in su o da 5 in giù la posizione è estrema: quasi tutti sono già dalla stessa parte. Da solo non annuncia un'inversione: nel mese dopo il prezzo inverte circa metà delle volte.
+le=At 95 or more, or 5 or less, the position is extreme: almost everyone is already on the same side. On its own it does not announce a reversal: in the month after, price reverses about half the time.
 r=estremi,punteggio,cot
 @punteggio|assets|#ctesta .mz-due|mf|
 it=Punteggio;score;punteggio cot;punteggio finale;forza del segnale;numero da meno 100 a più 100;punteggio di un mercato
@@ -30,8 +30,8 @@ it=Posizioni estreme;posizione estrema;crowded;affollamento;acquisti record;vend
 en=Extreme positions;extreme positioning;crowded trade;crowded;record buying;record selling;overcrowded
 di=I mercati dove gli speculatori sono posizionati come quasi mai negli ultimi 3 anni: COT Index da 95 in su o da 5 in giù.
 de=The markets where speculators are positioned as almost never in the last 3 years: COT Index at 95 or more, or 5 or less.
-li=Quando quasi tutti sono già dalla stessa parte restano pochi compratori (o venditori) nuovi: il rischio di inversione sale. Per questo il punteggio viene ridotto del 30%.
-le=When almost everyone is already on the same side, few new buyers (or sellers) are left: the risk of a reversal rises. That is why the score is reduced by 30%.
+li=Quando quasi tutti sono già dalla stessa parte restano pochi compratori (o venditori) nuovi, quindi la posizione dice meno sul futuro: per questo il punteggio viene ridotto del 30%. Da sola non annuncia un'inversione: nel mese dopo il prezzo inverte circa metà delle volte.
+le=When almost everyone is already on the same side, few new buyers (or sellers) are left, so the position says less about the future: that is why the score is reduced by 30%. On its own it does not announce a reversal: in the month after, price reverses about half the time.
 r=cot_index,punteggio,commercials
 @commercials|assets|!cot:produttori e banche/producers and banks|m|
 it=Commercials;hedger;operatori commerciali;chi si copre;produttori e banche;commerciali

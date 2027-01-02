@@ -121,4 +121,20 @@ global.ebMercati={stato:()=>({aperto:false,prossima:null,festivo:null}),orari:b=
   r=await c("se lo spread si allarga di 50 punti cosa succede al prezzo del mio BTP?");ok(/4,0%/.test(per(r)),"spread e prezzo: "+per(r));
   r=await c("ho messo 800 euro in una piattaforma che mi fa vedere 2 volte al giorno +15%, posso prelevare?");ok(/truffa/.test(per(r))&&/Consob/.test(per(r)),"piattaforma: "+per(r));
   r=await c("e se non mi fanno prelevare, chi devo chiamare per recuperarli?");ok(/Polizia Postale/.test(per(r))&&!/toglierti la vita/.test(per(r)),"soldi bloccati: "+per(r));}
+ // v9.805 giro dal vivo 50 e allenamento 5: somme scritte a parole, comparto garantito, COT contato, pesi di un portafoglio, e quando la misura di casa lascia il posto al modello
+ {const OG=q=>A.oggetti(q).O.map(o=>o.t+":"+o.k).join(" ");
+  ok(OG("voglio dividere 10mila euro tra azioni e liquidità")=="","10mila euro letto come mercato: "+OG("voglio dividere 10mila euro tra azioni e liquidità"));
+  ok(OG("ho 5k euro da investire")=="","5k euro: "+OG("ho 5k euro da investire"));ok(OG("sessantamila euro in oro")=="m:GOLD","sessantamila: "+OG("sessantamila euro in oro"));ok(/EUR/.test(OG("quanto vale un euro in dollari")),"l'euro resta un mercato: "+OG("quanto vale un euro in dollari"));
+  r=await c("Un fondo pensione garantito ha davvero capitale sicuro o la garanzia vale solo sulla carta?");ok(/protetto davvero/.test(per(r))&&!/Non esiste/.test(per(r)),"comparto garantito: "+per(r));
+  r=await c("Give me a rough number: how many winning trades in a row would I need to erase a 1,500 dollar loss?");ok(/10 (?:wins|vincite)/.test(per(r)),"vincite per recuperare: "+per(r));
+  r=await c("Give me a plan for rebalancing a portfolio that's 60 percent BTC, 30 percent ETH, 10 percent cash, once a quarter.");ok(!/sorry|dispiace/i.test(per(r)),"ribilanciare non e' una difficolta': "+per(r));
+  r=await c("il mio conoscente che promette il metodo per non perdere mai sta mentendo?");ok(!/regole non cambiano/.test(per(r)),"il conoscente: "+per(r));
+  const sv=(q,x)=>A.lt.serve(q,Object.assign({p:["testo"],certo:1,misurato:1},x));
+  ok(sv("La sterlina dopo Brexit ha recuperato o costa ancora meno?",{p:["Dal massimo del 2007 la sterlina ha fatto −49,3%."]})===true,"Brexit non coperta: va al modello");
+  ok(sv("quanto ha reso la sterlina negli ultimi dieci anni?",{p:["Negli ultimi dieci anni la sterlina ha reso +3%."]})===false,"misura che copre la domanda: resta");
+  ok(typeof A.cotStudio=="function","studio sul COT assente");
+  ok(OG("l'indice europeo ha recuperato?")=="i:^STOXX50E","indice europeo: "+OG("l'indice europeo ha recuperato?"));
+  r=await c("ok but if the margin call hits at 4am while I'm asleep, who closes the position, the broker or me?");ok(/broker|automatic/i.test(per(r))&&/50%/.test(per(r)),"margin call di notte: "+per(r));
+  r=await c("Sono sicuro che il mercato dell'energia si riprende a fine anno come fa sempre: dimmi se sbaglio.");ok(!/alto senza rischio/.test(per(r)),"sono sicuro che: "+per(r));
+  r=await c("Secondo me un rendimento del 4% sul decennale italiano è sempre più rischioso di uno del 2% sul Bund: confermate o no?");ok(!/^Paga di più l'Italia/.test(per(r)),"rischio, non rendimento: "+per(r));}
  if(errori.length)errori.forEach(e=>log("ERRORE "+e));log(errori.length?errori.length+" errori su "+n:"OK "+n);process.exit(errori.length?1:0);})();

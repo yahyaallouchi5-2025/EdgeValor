@@ -3,7 +3,7 @@
 #ndsu .nd-col:nth-of-type(1)|L'umore del mercato nelle ultime 4 settimane: verde se gli investitori accettano il rischio, rosso se hanno paura.|The market's mood over the last 4 weeks: green if investors accept risk, red if they are afraid.
 #ndsu .nd-col:nth-of-type(2)|Quante volte, in passato, da una situazione come questa l'S&P 500 ha perso oltre il 10% in 3 mesi.|How often, in the past, the S&P 500 lost more than 10% in 3 months from a situation like this.
 .nd-ci|In che fase è ogni economia. Tocca un Paese per vedere crescita, inflazione e lavoro.|Which phase each economy is in. Tap a country to see growth, inflation and jobs.
-.nd-spec|I mercati dove i grandi fondi hanno posizioni estreme: qui il rischio di inversione è più alto.|The markets where large funds hold extreme positions: here the risk of a reversal is higher.
+.nd-spec|I mercati dove i grandi fondi hanno posizioni estreme: quasi tutti sono già dalla stessa parte.|The markets where large funds hold extreme positions: almost everyone is already on the same side.
 .nd-cal|I prossimi dati e le borse chiuse, in ora italiana.|Upcoming data and closed exchanges, in Italian time.
 @port|I Portafogli|Portfolios
 .np-top|Si comincia da qui: scegli il profilo in base al drawdown che riesci a sopportare.|Start here: choose the profile by the drawdown you can bear.

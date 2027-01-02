@@ -100,12 +100,17 @@ su({pronta:1});<\/script>`;
   SECCA=/^(?:cos e|cosa e|cosa sono|che cos e|cosa vuol dire|cosa significa|what is|what are|what does)\b/;
   // "secondo te il Nasdaq e' troppo alto?" chiede un parere, non l'indicatore RSI
  const PARERE=/\b(?:secondo te|cosa ne pensi|che ne pensi|conviene|dovrei|troppo (?:alt[oaie]|bass[oaie]|car[oaie]|tirat[oaie])|do you think|should i|too (?:high|low|expensive|stretched))\b/;
+ const CONCETTO=/^(?:implicit\w*|implied|forward|fluss[oi]|flows?|futures?|picco|peak|brexit|trimestral\w*|earnings|capex|prezzo\/utili|p\/e|multipl\w*|ferm[oi]|unchanged|vol|revolving|together|insieme|unit|segment\w*|division\w*|elezion\w*|elections?|precedent\w*|probabilit\w*|probability|odds|concorren\w*|competition|curva|curve|convess\w*|convexity|delta|gamma|theta|vega|skew|carry|opec|scort[ea]|inventories|noise|rumore|prelevare|withdraw|segnalar\w*|licenz\w*|copertur[ae]|hedg(?:e|ing))$/i;
  function serve(q,r){if(!r||r.guardia||r.umano||r.fai||r.aMe||r.conferma&&!r.incerto||r.chiede||r.nascondi||r.lab&&!PARERE.test(A.norma(q))||r.premessa&&r.solo||r.forn||r.lettore)return false;const t=A.norma(q).replace(/[^a-z0-9%]+/g," ").trim(),n=t.split(" ").filter(w=>/[a-z0-9]/.test(w)).length;if(r.dipende)return true;if(n<3)return false;if(r.prezzo&&n<=11&&!/\b(?:perche|why|convien\w*|compr\w*|buy|vend\w*|sell|andra|salira|scendera|will|giusto|caro|fair)\b/.test(t))return false;/* un prezzo e' un numero: niente da ragionare, risposta subito */if(r.incerto||r.prudente||r.parziale)return true;
   // v9.803 una misura scritta apposta per quella domanda (r.apposta) porta gia' numeri e disegno suoi: resta, anche se la frase e' lunga o chiede un grafico
   if(r.apposta&&!/\b(?:perche|come mai|why)\b/.test(t)&&!(A.bersaglio&&A.bersaglio(q,r)))return false;
   if(A.di&&A.di.vuole(q))return true;if(COMANDI.test(t)&&n<=14)return false;
   // v9.749 un calcolo esatto di casa non si sostituisce solo perche' la domanda e' lunga (31/12/2026: "quale settore rende di piu' quando i tassi scendono?" aveva la risposta misurata,
   //   e il modello esterno la rimpiazzava con "non posso dirlo"). Restano al modello i "perche'" e le domande a cui la risposta non corrisponde (A.bersaglio)
+  // v9.805 IL NUMERO GIUSTO SULLA DOMANDA SBAGLIATA. Misurato su 72 risposte di casa (2/1/2027): quando la risposta lascia fuori quattro parole del tema, o una sola parola che cambia il senso
+  //   ("flussi", "implicita", "Brexit", "fermi", "picco"), due volte su tre parla d'altro. Da sei parole in su ci ragiona il modello, che riceve comunque la misura di casa tra i fatti
+  const fuori=n>=6&&A.scoperte?String(A.scoperte(q,r)||"").split(/,\s*/).filter(Boolean):[],cambia=fuori.length>3||fuori.some(w=>CONCETTO.test(w));
+  if(r.certo&&(r.calc||r.misurato)&&cambia&&!r.netto)return true;
   if(r.certo&&(r.calc||r.misurato)&&n<=18&&!/\b(?:perche|come mai|why)\b/.test(t)&&!(A.bersaglio&&A.bersaglio(q,r)))return false;
   // v9.754 LA SCHEDA GENERICA. Misurato su 240 domande mai viste (31/12/2026): le misure fatte apposta e le formule sono quasi sempre giuste, le schede generiche (definizione, valore, quadro) sbagliano
   //   una volta su tre, perche' rispondono sull'argomento e non sulla domanda. Da sei parole in su una scheda resta solo se e' una data, un numero o una definizione che copre tutte le parole del tema
