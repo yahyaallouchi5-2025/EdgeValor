@@ -8870,6 +8870,16 @@ html.pn-a{overflow:hidden}
 .vftot>div{display:flex;flex-direction:column;gap:3px;padding:0 16px;border-left:1px solid var(--line);min-width:0}
 .vftot>div:first-child{padding-left:0;border-left:0}
 .vftot small{font-size:12px;color:var(--mute)}.vftot b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.vftot b.up{color:var(--up)}.vftot b.down{color:var(--down)}
+.vftot b.up{color:var(--b)}.vftot b.down{color:var(--s)}
 @media (max-width:620px){.vftot{grid-template-columns:1fr 1fr;row-gap:14px}.vftot>div:nth-child(odd){padding-left:0;border-left:0}}
 .mz-dt{font-size:11px;font-weight:500;color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
+/* v9.837 asset allocation: due momenti separati (21_portafogli.js, npQuando) */
+.np-due-m{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,#000 25%,transparent)}
+.np-due-m button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 8px;border-radius:10px;text-align:center;font-size:14.5px;font-weight:650;color:var(--mute);white-space:nowrap;transition:background .18s}
+.np-due-m button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.np-due-m button:focus-visible{outline:2px solid var(--c1)}
+.np-due-m .on{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
+.np-stato{display:flex;align-items:flex-start;gap:9px;margin:0 0 16px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.np-stato i{flex:0 0 8px;height:8px;margin-top:6px;border-radius:50%;background:#f5b942}.np-stato.viva i{background:var(--b);box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 22%,transparent)}
+.np-stato b{color:var(--ink)}
+.np-rf{display:grid;grid-template-columns:10px minmax(0,1fr) 64px 92px 18px;gap:12px;align-items:center;padding:14px 0}.np-rf>i{width:10px;height:10px;border-radius:3px}.np-rf>b{font-size:15px;font-weight:700}.np-rf>em{font-style:normal;color:var(--mute);font-size:13.5px;text-align:right;font-variant-numeric:tabular-nums}.np-rf>strong{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.np-rf{grid-template-columns:10px minmax(0,1fr) 54px 78px;gap:10px}.np-stato{font-size:13px}}

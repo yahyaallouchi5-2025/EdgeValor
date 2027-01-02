@@ -1716,8 +1716,23 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
   return `<div class="np-d"><p><b>${esc(r.nome||(u&&u.nome)||c.strumento||"")}</b><small>${[q,x.con?"compresa la quota delle azioni scelte":"",perche].filter(Boolean).join(" · ")}</small>${u&&u.nota&&c.k!="CASH"?`<small>${esc(u.nota)}</small>`:""}</p>${(r.isin||(u&&u.isin))&&!r.cash?`<button type="button" class="pisin" data-isin="${esc(r.isin||u.isin)}"><code>${esc(r.isin||u.isin)}</code><u>Copia</u></button>`:""}</div>`;}
  function npBorsa(){const e=window.ebMercati?ebMercati.stato("Europa"):null;if(!e)return "";
   return e.aperto?"Borsa aperta.":`${e.festivo?"Borsa chiusa per festività":"Borsa chiusa"}${e.prossima?`, riapre ${ebMercati.oraIt(e.prossima)}`:""}.`;}
- function npAlloc(p){const A=npRighe(p);
-  return `<div class="np-bar" aria-hidden="true">${A.R.map(x=>`<i style="flex:${x.peso};background:${NP_COL[x.c.classe]||"#566072"}"></i>`).join("")}</div>
+ // v9.837 (Ya, 02/01/2027: "guardavo l'asset allocation ma non comprendevo che fosse per gennaio") DUE MOMENTI, MAI MESCOLATI.
+ //   Tra l'ultimo prezzo del mese e la rotazione la pagina ha due composizioni: quella IN VIGORE (mese chiuso, p.mesi_chiusi[0])
+ //   e quella DECISA che parte il giorno della rotazione. Un selettore le separa e una riga dice sempre che cosa si sta guardando.
+ //   Fuori da quei giorni la composizione e' una sola: niente selettore, resta la riga con la data.
+ let npQuale="ora";const NP_CL={SP500:"azioni",NASDAQ:"azioni",EAFE:"azioni",EM:"azioni",AZ:"azioni",GOLD:"metalli",COPPER:"metalli",WTI:"materie prime",US10Y:"obbligazioni",BTC:"crypto",CASH:"liquidita"};
+ const npDue=p=>{const c=p.corrente||{},m=(p.mesi_chiusi||[])[0];return c.attesa&&!partita(c.dal)&&m&&(m.asset||[]).length?m:null;};
+ const npGio1=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC,{day:"numeric",month:"long",timeZone:"UTC"}),npIni=x=>x.charAt(0).toUpperCase()+x.slice(1),npGio=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC,{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}),npMese=d=>new Date(d+"T12:00:00Z").toLocaleDateString(EB_LOC,{month:"long",timeZone:"UTC"});
+ function npQuando(p){const en=typeof EB_LANG!="undefined"&&EB_LANG=="en",m=npDue(p),d=P.rotazione,r=(p.rotazioni||[])[0]||{},nm=k=>k=="AZ"?(en?"Selected stocks":"Azioni scelte"):esc(nomeK(k));
+  if(!m)return `<div class="np-stato viva"><i></i><span>${en?`<b>In force</b> · since ${npGio1(d)}`:`<b>In vigore</b> · composizione di ${npMese(d)}`}</span></div>`;
+  const ora=npQuale=="ora",usc=(r.usciti||[]).map(nm).join(en?" and ":" e "),ent=(r.entrati||[]).map(nm).join(" e ");
+  return `<div class="np-due-m" role="tablist" aria-label="${en?"Which allocation":"Quale composizione"}">${[["ora",npIni(npMese(m.dal))],["poi",en?`From ${npGio1(d)}`:`A partire ${/^(?:8|11) /.test(npGio1(d))?"dall'":"dal "}${npGio1(d)}`]].map(x=>`<button type="button" role="tab" data-npq="${x[0]}" aria-selected="${npQuale==x[0]}" class="${npQuale==x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
+   <div class="np-stato ${ora?"viva":"poi"}"><i></i><span>${ora?(en?`<b>In force until ${npGio(d)}, at the open</b>${usc?` · then out: ${usc}`:""}${ent?` · in: ${ent}`:""}`:`<b>In vigore fino all'apertura di ${npGio(d)}</b>${usc||ent?` · poi ${[usc?`${(r.usciti||[]).length>1?"escono":"esce"} ${usc}`:"",ent?`${(r.entrati||[]).length>1?"entrano":"entra"} ${ent}`:""].filter(Boolean).join(", ")}`:""}`):(en?`<b>Not in force yet</b> · to be executed at the open on ${npGio(d)}`:`<b>Non ancora in vigore</b> · si esegue all'apertura di ${npGio(d)}`)}</span></div>`;}
+ function npPrima(p,m){const R=m.asset.filter(a=>a.w>0).sort((a,b)=>(a.k=="CASH")-(b.k=="CASH")||b.w-a.w),c=a=>NP_COL[NP_CL[a.k]]||"#566072";
+  return npQuando(p)+`<div class="np-bar" aria-hidden="true">${R.map(a=>`<i style="flex:${a.w};background:${c(a)}"></i>`).join("")}</div>
+   <div class="np-righe np-ferme">${R.map(a=>`<div class="np-r"><div class="np-rf"><i style="background:${c(a)}"></i><b>${esc(a.nome)}</b><em>${fx(a.w,1)}%</em><strong>${eur(capitale*a.w/100)}</strong></div></div>`).join("")}</div>`;}
+ function npAlloc(p){const m0=npDue(p);if(m0&&npQuale=="ora")return npPrima(p,m0);const A=npRighe(p);
+  return npQuando(p)+`<div class="np-bar" aria-hidden="true">${A.R.map(x=>`<i style="flex:${x.peso};background:${NP_COL[x.c.classe]||"#566072"}"></i>`).join("")}</div>
    <div class="np-righe">${A.R.map(x=>{const on=npAp==x.c.k;return `<div class="np-r${on?" on":""}"><button type="button" data-npr="${x.c.k}" aria-expanded="${on}"><i style="background:${NP_COL[x.c.classe]||"#566072"}"></i><b>${esc(x.c.nome)}</b><em data-npp="${x.peso}">${fx(x.peso,1)}%</em><strong>${eur(x.eur)}</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${on?npDett(x,p):""}</div>`;}).join("")}</div>
    <p class="np-no" data-npresto="${Math.round(A.resto)}">${A.resto>=1?`Restano sul conto ${eur(A.resto)}, avanzo delle quote intere. `:""}${npBorsa()}</p>${npPausa(p)}`;}
  // v9.836 perche' c'e' tanta liquidita': i mercati in pausa (sotto la media a 200 giorni) e quanto valgono insieme. Sotto il 10% non si scrive
@@ -1841,7 +1856,7 @@ function registroLive(p){const MES=x=>x[0].toUpperCase()+x.slice(1);
    g.addEventListener("pointermove",mv);g.addEventListener("pointerdown",mv);g.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});
    if(gd){gd.addEventListener("pointermove",mv);gd.addEventListener("pointerdown",mv);gd.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")via();});}   // v9.648 il mirino segue anche sulla striscia
    g._via=via;if(!el._vivoFuori){el._vivoFuori=1;document.addEventListener("pointerdown",e=>{const gg2=el.querySelector(".np-g");if(gg2&&gg2._via&&!(e.target&&e.target.closest&&e.target.closest(".np-g,.np-ddg")))gg2._via();},true);}}}
- function npLegaR(p){el.querySelectorAll("[data-npr]").forEach(b=>b.onclick=()=>{npAp=npAp==b.dataset.npr?null:b.dataset.npr;npSoldi(p,true);});}
+ function npLegaR(p){el.querySelectorAll("[data-npq]").forEach(b=>b.onclick=()=>{npQuale=b.dataset.npq;npSoldi(p,true);});el.querySelectorAll("[data-npr]").forEach(b=>b.onclick=()=>{npAp=npAp==b.dataset.npr?null:b.dataset.npr;npSoldi(p,true);});}
  // righe dell'allocazione: ridisegnate da sole quando cambiano capitale, prezzi del giorno o riga aperta
  function npSoldi(p,riga_){const a=el.querySelector(".np-allq");if(a&&PREM){a.innerHTML=npAlloc(p);npLegaR(p);legaRighe(a);}
   if(riga_)return;const f=el.querySelector(".np-sim .phfin"),s=el.querySelector(".np-sim .phcap-s"),g=el.querySelector(".np-sim .phg");
