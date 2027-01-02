@@ -104,6 +104,25 @@ def barile(sim, d, spot=None):
     return out or d
 
 
+# v9.810 materie prime del report COT che le candele orarie non coprono: la tavola dell'agente le mostrava senza prezzo ("il dato del cotone di un mese manca", giro 56),
+# mentre le chiusure giornaliere sono gia' nel nostro archivio (storico/yahoo, aggiornate ogni giorno da portafogli.prezzi). Nel quadro il nome e' "cot:" + codice del mercato
+MATERIE = ("COFFEE", "COCOA", "COTTON", "HEATOIL", "RICE", "OJ", "CATTLE", "FEEDER", "HOGS", "KCWHEAT", "SOYOIL", "SOYMEAL")
+
+
+def materie(cartella=None):
+    """{"cot:COFFEE": [[giorno, c, c, c, c], ...]} dalle chiusure in archivio; i mercati senza file si saltano."""
+    from . import portafogli
+    from .config import PREZZI_YAHOO
+    out = {}
+    for k in MATERIE:
+        pts = portafogli._leggi(cartella or portafogli.CARTELLA, PREZZI_YAHOO[k][0])
+        if len(pts) >= MIN_GIORNI:
+            out["cot:" + k] = [[g, c, c, c, c] for g, c in pts]
+    if len(out) < len(MATERIE):
+        log.info("quadro dell'agente: %d materie prime su %d dall'archivio", len(out), len(MATERIE))
+    return out
+
+
 def _pulisci(d):
     """[[giorno, o, h, l, c], ...] -> [(giorno, chiusura)] in ordine, senza valori mancanti o a zero."""
     return sorted((r[0], float(r[4])) for r in d or [] if r and len(r) > 4 and r[4] and r[4] > 0)
@@ -257,7 +276,7 @@ def calcola(d1, smart=None, forn=None, lunghe=None):
         d1 = {s: _unisci(sorted(d or [], key=lambda r: r[0]), lunghe.get(s)) for s, d in d1.items()}
     d1 = {s: barile(s, d) for s, d in d1.items()}
     for sym, d in sorted(d1.items()):
-        if sym not in MERCATI and sym not in nuovi:
+        if sym not in MERCATI and sym not in nuovi and not sym.startswith("cot:"):
             continue
         try:
             r = riga(d)

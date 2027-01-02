@@ -34,7 +34,7 @@
   // quanto pesa sui portafogli il prossimo segnale: etichetta della coppia o del mercato
   const eti=l=>({"STRONG BUY":2,BUY:1,"STRONG SELL":-2,SELL:-1})[l]||0;
   for(const k of Object.keys(a)){if(k=="USD")continue;const x=a[k],o=k=="BTC"||k=="ETH"?{t:"c",k}:{t:"m",k},c=CAMBIO[k],s=c?perK["f:"+c[0]]:perK[o.t+":"+k],stk=DD().stag&&DD().stag[k];if(visti.has(o.t+k)||!ap(o))continue;visti.add(o.t+k);
-   const w=Object.assign({o,g:[GR[x.group]||"altro"]},base(qm[s],c&&c[1]),segni(o),{idx:num(x.idx)?x.idx:null,sig:eti(x.label),new:!!x.new,cot:x.date});if(!w.st&&stk&&stk.mesi&&!(c&&c[1]))w.st=stk.mesi.map(m=>m?[m.n,m.su,m.med,m.robusto?1:0]:null);L.push(w);}
+   const w=Object.assign({o,g:[GR[x.group]||"altro"]},base(qm[s]||qm["cot:"+k],c&&c[1]),segni(o),{idx:num(x.idx)?x.idx:null,sig:eti(x.label),new:!!x.new,cot:x.date});if(!w.st&&stk&&stk.mesi&&!(c&&c[1]))w.st=stk.mesi.map(m=>m?[m.n,m.su,m.med,m.robusto?1:0]:null);L.push(w);}
   for(const s of Object.keys(qm)){const o=og(s);if(!o||visti.has(o.t+o.k)||!ap(o))continue;visti.add(o.t+o.k);const p=o.t=="f"?(DD().pairs||[]).find(z=>z.pair==o.k):null,w=Object.assign({o,g:[o.t=="f"?"cambi":o.t=="c"?"crypto":o.t=="i"?"borse":"altro"]},base(qm[s]));
    if(p)Object.assign(w,{pun:num(p.score)?Math.round(p.score):null,sig:eti(p.label),carry:num(p.carry)?p.carry:null});L.push(w);}
   L.forEach(w=>{if(w.g.some(g=>["metalli","energia","agricole"].includes(g)))w.g.push("materie");if(/^(?:EURUSD|GBPUSD|USDJPY|USDCHF|USDCAD|AUDUSD|NZDUSD)$/.test(w.o.k))w.g.push("maggiori");});

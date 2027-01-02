@@ -109,6 +109,7 @@ def copia_nel_sito(out, ramo="orari"):
             for n, b in file.items():
                 if "/" not in n and n != "indice.json":
                     smart[n[:-5]] = json.loads(b).get("smart")
+            d1.update(agente_quadro.materie())                           # v9.810 caffe', cacao, cotone, bestiame: chiusure dal nostro archivio
             agente_quadro.nel_sito(d1, smart, dest, lunghe)
         except Exception as e:                                           # noqa: BLE001
             log.warning("quadro dell'agente non scritto (%s: %s)", type(e).__name__, e)
