@@ -357,11 +357,12 @@ def perche_rotta(pts):
         len(pts), len(s), "; ".join("%s %s -> %s %s" % (a[0], a[1], b[0], b[1]) for a, b in s[:3] + s[3:][-1:]), ", ".join("%s %s" % p for p in pts[-3:]))
 
 
-def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
+def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2, da=0):
     """Prezzi giornalieri RETTIFICATI (dividendi e frazionamenti inclusi): [(data, prezzo)], None se fallisce.
     Riprova fino a `tentativi` volte (pausa 2 s, poi 6 s): Yahoo a volte risponde 429/5xx per pochi secondi.
-    Una risposta incompleta o con prezzi assurdi conta come fallita: in quel caso resta la copia salvata."""
-    q = urllib.parse.urlencode({"period1": 0, "period2": int(time.time()), "interval": "1d",
+    Una risposta incompleta o con prezzi assurdi conta come fallita: in quel caso resta la copia salvata.
+    da: secondi da cui partire (0 = tutta la storia; un valore recente serve a scarica_coda)."""
+    q = urllib.parse.urlencode({"period1": int(da), "period2": int(time.time()), "interval": "1d",
                                 "events": "div,split", "includeAdjustedClose": "true"})
     for n in range(tentativi):
         try:
@@ -388,6 +389,35 @@ def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
         if n + 1 < tentativi and attesa:
             time.sleep(attesa * (3 ** n))
     return None
+
+
+def attacca_coda(vecchi, coda, comuni=15, scarto=0.01):
+    """v9.808 (2/1/2027) LA STORIA SALVATA + GLI ULTIMI MESI -> serie completa, None se i due pezzi non combaciano.
+    Perche': per il cacao (CC=F) la richiesta di tutta la storia torna con UN prezzo solo, mentre gli ultimi mesi arrivano bene: il mercato era
+    fermo al 18/12/2026. Vale solo per i future, che non hanno dividendi: il passato non si riscrive e i due pezzi si possono unire.
+    Controlli: almeno `comuni` giornate in tutti e due i pezzi, nove su dieci uguali entro l'1% (altrimenti e' un altro contratto), coda piu' nuova della copia."""
+    if not vecchi or not coda or coda[-1][0] <= vecchi[-1][0]:
+        return None
+    v = dict(vecchi)
+    ins = [(p, v[d]) for d, p in coda if d in v]
+    if len(ins) < comuni or sum(abs(a / b - 1) <= scarto for a, b in ins) < 0.9 * len(ins):
+        return None
+    ultimo = vecchi[-1][0]
+    return _valida(vecchi + [x for x in coda if x[0] > ultimo])
+
+
+def scarica_coda(ticker, vecchi, giorni=120):
+    """v9.808 gli ultimi mesi di un future quando la storia intera non arriva, attaccati alla copia salvata (vedi attacca_coda)."""
+    if not ticker.endswith("=F") or not vecchi:
+        return None
+    da = time.time() - giorni * 86400
+    coda = scarica_yahoo(ticker, tentativi=1, da=da)
+    pts = attacca_coda(vecchi, coda)
+    if coda and not pts:
+        log.warning("Yahoo %s: gli ultimi %d prezzi non si attaccano alla copia (fino al %s)", ticker, len(coda), vecchi[-1][0])
+    elif pts:
+        log.info("Yahoo %s: storia intera assente, aggiunti %d giorni alla copia salvata", ticker, len(pts) - len(vecchi))
+    return pts
 
 
 # --------------------------------------------------------------------------- v6.91 PREZZI IN EURO degli strumenti UCITS
@@ -554,6 +584,8 @@ def prezzi(scarica=scarica_auto, cartella=CARTELLA, oggi=None, pausa=0.8):
             # Yahoo fermo: niente altri tentativi in questo giro (il workflow non resta appeso per mezz'ora),
             # si usano le copie e si riprova al giro successivo
             nuovi = scarica(t) if di_fila < 3 else None
+            if not nuovi and di_fila < 3 and scarica is scarica_auto:   # v9.808 storia intera assente: bastano gli ultimi mesi (solo future)
+                nuovi = scarica_coda(t, vecchi)
             if nuovi and not t.endswith("-USD"):       # v7.66 prezzi rotti di un giorno (non per le cripto)
                 nuovi = senza_punte(nuovi)
             di_fila = 0 if nuovi else di_fila + 1
