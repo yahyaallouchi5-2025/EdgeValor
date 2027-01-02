@@ -16,6 +16,13 @@ def leggi(f):
 
 
 class Rettificate(unittest.TestCase):
+    def test_borse_nazionali_e_metalli(self):
+        """v9.806 l'Agente legge anche le borse dei paesi, l'immobiliare e il platino: stessi file dei portafogli."""
+        for t in ("INDA", "MCHI", "EWI", "TUR", "XLRE", "PPLT"):
+            self.assertIn(t, rettificate.TITOLI)
+        self.assertEqual(len(rettificate.TITOLI), len(set(rettificate.TITOLI)))
+        self.assertFalse([t for t in rettificate.TITOLI if t.startswith("^")])
+
     def test_scrive_solo_le_serie_buone(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "yahoo"))

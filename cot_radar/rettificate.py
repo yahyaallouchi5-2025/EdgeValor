@@ -16,8 +16,12 @@ import sys
 from datetime import date
 
 from .log import log
+from .paesi import ETF as ETF_PAESI
 
 TITOLI = ("SPY", "QQQ", "DIA", "IWM", "EFA", "EEM", "IEF", "TLT", "SHY", "XLK", "XLC", "XLY", "XLF", "XLI", "XLE", "XLB", "XLV", "XLP", "XLU", "XLRE")
+# v9.806 le borse nazionali (ETF MSCI in dollari, gli stessi della scheda Paesi) e i metalli con storia piu' lunga delle candele: l'Agente diceva
+#   "per l'India e per l'immobiliare non abbiamo una serie", mentre le serie erano gia' in archivio (giro dal vivo 51)
+TITOLI += tuple(sorted(t for t in set(ETF_PAESI.values()) if t not in TITOLI and not t.startswith("^"))) + ("PPLT", "GLD", "SLV")
 DAL = "2000-01-01"
 
 

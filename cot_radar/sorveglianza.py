@@ -81,6 +81,9 @@ ORARI = "https://raw.githubusercontent.com/" + REPO + "/orari/pubblico/indice.js
 FEED_NOTIZIE = "https://raw.githubusercontent.com/" + REPO + "/anomalie/feed.json"      # v9.753 notizie dell'agente (feed.py), un giro ogni ora
 SMART_MIN = 50           # v9.617 strumenti minimi con la Stagionalita' semplice (oggi 71 su 75)
 ORE_ORARI = 54           # la stagionalita' oraria si ricalcola ogni notte (anche nel fine settimana)
+# v9.805 i prezzi giornalieri presi dalla fonte ogni ora (yahoo/): la chiusura piu' lunga delle borse e' di 4-5 giorni (Pasqua, Natale). Il cacao e' rimasto
+#   fermo 15 giorni, dal 18/12/2026, sotto la soglia di 14: con 7 giorni l'avviso sarebbe partito il 26/12
+FERMO_PREZZI = 7
 MARGINE_ARCHIVIO = 11    # giorni: i cambi della Fed escono una volta a settimana (fino a 11 giorni di distanza)
 ETICHETTA = "sorveglianza"
 CURSORE_OPP = "https://raw.githubusercontent.com/" + REPO + "/storico/segnali/opportunita.json"   # v9.173
@@ -205,14 +208,15 @@ def _roma(testo, formato):
 
 def archivio_fermo(adesso, archivio):
     """v7.66 serie dell'archivio FERME: [(file, ultima data)]. Una serie e' ferma se l'ultimo dato e' piu' vecchio di
-    3 volte il suo passo tipico + MARGINE_ARCHIVIO giorni (giornaliera 14 giorni, settimanale 32, mensile ~100)."""
+    3 volte il suo passo tipico + MARGINE_ARCHIVIO giorni (giornaliera 14 giorni, settimanale 32, mensile ~100); i prezzi yahoo/ dopo FERMO_PREZZI giorni."""
     out = []
     for nome, v in sorted((archivio or {}).items()):
         try:
             ultimo, passo = datetime.strptime(v[0], "%Y-%m-%d").date(), max(1, int(v[1]))
         except (TypeError, ValueError, IndexError):
             continue
-        if (adesso.date() - ultimo).days > 3 * min(passo, 31) + MARGINE_ARCHIVIO:
+        limite = FERMO_PREZZI if nome.startswith("yahoo/") and passo == 1 else 3 * min(passo, 31) + MARGINE_ARCHIVIO
+        if (adesso.date() - ultimo).days > limite:
             out.append((nome, v[0]))
     return out
 

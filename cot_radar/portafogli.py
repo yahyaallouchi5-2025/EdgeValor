@@ -322,6 +322,32 @@ def senza_punte(pts, salto=0.25, vicini=0.08):
     return out
 
 
+def ripara(pts, massimo=10, coda=5):
+    """v9.805 (2/1/2027) UN PREZZO ROTTO NON FERMA TUTTA LA SERIE -> (serie, [punti tolti]).
+    Il cacao e' rimasto fermo dal 18/12/2026: nella risposta c'era qualche prezzo assurdo (salto oltre +/-70%) e _valida rifiutava
+    tutti i 6.700 giorni, ogni giro. Qui si tolgono solo i punti rotti: quelli lontani oltre il 70% dall'ultimo prezzo buono, se entro
+    `coda` sedute la serie torna vicina a quel prezzo, oppure se sono gli ultimi della serie. Un salto che resta (nuova scala,
+    contratto diverso) NON si ripara: la serie torna intera e _valida la rifiuta come prima. Oltre `massimo` punti tolti si rinuncia."""
+    if not pts or len(pts) < 30:
+        return pts, []
+    buono = lambda a, b: 0.3 < b / a < 1.7
+    out, tolti, i = [pts[0]], [], 1
+    while i < len(pts):
+        if buono(out[-1][1], pts[i][1]):
+            out.append(pts[i])
+            i += 1
+            continue
+        k = next((j for j in range(i + 1, min(len(pts), i + coda + 1)) if buono(out[-1][1], pts[j][1])), None)
+        if k is None and len(pts) - i > coda:
+            return pts, []                                      # il salto resta: non e' un prezzo rotto
+        fine = len(pts) if k is None else k
+        tolti += pts[i:fine]
+        i = fine
+        if len(tolti) > massimo:
+            return pts, []
+    return out, tolti
+
+
 def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
     """Prezzi giornalieri RETTIFICATI (dividendi e frazionamenti inclusi): [(data, prezzo)], None se fallisce.
     Riprova fino a `tentativi` volte (pausa 2 s, poi 6 s): Yahoo a volte risponde 429/5xx per pochi secondi.
@@ -340,8 +366,12 @@ def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
             for ts, v in zip(res["timestamp"], adj):
                 if v is not None and v > 0:
                     out[data_yahoo(ts, res["meta"])] = round(float(v), 6)   # v7.64 fuso della borsa (vedi calcoli.data_yahoo)
-            pts = _valida(sorted(out.items()))
+            serie, tolti = ripara(sorted(out.items()))
+            pts = _valida(serie)
             if pts:
+                if tolti:
+                    log.warning("Yahoo %s: tolti %d prezzi rotti dalla risposta: %s", ticker, len(tolti),
+                                ", ".join("%s %s" % (d, v) for d, v in tolti[:6]))
                 return pts
             log.warning("Yahoo %s: risposta incompleta o anomala (tentativo %d/%d)", ticker, n + 1, tentativi)
         except Exception as e:                   # rete, limite di richieste, formato cambiato...
