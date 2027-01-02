@@ -42,6 +42,13 @@ class PrezziRotti(unittest.TestCase):
         self.assertEqual(t, [])
         self.assertIsNone(P._valida(r))
 
+    def test_il_registro_dice_perche(self):
+        s = serie()
+        s = s[:100] + [(d, v / 10) for d, v in s[100:]]
+        self.assertIn("1 salti", P.perche_rotta(s))
+        self.assertIn(s[100][0], P.perche_rotta(s))
+        self.assertIn("solo 0 prezzi", P.perche_rotta(None))
+
     def test_troppi_prezzi_rotti_si_rinuncia(self):
         s = serie()
         for i in range(20, 180, 10):

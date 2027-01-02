@@ -348,6 +348,15 @@ def ripara(pts, massimo=10, coda=5):
     return out, tolti
 
 
+def perche_rotta(pts):
+    """v9.807 il motivo per cui una serie e' stata rifiutata, per il registro: quanti prezzi, quanti salti oltre il 70% e dove (i primi 3 e l'ultimo), coda della serie."""
+    if not pts or len(pts) < 30:
+        return ": solo %d prezzi" % len(pts or [])
+    s = [(a, b) for a, b in zip(pts, pts[1:]) if not 0.3 < b[1] / a[1] < 1.7]
+    return ": %d prezzi, %d salti (%s), ultimi %s" % (
+        len(pts), len(s), "; ".join("%s %s -> %s %s" % (a[0], a[1], b[0], b[1]) for a, b in s[:3] + s[3:][-1:]), ", ".join("%s %s" % p for p in pts[-3:]))
+
+
 def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
     """Prezzi giornalieri RETTIFICATI (dividendi e frazionamenti inclusi): [(data, prezzo)], None se fallisce.
     Riprova fino a `tentativi` volte (pausa 2 s, poi 6 s): Yahoo a volte risponde 429/5xx per pochi secondi.
@@ -373,7 +382,7 @@ def scarica_yahoo(ticker, timeout=20, tentativi=TENTATIVI, attesa=2):
                     log.warning("Yahoo %s: tolti %d prezzi rotti dalla risposta: %s", ticker, len(tolti),
                                 ", ".join("%s %s" % (d, v) for d, v in tolti[:6]))
                 return pts
-            log.warning("Yahoo %s: risposta incompleta o anomala (tentativo %d/%d)", ticker, n + 1, tentativi)
+            log.warning("Yahoo %s: risposta incompleta o anomala (tentativo %d/%d)%s", ticker, n + 1, tentativi, perche_rotta(serie))
         except Exception as e:                   # rete, limite di richieste, formato cambiato...
             log.warning("Yahoo %s non disponibile: %s (tentativo %d/%d)", ticker, type(e).__name__, n + 1, tentativi)
         if n + 1 < tentativi and attesa:
