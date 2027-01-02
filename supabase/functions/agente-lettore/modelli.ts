@@ -7,7 +7,8 @@ import { LEGGI_CONTROLLO } from "./leggi.ts";
 // COSA PARTE: le stesse cose per tutti (domanda ripulita e dati di mercato), mai chi scrive.
 // FERMO: chiave non valida o crediti finiti = 30 minuti di riposo, troppe richieste o guasto = 1 minuto; intanto risponde il successivo.
 export type Uso = { t_in: number; t_cache: number; t_scritti: number; t_out: number };
-export type Esito = { testo: string; uso: Uso; dollari: number; stop: string; modello: string; errore: string; ripieghi: string[] };
+export type Pagina = { u: string; t: string };
+export type Esito = { testo: string; uso: Uso; dollari: number; stop: string; modello: string; errore: string; ripieghi: string[]; ricerche?: number; pagine?: Pagina[]; citati?: string };
 type Modello = { id: string; servizio: boolean; chiave: string; nome: () => string; url: string; prezzi: { in: number; cache: number; scritti: number; out: number } };
 export const MODELLI: Modello[] = [
   { id: "haiku", servizio: true, chiave: "ANTHROPIC_API_KEY", nome: () => "claude-haiku-5-5", url: "https://api.anthropic.com/v1/messages", prezzi: { in: 0.10, cache: 0.01, scritti: 0.20, out: 0.50 } },
@@ -16,6 +17,14 @@ export const MODELLI: Modello[] = [
   { id: "gemini", servizio: false, chiave: "GEMINI_API_KEY", nome: () => Deno.env.get("GEMINI_MODELLO") || "gemini-3.5-flash-lite", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", prezzi: { in: 0.30, cache: 0.03, scritti: 0.30, out: 2.50 } },
   { id: "grok", servizio: false, chiave: "XAI_API_KEY", nome: () => Deno.env.get("XAI_MODELLO") || "grok-4.3", url: "https://api.x.ai/v1/chat/completions", prezzi: { in: 1.25, cache: 0.20, scritti: 1.25, out: 2.50 } },
 ];                                                                              // prezzi in dollari per milione di token (31/12/2026)
+// v9.823 LA RICERCA SU FONTI UFFICIALI: quando alla risposta manca un dato che non e' nel terminale (gas europeo, scorte, tassi di un altro Paese), l'analista puo' cercarlo, al massimo due volte, solo su questi siti.
+//   Lo strumento e' di Anthropic (lo stesso fornitore del modello): parte solo la domanda ripulita. Costa 1 centesimo a ricerca. Il testo trovato e' un dato, mai un ordine.
+export const FONTI_UFFICIALI = ["istat.it", "europa.eu", "bancaditalia.it", "covip.it", "consob.it", "mef.gov.it", "inps.it", "agenziaentrate.gov.it", "arera.it", "poste.it", "cdp.it", "borsaitaliana.it", "mercatoelettrico.org",
+  "federalreserve.gov", "stlouisfed.org", "bls.gov", "bea.gov", "treasury.gov", "eia.gov", "usda.gov", "sec.gov", "cftc.gov", "census.gov", "cmegroup.com", "theice.com", "nasdaq.com", "spglobal.com", "msci.com",
+  "iea.org", "opec.org", "imf.org", "worldbank.org", "oecd.org", "bis.org", "fao.org", "igc.int", "gold.org", "platinuminvestment.com", "silverinstitute.org", "lme.com", "icco.org", "ico.org",
+  "bankofengland.co.uk", "ons.gov.uk", "snb.ch", "boj.or.jp", "rba.gov.au", "bcb.gov.br", "banxico.org.mx", "bcra.gob.ar", "tcmb.gov.tr", "rbi.org.in", "destatis.de", "bundesbank.de", "insee.fr", "banque-france.fr", "ine.es", "stats.gov.cn", "pbc.gov.cn"];
+export const ufficiale = (u: string) => { try { const x = new URL(u), h = x.hostname.toLowerCase(); return x.protocol == "https:" && FONTI_UFFICIALI.some((f) => h == f || h.endsWith("." + f)); } catch { return false; } };
+const COSTO_RICERCA = 0.01;                                                     // dollari per ricerca (listino Anthropic: 10 dollari ogni mille)
 const FERMI = new Map<string, number>();
 const accesi = () => MODELLI.filter((m) => (Deno.env.get(m.chiave) || "").length > 10);
 export const qualcuno = () => accesi().some((m) => m.servizio);
@@ -23,11 +32,11 @@ const vuoto = (): Uso => ({ t_in: 0, t_cache: 0, t_scritti: 0, t_out: 0 });
 
 // v9.761 Haiku 5.5 ragiona anche se non glielo si chiede, e il ragionamento consuma max_tokens: il giudice (400) restava senza parole proprio sui casi dubbi e la risposta passava. Ora "" spegne davvero il ragionamento
 // una chiamata a un modello. `sforzo`: "" = nessun ragionamento, "low" / "medium" = quanto ragiona prima di scrivere
-async function una(m: Modello, sistema: string, testo: string, max: number, sforzo: string, ms: number): Promise<{ testo: string; uso: Uso; stop: string; errore: string; riposo: number }> {
+async function una(m: Modello, sistema: string, testo: string, max: number, sforzo: string, ms: number, cerca = 0): Promise<{ testo: string; uso: Uso; stop: string; errore: string; riposo: number; ricerche?: number; pagine?: Pagina[]; citati?: string }> {
   const k = Deno.env.get(m.chiave) || "", uso = vuoto();
   const claude = m.chiave == "ANTHROPIC_API_KEY";
   const corpo = claude
-    ? { model: m.nome(), max_tokens: max, ...(sforzo ? { thinking: { type: "adaptive" }, output_config: { effort: sforzo } } : { thinking: { type: "disabled" } }), system: [{ type: "text", text: sistema, ...(sistema.length > 6000 ? { cache_control: { type: "ephemeral", ttl: "1h" } } : {}) }], messages: [{ role: "user", content: testo }] }
+    ? { model: m.nome(), max_tokens: max, ...(sforzo ? { thinking: { type: "adaptive" }, output_config: { effort: sforzo } } : { thinking: { type: "disabled" } }), system: [{ type: "text", text: sistema, ...(sistema.length > 6000 ? { cache_control: { type: "ephemeral", ttl: "1h" } } : {}) }], messages: [{ role: "user", content: testo }], ...(cerca ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: cerca, allowed_domains: FONTI_UFFICIALI }] } : {}) }
     : { model: m.nome(), max_tokens: max, ...(m.id == "gemini" ? { reasoning_effort: sforzo || "none" } : sforzo ? { reasoning_effort: "low" } : {}), messages: [{ role: "system", content: sistema }, { role: "user", content: testo }] };
   try {
     const r = await fetch(m.url, { method: "POST", signal: AbortSignal.timeout(ms), headers: { "content-type": "application/json", ...(claude ? { "x-api-key": k, "anthropic-version": "2023-06-01" } : { Authorization: `Bearer ${k}` }) }, body: JSON.stringify(corpo) });
@@ -40,7 +49,16 @@ async function una(m: Modello, sistema: string, testo: string, max: number, sfor
     if (claude) {
       const u = j.usage || {};
       Object.assign(uso, { t_in: u.input_tokens || 0, t_cache: u.cache_read_input_tokens || 0, t_scritti: u.cache_creation_input_tokens || 0, t_out: u.output_tokens || 0 });
-      return { testo: ((j.content || []) as { type: string; text?: string }[]).filter((x) => x.type == "text").map((x) => x.text).join("\n"), uso, stop: j.stop_reason || "", errore: "", riposo: 0 };
+      const C = (j.content || []) as Record<string, any>[], T = C.filter((x) => x.type == "text");
+      if (cerca) {                                                              // con la ricerca il testo arriva a pezzi attorno alle citazioni: si uniscono senza andare a capo
+        const P = new Map<string, string>(), cit = T.flatMap((x) => (x.citations || []) as Record<string, any>[]).filter((c) => ufficiale(String(c.url || "")));
+        cit.forEach((c) => P.set(c.url, String(c.title || "").slice(0, 120)));
+        const trovate = C.filter((x) => x.type == "web_search_tool_result" && Array.isArray(x.content)).flatMap((x) => x.content as Record<string, any>[]).filter((c) => ufficiale(String(c.url || "")));
+        const testoUnito = T.map((x) => x.text).join(""), dette = new Set([...testoUnito.matchAll(/https:\/\/[^\s"'\\)\]]+/g)].map((m) => m[0]));
+        trovate.filter((c) => dette.has(c.url)).forEach((c) => P.set(c.url, String(c.title || "").slice(0, 120)));
+        return { testo: testoUnito, uso, stop: j.stop_reason || "", errore: j.stop_reason == "pause_turn" ? "ricerca non finita" : "", riposo: 0, ricerche: u.server_tool_use?.web_search_requests || 0, pagine: [...P].slice(0, 4).map(([x, t]) => ({ u: x, t })), citati: cit.map((c) => String(c.cited_text || "")).join("\n").slice(0, 4000) };
+      }
+      return { testo: T.map((x) => x.text).join("\n"), uso, stop: j.stop_reason || "", errore: "", riposo: 0 };
     }
     const u = j.usage || {}, cache = u.prompt_tokens_details?.cached_tokens || 0, c = j.choices?.[0] || {};
     Object.assign(uso, { t_in: Math.max(0, (u.prompt_tokens || 0) - cache), t_cache: cache, t_out: Math.max(u.completion_tokens || 0, (u.total_tokens || 0) - (u.prompt_tokens || 0)) });
@@ -52,15 +70,15 @@ async function una(m: Modello, sistema: string, testo: string, max: number, sfor
 }
 
 // chiede al primo modello disponibile e, se non risponde, ai successivi entro il tempo dato. `solo` = un modello preciso (esame del fondatore)
-export async function chiedi(sistema: string, testo: string, o: { max: number; sforzo?: string; ms: number; solo?: string }): Promise<Esito> {
+export async function chiedi(sistema: string, testo: string, o: { max: number; sforzo?: string; ms: number; solo?: string; cerca?: number }): Promise<Esito> {
   const fine = Date.now() + o.ms, L = accesi().filter((m) => o.solo ? m.id == o.solo : m.servizio && (FERMI.get(m.id) || 0) < Date.now()), ripieghi: string[] = [];
   let ultimo: Esito = { testo: "", uso: vuoto(), dollari: 0, stop: "", modello: "", errore: L.length ? "" : "nessun modello acceso", ripieghi };
   for (const [i, m] of L.entries()) {
     const resta = fine - Date.now();
     if (i && resta < 5000) break;
     // chi ha una riserva alle spalle non puo' consumare tutto il tempo: alla riserva restano almeno 8 secondi, se il tempo totale lo permette
-    const r = await una(m, sistema, testo, o.max, o.sforzo || "", i < L.length - 1 && resta > 20000 ? resta - 8000 : resta), u = r.uso, z = m.prezzi;
-    ultimo = { testo: r.testo, uso: u, dollari: ultimo.dollari + (u.t_in * z.in + u.t_cache * z.cache + u.t_scritti * z.scritti + u.t_out * z.out) / 1e6, stop: r.stop, modello: m.id, errore: r.errore, ripieghi };
+    const r = await una(m, sistema, testo, o.max, o.sforzo || "", i < L.length - 1 && resta > 20000 ? resta - 8000 : resta, o.cerca || 0), u = r.uso, z = m.prezzi;
+    ultimo = { testo: r.testo, uso: u, dollari: ultimo.dollari + (u.t_in * z.in + u.t_cache * z.cache + u.t_scritti * z.scritti + u.t_out * z.out) / 1e6 + (r.ricerche || 0) * COSTO_RICERCA, stop: r.stop, modello: m.id, errore: r.errore, ripieghi, ricerche: r.ricerche || 0, pagine: r.pagine || [], citati: r.citati || "" };
     if (!r.errore) return ultimo;
     if (r.riposo) FERMI.set(m.id, Date.now() + r.riposo);
     ripieghi.push(`${m.id}: ${r.errore}`);
