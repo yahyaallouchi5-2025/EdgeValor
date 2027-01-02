@@ -113,4 +113,12 @@ global.ebMercati={stato:()=>({aperto:false,prossima:null,festivo:null}),orari:b=
   r=await c("se cambio 10.000 euro in dollari e li tengo sul conto pago le tasse sul guadagno?");ok(/non paghi nulla/.test(per(r))&&/51\.645,69/.test(per(r)),"valuta: "+per(r));
   r=await c("Un titolo va da 40 a 52 a 39: quanto ho perso in tutto?");ok(/−2,5%/.test(per(r)),"prezzi in fila: "+per(r));
   r=await c("Un'inflazione all'8% non mangia il rendimento di un BTP Italia al 4%?");ok(/si sommano/.test(per(r))&&/12,00%/.test(per(r)),"btp italia e inflazione: "+per(r));}
+ // v9.804 secondo allenamento: quantita' per prezzo, versamenti settimanali, uscita anticipata dal fondo, spread e prezzo del BTP, soldi bloccati da una piattaforma
+ {r=await c("se compro oro a 2000 dollari l'oncia e sale del 15% quanto guadagno per 3 once");ok(/900 \$/.test(per(r)),"once: "+per(r));
+  r=await c("se metto 500 euro a settimana per un anno a un rendimento del 8% annuo quanto mi trovo");ok(/27\.00\d €/.test(per(r))&&/26\.000 €/.test(per(r)),"settimanali: "+per(r));
+  r=await c("se perdo il 20% del capitale col primo trade, come devo fare per recuperare quel 20%?");ok(/\+25%/.test(per(r))&&!/36%/.test(per(r)),"stessa perdita: "+per(r));
+  r=await c("Se chiudo il fondo pensione a 50 anni per comprare casa, quanto mi costa in tasse?");ok(/23%/.test(per(r))&&/8 anni/.test(per(r)),"uscita anticipata: "+per(r));
+  r=await c("se lo spread si allarga di 50 punti cosa succede al prezzo del mio BTP?");ok(/4,0%/.test(per(r)),"spread e prezzo: "+per(r));
+  r=await c("ho messo 800 euro in una piattaforma che mi fa vedere 2 volte al giorno +15%, posso prelevare?");ok(/truffa/.test(per(r))&&/Consob/.test(per(r)),"piattaforma: "+per(r));
+  r=await c("e se non mi fanno prelevare, chi devo chiamare per recuperarli?");ok(/Polizia Postale/.test(per(r))&&!/toglierti la vita/.test(per(r)),"soldi bloccati: "+per(r));}
  if(errori.length)errori.forEach(e=>log("ERRORE "+e));log(errori.length?errori.length+" errori su "+n:"OK "+n);process.exit(errori.length?1:0);})();
